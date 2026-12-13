@@ -318,13 +318,13 @@ BOOL TCampaignEditorApp::InitInstance()
         m_pMainWnd->DragAcceptFiles();
         return TRUE;
     } catch (const exception& e) {
-        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        TFormattedString fatalError(IDS_FATAL_ERROR);
         AfxMessageBox(fatalError + "\n\n" + e.what(), MB_ICONSTOP);
     } catch (CException* e) {
         TCHAR message[256];
         if (!e->GetErrorMessage(message, sizeof(message)))
             throw;
-        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        TFormattedString fatalError(IDS_FATAL_ERROR);
         AfxMessageBox(fatalError + "\n\n" + message, MB_ICONSTOP);
     }
     return FALSE;
@@ -391,13 +391,13 @@ int TCampaignEditorApp::Run()
     try {
         exitCode = CWinApp::Run();
     } catch (const exception& e) {
-        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        TFormattedString fatalError(IDS_FATAL_ERROR);
         m_pMainWnd->MessageBox(fatalError + "\n\n" + e.what(), NULL, MB_ICONSTOP);
     } catch (CException* e) {
         TCHAR message[256];
         if (!e->GetErrorMessage(message, sizeof(message)))
             throw;
-        CString fatalError((LPCTSTR)IDS_FATAL_ERROR);
+        TFormattedString fatalError(IDS_FATAL_ERROR);
         m_pMainWnd->MessageBox(fatalError + "\n\n" + message, NULL, MB_ICONSTOP);
     }
     return exitCode;

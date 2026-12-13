@@ -63,8 +63,8 @@ def collect(ci, commands, root, mirror, dc):
                 if a != "/c" and Path(a).resolve() != src.resolve()]
         args = ["--driver-mode=cl", "-fsyntax-only", "-ferror-limit=0"] + args
         try:
-            tu = index.parse(str(src), args=args,
-                             options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+            tu = clang.parse_source(index, src, args,
+                                    options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
         except ci.TranslationUnitLoadError as exc:
             raise RuntimeError(f"{src}: parse failed: {exc}") from exc
         errors = [str(d) for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]

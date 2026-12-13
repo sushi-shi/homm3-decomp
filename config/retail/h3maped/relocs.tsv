@@ -3,7 +3,7 @@
 # belong in the image's reviewed tables, never in these rows.
 # generator: homm3.census
 # exe: h3maped.exe sha256=4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37 size=2134016
-# date: 2026-11-24
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 site_rva	kind
 0x1026	dir32
@@ -21405,7 +21405,6 @@ site_rva	kind
 0x1023ee	dir32
 0x1023fc	dir32
 0x102401	dir32
-0x102439	dir32
 0x102464	dir32
 0x1024b7	dir32
 0x1024c5	dir32
@@ -22149,7 +22148,6 @@ site_rva	kind
 0x10c9c3	dir32
 0x10ca03	dir32
 0x10ca16	dir32
-0x10ca7b	dir32
 0x10ca8f	dir32
 0x10caa7	dir32
 0x10cb3b	dir32
@@ -22792,9 +22790,7 @@ site_rva	kind
 0x116aa7	dir32
 0x116abf	dir32
 0x116ae9	dir32
-0x116b2e	dir32
 0x116b3f	dir32
-0x116b82	dir32
 0x116b93	dir32
 0x116bac	dir32
 0x116c20	dir32
@@ -23063,7 +23059,6 @@ site_rva	kind
 0x118976	dir32
 0x1189d3	dir32
 0x1189e5	dir32
-0x118a86	dir32
 0x118ab5	dir32
 0x118ad7	dir32
 0x118b56	dir32
@@ -23080,7 +23075,6 @@ site_rva	kind
 0x118ec5	dir32
 0x118f07	dir32
 0x118f19	dir32
-0x118f6d	dir32
 0x118f9d	dir32
 0x118fb8	dir32
 0x118fc9	dir32

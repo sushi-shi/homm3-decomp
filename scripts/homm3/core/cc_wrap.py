@@ -53,19 +53,34 @@ from homm3.core.images import path as _image_path
 
 _INC_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"]+)[>"]', re.M)
 
-def _include_file(root, name):
-    path = root / name
-    if path.is_file():
-        return path
-    # The original SDK uses uppercase filenames; Wine resolves them without
-    # regard to case. Dependency receipts must include those same headers.
+def _include_file(root, name, cache):
+    # On case-insensitive volumes is_file() accepts the include's spelling.
+    # Record the directory entry instead so that one header has one receipt key.
+    include = Path(name.replace('\\', '/'))
     path = root
-    for part in name.replace('\\', '/').split('/'):
-        if not path.is_dir():
+    for part in include.parts:
+        if part == include.anchor:
+            path = Path(part)
+            continue
+        if part == '..':
+            if not path.is_dir():
+                return None
+            path = path.resolve().parent
+            continue
+        key = ('directory', path)
+        if key not in cache:
+            entries = {}
+            try:
+                for entry in os.listdir(path):
+                    entries.setdefault(entry.lower(), []).append(entry)
+            except (FileNotFoundError, NotADirectoryError):
+                pass
+            cache[key] = entries
+        matches = cache[key].get(part.lower())
+        if not matches:
             return None
-        path = next((p for p in path.iterdir() if p.name.lower() == part.lower()), None)
-        if path is None:
-            return None
+        # Case-sensitive trees can contain both spellings.
+        path /= part if part in matches else matches[0]
     return path if path.is_file() else None
 
 def scan_header_deps(src, *inc_roots, cache=None):
@@ -96,7 +111,7 @@ def scan_header_deps(src, *inc_roots, cache=None):
             for root in [f.parent, *inc_roots]:
                 key = ('resolve', root, inc)
                 if key not in cache:
-                    cache[key] = _include_file(root, inc)
+                    cache[key] = _include_file(root, inc, cache)
                 cand = cache[key]
                 if cand is not None:
                     stack.append(cand.resolve()); break

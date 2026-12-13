@@ -230,6 +230,25 @@ class LibraryDataTests(unittest.TestCase):
         fill = [r for r in library_code.ranges(verdicts, self.image) if r[3].startswith('link fill')]
         self.assertEqual(fill, [])
 
+    def test_public_aux_record_identifies_a_folded_callee_but_owns_no_bytes(self):
+        from homm3.verify.byte_accounting import library_alias_names
+
+        code = b'\x33\xc0\xc3'
+        obj = _coff([('.text', CODE, code, [])], [
+            _symbol('.text', 0, 1, 3, bytes(18)),
+            _symbol('_select', 0, 1, 2, bytes(18))])
+        library = Library({'LIBX.LIB': {'a.obj': obj}}, {}, {})
+        self.memory[0x1800:0x1803] = code
+        row = Contribution(0x1800, 3, 'LIBX.LIB', 'a.obj', 1, '_select', kind='alias')
+        verdicts, _ = library_code.verify(None, [row], library=library,
+                                          image=self.image, zlib_rows=[])
+        self.assertEqual(library_alias_names(verdicts), {0x1800: {'_select'}})
+        self.assertEqual(library_code.ranges(verdicts, self.image), [])
+        self.memory[0x1800] ^= 1
+        verdicts, _ = library_code.verify(None, [row], library=library,
+                                          image=self.image, zlib_rows=[])
+        self.assertEqual(library_alias_names(verdicts), {})
+
     def test_alias_is_verified_but_not_counted(self):
         self.memory[0x1800:0x1803] = self.memory[0x1000:0x1003]
         alias = Contribution(0x1800, 3, 'LIBX.LIB', 'a.obj', 1, '_helper', kind='alias')

@@ -173,13 +173,17 @@ def derive(log=print):
         extra += 1
     if extra:
         log(f"[census] {extra} internal code relocation(s) proven by reviewed library sections")
+    fixed = libraries.reviewed_fixed_immediates(census, reviewed_rows, archives, sites)
+    if fixed:
+        log(f"[census] {len(fixed)} scalar immediate(s) proven by reviewed library sections")
     neighbours = frozenset(rva for rva, site in sites.items() if site.channel == "data")
     kept, dropped, evidence = [], 0, []
     for rva, site in sorted(sites.items()):
         klass = find_relocs.target_class(image, site, masks, starts, neighbours)
-        drop = klass == "unmapped" or (site.channel == "data" and klass == "code-interior")
+        drop = (rva in fixed or klass == "unmapped"
+                or (site.channel == "data" and klass == "code-interior"))
         evidence.append(f"0x{rva:x}\t0x{site.target:x}\t{site.channel}\t{site.detail}"
-                        f"\t{klass}\t-\t{'dropped' if drop else 'kept'}")
+                        f"\t{klass}\t{fixed.get(rva, '-')}\t{'dropped' if drop else 'kept'}")
         if drop:
             dropped += 1
             continue
@@ -208,7 +212,7 @@ def derive(log=print):
         f"{len(thunks)} .CRT$XCU initializers")
     log(f"[census] {len(rows)} functions, {len(vt)} vtables "
         f"({sum(1 for v in vt if v[2])} named), {len(kept)} relocation sites "
-        f"({dropped} dropped: unmapped or data into a function interior)")
+        f"({dropped} dropped as unmapped, fixed immediate, or data into a function interior)")
     return {
         "functions.tsv": ("rva\tsize", [f"0x{r:x}\t{s}" for r, s, _ in rows]),
         "vtables.tsv": ("rva\tfunction_count\tclass",

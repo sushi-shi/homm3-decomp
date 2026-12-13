@@ -18,6 +18,7 @@
 #include "Editor/ArtifactsDlg.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/MapEditorText.h"
+#include "Editor/StringUtil.h"
 
 namespace {
 
@@ -44,18 +45,6 @@ TListedSlots::TListedSlots()
     for (const TArtifactSlot* pSlot = akListedSlots; pSlot < akListedSlots + sizeof(akListedSlots) / sizeof(akListedSlots[0]); ++pSlot)
         set(*pSlot);
 }
-
-// Releases a string's buffer, which a list item's text holds, on leaving
-// the scope.
-class TBufferRelease {
-public:
-    explicit TBufferRelease(CString& string) : _m_string(string) {}
-    VA(0x00405101, 0xa)
-    ~TBufferRelease() { _m_string.ReleaseBuffer(); }
-
-private:
-    CString& _m_string;
-};
 
 const char* getLocationName(TArtifactSlot slot)
 {
@@ -187,10 +176,10 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
     item.iSubItem = 0;
     item.lParam = MAKELONG(artifact, slot);
     text = akArtifactTraits[artifact].m_name;
-    item.pszText = text.GetBuffer(0);
     int insertedIndex;
     {
-        TBufferRelease release(text);
+        TStringBuffer buffer(text, 0);
+        item.pszText = buffer;
         insertedIndex = _m_list.InsertItem(&item);
         if (insertedIndex == -1)
             return -1;
@@ -200,9 +189,9 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
         item.iItem = insertedIndex;
         item.iSubItem = 1;
         text = getLocationName(slot);
-        item.pszText = text.GetBuffer(0);
         {
-            TBufferRelease release(text);
+            TStringBuffer buffer(text, 0);
+            item.pszText = buffer;
             if (!_m_list.SetItem(&item)) {
                 _m_list.DeleteItem(insertedIndex);
                 return -1;

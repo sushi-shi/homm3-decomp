@@ -147,6 +147,7 @@ def member_aliases(root: Path) -> dict[tuple[str, str], set[str]]:
 
 def collect_authored(ci, commands, root: Path, mirror: Path, wanted: set[str]):
     from homm3.analysis.access_facts import is_project_file, owning_member_keys, qualified_owner
+    from homm3.core import clang
     record_kinds = (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL, ci.CursorKind.UNION_DECL)
     index = ci.Index.create()
     records: dict[str, dict] = {}
@@ -159,8 +160,8 @@ def collect_authored(ci, commands, root: Path, mirror: Path, wanted: set[str]):
         args = [a for a in row["arguments"][1:] if a != "/c" and Path(a).resolve() != src.resolve()]
         args = ["--driver-mode=cl", "-fsyntax-only", "-ferror-limit=0"] + args
         try:
-            tu = index.parse(str(src), args=args,
-                             options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
+            tu = clang.parse_source(index, src, args,
+                                    options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
         except ci.TranslationUnitLoadError as exc:
             failures.append({"file": str(src), "error": str(exc)})
             continue

@@ -492,7 +492,7 @@ def _parse_unit(repo: Path, tree: Path, job: Job, exe: str, mirror: Path) -> tup
         elif (tree / include).is_dir():
             includes.append(tree / include)
     args = [exe, *compiler_profile.arguments(job.flags, includes, root=tree),
-            "/clang:-fsyntax-only", "/clang:-ferror-limit=5", str(tree / job.source)]
+            "/clang:-fsyntax-only", "/clang:-ferror-limit=5", "--", str(tree / job.source)]
     args = [a for a in args if a != "/c"]
     completed = subprocess.run(args, cwd=tree, stdin=subprocess.DEVNULL, capture_output=True,
                                text=True, timeout=600)

@@ -826,10 +826,10 @@ def resolve_instances(definitions, requests, unit, root, args):
 
     def parse(probes):
         probe = original + '\n' + '\n'.join(probes) + '\n'
-        tu = cindex.Index.create().parse(
+        tu = clang.parse_source(
             # cl driver mode drops a bare -fno-access-control; private nested
             # selector types (TSecondarySkillsDlg::_TSlot) need the frontend flag.
-            str(path), args=[*args, '-Xclang', '-fno-access-control'],
+            cindex.Index.create(), path, [*args, '-Xclang', '-fno-access-control'],
             unsaved_files=[(str(path), probe)],
             options=cindex.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
         return tu, probe.splitlines(), [d for d in tu.diagnostics
@@ -966,8 +966,8 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
     profiles = profiles or Profiles(Project(root))
     args = [*profiles.for_source(root / unit['source']), '-U__clang__',
             '-D_MSC_VER=' + clang.MSC_VER, '-DHOMM3_SOURCE_OWNERSHIP']
-    tu = cindex.Index.create().parse(
-        str(root / unit['source']), args=args,
+    tu = clang.parse_source(
+        cindex.Index.create(), root / unit['source'], args,
         options=cindex.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
     from homm3.vc6 import _source
     texts = {}

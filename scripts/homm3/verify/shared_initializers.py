@@ -17,7 +17,7 @@ identify the header definition, never the retail unit that emitted them.
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections import defaultdict
+from collections import Counter, defaultdict
 from hashlib import sha256
 import struct
 
@@ -30,6 +30,9 @@ from homm3.verify.startup_bodies import Candidate, match
 from homm3.core.images import path as _image_path
 
 DIR32, REL32 = 6, 20
+CTYPE_GUARD = '??_B?1???id@?$ctype@G@std@@$D@@9@51'
+CTYPE_CLEANUP = '?id@?$ctype@G@std@@$E'
+STREAMS = (('__Ios_init', 'Init@ios_base'), ('__Wios_init', '_Winit'))
 
 
 def commons(obj):
@@ -93,16 +96,211 @@ def proposals(body, rva, actual, image, private, targets=None):
     return result
 
 
+def _split_guard(candidate, name, private):
+    """The editors count two aligned contributions as one function.
+
+    Resolve only the internal E9, to the end of the guard's emitted padding.
+    The registrar must be the local code the COFF relocation actually names.
+    """
+    guard = candidate.body(name)
+    if (not guard or len(guard.payload) != 25 or guard.padding != b'\x90'*7
+            or guard.payload[:2] != b'\x8a\x0d' or guard.payload[14:16] != b'\x88\x0d'
+            or guard.payload[-5:] != b'\xe9' + bytes(4)
+            or private.get(CTYPE_GUARD) != 1 or candidate.symbols.get(CTYPE_GUARD)
+            or len(guard.relocations) != 3):
+        return None
+    target = guard.relocations[-1][1]
+    if guard.relocations != ((2, CTYPE_GUARD, DIR32), (16, CTYPE_GUARD, DIR32),
+                             (21, target, REL32)):
+        return None
+    registrar, cleanup = candidate.body(target), candidate.body(CTYPE_CLEANUP)
+    if (not registrar or registrar.payload != b'\x68'+bytes(4)+b'\xe8'+bytes(4)+b'\x59\xc3'
+            or registrar.relocations != ((1, CTYPE_CLEANUP, DIR32), (6, '_atexit', REL32))
+            or not cleanup or cleanup.payload != b'\xc3' or cleanup.relocations):
+        return None
+    obj = candidate.obj
+    roots = candidate.roots()
+    if (roots.count(name) != 1 or target in roots or CTYPE_CLEANUP in roots
+            or candidate.symbols.get('_atexit')
+            or any(s['reloc_count'] != len(obj.typed_relocations(s['index']))
+                   for s in obj.section_table if s['name'] == '.CRT$XCU')):
+        return None
+    for part, storage in ((guard, 3), (registrar, 3), (cleanup, 2)):
+        sn = candidate.symbols[part.name][0][1]
+        section = obj.section_table[sn-1]
+        if (section['name'] != '.text' or part.alignment != 16
+                or section['characteristics'] & 0x200000e0 != 0x20000020
+                or section['size'] != len(part.payload) + len(part.padding)
+                or section['reloc_count'] != len(part.relocations)
+                or obj.section_members(sn) != [(0, part.name, storage)]
+                or any(part.payload[o:o+4] != bytes(4) for o, _, _ in part.relocations)):
+            return None
+    return (guard.payload[:-4] + struct.pack('<i', len(guard.padding))
+            + guard.padding + registrar.payload)
+
+
+def _split_matches(image, roots, census, sizes, targets, anchors, witnesses, fresh):
+    """Use the COMMON and folded destructor already proved by a whole initializer.
+
+    The campaign editor has two different one-byte ret cleanups. An identical
+    empty body alone cannot decide which of them this registration names.
+    """
+    pairs = {(guard, cleanup) for unit, guard, cleanup in anchors if unit in fresh}
+    if len(pairs) != 1 or len(targets.get('_atexit', ())) != 1:
+        return []
+    guard, cleanup = pairs.pop()
+    atexit, = targets['_atexit']
+    counts = Counter(int(r['rva'], 0) for r in census)
+    if (not sizes.get(atexit) or image.relocs_in(guard-3, guard+1) or counts[cleanup] != 1
+            or not any(r['slot'] == '-' and int(r['rva'], 0) == cleanup for r in census)):
+        return []
+    templates = {}
+    for stem, candidate, private, name in witnesses:
+        if stem in fresh and (raw := _split_guard(candidate, name, private)):
+            templates.setdefault(raw, (stem, name))
+    if not templates:
+        return []
+    members = [(int(r['slot'], 0), int(r['rva'], 0)) for r in census if r['slot'] != '-']
+    slots = Counter(slot for slot, _ in members)
+    single = {a for slot, a in members if slots[slot] == counts[a] == 1}
+    lo, hi = image.pe.text_span()
+    matches = []
+    for rva in roots:
+        if (sizes[rva] != 44 or rva % 16 or rva not in single
+                or not lo <= rva < rva+44 <= hi
+                or any(a != rva and a < rva+44 and rva < a+n for a, n in sizes.items())
+                or image.relocs_in(rva-3, rva+44) != [rva+2, rva+16, rva+33]):
+            continue
+        actual = image.pe.read(rva, 44)
+        for raw, (stem, name) in templates.items():
+            expected = bytearray(raw)
+            for offset in (2, 16):
+                struct.pack_into('<I', expected, offset, image.image_base + guard)
+            struct.pack_into('<I', expected, 33, image.image_base + cleanup)
+            struct.pack_into('<i', expected, 38, atexit - (rva+42))
+            if expected == actual:
+                matches.append(dict(unit=stem, symbol=name, rva=rva, size=44,
+                                    source=f'{stem} (identical header copy)'))
+    return matches
+
+
+def _stream_pair(candidate, targets, sizes):
+    """Two consecutive <iostream> entries with adjacent file-static bytes."""
+    obj = candidate.obj
+    pair, storage = [], []
+    for data, cls in STREAMS:
+        if len(candidate.symbols.get(data, ())) != 1 or targets.get(data):
+            return None
+        offset, sn = candidate.symbols[data][0]
+        sec = obj.section_table[sn-1]
+        if (sec['name'] != '.bss' or sec['characteristics'] & 0x200000e0 != 0x80
+                or offset >= sec['size'] or sec['reloc_count']
+                or any(obj.section_payload(sn))
+                or [m for m in obj.section_members(sn) if m[0] == offset] != [(offset, data, 3)]):
+            return None
+        storage.append((sn, offset))
+        roots = [candidate.body(n) for n in candidate.roots()
+                 if (1, data, DIR32) in candidate.body(n).relocations]
+        if len(roots) != 1 or len(roots[0].relocations) != 4:
+            return None
+        root = roots[0]
+        callback = root.relocations[2][1]
+        child = candidate.body(callback)
+        ctor, dtor = (f'??{k}{cls}@std@@QAE@XZ' for k in '01')
+        if (not child or targets.get(callback) or callback in candidate.roots()
+                or root.payload != bytes.fromhex('b900000000 e800000000 6800000000 e800000000 59c3')
+                or root.relocations != ((1, data, DIR32), (6, ctor, REL32),
+                                        (11, callback, DIR32), (16, '_atexit', REL32))
+                or child.payload != b'\xb9'+bytes(4)+b'\xe9'+bytes(4)
+                or child.relocations != ((1, data, DIR32), (6, dtor, REL32))):
+            return None
+        for target in (ctor, dtor, '_atexit'):
+            known = targets.get(target, ())
+            if len(known) != 1 or not sizes.get(next(iter(known))):
+                return None
+        for body in (root, child):
+            sn = candidate.symbols[body.name][0][1]
+            sec = obj.section_table[sn-1]
+            if (sec['name'] != '.text' or body.padding or sec['size'] != len(body.payload)
+                    or sec['characteristics'] & 0x200000e0 != 0x20000020
+                    or sec['reloc_count'] != len(body.relocations)
+                    or obj.section_members(sn) != [(0, body.name, 3)]):
+                return None
+        pair.append((root.name, callback))
+    if storage[0] != (storage[1][0], storage[1][1]+1):
+        return None
+    for sec in obj.section_table:
+        if sec['name'] == '.CRT$XCU':
+            rel = obj.typed_relocations(sec['index'])
+            if len(rel) == sec['reloc_count'] and any(
+                    t == (pair[0][0], DIR32) and rel.get(i+4) == (pair[1][0], DIR32)
+                    for i, t in rel.items()):
+                return pair
+    return None
+
+
+def _stream_matches(image, roots, census, sizes, targets, occupied, blocked, witness, result):
+    """Bind the two bytes per copy only. They are not shared COMMON symbols."""
+    stem, candidate, pair = witness
+    roles = defaultdict(list)
+    for r in census:
+        roles[int(r['rva'], 0)].append(int(r['slot'], 0) if r['slot'] != '-' else None)
+    slots = Counter(s for entries in roles.values() for s in entries)
+    lo, hi = image.pe.text_span()
+    copies, used = [], Counter()
+    for start in sorted(roots):
+        if sizes[start] != 22 or start+32 not in roots or len(roles[start]) != 1:
+            continue
+        slot = roles[start][0]
+        if (slot is None or slots[slot] != 1 or slots[slot+1] != 1 or roles[start+32] != [slot+1]
+                or roles[start+22] != [None] or roles[start+54] != [None]
+                or not lo <= start < start+64 <= hi or blocked.intersection((start+22, start+54))
+                or any(a in sizes and a-start not in (22, 32, 54)
+                       for a in range(start+1, start+64))
+                or (sizes.get(start+22), sizes.get(start+32), sizes.get(start+54)) != (10, 22, 10)
+                or image.relocs_in(start-3, start+64) != [start+i for i in (1, 11, 23, 33, 43, 55)]):
+            continue
+        raw = image.pe.read(start, 22)
+        if not raw or len(raw) != 22:
+            continue
+        narrow = struct.unpack_from('<I', raw, 1)[0] - image.image_base
+        if (any(a <= narrow and narrow-1 < b for a, b in occupied)
+                or image.relocs_in(narrow-4, narrow+1)
+                or any(image.classify_storage(a) != 'data-loader-zero-tail'
+                       for a in (narrow-1, narrow))):
+            continue
+        local = dict(targets)
+        for k, (name, callback) in enumerate(pair):
+            rva = start+32*k
+            local[STREAMS[k][0]] = {narrow-k}
+            verdict, children, _ = match(candidate, name, rva, image, sizes, local)
+            if verdict != 'exact' or children != [(callback, rva+22, 10)]:
+                break
+        else:
+            copies.append((start, narrow))
+            used.update((narrow, narrow-1))
+    for start, narrow in copies:
+        if used[narrow] != 1 or used[narrow-1] != 1:
+            continue
+        for k, (name, callback) in enumerate(pair):
+            rva = start+32*k
+            result['matches'].append(dict(unit=stem, symbol=name, rva=rva, size=22,
+                source=f'{stem} (identical header copy)', destination=narrow-k))
+            result['dependencies'].append(dict(unit=stem, symbol=callback, rva=rva+22,
+                                               size=10, root=rva, verdict='exact'))
+
+
 def compare(project, pe, model, excluded=(), library_names=None):
     """Return exact shared bodies, their dependencies and COMMON bindings."""
     from homm3.core.cc_wrap import scan_header_deps
     from homm3.delink.image import Image
     from homm3.retail_labels.censuses import functions
     result = dict(matches=[], dependencies=[], bindings=[], gaps=[])
-    roots = verified_roots(pe, read(project.root / _image_path('config/retail/init-thunks.tsv'))[2])
+    image = Image(pe)
+    census = read(project.root / _image_path('config/retail/init-thunks.tsv'))[2]
+    roots = verified_roots(pe, census, image=image)
     if not roots:
         result['gaps'].append('retail CRT table does not verify'); return result
-    image = Image(pe)
     sizes = {row['rva']: row['size'] for row in functions()}
     claimed = {b.rva for b in model.functions if b.channel}
     open_roots = [rva for rva in roots if rva not in excluded and rva not in claimed
@@ -142,9 +340,14 @@ def compare(project, pe, model, excluded=(), library_names=None):
         witnesses.extend((stem, candidate, private, name) for name in names)
 
     # One pattern per distinct emitted body, with every unit that emits it.
-    patterns = defaultdict(list)
+    patterns, streams = defaultdict(list), {}
     for stem, candidate, private, name in witnesses:
         body = candidate.body(name)
+        # The game's separately padded /O2 statics retain their TU proof.
+        if (len(body.payload) == 22 and not body.padding
+                and any((1, s, DIR32) in body.relocations for s, _ in STREAMS)):
+            streams[stem] = candidate
+            continue
         patterns[(body.payload, body.relocations)].append((stem, candidate, private, name))
 
     # Identical bytes can carry different compiler-private names (e.g. the
@@ -163,6 +366,8 @@ def compare(project, pe, model, excluded=(), library_names=None):
     hits = defaultdict(list)
     for rva in open_roots:
         actual = pe.read(rva, sizes[rva])
+        if actual is None:
+            continue
         found = []
         unit = enclosing(rva)
         for emitters in patterns.values():
@@ -214,6 +419,7 @@ def compare(project, pe, model, excluded=(), library_names=None):
     for symbol, (address, size) in sorted(bound.items(), key=lambda x: x[1]):
         result['bindings'].append(dict(symbol=symbol, rva=address, size=size))
 
+    anchors = []
     for rva in open_roots:
         exact = []
         for stem, candidate, private, name, binding in hits.get(rva, ()):
@@ -224,15 +430,18 @@ def compare(project, pe, model, excluded=(), library_names=None):
                 local[msvc_names.mask(symbol)].add(address)
             verdict, children, reason = match(candidate, name, rva, image, sizes, local)
             if verdict == 'exact':
-                exact.append((stem, name, children))
+                exact.append((stem, name, children, binding))
         if len(exact) != 1:
             if exact:
                 result['gaps'].append(f'ambiguous shared initializer at {rva:#x}')
             continue
-        stem, name, children = exact[0]
+        stem, name, children, binding = exact[0]
         result['matches'].append(dict(unit=stem, symbol=name, rva=rva, size=sizes[rva],
                                       source=f'{stem} (identical header copy)'))
         for child, address, size in children:
+            if (child == CTYPE_CLEANUP and size == 1 and CTYPE_GUARD in binding
+                    and bound[CTYPE_GUARD][1] == 1):
+                anchors.append((stem, binding[CTYPE_GUARD], address))
             result['dependencies'].append(dict(unit=stem, symbol=child, rva=address,
                                                size=size, root=rva, verdict='exact'))
 
@@ -247,4 +456,14 @@ def compare(project, pe, model, excluded=(), library_names=None):
     kept = {r['rva'] for r in result['matches']}
     result['dependencies'] = [r for r in result['dependencies']
                               if r['unit'] in fresh and r['root'] in kept]
+    result['matches'].extend(_split_matches(
+        image, [r for r in open_roots if r not in kept], census, sizes,
+        targets, anchors, witnesses, fresh))
+    for stem, candidate in streams.items():
+        if stem in fresh and (pair := _stream_pair(candidate, targets, sizes)):
+            occupied = owned + [(a, a+n) for a, n in bound.values()]
+            blocked = claimed | set(excluded) | {r['rva'] for r in result['dependencies']}
+            _stream_matches(image, set(open_roots)-kept, census, sizes, targets,
+                            occupied, blocked, (stem, candidate, pair), result)
+            break
     return result

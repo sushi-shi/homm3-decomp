@@ -77,7 +77,8 @@ def closure(arguments: list[str]) -> list[str]:
     """Every file clang's preprocessor opens for one compile command."""
     # Preprocess only: semantic errors elsewhere in a unit must not hide its
     # includes. Under /E clang writes the notes to stderr, the text to stdout.
-    command = [a for a in arguments if a != "/c"] + ["/showIncludes", "/E"]
+    command = [a for a in arguments if a != "/c"]
+    command[-1:-1] = ["/showIncludes", "/E", "--"]
     result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                             text=True, errors="replace")
     prefix = "Note: including file:"

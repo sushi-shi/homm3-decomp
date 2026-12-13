@@ -40,6 +40,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -257,15 +258,18 @@ def clang_bin() -> str | None:
 
 
 def _exchange(first: Path, second: Path) -> bool:
-    """Atomically swap two existing directories (Linux renameat2), or False."""
+    """Use the host's atomic directory swap when the filesystem supports it."""
     import ctypes
     try:
-        renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
+        libc = ctypes.CDLL(None, use_errno=True)
+        first_name, second_name = os.fsencode(first), os.fsencode(second)
+        if sys.platform == "darwin":
+            RENAME_SWAP = 2  # <sys/stdio.h>
+            return libc.renamex_np(first_name, second_name, RENAME_SWAP) == 0
+        AT_FDCWD, RENAME_EXCHANGE = -100, 2
+        return libc.renameat2(AT_FDCWD, first_name, AT_FDCWD, second_name, RENAME_EXCHANGE) == 0
     except (OSError, AttributeError):
         return False
-    AT_FDCWD, RENAME_EXCHANGE = -100, 2
-    return renameat2(AT_FDCWD, os.fsencode(first), AT_FDCWD, os.fsencode(second),
-                     RENAME_EXCHANGE) == 0
 
 
 def _publish(destination: Path, want: str, populate) -> Path:
@@ -422,6 +426,16 @@ def analysis_includes(project) -> list[Path]:
         lowercase_include(path, project.root) for path in project.includes]
 
 
+def parse_source(index, source: str | Path, args, **options):
+    """Forward absolute Unix filenames through clang-cl without interpreting /U, /D, etc."""
+    name = str(source)
+    if name.startswith("/") and "--driver-mode=cl" in args:
+        # libclang adds its own flags, so an option terminator here would also
+        # turn those into filenames when /TC or /TP forces the input language.
+        name = "/clang:" + name
+    return index.parse(name, args=args, **options)
+
+
 def emit_ir(src: Path, extra_flags: list[str] | None = None, *, profiles=None) -> str | None:
     """Textual LLVM IR for one TU, or None when clang cannot read it.
 
@@ -438,7 +452,7 @@ def emit_ir(src: Path, extra_flags: list[str] | None = None, *, profiles=None) -
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "tu.ll"
         cmd = [exe, *profiles.for_source(src), *(extra_flags or []),
-               "-Xclang", "-emit-llvm", "-o", str(out), "-c", str(src)]
+               "-Xclang", "-emit-llvm", "-o", str(out), "-c", "--", str(src)]
         try:
             subprocess.run(cmd, capture_output=True, text=True, timeout=300)
         except (OSError, subprocess.SubprocessError):

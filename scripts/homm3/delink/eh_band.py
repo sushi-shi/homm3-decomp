@@ -9,8 +9,9 @@ that function's EH funclets -
     <registration stub>  mov eax,<FuncInfo> ; jmp __CxxFrameHandler
 
 and the function's prologue does `push OFFSET <registration stub>` to build its
-EXCEPTION_REGISTRATION.  The retail linker packed every one of those COMDATs into
-one contiguous band at the end of `.text`.
+EXCEPTION_REGISTRATION. Under /O1 it can instead pass the stub in EAX to
+__EH_prolog. The verifier uses prolog_groups() for that form, keeping
+delink data enrollment separate.
 
 THE DERIVATION IS RETAIL-ONLY.  For every function a unit claims:
   1. scan its retail body for `push imm32` where imm32 lands on a `b8 .. e9 ..`
@@ -43,6 +44,7 @@ from pathlib import Path
 FUNCINFO_MAGIC = 0x19930520
 PUSH_IMM32 = 0x68
 MOV_EAX_IMM32 = 0xB8
+CALL_REL32 = 0xE8
 JMP_REL32 = 0xE9
 STUB_SIZE = 10          # `b8 imm32` + `e9 rel32`
 
@@ -89,7 +91,7 @@ class Group:
     owner: str
     unit: str
     funclets: tuple[int, ...]   # unwind funclet starts, ascending (== state order)
-    stub: int                   # the pushed registration stub
+    stub: int                   # the registration stub
     funcinfo: int = 0           # the `_s_FuncInfo` the stub loads into eax
     states: int = 0             # its maxState == the unwind map's entry count
     packed: bool = False        # its unwind map begins at funcinfo + FUNCINFO_SIZE
@@ -138,42 +140,106 @@ class _Image:
         return None
 
 
-def _funclets(image: _Image, funcinfo_rva: int) -> tuple[set[int], int, bool, bool] | None:
-    header = image.read(funcinfo_rva, 28)
+def _funclets(read, base: int, funcinfo_rva: int, *,
+              relocs_in=None) -> tuple[set[int], int, bool, bool] | None:
+    def records(rva, count, stride, *pointers):
+        """Check the whole extent before expanding counts from the image."""
+        size = count * stride
+        raw = read(rva, size)
+        if raw is None or len(raw) != size:
+            return None
+        if relocs_in is not None:
+            # Only non-null pointer fields are HIGHLOW sites. Require the
+            # exact list, including repeated actions in distinct state slots.
+            expected = [rva + row + field for row in range(0, size, stride)
+                        for field in pointers if struct.unpack_from("<I", raw, row + field)[0]]
+            if relocs_in(rva, rva + size) != expected:
+                return None
+        return raw
+
+    header = records(funcinfo_rva, 1, FUNCINFO_SIZE, 8, 16, 24)
     if header is None:
         return None
     magic, states, unwind_map, tries, try_map, n_ip, p_ip = struct.unpack_from(
         "<IiIiIiI", header, 0)
-    if magic != FUNCINFO_MAGIC or states < 0 or tries < 0:
+    if (magic != FUNCINFO_MAGIC or states < 0 or tries < 0 or n_ip < 0
+            or bool(tries) != bool(try_map) or bool(n_ip) != bool(p_ip)):
         return None
     # The record itself states where its unwind map is; when that is the word
     # right after the record, the record's LENGTH is proven and the map is its
     # whole tail.
-    packed = unwind_map - image.image_base == funcinfo_rva + FUNCINFO_SIZE
+    packed = unwind_map - base == funcinfo_rva + FUNCINFO_SIZE
     simple = tries == 0 and n_ip == 0 and p_ip == 0
     out: set[int] = set()
     if states:
-        entries = image.read(unwind_map - image.image_base, 8 * states)
+        entries = records(unwind_map - base, states, UNWIND_ENTRY_SIZE, 4)
         if entries is None:
             return None
-        for index in range(states):
-            _to_state, action = struct.unpack_from("<iI", entries, index * 8)
+        for index, (to_state, action) in enumerate(struct.iter_unpack("<iI", entries)):
+            if not -1 <= to_state < index:
+                return None
             if action:
-                out.add(action - image.image_base)
-    for index in range(tries):
-        block = image.read(try_map - image.image_base + index * 20, 20)
-        if block is None:
+                out.add(action - base)
+    blocks = records(try_map - base, tries, 20, 16) if tries else b""
+    if blocks is None:
+        return None
+    for low, high, catch_high, catches, handler_array in struct.iter_unpack("<iiiiI", blocks):
+        if not 0 <= low <= high <= catch_high < states or catches <= 0:
             return None
-        _low, _high, _catch_high, catches, handler_array = struct.unpack_from(
-            "<iiiiI", block, 0)
-        table = image.read(handler_array - image.image_base, 16 * catches)
+        table = records(handler_array - base, catches, 16, 4, 12)
         if table is None:
             return None
-        for slot in range(catches):
-            _adjectives, _type, _disp, handler = struct.unpack_from(
-                "<IIiI", table, slot * 16)
-            out.add(handler - image.image_base)
+        for _adjectives, _type, _disp, handler in struct.iter_unpack("<IIiI", table):
+            out.add(handler - base)
     return out, states, packed, simple
+
+
+def prolog_groups(image, parents: dict[int, tuple], prolog: int, handler: int) -> list[Group]:
+    """Retail /O1 registrations with both runtime destinations known in this image."""
+    pe = image.pe
+    lo, hi = pe.text_span()
+    if not (lo <= prolog < hi and lo <= handler < hi and prolog != handler):
+        return []
+    data = next((s for s in pe.sections if s["name"] == ".rdata"), None)
+    if data is None:
+        return []
+    data_end = data["va"] + min(data["rsize"], data["vsize"])
+
+    def read_data(rva, size):
+        if data["va"] <= rva < rva + size <= data_end:
+            return pe.read(rva, size)
+        return None
+
+    def operand(rva, branch, target):
+        # mov eax, offset X followed by a direct call or tail jump. Only the
+        # absolute operand is a HIGHLOW site; the displacement is signed.
+        code = pe.read(rva, 10)
+        if not code or len(code) != 10 or code[0] != MOV_EAX_IMM32 or code[5] != branch:
+            return None
+        pointer, displacement = struct.unpack_from("<Ixi", code, 1)
+        if rva + 10 + displacement != target or image.relocs_in(rva, rva + 10) != [rva + 1]:
+            return None
+        return pointer - pe.image_base
+
+    out = []
+    for rva, (name, unit, size) in parents.items():
+        if size < 10 or not lo <= rva < rva + size <= hi:
+            continue
+        stub = operand(rva, CALL_REL32, prolog)
+        if stub is None or not rva + size <= stub <= hi - STUB_SIZE:
+            continue
+        info = operand(stub, JMP_REL32, handler)
+        if info is None:
+            continue
+        parsed = _funclets(read_data, pe.image_base, info, relocs_in=image.relocs_in)
+        if parsed is None:
+            continue
+        addresses, states, packed, simple = parsed
+        if not packed or not states or not addresses or not all(lo <= a < stub for a in addresses):
+            continue
+        out.append(Group(rva, name, unit, tuple(sorted(addresses)), stub,
+                         info, states, packed, simple))
+    return out
 
 
 def groups(exe: Path, names_map: dict[int, tuple], *, contiguous=True) -> list[Group]:
@@ -205,7 +271,7 @@ def groups(exe: Path, names_map: dict[int, tuple], *, contiguous=True) -> list[G
             if not (code and code[0] == MOV_EAX_IMM32 and code[5] == JMP_REL32):
                 continue
             funcinfo = struct.unpack_from("<I", code, 1)[0] - image.image_base
-            parsed = _funclets(image, funcinfo)
+            parsed = _funclets(image.read, image.image_base, funcinfo)
             if parsed is None:
                 continue
             addresses, states, packed, simple = parsed

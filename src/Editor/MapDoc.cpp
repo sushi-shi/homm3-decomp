@@ -30,6 +30,7 @@
 #include "terrainplacement.h"
 #include "lineplacement.h"
 #include "Editor/Clamp.h"
+#include "Editor/FormattedString.h"
 #include "Editor/GUIGameObject.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/MFCFileBuf.h"
@@ -61,7 +62,7 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
     filter += "|*";
     filter += filterText.Right(filterText.GetLength() - i - 1);
     filter += "|";
-    CString allFilter((LPCTSTR)AFX_IDS_ALLFILTER);
+    TFormattedString allFilter(AFX_IDS_ALLFILTER);
     filter += allFilter;
     filter += "|*.*||";
     CFileDialog dlg(bOpenFileDialog, defExt, NULL, flags, filter, NULL);

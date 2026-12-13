@@ -10,6 +10,40 @@ from homm3.core import clang
 from homm3.core.clang import _fstream, _functional
 
 
+class InputPathTests(unittest.TestCase):
+    def test_cl_driver_keeps_source_paths_and_preceding_flags(self):
+        import clang.cindex as cx
+        source = '#if PROBE != 7\n#error lost option\n#endif\nint marker;\n'
+        args = ['--driver-mode=cl', f'--target={clang.TARGET}', '/DPROBE=7']
+        index = cx.Index.create()
+        for path, extra in (('/Users/clang test/probe.cpp', []),
+                            ('/Users/clang test/probe.cpp', ['/TP']),
+                            ('/Users/clang test/probe.c', ['/TC']),
+                            ('probe.cpp', []), (r'C:\src dir\probe.cpp', [])):
+            with self.subTest(path=path, extra=extra):
+                tu = clang.parse_source(index, path, [*args, *extra],
+                                        unsaved_files=[(path, source)])
+                self.assertEqual([str(d) for d in tu.diagnostics
+                                  if d.severity >= cx.Diagnostic.Error], [])
+                self.assertEqual(tu.spelling, path)
+                self.assertIn('marker', [d.spelling for d in tu.cursor.get_children()])
+
+    @unittest.skipUnless(clang.clang_bin(), 'clang unavailable')
+    def test_ir_protects_the_filename_after_all_driver_flags(self):
+        from types import SimpleNamespace
+        from homm3.core.compiler_profile import arguments
+        with tempfile.TemporaryDirectory(prefix='clang test ') as td:
+            path = Path(td) / 'probe.c'
+            path.write_text('extern "C" int marker() { return PROBE; }\n')
+            profiles = SimpleNamespace(mirror=path.parent, for_source=lambda _: arguments(['/TP'], []))
+            with patch.object(subprocess, 'run', wraps=subprocess.run) as run:
+                ir = clang.emit_ir(path, ['/DPROBE=7'], profiles=profiles)
+            # The host temporary directory need not itself start with /Users.
+            self.assertEqual(run.call_args.args[0][-2:], ['--', str(path)])
+            self.assertIn('@marker()', ir or '')
+            self.assertIn('ret i32 7', ir)
+
+
 class PublishTests(unittest.TestCase):
     """Concurrent clang tools share the generated include trees."""
 

@@ -592,8 +592,8 @@ def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
             project[name] = path.relative_to(root).as_posix() if inside else None
         return project[name]
 
-    index = ci.Index.create()
-    unit = index.parse(str(source), args=list(arguments))
+    from homm3.core.clang import parse_source
+    unit = parse_source(ci.Index.create(), source, list(arguments))
     errors = [str(d) for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error]
     scanner = Scanner(ci, lambda name: relative(name) is not None, relative)
     limit = sys.getrecursionlimit()

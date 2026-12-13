@@ -13,7 +13,7 @@ import json
 import os
 import tempfile
 
-from homm3.core import msvc_names
+from homm3.core import clang, msvc_names
 from homm3.core.images import path as _image_path
 
 
@@ -207,8 +207,8 @@ def _declarations(path: Path, profiles, *, bodies=False, reached=None):
     import clang.cindex as cx
 
     path = path.resolve()
-    tu = cx.Index.create().parse(
-        str(path), args=[*profiles.for_source(path), '-ferror-limit=0'],
+    tu = clang.parse_source(
+        cx.Index.create(), path, [*profiles.for_source(path), '-ferror-limit=0'],
         options=0 if bodies else cx.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES)
     if reached is not None:
         # Every file this parse read, so its cache entry tracks exactly them.

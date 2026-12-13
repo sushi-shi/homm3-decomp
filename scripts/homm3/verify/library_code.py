@@ -61,6 +61,7 @@ class Contribution:
     symbol: str
     evidence: str = '-'
     kind: str = 'code'    # code | data | bss | common | thunk
+    ownership: str = '-'
 
 
 @dataclass
@@ -77,7 +78,7 @@ def read_inventory(path: Path | None = None) -> list[Contribution]:
     _banner, _header, rows = read_tsv(path or INVENTORY)
     out = [Contribution(int(r['rva'], 16), int(r['size'], 0), r['library'],
                         r['member'], int(r['section']), r['symbol'],
-                        r.get('evidence', '-'), r['kind']) for r in rows]
+                        r.get('evidence', '-'), r['kind'], r.get('ownership', '-')) for r in rows]
     for row in out:
         if row.kind not in KINDS:
             raise ValueError(f'{row.rva:#x}: unknown contribution kind {row.kind!r}')
@@ -440,9 +441,11 @@ def verify(pe, rows=None, *, names=None, library=None, zlib_rows=None,
             continue
         sec = p.sec
         v.align = sec.align
+        # MFC public functions carry a function-definition auxiliary record.
+        # Exclude static section definitions, preserving those external names.
         v.symbols = [(p.row.rva + sym.value, sym.name) for sym in sec.obj.symbols.values()
-                     if sym.section == sec.number and sym.storage_class in (2, 3)
-                     and not sym.aux_count]
+                     if sym.section == sec.number and (sym.storage_class == 2
+                         or (sym.storage_class == 3 and not sym.aux_count))]
         kind = 'code' if sec.code else 'bss' if sec.bss else 'data'
         if p.row.kind != kind and not (p.row.kind == 'alias' and kind == 'code'):
             v.verdict = 'mismatch'

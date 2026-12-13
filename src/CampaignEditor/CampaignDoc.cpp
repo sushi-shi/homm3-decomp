@@ -15,6 +15,7 @@
 
 #include "va.h"
 #include "gzinflatebuf.h"
+#include "Editor/FormattedString.h"
 #include "Editor/MFCFileBuf.h"
 #include "CampaignEditor/Campaign.h"
 // Behind Campaign.h, as in Campaign.cpp: the string writer names the bulk
@@ -175,7 +176,7 @@ bool promptTextFileName(LPCTSTR title, BOOL bOpenFileDialog, DWORD flags, CStrin
     filter += "|*";
     filter += filterText.Right(filterText.GetLength() - separator - 1);
     filter += "|";
-    CString allFilter((LPCTSTR)AFX_IDS_ALLFILTER);
+    TFormattedString allFilter(AFX_IDS_ALLFILTER);
     filter += allFilter;
     filter += "|*.*||";
     CFileDialog dlg(bOpenFileDialog, defaultExt, NULL, flags, filter, NULL);

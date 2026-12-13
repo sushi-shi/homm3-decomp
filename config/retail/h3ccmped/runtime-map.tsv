@@ -3,7 +3,7 @@
 # belong in the image's reviewed tables, never in these rows.
 # generator: homm3.census
 # exe: h3ccmped.exe sha256=93e98214c1d21d320281f3ef6b8db5bb2ab5a1056b84bf0cf34815d01f7533c1 size=1212416
-# date: 2026-11-03
+# date: 2026-12-13
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	name	library	member
 0xf1d0	??1locale@std@@QAE@XZ	LIBCPMT	ios.obj
@@ -2083,7 +2083,6 @@ rva	name	library	member
 0x7d49c	??1_AFX_CTL3D_THREAD@@UAE@XZ	NAFXCW	app3d.obj
 0x7d4d2	?AfxGetCtl3dState@@YGPAV_AFX_CTL3D_STATE@@XZ	NAFXCW	app3d.obj
 0x7d503	??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ	NAFXCW	afxstate.obj
-0x7d512	??1_AFXCTL_AMBIENT_CACHE@@UAE@XZ	NAFXCW	ctlquick.obj
 0x7d529	??1?$CProcessLocal@V_AFX_DB_STATE@@@@QAE@XZ	NAFXCW	dbcore.obj
 0x7d558	?AfxEnableWin40Compatibility@@YGXXZ	NAFXCW	auxdata.obj
 0x7d588	?AfxEnableWin31Compatibility@@YGXXZ	NAFXCW	auxdata.obj

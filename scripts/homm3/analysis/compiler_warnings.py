@@ -321,6 +321,7 @@ def main(argv=None) -> int:
         for unit, row in zip(units, rows):
             command = [a for a in row["arguments"] if a not in {"-Wno-everything", "/c"}]
             command[1:1] = ["/clang:" + option for option in CLANG_OPTIONS]
+            command.insert(-1, "--")
             jobs.append(dict(compiler="clang", unit=unit["unit"], source=unit["source"],
                              command=command, env=dict(os.environ), directory=str(root),
                              log_path=str(out / "logs" / (unit["unit"] + ".clang.log"))))

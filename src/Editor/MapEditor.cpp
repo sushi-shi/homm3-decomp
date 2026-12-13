@@ -385,13 +385,13 @@ BOOL TMapEditorApp::InitInstance()
         _m_bWatchdogStarted = true;
         return TRUE;
     } catch (const exception& e) {
-        CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));
+        TFormattedString title(IDS_FATAL_ERROR);
         AfxMessageBox(title + "\n\n" + e.what(), MB_ICONERROR);
     } catch (CException* e) {
         char message[256];
         if (!e->GetErrorMessage(message, sizeof(message)))
             throw;
-        CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));
+        TFormattedString title(IDS_FATAL_ERROR);
         AfxMessageBox(title + "\n\n" + message, MB_ICONERROR);
     }
     return FALSE;
@@ -458,13 +458,13 @@ int TMapEditorApp::Run()
         _m_animationTime = time;
         result = CWinApp::Run();
     } catch (const exception& e) {
-        CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));
+        TFormattedString title(IDS_FATAL_ERROR);
         m_pMainWnd->MessageBox(title + "\n\n" + e.what(), NULL, MB_ICONERROR);
     } catch (CException* e) {
         char message[256];
         if (!e->GetErrorMessage(message, sizeof(message)))
             throw;
-        CString title(MAKEINTRESOURCE(IDS_FATAL_ERROR));
+        TFormattedString title(IDS_FATAL_ERROR);
         m_pMainWnd->MessageBox(title + "\n\n" + message, NULL, MB_ICONERROR);
     }
     return result;
