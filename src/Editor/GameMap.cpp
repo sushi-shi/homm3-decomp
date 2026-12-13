@@ -1941,10 +1941,11 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
             if (_m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 throw TCreateObjFailureTooManyHeroesOnMap();
             int heroClass = 0;
-            THeroID heroID;
-            while ((heroID = _pickRandomHero(THeroClass(heroClass))) == eHeroNone) {
+            THeroID heroID = _pickRandomHero(THeroClass(heroClass));
+            while (heroID == eHeroNone) {
                 if (++heroClass >= kNumHeroClasses)
                     throw TCreateObjFailureTooManyHeroesOnMap();
+                heroID = _pickRandomHero(THeroClass(heroClass));
             }
             pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createPrison(objType, heroID).release());
         }

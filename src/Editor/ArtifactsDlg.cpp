@@ -244,8 +244,8 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
 // The row comes back as one item (_getItem): retail keeps that two-word
 // aggregate in the frame below the iterator, reads the slot from its second
 // word (-0x10) and never stores the first (-0x14); the artifact has its own
-// addressable home (-0x4) for find(). Loki's find_if loop with temporary end
-// iterators (as in _insertItem) is byte-identical.
+// addressable home (-0x4) for find(). The component search is Loki's find_if
+// loop with temporary end iterators, as in _insertItem.
 VA(0x0040510b, 0x113)
 void TArtifactsDlg::_removeItem(int index)
 {
@@ -261,10 +261,15 @@ void TArtifactsDlg::_removeItem(int index)
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
             const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
             TConstBitsetIterator<kNumArtifacts> current(components, 0);
-            TConstBitsetIterator<kNumArtifacts> end(components, kNumArtifacts);
-            for (; (current = std::find_if(current, end, std::bind2nd(std::not_equal_to<bool>(), false))) != end;
-                 ++current)
+            for (;;) {
+                current = std::find_if(
+                    current, TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts),
+                    std::bind2nd(std::not_equal_to<bool>(), false));
+                if (!(current != TConstBitsetIterator<kNumArtifacts>(components, kNumArtifacts)))
+                    break;
                 --_m_slotClassCounts[akArtifactTraits[current.position()].m_allowableSlotMask];
+                ++current;
+            }
         }
         _m_artifacts.setSlot(slot, eArtifactNone);
         _updateUnusedSlots();

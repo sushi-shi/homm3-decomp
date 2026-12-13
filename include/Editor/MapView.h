@@ -376,7 +376,11 @@ private:
     void _setTerrainType(TTerrainType terrainType) { _m_terrainType = terrainType; }
     void _setRiverType(TRiverType riverType) { _m_riverType = riverType; }
     void _setRoadType(TRoadType roadType) { _m_roadType = roadType; }
-    void _setObjectSlot(TObjectSlot slot) { _m_pToolkitWnd->showObjectPalette(_m_objectSlot = slot); }
+    void _setObjectSlot(TObjectSlot slot)
+    {
+        _m_objectSlot = slot;
+        _m_pToolkitWnd->showObjectPalette(slot);
+    }
 
     void _deleteAll();
     void _placeObjectImpl(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y);

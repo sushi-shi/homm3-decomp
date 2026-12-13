@@ -90,12 +90,15 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
     }
     for (unsigned int slot = 0; slot < kNumObjectSlots; slot++) {
         binder2nd<TObjectTypeInSlotPred> pred = bind2nd(TObjectTypeInSlotPred(), (TObjectSlot)slot);
-        for (vector<TObjectType>::const_iterator it = kObjectTypeTable.m_objectTypes.begin();
-             (it = find_if(it, kObjectTypeTable.m_objectTypes.end(), pred)) != kObjectTypeTable.m_objectTypes.end();
-             it++) {
+        vector<TObjectType>::const_iterator it = kObjectTypeTable.m_objectTypes.begin();
+        for (;;) {
+            it = find_if(it, kObjectTypeTable.m_objectTypes.end(), pred);
+            if (it == kObjectTypeTable.m_objectTypes.end())
+                break;
             if (g_installedGameContext == GAME_CONTEXT_COMPLETE || it->getType() != TOWN
                 || it->getExtra() < TOWN_CONFLUX)
                 _m_aSlotInfo[slot].m_objTypes.push_back(&*it);
+            it++;
         }
     }
 }
@@ -167,7 +170,8 @@ void TObjectPaletteWnd::_setupTools(int height)
     if (firstRow >= numRows)
         return;
     CRect toolRect;
-    unsigned int tool = _m_firstTool = firstRow * _s_kNumColumns;
+    _m_firstTool = firstRow * _s_kNumColumns;
+    unsigned int tool = _m_firstTool;
     toolRect.left = toolRect.top = 0;
     toolRect.bottom = s_kObjFrameSize.cy - scrollPos % s_kObjFrameSize.cy;
     unsigned int col;

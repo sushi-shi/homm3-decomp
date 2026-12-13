@@ -318,8 +318,10 @@ void TMapEditWnd::moveViewRect(const CPoint& pos)
                 newCursorTilePos.x = _m_pMap->getWidth();
             if (pos.y != _m_viewPos.y)
                 newCursorTilePos.y = _m_pMap->getHeight();
-            if (newCursorTilePos != _m_cursorTilePos)
-                _m_pController->onEditCursorTilePosChanged(this, _m_cursorTilePos = newCursorTilePos);
+            if (newCursorTilePos != _m_cursorTilePos) {
+                _m_cursorTilePos = newCursorTilePos;
+                _m_pController->onEditCursorTilePosChanged(this, _m_cursorTilePos);
+            }
         }
         if (_m_bBrushOn) {
             if (_m_mode == _eModeBrush)
@@ -1636,8 +1638,10 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
             _m_bMouseInside = true;
             unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
             CPoint cursorTilePos(point.x / tileSize + _m_viewPos.x, point.y / tileSize + _m_viewPos.y);
-            if (cursorTilePos != _m_cursorTilePos)
-                _m_pController->onEditCursorTilePosChanged(this, _m_cursorTilePos = cursorTilePos);
+            if (cursorTilePos != _m_cursorTilePos) {
+                _m_cursorTilePos = cursorTilePos;
+                _m_pController->onEditCursorTilePosChanged(this, _m_cursorTilePos);
+            }
         } else
             _m_bMouseInside = false;
     }
@@ -1939,8 +1943,10 @@ void TMapEditWnd::OnTimer(UINT nIDEvent)
         if (!_m_bMouseInside) {
             KillTimer(kMouseLeaveTimer);
             CPoint cursorTilePos(_m_pMap->getWidth(), _m_pMap->getHeight());
-            if (cursorTilePos != _m_cursorTilePos)
-                _m_pController->onEditCursorTilePosChanged(this, _m_cursorTilePos = cursorTilePos);
+            if (cursorTilePos != _m_cursorTilePos) {
+                _m_cursorTilePos = cursorTilePos;
+                _m_pController->onEditCursorTilePosChanged(this, _m_cursorTilePos);
+            }
         }
         break;
     }
