@@ -12,6 +12,7 @@
 
 #include "campaignmap.h"
 #include "va.h"
+#include "Editor/FormattedString.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignDoc.h"
@@ -34,7 +35,7 @@ bool promptMapFileName(LPCTSTR name, BOOL bOpenFileDialog, DWORD flags, CString&
     filter += "|*";
     filter += filterText.Right(filterText.GetLength() - separator - 1);
     filter += "|";
-    CString allFilter((LPCTSTR)AFX_IDS_ALLFILTER);
+    TFormattedString allFilter(AFX_IDS_ALLFILTER);
     filter += allFilter;
     filter += "|*.*||";
     CFileDialog dlg(bOpenFileDialog, defaultExt, NULL, flags, filter, NULL);
