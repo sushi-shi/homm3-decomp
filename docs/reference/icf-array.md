@@ -1898,3 +1898,31 @@ from slot 6263 in singleselectionwindow to slot 3239 in game. That opens
 pivot 4419 at splits 4120, 4123 and 4124. The three calls to 0x404dc0
 discussed above still account for every reference in game. These are
 unresolved branches of the weaker model. No executable was linked.
+
+### Connection lookups and map geometry
+
+The two consecutive SoD searches at 0x5f93f0 and 0x5f9480 call different
+vector subscripts. The const overload adds one discarded game COMDAT.
+The generator reads and writes the connection flag directly at 0x615b95
+and 0x615bfc, eliminating the two unevidenced accessors. The three
+position operators now sit with `TRmgMapPosition`. VC6 interleaves the
+header and source streams with four terrain initializers before
+`tryAddObject` and six after it. The generator and abstract map
+destructors also retain their retail order.
+
+The saved array now has 7,441 game and 1,400 library entries. With the
+same twelve provisional moves, all 5,508 mapped addresses remain in
+order before sorting. The midpoint changes from `AdjustSaturation` to
+`AdjustHue`. The minimum number of stock winner changes goes from 120
+to 111. These counts describe different partitions.
+
+The Chinese build supplies 4,119 anchors in 140 objects. Keeping their
+order, grouping related moves and using `--reference-bounds templates`
+leaves 192 variable parents in 191 decisions. With `--rank-bounds 128
+--case-budget 100`, pivot 4420 fails at 0x422f50. Pivot 4419 leaves
+splits 4123 and 4124 open. The other four splits fail. A separate
+`--max-changes 3 --case-budget 2200` replay rules out all 13 and 2,112
+assignments in those two open splits respectively. Any solution under
+these assumptions needs at least four more decisions changed from the
+starting array. Relaxing order and grouping also leaves 4125 and 4126
+open. These exclusions apply only to the recorded copies and positions.

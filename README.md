@@ -62,11 +62,11 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) (`/Od /ZI`, July 2000)**
 
-- Current function matches (CUR) — 10,719 / 12,837 tracked definitions, including unpaired functions and version differences in the total.
-- Exact in both SoD and Complete (CUR) — 3,235 functions, including 364 identified by position alone in SoD.
+- Current function matches (CUR) — 10,751 / 12,844 tracked definitions, including unpaired functions and version differences in the total.
+- Exact in both SoD and Complete (CUR) — 3,249 functions, including 364 identified by position alone in SoD.
 - Whole executable — byte identity has yet to be verified.
 
-The [shared-source comparison](docs/reference/od-structure.md) sets aside 10 reviewed version differences. Of the remaining functions, 614 are unpaired and 1,965 are identified by position alone. Among the 12,213 paired functions, 10,723 reached an exact match (mean MAX 96.55%).
+The [shared-source comparison](docs/reference/od-structure.md) sets aside 10 reviewed version differences. Of the remaining functions, 605 are unpaired and 1,960 are identified by position alone. Among the 12,229 paired functions, 10,755 reached an exact match (mean MAX 96.60%).
 
 <!-- od-match-score:end -->
 
@@ -179,6 +179,10 @@ decomp-complete-4.0 ----> decomp-loki-1.0
 - [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`. The [reconstruction](docs/reference/od-structure.md) targets every function and the full incrementally linked executable.
 - [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
 - [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
+
+The two Windows branches share fixes where the original behavior agrees. The
+SoD branch keeps older behavior and Chinese localization. The SoD scores
+above measure the source on the branch you are reading.
 
 ## Pinned executables
 

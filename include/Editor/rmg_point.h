@@ -68,8 +68,6 @@ struct TRmgPoint {
     {
         return m_y < other.m_y || (m_y == other.m_y && m_x < other.m_x);
     }
-    int getX() const { return m_x; }
-    int getY() const { return m_y; }
 };
 
 // Retail Mac copies the offset before adding it (connectJunctionEntrance
@@ -103,6 +101,13 @@ VA(0x005FDCD0, 0x1D) // caller 0x5fdc2f; thiscall, ret 8
 inline TRmgVector TRmgVector::operator*(int scale) const
 {
     return TRmgVector(m_x * scale, m_y * scale);
+}
+
+// SoD 3.1 uses this scalar-first overload at 0x60c700 for all four
+// intersections in clipRmgBoundaryPoint. It takes the vector by value.
+inline TRmgVector operator*(int scale, TRmgVector offset)
+{
+    return TRmgVector(offset.m_x * scale, offset.m_y * scale);
 }
 
 VA(0x005FDCF0, 0x25) // callers 0x5fdc36/0x5fdc50; signed division, ret 8

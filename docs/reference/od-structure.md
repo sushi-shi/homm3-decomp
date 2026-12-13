@@ -30,6 +30,12 @@ The SoD total includes unpaired definitions and known version differences.
 Function scores mask relocations and compare identified call targets.
 The executable still needs a byte-for-byte comparison.
 
+Keep shared changes in their own commits so either branch can take them.
+Keep verified differences in behavior, localization and build inputs on the
+branch for that release. A lower score by itself is insufficient evidence
+of a version difference. The [reviewed exceptions](../../config/od_exceptions.tsv)
+remain in the SoD total even when the SoD implementation matches.
+
 ## Predicting the incremental game code layout
 
 `homm3 odbuild layout` reads the saved `build/od-build/obj` objects
@@ -122,6 +128,33 @@ in `remote.h` at lines 441–489. Defining them in the class reproduces
 the entire sequence, including the three destructors, as predicted by
 [VC6 emission order](../vc6/emission-order.md#the-compilers-own-members-in-a-run-2026-12-07).
 
+## Shared forms in preferences, sound and map generation
+
+The Chinese build calls two file-local helpers directly. At 0x5bac60 the
+registry reader queries a DWORD and writes the default if the query fails.
+At 0x692360 the sound driver setup retries with waveOut. Complete expands
+both helpers. Their names are inferred. Comparing call targets caught a
+difference invisible in the registry reader's 1,681 masked bytes. The
+missing-volume path calls `WritePrefs` at 0x5bb210. The outer `ReadPrefs`
+calls `WritePrefsToRegistry` at 0x5bacd0 directly. Complete expands the
+wrapper on the first path.
+
+In the generator, SoD distinguishes the two template-zone lookups at
+0x609d60 and 0x602fc0. The fixed center is const and the zone being
+moved is mutable. The road painter at 0x61cb40 reuses one tile pointer
+for both walks. The prison factory passes the ID last and by value.
+These forms match both builds. `tryPlaceAdditionalTown` is still open.
+Calling the same ID getter there matches SoD but changes Complete's
+expansion of `clear()`. This is a compiler discrepancy with no evidence
+yet of a change in game behavior.
+
+With these shared forms, 145 objects predict 10,438 jumps and 12,820
+bodies. The first body lands 288 bytes early. Of 12,216 paired bodies,
+12,185 jump counts, 11,357 spans, 11,170 successors and 27 accumulated
+addresses agree. The predicted end of the game code is 0x72e4e0, still
+16,448 bytes short of 0x732520. These figures come from the saved objects
+on the shared commit, before any SoD-only changes.
+
 ## Shared forms in text entry and the lobby
 
 Dreamcast declares eleven `OnKeyPress` methods, four `IgnoreKey` methods
@@ -149,9 +182,9 @@ the old `ignore` label. Both builds match.
 frame puts `cTemp`, `cCore` and `cCoreSave` at offsets −0x264, −0x4bc
 and −0x714. Dreamcast gives their names and separates the line count
 at line 306 from the comparison at 307. Complete and Dreamcast compare
-the count directly. Chinese SoD subtracts two first. Adding just that
-subtraction to a scratch copy reproduces all 1,223 relocation-masked
-bytes at 0x6c99c0. The shared source retains Complete's comparison.
+the count directly. Chinese SoD subtracts two at 0x6c9d97 immediately
+after calling `LineLength`. That subtraction reproduces all 1,223
+relocation-masked bytes at 0x6c99c0 and belongs only on the SoD branch.
 
 Dreamcast's `TSingleSelectionWindow::EOtherWidgetIDs` puts
 `PLAYER_NAME_EDIT_1` through `_8` at 291–298. Complete's constructor,

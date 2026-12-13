@@ -2100,7 +2100,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009f2f5	0x4cf	func	?readRmgTemplateZones@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHHH@Z	rmg	external	masked body (1231 bytes, 25 relocations) unique at a census start
 0x0009f7c4	0x196	func	?readRmgTemplateConnections@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHH@Z	rmg	internal	masked body (406 bytes, 11 relocations) unique at a census start
 0x0009f95a	0x1da7	func	?initializeObjectGenerators@type_random_map_generator@@QAEXXZ	rmg	external	masked body (7591 bytes, 324 relocations) unique at a census start
-0x000a1967	0x86	func	?countPlacedZoneConnections@type_random_map_generator@@QBEHPAUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 1 relocations) unique at a census start
+0x000a1967	0x86	func	?countPlacedZoneConnections@type_random_map_generator@@QAEHPBUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 1 relocations) unique at a census start
 0x000a19ed	0xeb	func	?getInitialZoneBounds@type_random_map_generator@@QBEXAAH000@Z	rmg	external	masked body (235 bytes, 0 relocations) unique at a census start
 0x000a1ad8	0x463	func	?filterZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@H@Z	rmg	external	masked body (1123 bytes, 5 relocations) unique at a census start
 0x000a1f3b	0x1ca	func	?positionZone@type_random_map_generator@@QAEXPAUTRmgZone@@H@Z	rmg	external	masked body (458 bytes, 11 relocations) unique at a census start
@@ -3789,8 +3789,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018db60	0x18	data	?g_rmgGuardScaleHigh@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x41
 0x0018db78	0x90	data	?g_rmgTerrainTownChoices@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAY03HA	rmg	external	referenced by ?chooseCreatureTownType@TRmgZone@@QAEX_N@Z at +0x15
 0x0018dc08	0x20	data	?g_rmgCreatureValueByLevel@@3PAHA	rmg	external	referenced by ??0type_black_box_creature_def@@QAE@H@Z at +0x37
-0x0018dc28	0x100	data	?g_rmgDirectionCosines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@0AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x57
-0x0018dd28	0x100	data	?g_rmgDirectionSines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@0AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x46
+0x0018dc28	0x100	data	?g_rmgDirectionCosines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPBUTRmgZone@@PAU2@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x57
+0x0018dd28	0x100	data	?g_rmgDirectionSines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPBUTRmgZone@@PAU2@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x46
 0x0018de28	0xc	data	_g_rmgWaterNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0xf8
 0x0018de34	0x20	data	_g_rmgPlayerNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x17f
 0x0018de54	0x24	data	_g_rmgTownNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x1e1

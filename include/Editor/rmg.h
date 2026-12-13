@@ -422,12 +422,30 @@ struct TRmgMapPosition : TRmgPoint {
     // createMonolithConnection's four entrances (rmg.cpp has the evidence
     // and the measured alternatives). Role-derived name.
     const TRmgPoint& getPoint() const { return *this; }
-    TRmgMapPosition& operator+=(const TRmgVector& offset);
-    TRmgMapPosition& operator-=(const TRmgPoint& offset);
+    TRmgMapPosition& operator-=(const TRmgPoint& offset)
+    {
+        m_x -= offset.m_x;
+        m_y -= offset.m_y;
+        return *this;
+    }
 };
 
-// Native callers copy both operands before constructing the translated value.
-TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset);
+// Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
+// and coast (0x24ced0) callers copy both operands. SoD 3.1's free
+// operator (0x5fdc00) calls the three-coordinate constructor.
+inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset)
+{
+    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
+}
+
+// SoD 3.1 at 0x61dc30 takes the position by reference followed by
+// both components of the step, like the planar overload at 0x60b4f0.
+inline TRmgMapPosition& operator+=(TRmgMapPosition& position, TRmgVector offset)
+{
+    position.m_x += offset.m_x;
+    position.m_y += offset.m_y;
+    return position;
+}
 
 // Retained fastcall helper at 0x545e00, also expanded by zone connections.
 int getRmgGuardValue(int value, int strength);
@@ -625,6 +643,8 @@ struct TRmgMapItem {
     void setRoadType(int type) { m_tile.m_roadType = type; }
     void setTerrainFrame(int frame) { m_tile.m_terrainFrame = frame; }
     void setRiverJoinTarget(bool target) { m_tileData.m_riverJoinTarget = target; }
+    // SoD 3.1 at 0x61dc70 marks one of the four cardinal directions.
+    void blockDirection(int direction) { m_tileData.m_blockedDirections |= 1 << direction; }
     void setRiverOutletTarget(bool target) { m_tileData.m_riverOutletTarget = target; }
 
     // Connection-mark reads of the path opener (openConnectionPath has the
@@ -645,13 +665,42 @@ struct TRmgMapItem {
     ~TRmgMapItem();
     void clear();
     void write(TAbstractFile* outfile);
-    // Retained cell writer 0x546940; four scalar inputs, terrain fields only.
-    void setTerrain(int terrain, int frame,
-        unsigned char flipX, unsigned char flipY);
-    void setRoad(int roadType, int frame,
-        unsigned char flipX, unsigned char flipY);
+    // The editor emits each writer immediately after the adapter's
+    // setTile (0x49acf6, 0x49ae79, 0x49b170). The game expands those
+    // calls. Its retained setTerrain precedes getMapItem at 0x546990.
+    // Mac preserves the road stores at 0x22ed20..0x22ed44 and the river
+    // stores at 0x22ef78..0x22efa4 before the separate join-target update.
+    // SoD 3.1 has setRiver and setRoad together at 0x600410/0x600510,
+    // with setTerrain at 0x601000 in the same run of map-item helpers.
+    VA_AT(h3maped, 0x0049b170, 0x4c)
     void setRiver(int riverType, int frame,
-        unsigned char flipX, unsigned char flipY);
+        unsigned char flipX, unsigned char flipY)
+    {
+        m_tile.m_riverType = riverType;
+        m_tile.m_riverFrame = frame;
+        m_tileData.m_riverFlipX = flipX;
+        m_tileData.m_riverFlipY = flipY;
+    }
+
+    VA_AT(h3maped, 0x0049ae79, 0x4c)
+    void setRoad(int roadType, int frame,
+        unsigned char flipX, unsigned char flipY)
+    {
+        m_tile.m_roadType = roadType;
+        m_tileData.m_roadFrame = frame;
+        m_tileData.m_roadFlipX = flipX;
+        m_tileData.m_roadFlipY = flipY;
+    }
+
+    VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
+    void setTerrain(int terrain, int frame,
+        unsigned char flipX, unsigned char flipY)
+    {
+        m_tile.m_landType = terrain;
+        m_tile.m_terrainFrame = frame;
+        m_tileData.m_terrainFlipX = flipX;
+        m_tileData.m_terrainFlipY = flipY;
+    }
 
     // CreateRiver's predicate reads shift the high tile bits and test a
     // byte result. These queries recover that boundary; direct field tests
@@ -758,9 +807,9 @@ struct TRmgMapItem {
     {
         return m_tileData.m_connectionVisited;
     }
-    void setConnectionVisited()
+    void setConnectionVisited(bool visited)
     {
-        m_tileData.m_connectionVisited = 1;
+        m_tileData.m_connectionVisited = visited;
     }
     int getLandType() const
     {
@@ -800,45 +849,6 @@ struct TRmgMapItem {
     }
 
 };
-
-// The editor emits each writer immediately after the adapter's
-// setTile (0x49acf6, 0x49ae79, 0x49b170). The game expands those
-// calls. Its retained setTerrain precedes getMapItem at 0x546990.
-// Mac preserves the road stores at 0x22ed20..0x22ed44 and the river
-// stores at 0x22ef78..0x22efa4 before the separate join-target update.
-// SoD 3.1 has setRiver and setRoad together at 0x600410/0x600510,
-// with setTerrain at 0x601000 in the same run of map-item helpers.
-// Defining these in the class instead of beside the other cell writers
-// swaps the two zone reloads at writeMapHeader +0x484 in the game.
-VA_AT(h3maped, 0x0049b170, 0x4c)
-inline void TRmgMapItem::setRiver(int riverType, int frame,
-    unsigned char flipX, unsigned char flipY)
-{
-    m_tile.m_riverType = riverType;
-    m_tile.m_riverFrame = frame;
-    m_tileData.m_riverFlipX = flipX;
-    m_tileData.m_riverFlipY = flipY;
-}
-
-VA_AT(h3maped, 0x0049ae79, 0x4c)
-inline void TRmgMapItem::setRoad(int roadType, int frame,
-    unsigned char flipX, unsigned char flipY)
-{
-    m_tile.m_roadType = roadType;
-    m_tileData.m_roadFrame = frame;
-    m_tileData.m_roadFlipX = flipX;
-    m_tileData.m_roadFlipY = flipY;
-}
-
-VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
-inline void TRmgMapItem::setTerrain(int terrain, int frame,
-    unsigned char flipX, unsigned char flipY)
-{
-    m_tile.m_landType = terrain;
-    m_tile.m_terrainFrame = frame;
-    m_tileData.m_terrainFlipX = flipX;
-    m_tileData.m_terrainFlipY = flipY;
-}
 
 // Each path mark is stored as the given byte; setting one clears the other.
 // Mac commit 0x24abfc..0x24ac24 stores the obstacle fill before clearing the
@@ -1369,8 +1379,8 @@ public:
     int m_experience;                       // +0x28, prison definition experience
 
     type_hero(TRmgObjectPropertiesRef* properties,
-        type_random_map_generator* generator, const int& objectId, int heroIndex,
-        int experience);
+        type_random_map_generator* generator, int heroIndex, int experience,
+        int objectId);
 
     virtual void releaseReservation();
     virtual void write(TAbstractFile* outfile, int version);
@@ -1473,8 +1483,6 @@ struct TRmgZoneConnection {
     bool m_unguarded;                        // +0x08
     unsigned char m_placeBorderObjects;      // +0x09
     bool m_connected;                        // +0x0a
-    bool isConnected() const;
-    void setConnected();
     // +0x0b aligns four int limits.
     // Retail connection reader 0x5382c9..0x538304 parses spreadsheet
     // columns 81..84 into +0x0c/+0x10/+0x14/+0x18. At 0x538307..0x53832b
@@ -1548,6 +1556,7 @@ struct TRmgTemplateZone {
 #if defined(HOMM3_RMG_HOTFIX)
     bool isUsable() const;
 #endif
+    const TRmgZoneConnection* findConnection(int destinationZone) const;
     TRmgZoneConnection* findConnection(int destinationZone);
 };
 SIZE(TRmgTemplateZone, 0xd4);
@@ -1679,7 +1688,13 @@ struct TRmgZone {
     }
     // The distance relaxations and joinExtraZones read the template slot
     // through this; Mac expands it at every site. Role-derived name.
-    TRmgTemplateZone* getTemplateZone() const
+    // SoD 3.1 uses 0x609d60 for the fixed center in appendZonePositions
+    // and 0x602fc0 for the zone being moved.
+    const TRmgTemplateZone* getTemplateZone() const
+    {
+        return m_templateZone;
+    }
+    TRmgTemplateZone* getTemplateZone()
     {
         return m_templateZone;
     }
@@ -1714,6 +1729,9 @@ struct TRmgZone {
     {
         return m_alignment;
     }
+    // initializeZones calls these at 0x60acb9 and 0x60aea3 in SoD 3.1.
+    void setAlignment(int alignment) { m_alignment = alignment; }
+    void setScaledSize(int size) { m_scaledSize = size; }
     // SoD 3.1 emits the by-value setter at 0x60a6d0 after
     // filterZonePositions, the first user of this overload.
     void setLevelPosition(TRmgMapPosition position);
@@ -1971,6 +1989,8 @@ public:
         return m_primaryTownZoneCountsByAlignment[alignment];
     }
     int getNextKeyTentColor() const { return m_nextKeyTentColor; }
+    // SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
+    int getNextObjectId() { return m_nextObjectId++; }
     int getNextSeerHutPrototypeIndex() const { return m_nextSeerHutPrototypeIndex; }
     bool isQuestArtifactPoolLow() const { return m_questArtifactPoolLow; }
     void releaseHero(int hero) { m_disabledHeroes[hero] = 0; }
@@ -1994,7 +2014,7 @@ public:
         int player, unsigned char hasFort);
     void initializeZones(TRmgTemplate* mapTemplate);
     void positionZone(TRmgZone* zone, int mapSize);
-    void appendZonePositions(TRmgZone* center, TRmgZone* zone,
+    void appendZonePositions(const TRmgZone* center, TRmgZone* zone,
         std::vector<TRmgMapPosition>& candidates);
     void getInitialZoneBounds(int& minimumY, int& minimumX,
         int& maximumY, int& maximumX) const;
@@ -2055,7 +2075,7 @@ public:
     void propagateZoneDistances(TRmgZone* zone);
     void fillZoneArea(TRmgZone* zone, TRmgHalfEdge* first);
     void joinExtraZones(int originalZones, TRmgVoronoi* diagram);
-    int countPlacedZoneConnections(TRmgZone* zone) const;
+    int countPlacedZoneConnections(const TRmgZone* zone);
     void filterZonePositions(
         TRmgZone* zone, std::vector<TRmgMapPosition>& candidates, int mapSize);
     void drawIrregularZoneBoundary(

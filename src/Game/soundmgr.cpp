@@ -39,7 +39,7 @@ DATA(0x0069fe90) int currentLoop;
 // StartMP3 publishes the requested loop count.
 DATA(0x0069fe9c) int waitingLoop;
 // The 50 saved MP3 positions ResumeStream looks a stream up in, and the
-// PCM format OpenSound hands the Miles digital driver. Names fit retail's
+// PCM format openSound hands the Miles digital driver. Names fit retail's
 // .bss order; no native spelling.
 DATA(0x0069fec0) MP3ResumePosition g_savedMp3ResumePositions[50];
 DATA(0x0069fe80) PCMWAVEFORMAT g_driverFormat;
@@ -143,32 +143,73 @@ soundManager::soundManager()
     InitializeCriticalSection(&section_MP3_name_change);
 }
 
-// Mac open retains this boundary; its native channel/group setup differs
-// from the Windows Miles handle allocation below.
-MAC_ADDRESS(0x2186d8, 0x11c)
-void soundManager::AllocateSampleHandles()
+// SoD 3.1 calls this file-local helper at 0x692360 from Open. Complete
+// expands it, including both attempts to switch to waveOut.
+static HDIGDRIVER openSound()
 {
-    if (!gbNoSound && ds) {
-        int count;
-        for (count = 0; count < 12; ++count) {
-            m_sampleHandles[count] = AIL_allocate_sample_handle(ds);
-            if (!m_sampleHandles[count])
-                break;
+    HDIGDRIVER driver;
+    int openResult;
+    char description[128];
+
+    AIL_set_preference(DIG_USE_WAVEOUT, 0);
+    AIL_set_preference(DIG_USE_MSS_MIXER, 1);
+    AIL_set_preference(DIG_DS_FRAGMENT_SIZE, 100);
+
+    while (g_soundSampleRate >= 11025) {
+        g_driverFormat.wf.wFormatTag = 1;
+        g_driverFormat.wf.nChannels =
+            static_cast<unsigned short>(g_soundOutputChannels);
+        g_driverFormat.wf.nSamplesPerSec = g_soundSampleRate;
+        g_driverFormat.wf.nAvgBytesPerSec =
+            g_soundSampleRate * (g_soundBitsPerSample / 8) * g_soundOutputChannels;
+        g_driverFormat.wf.nBlockAlign = static_cast<unsigned short>(
+            (g_soundBitsPerSample / 8) * g_soundOutputChannels);
+        g_driverFormat.wBitsPerSample =
+            static_cast<unsigned short>(g_soundBitsPerSample);
+
+        // Dead in retail (never read; SoD 3.1 /Od 0x69240c, unconfirmed in Complete):
+        // Miles still obtains its window before the driver is opened.
+        HWND window = AIL_HWND();
+        openResult = AIL_waveOutOpen(&driver, NULL, -1, &g_driverFormat.wf);
+        if (!openResult) {
+            strcpy(description, DATA_COMPGEN(
+                0x00684b28, soundDevicePrefix, "Device: "));
+            AIL_digital_configuration(
+                driver, NULL, NULL, description + strlen(description));
+            if (!AIL_get_preference(DIG_USE_WAVEOUT)
+                && strstr(description, DATA_COMPGEN(
+                    0x00684b1c, emulatedDeviceMarker, "Emulated"))) {
+                AIL_waveOutClose(driver);
+                // Both PC builds set this here and again on the fallback path.
+                AIL_set_preference(DIG_USE_WAVEOUT, 1);
+                goto waveFallback;
+            }
+            return driver;
         }
-        m_sampleNum = count;
-        SCS[SOUND_CHANNEL_COUNT - 1].m_end = count;
+        if (!AIL_get_preference(DIG_USE_WAVEOUT)) {
+        waveFallback:
+            AIL_set_preference(DIG_USE_WAVEOUT, 1);
+        } else {
+            g_soundSampleRate /= 2;
+            // Retail bug: tests for 8-bit output and stores 8 again.
+            // A failing 8-bit device retries forever.
+            if (g_soundSampleRate < 11025
+                && g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
+                g_soundSampleRate = 22050;
+                g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_8;
+            }
+        }
     }
+    // Dead in retail (never read; SoD 3.1 /Od 0x6924fb, unconfirmed in Complete):
+    // The failed driver is cleared before the literal null return.
+    driver = NULL;
+    return NULL;
 }
 
 // E:\gamedcs\soundmgr.cpp:322
 // The DC body is much smaller because it uses ds_engine; Complete performs
 // the PC waveOut preference fallback, Smacker/Bink binding and twelve-handle
 // allocation here.
-
-// The retry returns to the common sample-rate test instead of exiting
-// directly: one rate-guarded while loop with the uninitialized driver-result
-// join. The failure arm downgrades quality only when the preference is set;
-// its zero result falls into the common wave fallback.
 VA(0x005997d0, 0x2BF)
 DC_ADDRESS(0x14b240, 0x30)
 MAC_ADDRESS(0x218578, 0x160)  // vtable slot + Device: string
@@ -181,79 +222,16 @@ int soundManager::Open(int newPriority)
 
     if (!gbNoSound) {
         AIL_startup();
-        if (!gbDontTryDigital && !ds) {
-            AIL_set_preference(DIG_USE_WAVEOUT, 0);
-            AIL_set_preference(DIG_USE_MSS_MIXER, 1);
-            AIL_set_preference(DIG_DS_FRAGMENT_SIZE, 100);
-
-            HDIGDRIVER driver;
-            HDIGDRIVER result;
-            while (g_soundSampleRate >= 11025) {
-                g_driverFormat.wf.wFormatTag = 1;
-                g_driverFormat.wf.nChannels =
-                    static_cast<unsigned short>(g_soundOutputChannels);
-                g_driverFormat.wf.nSamplesPerSec = g_soundSampleRate;
-                g_driverFormat.wf.nAvgBytesPerSec =
-                    (g_soundBitsPerSample / 8) * g_soundOutputChannels
-                    * g_soundSampleRate;
-                g_driverFormat.wf.nBlockAlign = static_cast<unsigned short>(
-                    (g_soundBitsPerSample / 8) * g_soundOutputChannels);
-                g_driverFormat.wBitsPerSample =
-                    static_cast<unsigned short>(g_soundBitsPerSample);
-
-                AIL_HWND();
-                int openResult = AIL_waveOutOpen(
-                    &driver, NULL, -1, &g_driverFormat.wf);
-                if (!openResult) {
-                    char description[128];
-                    strcpy(description, DATA_COMPGEN(
-                        0x00684b28, soundDevicePrefix, "Device: "));
-                    AIL_digital_configuration(
-                        driver, NULL, NULL, description + strlen(description));
-                    if (AIL_get_preference(DIG_USE_WAVEOUT)) {
-                        result = driver;
-                        goto driverReady;
-                    }
-                    if (!strstr(description, DATA_COMPGEN(
-                            0x00684b1c, emulatedDeviceMarker,
-                            "Emulated"))) {
-                        result = driver;
-                        goto driverReady;
-                    }
-                    AIL_waveOutClose(driver);
-                    AIL_set_preference(DIG_USE_WAVEOUT, 1);
-                } else {
-                    if (!AIL_get_preference(DIG_USE_WAVEOUT))
-                        goto waveFallback;
-                    g_soundSampleRate /= 2;
-                    if (g_soundSampleRate >= 11025)
-                        continue;
-                    // Retail bug: the downgrade tests for 8-bit output and
-                    // stores 8 again, so 16-bit output is never retried at 8
-                    // bits and a failing 8-bit device retries forever.
-                    if (g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
-                        g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_8;
-                        g_soundSampleRate = 22050;
-                        continue;
-                    }
-                    continue;
-                }
-            waveFallback:
-                AIL_set_preference(DIG_USE_WAVEOUT, 1);
-            }
-            result = NULL;
-        driverReady:
-            ds = result;
-        }
+        if (!gbDontTryDigital && !ds)
+            ds = openSound();
 
         if (!ds) {
             gConfig.soundOn = 0;
         } else {
-            if (gpSoundManager->ds->lppdsb) {
-                LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
-                    gpSoundManager->ds->lppdsb);
+            LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
+                gpSoundManager->ds->lppdsb);
+            if (buffer)
                 buffer->SetVolume(0);
-            }
             SmackSoundUseMSS(gpSoundManager->ds);
             BinkSoundUseMiles(gpSoundManager->ds);
         }
@@ -269,6 +247,26 @@ int soundManager::Open(int newPriority)
     strcpy(cMgrName, DATA_COMPGEN(
         0x00684b0c, soundManagerName, "soundManager"));
     return 0;
+}
+
+// Mac open retains this boundary; its native channel/group setup differs
+// from the Windows Miles handle allocation below.
+MAC_ADDRESS(0x2186d8, 0x11c)
+void soundManager::AllocateSampleHandles()
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+
+    int count;
+    for (count = 0; count < 12; ++count) {
+        m_sampleHandles[count] = AIL_allocate_sample_handle(ds);
+        if (!m_sampleHandles[count])
+            break;
+    }
+    m_sampleNum = count;
+    SCS[SOUND_CHANNEL_COUNT - 1].m_end = count;
 }
 
 VA(0x00599a90, 0xF1)

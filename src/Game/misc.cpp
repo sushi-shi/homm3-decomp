@@ -386,6 +386,21 @@ void ReadPrefs()
     WritePrefsToRegistry();
 }
 
+// SoD 3.1 at 0x5bac60 has one direct call from ReadPrefsFromRegistry.
+// Complete expands the query and the write of the missing default.
+static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
+{
+    DWORD value;
+    DWORD size = sizeof(value);
+    if (RegQueryValueExA(key, name, NULL, NULL,
+            static_cast<BYTE*>(static_cast<void*>(&value)), &size) != ERROR_SUCCESS) {
+        value = defaultValue;
+        RegSetValueExA(key, name, 0, REG_DWORD,
+            static_cast<const BYTE*>(static_cast<const void*>(&value)), sizeof(value));
+    }
+    return value;
+}
+
 // E:\gamedcs\misc.cpp:525
 // Retail's query order is deliberately kept distinct from the writer's
 // order. One shared cbData is reused without being reset after every
@@ -401,27 +416,15 @@ DC_ADDRESS(0x0fdbc0, 0x10)
 DC_LOC(403, 120)
 static void ReadPrefsFromRegistry()
 {
-    DWORD cbData;
-    HKEY key;
+    LONG result;
     DWORD type;
-    DWORD showIntro;
-    DWORD showIntroSize;
+    HKEY key;
+    DWORD cbData;
     char appPath[260];
 
-    if (RegCreateKeyA(HKEY_LOCAL_MACHINE, g_prefRegKey, &key)
-            == ERROR_SUCCESS) {
-        const char* showIntroName = g_prefShowIntro;
-        HKEY showIntroKey = key;
-        showIntroSize = 4;
-        if (RegQueryValueExA(showIntroKey, showIntroName, NULL, NULL,
-                static_cast<BYTE*>(static_cast<void*>(&showIntro)),
-                &showIntroSize) != ERROR_SUCCESS) {
-            showIntro = 1;
-            RegSetValueExA(showIntroKey, showIntroName, 0, REG_DWORD,
-                static_cast<const BYTE*>(static_cast<const void*>(
-                    &showIntro)), 4);
-        }
-        giShowIntro = showIntro;
+    result = RegCreateKeyA(HKEY_LOCAL_MACHINE, g_prefRegKey, &key);
+    if (result == ERROR_SUCCESS) {
+        giShowIntro = readRegistryDword(key, g_prefShowIntro, 1);
 
         cbData = 4;
         if (RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
@@ -431,7 +434,7 @@ static void ReadPrefsFromRegistry()
             memset(&gConfig, 0, sizeof(gConfig));
             SetGameDefaults();
             RegCloseKey(key);
-            WritePrefsToRegistry();
+            WritePrefs();
             return;
         }
 
@@ -558,7 +561,7 @@ static void ReadPrefsFromRegistry()
                 static_cast<BYTE*>(static_cast<void*>(gcRegAppPath)),
                 &cbData)
                 != ERROR_SUCCESS ||
-                strcmpi(gcRegAppPath, appPath) != 0) {
+                stricmp(gcRegAppPath, appPath) != 0) {
             strcpy(gcRegAppPath, appPath);
             RegSetValueExA(key, g_prefAppPath, 0, REG_SZ,
                 static_cast<const BYTE*>(static_cast<const void*>(
@@ -593,9 +596,10 @@ MAC_ADDRESS(0x1312c8, 0xb4)
 DC_LOC(538, 58)
 void WritePrefsToRegistry()
 {
+    LONG result;
     HKEY key = NULL;
-    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, KEY_ALL_ACCESS,
-            &key) == ERROR_SUCCESS) {
+    result = RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, KEY_ALL_ACCESS, &key);
+    if (result == ERROR_SUCCESS) {
         RegSetValueExA(key, g_prefMusicVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.musicOn)), 4);
