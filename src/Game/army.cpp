@@ -593,7 +593,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
     if (currFrameType == cs_walk && !Is(creatureFlyingArmy)) {
         long stepY;
         long stepX;
-        int numFrames = stdIcon->GetNumFrames(0);
+        int numFrames = stdIcon->GetNumFrames(currFrameType);
         stepY = currFrameIndex * 42 / numFrames;
         stepX = currFrameIndex * 44 / numFrames;
         switch (walkDirection) {
@@ -2266,7 +2266,7 @@ DC_LOC(2740, 5)
 double army::get_average_damage() const
 {
     if (spellInfluence[eSpellBless])
-        return blessFactor + sMonInfo.damageHighBound;
+        return sMonInfo.damageHighBound + blessFactor;
     if (spellInfluence[eSpellCurse])
         return max(sMonInfo.damageLowBound - curseFactor, 1);
     return (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
@@ -2302,9 +2302,9 @@ bool army::is_enemy(const army* arg) const
         return false;
     if (this == arg)
         return false;
-    if (!spellInfluence[eSpellBerserk] && !arg->spellInfluence[eSpellBerserk])
-        return get_controlling_side() != arg->get_owning_side();
-    return true;
+    if (spellInfluence[eSpellBerserk] || arg->spellInfluence[eSpellBerserk])
+        return true;
+    return get_controlling_side() != arg->get_owning_side();
 }
 
 // DC line 2797 is a combined predicate; Complete adds the controller artifact
@@ -2445,7 +2445,7 @@ long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
     long lost = 0;
     if (damage % sMonInfo.hitPoints + residualDamage >= sMonInfo.hitPoints)
         lost = residualDamage;
-    return static_cast<long>((lost + damage) * result / sMonInfo.hitPoints);
+    return static_cast<long>((damage + lost) * result / sMonInfo.hitPoints);
 }
 
 VA(0x00443080, 0x50)
@@ -2458,9 +2458,11 @@ long army::get_total_hit_points(bool simulated) const
     if (Is(creatureClone))
         total = 1;
     else
-        total = sMonInfo.hitPoints * numTroops - residualDamage;
-    if (simulated)
-        total = max(total - AI_expected_damage, 0);
+        total = numTroops * sMonInfo.hitPoints - residualDamage;
+    if (simulated) {
+        total -= AI_expected_damage;
+        total = max(total, 0);
+    }
     return total;
 }
 
@@ -3415,15 +3417,17 @@ DC_LOC(4249, 18)
 long army::get_attack_direction(long our_hex, const army* enemy,
                                 long enemy_hex) const
 {
+    long hex;
+    long direction;
     long secondHex = enemy_hex;
     if (enemy->Is(creatureDoubleWide))
-        secondHex = enemy_hex + enemy->OffsetToFront(-1);
-    for (long direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
-        if (direction < COMBAT_DIRECTION_COUNT || Is(creatureDoubleWide)) {
-            long hex = get_adjacent_hex(our_hex, direction);
-            if (hex == enemy_hex || hex == secondHex)
-                return direction;
-        }
+        secondHex += enemy->OffsetToFront(-1);
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
+            continue;
+        hex = get_adjacent_hex(our_hex, direction);
+        if (hex == enemy_hex || hex == secondHex)
+            return direction;
     }
     return -1;
 }
@@ -3434,23 +3438,23 @@ MAC_ADDRESS(0x051860, 0x108)
 DC_LOC(4273, 23)
 inline long army::get_attack_direction(long our_hex, const army* enemy) const
 {
+    long hex;
+    long direction;
     long best = -1;
-    long direction = 0;
-    for (;;) {
-        if (direction < COMBAT_DIRECTION_COUNT || Is(creatureDoubleWide)) {
-            long hex = get_adjacent_hex(our_hex, direction);
-            if (combatManager::ValidHex(hex)
-                && enemy == gpCombatManager->cell[hex].get_army()) {
-                if (!NeedToTurn(direction))
-                    return direction;
-                if (best == -1)
-                    best = direction;
-            }
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
+            continue;
+        hex = get_adjacent_hex(our_hex, direction);
+        if (!combatManager::ValidHex(hex))
+            continue;
+        if (enemy == gpCombatManager->cell[hex].get_army()) {
+            if (!NeedToTurn(direction))
+                return direction;
+            if (best == -1)
+                best = direction;
         }
-        direction++;
-        if (direction >= COMBAT_DIRECTION_WIDE_LOWER + 1)
-            return best;
     }
+    return best;
 }
 
 // One stack, one hex, whichever way it travels: a flyer flies, a devil
@@ -3476,7 +3480,7 @@ bool army::simple_move(int hex, bool restore_facing)
     bool moved;
     if (Is(creatureFlyingArmy)) {
         targetCellIndex = hex;
-        moved = ValidFlight(hex, false);
+        moved = ValidFlight(targetCellIndex, false);
         if (moved) {
             FlyTo(targetCellIndex, restore_facing);
             moved = true;
@@ -3484,7 +3488,7 @@ bool army::simple_move(int hex, bool restore_facing)
     } else if (armyType == eCreatureDevil
                || armyType == eCreatureArchDevil) {
         targetCellIndex = hex;
-        moved = ValidFlight(hex, false);
+        moved = ValidFlight(targetCellIndex, false);
         if (moved) {
             TeleportTo(targetCellIndex, restore_facing);
             moved = true;
@@ -3552,8 +3556,9 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
                                         long count)
 {
     TWallTargetId chosen = wall;
+    long i;
     long best = 50;
-    for (long i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (targets[i] == wall)
             continue;
         if (!gpCombatManager->valid_wall_target(targets[i]))
@@ -3945,10 +3950,8 @@ bool army::is_adjacent(int arg) const
 {
     if (gpCombatManager->is_adjacent(gridIndex, arg))
         return true;
-    if (Is(creatureDoubleWide)) {
-        int secondHex = get_second_grid_index();
-        return gpCombatManager->is_adjacent(secondHex, arg);
-    }
+    if (Is(creatureDoubleWide))
+        return gpCombatManager->is_adjacent(get_second_grid_index(), arg);
     return false;
 }
 
@@ -4054,14 +4057,14 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         period = static_cast<int>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
-            / static_cast<float>(stdIcon->GetNumFrames(0)));
+            / static_cast<float>(stdIcon->GetNumFrames(sequence)));
     else
         period = static_cast<int>(
-            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
+            100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
     SLimitData bounds = gpCombatManager->Extent;
     for (currFrameIndex = start_frame;
-         currFrameIndex < nframes + start_frame; currFrameIndex++) {
+         currFrameIndex < start_frame + nframes; currFrameIndex++) {
         SLimitData frame = bounds;
         gpCombatManager->SaveScreenPostGrid->Draw(
             frame.iMinX, frame.iMinY,
@@ -4091,10 +4094,7 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], period);
-        gpWindowManager->UpdateScreen(
-            frame.iMinX, frame.iMinY,
-            frame.Width(),
-            frame.Height());
+        gpWindowManager->UpdateScreen(frame);
     }
 
     if (nframes > 0)
@@ -4196,9 +4196,7 @@ void army::new_turn()
                 && gpCombatManager->Heroes[group] != NULL
                 && gpCombatManager->Heroes[group]
                        ->IsWieldingArtifact(eArtifactElixirOfLife))) {
-            long wound = residualDamage;
-            long amount = wound > 50 ? 50 : wound;
-            residualDamage = wound - amount;
+            residualDamage -= residualDamage > 50 ? 50 : residualDamage;
             if (!gpCombatManager->IsQuickCombat()) {
                 SAMPLE2 sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660a94, regenerSampleName,
@@ -4343,23 +4341,25 @@ void army::chooseFaerieDragonSpell()
         total += *++p;
         ++p;
     }
-    long roll = rand() % total;
-    for (p = g_faerieDragonSpells; *p >= 0; p += 2) {
-        roll -= p[1];
-        if (roll < 0) {
+    total = rand() % total;
+    p = g_faerieDragonSpells;
+    while (*p >= 0) {
+        total -= p[1];
+        if (total < 0) {
             m_faerieDragonSpell = *p;
             break;
         }
+        p += 2;
     }
 
-    if (gpCombatManager->IsQuickCombat())
-        return;
-    if (gpCombatManager->IsHuman[get_controlling_side()]) {
-        const char* fmt =
-            numTroops == 1
-                ? DATA_COMPGEN(0x00660ad0, faerieReadiesFormat,
-                               "The %s readies %s (press F to cast)")
-                : DATA_COMPGEN(0x00660aac, faerieReadyFormat,
+    if (!gpCombatManager->IsQuickCombat()
+        && gpCombatManager->IsHuman[get_controlling_side()]) {
+        const char* fmt;
+        if (numTroops == 1)
+            fmt = DATA_COMPGEN(0x00660ad0, faerieReadiesFormat,
+                               "The %s readies %s (press F to cast)");
+        else
+            fmt = DATA_COMPGEN(0x00660aac, faerieReadyFormat,
                                "The %s ready %s (press F to cast)");
         gpCombatManager->mainWindow->combat_message(
             format_string(fmt, GetName(),
@@ -4559,7 +4559,8 @@ MAC_ADDRESS(0x054518, 0x44)
 DC_LOC(5488, 51)
 bool is_valid_caliph_spell(SpellID spell, const army* target)
 {
-    if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_CALIPH_SPELL))
+    const TSpellTraits& traits = akSpellTraits[spell];
+    if (!(traits.m_flags & SPELL_FLAG_CALIPH_SPELL))
         return false;
     return isCreatureSpellUsefulOnTarget(spell, target);
 }
@@ -4570,8 +4571,9 @@ MAC_ADDRESS(0x05455c, 0x68)
 DC_LOC(5546, 11)
 long army::get_valid_caliph_spells(const army* target) const
 {
+    SpellID spell;
     long count = 0;
-    for (SpellID spell = eSpellFirstCombatSpell; spell < kNumSpells;
+    for (spell = eSpellFirstCombatSpell; spell < kNumSpells;
          spell = SpellID(spell + 1)) {
         if (is_valid_caliph_spell(spell, target))
             count++;
@@ -4594,10 +4596,10 @@ void army::cast_caliph_spell(long hex)
     long count = get_valid_caliph_spells(target);
     if (count == 0)
         return;
-    long pick = Random(1, count);
+    count = Random(1, count);
     for (spell = eSpellFirstCombatSpell; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (is_valid_caliph_spell(spell, target)) {
-            if (--pick == 0) {
+            if (--count == 0) {
                 // This creature cast uses advanced mastery (2).
                 gpCombatManager->CastSpell(spell, hex, 1, -1, eMasteryAdvanced, 6);
                 return;
@@ -4611,9 +4613,10 @@ void army::cast_caliph_spell(long hex)
 MAC_ADDRESS(0x05469c, 0x64)
 void army::castFaerieDragonSpell(long hex)
 {
-    if (combatManager::ValidHex(hex))
-        gpCombatManager->CastSpell(SpellID(m_faerieDragonSpell), hex, 1, -1, eMasteryAdvanced,
-                                   numTroops * 5);
+    if (!combatManager::ValidHex(hex))
+        return;
+    gpCombatManager->CastSpell(SpellID(m_faerieDragonSpell), hex, 1, -1, eMasteryAdvanced,
+                               numTroops * 5);
 }
 
 // The Enchanter's per-turn mass-cast roster: (spell, weight) pairs,
@@ -4860,13 +4863,11 @@ MAC_ADDRESS(0x054fb8, 0x70)
 DC_LOC(5779, 8)
 long army::get_AI_target_time(long speed) const
 {
-    if (can_shoot(NULL))
-        return 1;
-    if (!speed)
+    if (can_shoot(NULL) || !speed)
         return 1;
     long turns = (AI_target_distance + speed - 1) / speed;
     if (turns < 1)
-        return 1;
+        turns = 1;
     return turns;
 }
 
