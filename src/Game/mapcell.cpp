@@ -645,9 +645,12 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
 MAC_ADDRESS(0x11f5cc, 0xb0)
 int NewfullMap::saveSeerList(TAbstractFile* outfile)
 {
-    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(SeerHutList.size()))) < 2)
+    unsigned int i;
+    short listSize = static_cast<short>(SeerHutList.size());
+    int count = outfile->write(&listSize, sizeof(listSize));
+    if (count < sizeof(listSize))
         return -1;
-    for (unsigned int i = 0; i < SeerHutList.size(); ++i)
+    for (i = 0; i < SeerHutList.size(); ++i)
         SeerHutList[i].save(outfile);
     return 0;
 }
@@ -1380,10 +1383,14 @@ MAC_ADDRESS(0x121094, 0xc4)
 DC_LOC(1293, 20)
 int NewfullMap::saveTreasureList(TAbstractFile* outfile)
 {
-    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(CustomTreasureList.size()))) < 2)
+    unsigned int i;
+    short listSize = static_cast<short>(CustomTreasureList.size());
+    int count = outfile->write(&listSize, sizeof(listSize));
+    if (count < sizeof(listSize))
         return -1;
-    for (unsigned int i = 0; i < CustomTreasureList.size(); ++i) {
-        if (saveTreasureData(outfile, &CustomTreasureList[i]) < 0)
+    for (i = 0; i < CustomTreasureList.size(); ++i) {
+        int result = saveTreasureData(outfile, &CustomTreasureList[i]);
+        if (result < 0)
             return -1;
     }
     return 0;

@@ -312,86 +312,78 @@ public:
 // CChatEdit call followed by the +0x70 clear.
 class CGameChatEdit : public CChatEdit {
 public:
-    CGameChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
-                  char* textFontName, int colorIndex,
-                  font::EJustify justification, char* backgroundIconName,
-                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
-                  int textInsetX, int textInsetY);
-    virtual int OnKeyPress(message* msg);
-    virtual int OnEscape(message msg);
-    virtual void SendChatCleanup();
-    virtual void Activate();
+    DC_ADDRESS(0x003028, 0xa0)
+    DC_LOC(441, 3)
+    CGameChatEdit(
+        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
+        int textStringSize, char* textString, char* textFontName,
+        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
+        int textInsetY)
+        : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
+                    textStringSize, textString, textFontName, colorIndex, justification,
+                    backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
+                    textInsetX, textInsetY)
+    {
+        activated = false;
+    }
+
+    VA(0x004021f0, 0x42)
+    DC_ADDRESS(0x0030c8, 0x48)
+    MAC_ADDRESS(0x003f8c, 0x74)
+    DC_LOC(446, 8)
+    virtual int OnKeyPress(message* msg)
+    {
+        if (activated)
+            return CChatEdit::OnKeyPress(msg);
+
+        if (GetCharPressed(msg) == KEYCODE_TAB) {
+            Activate();
+            return 1;
+        }
+        return 0;
+    }
+
+    VA(0x00402240, 0x3C)
+    DC_ADDRESS(0x003110, 0x68)
+    MAC_ADDRESS(0x004000, 0xd4)
+    DC_LOC(460, 8)
+    virtual int OnEscape(message msg)
+    {
+        activated = false;
+        parentWindow->SetFocus(-1);
+        SetFocus(false);
+        return CChatEdit::OnEscape(msg);
+    }
+
+    VA(0x00402280, 0x23)
+    DC_ADDRESS(0x003178, 0x34)
+    MAC_ADDRESS(0x0040d4, 0x68)
+    DC_LOC(471, 6)
+    virtual void SendChatCleanup()
+    {
+        parentWindow->SetFocus(-1);
+        SetFocus(false);
+        activated = false;
+        Draw();
+    }
+
+    VA(0x004022b0, 0x2B)
+    DC_ADDRESS(0x0031ac, 0x40)
+    MAC_ADDRESS(0x00413c, 0x78)
+    DC_LOC(479, 11)
+    virtual void Activate()
+    {
+        activated = true;
+        SetFocus(true);
+        parentWindow->SetFocus(id);
+        Draw();
+        UpdateScreen();
+    }
 
 protected:
     bool activated;
 };
-
-DC_ADDRESS(0x003028, 0xa0)
-DC_LOC(441, 3)
-inline CGameChatEdit::CGameChatEdit(
-    int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString, char* textFontName,
-    int colorIndex, font::EJustify justification, char* backgroundIconName,
-    int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
-    int textInsetY)
-    : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName, colorIndex, justification,
-                backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
-                textInsetX, textInsetY)
-{
-    activated = false;
-}
-
-VA(0x004021f0, 0x42)
-DC_ADDRESS(0x0030c8, 0x48)
-MAC_ADDRESS(0x003f8c, 0x74)
-DC_LOC(446, 8)
-inline int CGameChatEdit::OnKeyPress(message* msg)
-{
-    if (activated)
-        return CChatEdit::OnKeyPress(msg);
-
-    if (GetCharPressed(msg) == KEYCODE_TAB) {
-        Activate();
-        return 1;
-    }
-    return 0;
-}
-
-VA(0x00402240, 0x3C)
-DC_ADDRESS(0x003110, 0x68)
-MAC_ADDRESS(0x004000, 0xd4)
-DC_LOC(460, 8)
-inline int CGameChatEdit::OnEscape(message msg)
-{
-    activated = false;
-    parentWindow->SetFocus(-1);
-    SetFocus(false);
-    return CChatEdit::OnEscape(msg);
-}
-
-VA(0x00402280, 0x23)
-DC_ADDRESS(0x003178, 0x34)
-MAC_ADDRESS(0x0040d4, 0x68)
-DC_LOC(471, 6)
-inline void CGameChatEdit::SendChatCleanup()
-{
-    parentWindow->SetFocus(-1);
-    SetFocus(false);
-    activated = false;
-    Draw();
-}
-
-VA(0x004022b0, 0x2B)
-DC_ADDRESS(0x0031ac, 0x40)
-MAC_ADDRESS(0x00413c, 0x78)
-DC_LOC(479, 11)
-inline void CGameChatEdit::Activate()
-{
-    activated = true;
-    SetFocus(true);
-    parentWindow->SetFocus(id);
-    Draw();
-    UpdateScreen();
-}
 
 // Retail's complete method family proves five unsigned-long lanes at
 // +0/+4/+8/+c/+10; Dreamcast CodeView supplies their source names.
