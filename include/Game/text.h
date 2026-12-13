@@ -8,12 +8,6 @@
 
 // Shared text storage filled by the resource loaders in text.cpp.
 
-// Named rows from Credits.txt consumed by InitializeCreditsText.
-enum ECreditsTextIndex {
-    CREDITS_TEXT_STAFF = 1,
-    CREDITS_TEXT_LEGAL = 2
-};
-
 extern const char* gAbbSecondarySkillLevels[3];
 extern const char* gStatNames[kNumPrimarySkills];
 // The fort page's lines: 0..5 one per cost column (the six hotspot bands

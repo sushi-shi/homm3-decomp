@@ -30,7 +30,6 @@
 #include "tradpost.h"
 
 void AI_set_hero_bonuses(hero* our_hero);
-void AI_equip_artifacts(hero* currentHero);
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                     long& best_raw_value, bool explore_mode);
 

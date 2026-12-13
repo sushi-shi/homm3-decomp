@@ -23,7 +23,7 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones);
 
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
                               bool equipped, bool exact);
-long AI_get_value_of_artifact(const type_artifact& artifact, long player_id);
+void AI_equip_artifacts(hero* our_hero);
 void AI_swap_artifacts(hero* source, hero* dest);
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
                         bool exact);

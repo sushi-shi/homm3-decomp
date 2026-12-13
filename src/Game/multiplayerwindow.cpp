@@ -13,7 +13,6 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
-#include "multiplayerwindow_globals.h"
 #include "netgame.h"
 #include "netplayer.h"
 #include "remote.h"
@@ -74,7 +73,7 @@ public:
                           textWidgetStyle, readType, insetX, insetY)
     {
     }
-    virtual int OnKeyPress(message* msg);  // slot 15, retail 0x50ed60
+    virtual int OnKeyPress(message& msg);  // slot 15, retail 0x50ed60
 };
 
 // Inline, at its Dreamcast line behind the class: retail emits it behind the
@@ -85,14 +84,14 @@ VA(0x0050ed60, 0x43)
 DC_ADDRESS(0x101e98, 0x50)
 MAC_ADDRESS(0x21d044, 0x74)
 DC_LOC(145, 12)
-inline int CMultiPlayerWindowEdit::OnKeyPress(message* msg)
+inline int CMultiPlayerWindowEdit::OnKeyPress(message& msg)
 {
     if (GetCharPressed(msg) == KEYCODE_ENTER)
         return 0;
 
     int result = textEntryWidget::OnKeyPress(msg);
     if (!result)
-        return 0;
+        return result;
     g_multiplayerWindow->Update();
     return result;
 }
@@ -195,24 +194,30 @@ public:
     DC_ADDRESS(0x1020c4, 0x98)
     MAC_ADDRESS(0x21cecc, 0x88)
     DC_LOC(279, 27)
-    virtual int OnKeyPress(message* msg)
+    virtual int OnKeyPress(message& msg)
     {
         if (!focus)
             return 0;
 
-        if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->codeX == KEYCODE_TAB)
-            || msg->codeX == KEYCODE_KP_8) {
+        short shiftState = GetKeyState(VK_SHIFT);
+        bool shift = false;
+        if (HIWORD(shiftState))
+            shift = true;
+
+        if ((shift && msg.codeX == KEYCODE_TAB)
+            || msg.codeX == KEYCODE_KP_8) {
             OnPrevEdit();
             return 1;
         }
 
-        if (msg->codeX == KEYCODE_TAB || msg->codeX == KEYCODE_ENTER
-            || msg->codeX == KEYCODE_KP_2) {
+        if (msg.codeX == KEYCODE_TAB || msg.codeX == KEYCODE_ENTER
+            || msg.codeX == KEYCODE_KP_2) {
             OnNextEdit();
             return 1;
         }
 
-        return textEntryWidget::OnKeyPress(msg);
+        int result = textEntryWidget::OnKeyPress(msg);
+        return result;
     }
 
     VA(0x00510850, 0x1B)
@@ -265,7 +270,7 @@ public:
                   insetY)
     {
     }
-    virtual int OnKeyPress(message* msg);         // slot 15, retail 0x50de50
+    virtual int OnKeyPress(message& msg);         // slot 15, retail 0x50de50
 };
 
 // This dialog-specific edit stays with the private CMPEdit hierarchy.
@@ -288,7 +293,7 @@ public:
     {
     }
     virtual void OnKillFocus();
-    virtual int OnKeyPress(message* msg);
+    virtual int OnKeyPress(message& msg);
 };
 
 // CMPInputDlg - a CHeroWindowEx text-entry dialog (host name / password).
@@ -663,7 +668,7 @@ VA(0x0050de50, 0x8F)
 DC_ADDRESS(0x0ffac0, 0x2c)
 MAC_ADDRESS(0x219a1c, 0xc4)
 DC_LOC(527, 6)
-int CMPInputEdit::OnKeyPress(message* msg)
+int CMPInputEdit::OnKeyPress(message& msg)
 {
     int handled = CMPEdit::OnKeyPress(msg);
 
@@ -697,7 +702,7 @@ VA(0x0050df60, 0xEE)
 DC_ADDRESS(0x0ffb0c, 0x32)
 MAC_ADDRESS(0x219d28, 0x12c)
 DC_LOC(860, 8)
-int CHotSeatEdit::OnKeyPress(message* msg)
+int CHotSeatEdit::OnKeyPress(message& msg)
 {
     int handled = CMPEdit::OnKeyPress(msg);
 

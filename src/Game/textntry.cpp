@@ -139,13 +139,12 @@ VA(0x005baba0, 0xA4)
 DC_ADDRESS(0x162bbc, 0x6e)
 MAC_ADDRESS(0x1afaa0, 0xa4)
 DC_LOC(181, 29)
-char textEntryWidget::GetCharPressed(message* msg)
+char textEntryWidget::GetCharPressed(message& msg)
 {
     char pressed = 0;
 
-    if (msg->codeX >= 0x100) {
-        int code = msg->codeX;
-        int scanCode = (code & 0xFF00) >> 8;
+    if (msg.codeX >= 0x100) {
+        int scanCode = (msg.codeX & 0xFF00) >> 8;
         switch (scanCode) {
             case KEYCODE_KP_0:  // numpad Ins
                 pressed = '0';
@@ -179,7 +178,7 @@ char textEntryWidget::GetCharPressed(message* msg)
                 break;
         }
     } else {
-        pressed = static_cast<char>(msg->codeX);
+        pressed = static_cast<char>(msg.codeX & 0xFF);
         if (pressed == '{' || pressed == '}')
             pressed = 0;
     }
@@ -221,7 +220,7 @@ VA(0x005bac50, 0x4FD)
 DC_ADDRESS(0x162c2c, 0x2fe)
 MAC_ADDRESS(0x1afb44, 0x38c)
 DC_LOC(213, 119)
-int textEntryWidget::OnKeyPress(message* msg)
+int textEntryWidget::OnKeyPress(message& msg)
 {
     if (!focus)
         return 0;
@@ -239,7 +238,7 @@ int textEntryWidget::OnKeyPress(message* msg)
     if (cursorIndex > strlen(cCore))
         cursorIndex = static_cast<unsigned short>(strlen(cCore));
 
-    switch (msg->codeX) {
+    switch (msg.codeX) {
         case KEYCODE_KP_1:
             cursorIndex = static_cast<unsigned short>(strlen(cCore));
             break;
@@ -269,8 +268,8 @@ int textEntryWidget::OnKeyPress(message* msg)
             break;
 
         default:
-            gpInputManager->AsciiConvert(msg);
-            if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
+            gpInputManager->AsciiConvert(&msg);
+            if (msg.codeX == KEYCODE_ASCII_BACKSPACE) {
                 if (cursorIndex > 0) {
                     strcpy(cTemp, &cCore[cursorIndex]);
                     strcpy(&cCore[cursorIndex - 1], cTemp);
@@ -278,7 +277,7 @@ int textEntryWidget::OnKeyPress(message* msg)
                     if (cursorIndex < displayOffset)
                         displayOffset = cursorIndex;
                 }
-            } else if (strlen(cCore) + 1 < bufferSize && msg->codeX) {
+            } else if (strlen(cCore) + 1 < bufferSize && msg.codeX) {
                 strcpy(save, cCore);
                 char pressed = GetCharPressed(msg);
                 if (pressed) {
@@ -306,9 +305,9 @@ int textEntryWidget::OnKeyPress(message* msg)
         gpWindowManager->UpdateScreen(xLoc, yLoc, width, height);
     }
     gbTextEntryEscaped = 0;
-    msg->id = MESSAGE_WIDGET;
-    msg->codeX = WIDGET_SELECT;
-    msg->codeY = id;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = WIDGET_SELECT;
+    msg.codeY = id;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
@@ -330,7 +329,7 @@ int textEntryWidget::Main(message& msg)
             if (disabled)
                 return 0;
             if ((status & WIDGET_DRAWN) && !(status & WIDGET_DIMMED))
-                return OnKeyPress(&msg);
+                return OnKeyPress(msg);
             break;
 
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -511,9 +510,9 @@ VA(0x005bba20, 0x22)
 DC_ADDRESS(0x163600, 0x1e)
 MAC_ADDRESS(0x1b0798, 0x38)
 DC_LOC(635, 10)
-bool textEntryWidget::IgnoreKey(message* msg)
+bool textEntryWidget::IgnoreKey(message& msg)
 {
-    switch (msg->codeX) {
+    switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_TAB:
         case KEYCODE_ENTER:

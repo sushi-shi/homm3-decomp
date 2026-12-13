@@ -11,6 +11,8 @@
 
 #include "advmgr.h"
 #include "advmgr_objects.h"
+#include "ai_combat.h"
+#include "ai_player.h"
 #include "cmbtmgr.h"
 #include "command.h"
 #include "creature_bank.h"
@@ -273,10 +275,6 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
     current_hero->AdjustPrimarySkill(whichStat, 2);
     current_hero->SetVisitedArena(cell);
 }
-
-void AI_equip_artifacts(hero* currentHero);
-
-long AI_value_of_event(const hero* current_hero, type_point point);
 
 // It takes the POINT, not the cell, and re-fetches through GetCell -
 // which is what its `push point / call GetCell` opening says and what
@@ -605,13 +603,6 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// The two joiner reports GiveBlackBoxReward's creature tail needs before
-// their own consumers further down declare them: philai.obj's
-// AI_join_decision (0x52bc60) and townmgr.obj's armyGroup-overload join
-// dialog (0x5d11d0 family). Both declarations repeat verbatim at the
-// monsters_* family below.
-void AI_join_decision(hero* current_hero, TCreatureType creature,
-                    short amount);
 void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards);
 
 // DC and Mac
@@ -1699,7 +1690,7 @@ inline bool spell_level_order::operator()(SpellID first,
 // AI_friendly_hero_meeting (philai.obj, dc 0x10e678) - do_event_hero's
 // only philai callee, taking the same pair in the same registers, and it
 // is the AI's alternative to the human's HeroSwap on the very same
-// branch. Declared file locally, the AI_approximate_strength precedent.
+// branch.
 static void exchange_spells(hero* first_hero, hero* second_hero);
 void AI_friendly_hero_meeting(hero* current_hero, hero* otherHero);
 
@@ -2134,8 +2125,6 @@ void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
         current_hero->luckBonus += 1;
     }
 }
-
-void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards);
 
 VA(0x004a39a0, 0x21D)
 DC_ADDRESS(0x094314, 0x1c0)
@@ -3273,10 +3262,6 @@ void advManager::DoEventWagon(hero* current_hero, ExtraInfoUnion* cell,
     cell->EmptyWagon();
 }
 
-TCreatureType UpgradedCreatureType(TCreatureType type);
-TCreatureType downgradedCreatureType(TCreatureType type);
-bool IsBaseCreature(TCreatureType monType);
-
 VA(0x004a6b30, 0x12A)
 DC_ADDRESS(0x096994, 0x180)
 MAC_ADDRESS(0x0b3a40, 0x1d8)
@@ -3348,7 +3333,6 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     }
 }
 
-void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
 bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
                        TCreatureType type, short amount,
                        long gold_cost);
@@ -3570,8 +3554,6 @@ int advManager::get_force_modifier(float strength_ratio)
         return -2;
     return -3;
 }
-
-long AI_approximate_strength(const hero* current_hero);
 
 // The Easy-difficulty bonus is the reason `setup.difficulty` is read at
 // all: on difficulty 0 a HUMAN player's diplomacy counts one grade
@@ -5067,11 +5049,6 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
     gpExec->DoDialog(manager);
     delete manager;
 }
-
-// townmgr.obj's creature-type join report (0x5d11d0, reconstructed there),
-// repeated for the creature-bank joiner arm; monsters_join and
-// monsters_sell_out use the declaration above.
-void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // DC proves the original cText parameter is char*, even though this version
 // never reads it. All three active source callers supply an empty literal.

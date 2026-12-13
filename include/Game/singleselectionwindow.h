@@ -13,6 +13,10 @@
 #include "rmg_request.h"
 #include "town.h"
 
+// The briefing saves the current game headers while showing a campaign.
+extern game* saveHeader;
+void BackupGameHeaders(game* dest, game* src);
+
 const char* GetResourceBonusCaption(int townType);
 const char* GetResourceBonusDescription(int townType);
 
@@ -527,8 +531,11 @@ public:
         SLIDER_DURATION_ID = 338,
         PLAYER_HANDICAP_HEADER_ID = 339,
         TURN_DURATION_HEADER_ID = 340,
+        STARTING_TOWN_HEADER_ID = 341,
+        SSW_AB_STARTING_TOWN_HEADER = 342,
         STARTING_HERO_HEADER_ID = 343,
         STARTING_BONUS_HEADER_ID = 344,
+        HELP_END = STARTING_BONUS_HEADER_ID,
         HERO_SETTING_1_ID = 345,
         HERO_SETTING_2_ID = 346,
         HERO_SETTING_3_ID = 347,
@@ -537,6 +544,14 @@ public:
         HERO_SETTING_6_ID = 350,
         HERO_SETTING_7_ID = 351,
         HERO_SETTING_8_ID = 352,
+        PLAYER_NAME_EDIT_1 = 353,
+        PLAYER_NAME_EDIT_2 = 354,
+        PLAYER_NAME_EDIT_3 = 355,
+        PLAYER_NAME_EDIT_4 = 356,
+        PLAYER_NAME_EDIT_5 = 357,
+        PLAYER_NAME_EDIT_6 = 358,
+        PLAYER_NAME_EDIT_7 = 359,
+        PLAYER_NAME_EDIT_8 = 360,
         NEW_LOAD_SAVE_TEXT_ID = 361,
         FACE_ID_1 = 362,
         FACE_ID_2 = 363,

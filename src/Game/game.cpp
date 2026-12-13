@@ -44,7 +44,6 @@
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
-#include "multiplayerwindow_globals.h"
 #include "netgame.h"
 #include "netplayer.h"
 #include "puzzlewindow.h"
@@ -59,6 +58,7 @@
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "timer.h"
+#include "townmgr.h"
 #include "townmgr_globals.h"
 #include "turn_update_msg.h"
 #include "viewarmywindow.h"
@@ -95,8 +95,6 @@ DATA(0x00697284) static int g_gameUnreadValue;
 // InitializeRandomTavernText is its only writer and nothing else in the
 // image reads the slot.
 DATA(0x00697294) const TTextResource* RandomTavernText;
-
-type_point AI_attempt_puzzle_guess(long player);
 
 // Hero-setup maps use the native Dinkumware <utility>/<xtree> definitions.
 // Retail retains the pair cleanup at 0x4c4df0 and the tree minimum, insert
@@ -166,7 +164,7 @@ const int g_allRandomArtifactClasses = ArtifactClassTreasure
 
 const int g_campaignPopulationEventDay = 36;
 
-const int g_specialRumourFirstCategory = 6;
+const int g_specialRumourFirstCategory = TG_STAT_ARTIFACTS;
 const int g_specialRumourLastCategory = 9;
 const int g_specialRumourAttempts = 200;
 const int g_specialRumourChance = 80;
@@ -10115,14 +10113,12 @@ void game::SetSpecialRumour()
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT],
                             GetPlayerName(index[0]));
-                } else if (iRoll2
-                           == g_specialRumourFirstCategory + 1) {
+                } else if (iRoll2 == TG_STAT_ARMY_STRENGTH) {
                     sprintf(cCurRumour,
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 1],
                             GetPlayerName(index[0]));
-                } else if (iRoll2
-                           == g_specialRumourFirstCategory + 2) {
+                } else if (iRoll2 == TG_STAT_INCOME) {
                     sprintf(cCurRumour,
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 2],

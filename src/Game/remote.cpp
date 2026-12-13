@@ -1101,31 +1101,31 @@ VA(0x00554240, 0xEA)
 DC_ADDRESS(0x11cc2c, 0xe6)
 MAC_ADDRESS(0x212248, 0x59c)
 DC_LOC(1303, 25)
-int CChatEdit::OnKeyPress(message* msg)
+int CChatEdit::OnKeyPress(message& msg)
 {
-    int key = GetCharPressed(msg);
+    char key = GetCharPressed(msg);
     switch (key) {
         case KEYCODE_ENTER:
-            return OnEnter(*msg);
+            return OnEnter(msg);
         case KEYCODE_ESCAPE:
-            return OnEscape(*msg);
+            return OnEscape(msg);
 #if defined(HOMM3_TARGET_MAC)
         case KEYCODE_F1:
-            return OnFunctionKey(*msg, 0);
+            return OnFunctionKey(msg, 0);
         case KEYCODE_F2:
-            return OnFunctionKey(*msg, 1);
+            return OnFunctionKey(msg, 1);
         case KEYCODE_F3:
-            return OnFunctionKey(*msg, 2);
+            return OnFunctionKey(msg, 2);
         case KEYCODE_F4:
-            return OnFunctionKey(*msg, 3);
+            return OnFunctionKey(msg, 3);
         case KEYCODE_F5:
-            return OnFunctionKey(*msg, 4);
+            return OnFunctionKey(msg, 4);
         case KEYCODE_F6:
-            return OnFunctionKey(*msg, 5);
+            return OnFunctionKey(msg, 5);
         case KEYCODE_F7:
-            return OnFunctionKey(*msg, 6);
+            return OnFunctionKey(msg, 6);
         case KEYCODE_F8:
-            return OnFunctionKey(*msg, 7);
+            return OnFunctionKey(msg, 7);
 #else
         // Windows and Dreamcast's contiguous F-key scan codes permit one
         // recipient computation; Classic Mac's native codes above are sparse.
@@ -1137,7 +1137,7 @@ int CChatEdit::OnKeyPress(message* msg)
         case KEYCODE_F6:
         case KEYCODE_F7:
         case KEYCODE_F8:
-            return OnFunctionKey(*msg, key - KEYCODE_F1);
+            return OnFunctionKey(msg, key - KEYCODE_F1);
 #endif
     }
 
@@ -1201,7 +1201,7 @@ VA(0x005543f0, 0x5)
 DC_ADDRESS(0x11cdf8, 0x4)
 MAC_ADDRESS(0x212944, 0x8)
 DC_LOC(1375, 2)  // DC stub
-bool CChatEdit::IgnoreKey(message* msg)
+bool CChatEdit::IgnoreKey(message& msg)
 {
     return false;
 }

@@ -84,13 +84,13 @@ public:
                                  // READS it in this class; Dreamcast
                                  // independently supplies its name.
     bool focus;  // 0x6d, stored by SetFocus 0x5bab50
-    char GetCharPressed(message* msg);
+    char GetCharPressed(message& msg);
     virtual void OnSetFocus();
     virtual void OnKillFocus();
     virtual void SetText(const char* new_text);
     virtual void SetFocus(bool state);
-    virtual int OnKeyPress(message* msg);
-    virtual bool IgnoreKey(message* msg);
+    virtual int OnKeyPress(message& msg);
+    virtual bool IgnoreKey(message& msg);
     virtual void SetAutoDraw(bool b);
 
 protected:

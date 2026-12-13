@@ -257,12 +257,20 @@ public:
     DC_ADDRESS(0x0d8dcc, 0x3c)
     MAC_ADDRESS(0x10c0dc, 0x34)
     DC_LOC(195, 27)
-    virtual int OnKeyPress(message* msg)
+    virtual int OnKeyPress(message& msg)
     {
         if (!focus)
             return 0;
-        int shift = GetKeyState(VK_SHIFT);
-        return textEntryWidget::OnKeyPress(msg);
+
+        short shiftState = GetKeyState(VK_SHIFT);
+        // Dead in retail (never read; SoD 3.1 /Od 0x584cc0, unconfirmed):
+        // This edit still checks Shift like CMPEdit, but has no Tab handler.
+        bool shift = false;
+        if (HIWORD(shiftState))
+            shift = true;
+
+        int result = textEntryWidget::OnKeyPress(msg);
+        return result;
     }
 
     // Shares CMPEdit's two edit-link bodies, which have the same offsets.

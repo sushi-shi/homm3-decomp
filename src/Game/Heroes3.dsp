@@ -1168,10 +1168,6 @@ SOURCE=..\..\include\Game\multiplayerwindow.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\multiplayerwindow_globals.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\netgame.h
 # End Source File
 # Begin Source File

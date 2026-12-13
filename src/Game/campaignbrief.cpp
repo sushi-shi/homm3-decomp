@@ -25,6 +25,7 @@ static int CampaignBriefHandler(message& msg);
 #include "palette.h"
 #include "resourcemanager.h"
 #include "singleselectionpopups.h"
+#include "singleselectionwindow.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "textscroller.h"
@@ -36,21 +37,6 @@ static int CampaignBriefHandler(message& msg);
 // Dreamcast publishes bSetupFlash as a global (?bSetupFlash@@3_NA).
 DATA(0x00694de8) static bool g_campaignBriefViewFromGame = false;
 DATA(0x00694de0) bool bSetupFlash;
-
-// The selection window owns the snapshot and the copy operation.
-extern game* saveHeader;
-void BackupGameHeaders(game* dest, game* src);
-
-// AddBonusIcons uses rows 7..11 of gSingleSelectionHelp (0x6a6cb8).
-// InitializeHelpText fills that shared table at 0x6a6c80.
-
-// Complete-only arrow callbacks. AddBonusIcons takes 0x457f70 for the
-// left arrow and 0x457fc0 for the right; each responds to left release.
-// Both have external linkage: retail links them in source order between
-// select and UpdateAllyEnemyFlags (as Mac does), where a file-static body
-// would follow its first address-taker, AddBonusIcons.
-int decreaseCampaignDifficulty(message& msg);
-int increaseCampaignDifficulty(message& msg);
 
 // Complete adds the game-setup / map-header copy into gpGame (skipped in
 // the in-game view), the WHICHMAP frame chosen by the map's Size, the OK
@@ -118,7 +104,10 @@ void TCampaignBrief::Select(int which)
     }
 }
 
-// Complete-only.
+// AddBonusIcons binds these callbacks to the two difficulty arrows.
+// Both have external linkage. Complete and Mac place them between
+// Select and UpdateAllyEnemyFlags. File-static bodies would follow
+// AddBonusIcons, the first function to take their addresses.
 VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
 int decreaseCampaignDifficulty(message& msg)
@@ -589,6 +578,9 @@ void TCampaignBrief::updateDifficultyButtons()
 // last four Dreamcast widget IDs. Grouping the three selection frames
 // with their pictures and keeping the difficulty control separate gives
 // the loop-head reload with the map header preceding the campaign types.
+// On the shared SoD headers that reload also depends on keeping the
+// credits indices local to InitializeCreditsText and using the selection
+// window's header for saveHeader and BackupGameHeaders.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable

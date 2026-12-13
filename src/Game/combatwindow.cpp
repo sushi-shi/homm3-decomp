@@ -84,10 +84,10 @@ VA(0x00472600, 0xA5)
 DC_ADDRESS(0x06a484, 0x4)
 MAC_ADDRESS(0x08146c, 0x118)
 DC_LOC(143, 24)  // DC stub
-inline int CCombatChatEdit::OnKeyPress(message* msg)
+inline int CCombatChatEdit::OnKeyPress(message& msg)
 {
     if (activated)
-        return CChatEdit::OnKeyPress(msg);
+        return CGameChatEdit::OnKeyPress(msg);
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
         g_combatWindow->OnChatActivate(true);

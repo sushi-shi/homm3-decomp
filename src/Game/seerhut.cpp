@@ -24,7 +24,6 @@
 #include "textresource.h"
 #include "winmgr.h"
 
-void AI_equip_artifacts(hero* currentHero);
 void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
 void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
                             int amount);

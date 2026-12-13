@@ -870,6 +870,11 @@ MAC_ADDRESS(0x1ae5dc, 0x84)
 DC_LOC(590, 9)
 bool InitializeCreditsText()
 {
+    enum ECreditsTextIndex {
+        CREDITS_TEXT_STAFF = 1,
+        CREDITS_TEXT_LEGAL = 2
+    };
+
     CreditsText = ResourceManager::GetText(
         DATA_COMPGEN(0x00688768, creditsTextName, "Credits.txt"));
     if (!CreditsText)

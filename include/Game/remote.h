@@ -297,8 +297,8 @@ public:
               font::EJustify justification,
               char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
               int iReadType, int textInsetX, int textInsetY);
-    virtual int OnKeyPress(message* msg);  // slot 15
-    virtual bool IgnoreKey(message* msg);  // slot 16
+    virtual int OnKeyPress(message& msg);  // slot 15
+    virtual bool IgnoreKey(message& msg);  // slot 16
     virtual void UpdateScreen();  // slot 19
     virtual int OnEnter(message msg);  // slot 20
     virtual int OnEscape(message msg);  // slot 21
@@ -332,7 +332,7 @@ public:
     DC_ADDRESS(0x0030c8, 0x48)
     MAC_ADDRESS(0x003f8c, 0x74)
     DC_LOC(446, 8)
-    virtual int OnKeyPress(message* msg)
+    virtual int OnKeyPress(message& msg)
     {
         if (activated)
             return CChatEdit::OnKeyPress(msg);

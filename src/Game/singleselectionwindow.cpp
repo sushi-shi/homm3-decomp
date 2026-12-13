@@ -306,6 +306,7 @@ MAC_ADDRESS(0x16dc84, 0x18c)
 DC_LOC(230, 36)
 bool SaveValid(const char* filename)
 {
+    char tempText[100];
     bool exitFlag = false;
 
     if (get_available_disk_space() < 0x100000) {
@@ -314,7 +315,6 @@ bool SaveValid(const char* filename)
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
-    char tempText[100];
     memset(tempText, 0, sizeof(tempText));
     strcpy(tempText, filename);
     strtok(tempText, ".");
@@ -326,12 +326,10 @@ bool SaveValid(const char* filename)
                          -1, 0, -1, 0);
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-            exitFlag = true;
             strcpy(saved_game_filename, tempText);
-            strcpy(g_newGameFileName,
-                   tempText);
-            strcat(g_newGameFileName,
-                   suffix);
+            strcpy(g_newGameFileName, tempText);
+            strcat(g_newGameFileName, suffix);
+            exitFlag = true;
         }
     }
     return exitFlag;
@@ -420,9 +418,12 @@ DC_ADDRESS(0x12fd68, 0x4e)
 DC_LOC(299, 13)
 unsigned __stdcall ProcessMouse(void* nothing)
 {
-    while (WaitForSingleObject(hEndMouseThreadEvent, 41) == WAIT_TIMEOUT &&
-           !bInShutDown)
+    while (WaitForSingleObject(hEndMouseThreadEvent, 41) == WAIT_TIMEOUT) {
+        if (bInShutDown)
+            break;
+
         gpMouseManager->CheckUpdate();
+    }
     _endthreadex(0);
     return 0;
 }
@@ -435,18 +436,20 @@ void StartMouseThread()
 {
     unsigned threadId;
 
+    if (hMouseThread)
+        return;
+
+    gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    hEndMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+    if (!hEndMouseThreadEvent)
+        return;
+
+    gpSoundManager->service_sounds();
+    hMouseThread = (HANDLE)_beginthreadex(
+        NULL, 0, ProcessMouse, NULL, 0, &threadId);
     if (!hMouseThread) {
-        gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
-        hEndMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
-        if (hEndMouseThreadEvent) {
-            gpSoundManager->service_sounds();
-            hMouseThread = (HANDLE)_beginthreadex(
-                NULL, 0, ProcessMouse, NULL, 0, &threadId);
-            if (!hMouseThread) {
-                CloseHandle(hEndMouseThreadEvent);
-                hEndMouseThreadEvent = NULL;
-            }
-        }
+        CloseHandle(hEndMouseThreadEvent);
+        hEndMouseThreadEvent = NULL;
     }
 }
 
@@ -457,15 +460,16 @@ MAC_ADDRESS(0x16e358, 0x30)
 DC_LOC(344, 21)
 void StopMouseThread()
 {
-    if (hMouseThread) {
-        SetEvent(hEndMouseThreadEvent);
-        WaitForSingleObject(hMouseThread, INFINITE);
-        CloseHandle(hMouseThread);
-        hMouseThread = NULL;
-        CloseHandle(hEndMouseThreadEvent);
-        hEndMouseThreadEvent = NULL;
-        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    }
+    if (!hMouseThread)
+        return;
+
+    SetEvent(hEndMouseThreadEvent);
+    WaitForSingleObject(hMouseThread, INFINITE);
+    CloseHandle(hMouseThread);
+    hMouseThread = NULL;
+    CloseHandle(hEndMouseThreadEvent);
+    hEndMouseThreadEvent = NULL;
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 }
 
 // DC preserves this source helper; Complete inlines it into the selection
@@ -1653,8 +1657,7 @@ public:
     {
         logFile.Log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
                         "Requesting confirmation: %d"));
-        CReqHeaderConfirmMsg msg;
-        TransmitRemoteDataDPID(&msg, m_dpid, false, true);
+        TransmitRemoteDataDPID(&CReqHeaderConfirmMsg(), m_dpid, false, true);
     }
 
     VA(0x00578010, 0x272)
@@ -2143,9 +2146,9 @@ public:
     DC_ADDRESS(0x149080, 0x50)
     MAC_ADDRESS(0x186650, 0x4c)
     DC_LOC(1752, 13)
-    virtual bool IgnoreKey(message* msg)
+    virtual bool IgnoreKey(message& msg)
     {
-        switch (msg->codeX) {
+        switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_KP_8:
         case KEYCODE_KP_9:
@@ -2188,7 +2191,7 @@ public:
     DC_ADDRESS(0x1491e0, 0x58)
     MAC_ADDRESS(0x1869d0, 0x88)
     DC_LOC(1810, 8)
-    virtual int OnKeyPress(message* msg)
+    virtual int OnKeyPress(message& msg)
     {
         if (GetCharPressed(msg) == KEYCODE_ENTER)
             return OnEnter();
@@ -2205,7 +2208,7 @@ public:
     int OnEnter()
     {
         int pos;
-        pos = id - 353;
+        pos = id - TSingleSelectionWindow::PLAYER_NAME_EDIT_1;
         hide();
         g_scenarioSelectionWindow->OnNameChange(pos, GetText());
         return 1;
@@ -2250,9 +2253,9 @@ public:
     DC_ADDRESS(0x1493c8, 0x14c)
     MAC_ADDRESS(0x186b1c, 0xec)
     DC_LOC(1892, 37)
-    virtual bool IgnoreKey(message* msg)
+    virtual bool IgnoreKey(message& msg)
     {
-        switch (msg->codeX) {
+        switch (msg.codeX) {
         case KEYCODE_KP_DECIMAL:
             if (HIWORD(GetKeyState(VK_CONTROL)))
                 return true;
@@ -2290,7 +2293,7 @@ public:
     DC_ADDRESS(0x149514, 0x7c)
     MAC_ADDRESS(0x186c08, 0x68)
     DC_LOC(1931, 11)
-    virtual int OnKeyPress(message* msg)
+    virtual int OnKeyPress(message& msg)
     {
         int ret = textEntryWidget::OnKeyPress(msg);
         if (stricmp(GetText(), g_newGameFileName) != 0
@@ -2388,10 +2391,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     g_scenarioListVisibleRows = 18;
 
     m_commonGameContext = g_installedGameContext;
-    m_townHeadingId = 341;
+    m_townHeadingId = STARTING_TOWN_HEADER_ID;
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-        m_townHeadingId = 342;
+        m_townHeadingId = SSW_AB_STARTING_TOWN_HEADER;
 
     if (gameMode == SINGLE_SELECTION_LOAD_GAME) {
         loadMode = true;
@@ -2683,20 +2686,20 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) - 3, 97, 17, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
-                "smalfont.fnt", font::PRIMARY, 345 + i,
+                "smalfont.fnt", font::PRIMARY, HERO_SETTING_1_ID + i,
                 font::CENTER_JUSTIFIED, 0, 8));
             Widgets.push_back(new CHotspotWidget(
-                252, (133 + i * 50) - 3, 48, 32, 362 + i));
+                252, (133 + i * 50) - 3, 48, 32, FACE_ID_1 + i));
             Widgets.push_back(new CHotspotWidget(
-                176, (133 + i * 50) - 3, 48, 32, 370 + i));
+                176, (133 + i * 50) - 3, 48, 32, TOWN_ID_1 + i));
             Widgets.push_back(new CHotspotWidget(
-                328, (133 + i * 50) - 3, 48, 32, 378 + i));
+                328, (133 + i * 50) - 3, 48, 32, BONUS_ID_1 + i));
 
             if (!IsMultiPlayer()) {
                 CEnterNameEdit* edit = new CEnterNameEdit(
                     62, (133 + i * 50) - 3, 97, 17, 21, "",
                     "smalfont.fnt", font::PRIMARY, font::LEFT_JUSTIFIED,
-                    NULL, 0, 353 + i, 0x100, 0, 7, 5);
+                    NULL, 0, PLAYER_NAME_EDIT_1 + i, 0x100, 0, 7, 5);
                 edit->hide();
                 edit->SetAutoDraw(true);
                 Widgets.push_back(edit);
@@ -2894,7 +2897,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             GetWidget(BEGIN_ID)->enable(false);
     }
 
-    SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
+    SetHelpText(gSingleSelectionHelp + 4, 104, HELP_END + 1, false);
     for (i = 0; i < kNumPlayers; ++i) {
         ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
         playerHeroFaces[i] = eHeroNone;
@@ -3802,13 +3805,13 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
 
         typeText = GetWidget(i + 199);
         handicapButton = GetWidget(i + 207);
-        nameText = GetWidget(i + 345);
+        nameText = GetWidget(i + HERO_SETTING_1_ID);
         flagButton = GetWidget(i + 263);
-        heroDetail = GetWidget(i + 362);
-        townDetail = GetWidget(i + 370);
-        bonusDetail = GetWidget(i + 378);
+        heroDetail = GetWidget(i + FACE_ID_1);
+        townDetail = GetWidget(i + TOWN_ID_1);
+        bonusDetail = GetWidget(i + BONUS_ID_1);
         if (!IsMultiPlayer())
-            nameEdit = static_cast<textEntryWidget*>(GetWidget(i + 353));
+            nameEdit = static_cast<textEntryWidget*>(GetWidget(i + PLAYER_NAME_EDIT_1));
         townPrev = GetWidget(i + 215);
         townNext = GetWidget(i + 223);
 
@@ -3920,19 +3923,19 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     for (int i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + 199)->hide();
         GetWidget(i + 207)->hide();
-        GetWidget(i + 345)->hide();
+        GetWidget(i + HERO_SETTING_1_ID)->hide();
         GetWidget(i + 263)->hide();
         if (!IsMultiPlayer())
-            GetWidget(i + 353)->hide();
+            GetWidget(i + PLAYER_NAME_EDIT_1)->hide();
         GetWidget(i + 215)->hide();
         GetWidget(i + 223)->hide();
         GetWidget(i + 231)->hide();
         GetWidget(i + 239)->hide();
         GetWidget(i + 247)->hide();
         GetWidget(i + 255)->hide();
-        GetWidget(i + 362)->hide();
-        GetWidget(i + 370)->hide();
-        GetWidget(i + 378)->hide();
+        GetWidget(i + FACE_ID_1)->hide();
+        GetWidget(i + TOWN_ID_1)->hide();
+        GetWidget(i + BONUS_ID_1)->hide();
     }
     GetWidget(PLAYER_HANDICAP_HEADER_ID)->hide();
     GetWidget(TURN_DURATION_HEADER_ID)->hide();
@@ -7726,7 +7729,7 @@ void TSingleSelectionWindow::OnNameClick(int pos)
     if (player->m_playerPos != pos)
         return;
 
-    textWidget* w = static_cast<textWidget*>(GetWidget(pos + 353));
+    textWidget* w = static_cast<textWidget*>(GetWidget(pos + PLAYER_NAME_EDIT_1));
     int colorPos = CalcPosition(pos);
     if (w) {
         Panels[pos]->Draw(w->x - 57, w->y - 128 - colorPos * 50,
@@ -7735,11 +7738,11 @@ void TSingleSelectionWindow::OnNameClick(int pos)
                           128 + colorPos * 50, true);
         w->SetText(player->sName);
         w->show();
-        w = static_cast<textWidget*>(GetWidget(pos + 345));
+        w = static_cast<textWidget*>(GetWidget(pos + HERO_SETTING_1_ID));
         if (w)
             w->hide();
         w->SetText(player->sName);
-        SetFocus(pos + 353);
+        SetFocus(pos + PLAYER_NAME_EDIT_1);
     }
 }
 
@@ -8433,7 +8436,7 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
         strcpy(gConfig.cNetName, newName);
         WritePrefs();
     }
-    textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + 345));
+    textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + HERO_SETTING_1_ID));
     w->SetText(player->sName);
     DrawHeroAdvancedOption(gamePos, true, -1);
 }
@@ -8448,7 +8451,7 @@ void TSingleSelectionWindow::UpdateNames()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
         CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
-        textWidget* name = static_cast<textWidget*>(GetWidget(i + 345));
+        textWidget* name = static_cast<textWidget*>(GetWidget(i + HERO_SETTING_1_ID));
         if (!player)
             name->SetText((*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
         else
@@ -8693,11 +8696,11 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
     }
-    widget* w = GetWidget(playerPos + 345);
+    widget* w = GetWidget(playerPos + HERO_SETTING_1_ID);
     w->show();
     w->Draw();
     if (!IsMultiPlayer())
-        GetWidget(playerPos + 353)->Draw();
+        GetWidget(playerPos + PLAYER_NAME_EDIT_1)->Draw();
     if (update)
         gpWindowManager->UpdateScreen(13, position * 50 + 127, 382, 54);
 }
