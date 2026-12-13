@@ -2140,11 +2140,10 @@ DC_LOC(2708, 7)
 void set_town_help(char* buffer, const NewmapCell* cell)
 {
     const town* mapTown = gpGame->GetTown(cell->extraInfo);
-    const char* townTypeName = townManager::GetTownTypeName(cell->objectIndex);
-    const char* townName = mapTown->cName.c_str();
     sprintf(buffer, DATA_COMPGEN(
         0x0065f3d4, rolloverTownFormat, "%s, %s"),
-        townName, townTypeName);
+        mapTown->cName.c_str(),
+        townManager::GetTownTypeName(cell->objectIndex));
 }
 
 DC_ADDRESS(0x00b258, 0x60)
@@ -2573,6 +2572,7 @@ void type_cell_adjuster::restore_cell()
 VA(0x0040b0e0, 0x64)
 DC_ADDRESS(0x00c094, 0xa6)
 MAC_ADDRESS(0x00c154, 0x94)
+OD_ADDRESS(0x42a9c0, 0xa2)
 DC_LOC(3130, 14)
 void advManager::DrawRolloverText(char* text)
 {
@@ -2582,10 +2582,11 @@ void advManager::DrawRolloverText(char* text)
     advWindow->DrawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 
-    widget* rollover = advWindow->RolloverWidget;
-    gpWindowManager->UpdateScreen(advWindow->x + rollover->x,
-                                  advWindow->y + rollover->y,
-                                  rollover->width, rollover->height);
+    gpWindowManager->UpdateScreen(
+        advWindow->RolloverWidget->x + advWindow->x,
+        advWindow->RolloverWidget->y + advWindow->y,
+        advWindow->RolloverWidget->width,
+        advWindow->RolloverWidget->height);
 }
 
 // Source facts this body keeps:
@@ -7362,13 +7363,15 @@ MAC_ADDRESS(0x016d58, 0xcc)
 DC_LOC(9063, 17)
 static TSkillMastery get_identify_level(type_point point)
 {
-    TSkillMastery result = eMasteryInvalid;
     const playerData& player = gpGame->player[giCurWatchPlayer];
+    long i;
+    TSkillMastery result = eMasteryInvalid;
 
-    for (long i = 0; i < player.numHeroes; i++) {
+    for (i = 0; i < player.numHeroes; i++) {
         hero* const this_hero = gpGame->GetHero(player.heroes[i]);
-        if (this_hero->getIdentifyLevel() > result
-            && this_hero->IsInIdentifyRange(point))
+        if (this_hero->getIdentifyLevel() <= result)
+            continue;
+        if (this_hero->IsInIdentifyRange(point))
             result = this_hero->getIdentifyLevel();
     }
     return result;
@@ -8663,13 +8666,13 @@ void advManager::ScreenScroll(int iDir, int bChangeMouse)
 VA(0x00419820, 0x169)
 DC_ADDRESS(0x01cb08, 0x1f0)
 MAC_ADDRESS(0x019e50, 0x1a0)
+OD_ADDRESS(0x43f7f0, 0x1d5)
 DC_LOC(10696, 58)
 void advManager::CheckScreenScroll()
 {
-    const int noScrollDirection = 100;
-    int direction = noScrollDirection;
     int rx;
     int ry;
+    int direction = 100;
     gpMouseManager->MouseCoords(rx, ry);
 
     if (rx >= 0 && rx < WINDOW_SCREEN_WIDTH && ry >= 0
@@ -8694,21 +8697,23 @@ void advManager::CheckScreenScroll()
             direction = ADV_SCROLL_SOUTH - ADV_SCROLL_POINTER;
         }
     }
-    if (direction != noScrollDirection) {
+    if (direction != 100) {
         unsigned long curTime = GameTime::Get();
-        if (curTime - g_lastMapScrollTime < 70)
-            return;
-        g_lastMapScrollTime += 70;
-        if (curTime - g_lastMapScrollTime >= 70)
-            g_lastMapScrollTime = curTime - 70;
+        if (curTime - g_lastMapScrollTime >= 70) {
+            g_lastMapScrollTime += 70;
+            if (curTime - g_lastMapScrollTime >= 70)
+                g_lastMapScrollTime = curTime - 70;
 
-        int oldMapOriginX = map_origin.x;
-        int oldMapOriginY = map_origin.y;
-        ScreenScroll(direction, 1);
-        if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
-            && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST
-            && oldMapOriginX == map_origin.x && oldMapOriginY == map_origin.y)
-            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            int oldMapOriginX = map_origin.x;
+            int oldMapOriginY = map_origin.y;
+            ScreenScroll(direction, 1);
+            if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
+                && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST
+                && oldMapOriginX == map_origin.x
+                && oldMapOriginY == map_origin.y)
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER,
+                                           mouseManager::ADVENTURE_SET);
+        }
     } else {
         g_lastMapScrollTime = GameTime::Get();
     }
@@ -8724,13 +8729,14 @@ int advManager::MouseInScrollZone()
     int rx;
     int ry;
     gpMouseManager->MouseCoords(rx, ry);
-    if (rx < 0 || rx >= WINDOW_SCREEN_WIDTH || ry < 0
-        || ry >= WINDOW_SCREEN_HEIGHT)
-        return 0;
-    if (rx >= advManager::HOVER_SCROLL_MARGIN && rx <= advManager::HOVER_SCROLL_RIGHT
-        && ry >= advManager::HOVER_SCROLL_MARGIN && ry <= advManager::HOVER_SCROLL_BOTTOM)
-        return 0;
-    return 1;
+    if (rx >= 0 && rx < WINDOW_SCREEN_WIDTH && ry >= 0
+        && ry < WINDOW_SCREEN_HEIGHT
+        && (rx < advManager::HOVER_SCROLL_MARGIN
+            || rx > advManager::HOVER_SCROLL_RIGHT
+            || ry < advManager::HOVER_SCROLL_MARGIN
+            || ry > advManager::HOVER_SCROLL_BOTTOM))
+        return 1;
+    return 0;
 }
 
 // Dreamcast advmgr.cpp:10782/10785/10830/10836 calls GetCurrTownId,
@@ -8738,6 +8744,7 @@ int advManager::MouseInScrollZone()
 VA(0x00419990, 0x2E3)
 DC_ADDRESS(0x01cd68, 0x352)
 MAC_ADDRESS(0x01a074, 0x2d4)
+OD_ADDRESS(0x43fad0, 0x36d)
 DC_LOC(10778, 62)
 void advManager::SetInitialMapOrigin()
 {
@@ -8753,9 +8760,11 @@ void advManager::SetInitialMapOrigin()
     } else {
         // Both arms above already took the local-human case, so this
         // always selects the local player.
-        playerData* usePlayer = gpCurPlayer->IsLocalHuman()
-                                 ? gpCurPlayer
-                                 : gpGame->GetLocalPlayer();
+        playerData* usePlayer;
+        if (gpCurPlayer->IsLocalHuman())
+            usePlayer = gpCurPlayer;
+        else
+            usePlayer = gpGame->GetLocalPlayer();
         if (usePlayer->numHeroes > 0) {
             // The hero pool is indexed directly, without getHero's -1 guard.
             hero* currHero = &gpGame->heroPool[usePlayer->heroes[0]];
@@ -8790,6 +8799,7 @@ void advManager::SetInitialMapOrigin()
 VA(0x00419c80, 0x171)
 DC_ADDRESS(0x01d0bc, 0x250)
 MAC_ADDRESS(0x01a348, 0x170)
+OD_ADDRESS(0x43ff80, 0x1d6)
 DC_LOC(10842, 54)
 void PopupPlayerTurnInfo()
 {
@@ -8800,35 +8810,37 @@ void PopupPlayerTurnInfo()
     SetForegroundWindow(hwndApp);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
-    if (!gpCurPlayer->IsLocalHuman())
-        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, -1);
+    // Dreamcast 10852..10857 and SoD 0x43ffe4 keep an empty arm for the
+    // local human; the override's time is never read for BVTYPE_NONE.
+    if (gpCurPlayer->IsLocalHuman()) {
+    } else {
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
+    }
 
     gpSoundManager->m_playSounds = 1;
     SAMPLE2 sample2 = LoadPlaySample("SysMsg.wav");
 
     if (!gbGoSolo) {
         char cText[256];
-        const char* format =
-            (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT];
-        sprintf(cText, format, gpGame->GetLocalPlayer()->GetName());
+        sprintf(cText, (*GameText)[GENERAL_TEXT_PLAYER_TURN_FORMAT],
+                gpGame->GetLocalPlayer()->GetName());
 
-        int dialogReturn;
-        do {
+        while (true) {
             NormalDialogTimeOut(cText, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                                 RES_COLOR, gpGame->GetLocalPlayerGamePos(),
                                 -1, 0, -1, -1, 0);
-            dialogReturn = gpWindowManager->dialogReturn;
-            if (dialogReturn == DIALOG_RETURN_TIMEOUT) {
-                if (IsIconic(hwndApp))
-                    ShowWindow(hwndApp, SW_RESTORE);
-                SetForegroundWindow(hwndApp);
-                Sleep(500);
-                // Windows replays the notification after a timed-out dialog
-                // (Mac has only the initial LoadPlaySample call).
-                sample2 = LoadPlaySample("SysMsg.wav");
-            }
-        } while (dialogReturn == DIALOG_RETURN_TIMEOUT
-                 && !g_turnDuration.IsExpired());
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
+                break;
+            if (IsIconic(hwndApp))
+                ShowWindow(hwndApp, SW_RESTORE);
+            SetForegroundWindow(hwndApp);
+            Sleep(500);
+            // Windows replays the notification after a timed-out dialog
+            // (Mac has only the initial LoadPlaySample call).
+            sample2 = LoadPlaySample("SysMsg.wav");
+            if (g_turnDuration.IsExpired())
+                break;
+        }
 
         ClearMemSample(sample2);
     }
@@ -9337,15 +9349,15 @@ bool advManager::DoSystemOptions()
 VA(0x0041adb0, 0x25F)
 DC_ADDRESS(0x01e86c, 0x30c)
 MAC_ADDRESS(0x01bab4, 0x244)
+OD_ADDRESS(0x441aa0, 0x258)
 DC_LOC(11444, 55)
 int advManager::MoreTreesNear(type_point point)
 {
-    RECT rect;
     const int RADIUS = 3;
     int numTrees = 0;
     int numMountains = 0;
     int numDeadTrees = 0;
-    type_point pt;
+    RECT rect;
 
     // dc 0x1e86c rows 11452-11455 name the callees outright: `max` and
     // `min`, the includes.h by-value int wrappers, not the const-ref
@@ -9355,11 +9367,11 @@ int advManager::MoreTreesNear(type_point point)
     rect.left = max(point.x - RADIUS, 0);
     rect.right = min(point.x + RADIUS + 1, MAP_WIDTH);
 
+    type_point pt;
     pt.z = point.z;
     for (pt.y = rect.top; pt.y < rect.bottom; pt.y++) {
         for (pt.x = rect.left; pt.x < rect.right; pt.x++) {
-            NewmapCell* cell = GetCell(pt);
-            switch (cell->type) {
+            switch (GetCell(pt)->type) {
             case TERRAIN_BRUSH:
             case TERRAIN_BUSH:
             case TERRAIN_OAK_TREE:
@@ -9396,16 +9408,17 @@ MAC_ADDRESS(0x01bcf8, 0x34)
 DC_LOC(11501, 4)
 unsigned short advManager::GetRouteArray(int x, int y, int z)
 {
-    return pRouteArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return pRouteArray[x + y * MAP_WIDTH + z * MAP_WIDTH * MAP_HEIGHT];
 }
 
 VA(0x0041b010, 0x27)
 DC_ADDRESS(0x01ebb8, 0x3c)
 MAC_ADDRESS(0x01bd2c, 0x34)
+OD_ADDRESS(0x441df0, 0x40)
 DC_LOC(11507, 4)
 unsigned short* advManager::GetRouteArrayPtr(int x, int y, int z)
 {
-    return &pRouteArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return &pRouteArray[x + y * MAP_WIDTH + z * MAP_WIDTH * MAP_HEIGHT];
 }
 
 VA(0x0041b040, 0x9A)
