@@ -754,9 +754,9 @@ MAC_ADDRESS(0x165948, 0x1e4)
 void type_defeat_hero_quest::setDefaultText()
 {
     const TSeerHutQuestText& texts = questTexts();
-    hero* targetHero;
-    for (m_targetHero = kNumHeroes - 1; m_targetHero > -1;
-         --m_targetHero) {
+    hero* targetHero = NULL;
+    m_targetHero = kNumHeroes;
+    while (--m_targetHero > -1) {
         targetHero = gpGame->GetHero(m_targetHero);
         if (targetHero->m_mapIdentifier == m_mapHero)
             break;

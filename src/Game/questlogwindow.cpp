@@ -144,13 +144,14 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
     if (m_firstVisibleQuest + i < m_questLogList.size()) {
         int quest = m_questLogList[m_firstVisibleQuest + i];
 
-        if (quest >= gpGame->worldMap.SeerHutList.size())
-            strcpy(gText, gpGame->worldMap.m_questGuardList[
-                       quest - gpGame->worldMap.SeerHutList.size()]
-                       .getQuestLogText().c_str());
-        else
-            strcpy(gText, gpGame->worldMap.SeerHutList[quest]
-                       .getSeerLogText().c_str());
+        if (quest >= gpGame->worldMap.SeerHutList.size()) {
+            quest -= gpGame->worldMap.SeerHutList.size();
+            TQuestGuard& guard = gpGame->worldMap.m_questGuardList[quest];
+            strcpy(gText, guard.getQuestLogText().c_str());
+        } else {
+            TSeerHut& hut = gpGame->worldMap.SeerHutList[quest];
+            strcpy(gText, hut.getSeerLogText().c_str());
+        }
 
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
@@ -178,9 +179,9 @@ DC_LOC(111, 4)
 int TQuestLogWindow::WindowHandler(message& msg)
 {
     int result = CAdvPopup::WindowHandler(msg);
-    if (!result)
-        result = TrueFalseDialogHandler(&msg);
-    return result;
+    if (result)
+        return result;
+    return TrueFalseDialogHandler(&msg);
 }
 
 VA(0x0052e430, 0x27E)
@@ -189,6 +190,7 @@ MAC_ADDRESS(0x14a280, 0x3e0)  // ; Complete adds QuestGuardList
 DC_LOC(142, 24)
 void DoQuestLog(int player)
 {
+    int i;
     message msg;
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
@@ -198,7 +200,6 @@ void DoQuestLog(int player)
         MemError();
 
     int numberSeerHuts = gpGame->worldMap.SeerHutList.size();
-    int i;
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
         if (hut.hasQuestLogText() && hut.QuestActiveforPlayer(player))
@@ -208,7 +209,7 @@ void DoQuestLog(int player)
     for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); ++i) {
         TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
         if (guard.hasQuestLogText() && guard.QuestActiveforPlayer(player))
-            g_questLogWnd->m_questLogList.push_back(numberSeerHuts + i);
+            g_questLogWnd->m_questLogList.push_back(i + numberSeerHuts);
     }
 
     msg.id = MESSAGE_WIDGET;

@@ -61,11 +61,12 @@ public:
         return m_quest && !m_quest->questTexts().m_questLogFormat.empty();
     }
 
-    // Dreamcast declared these two on TSeerHut, before the guard existed.
+    // Dreamcast's TSeerHut took a byte. All six SoD 3.1 calls to the new
+    // shared guard method (0x41f4c0) pass a full player index. It narrows
+    // the index when calling PlayerHasInfo, before the shift (Mac 0x169558).
     DC_ADDRESS(0x003250, 0x22)
     DC_LOC(112, 2)
-    bool QuestActiveforPlayer(
-        const unsigned char playerNum) const
+    bool QuestActiveforPlayer(const int playerNum) const
     {
         return PlayerHasInfo(playerNum) && m_quest;
     }

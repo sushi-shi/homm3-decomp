@@ -948,13 +948,13 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
     if (drawWin) {
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
-        for (i = 0; i < NUM_HERO_BUTTONS; i++) {
-            int heroId = player->heroes[topHero + i];
+        for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
+            int heroId = player->heroes[topHero + slot];
             if (heroId != -1 && !gbAllBlack
                 && heroId == player->currHero) {
-                m_heroLocators[i]->set_visible(true);
-                m_heroLocators[i]->SetImage("hpsyyy.pcx");
-                m_heroLocators[i]->Draw();
+                m_heroLocators[slot]->set_visible(true);
+                m_heroLocators[slot]->SetImage("hpsyyy.pcx");
+                m_heroLocators[slot]->Draw();
                 break;
             }
         }
@@ -1000,13 +1000,13 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
     if (drawWin) {
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 
-        for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
-            int townId = player->towns[topTown + i];
+        for (int slot = 0; slot < NUM_TOWN_BUTTONS; slot++) {
+            int townId = player->towns[topTown + slot];
             if (townId != -1 && !gbAllBlack
                 && townId == player->currTown) {
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                                 TOWN_0_ID + i, 1);
-                DrawWindow(false, TOWN_0_ID + i, TOWN_0_ID + i);
+                                 TOWN_0_ID + slot, 1);
+                DrawWindow(false, TOWN_0_ID + slot, TOWN_0_ID + slot);
                 break;
             }
         }
@@ -1091,14 +1091,14 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
     playerData* player = gpGame->GetLocalPlayer();
     int townId = player->towns[topTown + which];
 
-    if (which < player->numTowns && !gbAllBlack) {
-        WidgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            TOWN_0_ID + which, gpGame->GetTown(townId)->GetPortraitFrame(true));
-    } else {
+    if (which >= player->numTowns || gbAllBlack) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, 0);
         WidgetClearStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
+    } else {
+        WidgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+            TOWN_0_ID + which, gpGame->GetTown(townId)->GetPortraitFrame(true));
     }
 
     if (drawWinSect) {
