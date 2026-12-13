@@ -35,6 +35,9 @@ const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
 };
 
 // Loki h3maped TilePoint.cpp's body, also the map editor's.
+//
+// Evidence: Loki 0x08184ee0 takes all three element addresses, then stores
+// right to left, so each edge test sets its row with one chained assignment.
 VA(0x005BC910, 0x7D)
 MAC_ADDRESS(0x25bcd4, 0xf8)
 void computeAdjacentDirs(unsigned int width, unsigned int height,

@@ -18,6 +18,8 @@ const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
     TPoint<int>(-1, -1),
 };
 
+// Evidence: Loki 0x08184ee0 takes all three element addresses, then stores
+// right to left, so each edge test sets its row with one chained assignment.
 VA(0x004bf3f4, 0x6f)
 void computeAdjacentDirs(unsigned int width, unsigned int height,
                          unsigned int x, unsigned int y, bool (&abDir)[TILE_DIR_COUNT])
