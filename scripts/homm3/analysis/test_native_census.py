@@ -88,6 +88,9 @@ class ClassifyTest(unittest.TestCase):
     def test_member_respelled_in_class_body(self):
         item = census.Native("dreamcast", "member", "combatManager::TArcher", "X")
         self.assertEqual(_classify(item), ("respelled", "class body", "m_x"))
+        record = {"qualified:loki:combatManager::TArcher::X": "loki-unused.tsv: loki-only"}
+        item = census.Native("loki", "member", "combatManager::TArcher", "X")
+        self.assertEqual(_classify(item, recorded=record)[0], "recorded")
 
     def test_method_missing_from_present_class(self):
         item = census.Native("dreamcast", "method", "combatManager", "FullUpdate")
@@ -171,6 +174,12 @@ class DataScopeTest(unittest.TestCase):
             item = census.Native("dreamcast", "data", scope, name, module="remote.obj")
             census.classify(item, index, claims={}, recorded={}, platform=set())
             self.assertEqual(item.status, "used", name)
+        item = census.Native("dreamcast", "member", "combatManager", "_m_x")
+        census.classify(item, index, claims={}, recorded={}, platform=set())
+        self.assertEqual(item.status, "unused")
+        item = census.Native("dreamcast", "member", "std::_Lockit", "_Lockcount")
+        census.classify(item, index, claims={}, recorded={}, platform=set())
+        self.assertEqual(item.status, "platform")
         item = census.Native("dreamcast", "data", "", "TFoo::`vftable'", module="remote.obj")
         census.classify(item, index, claims={}, recorded={}, platform=set())
         self.assertEqual(item.status, "platform")

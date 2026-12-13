@@ -69,8 +69,9 @@ PLATFORM_MODULES = re.compile(
 GENERATED = re.compile(r"^(?:\$|__|_[A-Z]|_init$|_fini$|`|std\b|gtk_|gdk_|g_[a-z]|GTK_|GDK_|G_[A-Z]|xml|html|glade_|"
                        r"on_|SDL_|png_|jpeg_|z_|inflate|deflate)|`|_GLOBAL_|@")
 # Dreamcast data comes from game compilands only (PLATFORM_MODULES takes the
-# rest): only compiler and runtime spellings are generated there; the game's
-# own `g_turnDuration` and `__inside__` are not GTK or reserved names.
+# rest) and library members have a library scope: only compiler and runtime
+# spellings are generated there; the game's own `g_turnDuration`,
+# `__inside__` and `CTimer::_IsRunning` are not GTK or reserved names.
 DC_DATA_GENERATED = re.compile(r"^(?:\$|std\b|_exitflag$)|`|@")
 VC_ANONYMOUS = "`anonymous namespace'"
 ANONYMOUS = "{anonymous}"
@@ -543,8 +544,9 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
     elif item.module and PLATFORM_MODULES.match(item.module):
         item.status, item.via = "platform", "module"
         return
-    generated = (DC_DATA_GENERATED.search(name) if item.source == "dreamcast" and item.kind == "data"
-                 else GENERATED.search(name) or GENERATED.match(item.scope))
+    spelling = (DC_DATA_GENERATED if item.source == "dreamcast" and item.kind in ("data", "member")
+                else GENERATED)
+    generated = spelling.search(name) or GENERATED.match(item.scope)
     if generated or (
             item.source in ("loki", "hd") and LOKI_NOISE.search(item.scope + name)):
         item.status, item.via = "platform", "generated/std/toolkit"
@@ -589,7 +591,10 @@ def classify(item: Native, index: SourceIndex, *, claims: dict[int, list[str]],
             return
         folded = sorted(token for token in body if semantic_key(token) == semantic_key(name))
         if folded:
-            item.status, item.via, item.ours = "respelled", "class body", ",".join(folded[:3])
+            # A reviewed record (a different member that folds alike) wins.
+            record = recorded_status(item, recorded)
+            item.status, item.via, item.ours = ("recorded", record, "") if record else (
+                "respelled", "class body", ",".join(folded[:3]))
             return
     elif scoped and owner not in index.code:
         item.via = "class absent"
