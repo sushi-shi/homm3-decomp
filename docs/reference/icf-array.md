@@ -1858,3 +1858,43 @@ both possible pivots (4419 and 4420) conflict at 0x422f50 even with
 249 independent placement decisions. The weaker count bound still
 leaves pivot 4418 open at splits 4122 through 4125. These results are
 conditional on the saved input and the stated caller assumptions.
+
+### Following three gaps in the Chinese objects
+
+The [SoD gaps](od-structure.md#looking-for-missing-definitions) exposed
+three changes to the Complete input. These are source reconstructions.
+The positions below were read from the compiled objects.
+
+* The header predicate at SoD 0x4edf50 calls the hero vector's `size`.
+  This brings the first Complete copy of `vector<THeroID>::size` forward
+  six places in campaignbrief. SoD puts it at 0x4a7980, directly after
+  the assignment operator at 0x4a7780. A body confined to customcampaign
+  leaves it behind `capacity`.
+* SoD 0x53be00 has its own incremental-link jump between the byte reader
+  at 0x53bd80 and `playerData::load` at 0x53be60. Mac also retains the
+  short reader at 0xcc878. External linkage gives Complete a discarded
+  (64, 0) contribution at game section 104. `loadLossCondition` still
+  expands the reader.
+* With the seven request setters back in the class, the terrain map
+  destructor and deleting destructor appeared behind `loadObjectPrototypes`.
+  Reading the placement interface before the request put both ahead of
+  the generator deleting destructor. Reading the request first, followed
+  by the placement interface, tile, geometry and progress headers in the
+  opening includes of `rmg.h`, restores the sequence at 0x536170, 0x5361a0,
+  0x5361b0, 0x5361e0 and 0x536200. The ten terrain initializers still
+  split four and six around `tryAddObject`. These constraints support
+  the relative positions. The exact include list remains provisional.
+
+The 7,442 game entries and the same 1,400 archived library entries give
+8,842 sort inputs. With the twelve existing diagnostic moves all 5,508
+mapped addresses fit before folding. The minimum stock winner changes
+rise from 115 to 120. No additional moves are needed for the generator.
+
+The 4,113 SoD anchors in 140 objects leave 248 independent choices with
+the same relaxed ordering and template bounds. Both possible first
+pivots (4420 and 4421) conflict at 0x422f50. Switching to counts alone
+admits exactly one additional placement, moving `_Construct<type_point>`
+from slot 6263 in singleselectionwindow to slot 3239 in game. That opens
+pivot 4419 at splits 4120, 4123 and 4124. The three calls to 0x404dc0
+discussed above still account for every reference in game. These are
+unresolved branches of the weaker model. No executable was linked.

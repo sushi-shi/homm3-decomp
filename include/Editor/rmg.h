@@ -17,9 +17,12 @@
 #include "objecttype.h"
 #include "heroid.h"
 #include "terrain_type.h"
-#include "progress_bar.h"
 #include "rmg_request.h"
 #include "Point.h"
+#include "terrainplacement.h"
+#include "rmg_terrain_tile.h"
+#include "rmg_point.h"
+#include "progress_bar.h"
 
 // Hero ids a map format knows: RoE maps stop before the expansion heroes;
 // the full roster is THeroID's kNumHeroes. Prisons in later formats hold
@@ -404,10 +407,6 @@ SIZE(type_scholar_def, 0x14);
 SIZE(type_quest_creature_def, 0x1c);
 SIZE(type_quest_experience_def, 0x18);
 SIZE(type_quest_gold_def, 0x18);
-
-#include "rmg_terrain_tile.h"
-#include "terrainplacement.h"
-#include "rmg_point.h"
 
 // The native distance callers pass the position's XY subobject as a TRmgPoint
 // value, without constructing another point. This shared base reproduces
