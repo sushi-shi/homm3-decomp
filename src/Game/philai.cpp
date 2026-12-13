@@ -297,12 +297,9 @@ static long get_artifact_purchase_value(
     if (price > funds[resource])
         return 0;
 
-    type_artifact artifactItem(artifact);
     long value = static_cast<long>(
-        static_cast<double>(AI_get_value_of_artifact(
-            artifactItem, giCurPlayer))
-        - static_cast<double>(price)
-            * gpCurPlayer->ai.resource_value[resource]);
+        AI_get_value_of_artifact(type_artifact(artifact), giCurPlayer)
+        - price * gpCurPlayer->ai.resource_value[resource]);
     if (value < 0)
         value = 0;
     return value;
@@ -899,8 +896,8 @@ static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestTyp
     int number = current_hero->CreatureTypeCount(iSourceType);
     if (number == 0)
         return 0;
-    int value = (akCreatureTypeTraits[iDestType].AI_value
-                 - akCreatureTypeTraits[iSourceType].AI_value) * number;
+    int value = number * (akCreatureTypeTraits[iDestType].AI_value
+                          - akCreatureTypeTraits[iSourceType].AI_value);
     if (current_hero->CreatureTypeCount(iDestType) != 0)
         value = static_cast<int>(value * 1.2);
     return value;
@@ -1860,9 +1857,9 @@ MAC_ADDRESS(0x13f784, 0x158)
 DC_LOC(687, 39)
 void consider_garrisoning(hero* current_hero, town* current_town)
 {
-    if (gpCurPlayer->numHeroes < 2
-        || !gpGame->sSetup.difficulty
-        || current_town->threatening_heroes > 0)
+    if (gpCurPlayer->numHeroes < 2 || !gpGame->sSetup.difficulty)
+        return;
+    if (current_town->threatening_heroes > 0)
         return;
 
     hero* secondHero = NULL;
@@ -1884,10 +1881,10 @@ void consider_garrisoning(hero* current_hero, town* current_town)
     swapper.do_swap(current_hero, &current_town->get_army(),
                    secondHero, hasAngelicAlliance);
 
-    if (!secondHero) {
-        current_hero->heroArmy.merge_armies(current_town->get_army());
-        current_town->get_army().Initialize();
-    }
+    if (secondHero)
+        return;
+    current_hero->heroArmy.merge_armies(current_town->get_army());
+    current_town->get_army().Initialize();
 }
 
 // DC philai.cpp:803 records game::GetHero followed by
@@ -2064,9 +2061,7 @@ MAC_ADDRESS(0x13ebfc, 0x40)
 DC_LOC(3708, 30)
 static long value_of_university(const hero* current_hero, NewmapCell* cell)
 {
-    ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
-        static_cast<void*>(cell));
-    return valueOfUniversity(current_hero, info->get_university(), true);
+    return valueOfUniversity(current_hero, cell->get_university(), true);
 }
 
 VA(0x00525ca0, 0x11e)
@@ -2184,7 +2179,7 @@ int AI_resource_cost(const playerData* player, const int* resources)
 {
     int value = 0;
     for (int resource = 0; resource < NUM_RESOURCES; resource++)
-        value += resources[resource] * player->ai.resource_value[resource];
+        value += player->ai.resource_value[resource] * resources[resource];
     return value;
 }
 
@@ -2253,7 +2248,7 @@ DC_LOC(1339, 18)
 type_spellvalue::type_spellvalue(const hero* new_hero)
 {
     our_hero = new_hero;
-    if (!new_hero->IsWieldingArtifact(
+    if (!our_hero->IsWieldingArtifact(
             eArtifactSpellbook)
         || our_hero->IsWieldingArtifact(
             eArtifactOrbOfInhibition)) {
@@ -3813,16 +3808,11 @@ DC_LOC(3424, 14)
 static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell,
                          unsigned short move_cost)
 {
-    const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
-        static_cast<const void*>(cell));
-    if (!info->MagicSpringIsFull())
+    if (!cell->MagicSpringIsFull())
         return 0;
 
-    // DC records one value-type target local, not a path-to-target copy;
-    // separate declaration/assignment keeps the retained call in
-    // AI_value_of_event.
-    type_point target;
-    target = current_hero->get_target();
+    // DC records one value-type target local, not a path-to-target copy.
+    type_point target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {
         NewmapCell* destination = gpGame->get_cell(target);
         if (destination->type != MAGIC_WELL
