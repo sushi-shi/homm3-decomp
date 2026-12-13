@@ -277,7 +277,7 @@ bool combatManager::AICheckRetreat()
     if (count == 1 && currControl == 1 && besiegedTownHasTavern)
         return false;
     if (combatTown && currControl == 1
-        && (combatTown->townType != TOWN_STRONGHOLD
+        && (combatTown->townType != eTownStronghold
             || !combatTown->HasBuilding(SPECIAL_BUILDING_ID, true)))
         return false;
     if (failed_siege())

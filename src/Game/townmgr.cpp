@@ -995,7 +995,7 @@ void townObject::Draw(int incFrame, bool drawHotspots)
 {
     if (visible) {
         town* currTown = gpTownManager->currTown;
-        if (currTown->townType == TOWN_DUNGEON && objId == EXTRA_0_ID) {
+        if (currTown->townType == eTownDungeon && objId == EXTRA_0_ID) {
             if (currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
                 objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
                               objIcon->GetWidth(), objIcon->GetHeight(),
@@ -1024,7 +1024,7 @@ void townObject::Draw(int incFrame, bool drawHotspots)
                 }
             }
         } else {
-            if (currTown->townType == TOWN_CASTLE
+            if (currTown->townType == eTownCastle
                 && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID)) {
                 if (currTown->HasBuilding(CASTLE_CITADEL_ID, true))
                     currFrame = 1;
@@ -1124,14 +1124,14 @@ void townManager::SetupExtraStuff()
         }
     } else {
         switch (currTown->townType) {
-        case TOWN_CASTLE:
-        case TOWN_FORTRESS:
+        case eTownCastle:
+        case eTownFortress:
             currTown->create_building(EXTRA_2_ID);
             break;
-        case TOWN_STRONGHOLD:
+        case eTownStronghold:
             currTown->create_building(EXTRA_3_ID);
             break;
-        case TOWN_CONFLUX:
+        case eTownConflux:
             currTown->create_building(EXTRA_1_ID);
             break;
         }
@@ -1651,7 +1651,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
         }
     }
 
-    if (currTown->townType == TOWN_DUNGEON
+    if (currTown->townType == eTownDungeon
         && currTown->HasBuilding(EXTRA_1_ID, false)) {
         if (currTown->summoningType == eCreatureNone)
             currTown->SetSummoningGenerator();
@@ -2962,7 +2962,7 @@ THallWindow::THallWindow(int which)
     Widgets.reserve(77);
 
     switch (which) {
-    case TOWN_CASTLE:
+    case eTownCastle:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkCs.pcx", 0x800));
         for (i = 0; i < 16; i++) {
@@ -2986,7 +2986,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_RAMPART:
+    case eTownRampart:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkRm.pcx", 0x800));
         for (i = 0; i < 17; i++) {
@@ -3008,7 +3008,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_TOWER:
+    case eTownTower:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkTw.pcx", 0x800));
         for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
@@ -3030,7 +3030,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_INFERNO:
+    case eTownInferno:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkTw.pcx", 0x800));
         for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
@@ -3052,7 +3052,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_NECROPOLIS:
+    case eTownNecropolis:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkTw.pcx", 0x800));
         for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
@@ -3074,7 +3074,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_DUNGEON:
+    case eTownDungeon:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkTw.pcx", 0x800));
         for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
@@ -3096,7 +3096,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_STRONGHOLD:
+    case eTownStronghold:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkTw.pcx", 0x800));
         for (i = 0; i < CASTLE_HALL_SLOT_COUNT; i++) {
@@ -3118,7 +3118,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_FORTRESS:
+    case eTownFortress:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkRm.pcx", 0x800));
         for (i = 0; i < 17; i++) {
@@ -3140,7 +3140,7 @@ THallWindow::THallWindow(int which)
                 iconWidget::ICON_STYLE_PLAIN));
         }
         break;
-    case TOWN_CONFLUX:
+    case eTownConflux:
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0,
                                           "TPTHBkRm.pcx", 0x800));
         for (i = 0; i < 17; i++) {
@@ -3400,10 +3400,10 @@ void TMageGuildWindow::SetRolloverText(int codeY)
         town* thisTown = gpTownManager->currTown;
         int level = cell / 6;
         int slot = cell % 6;
-        if (thisTown->townType == TOWN_CONFLUX
+        if (thisTown->townType == eTownConflux
             && (thisTown->HasBuilding(HOLY_GRAIL_ID, true))) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT],
-                    GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID));
+                    GetBuildingName(eTownConflux, HOLY_GRAIL_ID));
         } else if (slot >= thisTown->maxTownSpellAvailable[level]) {
             strcpy(gText, "");
         } else {
@@ -3480,12 +3480,12 @@ int TMageGuildWindow::WindowHandler(message& msg)
                 town* thisTown = gpTownManager->currTown;
                 level = slot / 6;
                 int column = slot % 6;
-                if (thisTown->townType == TOWN_CONFLUX
+                if (thisTown->townType == eTownConflux
                     && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     NormalDialog(
                         format_string(
                             (*GameText)[GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT],
-                            GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID))
+                            GetBuildingName(eTownConflux, HOLY_GRAIL_ID))
                             .c_str(),
                         qualifier ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4681,7 +4681,7 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, bool bInclud
             strcpy(buffer, cBuildingInfoNeutral[buildingId]);
     } else if (buildingId < DWELLING_0_ID) {
         strcpy(buffer, gBuildingInfoSpecial[type][buildingId - SPECIAL_BUILDING_ID]);
-        if (type == TOWN_RAMPART && extended) {
+        if (type == eTownRampart && extended) {
             if (buildingId == EXTRA_0_ID) {
                 strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 strcat(buffer, gBuildingInfoSpecial[1][0]);
@@ -5205,12 +5205,12 @@ int townManager::Main(message& msg)
                 if (rclick) {
                     showBuildingInfo(code, true);
                 } else switch (currTown->townType) {
-                case TOWN_STRONGHOLD:
+                case eTownStronghold:
                     DoFreelancersGuild(currTown);
                     townBank->Update(true, true);
                     ResetStrips();
                     break;
-                case TOWN_CONFLUX:
+                case eTownConflux:
                     doUniversity();
                     townBank->Update(true, true);
                     break;
@@ -5225,11 +5225,11 @@ int townManager::Main(message& msg)
                     goto building_popup;
                 else {
                     switch (currTown->townType) {
-                    case TOWN_CASTLE:
+                    case eTownCastle:
                         DoTownTavern();
                         RedrawTownScreen();
                         break;
-                    case TOWN_INFERNO:
+                    case eTownInferno:
                         if (currTown->occupyingHero == -1)
                             NormalDialog((*GameText)[GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY], 1,
                                          -1, -1, -1, 0, -1, 0, -1, 0,
@@ -5237,20 +5237,20 @@ int townManager::Main(message& msg)
                         else
                             DoTownGate();
                         break;
-                    case TOWN_STRONGHOLD:
+                    case eTownStronghold:
                         DoBlacksmith(currTown->occupyingHero, 0);
                         townBank->Update(true, true);
                         break;
-                    case TOWN_NECROPOLIS:
+                    case eTownNecropolis:
                         DoSkeletonTransformer();
                         break;
-                    case TOWN_DUNGEON:
+                    case eTownDungeon:
                         DoPortalOfSummoning();
                         RedrawTownScreen();
                         break;
-                    case TOWN_RAMPART:
-                    case TOWN_TOWER:
-                    case TOWN_FORTRESS:
+                    case eTownRampart:
+                    case eTownTower:
+                    case eTownFortress:
                         strcpy(cTemp,
                                GetBuildingInfo(currTown, code, true, true));
                         NormalDialog(cTemp, 1, -1, -1,
@@ -5262,10 +5262,10 @@ int townManager::Main(message& msg)
                 break;
             case EXTRA_2_ID:
                 switch (currTown->townType) {
-                case TOWN_TOWER:
-                case TOWN_INFERNO:
-                case TOWN_DUNGEON:
-                case TOWN_STRONGHOLD:
+                case eTownTower:
+                case eTownInferno:
+                case eTownDungeon:
+                case eTownStronghold:
                     if (rclick)
                         goto building_popup;
                     else {
@@ -5283,9 +5283,9 @@ int townManager::Main(message& msg)
                     goto building_popup;
                 else {
                     switch (currTown->townType) {
-                    case TOWN_TOWER:
-                    case TOWN_DUNGEON:
-                    case TOWN_CONFLUX:
+                    case eTownTower:
+                    case eTownDungeon:
+                    case eTownConflux:
                         DoArtifactMerchants();
                         townBank->Update(true, true);
                         ResetStrips();
@@ -6051,7 +6051,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
     int iPreReqCount = 0;
     __int64 mask = gHierarchyMask[current_town->townType][building];
 
-    if (gpGame->is_tutorial && building == DWELLING_2_ID && current_town->townType == TOWN_CASTLE)
+    if (gpGame->is_tutorial && building == DWELLING_2_ID && current_town->townType == eTownCastle)
         mask &= ~bitNumber[BLACKSMITH_ID];
 
     // DC line 7281 retains this header helper.
@@ -6467,8 +6467,8 @@ void townManager::BuildObj(int buildingId)
     }
 
     SAMPLE2 sample2;
-    if ((currTown->townType == TOWN_RAMPART
-         || currTown->townType == TOWN_NECROPOLIS)
+    if ((currTown->townType == eTownRampart
+         || currTown->townType == eTownNecropolis)
         && buildingId > HALL_VILLAGE_ID && buildingId <= HALL_CAPITOL_ID) {
         int extraIndex = -1;
         int extraId;
@@ -6504,7 +6504,7 @@ void townManager::BuildObj(int buildingId)
     } else {
         // Dungeon's Mage Guild 5 moves the Mana Vortex (EXTRA_0, draw slot
         // 19) ten frames on once the Vortex is standing.
-        if (currTown->townType == TOWN_DUNGEON
+        if (currTown->townType == eTownDungeon
             && newBuilding == MAGE_GUILD5_ID
             && (currTown->HasBuilding(EXTRA_0_ID, false)))
             objects[19]->currFrame += 10;
@@ -6575,7 +6575,7 @@ void townManager::SetupMage(heroWindow* mageWin)
     for (int level = 0; level < 5; level++) {
         for (int slot = 0; slot < 6; slot++) {
             int state = gSpellLimits[level];
-            if (currTown->townType == TOWN_TOWER
+            if (currTown->townType == eTownTower
                 && (currTown->HasBuilding(EXTRA_1_ID, true)))
                 state++;
             int storage;
@@ -6609,7 +6609,7 @@ void townManager::SetupMage(heroWindow* mageWin)
             } else {
                 msg.codeY = 40 + level * 6 + slot;
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                if (currTown->townType == TOWN_CONFLUX
+                if (currTown->townType == eTownConflux
                     && (currTown->HasBuilding(HOLY_GRAIL_ID, true)))
                     msg.extra = 70;
                 else
@@ -7100,7 +7100,7 @@ void townManager::DoTownGate()
     for (i = 0; i < thisPlayer->numTowns; i++) {
         int townId = thisPlayer->towns[i];
         town* otherTown = gpGame->GetTown(townId);
-        if (otherTown != currTown && otherTown->townType == TOWN_INFERNO
+        if (otherTown != currTown && otherTown->townType == eTownInferno
             && (otherTown->HasBuilding(EXTRA_1_ID, true))
             && otherTown->occupyingHero < 0)
             gateWindow->AddTown(townId);
@@ -7180,12 +7180,12 @@ TCastleWindow::TCastleWindow()
     // Complete omits DC's console scroll-offset member here.
     Widgets.reserve(156);
 
-    if (gpTownManager->currTown->townType == TOWN_DUNGEON
+    if (gpTownManager->currTown->townType == eTownDungeon
         && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
         && gpTownManager->currTown->summoningType == eCreatureNone)
         gpTownManager->currTown->SetSummoningGenerator();
 
-    if (gpTownManager->currTown->townType == TOWN_DUNGEON
+    if (gpTownManager->currTown->townType == eTownDungeon
         && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
         && gpTownManager->currTown->summoningType != eCreatureNone) {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl8.pcx", 0x800));
@@ -7259,7 +7259,7 @@ TCastleWindow::TCastleWindow()
     if (use8) {
         Widgets.push_back(new textWidget(14, 514, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0xf, 1, 0, 8));
-        Widgets.push_back(new textWidget(408, 514, 150, 20, GetBuildingName(TOWN_DUNGEON, EXTRA_1_ID), "smalfont.fnt",
+        Widgets.push_back(new textWidget(408, 514, 150, 20, GetBuildingName(eTownDungeon, EXTRA_1_ID), "smalfont.fnt",
                                      font::PRIMARY, 0x10, 1, 0, 8));
     } else
         Widgets.push_back(new textWidget(210, 514, 150, 20, NULL, "smalfont.fnt",

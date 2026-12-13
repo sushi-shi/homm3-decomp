@@ -102,14 +102,14 @@ DC_LOC(164, 20)
 const char* GetResourceBonusCaption(int townType)
 {
     switch (townType) {
-    case TOWN_RAMPART:
+    case eTownRampart:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_RAMPART_CAPTION];
-    case TOWN_TOWER:
+    case eTownTower:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_TOWER_CAPTION];
-    case TOWN_INFERNO:
-    case TOWN_CONFLUX:
+    case eTownInferno:
+    case eTownConflux:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_INFERNO_CAPTION];
-    case TOWN_DUNGEON:
+    case eTownDungeon:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_DUNGEON_CAPTION];
     default:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_DEFAULT_CAPTION];
@@ -123,14 +123,14 @@ DC_LOC(187, 19)
 const char* GetResourceBonusDescription(int townType)
 {
     switch (townType) {
-    case TOWN_RAMPART:
+    case eTownRampart:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_RAMPART_DESCRIPTION];
-    case TOWN_TOWER:
+    case eTownTower:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_TOWER_DESCRIPTION];
-    case TOWN_INFERNO:
-    case TOWN_CONFLUX:
+    case eTownInferno:
+    case eTownConflux:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_INFERNO_DESCRIPTION];
-    case TOWN_DUNGEON:
+    case eTownDungeon:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_DUNGEON_DESCRIPTION];
     default:
         return (*GameText)[GENERAL_TEXT_RESOURCE_BONUS_DEFAULT_DESCRIPTION];
@@ -4147,7 +4147,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
         const char* bonusEx = "";
         const char* desc = "";
         int bonus = NEW_MAP_BONUS_RANDOM;
-        int townType = TOWN_CASTLE;
+        int townType = eTownCastle;
 
         if (loadMode) {
             bonus = gpGame->sSetup.startingBonus[id - BONUS_ID_1];
@@ -4177,8 +4177,8 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             break;
         case NEW_MAP_BONUS_RESOURCE:
             sprite = townType;
-            if (sprite == TOWN_CONFLUX)
-                sprite = TOWN_INFERNO;
+            if (sprite == eTownConflux)
+                sprite = eTownInferno;
             header = (*GameText)[GENERAL_TEXT_RESOURCE_BONUS];
             bonusEx = GetResourceBonusCaption(townType);
             desc = GetResourceBonusDescription(townType);
@@ -4536,39 +4536,39 @@ void TSingleSelectionWindow::MakeHeroFilter()
         if (town == eTownNeutral)
             continue;
         switch (town) {
-        case TOWN_RAMPART:
+        case eTownRampart:
             heroClass1 = eClassDruid;
             heroClass2 = eClassRanger;
             break;
-        case TOWN_TOWER:
+        case eTownTower:
             heroClass1 = eClassWizard;
             heroClass2 = eClassAlchemist;
             break;
-        case TOWN_INFERNO:
+        case eTownInferno:
             heroClass1 = eClassPagan;
             heroClass2 = eClassHeretic;
             break;
-        case TOWN_NECROPOLIS:
+        case eTownNecropolis:
             heroClass1 = eClassDeathKnight;
             heroClass2 = eClassNecromancer;
             break;
-        case TOWN_DUNGEON:
+        case eTownDungeon:
             heroClass1 = eClassOverlord;
             heroClass2 = eClassWarlock;
             break;
-        case TOWN_STRONGHOLD:
+        case eTownStronghold:
             heroClass1 = eClassBarbarian;
             heroClass2 = eClassBattleMage;
             break;
-        case TOWN_FORTRESS:
+        case eTownFortress:
             heroClass1 = eClassBeastmaster;
             heroClass2 = eClassWitch;
             break;
-        case TOWN_CONFLUX:
+        case eTownConflux:
             heroClass1 = eClassPlanesWalker;
             heroClass2 = eClassElementalist;
             break;
-        case TOWN_CASTLE:
+        case eTownCastle:
             heroClass1 = eClassKnight;
             heroClass2 = eClassCleric;
             break;
@@ -5751,7 +5751,7 @@ TTownType pick_prev_alignment(int legal_alignments, TTownType type)
     do {
         type = static_cast<TTownType>(type - 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
         if (type < -1)
-            type = TOWN_CONFLUX;
+            type = eTownConflux;
         else if (type == eTownNeutral)
             break;
     } while (!(legal_alignments & (1 << type)));
@@ -5765,7 +5765,7 @@ TTownType pick_next_alignment(int legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-        if (type >= TOWN_CONFLUX + 1)
+        if (type >= eTownConflux + 1)
             type = static_cast<TTownType>(-1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     } while (type != eTownNeutral && !(legal_alignments & (1 << type)));
     return type;
@@ -8539,7 +8539,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            sprite = townType == TOWN_CONFLUX ? 3 : townType;
+            sprite = townType == eTownConflux ? 3 : townType;
             break;
         case NEW_MAP_BONUS_RANDOM:
             sprite = 10;
@@ -8647,7 +8647,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            if (townType == TOWN_CONFLUX)
+            if (townType == eTownConflux)
                 sprite = 3;
             else if (townType != -1)
                 sprite = townType;
@@ -8944,7 +8944,7 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
             if (!player)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
-            if (player && GetDisplayTown(i) == TOWN_CONFLUX) {
+            if (player && GetDisplayTown(i) == eTownConflux) {
                 player->m_townType = eTownNeutral;
                 // Mac 0:0x1863d8 passes the stored town, not a literal.
                 UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);

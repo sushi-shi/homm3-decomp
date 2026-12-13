@@ -362,11 +362,11 @@ const std::bitset<kNumTownTypes>& getAllianceAlignmentSet()
     DATA(0x00693890)
     static bool groupedAlignmentsBuilt = false;
     if (!groupedAlignmentsBuilt) {
-        angelicAlignments[TOWN_CASTLE] = true;
-        angelicAlignments[TOWN_RAMPART] = true;
-        angelicAlignments[TOWN_TOWER] = true;
-        angelicAlignments[TOWN_FORTRESS] = true;
-        angelicAlignments[TOWN_STRONGHOLD] = true;
+        angelicAlignments[eTownCastle] = true;
+        angelicAlignments[eTownRampart] = true;
+        angelicAlignments[eTownTower] = true;
+        angelicAlignments[eTownFortress] = true;
+        angelicAlignments[eTownStronghold] = true;
         groupedAlignmentsBuilt = true;
     }
     return angelicAlignments;
@@ -933,7 +933,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             morale++;
-        if (ownerTown->townType == TOWN_CASTLE
+        if (ownerTown->townType == eTownCastle
             && ownerTown->HasBuilding(EXTRA_1_ID, true))
             morale += 2;
     }
@@ -1006,7 +1006,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
         && (otherGroup->IsMember(eCreatureDevil)
             || otherGroup->IsMember(eCreatureArchDevil)))
         luck--;
-    if (ownerTown && ownerTown->townType == TOWN_RAMPART
+    if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(EXTRA_0_ID, true))
         luck += 2;
     if (apply_limits)
@@ -1313,10 +1313,10 @@ std::string armyGroup::get_morale_description(
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             result += format_string(
                 "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
-        if (ownerTown->townType == TOWN_CASTLE
+        if (ownerTown->townType == eTownCastle
             && ownerTown->HasBuilding(EXTRA_1_ID, true))
             result += format_string(
-                "\n%s +2", GetBuildingName(TOWN_CASTLE, EXTRA_1_ID));
+                "\n%s +2", GetBuildingName(eTownCastle, EXTRA_1_ID));
     }
 
     if (creature == eCreatureMinotaur
@@ -1403,10 +1403,10 @@ std::string armyGroup::get_luck_description(
 
     if (our_town) {
         char ourTownType = our_town->townType;
-        if (ourTownType == TOWN_RAMPART
+        if (ourTownType == eTownRampart
             && our_town->HasBuilding(EXTRA_0_ID, true)) {
             result += format_string(
-                "\n%s +2", GetBuildingName(TOWN_RAMPART, EXTRA_0_ID));
+                "\n%s +2", GetBuildingName(eTownRampart, EXTRA_0_ID));
         }
     }
 

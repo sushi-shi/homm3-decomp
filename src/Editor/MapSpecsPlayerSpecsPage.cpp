@@ -25,55 +25,55 @@
 VA(0x00472f6a, 0x8)
 void TMapSpecsPlayerSpecsPage::OnCastleCheck()
 {
-    _onTownTypeCheck(TOWN_CASTLE);
+    _onTownTypeCheck(eTownCastle);
 }
 
 VA(0x00472f72, 0x8)
 void TMapSpecsPlayerSpecsPage::OnRampartCheck()
 {
-    _onTownTypeCheck(TOWN_RAMPART);
+    _onTownTypeCheck(eTownRampart);
 }
 
 VA(0x00472f7a, 0x8)
 void TMapSpecsPlayerSpecsPage::OnTowerCheck()
 {
-    _onTownTypeCheck(TOWN_TOWER);
+    _onTownTypeCheck(eTownTower);
 }
 
 VA(0x00472f82, 0x8)
 void TMapSpecsPlayerSpecsPage::OnInfernoCheck()
 {
-    _onTownTypeCheck(TOWN_INFERNO);
+    _onTownTypeCheck(eTownInferno);
 }
 
 VA(0x00472f8a, 0x8)
 void TMapSpecsPlayerSpecsPage::OnNecropolisCheck()
 {
-    _onTownTypeCheck(TOWN_NECROPOLIS);
+    _onTownTypeCheck(eTownNecropolis);
 }
 
 VA(0x00472f92, 0x8)
 void TMapSpecsPlayerSpecsPage::OnDungeonCheck()
 {
-    _onTownTypeCheck(TOWN_DUNGEON);
+    _onTownTypeCheck(eTownDungeon);
 }
 
 VA(0x00472f9a, 0x8)
 void TMapSpecsPlayerSpecsPage::OnStrongholdCheck()
 {
-    _onTownTypeCheck(TOWN_STRONGHOLD);
+    _onTownTypeCheck(eTownStronghold);
 }
 
 VA(0x00472fa2, 0x8)
 void TMapSpecsPlayerSpecsPage::OnFortressCheck()
 {
-    _onTownTypeCheck(TOWN_FORTRESS);
+    _onTownTypeCheck(eTownFortress);
 }
 
 VA(0x00472faa, 0x8)
 void TMapSpecsPlayerSpecsPage::OnConfluxCheck()
 {
-    _onTownTypeCheck(TOWN_CONFLUX);
+    _onTownTypeCheck(eTownConflux);
 }
 
 DATA(0x0053ac08)

@@ -686,7 +686,7 @@ enum ETownConstants {
     // generator by name; the sources spell kNumTownTypes.
     TOWN_TYPE_COUNT = kNumTownTypes,
     // Restoration of Erathia has the first eight; Conflux came later.
-    TOWN_TYPE_ROE_COUNT = TOWN_CONFLUX,
+    TOWN_TYPE_ROE_COUNT = eTownConflux,
     // The four horde columns of a const_horde_effects row - also the
     // length of gHordeBuildings, which get_horde_effect scans.
     TOWN_HORDE_SLOTS = 4,

@@ -526,7 +526,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 iOffsetToMon++;
             }
 
-            if (currTown->townType == TOWN_DUNGEON
+            if (currTown->townType == eTownDungeon
                     && currTown->HasBuilding(EXTRA_1_ID, true)) {
                 if (currTown->summoningType == eCreatureNone)
                     currTown->SetSummoningGenerator();

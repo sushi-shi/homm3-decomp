@@ -332,55 +332,55 @@ bool TTownDistanceLess::operator()(const TMapObjectRef& lhs, const TMapObjectRef
 VA(0x004b058e, 0x8)
 void TRandomGeneratorAlignmentDlg::OnCastleCheck()
 {
-    _onAlignmentCheck(TOWN_CASTLE);
+    _onAlignmentCheck(eTownCastle);
 }
 
 VA(0x004b0596, 0x8)
 void TRandomGeneratorAlignmentDlg::OnRampartCheck()
 {
-    _onAlignmentCheck(TOWN_RAMPART);
+    _onAlignmentCheck(eTownRampart);
 }
 
 VA(0x004b059e, 0x8)
 void TRandomGeneratorAlignmentDlg::OnTowerCheck()
 {
-    _onAlignmentCheck(TOWN_TOWER);
+    _onAlignmentCheck(eTownTower);
 }
 
 VA(0x004b05a6, 0x8)
 void TRandomGeneratorAlignmentDlg::OnInfernoCheck()
 {
-    _onAlignmentCheck(TOWN_INFERNO);
+    _onAlignmentCheck(eTownInferno);
 }
 
 VA(0x004b05ae, 0x8)
 void TRandomGeneratorAlignmentDlg::OnNecropolisCheck()
 {
-    _onAlignmentCheck(TOWN_NECROPOLIS);
+    _onAlignmentCheck(eTownNecropolis);
 }
 
 VA(0x004b05b6, 0x8)
 void TRandomGeneratorAlignmentDlg::OnDungeonCheck()
 {
-    _onAlignmentCheck(TOWN_DUNGEON);
+    _onAlignmentCheck(eTownDungeon);
 }
 
 VA(0x004b05be, 0x8)
 void TRandomGeneratorAlignmentDlg::OnStrongholdCheck()
 {
-    _onAlignmentCheck(TOWN_STRONGHOLD);
+    _onAlignmentCheck(eTownStronghold);
 }
 
 VA(0x004b05c6, 0x8)
 void TRandomGeneratorAlignmentDlg::OnFortressCheck()
 {
-    _onAlignmentCheck(TOWN_FORTRESS);
+    _onAlignmentCheck(eTownFortress);
 }
 
 VA(0x004b05ce, 0x8)
 void TRandomGeneratorAlignmentDlg::OnConfluxCheck()
 {
-    _onAlignmentCheck(TOWN_CONFLUX);
+    _onAlignmentCheck(eTownConflux);
 }
 
 VA(0x004b05d6, 0x6)

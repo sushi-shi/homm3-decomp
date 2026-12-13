@@ -69,7 +69,7 @@ TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
                 return static_cast<TTownType>(i);
         }
     }
-    return TOWN_CASTLE;
+    return eTownCastle;
 }
 
 // InitNewGame accepts game.h's three EMapFormatVersion values and tests

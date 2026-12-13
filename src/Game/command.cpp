@@ -2184,7 +2184,7 @@ void combatManager::GetControl()
 
             if (!Heroes[currControl]
                     || (currControl == 1 && combatTown
-                        && (combatTown->townType != TOWN_STRONGHOLD
+                        && (combatTown->townType != eTownStronghold
                             || !combatTown->HasBuilding(
                                 SPECIAL_BUILDING_ID, true))))
                 mainWindow->WidgetSetStatus(

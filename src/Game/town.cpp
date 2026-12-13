@@ -455,7 +455,7 @@ MAC_ADDRESS(0x1b2b88, 0x700)
 DC_LOC(798, 95)
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
-    if (townType == TOWN_DUNGEON && ManaVortexFull
+    if (townType == eTownDungeon && ManaVortexFull
         && HasBuilding(EXTRA_0_ID, false)) {
         int maxMana = townHero->GetMaxMana() * 2;
         if (townHero->mana < maxMana) {
@@ -468,7 +468,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         }
     }
 
-    if (townType == TOWN_CASTLE && HasBuilding(EXTRA_0_ID, false)
+    if (townType == eTownCastle && HasBuilding(EXTRA_0_ID, false)
         && !(townHero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         townHero->flags |= hero::HERO_FLAG_VISITED_STABLES;
         townHero->maxMobility += stables_bonus;
@@ -479,7 +479,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                          -1, 0);
     }
 
-    if (townType == TOWN_TOWER && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownTower && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->AdjustPrimarySkill(ePriSkillKnowledge, 1);
@@ -490,7 +490,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                 -1, 0, -1, 0, -1, 0);
     }
 
-    if (townType == TOWN_INFERNO && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownInferno && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->AdjustPrimarySkill(ePriSkillPower, 1);
@@ -501,7 +501,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                 -1, 0, -1, 0, -1, 0);
     }
 
-    if (townType == TOWN_DUNGEON && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownDungeon && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         int experience = static_cast<int>(
             townHero->GetExperienceBonusFactor() * 1000.0f);
@@ -514,7 +514,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->GiveExperience(experience, 1, true);
     }
 
-    if (townType == TOWN_STRONGHOLD && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownStronghold && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
@@ -525,7 +525,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->AdjustPrimarySkill(ePriSkillAttack, 1);
     }
 
-    if (townType == TOWN_FORTRESS && HasBuilding(SPECIAL_BUILDING_ID, false)
+    if (townType == eTownFortress && HasBuilding(SPECIAL_BUILDING_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
@@ -628,7 +628,7 @@ void town::GiveSpells(hero* forceHero) const
         if (currentHero) {
             if (currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                 if (HasBuilding(MAGE_GUILD_ID, true)) {
-                    if (townType == TOWN_CONFLUX
+                    if (townType == eTownConflux
                         && (HasBuilding(HOLY_GRAIL_ID, true))) {
                         for (int spell = 0; spell < kNumSpells; ++spell) {
                             if (!SpellDisabledMask.test(spell)
@@ -851,7 +851,7 @@ void town::set_spells_available()
     memset(maxTownSpellAvailable, 0, sizeof(maxTownSpellAvailable));
     for (int level = 1; level <= mageLevel; level++) {
         int count = gSpellLimits[level - 1];
-        if (townType == TOWN_TOWER && HasBuilding(EXTRA_1_ID, true))
+        if (townType == eTownTower && HasBuilding(EXTRA_1_ID, true))
             count++;
         while (count > 0
                && townSpells[level - 1][count - 1] == eSpellNone)
@@ -908,8 +908,8 @@ type_building_id town::create_building(type_building_id building)
         population[slot] = 0;
     }
 
-    if (townType == TOWN_RAMPART || townType == TOWN_NECROPOLIS
-        || townType == TOWN_CONFLUX) {
+    if (townType == eTownRampart || townType == eTownNecropolis
+        || townType == eTownConflux) {
         switch (building) {
         case HALL_VILLAGE_ID:
             create_building(EXTRA_2_ID);
@@ -993,7 +993,7 @@ type_building_id town::BuildBuilding(int buildingId,
         mageLevel = buildingId + 1;
         set_spells_available();
     }
-    if (townType == TOWN_TOWER && buildingId == EXTRA_1_ID)
+    if (townType == eTownTower && buildingId == EXTRA_1_ID)
         set_spells_available();
     GiveSpells(NULL);
 
@@ -1007,7 +1007,7 @@ type_building_id town::BuildBuilding(int buildingId,
         CheckEndGame(0);
     }
 
-    if (townType == TOWN_TOWER) {
+    if (townType == eTownTower) {
         if (buildingId == EXTRA_0_ID)
             gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, false);
         if (buildingId == HOLY_GRAIL_ID) {
@@ -1725,7 +1725,7 @@ bool town::can_build(short building_id) const
             __int64 requirements = gHierarchyMask[thisTownType][building_id];
             __int64 building_mask = get_building_mask();
             if (gpGame->is_tutorial && building_id == DWELLING_2_ID
-                && thisTownType == TOWN_CASTLE)
+                && thisTownType == eTownCastle)
                 requirements &= ~bitNumber[BLACKSMITH_ID];
             if (!(building_mask & bitNumber[building_id])
                 && (building_mask & requirements) == requirements)
@@ -1771,7 +1771,7 @@ __int64 town::get_buildable_mask() const
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
         requirements = gHierarchyMask[townType][building];
         if (gpGame->is_tutorial && building == DWELLING_2_ID
-            && townType == TOWN_CASTLE)
+            && townType == eTownCastle)
             requirements &= ~bitNumber[BLACKSMITH_ID];
         if (!(built_mask & bitNumber[building])
             && (built_mask & requirements) == requirements)

@@ -1397,7 +1397,7 @@ static long value_of_building(town* current_town, type_building_id building,
         break;
     default:
         switch (current_town->townType) {
-        case TOWN_RAMPART:
+        case eTownRampart:
             if (building == EXTRA_1_ID) {
                 // DC line 1227 and Mac 0x2dc04 keep this early return 0.
                 if (gpGame->day != DAY_OF_WEEK_SUNDAY)
@@ -1409,17 +1409,17 @@ static long value_of_building(town* current_town, type_building_id building,
                 return 2 * player->ai.average_resource_value;
             }
             break;
-        case TOWN_TOWER:
+        case eTownTower:
             if (building == EXTRA_0_ID)
                 return 100;
             break;
-        case TOWN_STRONGHOLD:
+        case eTownStronghold:
             if (building == SPECIAL_BUILDING_ID
                 && current_town->threatening_heroes
                 && current_town->garrisonHero >= 0)
                 return 5000;
             break;
-        case TOWN_NECROPOLIS:
+        case eTownNecropolis:
             if (building == EXTRA_0_ID) {
                 value = 0;
                 for (int i = 0; i < player->numHeroes; ++i) {
@@ -1432,7 +1432,7 @@ static long value_of_building(town* current_town, type_building_id building,
                 return 10;
             }
             break;
-        case TOWN_FORTRESS:
+        case eTownFortress:
             if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
                 && current_town->threatening_heroes)
                 // Mac value_of_building calls the mutable getArmy at 0x1b6fdc;
@@ -2359,7 +2359,7 @@ long type_AI_creature_swapper::value_of_adding_army(
         // body (0x30354..0x30390) has no game-version arm and re-expands
         // getCreatureAlignment instead, a platform/edition difference.
         int minimumMorale;
-        if (gpGame->getAlignment(type) == TOWN_NECROPOLIS)
+        if (gpGame->getAlignment(type) == eTownNecropolis)
             minimumMorale = 2;
         else
             minimumMorale = 1;

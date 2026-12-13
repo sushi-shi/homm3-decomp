@@ -281,8 +281,8 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 
     int townType = akHeroClassTraits[current_hero->hero_class].m_townType;
     can_sacrifice_artifacts =
-        !(townType > TOWN_TOWER && townType < TOWN_STRONGHOLD);
-    can_sacrifice_creatures = townType > TOWN_TOWER;
+        !(townType > eTownTower && townType < eTownStronghold);
+    can_sacrifice_creatures = townType > eTownTower;
     total_experience = 0;
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {

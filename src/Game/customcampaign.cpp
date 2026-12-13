@@ -3320,15 +3320,15 @@ void SCampaign::applyBriefingChoice(int option)
     assigned_carryover.clear();
     if (iCurrentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_A
         && iCurMap == ALIGNMENT_CHOICE_MAP)
-        gpGame->sSetup.alignment[2] = TOWN_INFERNO;
+        gpGame->sSetup.alignment[2] = eTownInferno;
     if (iCurrentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_B
         && iCurMap == ALIGNMENT_CHOICE_MAP) {
         switch (option) {
         case BRIEFING_CHOICE_FIRST:
-            gpGame->sSetup.alignment[2] = TOWN_INFERNO;
+            gpGame->sSetup.alignment[2] = eTownInferno;
             break;
         case BRIEFING_CHOICE_SECOND:
-            gpGame->sSetup.alignment[2] = TOWN_DUNGEON;
+            gpGame->sSetup.alignment[2] = eTownDungeon;
             break;
         }
     }

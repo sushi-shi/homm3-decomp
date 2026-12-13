@@ -594,14 +594,14 @@ DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4
 // entries, so the terminator and the fill (Castle's value) are candidates too.
 DATA(0x00682450)
 int g_rmgTerrainTownChoices[kNumTownTypes][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
-    {TOWN_CASTLE, TOWN_RAMPART, TOWN_NECROPOLIS, eTownNeutral},   // dirt
-    {TOWN_STRONGHOLD, eTownNeutral, 0, 0},                        // sand
-    {TOWN_CASTLE, TOWN_RAMPART, eTownNeutral, 0},                 // grass
-    {TOWN_TOWER, eTownNeutral, 0, 0},                             // snow
-    {TOWN_FORTRESS, TOWN_NECROPOLIS, eTownNeutral, 0},            // swamp
-    {TOWN_STRONGHOLD, TOWN_CONFLUX, eTownNeutral, 0},             // rough
-    {TOWN_DUNGEON, TOWN_INFERNO, TOWN_NECROPOLIS, eTownNeutral},  // subterranean
-    {TOWN_INFERNO, eTownNeutral, 0, 0},                           // lava
+    {eTownCastle, eTownRampart, eTownNecropolis, eTownNeutral},   // dirt
+    {eTownStronghold, eTownNeutral, 0, 0},                        // sand
+    {eTownCastle, eTownRampart, eTownNeutral, 0},                 // grass
+    {eTownTower, eTownNeutral, 0, 0},                             // snow
+    {eTownFortress, eTownNecropolis, eTownNeutral, 0},            // swamp
+    {eTownStronghold, eTownConflux, eTownNeutral, 0},             // rough
+    {eTownDungeon, eTownInferno, eTownNecropolis, eTownNeutral},  // subterranean
+    {eTownInferno, eTownNeutral, 0, 0},                           // lava
     {eTownNeutral, 0, 0, 0}                                       // water
 };
 // Town-alignment preference used by chooseTerrain 0x532ace..0x532ad5.
@@ -1628,7 +1628,7 @@ void TRmgZone::chooseCreatureTownType(bool expanded)
         // even though no table entry can satisfy both equalities.
         while (count < RMG_TERRAIN_TOWN_CHOICE_COUNT &&
             (g_rmgTerrainTownChoices[m_terrain][count] != eTownNeutral || expanded ||
-             g_rmgTerrainTownChoices[m_terrain][count] != TOWN_CONFLUX))
+             g_rmgTerrainTownChoices[m_terrain][count] != eTownConflux))
             ++count;
         if (count == 0)
             m_creatureTownType = eTownNeutral;
@@ -4476,7 +4476,7 @@ void readRmgTemplateZones(
                     townCount = kNumTownTypes;
                 else {
                     townCount = TOWN_TYPE_ROE_COUNT;
-                    slot->m_allowedTowns[TOWN_CONFLUX] = 0;
+                    slot->m_allowedTowns[eTownConflux] = 0;
                 }
                 while (townCount--) {
                     if (isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_TOWNS + townCount]))
@@ -4514,7 +4514,7 @@ void readRmgTemplateZones(
                 // Retail bug: monster slots are offset by one (neutral first),
                 // so this disallows Fortress guards, not Conflux.
                 if (mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
-                    slot->m_allowedMonsters[TOWN_CONFLUX] = 0;
+                    slot->m_allowedMonsters[eTownConflux] = 0;
                 for (index = 0; index < RMG_TREASURE_BAND_COUNT; ++index) {
                     slot->m_treasure[index].m_minimum = atoi(values[
                         RMG_TEMPLATE_COLUMN_TREASURE_MINIMUM + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
@@ -4772,8 +4772,8 @@ bool type_random_map_generator::canPlaceZone(TRmgZone* zone)
     int other;
     if ((slot->m_kind == RMG_TEMPLATE_HUMAN ||
          slot->m_kind == RMG_TEMPLATE_COMPUTER) &&
-        position.m_z == RMG_UNDERGROUND_LEVEL && zone->getAlignment() != TOWN_INFERNO &&
-        zone->getAlignment() != TOWN_NECROPOLIS && zone->getAlignment() != TOWN_DUNGEON)
+        position.m_z == RMG_UNDERGROUND_LEVEL && zone->getAlignment() != eTownInferno &&
+        zone->getAlignment() != eTownNecropolis && zone->getAlignment() != eTownDungeon)
         return false;
     int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
     for (other = 0; other < m_zones.size(); ++other) {

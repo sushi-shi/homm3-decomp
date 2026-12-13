@@ -255,7 +255,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
     const town* our_town = gpGame->GetTown(start_town);
     if (!gpGame->OnSameTeam(our_town->playerOwner, current_hero->playerOwner))
         return;
-    if (our_town->townType != TOWN_INFERNO)
+    if (our_town->townType != eTownInferno)
         return;
     long barrier_value = 0;
     int gates = 0;
@@ -285,7 +285,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         if (townId == start_town)
             continue;
         town* otherTown = gpGame->GetTown(townId);
-        if (otherTown->townType != TOWN_INFERNO)
+        if (otherTown->townType != eTownInferno)
             continue;
         if (otherTown->occupyingHero >= 0)
             continue;

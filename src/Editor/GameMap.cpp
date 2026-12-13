@@ -320,7 +320,7 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_AB;
         break;
     case TOWN:
-        if (objType.getExtra() >= TOWN_CONFLUX)
+        if (objType.getExtra() >= eTownConflux)
             return GAME_VERSION_AB;
         break;
     case ARTIFACT:

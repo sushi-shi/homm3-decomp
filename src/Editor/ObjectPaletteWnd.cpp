@@ -96,7 +96,7 @@ TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pCl
             if (it == kObjectTypeTable.m_objectTypes.end())
                 break;
             if (g_installedGameContext == GAME_CONTEXT_COMPLETE || it->getType() != TOWN
-                || it->getExtra() < TOWN_CONFLUX)
+                || it->getExtra() < eTownConflux)
                 _m_aSlotInfo[slot].m_objTypes.push_back(&*it);
             it++;
         }

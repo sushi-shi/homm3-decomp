@@ -536,7 +536,7 @@ void game::calculate_production()
         if (current_town.get_army().get_creature_total(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[current_town.playerOwner] = 1;
 
-        if (current_town.townType == TOWN_RAMPART && day == 1) {
+        if (current_town.townType == eTownRampart && day == 1) {
             if ((current_town.get_building_mask() & bitNumber[EXTRA_1_ID]) != 0)
                 production[GOLD] += current_player.resources[GOLD] / 10;
             if ((current_town.get_building_mask() & bitNumber[SPECIAL_BUILDING_ID]) != 0
@@ -1963,39 +1963,39 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     THeroClass heroClass2 = eClassCleric;
 
     switch (alignment) {
-    case TOWN_CASTLE:
+    case eTownCastle:
         heroClass1 = eClassKnight;
         heroClass2 = eClassCleric;
         break;
-    case TOWN_RAMPART:
+    case eTownRampart:
         heroClass1 = eClassDruid;
         heroClass2 = eClassRanger;
         break;
-    case TOWN_TOWER:
+    case eTownTower:
         heroClass1 = eClassWizard;
         heroClass2 = eClassAlchemist;
         break;
-    case TOWN_INFERNO:
+    case eTownInferno:
         heroClass1 = eClassPagan;
         heroClass2 = eClassHeretic;
         break;
-    case TOWN_NECROPOLIS:
+    case eTownNecropolis:
         heroClass1 = eClassDeathKnight;
         heroClass2 = eClassNecromancer;
         break;
-    case TOWN_DUNGEON:
+    case eTownDungeon:
         heroClass1 = eClassOverlord;
         heroClass2 = eClassWarlock;
         break;
-    case TOWN_STRONGHOLD:
+    case eTownStronghold:
         heroClass1 = eClassBarbarian;
         heroClass2 = eClassBattleMage;
         break;
-    case TOWN_FORTRESS:
+    case eTownFortress:
         heroClass1 = eClassBeastmaster;
         heroClass2 = eClassWitch;
         break;
-    case TOWN_CONFLUX:
+    case eTownConflux:
         heroClass1 = eClassPlanesWalker;
         heroClass2 = eClassElementalist;
         break;
@@ -2089,7 +2089,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
 
     if (gpGame->iGameType >= 2
         && g_installedGameContext == GAME_CONTEXT_SOD
-        && alignment != TOWN_CONFLUX
+        && alignment != eTownConflux
         && counts[eClassPlanesWalker] + counts[eClassElementalist]
             < total_count) {
         if (preferredClass != eClassPlanesWalker)
@@ -3942,38 +3942,38 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             case NEW_MAP_BONUS_RESOURCE: {
                 int amount = Random(3, 6);
                 switch (sSetup.alignment[setupPlayer]) {
-                case TOWN_CASTLE: {
+                case eTownCastle: {
                     amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
-                case TOWN_RAMPART:
+                case eTownRampart:
                     player[setupPlayer].resources[CRYSTAL] += amount;
                     break;
-                case TOWN_TOWER:
+                case eTownTower:
                     player[setupPlayer].resources[GEMS] += amount;
                     break;
-                case TOWN_INFERNO:
-                case TOWN_CONFLUX:
+                case eTownInferno:
+                case eTownConflux:
                     player[setupPlayer].resources[MERCURY] += amount;
                     break;
-                case TOWN_NECROPOLIS: {
+                case eTownNecropolis: {
                     amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
-                case TOWN_DUNGEON:
+                case eTownDungeon:
                     player[setupPlayer].resources[SULFUR] += amount;
                     break;
-                case TOWN_STRONGHOLD: {
+                case eTownStronghold: {
                     amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
-                case TOWN_FORTRESS: {
+                case eTownFortress: {
                     amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
@@ -6128,7 +6128,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     }
 
     HasRandomAlignment = readValue<unsigned char>(infile) != 0;
-    // Bit 8 is Conflux (1 << TOWN_CONFLUX), the Armageddon's Blade town.
+    // Bit 8 is Conflux (1 << eTownConflux), the Armageddon's Blade town.
     if (HasRandomAlignment)
         legal_alignments |= 0x100;
     if (!static_cast<const std::bitset<4>&>(
@@ -6894,7 +6894,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
                       townPool[townId].mapZ, newPlayerOwner, 5, false);
 
-        if (thisTown->townType == TOWN_TOWER) {
+        if (thisTown->townType == eTownTower) {
             if (thisTown->HasBuilding(EXTRA_0_ID, false))
                 gpGame->SetVisibility(thisTown->mapX, thisTown->mapY,
                                       thisTown->mapZ, newPlayerOwner,
@@ -7401,7 +7401,7 @@ bool game::GrowCoverOfDarkness()
 {
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
-        if (townPool[i].townType == TOWN_NECROPOLIS
+        if (townPool[i].townType == eTownNecropolis
             && townPool[i].HasBuilding(SPECIAL_BUILDING_ID, false)) {
             gpGame->ResetVisibility(townPool[i].mapX, townPool[i].mapY,
                                     townPool[i].mapZ, townPool[i].playerOwner,
@@ -7428,7 +7428,7 @@ void game::ResetAllPlayerVisibility()
 
     for (i = 0; i < townPool.size(); ++i) {
         int range = 5;
-        if (townPool[i].townType == TOWN_TOWER
+        if (townPool[i].townType == eTownTower
             && townPool[i].HasBuilding(EXTRA_0_ID, false)) {
             range = 20;
         }
@@ -7437,7 +7437,7 @@ void game::ResetAllPlayerVisibility()
             SetVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
                           townPool[i].playerOwner, range, false);
             if (day == 1 && week == 1 && month == 1
-                && townPool[i].townType == TOWN_TOWER
+                && townPool[i].townType == eTownTower
                 && townPool[i].HasBuilding(HOLY_GRAIL_ID, false)) {
                 SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                               townPool[i].playerOwner, MAP_WIDTH, false);
@@ -7540,7 +7540,7 @@ void game::PerDay()
     if (day == 1) {
         for (long town_id = 0; town_id < townPool.size(); ++town_id) {
             town& current_town = townPool[town_id];
-            if (current_town.townType == TOWN_RAMPART
+            if (current_town.townType == eTownRampart
                 && current_town.HasBuilding(SPECIAL_BUILDING_ID, true)) {
                 current_town.pond_resource = resources[Random(0, 3)];
                 current_town.pond_amount = Random(1, 4);
@@ -7797,7 +7797,7 @@ void game::PerWeek()
                      || iAlign == eCreatureEarthElemental
                      || iAlign == eCreatureFireElemental
                      || iAlign == eCreatureWaterElemental
-                     || akCreatureTypeTraits[iAlign].townType != TOWN_CONFLUX)
+                     || akCreatureTypeTraits[iAlign].townType != eTownConflux)
                     && i-- <= 0)
                     break;
             }
@@ -7807,7 +7807,7 @@ void game::PerWeek()
     }
 
     for (i = 0; i < townPool.size(); ++i) {
-        if (townPool[i].townType == TOWN_INFERNO
+        if (townPool[i].townType == eTownInferno
             && townPool[i].HasBuilding(HOLY_GRAIL_ID, false)) {
             giWeekType = weekTypeInfernoGrail;
             bonus_creature = eCreatureImp;
@@ -9898,7 +9898,7 @@ int game::GetNumThievesGuilds(int iWhichPlayer)
         const game& gameState = *gpGame;
         const town* thisTown = gameState.GetTown(player[iWhichPlayer].towns[i]);
         if (thisTown->HasBuilding(TAVERN_ID, false) ||
-            (thisTown->townType == TOWN_CASTLE &&
+            (thisTown->townType == eTownCastle &&
              thisTown->HasBuilding(EXTRA_1_ID, false))) {
             iThievesGuilds++;
         }
@@ -9963,7 +9963,7 @@ void game::SetSummoningGenerators()
             playerData* pPlayer = &player[i];
             for (int j = 0; j < pPlayer->numTowns; ++j) {
                 town* currentTown = GetTown(pPlayer->towns[j]);
-                if (currentTown->townType == TOWN_DUNGEON
+                if (currentTown->townType == eTownDungeon
                     && currentTown->HasBuilding(EXTRA_1_ID, false))
                     currentTown->SetSummoningGenerator();
             }

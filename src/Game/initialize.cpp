@@ -218,15 +218,15 @@ MAC_ADDRESS(0x10d794, 0x94)
 DC_LOC(538, 18)
 static void create_included_masks()
 {
-    create_included_mask(g_castleBuildingInclusions, town::included_buildings[TOWN_CASTLE]);
-    create_included_mask(g_rampartBuildingInclusions, town::included_buildings[TOWN_RAMPART]);
-    create_included_mask(g_infernoBuildingInclusions, town::included_buildings[TOWN_INFERNO]);
-    create_included_mask(g_towerBuildingInclusions, town::included_buildings[TOWN_TOWER]);
-    create_included_mask(g_necropolisBuildingInclusions, town::included_buildings[TOWN_NECROPOLIS]);
-    create_included_mask(g_dungeonBuildingInclusions, town::included_buildings[TOWN_DUNGEON]);
-    create_included_mask(g_strongholdBuildingInclusions, town::included_buildings[TOWN_STRONGHOLD]);
-    create_included_mask(g_fortressBuildingInclusions, town::included_buildings[TOWN_FORTRESS]);
-    create_included_mask(g_confluxBuildingInclusions, town::included_buildings[TOWN_CONFLUX]);
+    create_included_mask(g_castleBuildingInclusions, town::included_buildings[eTownCastle]);
+    create_included_mask(g_rampartBuildingInclusions, town::included_buildings[eTownRampart]);
+    create_included_mask(g_infernoBuildingInclusions, town::included_buildings[eTownInferno]);
+    create_included_mask(g_towerBuildingInclusions, town::included_buildings[eTownTower]);
+    create_included_mask(g_necropolisBuildingInclusions, town::included_buildings[eTownNecropolis]);
+    create_included_mask(g_dungeonBuildingInclusions, town::included_buildings[eTownDungeon]);
+    create_included_mask(g_strongholdBuildingInclusions, town::included_buildings[eTownStronghold]);
+    create_included_mask(g_fortressBuildingInclusions, town::included_buildings[eTownFortress]);
+    create_included_mask(g_confluxBuildingInclusions, town::included_buildings[eTownConflux]);
 }
 
 // DC 579 tests the list entry; 581 advances the list before the two mask
@@ -260,24 +260,24 @@ MAC_ADDRESS(0x10d8ec, 0xc4)
 DC_LOC(594, 26)
 static void create_building_masks()
 {
-    create_requirement_masks(g_castleBuildingRequirements, gHierarchyMask[TOWN_CASTLE],
-                             gTownEligibleBuildMask[TOWN_CASTLE]);
-    create_requirement_masks(g_rampartBuildingRequirements, gHierarchyMask[TOWN_RAMPART],
-                             gTownEligibleBuildMask[TOWN_RAMPART]);
-    create_requirement_masks(g_towerBuildingRequirements, gHierarchyMask[TOWN_TOWER],
-                             gTownEligibleBuildMask[TOWN_TOWER]);
-    create_requirement_masks(g_infernoBuildingRequirements, gHierarchyMask[TOWN_INFERNO],
-                             gTownEligibleBuildMask[TOWN_INFERNO]);
-    create_requirement_masks(g_necropolisBuildingRequirements, gHierarchyMask[TOWN_NECROPOLIS],
-                             gTownEligibleBuildMask[TOWN_NECROPOLIS]);
-    create_requirement_masks(g_dungeonBuildingRequirements, gHierarchyMask[TOWN_DUNGEON],
-                             gTownEligibleBuildMask[TOWN_DUNGEON]);
-    create_requirement_masks(g_strongholdBuildingRequirements, gHierarchyMask[TOWN_STRONGHOLD],
-                             gTownEligibleBuildMask[TOWN_STRONGHOLD]);
-    create_requirement_masks(g_fortressBuildingRequirements, gHierarchyMask[TOWN_FORTRESS],
-                             gTownEligibleBuildMask[TOWN_FORTRESS]);
-    create_requirement_masks(g_confluxBuildingRequirements, gHierarchyMask[TOWN_CONFLUX],
-                             gTownEligibleBuildMask[TOWN_CONFLUX]);
+    create_requirement_masks(g_castleBuildingRequirements, gHierarchyMask[eTownCastle],
+                             gTownEligibleBuildMask[eTownCastle]);
+    create_requirement_masks(g_rampartBuildingRequirements, gHierarchyMask[eTownRampart],
+                             gTownEligibleBuildMask[eTownRampart]);
+    create_requirement_masks(g_towerBuildingRequirements, gHierarchyMask[eTownTower],
+                             gTownEligibleBuildMask[eTownTower]);
+    create_requirement_masks(g_infernoBuildingRequirements, gHierarchyMask[eTownInferno],
+                             gTownEligibleBuildMask[eTownInferno]);
+    create_requirement_masks(g_necropolisBuildingRequirements, gHierarchyMask[eTownNecropolis],
+                             gTownEligibleBuildMask[eTownNecropolis]);
+    create_requirement_masks(g_dungeonBuildingRequirements, gHierarchyMask[eTownDungeon],
+                             gTownEligibleBuildMask[eTownDungeon]);
+    create_requirement_masks(g_strongholdBuildingRequirements, gHierarchyMask[eTownStronghold],
+                             gTownEligibleBuildMask[eTownStronghold]);
+    create_requirement_masks(g_fortressBuildingRequirements, gHierarchyMask[eTownFortress],
+                             gTownEligibleBuildMask[eTownFortress]);
+    create_requirement_masks(g_confluxBuildingRequirements, gHierarchyMask[eTownConflux],
+                             gTownEligibleBuildMask[eTownConflux]);
 }
 
 // Declaration-handle state (docs/vc6/handle-period.md): the function's

@@ -30,17 +30,17 @@ enum {
 inline int classifyTownAlignment(int townType)
 {
     switch (townType) {
-    case TOWN_CASTLE:
-    case TOWN_RAMPART:
-    case TOWN_TOWER:
+    case eTownCastle:
+    case eTownRampart:
+    case eTownTower:
         return moralAlignmentGood;
-    case TOWN_INFERNO:
-    case TOWN_NECROPOLIS:
-    case TOWN_DUNGEON:
+    case eTownInferno:
+    case eTownNecropolis:
+    case eTownDungeon:
         return moralAlignmentEvil;
-    case TOWN_STRONGHOLD:
-    case TOWN_FORTRESS:
-    case TOWN_CONFLUX:
+    case eTownStronghold:
+    case eTownFortress:
+    case eTownConflux:
         return moralAlignmentNeutral;
     default:
         return moralAlignmentNone;

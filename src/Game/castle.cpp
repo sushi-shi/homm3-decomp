@@ -170,8 +170,8 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
                 else if (currTown->HasBuilding(MAGE_GUILD2_ID, false))
                     g_hallMenuSlots[i] = MAGE_GUILD3_ID;
                 else if (currTown->HasBuilding(MAGE_GUILD3_ID, false)) {
-                    if (currTown->townType == TOWN_STRONGHOLD
-                        || currTown->townType == TOWN_FORTRESS)
+                    if (currTown->townType == eTownStronghold
+                        || currTown->townType == eTownFortress)
                         g_hallMenuSlots[i] = MAGE_GUILD3_ID;
                     else
                         g_hallMenuSlots[i] = MAGE_GUILD4_ID;
@@ -179,7 +179,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
                     // DC lines 398..401 retain this as an if/else pair. VC6
                     // folds that source shape to the retail setne/add sequence;
                     // spelling the arithmetic directly narrows the add to DL.
-                    if (currTown->townType == TOWN_CASTLE) {
+                    if (currTown->townType == eTownCastle) {
                         g_hallMenuSlots[i] = MAGE_GUILD4_ID;
                     } else {
                         g_hallMenuSlots[i] = MAGE_GUILD5_ID;
@@ -196,7 +196,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     }
 
     switch (currTown->townType) {
-    case TOWN_CASTLE:
+    case eTownCastle:
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(TAVERN_ID, true))
@@ -205,7 +205,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             g_hallMenuSlots[9] = SPECIAL_BUILDING_ID;
         break;
 
-    case TOWN_RAMPART:
+    case eTownRampart:
         if (currTown->HasBuilding(DWELLING_1_UPG_ID, true))
             g_hallMenuSlots[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_4_UPG_ID, true))
@@ -216,34 +216,34 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         }
         break;
 
-    case TOWN_TOWER:
+    case eTownTower:
         if (currTown->HasBuilding(DWELLING_1_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
         break;
 
-    case TOWN_INFERNO:
+    case eTownInferno:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
             g_hallMenuSlots[17] = HORDE_2_UPG_ID;
         break;
 
-    case TOWN_NECROPOLIS:
+    case eTownNecropolis:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
         break;
 
-    case TOWN_DUNGEON:
+    case eTownDungeon:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[13] = HORDE_UPG_ID;
         break;
 
-    case TOWN_STRONGHOLD:
+    case eTownStronghold:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[13] = HORDE_UPG_ID;
         break;
 
-    case TOWN_FORTRESS:
+    case eTownFortress:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(EXTRA_0_ID, false)
@@ -252,7 +252,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         }
         break;
 
-    case TOWN_CONFLUX:
+    case eTownConflux:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
             g_hallMenuSlots[14] = HORDE_UPG_ID;
         break;

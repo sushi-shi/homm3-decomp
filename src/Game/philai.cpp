@@ -416,7 +416,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
         || gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     switch (current_town->townType) {
-    case TOWN_TOWER: {
+    case eTownTower: {
         if (!current_town->can_build(EXTRA_2_ID))
             break;
         int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
@@ -425,7 +425,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             current_town->buy_building(EXTRA_2_ID);
         break;
     }
-    case TOWN_INFERNO: {
+    case eTownInferno: {
         if (!current_town->can_build(EXTRA_2_ID))
             break;
         int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
@@ -434,7 +434,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             current_town->buy_building(EXTRA_2_ID);
         break;
     }
-    case TOWN_DUNGEON: {
+    case eTownDungeon: {
         if (!current_town->can_build(EXTRA_2_ID))
             break;
         int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
@@ -443,7 +443,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             current_town->buy_building(EXTRA_2_ID);
         break;
     }
-    case TOWN_STRONGHOLD: {
+    case eTownStronghold: {
         if (!current_town->can_build(EXTRA_2_ID))
             break;
         int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
@@ -454,7 +454,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             current_town->buy_building(EXTRA_2_ID);
         break;
     }
-    case TOWN_FORTRESS: {
+    case eTownFortress: {
         if (!current_town->can_build(SPECIAL_BUILDING_ID))
             break;
         int* cost = current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
@@ -465,7 +465,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             current_town->buy_building(SPECIAL_BUILDING_ID);
         break;
     }
-    case TOWN_CONFLUX: {
+    case eTownConflux: {
         if (!current_town->can_build(EXTRA_0_ID))
             break;
         type_university university;
@@ -1967,13 +1967,13 @@ void AI_enter_town(hero* current_hero, town* current_town)
 
             buy_siege_engine(current_hero, current_town, BLACKSMITH_ID,
                            blacksmithArtifactType[current_town->townType].type);
-            if (current_town->townType == TOWN_STRONGHOLD)
+            if (current_town->townType == eTownStronghold)
                 buy_siege_engine(current_hero, current_town, EXTRA_1_ID,
                                  eArtifactBallista);
         }
     }
 
-    if (current_town->townType == TOWN_CONFLUX) {
+    if (current_town->townType == eTownConflux) {
         if (current_town->HasBuilding(EXTRA_0_ID, true)) {
             type_university university;
             university.initializeMagicSkills();
@@ -1996,8 +1996,8 @@ MAC_ADDRESS(0x13debc, 0x1e0)  // MAC_ABSTRACTION_FROM(tokens1:7356389b5c96,99.79
 DC_LOC(397, 43)
 static void buy_artifacts(hero* current_hero, town* current_town)
 {
-    if (current_town->townType != TOWN_TOWER
-        && current_town->townType != TOWN_DUNGEON)
+    if (current_town->townType != eTownTower
+        && current_town->townType != eTownDungeon)
         return;
 
     long market_count = 0;
@@ -3609,7 +3609,7 @@ MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_u
 static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 {
     long value = 0;
-    if (currentTown->townType == TOWN_CONFLUX
+    if (currentTown->townType == eTownConflux
         && currentTown->HasBuilding(EXTRA_0_ID, true)) {
         type_university university;
         university.initializeMagicSkills();
@@ -3642,28 +3642,28 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
         return value;
 
     switch (currentTown->townType) {
-    case TOWN_TOWER:
+    case eTownTower:
         if (currentTown->HasBuilding(EXTRA_2_ID, true))
             value += currentHero->get_value_of_knowledge();
         break;
-    case TOWN_INFERNO:
+    case eTownInferno:
         if (currentTown->HasBuilding(EXTRA_2_ID, true))
             value += currentHero->get_value_of_power();
         break;
-    case TOWN_DUNGEON:
+    case eTownDungeon:
         if (currentTown->HasBuilding(EXTRA_2_ID, true))
             value = static_cast<long>(
                 currentHero->turnExperienceToRVRatio * 1000.0f
                 + static_cast<float>(value));
         break;
-    case TOWN_STRONGHOLD:
+    case eTownStronghold:
         if (currentTown->HasBuilding(EXTRA_2_ID, true))
             value = static_cast<long>(
                 static_cast<float>(currentHero->GetExperienceIncrement())
                 * currentHero->turnExperienceToRVRatio
                 + static_cast<float>(value));
         break;
-    case TOWN_FORTRESS:
+    case eTownFortress:
         if (currentTown->HasBuilding(SPECIAL_BUILDING_ID, true))
             value = static_cast<long>(
                 static_cast<float>(currentHero->GetExperienceIncrement())

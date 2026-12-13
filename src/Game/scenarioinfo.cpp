@@ -172,7 +172,7 @@ public:
             bonusFrame = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            bonusFrame = m_townType == TOWN_CONFLUX ? 3 : m_townType;
+            bonusFrame = m_townType == eTownConflux ? 3 : m_townType;
             break;
         case NEW_MAP_BONUS_RANDOM:
         case NEW_MAP_BONUS_NONE:
@@ -660,8 +660,8 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
         case NEW_MAP_BONUS_RESOURCE:
             // Conflux shares Inferno's icon frame exactly as it shares
             // Inferno's text row in GetResourceBonusCaption.
-            if (gpGame->sSetup.alignment[playerPosition] == TOWN_CONFLUX)
-                frame = TOWN_INFERNO;
+            if (gpGame->sSetup.alignment[playerPosition] == eTownConflux)
+                frame = eTownInferno;
             else
                 frame = gpGame->sSetup.alignment[playerPosition];
             title = (*GameText)[GENERAL_TEXT_RESOURCE_BONUS];
