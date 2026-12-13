@@ -5,6 +5,7 @@
     homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
     homm3 odbuild ilt --twins
     homm3 odbuild ilt --destructors
+    homm3 odbuild ilt --vectors
 
 The jumps are in LINK's external symbol table order, independent of body
 order. A hit is corroboration of a proposed original decorated name. A miss
@@ -246,6 +247,98 @@ class Table:
                     held.add((row.unit, row.name))
         return matches, held
 
+    def vector_insertions(self, image, *, report=False):
+        """Recover the specialization across VC6 vector overloads.
+        Identical pointer-vector code can otherwise exchange identities
+        at every call. Require four distinct matching names together.
+        """
+        members = defaultdict(lambda: defaultdict(list))
+        for row in self.ledger.values():
+            method, sep, rest = row.name.partition("@?$vector@")
+            if not sep or method not in ("?insert", "?begin", "?end", "?push_back", "?size", "?resize"):
+                continue
+            owner, sep, signature = rest.rpartition("@std@@Q")
+            if not sep or not signature.startswith(("AE", "BE")):
+                continue
+            if method == "?insert" and signature.startswith("AEX"):
+                method = "count"
+            members[owner][method].append(row)
+
+        calls = {va: f.calls for va, f in image.functions.items()}
+        users = defaultdict(set)
+        for va, callees in calls.items():
+            for dest in callees:
+                users[dest].add(va)
+
+        def supports(name, va, size):
+            b = bucket(symbol_hash(name), size)
+            return any(self.contains(i, size, b) for i in self.indices.get(va, ()))
+
+        candidates = defaultdict(set)
+        for single, seq in calls.items():
+            if len(seq) != 3 or seq[0] != seq[2] or image.functions[single].ret != 8:
+                continue
+            begin, count, _ = seq
+            body = calls.get(count, ())
+            if len(body) < 3 or image.functions[count].ret != 12 or len(set(body[:3])) != 1:
+                continue
+            required = {"?insert": single, "count": count, "?begin": begin, "?size": body[0]}
+            if len(set(required.values())) != 4:
+                continue
+            for names in members.values():
+                for size in SIZES:
+                    def identify(roles):
+                        hits = []
+                        for role, va in roles.items():
+                            rows = [r for r in names.get(role, ()) if supports(r.name, va, size)]
+                            if len(rows) != 1:
+                                return []
+                            hits.append((rows[0].name, va))
+                        return hits
+
+                    hits = identify(required)
+                    if not hits:
+                        continue
+                    # The two extra names must agree on one caller.
+                    for push in users[single]:
+                        if (len(calls[push]) == 2 and calls[push][1] == single
+                                and image.functions[push].ret == 4):
+                            hits.extend(identify({"?push_back": push, "?end": calls[push][0]}))
+                    for name, va in hits:
+                        candidates[name].add(va)
+
+        at = defaultdict(set)
+        for name, addresses in candidates.items():
+            for va in addresses:
+                at[va].add(name)
+        pairs = {name: va for name, vs in candidates.items() if len(vs) == 1
+                 for va in vs if len(at[va]) == 1}
+        occupied = {va: name for name, va in pairs.items()}
+        held = set()
+        matches = {}
+        for row in self.ledger.values():
+            key = row.unit, row.name
+            old = int(row.od_va, 16) if row.state != "unpaired" else None
+            if row.name in pairs:
+                va = pairs[row.name]
+                matches[key] = va
+                if report and old != va:
+                    print(f"  {row.od_va} -> {va:#x} {row.name}")
+            elif old in occupied:
+                held.add(key)
+            elif old is not None and row.name.startswith("?resize@?$vector@"):
+                # Do not let an unconfirmed resize supply another type's
+                # first use after its insert has been identified.
+                for dest in calls.get(old, ()):
+                    name = occupied.get(dest, "")
+                    if (name.startswith("?insert@") and
+                            name.partition("@")[2].rpartition("@std@@Q")[0] !=
+                            row.name.partition("@")[2].rpartition("@std@@Q")[0]):
+                        held.add(key)
+        print(f"[ilt] {len(matches)} vector members supported by insertion chains,"
+              f" {len(held)} conflicting pairings withheld")
+        return matches, held
+
     def contains(self, i, size, b):
         lo, hi = self.bounds(i, size)
         return lo <= b <= hi
@@ -260,6 +353,7 @@ def main(argv=None):
                     help="try a native Dreamcast .text offset with x86 thiscall")
     ap.add_argument("--twins", action="store_true", help="compare ambiguous rows with all byte twins")
     ap.add_argument("--destructors", action="store_true", help="follow scalar deleting destructor calls")
+    ap.add_argument("--vectors", action="store_true", help="follow vector insertion overloads")
     ap.add_argument("--od-ledger", type=Path, default=od_score.BASELINE,
                     help="use the debug pairing ledger corresponding to this snapshot")
     ap.add_argument("--sweep", action="store_true", help="score all sizes in the 4096..8192 split round")
@@ -272,12 +366,14 @@ def main(argv=None):
         print(f"  {size} buckets, chain {best:,}, {len(chain):,} common anchors")
     if args.sweep:
         sweep(table.samples)
-    if args.twins or args.destructors:
+    if args.twins or args.destructors or args.vectors:
         image = od_build.od_image()
     if args.twins:
         table.matched_twins(od_score._od_bodies(od_build.ROOT, image), report=True)
     if args.destructors:
         table.destructors(image, report=True)
+    if args.vectors:
+        table.vector_insertions(image, report=True)
     names = args.symbol
     try:
         names.extend(dc_name(off) for off in args.dc)

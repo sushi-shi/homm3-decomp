@@ -1,0 +1,528 @@
+"""Multi-position search for VC6 inline families on a saved ICF array.
+
+Keep the position of each ordinary definition. Each alternative of a
+source block emits its parents and their associated records exactly once.
+Address propagation and pivot projection are relaxations. Only a complete
+stock sort of a single assignment can produce a solution.
+"""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from functools import cache
+import json
+from math import prod
+from operator import gt, lt
+
+from homm3.verify import icf_array as model
+from homm3.verify import icf_native as native
+
+ASSOC = model.icf.SELECT_ASSOCIATIVE
+
+
+def positions(array, labels, info, data, args):
+    # No assumed winners. Even a currently viable winner may have another
+    # position. Ordinary address order later removes impossible choices.
+    gaps, _ = native.native_gaps(array, labels, {}, data, info, paired=args.paired,
+                                 extra=args.extra, tails=True, later=True, domains=True)
+    by_module = defaultdict(list)
+    for i, s in enumerate(array[:len(info)]):
+        if s.selection != ASSOC:
+            by_module[s.module].append(i)
+    choices = {}
+    for i, row in enumerate(info):
+        if array[i].selection != 2:
+            continue
+        options = {i: "current"}
+        choices[i] = options
+        if not i:
+            continue
+        for j in gaps.get(i, ()):
+            options[j] = "SoD interval"
+        # A second object really emitted this symbol. Its section number
+        # brackets the position even if no copy survived there. Do not
+        # invent a slot through a reordered stretch of the object.
+        sites = row.get("sites", ())
+        required = any(s["module"] == array[i].module and s["users"] for s in sites)
+        for site in sites:
+            m = site["module"]
+            if "section" not in site or m == array[i].module or not by_module[m]:
+                continue
+            if not args.all_copies:
+                # With the recorded local references and header visibility
+                # retained, a later object cannot replace the first copy.
+                if required or ("units" in row and m not in row["units"]):
+                    continue
+            slots = by_module[m]
+            before = [j for j in slots if array[j].ident[1] < site["section"]]
+            after = [j for j in slots if array[j].ident[1] > site["section"]]
+            end = slots[-1] + 1
+            while end < len(info) and array[end].selection == ASSOC:
+                end += 1
+            j = min(after, default=end)
+            if j and j != i and max(before, default=-1) < j:
+                options[j] = f'{m} section {site["section"]}'
+    return choices
+
+
+def preserve_order(array, info, choices):
+    """Keep local pairs on which SoD and the optimized stream agree.
+    A displaced debug neighbour can hide closer anchors in address
+    order. Only constrain the relative order of copies in the same TU.
+    """
+    anchors = defaultdict(list)
+    for i, row in enumerate(info):
+        if row.get("placement") == array[i].module:
+            anchors[array[i].module].append((i, row["od"]))
+    excluded = defaultdict(dict)
+    for i, options in choices.items():
+        if len(options) == 1 or not info[i].get("od"):
+            continue
+        m = array[i].module
+        va = info[i]["od"]
+        lo = max((j for j, v in anchors[m] if j < i and v < va), default=-1)
+        hi = min((j for j, v in anchors[m] if j > i and v > va), default=len(info))
+        for j in list(options):
+            if j != i and array[j].module == m and not lo < j <= hi:
+                excluded[i][j] = lo if j <= lo else hi
+                del options[j]
+    return excluded
+
+
+def family(row):
+    # Use the actual specialization. std::vector<int> and
+    # std::vector<long> do not have a common declaration sequence.
+    owner = row.get("owner", "")
+    decoded = row.get("decoded", "")
+    if owner.startswith("std::") and decoded.startswith(owner + "<"):
+        depth = 0
+        for j, ch in enumerate(decoded[len(owner):], len(owner)):
+            depth += (ch == "<") - (ch == ">")
+            if not depth:
+                return decoded[:j + 1]
+    return owner
+
+
+def blocks(array, info, choices):
+    """Model a consecutive class run entering the same gaps as a unit.
+    Require positive order evidence and the same destination set. Never
+    group unrelated operations just because their linker keys match."""
+    groups = []
+    previous = None
+    for i, row in enumerate(info):
+        if array[i].selection == ASSOC:
+            continue
+        if len(choices.get(i, ())) < 2:
+            previous = None
+            continue
+        if previous is not None:
+            p = info[previous]
+            a, b = p.get("dc_line"), row.get("dc_line")
+            dc = a and b and p.get("dc_file") == row.get("dc_file")
+            if (array[previous].module == array[i].module
+                    and family(row) and family(row) == family(p)
+                    and p.get("od") and row.get("od") and p["od"] < row["od"]
+                    and (not dc or a < b)
+                    and choices[previous].keys() - {previous} == choices[i].keys() - {i}
+                    and all(reason == "SoD interval" for slot in (previous, i)
+                            for gap, reason in choices[slot].items() if gap != slot)):
+                groups[-1].append(i)
+                previous = i
+                continue
+        groups.append([i])
+        previous = i
+    # A caller and the helper it alone invokes in the new unit can
+    # explain a single emission. Require the same gap and a common
+    # definition header. Their current copies can be in distinct units.
+    singles = [g[0] for g in groups if len(g) == 1]
+    by_address = {info[g[0]]["od"]: g for g in groups if len(g) == 1 and info[g[0]].get("od")}
+    linked = set()
+    for i in singles:
+        r = info[i]
+        if len(choices[i]) != 2 or not native.body_header(r) or i in linked:
+            continue
+        gap, = choices[i].keys() - {i}
+        if choices[i][gap] != "SoD interval" or array[i].module == array[gap].module:
+            continue
+        callers = {call[0] for call, m in zip(r.get("od_users", ()), r.get("callers", ()))
+                   if m == array[gap].module}
+        if len(callers) != 1:
+            continue
+        group = by_address.get(next(iter(callers)))
+        if not group or len(group) != 1 or group[0] in linked:
+            continue
+        j = group[0]
+        if (j != i and not any(len(g) > 1 and i == g[0] for g in groups)
+                and native.body_header(info[j]) == native.body_header(r)
+                and len(choices[j]) == 2 and choices[j].get(gap) == "SoD interval"
+                and array[j].module != array[gap].module):
+            group.append(i)
+            linked.add(i)
+    return [g for g in groups if g[0] not in linked]
+
+
+@dataclass
+class Layout:
+    slots: list[int]
+    owners: list[tuple[int, int] | None]
+    labels: dict[int, int]
+    possible: dict[int, list[int]]
+
+
+def expand(array, labels, info, groups, choices):
+    """One stream of conditional occurrences. (root, root) keeps the
+    block in place. (root, gap) places it immediately before gap."""
+    roots = {i: group[0] for group in groups for i in group}
+    arrivals = defaultdict(list)
+    for i, root in roots.items():
+        for gap, reason in choices[i].items():
+            if gap == i:
+                continue
+            # Multiple actual copies entering a gap follow COFF sections.
+            # Debug-only arrivals retain their mutual Chinese order.
+            if reason == "SoD interval":
+                priority = (1, info[i]["od"])
+            else:
+                priority = (0, int(reason.rsplit(" ", 1)[1]))
+            arrivals[gap].append((priority, i, (root, gap)))
+
+    slots, owners = [], []
+
+    def emit(i, tag):
+        slots.append(i)
+        owners.append(tag)
+        j = i + 1
+        while j < len(array) and array[j].selection == ASSOC:
+            slots.append(j)
+            owners.append(tag)
+            j += 1
+
+    for j, s in enumerate(array):
+        if s.selection != ASSOC:
+            for _, i, tag in sorted(arrivals.get(j, ())):
+                emit(i, tag)
+            root = roots.get(j)
+            emit(j, None if root is None else (root, root))
+    candidate = {j: labels[i] for j, i in enumerate(slots) if i in labels}
+    layers, possible = model.longest(candidate)
+    if len(layers) != len(set(labels.values())):
+        raise ValueError(f"{len(layers)} addresses feasible even with all positions, check the input order")
+    return Layout(slots, owners, candidate, possible)
+
+
+def propagate(array, labels, info, choices, *, independent=False):
+    """Every address needs at least one survivor. When all viable
+    positions belong to the same decision it must supply one of them.
+    Recompute the address bounds after each round of eliminations."""
+    rounds = 0
+    removed = defaultdict(dict)
+    while True:
+        if independent:
+            groups = [[i] for i, options in choices.items() if len(options) > 1]
+        else:
+            groups = blocks(array, info, choices)
+        layout = expand(array, labels, info, groups, choices)
+        constraints = defaultdict(list)
+        for va, js in layout.possible.items():
+            support = {layout.owners[j] for j in js}
+            if None not in support and len({root for root, _ in support}) == 1:
+                root = next(iter(support))[0]
+                constraints[root].append((va, {gap for _, gap in support}))
+        changed = False
+        for group in groups:
+            root = group[0]
+            for va, allowed in constraints[root]:
+                for gap in list(choices[root].keys() - allowed):
+                    if gap == root:
+                        raise ValueError(f"input needs a move at {root}, supply a feasible starting order")
+                    for i in group:
+                        removed[i][gap] = va
+                        del choices[i][gap]
+                    changed = True
+        if not changed:
+            # Swapping two neighbours is one decision, even if both
+            # positions have independent support. Check that no other
+            # insertion can distinguish the two descriptions.
+            arrivals = Counter(j for i, opts in choices.items() for j in opts if j != i)
+            singles = {g[0] for g in groups if len(g) == 1}
+            for i in singles:
+                if (i + 1 in singles and set(choices[i]) == {i, i + 2}
+                        and set(choices[i + 1]) == {i + 1, i}
+                        and arrivals[i] == arrivals[i + 2] == 1 and not arrivals[i + 1]):
+                    del choices[i][i + 2]
+                    changed = True
+        if not changed:
+            return groups, layout, rounds, removed
+        rounds += 1
+
+def pivots(stream, owners, choices, changes):
+    """Count positions before each possible midpoint without enumerating
+    assignments. A nested call sees the same optional rows on the left."""
+    variable = sum(owners[i] is not None for i in stream)
+    weight = Counter(owners[i] for i in stream)
+    n = len(stream) - variable
+    for root, tags in choices.items():
+        sizes = {weight[tag] for tag in tags}
+        if len(sizes) != 1:
+            raise ValueError(f"{root}: alternative changes family size")
+        n += sizes.pop()
+    earlier = Counter()
+    for j, i in enumerate(stream):
+        if j > n // 2 + len(stream) - n:
+            break
+        if j >= n // 2:
+            need = n // 2 - earlier[None]
+            current = 0
+            gains, losses = [], []
+            for tags in choices.values():
+                amounts = [earlier[tag] for tag in tags]
+                current += amounts[0]
+                gains.append(max(amounts) - amounts[0])
+                losses.append(amounts[0] - min(amounts))
+            # A bounded search cannot combine every block's largest
+            # displacement. Reject unreachable pivots before projecting.
+            shifts = gains if need > current else losses
+            if abs(need - current) <= sum(sorted(shifts, reverse=True)[:changes]):
+                yield j, (need, earlier.copy())
+        earlier[owners[i]] += 1
+
+
+def split_cases(keys, layout, choices, folds, changes=None):
+    owners = layout.owners
+    tags = set(owners) - {None}
+    stream = list(range(len(keys)))
+    for j, outer in pivots(stream, owners, choices, changes):
+        if (owners[j] is None and keys[j] > max(folds.values())
+                and not model.projection(keys, tags, owners, j, "upper")[2]):
+            # All optional rows are skipped by the left scan. Removing
+            # copies commutes with the partition, as in midpoint_cases.
+            order = stream.copy()
+            split, _ = model.qsort_partition(keys.copy(), order, 0, len(keys) - 1, j)
+            left = order[:split]
+            for k, inner in pivots(left, owners, choices, changes):
+                yield j, left, k, outer, inner
+        else:
+            yield j, stream, j, outer, (0, Counter())
+
+
+def masks(opts, visible, outer, inner, changes):
+    """Sum hidden alternatives by both midpoint weights. Count only the
+    visible masks admitting at least one hidden completion."""
+    order = sorted(opts, key=lambda group: group not in visible)
+    n = len(visible)
+    rows = [[(tag, outer[1][tag], inner[1][tag]) for tag in opts[root]] for root in order]
+
+    @cache
+    def unchanged(start, stop):
+        # A nonempty suffix with zero budget can only keep the original
+        # positions. The count below already rejects a forced move there.
+        original = [row[0] for row in rows[start:stop]]
+        return ({t for t, _, _ in original}, sum(u for _, u, _ in original),
+                sum(v for _, _, v in original))
+
+    @cache
+    def count(k, a, b, left):
+        if a < 0 or b < 0 or left < 0:
+            return 0, 0
+        if k == len(rows):
+            ok = int(a == b == 0)
+            return ok, ok
+        trials = ways = 0
+        for tag, u, v in rows[k]:
+            cost = int(changes is not None and tag[0] != tag[1])
+            partial, total = count(k + 1, a - u, b - v, left - cost)
+            trials += partial
+            ways += total
+        return (trials if k < n else int(ways > 0)), ways
+
+    def select(k, a, b, left, stop, picked):
+        _, ways = count(k, a, b, left)
+        if not ways:
+            return
+        if k == stop:
+            yield picked, ways, (a, b, left)
+        elif changes is not None and left == 0:
+            kept, u, v = unchanged(k, stop)
+            yield picked | kept, ways, (a - u, b - v, left)
+        else:
+            for tag, u, v in rows[k]:
+                cost = int(changes is not None and tag[0] != tag[1])
+                yield from select(k + 1, a - u, b - v, left - cost, stop, picked | {tag})
+
+    def completions(needs, picked):
+        return select(n, *needs, len(rows), picked)
+
+    defaults = {opts[root][0] for root in order[n:]}
+    needed = outer[0], inner[0], changes or 0
+    trials, ways = count(0, *needed)
+    return trials, ways, select(0, *needed, n, set()), defaults, completions
+
+
+def projection(layout, keys, folds, stream, pivot, opts, outer, inner, changes):
+    """Find the cheaper projected side, accounting for the number of
+    feasible choices per block. Strictly opposite keys have identical
+    scan behaviour. Ties must retain their exact positions."""
+    tags = set(layout.owners) - {None}
+    local_keys = [keys[i] for i in stream]
+    owners = [layout.owners[i] for i in stream]
+    key = local_keys[pivot]
+    best = None
+    for side, wanted, opposite in (("upper", gt, lt), ("lower", lt, gt)):
+        selected = {va for va, k in folds.items() if wanted(k, key)}
+        if not selected:
+            continue
+        _, projected, _ = model.projection(local_keys, tags, owners, pivot, side)
+        projected = [stream[j] for j in projected]
+        if sum(layout.owners[i] is None for i in projected) < model.icf.CUTOFF:
+            continue
+        targets = {i: va for i, va in layout.labels.items() if va in selected}
+        # In a run of equivalent fixed rows, either insertion produces
+        # the same projected key/eligibility sequence. Retain the identity
+        # of every other optional row, which can disappear independently.
+        spans = defaultdict(list)
+        for j, i in enumerate(projected):
+            tag = layout.owners[i]
+            if tag:
+                spans[tag[0]].append(j)
+        visible = set()
+        for root, js in spans.items():
+            alternatives = opts[root]
+            if len(alternatives) < 2:
+                continue
+            if len({layout.owners[projected[j]] for j in js}) < len(alternatives):
+                visible.add(root)
+                continue
+            span = projected[js[0]:js[-1] + 1]
+
+            def trace(choice):
+                for i in span:
+                    tag = layout.owners[i]
+                    if tag and tag[0] == root:
+                        if tag != choice:
+                            continue
+                        tag = None
+                    va = targets.get(i)
+                    yield (tag, None if opposite(keys[i], key) else keys[i], va,
+                           va is not None and i in layout.possible[va])
+
+            first = list(trace(alternatives[0]))
+            if any(list(trace(t)) != first for t in alternatives[1:]):
+                visible.add(root)
+        result = masks(opts, visible, outer, inner, changes)
+        if best is None or result[0] < best[0][0]:
+            best = result, projected, targets
+    return best or (masks(opts, set(), outer, inner, changes), [], {})
+
+
+def solve(array, labels, groups, choices, layout, args):
+    opts = {g[0]: [(g[0], k) for k in choices[g[0]]] for g in groups}
+    tags = set(layout.owners) - {None}
+    keys = [(array[i].size << 16) | array[i].relocs for i in layout.slots]
+    counts = Counter(labels.values())
+    folds = {va: keys[j] for j, va in layout.labels.items() if counts[va] > 1}
+    addresses = sorted(counts)
+    expected = prod(map(len, opts.values()))
+    if args.max_changes is not None:
+        # Coefficient k counts assignments changing exactly k source blocks.
+        ways = [1] + [0] * min(len(groups), args.max_changes)
+        for tags_for_block in opts.values():
+            for j in range(len(ways) - 1, 0, -1):
+                ways[j] += ways[j - 1] * (len(tags_for_block) - 1)
+        expected = sum(ways)
+        print(f"[domains] up to {args.max_changes} changed decisions, {expected:,} assignments")
+    total = deferred = partial = full = 0
+    for first, stream, k, outer, inner in split_cases(keys, layout, opts, folds, args.max_changes):
+        pivot = stream[k]
+        who = layout.owners[pivot]
+        modes = opts if who is None else {**opts, who[0]: [who]}
+        result, rows, targets = projection(layout, keys, folds, stream, k, modes, outer, inner,
+                                           args.max_changes)
+        trials, ways, branches, defaults, completions = result
+        if not ways:
+            continue
+        total += ways
+        desc = f"pivot {layout.slots[first]}"
+        if pivot != first:
+            desc += f" split {layout.slots[pivot]}"
+        if args.case_budget is not None and trials > args.case_budget:
+            deferred += ways
+            print(f"  {desc} open, {ways:,} layouts, {trials:,} projected replays")
+            continue
+        rejected = Counter()
+        full_start = full
+        for picked, n, needs in branches:
+            if targets:
+                partial += 1
+                wins = model.replay_side(rows, pivot, layout.owners, tags - picked - defaults, keys, targets)
+                bad = next((va for va, i in wins if i not in layout.possible[va]), None)
+                if bad is not None:
+                    rejected[bad] += n
+                    continue
+            for kept, _, _ in completions(needs, picked):
+                if args.case_budget is not None and full - full_start >= args.case_budget:
+                    break
+                full += 1
+                ix = [i for i, tag in enumerate(layout.owners) if tag is None or tag in kept]
+                if len(ix) != len(array) or ix[len(ix) // 2] != first:
+                    raise ValueError("selected positions changed the family sizes or pivot")
+                rank = model.qsort_order([keys[i] for i in ix])
+                wins = model.winners_for((ix[j] for j in rank), layout.labels)
+                if any(wins[a] >= wins[b] for a, b in zip(addresses, addresses[1:])):
+                    continue
+                print(f"[domains] solution at {desc}, {len(wins):,} addresses")
+                for group in groups:
+                    root = group[0]
+                    if (root, root) not in kept:
+                        print("  move", *group, "before", next(g for i, g in kept if i == root))
+                if args.save_solution:
+                    model.write_array(args.save_solution, [array[layout.slots[i]] for i in ix],
+                                      {array[i].ident: va for i, va in labels.items()})
+                return
+        missing = ways - sum(rejected.values()) - (full - full_start)
+        deferred += missing
+        leader = f", first conflict most often {rejected.most_common(1)[0][0]:#x}" if rejected else ""
+        print(f"  {desc} rejected {ways - missing:,} of {ways:,}{leader}")
+    if total != expected:
+        raise ValueError(f"midpoint counts cover {total:,} of {expected:,} combinations")
+    print(f"[domains] rejected {total - deferred:,} of {total:,} layouts, {deferred:,} open,"
+          f" {partial:,} partial and {full:,} full replays")
+
+
+def run(array, target, info, data, args):
+    labels = {i: target[s.ident] for i, s in enumerate(array) if s.ident in target}
+    choices = positions(array, labels, info, data, args)
+    initial = sum(len(v) - 1 for v in choices.values())
+    candidates = sum(len(v) > 1 for v in choices.values())
+    anchors = {} if args.relax_order else preserve_order(array, info, choices)
+    ordered = sum(map(len, anchors.values()))
+    groups, layout, rounds, removed = propagate(array, labels, info, choices, independent=args.independent)
+    left = sum(len(v) - 1 for v in choices.values())
+    moving = sum(map(len, groups))
+    eliminated = sum(map(len, removed.values()))
+    print(f"[domains] {len(choices):,} inline parents, {initial:,} alternatives for {candidates:,},"
+          f" {ordered:,} cross a shared anchor, {eliminated:,} excluded by address order,"
+          f" {initial - left - ordered - eliminated} duplicate swaps,"
+          f" {rounds} propagation rounds")
+    widths = Counter(len(choices[g[0]]) for g in groups)
+    print(f"[domains] {len(choices) - moving:,} fixed under these assumptions, {moving} variable"
+          f" in {len(groups)} decisions, positions per decision: {dict(sorted(widths.items()))}")
+    members = {i: g for g in groups for i in g}
+    if args.save_domains:
+        entries = {}
+        for i, options in choices.items():
+            row = info[i]
+            entries[i] = dict(module=array[i].module, section=array[i].ident[1], symbol=array[i].symbol,
+                              family=family(row), header=native.body_header(row), group=members.get(i, [i]),
+                              target=labels.get(i), dc_file=row.get("dc_file"), dc_line=row.get("dc_line"),
+                              class_location=row.get("class_location"), arguments=row.get("argument_locations", []),
+                              positions=options, excluded_at_va=removed.get(i, {}),
+                              excluded_by_slot=anchors.get(i, {}), od=row.get("od"),
+                              od_units=row.get("units"), od_users=row.get("od_users", []),
+                              sites=row.get("sites", []))
+        args.save_domains.write_text(json.dumps(entries, indent=2) + "\n")
+    if args.proposals:
+        for g in groups:
+            i = g[0]
+            print("  ", *g, family(info[i]) or array[i].symbol, "before", *list(choices[i])[1:])
+    if args.solve:
+        solve(array, labels, groups, choices, layout, args)

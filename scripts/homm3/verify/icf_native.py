@@ -5,6 +5,7 @@
     homm3 verify icf-native stock.tsv --load native.json --explain 5222
     homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --solve
     homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --extra 4 --fuzz 25
+    homm3 verify icf-native stock.tsv --load native.json --edits campaign.tsv --domains --solve --case-budget 1000
 
 Capture reads existing COFFs, the source index and debug evidence. Only
 capture and --ilt need the checkout. All later searches replay the saved
@@ -34,7 +35,7 @@ def normalized(symbol):
     return re.sub(r"\?%[^@]+@", "??@", symbol)
 
 
-def chinese(root, ilt, destructors, od_ledger):
+def chinese(root, ilt, destructors, od_ledger, vectors):
     from homm3.analysis import od_build, od_score
     ledger = od_score.load_ledger(od_ledger or root / "config/od_baseline.tsv")
     if not ledger:
@@ -42,6 +43,7 @@ def chinese(root, ilt, destructors, od_ledger):
     image = od_build.od_image(root)
     twins = {}
     chains = {}
+    inserts = {}
     held = set()
     if ilt:
         from homm3.analysis.od_ilt import Table
@@ -49,6 +51,9 @@ def chinese(root, ilt, destructors, od_ledger):
         twins = table.matched_twins(od_score._od_bodies(root, image))
         if destructors:
             chains, held = table.destructors(image)
+        if vectors:
+            inserts, disputed = table.vector_insertions(image)
+            held.update(disputed)
     by_name = defaultdict(set)
     callers = defaultdict(set)
     for row in ledger.values():
@@ -56,10 +61,11 @@ def chinese(root, ilt, destructors, od_ledger):
             continue
         name = row.name.removesuffix("@" + row.unit)
         key = row.unit, name
-        if row.state == "paired" or key in twins or key in chains:
+        if row.state == "paired" or key in twins or key in chains or key in inserts:
             symbol = normalized(name)
-            address = chains[key] if key in chains else int(row.od_va, 16)
-            by_name[symbol].add((row.unit + ".obj", address, key in twins, key in chains))
+            address = inserts.get(key) or chains.get(key) or int(row.od_va, 16)
+            by_name[symbol].add((row.unit + ".obj", address, key in twins and key not in inserts,
+                                 key in chains, key in inserts))
             callers[address].add((row.unit + ".obj", symbol))
     uses = defaultdict(list)
     for va, body in image.functions.items():
@@ -72,12 +78,12 @@ def chinese(root, ilt, destructors, od_ledger):
     return by_name, uses, abi
 
 
-def attach_chinese(root, array, data, ilt, destructors, od_ledger):
+def attach_chinese(root, array, data, ilt, destructors, od_ledger, vectors):
     """Refresh just the Chinese facts without repeating COFF or header capture."""
-    od, calls, abi = chinese(root, ilt, destructors, od_ledger)
+    od, calls, abi = chinese(root, ilt, destructors, od_ledger, vectors)
     added = 0
     for s, row in zip(array, data["entries"]):
-        for field in ("od_module", "od", "od_users", "od_abi", "ilt_twin", "ilt_chain"):
+        for field in ("od_module", "od", "od_users", "od_abi", "ilt_twin", "ilt_chain", "ilt_vector"):
             row.pop(field, None)
         if not s.symbol:
             continue
@@ -86,13 +92,15 @@ def attach_chinese(root, array, data, ilt, destructors, od_ledger):
         # Snapshot TSVs omit the COFF storage class. Capture builds "sites"
         # only for external definitions, including those with no local users.
         if len(local) == 1 or (len(pairs) == 1 and "sites" in row):
-            module, va, twin, chain = next(iter(local or pairs))
+            module, va, twin, chain, vector = next(iter(local or pairs))
             row.update(od_module=module, od=va, od_users=calls[va], od_abi=abi.get(va))
             if twin:
                 row["ilt_twin"] = True
             if chain:
                 row["ilt_chain"] = True
-            added += twin or chain
+            if vector:
+                row["ilt_vector"] = True
+            added += twin or chain or vector
     if ilt:
         print(f"[native] {added} game slots corroborated by the Chinese jump table")
 
@@ -575,6 +583,8 @@ def explain(array, data, info, i):
             print("  Only this byte twin also matches the Chinese jump table")
         if row.get("ilt_chain"):
             print("  The deleting destructor and its callee agree on this class")
+        if row.get("ilt_vector"):
+            print("  The vector insertion overloads agree on the specialization")
         print("  SoD address bounds", *row["units"])
         if row["od_module"] not in row["units"]:
             print("  debug owner excluded, proposed unit", row["placement"] or "unknown")
@@ -615,7 +625,8 @@ def explain(array, data, info, i):
             print(f"    mapped ancestor {section} {symbol}")
 
 
-def native_gaps(array, labels, possible, data, info, *, paired, extra, tails, later=False):
+def native_gaps(array, labels, possible, data, info, *, paired, extra, tails, later=False,
+                domains=False):
     """Offer earlier first copies and optional delays within one run. Keep the mapped core,
     the only eligible copy of a fold and even ambiguous winners in place.
     An /Od interval is a hypothesis about *emission* in another build.
@@ -653,12 +664,18 @@ def native_gaps(array, labels, possible, data, info, *, paired, extra, tails, la
         if hi >= i:
             # A different order in the queue of inline emissions can
             # delay a family. Do not move it beyond a new ordinary caller.
-            if (not later or m != s.module or i >= lo
-                    or any(array[j].selection not in (2, icf.SELECT_ASSOCIATIVE)
+            if (not later or m != s.module or (i >= lo and not domains)
+                    or any(array[j].module != m or array[j].selection not in (2, icf.SELECT_ASSOCIATIVE)
                            for j in range(i + 1, hi))):
                 reasons["outside allowed range"] += 1
                 continue
         gaps = [j for j in range(lo + 1, hi + 1) if array[j].selection != icf.SELECT_ASSOCIATIVE]
+        if domains and i in gaps:
+            # The current position already satisfies the bracket, but other
+            # unanchored families in it could have been emitted either side.
+            gaps.remove(i)
+            if len(gaps) == 1:
+                continue
         if len(gaps) > extra + 1 or any(array[j].selection != 2 for j in gaps[:-1]):
             reasons["wide or crosses ordinary body"] += 1
             continue
@@ -696,8 +713,12 @@ def native_gaps(array, labels, possible, data, info, *, paired, extra, tails, la
                 return lines, includes_before
 
             gaps.sort(key=inversions)
+        if domains:
+            gaps = [j for j in gaps if j < i or any(array[k].selection == 2 for k in range(i + 1, j))]
+            if not gaps:
+                continue
         choices[i] = gaps
-    if later:
+    if later and not domains:
         # A two-parent reversal can be expressed in either direction.
         # Keep the earlier move if no third family can enter either gap.
         arrivals = Counter(j for gaps in choices.values() for j in gaps)
@@ -792,7 +813,7 @@ def run(args):
         data = capture(HOMM3_DIR, array, target, args.objects)
         data["snapshot"] = digest
     if args.objects or args.ilt:
-        attach_chinese(HOMM3_DIR, array, data, args.ilt, args.destructors, args.od_ledger)
+        attach_chinese(HOMM3_DIR, array, data, args.ilt, args.destructors, args.od_ledger, args.vectors)
         if args.save:
             args.save.write_text(json.dumps(data))
     info = data["entries"]
@@ -832,7 +853,10 @@ def run(args):
     if args.explain:
         for i in args.explain:
             explain(array, data, info, i)
-    if args.proposals or args.solve or args.fuzz:
+    if args.domains:
+        from homm3.verify import icf_domains
+        icf_domains.run(array, target, info, data, args)
+    elif args.proposals or args.solve or args.fuzz:
         search(array, target, info, data, args)
     elif not args.explain:
         order_report(array, target, info, args.examples)
@@ -852,6 +876,8 @@ def main(argv=None):
                     help="refresh SoD facts including uniquely corroborated byte twins")
     ap.add_argument("--destructors", action="store_true",
                     help="include --ilt and class identities from deleting destructor calls")
+    ap.add_argument("--vectors", action="store_true",
+                    help="include --ilt and identify vector specializations from their call chains")
     ap.add_argument("--od-ledger", type=Path,
                     help="use the debug pairing ledger corresponding to this snapshot")
     ap.add_argument("--examples", type=int, default=2, help="reversed pairs per category")
@@ -863,16 +889,32 @@ def main(argv=None):
     mode.add_argument("--fuzz", type=int, metavar="N", help="try up to N batches of placements")
     ap.add_argument("--case-budget", type=int, metavar="N",
                     help="with --solve, leave pivot cases needing more than N side replays open")
+    ap.add_argument("--domains", action="store_true",
+                    help="propagate address bounds across all inline positions, including potential winners")
+    ap.add_argument("--all-copies", action="store_true",
+                    help="also consider recorded copies beyond the Chinese unit bounds")
+    ap.add_argument("--save-domains", type=Path, help="write the supported positions and their evidence")
+    ap.add_argument("--max-changes", type=int, help="consider up to N changed source decisions together")
     ap.add_argument("--width", type=int, default=18, help="maximum families per fuzz batch")
     ap.add_argument("--seed", type=int, default=0, help="repeatable fuzz seed")
-    ap.add_argument("--extra", type=int, default=0, help="allow this many inline parents inside a SoD gap")
+    ap.add_argument("--extra", type=int, help="max intervening inline parents (all with --domains, otherwise zero)")
+    ap.add_argument("--relax-order", action="store_true", help="allow crossing agreeing SoD and COFF anchors")
+    ap.add_argument("--independent", action="store_true", help="relax the inferred class and caller groups")
     ap.add_argument("--paired", action="store_true", help="also try placements without a local user")
     ap.add_argument("--tails", action="store_true", help="also use the only unit with a user in bounds")
     ap.add_argument("--later", action="store_true",
                     help="allow SoD-supported later positions within the same inline run")
     ap.add_argument("--save-solution", type=Path, help="write the first feasible array")
     args = ap.parse_args(argv)
-    if args.destructors or args.od_ledger:
+    if args.extra is None:
+        args.extra = float("inf") if args.domains else 0
+    if args.domains and args.fuzz:
+        ap.error("--domains considers the whole array together, use --solve")
+    if args.max_changes is not None and (not args.domains or not args.solve or args.max_changes < 0):
+        ap.error("--max-changes needs --domains --solve and a nonnegative limit")
+    if (args.all_copies or args.save_domains or args.relax_order or args.independent) and not args.domains:
+        ap.error("--all-copies, --independent, --relax-order and --save-domains need --domains")
+    if args.destructors or args.od_ledger or args.vectors:
         args.ilt = True
     if args.save and args.load and not args.ilt:
         ap.error("--save needs --objects or --ilt")

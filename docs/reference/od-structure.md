@@ -31,6 +31,7 @@ homm3 odbuild ilt --at 0x41af00 --dc 0x370
 homm3 odbuild ilt --at 0x72a230 --symbol '?OnSleep@heroWindow@@MAEX_N@Z'
 homm3 odbuild ilt --twins
 homm3 odbuild ilt --destructors
+homm3 odbuild ilt --vectors
 ```
 
 The jumps beginning at 0x401005 give 10,468 observations of LINK's
@@ -142,6 +143,35 @@ all 317 unique chains, including the two above. With the older ledger
 `icf-native --destructors` withholds the disputed class's methods.
 Reusing its name for a different class would otherwise silently assign
 the old addresses to those methods.
+
+### Vector insertions
+
+The two `insert` overloads expose the value type even when many pointer
+vectors produce the same bytes. In the Chinese image the one-element
+overload pops eight argument bytes and calls `begin`, the count overload
+and `begin` again. The count overload pops twelve bytes and starts with
+three calls to `size`. Require all four names for **one specialization**
+to fit their jumps with the same hash table size. A caller that pops four
+bytes and calls `end` then the first overload can additionally identify
+`push_back` and `end` if both hashes agree. Reject competing identities.
+
+| Specialization | push_back | end | insert one | insert count |
+|---|---|---|---|---|
+| `vector<resource*>` | 0x442530 | 0x442c90 | 0x442cb0 | 0x443440 |
+| `vector<CSprite*>` | 0x5591b0 | 0x55b8e0 | 0x55b900 | 0x55f2c0 |
+| `vector<THeroID>` | | | 0x4fa030 | 0x4fa090 |
+
+These are the [three caller paths](icf-array.md#reconstructed-identities)
+through the graphics cache, sprite array and hero IDs. In particular
+0x442530 receives the address of the resource vector at +0xd0.
+The debug ledger's provisional pairing with `advManager::cacheGraphic`
+cannot establish the location of that authored method.
+
+With the same debug snapshot as the destructor analysis, 370 members
+have this support. Eight conflicting pairs are withheld, including
+resize methods whose identified count insertion belongs to another
+specialization. The inference is local to the evidence report. The
+banked debug scores remain measurements of the original pairs.
 
 ## The ledger
 

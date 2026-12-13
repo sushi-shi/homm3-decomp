@@ -1201,7 +1201,9 @@ in the right place, they may need incompatible choices.
   in all or any orders. The reported example minimizes swaps for one
   eligible winner. Its full address order can still fail.
 
-**Reconstructed identities.** Trace the callers before treating a
+#### Reconstructed identities
+
+Trace the callers before treating a
 template as having changed modules. In SoD 3.1 the calls at 0x42574e
 and 0x425784 pass the address of a temporary pointer and the address
 of `advManager::CachedGraphics` at +0xd0. The body at 0x442530 calls
@@ -1568,3 +1570,94 @@ nonzero midpoint weights agreed with the Python sort on the first
 impossible winner. The other pivot cases also failed on one side.
 This excludes just these placements with the specified campaign
 order, membership, library inputs, keys and fold groups.
+
+### Multiple positions for one inline definition
+
+Use the saved object and evidence snapshots. Refresh the Chinese
+identities once, then search without loading objects or running LINK.
+The positions below are numbered after the campaign edits.
+
+```sh
+homm3 verify icf-native merged.tsv --load owned.json --od-ledger matched.tsv --destructors --vectors --save vectors.json
+homm3 verify icf-native merged.tsv --load vectors.json --edits campaign.tsv --domains --save-domains positions.json
+homm3 verify icf-native merged.tsv --load vectors.json --edits campaign.tsv --domains --solve --max-changes 4 --case-budget 0
+```
+
+The last command counts work. Remove `--case-budget 0` to execute it.
+The optional limit applies separately to projected and full replays per
+pivot case. Counts are assignments and can include equivalent orders.
+The full product grows quickly. Use `--max-changes` to bound the number
+of decisions that differ from the input, including changes in different
+objects or to functions that can already win.
+
+1. Keep each ordinary definition fixed. For every inline parent keep
+   the original position, associated records and all supported gaps.
+   The Chinese call and definition evidence can put a first copy in
+   an earlier unit. A later placement can remain within the same
+   inline run. Unlike the binary search, consider every gap between
+   the two neighbours unless limited by `--extra`. A position in
+   the JSON is the slot immediately following the proposed insertion.
+   The parent's own number means leave it in place.
+2. Limit local movement at positions where the observed COFF order
+   agrees with SoD. For example, the next debug address after slot
+   3122 is at 3255. Slots 3123 through 3129 also have later addresses,
+   so their order already supports keeping 3122 ahead of them.
+   `--relax-order` removes these bounds. `--all-copies` admits other
+   recorded emission sites even if the original object has a local
+   reference or the site is outside the debug unit interval. The
+   section order of each such object supplies its own gap.
+3. Keep consecutive methods of the same specialization together
+   where their SoD order and proposed destinations agree. Also group
+   a caller and callee from the same header if only that caller
+   supports the callee in the new unit and both have the same single
+   alternative. This groups the three artifact vector methods, two
+   path-cell vector methods and the chat destructor chain. These
+   groupings are hypotheses. `--independent` separates them.
+4. Expand every choice, preserving the original origin of each row.
+   Find every occurrence that can lie on a complete increasing path
+   through the retail addresses. If only one decision can supply an
+   address, discard its alternatives that cannot supply it. A losing
+   copy can still affect the sort. Repeat until stable. The JSON
+   records the address or intervening slot behind each exclusion.
+5. Count each choice's contributions before the first and, if needed,
+   second pivot. Sum the hidden choices that satisfy both midpoint
+   equations and the change limit. If a projected winner cannot lie
+   on any complete path, reject all those completions together. Only
+   a full sort with one position per parent can establish a solution.
+
+The [vector calls](od-structure.md#vector-insertions) change five
+inline identities on the 8,845-entry snapshot. The refreshed input
+has 1,880 paired inlines. Of 1,998 inline parents, 516 have 2,177
+alternatives before propagation. Agreement on local order removes
+1,257, address order removes 444 and three adjacent swaps have two
+equivalent descriptions. This leaves 1,769 parents with only their
+current position in the model. The other 229 make up 225 decisions,
+94 of them with more than two options.
+
+| Changed decisions | Assignments with exactly that many changes |
+|---:|---:|
+| 0 | 1 |
+| 1 | 469 |
+| 2 | 108,223 |
+| 3 | 16,397,029 |
+| 4 | 1,836,537,367 |
+
+All 1,853,043,089 assignments are contained in the earlier run before
+the vector corrections with local order relaxed. The groups are the
+same, each remaining position was present, and all five parents with
+changed identities are now fixed. Consequently the order of multiple
+arrivals at one gap is unchanged. The wider run rejected 53,454,337,909
+assignments with up to four changes in 2,722,749 projected sorts.
+The large cases used a temporary packed-key replay of the same side
+sort with the first failing address checked against the Python model
+at intervals. No full link was needed.
+
+For example, with pivot 4422 and up to two changes in the wider run,
+only two of 599,273 assignments selected the required spell vector
+at 0x50ac00. Both moved 2146 before 1584 and 3190 before 258 or
+259. Both full array sorts next chose the hero ID resize at 2098
+over the required long vector resize at 3261 for 0x4d4aa0. The
+second move depended on the incorrect sprite pairing at 0x443440.
+Its removal illustrates why even a useful winner change requires
+independent source evidence. Five or more decisions, different
+emission sites, keys, membership and fold groups remain open.
