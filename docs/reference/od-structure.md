@@ -241,8 +241,53 @@ starts 5,632 bytes early. This measures layout, not jump table order.
 The 145 game objects exclude the separate `gzio` library object that
 appears in the function ledger. The profiler replaces six initializer
 entries already counted there. It adds 43 definitions and resolves two
-more in philai. The next two runs by jump count start at 0x647cd0 and
-0x6460c0. Both lead back to `ResourceManager::Open`.
+more in philai.
+
+### The archive cleanup vector
+
+The next two runs by jump count start at 0x647cd0 and 0x6460c0.
+Both lead back to `ResourceManager::Open` at 0x640670. The two
+Dreamcast flags survive. The added output receives the caught
+`ResourceManager::t_open_errors`. With either candidate table size,
+the [incremental jump](#reading-names-from-the-incremental-jump-table)
+is bounded by bucket 3402 on both sides. The cdecl name
+`?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z` gives 3402.
+The previous `int*` gives 975.
+
+The two unsigned countdowns test the result of the archive helper
+directly. The exception path calls `empty` at 0x646270, which calls
+`size` at 0x647d40. It then uses `back` as a four-byte index into
+the LOD table. Neither loop pushes anything. These operations reproduce
+all 528 bytes of `Open` after masking relocations.
+
+Following those call sites recovers 20 library bodies, including six
+at 0x6460c0 and eight at 0x647cd0. Each has the expected span, one
+jump and the expected successor. They occupy 1,520 bytes including
+incremental space. The old `vector<int>` functions still exist elsewhere.
+Five of them now pair through rmg and towngatewindow at their original
+addresses. The distinct specialization also explains
+[four Complete fold inputs](icf-array.md#the-archive-cleanup-vector).
+
+**Open question.** The eight LOD slots supply the meanings for a
+provisional enum, `ResourceManager::t_lod_index`. None of its 20
+decorated library names lands in the observed jump interval. The code
+and call sites support the separate specialization. Its original type,
+scope and spelling remain unknown.
+
+| Saved Chinese game objects | Before the archive change | With the change | Original |
+| --- | ---: | ---: | ---: |
+| Incremental jumps | 10,483 | 10,503 | 10,468 |
+| Game code contributions | 12,867 | 12,887 | 12,852 |
+| Unpaired original bodies | 217 | 197 | 0 |
+| First body relative to original | +160 B | +352 B | 0 B |
+| End before Victor relative to original | −8,704 B | −7,008 B | 0 B |
+
+Both snapshots include the Chinese font code. The 1,120 startup
+slots have the expected relative offsets and paired targets. The
+pairing itself uses the initializer table. The independent prediction
+of the absolute pointer values gets 12 right before the change and
+zero afterward. A locally recovered run can expose excess code
+elsewhere in the global layout.
 
 ## Shared forms in preferences, sound and map generation
 

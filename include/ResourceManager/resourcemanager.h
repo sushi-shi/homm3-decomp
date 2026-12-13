@@ -35,9 +35,9 @@ enum t_open_errors { openErrorGeneric = 0, openErrorRequiredArchive = 1 };
 
 void RemapGraphics();
 void SaturateGraphics();
-// Complete adds an error-code output to Dreamcast's two-boolean form. The
-// sole retail caller passes an int*, and the catch handler stores through it.
-bool Open(bool open_sprites, bool open_bitmaps, int* errorCode);
+// SoD's jump to 0x640670 lies between two bucket 3402 anchors.
+// With __cdecl the caught enum pointer gives 3402 and int* gives 975.
+bool Open(bool open_sprites, bool open_bitmaps, t_open_errors* errorCode);
 void Close();
 void Expunge();
 bool Report(const char* filename);

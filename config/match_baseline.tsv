@@ -2434,7 +2434,7 @@ kb	?DoSinglePlayerWindow@@YIHXZ	100.0000	100.0000	100.0000	0xf0490	tokens1:b3cbf
 kb	?Draw@Bitmap16Bit@@QBEXHHHHPAV1@HH_N@Z	100.0000	100.0000	100.0000	0xf0010	tokens1:d88c7b6d720f
 kb	?Draw@CSprite@@QBEXHHHHHHPAVBitmap16Bit@@HH_N1@Z	100.0000	100.0000	100.0000	0xf0050	tokens1:f48073dda5db
 kb	?DrawProgressCount@@YIXXZ	100.0000	100.0000	100.0000	0xed230	tokens1:31a642189d8a
-kb	?EarlySetup@@YIHXZ	100.0000	100.0000	100.0000	0xed650	tokens1:072e1d16ef22
+kb	?EarlySetup@@YIHXZ	100.0000	100.0000	100.0000	0xed650	tokens1:9f0f1f1aa45d
 kb	?EventWindowHandler@@YIHAAUmessage@@@Z	100.0000	100.0000	100.0000	0xf0fc0	tokens1:748132d43c36
 kb	?FileError@@YIXPBD@Z	100.0000	100.0000	100.0000	0xf3a60	tokens1:32782ca2aab1
 kb	?GameUnsaved@@YIHXZ	100.0000	100.0000	100.0000	0xf4310	tokens1:94cb0d363bd6
@@ -3222,7 +3222,7 @@ resourcemanager	?GetSoundFile@ResourceManager@@YI_NPBDAAV?$auto_ptr@D@std@@PAH@Z
 resourcemanager	?GetSpreadsheet@ResourceManager@@YIPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0x15c0a0	tokens1:9be9e97410c9
 resourcemanager	?GetSprite@ResourceManager@@YIPAVCSprite@@PBD@Z	100.0000	100.0000	100.0000	0x15c7b0	tokens1:10375dd514c4
 resourcemanager	?GetText@ResourceManager@@YIPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x15bdd0	tokens1:3f159946322f
-resourcemanager	?Open@ResourceManager@@YI_N_N0PAH@Z	100.0000	100.0000	100.0000	0x15a250	tokens1:ce026e439a56
+resourcemanager	?Open@ResourceManager@@YI_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0x15a250	tokens1:3f4d02bb41fe
 resourcemanager	?PointToBitmapResource@ResourceManager@@YIPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0x15cfe0	tokens1:b7abc54a8cdd
 resourcemanager	?PointToSpriteResource@ResourceManager@@YIPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0x15cf50	tokens1:e8991de2bd90
 resourcemanager	?ReadFromBitmapResource@ResourceManager@@YIHPAVLODFile@@PAXH@Z	100.0000	100.0000	100.0000	0x15d0d0	tokens1:0b60c4b4accd

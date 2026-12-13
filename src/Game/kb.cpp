@@ -461,9 +461,6 @@ void AI_initialize();
 void ReadPrefs();
 void WritePrefs();
 int SetupCDDrive();
-namespace ResourceManager {
-bool Open(bool open_sprites, bool open_bitmaps, int* errorCode);
-}
 
 // Source-static helpers defined later in CodeView order.
 static bool LoadGameData();
@@ -505,7 +502,7 @@ MAC_ADDRESS(0x10f24c, 0x208)  // anchor-caller (kbwin WinMain) + dc-order-map
 DC_LOC(645, 73)
 int EarlySetup()
 {
-    int openResult;
+    ResourceManager::t_open_errors openResult;
 
     if (bEarlySetupDone)
         return 0;
@@ -520,7 +517,7 @@ int EarlySetup()
     ResourceManager::SetPath(
         DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"));
     if (!ResourceManager::Open(true, true, &openResult)) {
-        if (openResult == 1)
+        if (openResult == ResourceManager::openErrorRequiredArchive)
             ShutDown(DATA_COMPGEN(0x0067f64c, filesMissingMessage,
                 "Files from Heroes III are missing.   "
                 "Please reinstall Heroes III."));

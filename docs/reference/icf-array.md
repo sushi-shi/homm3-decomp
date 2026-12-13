@@ -2032,3 +2032,31 @@ remain. Direct partial replay with `--max-changes 1` and no rank bound
 rejects all 1,106 assignments, including the starting order. The most
 frequent first conflict is the stream-buffer fold at 0x60e5e1. This
 result assumes the saved live fold groups and library order.
+
+### The archive cleanup vector
+
+The [SoD archive calls](od-structure.md#the-archive-cleanup-vector)
+identify a second four-byte vector specialization. Complete emits four
+more COMDATs in `resourcemanager.obj` once they no longer share the
+`vector<int>` names. All four fold destinations follow from Complete
+itself.
+
+| Operation | Reference | Destination |
+| --- | --- | --- |
+| Placement construction | 0x55a2af | 0x404dc0 |
+| Range destruction | 0x55a2c7 and 0x55a4cf | 0x404140 |
+| Size | 0x55a2e6 | 0x423110 |
+| Vector destructor | 0x6308f3 in the unwind action at 0x6308f0 | 0x46a650 |
+
+The handler at 0x630908 loads the function information at 0x652790.
+Its unwind map at 0x6527b0 identifies the destructor action. This
+also accounts for the fourth call outside the ordinary body of `Open`.
+
+With the same saved library order and twelve provisional moves, all
+5,508 mapped addresses still fit before sorting. The 8,859 inputs put
+the first pivot at 4429, the `TPalette24` constructor with key (80, 2).
+The minimum changes to stock winners rise from 113 to 119. With the
+same typed references and at most one of the 250 decisions changed,
+partial replay rejects all 1,106 assignments. The most frequent first
+conflict is now 0x4b6be0. This leaves combinations of multiple changes
+and the input inventory open.
