@@ -3339,10 +3339,11 @@ void NewfullMap::resolveRandomDwellings()
             generatorType = 1;
         } else {
             newGenerator.genClass = CREATURE_GENERATOR_1;
-            generatorType = 79;
-            do {
-            } while (gCreatureGenerator1Types[generatorType] != creature
-                     && generatorType--);
+            generatorType = 80;
+            while (generatorType--) {
+                if (gCreatureGenerator1Types[generatorType] == creature)
+                    break;
+            }
             if (generatorType < 0)
                 continue;
             setObjectType(dwelling.m_object, CREATURE_GENERATOR_1,
