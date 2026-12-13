@@ -530,6 +530,50 @@ spans and 11,711 successors agree, and the end is 6,480 bytes early.
 Only three accumulated addresses agree. This prediction covers game
 contributions and leaves executable identity open.
 
+### Generator writers, key tents and open rmg differences
+
+The generator's object and header writers call the same six scalar
+writers as `hero::save`: char at 0x4f49b0, a second one-byte type at
+0x4f49f0 (taken as `unsigned char`), short at 0x4f6a80, unsigned short at
+0x4f6ac0, int at 0x528430 and unsigned int at 0x4f4a30. No other
+instantiation has these bytes, so `writeLittleEndianCopy` is not a
+separate Windows helper, and the `long` and `signed char` writers used
+elsewhere have no SoD body. Each SoD writer returns
+`write(...) == sizeof(value)` as a byte. Ours returns the count (90.48%).
+`writeMap` (0x620990) tests that result and stays open until the shared
+header changes.
+
+The generator's key-tent vector is a `vector<bool>`. Its constructor
+calls the campaign code's body at 0x4f6f00. The three boundary drawers
+clamp through the by-value `max` and `min` (0x4297f0, 0x41d650), so
+`cppMax<long>` and `cppMin<long>` are gone from the unit. An uncalled
+member at 0x617a50 counts obstacle-fill cells and discards the total.
+The dead four-argument body at 0x6015c0 and the 19-byte body at
+0x5fdc50 are still unidentified.
+
+Four SoD shapes cost Complete bytes and are not applied.
+
+- `bitset_iterator::operator+` (0x62ba60, 0x563260) takes the iterator
+  by reference, copies it and calls a member `operator+=` (0x62dc20).
+  That form drops `game::GetRandomMonster` to 95.93% and
+  `writeMapHeader` to 99.85%: one `bitset::operator[]` stops expanding.
+- `TRmgHalfEdge::splice` (0x725800) reads `m_next` directly. Complete's
+  `TRmgVoronoi` constructor then expands a `createEdge` call (83.35%).
+- `TRiverOp::_isCellBlocked` and `TRoadOp::_isCellBlocked` (0x649ad0,
+  0x64a5d0) return a byte in SoD (`mov al, [tmp]`). Complete 0x55ee00
+  returns `mov eax, 1`. The return type changed between the builds, or
+  the SoD interface differs. Unclassified.
+- The placer's constructor (0x62deb0) passes the tile point's fields to
+  the map interface and calls the two-coordinate `getMapItem`. The map
+  editor (0x4af463) calls `x()` and `y()` and the three-coordinate
+  lookup.
+
+`writeMapHeader` in Complete is sensitive to the unit's handle count.
+`homm3 vc6 states 0x00549cb0 --knob handles` gives exact windows at +6
+to +37 and +41 to +54 handles before `akArtifactTraits`. Removing or
+adding declarations ahead of it moved it between 99.99% and 100% three
+times in this pass.
+
 ## Reading names from the incremental jump table
 
 ```sh
