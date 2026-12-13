@@ -275,25 +275,28 @@ MAC_ADDRESS(0x02ae28, 0x1d0)
 DC_LOC(97, 30)
 void type_town_threat_checker::check_towns()
 {
-    clear_marks();
+    int playerId;
+    int heroIndex;
+    const playerData* player;
+    hero* enemyHero;
+    long mobility;
 
-    for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
-        const playerData& player = gpGame->player[playerId];
-        if (!gpGame->OnSameTeam(playerId, current_player_id)
-            && !gpGame->playerDead[playerId]) {
-            for (int heroIndex = 0; heroIndex < player.numHeroes;
-                 ++heroIndex) {
-                hero* enemyHero = gpGame->GetHero(player.heroes[heroIndex]);
-                long mobility = enemyHero->GetMobility() + 800;
-                type_point start = enemyHero->get_location();
-                type_point target(-1, -1, -1);
-                enemyHero->bounty = 0;
-                gpSearchArray->SeedPosition(
-                    enemyHero, start, target, mobility,
-                    (enemyHero->flags >> 18) & 1,
-                    const_AI_enemy_search, mobility, false);
-                mark_towns(enemyHero, gpSearchArray);
-            }
+    clear_marks();
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
+        if (gpGame->OnSameTeam(playerId, current_player_id))
+            continue;
+        if (gpGame->playerDead[playerId])
+            continue;
+        player = &gpGame->player[playerId];
+        for (heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
+            enemyHero = gpGame->GetHero(player->heroes[heroIndex]);
+            mobility = enemyHero->GetMobility() + 800;
+            enemyHero->bounty = 0;
+            gpSearchArray->SeedPosition(
+                enemyHero, enemyHero->get_location(), type_point(-1, -1, -1),
+                mobility, enemyHero->flags & hero::HERO_FLAG_IN_BOAT,
+                const_AI_enemy_search, mobility, false);
+            mark_towns(enemyHero, gpSearchArray);
         }
     }
 }
@@ -1927,6 +1930,12 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     // purchaser destructor leaves Mac flat, and modeling the MSL vector as
     // implicit without its base destructor emits an unsupported call, so
     // neither probe is retained.
+    // Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45bb20) declares
+    // build_mask, value, bestValue, building, best_building, creature, cost,
+    // affordable, resource, amount, funds, morale and traits here in that
+    // order, tests build_mask directly (no maskPtr) and reuses cost and
+    // resource for the purchase. With do_swap's named result and set's
+    // indexed loop that is exact at /Od but 92.69% in Complete.
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     if (!gpGame->sSetup.difficulty
@@ -2559,6 +2568,10 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     creatures.push_back(type_creature_source(type, amount, is_free));
 }
 
+// Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45d690) loops a short
+// dwelling over population[dwelling] without the walking pointer. That form
+// is exact at /Od and keeps this body exact, but buy_creatures, which
+// expands it, drops to 99.59% (its build-mask test reloads through maskPtr).
 VA(0x0042d1b0, 0x268)
 DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
@@ -2980,29 +2993,26 @@ DC_LOC(2975, 32)
 static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
                             long* danger_zones)
 {
+    long visitedIndex;
+    pathCell* cell;
     long value = AI_value_of_combat(
         our_hero, enemy_hero, enemy_hero->heroArmy, NULL, NULL);
-    if (value < 0) {
-        int mobility = enemy_hero->GetMobility() + 300;
-        CheckDoMain(0, 0);
-        type_point start = enemy_hero->get_location();
-        type_point target(-1, -1, -1);
-        gpSearchArray->SeedPosition(
-            enemy_hero, start, target, mobility,
-            (enemy_hero->flags >> 18) & 1,
-            const_AI_enemy_search, mobility, false);
+    if (value >= 0)
+        return;
+    int mobility = enemy_hero->GetMobility() + 300;
+    CheckDoMain(0, 0);
+    gpSearchArray->SeedPosition(
+        enemy_hero, enemy_hero->get_location(), type_point(-1, -1, -1),
+        mobility, enemy_hero->flags & hero::HERO_FLAG_IN_BOAT,
+        const_AI_enemy_search, mobility, false);
 
-        for (long visitedIndex =
-                 gpSearchArray->get_visited_count();
-             visitedIndex--;) {
-            const type_point& point = *gpSearchArray->get_visited_cell(visitedIndex);
-            if (value >= -500000000) {
-                get_danger_cell(danger_zones, point) += value;
-            } else {
-                get_danger_cell(danger_zones, point) =
-                    -1000000000;
-            }
-        }
+    visitedIndex = gpSearchArray->get_visited_count();
+    while (visitedIndex--) {
+        cell = gpSearchArray->get_visited_cell(visitedIndex);
+        if (value >= -500000000)
+            get_danger_cell(danger_zones, *cell) += value;
+        else
+            get_danger_cell(danger_zones, *cell) = -1000000000;
     }
 }
 
