@@ -167,10 +167,8 @@ MAC_ADDRESS(0x14cae0, 0xac)
 DC_LOC(170, 3)
 TQuickTownWindow::~TQuickTownWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The quantities use "tiny.fnt". Mac formats decimal quantities into a

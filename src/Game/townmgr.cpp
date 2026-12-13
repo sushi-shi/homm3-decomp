@@ -1389,10 +1389,8 @@ MAC_ADDRESS(0x1bd3c8, 0xcc)
 DC_LOC(2444, 14)
 TTownScreenWindow::~TTownScreenWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
     if (zBuffer) {
         delete[] zBuffer;
         zBuffer = NULL;
@@ -2780,10 +2778,8 @@ DC_LOC(3939, 10)
 TThievesGuildWindow::~TThievesGuildWindow()
 {
     delete m_resourceDisplay;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Eight player columns shared by the guild builder, rollover and click handler.
@@ -3194,10 +3190,8 @@ MAC_ADDRESS(0x1c656c, 0xb0)
 DC_LOC(4465, 8)
 THallWindow::~THallWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005cc980, 0x179F)
@@ -3370,10 +3364,8 @@ MAC_ADDRESS(0x1c8e20, 0xb0)
 DC_LOC(4607, 7)
 TMageGuildWindow::~TMageGuildWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The mage guild page's rollover line. The page lays its thirty spell
@@ -3817,10 +3809,8 @@ MAC_ADDRESS(0x1cc570, 0xb0)
 DC_LOC(4932, 6)
 type_garrison_base_window::~type_garrison_base_window()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The garrison dialog's status line, and the town page's command with
@@ -4260,10 +4250,8 @@ MAC_ADDRESS(0x1cdeec, 0xb0)
 DC_LOC(5287, 7)
 TBlacksmithWindow::~TBlacksmithWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005d1aa0, 0xB3)
@@ -4495,10 +4483,8 @@ MAC_ADDRESS(0x1cf228, 0xb0)
 DC_LOC(5452, 7)
 TShipWindow::~TShipWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 DC_ADDRESS(0x174654, 0x4)
@@ -6016,10 +6002,8 @@ MAC_ADDRESS(0x1d3174, 0xb0)
 DC_LOC(7262, 7)
 TBuyBuildWindow::~TBuyBuildWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The buy-build window's prerequisite-text formatter. It starts from the
@@ -6686,10 +6670,8 @@ MAC_ADDRESS(0x1d5550, 0xb0)
 DC_LOC(7839, 6)
 TTavernWindow::~TTavernWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005d7920, 0x20A)
@@ -7652,10 +7634,8 @@ MAC_ADDRESS(0x1e0b48, 0xb0)
 DC_LOC(8633, 7)
 TCastleWindow::~TCastleWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // ---------------------------------------------------------------------

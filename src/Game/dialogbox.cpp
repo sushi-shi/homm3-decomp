@@ -39,10 +39,8 @@ MAC_ADDRESS(0x0a15c0, 0xac)
 DC_LOC(46, 3)
 TDialogBox::~TDialogBox()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x0048ff00, 0x833)
