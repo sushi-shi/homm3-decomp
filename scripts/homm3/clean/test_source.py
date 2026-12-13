@@ -203,6 +203,17 @@ class RuleTest(unittest.TestCase):
 
 
 class DirectiveTest(unittest.TestCase):
+    def test_include_walk_keeps_header_spelling_across_repeated_lookups(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            (repo / 'Include').mkdir()
+            (repo / 'Include' / 'HEADER.H').touch()
+            cache = {}
+            for name in ('header.h', 'HEADER.H'):
+                target = source._resolve_include(repo, 'src/f.cpp', '"', name,
+                                                 ['Include'], cache)
+                self.assertEqual(target, 'Include/HEADER.H')
+
     def test_dropped_includes(self):
         counts = collections.Counter()
         text = '#include "va.h"\n#include <domains.h>\n#include "codewarrior_prefix.h"\n#include "a.h"\n'

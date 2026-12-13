@@ -1010,11 +1010,11 @@ def images(repo: Path) -> list[Image]:
 
 
 def _resolve_include(repo: Path, including: str, quote: str, name: str,
-                     roots: list[str]) -> str | None:
+                     roots: list[str], cache: dict) -> str | None:
     from homm3.core.cc_wrap import _include_file
     candidates = ([str(Path(including).parent)] if quote == '"' else []) + roots
     for root in candidates:
-        found = _include_file(repo / root, name)
+        found = _include_file(repo / root, name, cache)
         if found is not None:
             return found.resolve().relative_to(repo.resolve()).as_posix()
     return None
@@ -1118,6 +1118,7 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
         roots.extend(r for r in image.includes if r not in roots)
     pending = [s for image in result.images for s in image.sources]
     pending.extend(resource_scripts(repo))
+    include_cache = {}
     seen: set[str] = set()
     while pending:
         relative = pending.pop()
@@ -1142,7 +1143,8 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
             include = _INCLUDE.match(line)
             if include is None:
                 continue
-            target = _resolve_include(repo, relative, include.group(1), include.group(2), roots)
+            target = _resolve_include(repo, relative, include.group(1), include.group(2),
+                                      roots, include_cache)
             if target is None:
                 result.unresolved.add(include.group(2))
             else:
