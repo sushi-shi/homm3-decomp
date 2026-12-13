@@ -14,12 +14,16 @@ public:
     TGenericResource(const char* name, int s, const void* d);
     virtual ~TGenericResource();
 
-    int get_Size() const;
+    // Loki h3maped 0x081b4308 and 0x081b4324 supply these accessors.
+    // SoD 3.1 retains only the virtual getSize after the destructor.
+    // @dc-declaration-only: 0x4dae
+    int get_Size() const { return Size; }
 
     // Complete's resource declares getSize pure (slot 2); a concrete
     // resource needs it on Windows. Dreamcast and Loki predate the virtual.
     virtual unsigned int getSize() const;
-    const void* get_Data() const;
+    // @dc-declaration-only: 0x4daf
+    const void* get_Data() const { return Data; }
 
 private:
     TGenericResource& operator=(const TGenericResource&);

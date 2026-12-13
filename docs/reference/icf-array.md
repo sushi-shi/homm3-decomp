@@ -870,3 +870,87 @@ documented post-link byte differences.
 | `.data` | 1,566 | 0 |
 | `.rsrc` | 0 | 0 |
 | Total | 1,824,460 | 0 |
+
+### Keeping a template class together across emission rounds
+
+**Reconstructed order, provisional cause.** The
+[Chinese campaign groups](link-layout.md#campaign-hero-pools-across-releases)
+put the inner hero vector after the hero ID vector and before the
+starting options. Apply that order in each of VC6's
+[template rounds](../vc6/emission-order.md). The second round moves
+six members together, from `capacity` through `_Ucopy`. This puts
+them ahead of five folded methods as well as the bitset's `_Tidy`.
+Moving just `_Tidy` misses the five methods. A minimum number of
+individual moves can exclude the compiler's actual grouping.
+
+These are replay edits on the **stock** capture at 239c398a0. They
+also apply after the getter changes below. Use `--edits` with this TSV.
+
+```text
+move	campaignwindow.obj	158	92
+move	campaignwindow.obj	155	158
+move	campaignwindow.obj	174	157
+move	customcampaign.obj	844	826
+move	customcampaign.obj	904	886
+move	customcampaign.obj	906	904
+move	customcampaign.obj	907	906
+move	customcampaign.obj	908	907
+move	customcampaign.obj	909	908
+move	customcampaign.obj	910	909
+move	customcampaign.obj	969	954
+move	singleselectionwindow.obj	752	747
+```
+
+In the 8,862-entry replay, the three spans 1461–1482, 2104–2181
+and 6248–6255 agree with the saved early-instantiation objects in
+symbol, key and selection at all 108 positions. The archived objects
+serve only to check emission. The header resize helper and include
+changes in that experiment lack native support.
+
+This order is outside the 54 minimum permutations. All 5,508 mapped
+addresses fit before sorting. Nine winners differ from stock sorting
+on the diagnostic order. For both `AdjustSaturation` and `AdjustHSV`,
+the sequence of larger keys and their eligible winners agree with all
+54 permutations.
+
+**Conditional bound at 239c398a0.** Keep `AdjustSaturation` at the
+middle, key (304, 14), and slot zero fixed. After the opening swap
+the prefix through 6733 has 1,752 larger keys. The suffix has at least
+1,754 smaller keys. Keep only the larger keys in the prefix and all
+728 remaining game entries and 1,400 library entries. This leaves
+3,880 entries for the upper partition, with one exchange to spare.
+The [key interval search](#a-bound-for-adjusthsv) rejects all 365
+single removals of unmapped game entries in that projection, all
+50,870 intervals for changing one of their keys and all 268,834
+intervals for one insertion in any of 2,481 game gaps. At least one
+of the 17 larger folds fails in each case. This bound depends on the
+pivot, the other projected entries, fold membership and library order.
+
+### Bitmap and resource accessors
+
+**Reconstructed.** Loki exports seven `Bitmap8Bit` getters at
+0x0819649c–0x08196514 and two `TGenericResource` getters at 0x081b4308
+and 0x081b4324. It also exports `Bitmap16Bit::GetWidth` and
+`Bitmap24Bit::GetWidth` as text symbols at 0x08194e78 and 0x08195f60.
+Dreamcast places those last two in the headers at lines 111 and 70.
+An exported Loki body alone leaves its Windows source location open.
+
+Chinese SoD keeps unused ordinary definitions. In bitmap8 the return
+at 0x494c96 ends `importPCXFile`. Only 0xcc bytes follow through
+0x494cff, then the string initializer starts. In genericresource
+the destructor returns at 0x567d31, the virtual `getSize` runs from
+0x567d50 through 0x567d6b and the initializer starts at 0x567d80.
+Both gaps are entirely 0xcc. The nine unused accessors fit the same
+in-class convention as their siblings.
+
+The predicted omissions are bitmap8 sections 22, 24, 26, 28, 30, 32
+and 34 and genericresource sections 10 and 12. VC6 omits exactly these
+in the game. Both editors omit the two resource accessors. All 631
+remaining named bodies in the affected objects retain their bytes,
+including all 291 tracked ResourceManager functions across the images.
+Both link logs reproduce the predicted 8,853 rows. The new midpoint
+is `TPalette16::Gray` at slot 4426. Stock LINK changes 140 winners and
+differs by 2,049,194 bytes in the linked view, 2,042,397 in `.text`,
+4,884 in `.rdata` and 1,913 in `.data`. The diagnostic image is
+unchanged. The template grouping above still admits all mapped
+addresses and changes 12 stock winners relative to the diagnostic order.

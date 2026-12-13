@@ -39,14 +39,25 @@ public:
     int exportPCXFile(const char* filename);
     void clear();
 
-    // Loki h3maped defines the accessors out of line (0x0819649c..).
-    int GetDataSize() const;
-    int GetImageSize() const;
-    int GetWidth() const;
-    int GetHeight() const;
-    int GetPitch() const;
-    unsigned char* GetPalette();
-    unsigned char* GetMap(int x, int y);
+    // Loki h3maped 0x0819649c..0x08196514 supplies the seven bodies.
+    // SoD 3.1 has no copies after importPCXFile. As in Bitmap16Bit and
+    // Bitmap24Bit, keep the accessors in the class.
+    // @dc-declaration-only: 0x58bb
+    int GetDataSize() const { return DataSize; }
+    // @dc-declaration-only: 0x58bb
+    int GetImageSize() const { return ImageSize; }
+    // @dc-declaration-only: 0x58bb
+    int GetWidth() const { return Width; }
+    // @dc-declaration-only: 0x58bb
+    int GetHeight() const { return Height; }
+    // @dc-declaration-only: 0x58bb
+    int GetPitch() const { return Width; }
+
+    // Loki 0x08196500 returns this + 0x4c, the palette's colour array.
+    // @dc-declaration-only: 0x58be
+    unsigned char* GetPalette() { return palette.Palette; }
+    // @dc-declaration-only: 0x58bf
+    unsigned char* GetMap(int x, int y) { return map + y * GetPitch() + x; }
 
 private:
     int importPCXFile(const char* filename);

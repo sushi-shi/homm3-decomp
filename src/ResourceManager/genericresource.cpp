@@ -40,20 +40,6 @@ TGenericResource::~TGenericResource()
         delete[] Data;
 }
 
-// Loki h3maped 0x081b4308 and 0x081b4324, behind the destructor.
-// Dreamcast's TGenericResource record declares both and emits no body.
-// @dc-unemitted-body: 0x4dae loki:0x081b4308 get_Size__C16TGenericResource
-int TGenericResource::get_Size() const
-{
-    return Size;
-}
-
-// @dc-unemitted-body: 0x4daf loki:0x081b4324 get_Data__C16TGenericResource
-const void* TGenericResource::get_Data() const
-{
-    return Data;
-}
-
 // No native body: the override Complete's pure resource::getSize requires,
 // written as its siblings' fixed extent plus owned bytes.
 unsigned int TGenericResource::getSize() const
