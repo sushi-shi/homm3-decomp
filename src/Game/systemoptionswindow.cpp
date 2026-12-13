@@ -280,8 +280,7 @@ DC_LOC(198, 3)
 TSystemOptionsWindow::~TSystemOptionsWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 

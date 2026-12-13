@@ -733,8 +733,7 @@ THighScoreWindow::~THighScoreWindow()
     ResourceManager::Dispose(hiScoreBack[1]);
     ResourceManager::Dispose(hiScoreBack[0]);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 

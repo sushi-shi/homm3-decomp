@@ -98,8 +98,7 @@ DC_LOC(96, 6)
 TGameTypeWindow::~TGameTypeWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
     g_gameTypeDlg = NULL;
 }

@@ -108,8 +108,7 @@ DC_LOC(105, 3)
 TAdventureOptionsWindow::~TAdventureOptionsWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 

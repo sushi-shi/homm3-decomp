@@ -44,8 +44,7 @@ DC_LOC(74, 6)
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
@@ -190,8 +189,7 @@ DC_LOC(254, 3)
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
