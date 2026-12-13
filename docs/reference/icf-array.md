@@ -1031,7 +1031,61 @@ the spell vector assignment in mapcell can win. The compiled objecttype
 order instead selects the integer vector in rmg. With the (304, 14)
 pivot fixed, allowing any one of the 362 unmapped game entries in the
 upper projection to disappear or change key still fails. The two
-orders require 21,806 and 21,802 key intervals respectively. This
-leaves changes involving other pivots, multiple entries, new higher
-keys from the skipped prefix, different fold membership or library
-loads open.
+orders require 21,806 and 21,802 intervals respectively when the
+high keys of the prefix stay above the pivot.
+
+### Recovering a missing size and relocation count
+
+Use the 8,845-entry capture at c5f8a847a with the [campaign class
+moves](#keeping-a-template-class-together-across-emission-rounds)
+and no insertion. Slot 4422 is `AdjustValue`. Slot 4423 tests a
+different first pivot, `getSize`, conditional on it being the midpoint.
+
+```sh
+homm3 verify icf-array build/stock.tsv --edits build/class-order-moves.tsv \
+    --upper 4422 --key-ranges game
+homm3 verify icf-array build/stock.tsv --edits build/class-order-moves.tsv \
+    --lower 4423 --key-ranges library
+```
+
+Each search varies one unmapped slot, keeping every other key, the
+pivot, the references and the fold groups fixed. Use slot numbers for
+specific entries, `projected` for visible game entries, or `game` and
+`library` for either side of the first archive load. The projection
+reserves an extra exchange. A skipped slot can cross the pivot, so
+restore it in its original gap after the opening swap. Skipped slots
+in the same gap generate identical comparisons. One replay covers all
+of them. Intervals include both endpoints in (size, relocations) order
+and cover all positive DWORD sizes and WORD counts, even impossible
+combinations. Passing the chosen side is only a necessary condition.
+
+**Control.** Use the unmodified link's own map as the reference and
+replace one key at a time with a key on the opposite side of the
+pivot. Slot 43, `SetAdvWinButtonPalette`, has key (32, 3). The lower
+folds restrict it to (32, 2) through (35, 4). For `GrabAndBlur` at
+1063 the upper folds allow (1536, 34) and above, including the actual
+(1984, 100). For `Flash` at 7436 they allow three disjoint intervals.
+The first, (704, 18) through (768, 18), contains the real (736, 36).
+
+**Against Complete.** With the diagnostic map as reference, no single
+key change can account for the difference in either objecttype order.
+The 17 folds above `AdjustValue` reject every non-pivot slot below.
+
+| Unmapped inputs | Slots | Intervals in compiled order | Intervals in throw-record order |
+| --- | ---: | ---: | ---: |
+| Game, including the skipped prefix | 1,980 | 88,579 | 83,722 |
+| Libraries | 518 | 36,667 | 33,846 |
+
+For the pivot itself a separate full-array sweep rejects all 2,325
+intervals in each order. This leaves changes to multiple keys,
+emissions, order, fold membership and library loads open.
+
+With `getSize` as first pivot, the 15 smaller folds are particularly
+selective. Grouping by gap reduces the 1,981 game slots to 38 searches
+and 442 intervals. Only 12 slots pass, all after the last small
+exception handler in winmgr and before the first import. They require
+(10, 3) through (11, 1). All 6,373 ordinary game sections have sizes
+divisible by 16. The only six game sections below 16 bytes are
+exception handlers with key (10, 2). No observed game section supplies
+the required key. None of the 518 unmapped library entries passes by
+changing just its own key.

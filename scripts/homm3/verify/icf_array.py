@@ -4,6 +4,7 @@
     homm3 verify icf-array build/stock.tsv --enumerate 100
     homm3 verify icf-array build/stock.tsv --edits MOVES.tsv --groups
     homm3 verify icf-array build/probe.tsv --upper 4435 --vary-unmapped inline --enumerate 2048
+    homm3 verify icf-array build/probe.tsv --upper 4422 --key-ranges projected
     homm3 verify icf-array build/stock.tsv --solve --enumerate 150 --vary-unmapped inline --max-drops 2
 
 The snapshot stores the keys in pass-1 order. Every member of a fold has
@@ -264,7 +265,7 @@ def optional_owners(array, labels, vary, library, moves=()):
     return optional, owner
 
 
-def projection(keys, optional, owner, pivot, side):
+def projection(keys, optional, owner, pivot, side, *, spare=0):
     """For the upper side, if the suffix has more strict lows than the
     prefix has strict highs, the right scan cannot reach the prefix.
     The left scan skips every prefix key <= pivot. Removing those slots
@@ -287,7 +288,7 @@ def projection(keys, optional, owner, pivot, side):
     for i in scan:
         take = wanted(keys[i], key)
         reserve = other(keys[i], key) and owner[i] not in optional
-        if remaining - reserve <= len(keep) + take:
+        if remaining - reserve <= len(keep) + take + spare:
             break
         if take:
             keep.append(i)
@@ -316,22 +317,118 @@ def replay_side(projected, pivot, owner, omit, keys, targets):
             yield targets[i], i
 
 
-def partition_folds(array, labels, possible, folded, pivot, side, vary, limit):
+@dataclass
+class UnknownKey:
+    """Increase a single packed (size, relocs) key from value through end.
+
+    Record only comparisons that could change as the value increases.
+    In particular, <= and < stop on different sides of an exact tie.
+    """
+    value: int
+    end: int = (1 << 48) - 1
+
+    def __le__(self, other):
+        if other is self:
+            return True
+        if self.value <= other:
+            self.end = min(self.end, other)
+            return True
+        return False
+
+    def __lt__(self, other):
+        if other is self:
+            return False
+        if self.value < other:
+            self.end = min(self.end, other - 1)
+            return True
+        return False
+
+    def __gt__(self, other):
+        return not self <= other
+
+    def __ge__(self, other):
+        return not self < other
+
+
+def key_ranges(keys, pivot, side, labels, targets, possible, library, choices):
+    """Check one unknown key at a time, keeping identities and references fixed."""
+    if not targets:
+        raise ValueError(f"no fold groups strictly on the {side} side of slot {pivot}")
+    owner = list(range(len(keys)))
+    # One changed key can take away a supplier or require one more swap.
+    # Leave room for either event even when the changed key crosses the pivot.
+    _, projected, _ = projection(keys, set(), owner, pivot, side, spare=1)
+    scopes = {
+        "projected": (i for i in projected if i < library),
+        "game": range(library),
+        "library": range(library, len(keys)),
+    }
+    if len(choices) == 1 and choices[0] in scopes:
+        slots = [i for i in scopes[choices[0]] if i not in labels and i != pivot]
+    else:
+        slots = sorted(set(map(int, choices)))
+    if any(not 0 <= i < len(keys) or i in labels or i == pivot for i in slots):
+        raise ValueError("key ranges require unmapped slots other than the pivot")
+    # In the opening swap slot zero goes to the pivot's original position.
+    # Skipped slots in the same gap all give exactly the same restored
+    # array, since none of them carries a target address.
+    def position(slot):
+        return pivot if slot == 0 else slot
+
+    visible = set(projected)
+    searches = []
+    gaps = defaultdict(list)
+    for i in slots:
+        if i in visible:
+            searches.append((None, [i]))
+        else:
+            gaps[bisect_left(projected, position(i), key=position)].append(i)
+    searches.extend(gaps.items())
+    print(f"[icf] pivot {pivot}, {len(set(targets.values()))} {side} groups, "
+          f"distinct key searches {len(searches)} for {len(slots)} slot{'s' if len(slots) != 1 else ''}")
+    total = passed = 0
+    for gap, same in searches:
+        i = same[0]
+        rows = projected if gap is None else projected[:gap] + [i] + projected[gap:]
+        saved = keys[i]
+        start = 1 << 16  # a nonempty COFF contribution
+        allowed = []
+        while start < 1 << 48:
+            key = keys[i] = UnknownKey(start)
+            wins = replay_side(rows, pivot, owner, set(), keys, targets)
+            if all(slot in possible[va] for va, slot in wins):
+                lo = allowed.pop()[0] if allowed and allowed[-1][1] + 1 == start else start
+                allowed.append((lo, key.end))
+            total += 1
+            start = key.end + 1
+        keys[i] = saved
+        if allowed:
+            passed += len(same)
+            for slot in same:
+                for lo, hi in allowed:
+                    print(f"  slot {slot}: {divmod(lo, 65536)} through {divmod(hi, 65536)}")
+    print(f"[icf] {total:,} comparison intervals, slots with a key passing "
+          f"the {side} winner checks {passed}/{len(slots)}")
+
+
+def partition_folds(array, labels, possible, folded, pivot, side, vary, limit, ranges=()):
     if not 0 <= pivot < len(array):
         raise ValueError(f"absent pivot slot {pivot}")
     library = next((i for i, s in enumerate(array) if ".lib(" in s.module.lower()), len(array))
-    optional, owner = optional_owners(array, labels, vary, library)
-    if owner[pivot] in optional:
-        raise ValueError(f"the pivot at slot {pivot} must remain present")
     key = array[pivot].key
     wanted = gt if side == "upper" else lt
     keys = [(s.size << 16) | s.relocs for s in array]
+    selected = {va for va in folded if wanted(array[possible[va][0]].key, key)}
+    targets = {i: va for i, va in labels.items() if va in selected}
+    if ranges:
+        return key_ranges(keys, pivot, side, labels, targets, possible, library, ranges)
+    optional, owner = optional_owners(array, labels, vary, library)
+    if owner[pivot] in optional:
+        raise ValueError(f"the pivot at slot {pivot} must remain present")
     cut, projected, active = projection(keys, optional, owner, pivot, side)
     trials = 1 << len(active)
     if trials > max(1, limit):
         raise ValueError(f"pivot {pivot} needs --enumerate {trials} for {len(active)} variable slots")
-    selected = {va for va in folded if wanted(array[possible[va][0]].key, key)}
-    targets = {i: va for i, va in labels.items() if va in selected}
     counts = Counter()
     always = selected.copy()
     for mask in product((False, True), repeat=len(active)):
@@ -645,7 +742,7 @@ def solve(array, labels, layers, folded, limit, vary, max_drops, save, before):
 
 
 def describe(array, target, groups, limit, *, upper=(), lower=(), vary=(),
-             search=False, max_drops=None, save=None, before=()):
+             search=False, max_drops=None, save=None, before=(), ranges=()):
     labels = {i: target[s.ident] for i, s in enumerate(array) if s.ident in target}
     if not labels or len(labels) != len(target) or len({s.ident for s in array}) != len(array):
         raise ValueError("expected unique sections and all mapped entries from the snapshot")
@@ -677,7 +774,7 @@ def describe(array, target, groups, limit, *, upper=(), lower=(), vary=(),
     if upper or lower:
         for pivot in upper or lower:
             partition_folds(array, labels, possible, folded, pivot,
-                            "upper" if upper else "lower", vary, limit)
+                            "upper" if upper else "lower", vary, limit, ranges)
         return
     order = stock_order(array)
     wins = winners_for(order, labels)
@@ -719,8 +816,11 @@ def main(argv=None):
                       help="condition on each zero-based first pivot and check larger folds")
     view.add_argument("--lower", type=int, nargs="+", metavar="SLOT",
                       help="condition on each zero-based first pivot and check smaller folds")
-    ap.add_argument("--vary-unmapped", nargs="+", default=(), metavar="SLOT",
-                    help="vary parent slots, A+B together, or 'inline' (unmapped selection 2 before libraries)")
+    variation = ap.add_mutually_exclusive_group()
+    variation.add_argument("--vary-unmapped", nargs="+", default=(), metavar="SLOT",
+                           help="vary parent slots, A+B together, or 'inline' (unmapped selection 2 before libraries)")
+    variation.add_argument("--key-ranges", nargs="+", default=(), metavar="SLOT",
+                           help="vary one unmapped key at a time by slot, 'game', 'library' or 'projected' (visible game slots)")
     ap.add_argument("--max-drops", type=int, help="omit at most this many groups in --solve")
     ap.add_argument("--try-before", nargs="+", default=(), metavar="SRC:DST",
                     help="try each folded or unmapped inline family at its current position or before DST")
@@ -736,6 +836,8 @@ def main(argv=None):
         ap.error("expected a nonnegative enumeration limit")
     if args.vary_unmapped and not (args.upper or args.lower or args.solve):
         ap.error("--vary-unmapped requires --upper, --lower or --solve")
+    if args.key_ranges and not (args.upper or args.lower):
+        ap.error("--key-ranges requires --upper or --lower")
     if (args.max_drops is not None or args.save_solution or args.try_before) and not args.solve:
         ap.error("--max-drops, --try-before and --save-solution require --solve")
     if args.max_drops is not None and args.max_drops < 0:
@@ -755,7 +857,7 @@ def main(argv=None):
         describe(array, target, args.groups, args.enumerate,
                  upper=args.upper, lower=args.lower, vary=args.vary_unmapped,
                  search=args.solve, max_drops=args.max_drops, save=args.save_solution,
-                 before=args.try_before)
+                 before=args.try_before, ranges=args.key_ranges)
     except (OSError, ValueError, StopIteration) as exc:
         ap.error(str(exc) or "missing section")
     return 0
