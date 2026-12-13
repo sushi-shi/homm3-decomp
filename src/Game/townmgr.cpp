@@ -4292,8 +4292,11 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
-        if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
             SetRightClickText(msg.codeY);
+            break;
+        }
         break;
 
     case MESSAGE_MOUSE_MOVE:
@@ -4305,9 +4308,9 @@ int TBlacksmithWindow::WindowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    unsigned long now = GameTime::Get();
+    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_machineIcon->SetIconFrame(m_machineIcon->Frame + 1);
@@ -4519,8 +4522,11 @@ int TShipWindow::WindowHandler(message& msg)
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
-        if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
             SetRightClickText(msg.codeY);
+            break;
+        }
         break;
 
     case MESSAGE_MOUSE_MOVE:
@@ -4532,9 +4538,9 @@ int TShipWindow::WindowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    unsigned long now = GameTime::Get();
+    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_boatFrame++;
