@@ -561,7 +561,7 @@ protected:
     signed char town_id;  // +0x58
 
 public:
-    void Grow(int unusedArg);
+    void Grow(bool addGuards);
 
 };
 SIZE(generator, 0x5c);
