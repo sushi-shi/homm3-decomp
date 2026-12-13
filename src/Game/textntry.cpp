@@ -289,8 +289,8 @@ int textEntryWidget::OnKeyPress(message& msg)
                     strcpy(cCore, cTemp);
                     cursorIndex++;
                     if (type != FIELD_68_SCROLLED) {
-                        // Chinese SoD subtracts two at 0x6c9d97. Complete and
-                        // Dreamcast compare the full count.
+                        // Chinese SoD cancels the two extra lines returned
+                        // by its font. English SoD and Complete use the count directly.
                         int lines = Font->LineLength(Text.c_str(), textWidth) - 2;
                         if (lines > textLines) {
                             strcpy(cCore, cCoreSave);

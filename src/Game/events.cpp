@@ -5493,8 +5493,6 @@ void advManager::FizzleCenter(int whichSound)
     // Mac uses channel 2 here; Windows retail passes 3.
     launch_sample(gText, -1, 3);
     gpMouseManager->HidePointer();
-    // SoD 3.1 (replaced in Complete): SaveFizzleSource (SoD 3.1 /Od
-    // 0x5277d0); retail calls the X variant.
     gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
     CompleteDraw(false);
     gpWindowManager->FizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
