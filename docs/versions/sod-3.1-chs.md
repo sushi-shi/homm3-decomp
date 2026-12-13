@@ -114,6 +114,18 @@ at 0x5be53a–0x5be55d and Complete at 0x5be030 also require the spell
 level to be below Wisdom plus three and exclude Titan's Lightning Bolt.
 The ordinary Mage Guild loop is separate.
 
+## Hero selection
+
+**[3.1] Picking a hero for no player.** `game::GetNewHeroId` counts the
+unallocated heroes a player may hire and then picks one of them. In 3.1
+both loops test the hero's availability mask with the player index
+directly: Chinese 0x53e02a–0x53e06e and 0x53e2c8–0x53e30c, English 3.0
+0x4bb316–0x4bb344 and English 3.1 0x4bb7c6–0x4bb7f4. An index of −1
+is outside the eight-player mask and reaches the bitset range error.
+English 3.2 at 0x4bb323 and Complete at 0x4bb663 compare the index with
+−1 first and then accept every unallocated hero. The rest of the body is
+shared: with the two tests removed the source matches the Chinese body.
+
 ## Adventure screen menus [Unclassified]
 
 In the Chinese debug game, `InitVars` selects the two menu handles at

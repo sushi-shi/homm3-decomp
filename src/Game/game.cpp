@@ -2103,18 +2103,15 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
                           bool prefer_alignment,
                           THeroClass preferredClass)
 {
-    THeroClass hero_class;
-    long total_count;
-    long choice = 0;
-    long counts[kNumHeroClasses];
+    long total_count = 0;
     // CodeView records THeroID; Complete retains the same signed domain.
     THeroID hero_id;
+    THeroClass hero_class;
     long weights[kNumHeroClasses];
-    long aligned_count;
-
-    total_count = 0;
-
+    long counts[kNumHeroClasses];
     TTownType alignment = get_alignment(playerPos);
+    long aligned_count;
+    long choice;
 
     ZeroMemory(counts, sizeof(counts));
     for (hero_class = eClassKnight; hero_class < kNumHeroClasses;
@@ -6055,33 +6052,28 @@ MAC_ADDRESS(0x0da274, 0x16c)
 DC_LOC(6324, 64)
 int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
 {
-    short short_buffer;
     int count;
+    short short_buffer;
+
     switch (type) {
     case eLCLoseTown:
-        infile->read(&count, sizeof(char));
-        m_lossCondition.TownX = count & 0xff;
-        infile->read(&count, sizeof(char));
-        m_lossCondition.TownY = count & 0xff;
-        infile->read(&count, sizeof(char));
-        m_lossCondition.TownZ = count & 0xff;
-        return 0;
+        m_lossCondition.TownX = readValue<unsigned char>(infile);
+        m_lossCondition.TownY = readValue<unsigned char>(infile);
+        m_lossCondition.TownZ = readValue<unsigned char>(infile);
+        break;
 
     case eLCLoseHero:
-        infile->read(&count, sizeof(char));
-        m_lossCondition.HeroX = count & 0xff;
-        infile->read(&count, sizeof(char));
-        m_lossCondition.HeroY = count & 0xff;
-        infile->read(&count, sizeof(char));
-        m_lossCondition.HeroZ = count & 0xff;
-        return 0;
+        m_lossCondition.HeroX = readValue<unsigned char>(infile);
+        m_lossCondition.HeroY = readValue<unsigned char>(infile);
+        m_lossCondition.HeroZ = readValue<unsigned char>(infile);
+        break;
 
     case eLCTimeExpires:
-        if (infile->read(&short_buffer, sizeof(short_buffer))
-            < sizeof(short_buffer))
+        count = infile->read(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
         m_lossCondition.NumDays = short_buffer;
-        return 0;
+        break;
     }
     return 0;
 }
@@ -6120,7 +6112,6 @@ int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
     return 0;
 }
 
-// Complete adds saveVersion.
 VA(0x004c3d90, 0x15E)
 DC_ADDRESS(0x0af488, 0x1c4)
 MAC_ADDRESS(0x0da518, 0x19c)  // DC loadLossCondition + sole Load caller + ret 0xc
@@ -6128,39 +6119,32 @@ DC_LOC(6448, 63)
 int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
                                      int saveVersion)
 {
+    int count;
     short short_buffer;
+
     switch (type) {
-    case eLCLoseTown: {
-        int value;
-        infile->read(&value, sizeof(char));
-        m_lossCondition.TownX = value & 0xff;
-        infile->read(&value, sizeof(char));
-        m_lossCondition.TownY = value & 0xff;
-        infile->read(&value, sizeof(char));
-        m_lossCondition.TownZ = value & 0xff;
-        return 0;
-    }
+    case eLCLoseTown:
+        m_lossCondition.TownX = readValue<unsigned char>(infile);
+        m_lossCondition.TownY = readValue<unsigned char>(infile);
+        m_lossCondition.TownZ = readValue<unsigned char>(infile);
+        break;
 
     case eLCLoseHero:
         if (saveVersion == g_saveVersionLossHeroCoordinates) {
-            int value;
-            infile->read(&value, sizeof(char));
-            m_lossCondition.HeroX = value & 0xff;
-            infile->read(&value, sizeof(char));
-            m_lossCondition.HeroY = value & 0xff;
-            infile->read(&value, sizeof(char));
-            m_lossCondition.HeroZ = value & 0xff;
-            return 0;
+            m_lossCondition.HeroX = readValue<unsigned char>(infile);
+            m_lossCondition.HeroY = readValue<unsigned char>(infile);
+            m_lossCondition.HeroZ = readValue<unsigned char>(infile);
         } else {
             m_lossCondition.HeroID = loadHeroIdShort(infile, saveVersion);
-            return 0;
         }
+        break;
 
     case eLCTimeExpires:
-        if (infile->read(&short_buffer, sizeof(short_buffer)) < sizeof(short_buffer))
+        count = infile->read(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
         m_lossCondition.NumDays = short_buffer;
-        return 0;
+        break;
     }
     return 0;
 }
@@ -8700,15 +8684,16 @@ MAC_ADDRESS(0x0e15cc, 0x1bc)
 DC_LOC(9516, 20)
 void game::MakeTerrainVisible(int whichPlayer, unsigned short visMask)
 {
-    unsigned char players = GetTeamMask(whichPlayer);
-    unsigned short teamMask = players;
-    for (int z = 0; z < GetNumMapLevels(); ++z) {
-        for (int x = 0; x < MAP_WIDTH; ++x) {
-            for (int y = 0; y < MAP_HEIGHT; ++y) {
-                unsigned int mask = visMask;
-                NewmapCell* cell = worldMap.cell(x, y, z);
-                if (mask & (1 << cell->GroundSet))
-                    *GetMapExtraPtr(x, y, z) |= teamMask;
+    int x, y, z;
+    unsigned short teamMask = GetTeamMask(whichPlayer);
+
+    for (z = 0; z < GetNumMapLevels(); ++z) {
+        for (x = 0; x < MAP_WIDTH; ++x) {
+            for (y = 0; y < MAP_HEIGHT; ++y) {
+                if ((1 << worldMap.cell(x, y, z)->GroundSet) & visMask) {
+                    unsigned short* extraByte = GetMapExtraPtr(x, y, z);
+                    *extraByte |= teamMask;
+                }
             }
         }
     }
