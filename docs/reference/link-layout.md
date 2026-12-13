@@ -316,6 +316,15 @@ initializers before `tryAddObject`, six after, then the generator's
 deleting destructor at 0x536170 ahead of the terrain map destructor
 pair at 0x5361a0 and 0x5361b0. The include list remains inferred.
 
+The two four-turn searches in `buildOutline` and `traceOutline` use a
+post-test. The alternative counted `for` loops of adb49d64c preserve
+the bytes of every named function. They also move the terrain
+destructor ahead of the generator wrapper in the game object. The
+separate assignment and town-name changes leave the order intact.
+With both post-tests restored, sections 321, 322 and 324 give the
+three increasing addresses again. This distinguishes the two loop
+forms without moving any declaration or changing a linker input.
+
 ### The Voronoi source
 
 Retail's `rmg_voronoi` object keeps `TRmgVector`'s operators and
@@ -598,7 +607,7 @@ Open items (inferred, no evidenced body yet):
 | image | run | DLL | count | lead |
 | --- | --- | --- | ---: | --- |
 | game | pass 1 | KERNEL32 | 2 | dropped game code; Dreamcast's `mmdbf` (csprite) and `inputManager::FocusTheWidget` call `OutputDebugString` (absent from retail) but are controller/debug code |
-| game | pass 1 | IFC20 | 1 | restored: `t_enclosure::changeParameters` (`CImmEnclosure::ChangeParameters`), dropped by `/OPT:REF`; the /Od SoD 3.1 build keeps it (below) |
+| game | pass 1 | IFC20 | 1 | restored: `t_enclosure::t_impl::change_parameters` (`CImmEnclosure::ChangeParameters`), dropped by `/OPT:REF`; the /Od SoD 3.1 build keeps it (below) |
 | game | pass 2 | USER32 | 2 | new run: Victor members (USER32 functions no game object imports) |
 | game | pass 2 | KERNEL32, GDI32 | 9+21 | Victor's members and LIBCMT's two; since lane VR4 (TIFF) only this solution fits the candidate's runs, Victor's GDI32 +21 is loaded and one pass-2 KERNEL32 import remains (the two missing LIBCMT members) |
 | editors | pass 2 | KERNEL32, GDI32 | see above | Victor's seven members; h3ccmped's extra KERNEL32 import is its extra LIBCMT member |
@@ -766,21 +775,19 @@ with its `SOURCE.txt`); nothing of them was executed.
   IFC20.dll 2.0.3, IFC20.lib) is on the Logitech WingMan Force Feedback
   Mouse SDK CD; `vendor/ifc-2.0.3` holds the headers and the DLL's 323
   export names, and `config/retail/imports/ifc20.def` names the 309 C++
-  ones. The position said: a body compiled behind `t_enclosure`'s
-  constructor that names a non-virtual member. The unoptimized Chinese SoD
-  3.1 game (`versions/sod-chs-2000`, an `/Od` link that keeps every body;
-  `homm3 odbuild`, [retail-versions](retail-versions.md)) has exactly that:
-  behind `force_feedback::t_enclosure`'s constructor and destructor it
-  defines `getRect` (0x535020), `setRect` (0x5350e0) and
-  `changeParameters` (0x5351c0), the last calling
-  `?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z`
-  (in IFC20's table too), and `TImmMouseEffect` forwards `getRect`,
-  `setRect` and `changeParameters` (0x5353f0, 0x535530, 0x535570) that
-  nothing calls. They are restored in `ForceFeedback.cpp` (no retail body:
-  `/OPT:REF` drops them, their object still names `ChangeParameters`).
+  ones. The import order predicts a nonvirtual call after the constructor.
+  In Chinese SoD 3.1 the constructor and destructor of
+  `force_feedback::t_enclosure::t_impl` precede `get_boundary` (0x535020),
+  `move` (0x5350e0) and `change_parameters` (0x5351c0). The last calls
+  `?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z`.
+  The public `t_enclosure` forwards those operations at 0x5353f0,
+  0x535530 and 0x535570. Nothing calls the forwarders. The object retains
+  the import even though the final link discards those functions.
+  The [Chinese jump table](od-structure.md#deleting-destructors)
+  distinguishes the two classes.
   The build's other extra IFC name, `CIFCErrors::SetErrorHandling`, is an
   IFC 2.1 export: IFC 2.0 defines it inline over a data member, and
-  `t_initializer` already calls it. Their inline `t_enclosure::start` and
+  `t_initializer` already calls it. The inline `t_impl::start` and
   `stop`, emitted behind the holder's `start` and `stop` there, are
   restored as well (both holder bodies stay exact).
 - **KERNEL32, pass 1 (#1): a candidate restored (lane OU, 2026-12-07).**

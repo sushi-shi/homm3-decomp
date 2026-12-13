@@ -16,6 +16,8 @@
 #include "window.h"
 #include "adventure_info.h"
 
+namespace force_feedback { class t_enclosure; }
+
 class BlackBoxData;
 class CNetMsgHandler;
 class CChatEdit;
@@ -595,11 +597,9 @@ private:
     class type_bottom_view_window* bottom_view;
 
 public:
-    // Complete-only force-feedback mouse effect (a TImmMouseEffect*): Open
-    // creates and starts it, Close deletes it, OnSleep stops and
-    // restarts it; the ctor initializes the pointer before installing this
-    // vtable. The public name is not attested.
-    void* m_immersion;
+    // Open creates the enclosure, OnSleep suspends or resumes it and
+    // Close deletes it. The field name is provisional.
+    force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
     virtual int Open(int zOrder, bool update);

@@ -1088,10 +1088,6 @@ SOURCE=..\..\include\Game\iconwdgt.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\imm_mouse.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\includes.h
 # End Source File
 # Begin Source File

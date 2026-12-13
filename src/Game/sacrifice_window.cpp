@@ -61,6 +61,31 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     value *= this_hero->GetExperienceBonusFactor();
 }
 
+// DC field list 0x2712: a type_icon_definition base and slot at +0x14.
+struct type_doll_slot_definition : public type_icon_definition {
+    TArtifactSlot slot;
+};
+SIZE(type_doll_slot_definition, 0x18);
+
+// Dreamcast places the five implicit widget destructors in this file
+// at lines 172, 206, 237, 266 and 1894, each between the constructor
+// and handle_click. Only these two dialogs construct the widgets.
+//
+// iconWidget ends at +0x48 in retail. Each vtable's added slot 13 reads the
+// derived state there before forwarding to its parent sacrifice window.
+
+// The equipped-artifact doll slots. Retail 0x55fce0 reads the single dword at
+// +0x48 and forwards it with right_click, so the class adds exactly that.
+class type_doll_slot_widget : public iconWidget {
+public:
+    long m_slot;
+
+    type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
+
+    virtual bool handle_click(bool down_click, bool right_click);
+};
+SIZE(type_doll_slot_widget, 0x4c);
+
 // Inlined in the artifact widget builder. Each slot widget's constructor
 // is an ordinary definition ahead of its handle_click, at its Dreamcast line
 // (doll 170/178, backpack 204/213, offering 235/243, army 263/272): VC6
@@ -103,6 +128,17 @@ bool type_doll_slot_widget::handle_click(
     return false;
 }
 
+class type_backpack_slot_widget : public iconWidget {
+public:
+    long m_slot;
+
+    type_backpack_slot_widget(const type_icon_definition& def,
+                              long _slot, long _id);
+
+    virtual bool handle_click(bool down_click, bool right_click);
+};
+SIZE(type_backpack_slot_widget, 0x4c);
+
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x123fb0, 0x78)
 MAC_ADDRESS(0x15548c, 0x80)
@@ -135,6 +171,18 @@ bool type_backpack_slot_widget::handle_click(
     }
     return false;
 }
+
+class type_artifact_offering_widget : public iconWidget {
+public:
+    long m_itemNumber;
+
+    type_artifact_offering_widget(long new_x, long new_y, long new_width, long new_height,
+                                  long new_item_number, long new_id,
+                                  const char* image);
+
+    virtual bool handle_click(bool down_click, bool right_click);
+};
+SIZE(type_artifact_offering_widget, 0x4c);
 
 // Inlined in the artifact widget builder.
 DC_ADDRESS(0x124050, 0x74)
@@ -170,11 +218,22 @@ bool type_artifact_offering_widget::handle_click(
     return false;
 }
 
-// The slot-widget handler several slot classes share; it forwards to
-// type_transformer_slot::handle_click.
-// E:\gamedcs\sacrifice_window.cpp:1894
-VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR,
-           type_transformer_slot)
+// The army slots on both panes. Retail 0x55fda0 reads a dword at +0x48 AND a
+// byte at +0x4c and forwards both around right_click, which is exactly
+// creature_click's (slot, right_click, left_pane) argument list and exactly
+// the pair the Dreamcast constructor takes (new_slot, _left_pane).
+class type_army_slot_widget : public iconWidget {
+public:
+    long m_slot;
+    unsigned char m_leftPane;
+
+    type_army_slot_widget(long new_x, long new_y, long new_w, long new_h,
+                          long new_slot, long new_id, const char* image,
+                          unsigned char _left_pane);
+
+    virtual bool handle_click(bool down_click, bool right_click);
+};
+SIZE(type_army_slot_widget, 0x50);
 
 // Inlined at both calls in create_creature_icons.
 // Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
@@ -727,7 +786,7 @@ static std::string convert_with_commas(long value)
 
     position = result.length();
     while (position--) {
-        if (++digits == COMMA_DIGIT_THRESHOLD) {
+        if (++digits == 4) {
             result.insert(result.begin() + position + 1, ',');
             digits = 1;
         }
@@ -785,7 +844,8 @@ void type_sacrifice_window::update_slot(TArtifactSlot slot)
         update_artifact_widget(slot_back_widgets[slot], artifact);
 
         slot_widgets[slot]->set_visible(true);
-        slot_widgets[slot]->SetIconFrame(SACRIFICE_ARTIFACT_SLOT_DROP_FRAME);
+        // The drop target follows the artifact frames in the same sprite.
+        slot_widgets[slot]->SetIconFrame(kNumArtifacts);
         slot_widgets[slot]->set_help_text(
             slot_back_widgets[slot]->get_help_text(), NULL, true);
     } else {
@@ -1122,7 +1182,7 @@ void type_sacrifice_window::backpack_click(
                 current_hero->remove_backpack_artifact(slot);
                 update_backpack();
                 pick_up_artifact(old_artifact,
-                                 TArtifactSlot(SACRIFICE_BACKPACK_SOURCE_SLOT), true);
+                                 TArtifactSlot(kNumArtifactSlots + 1), true);
             }
         }
     } else if (!right_click) {
@@ -1273,13 +1333,12 @@ void type_sacrifice_window::empty_backpack()
     type_artifact artifact;
     while (current_hero->get_number_in_backpack(true) > 0) {
         long i;
-        for (i = 0; i < SACRIFICE_BACKPACK_ARTIFACT_COUNT; ++i) {
+        for (i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
             artifact = current_hero->get_backpack(i);
             if (artifact.type != eArtifactNone)
                 break;
         }
-        if (!add_artifact(artifact,
-                TArtifactSlot(SACRIFICE_BACKPACK_SOURCE_SLOT)))
+        if (!add_artifact(artifact, TArtifactSlot(kNumArtifactSlots + 1)))
             break;
         current_hero->remove_backpack_artifact(i);
     }
@@ -1336,7 +1395,7 @@ int type_sacrifice_window::all_artifacts(message& msg)
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
         type_artifact artifact;
-        for (long slot = 0; slot < SACRIFICE_EQUIPPED_SLOT_COUNT; ++slot) {
+        for (long slot = 0; slot < eArtifactSlotWarMachine4; ++slot) {
             artifact = window->current_hero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone) {
                 if (!window->add_artifact(artifact, TArtifactSlot(slot)))
@@ -1801,6 +1860,23 @@ int type_sacrifice_window::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
+// The transformer dialog's creature slots. Retail 0x5654c0 forwards TWO
+// dwords, +0x48 then +0x4c, ahead of right_click - creature_click's
+// (side, slot, right_click) - and the Dreamcast constructor takes exactly
+// that pair as (new_group, new_slot).
+class type_transformer_slot : public iconWidget {
+public:
+    long m_group;
+    long m_slot;
+
+    type_transformer_slot(long new_x, long new_y, long new_w, long new_h,
+                          long new_group, long new_slot, long new_id,
+                          const char* image);
+
+    virtual bool handle_click(bool down_click, bool right_click);
+};
+SIZE(type_transformer_slot, 0x50);
+
 // Inlined at both calls in the transformer icon grid.
 DC_ADDRESS(0x1274f4, 0xa4)
 MAC_ADDRESS(0x15b838, 0x80)
@@ -1814,6 +1890,9 @@ type_transformer_slot::type_transformer_slot(
     m_slot = new_slot;
     m_group = new_group;
 }
+
+// The slot widgets share this deleting destructor.
+VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR, type_transformer_slot)
 
 VA_COMPGEN(0x005654b0, 0x5, IMPLICIT_DTOR, type_transformer_slot)  // dc 0x128764
 MAC_COMPGEN_ADDRESS(0x15d484, 0x60, IMPLICIT_DTOR, type_transformer_slot)

@@ -243,8 +243,8 @@ bool-returns	src/Game/drawing.cpp	*combatManager::DrawObject(*	Dreamcast public 
 bool-returns	src/Game/drawing.cpp	*combatManager::DrawMoatOverlay(*	Dreamcast public ?DrawMoatOverlay@combatManager@@QAAHH@Z returns int (H): the interface is int
 bool-returns	src/Game/events.cpp	*advManager::CreatureBankEvent(*	Dreamcast public ?CreatureBankEvent@advManager@@AAAHPAVhero@@PAVNewmapCell@@PADUtype_point@@_N@Z returns int (H): the interface is int
 bool-returns	src/Game/findpath.cpp	*GetTerrainCost(*	Dreamcast public ?GetTerrainCost@@YAHPAVhero@@Utype_point@@HH@Z returns int (H): the interface is int
-bool-returns	src/Game/forcefeedback.cpp	*initImmMouse(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Game/forcefeedback.cpp	*playImmEffect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/forcefeedback.cpp	*force_feedback::initialize(*	Windows-only hook. The SoD jump table supports the bool signature, though other names can share its bucket.
+bool-returns	src/Game/forcefeedback.cpp	*force_feedback::start_effect(*	Windows-only hook. The SoD jump table supports the bool signature, though other names can share its bucket.
 bool-returns	src/Game/game.cpp	*game::LoadGame(*	Dreamcast public ?LoadGame@game@@QAAHPBDHH@Z returns int (H): the interface is int
 bool-returns	src/Game/game.cpp	*game::NewMap(*	Complete initializer taking two paths returns a byte. Dreamcast ?NewMap@game@@QAAXPADPAW4THeroID@@@Z returns void and has a different parameter list.
 bool-returns	src/Game/game.cpp	*game::TransmitSaveGame(*	Dreamcast public ?TransmitSaveGame@game@@QAAHHH_N0@Z returns int (H): the interface is int

@@ -171,6 +171,18 @@ void game::InitNewGame(int difficulty, int campaignMap,
     sSetup.bThisFileInitialized = 1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5c56a0, unconfirmed in
+// Complete): the selection window already supplies the player names.
+//
+// Evidence: both versions leave this member empty between InitNewGame
+// and ShowScenInfo. Its Dreamcast spelling matches the SoD jump table.
+DC_ADDRESS(0x1037f4, 0x4)
+OD_ADDRESS(0x5c56a0, 0x13)
+DC_LOC(337, 7)  // DC stub
+void game::SetupNetPlayerNames()
+{
+}
+
 VA(0x00513740, 0xBC)
 DC_ADDRESS(0x103824, 0x64)
 MAC_ADDRESS(0x13275c, 0x94)

@@ -27,10 +27,6 @@ struct type_artifact_offering : public type_artifact {
 };
 SIZE(type_artifact_offering, 16);
 
-enum ECommaFormatting {
-    COMMA_DIGIT_THRESHOLD = 4
-};
-
 enum ESacrificeWindowHelp {
     SACRIFICE_HELP_EXIT_BUTTON = 0,
     SACRIFICE_HELP_CURRENT_ARTIFACT = 1,
@@ -53,13 +49,6 @@ enum ESacrificeWindowHelp {
     SACRIFICE_HELP_SCROLL_BACKPACK_LEFT = 18,
     SACRIFICE_HELP_SCROLL_BACKPACK_RIGHT = 19,
     SACRIFICE_HELP_COUNT = 20
-};
-
-enum ESacrificeArtifactSlotFrame {
-    SACRIFICE_ARTIFACT_SLOT_DROP_FRAME = 0x90,
-    SACRIFICE_EQUIPPED_SLOT_COUNT = 16,
-    SACRIFICE_BACKPACK_SOURCE_SLOT = kNumArtifactSlots + 1,
-    SACRIFICE_BACKPACK_ARTIFACT_COUNT = HERO_BACKPACK_CAPACITY
 };
 
 // HELP.TXT's second pass at 0x5b9b52 fills exactly twenty stride-8
@@ -85,12 +74,6 @@ struct type_icon_definition {
     const char* m_image;
 };
 SIZE(type_icon_definition, 0x14);
-
-// DC field list 0x2712: a type_icon_definition base and slot at +0x14.
-struct type_doll_slot_definition : public type_icon_definition {
-    TArtifactSlot slot;
-};
-SIZE(type_doll_slot_definition, 0x18);
 
 // DC proves a seven-element 224-byte array, hence 32 bytes per record.
 // Retail update_creature_offering independently proves the six widget
@@ -126,10 +109,6 @@ SIZE(type_creature_offering, 0x20);
 // callback widgets need the real derived type, not a synthetic window view.
 class type_sacrifice_window : public CAdvPopup {
 public:
-    // Dreamcast's type_sacrifice_window enum: the first widget id the
-    // constructor numbers its widgets from.
-    enum { const_base_widget_id = 100 };
-
     type_sacrifice_window(hero* new_hero, int cur_player);
 
     // The two mode switches DoModal picks between. Located by an exhaustive
@@ -186,6 +165,9 @@ private:
     static int scroll_backpack_left(message& msg);
     static int scroll_backpack_right(message& msg);
 
+    // Dreamcast field list 0x51fb, unnamed enum 0x51f7.
+    enum { const_base_widget_id = 100 };
+
     hero* current_hero;
     type_artifact_offering holding_artifact;  // +0x64
     bool sacrificing_artifacts;               // +0x74
@@ -234,65 +216,6 @@ private:
 };
 SIZE(type_sacrifice_window, 0x23c);
 
-// iconWidget ends at +0x48 in retail. Each vtable's added slot 13 reads the
-// derived state there before forwarding to its parent sacrifice window.
-
-// The equipped-artifact doll slots. Retail 0x55fce0 reads the single dword at
-// +0x48 and forwards it with right_click, so the class adds exactly that.
-class type_doll_slot_widget : public iconWidget {
-public:
-    long m_slot;
-
-    type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
-
-    virtual bool handle_click(bool down_click,
-                                       bool right_click);
-};
-SIZE(type_doll_slot_widget, 0x4c);
-
-class type_backpack_slot_widget : public iconWidget {
-public:
-    long m_slot;
-
-    type_backpack_slot_widget(const type_icon_definition& def,
-                              long _slot, long _id);
-
-    virtual bool handle_click(bool down_click,
-                                       bool right_click);
-};
-SIZE(type_backpack_slot_widget, 0x4c);
-
-class type_artifact_offering_widget : public iconWidget {
-public:
-    long m_itemNumber;
-
-    type_artifact_offering_widget(long new_x, long new_y, long new_width, long new_height,
-                                  long new_item_number, long new_id,
-                                  const char* image);
-
-    virtual bool handle_click(bool down_click,
-                                       bool right_click);
-};
-SIZE(type_artifact_offering_widget, 0x4c);
-
-// The army slots on both panes. Retail 0x55fda0 reads a dword at +0x48 AND a
-// byte at +0x4c and forwards both around right_click, which is exactly
-// creature_click's (slot, right_click, left_pane) argument list and exactly
-// the pair the Dreamcast constructor takes (new_slot, _left_pane).
-class type_army_slot_widget : public iconWidget {
-public:
-    long m_slot;
-    unsigned char m_leftPane;
-
-    type_army_slot_widget(long new_x, long new_y, long new_w, long new_h,
-                          long new_slot, long new_id, const char* image,
-                          unsigned char _left_pane);
-
-    virtual bool handle_click(bool down_click,
-                                       bool right_click);
-};
-SIZE(type_army_slot_widget, 0x50);
-
 // The skeleton-transformer dialog, over the same 0x60-byte CAdvPopup base
 // its Dreamcast virtual roster attests (WindowHandler / ExitDialog /
 // handle_widget_hover, exactly type_sacrifice_window's set). Retail accesses
@@ -316,6 +239,9 @@ private:
     void unselect();
     void update(long group, long index);
     void update_buttons();
+    // The Dreamcast field list 0x1c4b gives handler and the next
+    // three callbacks the same static member type (0x1c3f).
+    static int handler(message& msg);
     static int all_creatures(message& msg);
     static int exit_click(message& msg);
     static int sacrifice(message& msg);
@@ -337,23 +263,5 @@ private:
     // the only delta, since nothing before it is a vector - lands it here.
     std::vector<sample*> death_samples;
 };
-
-// The transformer dialog's creature slots. Retail 0x5654c0 forwards TWO
-// dwords, +0x48 then +0x4c, ahead of right_click - creature_click's
-// (side, slot, right_click) - and the Dreamcast constructor takes exactly
-// that pair as (new_group, new_slot).
-class type_transformer_slot : public iconWidget {
-public:
-    long m_group;
-    long m_slot;
-
-    type_transformer_slot(long new_x, long new_y, long new_w, long new_h,
-                          long new_group, long new_slot, long new_id,
-                          const char* image);
-
-    virtual bool handle_click(bool down_click,
-                                       bool right_click);
-};
-SIZE(type_transformer_slot, 0x50);
 
 #endif  /* HOMM3_SACRIFICE_WINDOW_H */

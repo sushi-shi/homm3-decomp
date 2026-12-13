@@ -9,6 +9,7 @@
 #include "kbwin.h"
 
 #include "exec.h"
+#include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -20,7 +21,7 @@
 #include "winmgr.h"
 
 // Every cross-TU callee and global now comes from its owner's header
-// (inputmgr.h message bridges, game.h Imm hooks, misc.h WritePrefs,
+// (inputmgr.h message bridges, forcefeedback.h Imm hooks, misc.h WritePrefs,
 // kb.h oldmain/GameUnsaved/gText/bForegroundApp,
 // wingraph.h AppPaint/InitGraphics, textresource.h's gpGeneralText).
 // NOTE the timeGetTime import-form split: this TU takes the
@@ -111,7 +112,7 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
         return 0;
     InitGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    initImmMouse(hInstApp, hwndApp);
+    force_feedback::initialize(hInstApp, hwndApp);
     return 1;
 }
 
@@ -141,7 +142,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
                 return 0;
             lTemp = GetWindowLongA(hwndApp, GWL_STYLE);
             if (!(lTemp & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
-                immMouseWindowMoved();
+                force_feedback::on_window_moved();
                 if (!gConfig.wc.bFullScreen) {
                     GetWindowRect(hwnd, &rcTemp);
                     gConfig.wc.winX = rcTemp.left;

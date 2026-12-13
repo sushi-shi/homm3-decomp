@@ -833,8 +833,8 @@ int recruitUnit::Main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_0_ID:
-                if (selectedPosition != RECRUIT_SLOT_0 && !rightClick) {
-                    selectedPosition = RECRUIT_SLOT_0;
+                if (selectedPosition != 0 && !rightClick) {
+                    selectedPosition = 0;
                     monsterType = MonType1;
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
@@ -851,8 +851,8 @@ int recruitUnit::Main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_1_ID:
-                if (selectedPosition != RECRUIT_SLOT_1 && !rightClick) {
-                    selectedPosition = RECRUIT_SLOT_1;
+                if (selectedPosition != 1 && !rightClick) {
+                    selectedPosition = 1;
                     monsterType = MonType2;
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
@@ -869,8 +869,8 @@ int recruitUnit::Main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_2_ID:
-                if (selectedPosition != RECRUIT_SLOT_2 && !rightClick) {
-                    selectedPosition = RECRUIT_SLOT_2;
+                if (selectedPosition != 2 && !rightClick) {
+                    selectedPosition = 2;
                     monsterType = MonType3;
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
@@ -887,8 +887,8 @@ int recruitUnit::Main(message& msg)
                 break;
 
             case RECRUIT_CREATURE_3_ID:
-                if (selectedPosition != RECRUIT_SLOT_3 && !rightClick) {
-                    selectedPosition = RECRUIT_SLOT_3;
+                if (selectedPosition != 3 && !rightClick) {
+                    selectedPosition = 3;
                     monsterType = MonType4;
                     numberToBuy = 0;
                     g_recruitWindow->m_quantitySlider->SetState(numberToBuy);

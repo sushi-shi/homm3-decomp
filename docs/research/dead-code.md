@@ -107,7 +107,7 @@ no caller and no stored address:
 
 Retail Complete links with `/OPT:REF`, so a body no code reaches is not in
 `HEROES3.EXE` at all. Of the 152 named ones, none has a retail body except
-`TImmMouseEffect::setRect` (0x4b6f50), which Complete calls. Our source
+`force_feedback::t_enclosure::stop` (0x4b6f50), which Complete calls. Our source
 keeps the others as ordinary functions without a retail address, from
 Dreamcast or `/Od` evidence. Rerun `homm3 odbuild unreferenced` for the
 full list.

@@ -14,10 +14,10 @@
 #include "advmgr.h"
 #include "border.h"
 #include "bottomviewsubwindow.h"
+#include "forcefeedback.h"
 #include "game.h"
 #include "hero.h"
 #include "iconwdgt.h"
-#include "imm_mouse.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -72,10 +72,8 @@ int TAdventureMapWindow::Open(int zOrder, bool update)
         area.right = WINDOW_SCREEN_WIDTH;
         area.bottom = WINDOW_SCREEN_HEIGHT;
         try {
-            TImmMouseEffect* effect =
-                new TImmMouseEffect(&area, 10000, 16, 10000, true, false);
-            m_immersion = effect;
-            effect->start();
+            m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
+            m_immersion->start();
         }
         catch (const force_feedback::t_enclosure::t_create_failure&) {
         }
@@ -88,7 +86,7 @@ MAC_ADDRESS(0x00028c, 0x20)
 void TAdventureMapWindow::Close(bool update)
 {
     // Mac 0:0x28c has only the base close call, without immersion teardown.
-    delete static_cast<TImmMouseEffect*>(m_immersion);
+    delete m_immersion;
     m_immersion = NULL;
     heroWindow::Close(update);
 }
@@ -1327,10 +1325,10 @@ void TAdventureMapWindow::OnSleep(bool goToSleep)
 
     if (goToSleep) {
         if (m_immersion)
-            static_cast<TImmMouseEffect*>(m_immersion)->stop();
+            m_immersion->stop();
     } else {
         if (m_immersion)
-            static_cast<TImmMouseEffect*>(m_immersion)->start();
+            m_immersion->start();
     }
 }
 

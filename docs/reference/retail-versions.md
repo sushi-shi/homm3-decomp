@@ -534,8 +534,8 @@ hit was disassembled. Scripts and per-build lists: `.../OX/gmfork/`
   AB 2.1, CD Projekt AB, AB 2.0): `CheckAdvCheatCode` (0x402450) calls
   `advManager::UpdBottomView` twice and lacks `_strcmpi`,
   `game::ResetVisibility` and `ResetAllPlayerVisibility`; no force feedback
-  at all (no IFC imports; the six `playImmEffect` and three
-  `TImmMouseEffect::start` calls are absent); some cheats are absent
+  at all (no IFC imports; the six `force_feedback::start_effect` and three
+  `force_feedback::t_enclosure::start` calls are absent); some cheats are absent
   (`cheatKillSide`, `GiveArtifact`, `GetManaCost`); `SavedGameHeader::Load`
   (0x4bc750) places its `_Tidy` call differently.
 - **SP5/SP6 inline more than SP3, never less** (CD Projekt 2002/2004, Buka
@@ -711,7 +711,7 @@ whose differing bytes are known product deltas.
   calls `CImmEnclosure::ChangeParameters(rect, a,a, b,b, c,c, flags,
   0x80000000 x3)` at 0x535257 and on success stores the rect into a map at
   0x823e50. Both sit in the forcefeedback stretch right after
-  `playImmEffect` (0x534b50). If Complete's source has the same unreferenced
+  `force_feedback::start_effect` (0x534b50). If Complete's source has the same unreferenced
   body, `/OPT:REF` discards it while its import stays named in the object:
   `ChangeParameters` is on link-layout.md's candidate list. Where
   `SetErrorHandling` is called was not traced; Complete keeps only one
@@ -743,8 +743,8 @@ whose differing bytes are known product deltas.
   `town::BuildBuilding` from 99.58% to exact); inline functions are emitted
   behind their first caller and ordinary ones in source order, which tells
   an inline helper from an out-of-line one. Restored from it: the dropped
-  `t_enclosure::getRect/setRect/changeParameters` and their
-  `TImmMouseEffect` forwarders (the missing IFC20 import), and game.cpp's
+  `t_impl::get_boundary`, `move` and `change_parameters` and their
+  `t_enclosure` forwarders (the missing IFC20 import), and game.cpp's
   `debugTrace` (the missing KERNEL32 import, `OutputDebugStringA`); see
   [link-layout](link-layout.md#the-four-that-were-left-lane-fi-2026-12-07).
   Leads not acted on: where the `/Od` build calls `TTextResource::operator[]`

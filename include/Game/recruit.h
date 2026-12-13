@@ -65,13 +65,6 @@ enum ERecruitWidgetId {
     RECRUIT_ACCEPT_ID = 0x7802
 };
 
-enum ERecruitCreatureSlot {
-    RECRUIT_SLOT_0 = 0,
-    RECRUIT_SLOT_1 = 1,
-    RECRUIT_SLOT_2 = 2,
-    RECRUIT_SLOT_3 = 3
-};
-
 // The recruit dialog's own window and its quick-view twin. Both derive
 // DIRECTLY from heroWindow, not from CHeroWindowEx: their retail
 // destructors (0x54fb20 / 0x5516e0) store ONE vptr (0x640c4c /
@@ -180,7 +173,7 @@ public:
     bool view_only;
     TCreatureType monsterType;
     short* numAvail;
-    int selectedPosition;
+    int selectedPosition;  // zero-based card index, DC 0x5223 at +0x58
     TCreatureType MonType1;
     TCreatureType MonType2;
     TCreatureType MonType3;

@@ -1217,6 +1217,7 @@ public:
     void CheckHeroConsistency();
     void InsertObject(int x, int y, int z, int objType,
                       int objectIndex, int extraInfo);  // 0x4c9890
+    void SetupNetPlayerNames();
     void SetupDynamicStuff(int bUpdate, int bForceUpdate);  // 0x51bd50
     void SetupNewOverviewType(int iWhichType,
                               bool bUpdate);  // 0x51e330
@@ -1483,6 +1484,13 @@ public:
             return eCreatureNone;
         return ::downgradedCreatureType(creature);
     }
+
+    // Dreamcast's four game records put these two declarations immediately
+    // before IsHumanTeam. All three share type 0x1ce1 in record 0x1cde.
+    // The bool return is inferred from the neighbouring team predicates.
+    // No separate body has been identified for either declaration.
+    bool IsLocalHumanTeam(int teamNum) const;
+    bool IsLivingTeam(int teamNum) const;
 
     // Dreamcast Game.h:839-850, IsHumanTeam: reject a negative
     // team, scan its eight player slots, and call gpGame->IsHuman on a member.
@@ -1854,13 +1862,6 @@ void StartAITheme();
 // 0x699554: the same answer for every other protocol, handed back
 // unchecked.
 extern int giThisGamePos;                   // .bss 0x699554
-
-// forcefeedback.cpp's Immersion hooks, repeated from forcefeedback.h so the
-// kbwin, cmbtmgr, spells, townmgr and drawing callers need not include the
-// IFC SDK that header brings in.
-bool initImmMouse(void* instance, void* hwnd);  // 0x4b6890
-void immMouseWindowMoved();
-bool playImmEffect(const char* effectName, int count);  // 0x4b69f0
 
 void debugTrace(const char* format, ...);  // game.cpp; no retail body
 bool InitializeRandomTavernText();

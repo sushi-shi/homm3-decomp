@@ -13,6 +13,7 @@
 #include "creaturetype.h"
 #include "csprite.h"
 #include "findpath.h"
+#include "forcefeedback.h"
 #include "game.h"
 #include "global.h"
 #include "kb.h"
@@ -1923,7 +1924,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
             DrawFrame(true, false, false, 0, true, false);
     }
 
-    playImmEffect(akSpellEffectTraits[effect].m_immName, 1);
+    force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
     while (frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk)) {
         gCurSpellEffectFrame = frame;
         DrawFrame(true, false, false, iDelay, true, true);
@@ -1972,7 +1973,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
         break;
     }
 
-    playImmEffect(akSpellEffectTraits[effect].m_immName, 1);
+    force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
     for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
 

@@ -1810,7 +1810,8 @@ void TRmgObjectPropertiesRef::buildOutline()
     int direction = RMG_DIRECTION_NORTH;
     do {
         m_outline.push_back(position);
-        for (int attempts = 0; attempts < 4; ++attempts) {
+        int attempts = 0;
+        do {
             direction = (direction - 2) & 7;
             TRmgVector offset = g_rmgDirections[direction];
             TRmgPoint nearby(position.m_x + offset.m_x, position.m_y + offset.m_y);
@@ -1819,7 +1820,7 @@ void TRmgObjectPropertiesRef::buildOutline()
                 break;
             if (m_prototype->getBCellPassable(-nearby.m_x, -nearby.m_y) && !m_prototype->getBCellTrigger(-nearby.m_x, -nearby.m_y))
                 break;
-        }
+        } while (++attempts < 4);
         position = position + g_rmgDirections[direction];
         direction = (direction - 4) & 7;
     } while (start != position);
@@ -3366,7 +3367,8 @@ void TRmgTreasureGroup::traceOutline()
     int direction = RMG_DIRECTION_SOUTH;
     do {
         m_outline.push_back(position);
-        for (int attempts = 0; attempts < 4; ++attempts) {
+        int attempts = 0;
+        do {
             direction = (direction - 2) & 7;
             TRmgVector offset = g_rmgDirections[direction];
             TRmgPoint nearby(position.m_x + offset.m_x, position.m_y + offset.m_y);
@@ -3376,7 +3378,7 @@ void TRmgTreasureGroup::traceOutline()
             TRmgMapItem* item = m_map.getMapItem(nearby.m_x, nearby.m_y);
             if (!item->isObjectEntrance() && item->isPassable() && item->hasPathClearance())
                 break;
-        }
+        } while (++attempts < 4);
         position = position + g_rmgDirections[direction];
         direction = (direction - 4) & 7;
     } while (start != position);

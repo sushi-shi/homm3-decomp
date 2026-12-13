@@ -32,6 +32,7 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "findpath.h"
+#include "forcefeedback.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"
@@ -3320,7 +3321,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         ComputeMaxExtent();
         if (spellEffect != eSpellEffectNone)
-            playImmEffect(akSpellEffectTraits[spellEffect].m_immName, 1);
+            force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
 
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
             const int wince_start_offset = numFrames - frameCount - 1;

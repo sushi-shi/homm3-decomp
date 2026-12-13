@@ -38,7 +38,6 @@
 #include "global.h"
 #include "herospec.h"
 #include "homm3_quotient.h"
-#include "imm_mouse.h"
 #include "initialize.h"
 #include "inputmgr.h"
 #include "kb.h"

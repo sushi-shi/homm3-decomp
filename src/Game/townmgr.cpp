@@ -16,6 +16,7 @@
 #include "castle.h"
 #include "creaturetype.h"
 #include "exec.h"
+#include "forcefeedback.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"
@@ -2306,7 +2307,7 @@ void townManager::SetCommandAndText(message& msg)
         code = townWindow->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
         if (code >= 0 && code <= DWELLING_6_UPG_ID) {
             g_outlinedTownObjectId = code;
-            playImmEffect(DATA_COMPGEN(0x0068c210, guiPopEffectName, "GuiPop"), 1);
+            force_feedback::start_effect(DATA_COMPGEN(0x0068c210, guiPopEffectName, "GuiPop"), 1);
         } else {
             g_outlinedTownObjectId = -1;
         }
