@@ -690,20 +690,20 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
     unsigned char count;
     int x;
     char char_buffer;
-    if (readValue(infile, count) < sizeof(unsigned char))
+    if (infile->read(&count, sizeof(count)) < sizeof(unsigned char))
         return -1;
     minePool.resize(static_cast<unsigned char>(count));
 
     for (x = 0; x < minePool.size(); ++x) {
-        if (readValue(infile, char_buffer)
+        if (infile->read(&char_buffer, sizeof(char_buffer))
             < sizeof(char_buffer))
             return -1;
         minePool[x].playerOwner = char_buffer;
-        if (readValue(infile, char_buffer)
+        if (infile->read(&char_buffer, sizeof(char_buffer))
             < sizeof(char_buffer))
             return -1;
         minePool[x].type = char_buffer;
-        if (readValue(infile, char_buffer)
+        if (infile->read(&char_buffer, sizeof(char_buffer))
             < sizeof(char_buffer))
             return -1;
         minePool[x].is_abandoned = char_buffer != 0;
@@ -719,13 +719,13 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
                 guards->Add(typeValue, amountValue, -1);
         }
 
-        if (readValue(infile, count) < sizeof(unsigned char))
+        if (infile->read(&count, sizeof(count)) < sizeof(unsigned char))
             return -1;
         minePool[x].mapX = static_cast<unsigned char>(count);
-        if (readValue(infile, count) < sizeof(unsigned char))
+        if (infile->read(&count, sizeof(count)) < sizeof(unsigned char))
             return -1;
         minePool[x].mapY = static_cast<unsigned char>(count);
-        if (readValue(infile, count) < sizeof(unsigned char))
+        if (infile->read(&count, sizeof(count)) < sizeof(unsigned char))
             return -1;
         minePool[x].mapZ = static_cast<unsigned char>(count);
     }
@@ -739,42 +739,42 @@ MAC_ADDRESS(0x0cb6a8, 0x214)
 DC_LOC(964, 56)
 int game::SaveMinePool(TAbstractFile* outfile)
 {
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int count;
 
     uchar_buffer = minePool.size();
-    count = writeScalar(outfile, uchar_buffer);
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
 
     for (x = 0; x < minePool.size(); ++x) {
         char_buffer = minePool[x].playerOwner;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
         char_buffer = minePool[x].type;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
         char_buffer = minePool[x].is_abandoned;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
 
         minePool[x].m_guards.save(outfile);
 
         uchar_buffer = minePool[x].mapX;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(uchar_buffer))
             return -1;
         uchar_buffer = minePool[x].mapY;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(uchar_buffer))
             return -1;
         uchar_buffer = minePool[x].mapZ;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(uchar_buffer))
             return -1;
     }
@@ -837,38 +837,38 @@ MAC_ADDRESS(0x0cbab4, 0x1c8)
 DC_LOC(1072, 39)
 int game::SaveGarrisonPool(TAbstractFile* outfile)
 {
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int count;
 
     uchar_buffer = garrisonPool.size();
-    count = writeScalar(outfile, uchar_buffer);
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
 
     for (x = 0; x < garrisonPool.size(); ++x) {
         char_buffer = garrisonPool[x].playerOwner;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
 
         garrisonPool[x].garrisonArmy.save(outfile);
 
         uchar_buffer = garrisonPool[x].mapX;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(uchar_buffer))
             return -1;
         uchar_buffer = garrisonPool[x].mapY;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(uchar_buffer))
             return -1;
         uchar_buffer = garrisonPool[x].mapZ;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(uchar_buffer))
             return -1;
 
-        writeValue<unsigned char>(outfile, garrisonPool[x].m_removableTroops);
+        writeValue<char>(outfile, garrisonPool[x].m_removableTroops);
     }
     return 0;
 }
@@ -881,11 +881,11 @@ MAC_ADDRESS(0x0cbc7c, 0x28c)
 DC_LOC(1114, 61)
 int game::LoadBoatPool(TAbstractFile* infile)
 {
+    int x;
+    char char_buffer;
+    unsigned char uchar_buffer;
     unsigned short ushort_buffer;
     int count;
-    int x;
-    unsigned char uchar_buffer;
-    char char_buffer;
 
     count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
@@ -921,8 +921,7 @@ int game::LoadBoatPool(TAbstractFile* infile)
             return -1;
         boatPool[x].occupying_hero = static_cast<THeroID>(ushort_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
 
-        count = infile->read(&char_buffer, sizeof(char_buffer));
-        if (count < sizeof(char_buffer))
+        if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
             return -1;
         boatPool[x].occupied = char_buffer != 0;
         if (!boatPool[x].load(infile))
@@ -938,47 +937,46 @@ MAC_ADDRESS(0x0cbf08, 0x260)
 DC_LOC(1178, 54)
 int game::SaveBoatPool(TAbstractFile* outfile)
 {
+    int x;
+    char char_buffer;
+    unsigned char uchar_buffer;
     unsigned short ushort_buffer;
     int count;
-    int x;
-    unsigned char uchar_buffer;
-    char char_buffer;
 
     uchar_buffer = boatPool.size();
-    count = writeScalar(outfile, uchar_buffer);
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(unsigned char))
         return -1;
 
     for (x = 0; x < boatPool.size(); ++x) {
         char_buffer = boatPool[x].allocated;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
         uchar_buffer = boatPool[x].id;
-        count = writeScalar(outfile, uchar_buffer);
+        count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
         if (count < sizeof(unsigned char))
             return -1;
         char_buffer = boatPool[x].type;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
         char_buffer = boatPool[x].facing;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
         char_buffer = boatPool[x].playerOwner;
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
 
         ushort_buffer = boatPool[x].occupying_hero;
-        count = writeScalar(outfile, ushort_buffer);
+        count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
         if (count < sizeof(unsigned short))
             return -1;
 
         char_buffer = boatPool[x].occupied;
-        count = writeScalar(outfile, char_buffer);
-        if (count < sizeof(char))
+        if (outfile->write(&char_buffer, sizeof(char_buffer)) < sizeof(char))
             return -1;
         if (!boatPool[x].save(outfile))
             return -1;
@@ -994,11 +992,11 @@ DC_LOC(1235, 18)
 int game::LoadObeliskPool(TAbstractFile* infile)
 {
     char char_buffer;
-    int count = readValue(infile, char_buffer);
+    int count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     numObelisks = char_buffer;
-    count = readValue(infile, obeliskPool);
+    count = infile->read(obeliskPool, sizeof(obeliskPool));
     if (count < sizeof(obeliskPool))
         return -1;
     return 0;
@@ -1224,17 +1222,24 @@ MAC_ADDRESS(0x0cc8ec, 0x490)
 DC_LOC(1409, 136)
 int playerData::load(TAbstractFile* infile, int saveVersion)
 {
+    int i;
     char char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    unsigned char uchar_buffer;
+    int int_buffer;
+    unsigned long uint_buffer;
+    int count;
+
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     color = char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     numHeroes = char_buffer;
 
     currHero = loadHeroId(infile, saveVersion);
 
-    int i;
     for (i = 0; i < playerData::HERO_SLOT_COUNT; i++) {
         heroes[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
@@ -1243,60 +1248,70 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         recruits[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
-    unsigned char uchar_buffer;
-    if (readValue(infile, uchar_buffer) < sizeof(uchar_buffer))
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
     startingNumHeroes = uchar_buffer;
 
-    int count;
-    if (readValue(infile, count) < sizeof(count))
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
-    personality = count;
+    personality = int_buffer;
 
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     extraPuzzlePieces = char_buffer;
 
     if (infile->read(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     iDeathCountDown = char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     numTowns = char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     currTown = char_buffer;
 
     for (i = 0; i < 0x48; i++) {
-        if (readValue(infile, char_buffer) < sizeof(char_buffer))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
         towns[i] = char_buffer;
     }
 
     for (i = 0; i < NUM_RESOURCES; i++) {
-        if (readValue(infile, count) < sizeof(count))
+        count = infile->read(&int_buffer, sizeof(int_buffer));
+        if (count < sizeof(int_buffer))
             return -1;
-        resources[i] = count;
+        resources[i] = int_buffer;
     }
 
-    unsigned long uint_buffer;
-    if (readValue(infile, uint_buffer) < sizeof(uint_buffer))
+    count = infile->read(&uint_buffer, sizeof(uint_buffer));
+    if (count < sizeof(uint_buffer))
         return -1;
     MysticalGardenFlags = uint_buffer;
-    if (readValue(infile, uint_buffer) < sizeof(uint_buffer))
+    count = infile->read(&uint_buffer, sizeof(uint_buffer));
+    if (count < sizeof(uint_buffer))
         return -1;
     MagicSpringFlags = uint_buffer;
-    if (readValue(infile, uint_buffer) < sizeof(uint_buffer))
+    count = infile->read(&uint_buffer, sizeof(uint_buffer));
+    if (count < sizeof(uint_buffer))
         return -1;
     DeadGuyFlags = uint_buffer;
-    if (readValue(infile, uint_buffer) < sizeof(uint_buffer))
+    count = infile->read(&uint_buffer, sizeof(uint_buffer));
+    if (count < sizeof(uint_buffer))
         return -1;
     LeanToFlags = uint_buffer;
 
-    if (readValue(infile, uchar_buffer) < sizeof(uchar_buffer))
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
     placement_help_enabled = uchar_buffer != 0;
 
@@ -1327,107 +1342,106 @@ MAC_ADDRESS(0x0ccd7c, 0x4fc)  // anchor-global
 DC_LOC(1548, 117)
 int playerData::save(TAbstractFile* outfile)
 {
-    unsigned long uint_buffer;
-    int int_buffer;
-    int count;
     int x;
-    unsigned char uchar_buffer;
     char char_buffer;
+    unsigned char uchar_buffer;
+    int int_buffer;
+    unsigned long uint_buffer;
+    int count;
 
     char_buffer = color;
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
     char_buffer = numHeroes;
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
     char_buffer = static_cast<char>(currHero);
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
 
     for (x = 0; x < playerData::HERO_SLOT_COUNT; x++) {
         char_buffer = static_cast<char>(heroes[x]);
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
     }
 
     char_buffer = static_cast<char>(recruits[0]);
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
     char_buffer = static_cast<char>(recruits[1]);
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
 
     uchar_buffer = startingNumHeroes;
-    count = writeScalar(outfile, uchar_buffer);
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(unsigned char))
         return -1;
 
     int_buffer = personality;
-    count = writeScalar(outfile, int_buffer);
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int))
         return -1;
 
     char_buffer = extraPuzzlePieces;
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
 
-    count = outfile->write(&puzzle_guess, sizeof(puzzle_guess));
-    if (count < sizeof(puzzle_guess))
+    if (outfile->write(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
     char_buffer = iDeathCountDown;
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
     char_buffer = numTowns;
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
     char_buffer = currTown;
-    count = writeScalar(outfile, char_buffer);
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char))
         return -1;
 
     for (x = 0; x < 0x48; x++) {
         char_buffer = towns[x];
-        count = writeScalar(outfile, char_buffer);
+        count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
             return -1;
     }
 
     for (x = 0; x < NUM_RESOURCES; x++) {
         int_buffer = resources[x];
-        count = writeScalar(outfile, int_buffer);
+        count = outfile->write(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int))
             return -1;
     }
 
     uint_buffer = MysticalGardenFlags;
-    count = writeScalar(outfile, uint_buffer);
+    count = outfile->write(&uint_buffer, sizeof(uint_buffer));
     if (count < sizeof(unsigned long))
         return -1;
     uint_buffer = MagicSpringFlags;
-    count = writeScalar(outfile, uint_buffer);
+    count = outfile->write(&uint_buffer, sizeof(uint_buffer));
     if (count < sizeof(unsigned long))
         return -1;
     uint_buffer = DeadGuyFlags;
-    count = writeScalar(outfile, uint_buffer);
+    count = outfile->write(&uint_buffer, sizeof(uint_buffer));
     if (count < sizeof(unsigned long))
         return -1;
     uint_buffer = LeanToFlags;
-    count = writeScalar(outfile, uint_buffer);
+    count = outfile->write(&uint_buffer, sizeof(uint_buffer));
     if (count < sizeof(unsigned long))
         return -1;
 
     uchar_buffer = placement_help_enabled;
-    count = writeScalar(outfile, uchar_buffer);
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(unsigned char))
         return -1;
 
@@ -1472,12 +1486,13 @@ int game::SavePlayerData(TAbstractFile* outfile)
 MAC_ADDRESS(0x0cd368, 0xb4)
 int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
 {
+    int x;
     unsigned char uchar_buffer;
-    int count = readValue(infile, uchar_buffer);
+    int count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
     townPool.resize(uchar_buffer);
-    for (int x = 0; x < townPool.size(); ++x) {
+    for (x = 0; x < townPool.size(); ++x) {
         int err = townPool[x].load(infile, saveVersion);
         if (err < 0)
             return err;
@@ -1599,13 +1614,13 @@ int playerData::NextTown()
 {
     // Retail quirk: game::GetCurrTownId reads gpCurPlayer's selected
     // town, not this player's.
-    if (numTowns > 0) {
-        if (gpGame->GetCurrTownId() == -1)
-            return towns[0];
-        for (int i = 0; i < numTowns; i++) {
-            if (gpGame->GetCurrTownId() == towns[i])
-                return towns[(i + 1) % numTowns];
-        }
+    if (numTowns <= 0)
+        return -1;
+    if (gpGame->GetCurrTownId() == -1)
+        return towns[0];
+    for (int i = 0; i < numTowns; i++) {
+        if (gpGame->GetCurrTownId() == towns[i])
+            return towns[(i + 1) % numTowns];
     }
     return -1;
 }
@@ -2270,7 +2285,7 @@ int __fastcall game::loadString(TAbstractFile* infile, std::string& s)
     int count;
     short size;
 
-    count = readLittleEndianValue(infile, size);
+    count = infile->read(&size, sizeof(size));
     if (count < sizeof(size))
         return -1;
 
@@ -2304,7 +2319,7 @@ int __fastcall game::saveString(TAbstractFile* outfile, std::string& s)
     // Platform difference: Mac byte-swaps the length; Windows writes it
     // directly.
 #if defined(__POWERPC__)
-    count = writeLittleEndianValue(outfile, size);
+    count = outfile->write(&size, sizeof(size));
 #else
     count = outfile->write(&size, sizeof(size));
 #endif
@@ -2330,11 +2345,11 @@ MAC_ADDRESS(0x0cee2c, 0x194)
 DC_LOC(2564, 40)
 int game::SaveRumours(TAbstractFile* outfile)
 {
-    int rumour_list_size;
     int count;
-    TRumour* rit;
-    std::string current_rumour(cCurRumour);
     char bool_buffer;
+    std::string current_rumour(cCurRumour);
+    int rumour_list_size;
+    TRumour* rit;
 
     count = saveString(outfile, current_rumour);
     if (count < 0)
@@ -2345,7 +2360,7 @@ int game::SaveRumours(TAbstractFile* outfile)
         return -1;
 
     rumour_list_size = MapRumours.size();
-    count = writeScalar(outfile, rumour_list_size);
+    count = outfile->write(&rumour_list_size, sizeof(rumour_list_size));
     if (count < sizeof(rumour_list_size))
         return -1;
 
@@ -2354,7 +2369,7 @@ int game::SaveRumours(TAbstractFile* outfile)
         if (count < 0)
             return -1;
         bool_buffer = rit->Unavailable;
-        count = writeScalar(outfile, bool_buffer);
+        count = outfile->write(&bool_buffer, sizeof(bool_buffer));
         if (count < sizeof(bool_buffer))
             return -1;
     }
@@ -2378,14 +2393,14 @@ int game::LoadRumours(TAbstractFile* infile)
         return -1;
 
     int count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return -1;
 
     MapRumours.resize(count);
     for (TRumour* it = MapRumours.begin(); it != MapRumours.end(); ++it) {
         if (loadString(infile, it->RumourText) < 0)
             return -1;
-        if (readValue(infile, value) < sizeof(value))
+        if (infile->read(&value, sizeof(value)) < sizeof(value))
             return -1;
         it->Unavailable = value != 0;
     }
@@ -2416,13 +2431,15 @@ MAC_ADDRESS(0x0cf228, 0xc8)
 DC_LOC(2672, 19)
 int game::LoadBlackMarkets(TAbstractFile* infile)
 {
-    BlackMarkets.clear();
+    int count;
     char black_market_list_size;
-    int count = readValue(infile, black_market_list_size);
+
+    BlackMarkets.clear();
+    count = infile->read(&black_market_list_size, sizeof(black_market_list_size));
     if (count < sizeof(black_market_list_size))
         return -1;
     BlackMarkets.resize(black_market_list_size);
-    count = readValues(infile, &BlackMarkets[0], black_market_list_size);
+    count = infile->read(&BlackMarkets[0], black_market_list_size * sizeof(TBlackMarket));
     if (count < black_market_list_size * sizeof(TBlackMarket))
         return -1;
     return 0;
@@ -2440,6 +2457,9 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
 // returns change the retained creature-bank reader, so keep the two DC guards.
 // The generic university fill stays an aggregate; its elemental-school
 // initializer belongs only to the Conflux consumers (see type_university).
+// FLAGGED FOR CLEANUP (accepted for 100%): the /Od SoD 3.1 body (0x562230)
+// reads both straight through infile->read; that plain form inlines the
+// university reader into game::Load, measured 97.92%.
 template <class T>
 DC_ADDRESS(0x0c184c, 0x80)
 DC_ADDRESS(0x0c19e8, 0x80)
@@ -2488,7 +2508,7 @@ DC_LOC(2733, 15)
 bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector)
 {
     short count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     destVector.resize(count);
     for (long i = 0; i < count; ++i) {
@@ -2840,24 +2860,24 @@ int game::Load(TAbstractFile* infile)
     // plane.
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.version >= 41) {
+    if (saved.getVersion() >= 41) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.version >= 34) {
+    if (saved.getVersion() >= 34) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
-    } else if (saved.version >= 25) {
+    } else if (saved.getVersion() >= 25) {
         infile->read(reservedArtifactInfo, 0x81);
         infile->read(artifactAllocInfo, 0x81);
     }
 
-    if (saved.version >= 29)
+    if (saved.getVersion() >= 29)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
-        MEMSET(m_ssDisabled, 0, sizeof(m_ssDisabled), i);
+        std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
 
     if (LoadRumours(infile) < 0)
         return -1;
@@ -2866,17 +2886,17 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
-                      saved.version) < 0)
+                      saved.getVersion()) < 0)
         return -1;
     if (LoadSignPool(infile) < 0)
         return -1;
-    if (LoadMinePool(infile, saved.version) < 0)
+    if (LoadMinePool(infile, saved.getVersion()) < 0)
         return -1;
 
     if (!load_object_vector(infile, generatorPool))
         return -1;
 
-    if (LoadGarrisonPool(infile, saved.version) < 0)
+    if (LoadGarrisonPool(infile, saved.getVersion()) < 0)
         return -1;
     if (LoadBoatPool(infile) < 0)
         return -1;
@@ -2885,16 +2905,16 @@ int game::Load(TAbstractFile* infile)
     if (LoadObeliskPool(infile) < 0)
         return -1;
 
-    if (LoadPlayerData(infile, saved.version) < 0)
+    if (LoadPlayerData(infile, saved.getVersion()) < 0)
         return -1;
 
-    if (LoadTownPool(infile, saved.version) < 0)
+    if (LoadTownPool(infile, saved.getVersion()) < 0)
         return -1;
 
-    if (LoadHeroPool(infile, saved.version) < 0)
+    if (LoadHeroPool(infile, saved.getVersion()) < 0)
         return -1;
 
-    if (saved.version < 31) {
+    if (saved.getVersion() < 31) {
         // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
         unsigned char legacyTavernHeroes[8];
         if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
@@ -2904,7 +2924,7 @@ int game::Load(TAbstractFile* infile)
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.version >= 25) {
+    if (saved.getVersion() >= 25) {
         if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
             < sizeof(heroAllocInfo))
             return -1;
@@ -2918,14 +2938,9 @@ int game::Load(TAbstractFile* infile)
                   static_cast<signed char>(hero::HERO_AVAILABILITY_RESERVED));
     }
 
-    if (saved.version >= 31) {
-        for (i = 0; i < kNumHeroes; ++i) {
-            std::bitset<kNumPlayers> poolMap;
-            unsigned char poolBits[1];
-            readValue(infile, poolBits);
-            decodePackedBits(poolBits, poolMap);
-            m_heroPoolMap[i] = poolMap;
-        }
+    if (saved.getVersion() >= 31) {
+        for (i = 0; i < kNumHeroes; ++i)
+            m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
 
     // These scalar fields mirror game::Save, with each read checked before
@@ -2967,7 +2982,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.version < 40)
+    if (saved.getVersion() < 40)
         iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3022,7 +3037,7 @@ int game::Load(TAbstractFile* infile)
     if (count < MapExtraSize * sizeof(unsigned short))
         return -1;
 
-    int poolCount = saved.version >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount = saved.getVersion() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -3033,7 +3048,7 @@ int game::Load(TAbstractFile* infile)
     load_vector(infile, university_pool);
     load_object_vector(infile, creature_banks);
 
-    if (!load_recorded_events(infile, saved.version))
+    if (!load_recorded_events(infile, saved.getVersion()))
         return -1;
 
     gpAdvManager->bCurHeroMobile = false;
@@ -5887,7 +5902,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
     case eVCAccumulateCreature: {
         unsigned char creature = readValue<unsigned char>(infile);
         m_victoryCondition.CreatureType = TCreatureType(creature);
-        count = readLittleEndianValue(infile, int_buffer);
+        count = infile->read(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
         m_victoryCondition.NumCreatures = int_buffer;
@@ -5895,11 +5910,11 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
     }
 
     case eVCAccumulateResource: {
-        count = readValue(infile, char_buffer);
+        count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
         m_victoryCondition.ResourceType = char_buffer;
-        count = readLittleEndianValue(infile, int_buffer);
+        count = infile->read(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
         m_victoryCondition.NumResources = int_buffer;
@@ -5914,7 +5929,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         townValue = readValue<unsigned char>(infile);
         m_victoryCondition.TownZ = townValue;
         m_victoryCondition.HallLevel = readValue<char>(infile);
-        count = readValue(infile, char_buffer);
+        count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
         m_victoryCondition.CastleLevel = char_buffer;
@@ -10275,24 +10290,22 @@ MAC_ADDRESS(0x0e50c8, 0x10c)  // unique body/order + 0x34-byte TTimedEvent strid
 DC_LOC(11512, 25)
 void game::CheckForTimeEvent()
 {
+    int i;
     int iDay = get_current_turn();
 
-    for (int i = 0; i < worldMap.TimedEventList.size(); ++i) {
+    for (i = 0; i < worldMap.TimedEventList.size(); ++i) {
         TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
-        if (!(IsHuman(giCurPlayer)
-                  ? thisEvent->m_applyToHuman
-                  : thisEvent->ApplyToComputer)) {
-            continue;
-        }
-        if (!(giCurPlayerBit & thisEvent->PlayerFlags))
-            continue;
-
-        if (thisEvent->FirstTime == iDay) {
-            GiveTimeEventReward(thisEvent);
-        } else if (thisEvent->Interval && iDay > thisEvent->FirstTime
-                   && (iDay - thisEvent->FirstTime) % thisEvent->Interval
-                       == 0) {
-            GiveTimeEventReward(thisEvent);
+        if ((IsHuman(giCurPlayer)
+                 ? thisEvent->m_applyToHuman
+                 : thisEvent->ApplyToComputer)
+            && (thisEvent->PlayerFlags & giCurPlayerBit)) {
+            if (thisEvent->FirstTime == iDay) {
+                GiveTimeEventReward(thisEvent);
+            } else if (thisEvent->Interval && iDay > thisEvent->FirstTime
+                       && (iDay - thisEvent->FirstTime) % thisEvent->Interval
+                           == 0) {
+                GiveTimeEventReward(thisEvent);
+            }
         }
     }
 }
@@ -10303,23 +10316,21 @@ MAC_ADDRESS(0x0e51d4, 0x10c)
 DC_LOC(11540, 25)
 void game::CheckForTownEvent()
 {
+    int i;
     int iDay = get_current_turn();
 
-    for (int i = 0; i < worldMap.TownEventList.size(); ++i) {
+    for (i = 0; i < worldMap.TownEventList.size(); ++i) {
         const TTownEvent& thisEvent = worldMap.TownEventList[i];
-        if (!(IsHuman(giCurPlayer)
-                  ? thisEvent.m_applyToHuman
-                  : thisEvent.ApplyToComputer)) {
-            continue;
-        }
-        if (!(giCurPlayerBit & thisEvent.PlayerFlags))
-            continue;
-
-        if (thisEvent.FirstTime == iDay) {
-            GiveTownEventReward(thisEvent);
-        } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
-                   && (iDay - thisEvent.FirstTime) % thisEvent.Interval == 0) {
-            GiveTownEventReward(thisEvent);
+        if ((IsHuman(giCurPlayer)
+                 ? thisEvent.m_applyToHuman
+                 : thisEvent.ApplyToComputer)
+            && (thisEvent.PlayerFlags & giCurPlayerBit)) {
+            if (thisEvent.FirstTime == iDay) {
+                GiveTownEventReward(thisEvent);
+            } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
+                       && (iDay - thisEvent.FirstTime) % thisEvent.Interval == 0) {
+                GiveTownEventReward(thisEvent);
+            }
         }
     }
 }
@@ -10545,10 +10556,10 @@ DC_LOC(11796, 12)
 int game::GetLocalPlayerGamePos() const
 {
     if (iMPNetProtocol == MP_HOTSEAT) {
-        int pos = giCurPlayer;
-        if (pos >= 0 && pos < kNumPlayers && player[pos].IsHuman())
-            return pos;
-        return GetLastHuman();
+        if (giCurPlayer < 0 || giCurPlayer >= kNumPlayers
+            || !player[giCurPlayer].IsHuman())
+            return GetLastHuman();
+        return giCurPlayer;
     }
     return giThisGamePos;
 }

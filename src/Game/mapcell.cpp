@@ -49,7 +49,7 @@ DC_LOC(62, 20)
 int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
 {
     int count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return -1;
 
     TimedEventList.resize(count);
@@ -138,7 +138,7 @@ int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
     int err;
 
     int_buffer = TimedEventList.size();
-    count = writeLittleEndianValue(outfile, int_buffer);
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
 
@@ -180,7 +180,7 @@ DC_LOC(179, 20)
 int NewfullMap::loadTimedEventList(TAbstractFile* infile, int saveVersion)
 {
     int count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return -1;
 
     TimedEventList.resize(count);
@@ -255,7 +255,7 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
     int err;
 
     int_buffer = TownEventList.size();
-    count = writeScalar(outfile, int_buffer);
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
 
@@ -296,7 +296,7 @@ DC_LOC(307, 20)
 int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
 {
     int count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return -1;
 
     TownEventList.resize(count);
@@ -660,7 +660,7 @@ MAC_ADDRESS(0x11f67c, 0x11c)
 int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
 {
     short seerCount;
-    if (readValue(infile, seerCount) < sizeof(seerCount))
+    if (infile->read(&seerCount, sizeof(seerCount)) < sizeof(seerCount))
         return -1;
 
     SeerHutList.resize(seerCount);
@@ -879,26 +879,26 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
     for (int y = 0; y < size; ++y) {
         for (int x = 0; x < size; ++x) {
             char char_buffer;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->GroundSet = static_cast<TTerrainType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->GroundIndex = char_buffer;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RiverSet = static_cast<TRiverType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RiverIndex = char_buffer;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RoadSet = static_cast<TRoadType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RoadIndex = char_buffer;
 
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->GroundFlippedHorizontal = (char_buffer & 0x01) != 0;
             c->GroundFlippedVertical = (char_buffer & 0x02) != 0;
@@ -956,54 +956,54 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
     for (y = 0; y < size; ++y) {
         for (x = 0; x < size; ++x) {
             char_buffer = c->GroundSet;
-            count = writeScalar(outfile, char_buffer);
+            count = outfile->write(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
             char_buffer = c->GroundIndex;
-            count = writeScalar(outfile, char_buffer);
+            count = outfile->write(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
             char_buffer = c->RiverSet;
-            count = writeScalar(outfile, char_buffer);
+            count = outfile->write(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
             char_buffer = c->RiverIndex;
-            count = writeScalar(outfile, char_buffer);
+            count = outfile->write(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
             char_buffer = c->RoadSet;
-            count = writeScalar(outfile, char_buffer);
+            count = outfile->write(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
             char_buffer = c->RoadIndex;
-            count = writeScalar(outfile, char_buffer);
+            count = outfile->write(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
 
             ushort_buffer = c->cellFlags;
-            count = writeScalar(outfile, ushort_buffer);
+            count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
             if (count < sizeof(ushort_buffer))
                 return -1;
             ushort_buffer = c->type;
-            count = writeScalar(outfile, ushort_buffer);
+            count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
             if (count < sizeof(ushort_buffer))
                 return -1;
             short_buffer = c->objectIndex;
-            count = writeScalar(outfile, short_buffer);
+            count = outfile->write(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
             short_buffer = c->object_type_index;
-            count = writeScalar(outfile, short_buffer);
+            count = outfile->write(&short_buffer, sizeof(short_buffer));
             if (count < sizeof(short_buffer))
                 return -1;
 
             ulong_buffer = c->extraInfo;
-            count = writeScalar(outfile, ulong_buffer);
+            count = outfile->write(&ulong_buffer, sizeof(ulong_buffer));
             if (count < sizeof(ulong_buffer))
                 return -1;
 
             int_buffer = c->ObjectCellList.size();
-            count = writeScalar(outfile, int_buffer);
+            count = outfile->write(&int_buffer, sizeof(int_buffer));
             if (count < sizeof(int_buffer))
                 return -1;
 
@@ -1130,50 +1130,50 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
     for (int y = 0; y < size; ++y) {
         for (int x = 0; x < size; ++x) {
             signed char char_buffer;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->GroundSet = static_cast<TTerrainType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->GroundIndex = char_buffer;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RiverSet = static_cast<TRiverType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RiverIndex = char_buffer;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RoadSet = static_cast<TRoadType>(char_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-            if (readValue(infile, char_buffer) < sizeof(char_buffer))
+            if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
                 return -1;
             c->RoadIndex = char_buffer;
 
             unsigned short wordValue;
-            if (readValue(infile, wordValue) < sizeof(wordValue))
+            if (infile->read(&wordValue, sizeof(wordValue)) < sizeof(wordValue))
                 return -1;
             c->cellFlags = wordValue;
-            if (readValue(infile, wordValue) < sizeof(wordValue))
+            if (infile->read(&wordValue, sizeof(wordValue)) < sizeof(wordValue))
                 return -1;
             c->type = TAdventureObjectType(wordValue);
 
             unsigned short indexValue;
-            if (readValue(infile, indexValue)
+            if (infile->read(&indexValue, sizeof(indexValue))
                 < sizeof(indexValue))
                 return -1;
             c->objectIndex = indexValue;
-            if (readValue(infile, indexValue)
+            if (infile->read(&indexValue, sizeof(indexValue))
                 < sizeof(indexValue))
                 return -1;
             c->object_type_index = indexValue;
 
             unsigned long ulong_buffer;
-            if (readValue(infile, ulong_buffer) < sizeof(ulong_buffer))
+            if (infile->read(&ulong_buffer, sizeof(ulong_buffer)) < sizeof(ulong_buffer))
                 return -1;
             c->extraInfo = ulong_buffer;
 
             int count;
-            if (readValue(infile, count) < sizeof(count))
+            if (infile->read(&count, sizeof(count)) < sizeof(count))
                 return -1;
             c->ObjectCellList.resize(count);
 
@@ -1299,7 +1299,7 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
 {
     char char_buffer;
     int count;
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     gpGame->ultimateX = grailObject->x;
@@ -1322,7 +1322,7 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
 {
     char char_buffer;
     int count;
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     shrineObject->shrine_info.spell = char_buffer;
@@ -1437,7 +1437,7 @@ int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
     char char_buffer;
 
     count = game::loadString(infile, thisTreasure.Message);
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     thisTreasure.HasCustomGuardians = char_buffer != 0;
@@ -2304,7 +2304,7 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
 {
     char char_buffer;
     int count;
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     shipyardObject->shipyard_info.owner = char_buffer;
@@ -2630,7 +2630,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         int value;
-        if (readValue(infile, value) < sizeof(value))
+        if (infile->read(&value, sizeof(value)) < sizeof(value))
             return -1;
         thisMonster.ResQty[i] = value;
     }
@@ -3136,7 +3136,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     garrison tempGarrison;
 
     unsigned char owner;
-    if (readValue(infile, owner) < sizeof(owner))
+    if (infile->read(&owner, sizeof(owner)) < sizeof(owner))
         return -1;
     tempGarrison.playerOwner = owner;
 
@@ -3149,7 +3149,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
             readMapCreatureId(infile, mapVersion);
 
         short count;
-        if (readValue(infile, count) < sizeof(count))
+        if (infile->read(&count, sizeof(count)) < sizeof(count))
             return -1;
         tempGarrison.garrisonArmy.numTroops[x] = count;
     }
@@ -3449,7 +3449,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject* tempObject,
 
     int int_buffer;
     // Native Mac 0x125fb0..0x125fcc decodes the map type index with lwbrx.
-    count = readLittleEndianValue(infile, int_buffer);
+    count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
     tempObject->TypeID = static_cast<unsigned short>(int_buffer);
@@ -3632,20 +3632,20 @@ DC_LOC(3476, 35)
 int NewfullMap::loadObject(TAbstractFile* infile, CObject* tempObject)
 {
     unsigned char value;
-    if (readValue(infile, value) < sizeof(value))
+    if (infile->read(&value, sizeof(value)) < sizeof(value))
         return -1;
     tempObject->x = value;
 
-    if (readValue(infile, value) < sizeof(value))
+    if (infile->read(&value, sizeof(value)) < sizeof(value))
         return -1;
     tempObject->y = value;
 
-    if (readValue(infile, value) < sizeof(value))
+    if (infile->read(&value, sizeof(value)) < sizeof(value))
         return -1;
     tempObject->z = value;
 
     unsigned short ushort_buffer;
-    if (readValue(infile, ushort_buffer) < sizeof(ushort_buffer))
+    if (infile->read(&ushort_buffer, sizeof(ushort_buffer)) < sizeof(ushort_buffer))
         return -1;
     tempObject->TypeID = ushort_buffer;
     return 0;
@@ -3699,7 +3699,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     unsigned char packed[6];
     int x;
 
-    count = readLittleEndianValue(infile, int_buffer);
+    count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
     infile->read(imageName, int_buffer);
@@ -3765,7 +3765,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     if (count < sizeof(dummy))
         return -1;
 
-    count = readLittleEndianValue(infile, int_buffer);
+    count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
     tempObjectType.Type = static_cast<TAdventureObjectType>(int_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -3781,15 +3781,15 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     tempObjectType.Type = static_cast<TAdventureObjectType>(/* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         akAdvObjectTypeTraits[tempObjectType.Type].m_baseType);
 
-    count = readLittleEndianValue(infile, int_buffer);
+    count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
     tempObjectType.Extra = int_buffer;
 
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    count = readValue(infile, char_buffer);
+    count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     tempObjectType.IsUnderlay = char_buffer != 0;
@@ -3898,10 +3898,10 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     game::loadString(infile, tempObjectType->ImageName);
 
     char char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
         return -1;
     tempObjectType->Width = char_buffer;
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
         return -1;
     tempObjectType->Height = char_buffer;
 
@@ -3937,16 +3937,16 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     }
 
     unsigned short ushort_buffer;
-    if (readValue(infile, ushort_buffer) < sizeof(ushort_buffer))
+    if (infile->read(&ushort_buffer, sizeof(ushort_buffer)) < sizeof(ushort_buffer))
         return -1;
     tempObjectType->Type = TAdventureObjectType(ushort_buffer);
 
     int int_buffer;
-    if (readValue(infile, int_buffer) < sizeof(int_buffer))
+    if (infile->read(&int_buffer, sizeof(int_buffer)) < sizeof(int_buffer))
         return -1;
     tempObjectType->Extra = int_buffer;
 
-    if (readValue(infile, char_buffer) < sizeof(char_buffer))
+    if (infile->read(&char_buffer, sizeof(char_buffer)) < sizeof(char_buffer))
         return -1;
     tempObjectType->IsUnderlay = char_buffer != 0;
     return 1;
@@ -4165,7 +4165,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     int int_buffer;
     int count;
     int x;
-    count = readValue(infile, int_buffer);
+    count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
 
@@ -4200,7 +4200,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 
     IncProgressBar(true);
 
-    count = readValue(infile, int_buffer);
+    count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
 
