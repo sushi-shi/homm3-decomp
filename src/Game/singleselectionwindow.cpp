@@ -1299,8 +1299,8 @@ struct TSortMapsByName {
         }
 
         if (m_direction)
-            return strcmpi(sb, sa) < 0;
-        return strcmpi(sa, sb) < 0;
+            return stricmp(sb, sa) < 0;
+        return stricmp(sa, sb) < 0;
     }
 };
 
@@ -3909,9 +3909,7 @@ MAC_ADDRESS(0x17980c, 0x29c)
 DC_LOC(3166, 51)
 void TSingleSelectionWindow::TurnOffAdvancedOptions()
 {
-    if (loadMode && !IsMultiPlayer())
-        return;
-    if (saveGameMode)
+    if ((loadMode && !IsMultiPlayer()) || saveGameMode)
         return;
     if (!IsMultiPlayer())
         SetFocus(-1);
@@ -4290,9 +4288,10 @@ void TSingleSelectionWindow::setMapHeaders(
     sortWhich = 1;
     SortMaps(2, false, false);
 
-    if (SelectionHeaders.size()) {
+    if (SelectionHeaders.size() > 0) {
         fileSlider->SetResolution(
             SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+        b = false;
         if (saveGameMode || loadMode)
             b = HighlightFile(
                 g_newGameFileName);
@@ -4686,7 +4685,7 @@ const char* TSingleSelectionWindow::GetFileName(int which)
     }
     if (loadMode != 0 || saveGameMode != 0) {
         const char* mapName;
-        if (SelectionHeaders.size() != 0
+        if (SelectionHeaders.size() > 0
                 && SelectionHeaders.size() > static_cast<unsigned int>(which))
             mapName = SelectionHeaders[which].m_title;
         else
@@ -7082,10 +7081,9 @@ MAC_ADDRESS(0x1812dc, 0x168)
 DC_LOC(6778, 56)
 bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 {
+    ShowProgressBar();
     CGameTransmitInitMsg* pMsg =
         static_cast<CGameTransmitInitMsg*>(pNetMsg);
-
-    ShowProgressBar();
     giCurPlayer = pMsg->m_from;
     gpCurPlayer = &gpGame->player[giCurPlayer];
     UpdatePlayerPositions(false);
@@ -7525,16 +7523,16 @@ MAC_ADDRESS(0x18291c, 0x104)
 DC_LOC(7226, 17)
 void TSingleSelectionWindow::DisplayChat()
 {
-    if (gbRemoteOn) {
-        chatMan.UpdateWidget(chatWidget, false, 8);
-        chatSlider->SetResolution(chatMan.GetCount());
-        chatSlider->SetState(chatMan.GetPosition());
-        if (chatShowing) {
-            chatWidget->Draw();
-            chatSlider->Draw();
-            DrawWindow(true, chatWidget->id, chatWidget->id);
-            DrawWindow(true, chatSlider->id, chatSlider->id);
-        }
+    if (!gbRemoteOn)
+        return;
+    chatMan.UpdateWidget(chatWidget, false, 8);
+    chatSlider->SetResolution(chatMan.GetCount());
+    chatSlider->SetState(chatMan.GetPosition());
+    if (chatShowing) {
+        chatWidget->Draw();
+        chatSlider->Draw();
+        DrawWindow(true, chatWidget->id, chatWidget->id);
+        DrawWindow(true, chatSlider->id, chatSlider->id);
     }
 }
 
@@ -8726,8 +8724,8 @@ MAC_ADDRESS(0x185d14, 0x98)
 DC_LOC(8662, 11)
 bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
 {
-    CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
     RemoteCleanup();
+    CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
     sprintf(gText, pMsg->m_errText, gameVersion, pMsg->m_version);
     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
