@@ -2296,34 +2296,42 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
     }
 }
 
+// Dead in retail (never read; SoD 3.1 /Od 0x42e390, confirmed in Complete):
+// the local player's bit, of which only the position call survives.
+//
+// Evidence: the SoD frame holds tempText, playerBit, knows_shrine_type and
+// spell in Dreamcast's order, and the trigger test guards the rest (0x42e3c6
+// jumps to the end).
 VA(0x0040d8d0, 0x229)
 DC_ADDRESS(0x00b788, 0x1a8)
 MAC_ADDRESS(0x00b5c8, 0x1c0)
+OD_ADDRESS(0x42e370, 0x187)
 DC_LOC(2835, 36)
 static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
 {
-    gpGame->GetLocalPlayerGamePos();
-    strcpy(buffer, gQuickViewText[cell->type]);
-    if (!cell->is_trigger)
-        return;
+    char tempText[500];
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
+    bool knows_shrine_type;
+    SpellID spell;
 
-    bool knows_shrine_type =
-        gpGame->GetInfoFlag(type, giCurPlayer);
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        SpellID spell = cell->GetShrineSpell();
-        strcat(buffer, separator_1);
-        char tempText[500];
-        sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
-                akSpellTraits[spell].m_name);
-        strcat(buffer, tempText);
-        if (current_hero && current_hero->SpellIsAvailable(spell)) {
-            strcat(buffer, separator_2);
-            strcat(buffer,
-                   (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
+    strcpy(buffer, gQuickViewText[cell->type]);
+    if (cell->is_trigger) {
+        knows_shrine_type = gpGame->GetInfoFlag(type, giCurPlayer);
+        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            spell = cell->GetShrineSpell();
+            strcat(buffer, separator_1);
+            sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
+                    akSpellTraits[spell].m_name);
+            strcat(buffer, tempText);
+            if (current_hero && current_hero->SpellIsAvailable(spell)) {
+                strcat(buffer, separator_2);
+                strcat(buffer,
+                       (*GameText)[GENERAL_TEXT_KNOWN_SHRINE_SPELL]);
+            }
+        } else if (knows_shrine_type) {
+            strcat(buffer, separator_1);
+            strcat(buffer, gExtraInfoText[type]);
         }
-    } else if (knows_shrine_type) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[type]);
     }
 }
 
@@ -2450,33 +2458,31 @@ static void set_windmill_help_text(
 VA(0x0040dcc0, 0x1E4)
 DC_ADDRESS(0x00bd84, 0x128)
 MAC_ADDRESS(0x00bd70, 0x1a4)
+OD_ADDRESS(0x42eb80, 0x148)
 DC_LOC(3002, 29)
 static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell* cell, const char* separator_1, const char* separator_2)
 {
+    char tempText[50];
+    TSecondarySkill skill;
+
     strcpy(buffer, gQuickViewText[WITCH_HUT]);
-    if (!cell->is_trigger)
-        return;
-
-    if ((cell->extraInfo & WitchHutNoSkillMask) == WitchHutNoSkillMask)
-        return;
-
-    if (cell->PlayerKnowsCell(giCurPlayer)) {
-        int skill = cell->get_witch_skill();
-        strcat(buffer, separator_1);
-        char tempText[50];
-        sprintf(tempText,
-                (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
-                akSSkillTraits[skill].m_name);
-        strcat(buffer, tempText);
-        if (current_hero
-            && current_hero->get_secondary_skill(TSecondarySkill(skill))) {
-            strcat(buffer, separator_2);
-            strcat(buffer, (*GameText)[
-                GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
+    if (cell->is_trigger && cell->get_witch_skill() != eSecSkillNone) {
+        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            skill = cell->get_witch_skill();
+            strcat(buffer, separator_1);
+            sprintf(tempText,
+                    (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
+                    akSSkillTraits[skill].m_name);
+            strcat(buffer, tempText);
+            if (current_hero && current_hero->SSLevel[skill]) {
+                strcat(buffer, separator_2);
+                strcat(buffer, (*GameText)[
+                    GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
+            }
+        } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
+            strcat(buffer, separator_1);
+            strcat(buffer, gExtraInfoText[WitchHutInfo]);
         }
-    } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
-        strcat(buffer, separator_1);
-        strcat(buffer, gExtraInfoText[WitchHutInfo]);
     }
 }
 
@@ -2497,6 +2503,7 @@ type_cell_adjuster::type_cell_adjuster()
 VA(0x0040af60, 0x4A)
 DC_ADDRESS(0x00bec8, 0x54)
 MAC_ADDRESS(0x00bf28, 0x54)
+OD_ADDRESS(0x42a700, 0x1b)
 DC_LOC(3064, 3)
 type_cell_adjuster::~type_cell_adjuster()
 {
@@ -2648,19 +2655,20 @@ void advManager::DrawRolloverText(char* text)
 VA(0x0040b150, 0x229C)
 DC_ADDRESS(0x00c13c, 0x2c40)
 MAC_ADDRESS(0x00c1e8, 0x1eb4)  // anchor-global
+OD_ADDRESS(0x42aa90, 0x296e)
 DC_LOC(3146, 1237)
 void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
 {
     if (advWindow->chatEdit->focus)
         return;
 
-    int visited;
-    playerData* player;
-    int iThisPlayer;
-    hero* currHero = NULL;
     char tempText[500];
-    int playerbit;
+    hero* currHero = NULL;
     int infolevel;
+    int visited;
+    int iThisPlayer;
+    playerData* player;
+    int playerbit;
 
     iThisPlayer = gpGame->GetLocalPlayerGamePos();
     player = gpGame->GetLocalPlayer();
@@ -3009,8 +3017,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->flags & hero::HERO_FLAG_IDOL_MORALE)
-                    + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
+                visited = (currHero->flags & hero::HERO_FLAG_IDOL_LUCK)
+                    + (currHero->flags & hero::HERO_FLAG_IDOL_MORALE);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -3201,13 +3209,13 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         if (testCell->is_trigger) {
             // DC 3918 calls GetArmyName(type, 2); retail expands the same
             // bounds check and plural-name selection. Preserve that helper.
-            const char* creatureName = GetArmyName(testCell->objectIndex, 2);
             // Mac d588..d594 reads the low twelve-bit monster quantity;
             // DC 3918 and retail retain its dword mask. Use the named view.
+            // SoD 0x42c3bf passes the name straight to sprintf (no local).
             sprintf(gText, DATA_COMPGEN(
                 0x00660344, rolloverMonsterFormat, "%s %s"),
                 armyGroup::GetArmySizeName(testCell->monster_info.qty, 1),
-                creatureName);
+                GetArmyName(testCell->objectIndex, 2));
         }
         break;
     }
@@ -3380,8 +3388,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                 strcat(gText, tempText);
             }
             if (currHero) {
-                visited = (currHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
-                    + (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE);
+                visited = (currHero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
+                    + (currHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY);
                 if (visited) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -6068,25 +6076,23 @@ void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
 VA(0x004137c0, 0x25A0)
 DC_ADDRESS(0x015fdc, 0x2c50)
 MAC_ADDRESS(0x0145e8, 0x1fe0)  // linkorder
+OD_ADDRESS(0x437380, 0x2ca1)
 DC_LOC(7543, 1271)
 void advManager::QuickInfo(int cellX, int cellY, int z)
 {
     // DC records tempText[500]. Retail bases it at [ebp-0x238] with
     // separate dwords beginning at [ebp-0x44], exactly 500 bytes later.
-    // The shared display locals retain the DC declaration order and types.
-    unsigned long testFlag;
-    int width;
-    int visited;
-    NewmapCell* testCell;
-    playerData* player;
-    long x;
-    hero* currHero;
-    long y;
-    int iPlayer;
+    // The SoD frame gives the declaration order (tempText at -0x204 down to
+    // testFlag at -0x224, the popup's size and position after debugText).
     char tempText[500];
-    int playerBit;
-    int height;
+    hero* currHero;
     int infolevel;
+    int visited;
+    playerData* player;
+    int iPlayer;
+    int playerBit;
+    NewmapCell* testCell;
+    unsigned long testFlag;
 
     // DC7545, 7561 and 7563 record these initial stores; release drops
     // them because every path assigns the locals again.
@@ -6510,9 +6516,9 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = (currHero->flags
-                                   & hero::HERO_FLAG_IDOL_MORALE)
-                            + (currHero->flags & hero::HERO_FLAG_IDOL_LUCK);
+                        visited = (currHero->flags & hero::HERO_FLAG_IDOL_LUCK)
+                            + (currHero->flags
+                               & hero::HERO_FLAG_IDOL_MORALE);
                         if (visited) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
@@ -7067,10 +7073,12 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         strcat(gText, debugText);
     }
 
+    int width;
+    int height;
     get_quickview_size(gText, &width, &height);
 
-    x = cellX * 32;
-    y = cellY * 32;
+    long x = cellX * 32;
+    long y = cellY * 32;
     if (x < ADVENTURE_VIEW_LEFT)
         x = ADVENTURE_VIEW_LEFT;
     if (y < ADVENTURE_VIEW_TOP)
