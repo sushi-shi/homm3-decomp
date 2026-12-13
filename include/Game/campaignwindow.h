@@ -122,6 +122,8 @@ public:
     void HideText();
 
 private:
+    static int CampaignWindowHandler(message& msg);
+
     // Dreamcast declares convertID2HelpID last in the class record and never
     // calls it; no native image has a body.
     int convertID2HelpID(int id) const;

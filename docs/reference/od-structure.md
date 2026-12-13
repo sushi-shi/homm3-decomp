@@ -468,12 +468,67 @@ temporary copies from the optimized reconstruction. At 0x5f9bf0 and
 0x5ff480 the outline walks both try four turns, adding six modulo eight
 before the test and reversing after the step.
 
-The 146 saved game objects now predict 10,492 jumps against 10,468,
+At this point the 146 saved game objects predicted 10,492 jumps against 10,468,
 down from 10,500. The first body is 240 bytes late. Of 12,691 paired
 bodies, 11,866 have the same span and 11,709 the same successor.
 Only ten absolute addresses agree. The end is 6,640 bytes early.
 The first span discrepancy is still `TCheatCode::encode` at 0x41d580.
 See the [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source).
+
+### Campaign callbacks
+
+The SoD jump table separates a file-local callback from a static class
+member even when both compile to the same instructions. The latter has
+external linkage. Dreamcast has file-local handlers for both main windows.
+In Windows each has an incremental jump. Treating them as private static
+members also explains the positions of [five local statics in both
+games](link-layout.md#campaign-handler-statics-in-the-incremental-link).
+
+To check the proposed spellings, exclude all thirteen destinations below
+from the anchor sequence together. The neighboring anchors give the same
+bucket intervals at both table sizes (7,123 and 7,124). Hash the proposed
+decorated names using SoD's calling conventions. The last row is a
+nonstatic member. The custom selector callbacks are protected and the
+other members private in this reconstruction.
+
+| SoD address | Proposed member | Allowed | Computed |
+| --- | --- | ---: | ---: |
+| 0x4ad4e0 | `TCampaignWindow::CampaignWindowHandler` | 3969 | 3969 |
+| 0x4a15e0 | `t_campaign_type_window::select_shadow` | 3528–3530 | 3528 |
+| 0x4a1690 | `t_campaign_type_window::select_armageddon` | 3911–3912 | 3912 |
+| 0x4a1740 | `t_campaign_type_window::select_custom` | 187–189 | 188 |
+| 0x4a17f0 | `t_campaign_type_window::select_exit` | 3304–3305 | 3304 |
+| 0x4a18a0 | `t_campaign_type_window::select_restoration` | 3424–3427 | 3425 |
+| 0x4eb080 | `t_custom_campaign_window::start_campaign` | 3526–3527 | 3526 |
+| 0x4eb110 | `t_custom_campaign_window::close_window` | 4762–4767 | 4765 |
+| 0x4eb180 | `t_custom_campaign_window::slider_change` | 3551–3552 | 3551 |
+| 0x4a6a80 | `TCampaignBrief::message_handler` | 3451–3452 | 3451 |
+| 0x4a25f0 | `TCampaignBrief::decrease_difficulty` | 2170 | 2170 |
+| 0x4a2690 | `TCampaignBrief::increase_difficulty` | 6675–6679 | 6678 |
+| 0x4a3e30 | `TCampaignBrief::update_difficulty` | 6725–6728 | 6727 |
+
+These are inferred names and access levels. Collisions remain possible.
+For example, protected `UpdateDifficultyButton` also fits the last interval.
+The private spelling agrees with the two arrows that call it. Mac RTTI
+independently supplies the campaign type window's class name.
+
+Nine paired jump discrepancies disappear. A tenth new jump belongs to
+`start_campaign`, now paired at all 109 bytes after giving the window
+pointer its own local. The other new exact SoD bodies are the generator
+constructor (the Mac build also writes the owner twice), the saved header
+loader (get the stream after the catch), and `game::LoadGame` (keep
+Dreamcast's unused result and return success after stream destruction).
+Removing two redundant template declarations in `game.cpp` keeps
+`TransmitSaveGame` exact in Complete. Both definitions precede every use.
+
+In the saved objects, 12,682 of 12,692 paired bodies now have the right
+jump count. Five have an extra jump and five lack one. The total of
+10,502 against 10,468 comes from the unpaired bodies, with 184 object
+jumps and 150 native jumps. The previous surplus of 24 hid nine missing
+jumps on paired bodies. The first body is now 352 bytes late, 11,869
+spans and 11,711 successors agree, and the end is 6,480 bytes early.
+Only three accumulated addresses agree. This prediction covers game
+contributions and leaves executable identity open.
 
 ## Reading names from the incremental jump table
 

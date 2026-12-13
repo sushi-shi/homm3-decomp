@@ -1000,8 +1000,8 @@ Open `.bss` rows (bucket windows of the missing names; all cells unread):
 | --- | --- | --- |
 | advmgr | one cell in 468..527 | Dreamcast's `long XInc` hashes to 471, but Dreamcast keeps XInc/YInc in `.data` and YInc (540) has no cell |
 | ai_player | its `static type_AI_initializer` object named in 263..466 (the tree's `g_aiInitializer` walks to 850..944) | no native name |
-| campaignbrief | cells in 263..466 and 722..793; `flashTime` keyed 31..205; `flashLeft` and the view flag explicit zeros | Dreamcast's handler statics `x`, `q` (int); `flashLeft` is in Dreamcast's `.data`; SoD 3.1 has one cell and `flashTime` between Sub and Water; scope counts unsettled |
-| campaignwindow | cells in 263..466 and 529..793 | Dreamcast's `x`, `q`; both hash into 263..466 at `?1?`, so one is declared lower |
+| campaignbrief | `flashTime` 197, `x` 435, `q` 731, `flashLeft` and the view flag explicit zeros | Function scope in `TCampaignBrief::message_handler` also fits SoD 3.1 |
+| campaignwindow | `x` 349, `q` 544 | Function scope in `TCampaignWindow::CampaignWindowHandler` also fits SoD 3.1 |
 | cmbtmgr | one cell in 953..990 | none |
 | forcefeedback | resolved with `initializer` (972) after the namespace (337) | provisional local name from the RTTI-proven `t_initializer` |
 | game | cells in 263..466 and 529..771; 16 zero bytes defined ahead of `gbGameOver` | Dreamcast's explicit zeros `char bMapInitialized`, `Buffer* saveBuffer`, `saveBuffer2` (12 bytes, defined after `gbGameOver` there); adding them leaves `TransmitSaveGame` at 99.98 (exact at handle shifts -1..-3, -7..-11, -19..-22, +13..+22 before the unit) |
@@ -1278,7 +1278,7 @@ rmg_road keep their bytes).
 | object | cell(s) | window | name | evidence |
 | --- | --- | --- | --- | --- |
 | newgame | five unread dwords behind Rock, Snow, Swamp, Water, Grass | 207..242, 263..466, 529..793, 833..951, 953..990 | `g_newGameUnreadStatus` (238), `..Type` (437), `..Index` (694), `..Mode` (866), `..Timer` (964) | no native name; /Od SoD 3.1 has the gaps |
-| campaignwindow | Dreamcast's `x`, `q` | 263..466, 529..793 | native; declared in the hover-change block (scope `?BK@`: x 324, q 558) | Dreamcast declares both at the handler's top (`?1?`), where q (410) walks ahead of Rough; the top plus q in that block, or q inside `WIDGET_DESELECT` (564), fit as well |
+| campaignwindow | Dreamcast's `x`, `q` | 263..466, 529..793 | reconstructed at function scope, keys 349 and 544 | The [Windows member name](#campaign-handler-statics-in-the-incremental-link) also accounts for the two SoD gaps |
 | mainmenu | the open-menu pointer | 529..793 | `g_activeMainMenu` (537) | Dreamcast's `mainMenu` (295) is kb.obj's |
 | cmbtmgr | unread dword Grass..Sand; one behind the walk | 953..990; explicit zero | `g_combatUnreadTime` (975); `g_combatUnreadZero = 0` | Dreamcast has the first, unnamed |
 | advmgr | unread dwords Rough..Swamp, Subterranean..USMsg | 468..527, 795..826 | `g_advManagerUnreadFlag` (478), `g_advManagerUnreadOffset` (808) | Dreamcast's `long XInc` (471) would reach the first but is 127 in its `.data` |
@@ -1341,38 +1341,9 @@ name a bucket can choose:
   0x821878, referenced at 0x4a1f63 and 0x4a6aba). This places the flag
   in VC6's explicit-zero group. Initializing it to `false` also puts
   the two following tree statics at 0x694df0 and 0x694df4.
-  Complete needs `flashTime` in 31..205 and `x`/`q` one in
-  263..466 and one in 722..793. Function scope (`?1?`) gives 633, 856, 930
-  (Dreamcast's own `.bss` puts all three at `?1?` under its `YA` name).
-  In SoD 3.1 the timer at 0x821860 lies between the subterranean and
-  water masks. `?3?` gives keys 167 in Complete and 802 in SoD, but
-  the handler uses the timer in its first branch and again afterward.
-  The scope and the two unread cells are still open.
-
-  Dreamcast records both `int` statics before the first `S_BLOCK32`
-  in both handlers. In `CampaignWindowHandler` the Windows hover block
-  gives `?BK@` (26), keys 324 and 558 for `x` and `q`. In
-  `CampaignBriefHandler` no shared scope in the current body works.
-  Walking VC6's [scope numbers](../vc6/data-layout.md#function-local-static-names)
-  with `YIHAAUmessage`, the first pair in the two intervals is
-  `?KN@` (173), keys 335 and 756. Even after the last `if`, VC6
-  gives only `?EJ@` (73), keys 371 and 595. The latter observation
-  comes from a scratch compile referencing the two cells there so
-  their names survive in COFF. With SoD's `YAHAAUmessage`, `?BN@`
-  (29) gives 7 and 461, but the same scope in Complete gives 191
-  and 302. A joint move to a later block cannot explain both builds.
-
-  A VC6 `/Od /ZI` compile with SoD's calling convention keeps the
-  otherwise unread names in COFF. At function scope their keys are
-  880 for `x` and 548 for `q`. In SoD one gap precedes Lava at
-  0x82183c and another at 0x82184c separates Snow and Rough. Even
-  allowing different scopes for the two variables, neither name at
-  any scope through 73 reaches the gap before Lava in SoD while
-  reaching either gap in Complete. This rules out a scope-only
-  explanation under the assumption that each declaration kept its
-  own scope number between the two releases. See the [incremental
-  link measurement](#campaign-handler-statics-in-the-incremental-link)
-  for the two object boundaries.
+  The [campaign handlers](#campaign-handler-statics-in-the-incremental-link)
+  keep Dreamcast's function scope. The Windows member names put all
+  five uninitialized cells in their respective gaps in both builds.
 - **herodefs and cspriteframe**. The [hero tables](../vc6/anonymous-namespace-names.md#herodefscpp)
   and [sprite masks and guards](../vc6/runtime-link.md) now follow
   their retail order. The shared VC6 header choice, the backing name
@@ -1989,11 +1960,33 @@ caption the code subtracts 108, subtracts the first campaign, then adds
 all 194 instructions under `homm3 odbuild score`. The briefing handler
 similarly matches 571 of 571. The comparison masks address fields.
 
-**Provisional.** The window's hover block still gives `?BK@` for both
-statics. This puts them at the observed offsets in Complete. With
-SoD's cdecl name the keys become 406 for `x` and 45 for `q`. Neither
-fits either unused dword. Restoring the dispatch therefore leaves the
-declaration sites open even with both function bodies exact.
+**Reconstructed.** Dreamcast records both `int` statics before the first
+`S_BLOCK32` in each file-local handler. With the file-local Windows
+names, moving both window declarations into the hover block gives
+keys 324 and 558 in Complete, but 406 and 45 in SoD. Neither SoD key
+fits. For the briefing, no common scope through 73 accounts for the
+gap before Lava in SoD and either gap in Complete.
+
+The [SoD jump table](od-structure.md#campaign-callbacks) independently
+places `TCampaignWindow::CampaignWindowHandler` and
+`TCampaignBrief::message_handler` in the intervals for private static
+members. The enclosing name enters VC6's key for each local static.
+With both declarations back at function scope (`?1?`), the Complete
+fastcall names and the SoD cdecl names give the following predictions.
+The SoD debug objects retain the names of the unused cells.
+
+| Handler | Local | Complete key | Complete address | SoD key | SoD address |
+| --- | --- | ---: | --- | ---: | --- |
+| Window | `x` | 349 | 0x694e3c | 707 | 0x8218e4 |
+| Window | `q` | 544 | 0x694e48 | 28 | 0x8218c4 |
+| Briefing | `flashTime` | 197 | 0x694db0 | 799 | 0x821860 |
+| Briefing | `x` | 435 | 0x694dc0 | 425 | 0x82184c |
+| Briefing | `q` | 731 | 0x694dd0 | 11 | 0x821838 |
+
+The timer is read at known addresses. For the unused variables the
+observations are holes between known neighbors. The inferred names
+predict which cell occupies each hole. No linker intervention is needed
+to explain these five offsets.
 
 The [RTM compiler overlay](../vc6/rtm-generation.md) with both
 `C1XX.DLL` and `C2.DLL` at 12.00.8168 gives the same local names
@@ -2283,9 +2276,9 @@ campaignbrief bss4 @0x2c after ?playerSlot@@
 
 `text` permutes COMDAT section headers on a copy, renumbering COFF
 symbols and associative section references. `bss4` assumes the ordinary
-`.bss` consists of four-byte cells. Here the 68-byte contribution has
-15 visible symbols. The two holes are named by their original offsets.
-The arrangement leaves their identities open. No instruction, relocation
+`.bss` consists of four-byte cells. This historical probe used the old
+file-local name and 15 visible symbols. The last three lines are obsolete
+with the [reconstructed members](#campaign-handler-statics-in-the-incremental-link). No instruction, relocation
 record or initialized data changes. LINK assigns every address.
 
 ```sh

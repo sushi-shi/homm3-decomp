@@ -271,6 +271,13 @@ def report(od, pairs, units, out: Path, *, gaps=False) -> None:
           f" {len(functions) - len(seen):,} unpaired object and {len(following) - len(seen):,} unpaired native")
     print(f"  Among paired bodies {correct_ilt:,} jump counts, {correct_span:,} spans,"
           f" {correct_next:,} successors and {correct_va:,} accumulated addresses agree")
+    jump_deltas = [r["jumps"] - r["native_jumps"] for r in rows if r["delta"] != "-"]
+    extra = sum(d for d in jump_deltas if d > 0)
+    missing = sum(-d for d in jump_deltas if d < 0)
+    unpaired_jumps = sum(r["jumps"] for r in rows if r["native"] == "-")
+    unpaired_native = sum(r["native_jumps"] for r in rows if r["predicted"] == "-")
+    print(f"  Paired jumps {extra:,} extra, {missing:,} missing."
+          f" Unpaired jumps {unpaired_jumps:,} object, {unpaired_native:,} native")
     # Moving a contribution only changes the intermediate addresses. Its
     # aligned size is independent of its position in this section.
     paired_delta = sum(r["span"] - r["native_span"] for r in rows if r["delta"] != "-")
