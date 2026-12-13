@@ -2051,8 +2051,8 @@ int TSeerHut::getValue(hero* currentHero)
 // three randomized empty-hut lines to a human player.
 //
 // The null-quest and expired-deadline branches both record the visit, then
-// show DoEmptyDialog to a human; an expired quest must not return before
-// that path. The empty arm comes first (DC seerhut.cpp:151-154).
+// show the empty-hut line to a human; an expired quest must not return
+// before that path. The empty arm comes first (DC seerhut.cpp:151-154).
 //
 // Complete revised the human completion arm: declining returns, while an
 // accepted dialog and a sufficiently valuable AI visit converge on the same
@@ -2064,8 +2064,16 @@ int TSeerHut::getValue(hero* currentHero)
 // SoD 0x663c80 calls the reward getters at 0x6646c0 and 0x664810.
 // Mac 0x169e00 and 0x169e0c pass hut+5 to both. Neither build has
 // a separate completion helper between this event and reward valuation.
-// SoD 3.1 (replaced in Complete): /Od 0x663c80 writes the empty-hut dialog
-// in place. The matching expansion here uses Dreamcast's DoEmptyDialog.
+//
+// Dreamcast's private DoEmptyDialog (seerhut.cpp:179, dc 0x12d158) held the
+// empty-hut line with a fixed sprintf buffer. The string version is written
+// in place.
+//
+// Evidence: SoD 3.1 /Od 0x663cc5..0x663d6d constructs the string, draws the
+// index and calls format_string and NormalDialog inside this body, and no
+// separate body exists; Mac 0x169bfc calls rand, format_string and
+// NormalDialog directly (+0x64, +0xc0, +0x120) where CodeWarrior would keep
+// a call to an ordinary member.
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
@@ -2074,8 +2082,16 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
         playerInfo |= 1 << giCurPlayer;
-        if (human_player)
-            DoEmptyDialog();
+        if (!human_player)
+            return;
+
+        std::string text;
+        int textIndex = rand() % 3;
+        text = format_string(
+            g_seerHutQuestText[textIndex].m_emptyText.c_str(),
+            GetName());
+        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                     -1, 0, -1, 0, -1, 0);
     } else {
         if (human_player) {
             if (!PlayerHasInfo(giCurPlayer))
@@ -2106,22 +2122,6 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
             return;
         }
     }
-}
-
-// Dreamcast preserves this private helper and places it after DoSeerEvent
-// in the TU; Complete replaces its fixed-buffer sprintf with a
-// string-returning formatter. Inlined in the caller.
-DC_ADDRESS(0x12d158, 0x4e)
-DC_LOC(179, 4)
-void TSeerHut::DoEmptyDialog()
-{
-    std::string text;
-    int textIndex = rand() % 3;
-    text = format_string(
-        g_seerHutQuestText[textIndex].m_emptyText.c_str(),
-        GetName());
-    NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                 -1, 0, -1, 0, -1, 0);
 }
 
 // Uses the real `AI_get_value_of_artifact(const type_artifact&, long)`.
