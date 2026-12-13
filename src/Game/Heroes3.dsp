@@ -334,6 +334,10 @@ SOURCE=.\hiscore.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\ResourceManager\hzkfont.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\iconwdgt.cpp
 # End Source File
 # Begin Source File
@@ -1081,6 +1085,10 @@ SOURCE=..\..\include\Game\hotseat.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\hsv.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\hzkfont.h
 # End Source File
 # Begin Source File
 

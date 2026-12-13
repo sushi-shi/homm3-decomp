@@ -272,6 +272,12 @@ source = "src/Game/border.cpp"
 flags = "game_o2_mt_gr_windows"
 
 [[unit]]
+unit = "hzkfont"
+source = "src/ResourceManager/hzkfont.cpp"
+flags = "game_o2_mt_gr_windows"
+compare = false
+
+[[unit]]
 unit = "iconwdgt"
 source = "src/Game/iconwdgt.cpp"
 flags = "game_o2_mt_gr_windows"

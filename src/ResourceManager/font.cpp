@@ -1,12 +1,21 @@
-// 18 functions in link order.
 #include "va.h"
 
-#include <assert.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "font.h"
 
 #include "bitmap16.h"
+#include "hzkfont.h"
+#include "platform.h"
+
+static int g_cachedDataSize;
+static HzkFont* g_hzk12;
+static HzkFont* g_hzk16;
+static HzkFont* g_hzk24;
+static unsigned char* g_cachedData;
+static font::TFontSpec* g_cachedSpec;
+static int g_hzkLoaded;
 
 DC_ADDRESS(0x0a1ba8, 0x5c)
 DC_LOC(33, 3)
@@ -21,15 +30,42 @@ VA_COMPGEN(0x004b5040, 0x21, SCALAR_DELETING_DTOR, font)
 VA(0x004b5070, 0x9B)
 DC_ADDRESS(0x0a1c04, 0x90)
 MAC_ADDRESS(0x0c8cdc, 0xb8)  // anchor-global
+OD_ADDRESS(0x531d60, 0x2b8)
 DC_LOC(41, 7)
 font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
            unsigned char* d)
     : resource(name, RType_font), fs(fontspec)
 {
+    if (!g_hzkLoaded) {
+        g_hzk12 = new HzkFont("HZK12", 12, 12);
+        g_hzk16 = new HzkFont("HZK12", 12, 12);
+        g_hzk24 = new HzkFont("HZK24h", 24, 24);
+        g_hzkLoaded = 1;
+    }
+
+    // The game reuses the 16-pixel font for requests for a 20-pixel font.
+    if (fontspec.height == 16) {
+        g_cachedSpec = new TFontSpec;
+        memcpy(g_cachedSpec, &fontspec, sizeof(TFontSpec));
+        g_cachedDataSize = dsize;
+        g_cachedData = new unsigned char[dsize];
+        memcpy(g_cachedData, d, dsize);
+    }
+    if (fontspec.height == 20) {
+        memcpy(&fs, g_cachedSpec, sizeof(TFontSpec));
+        d = g_cachedData;
+        dsize = g_cachedDataSize;
+    }
+    // Retail bug: getSize reads m_dataSize, but this constructor leaves
+    // it uninitialized. Complete sets it to dsize.
     Data = new unsigned char[dsize];
-    m_dataSize = dsize;
     if (Data)
         memcpy(Data, d, dsize);
+    for (int i = 0xa0; i < 256; i++) {
+        fs.abc[i].abcA = 1;
+        fs.abc[i].abcB = fontspec.height < 24 ? 12 : 24;
+        fs.abc[i].abcC = 1;
+    }
 }
 
 VA(0x004b5110, 0x67)
@@ -79,33 +115,66 @@ void font::SetPalette(const TPalette16& new_palette)
 VA(0x004b51a0, 0xA9)
 DC_ADDRESS(0x0a1d58, 0xd6)
 MAC_ADDRESS(0x0c8e70, 0xd0)
+OD_ADDRESS(0x532230, 0x2ec)
 DC_LOC(86, 33)
-void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
+void font::DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp,
+                         int x, int y, int color) const
 {
-    assert(c >= 0 && c < 256);
-    if (c < 0)
-        return;
-    if (c >= 256)
-        return;
-    int width = fs.abc[c].abcB;
-    int height = fs.height;
+    unsigned char c = *text;
     unsigned char* src = Data + fs.Offset[c];
     unsigned char* dst = static_cast<unsigned char*>(
                              static_cast<void*>(bmp->GetMap(0, 0)))
-                         + y * bmp->GetPitch() + 2 * (x + fs.abc[c].abcA);
-    for (int row = 0; row < height; row++) {
-        unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
-        for (int col = 0; col < width; col++) {
-            unsigned char pix = *src++;
-            if (pix != 0) {
-                if (pix == GLYPH_PIXEL_SOLID)
-                    *out = Palette.Palette[color];
-                else
-                    *out = Palette.Palette[32];
-            }
-            out++;
+                         + y * bmp->GetPitch() + 2 * x;
+    int width = fs.abc[c].abcB;
+    int height = fs.height;
+    if (c >= 0xa0) {
+        if (fs.height < 16)
+            height = width = 12;
+        else if (fs.height < 24)
+            height = width = 12;
+        else
+            height = width = 24;
+        // SoD 0x532306 reads the offset again here, then uses the HZK
+        // bitmap instead of the single-byte glyph.
+        unsigned char* src = Data + fs.Offset[c];
+        dst += 2;
+        const unsigned char* glyph;
+        switch (height) {
+        case 12:
+            glyph = g_hzk12->glyph(text);
+            break;
+        case 16:
+            glyph = g_hzk16->glyph(text);
+            break;
+        case 24:
+            glyph = g_hzk24->glyph(text);
+            break;
         }
-        dst += bmp->GetPitch();
+        for (int row = 0; row < height; row++) {
+            unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
+            for (int col = 0; col < width; col++) {
+                if (glyph[col * ((width + 7) / 8) + row / 8] & (1 << (7 - row % 8)))
+                    *out = Palette.Palette[color];
+                out++;
+            }
+            dst += bmp->GetPitch();
+        }
+    } else {
+        dst += 2 * fs.abc[c].abcA;
+        for (int row = 0; row < height; row++) {
+            unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
+            for (int col = 0; col < width; col++) {
+                unsigned char pix = *src++;
+                if (pix != 0) {
+                    if (pix == GLYPH_PIXEL_SOLID)
+                        *out = Palette.Palette[color];
+                    else
+                        *out = Palette.Palette[32];
+                }
+                out++;
+            }
+            dst += bmp->GetPitch();
+        }
     }
 }
 
@@ -114,12 +183,14 @@ void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
 // The decorated bool (_N) remains the highlight interface.
 DC_ADDRESS(0x0a1e30, 0x2c)
 MAC_ADDRESS(0x0c8f40, 0x44)
+OD_ADDRESS(0x532650, 0x3f)
 DC_LOC(123, 3)
 void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
                       int clipX, int clipY, int clipWidth, int clipHeight,
                       bool highlighted)
 {
-    DrawCharacter('_', bitmap, x, y, color + highlighted);
+    unsigned char cursor = '_';
+    DrawCharacter(&cursor, bitmap, x, y, color + highlighted);
 }
 
 VA(0x004b5250, 0xC)
@@ -133,18 +204,25 @@ unsigned int font::getSize() const
 VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)
+OD_ADDRESS(0x5326d0, 0x396)
 DC_LOC(138, 106)
 void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
                              int x, int y, font::TColor color_scheme, int clipX,
                              int clipY, int clipWidth, int clipHeight,
                              int cursorPos)
 {
-    int currPos;
-    bool highlighted;
-    unsigned char c;
+    // The localizer left timing calls on two GB2312 strings ("player"
+    // and "this morning") and on some strings starting with a lead byte.
+    if (strstr(text, "\xcd\xe6\xbc\xd2"))
+        GetTickCount();
+    if (strstr(text, "\xbd\xf1\xcc\xec\xd4\xe7\xc9\xcf"))
+        GetTickCount();
+    if (static_cast<unsigned char>(*text) > 0xa0 && strlen(text) != 12)
+        GetTickCount();
 
     y += fs.baseyoffset;
-    if (*text && fs.abc[static_cast<unsigned char>(*text)].abcA < 0)
+    if (static_cast<unsigned char>(*text) && static_cast<unsigned char>(*text) < 0xa0
+        && fs.abc[static_cast<unsigned char>(*text)].abcA < 0)
         x -= fs.abc[static_cast<unsigned char>(*text)].abcA;
 
     if (y < clipY)
@@ -152,10 +230,14 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
     if (y + fs.height > clipY + clipHeight)
         return;
 
-    while (count > 0) {
-        if (x + fs.abc[static_cast<unsigned char>(*text)].abcA >= clipX)
-            break;
-        x += GetCharacterWidth(*text);
+    while (count > 0 && x + 1 < clipX) {
+        if (static_cast<unsigned char>(*text) < 0xa0) {
+            x += GetCharacterWidth(*text);
+        } else {
+            x += GetCharacterWidth(*text);
+            text++;
+            count--;
+        }
         text++;
         count--;
     }
@@ -168,10 +250,10 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
         return;
     }
 
-    highlighted = false;
-    currPos = 0;
+    bool highlighted = false;
+    int currPos = 0;
     while (count > 0) {
-        c = *text;
+        unsigned char c = *text;
         if (c == '{') {
             highlighted = true;
         } else if (c == '}') {
@@ -184,19 +266,26 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
             case WHITE:
             case HEADING:
             case WHITE_PLAYER:
-                DrawCharacter(c, bitmap, x, y, color + highlighted);
+                DrawCharacter(reinterpret_cast<const unsigned char*>(text),
+                              bitmap, x, y, color + highlighted);
                 if (cursorPos == currPos)
                     DrawCursor(bitmap, x, y, color, clipX, clipY,
                                clipWidth, clipHeight, false);
                 break;
             default:
-                DrawCharacter(c, bitmap, x, y, color + highlighted);
+                DrawCharacter(reinterpret_cast<const unsigned char*>(text),
+                              bitmap, x, y, color + highlighted);
                 if (cursorPos == currPos)
                     DrawCursor(bitmap, x, y, color, clipX, clipY,
                                clipWidth, clipHeight, false);
                 break;
             }
             x += GetCharacterWidth(c);
+        }
+        if (static_cast<unsigned char>(*text) >= 0xa0) {
+            text++;
+            count--;
+            currPos++;
         }
         text++;
         count--;
@@ -217,38 +306,28 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
-// The layout pass: split `str` into lines that fit boxWidth, place the
-// block vertically per the justification bits, and hand each line to
-// DrawStringExecute. Locals carry the Dreamcast names (limit,
-// lineStart, iOrigPixelWidth, okWidthIndex); `{` and `}` are the
-// in-string colour markers and are weightless everywhere.
-// Retail bug: two of the three bearing adjustments (the line-start abcA
-// and the backtrack abcC) test fs.abc[] through the zero-extended character
-// but read the value through the plain (signed) char, so a character of
-// 0x80 or above reads before the table. The plain bottom-justification
-// `total` is retained, and currY is initialized before strlen, pos after
-// it.
+// The Chinese layout pass can wrap between characters. It skips the
+// trailing byte of a double-byte glyph in both directions.
+// Retail bug: the bearing adjustments index the table through a signed
+// char for bytes below 0xa0, so 0x80..0x9f read before the table.
 VA(0x004b5490, 0x308)
 DC_ADDRESS(0x0a2108, 0x316)
 MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
+OD_ADDRESS(0x532bc0, 0x4aa)
 DC_LOC(254, 156)
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
                              font::TColor color_scheme, unsigned justification,
                              int cursorPos)
 {
-    int currY;
-    int pos;
-    int limit;
-    int lineStart;
-    int height;
-    int width;
-
+    // Retail bug: the timing check calls atoi before the null check.
+    if (atoi(str) == 5)
+        GetTickCount();
     if (!str)
         return;
-    currY = 0;
-    limit = strlen(str);
-    pos = 0;
+    int limit = strlen(str);
+    int currY = 0;
+    int pos = 0;
     if (limit == 0) {
         if (cursorPos != -1) {
             DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
@@ -261,12 +340,11 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         int total;
 
         justification &= ~VERT_CENTER_JUSTIFIED;
-        height = fs.height;
-        total = LineLength(str, boxWidth) * height;
+        total = LineLength(str, boxWidth) * fs.height;
         if (total < boxHeight)
             currY = (boxHeight - total) / 2;
-        else if (boxHeight < height * 2)
-            currY = (boxHeight - height) / 2;
+        else if (boxHeight < fs.height * 2)
+            currY = (boxHeight - fs.height) / 2;
     }
     if (justification & BOTTOM_JUSTIFIED) {
         int total;
@@ -276,59 +354,49 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         if (total < boxHeight)
             currY = boxHeight - total;
     }
-    if (limit <= 0)
-        return;
-
-    while (pos < limit) {
-        int k;
-        int currX;
-
-        if (str[pos] == 0)
-            return;
-        height = fs.height;
-        if (currY + height > boxHeight && currY != 0)
-            return;
-        width = 0;
-        lineStart = pos;
+    while (pos < limit && str[pos] != 0
+           && (currY + fs.height <= boxHeight || currY == 0)) {
+        int width = 0;
+        int lineStart = pos;
         while (str[pos] == '{' || str[pos] == '}')
             ++pos;
-        if (str[pos] != 0
-            && fs.abc[static_cast<unsigned char>(str[pos])].abcA < 0)
-            width = -fs.abc[str[pos]].abcA;
+        if (static_cast<unsigned char>(str[pos]) < 0xa0 && str[pos] != 0
+            && fs.abc[str[pos]].abcA < 0)
+            width -= fs.abc[str[pos]].abcA;
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
+            if (static_cast<unsigned char>(str[pos]) > 0xa0)
+                ++pos;
             ++pos;
         }
-        k = pos - 1;
+        int k = pos - 1;
+        if (static_cast<unsigned char>(str[k]) > 0xa0)
+            --k;
+        if ((str[pos] == 0 || str[pos] == '\n') && width <= boxWidth) {
+            // The whole line fits.
+        } else {
+            pos = k;
+            width -= GetCharacterWidth(str[k]);
+        }
         while ((str[k] == '{' || str[k] == '}') && k > lineStart)
             --k;
-        if (pos > 0 && fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
-            width -= fs.abc[static_cast<unsigned char>(str[k])].abcC;
+        if (pos > 0 && static_cast<unsigned char>(str[k]) < 0xa0 && fs.abc[str[k]].abcC < 0)
+            width -= fs.abc[str[k]].abcC;
         if (width > boxWidth) {
             int iOrigPixelWidth = width;
             int okWidthIndex = 0;
-            if (fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
+            if (static_cast<unsigned char>(str[k]) < 0xa0 && fs.abc[str[k]].abcC < 0)
                 width += fs.abc[str[k]].abcC;
             pos = k;
-            while (str[pos] != ' ' && pos >= lineStart) {
-                if (str[pos] != '{' && str[pos] != '}') {
-                    width -= GetCharacterWidth(str[pos]);
-                    if (currY + 2 * height > boxHeight && width < boxWidth)
-                        break;
-                    if (okWidthIndex == 0 && width < boxWidth)
-                        okWidthIndex = pos;
-                }
-                --pos;
-            }
             if (pos <= lineStart) {
                 pos = okWidthIndex;
                 width = iOrigPixelWidth;
             }
             if (str[pos] == ' ')
-                width -= GetCharacterWidth(' ');
+                width -= GetCharacterWidth(str[pos]);
         }
-        currX = 0;
+        int currX = 0;
         switch (justification) {
         case LEFT_JUSTIFIED:
             currX = 0;
@@ -340,11 +408,12 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             currX = boxWidth - width;
             break;
         }
-        DrawStringExecute(str + lineStart, pos - lineStart, bitmap, x + currX,
-                          y + currY, color_scheme, x, y, boxWidth, boxHeight,
+        DrawStringExecute(str + lineStart, pos - lineStart, bitmap, currX + x,
+                          currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
         currY += fs.height;
-        ++pos;
+        while (str[pos] == '\n')
+            ++pos;
     }
 }
 
@@ -486,21 +555,28 @@ int font::LongestLineWidth(const char* str) const
     return best;
 }
 
+// Chinese SoD at 0x5337b3 returns a fixed dialog width. The original
+// word scan survives immediately after the jump to the epilogue.
 VA(0x004b5a10, 0x6F)
 DC_ADDRESS(0x0a2650, 0x84)
 MAC_ADDRESS(0x0c994c, 0xd4)
+OD_ADDRESS(0x5337a0, 0xef)
 DC_LOC(572, 21)
-int font::longest_word_length(const char* str) const
+int font::longest_word_length(const char* p) const
 {
     int best = 0;
-    const char* p = str;
+    return 300;
+
+    // SoD 0x5337bd retains the scan below even though the game skips it.
     while (*p != 0) {
         int wordWidth = 0;
         while (*p == ' ' || *p == '\n')
             p++;
-        while (*p != 0 && *p != ' ' && *p != '\n') {
+        while (*p != 0 && *p != ' ' && *p != '\n' && static_cast<unsigned char>(*p) < 0xa0) {
             if (*p != '{' && *p != '}')
                 wordWidth += GetCharacterWidth(*p);
+            if (static_cast<unsigned char>(*p) > 0xa0)
+                p++;
             p++;
         }
         if (wordWidth > best)

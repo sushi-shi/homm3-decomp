@@ -112,10 +112,8 @@ private:
     unsigned char* Data;
 
 public:
-    // The glyph payload's byte count, byte-proven by GetSize below: the
-    // whole class is 0x1260 and the only member past `data` is the dword
-    // at 0x125c that the size query adds to it. DC has no such member -
-    // its port left the resource size query on a different slot shape.
+    // The size query reads this dword at 0x125c in both Windows builds.
+    // Only Complete initializes it in the constructor.
     int m_dataSize;
 
     font();
@@ -124,7 +122,7 @@ public:
     virtual ~font();
     virtual unsigned int getSize() const;
     void SetPalette(const TPalette16& new_palette);
-    void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
+    void DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp, int x, int y, int color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
     void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme, unsigned justification, int cursorPos);
     int LineLength(const char* str, int boxWidth) const;
