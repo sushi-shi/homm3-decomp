@@ -3,9 +3,8 @@
 // table and the lock members"). Retail links only the lock cleanup:
 // nothing in the images averages images, so /OPT:REF drops `wtaverage` and
 // its row kernel (VC5's /O2 implies /Gy). The member has no .data or
-// .rdata; its weights are .bss (not claimed). The bodies are reconstructed
-// from the 1997 Victor build `repfiles98.dll` (addresses below). Internal names are
-// ours where VICDEFS.H gives none.
+// .rdata. The two weights are in .bss. The 1991 WTAVG.C supplies their
+// names and the 3.1 archive gives their order immediately before the lock.
 #include "va.h"
 
 #include "victor.h"
@@ -18,20 +17,26 @@ DATA(0x006aad38) static VIC_CRITICAL_SECTION g_victorLock0 = { 0 };
 
 
 // The two weights, in percent, of one average at a time under the lock.
-static int g_victorFirstWeight;
-static int g_victorSecondWeight;
+static int Weight;
+static int Diff;
 
-// repfiles98 0x416198: one row of the weighted average.
-static void victorAverageRow(const unsigned char* first, const unsigned char* second,
-                             unsigned char* destination, unsigned int count)
+// Dead in retail (never called, SoD 3.1 /Od 0x7342d0, unconfirmed):
+// The 1991 WTAVG.C names the row operation and advances the three
+// pointers separately after storing each pixel.
+OD_ADDRESS(0x007342d0, 0x54)
+static void wtavgtwo(const unsigned char* sbuff, const unsigned char* obuff,
+                     unsigned char* dbuff, unsigned int cols)
 {
-    while (count--) {
-        *destination++ = (unsigned char)((*second++ * g_victorSecondWeight + *first++ * g_victorFirstWeight) / 100);
+    while (cols--) {
+        *dbuff = (unsigned char)((*sbuff * Weight + *obuff * Diff) / 100);
+        ++sbuff;
+        ++obuff;
+        ++dbuff;
     }
 }
 
-// repfiles98 0x4161e8 (exported): the destination area as the first
-// image's weight (0..100 percent) of the first plus the rest of the second.
+// Dead in retail (never called, SoD 3.1 /Od 0x734240, unconfirmed):
+// Use prct percent of the first image and the balance of the second.
 OD_ADDRESS(0x00734240, 0x83)
 int _export WINAPI wtaverage(int prct, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
 {
@@ -39,9 +44,9 @@ int _export WINAPI wtaverage(int prct, imgdes* srcimg, imgdes* oprimg, imgdes* d
     if (prct < 0 || prct > 100)
         return -5;
     ENTER_CRITICAL_SECTION(g_victorLock0);
-    g_victorFirstWeight = prct;
-    g_victorSecondWeight = 100 - prct;
-    status = twoimagefcts_(srcimg, oprimg, desimg, victorAverageRow, 0);
+    Weight = prct;
+    Diff = 100 - prct;
+    status = twoimagefcts_(srcimg, oprimg, desimg, wtavgtwo, 0);
     LEAVE_CRITICAL_SECTION(g_victorLock0);
     return status;
 }

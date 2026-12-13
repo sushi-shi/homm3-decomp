@@ -1089,3 +1089,74 @@ divisible by 16. The only six game sections below 16 bytes are
 exception handlers with key (10, 2). No observed game section supplies
 the required key. None of the 518 unmapped library entries passes by
 changing just its own key.
+
+### Victor contributes to the sort before unused code is discarded
+
+The [Chinese archive](../vc6/victor-library.md#retails-whole-members-in-the-od-sod-31-game-lane-ol-2026-12-07)
+supplies optimized VC5 bodies even in the unoptimized game. Pairing
+the four remaining bodies by their neighbours and calls gives 191
+addresses in increasing order for the 192 Victor entries in the game.
+Of those 191, 180 have the same size and relocation count. Four
+new pairs close the following gaps.
+
+| SoD 3.1 | Function | Key | Evidence |
+| --- | --- | --- | --- |
+| 0x7342d0 | `wtavgtwo` | 96, 2 | Row callback passed at 0x734288 |
+| 0x740c30 | `convertpaltorgb` | 432, 5 | Called on the two image descriptors at 0x740e84 |
+| 0x740de0 | `processPaletteColorImage` | 624, 15 | Dispatch after `lstrlen`, then palette selection and matching |
+| 0x741210 | `victorClearBits` | 96, 2 | The two mask tables at 0x7d3530 and 0x7d3538 and a loop clearing whole bytes |
+
+**Reconstructed.** The 1991 WTAVG.C gives the names, arithmetic and
+order of the pointer increments. All three functions now match with
+relocations masked. The COFF offsets put `Diff` before `Weight`,
+matching the stores at 0x73428d and 0x734299 and the reads at 0x7342fd
+and 0x7342f6. The palette callback tests for 's' with one and three
+arguments. The table operation's three byte pointers support the
+interpretation of 's'. Reading the required arguments in those arms
+changes its key from (544, 15) to (624, 15). The key matches. The
+body still differs, starting with the register holding `szTypes`.
+
+The two captured arrays agree with their respective predictions at
+all 8,845 positions. The three changed stock winners are 0x4d00e0
+(game to rmg), 0x5089e0 (sacrifice_window to ai_player) and 0x54d330
+(overview to rmg). There are still 109 required winner changes on the
+diagnostic order. The diagnostic file is identical to the previous
+one, with 461 raw differences and none in the linked view. Stock has
+2,069,306 raw differences, 2,068,886 in the linked view. Of these,
+2,061,912 are in `.text`, 5,096 in `.rdata`, 1,877 in `.data` and
+one in the headers.
+
+**Provisional archive replay.** For the eleven different keys,
+use the following `--override` TSV with the game capture. The TGA entry
+is a separate choice because the [footer data differs](../vc6/victor-library.md#matching-the-archives-bodies-round-4-lane-ok-2026-12-07).
+
+```text
+victor.lib(prtimage.obj)	15	1280	69
+victor.lib(savejpg.obj)	39	2464	103
+victor.lib(savetif.obj)	11	2272	151
+victor.lib(savetif.obj)	14	2576	135
+victor.lib(savetif.obj)	25	1104	72
+victor.lib(savetif.obj)	27	1984	100
+victor.lib(savetif.obj)	34	1264	76
+victor.lib(savetga.obj)	17	1360	36
+victor.lib(savebmp.obj)	4	1248	41
+victor.lib(savebmp.obj)	8	544	0
+victor.lib(resize.obj)	2	496	14
+```
+
+Also apply `drop` to section 16 of `victor.lib(savetif.obj)` in
+the replay. In the 4.11 DLL two separate row coders contain the run
+loop at 0x411a11 and 0x411b2d. The Chinese strip writer contains both
+loops at 0x73b141 and 0x73b471. Only 14 nops separate its end from
+`victorTiffPutBits` at 0x73b6b0. VC5 retains an extra copy of
+`victorTiffPutRun` in our object. A local macro probe removed it but
+left the entire Group 4 row coder out of line. Keep that probe out of
+the source.
+
+Use the [seven choices](#reading-the-original-callers) on the campaign
+class order with the provisional newgame method. With section 16
+omitted, each of the two TGA keys and two objecttype orders needs
+nine partial sorts to exclude all 128 combinations. In 116 of 128
+cases the first conflict is the spell vector assignment at 0x50ac00.
+This tests the archive hypothesis together with those source choices.
+The losing inline copies elsewhere remain open.

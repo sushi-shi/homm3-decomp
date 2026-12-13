@@ -105,10 +105,10 @@ void victorSetBits(int offset, unsigned char* row, int count, int limit)
         *destination |= g_victorLowBitMasks[count] << (8 - count);
 }
 
-// No retail body (only the resize member's dropped monochrome resampler
-// calls it; /OPT:REF drops it). repfiles98 0x40624c: clears an inclusive
-// bit range, keeping the bits outside it, the insertion's loop with zero
-// for the source. The name is ours.
+// Dead in retail (never called, SoD 3.1 /Od 0x741210, unconfirmed):
+// Only the discarded monochrome resampler clears an inclusive bit range.
+// The name is inferred from repfiles98 0x40624c.
+OD_ADDRESS(0x00741210, 0x5b)
 void victorClearBits(unsigned char* destination, int offset, int count)
 {
     int shift = offset & 7;
