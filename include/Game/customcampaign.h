@@ -148,7 +148,7 @@ struct SCampaign {
     VA(0x0045a3e0, 0x134)
     MAC_ADDRESS(0x06774c, 0x24)
     std::string getCampaignFileName() const { return CampaignFilename; }
-    unsigned char bCampaignCompleted[21];
+    bool bCampaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
     // this class, needs its thirteen tests to be inline candidates for
     // retail's ~vector<MapScore> call. Inferred accessor; name unproven.

@@ -530,6 +530,44 @@ spans and 11,711 successors agree, and the end is 6,480 bytes early.
 Only three accumulated addresses agree. This prediction covers game
 contributions and leaves executable identity open.
 
+### Campaign records and town bodies
+
+In `customcampaign.cpp` and `town.cpp` the SoD frames mostly named plain
+declaration facts: one counter declared ahead of the loops that share it,
+a pointer to `gpGame->sCampaign` bound once, early returns in place of
+nested tests, and members read at each use where the optimized source
+had a copy. Four findings go beyond one function.
+
+- **One writer and one reader per scalar type.** `SCampaign::save` at
+  0x4f6740 writes through 0x4f49f0 (unsigned char), 0x4f49b0 (char),
+  0x4f6a80 (short), 0x4f6ac0 (unsigned short) and the string writer at
+  0x4f6b00; `CampaignScenarioInfo::write` uses 0x4f4a30 for both four-byte
+  fields. No byte-reversing twin exists, so the campaign code calls
+  `readValue` and `writeValue` directly. The writers return
+  `write(&value, sizeof value) == sizeof value` as `bool` (0x4f4a30,
+  0x528430); with that body four of them are exact. It waits on
+  `TQuestGuard::save`, `TSeerHut::save` and `writeMap`, which return the
+  writer's result in Complete. The first two end on the call at 0x663ab0
+  and 0x664940 with no conversion, as `void` functions do.
+- **A conversion temporary is built before the other arguments.**
+  `initializeCrossoverHero` at 0x4f0761 constructs the spellbook artifact
+  and only then pushes the slot. `equip_artifact(eArtifactSpellbook, -1)`
+  through the converting constructor gives that order. An explicit
+  `type_artifact(...)` argument is constructed between the pushes, and a
+  named local takes a slot among the locals instead of the temporaries.
+- **Hero accessors behind `clearSpells`.** 0x4f0ef0, 0x4f0f20, 0x4f0f60
+  and 0x4f0f90 read the custom biography flag, set flag and text, and get
+  and set the sex. They are not in `hero.h` yet. See the note at
+  `initializeCrossoverHero` for the two Complete states they move.
+- **Const subscript.** `markCrossoverHeroes` at 0x4f1fc0 calls the const
+  `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const. The
+  rename needs Complete's target refreshed with `homm3 delink`.
+
+`SCampaign::load` copies the seven legacy completion flags in a loop at
+0x4f5ab0 where Complete has a seven-byte `memcpy`, and
+`MapTextStruct::play` calls the raw-surface `Bitmap16Bit::Draw` where
+Complete calls the bitmap overload. Both stay as Complete has them.
+
 ## Reading names from the incremental jump table
 
 ```sh
