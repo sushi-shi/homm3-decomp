@@ -81,7 +81,7 @@ DC_LOC(82, 5)
 void SplitSliderCallback(int state, heroWindow* parent_window)
 {
     g_armySplitWindow->m_destinationTroops =
-        g_armySplitWindow->m_minimumTransfer + state;
+        state + g_armySplitWindow->m_minimumTransfer;
     g_armySplitWindow->m_sourceTroops =
         g_armySplitWindow->m_totalTroops - g_armySplitWindow->m_destinationTroops;
     g_armySplitWindow->UpdateSplitArmy(true);
@@ -169,10 +169,8 @@ MAC_ADDRESS(0x057158, 0xac)
 DC_LOC(135, 5)
 TSplitWindow::~TSplitWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x00449e90, 0x2EF)
@@ -606,9 +604,8 @@ armyGroup::armyGroup(TCreatureType type, int amount)
     for (short i = 0;
             i < ARMY_GROUP_SLOT_COUNT && amount > 0; ++i) {
         armies[i] = type;
-        int share = amount / (ARMY_GROUP_SLOT_COUNT - i);
-        numTroops[i] = share;
-        amount -= share;
+        numTroops[i] = amount / (ARMY_GROUP_SLOT_COUNT - i);
+        amount -= numTroops[i];
     }
 }
 
@@ -618,7 +615,7 @@ MAC_ADDRESS(0x05810c, 0x40)
 DC_LOC(636, 10)
 void armyGroup::Initialize()
 {
-    memset(armies, 0xFF, sizeof(armies));
+    memset(armies, -1, sizeof(armies));
     memset(numTroops, 0, sizeof(numTroops));
 }
 
@@ -644,10 +641,10 @@ DC_LOC(668, 10)
 bool armyGroup::HasSomeUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (armies[i] == eCreatureNone)
-            continue;
-        if (akCreatureTypeTraits[armies[i]].attributes & creatureUndead)
-            return true;
+        if (armies[i] != eCreatureNone) {
+            if (akCreatureTypeTraits[armies[i]].attributes & creatureUndead)
+                return true;
+        }
     }
     return false;
 }
@@ -768,8 +765,9 @@ MAC_ADDRESS(0x0585a4, 0x16c)
 DC_LOC(819, 42)
 int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
 {
+    int i;
     if (newIndex == -1) {
-        for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
             if (armies[i] == armyType) {
                 newIndex = i;
                 break;
@@ -777,7 +775,7 @@ int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
         }
     }
     if (newIndex == -1) {
-        for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
             if (armies[i] == eCreatureNone) {
                 newIndex = i;
                 break;
@@ -1431,15 +1429,16 @@ TTerrainType armyGroup::GetNativeTerrain() const
 {
     TTerrainType native = eTerrainNone;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (armies[i] == eCreatureNone)
-            continue;
-        int alignment = gpGame->getAlignment(armies[i]);
-        TTerrainType terrain = townManager::GetNativeTerrain(alignment);
-        if (native != eTerrainNone) {
-            if (terrain != native)
-                return eTerrainNone;
-        } else
-            native = terrain;
+        int creature = armies[i];
+        if (creature != eCreatureNone) {
+            TTerrainType terrain = townManager::GetNativeTerrain(
+                gpGame->getAlignment(creature));
+            if (native != eTerrainNone) {
+                if (terrain != native)
+                    return eTerrainNone;
+            } else
+                native = terrain;
+        }
     }
     return native;
 }

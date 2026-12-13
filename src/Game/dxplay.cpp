@@ -116,9 +116,14 @@ bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
     desc.dwFlags = dwFlags;
     desc.dwMaxPlayers = maxPlayers;
     desc.lpszSessionNameA = sessionName;
-    if (password)
+    if (password) {
         desc.lpszPasswordA = password;
-    if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
+        // Dead in retail (never read; SoD 3.1 /Od 0x509fe0, unconfirmed in
+        // Complete): the flag lands in the parameter after desc.dwFlags
+        // took its copy.
+        dwFlags |= DPSESSION_PASSWORDREQUIRED;
+    }
+    if (m_guid != GUID_NULL)
         desc.guidApplication = m_guid;
     m_hRes = m_lpDP->Open(&desc, DPOPEN_CREATE);
     if (m_hRes < 0)
@@ -141,7 +146,7 @@ bool CDPlay::JoinSession(GUID* lpSessionGuid, char* pPassword)
     desc.lpszPasswordA = pPassword;
     if (lpSessionGuid)
         desc.guidInstance = *lpSessionGuid;
-    if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
+    if (m_guid != GUID_NULL)
         desc.guidApplication = m_guid;
     m_hRes = m_lpDP->Open(&desc, DPOPEN_JOIN);
     if (m_hRes < 0)
@@ -199,7 +204,9 @@ unsigned long CDPlay::CreatePlayer(char* sPlayerName, void* lpData, unsigned lon
         flags = DPPLAYER_SERVERPLAYER;
     m_hRes = m_lpDP->CreatePlayer(
         &dpID, &name, hEvent, lpData, dwSize, flags);
-    return m_hRes >= 0 ? dpID : 0;
+    if (m_hRes < 0)
+        return 0;
+    return dpID;
 }
 
 VA(0x00497040, 0x2B)
@@ -232,7 +239,9 @@ unsigned long CDPlay::CreateGroup(char* sGroupName, void* pGroupData, unsigned l
         flags = DPGROUP_STAGINGAREA;
     unsigned long dpId;
     m_hRes = m_lpDP->CreateGroup(&dpId, &dpName, pGroupData, dwGroupDataSize, flags);
-    return m_hRes >= 0 ? dpId : 0;
+    if (m_hRes < 0)
+        return 0;
+    return dpId;
 }
 
 VA(0x004970e0, 0x62)
@@ -250,7 +259,9 @@ unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupN
         flags = DPGROUP_STAGINGAREA;
     unsigned long dpId;
     m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &dpId, &dpName, pGroupData, dataSize, flags);
-    return m_hRes >= 0 ? dpId : 0;
+    if (m_hRes < 0)
+        return 0;
+    return dpId;
 }
 
 VA(0x00497150, 0x2F)
@@ -780,14 +791,13 @@ DC_ADDRESS(0x08b098, 0x40)
 DC_LOC(920, 14)
 bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, unsigned long dwFlags)
 {
-    char* longValue = sLong;
-    if (!longValue)
-        longValue = sShort;
+    if (!sLong)
+        sLong = sShort;
     DPNAME dpn;
     dpn.dwSize = sizeof(DPNAME);
     dpn.dwFlags = 0;
     dpn.lpszShortNameA = sShort;
-    dpn.lpszLongNameA = longValue;
+    dpn.lpszLongNameA = sLong;
     m_hRes = m_lpDP->SetPlayerName(playerId, &dpn, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -868,14 +878,13 @@ DC_ADDRESS(0x08b284, 0x40)
 DC_LOC(1024, 14)
 bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsigned long dwFlags)
 {
-    char* longValue = sLong;
-    if (!longValue)
-        longValue = sShort;
+    if (!sLong)
+        sLong = sShort;
     DPNAME dpn;
     dpn.dwSize = sizeof(DPNAME);
     dpn.dwFlags = 0;
     dpn.lpszShortNameA = sShort;
-    dpn.lpszLongNameA = longValue;
+    dpn.lpszLongNameA = sLong;
     m_hRes = m_lpDP->SetGroupName(groupId, &dpn, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -1522,7 +1531,7 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
     EnumAddress(buf, size, &addressArray);
     for (unsigned long i = 0; i < addressArray.GetCount(); ++i) {
         CDPlayAddressElement* elem = addressArray.Get(i);
-        if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
+        if (elem->m_guid == DPAID_INet) {
             strcpy(sIPAddress, reinterpret_cast<char*>(elem->m_pData));
             break;
         }
@@ -1538,7 +1547,8 @@ DC_ADDRESS(0x08bba4, 0x20)
 DC_LOC(1941, 4)
 int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwDataSize, const void* lpData, void* lpContext)
 {
-    return static_cast<CDPlayLobby*>(lpContext)->AddAddressEnum(&guidDataType, dwDataSize, lpData);
+    CDPlayLobby* lobby = static_cast<CDPlayLobby*>(lpContext);
+    return lobby->AddAddressEnum(&guidDataType, dwDataSize, lpData);
 }
 
 VA(0x00499e50, 0x1F)
@@ -1546,7 +1556,8 @@ DC_ADDRESS(0x08bbc4, 0x18)
 DC_LOC(1948, 6)
 int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddSessionEnum(lpDPSessionDesc, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddSessionEnum(lpDPSessionDesc, dwFlags);
 }
 
 VA(0x00499e70, 0x2B)
@@ -1554,7 +1565,8 @@ DC_ADDRESS(0x08bbdc, 0x30)
 DC_LOC(1963, 6)
 int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddConnectionEnum(lpguidSP, lpConnection, dwConnectionSize, lpName, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddConnectionEnum(lpguidSP, lpConnection, dwConnectionSize, lpName, dwFlags);
 }
 
 VA(0x00499ea0, 0x23)
@@ -1562,7 +1574,8 @@ DC_ADDRESS(0x08bc0c, 0x1c)
 DC_LOC(1976, 8)
 int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddGroupEnum(dpid, lpName, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddGroupEnum(dpid, lpName, dwFlags);
 }
 
 VA(0x00499ed0, 0x23)
@@ -1570,7 +1583,8 @@ DC_ADDRESS(0x08bc28, 0x5c)
 DC_LOC(1991, 8)
 int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(lpContext)->AddPlayerEnum(dpid, lpName, dwFlags);
+    CDPlay* dplay = static_cast<CDPlay*>(lpContext);
+    return dplay->AddPlayerEnum(dpid, lpName, dwFlags);
 }
 // Ordinary destructor from array.h: the vtable store precedes Destroy.
 VA_COMPGEN(0x00499f00, 0x5B, CLASS_DTOR, CDPlayAddressElement_CAutoArray)

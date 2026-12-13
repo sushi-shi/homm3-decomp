@@ -221,7 +221,9 @@ public:
     DC_LOC(309, 11)
     virtual void OnNextEdit()
     {
-        if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
+        if (!m_nextEdit)
+            return;
+        if (m_nextEdit->status & widget::WIDGET_ACTIVE)
             parentWindow->SetFocus(m_nextEdit->id);
     }
 
@@ -231,7 +233,9 @@ public:
     DC_LOC(322, 11)
     virtual void OnPrevEdit()
     {
-        if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
+        if (!m_prevEdit)
+            return;
+        if (m_prevEdit->status & widget::WIDGET_ACTIVE)
             parentWindow->SetFocus(m_prevEdit->id);
     }
 
@@ -612,7 +616,7 @@ public:
     {
         int players = 0;
         for (int i = 0; i < kNumPlayers; ++i) {
-            if (strlen(edit[i]->GetText()))
+            if (strlen(edit[i]->GetText()) > 0)
                 ++players;
         }
         return players;
@@ -633,7 +637,7 @@ public:
         pHotSeatMan = new CHotSeatMan;
 
         for (int i = 0; i < kNumPlayers; ++i) {
-            if (strlen(edit[i]->GetText()))
+            if (strlen(edit[i]->GetText()) > 0)
                 pHotSeatMan->AddPlayer(edit[i]->GetText());
         }
 
@@ -1337,8 +1341,9 @@ DC_ADDRESS(0x100e94, 0x3a)
 DC_LOC(1449, 10)
 void TMultiPlayerWindow::CheckSessions()
 {
-    if (sessTimer
-        && GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
+    if (!sessTimer)
+        return;
+    if (GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
         RefreshSessions();
         sessTimer = GameTime::Get();
     }

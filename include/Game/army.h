@@ -200,6 +200,10 @@ public:
         return *this;
     }
     operator T*() const { return m_resource; }
+    // Evidence: SoD 3.1 /Od emits three CSprite handle accessors
+    // (0x487760, 0x487780, 0x4877a0): army's non-const members call
+    // 0x487780, its const extent getters (LeftX, RightX, FrontX) 0x4877a0.
+    T* operator->() { return m_resource; }
     T* operator->() const { return m_resource; }
 };
 

@@ -1390,10 +1390,8 @@ MAC_ADDRESS(0x1bd3c8, 0xcc)
 DC_LOC(2444, 14)
 TTownScreenWindow::~TTownScreenWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
     if (zBuffer) {
         delete[] zBuffer;
         zBuffer = NULL;
@@ -1407,13 +1405,6 @@ DC_LOC(2460, 44)
 void TTownScreenWindow::UpdateTownLocator(int i)
 {
     message msg;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
     playerData* player = gpGame->GetLocalPlayer();
@@ -1428,7 +1419,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
         return;
     }
 
-    int townId = player->towns[i + topTown];
+    int townId = player->towns[topTown + i];
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_ACTIVE;
     BroadcastMessage(msg);
@@ -1437,17 +1428,16 @@ void TTownScreenWindow::UpdateTownLocator(int i)
     msg.extra = gpGame->GetTown(townId)->GetPortraitFrame(true);
     BroadcastMessage(msg);
 
-    if (i + topTown != g_activeTownSlot)
-        return;
+    if (topTown + i == g_activeTownSlot) {
+        msg.codeX = widget::WIDGET_SET_STATUS;
+        msg.codeY = 0xa3;
+        msg.extra = widget::WIDGET_DRAWN;
+        BroadcastMessage(msg);
 
-    msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.codeY = 0xa3;
-    msg.extra = widget::WIDGET_DRAWN;
-    BroadcastMessage(msg);
-
-    msg.codeX = widget::WIDGET_SET_Y;
-    msg.extra = (i << 5) + 0x1ae;
-    BroadcastMessage(msg);
+        msg.codeX = widget::WIDGET_SET_Y;
+        msg.extra = (i << 5) + 0x1ae;
+        BroadcastMessage(msg);
+    }
 }
 
 VA(0x005c5aa0, 0x95)
@@ -1814,13 +1804,6 @@ DC_LOC(2855, 39)
 void townManager::UpdateTownInfo()
 {
     message msg;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
     int frame = 0;
@@ -1828,11 +1811,11 @@ void townManager::UpdateTownInfo()
         frame = 1;
     else if (currTown->HasBuilding(HALL_CITY_ID, false))
         frame = 2;
-    else if (currTown->IsCapitol())
+    else if (currTown->HasBuilding(HALL_CAPITOL_ID, false))
         frame = 3;
-    msg.extra = frame;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x9e;
+    msg.extra = frame;
     townWindow->BroadcastMessage(msg);
 
     frame = 3;
@@ -1842,8 +1825,8 @@ void townManager::UpdateTownInfo()
         frame = 1;
     else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
         frame = 2;
-    msg.extra = frame;
     msg.codeY = 0x9f;
+    msg.extra = frame;
     townWindow->BroadcastMessage(msg);
 
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
@@ -1892,13 +1875,6 @@ void townManager::SetupTown(bool fade)
 {
     message msg;
     int objToLoad;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
     g_turnDuration.Pause();
@@ -2783,10 +2759,8 @@ DC_LOC(3939, 10)
 TThievesGuildWindow::~TThievesGuildWindow()
 {
     delete m_resourceDisplay;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Eight player columns shared by the guild builder, rollover and click handler.
@@ -3197,10 +3171,8 @@ MAC_ADDRESS(0x1c656c, 0xb0)
 DC_LOC(4465, 8)
 THallWindow::~THallWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005cc980, 0x179F)
@@ -3373,10 +3345,8 @@ MAC_ADDRESS(0x1c8e20, 0xb0)
 DC_LOC(4607, 7)
 TMageGuildWindow::~TMageGuildWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The mage guild page's rollover line. The page lays its thirty spell
@@ -3820,10 +3790,8 @@ MAC_ADDRESS(0x1cc570, 0xb0)
 DC_LOC(4932, 6)
 type_garrison_base_window::~type_garrison_base_window()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The garrison dialog's status line, and the town page's command with
@@ -4263,10 +4231,8 @@ MAC_ADDRESS(0x1cdeec, 0xb0)
 DC_LOC(5287, 7)
 TBlacksmithWindow::~TBlacksmithWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005d1aa0, 0xB3)
@@ -4329,8 +4295,11 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
-        if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
             SetRightClickText(msg.codeY);
+            break;
+        }
         break;
 
     case MESSAGE_MOUSE_MOVE:
@@ -4342,9 +4311,9 @@ int TBlacksmithWindow::WindowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    unsigned long now = GameTime::Get();
+    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_machineIcon->SetIconFrame(m_machineIcon->Frame + 1);
@@ -4498,10 +4467,8 @@ MAC_ADDRESS(0x1cf228, 0xb0)
 DC_LOC(5452, 7)
 TShipWindow::~TShipWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 DC_ADDRESS(0x174654, 0x4)
@@ -4558,8 +4525,11 @@ int TShipWindow::WindowHandler(message& msg)
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
-        if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
             SetRightClickText(msg.codeY);
+            break;
+        }
         break;
 
     case MESSAGE_MOUSE_MOVE:
@@ -4571,9 +4541,9 @@ int TShipWindow::WindowHandler(message& msg)
         return 1;
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    unsigned long now = GameTime::Get();
+    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_boatFrame++;
@@ -5872,11 +5842,6 @@ void townManager::RedrawTownScreen()
     DrawTown(0, 1, true);
 
     message msg;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x97;
@@ -6019,10 +5984,8 @@ MAC_ADDRESS(0x1d3174, 0xb0)
 DC_LOC(7262, 7)
 TBuyBuildWindow::~TBuyBuildWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // The buy-build window's prerequisite-text formatter. It starts from the
@@ -6689,10 +6652,8 @@ MAC_ADDRESS(0x1d5550, 0xb0)
 DC_LOC(7839, 6)
 TTavernWindow::~TTavernWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005d7920, 0x20A)
@@ -7655,10 +7616,8 @@ MAC_ADDRESS(0x1e0b48, 0xb0)
 DC_LOC(8633, 7)
 TCastleWindow::~TCastleWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // ---------------------------------------------------------------------

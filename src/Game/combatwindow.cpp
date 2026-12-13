@@ -333,8 +333,11 @@ MAC_ADDRESS(0x080a28, 0x4c)
 DC_LOC(382, 9)
 inline void TCombatWindow::set_rollover(const char* new_text)
 {
-    if (m_controlSubWindow && !m_chatEdit->focus)
-        m_controlSubWindow->set_rollover(new_text);
+    if (!m_controlSubWindow)
+        return;
+    if (m_chatEdit->focus)
+        return;
+    m_controlSubWindow->set_rollover(new_text);
 }
 
 VA(0x00472b80, 0x67)
@@ -362,12 +365,13 @@ MAC_ADDRESS(0x080adc, 0x6c)
 DC_LOC(417, 9)
 void TCombatWindow::ClearCombatMessages()
 {
-    if (m_recentMessageLines
-        && GameTime::ElapsedSince(m_combatMessageTime) >= 3000) {
-        m_recentMessageLines = 0;
-        combat_message(
-            DATA_COMPGEN(0x00691210, combatRolloverEmptyText, ""), false, false);
-    }
+    if (!m_recentMessageLines)
+        return;
+    if (GameTime::ElapsedSince(m_combatMessageTime) < 3000)
+        return;
+    m_recentMessageLines = 0;
+    combat_message(
+        DATA_COMPGEN(0x00691210, combatRolloverEmptyText, ""), false, false);
 }
 
 VA(0x00472c30, 0x173)
@@ -376,20 +380,20 @@ MAC_ADDRESS(0x080b48, 0x110)
 DC_LOC(431, 20)
 void TCombatWindow::show_messages(long start)
 {
-    if (start < m_combatMessages.size()) {
-        std::string result;
-        m_combatMessageStart = start;
-        result = *m_combatMessages[start];
-        if (start + 1 < m_combatMessages.size()) {
-            result += '\n';
-            result += *m_combatMessages[start + 1];
-        }
-        if (m_controlSubWindow)
-            m_controlSubWindow->set_rollover_buttons(
-                start, m_combatMessages.size());
-        set_rollover(result.c_str());
-        m_combatMessageTime = GameTime::Get();
+    if (start >= m_combatMessages.size())
+        return;
+    std::string result;
+    m_combatMessageStart = start;
+    result = *m_combatMessages[start];
+    if (start + 1 < m_combatMessages.size()) {
+        result += '\n';
+        result += *m_combatMessages[start + 1];
     }
+    if (m_controlSubWindow)
+        m_controlSubWindow->set_rollover_buttons(
+            start, m_combatMessages.size());
+    set_rollover(result.c_str());
+    m_combatMessageTime = GameTime::Get();
 }
 
 VA(0x00472db0, 0x40)
@@ -398,16 +402,16 @@ MAC_ADDRESS(0x080c58, 0x58)
 DC_LOC(456, 14)
 void TCombatWindow::scroll_rollover(long delta)
 {
-    if (m_controlSubWindow) {
-        long start = m_combatMessageStart;
-        long last = m_combatMessages.size() - 2;
-        start += delta;
-        if (start > last)
-            start = last;
-        if (start < 0)
-            start = 0;
-        show_messages(start);
-    }
+    if (!m_controlSubWindow)
+        return;
+    long start = m_combatMessageStart;
+    long last = m_combatMessages.size() - 2;
+    start += delta;
+    if (start > last)
+        start = last;
+    if (start < 0)
+        start = 0;
+    show_messages(start);
 }
 
 VA(0x00472df0, 0x50)
@@ -511,14 +515,14 @@ MAC_ADDRESS(0x081208, 0x8c)
 DC_LOC(603, 10)
 void TCombatWindow::DrawChatText(bool update)
 {
-    if (m_chatWidget) {
-        chatMan.UpdateWidget(m_chatWidget, true, 20);
-        m_chatWidget->Draw();
-        if (update) {
-            gpWindowManager->UpdateScreen(
-                m_chatWidget->x, m_chatWidget->y,
-                m_chatWidget->width, m_chatWidget->height);
-        }
+    if (!m_chatWidget)
+        return;
+    chatMan.UpdateWidget(m_chatWidget, true, 20);
+    m_chatWidget->Draw();
+    if (update) {
+        gpWindowManager->UpdateScreen(
+            m_chatWidget->x, m_chatWidget->y,
+            m_chatWidget->width, m_chatWidget->height);
     }
 }
 
@@ -527,7 +531,9 @@ MAC_ADDRESS(0x081294, 0x84)
 DC_LOC(615, 11)
 void TCombatWindow::DrawChatEdit(bool update)
 {
-    if (m_chatEdit && m_chatEdit->focus) {
+    if (!m_chatEdit)
+        return;
+    if (m_chatEdit->focus) {
         m_chatEdit->Draw();
         if (update) {
             gpWindowManager->UpdateScreen(

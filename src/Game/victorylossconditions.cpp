@@ -247,29 +247,29 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
         return false;
 
     // DC records the target and wildcard locals at the same outer lifetime.
+    int j;
+    int player;
     type_point any_town_loc(-1, -1, -1);
     type_point grail_town_loc(TownX, TownY, TownZ);
-    int player = 0;
-    for (;;) {
+    for (player = 0; player < kNumPlayers; ++player) {
         if (gpGame->OnSameTeam(player, giCurPlayer)) {
-            for (int j = 0; j < gpGame->player[player].numTowns; ++j) {
+            for (j = 0; j < gpGame->player[player].numTowns; ++j) {
                 town* thisTown = gpGame->GetTown(
                     gpGame->player[player].towns[j]);
-                type_point this_town_loc = thisTown->get_location();
+                type_point this_town_loc(thisTown->mapX, thisTown->mapY,
+                                         thisTown->mapZ);
                 bool hasGrail = false;
                 if (this_town_loc == grail_town_loc || any_town_loc == grail_town_loc)
                     hasGrail = thisTown->HasBuilding(HOLY_GRAIL_ID, true);
                 if (hasGrail) {
                     playerWinner = thisTown->playerOwner;
                     GameWon = true;
-                    return true;
+                    return GameWon;
                 }
             }
         }
-        ++player;
-        if (player >= kNumPlayers)
-            return false;
     }
+    return false;
 }
 
 VA(0x005f2100, 0x53)
@@ -515,7 +515,6 @@ DC_LOC(463, 29)
 bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
 {
     if (gbInCampaign) {
-        int map;
         const SCampaign& campaign = gpGame->sCampaign;
         switch (campaign.getCurrentCampaign()) {
         case CAMPAIGN_GOOD3:
@@ -551,7 +550,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_YOG: {
             if (loser->id == eHeroSolmyr)
                 return true;
-            map = campaign.getCurrentMap();
+            int map = campaign.getCurrentMap();
             if (map == GAME_SCENARIO_2) {
                 if (loser->HasArtifact(eArtifactOrbOfTheFirmament)
                     || loser->HasArtifact(eArtifactOrbOfDrivingRain)
@@ -567,15 +566,15 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                 const std::bitset<kNumArtifacts>& components =
                     g_combinationArtifacts[0].m_components;
                 for (int i = 0; i < kNumArtifacts; ++i) {
-                    if (components.test(i)
+                    if (components[i]
                         && loser->HasArtifact(i))
                         return true;
                 }
             }
             break;
         }
-        case CAMPAIGN_GEM:
-            map = campaign.getCurrentMap();
+        case CAMPAIGN_GEM: {
+            int map = campaign.getCurrentMap();
             if (map == GAME_SCENARIO_1 && loser->id == eHeroClancy)
                 return true;
             if (map == GAME_SCENARIO_2
@@ -587,14 +586,15 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                     || loser->HasArtifact(eArtifactDeadMansBoots)))
                 return true;
             break;
+        }
         case CAMPAIGN_SANDRO:
             if ((campaign.getCurrentMap() == GAME_SCENARIO_2
                  || campaign.getCurrentMap() == GAME_SCENARIO_3)
                 && (loser->id == eHeroSandro || loser->id == eHeroThant))
                 return true;
             break;
-        case CAMPAIGN_FINAL:
-            map = campaign.getCurrentMap();
+        case CAMPAIGN_FINAL: {
+            int map = campaign.getCurrentMap();
             if (map == GAME_SCENARIO_4) {
                 if (loser->id == eHeroYog)
                     return true;
@@ -614,6 +614,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                     return true;
             }
             break;
+        }
         case CAMPAIGN_SECRET:
             if ((campaign.getCurrentMap() == GAME_SCENARIO_0
                  || campaign.getCurrentMap() == GAME_SCENARIO_2)

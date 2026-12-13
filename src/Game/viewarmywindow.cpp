@@ -412,10 +412,8 @@ MAC_ADDRESS(0x200534, 0xc4)
 DC_LOC(318, 3)
 TViewArmyWindow::~TViewArmyWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005f46c0, 0x12C)
@@ -427,34 +425,83 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     if (id < 0)
         return -1;
 
+    int helpID;
     switch (id) {
-    case NAME_ID: return 0;
-    case NUMBER_ID: return 1;
-    case ATTACK_LABEL_ID: return 2;
-    case ATTACK_ID: return 2;
-    case DEFENSE_LABEL_ID: return 3;
-    case DEFENSE_ID: return 3;
-    case SHOTS_LABEL_ID: return 4;
-    case SHOTS_ID: return 4;
-    case DAMAGE_LABEL_ID: return 5;
-    case DAMAGE_ID: return 5;
-    case HEALTH_LABEL_ID: return 6;
-    case HEALTH_ID: return 6;
-    case HEALTH_REMAINING_LABEL_ID: return 7;
-    case HEALTH_REMAINING_ID: return 7;
-    case SPEED_LABEL_ID: return 7;  // Retail bug: SPEED_ID's row is 8.
-    case SPEED_ID: return 8;
-    case MORALE_ID: return 9;
-    case LUCK_ID: return 10;
-    case AFFECTING_SPELLS_0_ID: return 11;
-    case AFFECTING_SPELLS_1_ID: return 11;
-    case AFFECTING_SPELLS_2_ID: return 11;
-    case DISMISS_ID: return 12;
-    case UPGRADE_ID: return 13;
-    case ACCEPT_ID: return 14;
-    case CAST_SPELL_ID: return 15;
-    default: return -1;
+    case NAME_ID:
+        helpID = 0;
+        break;
+    case NUMBER_ID:
+        helpID = 1;
+        break;
+    case ATTACK_LABEL_ID:
+        helpID = 2;
+        break;
+    case ATTACK_ID:
+        helpID = 2;
+        break;
+    case DEFENSE_LABEL_ID:
+        helpID = 3;
+        break;
+    case DEFENSE_ID:
+        helpID = 3;
+        break;
+    case SHOTS_LABEL_ID:
+        helpID = 4;
+        break;
+    case SHOTS_ID:
+        helpID = 4;
+        break;
+    case DAMAGE_LABEL_ID:
+        helpID = 5;
+        break;
+    case DAMAGE_ID:
+        helpID = 5;
+        break;
+    case HEALTH_LABEL_ID:
+        helpID = 6;
+        break;
+    case HEALTH_ID:
+        helpID = 6;
+        break;
+    case HEALTH_REMAINING_LABEL_ID:
+        helpID = 7;
+        break;
+    case HEALTH_REMAINING_ID:
+        helpID = 7;
+        break;
+    case SPEED_LABEL_ID:  // Retail bug: SPEED_ID's row is 8.
+        helpID = 7;
+        break;
+    case SPEED_ID:
+        helpID = 8;
+        break;
+    case MORALE_ID:
+        helpID = 9;
+        break;
+    case LUCK_ID:
+        helpID = 10;
+        break;
+    case AFFECTING_SPELLS_0_ID:
+    case AFFECTING_SPELLS_1_ID:
+    case AFFECTING_SPELLS_2_ID:
+        helpID = 11;
+        break;
+    case DISMISS_ID:
+        helpID = 12;
+        break;
+    case UPGRADE_ID:
+        helpID = 13;
+        break;
+    case ACCEPT_ID:
+        helpID = 14;
+        break;
+    case CAST_SPELL_ID:
+        return 15;
+    default:
+        helpID = -1;
+        break;
     }
+    return helpID;
 }
 
 // HillFortWindow's right-click path invokes the common quick-view wrapper.
@@ -987,6 +1034,10 @@ DC_LOC(837, 26)
 void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
 {
     int widgetX = 127;
+    int widgetY = 186;
+    int widgetWidth = 48;
+    int widgetHeight = 36;
+    int widgetStep = 52;
     int widgetId = AFFECTING_SPELLS_0_ID;
     // DC 0x19292e calls includes.h's by-value max.
     unsigned int spell = max(
@@ -997,7 +1048,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
             Influence[xp] = static_cast<SpellID>(this_army->SpellInfluenceQueue[spell]);
             Duration[xp] = this_army->get_spell_time(Influence[xp]);
             Widgets.push_back(new iconWidget(
-                widgetX, 186, 48, 36, widgetId,
+                widgetX, widgetY, widgetWidth, widgetHeight, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),
                 Influence[xp] + 1, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
@@ -1006,7 +1057,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
         }
         ++widgetId;
         ++spell;
-        widgetX += 52;
+        widgetX += widgetStep;
     }
 }
 

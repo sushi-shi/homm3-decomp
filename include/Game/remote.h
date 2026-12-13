@@ -40,10 +40,10 @@ public:
     DC_LOC(197, 8)
     void AddPlayer(const char* sName)
     {
-        if (playerCount < kNumPlayers) {
-            strcpy(names[playerCount], sName);
-            ++playerCount;
-        }
+        if (playerCount >= kNumPlayers)
+            return;
+        strcpy(names[playerCount], sName);
+        ++playerCount;
     }
 
     // The DC build retains this tiny accessor call;

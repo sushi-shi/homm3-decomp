@@ -200,11 +200,11 @@ MAC_ADDRESS(0x21f884, 0x21c)  // LoadCampaignList's tail callee, retail-only
 void t_custom_campaign_window::updateList()
 {
     int i;
+    TCampaignBrief::CampaignHeaderStruct* header;
 
     for (i = 0; i < CAMPAIGN_LIST_ROWS
-                && i < m_campaignHeaders.size() + m_firstVisible; i++) {
-        TCampaignBrief::CampaignHeaderStruct* const header =
-            m_campaignHeaders[m_firstVisible + i];
+                && i < m_firstVisible + m_campaignHeaders.size(); i++) {
+        header = m_campaignHeaders[i + m_firstVisible];
         m_nameWidgets[i]->SetText(header->getCampaignName().c_str());
         m_countWidgets[i]->SetText(
             format_string(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
@@ -221,16 +221,17 @@ void t_custom_campaign_window::updateList()
         m_nameWidgets[i]->show();
         m_countWidgets[i]->show();
     }
-    for (; i < CAMPAIGN_LIST_ROWS; i++) {
+    while (i < CAMPAIGN_LIST_ROWS) {
         m_nameWidgets[i]->hide();
         m_countWidgets[i]->hide();
+        i++;
     }
 
     int index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
         m_description->setText("");
     } else {
-        TCampaignBrief::CampaignHeaderStruct* header = m_campaignHeaders[index];
+        header = m_campaignHeaders[index];
         m_selectedName->SetText(header->getCampaignName().c_str());
         m_description->setText(header->getCampaignDescription().c_str());
     }
@@ -240,27 +241,27 @@ VA(0x004835c0, 0xA4)
 MAC_ADDRESS(0x21faa0, 0xe8)
 int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 {
-    if (id < 100 || id > 135)
-        return 0;
+    if (id >= 100 && id <= 135) {
+        int row;
+        if (id >= 118)
+            row = id - 118;
+        else
+            row = id - 100;
+        m_selectedRow = row;
 
-    int row;
-    if (id >= 118)
-        row = id - 118;
-    else
-        row = id - 100;
-    m_selectedRow = row;
-
-    if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
-        if (acceptSelection()) {
-            exitFlag = true;
-            gpWindowManager->dialogReturn = 1;
-            return 1;
+        if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
+            if (acceptSelection()) {
+                exitFlag = true;
+                gpWindowManager->dialogReturn = 1;
+                return 1;
+            }
         }
+        m_lastClickTime = GameTime::Get();
+        updateList();
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        return 1;
     }
-    m_lastClickTime = GameTime::Get();
-    updateList();
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    return 1;
+    return 0;
 }
 
 // Complete-only. The campaign ordinal 20 is the custom-campaign slot
