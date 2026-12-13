@@ -20,7 +20,6 @@ namespace {
 // the pinned retail initializers. The 0x6c-byte rows, aligned to eight bytes, run
 // from 0x660eb8 to the campaign table at 0x663538. Names use the asset codes.
 DATA(0x00660eb8)
-// Dreamcast original: aGood1RegionTraits.
 TCampaignMapTraits::TRegionTraits aGood1RegionTraits[3] = {
     { NULL, 58, 314,
       { "G1A_enR.pcx", "G1A_enB.pcx", "G1A_enN.pcx", "G1A_enG.pcx", "G1A_enO.pcx", "G1A_enV.pcx", "G1A_enT.pcx", "G1A_enP.pcx" },
@@ -40,7 +39,6 @@ TCampaignMapTraits::TRegionTraits aGood1RegionTraits[3] = {
 };
 
 DATA(0x00661000)
-// Dreamcast original: aGood2RegionTraits.
 TCampaignMapTraits::TRegionTraits aGood2RegionTraits[4] = {
     { NULL, 57, 90,
       { "G2A_enR.pcx", "G2A_enB.pcx", "G2A_enN.pcx", "G2A_enG.pcx", "G2A_enO.pcx", "G2A_enV.pcx", "G2A_enT.pcx", "G2A_enP.pcx" },
@@ -65,7 +63,6 @@ TCampaignMapTraits::TRegionTraits aGood2RegionTraits[4] = {
 };
 
 DATA(0x006611b0)
-// Dreamcast original: aGood3RegionTraits.
 TCampaignMapTraits::TRegionTraits aGood3RegionTraits[3] = {
     { NULL, 290, 376,
       { "G3A_enR.pcx", "G3A_enB.pcx", "G3A_enN.pcx", "G3A_enG.pcx", "G3A_enO.pcx", "G3A_enV.pcx", "G3A_enT.pcx", "G3A_enP.pcx" },
@@ -85,7 +82,6 @@ TCampaignMapTraits::TRegionTraits aGood3RegionTraits[3] = {
 };
 
 DATA(0x006612f8)
-// Dreamcast original: aEvil1RegionTraits.
 TCampaignMapTraits::TRegionTraits aEvil1RegionTraits[7] = {
     { NULL, 271, 332,
       { "E1A_enR.pcx", "E1A_enB.pcx", "E1A_enN.pcx", "E1A_enG.pcx", "E1A_enO.pcx", "E1A_enV.pcx", "E1A_enT.pcx", "E1A_enP.pcx" },
@@ -125,7 +121,6 @@ TCampaignMapTraits::TRegionTraits aEvil1RegionTraits[7] = {
 };
 
 DATA(0x006615f0)
-// Dreamcast original: aEvil2RegionTraits.
 TCampaignMapTraits::TRegionTraits aEvil2RegionTraits[4] = {
     { NULL, 132, 202,
       { "E2A_enR.pcx", "E2A_enB.pcx", "E2A_enN.pcx", "E2A_enG.pcx", "E2A_enO.pcx", "E2A_enV.pcx", "E2A_enT.pcx", "E2A_enP.pcx" },
@@ -150,7 +145,6 @@ TCampaignMapTraits::TRegionTraits aEvil2RegionTraits[4] = {
 };
 
 DATA(0x006617a0)
-// Dreamcast original: aNeutral1RegionTraits.
 TCampaignMapTraits::TRegionTraits aNeutral1RegionTraits[3] = {
     { NULL, 43, 94,
       { "N1A_enR.pcx", "N1A_enB.pcx", "N1A_enN.pcx", "N1A_enG.pcx", "N1A_enO.pcx", "N1A_enV.pcx", "N1A_enT.pcx", "N1A_enP.pcx" },
@@ -170,7 +164,6 @@ TCampaignMapTraits::TRegionTraits aNeutral1RegionTraits[3] = {
 };
 
 DATA(0x006618e8)
-// Dreamcast original: aSecret1RegionTraits.
 TCampaignMapTraits::TRegionTraits aSecret1RegionTraits[3] = {
     { NULL, 264, 199,
       { "S1A_enR.pcx", "S1A_enB.pcx", "S1A_enN.pcx", "S1A_enG.pcx", "S1A_enO.pcx", "S1A_enV.pcx", "S1A_enT.pcx", "S1A_enP.pcx" },
