@@ -2387,6 +2387,7 @@ rva	size	kind	library	member	section	symbol	evidence	ownership
 0x12e004	43	code	NAFXCW.LIB	occsite.obj	107	$L114621	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e030	18	code	NAFXCW.LIB	occsite.obj	111	$L114645	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e044	18	code	NAFXCW.LIB	occsite.obj	117	$L114715	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
+0x12e058	18	code	NAFXCW.LIB	occsite.obj	126	$L114743	COleControlSite::QuickActivate at 0xcffb5 registers the stub at +0x8. All bytes, named relocations and reviewed DIR32 sites verify here and in FuncInfo section #127	whole-section
 0x12e06c	18	code	NAFXCW.LIB	occsite.obj	130	$L114761	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e080	10	code	NAFXCW.LIB	occsite.obj	183	$L114850	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e08c	10	code	NAFXCW.LIB	occsite.obj	187	$L114866	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
@@ -2405,6 +2406,9 @@ rva	size	kind	library	member	section	symbol	evidence	ownership
 0x12e184	29	code	NAFXCW.LIB	occsite.obj	440	$L115758	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e1a4	26	code	NAFXCW.LIB	occsite.obj	462	$L115994	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e1c0	10	code	NAFXCW.LIB	occsite.obj	468	$L116014	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
+0x12e1cc	190	code	NAFXCW.LIB	occsite.obj	491	$L116612	CDataSourceControl::ToVariant at 0xd2af5 registers the stub at +0xb4. All bytes, named relocations and reviewed DIR32 sites verify here and in FuncInfo section #493	whole-section
+0x12e28c	26	code	NAFXCW.LIB	occsite.obj	502	$L116681	CDataSourceControl::UpdateControls at 0xd32cc registers the stub at +0x10. All bytes, named relocations and reviewed DIR32 sites verify here and in FuncInfo section #503	whole-section
+0x12e2a8	37	code	NAFXCW.LIB	occsite.obj	506	$L117125	CDataSourceControl::UpdateCursor at 0xd3461 registers the stub at +0x1b. All bytes, named relocations and reviewed DIR32 sites verify here and in FuncInfo section #507	whole-section
 0x12e2d0	10	code	NAFXCW.LIB	occsite.obj	519	$L117194	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e2dc	18	code	NAFXCW.LIB	occsite.obj	525	$L117236	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x12e2f0	10	code	NAFXCW.LIB	occdlg.obj	50	$L111798	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
