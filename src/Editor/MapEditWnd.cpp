@@ -437,12 +437,12 @@ void TMapEditWnd::grabObject(const TGUIGameObject& obj)
     CSize viewSize = _computeViewRectSize(clientRect.Width(), clientRect.Height());
     CRect viewRect(_m_viewPos, viewSize);
     CRect floatingObjRect = _computeFloatingObjRect(_m_floatingObjPos);
-    _setCursor(floatingObjRect.right > viewRect.left && floatingObjRect.bottom > viewRect.top
-                       && floatingObjRect.left < viewRect.right && floatingObjRect.top < viewRect.bottom
-                       && !_m_pMap->isValidPlacement(obj, _m_bSecondLayer, _m_floatingObjPos.x,
-                                                     _m_floatingObjPos.y)
-                   ? khNoCursor
-                   : hClosedHandCursor);
+    if (floatingObjRect.right > viewRect.left && floatingObjRect.bottom > viewRect.top
+        && floatingObjRect.left < viewRect.right && floatingObjRect.top < viewRect.bottom
+        && !_m_pMap->isValidPlacement(obj, _m_bSecondLayer, _m_floatingObjPos.x, _m_floatingObjPos.y))
+        _setCursor(khNoCursor);
+    else
+        _setCursor(hClosedHandCursor);
     unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
     floatingObjRect.left = (floatingObjRect.left - _m_viewPos.x) * tileSize;
     floatingObjRect.top = (floatingObjRect.top - _m_viewPos.y) * tileSize;
@@ -1656,12 +1656,13 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
                 CRect oldRect = _computeFloatingObjRect(_m_floatingObjPos);
                 CRect newRect = _computeFloatingObjRect(newPos);
                 _m_floatingObjPos = newPos;
-                _setCursor(newRect.right > viewRect.left && newRect.bottom > viewRect.top
-                                   && newRect.left < viewRect.right && newRect.top < viewRect.bottom
-                                   && !_m_pMap->isValidPlacement(*_m_pFloatingObj, _m_bSecondLayer,
-                                                                 _m_floatingObjPos.x, _m_floatingObjPos.y)
-                               ? khNoCursor
-                               : hClosedHandCursor);
+                if (newRect.right > viewRect.left && newRect.bottom > viewRect.top
+                    && newRect.left < viewRect.right && newRect.top < viewRect.bottom
+                    && !_m_pMap->isValidPlacement(*_m_pFloatingObj, _m_bSecondLayer,
+                                                  _m_floatingObjPos.x, _m_floatingObjPos.y))
+                    _setCursor(khNoCursor);
+                else
+                    _setCursor(hClosedHandCursor);
                 unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
                 CRect paintRect;
                 CRect updateRect;
