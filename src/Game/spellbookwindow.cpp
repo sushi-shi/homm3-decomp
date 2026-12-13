@@ -53,8 +53,8 @@ MAC_ADDRESS(0x18ad78, 0x2c)
 DC_LOC(69, 5)
 void TSpellbookWindow::Reset()
 {
-    LastSchool = const_invalid_school;
     LastPage = -1;
+    LastSchool = const_invalid_school;
     LastContext = eContextInvalid;
     LastHero = eHeroNone;
 }
@@ -66,7 +66,7 @@ inline int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
     if (school_mask == eSchoolAll)
         return kNumSpellSchools;
     for (int position = 0; position < kNumSpellSchools; ++position) {
-        if (school_mask & (1 << position))
+        if ((1 << position) & school_mask)
             return position;
     }
     return 0;
@@ -101,11 +101,8 @@ static const char* get_level_string(SpellID spell)
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_FIVE_LABEL]
     };
     // DC117 initializes the five labels; DC119 reads the level, subtracts
-    // one and indexes this table. Capture that actual index before lookup.
-    // Binding it keeps get_spell_description's return copy calling _Tidy as
-    // retail does; folded back into the subscript, that _Tidy expands.
-    int index = akSpellTraits[spell].m_level - 1;
-    return level_strings[index];
+    // one and indexes this table.
+    return level_strings[akSpellTraits[spell].m_level - 1];
 }
 
 // The ordinary get_level_string helper takes the bound lookup index.
@@ -136,10 +133,9 @@ std::string TSpellbookWindow::get_spell_description(
         result += ")";
     } else if (current_hero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         int power = current_hero->GetPrimarySkill(ePriSkillPower);
-        int damage = const_cast<hero*>(current_hero)->modify_spell_damage(
-            SpellID(spell),
-            traits->m_power_factor * power + traits->m_mastery_bonus[mastery],
-            NULL);
+        int damage = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
+        damage = const_cast<hero*>(current_hero)->modify_spell_damage(
+            SpellID(spell), damage, NULL);
         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
         result += gText;
     }
@@ -357,8 +353,7 @@ TSpellbookWindow::~TSpellbookWindow()
 {
     g_spellbook = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
@@ -368,7 +363,9 @@ MAC_ADDRESS(0x18c584, 0x34)
 DC_LOC(490, 6)
 int TSpellbookWindow::Open(int newPriority, bool update)
 {
-    return heroWindow::Open(newPriority, update) ? 3 : 0;
+    if (heroWindow::Open(newPriority, update))
+        return 3;
+    return 0;
 }
 
 VA(0x0059c990, 0x10)
@@ -530,15 +527,14 @@ MAC_ADDRESS(0x18cc00, 0xec)
 DC_LOC(680, 14)
 void TSpellbookWindow::DisplayNewSchool(int position)
 {
-    if (GetSchool() == GetSchoolFromPosition(position))
-        return;
-
-    if (gConfig.AnimateSpellBook)
-        VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
-    SetSchool(GetSchoolFromPosition(position));
-    GotoPage(0);
-    SchoolTabsWidget->SetIconFrame(position);
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    if (GetSchool() != GetSchoolFromPosition(position)) {
+        if (gConfig.AnimateSpellBook)
+            VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
+        SetSchool(GetSchoolFromPosition(position));
+        GotoPage(0);
+        SchoolTabsWidget->SetIconFrame(position);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    }
 }
 
 DC_ADDRESS(0x14ce68, 0x64)
@@ -546,6 +542,9 @@ MAC_ADDRESS(0x18ccec, 0xcc)
 DC_LOC(702, 42)
 int TSpellbookWindow::convertID2HelpID(int id) const
 {
+    // SoD 3.1 (/Od 0x6973b0) stores each case into a helpID local returned
+    // after a default arm; written so, WindowHandler, which expands this,
+    // drops to 98.77%.
     if (id < 0)
         return -1;
     switch (id) {

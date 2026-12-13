@@ -2083,8 +2083,7 @@ DC_LOC(2086, 8)
 TOverviewWindow::~TOverviewWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
