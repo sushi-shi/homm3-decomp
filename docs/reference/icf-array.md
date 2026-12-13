@@ -800,3 +800,73 @@ at 0x50ac00, every `getSize` trial fails at 0x61486d and every
 `AdjustHSV` trial fails at 0x54d120. These exclusions depend on the
 other emitted entries, sort keys, fold membership and library order.
 They do not require any change to the original order of core functions.
+
+### A bound for AdjustHSV
+
+Condition on slot 4434 in the compiled input at 006393d81, with
+key (512, 26). All 54 minimum orders give the same sequence of 1,235
+game entries above that key and the same eligible winners for the ten
+larger folds. The library suffix has 1,314 strictly smaller keys.
+The right scan supplies every exchange, even with one more high key.
+Any number of changes to game entries at or below the pivot have no
+effect on these folds provided slot zero, the pivot, the order of the
+higher entries and the library suffix stay fixed.
+
+One unknown entry can be checked without guessing its size. Pack the
+key as `(size << 16) | relocs`. Starting just above the pivot, replay
+comparisons until the first impossible winner. Each true `unknown <= k`
+or false `unknown > k` bounds the interval above by k. Strict upper
+bounds end at k − 1. Every key up to the tightest bound takes exactly
+this path. Resume at the next key. This includes exact ties.
+
+* Inserting one unmapped high entry in any of 1,236 gaps took 14,824
+  intervals. Changing the key of any of the 76 unmapped high entries
+  took 818. Removing any one of them also fails.
+* For a move, allow each of the 58 folded and five unmapped high
+  selection-2 copies to occupy any of the 1,234 other positions. Ignore
+  the moved fold entirely when computing eligibility and checking the
+  other winners. Even that relaxation fails in all 77,742 cases.
+
+These are exclusions of single changes to the higher entries. A new
+caller can change several entries at once. They also leave open
+changes to the middle key, library loads or fold membership.
+
+### Reconstructing the lobby classes
+
+**Reconstructed.** Dreamcast's message constructors form a continuous
+run in singleselectionwindow.cpp, with the player update classes at
+lines 1262–1553. Their short methods belong with the classes. The
+map comparisons at lines 890–948 fall between the description loaders
+and slider callbacks. Complete's six function objects replace the old
+qsort comparisons. The placement of the added version comparison after
+its base class is provisional.
+
+With just the message constructors in their classes, VC6 omits exactly
+6000–6004. The player update classes account for 6023, 6024, 6163
+and 6251. The loss of the last entry confirms the predicted dependency
+on 6023. At this point `CEnterNameEdit::OnKeyPress` differs by four
+bytes. Keeping the comparison operators in their function objects at
+the native comparison site restores all four bytes. Includes and
+compiler settings are unchanged. The retained roster constructor and
+manager callbacks still come out at their callers.
+
+All 233 tracked functions match. All 439 retained named COFF bodies
+agree with their previous bytes. The two link logs reproduce the
+predicted snapshots at every one of **8,862** positions. The middle
+is now `AdjustSaturation`. Stock sorting on the diagnostic order
+needs at least 114 winner changes, down from 132 with the adapters
+alone. The stock input still needs seven moves even with free winners.
+
+The combined change since 041b7a0bf reduces normalized stock differences
+by 74,479 bytes. The diagnostic image is byte-identical to the previous
+diagnostic image. The comparison uses the linked view before the 461
+documented post-link byte differences.
+
+| Section | Stock VC6 differing bytes | Diagnostic differing bytes |
+| --- | ---: | ---: |
+| Headers | 0 | 0 |
+| `.text` | 1,819,157 | 0 |
+| `.rdata` | 3,736 | 0 |
+| `.data` | 1,566 | 0 |
+| `.rsrc` | 0 | 0 |
+| Total | 1,824,460 | 0 |

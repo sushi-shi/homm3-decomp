@@ -88,272 +88,6 @@ DATA(0x00683458) const char* fileSpec[5] = {
     DATA_COMPGEN(0x00683474, tutorialGameFileSpec, "*.tgm")
 };
 
-// The setup/lobby record ids live on Dreamcast's one eRS_Messages ladder.
-// singleselectionwindow.cpp opens their scoped netmsg.h view before its shared
-// includes. Complete's three post-1081 transfer-control rungs are byte-proven
-// at their build sites in this TU.
-
-// The lobby message shapes HandleNetMsg reads and builds. All are
-// DC-attested class names (SingleSelectionWindow.cpp 473..773); only the
-// fields the retail arms touch are modeled, at the offsets the arms fix
-// (first derived field at +0x14 over the 0x14-byte CNetMsg base).
-class CScrollMsg : public CNetMsg {
-public:
-    int m_currentMap;    // +0x14
-    int m_currentIndex;  // +0x18
-
-    // SetCurrentMap's host-broadcast site expands it (the
-    // CMapHeaderRequestMsg pattern); the higher-offset store lands
-    // first there, as in that ctor.
-    CScrollMsg(int map, int index);
-};
-
-// The six std::sort predicates SortMaps instantiates - retail's band at
-// 0x590070..0x591cf0 is six Dinkumware _Sort instantiations (the
-// one-line sort() wrapper inlines to the observed 4-arg
-// _Sort(_F,_L,_P,(_Ty*)0) calls) and the out-of-line comparator bodies
-// beside them are these functors' operator()s (0x5903b0 tests the
-// "autosave" prefix and picks the +0x33d filename over the +0x58c title
-// on its +1 byte; 0x590e00 ranks numPlayers*10+maxNumHumanPlayers).
-// Dreamcast SortMaps (dc 0x13b780) instead uses qsort with alphaCompare,
-// numberCompare, sizeCompare, victoryCompare and lossCompare. Complete's
-// predicates carry direction and, for name/version, a sort-by-file-name
-// flag (SortMaps passes saveGameMode || loadMode).
-// DC numberComp (source890) is the old three-way integer adapter;
-// Complete predicates compare directly and return bool. The six old free
-// comparator identities have exact reviewed rows in config/source/dc_only.tsv.
-// Their semantic class names remain provisional. The five retained written
-// operator() definitions below own their VA annotations directly; they are
-// not compiler-generated functions. The size predicate expands in retail's
-// sort machinery. The constructor assigns direction first, in member order;
-// VC6 schedules the byFileName store ahead of it at SortMaps
-// 0x5850b4/0x5850b7 and 0x58510a/0x58510d. Assigning byFileName first
-// leaves both direction loads late and moves SortMaps' shared zero from ESI to EDX (92.73%).
-struct TSortMapsByName {
-    unsigned char m_direction;  // +0
-    // Kept a byte (with `byFileName`): as bool the by-name
-    // _Unguarded_partition drops.
-    unsigned char m_byFileName;  // +1
-    TSortMapsByName(unsigned char dir, unsigned char byFileName)
-    {
-        m_direction = dir;
-        m_byFileName = byFileName;
-    }
-    bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const;
-};
-
-struct TSortMapsByPlayers {
-    unsigned char m_direction;  // +0
-    TSortMapsByPlayers(unsigned char dir) { m_direction = dir; }
-    bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const;
-};
-
-// Retail's version comparator DELEGATES its equal-version arm to the name
-// comparator on the SAME object address: every predicate site inside
-// _Median / _Unguarded_partition / _Unguarded_insert BY_VERSION expands the
-// version test and then `lea ecx,<the predicate parameter slot>; call
-// TSortMapsByName::operator()` - the receiver is the by-value TSortMapsByVersion
-// itself, which is what identifies the base as this class rather than a
-// constructed temporary.
-struct TSortMapsByVersion : public TSortMapsByName {
-    TSortMapsByVersion(unsigned char dir, unsigned char byFileName)
-        : TSortMapsByName(dir, byFileName)
-    {
-    }
-    bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const;
-};
-
-struct TSortMapsBySize {
-    unsigned char m_direction;  // +0
-    TSortMapsBySize(unsigned char dir) { m_direction = dir; }
-    bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const;
-};
-
-struct TSortMapsByVictory {
-    unsigned char m_direction;  // +0
-    TSortMapsByVictory(unsigned char dir) { m_direction = dir; }
-    bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const;
-};
-
-struct TSortMapsByLoss {
-    unsigned char m_direction;  // +0
-    TSortMapsByLoss(unsigned char dir) { m_direction = dir; }
-    bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const;
-};
-
-class CSetFilterMsg : public CNetMsg {
-public:
-    int m_filterSize;  // +0x14
-
-    // SetFilter expands this ctor at its host-broadcast site.
-    CSetFilterMsg(int size);
-};
-
-class CGameHeaderInfoEndMsg : public CNetMsg {
-public:
-    CGameHeaderInfoEndMsg();
-};
-
-class CClickMsg : public CNetMsg {
-public:
-    int m_widgetId;  // +0x14
-    CClickMsg(int widgetId);
-};
-
-class CNewSetupInfoMsg : public CNetMsg {
-public:
-    SGameSetupOptions m_gameSetupOptions;  // +0x14
-    bool m_randomMapSelected;  // +0x1e0, the window's +0x37f byte
-    // The window's RandomMapOptions, as flat fields: an array or a nested
-    // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
-    // inlines SendSetupInfo) from 100% to 87%.
-    int m_mapSize;              // +0x1e4
-    int m_mapLevels;            // +0x1e8
-    int m_humanPlayerCount;     // +0x1ec
-    int m_humanTeamCount;       // +0x1f0
-    int m_computerPlayerCount;  // +0x1f4
-    int m_computerTeamCount;    // +0x1f8
-    int m_waterContent;         // +0x1fc
-    int m_monsterStrength;      // +0x200
-
-    CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions);
-};
-
-// The join announcement: the joining player's full CNetPlayerInfo
-// record plus a version string tail. OnNewPlayerMsg reads the record
-// at +0x14, the name at +0x18 and gates on the version at +0x34; the
-// sender's dpid rides the CNetMsg field_04 slot.
-class CNewPlayerMsg : public CNetMsg {
-public:
-    CNetPlayerInfo m_playerInfo;  // +0x14 (dpid/sName/version int)
-    char m_version[20];           // +0x34
-
-    CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo, char* version);
-};
-
-// Dreamcast's new-map announcement carries one NewSMapHeader. Complete wraps
-// the same payload in t_complex_net_message so the header is serialized via
-// its unique 0x641d30 read/write vtable. The +0x18 member placement is fixed
-// independently by both retail virtual bodies and their construction sites.
-class CNewMapHeaderInfoMsg : public t_complex_net_message {
-public:
-    NewSMapHeader m_mapHeader;  // +0x18
-
-    // Complete's receive arm constructs the complex-message base and header
-    // before deserialization (HandleNetMsg +0x310, vtable 0x641d30).
-    CNewMapHeaderInfoMsg() {}
-    CNewMapHeaderInfoMsg(NewSMapHeader* pMapHeader);
-    virtual bool read(TAbstractFile* infile);
-    virtual bool write(TAbstractFile* outfile) const;
-};
-
-// The re-requested-row reply (subtype RS_GAME_HEADER_INFO through the
-// t_complex_net_message subtype ctor 0x512c50): one full list row plus the
-// random-map-list flag and row number. Retail widens DC's (headerNbr, pHeader) ctor
-// with the list-select flag and adds the unique 0x641b20 read/write vtable.
-// HandleRequests expands the construction - base ctor and the header's member
-// assign (the 0x578440 COMDAT) stay calls, while default construction and the
-// flag/number stores inline.
-class CGameHeaderInfoMsg : public t_complex_net_message {
-public:
-    unsigned char m_randomMapList;                 // +0x18
-    int m_nbr;                         // +0x1c
-    GameSelectionHeadersStruct m_headerInfo;  // +0x20
-
-    CGameHeaderInfoMsg() {}
-
-    // SoD 3.1 emits this at 0x66ae80 after HandleRequests. Its member
-    // assignment at 0x66b070 follows the destructor. A later
-    // definition delays that assignment past Tick in Complete.
-    VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
-    DC_ADDRESS(0x147940, 0x18c)
-    DC_LOC(520, 5)
-    CGameHeaderInfoMsg(
-        unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
-        : t_complex_net_message(RS_GAME_HEADER_INFO)
-    {
-        m_randomMapList = flag;
-        m_nbr = number;
-        m_headerInfo = *pHeader;
-    }
-
-    virtual bool read(TAbstractFile* infile);
-    virtual bool write(TAbstractFile* outfile) const;
-};
-
-// Complete's retail-only 1083 opener for the random-map header list. It is the compact
-// count-only sibling of DC's original 1024 message above.
-class CRandomMapHeaderInfoInitMsg : public CNetMsg {
-public:
-    unsigned long m_numMaps;  // +0x14
-
-    CRandomMapHeaderInfoInitMsg(unsigned long numMaps)
-        : CNetMsg(RS_RANDOM_MAP_HEADER_INFO_INIT,
-                  sizeof(CRandomMapHeaderInfoInitMsg))
-    {
-        m_numMaps = numMaps;
-    }
-};
-
-// The host's notice that it is generating a random map: a bare 1082 header.
-// The /Od SoD 3.1 game keeps its constructor behind OnBeginGame (0x683e50),
-// the only user.
-class CRandomMapGeneratingMsg : public CNetMsg {
-public:
-    CRandomMapGeneratingMsg()
-        : CNetMsg(RS_RANDOM_MAP_GENERATING, sizeof(CRandomMapGeneratingMsg))
-    {
-    }
-};
-
-class CNewPlayerUpdateProc {
-public:
-    CNewPlayerUpdateProc(unsigned long dpid);
-    bool IsFinished();
-    void HeaderRequested(unsigned char flag, int number);
-    void HeaderConfirmed();
-    virtual void Go();       // slot 0, 0x5789f0
-    virtual void Tick();     // slot 1, 0x578a90
-    virtual void Finish();   // slot 2, 0x5795a0
-    void RequestConfirmation();
-    void HandleRequests();       // retail 0x578010
-
-    unsigned long m_dpid;           // +0x04
-    int m_nextHeader;               // +0x08, next row to send
-    // Complete widens DC's CAutoArray<int> requests to an eight-byte pair.
-    // The vector occupies +0x0c..+0x1b; 0x583ef0 releases and clears its
-    // pointer triple at +0x10/+0x14/+0x18. Preserve the native container.
-    std::vector<SHeaderRequest> m_requests;
-    unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
-    bool m_finished;                // +0x20, Tick-loop delete gate
-};
-
-// Complete's derived map-list implementation for the added 1083
-// random-map header protocol. Its separate vtable and constructor are
-// retail-only.
-class t_map_list_update : public CNewPlayerUpdateProc {
-public:
-    t_map_list_update(unsigned long dpid);
-    virtual void Go();       // slot 0, 0x577d70
-    virtual void Tick();     // slot 1, 0x577de0
-    virtual void Finish();   // slot 2, 0x578930
-};
-
-// The per-lobby set of header-transfer jobs: eight slots, ticked from
-// WindowHandler every pump. Tick is defined out of class in the TU
-// (retail keeps an out-of-line copy and expands it into WindowHandler).
-// RESOLVED (round 2): the round-1 "LoadHeadersList" at 0x58eab0 is the
-// out-of-line vector<GameSelectionHeadersStruct>::size() COMDAT
-// (thiscall on the vector at this+0x1050; seventeen callers). The
-// vector view (HOMM3_SSWINDOW_HEADER_VECTORS) spells those sites
-// .size() and /Ob2 reproduces the call-vs-expand split per caller.
-
 // The free game-selection message pump (retail dialogDrawFunction, dc
 // 0x145128), passed by address to DoDialogDraw alongside HeroWindowHandler.
 // message& (not message*) so it binds the int(*)(message&) TDialogHandler.
@@ -806,38 +540,6 @@ bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
     return !m_saved.Save(outfile);
 }
 
-VA(0x00577880, 0xC2)
-MAC_ADDRESS(0x16e61c, 0xa4)
-bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
-{
-    m_randomMapList = readValue<unsigned char>(infile) != 0;
-    m_nbr = readValue<int>(infile);
-    return m_headerInfo.read(infile);
-}
-
-VA(0x00577950, 0xBE)
-MAC_ADDRESS(0x16e6c0, 0x88)
-bool CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
-{
-    writeValue<char>(outfile, m_randomMapList);
-    writeValue<int>(outfile, m_nbr);
-    return const_cast<GameSelectionHeadersStruct&>(m_headerInfo).write(outfile);
-}
-
-VA(0x00577A10, 0x1A)
-MAC_ADDRESS(0x16e748, 0x38)
-bool CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
-{
-    return !m_mapHeader.Load(infile, 42);
-}
-
-VA(0x00577A30, 0x18)
-MAC_ADDRESS(0x16e780, 0x34)
-bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
-{
-    return !const_cast<NewSMapHeader&>(m_mapHeader).Save(outfile);
-}
-
 // E:\gamedcs\singleselectionwindow.cpp:429
 // The host-wait animated dialog. CAnimatedDlg base is 0x78; handle_message
 // proves the two tail fields (the polled message pointer at +0x78, the awaited
@@ -900,6 +602,12 @@ public:
     unsigned long m_waitForDPID;  // +0x7c
 };
 
+// Dreamcast places the lobby message constructors together at lines
+// 473 through 758. SoD emits the small constructors with their callers.
+// The end, scroll and filter messages follow t_map_list_update::Finish
+// at 0x66b4c0, 0x66b4f0 and 0x66b540. The first derived field follows
+// the 0x14-byte CNetMsg header.
+
 // E:\gamedcs\singleselectionwindow.cpp:473
 // DC names this source-level launch message and its constructor. Complete
 // expands the base-only constructor at BeginSavedGame: subtype 0x415, size
@@ -956,40 +664,116 @@ public:
     }
 };
 
-DC_ADDRESS(0x147acc, 0x28)
-DC_LOC(532, 3)
-CGameHeaderInfoEndMsg::CGameHeaderInfoEndMsg()
-    : CNetMsg(RS_GAME_HEADER_INFO_END, sizeof(CGameHeaderInfoEndMsg))
-{
-}
+// The re-requested-row reply (subtype RS_GAME_HEADER_INFO through the
+// t_complex_net_message subtype ctor 0x512c50): one full list row plus the
+// random-map-list flag and row number. Retail widens DC's (headerNbr, pHeader) ctor
+// with the list-select flag and adds the unique 0x641b20 read/write vtable.
+// HandleRequests expands the construction - base ctor and the header's member
+// assign (the 0x578440 COMDAT) stay calls, while default construction and the
+// flag/number stores inline.
+class CGameHeaderInfoMsg : public t_complex_net_message {
+public:
+    unsigned char m_randomMapList;                 // +0x18
+    int m_nbr;                         // +0x1c
+    GameSelectionHeadersStruct m_headerInfo;  // +0x20
 
-DC_ADDRESS(0x147af4, 0xfc)
-DC_LOC(544, 4)
-CNewSetupInfoMsg::CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions)
-    : CNetMsg(RS_NEW_SETUP_INFO, sizeof(CNewSetupInfoMsg))
-{
-    m_gameSetupOptions = *pGameSetupOptions;
-}
+    CGameHeaderInfoMsg() {}
 
-DC_ADDRESS(0x147bf0, 0x38)
-DC_LOC(557, 5)
-CScrollMsg::CScrollMsg(int map, int index)
-    : CNetMsg(RS_SCROLL, sizeof(CScrollMsg))
-{
-    m_currentMap = map;
-    m_currentIndex = index;
-}
+    // SoD 3.1 emits this at 0x66ae80 after HandleRequests. Its member
+    // assignment at 0x66b070 follows the destructor. A later
+    // definition delays that assignment past Tick in Complete.
+    VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
+    DC_ADDRESS(0x147940, 0x18c)
+    DC_LOC(520, 5)
+    CGameHeaderInfoMsg(
+        unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
+        : t_complex_net_message(RS_GAME_HEADER_INFO)
+    {
+        m_randomMapList = flag;
+        m_nbr = number;
+        m_headerInfo = *pHeader;
+    }
 
-// Dreamcast proves the
-// pointer-taking constructor and NewSMapHeader assignment.
-DC_ADDRESS(0x147c28, 0x50)
-DC_LOC(571, 4)
-inline CNewMapHeaderInfoMsg::CNewMapHeaderInfoMsg(
-    NewSMapHeader* pMapHeader)
-    : t_complex_net_message(RS_NEW_MAP_HEADER_INFO)
-{
-    m_mapHeader = *pMapHeader;
-}
+    virtual bool read(TAbstractFile* infile);
+    virtual bool write(TAbstractFile* outfile) const;
+};
+
+class CGameHeaderInfoEndMsg : public CNetMsg {
+public:
+    DC_ADDRESS(0x147acc, 0x28)
+    DC_LOC(532, 3)
+    CGameHeaderInfoEndMsg()
+        : CNetMsg(RS_GAME_HEADER_INFO_END, sizeof(CGameHeaderInfoEndMsg))
+    {
+    }
+};
+
+class CNewSetupInfoMsg : public CNetMsg {
+public:
+    SGameSetupOptions m_gameSetupOptions;  // +0x14
+    bool m_randomMapSelected;  // +0x1e0, the window's +0x37f byte
+    // The window's RandomMapOptions, as flat fields: an array or a nested
+    // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
+    // inlines SendSetupInfo) from 100% to 87%.
+    int m_mapSize;              // +0x1e4
+    int m_mapLevels;            // +0x1e8
+    int m_humanPlayerCount;     // +0x1ec
+    int m_humanTeamCount;       // +0x1f0
+    int m_computerPlayerCount;  // +0x1f4
+    int m_computerTeamCount;    // +0x1f8
+    int m_waterContent;         // +0x1fc
+    int m_monsterStrength;      // +0x200
+
+    DC_ADDRESS(0x147af4, 0xfc)
+    DC_LOC(544, 4)
+    CNewSetupInfoMsg(SGameSetupOptions* pGameSetupOptions)
+        : CNetMsg(RS_NEW_SETUP_INFO, sizeof(CNewSetupInfoMsg))
+    {
+        m_gameSetupOptions = *pGameSetupOptions;
+    }
+};
+
+class CScrollMsg : public CNetMsg {
+public:
+    int m_currentMap;    // +0x14
+    int m_currentIndex;  // +0x18
+
+    // SetCurrentMap's host-broadcast site expands it (the
+    // CMapHeaderRequestMsg pattern); the higher-offset store lands
+    // first there, as in that ctor.
+    DC_ADDRESS(0x147bf0, 0x38)
+    DC_LOC(557, 5)
+    CScrollMsg(int map, int index)
+        : CNetMsg(RS_SCROLL, sizeof(CScrollMsg))
+    {
+        m_currentMap = map;
+        m_currentIndex = index;
+    }
+};
+
+// Dreamcast's new-map announcement carries one NewSMapHeader. Complete wraps
+// the same payload in t_complex_net_message so the header is serialized via
+// its unique 0x641d30 read/write vtable. The +0x18 member placement is fixed
+// independently by both retail virtual bodies and their construction sites.
+class CNewMapHeaderInfoMsg : public t_complex_net_message {
+public:
+    NewSMapHeader m_mapHeader;  // +0x18
+
+    // Complete's receive arm constructs the complex-message base and header
+    // before deserialization (HandleNetMsg +0x310, vtable 0x641d30).
+    CNewMapHeaderInfoMsg() {}
+
+    DC_ADDRESS(0x147c28, 0x50)
+    DC_LOC(571, 4)
+    CNewMapHeaderInfoMsg(NewSMapHeader* pMapHeader)
+        : t_complex_net_message(RS_NEW_MAP_HEADER_INFO)
+    {
+        m_mapHeader = *pMapHeader;
+    }
+
+    virtual bool read(TAbstractFile* infile);
+    virtual bool write(TAbstractFile* outfile) const;
+};
 
 // E:\gamedcs\singleselectionwindow.cpp:587
 // The per-row header broadcast Tick streams (subtype 0x406, 0x84 B);
@@ -1079,13 +863,19 @@ public:
     }
 };
 
-DC_ADDRESS(0x147da4, 0x30)
-DC_LOC(651, 4)
-CSetFilterMsg::CSetFilterMsg(int size)
-    : CNetMsg(RS_SET_FILTER, sizeof(CSetFilterMsg))
-{
-    m_filterSize = size;
-}
+class CSetFilterMsg : public CNetMsg {
+public:
+    int m_filterSize;  // +0x14
+
+    // SetFilter expands this ctor at its host-broadcast site.
+    DC_ADDRESS(0x147da4, 0x30)
+    DC_LOC(651, 4)
+    CSetFilterMsg(int size)
+        : CNetMsg(RS_SET_FILTER, sizeof(CSetFilterMsg))
+    {
+        m_filterSize = size;
+    }
+};
 
 // E:\gamedcs\singleselectionwindow.cpp:663
 class CRequestHeroFaceMsg : public CNetMsg {
@@ -1158,18 +948,30 @@ public:
     CNetPlayerHandlerPlayer m_netPlayer[kNumPlayers];   // +0x014
     CNetPlayerHandlerPlayer m_compPlayer[kNumPlayers];  // +0x3f4
 
-    // E:\gamedcs\singleselectionwindow.cpp:717
+    VA(0x00579870, 0xEA)
+    DC_ADDRESS(0x147ea4, 0x84)
+    DC_LOC(717, 5)
     CUpdatePlayerPosMsg(CNetPlayerHandlerPlayer* pNetPlayers,
-                        CNetPlayerHandlerPlayer* pCompPlayers);
+                        CNetPlayerHandlerPlayer* pCompPlayers)
+        : CNetMsg(RS_UPDATE_PLAYER_POS, sizeof(CUpdatePlayerPosMsg))
+    {
+        memcpy(m_netPlayer, pNetPlayers, sizeof(m_netPlayer));
+        memcpy(m_compPlayer, pCompPlayers, sizeof(m_compPlayer));
+    }
 };
 
-DC_ADDRESS(0x147f28, 0x30)
-DC_LOC(730, 5)
-CClickMsg::CClickMsg(int widgetId)
-    : CNetMsg(RS_CLICK, sizeof(CClickMsg))
-{
-    m_widgetId = widgetId;
-}
+class CClickMsg : public CNetMsg {
+public:
+    int m_widgetId;  // +0x14
+
+    DC_ADDRESS(0x147f28, 0x30)
+    DC_LOC(730, 5)
+    CClickMsg(int widgetId)
+        : CNetMsg(RS_CLICK, sizeof(CClickMsg))
+    {
+        m_widgetId = widgetId;
+    }
+};
 
 // E:\gamedcs\singleselectionwindow.cpp:744
 class CTownUpdateMsg : public CNetMsg {
@@ -1187,16 +989,82 @@ public:
     }
 };
 
-// Inlined into SetupNewGameMode;
-// its CNetPlayerInfo member's default constructor stays out of line.
-DC_ADDRESS(0x147f90, 0xa8)
-DC_LOC(758, 5)
-inline CNewPlayerMsg::CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo,
-                                    char* version)
-    : CNetMsg(RS_NEW_PLAYER, sizeof(CNewPlayerMsg))
+// The join announcement: the joining player's full CNetPlayerInfo
+// record plus a version string tail. OnNewPlayerMsg reads the record
+// at +0x14, the name at +0x18 and gates on the version at +0x34; the
+// sender's dpid rides the CNetMsg field_04 slot.
+class CNewPlayerMsg : public CNetMsg {
+public:
+    CNetPlayerInfo m_playerInfo;  // +0x14 (dpid/sName/version int)
+    char m_version[20];           // +0x34
+
+    // Inlined into SetupNewGameMode;
+    // its CNetPlayerInfo member's default constructor stays out of line.
+    DC_ADDRESS(0x147f90, 0xa8)
+    DC_LOC(758, 5)
+    CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo, char* version)
+        : CNetMsg(RS_NEW_PLAYER, sizeof(CNewPlayerMsg))
+    {
+        m_playerInfo = *pPlayerInfo;
+        strncpy(m_version, version, sizeof(m_version));
+    }
+};
+
+// Complete's retail-only 1083 opener for the random-map header list. It is the compact
+// count-only sibling of DC's original 1024 message above.
+class CRandomMapHeaderInfoInitMsg : public CNetMsg {
+public:
+    unsigned long m_numMaps;  // +0x14
+
+    CRandomMapHeaderInfoInitMsg(unsigned long numMaps)
+        : CNetMsg(RS_RANDOM_MAP_HEADER_INFO_INIT,
+                  sizeof(CRandomMapHeaderInfoInitMsg))
+    {
+        m_numMaps = numMaps;
+    }
+};
+
+// The host's notice that it is generating a random map: a bare 1082 header.
+// The /Od SoD 3.1 game keeps its constructor behind OnBeginGame (0x683e50),
+// the only user.
+class CRandomMapGeneratingMsg : public CNetMsg {
+public:
+    CRandomMapGeneratingMsg()
+        : CNetMsg(RS_RANDOM_MAP_GENERATING, sizeof(CRandomMapGeneratingMsg))
+    {
+    }
+};
+
+VA(0x00577880, 0xC2)
+MAC_ADDRESS(0x16e61c, 0xa4)
+bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    m_playerInfo = *pPlayerInfo;
-    strncpy(m_version, version, sizeof(m_version));
+    m_randomMapList = readValue<unsigned char>(infile) != 0;
+    m_nbr = readValue<int>(infile);
+    return m_headerInfo.read(infile);
+}
+
+VA(0x00577950, 0xBE)
+MAC_ADDRESS(0x16e6c0, 0x88)
+bool CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
+{
+    writeValue<char>(outfile, m_randomMapList);
+    writeValue<int>(outfile, m_nbr);
+    return const_cast<GameSelectionHeadersStruct&>(m_headerInfo).write(outfile);
+}
+
+VA(0x00577A10, 0x1A)
+MAC_ADDRESS(0x16e748, 0x38)
+bool CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
+{
+    return !m_mapHeader.Load(infile, 42);
+}
+
+VA(0x00577A30, 0x18)
+MAC_ADDRESS(0x16e780, 0x34)
+bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
+{
+    return !const_cast<NewSMapHeader&>(m_mapHeader).Save(outfile);
 }
 
 // The three game-selection description tables: each caches a fixed-count
@@ -1307,6 +1175,156 @@ bool InitializeTurnDurationText()
         TurnDurations[x] = TurnDurationText->GetText(x);
     return true;
 }
+
+// Dreamcast puts its qsort comparisons between the description loaders
+// and slider callbacks (lines 890..948). Complete uses six std::sort
+// predicates. SortMaps passes saveGameMode || loadMode for the name and
+// version comparisons. The class names are provisional.
+//
+// SoD 3.1 emits each operator after its _Unguarded_insert at 0x689e10,
+// 0x68a290, 0x68a610, 0x68a980, 0x68acd0 and 0x68b030. Complete keeps
+// five operators in template order and expands the size comparison
+// at every call.
+
+struct TSortMapsByVictory {
+    unsigned char m_direction;  // +0
+    TSortMapsByVictory(unsigned char dir) { m_direction = dir; }
+
+    VA(0x00591cb0, 0x33)
+    bool operator()(const GameSelectionHeadersStruct& a,
+                    const GameSelectionHeadersStruct& b) const
+    {
+        int typeA = a.m_header.m_victoryCondition.Type;
+        int typeB = b.m_header.m_victoryCondition.Type;
+
+        if (m_direction)
+            return typeB < typeA;
+        return typeA < typeB;
+    }
+};
+
+struct TSortMapsByLoss {
+    unsigned char m_direction;  // +0
+    TSortMapsByLoss(unsigned char dir) { m_direction = dir; }
+
+    VA(0x00592030, 0x33)
+    bool operator()(const GameSelectionHeadersStruct& a,
+                    const GameSelectionHeadersStruct& b) const
+    {
+        int typeA = a.m_header.m_lossCondition.Type;
+        int typeB = b.m_header.m_lossCondition.Type;
+
+        if (m_direction)
+            return typeB < typeA;
+        return typeA < typeB;
+    }
+};
+
+struct TSortMapsBySize {
+    unsigned char m_direction;  // +0
+    TSortMapsBySize(unsigned char dir) { m_direction = dir; }
+
+    // BY_SIZE has NO out-of-line row: retail expands `header.Size` (+0x18) at
+    // every site, including the two inside _Sort_0 BY_SIZE (0x591310).
+    // Retail loads both size operands before selecting direction (0x592f3b).
+    // Named values preserve that source evaluation order and close the three
+    // size-sort algorithms without changing their library bodies.
+    bool operator()(const GameSelectionHeadersStruct& a,
+                    const GameSelectionHeadersStruct& b) const
+    {
+        int sizeA = a.m_header.Size;
+        int sizeB = b.m_header.Size;
+        if (m_direction)
+            return sizeB < sizeA;
+        return sizeA < sizeB;
+    }
+};
+
+struct TSortMapsByPlayers {
+    unsigned char m_direction;  // +0
+    TSortMapsByPlayers(unsigned char dir) { m_direction = dir; }
+
+    VA(0x00590e00, 0x4F)
+    bool operator()(const GameSelectionHeadersStruct& a,
+                    const GameSelectionHeadersStruct& b) const
+    {
+        int rankA = a.m_header.numPlayers * 10 + a.m_header.maxNumHumanPlayers;
+        int rankB = b.m_header.numPlayers * 10 + b.m_header.maxNumHumanPlayers;
+
+        if (m_direction)
+            return rankB < rankA;
+        return rankA < rankB;
+    }
+};
+
+// Give autosaves a leading space so they sort first.
+//
+// The two concatenation targets at 0x5903b0 are [ebp-0x104] for a
+// and [ebp-0x204] for b.
+// VC6 schedules the second member store first in SortMaps (0x5850b4).
+// Assigning byFileName first in the source leaves both loads late.
+struct TSortMapsByName {
+    unsigned char m_direction;  // +0
+    // Kept a byte (with `byFileName`): as bool the by-name
+    // _Unguarded_partition drops.
+    unsigned char m_byFileName;  // +1
+    TSortMapsByName(unsigned char dir, unsigned char byFileName)
+    {
+        m_direction = dir;
+        m_byFileName = byFileName;
+    }
+
+    VA(0x005903b0, 0x13D)
+    bool operator()(const GameSelectionHeadersStruct& a,
+                    const GameSelectionHeadersStruct& b) const
+    {
+        const char* sa = a.m_title;
+        const char* sb = b.m_title;
+        char nameA[256] = " ";
+        char nameB[256] = " ";
+
+        if (m_byFileName) {
+            sa = a.m_setup.cFilename;
+            sb = b.m_setup.cFilename;
+            if (strnicmp(sa, DATA_COMPGEN(0x00683968, autosavePrefix,
+                                           "AUTOSAVE."), 9) == 0) {
+                strcat(nameA, sa);
+                sa = nameA;
+            }
+            if (strnicmp(sb, DATA_COMPGEN(0x00683968, autosavePrefix,
+                                           "AUTOSAVE."), 9) == 0) {
+                strcat(nameB, sb);
+                sb = nameB;
+            }
+        }
+
+        if (m_direction)
+            return strcmpi(sb, sa) < 0;
+        return strcmpi(sa, sb) < 0;
+    }
+};
+
+// For equal versions, _Median, _Unguarded_partition and _Unguarded_insert
+// call the name comparison with the address of the version predicate
+// itself. This identifies TSortMapsByName as the base class.
+struct TSortMapsByVersion : public TSortMapsByName {
+    TSortMapsByVersion(unsigned char dir, unsigned char byFileName)
+        : TSortMapsByName(dir, byFileName)
+    {
+    }
+
+    VA(0x00591190, 0x180)
+    bool operator()(const GameSelectionHeadersStruct& a,
+                    const GameSelectionHeadersStruct& b) const
+    {
+        if (a.m_header.iVersion == b.m_header.iVersion)
+            return TSortMapsByName::operator()(a, b);
+
+        if (m_direction)
+            return b.m_header.iVersion < a.m_header.iVersion;
+        return a.m_header.iVersion < b.m_header.iVersion;
+    }
+};
 
 // The three slider callbacks sit here in Dreamcast (lines 985..994, ahead
 // of CNetPlayerHandler) and Mac. VC6 defers each file-static body until
@@ -1580,59 +1598,109 @@ int CNetPlayerHandler::GetPlayerCount(bool assignedOnly)
     return count;
 }
 
+class CNewPlayerUpdateProc {
+public:
+    unsigned long m_dpid;           // +0x04
+    int m_nextHeader;               // +0x08, next row to send
+    // Complete widens DC's CAutoArray<int> requests to an eight-byte pair.
+    // The vector occupies +0x0c..+0x1b; 0x583ef0 releases and clears its
+    // pointer triple at +0x10/+0x14/+0x18. Preserve the native container.
+    std::vector<SHeaderRequest> m_requests;
+    unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
+    bool m_finished;                // +0x20, Tick-loop delete gate
+
+    DC_ADDRESS(0x14808c, 0x40)
+    DC_LOC(1262, 8)
+    CNewPlayerUpdateProc(unsigned long dpid)
+    {
+        m_dpid = dpid;
+        m_nextHeader = 0;
+        m_finished = false;
+        m_lastSendTime = 0;
+    }
+
+    virtual void Go();       // slot 0, 0x5789f0
+    virtual void Tick();     // slot 1, 0x578a90
+
+    DC_ADDRESS(0x148338, 0x10)
+    DC_LOC(1341, 3)
+    bool IsFinished() { return m_finished; }
+
+    // Dreamcast line 1346 queues an allocated integer. Complete queues
+    // a flag and number by value. SoD emits both header helpers directly
+    // after their manager callers at 0x6809b0 and 0x680b00.
+    void HeaderRequested(unsigned char flag, int number)
+    {
+        SHeaderRequest req;
+        req.m_randomMapList = flag;
+        req.m_number = number;
+        m_requests.push_back(req);
+    }
+
+    DC_ADDRESS(0x148384, 0x24)
+    DC_LOC(1355, 9)
+    void HeaderConfirmed()
+    {
+        m_finished = true;
+        Finish();
+    }
+
+    DC_ADDRESS(0x1483a8, 0x50)
+    DC_LOC(1369, 4)
+    void RequestConfirmation()
+    {
+        logFile.Log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
+                        "Requesting confirmation: %d"));
+        CReqHeaderConfirmMsg msg;
+        TransmitRemoteDataDPID(&msg, m_dpid, false, true);
+    }
+
+    VA(0x00578010, 0x272)
+    DC_ADDRESS(0x1483f8, 0xd0)
+    DC_LOC(1375, 16)
+    void HandleRequests()
+    {
+        int count = m_requests.size();
+        GameSelectionHeadersStruct* row;
+        if (count == 0)
+            return;
+        for (int i = 0; i < count; ++i) {
+            if (m_requests[i].m_randomMapList)
+                row = &g_scenarioSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
+            else
+                row = &g_scenarioSelectionWindow->m_fileHeaders[m_requests[i].m_number];
+            CGameHeaderInfoMsg msg(m_requests[i].m_randomMapList,
+                                   m_requests[i].m_number, row);
+            msg.sendToDPID(m_dpid, true, true);
+        }
+        m_requests.clear();
+    }
+
+    virtual void Finish();   // slot 2, 0x5795a0
+};
+
+// Complete's derived map-list implementation for the added 1083
+// random-map header protocol. Its separate vtable and constructor are
+// retail-only.
+class t_map_list_update : public CNewPlayerUpdateProc {
+public:
+    VA(0x00589240, 0x2F)
+    t_map_list_update(unsigned long dpid)
+        : CNewPlayerUpdateProc(dpid)
+    {
+    }
+
+    virtual void Go();       // slot 0, 0x577d70
+    virtual void Tick();     // slot 1, 0x577de0
+    virtual void Finish();   // slot 2, 0x578930
+};
+
 VA(0x00577d70, 0x6C)
 MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 slot0; Complete-only 0x43b header-count msg from the +0x1044/+0x1048 pair
 void t_map_list_update::Go()
 {
     CRandomMapHeaderInfoInitMsg msg(
         g_scenarioSelectionWindow->m_randomMapHeaders.size());
-    TransmitRemoteDataDPID(&msg, m_dpid, false, true);
-}
-
-DC_ADDRESS(0x14808c, 0x40)
-DC_LOC(1262, 8)
-inline CNewPlayerUpdateProc::CNewPlayerUpdateProc(unsigned long dpid)
-{
-    m_dpid = dpid;
-    m_nextHeader = 0;
-    m_finished = false;
-    m_lastSendTime = 0;
-}
-
-DC_ADDRESS(0x148338, 0x10)
-DC_LOC(1341, 3)
-inline bool CNewPlayerUpdateProc::IsFinished() { return m_finished; }
-
-// DC HeaderRequested (0x148348), singleselectionwindow.cpp:1346.
-// Complete's expanded copy at 0x5892b0 queues flag/number by value instead
-// of the older port's allocated integer. This is the same ordinary helper,
-// visible in its owning TU; the manager calls it at DC line 1496.
-void CNewPlayerUpdateProc::HeaderRequested(unsigned char flag, int number)
-{
-    SHeaderRequest req;
-    req.m_randomMapList = flag;
-    req.m_number = number;
-    m_requests.push_back(req);
-}
-
-// DC HeaderConfirmed, lines 1360/1362.
-DC_ADDRESS(0x148384, 0x24)
-DC_LOC(1355, 9)
-void CNewPlayerUpdateProc::HeaderConfirmed()
-{
-    m_finished = true;
-    Finish();
-}
-
-// DC keeps this source helper out of Tick; inlined at the base-Tick call
-// sites.
-DC_ADDRESS(0x1483a8, 0x50)
-DC_LOC(1369, 4)
-inline void CNewPlayerUpdateProc::RequestConfirmation()
-{
-    logFile.Log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
-                    "Requesting confirmation: %d"));
-    CReqHeaderConfirmMsg msg;
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
@@ -1669,27 +1737,6 @@ void t_map_list_update::Tick()
     }
 
     m_lastSendTime = GameTime::Get();
-}
-
-VA(0x00578010, 0x272)
-DC_ADDRESS(0x1483f8, 0xd0)
-DC_LOC(1375, 16)
-inline void CNewPlayerUpdateProc::HandleRequests()
-{
-    int count = m_requests.size();
-    GameSelectionHeadersStruct* row;
-    if (count == 0)
-        return;
-    for (int i = 0; i < count; ++i) {
-        if (m_requests[i].m_randomMapList)
-            row = &g_scenarioSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
-        else
-            row = &g_scenarioSelectionWindow->m_fileHeaders[m_requests[i].m_number];
-        CGameHeaderInfoMsg msg(m_requests[i].m_randomMapList,
-                               m_requests[i].m_number, row);
-        msg.sendToDPID(m_dpid, true, true);
-    }
-    m_requests.clear();
 }
 
 VA_COMPGEN(0x00578290, 0x1AB, IMPLICIT_DTOR, GameSelectionHeadersStruct)  // anchor-callee _Destroy 0x58f080 + ~vector 0x58ea70 loop over it per element; EH-framed teardown of the +0x700 SavedGameHeader-shaped tail, dc-none (compiler-generated)
@@ -1807,11 +1854,28 @@ public:
         }
     }
 
-    bool IsSendingHeaders();
+    VA(0x0058A280, 0x7B)
+    DC_ADDRESS(0x14870c, 0x84)
+    DC_LOC(1452, 12)
+    void NewPlayer(unsigned long dpid)
+    {
+        int index = GetFirstAvailable();
+        if (index != -1) {
+            m_procs[index] = new CNewPlayerUpdateProc(dpid);
+            m_procs[index]->Go();
+        }
+    }
 
-    int GetFirstAvailable();
-
-    CNewPlayerUpdateProc* GetProc(unsigned long dpid);
+    // Provisional Complete-only transfer owner, inferred from HandleNetMsg's
+    // retained t_map_list_update ctor and the NewPlayer slot protocol.
+    void requestRandomMapHeaders(unsigned long dpid)
+    {
+        int index = GetFirstAvailable();
+        if (index != -1) {
+            m_procs[index] = new t_map_list_update(dpid);
+            m_procs[index]->Go();
+        }
+    }
 
     DC_ADDRESS(0x148790, 0xa8)
     DC_LOC(1466, 16)
@@ -1828,48 +1892,71 @@ public:
         }
     }
 
-    void PlayerDropped(unsigned long dpid);
-    void HeaderConfirmed(unsigned long dpid);
-    void HeaderRequested(unsigned long dpid, unsigned char flag,
-                         int number);
-    void NewPlayer(unsigned long dpid);  // retail 0x58a280
-    // Complete-only map-list transfer; source name remains provisional.
-    void requestRandomMapHeaders(unsigned long dpid);
+    VA(0x00589270, 0x3E)
+    DC_ADDRESS(0x148838, 0x34)
+    DC_LOC(1484, 6)
+    void HeaderConfirmed(unsigned long dpid)
+    {
+        CNewPlayerUpdateProc* pProc = GetProc(dpid);
+        if (pProc)
+            pProc->HeaderConfirmed();
+    }
+
+    VA(0x005892b0, 0x1C1)
+    DC_ADDRESS(0x14886c, 0x38)
+    DC_LOC(1492, 6)
+    void HeaderRequested(unsigned long dpid, unsigned char flag, int number)
+    {
+        CNewPlayerUpdateProc* pProc = GetProc(dpid);
+        if (pProc)
+            pProc->HeaderRequested(flag, number);
+    }
+
+    VA(0x00589480, 0x44)
+    DC_ADDRESS(0x1488a4, 0x84)
+    DC_LOC(1500, 10)
+    void PlayerDropped(unsigned long dpid)
+    {
+        for (int i = 0; i < kNumPlayers; ++i) {
+            if (m_procs[i] && m_procs[i]->m_dpid == dpid) {
+                delete m_procs[i];
+                m_procs[i] = NULL;
+            }
+        }
+    }
+
+    DC_ADDRESS(0x148928, 0x38)
+    DC_LOC(1517, 11)
+    bool IsSendingHeaders()
+    {
+        for (int i = 0; i < kNumPlayers; ++i)
+            if (m_procs[i])
+                return true;
+        return false;
+    }
+
+    DC_ADDRESS(0x148960, 0x38)
+    DC_LOC(1533, 9)
+    int GetFirstAvailable()
+    {
+        for (int i = 0; i < kNumPlayers; ++i)
+            if (m_procs[i] == NULL)
+                return i;
+        return -1;
+    }
+
+protected:
+    DC_ADDRESS(0x148998, 0x56)
+    MAC_ADDRESS(0x1809b0, 0x40)
+    DC_LOC(1544, 10)
+    CNewPlayerUpdateProc* GetProc(unsigned long dpid)
+    {
+        for (int i = 0; i < kNumPlayers; ++i)
+            if (m_procs[i] && m_procs[i]->m_dpid == dpid)
+                return m_procs[i];
+        return NULL;
+    }
 };
-
-// DC IsSendingHeaders; inlined in each sort-button arm.
-DC_ADDRESS(0x148928, 0x38)
-DC_LOC(1517, 11)
-inline bool CNewPlayerUpdateMan::IsSendingHeaders()
-{
-    for (int i = 0; i < kNumPlayers; ++i)
-        if (m_procs[i])
-            return true;
-    return false;
-}
-
-// DC GetFirstAvailable; inlined in HandleNetMsg's transfer-start arm.
-DC_ADDRESS(0x148960, 0x38)
-DC_LOC(1533, 9)
-inline int CNewPlayerUpdateMan::GetFirstAvailable()
-{
-    for (int i = 0; i < kNumPlayers; ++i)
-        if (m_procs[i] == NULL)
-            return i;
-    return -1;
-}
-
-// DC GetProc (protected there); inlined in HeaderConfirmed.
-DC_ADDRESS(0x148998, 0x56)
-MAC_ADDRESS(0x1809b0, 0x40)
-DC_LOC(1544, 10)
-inline CNewPlayerUpdateProc* CNewPlayerUpdateMan::GetProc(unsigned long dpid)
-{
-    for (int i = 0; i < kNumPlayers; ++i)
-        if (m_procs[i] && m_procs[i]->m_dpid == dpid)
-            return m_procs[i];
-    return NULL;
-}
 
 // E:\gamedcs\singleselectionwindow.cpp:1569
 // The chat slider (only chatSlider is one; the file and duration sliders
@@ -2092,6 +2179,9 @@ public:
     {
     }
 
+    // With the player update helpers in their classes, defining the
+    // sort operators separately at the end of the file changes four bytes
+    // here. Keeping the operators in the local functors recovers them.
     VA(0x0057cdc0, 0x11D)
     DC_ADDRESS(0x1491e0, 0x58)
     MAC_ADDRESS(0x1869d0, 0x88)
@@ -2121,9 +2211,7 @@ public:
 
     // Dreamcast reads struct.h, TextWdgt.h, game.h and remote.h before
     // SingleSelectionWindow.h. Reading the window first swaps the two
-    // reloads here. Defining the map sort predicates in class swaps the
-    // spill slots at OnKeyPress +0x2b and +0x4f. Their out-of-class
-    // inline definitions keep both overrides exact.
+    // reloads here.
     VA(0x0057cee0, 0xFD)
     DC_ADDRESS(0x149290, 0x28)
     MAC_ADDRESS(0x186a58, 0x64)
@@ -2250,18 +2338,6 @@ void CNewPlayerUpdateProc::Finish()
     g_scenarioSelectionWindow->SendPlayerPositions(m_dpid);
     g_scenarioSelectionWindow->CheckFaces();
     g_scenarioSelectionWindow->SendPlayerFaces();
-}
-
-VA(0x00579870, 0xEA)
-DC_ADDRESS(0x147ea4, 0x84)
-DC_LOC(717, 5)
-CUpdatePlayerPosMsg::CUpdatePlayerPosMsg(
-    CNetPlayerHandlerPlayer* pNetPlayers,
-    CNetPlayerHandlerPlayer* pCompPlayers)
-    : CNetMsg(RS_UPDATE_PLAYER_POS, sizeof(CUpdatePlayerPosMsg))
-{
-    memcpy(m_netPlayer, pNetPlayers, sizeof(m_netPlayer));
-    memcpy(m_compPlayer, pCompPlayers, sizeof(m_compPlayer));
 }
 
 // DC's allies/enemies and generic flag widget are widget*, not pointers to
@@ -6804,45 +6880,6 @@ VA_COMPGEN(0x00589200, 0x21, SCALAR_DELETING_DTOR, CHostWaitDlg)  // dc 0x147828
 VA_COMPGEN(0x00589230, 0x5, IMPLICIT_DTOR, CHostWaitDlg)  // dc 0x147860
 MAC_COMPGEN_ADDRESS(0x1807d0, 0x60, IMPLICIT_DTOR, CHostWaitDlg)
 
-VA(0x00589240, 0x2F)
-t_map_list_update::t_map_list_update(unsigned long dpid)
-    : CNewPlayerUpdateProc(dpid)
-{
-}
-
-VA(0x00589270, 0x3E)
-DC_ADDRESS(0x148838, 0x34)
-DC_LOC(1484, 6)
-void CNewPlayerUpdateMan::HeaderConfirmed(unsigned long dpid)
-{
-    CNewPlayerUpdateProc* pProc = GetProc(dpid);
-    if (pProc)
-        pProc->HeaderConfirmed();
-}
-
-VA(0x005892b0, 0x1C1)
-DC_ADDRESS(0x14886c, 0x38)
-DC_LOC(1492, 6)
-void CNewPlayerUpdateMan::HeaderRequested(unsigned long dpid, unsigned char flag, int number)
-{
-    CNewPlayerUpdateProc* pProc = GetProc(dpid);
-    if (pProc)
-        pProc->HeaderRequested(flag, number);
-}
-
-VA(0x00589480, 0x44)
-DC_ADDRESS(0x1488a4, 0x84)
-DC_LOC(1500, 10)
-void CNewPlayerUpdateMan::PlayerDropped(unsigned long dpid)
-{
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (m_procs[i] && m_procs[i]->m_dpid == dpid) {
-            delete m_procs[i];
-            m_procs[i] = NULL;
-        }
-    }
-}
-
 // singleselectionwindow.cpp:6649.
 // DC6651 constructs CPingResponseMsg, the distinct response class with the
 // same payload as CPingMsg.
@@ -7203,29 +7240,6 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
                    pMsg->m_playerInfo.sName);
     DisplayChat();
     return true;
-}
-
-VA(0x0058A280, 0x7B)
-DC_ADDRESS(0x14870c, 0x84)
-DC_LOC(1452, 12)
-void CNewPlayerUpdateMan::NewPlayer(unsigned long dpid)
-{
-    int index = GetFirstAvailable();
-    if (index != -1) {
-        m_procs[index] = new CNewPlayerUpdateProc(dpid);
-        m_procs[index]->Go();
-    }
-}
-
-// Provisional Complete-only transfer owner, inferred from HandleNetMsg's
-// retained t_map_list_update ctor and the NewPlayer slot protocol.
-void CNewPlayerUpdateMan::requestRandomMapHeaders(unsigned long dpid)
-{
-    int index = GetFirstAvailable();
-    if (index != -1) {
-        m_procs[index] = new t_map_list_update(dpid);
-        m_procs[index]->Go();
-    }
 }
 
 // DC HandleNetMsg calls this ordinary bool helper; its pPlayer local is
@@ -8963,116 +8977,7 @@ int TSingleSelectionWindow::getCommonGameContext()
 }
 
 // ---------------------------------------------------------------------------
-// SoD 3.1 emits each comparison operator after the corresponding
-// _Unguarded_insert (0x689e10, 0x68a290, 0x68a610, 0x68a980, 0x68acd0,
-// 0x68b030). Complete retains five operators in the same template order
-// and expands the size comparison at every call. Ordinary out-of-class
-// definitions place the operators before the template functions instead.
-
-// The two text comparators share one shape - two 256-byte " "-seeded buffers,
-// the file-name switch (load and save lists) from the +0x58c title to setup.filename (+0x33d), and
-// the "AUTOSAVE." prefix rule that re-seats a savegame name behind a leading
-// space so it sorts first - and BY_VERSION simply guards it with the format
-// compare. `direction` swaps the operands rather than the predicate: retail
-// pushes __strcmpi's two arguments in the opposite order per arm.
-
-// The row the delinker named `game_autosave_1903b0` for its "AUTOSAVE."
-// reference. Buffer order is byte-proven: the a-side strcat targets
-// [ebp-0x104] (the first-declared array) and the b-side [ebp-0x204].
-
 VA_COMPGEN(0x0058fef0, 0x8D, VECTOR_COPY_CTOR, hero)
-
-VA(0x005903b0, 0x13D)
-inline bool TSortMapsByName::operator()(const GameSelectionHeadersStruct& a,
-                                        const GameSelectionHeadersStruct& b) const
-{
-    const char* sa = a.m_title;
-    const char* sb = b.m_title;
-    char nameA[256] = " ";
-    char nameB[256] = " ";
-
-    if (m_byFileName) {
-        sa = a.m_setup.cFilename;
-        sb = b.m_setup.cFilename;
-        if (strnicmp(sa, DATA_COMPGEN(0x00683968, autosavePrefix,
-                                       "AUTOSAVE."), 9) == 0) {
-            strcat(nameA, sa);
-            sa = nameA;
-        }
-        if (strnicmp(sb, DATA_COMPGEN(0x00683968, autosavePrefix,
-                                       "AUTOSAVE."), 9) == 0) {
-            strcat(nameB, sb);
-            sb = nameB;
-        }
-    }
-
-    if (m_direction)
-        return strcmpi(sb, sa) < 0;
-    return strcmpi(sa, sb) < 0;
-}
-
-VA(0x00590e00, 0x4F)
-inline bool TSortMapsByPlayers::operator()(const GameSelectionHeadersStruct& a,
-                                           const GameSelectionHeadersStruct& b) const
-{
-    int rankA = a.m_header.numPlayers * 10 + a.m_header.maxNumHumanPlayers;
-    int rankB = b.m_header.numPlayers * 10 + b.m_header.maxNumHumanPlayers;
-
-    if (m_direction)
-        return rankB < rankA;
-    return rankA < rankB;
-}
-
-VA(0x00591190, 0x180)
-inline bool TSortMapsByVersion::operator()(const GameSelectionHeadersStruct& a,
-                                           const GameSelectionHeadersStruct& b) const
-{
-    if (a.m_header.iVersion == b.m_header.iVersion)
-        return TSortMapsByName::operator()(a, b);
-
-    if (m_direction)
-        return b.m_header.iVersion < a.m_header.iVersion;
-    return a.m_header.iVersion < b.m_header.iVersion;
-}
-
-// BY_SIZE has NO out-of-line row: retail expands `header.Size` (+0x18) at
-// every site, including the two inside _Sort_0 BY_SIZE (0x591310).
-// Retail loads both size operands before selecting direction (0x592f3b).
-// Named values preserve that source evaluation order and close the three
-// size-sort algorithms without changing their library bodies.
-inline bool TSortMapsBySize::operator()(const GameSelectionHeadersStruct& a,
-                                        const GameSelectionHeadersStruct& b) const
-{
-    int sizeA = a.m_header.Size;
-    int sizeB = b.m_header.Size;
-    if (m_direction)
-        return sizeB < sizeA;
-    return sizeA < sizeB;
-}
-
-VA(0x00591cb0, 0x33)
-inline bool TSortMapsByVictory::operator()(const GameSelectionHeadersStruct& a,
-                                           const GameSelectionHeadersStruct& b) const
-{
-    int typeA = a.m_header.m_victoryCondition.Type;
-    int typeB = b.m_header.m_victoryCondition.Type;
-
-    if (m_direction)
-        return typeB < typeA;
-    return typeA < typeB;
-}
-
-VA(0x00592030, 0x33)
-inline bool TSortMapsByLoss::operator()(const GameSelectionHeadersStruct& a,
-                                        const GameSelectionHeadersStruct& b) const
-{
-    int typeA = a.m_header.m_lossCondition.Type;
-    int typeB = b.m_header.m_lossCondition.Type;
-
-    if (m_direction)
-        return typeB < typeA;
-    return typeA < typeB;
-}
 
 // ---------------------------------------------------------------------------
 // The vector<GameSelectionHeadersStruct> machinery behind m_fileHeaders /
