@@ -464,7 +464,8 @@ static long get_day_bonus(EGameResource resource, long week_bonus, long day)
 {
     long result = week_bonus / 7;
     long remainder = week_bonus % 7;
-    if ((day - resource + 6) % 7 < remainder)
+    day = (day - resource + 6) % 7;
+    if (day < remainder)
         ++result;
     return result;
 }
@@ -8592,36 +8593,35 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
     int i;
 
     for (i = 0; i < kNumPlayers; i++) {
-        if (!sMapHeader.PlayerSlotAttributes[i].GenerateHero)
-            continue;
+        if (sMapHeader.PlayerSlotAttributes[i].GenerateHero) {
+            town* thisTown = GetTown(
+                GetTownId(sMapHeader.PlayerSlotAttributes[i].CastleLoc.x,
+                          sMapHeader.PlayerSlotAttributes[i].CastleLoc.y,
+                          sMapHeader.PlayerSlotAttributes[i].CastleLoc.z));
 
-        town* thisTown = GetTown(
-            GetTownId(sMapHeader.PlayerSlotAttributes[i].CastleLoc.x,
-                      sMapHeader.PlayerSlotAttributes[i].CastleLoc.y,
-                      sMapHeader.PlayerSlotAttributes[i].CastleLoc.z));
+            // Quirk: the campaign arm and the plain arm are the same call.
+            if (startingHeroIds != NULL && player[i].IsHuman()
+                && startingHeroIds[i] != eHeroNone)
+                HeroID = startingHeroIds[i];
+            else if (gbInCampaign)
+                HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
+            else
+                HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
-        // Quirk: the campaign arm and the plain arm are the same call.
-        if (startingHeroIds != NULL && player[i].IsHuman()
-            && startingHeroIds[i] != eHeroNone)
-            HeroID = startingHeroIds[i];
-        else if (gbInCampaign)
-            HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
-        else
-            HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
+            if (sSetup.startingHero[i] == -1)
+                sSetup.startingHero[i] = HeroID;
+            heroAllocInfo[HeroID] = static_cast<signed char>(i);
+            thisTown->PlaceInMap(HeroID, i, true);
+            thisTown->GiveSpells(NULL);
 
-        if (sSetup.startingHero[i] == -1)
-            sSetup.startingHero[i] = HeroID;
-        heroAllocInfo[HeroID] = static_cast<signed char>(i);
-        thisTown->PlaceInMap(HeroID, i, true);
-        thisTown->GiveSpells(NULL);
-
-        if (gbInCampaign
-            && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-            && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3)
-            heroPool[HeroID].GiveExperience(
-                hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
-                                    + SCampaign::MUTARE_START_LEVEL_BONUS),
-                1, false);
+            if (gbInCampaign
+                && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
+                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3)
+                heroPool[HeroID].GiveExperience(
+                    hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
+                                        + SCampaign::MUTARE_START_LEVEL_BONUS),
+                    1, false);
+        }
     }
 }
 
@@ -8794,19 +8794,18 @@ void game::ShowHeroesLogo()
             return;
     }
 
-    if (gpAdvManager->bHeroLogoShowing)
-        return;
-
-    gpAdvManager->bHeroLogoShowing = 1;
-    heroLogo = ResourceManager::GetBitmap816(
-        DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
-    const int x = gpAdvManager->advWindow->RadarWidget->x;
-    const int y = gpAdvManager->advWindow->RadarWidget->y;
-    const int w = gpAdvManager->advWindow->RadarWidget->width;
-    const int h = gpAdvManager->advWindow->RadarWidget->height;
-    heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
-    gpWindowManager->UpdateScreen(x, y, w, h);
-    ResourceManager::Dispose(heroLogo);
+    if (!gpAdvManager->bHeroLogoShowing) {
+        gpAdvManager->bHeroLogoShowing = 1;
+        heroLogo = ResourceManager::GetBitmap816(
+            DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
+        const int x = gpAdvManager->advWindow->RadarWidget->x;
+        const int y = gpAdvManager->advWindow->RadarWidget->y;
+        const int w = gpAdvManager->advWindow->RadarWidget->width;
+        const int h = gpAdvManager->advWindow->RadarWidget->height;
+        heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
+        gpWindowManager->UpdateScreen(x, y, w, h);
+        ResourceManager::Dispose(heroLogo);
+    }
 }
 
 VA(0x004ca840, 0x19C)
@@ -8815,38 +8814,37 @@ MAC_ADDRESS(0x0e1cfc, 0x21c)
 DC_LOC(9748, 47)
 void game::WaitForPlayer(char* cText, int iPlayer)
 {
-    if (!gbBlackoutPlayer || giNumHumanPlayers <= 1 || gbRemoteOn)
-        return;
+    if (gbBlackoutPlayer && giNumHumanPlayers > 1 && !gbRemoteOn) {
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+        gbAllBlack = 1;
+        if (gpCurPlayer->IsLocalHuman())
+            gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
+        else
+            gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
 
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-    gbAllBlack = 1;
-    if (gpCurPlayer->IsLocalHuman())
-        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
-    else
-        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
+        gpSoundManager->m_playSounds = 1;
+        gpSoundManager->StopMP3();
+        SAMPLE2 sample2 = LoadPlaySample(
+            DATA_COMPGEN(0x00677ec8, newWeekSample, "NewWeek.wav"));
 
-    gpSoundManager->m_playSounds = 1;
-    gpSoundManager->StopMP3();
-    SAMPLE2 sample2 = LoadPlaySample(
-        DATA_COMPGEN(0x00677ec8, newWeekSample, "NewWeek.wav"));
+        gpAdvManager->CompleteDraw(true);
+        gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
+        gpAdvManager->advWindow->UpdateTownLocators(0, true, false);
+        gpAdvManager->advWindow->UpdateQuestLogButton(true);
+        gpAdvManager->advWindow->UpdateButtons(true, false);
+        gpAdvManager->advWindow->ResourceDisplay->Clear();
+        ShowHeroesLogo();
+        gpWindowManager->UpdateScreen();
 
-    gpAdvManager->CompleteDraw(true);
-    gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
-    gpAdvManager->advWindow->UpdateTownLocators(0, true, false);
-    gpAdvManager->advWindow->UpdateQuestLogButton(true);
-    gpAdvManager->advWindow->UpdateButtons(true, false);
-    gpAdvManager->advWindow->ResourceDisplay->Clear();
-    ShowHeroesLogo();
-    gpWindowManager->UpdateScreen();
+        gbAllBlack = 0;
+        NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
+                     -1, 0, -1, 0, -1, 0);
+        WaitEndSample(sample2, -1);
 
-    gbAllBlack = 0;
-    NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
-                 -1, 0, -1, 0, -1, 0);
-    WaitEndSample(sample2, -1);
-
-    gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
-    gpAdvManager->advWindow->UpdateTownLocators(0, true, false);
-    gpAdvManager->advWindow->UpdateQuestLogButton(true);
+        gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
+        gpAdvManager->advWindow->UpdateTownLocators(0, true, false);
+        gpAdvManager->advWindow->UpdateQuestLogButton(true);
+    }
 }
 
 // The DC release body is empty.
@@ -8879,9 +8877,11 @@ DC_LOC(9803, 16)
 const char* GetRandomTownName(int townType)
 {
     int guess = g_randomTownNamePickers[townType].Pick();
-    while (guess == -1) {
-        townType = Random(0, 8);
-        guess = g_randomTownNamePickers[townType].Pick();
+    if (guess == -1) {
+        do {
+            townType = Random(0, 8);
+            guess = g_randomTownNamePickers[townType].Pick();
+        } while (guess == -1);
     }
     return gTownNames[townType][guess];
 }
@@ -10400,7 +10400,7 @@ MAC_ADDRESS(0x0e55ac, 0x38)
 DC_LOC(11635, 4)
 bool game::get_random_lith_exit(long color, type_point& result) const
 {
-    return get_random_lith(get_lith_exits(color), result, LITH_ONEWAY_EXIT, -1);
+    return get_random_lith(lith_exits[color], result, LITH_ONEWAY_EXIT, -1);
 }
 
 VA(0x004cddf0, 0x24)
@@ -10409,7 +10409,7 @@ MAC_ADDRESS(0x0e55e4, 0x3c)
 DC_LOC(11644, 4)
 bool game::get_random_lith(long color, long excluded, type_point& result) const
 {
-    return get_random_lith(get_liths(color), result, LITH_TWOWAY, excluded);
+    return get_random_lith(two_way_liths[color], result, LITH_TWOWAY, excluded);
 }
 
 VA(0x004cde20, 0x1D)
@@ -10418,7 +10418,7 @@ MAC_ADDRESS(0x0e5620, 0x30)
 DC_LOC(11653, 4)
 bool game::get_random_whirlpool(long excluded, type_point& result) const
 {
-    return get_random_lith(get_whirlpools(), result, WHIRLPOOL, excluded);
+    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded);
 }
 
 VA(0x004cde40, 0xE0)
