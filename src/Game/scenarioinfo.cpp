@@ -565,26 +565,6 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
     }
 }
 
-// E:\\gamedcs\\scenarioinfo.cpp:661
-// Dreamcast keeps this as an ordinary out-of-line member; inlined in
-// Complete's constructor (the five-widget/message sequence).
-DC_ADDRESS(0x12af90, 0x74)
-MAC_ADDRESS(0x160be0, 0xc4)
-DC_LOC(661, 16)
-void CScenarioInfoDlg::SetDifficultyHiLite()
-{
-    message msg;
-
-    for (int i = 107; i <= 111; ++i)
-        GetWidget(i)->enable(false);
-
-    msg.id = MESSAGE_WIDGET;
-    msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.codeY = gpGame->sSetup.difficulty + 107;
-    msg.extra = widget::WIDGET_HIGHLIGHTED;
-    BroadcastMessage(msg);
-}
-
 // SoD 3.1 /Od 0x658e20 form: each dialog closes its block before the case's
 // return, the town case names its player position, Conflux's frame is an
 // if/else and the gold texts are set title first.
@@ -704,4 +684,24 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     }
 
     return CHeroWindowEx::ProcessRightSelect(id);
+}
+
+// E:\\gamedcs\\scenarioinfo.cpp:661
+// Dreamcast keeps this as an ordinary out-of-line member; inlined in
+// Complete's constructor (the five-widget/message sequence).
+DC_ADDRESS(0x12af90, 0x74)
+MAC_ADDRESS(0x160be0, 0xc4)
+DC_LOC(661, 16)
+void CScenarioInfoDlg::SetDifficultyHiLite()
+{
+    message msg;
+
+    for (int i = 107; i <= 111; ++i)
+        GetWidget(i)->enable(false);
+
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_STATUS;
+    msg.codeY = gpGame->sSetup.difficulty + 107;
+    msg.extra = widget::WIDGET_HIGHLIGHTED;
+    BroadcastMessage(msg);
 }

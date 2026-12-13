@@ -59,17 +59,6 @@ bool BinkManager::PlayingBink = false;
 DATA(0x00694cb0)
 BinkManager::BinkManagerStruct BinkManager::playingBINK;
 
-// DC SetPixelFormat(ulong, ulong, ulong), binkmanager.cpp:123, is a
-// four-byte no-op with no Windows caller. Windows selects Bink's format with
-// BinkDDSurfaceType in OpenBink and VideoRealignBuffers; display-mask
-// dispatch calls only ResourceManager and SmackManager.
-DC_ADDRESS(0x050a80, 0x4)
-DC_LOC(123, 2)  // DC stub
-void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
-                                 unsigned long blueMask)
-{
-}
-
 // BINKFILEHANDLE is Bink's counterpart of smackmgr's
 // SMACKOPEN_FROM_ARCHIVE and makes BinkOpen take the already-open archive
 // HANDLE in place of a file name.
@@ -136,6 +125,17 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
         }
     }
     return NULL;
+}
+
+// DC SetPixelFormat(ulong, ulong, ulong), binkmanager.cpp:123, is a
+// four-byte no-op with no Windows caller. Windows selects Bink's format with
+// BinkDDSurfaceType in OpenBink and VideoRealignBuffers; display-mask
+// dispatch calls only ResourceManager and SmackManager.
+DC_ADDRESS(0x050a80, 0x4)
+DC_LOC(123, 2)  // DC stub
+void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
+                                 unsigned long blueMask)
+{
 }
 
 VA(0x0044D830, 0x1A3)

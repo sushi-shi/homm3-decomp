@@ -962,25 +962,6 @@ void combatManager::FreeArmies()
     gpSoundManager->StopAllSamples(1);
 }
 
-// Inlined in SetupCombat after LoadArmies. Each side's summary flag is set
-// by the first native-terrain army in that group.
-DC_ADDRESS(0x05e948, 0x64)
-MAC_ADDRESS(0x06f86c, 0x6c)
-DC_LOC(1498, 14)
-void combatManager::CheckNativeTerrain()
-{
-    for (int side = 0; side < NUM_SIDES; side++) {
-        OnNativeTerrain[side] = 0;
-        army* stack = &Armies[side][0];
-        for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->OnNativeTerrain) {
-                OnNativeTerrain[side] = 1;
-                break;
-            }
-        }
-    }
-}
-
 // Dead in retail (never read; SoD 3.1 /Od 0x4b3ec0, unconfirmed in Complete):
 // the unread per-side sideHero read.
 VA(0x004639f0, 0x270)
@@ -1171,6 +1152,25 @@ void combatManager::InitNonVisualVars()
     LoadArmies(IsSurrounded);
 
     CheckNativeTerrain();
+}
+
+// Inlined in InitNonVisualVars after LoadArmies. Each side's summary flag is set
+// by the first native-terrain army in that group.
+DC_ADDRESS(0x05e948, 0x64)
+MAC_ADDRESS(0x06f86c, 0x6c)
+DC_LOC(1498, 14)
+void combatManager::CheckNativeTerrain()
+{
+    for (int side = 0; side < NUM_SIDES; side++) {
+        OnNativeTerrain[side] = 0;
+        army* stack = &Armies[side][0];
+        for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
+            if (stack->OnNativeTerrain) {
+                OnNativeTerrain[side] = 1;
+                break;
+            }
+        }
+    }
 }
 
 VA(0x004640a0, 0x144)

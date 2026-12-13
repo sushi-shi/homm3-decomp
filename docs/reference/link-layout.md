@@ -2467,23 +2467,42 @@ at 0x519880 sits between the guard and tent as on Mac (0xabe24).
 Ordinary definitions give that sequence at `/Od`. Release VC6 expands
 all eight calls and LINK discards all eight bodies.
 
-The other discarded definitions follow the same SoD and Dreamcast order.
-The positions below are the definitions' addresses in SoD.
+SoD also locates the following discarded definitions. In `advmgr` the
+cell adjuster's constructor follows the army help formatter and precedes
+the destructor, as on Mac (0xb018, 0xbf14, 0xbf28). The Windows stream
+position saver is between `ResumeStream` and `StartMP3` in SoD. The Mac
+function between them at 0x219378 only tests a field at +0x30.
 
 | Unit | SoD 3.1 | Dreamcast lines |
 | --- | --- | --- |
+| advmgr | 0x42a6c0 | 3054 |
+| binkmanager | 0x48f650 | 123 |
+| border | 0x496c30 | 323 |
+| cmbtmgr | 0x4b4990 | 1498 |
+| combatwindow | 0x4cb4e0 | 633 |
 | events | 0x5174b0 | 629 |
 | philai | 0x5e7c00, 0x5e7f00, 0x5e8240 | 1529, 1610, 1699 |
 | remote | 0x635af0, 0x6368b0 | 160, 697 |
+| scenarioinfo | 0x6594c0 | 661 |
+| soundmgr | 0x693f00 | No paired body |
 | townmgr | 0x6da160, 0x6da1f0, 0x6db520, 0x6efad0, 0x6f01d0 | 2526, 2547, 2833, 6778, 6931 |
 | university_window | 0x716ee0 | 327 |
 
-**Measured from 1fff70c43.** The six removed functions include one
-associated 35-byte exception handler for `CHeroUpdateMsg`. Adding the
-eight event bodies gives 8,892 sort entries. All 873 decorated bodies
+**Measured from 1fff70c43.** Release VC6 omits six functions and the
+35-byte exception handler associated with `CHeroUpdateMsg`. Adding the
+eight event bodies gives 8,892 sort entries. All 1,377 decorated bodies
 common to the two builds keep their bytes. Both project comparator
-hashes still hold. Stock selects 84 table members on compiled objects
-(1,954,883 differing bytes) and 81 after the ten moves (1,960,999).
+hashes still hold. On compiled objects, the last seven moves change
+just one stock choice, from the player quest destructor to the table's
+monster quest destructor at 0x56e990. This adds 17 differing bytes.
+With the ten diagnostic moves stock keeps exactly the preceding choices.
+
+| Input to LINK | ICF | Table choices | Headers | .text | .rdata | .data | .rsrc | Total different bytes |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compiled objects | Stock | 85 | 0 | 1,947,944 | 4,944 | 2,012 | 0 | 1,954,900 |
+| Ten moves | Stock | 81 | 0 | 1,953,979 | 4,969 | 2,051 | 0 | 1,960,999 |
+| Compiled objects | Stated | 211 | 0 | 6,669 | 0 | 1 | 0 | 6,670 |
+| Ten moves | Stated | 211 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 **Minimum for these probe inputs.** The map gives a lower bound of 115
 changes from 114 crossings and the insertion/erase inversion. One more

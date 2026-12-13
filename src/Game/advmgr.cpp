@@ -2276,20 +2276,6 @@ static void set_windmill_help_text(
     }
 }
 
-// DC advmgr.cpp:3054..3058 gives this ordinary constructor and its three
-// zero stores in member order. Retail's SetRolloverText/QuickInfo expand
-// those stores before get_trigger_cell; retain the constructor boundary
-// instead of aggregate-initializing its implementation in both callers.
-DC_ADDRESS(0x00beac, 0x1a)
-MAC_ADDRESS(0x00bf14, 0x14)
-DC_LOC(3054, 5)
-type_cell_adjuster::type_cell_adjuster()
-{
-    obscuring_hero = NULL;
-    obscuring_boat = NULL;
-    mobile_hero = NULL;
-}
-
 // Retail-reconstructed. The body consolidates repeated creature
 // slots before choosing either a detailed seven-slot list or one approximate
 // size/name pair. The detailed form stops at the first empty consolidated
@@ -2340,6 +2326,20 @@ std::string getArmyHelpText(const armyGroup* source,
         result += armyName;
     }
     return result;
+}
+
+// DC advmgr.cpp:3054..3058 gives this ordinary constructor and its three
+// zero stores in member order. Retail's SetRolloverText/QuickInfo expand
+// those stores before get_trigger_cell; retain the constructor boundary
+// instead of aggregate-initializing its implementation in both callers.
+DC_ADDRESS(0x00beac, 0x1a)
+MAC_ADDRESS(0x00bf14, 0x14)
+DC_LOC(3054, 5)
+type_cell_adjuster::type_cell_adjuster()
+{
+    obscuring_hero = NULL;
+    obscuring_boat = NULL;
+    mobile_hero = NULL;
 }
 
 VA(0x0040af60, 0x4A)

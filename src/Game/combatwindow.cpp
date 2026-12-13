@@ -537,16 +537,6 @@ void TCombatWindow::DrawChatEdit(bool update)
     }
 }
 
-VA(0x004732f0, 0x59)
-DC_ADDRESS(0x06a3c0, 0x28)
-MAC_ADDRESS(0x0813b0, 0x44)
-DC_LOC(652, 4)
-void TCombatWindow::DrawWindow(bool update, int low, int high)
-{
-    heroWindow::DrawWindow(update, low, high);
-    DrawChatEdit(update);
-}
-
 // DC calls this ordinary member from SendChat:189 and OnEscape:201; inlined.
 DC_ADDRESS(0x06a310, 0xb0)
 MAC_ADDRESS(0x081318, 0x98)
@@ -566,6 +556,16 @@ void TCombatWindow::OnChatActivate(bool active)
             m_controlSubWindow->m_rolloverWidget->hide();
         }
     }
+}
+
+VA(0x004732f0, 0x59)
+DC_ADDRESS(0x06a3c0, 0x28)
+MAC_ADDRESS(0x0813b0, 0x44)
+DC_LOC(652, 4)
+void TCombatWindow::DrawWindow(bool update, int low, int high)
+{
+    heroWindow::DrawWindow(update, low, high);
+    DrawChatEdit(update);
 }
 
 // COMDAT pairing: substr on the char instantiation.

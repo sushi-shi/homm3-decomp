@@ -286,21 +286,6 @@ void bitmapBorder::Draw() const
             x + parentWindow->x, y + parentWindow->y, true);
 }
 
-// Inlined in Main's SET_PALETTE arm.
-DC_ADDRESS(0x054988, 0x38)
-MAC_ADDRESS(0x05e9dc, 0x6c)
-DC_LOC(323, 12)
-void bitmapBorder::SetPalette(const char* palette_name)
-{
-    if (borderBitmap) {
-        TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
-        if (newPalette) {
-            borderBitmap->SetPalette(newPalette->Palette);
-            ResourceManager::Dispose(newPalette);
-        }
-    }
-}
-
 VA(0x004504a0, 0xE)
 DC_ADDRESS(0x054948, 0x20)
 MAC_ADDRESS(0x05e9a4, 0x1c)
@@ -321,6 +306,21 @@ int bitmapBorder::GetRealHeight() const
     if (borderBitmap)
         return borderBitmap->GetHeight();
     return 0;
+}
+
+// Inlined in Main's SET_PALETTE arm.
+DC_ADDRESS(0x054988, 0x38)
+MAC_ADDRESS(0x05e9dc, 0x6c)
+DC_LOC(323, 12)
+void bitmapBorder::SetPalette(const char* palette_name)
+{
+    if (borderBitmap) {
+        TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
+        if (newPalette) {
+            borderBitmap->SetPalette(newPalette->Palette);
+            ResourceManager::Dispose(newPalette);
+        }
+    }
 }
 
 VA(0x004504c0, 0x5B)

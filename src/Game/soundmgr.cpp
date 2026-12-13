@@ -899,6 +899,32 @@ void soundManager::ResumeStream()
     _beginthread(ProcessStopAndPlayMP3, 0, NULL);
 }
 
+void saveStreamPosition()
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+
+    int slot;
+    for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
+        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
+            g_savedMp3ResumePositions[slot].m_position =
+                AIL_stream_position(MP3stream);
+            break;
+        }
+    }
+    // Retail bug: no bound check; a 51st distinct stream overruns the
+    // 50-entry table.
+    if (slot == g_mp3ResumePositionCount) {
+        strcpy(g_savedMp3ResumePositions[slot].m_name, currentStream);
+        g_savedMp3ResumePositions[slot].m_position =
+            AIL_stream_position(MP3stream);
+        ++g_mp3ResumePositionCount;
+    }
+
+    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+}
+
 VA(0x0059acb0, 0x355)
 DC_ADDRESS(0x14b924, 0x50)
 MAC_ADDRESS(0x21938c, 0x344)
@@ -961,32 +987,6 @@ void soundManager::StopMP3()
     }
     LeaveCriticalSection(&section_sound_call);
     LeaveCriticalSection(&section_MP3_change);
-}
-
-void saveStreamPosition()
-{
-    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
-    EnterCriticalSection(&gpSoundManager->section_sound_call);
-
-    int slot;
-    for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
-            g_savedMp3ResumePositions[slot].m_position =
-                AIL_stream_position(MP3stream);
-            break;
-        }
-    }
-    // Retail bug: no bound check; a 51st distinct stream overruns the
-    // 50-entry table.
-    if (slot == g_mp3ResumePositionCount) {
-        strcpy(g_savedMp3ResumePositions[slot].m_name, currentStream);
-        g_savedMp3ResumePositions[slot].m_position =
-            AIL_stream_position(MP3stream);
-        ++g_mp3ResumePositionCount;
-    }
-
-    LeaveCriticalSection(&gpSoundManager->section_sound_call);
-    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 }
 
 VA(0x0059b080, 0x215)
