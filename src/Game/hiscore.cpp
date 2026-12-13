@@ -297,11 +297,14 @@ SIZE(CHighScoreEdit, 0x78);
 
 class CHSInputDlg : public CHeroWindowEx {
 public:
-    enum EWidgetIDs {
+    enum {
+        FIRST_WIDGET = 500,
         BACKGROUND_ID = 500,
         FIELD1_ID = 501,
+        HEADER1_ID = 502,
         OKAY_ID = 503,
-        ROLLOVER_ID = 504
+        ROLLOVER_ID = 504,
+        LAST_WIDGET = 503
     };
 
     // First text-entry field; the wider PC base places it at +0x50.

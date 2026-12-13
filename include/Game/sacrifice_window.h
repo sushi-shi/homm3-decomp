@@ -126,6 +126,10 @@ SIZE(type_creature_offering, 0x20);
 // callback widgets need the real derived type, not a synthetic window view.
 class type_sacrifice_window : public CAdvPopup {
 public:
+    // Dreamcast's type_sacrifice_window enum: the first widget id the
+    // constructor numbers its widgets from.
+    enum { const_base_widget_id = 100 };
+
     type_sacrifice_window(hero* new_hero, int cur_player);
 
     // The two mode switches DoModal picks between. Located by an exhaustive

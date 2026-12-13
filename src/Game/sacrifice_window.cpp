@@ -233,7 +233,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     height = 593;
     type = SAVEBACK | DROP_SHADOW;
 
-    long widget_id = 100;
+    long widget_id = const_base_widget_id;
     widget* new_widget;
     Widgets.reserve(150);
     create_artifact_widgets(widget_id, cur_player);

@@ -155,6 +155,11 @@ public:
 // The gaps (0x38, 0x80, 0x94, 0xa0, 0xa8) stay padding: the Dreamcast
 // names them but no retail body reconstructed here touches them.
 class recruitUnit : public baseManager {
+public:
+    // Dreamcast's recruitUnit::EWidgetIDs: the creature cards' animation
+    // step in milliseconds.
+    enum EWidgetIDs { DELAY = 100 };
+
 private:
     // Dreamcast array type 0x3dcc: four ints; NH3API agrees at +0x38.
     int CurrentSpriteFrame[4];

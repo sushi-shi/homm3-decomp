@@ -306,6 +306,7 @@ public:
     // CodeView CMPInputDlg field list 0x4493 owns this nested enum:
     // type 0x4483 / enumerators 0x4482 preserve these widget IDs and values.
     enum {
+        FIRST_WIDGET = 500,
         BACKGROUND_ID = 500,
         FIELD1_ID = 501,
         FIELD2_ID = 502,
@@ -313,7 +314,8 @@ public:
         HEADER2_ID = 504,
         OKAY_ID = 505,
         BACK_ID = 506,
-        ROLLOVER_ID = 507
+        ROLLOVER_ID = 507,
+        LAST_WIDGET = 506
     };
 
     CMPInputEdit* field1;  // +0x50
@@ -470,11 +472,28 @@ class CHotSeatDlg : public CHeroWindowEx {
 public:
     enum {
         BACKGROUND_ID = 500,
-        FIRST_EDIT_ID = 509,
+        FIRST_WIDGET = 501,
+        CHECK_0 = 501,
+        CHECK_1 = 502,
+        CHECK_2 = 503,
+        CHECK_3 = 504,
+        CHECK_4 = 505,
+        CHECK_5 = 506,
+        CHECK_6 = 507,
+        CHECK_7 = 508,
+        EDIT_0 = 509,
+        EDIT_1 = 510,
+        EDIT_2 = 511,
+        EDIT_3 = 512,
+        EDIT_4 = 513,
+        EDIT_5 = 514,
+        EDIT_6 = 515,
+        EDIT_7 = 516,
         HEADER_ID = 517,
         ROLLOVER_ID = 518,
         OKAY_ID = 519,
-        BACK_ID = 520
+        BACK_ID = 520,
+        LAST_WIDGET = 520
     };
     CHotSeatEdit* edit[8];  // +0x50
     textWidget* m_rollover;  // +0x70
@@ -506,7 +525,7 @@ public:
         for (int i = 0; i < kNumPlayers; i++) {
             edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
                                        "smalfont.fnt", font::WHITE, 0, NULL, 0,
-                                       FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
+                                       EDIT_0 + i, 0x100, 0, 7, 5);
             edit[i]->set_help_text(gMPHelp[1].Rollover, gMPHelp[1].RightClick, false);
             Widgets.push_back(edit[i]);
             sy += 30;
