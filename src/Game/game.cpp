@@ -1338,11 +1338,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 // instructions to eleven (98.21%).
 // Evidence: the SoD 3.1 /Od body (0x53c300) declares x, the four buffers and
 // count in this order, writes puzzle_guess without count and calls
-// writePackedBits out of line. It writes each buffer through the stream
-// directly; writeScalar has no SoD body. Doing that here and in the pool
-// savers (41 sites) makes them /Od-exact but moves TransmitSaveGame's handle
-// state (100 -> 99.98%, exact 2..4 handles further), so the calls stay
-// until this unit's scalar readers and writers are converted together.
+// writePackedBits out of line.
 VA(0x004ba670, 0x36A)
 DC_ADDRESS(0x0a55a8, 0x3f0)
 MAC_ADDRESS(0x0ccd7c, 0x4fc)  // anchor-global
