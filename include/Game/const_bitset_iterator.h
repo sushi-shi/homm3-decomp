@@ -12,15 +12,29 @@ class TConstBitsetIterator {
 public:
     TConstBitsetIterator(const std::bitset<N>& bits, size_t position)
         : m_bits(&bits), m_position(position) {}
-    bool operator*() const { return m_bits->test(m_position); }
+    bool operator*() const { return (*m_bits)[m_position]; }
     TConstBitsetIterator& operator++()
     {
         ++m_position;
         return *this;
     }
-    bool operator!=(const TConstBitsetIterator& other) const
+    // SoD 3.1 /Od 0x48f020 and 0x48f1d0: the comparisons are free functions,
+    // the inequality calling the equality and negating it, as
+    // bitset_iterator's do. 0x48f070 subtracts the positions.
+    friend bool operator==(const TConstBitsetIterator& left,
+                           const TConstBitsetIterator& right)
     {
-        return m_bits != other.m_bits || m_position != other.m_position;
+        return left.m_bits == right.m_bits && left.m_position == right.m_position;
+    }
+    friend bool operator!=(const TConstBitsetIterator& left,
+                           const TConstBitsetIterator& right)
+    {
+        return !(left == right);
+    }
+    friend int operator-(const TConstBitsetIterator& left,
+                         const TConstBitsetIterator& right)
+    {
+        return left.m_position - right.m_position;
     }
     size_t position() const { return m_position; }
     // The iterator n bits on: a copy, advanced. No native name survives. The
@@ -44,6 +58,21 @@ private:
     const std::bitset<N>* m_bits;
     size_t m_position;
 };
+
+// SoD 3.1 /Od 0x48eed0 and 0x48ef10: the range factories the combination
+// pass takes its iterators from. The names follow bitset_begin and
+// bitset_end; no native declaration survives.
+template<size_t N>
+inline TConstBitsetIterator<N> bitset_begin(const std::bitset<N>& bits)
+{
+    return TConstBitsetIterator<N>(bits, 0);
+}
+
+template<size_t N>
+inline TConstBitsetIterator<N> bitset_end(const std::bitset<N>& bits)
+{
+    return TConstBitsetIterator<N>(bits, N);
+}
 
 // Identity predicate for the set-bit search. Retail tests the returned bool
 // at 0x44d077; std::find(..., true) instead emits cmp al,1 / je.
