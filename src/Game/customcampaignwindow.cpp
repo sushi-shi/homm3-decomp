@@ -1,4 +1,4 @@
-// customcampaignwindow.cpp - Complete-only compiland; no Dreamcast twin.
+// customcampaignwindow.cpp - SoD and Complete share this window.
 // HAND-OWNED. Retail's two static-initializer runs bracket it: cinit0275..
 // 0285 at 0x4823c0 open the object right after cursor.obj's SendMapChange
 // (0x482390), and cinit0287..0296 at 0x483b40 open customcampaign.obj.
@@ -12,7 +12,7 @@
 // customcampaign); the unit name is provisional.
 // Closure: the verified 0x4827b0..0x483b40 bracket contains fourteen
 // game/template bodies, all exact, plus the excluded guard/atexit initializer
-// at 0x483920. The Complete-only class has no Dreamcast procedure roster.
+// at 0x483920. The class has no Dreamcast procedure roster.
 // Cursor's SendMapChange ends at 0x4823b1; the left guard at 0x4823c0 and
 // ten terrain-bitset initializers end at 0x4827af. The right ten-bitset run
 // spans 0x483b40..0x483f0f, immediately before customcampaign's streambuf
@@ -42,11 +42,7 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-static int customCampaignBeginHandler(message& msg);
-static int customCampaignBackHandler(message& msg);
-static void customCampaignSliderHandler(int state, heroWindow* window);
-
-// Complete-only. The window's widget ids run from 200 for the frame,
+// The window's widget ids run from 200 for the frame,
 // title, two buttons and selected-name text (the slider takes the next
 // one), while the eighteen list rows use the fixed 100.. / 118.. ranges
 // OnWidgetDeselect decodes.
@@ -75,13 +71,13 @@ t_custom_campaign_window::t_custom_campaign_window()
     type_func_button* beginButton = new type_func_button(
         414, 535, 166, 40, widgetId++,
         DATA_COMPGEN(0x00675574, customCampaignBeginSprite, "scnrbeg.def"),
-        customCampaignBeginHandler, 0, 1);
+        start_campaign, 0, 1);
     Widgets.push_back(beginButton);
 
     type_func_button* backButton = new type_func_button(
         584, 535, 166, 40, widgetId++,
         DATA_COMPGEN(0x00675564, customCampaignBackSprite, "scnrback.def"),
-        customCampaignBackHandler, 0, 1);
+        close_window, 0, 1);
     backButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(backButton);
 
@@ -109,7 +105,7 @@ t_custom_campaign_window::t_custom_campaign_window()
     }
 
     m_campaignSlider = new slider(376, 92, 16, 480, widgetId, 2,
-                                customCampaignSliderHandler, slider::BLUE,
+                                slider_change, slider::BLUE,
                                 CAMPAIGN_LIST_ROWS, false);
     m_campaignSlider->hide();
     Widgets.push_back(m_campaignSlider);
@@ -191,7 +187,7 @@ bool CampaignHeaderPointerLess::operator()(
     return left->getCampaignName() < right->getCampaignName();
 }
 
-// Complete-only. Refreshes the eighteen visible rows from the scroll
+// Refreshes the eighteen visible rows from the scroll
 // origin, highlights the selected one, hides the rows past the end of
 // the list, and mirrors the selection into the name text and the
 // description scroller.
@@ -266,7 +262,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
     return 0;
 }
 
-// Complete-only. The campaign ordinal 20 is the custom-campaign slot
+// The campaign ordinal 20 is the custom-campaign slot
 // select_campaign reserves for a file chosen here.
 VA(0x00483670, 0xCE)
 MAC_ADDRESS(0x21fb88, 0x80)
@@ -289,21 +285,23 @@ std::string TCampaignBrief::CampaignHeaderStruct::getFileName() const
     return m_fileName;
 }
 
-// Complete-only. The Begin button accepts the selection and closes the
+// The Begin button accepts the selection and closes the
 // modal loop with codeY 1; the Back button closes it with codeY 0.
 VA(0x00483880, 0x3C)
 MAC_ADDRESS(0x21fc2c, 0x7c)
-static int customCampaignBeginHandler(message& msg)
+OD_ADDRESS(0x4eb080, 0x6d)
+int t_custom_campaign_window::start_campaign(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        if (static_cast<t_custom_campaign_window*>(msg.window)
-                ->acceptSelection()) {
-            msg.id = MESSAGE_WIDGET;
-            msg.codeY = 1;
-            msg.codeX = widget::WIDGET_END_DIALOG;
-            return MESSAGE_DISPATCH_FORWARD;
-        }
+        t_custom_campaign_window* campaignWindow =
+            static_cast<t_custom_campaign_window*>(msg.window);
+        if (!campaignWindow->acceptSelection())
+            return 0;
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = 1;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
 }
@@ -311,7 +309,7 @@ static int customCampaignBeginHandler(message& msg)
 VA(0x004838c0, 0x2E)
 MAC_ADDRESS(0x21fca8, 0x40)
 OD_ADDRESS(0x4eb110, 0x52)
-static int customCampaignBackHandler(message& msg)
+int t_custom_campaign_window::close_window(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -326,7 +324,7 @@ static int customCampaignBackHandler(message& msg)
 VA(0x004838f0, 0x25)
 MAC_ADDRESS(0x21fce8, 0x5c)
 OD_ADDRESS(0x4eb180, 0x41)
-static void customCampaignSliderHandler(int state, heroWindow* window)
+void t_custom_campaign_window::slider_change(int state, heroWindow* window)
 {
     t_custom_campaign_window* campaignWindow =
         static_cast<t_custom_campaign_window*>(window);
@@ -336,7 +334,7 @@ static void customCampaignSliderHandler(int state, heroWindow* window)
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Dinkumware's _Insertion_sort_1 for the Complete-only custom-campaign list
+// Dinkumware's _Insertion_sort_1 for the custom-campaign list
 // sort: pointer elements, a by-value empty predicate.
 VA_COMPGEN(0x00483AA0, 0xA0, INSERTION_SORT_1,
            CampaignHeaderPointerLess)

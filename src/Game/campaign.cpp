@@ -1,4 +1,4 @@
-// campaign.cpp - the Complete-only campaign-set chooser: the five "CSS"
+// campaign.cpp - the campaign-set chooser with five "CSS"
 // plates (Shadow of Death, Armageddon's Blade, Restoration of Erathia, the
 // custom-campaign chooser and Exit) that kb.cpp's DoCampaignWindow opens
 // before any campaign page.
@@ -29,12 +29,6 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
-
-static int campaignSetSodHandler(message& msg);
-static int campaignSetArmHandler(message& msg);
-static int campaignSetCusHandler(message& msg);
-static int campaignSetExitHandler(message& msg);
-static int campaignSetRoeHandler(message& msg);
 
 // The rollover latch the handler keeps between messages: the widget id the
 // mouse was last over, -1 for none. Retail .data 0x660dc8, the one dword in
@@ -92,14 +86,14 @@ t_campaign_type_window::t_campaign_type_window()
     Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
         DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),
-        campaignSetSodHandler, 0, 1));
+        select_shadow, 0, 1));
     plate->set_hotkey(KEYCODE_S);
 
     if (g_installedGameContext == GAME_CONTEXT_COMPLETE) {
         Widgets.push_back(plate = new type_func_button(
             486, 242, 305, 119, widgetId++,
             DATA_COMPGEN(0x00660df0, campaignSetArmSprite, "CSSarm.def"),
-            campaignSetArmHandler, 0, 1));
+            select_armageddon, 0, 1));
         plate->set_hotkey(KEYCODE_A);
     }
 
@@ -107,21 +101,21 @@ t_campaign_type_window::t_campaign_type_window()
         g_campaignSetRoeRect[0], g_campaignSetRoeRect[1],
         g_campaignSetRoeRect[2], g_campaignSetRoeRect[3], widgetId++,
         DATA_COMPGEN(0x00660de4, campaignSetRoeSprite, "CSSroe.def"),
-        campaignSetRoeHandler, 0, 1));
+        select_restoration, 0, 1));
     plate->set_hotkey(KEYCODE_R);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetCusRect[0], g_campaignSetCusRect[1],
         g_campaignSetCusRect[2], g_campaignSetCusRect[3], widgetId++,
         DATA_COMPGEN(0x00660dd8, campaignSetCusSprite, "CSScus.def"),
-        campaignSetCusHandler, 0, 1));
+        select_custom, 0, 1));
     plate->set_hotkey(KEYCODE_C);
 
     Widgets.push_back(plate = new type_func_button(
         g_campaignSetExitRect[0], g_campaignSetExitRect[1],
         g_campaignSetExitRect[2], g_campaignSetExitRect[3], widgetId++,
         DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"),
-        campaignSetExitHandler, 0, 1));
+        select_exit, 0, 1));
     plate->set_hotkey(KEYCODE_ESCAPE);
 
     AddWidgetsToMessageStream();
@@ -143,7 +137,7 @@ t_campaign_type_window::~t_campaign_type_window()
 VA(0x00457280, 0x64)
 MAC_ADDRESS(0x21e638, 0xb8)
 OD_ADDRESS(0x4a15e0, 0x8d)
-static int campaignSetSodHandler(message& msg)
+int t_campaign_type_window::select_shadow(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -164,7 +158,7 @@ static int campaignSetSodHandler(message& msg)
 VA(0x004572f0, 0x64)
 MAC_ADDRESS(0x21e6f0, 0xb8)
 OD_ADDRESS(0x4a1690, 0x8d)
-static int campaignSetArmHandler(message& msg)
+int t_campaign_type_window::select_armageddon(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -185,7 +179,7 @@ static int campaignSetArmHandler(message& msg)
 VA(0x00457360, 0x64)
 MAC_ADDRESS(0x21e7a8, 0xb8)
 OD_ADDRESS(0x4a1740, 0x8d)
-static int campaignSetCusHandler(message& msg)
+int t_campaign_type_window::select_custom(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -206,7 +200,7 @@ static int campaignSetCusHandler(message& msg)
 VA(0x004573d0, 0x64)
 MAC_ADDRESS(0x21e860, 0xb8)
 OD_ADDRESS(0x4a17f0, 0x8d)
-static int campaignSetExitHandler(message& msg)
+int t_campaign_type_window::select_exit(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(
@@ -227,7 +221,7 @@ static int campaignSetExitHandler(message& msg)
 VA(0x00457440, 0x60)
 MAC_ADDRESS(0x21e918, 0xb8)
 OD_ADDRESS(0x4a18a0, 0x8d)
-static int campaignSetRoeHandler(message& msg)
+int t_campaign_type_window::select_restoration(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(

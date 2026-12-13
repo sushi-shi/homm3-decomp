@@ -62,11 +62,11 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) (`/Od /ZI`, July 2000)**
 
-- Current function matches (CUR) — 11,228 / 12,903 tracked definitions, including unpaired functions and version differences in the total.
-- Exact in both SoD and Complete (CUR) — 3,292 functions, including 358 identified by position alone in SoD.
+- Current function matches (CUR) — 11,232 / 12,903 tracked definitions, including unpaired functions and version differences in the total.
+- Exact in both SoD and Complete (CUR) — 3,296 functions, including 358 identified by position alone in SoD.
 - Whole executable — byte identity has yet to be verified.
 
-The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 reviewed version differences. Of the remaining functions, 220 are unpaired and 2,099 are identified by position alone. Among the 12,668 paired functions, 11,232 reached an exact match (mean MAX 96.80%).
+The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 reviewed version differences. Of the remaining functions, 219 are unpaired and 2,099 are identified by position alone. Among the 12,669 paired functions, 11,236 reached an exact match (mean MAX 96.80%).
 
 <!-- od-match-score:end -->
 

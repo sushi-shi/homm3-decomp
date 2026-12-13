@@ -29,7 +29,7 @@ public:
         int m_audio;
         std::string m_subtitles;
 
-        // Retail 0x488fb0, the thiscall SCampaign::PlayScenarioPrologue
+        // Retail 0x488fb0, the thiscall SCampaign::playScenarioPrologue
         // makes on a scenario's prologue record (name provisional).
         void play();
         void read(TAbstractFile* infile);
@@ -179,7 +179,7 @@ public:
         SECOND_BONUS_BORDER_ID,
         LAST_BONUS_BORDER_ID
     };
-    // Complete adds a separate difficulty control after the three choices.
+    // SoD and Complete have a separate difficulty control after the three choices.
     // These names and the grouping are inferred from AddBonusIcons.
     enum ECompleteDifficultyId {
         DIFFICULTY_EASY_ID = 235,
@@ -219,17 +219,15 @@ public:
     void SetHumanSlot();
     void SetupCurrentTerritory();
     void UpdateAllyEnemyFlags();
-    void updateDifficultyButtons();
 
 private:
-    // The Dreamcast procedure is S_LPROC32 (file-static) yet calls this
-    // private helper, proving the owning header grants it friendship;
-    // campaignbrief.cpp declares the static ahead of this header so the
-    // friend binds to it.
-    friend int CampaignBriefHandler(message& msg);
-    // The DC class type contains this private member in addition to the
-    // same-named file-scope helper emitted by campaignbrief.obj.
-    void ShowTerritorySmacker(unsigned char evilPost);
+    static int message_handler(message& msg);
+    static int decrease_difficulty(message& msg);
+    static int increase_difficulty(message& msg);
+    void update_difficulty();
+
+    // Dreamcast also declared ShowTerritorySmacker here. Windows uses
+    // SCampaign::playScenarioPrologue and playScenarioEpilogue instead.
     int convertID2HelpID(int id) const;
 };
 SIZE(TCampaignBrief::MapTextStruct, 0x18);

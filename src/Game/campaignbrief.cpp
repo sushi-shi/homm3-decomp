@@ -7,8 +7,6 @@
 #include <string.h>
 
 #include "message.h"
-static int CampaignBriefHandler(message& msg);
-
 #include "widget.h"
 #include "game.h"
 #include "campaignbrief.h"
@@ -98,26 +96,24 @@ void TCampaignBrief::Select(int which)
                 ok->enable(true);
         }
         UpdateBonusIcons();
-        updateDifficultyButtons();
+        update_difficulty();
         UpdateAllyEnemyFlags();
         DrawWindow(true, 0xffff0001, 0xffff);
     }
 }
 
-// AddBonusIcons binds these callbacks to the two difficulty arrows.
-// Both have external linkage. Complete and Mac place them between
-// Select and UpdateAllyEnemyFlags. File-static bodies would follow
-// AddBonusIcons, the first function to take their addresses.
+// The private member names hash to 2170 and 6678, within the SoD
+// jump table intervals for the two difficulty arrows.
 VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
 OD_ADDRESS(0x4a25f0, 0x74)
-int decreaseCampaignDifficulty(message& msg)
+int TCampaignBrief::decrease_difficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         --gpGame->sSetup.difficulty;
-        window->updateDifficultyButtons();
+        window->update_difficulty();
         window->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
@@ -125,17 +121,16 @@ int decreaseCampaignDifficulty(message& msg)
     return 0;
 }
 
-// Complete-only.
 VA(0x00457fc0, 0x49)
 MAC_ADDRESS(0x064308, 0x94)
 OD_ADDRESS(0x4a2690, 0x74)
-int increaseCampaignDifficulty(message& msg)
+int TCampaignBrief::increase_difficulty(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         TCampaignBrief* window = static_cast<TCampaignBrief*>(msg.window);
         ++gpGame->sSetup.difficulty;
-        window->updateDifficultyButtons();
+        window->update_difficulty();
         window->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
         return MESSAGE_DISPATCH_CONSUME;
@@ -213,7 +208,7 @@ DATA(0x00694dcc)
 int playerSlot;
 
 // E:\gamedcs\campaignbrief.cpp:481. Complete retains the same source helper
-// immediately after Select; CampaignBriefHandler calls it at retail +0x4f9.
+// immediately after Select; message_handler calls it at retail +0x4f9.
 
 // Lay the eight player flags out as allies (ALLY_FLAG1_ID..) and enemies
 // (ENEMY_FLAG1_ID..) of the local player's slot, hiding every flag first and skipping
@@ -382,11 +377,11 @@ void TCampaignBrief::AddBonusIcons()
     m_difficultyDecrButton = new type_func_button(
         704, 506, 16, 16, DIFFICULTY_DECREASE_ID,
         DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
-        decreaseCampaignDifficulty, 0, 1);
+        decrease_difficulty, 0, 1);
     m_difficultyIncrButton = new type_func_button(
         730, 506, 16, 16, DIFFICULTY_INCREASE_ID,
         DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
-        increaseCampaignDifficulty, 2, 3);
+        increase_difficulty, 2, 3);
     Widgets.push_back(m_difficultyDecrButton);
     Widgets.push_back(m_difficultyIncrButton);
 }
@@ -467,14 +462,13 @@ std::string TCampaignBrief::ScenarioStruct::getBonusText(
     return m_options->getText(campaign, option);
 }
 
-// Complete-only; see campaignbrief.h.
 // Dead in retail (never read; SoD 3.1 /Od 0x4a3e30, unconfirmed in Complete):
 // the selected scenario's index and getScenario result, both unread. The early
 // returns and the hasVariableDifficulty getter are /Od's form.
 VA(0x00459010, 0xB0)
 MAC_ADDRESS(0x0653d0, 0x148)
 OD_ADDRESS(0x4a3e30, 0x128)
-void TCampaignBrief::updateDifficultyButtons()
+void TCampaignBrief::update_difficulty()
 {
     int selected = m_selectedScenario;
     ScenarioStruct* scenario = m_campaign->getScenario(selected);
@@ -982,7 +976,7 @@ TCampaignBrief::~TCampaignBrief()
 }
 
 // Dreamcast proves this ordinary private helper and its four source-level
-// id groups; inlined in CampaignBriefHandler.
+// id groups; inlined in message_handler.
 DC_ADDRESS(0x05a2b4, 0x54)
 MAC_ADDRESS(0x067938, 0x68)
 DC_LOC(1054, 12)
@@ -1010,9 +1004,12 @@ void TCampaignBrief::DoModal()
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return;
     }
-    gpWindowManager->DoDialog(this, CampaignBriefHandler, 0);
+    gpWindowManager->DoDialog(this, message_handler, 0);
 }
 
+// Dreamcast has a file-local CampaignBriefHandler. SoD puts this callback
+// in bucket 3451 or 3452. The private static method gives 3451 and puts
+// the timer and both unused statics in the observed gaps in both games.
 // Dreamcast supplies the original statement groups, helper boundaries and
 // six-frame flash loop. Complete's retail body removes the old hero-popup
 // arm and replaces the launch sequence with its streamed campaign format.
@@ -1030,7 +1027,7 @@ DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
 OD_ADDRESS(0x4a6a80, 0x825)
 DC_LOC(1076, 316)
-static int CampaignBriefHandler(message& msg)
+int TCampaignBrief::message_handler(message& msg)
 {
     // Dreamcast's local statics, in its order. No Windows code reads the
     // two hover ids (-1 in both builds); retail keeps them directly before
@@ -1045,8 +1042,8 @@ static int CampaignBriefHandler(message& msg)
     // handler declares two more statics (bss 0x2976c, 0x2977c beside
     // flashTime) that no Dreamcast or retail instruction reads; retail's
     // campaignbrief .bss keeps two unreferenced cells (0x694dc0, 0x694dd0).
-    static int q;
-    static int x;
+    DATA(0x00694dd0) static int q;
+    DATA(0x00694dc0) static int x;
     bool exitFlag = false;
     TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
 

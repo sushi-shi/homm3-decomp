@@ -2137,3 +2137,11 @@ winner changes, including 93 forced below the pivot.
 The previous 110 and this 112 depend on different input arrays and
 different assumptions. Neither is a distance to an exact executable.
 The destructor move has no corresponding source fix yet.
+
+The [campaign callbacks](od-structure.md#campaign-callbacks) change
+linkage and explain five local static positions across both builds.
+Replaying the Complete objects with those thirteen symbol changes still
+gives 5,500 ordered bodies before the provisional moves, 5,507 after
+the twelve campaign moves and 5,508 with the RMG assumption. The
+conditional minimum stays at 112. SoD incremental jumps and Complete
+folding decisions measure different properties of the same input.

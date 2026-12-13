@@ -6,20 +6,13 @@
 
 struct message;
 
-// Complete-only campaign-set chooser used by kb.cpp's DoCampaignWindow.
-// Retail constructor 0x456ec0 derives heroWindow directly and the caller's
-// adjacent stack objects bound the complete object to the 0x4c-byte base;
-// 0x457230/0x4574a0 are its destructor and modal wrapper.  No Dreamcast class
-// name survives, so the role name remains deliberately conservative.
-//
-// The owning module is src/Game/campaign.cpp, in the retail link-order gap
-// between button and campaignbrief. The module and class names remain
-// provisional because this chooser has no Dreamcast counterpart.
-// Mac RTTI names this class t_campaign_type_window (type_info of vtable data+0x5bc88); formerly TCampaignSetWindow.
+// DoCampaignWindow creates this chooser on the stack. Mac RTTI at
+// data+0x5bc88 names the class. The five class-qualified callback names
+// reproduce their SoD jump positions together (docs/reference/od-structure.md).
 class t_campaign_type_window : public heroWindow {
 public:
     // Its modal result selects the TCampaignWindow page passed by each
-    // retail arm; the fourth result opens the Complete-only custom chooser.
+    // retail arm; the fourth result opens the custom chooser.
     enum ECampaignSetResults {
         CAMPAIGN_SET_SOD_ID = 0,
         CAMPAIGN_SET_AB_ID = 1,
@@ -45,6 +38,13 @@ public:
     // ([ebp-0x60..-0x11]); no retail instruction reads or writes the last
     // four, and no other site sizes the class. Name and type are inferred.
     int m_unused;
+
+private:
+    static int select_shadow(message& msg);
+    static int select_armageddon(message& msg);
+    static int select_custom(message& msg);
+    static int select_exit(message& msg);
+    static int select_restoration(message& msg);
 };
 SIZE(t_campaign_type_window, 0x50);
 

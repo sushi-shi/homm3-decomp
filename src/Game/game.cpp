@@ -103,11 +103,6 @@ DATA(0x00697294) const TTextResource* RandomTavernText;
 // do not own them. The per-TU /MT profile supplies the external _Lockit
 // calls used by the native tree scopes (0x60b598/0x60b634).
 
-template <class T>
-bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector);
-template <class T>
-bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector);
-
 const int g_savedCreatureNone = 0xff;
 const int g_savedMapCoordinateNone = 0xff;
 // The on-disk hero-id domain playerData::load reads. 0xff is the "no
@@ -265,16 +260,16 @@ void HeroExtra::reset(int heroId)
 VA(0x004b8550, 0x48)
 DC_ADDRESS(0x0a2da0, 0xa6)
 MAC_ADDRESS(0x0ca11c, 0x88)
+OD_ADDRESS(0x539050, 0x94)
 DC_LOC(408, 11)
 generator::generator()
-    : genClass(-1), genType(-1)
+    : genClass(-1), genType(-1), mapX(-1), mapY(-1), mapZ(-1), playerOwner(-1)
 {
+    // Dead in retail (redundant; SoD 3.1 /Od 0x539093, unconfirmed in Complete):
+    // The Mac constructor also assigns the owner twice.
     playerOwner = -1;
-    mapX = -1;
-    mapY = -1;
-    mapZ = -1;
     town_id = -1;
-    for (int i = 0; i < 4; i++) {
+    for (short i = 0; i < 4; i++) {
         type[i] = eCreatureNone;
         population[i] = 0;
     }
@@ -2708,6 +2703,7 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
+OD_ADDRESS(0x53f7e0, 0x52e)
 DC_LOC(1344, 22)  // Game.h
 int SavedGameHeader::Load(TAbstractFile* infile)
 {
@@ -2722,11 +2718,11 @@ int SavedGameHeader::Load(TAbstractFile* infile)
         try {
             ownedInput = std::auto_ptr<TAbstractFile>(
                 new TGzFile(openedName.c_str(), "rb"));
-            infile = ownedInput.get();
         }
         catch (const TGzFile::TOpenFailure&) {
             return -1;
         }
+        infile = ownedInput.get();
         chdir("..");
         if (!infile)
             return -1;
@@ -3563,6 +3559,7 @@ void game::SetupOrigData()
 VA(0x004bf330, 0x23B)
 DC_ADDRESS(0x0aa0d0, 0x31e)
 MAC_ADDRESS(0x0d4be0, 0x14c)
+OD_ADDRESS(0x5430b0, 0x1cd)
 DC_LOC(3842, 109)
 int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 {
@@ -3601,11 +3598,14 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         underground_gate_exits.clear();
         m_monsterIdentifiers.clear();
 
-        Load(&infile);
-        return 1;
+        // Dead in retail (never read; SoD 3.1 /Od 0x543223, unconfirmed in Complete):
+        // Dreamcast stores the result in iRetVal. Mac returns success
+        // after destroying the input stream, regardless of this value.
+        int iRetVal = Load(&infile);
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
+    return 1;
 }
 
 // DC records town_army as armyGroup&. townPool is subscripted directly,

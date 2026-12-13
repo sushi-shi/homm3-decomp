@@ -289,10 +289,6 @@ TCampaignWindow::~TCampaignWindow()
     }
 }
 
-// DC CampaignWindowHandler is a (static) procedure of this file. Retail /Gr
-// passes the message in ECX, as DoDialog's TDialogHandler does.
-static int CampaignWindowHandler(message& msg);
-
 VA(0x0045f2c0, 0x2C)
 DC_ADDRESS(0x05bd68, 0x2c)
 MAC_ADDRESS(0x06ad48, 0x58)
@@ -304,6 +300,9 @@ void TCampaignWindow::DoModal()
     gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
 }
 
+// Dreamcast has a file-local callback. In SoD the private static member
+// gives the observed jump bucket 3969. At function scope x and q also
+// land between the observed terrain masks in both Windows builds.
 // SoD 3.1 stores the switch selectors at EBP - 0x14, -0x18, -0x1c
 // and -0x20. The selection arm saves the campaign index at -8.
 // The flag is one byte at 0x4ad4e9 and Mac tests its low byte at 0x6b070.
@@ -312,8 +311,11 @@ DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG
 OD_ADDRESS(0x4ad4e0, 0x2c6)
 DC_LOC(291, 125)
-static int CampaignWindowHandler(message& msg)
+int TCampaignWindow::CampaignWindowHandler(message& msg)
 {
+    // Dead in retail (never used; confirmed in Complete):
+    DATA(0x00694e3c) static int x;
+    DATA(0x00694e48) static int q;
     DATA(0x0066cad8) static int lastIMHoverID = -1;
 
     bool exitFlag = false;
@@ -372,12 +374,6 @@ static int CampaignWindowHandler(message& msg)
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_campaignWindow->findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
-            // Dead in retail (never used; confirmed in Complete): Dreamcast
-            // declares x and q at function scope. This block is provisional.
-            // VC6 scope ?BK@ places the two cells correctly in Complete
-            // but misses both gaps in SoD 3.1. See docs/reference/link-layout.md.
-            DATA(0x00694e3c) static int x;
-            DATA(0x00694e48) static int q;
             lastIMHoverID = hoverID;
 
             switch (hoverID) {

@@ -9,7 +9,7 @@ class slider;
 class textWidget;
 class type_text_scroller;
 
-// The Complete-only "Select a Campaign" list (constructor 0x4827b0,
+// The "Select a Campaign" list (constructor 0x4827b0,
 // "CamCust.pcx"). Every field is byte-proven by the constructor's stores
 // and the members' reads: the two eighteen-row textWidget arrays at
 // +0x50 / +0x98 (ids 100..117 name, 118..135 count - the deselect
@@ -17,7 +17,7 @@ class type_text_scroller;
 // +0xe0, the description scroller at +0xe4, the slider at +0xe8, the
 // scroll origin at +0xec, the selected visible row at +0xf0, the double-click
 // timestamp at +0xf4 (GameTime::Get) and the header vector at +0xf8.
-// Names INVENTED (no Dreamcast twin).
+// The protected callback names are inferred from the SoD jump table.
 // Mac RTTI names this class t_custom_campaign_window (type_info of vtable data+0x5bd84); formerly TCustomCampaignWindow.
 class t_custom_campaign_window : public CHeroWindowEx {
 public:
@@ -43,6 +43,11 @@ public:
     void loadCampaignList();
     void updateList();
     bool acceptSelection();
+
+protected:
+    static int start_campaign(message& msg);
+    static int close_window(message& msg);
+    static void slider_change(int state, heroWindow* window);
 };
 SIZE(t_custom_campaign_window, 0x108);
 
