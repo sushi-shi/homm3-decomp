@@ -538,22 +538,24 @@ void CAdvMgrNetMsgHandler::HandleTradeRequestMsg(CNetMsg* pNetMsg)
                            &gpGame->heroPool[pMsg->m_right.id]);
 }
 
-// The adventure manager's big zero fill, in retail's own statement
-// grouping: the ground tileset and hero sample rows share one counted loop,
-// the river and road rows are counted loops starting at index 1 (slot 0 is
-// the never-loaded "none" entry), the boat and froth rows share a second
-// counted loop, and the flag, boat-flag and looped-sample fills are counted
-// loops too; cursorIcons is the one memset. radarIcons is nulled twice -
-// both stores are retail's. map_origin is a body assignment from a
-// type_point(0,0,0) temporary, not an init-list item.
+// The adventure manager's big zero fill. Dreamcast declares only i and j;
+// the SoD body (0x424fc0) clears radarIcons before map_origin, counts the
+// river and road rows from index 1 (slot 0 is the never-loaded "none"
+// entry), and fills every array with a loop on i, the boat flags with i
+// and j. map_origin is a body assignment from a type_point(0,0,0)
+// temporary, not an init-list item. radarIcons is nulled twice.
 VA(0x00406df0, 0x1DF)
 DC_ADDRESS(0x0066f4, 0x430)
 MAC_ADDRESS(0x007024, 0x3a8)  // anchor-global
+OD_ADDRESS(0x424fc0, 0x3be)
 DC_LOC(734, 99)
 advManager::advManager()
 {
-    map_origin = type_point(0, 0, 0);
+    int i;
+    int j;
+
     radarIcons = NULL;
+    map_origin = type_point(0, 0, 0);
     scrollX = 0;
     scrollY = 0;
     animFrame = 0;
@@ -565,14 +567,14 @@ advManager::advManager()
     DebugViewAll = false;
     bHeroMoving = false;
 
-    for (int i = 0; i < kNumTerrainTypes; i++) {
+    for (i = 0; i < kNumTerrainTypes; i++) {
         groundTileset[i] = NULL;
         cursorSamples[i] = NULL;
     }
-    int river;
-    MEMSET(&riverTileset[1], 0, (kNumRiverTypes - 1) * sizeof(riverTileset[0]), river);
-    int road;
-    MEMSET(&roadTileset[1], 0, (kNumRoadTypes - 1) * sizeof(roadTileset[0]), road);
+    for (i = 1; i < kNumRiverTypes; i++)
+        riverTileset[i] = NULL;
+    for (i = 1; i < kNumRoadTypes; i++)
+        roadTileset[i] = NULL;
     borderTileset = NULL;
     arrowTileset = NULL;
     gemIcons[0] = NULL;
@@ -581,20 +583,20 @@ advManager::advManager()
     gemIcons[3] = NULL;
     starTileset = NULL;
     cloudIcons = NULL;
-    memset(cursorIcons, 0, sizeof(cursorIcons));
-    for (int boat = 0; boat < 3; boat++) {
-        boatIcons[boat] = NULL;
-        boatFrothIcons[boat] = NULL;
+    for (i = 0; i < 18; i++)
+        cursorIcons[i] = NULL;
+    for (i = 0; i < 3; i++) {
+        boatIcons[i] = NULL;
+        boatFrothIcons[i] = NULL;
     }
-    int flag;
-    MEMSET(flagIcons, 0, sizeof(flagIcons), flag);
-    for (int boatType = 0; boatType < 3; boatType++) {
-        int owner;
-        MEMSET(boatFlagIcons[boatType], 0,
-               sizeof(boatFlagIcons[boatType]), owner);
+    for (i = 0; i < kNumPlayers; i++)
+        flagIcons[i] = NULL;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < kNumPlayers; j++)
+            boatFlagIcons[i][j] = NULL;
     }
-    int looped;
-    MEMSET(loopedSample, 0, sizeof(loopedSample), looped);
+    for (i = 0; i < max_environment_sounds; i++)
+        loopedSample[i] = NULL;
     radarIcons = NULL;
     advWindow = NULL;
     pRouteArray = NULL;
@@ -4088,6 +4090,7 @@ void advManager::DrawAdventureMapGems()
 VA(0x0040f3f0, 0x47D)
 DC_ADDRESS(0x010788, 0x514)
 MAC_ADDRESS(0x00f948, 0x5e0)
+OD_ADDRESS(0x430a50, 0x59a)
 DC_LOC(5026, 194)
 void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, bool bUpdateBottomView)
 {
@@ -4104,17 +4107,16 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
             return;
     }
 
-    if (gbAllBlack) {
-        start_y = 0;
-        start_x = 0;
-    }
+    if (gbAllBlack)
+        start_x = start_y = 0;
 
+    gpMouseManager->Disable();
     cursorDrawn = 0;
 
-    int drawheight = COMPLETE_DRAW_LAST_Y;
-    int drawwidth = COMPLETE_DRAW_LAST_X;
     int x;
     int y;
+    int drawwidth = COMPLETE_DRAW_LAST_X;
+    int drawheight = COMPLETE_DRAW_LAST_Y;
 
     for (y = -1; y <= drawheight; ++y) {
         for (x = -1; x <= drawwidth; ++x)
@@ -4177,13 +4179,13 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
     DrawAdventureMapGems();
 
     if (DebugShowFPS) {
+        const int frameCount = COMPLETE_DRAW_FPS_FRAME_COUNT;
         if (g_completeDrawFpsFrame >= 0) {
             unsigned long currentTime = GameTime::Get();
             g_completeDrawFrameTicks[g_completeDrawFpsFrame] =
-                currentTime - g_lastFrameTicks;
+                GameTime::Elapsed(currentTime, g_lastFrameTicks);
             int elapsedTime = 0;
-            for (int frame = 0; frame < COMPLETE_DRAW_FPS_FRAME_COUNT;
-                 ++frame)
+            for (int frame = 0; frame < frameCount; frame++)
                 elapsedTime += g_completeDrawFrameTicks[frame];
             sprintf(g_frameRateText, "FPS: %10.2f",
                     100.0 / (elapsedTime * 0.001));
@@ -4192,8 +4194,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
             g_lastFrameTicks = GameTime::Get();
         }
 
-        g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1)
-                                % COMPLETE_DRAW_FPS_FRAME_COUNT;
+        g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1) % frameCount;
         chatMan.ClearChat();
         chatMan.AddChat(g_frameRateText);
     }
@@ -4204,6 +4205,8 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
         chatMan.UpdateWidget(advWindow->ChatTextWidget, true, 20);
         advWindow->DrawChatText(false);
     }
+
+    gpMouseManager->Enable();
 
     if (bUpdateBottomView)
         UpdBottomView(false, true, true);
