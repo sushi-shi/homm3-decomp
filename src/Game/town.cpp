@@ -1119,10 +1119,11 @@ MAC_ADDRESS(0x1b4c20, 0x8c)
 DC_LOC(1502, 5)
 long town::get_castle_growth_bonus(TCreatureType creature) const
 {
-    return HasBuilding(CASTLE_CASTLE_ID, false)
-        ? akCreatureTypeTraits[creature].growthRate
-        : HasBuilding(CASTLE_CITADEL_ID, false)
-            ? akCreatureTypeTraits[creature].growthRate / 2 : 0;
+    if (HasBuilding(CASTLE_CASTLE_ID, false))
+        return akCreatureTypeTraits[creature].growthRate;
+    if (HasBuilding(CASTLE_CITADEL_ID, false))
+        return akCreatureTypeTraits[creature].growthRate / 2;
+    return 0;
 }
 
 // Dreamcast town.cpp:1517 names HasBuilding for the first hall check;
@@ -1198,11 +1199,11 @@ long town::getAssembledLegionBonus(long dwelling) const
 {
     long bonus = 0;
     if (playerOwner >= 0 && gpGame->player[playerOwner].hasGivenArtifact(eArtifactStatueOfLegion)) {
+        long growth;
         TCreatureType creature = gDwellingType[townType][dwelling];
-        long growth = akCreatureTypeTraits[creature].growthRate;
-        bonus = get_castle_growth_bonus(creature);
-        bonus += growth;
-        bonus /= 2;
+        growth = akCreatureTypeTraits[creature].growthRate;
+        growth += get_castle_growth_bonus(creature);
+        bonus = growth / 2;
     }
     return bonus;
 }
@@ -1216,51 +1217,50 @@ MAC_ADDRESS(0x1b5120, 0x2f4)
 DC_LOC(1581, 52)
 long town::get_legion_bonus(long dwelling) const
 {
-    game* currentGame = gpGame;
     long level = dwelling % TOWN_DWELLING_COUNT + 1;
-    hero* pGarrisonHero = NULL;
     hero* visitingHero = NULL;
+    hero* pGarrisonHero = NULL;
     int bonus = 0;
 
     if (garrisonHero >= 0)
-        pGarrisonHero = currentGame->GetHero(garrisonHero);
+        pGarrisonHero = gpGame->GetHero(garrisonHero);
 
     if (occupyingHero >= 0) {
-        visitingHero = currentGame->GetHero(occupyingHero);
+        visitingHero = gpGame->GetHero(occupyingHero);
     } else {
-        NewmapCell* cell = currentGame->get_cell(get_location());
+        NewmapCell* cell = gpGame->get_cell(get_location());
         if (cell->type == HERO)
-            visitingHero = currentGame->GetHero(cell->extraInfo);
+            visitingHero = gpGame->GetHero(cell->extraInfo);
     }
 
     switch (level) {
     case TOWN_DWELLING_TIER_2:
         if (visitingHero)
-            bonus = 5 * visitingHero->IsWieldingArtifact(eArtifactLegsOfLegion);
+            bonus += visitingHero->IsWieldingArtifact(eArtifactLegsOfLegion) * 5;
         if (pGarrisonHero)
-            bonus += 5 * pGarrisonHero->IsWieldingArtifact(eArtifactLegsOfLegion);
+            bonus += pGarrisonHero->IsWieldingArtifact(eArtifactLegsOfLegion) * 5;
         break;
     case TOWN_DWELLING_TIER_3:
         if (visitingHero)
-            bonus = 4 * visitingHero->IsWieldingArtifact(eArtifactHipsOfLegion);
+            bonus += visitingHero->IsWieldingArtifact(eArtifactHipsOfLegion) * 4;
         if (pGarrisonHero)
-            bonus += 4 * pGarrisonHero->IsWieldingArtifact(eArtifactHipsOfLegion);
+            bonus += pGarrisonHero->IsWieldingArtifact(eArtifactHipsOfLegion) * 4;
         break;
     case TOWN_DWELLING_TIER_4:
         if (visitingHero)
-            bonus = 3 * visitingHero->IsWieldingArtifact(eArtifactTorsoOfLegion);
+            bonus += visitingHero->IsWieldingArtifact(eArtifactTorsoOfLegion) * 3;
         if (pGarrisonHero)
-            bonus += 3 * pGarrisonHero->IsWieldingArtifact(eArtifactTorsoOfLegion);
+            bonus += pGarrisonHero->IsWieldingArtifact(eArtifactTorsoOfLegion) * 3;
         break;
     case TOWN_DWELLING_TIER_5:
         if (visitingHero)
-            bonus = 2 * visitingHero->IsWieldingArtifact(eArtifactArmsOfLegion);
+            bonus += visitingHero->IsWieldingArtifact(eArtifactArmsOfLegion) * 2;
         if (pGarrisonHero)
-            bonus += 2 * pGarrisonHero->IsWieldingArtifact(eArtifactArmsOfLegion);
+            bonus += pGarrisonHero->IsWieldingArtifact(eArtifactArmsOfLegion) * 2;
         break;
     case TOWN_DWELLING_TIER_6:
         if (visitingHero)
-            bonus = visitingHero->IsWieldingArtifact(eArtifactHeadOfLegion);
+            bonus += visitingHero->IsWieldingArtifact(eArtifactHeadOfLegion);
         if (pGarrisonHero)
             bonus += pGarrisonHero->IsWieldingArtifact(eArtifactHeadOfLegion);
         break;
@@ -1294,23 +1294,24 @@ MAC_ADDRESS(0x1b5414, 0x1fc)
 DC_LOC(1639, 36)
 short town::get_growth_rate(short dwelling) const
 {
-    long dwellingIndex = dwelling;
-    if (!HasBuilding(DWELLING_0_ID + dwellingIndex, true))
+    short slot;
+    short growth = 0;
+    if (!HasBuilding(DWELLING_0_ID + dwelling, true))
         return 0;
     if (dwelling < TOWN_DWELLING_COUNT
-        && HasBuilding(DWELLING_0_UPG_ID + dwellingIndex, true))
+        && HasBuilding(DWELLING_0_UPG_ID + dwelling, true))
         return 0;
 
-    TCreatureType creature = gDwellingType[townType][dwellingIndex];
-    short growth = akCreatureTypeTraits[creature].growthRate;
+    TCreatureType creature = gDwellingType[townType][dwelling];
+    growth += akCreatureTypeTraits[creature].growthRate;
     growth += get_castle_growth_bonus(creature);
 
     if (playerOwner >= 0) {
-        growth += getAssembledLegionBonus(dwellingIndex);
-        growth += get_legion_bonus(dwellingIndex);
+        growth += getAssembledLegionBonus(dwelling);
+        growth += get_legion_bonus(dwelling);
     }
 
-    for (short slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
+    for (slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         // Retail retains this HasBuilding call; DC also names the helper.
         if (HasBuilding(g_hordeBuildings[slot], true)
             && const_horde_effects[townType][slot].dwelling == dwelling) {
@@ -1319,7 +1320,7 @@ short town::get_growth_rate(short dwelling) const
         }
     }
 
-    growth += generator_bonus[dwellingIndex];
+    growth += generator_bonus[dwelling];
     if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
     return growth;
