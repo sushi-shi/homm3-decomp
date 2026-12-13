@@ -55,65 +55,65 @@ MAC_ADDRESS(0x05e34c, 0x230)
 DC_LOC(74, 76)
 int border::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    short mouseX;
+    short mouseY;
+    if (isAsleep())
         return 0;
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return widget::Main(msg);
-    } else {
-        bool isDisabled = false;
-        if (status & WIDGET_DISABLED)
-            isDisabled = true;
-
-        switch (msg.id) {
-        case MESSAGE_LEFT_BUTTON_DOWN:
-            if (isDisabled)
-                break;
-            // fall through
-        case MESSAGE_RIGHT_BUTTON_DOWN: {
-            short mouseX = msg.codeX - parentWindow->x;
-            short mouseY = msg.codeY - parentWindow->y;
-            if (mouseX >= x && mouseY >= y && mouseX < x + width
-                && mouseY < y + height) {
-                if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
-                    msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-                    msg.codeX = WIDGET_RIGHT_SELECT;
-                } else {
-                    status |= WIDGET_SELECTED;
-                    msg.codeX = WIDGET_SELECT;
-                }
-                if (handle_click(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
-                    return 1;
-                msg.id = MESSAGE_WIDGET;
-                msg.codeY = id;
-                return 2;
-            }
-            return 0;
-        }
-
-        case MESSAGE_LEFT_BUTTON_UP:
-            if (isDisabled)
-                break;
-            // fall through
-        case MESSAGE_RIGHT_BUTTON_UP:
-            if (status & WIDGET_SELECTED) {
-                status &= ~WIDGET_SELECTED;
-                if (handle_click(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
-                    return 1;
-                msg.id = MESSAGE_WIDGET;
-                msg.codeX = WIDGET_DESELECT;
-                msg.codeY = id;
-                return 2;
-            }
-            return 0;
-        default:
-            break;
-        }
-        return widget::Main(msg);
+        return 0;
     }
 
-    return 0;
+    bool isDisabled = false;
+    if (status & WIDGET_DISABLED)
+        isDisabled = true;
+
+    switch (msg.id) {
+    case MESSAGE_LEFT_BUTTON_DOWN:
+        if (isDisabled)
+            break;
+        // fall through
+    case MESSAGE_RIGHT_BUTTON_DOWN:
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
+            if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                msg.codeX = WIDGET_RIGHT_SELECT;
+            } else {
+                status |= WIDGET_SELECTED;
+                msg.codeX = WIDGET_SELECT;
+            }
+            if (handle_click(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
+                return 1;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = id;
+            return 2;
+        }
+        return 0;
+
+    case MESSAGE_LEFT_BUTTON_UP:
+        if (isDisabled)
+            break;
+        // fall through
+    case MESSAGE_RIGHT_BUTTON_UP:
+        if (status & WIDGET_SELECTED) {
+            status &= ~WIDGET_SELECTED;
+            if (handle_click(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
+                return 1;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = WIDGET_DESELECT;
+            msg.codeY = id;
+            return 2;
+        }
+        return 0;
+    default:
+        break;
+    }
+    return widget::Main(msg);
 }
 
 // E:\gamedcs\border.cpp:153/154. The DC body returns zero; its public
@@ -211,13 +211,15 @@ MAC_ADDRESS(0x05e6bc, 0xe4)
 DC_LOC(221, 45)
 int coloredBorderFrame::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return border::Main(msg);
         return 0;
-    } else if (msg.id == MESSAGE_WIDGET) {
+    }
+    switch (msg.id) {
+    case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case WIDGET_SET_COLOR:
             if (msg.codeY == id) {
@@ -353,23 +355,27 @@ MAC_ADDRESS(0x05eb0c, 0xd8)
 DC_LOC(355, 39)
 int bitmapBorder::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return border::Main(msg);
         return 0;
-    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
-        switch (msg.codeX) {
-        case WIDGET_SET_PALETTE:
-            SetPalette(reinterpret_cast<const char*>(msg.extra));
-            return 1;
-        case WIDGET_SET_IMAGE:
-            SetImage(reinterpret_cast<const char*>(msg.extra));
-            return 1;
-        case WIDGET_SET_PLAYER_PALETTE_COLORS:
-            SetPlayerPaletteColors(msg.extra);
-            return 1;
+    }
+    switch (msg.id) {
+    case MESSAGE_WIDGET:
+        if (msg.codeY == id) {
+            switch (msg.codeX) {
+            case WIDGET_SET_PALETTE:
+                SetPalette(reinterpret_cast<const char*>(msg.extra));
+                return 1;
+            case WIDGET_SET_IMAGE:
+                SetImage(reinterpret_cast<const char*>(msg.extra));
+                return 1;
+            case WIDGET_SET_PLAYER_PALETTE_COLORS:
+                SetPlayerPaletteColors(msg.extra);
+                return 1;
+            }
         }
     }
     return border::Main(msg);
@@ -477,19 +483,23 @@ MAC_ADDRESS(0x05eeb0, 0xb0)
 DC_LOC(449, 33)
 int bitmapBorder16::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
             return border::Main(msg);
         return 0;
-    } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
-        switch (msg.codeX) {
-        case WIDGET_SET_PALETTE:
-            return 1;
-        case WIDGET_SET_IMAGE:
-            SetImage(reinterpret_cast<const char*>(msg.extra));
-            return 1;
+    }
+    switch (msg.id) {
+    case MESSAGE_WIDGET:
+        if (msg.codeY == id) {
+            switch (msg.codeX) {
+            case WIDGET_SET_PALETTE:
+                return 1;
+            case WIDGET_SET_IMAGE:
+                SetImage(reinterpret_cast<const char*>(msg.extra));
+                return 1;
+            }
         }
     }
     return border::Main(msg);

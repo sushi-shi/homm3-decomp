@@ -318,7 +318,7 @@ MAC_ADDRESS(0x1afed0, 0x328)
 DC_LOC(335, 136)
 int textEntryWidget::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
 
     bool disabled = false;
