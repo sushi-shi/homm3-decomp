@@ -25,8 +25,8 @@ public:
     TCreatureType reward_creature;
     char reward_creatures;
     std::vector<TArtifact> artifacts;
-    bool load(void* infile);
-    bool save(void* outfile);
+    bool load(TAbstractFile* infile);
+    bool save(TAbstractFile* outfile);
     // Implicit vector cleanup: DC 0xbd58c has only the borrowed game.cpp:5595
     // line and vector<TArtifact> destruction. Retail 0x4c2420 owns the emitted
     // destructor; load_object_vector expands the temporary cleanup.

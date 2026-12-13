@@ -2443,27 +2443,34 @@ MAC_ADDRESS(0x0cefc0, 0x1b8)
 DC_LOC(2607, 44)
 int game::LoadRumours(TAbstractFile* infile)
 {
-    unsigned char value;
+    int count;
+    char char_buffer;
+    int int_buffer;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         current_rumour;
-    if (loadString(infile, current_rumour) < 0)
+
+    count = loadString(infile, current_rumour);
+    if (count < 0)
         return -1;
 
     strcpy(cCurRumour, current_rumour.c_str());
-    if (infile->read(rumourAllocInfo, sizeof(rumourAllocInfo)) < sizeof(int))
+    count = infile->read(rumourAllocInfo, sizeof(rumourAllocInfo));
+    if (count < sizeof(int))
         return -1;
 
-    int count;
-    if (infile->read(&count, sizeof(count)) < sizeof(count))
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
-    MapRumours.resize(count);
+    MapRumours.resize(int_buffer);
     for (TRumour* it = MapRumours.begin(); it != MapRumours.end(); ++it) {
-        if (loadString(infile, it->RumourText) < 0)
+        count = loadString(infile, it->RumourText);
+        if (count < 0)
             return -1;
-        if (infile->read(&value, sizeof(value)) < sizeof(value))
+        count = infile->read(&char_buffer, sizeof(char_buffer));
+        if (count < sizeof(char_buffer))
             return -1;
-        it->Unavailable = value != 0;
+        it->Unavailable = char_buffer != 0;
     }
     return 1;
 }
@@ -2603,21 +2610,19 @@ bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
 DC_ADDRESS(0x0a7abc, 0xa4)
 MAC_ADDRESS(0x0cf2f0, 0xf0)
 DC_LOC(2774, 11)
-bool type_creature_bank::load(void* infile)
+bool type_creature_bank::load(TAbstractFile* infile)
 {
-    TAbstractFile* inputFile = static_cast<TAbstractFile*>(infile);
-
-    if (inputFile->read(&guards, sizeof(guards)) != sizeof(guards))
+    if (infile->read(&guards, sizeof(guards)) != sizeof(guards))
         return false;
-    if (inputFile->read(resources, sizeof(resources)) != sizeof(resources))
+    if (infile->read(resources, sizeof(resources)) != sizeof(resources))
         return false;
-    if (inputFile->read(&reward_creature, sizeof(reward_creature)) !=
+    if (infile->read(&reward_creature, sizeof(reward_creature)) !=
         sizeof(reward_creature))
         return false;
-    if (inputFile->read(&reward_creatures, sizeof(reward_creatures)) !=
+    if (infile->read(&reward_creatures, sizeof(reward_creatures)) !=
         sizeof(reward_creatures))
         return false;
-    return load_vector(inputFile, artifacts);
+    return load_vector(infile, artifacts);
 }
 
 // DC2791..2794 write the four fixed bands without checking each result;
@@ -2626,14 +2631,13 @@ bool type_creature_bank::load(void* infile)
 DC_ADDRESS(0x0a7b60, 0x64)
 MAC_ADDRESS(0x0cf3e0, 0xb0)
 DC_LOC(2790, 7)
-bool type_creature_bank::save(void* outfile)
+bool type_creature_bank::save(TAbstractFile* outfile)
 {
-    TAbstractFile* outputFile = static_cast<TAbstractFile*>(outfile);
-    outputFile->write(&guards, sizeof(guards));
-    outputFile->write(resources, sizeof(resources));
-    outputFile->write(&reward_creature, sizeof(reward_creature));
-    outputFile->write(&reward_creatures, sizeof(reward_creatures));
-    return save_vector(outputFile, artifacts);
+    outfile->write(&guards, sizeof(guards));
+    outfile->write(resources, sizeof(resources));
+    outfile->write(&reward_creature, sizeof(reward_creature));
+    outfile->write(&reward_creatures, sizeof(reward_creatures));
+    return save_vector(outfile, artifacts);
 }
 
 VA(0x004bc0e0, 0x251)
@@ -2686,8 +2690,9 @@ MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
 DC_LOC(1325, 17)  // Game.h
 int SavedGameHeader::Save(TAbstractFile* outfile)
 {
-    char fileNameBuffer[0x15f];
+    int count;
     char compatibilityBuffer[32];
+    char fileNameBuffer[0x15f];
 
     outfile->write(id, sizeof(id));
 
@@ -2696,8 +2701,8 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
 
     // Retail quirk: the 32 reserved bytes are written uninitialised, and so
     // is the file-name buffer's tail below.
-    if (outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer)) <
-        sizeof(compatibilityBuffer))
+    count = outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer));
+    if (count < sizeof(compatibilityBuffer))
         return -1;
 
     if (m_mapHeader.Save(outfile) < 0)
@@ -2810,6 +2815,13 @@ int SavedGameHeader::Load(TAbstractFile* infile)
 // later version tests. This ordinary application phase owns the stores
 // below. Mac retains the source boundary; its name and free-function binding
 // are inferred.
+// SoD 3.1 /Od 0x53fe60 takes the snapshot in ECX and no stack argument,
+// behind Load in the object: a member of the snapshot there. It copies the
+// human flags before the current player. As a member (const or not, either
+// store order) the expansion in game::Load commutes one address in the
+// generator pool loop, `lea ecx,[edi+eax]` for retail's `[eax+edi]`
+// (99.99%; `vc6 states --knob handles` is flat over all 64 shifts), so the
+// free function stays.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
 void applySavedGameHeader(const SavedGameHeader& saved)
 {
@@ -2829,8 +2841,8 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     gpGame->numDeadPlayers = saved.m_numDeadPlayers;
     memcpy(gpGame->playerDead, saved.m_deadPlayer,
            sizeof(gpGame->playerDead));
-    giCurPlayer = saved.m_currentPlayer;
     memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
+    giCurPlayer = saved.m_currentPlayer;
 }
 
 // Rebuilds the per-player shipyard indices after loading a map. DC
@@ -2843,6 +2855,7 @@ DC_LOC(2975, 44)
 void game::setup_shipyards()
 {
     type_point point;
+    NewmapCell* cell;
     hero* current_hero = NULL;
     boat* current_boat = NULL;
     long i;
@@ -2857,7 +2870,7 @@ void game::setup_shipyards()
          ++point.z) {
         for (point.y = 0; point.y < MAP_WIDTH; ++point.y) {
             for (point.x = 0; point.x < MAP_HEIGHT; ++point.x) {
-                NewmapCell* cell = gpGame->get_cell(point);
+                cell = gpGame->get_cell(point);
 
                 if (cell->type == HERO) {
                     current_hero = gpGame->GetHero(cell->extraInfo);
@@ -2868,12 +2881,9 @@ void game::setup_shipyards()
                     current_boat->restore_cell();
                 }
 
-                ShipyardInfo* shipyardInfo =
-                    static_cast<ShipyardInfo*>(
-                        static_cast<void*>(&cell->extraInfo));
                 if (cell->type == SHIPYARD && cell->is_trigger &&
-                    shipyardInfo->owner >= 0) {
-                    player[shipyardInfo->owner].shipyards.push_back(
+                    cell->shipyard_info.owner >= 0) {
+                    player[cell->shipyard_info.owner].shipyards.push_back(
                         point);
                 }
 
@@ -2895,28 +2905,32 @@ void game::setup_shipyards()
 // before the map pools. DC's gzread interface became TAbstractFile::read.
 // Its scalar reads and final map-extra read stage their results through
 // count.
-// The /Od SoD 3.1 body reads the version through SavedGameHeader::getVersion
-// (0x5414a0) at all 16 tests; that form starves this caller's inline budget
-// (type_creature_bank's constructor, two vector::resize and a vector
-// destructor stay calls: 95.64), so the tests read the field.
+// The /Od SoD 3.1 body (0x540290) reads the version through
+// SavedGameHeader::getVersion (0x5414a0) at all 16 tests, declares the six
+// staging scalars (Dreamcast's int_buffer among them) ahead of the snapshot,
+// gives the hero-mask loop its own index and declares i ahead of the pool
+// count. Two differences are left. It applies the snapshot through a member
+// (see applySavedGameHeader). It passes the reserved-hero fill value as a
+// four-byte temporary (0x540833): the enumerator itself or an int there
+// commutes one address in the generator pool loop of this function in
+// Complete (`lea ecx,[edi+eax]` for `[eax+edi]`, 99.99%), so the cast to
+// signed char stays.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
 DC_LOC(3026, 227)
 int game::Load(TAbstractFile* infile)
 {
-    SavedGameHeader saved;
-    if (saved.Load(infile))
-        return -1;
-    applySavedGameHeader(saved);
-
     char char_buffer;
     unsigned char uchar_buffer;
     short short_buffer;
     unsigned short ushort_buffer;
-    int zero;
+    int int_buffer;
     int count;
-    int i;
+    SavedGameHeader saved;
+    if (saved.Load(infile))
+        return -1;
+    applySavedGameHeader(saved);
 
     clear_event_records();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
@@ -3002,7 +3016,7 @@ int game::Load(TAbstractFile* infile)
     }
 
     if (saved.getVersion() >= 31) {
-        for (i = 0; i < kNumHeroes; ++i)
+        for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
 
@@ -3089,8 +3103,8 @@ int game::Load(TAbstractFile* infile)
     // The four-byte slot game::Save writes as a literal zero. Retail reads
     // it into a stack dword and never looks at it again - the guard is the
     // only thing it is for.
-    count = infile->read(&zero, sizeof(zero));
-    if (count < sizeof(zero))
+    count = infile->read(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
     // The map-extra plane, the mirror of game::Save's write: HasTwoLevels
@@ -3100,6 +3114,7 @@ int game::Load(TAbstractFile* infile)
     if (count < MapExtraSize * sizeof(unsigned short))
         return -1;
 
+    int i;
     int poolCount = saved.getVersion() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
@@ -3156,7 +3171,7 @@ int SGameSetupOptions::save(TAbstractFile* outfile)
     writeValue<char>(outfile, turnDuration);
 
     for (int i = 0; i < kNumPlayers; ++i) {
-        writeValue<char>(outfile, startingHero[i]);
+        writeValue<unsigned char>(outfile, startingHero[i]);
     }
 
     if (outfile->write(startingBonus, sizeof(startingBonus))
@@ -3169,33 +3184,32 @@ VA(0x004be260, 0x188)
 MAC_ADDRESS(0x0d2730, 0x224)
 int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 {
-    TAbstractFile* input = infile;
     // Retail bug, as in save: the colours are read twice and m_handicap
     // is not read.
-    input->read(color, sizeof(color));
-    input->read(color, sizeof(handicap));
-    input->read(alignment, sizeof(alignment));
-    input->read(playerPos, sizeof(playerPos));
+    infile->read(color, sizeof(color));
+    infile->read(color, sizeof(handicap));
+    infile->read(alignment, sizeof(alignment));
+    infile->read(playerPos, sizeof(playerPos));
 
-    difficulty = readValue<char>(input);
-    input->read(cFilename, sizeof(cFilename));
-    input->read(m_path, sizeof(m_path));
+    difficulty = readValue<char>(infile);
+    infile->read(cFilename, sizeof(cFilename));
+    infile->read(m_path, sizeof(m_path));
     if (saveVersion < 28)
         strcpy(m_path, "maps");
-    input->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
+    infile->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
-    curSelectedPlayer = readValue<char>(input);
-    bThisFileInitialized = readValue<char>(input) != 0;
-    initializationNumHumans = readValue<char>(input);
-    turnDuration = readValue<char>(input);
+    curSelectedPlayer = readValue<char>(infile);
+    bThisFileInitialized = readValue<char>(infile) != 0;
+    initializationNumHumans = readValue<char>(infile);
+    turnDuration = readValue<char>(infile);
 
     for (int i = 0; i < 8; ++i)
-        startingHero[i] = loadHeroId(input, saveVersion);
+        startingHero[i] = loadHeroId(infile, saveVersion);
 
-    return input->read(startingBonus, sizeof(startingBonus)) <
-                   sizeof(startingBonus)
-               ? -1
-               : 0;
+    if (infile->read(startingBonus, sizeof(startingBonus))
+        < sizeof(startingBonus))
+        return -1;
+    return 0;
 }
 
 // DC game.cpp:3311 records a distinct int count at sp+0x20 for
