@@ -1722,35 +1722,23 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 // byte width of its older file format and the short width of later formats.
 // Complete VC6 expands the calls in all four readers. The original names are
 // unavailable in the older Dreamcast build.
-// Native Mac 0x1217f4/0x121860 byte-reverses the short before sign
-// extension. Keep that conversion in each canonical reader; it is the
-// identity operation in Windows, where the same file is little endian.
-// These unchecked creature readers and the BlackBox artifact reader use
-// the canonical scalar operation (Mac 0x121c34).
+// SoD 3.1 /Od 0x5a6e50 and 0x5a7de0 return the char or short value reader
+// directly (0x4eddf0, 0x4ec780); Mac 0x1217f4/0x121860 byte-reverses the
+// short inside the same read.
 MAC_ADDRESS(0x1217a0, 0x6c)
 static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 {
-    if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        signed char narrow;
-        infile->read(&narrow, sizeof(narrow));
-        return static_cast<TCreatureType>(narrow);
-    }
-    short wide;
-    wide = readLittleEndianValue<short>(infile);
-    return static_cast<TCreatureType>(wide);
+    if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
+        return static_cast<TCreatureType>(readValue<char>(infile));
+    return static_cast<TCreatureType>(readValue<short>(infile));
 }
 
 MAC_ADDRESS(0x12180c, 0x6c)
 static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 25) {
-        signed char narrow;
-        infile->read(&narrow, sizeof(narrow));
-        return static_cast<TCreatureType>(narrow);
-    }
-    short wide;
-    wide = readLittleEndianValue<short>(infile);
-    return static_cast<TCreatureType>(wide);
+    if (saveVersion < 25)
+        return static_cast<TCreatureType>(readValue<char>(infile));
+    return static_cast<TCreatureType>(readValue<short>(infile));
 }
 
 // DC names int count (sp+0x14) and long number (sp+0x20). Lines
@@ -2279,14 +2267,15 @@ MAC_ADDRESS(0x122f6c, 0x318)
 DC_LOC(2300, 80)
 int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 {
-    ScholarInfo* scholar_info = &scholarObject->scholar_info;
-
-    signed char char_buffer;
     int count;
+    signed char char_buffer;
+    ScholarInfo* scholar_info;
+
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
 
+    scholar_info = &scholarObject->scholar_info;
     bool is_random = false;
     if (char_buffer == -1) {
         scholar_info->award_type = Random(0, 2);
@@ -2334,7 +2323,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             for (SpellID spell = eSpellSummonBoat;
                  spell < kNumSpells;
                  spell = H3_ENUM_DECODE(SpellID, spell + 1)) {
-                if (akSpellTraits[spell].m_school
+                if (akSpellTraits[spell].m_school != const_invalid_school
                     && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);
             }
@@ -2348,7 +2337,9 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 
     char padding[6];
     count = infile->read(padding, sizeof(padding));
-    return count < sizeof(padding) ? -1 : 0;
+    if (count < sizeof(padding))
+        return -1;
+    return 0;
 }
 
 // For every trigger shipyard, the first valid adjacent square in
@@ -3860,17 +3851,17 @@ DC_LOC(3514, 141)
 int NewfullMap::readObjectType(TAbstractFile* infile,
                                CObjectType& tempObjectType)
 {
-    char imageName[100] = { 0 };
-    int int_buffer;
     int count;
+    int int_buffer;
     char char_buffer;
-    unsigned char packed[6];
+    char imageName[100] = { 0 };
     int x;
+    unsigned char packed[6];
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
-    infile->read(imageName, int_buffer);
+    count = infile->read(imageName, int_buffer);
     tempObjectType.ImageName = imageName;
 
     strrev(imageName);
@@ -3966,7 +3957,9 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
-    return error ? READ_OBJECT_TYPE_DEFAULT_MASK : 1;
+    if (error)
+        return READ_OBJECT_TYPE_DEFAULT_MASK;
+    return 1;
 }
 
 // The final Write returns 1, not 0, on success.
@@ -4530,40 +4523,36 @@ MAC_ADDRESS(0x127f6c, 0x48c)
 DC_LOC(4167, 138)
 void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
 {
-    if (bSetExtraInfo) {
-        short storedIndex = thisCell.object_type_index;
-        if (storedIndex >= 0 && storedIndex < Objects.size())
-            Objects[storedIndex].extraInfo = thisCell.extraInfo;
-    }
+    if (bSetExtraInfo && thisCell.object_type_index >= 0
+        && thisCell.object_type_index < Objects.size())
+        Objects[thisCell.object_type_index].extraInfo = thisCell.extraInfo;
 
-    thisCell.IsBlocked = 0;
     thisCell.object_type_index = -1;
+    thisCell.IsBlocked = 0;
     if (thisCell.GroundSet == eTerrainRock)
         thisCell.IsBlocked = 1;
 
+    thisCell.Passable = 1;
     thisCell.type = NOTHING;
     thisCell.is_trigger = 0;
-    thisCell.Passable = 1;
     if (thisCell.IsBeachBorder && thisCell.GroundSet != eTerrainWater)
         thisCell.type = ANCHOR_POINT;
 
-    std::vector<NewmapCell::TObjectCell>::reverse_iterator it;
+    std::vector<NewmapCell::TObjectCell>& list = thisCell.ObjectCellList;
+    std::vector<NewmapCell::TObjectCell>::reverse_iterator pos;
 
-    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
-         ++it) {
-        const CObject& object = Objects[it->ObjectIndex];
-        if (Sprites[object.TypeID]->GetNumFrames(0) > 1)
+    for (pos = list.rbegin(); pos != list.rend(); pos++) {
+        const CObject& object = Objects[pos->ObjectIndex];
+        const CSprite* sprite = Sprites[object.TypeID];
+        if (sprite->GetNumFrames(0) > 1)
             thisCell.Animated = 1;
     }
 
-    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
-         ++it) {
-        const CObject& object = Objects[it->ObjectIndex];
+    for (pos = list.rbegin(); pos != list.rend(); pos++) {
+        const CObject& object = Objects[pos->ObjectIndex];
         const CObjectType& object_type = ObjectTypes[object.TypeID];
-        int row = it->CellY;
-        int col = it->CellX;
-        if (object_type.TriggerMask[CObjectType::_getBitPos(col, row)]) {
-            thisCell.object_type_index = it->ObjectIndex;
+        if (object_type.TriggerMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
+            thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.is_trigger = 1;
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
@@ -4573,50 +4562,43 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
         }
     }
 
-    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
-         ++it) {
-        const CObject& object = Objects[it->ObjectIndex];
+    for (pos = list.rbegin(); pos != list.rend(); pos++) {
+        const CObject& object = Objects[pos->ObjectIndex];
         const CObjectType& object_type = ObjectTypes[object.TypeID];
         if (hasFlag(object_type.Type)) {
-            int row = it->CellY;
-            int col = it->CellX;
-            if (!object_type.PassableMask[CObjectType::_getBitPos(col, row)]) {
-                thisCell.object_type_index = it->ObjectIndex;
+            if (!object_type.PassableMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
+                thisCell.object_type_index = pos->ObjectIndex;
                 thisCell.type = object_type.Type;
                 thisCell.objectIndex = static_cast<short>(object_type.Extra);
                 if (bSetExtraInfo)
                     thisCell.extraInfo = object.extraInfo;
-                thisCell.Passable = 0;
                 thisCell.IsBlocked = 1;
+                thisCell.Passable = 0;
                 return;
             }
         }
     }
 
-    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
-         ++it) {
-        const CObject& object = Objects[it->ObjectIndex];
+    for (pos = list.rbegin(); pos != list.rend(); pos++) {
+        const CObject& object = Objects[pos->ObjectIndex];
         const CObjectType& object_type = ObjectTypes[object.TypeID];
-        int row = it->CellY;
-        int col = it->CellX;
-        if (!object_type.PassableMask[CObjectType::_getBitPos(col, row)]) {
-            thisCell.object_type_index = it->ObjectIndex;
+        if (!object_type.PassableMask[CObjectType::_getBitPos(pos->CellX, pos->CellY)]) {
+            thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
                 thisCell.extraInfo = object.extraInfo;
-            thisCell.Passable = 0;
             thisCell.IsBlocked = 1;
+            thisCell.Passable = 0;
             return;
         }
     }
 
-    for (it = thisCell.ObjectCellList.rbegin(); it != thisCell.ObjectCellList.rend();
-         ++it) {
-        const CObject& object = Objects[it->ObjectIndex];
+    for (pos = list.rbegin(); pos != list.rend(); pos++) {
+        const CObject& object = Objects[pos->ObjectIndex];
         const CObjectType& object_type = ObjectTypes[object.TypeID];
         if (object_type.Type == TERRAIN_HOLE) {
-            thisCell.object_type_index = it->ObjectIndex;
+            thisCell.object_type_index = pos->ObjectIndex;
             thisCell.type = object_type.Type;
             thisCell.objectIndex = static_cast<short>(object_type.Extra);
             if (bSetExtraInfo)
@@ -4634,21 +4616,24 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
 {
     hero* thisHero = NULL;
     boat* thisBoat = NULL;
+    int heroID;
+    int boatID;
     bool HeroIsObscuring = false;
     bool BoatIsObscuring = false;
-    TAdventureObjectType visibleType = thisCell.get_map_object();
 
-    if (visibleType == EVENT)
+    if (thisCell.get_map_object() == EVENT)
         return;
 
     if (thisCell.type == HERO) {
-        thisHero = gpGame->GetHero(thisCell.extraInfo);
+        heroID = thisCell.extraInfo;
+        thisHero = gpGame->GetHero(heroID);
         HeroIsObscuring = true;
         thisHero->restore_cell();
     }
 
     if (thisCell.type == BOAT) {
-        thisBoat = gpGame->GetBoat(thisCell.extraInfo);
+        boatID = thisCell.extraInfo;
+        thisBoat = gpGame->GetBoat(boatID);
         BoatIsObscuring = true;
         thisBoat->restore_cell();
     }
