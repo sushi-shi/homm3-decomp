@@ -2185,6 +2185,10 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     improvement = calculate_improvement(current_hero, second_hero);
     AI_consolidate_army(*army);
     dump_extra_creature();
+    // Swaps until none improves the army. Evidence: `while (...) ;`
+    // measured 89.66% here and dips buy_creatures/value_of_hiring to
+    // 95.8/96.4%; do_purchase's `do { v = ...; } while (v > 0)` form
+    // keeps do_swap but dips buy_creatures to 99.59%.
     do {
     } while (do_best_swap(adjacent_army->GetNumArmies() > 1) > 0);
     AI_arrange_army(*army);
