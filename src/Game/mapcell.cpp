@@ -3479,63 +3479,70 @@ VA(0x00502b60, 0x29B)
 MAC_ADDRESS(0x125b78, 0x280)
 void NewfullMap::resolveRandomDwellings()
 {
+    int i;
+    int x;
+    int y;
+    int generatorType;
     generator newGenerator;
+    int townIndex;
+    TCreatureType creature;
+    int level;
+    int alignment;
+    RandomDwellingData* dwelling;
+    CObjectType* objectType;
 
-    for (unsigned int index = 0; index < m_randomDwellings.size(); ++index) {
-        RandomDwellingData& dwelling = m_randomDwellings[index];
+    for (i = 0; i < m_randomDwellings.size(); ++i) {
+        dwelling = &m_randomDwellings[i];
 
-        int alignment;
-        if (dwelling.m_linkedTownIdentifier) {
-            int townIndex = gpGame->townExtraPool.size();
+        if (dwelling->m_linkedTownIdentifier) {
+            townIndex = gpGame->townExtraPool.size();
             while (townIndex--) {
                 if (gpGame->townExtraPool[townIndex].m_objRef
-                    == dwelling.m_linkedTownIdentifier)
+                    == dwelling->m_linkedTownIdentifier)
                     break;
             }
             alignment = gpGame->townExtraPool[townIndex].townType;
         } else {
-            alignment = pick_alignment(dwelling.m_factionMask, false);
+            alignment = pick_alignment(dwelling->m_factionMask, false);
         }
 
-        TCreatureType creature = gDwellingType[alignment][Random(dwelling.m_minLevel, dwelling.m_maxLevel)];
+        level = Random(dwelling->m_minLevel, dwelling->m_maxLevel);
+        creature = gDwellingType[alignment][level];
 
-        int generatorType;
         if (creature == eCreatureStoneGolem) {
-            setObjectType(dwelling.m_object, CREATURE_GENERATOR_4, 1, -1);
+            setObjectType(dwelling->m_object, CREATURE_GENERATOR_4, 1, -1);
             newGenerator.genClass = CREATURE_GENERATOR_4;
             generatorType = 1;
         } else {
-            newGenerator.genClass = CREATURE_GENERATOR_1;
             generatorType = 80;
+            newGenerator.genClass = CREATURE_GENERATOR_1;
             while (generatorType--) {
                 if (gCreatureGenerator1Types[generatorType] == creature)
                     break;
             }
             if (generatorType < 0)
                 continue;
-            setObjectType(dwelling.m_object, CREATURE_GENERATOR_1,
+            setObjectType(dwelling->m_object, CREATURE_GENERATOR_1,
                           generatorType, -1);
         }
 
-        CObjectType* objectType = dwelling.m_object->get_object_type_ptr();
-        int x;
+        objectType = dwelling->m_object->get_object_type_ptr();
         for (x = 0; x < objectType->Width; ++x) {
             if (!objectType->PassableMask[CObjectType::_getBitPos(x, 0)]
                 || objectType->TriggerMask[CObjectType::_getBitPos(x, 0)])
                 break;
         }
-        dwelling.m_object->x += x;
+        dwelling->m_object->x += x;
 
-        int triggerY;
-        dwelling.m_object->FindTrigger(x, triggerY);
+        dwelling->m_object->FindTrigger(x, y);
         newGenerator.genType = static_cast<char>(generatorType);
         newGenerator.mapX = static_cast<unsigned char>(x);
-        newGenerator.mapY = static_cast<unsigned char>(triggerY);
-        newGenerator.mapZ = dwelling.m_object->z;
-        newGenerator.Initialize(dwelling.m_owner);
+        newGenerator.mapY = static_cast<unsigned char>(y);
+        newGenerator.mapZ = dwelling->m_object->z;
+        newGenerator.Initialize(dwelling->m_owner);
 
         gpGame->generatorPool.push_back(newGenerator);
-        dwelling.m_object->extraInfo = gpGame->generatorPool.size() - 1;
+        dwelling->m_object->extraInfo = gpGame->generatorPool.size() - 1;
     }
 }
 
