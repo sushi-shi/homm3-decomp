@@ -791,14 +791,13 @@ DC_ADDRESS(0x08b098, 0x40)
 DC_LOC(920, 14)
 bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, unsigned long dwFlags)
 {
-    char* longValue = sLong;
-    if (!longValue)
-        longValue = sShort;
+    if (!sLong)
+        sLong = sShort;
     DPNAME dpn;
     dpn.dwSize = sizeof(DPNAME);
     dpn.dwFlags = 0;
     dpn.lpszShortNameA = sShort;
-    dpn.lpszLongNameA = longValue;
+    dpn.lpszLongNameA = sLong;
     m_hRes = m_lpDP->SetPlayerName(playerId, &dpn, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -879,14 +878,13 @@ DC_ADDRESS(0x08b284, 0x40)
 DC_LOC(1024, 14)
 bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsigned long dwFlags)
 {
-    char* longValue = sLong;
-    if (!longValue)
-        longValue = sShort;
+    if (!sLong)
+        sLong = sShort;
     DPNAME dpn;
     dpn.dwSize = sizeof(DPNAME);
     dpn.dwFlags = 0;
     dpn.lpszShortNameA = sShort;
-    dpn.lpszLongNameA = longValue;
+    dpn.lpszLongNameA = sLong;
     m_hRes = m_lpDP->SetGroupName(groupId, &dpn, dwFlags);
     if (m_hRes < 0)
         return false;
