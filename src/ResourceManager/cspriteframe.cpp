@@ -150,18 +150,18 @@ DC_LOC(245, 34)
 void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
                                   unsigned bmask)
 {
-    int i;
     int rBits = 0;
     int gBits = 0;
     int bBits = 0;
+    int i;
     for (i = 0; i < 16; i++)
-        if (rmask & (1 << i))
+        if ((1 << i) & rmask)
             rBits++;
     for (i = 0; i < 16; i++)
-        if (gmask & (1 << i))
+        if ((1 << i) & gmask)
             gBits++;
     for (i = 0; i < 16; i++)
-        if (bmask & (1 << i))
+        if ((1 << i) & bmask)
             bBits++;
 
     div2mask = ((((1 << rBits) - 1) / 2) << (gBits + bBits))
@@ -187,10 +187,12 @@ DC_ADDRESS(0x074a18, 0xdc)
 DC_LOC(283, 80)
 int CSpriteFrame::importPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
-    if (error)
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     Width = pdat.width;
@@ -205,13 +207,15 @@ int CSpriteFrame::importPCXFile(const char* filename)
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
-    for (int y = 0; y < Height; ++y)
-        memcpy(map + y * Width,
-               pcxfile.ibuff + y * pcxfile.buffwidth, Width);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
+    for (int y = 0; y < Height; ++y) {
+        unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
+        unsigned char* dst = map + y * Width;
+        memcpy(dst, src, Width);
+    }
     freeimage(&pcxfile);
     return 0;
 }
@@ -220,61 +224,64 @@ DC_ADDRESS(0x074af4, 0x26a)
 DC_LOC(368, 170)
 int CSpriteFrame::importCroppedPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
-    if (error)
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     Width = CroppedWidth = pdat.width;
     Height = CroppedHeight = pdat.length;
     Pitch = pdat.width;
     DataSize = ImageSize = Width * Height;
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
 
-    int x;
-    int y;
+    unsigned char* src = pcxfile.ibuff;
+    unsigned char* dst;
     int leftoff = -1;
     int rightoff = -1;
     int topoff = -1;
     int bottomoff = -1;
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (pcxfile.ibuff[y * pcxfile.buffwidth + x]) {
-                leftoff = x;
+    int i;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[pcxfile.buffwidth * j + i]) {
+                leftoff = i;
                 break;
             }
         }
         if (leftoff >= 0)
             break;
     }
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (pcxfile.ibuff[y * pcxfile.buffwidth + Width - x - 1]) {
-                rightoff = x;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[pcxfile.buffwidth * j + Width - i - 1]) {
+                rightoff = i;
                 break;
             }
         }
         if (rightoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (pcxfile.ibuff[y * pcxfile.buffwidth + x]) {
-                topoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[pcxfile.buffwidth * i + j]) {
+                topoff = i;
                 break;
             }
         }
         if (topoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (pcxfile.ibuff[(Height - y - 1) * pcxfile.buffwidth + x]) {
-                bottomoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[pcxfile.buffwidth * (Height - i - 1) + j]) {
+                bottomoff = i;
                 break;
             }
         }
@@ -298,12 +305,12 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     if (!map)
         return 2;
 
-    unsigned char* dest = map;
-    unsigned char* source = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
-    for (y = 0; y < CroppedHeight; ++y) {
-        memcpy(dest, source, CroppedWidth);
-        dest += CroppedWidth;
-        source += pcxfile.buffwidth;
+    dst = map;
+    src = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
+    for (int y = 0; y < CroppedHeight; ++y) {
+        memcpy(dst, src, CroppedWidth);
+        dst += CroppedWidth;
+        src += pcxfile.buffwidth;
     }
     // DC retains the original PCX width as Pitch even after packing the crop.
     Pitch = pdat.width;
@@ -407,46 +414,47 @@ DC_ADDRESS(0x074ecc, 0x1c6)
 DC_LOC(645, 118)
 int CSpriteFrame::Crop()
 {
-    int x;
-    int y;
+    unsigned char* src = map;
+    unsigned char* dst;
     int leftoff = -1;
     int rightoff = -1;
     int topoff = -1;
     int bottomoff = -1;
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (map[y * Width + x]) {
-                leftoff = x;
+    int i;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[Width * j + i]) {
+                leftoff = i;
                 break;
             }
         }
         if (leftoff >= 0)
             break;
     }
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (map[y * Width + Width - x - 1]) {
-                rightoff = x;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[Width * j + Width - i - 1]) {
+                rightoff = i;
                 break;
             }
         }
         if (rightoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (map[y * Width + x]) {
-                topoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[Width * i + j]) {
+                topoff = i;
                 break;
             }
         }
         if (topoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (map[(Height - y - 1) * Width + x]) {
-                bottomoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[Width * (Height - i - 1) + j]) {
+                bottomoff = i;
                 break;
             }
         }
@@ -469,12 +477,12 @@ int CSpriteFrame::Crop()
     unsigned char* newMap = new unsigned char[DataSize];
     if (!newMap)
         return 2;
-    unsigned char* dest = newMap;
-    unsigned char* source = map + topoff * Width + leftoff;
-    for (y = 0; y < CroppedHeight; ++y) {
-        memcpy(dest, source, CroppedWidth);
-        dest += CroppedWidth;
-        source += Width;
+    dst = newMap;
+    src = map + topoff * Width + leftoff;
+    for (int y = 0; y < CroppedHeight; ++y) {
+        memcpy(dst, src, CroppedWidth);
+        dst += CroppedWidth;
+        src += Width;
     }
     Pitch = Width;
     delete[] map;
@@ -3142,6 +3150,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
@@ -3179,7 +3188,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                     count--;
                 out += (count + 1) / 2;
                 src += runLength;
-                skip = count & 1;
+                skip = (count & 1) != 0;
             }
             else {
                 switch (code) {
@@ -3222,7 +3231,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                     if (skip)
                         count--;
                     out += (count + 1) / 2;
-                    skip = count & 1;
+                    skip = (count & 1) != 0;
                     break;
                 }
                 }
@@ -3838,6 +3847,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
