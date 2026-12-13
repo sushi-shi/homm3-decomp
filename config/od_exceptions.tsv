@@ -20,3 +20,6 @@
 ?OnKeyPress@textEntryWidget@@UAEHAAUmessage@@@Z	Chinese SoD 0x6c9d97 cancels the two extra lines returned at 0x5334a8. English SoD 3.1 at 0x5bbd18 and Complete at 0x5bb088 compare directly.
 ?GiveSpells@town@@QBEXPAVhero@@@Z	English and Chinese SoD 3.1 teach all enabled spells at a Conflux Grail. English 3.2 and Complete add Wisdom and Titan’s Lightning Bolt checks.
 ?SendChat@CAdventurMapChatEdit@@UAEXPBDH@Z	Chinese SoD 3.1 calls CheckAdvCheatCode at 0x41c94c unconditionally. English SoD 3.1 and Complete test IsMultiplayer at 0x402334 first.
+?Draw@textWidget@@UBEXXZ	Chinese SoD 0x6cd5f9 narrows the drawn width to 800 - 2 * left near the right edge. English SoD 3.0, 3.1, 3.2 and Complete at 0x5bc5f0 pass the widget width.
+?Draw@iconWidget@@UBEXXZ	Chinese SoD 0x586e19 returns for a negative frame. English SoD 3.0, 3.1, 3.2 and Complete at 0x4eab40 have no such test.
+?DrawWindow@heroWindow@@UAEX_NHH@Z	Chinese SoD 0x72951a and 0x72961d disable and re-enable the mouse around the redraw. English SoD 3.0, 3.1, 3.2 and Complete at 0x5ff020 redraw without them.

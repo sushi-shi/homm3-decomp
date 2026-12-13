@@ -1982,8 +1982,8 @@ private:
 };
 SIZE(TCheatCode, 200);
 
-// DC calls the by-value int min wrapper (?min@@YAHHH@Z) here; retail's
-// body is the reference selector's (the by-value wrapper scores 83.42%).
+// Dreamcast and SoD 3.1 /Od (0x41d580, calling 0x41d650) use the by-value
+// int min wrapper; Complete's 0x402a30 expands the same call.
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)
@@ -1991,8 +1991,8 @@ DC_LOC(1439, 14)
 inline void TCheatCode::encode(const char* _code)
 {
     int i;
-    for (i = 0; i < cppMin<int>(static_cast<int>(strlen(_code)),
-                               static_cast<int>(sizeof code) - 1); i++) {
+    for (i = 0; i < min(static_cast<int>(strlen(_code)),
+                        static_cast<int>(sizeof code) - 1); i++) {
         if (isalpha(_code[i]))
             code[i] = b[tolower(_code[i]) - 'a'];
         else

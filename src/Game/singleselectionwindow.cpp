@@ -1365,6 +1365,7 @@ struct TSortMapsByVersion : public TSortMapsByName {
 VA(0x0057C7D0, 0x1B)
 DC_ADDRESS(0x13035c, 0x1e)
 MAC_ADDRESS(0x16ec50, 0x28)
+OD_ADDRESS(0x6704a0, 0x1f)
 DC_LOC(985, 3)
 static void SliderChatWindow(int state, heroWindow* parent_window)
 {
@@ -1374,6 +1375,7 @@ static void SliderChatWindow(int state, heroWindow* parent_window)
 VA(0x0057C7F0, 0x194)
 DC_ADDRESS(0x13037c, 0x60)
 MAC_ADDRESS(0x16ec78, 0x28)
+OD_ADDRESS(0x6704d0, 0x1f)
 DC_LOC(989, 3)
 static void SliderDuration(int state, heroWindow* parent_window)
 {
@@ -1383,6 +1385,7 @@ static void SliderDuration(int state, heroWindow* parent_window)
 VA(0x0057C990, 0x1C)
 DC_ADDRESS(0x1303dc, 0x1e)
 MAC_ADDRESS(0x16eca0, 0x28)
+OD_ADDRESS(0x670500, 0x1f)
 DC_LOC(994, 3)
 static void SliderFileMenu(int state, heroWindow* parent_window)
 {
@@ -2428,6 +2431,7 @@ DC_LOC(1953, 680)
 TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     : CAdvPopup(0, 0, 800, 600, 0)
 {
+    int i;
     StartMouseThread();
 
     campaignMode = (gpWindowManager->dialogReturn
@@ -2493,7 +2497,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     m_randomMapSelected = false;
     clickTime = GameTime::Get();
 
-    int i;
     if (!saveGameMode) {
         for (i = 0; i < kNumPlayers; ++i)
             gpGame->player[i].Init();
@@ -2617,8 +2620,11 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(w);
     }
 
-    if (!saveGameMode && (!loadMode || IsMultiPlayer()))
+    // SoD 3.1 /Od 0x66cd78: the hotspot is the else arm of an empty test.
+    if (saveGameMode || (loadMode && !IsMultiPlayer())) {
+    } else {
         Widgets.push_back(new CHotspotWidget(456, 402, 310, 25, FLAG_RCLICK_ID));
+    }
 
     for (i = 0; i < g_scenarioListVisibleRows; ++i) {
         textWidget* tempText = new textWidget(
@@ -2678,10 +2684,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     fileSlider->hide();
     Widgets.push_back(fileSlider);
 
-    widget* w;
+    char flagColors[] = "RBYGOPTS";
     char flagName[256];
     char tempName[100];
-    char flagColors[] = "RBYGOPTS";
+    widget* w;
     if ((!loadMode && !saveGameMode) || (loadMode && IsMultiPlayer())) {
         durationSlider = new slider(
             58, 557, 194, 16, SLIDER_DURATION_ID, 11, SliderDuration,
@@ -2692,7 +2698,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         for (i = 0; i < kNumPlayers; ++i) {
             sprintf(flagName, "AOFLGB%c.DEF", flagColors[i]);
             Widgets.push_back(new button(
-                14 - x, (133 + i * 50) - y - 3, 42, 50, 263 + i,
+                14 - x, 130 - y + i * 50, 42, 50, 263 + i,
                 flagName, 0, 1, false, 0, 2));
 
             Widgets.push_back(new textWidget(
@@ -2790,12 +2796,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         chatMan.UpdateWidget(chatWidget, false, 5);
         chatMan.SetPosition(-1);
 
-        CSingleSelectionChatEdit* edit =
-            new CSingleSelectionChatEdit(
-                415, 259, 334, 16, 127, "",
-                "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED,
-                "ircentry.pcx", 0, CHAT_ENTRY_ID, 0x100, 0, 7, 5);
-        chatEdit = edit;
+        chatEdit = new CSingleSelectionChatEdit(
+            415, 259, 334, 16, 127, "",
+            "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED,
+            "ircentry.pcx", 0, CHAT_ENTRY_ID, 0x100, 0, 7, 5);
         bitmapBorder* chatBack = new bitmapBorder(
             412, 282, 340, 114, CHAT_PLUG_ID, "CHATPLUG.pcx", 0x800);
         nameList1 = new textWidget(
@@ -2903,7 +2907,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     for (i = 0; i < randomPortrait; ++i)
         HeroPix[i] = ResourceManager::GetBitmap816(
             akHeroTraits[i].m_small_portrait_name);
-    HeroPix[randomPortrait] = ResourceManager::GetBitmap816("hpsrand.pcx");
+    for (; i < randomPortrait; ++i)
+        HeroPix[i] = NULL;
+    HeroPix[i] = ResourceManager::GetBitmap816("hpsrand.pcx");
     Resource = ResourceManager::GetSprite("ScnrStar.def");
 
     for (i = 0; i < kNumPlayers; ++i) {
@@ -4700,10 +4706,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 
     g_scenarioSelectionWindow = NULL;
     for (std::vector<widget*>::iterator it = Widgets.begin();
-         it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+         it != Widgets.end(); ++it)
+        delete *it;
 
     if (saveGameMode) {
         BackupGameHeaders(gpGame, saveHeader);
@@ -4784,24 +4788,21 @@ const char* TSingleSelectionWindow::GetMapName(int which)
 }
 
 // DC4123 copies the description before the conditional second write; DC4127
-// calls operator[] for the "or" word. Inlined in DrawBasicMapInfo.
-// The /Od SoD 3.1 body (0x679a20) has neither local and reads vc->Type at
-// each use; that form costs DrawBasicMapInfo 100 -> 94.85.
+// calls operator[] for the "or" word. Inlined in DrawBasicMapInfo. The /Od
+// SoD 3.1 body (0x679a20) reads vc->Type at each use.
 DC_ADDRESS(0x139c14, 0x90)
 MAC_ADDRESS(0x17bb54, 0xd0)
 DC_LOC(4122, 12)
 void GetVCText(VictoryConditionStruct* vc, char* sText)
 {
-    signed char vcType = vc->Type;
-    const char* desc = VictoryText[vcType + 1];
-    strcpy(sText, desc);
-    if (vcType != -1 && vc->AllowNormalVictory != 0)
+    strcpy(sText, VictoryText[vc->Type + 1]);
+    if (vc->Type != -1 && vc->AllowNormalVictory)
         sprintf(sText,
                 DATA_COMPGEN(0x006837b4, vcOrFormat, "%s %s %s"),
-                desc,
+                VictoryText[vc->Type + 1],
                 (*GameText)[GENERAL_TEXT_OR], VictoryText[0]);
     else
-        strcpy(sText, desc);
+        strcpy(sText, VictoryText[vc->Type + 1]);
 }
 
 // DC4137 copies the indexed loss description.
@@ -4816,6 +4817,7 @@ void GetLCText(LossConditionStruct* lc, char* sText)
 VA(0x005840f0, 0x45C)
 DC_ADDRESS(0x139ccc, 0x62a)
 MAC_ADDRESS(0x17bc60, 0x44c)
+OD_ADDRESS(0x679b20, 0x429)
 DC_LOC(4141, 74)
 void TSingleSelectionWindow::DrawBasicMapInfo()
 {
@@ -4824,13 +4826,11 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
     NewSMapHeader* mp = &gpGame->sMapHeader;
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
-    const char* name;
-    if (loadMode == 0 && saveGameMode == 0)
-        name = GetMapName(currentMap);
-    else
-        name = GetFileName(currentMap);
-    bigFont->DrawBoundedString(name, gpWindowManager->screenBitmap,
-                                 422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED, -1);
+    bigFont->DrawBoundedString(
+        (loadMode == 0 && saveGameMode == 0) ? GetMapName(currentMap)
+                                             : GetFileName(currentMap),
+        gpWindowManager->screenBitmap,
+        422, 45, 324, 30, font::HEADING_HIGHLIGHT, font::LEFT_JUSTIFIED, -1);
     if (currentMap != -1
             && (loadMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
 #if defined(HOMM3_TARGET_MAC)
@@ -4862,32 +4862,32 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
             difficultyRating[gpGame->sSetup.difficulty]);
     smallFont->DrawBoundedString(ratingBuf,
         gpWindowManager->screenBitmap, 666, 454, 83, 48, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    if (chatShowing != 0)
-        return;
-    char vcText[256];
-    char lcText[256];
-    GetVCText(vc, vcText);
-    GetLCText(lc, lcText);
-    smallFont->DrawBoundedString(vcText,
-        gpWindowManager->screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-    smallFont->DrawBoundedString(lcText,
-        gpWindowManager->screenBitmap, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-    if (vc->Type >= 0 && vc->Type <= 11)
-        VictoryIcon->Draw(0, vc->Type, 0, 0,
-            VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
-            gpWindowManager->screenBitmap, 420, 308, false, true);
-    else
-        VictoryIcon->Draw(0, 11, 0, 0,
-            VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
-            gpWindowManager->screenBitmap, 420, 308, false, true);
-    if (lc->Type >= 0)
-        LossIcon->Draw(0, lc->Type, 0, 0,
-            LossIcon->GetWidth(), LossIcon->GetHeight(),
-            gpWindowManager->screenBitmap, 420, 365, false, true);
-    else
-        LossIcon->Draw(0, 3, 0, 0,
-            LossIcon->GetWidth(), LossIcon->GetHeight(),
-            gpWindowManager->screenBitmap, 420, 365, false, true);
+    if (chatShowing == 0) {
+        char lcText[256];
+        char vcText[256];
+        GetVCText(vc, vcText);
+        GetLCText(lc, lcText);
+        smallFont->DrawBoundedString(vcText,
+            gpWindowManager->screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
+        smallFont->DrawBoundedString(lcText,
+            gpWindowManager->screenBitmap, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
+        if (vc->Type >= 0 && vc->Type <= 11)
+            VictoryIcon->Draw(0, vc->Type, 0, 0,
+                VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
+                gpWindowManager->screenBitmap, 420, 308, false, true);
+        else
+            VictoryIcon->Draw(0, 11, 0, 0,
+                VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
+                gpWindowManager->screenBitmap, 420, 308, false, true);
+        if (lc->Type >= 0)
+            LossIcon->Draw(0, lc->Type, 0, 0,
+                LossIcon->GetWidth(), LossIcon->GetHeight(),
+                gpWindowManager->screenBitmap, 420, 365, false, true);
+        else
+            LossIcon->Draw(0, 3, 0, 0,
+                LossIcon->GetWidth(), LossIcon->GetHeight(),
+                gpWindowManager->screenBitmap, 420, 365, false, true);
+    }
 }
 
 VA(0x00584550, 0x698)
@@ -8120,6 +8120,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
 VA(0x0058C570, 0x3E7)
 DC_ADDRESS(0x1429e8, 0x2b4)
 MAC_ADDRESS(0x183d5c, 0x33c)
+OD_ADDRESS(0x6840a0, 0x29a)
 DC_LOC(7822, 65)
 bool TSingleSelectionWindow::BeginNewGame()
 {
@@ -8127,8 +8128,10 @@ bool TSingleSelectionWindow::BeginNewGame()
     if (m_commonGameContext == GAME_CONTEXT_SOD
             || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         gameVersionClass = GAME_VERSION_SOD;
+    else if (m_commonGameContext == GAME_CONTEXT_AB)
+        gameVersionClass = GAME_VERSION_AB;
     else
-        gameVersionClass = m_commonGameContext == GAME_CONTEXT_AB;
+        gameVersionClass = GAME_VERSION_ROE;
 
     gpGame->SetMapSize(gpGame->sMapHeader.Size, gpGame->sMapHeader.Size);
     UpdateTurnDuration();
@@ -8144,9 +8147,12 @@ bool TSingleSelectionWindow::BeginNewGame()
     IncProgressBar(true);
 
     strcpy(gMapName, gpGame->sSetup.cFilename);
-    memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
-    for (int i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* pPlayer = &netPlayerHandler.m_humanPlayers[i];
+    CNetPlayerHandlerPlayer* pPlayer;
+    int i;
+    for (i = 0; i < kNumPlayers; ++i)
+        playerHeroFaces[i] = eHeroNone;
+    for (i = 0; i < kNumPlayers; ++i) {
+        pPlayer = &netPlayerHandler.m_humanPlayers[i];
         if (pPlayer->m_playerPos != -1 && pPlayer->m_heroIndex != -1)
             playerHeroFaces[pPlayer->m_playerPos] =
                 THeroID(pPlayer->m_availableHeroes[pPlayer->m_heroIndex]);
@@ -8347,6 +8353,7 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
 VA(0x0058CFB0, 0x129)
 DC_ADDRESS(0x14332c, 0x116)
 MAC_ADDRESS(0x18479c, 0x154)
+OD_ADDRESS(0x684c70, 0x102)
 DC_LOC(8067, 36)
 bool TSingleSelectionWindow::CanChooseHero(int gamePos)
 {
@@ -8369,8 +8376,9 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
         return false;
     if (slotAtt->GenerateHero)
         return true;
-    bool hasRandomHero = slotAtt->hasRandomHero != 0;
-    return hasRandomHero;
+    if (slotAtt->hasRandomHero)
+        return true;
+    return false;
 }
 
 VA(0x0058D0E0, 0x10A)

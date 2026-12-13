@@ -85,12 +85,14 @@ void textWidget::initialize(int x, int y, int w, int h, int id, int style,
 VA(0x005bc440, 0x1AD)
 DC_ADDRESS(0x164dd4, 0x1a8)
 MAC_ADDRESS(0x1b15d0, 0x260)  // vtable 0x642db0 slot 2 + widget-message protocol
+OD_ADDRESS(0x6cd1e0, 0x2bd)
 DC_LOC(120, 109)
 int textWidget::Main(message& msg)
 {
-    if (m_sleepCount > 0) {
+    short mouseX;
+    short mouseY;
+    if (isAsleep())
         return 0;
-    }
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET) {
@@ -126,11 +128,11 @@ int textWidget::Main(message& msg)
         if (isDisabled)
             return 0;
         // fall through
-    case MESSAGE_RIGHT_BUTTON_DOWN: {
+    case MESSAGE_RIGHT_BUTTON_DOWN:
         if (!(status & WIDGET_DRAWN))
             return 0;
-        short mouseX = msg.codeX - parentWindow->x;
-        short mouseY = msg.codeY - parentWindow->y;
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
         if (mouseX >= x && mouseY >= y && mouseX < x + width
             && mouseY < y + height) {
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
@@ -146,7 +148,6 @@ int textWidget::Main(message& msg)
         } else {
             return 0;
         }
-    }
 
     case MESSAGE_LEFT_BUTTON_UP:
         if (isDisabled)
@@ -190,23 +191,23 @@ MAC_ADDRESS(0x1b1834, 0xfc)
 DC_LOC(235, 19)
 void textWidget::Draw() const
 {
-    if (status & WIDGET_DRAWN) {
-        int drawX = x + parentWindow->x;
-        int drawY = y + parentWindow->y;
-        if (BackColor) {
-            gpWindowManager->screenBitmap->FillRect(
-                drawX, drawY, width, height,
-                gGamePalette->Palette[BackColor]);
-        }
-        int colorScheme;
-        if (status & WIDGET_DIMMED)
-            colorScheme = Color + 2;
-        else
-            colorScheme = Color;
-        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
-                                drawX, drawY, width, height,
-                                font::TColor(colorScheme), Justify, -1);
+    if (!(status & WIDGET_DRAWN))
+        return;
+    int drawX = parentWindow->x + x;
+    int drawY = parentWindow->y + y;
+    if (BackColor) {
+        gpWindowManager->screenBitmap->FillRect(
+            drawX, drawY, width, height,
+            gGamePalette->Palette[BackColor]);
     }
+    int colorScheme;
+    if (status & WIDGET_DIMMED)
+        colorScheme = Color + 2;
+    else
+        colorScheme = Color;
+    Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+                            drawX, drawY, width, height,
+                            font::TColor(colorScheme), Justify, -1);
 }
 
 VA(0x005bc690, 0x1)

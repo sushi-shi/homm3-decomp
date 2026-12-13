@@ -12,7 +12,7 @@
 #include "winmgr.h"
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x727850, unconfirmed in
-// Complete): the headers of the constructor's off-screen report.
+// Complete): the headers of the off-screen reports (constructor, initialize).
 #ifdef _DEBUG
 #include <strstream>
 
@@ -80,11 +80,12 @@ widget::widget()
 VA(0x005fe430, 0x45)
 DC_ADDRESS(0x196c10, 0x5a)
 MAC_ADDRESS(0x20a580, 0x98)
+OD_ADDRESS(0x727bd0, 0x79)
 DC_LOC(127, 13)
 widget::~widget()
 {
     if (last_hover_widget == this)
-        clear_hover_widget();
+        last_hover_widget = NULL;
     if (freeText) {
         if (RightClick)
             delete[] RightClick;
@@ -96,6 +97,7 @@ widget::~widget()
 VA(0x005fe480, 0x4E)
 DC_ADDRESS(0x196c6c, 0x50)
 MAC_ADDRESS(0x20a618, 0x54)
+OD_ADDRESS(0x727c70, 0x20d)
 DC_LOC(152, 51)
 void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
 {
@@ -110,6 +112,20 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
     priority = -1;
     style = _style;
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x727c70, unconfirmed
+    // in Complete): the constructor's off-screen report, after the stores.
+#ifdef _DEBUG
+    if (x < 0 || y < 0 || x + width > 800 || y + height > 600) {
+        std::ostrstream message;
+        message << "Widget ID " << id
+                << " is off the edge of the screen."
+                << "\nleft = " << x << "   top = " << y
+                << "\nright = " << x + width - 1
+                << "   bottom = " << y + height - 1 << std::ends;
+        MessageBoxA(hwndApp, message.str(), "widget", MB_OK);
+        message.freeze(0);
+    }
+#endif
 }
 
 VA(0x005fe4d0, 0x17)
@@ -135,27 +151,13 @@ void widget::Close()
 VA(0x005fe4f0, 0x2C8)
 DC_ADDRESS(0x196cd0, 0x2b8)
 MAC_ADDRESS(0x20a684, 0x388)
+OD_ADDRESS(0x727f60, 0x421)
 DC_LOC(249, 222)
 int widget::Main(message& msg)
 {
-    if (m_sleepCount > 0)
+    if (isAsleep())
         return 0;
     switch (msg.id) {
-    case MESSAGE_MOUSE_MOVE: {
-        if (!(status & WIDGET_ACTIVE))
-            break;
-        short mouseX = msg.codeX - parentWindow->x;
-        short mouseY = msg.codeY - parentWindow->y;
-        if (mouseX < x || mouseY < y || mouseX >= x + width
-            || mouseY >= y + height)
-            break;
-        msg.codeY = id;
-        if (last_hover_widget != this) {
-            last_hover_widget = this;
-            process_hover();
-        }
-        return 2;
-    }
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
         case WIDGET_DRAW:
@@ -166,58 +168,79 @@ int widget::Main(message& msg)
                 Dim();
             break;
         case WIDGET_SET_STATUS:
-            if (msg.codeY != id)
-                break;
-            if (msg.extra == WIDGET_DIMMED_NODRAW) {
-                status |= WIDGET_DIMMED;
+            if (msg.codeY == id) {
+                if (msg.extra == WIDGET_DIMMED_NODRAW) {
+                    status |= WIDGET_DIMMED;
+                    return 1;
+                }
+                status |= msg.extra & 0xffff;
+                if (msg.extra == WIDGET_DISABLED)
+                    return 1;
+                if (status & WIDGET_DIMMED) {
+                    Draw();
+                    Dim();
+                }
+                if (status & WIDGET_UPDATE) {
+                    gpWindowManager->UpdateScreen(
+                        parentWindow->x + x, parentWindow->y + y, width, height);
+                    status &= ~WIDGET_UPDATE;
+                }
                 return 1;
             }
-            status |= msg.extra;
-            if (msg.extra == WIDGET_DISABLED)
-                return 1;
-            if (status & WIDGET_DIMMED) {
-                Draw();
-                Dim();
-            }
-            if (status & WIDGET_UPDATE) {
-                gpWindowManager->UpdateScreen(
-                    x + parentWindow->x, y + parentWindow->y, width, height);
-                status &= ~WIDGET_UPDATE;
-            }
-            return 1;
-        case WIDGET_CLEAR_STATUS: {
-            if (msg.codeY != id)
-                break;
-            short flags = msg.extra;
-            if (msg.extra == WIDGET_DIMMED_NODRAW) {
-                status &= ~WIDGET_DIMMED;
+            break;
+        case WIDGET_CLEAR_STATUS:
+            if (msg.codeY == id) {
+                short flags = msg.extra & 0xffff;
+                if (msg.extra == WIDGET_DIMMED_NODRAW) {
+                    flags = WIDGET_DIMMED;
+                    status &= ~flags;
+                    return 1;
+                }
+                status &= ~flags;
+                if (flags & WIDGET_DIMMED)
+                    Draw();
+                if (flags & WIDGET_UPDATE)
+                    gpWindowManager->UpdateScreen(
+                        parentWindow->x + x, parentWindow->y + y, width, height);
                 return 1;
             }
-            status &= ~flags;
-            if (flags & WIDGET_DIMMED)
-                Draw();
-            if (flags & WIDGET_UPDATE)
-                gpWindowManager->UpdateScreen(
-                    x + parentWindow->x, y + parentWindow->y, width, height);
-            return 1;
-        }
+            break;
         case WIDGET_SET_X:
-            if (msg.codeY != id)
-                break;
-            x = msg.extra;
-            return 1;
+            if (msg.codeY == id) {
+                x = msg.extra;
+                return 1;
+            }
+            break;
         case WIDGET_SET_Y:
-            if (msg.codeY != id)
-                break;
-            y = msg.extra;
-            return 1;
+            if (msg.codeY == id) {
+                y = msg.extra;
+                return 1;
+            }
+            break;
         case WIDGET_SET_WIDTH:
-            if (msg.codeY != id)
-                break;
-            width = msg.extra;
-            return 1;
+            if (msg.codeY == id) {
+                width = msg.extra;
+                return 1;
+            }
+            break;
         }
         break;
+    case MESSAGE_MOUSE_MOVE: {
+        if (!(status & WIDGET_ACTIVE))
+            return 0;
+        short mouseX = msg.codeX - parentWindow->x;
+        short mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
+            msg.codeY = id;
+            if (last_hover_widget != this) {
+                last_hover_widget = this;
+                process_hover();
+            }
+            return 2;
+        }
+        break;
+    }
     }
     return 0;
 }
