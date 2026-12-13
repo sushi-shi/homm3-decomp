@@ -1326,11 +1326,11 @@ void combatManager::DetermineCombatTerrain()
         terrain = eTerrainSubterranean;
     } else if (EventCell->get_map_object() == MINE
             && EventCell->is_trigger
-            && (gpGame->GetMine(EventCell->get_map_extraInfo())->type
+            && (gpGame->minePool[EventCell->get_map_extraInfo()].type
                     == GOLD
-                || gpGame->GetMine(EventCell->get_map_extraInfo())->type
+                || gpGame->minePool[EventCell->get_map_extraInfo()].type
                     == CRYSTAL
-                || gpGame->GetMine(EventCell->get_map_extraInfo())->is_abandoned)) {
+                || gpGame->minePool[EventCell->get_map_extraInfo()].is_abandoned)) {
         terrain = eTerrainSubterranean;
     } else if (EventCell->IsBeachBorder) {
         m_magicTerrain = MAGIC_TERRAIN_COAST;
@@ -1617,23 +1617,21 @@ unsigned char combatManager::actsBefore(
     if (incumbent->Is(creatureMorale) != (candidate->Is(creatureMorale)))
         return incumbent->Is(creatureMorale);
 
-    int incumbentSpecial = incumbent->armyType == eCreatureArrowTower;
-    int candidateSpecial = candidate->armyType == eCreatureArrowTower;
-    if (incumbentSpecial != candidateSpecial)
-        return incumbentSpecial;
+    if ((incumbent->armyType == eCreatureArrowTower)
+        != (candidate->armyType == eCreatureArrowTower))
+        return incumbent->armyType == eCreatureArrowTower;
 
-    incumbentSpecial = incumbent->armyType == eCreatureCatapult;
-    candidateSpecial = candidate->armyType == eCreatureCatapult;
-    if (incumbentSpecial != candidateSpecial)
-        return incumbentSpecial;
+    if ((incumbent->armyType == eCreatureCatapult)
+        != (candidate->armyType == eCreatureCatapult))
+        return incumbent->armyType == eCreatureCatapult;
 
     if (incumbent->GetSpeed() != candidate->GetSpeed()) {
         if (in_second_phase)
             return incumbent->GetSpeed() < candidate->GetSpeed();
         return incumbent->GetSpeed() > candidate->GetSpeed();
     }
-    if (incumbent->get_owning_side() != candidate->get_owning_side())
-        return incumbent->get_owning_side() != currArmyGroup;
+    if (incumbent->group != candidate->group)
+        return incumbent->group != currArmyGroup;
     return incumbent->index < candidate->index;
 }
 
@@ -2449,11 +2447,11 @@ void combatManager::RemoveObstacle(int index)
             || static_cast<unsigned>(index)
                >= static_cast<unsigned>(Obstacles.size()))
         return;
-    TObstacle* obstacle = &GetObstacle(index);
+    TObstacle* obstacle = &Obstacles[index];
     const TObstacleInfo* shape = obstacle->info;
     bool oddRow = RowIsOdd(GridY(obstacle->grid_index));
     for (int i = 0; i < shape->numSquares; i++) {
-        int cellIndex = shape->sOffsets[i] + obstacle->grid_index;
+        int cellIndex = obstacle->grid_index + shape->sOffsets[i];
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -3816,7 +3814,7 @@ void combatManager::LearnSpellFromEagleEye(int side)
         SpellID spell = *it;
         if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
-                <= Heroes[side]->get_secondary_skill(eSecSkillWisdom) + 2)
+                <= Heroes[side]->SSLevel[eSecSkillWisdom] + 2)
             Heroes[side]->AddSpell(spell);
     }
 }

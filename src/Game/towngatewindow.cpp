@@ -133,10 +133,8 @@ MAC_ADDRESS(0x1b8544, 0xc8)
 DC_LOC(101, 5)
 TTownGateWindow::~TTownGateWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005c2400, 0x1AF)

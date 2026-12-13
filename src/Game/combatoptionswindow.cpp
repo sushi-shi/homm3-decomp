@@ -227,10 +227,8 @@ DC_LOC(180, 5)
 TCombatOptionsWindow::~TCombatOptionsWindow()
 {
     g_combatOptionsScreen = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Inlined into CombatOptionsWindowHandler.
@@ -239,6 +237,8 @@ MAC_ADDRESS(0x07d4cc, 0x40)
 DC_LOC(194, 9)
 int TCombatOptionsWindow::convertID2HelpID(int id) const
 {
+    if (id < 0)
+        return -1;
     if (id == DIALOG_RETURN_OK)
         return 0;
     if (id >= DEFAULT_ID && id <= ANIMATE_SPELLBOOK_ID)

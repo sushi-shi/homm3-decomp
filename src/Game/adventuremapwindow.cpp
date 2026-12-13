@@ -533,7 +533,9 @@ MAC_ADDRESS(0x0021f4, 0x4c)
 DC_LOC(505, 7)
 void TAdventureMapWindow::animate_bottom_view(bool in_background)
 {
-    if ((!in_background || animate_in_background) && bottom_view)
+    if (in_background && !animate_in_background)
+        return;
+    if (bottom_view)
         bottom_view->animate();
 }
 
@@ -543,12 +545,12 @@ MAC_ADDRESS(0x002240, 0x80)
 DC_LOC(514, 10)
 void TAdventureMapWindow::draw_bottom_view(bool update)
 {
-    if (bottom_view) {
-        bottom_view->Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        if (update)
-            gpWindowManager->UpdateScreen(bottom_view->X, bottom_view->Y,
-                bottom_view->Width, bottom_view->Height);
-    }
+    if (!bottom_view)
+        return;
+    bottom_view->Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    if (update)
+        gpWindowManager->UpdateScreen(bottom_view->X, bottom_view->Y,
+            bottom_view->Width, bottom_view->Height);
 }
 
 VA(0x00402c10, 0x3C)
@@ -567,24 +569,54 @@ MAC_ADDRESS(0x0022fc, 0x220)
 DC_LOC(532, 73)
 int TAdventureMapWindow::convertID2HelpID(int id) const
 {
+    int helpID;
+
     if (id < 0)
         return -1;
 
     switch (id) {
-    case RADAR_ID:             return 0;
-    case SELECTION_WINDOW_ID:  return 1;
-    case KINGDOM_OVERVIEW_ID:  return 2;
-    case ELEVATION_TOGGLE_ID:  return 3;
-    case QUEST_LOG_ID:         return 4;
-    case SLEEP_ID:             return 5;
-    case MOVE_ID:              return 6;
-    case CAST_SPELL_ID:        return 7;
-    case ADVENTURE_OPTIONS_ID: return 8;
-    case SYSTEM_OPTIONS_ID:    return 9;
-    case NEXT_HERO_ID:         return 10;
-    case END_TURN_ID:          return 11;
-    case HERO_UP_ID:           return 12;
-    case HERO_DOWN_ID:         return 13;
+    case RADAR_ID:
+        helpID = 0;
+        break;
+    case SELECTION_WINDOW_ID:
+        helpID = 1;
+        break;
+    case KINGDOM_OVERVIEW_ID:
+        helpID = 2;
+        break;
+    case ELEVATION_TOGGLE_ID:
+        helpID = 3;
+        break;
+    case QUEST_LOG_ID:
+        helpID = 4;
+        break;
+    case SLEEP_ID:
+        helpID = 5;
+        break;
+    case MOVE_ID:
+        helpID = 6;
+        break;
+    case CAST_SPELL_ID:
+        helpID = 7;
+        break;
+    case ADVENTURE_OPTIONS_ID:
+        helpID = 8;
+        break;
+    case SYSTEM_OPTIONS_ID:
+        helpID = 9;
+        break;
+    case NEXT_HERO_ID:
+        helpID = 10;
+        break;
+    case END_TURN_ID:
+        helpID = 11;
+        break;
+    case HERO_UP_ID:
+        helpID = 12;
+        break;
+    case HERO_DOWN_ID:
+        helpID = 13;
+        break;
 
     case HERO_0_ID:
     case HERO_1_ID:
@@ -606,44 +638,62 @@ int TAdventureMapWindow::convertID2HelpID(int id) const
     case HERO_LOCATOR_2_ID:
     case HERO_LOCATOR_3_ID:
     case HERO_LOCATOR_4_ID:
-        return 14;
+        helpID = 14;
+        break;
 
-    case TOWN_UP_ID: return 15;
-    case TOWN_DOWN_ID: return 16;
+    case TOWN_UP_ID:
+        helpID = 15;
+        break;
+    case TOWN_DOWN_ID:
+        helpID = 16;
+        break;
     case TOWN_0_ID:
     case TOWN_1_ID:
     case TOWN_2_ID:
     case TOWN_3_ID:
     case TOWN_4_ID:
-        return 17;
+        helpID = 17;
+        break;
 
     case TResourceDisplay::GOLD_ID:
     case TResourceDisplay::GOLD_ICON_ID:
-        return 18;
+        helpID = 18;
+        break;
     case TResourceDisplay::WOOD_ID:
     case TResourceDisplay::WOOD_ICON_ID:
-        return 19;
+        helpID = 19;
+        break;
     case TResourceDisplay::MERCURY_ID:
     case TResourceDisplay::MERCURY_ICON_ID:
-        return 20;
+        helpID = 20;
+        break;
     case TResourceDisplay::ORE_ID:
     case TResourceDisplay::ORE_ICON_ID:
-        return 21;
+        helpID = 21;
+        break;
     case TResourceDisplay::SULFUR_ID:
     case TResourceDisplay::SULFUR_ICON_ID:
-        return 22;
+        helpID = 22;
+        break;
     case TResourceDisplay::CRYSTAL_ID:
     case TResourceDisplay::CRYSTAL_ICON_ID:
-        return 23;
+        helpID = 23;
+        break;
     case TResourceDisplay::GEMS_ID:
     case TResourceDisplay::GEMS_ICON_ID:
-        return 24;
+        helpID = 24;
+        break;
     case TResourceDisplay::DAY_ID:
-        return 25;
+        helpID = 25;
+        break;
     case ROLLOVER_ID:
-        return 26;
+        helpID = 26;
+        break;
+    default:
+        helpID = -1;
+        break;
     }
-    return -1;
+    return helpID;
 }
 
 VA(0x00402e70, 0x195)

@@ -55,14 +55,19 @@ inline std::bitset<N> readPackedBits(TAbstractFile* infile)
 // the stream write) where an out-of-line template is called: the writer is
 // inline as well. With it the Mac candidate's call stream equals retail's;
 // VC6 is byte-flat in all six including units and the editor.
+// Evidence: the SoD 3.1 /Od game calls this writer from playerData::save
+// (0x562160), game::Save and NewSMapHeader::Save (0x562850), hero::save
+// (0x57fcd0) and its RMG header writer (0x62b770..0x62bcf0). Those bodies
+// return bool (sete, mov al) and take the bit as index % 8; byte-equal at
+// /Od /ZI, retail and the editor's six bodies unchanged.
 template <size_t N>
-inline int writePackedBits(TAbstractFile* outfile, const std::bitset<N>& bits)
+inline bool writePackedBits(TAbstractFile* outfile, const std::bitset<N>& bits)
 {
     unsigned char packed[(N + 7) / 8];
     std::fill_n(packed, sizeof(packed), 0);
     for (unsigned int index = 0; index < N; ++index) {
         if (bits[index])
-            packed[index >> 3] |= 1 << (index & 7);
+            packed[index >> 3] |= 1 << (index % 8);
     }
     return outfile->write(packed, sizeof(packed)) == sizeof(packed);
 }

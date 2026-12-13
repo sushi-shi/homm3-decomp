@@ -312,10 +312,8 @@ MAC_ADDRESS(0x14eb7c, 0xac)
 DC_LOC(292, 6)
 TRecruitWindow::~TRecruitWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Complete-only elemental-card rule: when the campaign/version flag is
@@ -703,11 +701,11 @@ inline void recruitUnit::SetRolloverText(int codeY)
     case RECRUIT_MAXIMUM_ID:
         strcpy(gText, gRecruitHelp[0].Rollover);
         break;
-    case RECRUIT_CANCEL_ID:
-        strcpy(gText, gRecruitHelp[2].Rollover);
-        break;
     case RECRUIT_ACCEPT_ID:
         strcpy(gText, gRecruitHelp[1].Rollover);
+        break;
+    case RECRUIT_CANCEL_ID:
+        strcpy(gText, gRecruitHelp[2].Rollover);
         break;
     default:
         strcpy(gText, "");
@@ -1163,10 +1161,8 @@ MAC_ADDRESS(0x150ac4, 0xac)
 DC_LOC(1224, 5)
 TRecruitQuickWindow::~TRecruitQuickWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x00551750, 0x24)

@@ -180,12 +180,10 @@ DC_LOC(162, 15)
 TPuzzleWindow::~TPuzzleWindow()
 {
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
-        puzzlePieces[i]->dispose();
+        ResourceManager::Dispose(puzzlePieces[i]);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 
     if (puzzleResourceBar) {
         delete puzzleResourceBar;

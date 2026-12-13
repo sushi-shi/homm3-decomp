@@ -295,10 +295,8 @@ MAC_ADDRESS(0x1e6968, 0xb0)
 DC_LOC(187, 5)
 TTradeResourceWindow::~TTradeResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e16c0, 0x1fab)
@@ -512,10 +510,8 @@ MAC_ADDRESS(0x1e9ca0, 0xb0)
 DC_LOC(290, 5)
 TGiveResourceWindow::~TGiveResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e3730, 0x1f56)
@@ -725,10 +721,8 @@ MAC_ADDRESS(0x1ecef4, 0xb0)
 DC_LOC(384, 5)
 TBuyArtifactWindow::~TBuyArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e5730, 0x24a7)
@@ -1021,10 +1015,8 @@ MAC_ADDRESS(0x1f16ec, 0xb0)
 DC_LOC(513, 5)
 TSellArtifactWindow::~TSellArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e7c80, 0x1fd5)
@@ -1252,10 +1244,8 @@ MAC_ADDRESS(0x1f4a24, 0xb0)
 DC_LOC(610, 5)
 TSellCreatureWindow::~TSellCreatureWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // --- the market entry points ------------------------------------------
@@ -1379,8 +1369,7 @@ static void CountMarkets()
 {
     g_numMarketplaces = 0;
     for (int i = 0; i < gpCurPlayer->numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(gpCurPlayer->towns[i]);
-        if (currentTown->HasBuilding(MARKETPLACE_ID, true))
+        if (gpGame->GetTown(gpCurPlayer->towns[i])->HasBuilding(MARKETPLACE_ID, true))
             ++g_numMarketplaces;
     }
     if (g_numMarketplaces > 10)
@@ -1414,9 +1403,9 @@ VA(0x005e9e60, 0x38)
 MAC_ADDRESS(0x1f4cd8, 0x50)
 void doFreelancersGuild(hero* inHero)
 {
+    g_availableGoods = gpGame->marketArtifacts;
     g_numMarketplaces = 5;
     g_dealHero = inHero;
-    g_availableGoods = gpGame->marketArtifacts;
     g_tradePane = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_FREELANCER;
     DoMarket();
@@ -1454,8 +1443,10 @@ void DoMarketplace()
 {
     g_availableGoods = gpGame->marketArtifacts;
     CountMarkets();
-    g_dealHero = gpGame->GetHero(
-        gpTownManager->currTown->occupyingHero);
+    if (gpTownManager->currTown->occupyingHero == -1)
+        g_dealHero = NULL;
+    else
+        g_dealHero = gpGame->GetHero(gpTownManager->currTown->occupyingHero);
     g_tradePane = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     DoMarket();
@@ -1467,8 +1458,8 @@ MAC_ADDRESS(0x1f4ef8, 0x4c)
 DC_LOC(683, 8)
 void DoTradingPost()
 {
-    g_numMarketplaces = 5;
     g_availableGoods = gpGame->marketArtifacts;
+    g_numMarketplaces = 5;
     g_tradePane = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_TRADING_POST;
     DoMarket();
@@ -3167,7 +3158,7 @@ void TSellArtifactWindow::increment_backpack_start()
     long numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (numInBackpack > 5) {
         g_tradeBackpackScroll = static_cast<unsigned char>(
-            ((g_tradeBackpackScroll & 0xff) + 1) % numInBackpack);
+            (g_tradeBackpackScroll + 1) % numInBackpack);
         UpdateMarketBackpack();
     }
 }
@@ -3180,7 +3171,7 @@ void TSellArtifactWindow::decrement_backpack_start()
     long numInBackpack = g_dealHero->get_number_in_backpack(true);
     if (numInBackpack > 5) {
         g_tradeBackpackScroll = static_cast<unsigned char>(
-            ((g_tradeBackpackScroll & 0xff) + numInBackpack - 1) % numInBackpack);
+            (g_tradeBackpackScroll + numInBackpack - 1) % numInBackpack);
         UpdateMarketBackpack();
     }
 }

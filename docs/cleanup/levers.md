@@ -908,3 +908,16 @@ exact retail function; the retail form stays, flagged at the site.
   /Od body returns 0 on a separate spellbook-artifact guard. That form
   drops value_of_learning to 9.31% and value_of_pyramid to 92.34% (MAX)
   and hero::valueOfSpell to 46.18% (CUR) through the inlined copies.
+
+## Lane OD-G2 (2026-12-13)
+
+- **`load_vector` (game.cpp) keeps `readValue`/`readValues`**: the SoD 3.1
+  /Od body (0x562230) reads the count and the payload straight through
+  `infile->read`, as every other loader in game.cpp and mapcell.cpp now
+  does; that plain form makes the university reader cheap enough for VC6
+  to inline into `game::Load` (97.92%). Flagged at the template.
+- **`CGameTransmitMainMsg::CreateMsg` (netmsg.h) keeps `::operator new`**:
+  the SoD 3.1 /Od body (0x554720) allocates with `new unsigned char[...]`
+  (a frame temporary); that form, otherwise exact at /Od, moves
+  `TCampaignBrief::TCampaignBrief` (campaignbrief) one handle off its exact
+  state (99.82%). Flagged at the allocation.

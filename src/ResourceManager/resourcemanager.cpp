@@ -1381,10 +1381,10 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
             result.get()->SetPalette(*palette);
         }
         catch (...) {
-            ResourceManager::Dispose(palette);
+            palette->dispose();
             throw;
         }
-        ResourceManager::Dispose(palette);
+        palette->dispose();
     }
 
     return result.release();
@@ -1997,7 +1997,7 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
     if (source) {
         source->Draw(0, 0, source->GetWidth(), source->GetHeight(),
                      destBmap, 0, 0, false);
-        ResourceManager::Dispose(source);
+        source->dispose();
     } else {
         reportMissingTypedResource(
             DATA_COMPGEN(0x00683094, getBackdropErrorContext, "GetBackdrop"),

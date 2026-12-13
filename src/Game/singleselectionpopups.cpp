@@ -140,8 +140,8 @@ public:
     virtual void Draw() const
     {
         m_image->Draw(0, 0, m_image->GetWidth(), m_image->GetHeight(),
-            gpWindowManager->screenBitmap, x + parentWindow->x,
-            y + parentWindow->y, true);
+            gpWindowManager->screenBitmap, parentWindow->x + x,
+            parentWindow->y + y, true);
     }
 };
 SIZE(CBitmapWidget, 0x34);
