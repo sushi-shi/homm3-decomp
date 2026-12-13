@@ -1104,7 +1104,7 @@ TTerrainPlacementOp::_TImpl::_TImpl(
     : m_adapter(newAdapter), m_paintTerrain(terrain), m_transitionStrength(strength)
 {
     m_size = m_adapter->getSize();
-    m_packedCells.resize(m_size.x() * m_size.y(), TRmgPackedTerrainCell());
+    m_packedCells.resize(m_size.y() * m_size.x(), TRmgPackedTerrainCell());
 }
 
 // The cache index reads the point and the size through TPoint's x()/y(),
