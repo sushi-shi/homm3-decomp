@@ -194,6 +194,20 @@ private:
     // the same bodies: wouldBeInvalidHoriz/Vert (given terrain), the
     // inline isInvalidHoriz/Vert and isInvalid (own terrain),
     // computeAdjacentSimilar and hasMultipleAdjSimilarSpans.
+    // Loki has them, getTransitions, computeGroundShape and the two
+    // diagonal probes as anonymous-namespace free functions of
+    // (const TGameMap::TLayer*, x, y, ...). Complete makes them members.
+    //
+    // Evidence: each body takes `this` in ECX and reads m_adapter, m_size
+    // and the cell cache (game wouldBeInvalidHoriz 0x5b6320: ESI = ECX,
+    // [esi+0xc], [esi+0x38], two stack arguments, `ret 8`, no EDX
+    // argument). The map editor, __cdecl by default, saves ECX on entry
+    // to _isOutsideDiag (0x4bcb91). The selector reads no member, but its
+    // statics' decorated names fix their .bss slots: the map editor puts
+    // the guard and akFlipped (keys 140, 234) between the diagonal
+    // probes' statics (129 .. 542), ahead of the traits (567). As a free
+    // function akFlipped's key falls after the traits: 798 in the
+    // anonymous namespace, 633 when file-static.
     bool wouldBeInvalidHoriz(const TTilePoint& point, s32 terrain);
     bool wouldBeInvalidVert(const TTilePoint& point, s32 terrain);
     bool isInvalidHoriz(const TTilePoint& point);

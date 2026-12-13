@@ -511,7 +511,11 @@ In `TTerrainPlacementOp::_TImpl` the two probes are private const
 members. Both take a point and flipped state by const reference. The
 selector is a private static member taking a const reference to eight
 transitions and a pointer to the output flip. These choices enter the
-decorated names of both the arrays and their guards.
+decorated names of both the arrays and their guards. Loki's free-function
+form does not fit the Complete editor's order: as `computeGroundShape` in
+the anonymous namespace the guard and array take keys 703 and 798, and as
+a file-static function 145 and 633. In both forms the array follows the
+traits (567), where the map editor places it ahead of them.
 
 Each editor's RTTI gives its own path and namespace number. Start at the
 constructor for `TNormalTerrainTypeTraits` (0x4ba868 in Complete). The
