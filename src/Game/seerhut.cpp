@@ -2486,10 +2486,11 @@ MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seer
 void TSeerHut::read(TAbstractFile* infile)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        int textVariant = rand() % 3;
         // The signed serialized ordinal is promoted before the sentinel guard
         // and kept for the artifact constructor.
-        int artifact = readValue<signed char>(infile);
+        int artifact;
+        int textVariant = rand() % 3;
+        artifact = readValue<char>(infile);
         if (artifact == -1) {
             m_quest = NULL;
         } else {
@@ -2515,20 +2516,18 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     case eRewardMorale: {
-        m_reward.m_value.m_moraleLuck.m_bonus =
-            readValue<unsigned char>(infile);
+        m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
         break;
     }
 
     case eRewardLuck: {
-        m_reward.m_value.m_moraleLuck.m_bonus =
-            readValue<unsigned char>(infile);
+        m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
         break;
     }
 
     case eRewardResource: {
         m_reward.m_value.m_resource.m_resourceType =
-            readValue<signed char>(infile);
+            readValue<char>(infile);
         m_reward.m_value.m_resource.m_quantity =
             readLittleEndianValue<int>(infile);
         break;
@@ -2536,17 +2535,16 @@ void TSeerHut::read(TAbstractFile* infile)
 
     case eRewardPrimarySkill: {
         m_reward.m_value.m_primarySkill.m_skillType =
-            readValue<signed char>(infile);
-        m_reward.m_value.m_primarySkill.m_bonus =
-            readValue<unsigned char>(infile);
+            readValue<char>(infile);
+        m_reward.m_value.m_primarySkill.m_bonus = readValue<char>(infile);
         break;
     }
 
     case eRewardSecondarySkill: {
         m_reward.m_value.m_secondarySkill.m_skillType =
-            readValue<signed char>(infile);
+            readValue<char>(infile);
         m_reward.m_value.m_secondarySkill.m_level =
-            readValue<signed char>(infile);
+            readValue<char>(infile);
         break;
     }
 
@@ -2583,25 +2581,23 @@ void TSeerHut::read(TAbstractFile* infile)
     // from one static TPickANumber(0,47). Complete replaces that body with
     // this dynamic-name-table selection, placed in read itself (neither
     // retail nor Mac retains a call for it).
+    unsigned int i;
     std::vector<bool> nameAvailable(g_seerHutNameList.size());
-    unsigned int name;
-    for (name = 0; name < nameAvailable.size(); ++name)
-        nameAvailable[name] = true;
+    for (i = 0; i < nameAvailable.size(); ++i)
+        nameAvailable[i] = true;
 
-    unsigned int hut;
-    for (hut = 0; hut < gpGame->worldMap.SeerHutList.size(); ++hut)
-        nameAvailable[gpGame->worldMap.SeerHutList[hut].NameIndex] = false;
+    for (i = 0; i < gpGame->worldMap.SeerHutList.size(); ++i)
+        nameAvailable[gpGame->worldMap.SeerHutList[i].NameIndex] = false;
 
     int pick = rand()
         % (nameAvailable.size() - gpGame->worldMap.SeerHutList.size());
-    unsigned int chosen;
-    for (chosen = 0; chosen < nameAvailable.size(); ++chosen) {
-        if (nameAvailable[chosen]) {
+    for (i = 0; i < nameAvailable.size(); ++i) {
+        if (nameAvailable[i]) {
             if (--pick < 0)
                 break;
         }
     }
-    NameIndex = chosen;
+    NameIndex = i;
 }
 
 // Complete reuses one byte scratch for every scalar read, through the
