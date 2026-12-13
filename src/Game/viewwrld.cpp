@@ -1406,10 +1406,8 @@ TViewWorldWindow::~TViewWorldWindow()
     delete memoryBuffer;
     ResourceManager::Dispose(csVWIcons);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Complete-only address-taken callback for the iAm003 surface button; the

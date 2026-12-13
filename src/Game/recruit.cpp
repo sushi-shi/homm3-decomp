@@ -312,10 +312,8 @@ MAC_ADDRESS(0x14eb7c, 0xac)
 DC_LOC(292, 6)
 TRecruitWindow::~TRecruitWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Complete-only elemental-card rule: when the campaign/version flag is
@@ -1163,10 +1161,8 @@ MAC_ADDRESS(0x150ac4, 0xac)
 DC_LOC(1224, 5)
 TRecruitQuickWindow::~TRecruitQuickWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x00551750, 0x24)

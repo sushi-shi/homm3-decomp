@@ -124,10 +124,8 @@ MAC_ADDRESS(0x149ff8, 0xc8)
 DC_LOC(81, 5)
 TQuestLogWindow::~TQuestLogWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // It refreshes ONE row of the log. The row index is

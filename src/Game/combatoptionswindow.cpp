@@ -227,10 +227,8 @@ DC_LOC(180, 5)
 TCombatOptionsWindow::~TCombatOptionsWindow()
 {
     g_combatOptionsScreen = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Inlined into CombatOptionsWindowHandler.

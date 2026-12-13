@@ -295,10 +295,8 @@ MAC_ADDRESS(0x1e6968, 0xb0)
 DC_LOC(187, 5)
 TTradeResourceWindow::~TTradeResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e16c0, 0x1fab)
@@ -512,10 +510,8 @@ MAC_ADDRESS(0x1e9ca0, 0xb0)
 DC_LOC(290, 5)
 TGiveResourceWindow::~TGiveResourceWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e3730, 0x1f56)
@@ -725,10 +721,8 @@ MAC_ADDRESS(0x1ecef4, 0xb0)
 DC_LOC(384, 5)
 TBuyArtifactWindow::~TBuyArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e5730, 0x24a7)
@@ -1021,10 +1015,8 @@ MAC_ADDRESS(0x1f16ec, 0xb0)
 DC_LOC(513, 5)
 TSellArtifactWindow::~TSellArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005e7c80, 0x1fd5)
@@ -1252,10 +1244,8 @@ MAC_ADDRESS(0x1f4a24, 0xb0)
 DC_LOC(610, 5)
 TSellCreatureWindow::~TSellCreatureWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // --- the market entry points ------------------------------------------
