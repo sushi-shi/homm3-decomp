@@ -555,21 +555,6 @@ int combatManager::ValidAttackHex(int hex)
     return -1;
 }
 
-// The DC line table proves this helper boundary
-// and its two-comparison body. Mac retains the ordinary helper; Complete
-// expands its call into ProcessCombatMsg, where retail tests the adjacent
-// 21..22 pair as a signed range (jl/jg) rather than DC's two equalities.
-DC_ADDRESS(0x06bea4, 0x18)
-MAC_ADDRESS(0x082e98, 0x24)
-DC_LOC(907, 9)
-int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
-{
-    if (inCombatCommand >= SELECT_ENEMY_TENT
-            && inCombatCommand <= const_select_tower_info)
-        return SELECT_ARMY_INFO;
-    return inCombatCommand;
-}
-
 // DC class function types 0x1fd5/0x4c8e declare a void member with three
 // int arguments, without a procedure or inline source row. Complete adds
 // an unsigned-byte "pointer changed" result consumed by ProcessCombatMsg.
@@ -664,6 +649,21 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
     gpMouseManager->SetPointer(attack_cursor[direction],
                                mouseManager::COMBAT_SET);
     return true;
+}
+
+// The DC line table proves this helper boundary
+// and its two-comparison body. Mac retains the ordinary helper; Complete
+// expands its call into ProcessCombatMsg, where retail tests the adjacent
+// 21..22 pair as a signed range (jl/jg) rather than DC's two equalities.
+DC_ADDRESS(0x06bea4, 0x18)
+MAC_ADDRESS(0x082e98, 0x24)
+DC_LOC(907, 9)
+int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
+{
+    if (inCombatCommand >= SELECT_ENEMY_TENT
+            && inCombatCommand <= const_select_tower_info)
+        return SELECT_ARMY_INFO;
+    return inCombatCommand;
 }
 
 // Mac retains this wrapper at all thirteen command/drawing call sites. The

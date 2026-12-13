@@ -4933,6 +4933,27 @@ void TSingleSelectionWindow::DoModal(bool fade)
         heroWindow::HeroWindowHandler, ::Update, 0);
 }
 
+// Mac retains this seat assignment; the newer helper name is unknown.
+// Inlined in the advanced-options arm.
+MAC_ADDRESS(0x17c8f0, 0xc0)
+bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
+{
+    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(dpid);
+    if (!player)
+        return false;
+    for (int pos = 0; pos < kNumPlayers; ++pos) {
+        if (netPlayerHandler.GetPlayerInPos(pos))
+            continue;
+        if (!gpGame->sMapHeader.PlayerSlotAttributes[pos].CanBeHuman)
+            continue;
+        if (loadMode && gpGame->playerDead[pos])
+            continue;
+        player->m_playerPos = pos;
+        return true;
+    }
+    return false;
+}
+
 // DC SetHumanSlot: refresh the game vars, clear every seat and the
 // disabled slots' CanBeHuman, then re-seat. Multiplayer fills seats
 // from the unassigned pool (g_wasHuman, the saved
@@ -5483,6 +5504,20 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
     BroadcastMessage(msg);
 }
 
+// Inlined in HandleNetMsg.
+DC_ADDRESS(0x13c724, 0x78)
+MAC_ADDRESS(0x17de80, 0x60)
+DC_LOC(5085, 12)
+bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
+{
+    CClickMsg* pMsg = static_cast<CClickMsg*>(pNetMsg);
+    message msg;
+    bool bExitFlag;
+    msg.codeY = pMsg->m_widgetId;
+    OnWidgetDeselect(&msg, &bExitFlag, true);
+    return true;
+}
+
 // Generates a map after resolving any random option rungs. Its single
 // const-char* argument and return byte are fixed by both retained callers.
 // Every "random" rung (-1) is rolled here first, clamped against the seat
@@ -5617,20 +5652,6 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
         break;
     }
     return false;
-}
-
-// Inlined in HandleNetMsg.
-DC_ADDRESS(0x13c724, 0x78)
-MAC_ADDRESS(0x17de80, 0x60)
-DC_LOC(5085, 12)
-bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
-{
-    CClickMsg* pMsg = static_cast<CClickMsg*>(pNetMsg);
-    message msg;
-    bool bExitFlag;
-    msg.codeY = pMsg->m_widgetId;
-    OnWidgetDeselect(&msg, &bExitFlag, true);
-    return true;
 }
 
 // Mac retains this three-call helper; Windows inlines it in the random-map option arms.
@@ -7123,27 +7144,6 @@ bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
         if (strcmp(otherVersion, "1.3") == 0
                 || strcmp(otherVersion, "3.1") == 0)
             return true;
-    }
-    return false;
-}
-
-// Mac retains this seat assignment; the newer helper name is unknown.
-// Inlined in the advanced-options arm.
-MAC_ADDRESS(0x17c8f0, 0xc0)
-bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
-{
-    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(dpid);
-    if (!player)
-        return false;
-    for (int pos = 0; pos < kNumPlayers; ++pos) {
-        if (netPlayerHandler.GetPlayerInPos(pos))
-            continue;
-        if (!gpGame->sMapHeader.PlayerSlotAttributes[pos].CanBeHuman)
-            continue;
-        if (loadMode && gpGame->playerDead[pos])
-            continue;
-        player->m_playerPos = pos;
-        return true;
     }
     return false;
 }

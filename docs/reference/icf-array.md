@@ -129,8 +129,9 @@ three definitions at misc.cpp lines 300, 352 and 371. The name for the
 seat assignment is provisional. SoD calls it at 0x6815be and the loop
 tests at most eight seats.
 
-Replay these positions with this tab-separated `build/icf-native-edits.tsv`
-for the probe snapshot above. Section numbers can change after a rebuild.
+To reproduce the original prediction, use this tab-separated
+`build/icf-native-edits.tsv` **only on the 5a00628db snapshots**.
+The source now has these positions. Rebuilding renumbers sections.
 
 ```text
 move	command.obj	43	44
@@ -140,10 +141,23 @@ move	singleselectionwindow.obj	387	382
 move	singleselectionwindow.obj	449	373
 ```
 
-This changes 47 input keys by position and five stock winners. All
-mapped bodies can still be placed. The minimum changes to stock go
-from 121 to 122. The five placements are source hypotheses. The replay
-holds code generation fixed.
+**Verified emission.** Reordering those definitions in the four source
+files preserved all 901 named COFF bodies and all 434 tracked matches.
+With both the compiled and diagnostic orders, all 8,876 contributions
+agreed with the predicted sequence by module, symbol, size, relocation
+count, selection and target. The keys changed at 47 positions.
+
+The unmodified link changed the winners for 0x51a110, 0x55eda0,
+0x5654b0, 0x575a10 and 0x576530. The normalized differences from the
+reference went from 2,058,347 to 2,058,083 in `.text`, 5,070 to 4,999
+in `.rdata` and 1,888 to 1,853 in `.data`. The one header difference
+remained and `.rsrc` stayed exact. The diagnostic link stayed byte-exact.
+
+Replaying the stock comparator on the **diagnostic order** changed five
+other winners, 0x48dc10, 0x54c6f0, 0x54cdb0, 0x55f350 and 0x622fb2.
+All mapped bodies still fit. The minimum number of winner changes for
+that order rose from 121 to 122. The reason for adopting these positions
+is their independent agreement across the original builds.
 
 **Inline bodies.** In 239 non-STL game COMDATs with a single SoD
 pairing and unique Dreamcast procedure name, 200 have the same emitting

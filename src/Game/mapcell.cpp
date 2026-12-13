@@ -2219,30 +2219,6 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     return count < sizeof(padding) ? -1 : 0;
 }
 
-// Complete defers the later DC
-// trigger/terrain scan to initializeShipyardBoatPositions; its readObject arm only initializes
-// the two boat coordinates after the reads, then discards the status.
-DC_ADDRESS(0x0efe28, 0x1c2)
-MAC_ADDRESS(0x12354c, 0xa4)
-DC_LOC(2383, 59)
-int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
-{
-    char char_buffer;
-    int count;
-    count = readValue(infile, char_buffer);
-    if (count < sizeof(char_buffer))
-        return -1;
-    shipyardObject->shipyard_info.owner = char_buffer;
-
-    char padding[3];
-    count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
-        return -1;
-    shipyardObject->shipyard_info.boatX = 0xff;
-    shipyardObject->shipyard_info.boatY = 0xff;
-    return 0;
-}
-
 // For every trigger shipyard, the first valid adjacent square in
 // legal_cells order must be water, unblocked, and either non-triggering
 // or a boat. Its coordinates are then copied into the ShipyardInfo overlay of
@@ -2316,6 +2292,30 @@ void NewfullMap::initializeShipyardBoatPositions()
             }
         }
     }
+}
+
+// Complete defers the later DC
+// trigger/terrain scan to initializeShipyardBoatPositions; its readObject arm only initializes
+// the two boat coordinates after the reads, then discards the status.
+DC_ADDRESS(0x0efe28, 0x1c2)
+MAC_ADDRESS(0x12354c, 0xa4)
+DC_LOC(2383, 59)
+int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
+{
+    char char_buffer;
+    int count;
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
+        return -1;
+    shipyardObject->shipyard_info.owner = char_buffer;
+
+    char padding[3];
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
+        return -1;
+    shipyardObject->shipyard_info.boatX = 0xff;
+    shipyardObject->shipyard_info.boatY = 0xff;
+    return 0;
 }
 
 VA(0x00501020, 0x110)

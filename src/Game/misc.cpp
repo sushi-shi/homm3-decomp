@@ -19,6 +19,7 @@
 // DC ReadPrefsFromRegistry is a (static) procedure of this file; ReadPrefs
 // calls it before its body.
 static void ReadPrefsFromRegistry();
+void SetDefaultSystemOptions();
 
 // Initial contents recovered from the pinned Complete image.
 
@@ -134,27 +135,6 @@ void CheckConfigFile()
     gConfig.lastSoundVolume = gConfig.soundOn;
     if (strlen(gConfig.cUniqueSystemID) < 3)
         GenerateUniqueSystemID();
-}
-
-// No retail body: its one call site expands it and /OPT:REF drops the
-// unreferenced copy. Dreamcast records an external (S_GPROC32) misc.obj
-// procedure. Mac retains this helper; SetGameDefaults calls it there. Its
-// first store initializes animateSpellBook; SetDefaultCombatOptions repeats
-// that initialization.
-DC_ADDRESS(0x0fdb78, 0x20)
-MAC_ADDRESS(0x131144, 0x3c)
-DC_LOC(352, 10)
-void SetDefaultSystemOptions()
-{
-    gConfig.AnimateSpellBook = 1;
-    gConfig.ShowRoute = 1;
-    gConfig.MoveReminder = 1;
-    gConfig.QuickCombat = 0;
-    gConfig.VideoSubtitles = 1;
-    gConfig.TownOutlines = 1;
-    gConfig.WindowScrollSpeed = 1;
-    gConfig.walkSpeed[0] = 3;
-    gConfig.walkSpeed[1] = 2;
 }
 
 // E:\gamedcs\misc.cpp:403
@@ -340,6 +320,27 @@ void SetGameDefaults()
                 gcRegAppPath)), strlen(gcRegAppPath));
         RegCloseKey(key);
     }
+}
+
+// No retail body: its one call site expands it and /OPT:REF drops the
+// unreferenced copy. Dreamcast records an external (S_GPROC32) misc.obj
+// procedure. Mac retains this helper; SetGameDefaults calls it there. Its
+// first store initializes animateSpellBook; SetDefaultCombatOptions repeats
+// that initialization.
+DC_ADDRESS(0x0fdb78, 0x20)
+MAC_ADDRESS(0x131144, 0x3c)
+DC_LOC(352, 10)
+void SetDefaultSystemOptions()
+{
+    gConfig.AnimateSpellBook = 1;
+    gConfig.ShowRoute = 1;
+    gConfig.MoveReminder = 1;
+    gConfig.QuickCombat = 0;
+    gConfig.VideoSubtitles = 1;
+    gConfig.TownOutlines = 1;
+    gConfig.WindowScrollSpeed = 1;
+    gConfig.walkSpeed[0] = 3;
+    gConfig.walkSpeed[1] = 2;
 }
 
 VA(0x0050b700, 0x44)
