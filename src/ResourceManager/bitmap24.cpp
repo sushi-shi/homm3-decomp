@@ -249,7 +249,7 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
 
             if (hue_adjust >= 0.0f) {
                 float delta = hue - h;
-                h += delta * hue_adjust;
+                h += hue_adjust * delta;
                 if (fabs(delta) > 0.5) {
                     if (delta > 0.0) {
                         h += 1.0f - hue_adjust;
@@ -273,7 +273,7 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
                 if (saturation_adjust <= 1.0f) {
                     s *= saturation_adjust;
                 } else if (v > 0.75 && s < 0.25) {
-                    s = (1.0f - v) * s * saturation_adjust * 4.0f;
+                    s *= (1.0f - v) * saturation_adjust * 4.0f;
                 } else {
                     s = 1.0f - (1.0f - s) / saturation_adjust;
                 }

@@ -2515,11 +2515,11 @@ bool swapManager::CanModHero(int hero)
     // direct-return expressions do not. The calls, predicates and statement
     // order are the DC-proved ones.
     if (iMPNetProtocol == MP_HOTSEAT) {
-        if (!gpGame->OnSameTeam(
+        if (gpGame->OnSameTeam(
                 m_heroes[hero]->playerOwner,
                 gpGame->GetLocalPlayerGamePos()))
-            return false;
-        return true;
+            return true;
+        return false;
     }
     if (m_humanPlayerTrade && !m_givingToAlly)
         return false;

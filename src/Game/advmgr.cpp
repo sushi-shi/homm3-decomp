@@ -2141,13 +2141,15 @@ void set_pyramid_help(
     const char* separator)
 {
     strcpy(buffer, gQuickViewText[PYRAMID]);
-    if (cell->is_trigger && current_hero) {
-        strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(current_hero->playerOwner))
-            strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
-        else
-            strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
-    }
+    if (!cell->is_trigger)
+        return;
+    if (!current_hero)
+        return;
+    strcat(buffer, separator);
+    if (cell->PlayerKnowsCell(current_hero->playerOwner))
+        strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
+    else
+        strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
 }
 
 DC_ADDRESS(0x00baac, 0x96)
