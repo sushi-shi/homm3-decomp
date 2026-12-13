@@ -807,7 +807,8 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
 
     int allyX, enemyX;
-    allyX = enemyX = 67;
+    enemyX = 67;
+    allyX = 67;
     for (i = 0; i < kNumPlayers; i++) {
         if (!gpGame->playerDead[i]) {
             if (gpGame->OnSameTeam(i, giCurWatchPlayer)) {
