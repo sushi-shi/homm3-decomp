@@ -226,12 +226,11 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrc
     g_armySplitWindow->DoModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
-        int maximumTransfer = g_armySplitWindow->m_totalTroops
-            - g_armySplitWindow->m_sourceMustKeep;
         g_armySplitWindow->m_destinationTroops = limit(
             g_armySplitWindow->m_minimumTransfer,
             g_armySplitWindow->m_destinationTroops,
-            maximumTransfer);
+            g_armySplitWindow->m_totalTroops
+                - g_armySplitWindow->m_sourceMustKeep);
 
         ag->armies[destIndex] = armies[srcIndex];
         ag->numTroops[destIndex] = g_armySplitWindow->m_destinationTroops;
@@ -255,14 +254,14 @@ DC_LOC(208, 19)
 void TSplitWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
-    case DIALOG_RETURN_CANCEL:
-        sprintf(gText,
-                (*GameText)[GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER]);
-        break;
     case DIALOG_RETURN_OK:
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
                 akCreatureTypeTraits[m_creature].m_plural_name);
+        break;
+    case DIALOG_RETURN_CANCEL:
+        sprintf(gText,
+                (*GameText)[GENERAL_TEXT_SPLIT_CANCEL_ROLLOVER]);
         break;
     default:
         strcpy(gText, "");
@@ -280,7 +279,8 @@ MAC_ADDRESS(0x057634, 0x280)  //  (+ 0x4e388 inlined)
 DC_LOC(229, 104)
 int TSplitWindow::WindowHandler(message& msg)
 {
-    bool closeDialog = false, updateArmy = false;
+    int updateArmy = 0;
+    int closeDialog = 0;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -311,7 +311,7 @@ int TSplitWindow::WindowHandler(message& msg)
             }
 
             m_splitSlider->SetState(m_destinationTroops);
-            updateArmy = true;
+            updateArmy = 1;
             break;
 
         case widget::WIDGET_DESELECT:
@@ -319,14 +319,13 @@ int TSplitWindow::WindowHandler(message& msg)
             case DIALOG_RETURN_CLOSE:
             case DIALOG_RETURN_CANCEL:
                 gpWindowManager->dialogReturn = msg.codeY;
+                closeDialog = 1;
                 break;
             case DIALOG_RETURN_OK:
                 gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
+                closeDialog = 1;
                 break;
-            default:
-                return MESSAGE_DISPATCH_CONSUME;
             }
-            closeDialog = true;
         }
         break;
 
@@ -340,7 +339,7 @@ int TSplitWindow::WindowHandler(message& msg)
 
     }
 
-    if (closeDialog == true) {
+    if (closeDialog == 1) {
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -570,9 +569,11 @@ MAC_ADDRESS(0x057f30, 0x90)
 DC_LOC(585, 10)
 int armyGroup::save(TAbstractFile* outfile)
 {
-    if (outfile->write(armies, sizeof(armies)) < sizeof(armies))
+    unsigned int count = outfile->write(armies, sizeof(armies));
+    if (count < sizeof(armies))
         return -1;
-    if (outfile->write(numTroops, sizeof(numTroops)) < sizeof(numTroops))
+    count = outfile->write(numTroops, sizeof(numTroops));
+    if (count < sizeof(numTroops))
         return -1;
     return 0;
 }
@@ -583,9 +584,11 @@ MAC_ADDRESS(0x057fc0, 0x90)
 DC_LOC(601, 10)
 int armyGroup::load(TAbstractFile* infile)
 {
-    if (infile->read(armies, sizeof(armies)) < sizeof(armies))
+    unsigned int count = infile->read(armies, sizeof(armies));
+    if (count < sizeof(armies))
         return -1;
-    if (infile->read(numTroops, sizeof(numTroops)) < sizeof(numTroops))
+    count = infile->read(numTroops, sizeof(numTroops));
+    if (count < sizeof(numTroops))
         return -1;
     return 0;
 }
@@ -691,23 +694,24 @@ MAC_ADDRESS(0x05828c, 0x17c)
 DC_LOC(706, 33)
 int armyGroup::GetAlignments(unsigned char* alignments) const
 {
+    int i;
     unsigned char local[kNumTownTypes + 1];
     if (!alignments)
         alignments = local;
-    std::fill_n(alignments, sizeof(local), 0);
-    for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+    unsigned char* counts = alignments;
+    std::fill_n(counts, sizeof(local), 0);
+    for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         TCreatureType creature = armies[i];
-        if (creature == eCreatureNone)
-            continue;
-        const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
-        if (traits.attributes & creatureSiegeWeapon)
-            continue;
-        int alignment = gpGame->getAlignment(creature);
-        alignments[alignment + 1]++;
+        if (creature != eCreatureNone
+            && !(akCreatureTypeTraits[creature].attributes
+                 & creatureSiegeWeapon)) {
+            int alignment = gpGame->getAlignment(creature);
+            counts[alignment + 1]++;
+        }
     }
     int count = 0;
-    for (int j = 0; j < kNumTownTypes + 1; ++j) {
-        if (alignments[j] > 0)
+    for (i = 0; i < kNumTownTypes + 1; ++i) {
+        if (counts[i] > 0)
             ++count;
     }
     return count;
@@ -747,7 +751,7 @@ DC_LOC(785, 13)
 long armyGroup::get_AI_value() const
 {
     long value = 0;
-    for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+    for (short i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[i] != eCreatureNone)
             value += akCreatureTypeTraits[armies[i]].AI_value * numTroops[i];
     }
@@ -922,19 +926,19 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         return 0;
     int morale = 0;
     if (ownerHero)
-        morale = ownerHero->GetMorale(otherHero, false, false);
+        morale += ownerHero->GetMorale(otherHero, on_cursed_ground, false);
     unsigned char alignments[kNumTownTypes + 1];
     int numAlignments = GetAlignments(alignments);
     if (hasAngelicAlliance) {
         int grouped = 0;
         for (int a = -1; a < kNumTownTypes; ++a) {
             if (alignments[a + 1] > 0 && a != -1) {
-                if (getAllianceAlignmentSet().test(a))
+                if (getAllianceAlignmentSet()[a])
                     ++grouped;
             }
         }
         if (grouped > 1)
-            numAlignments += 1 - grouped;
+            numAlignments -= grouped - 1;
     }
     morale += 2 - numAlignments;
     if (HasSomeUndead())
@@ -975,23 +979,23 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
     int morale = GetMorale(ownerHero, ownerTown, NULL, NULL, false,
                            hasAngelicAlliance, false);
     if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
-        TCreatureType type = armies[index];
-        int alignment = classifyTownAlignment(gpGame->getAlignment(type));
+        int alignment =
+            classifyTownAlignment(gpGame->getAlignment(armies[index]));
         if (alignment == moralAlignmentGood)
             morale++;
         else if (alignment == moralAlignmentEvil)
             morale--;
     } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
-        TCreatureType type = armies[index];
-        int alignment = classifyTownAlignment(gpGame->getAlignment(type));
+        int alignment =
+            classifyTownAlignment(gpGame->getAlignment(armies[index]));
         if (alignment == moralAlignmentGood)
             morale--;
         else if (alignment == moralAlignmentEvil)
             morale++;
     }
 
-    TCreatureType type = armies[index];
-    if ((type == eCreatureMinotaur || type == eCreatureMinotaurKing)
+    if ((armies[index] == eCreatureMinotaur
+         || armies[index] == eCreatureMinotaurKing)
         && morale < 1)
         morale = 1;
     if (ownerHero
@@ -1016,7 +1020,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
         return 0;
     int luck = 0;
     if (ownerHero)
-        luck = ownerHero->GetLuck(otherHero, false, false);
+        luck += ownerHero->GetLuck(otherHero, on_cursed_ground, false);
     if (otherGroup
         && (otherGroup->IsMember(eCreatureDevil)
             || otherGroup->IsMember(eCreatureArchDevil)))
@@ -1024,9 +1028,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(EXTRA_0_ID, true))
         luck += 2;
-    if (apply_limits)
-        return limit(-3, luck, 3);
-    return luck;
+    return apply_limits ? limit(-3, luck, 3) : luck;
 }
 
 VA(0x0044b3c0, 0xED)
@@ -1039,16 +1041,13 @@ int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTo
         return 0;
     int luck = GetLuck(ownerHero, ownerTown, NULL, NULL, false, false);
     if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
-        TCreatureType creature = armies[index];
-        if (classifyTownAlignment(gpGame->getAlignment(creature))
+        if (classifyTownAlignment(gpGame->getAlignment(armies[index]))
             == moralAlignmentNeutral)
             luck += 2;
     }
     if (armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
-    if (apply_limits)
-        return limit(-3, luck, 3);
-    return luck;
+    return apply_limits ? limit(-3, luck, 3) : luck;
 }
 
 VA(0x0044b4b0, 0x162)
@@ -1064,21 +1063,18 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
             || spell == eSpellChainLightning
             || spell == eSpellTitansLightningBolt) {
             damage *= 2;
-            break;
         }
         break;
     case eCreatureFireElemental:
     case eCreatureEnergyElemental:
         if (spell == eSpellIceBolt || spell == eSpellFrostRing) {
             damage *= 2;
-            break;
         }
         break;
     case eCreatureEarthElemental:
     case eCreatureMagmaElemental:
         if (spell == eSpellMeteorShower) {
             damage *= 2;
-            break;
         }
         break;
     case eCreatureWaterElemental:
@@ -1086,7 +1082,6 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
         if (spell == eSpellFireball || spell == eSpellInferno
             || spell == eSpellArmageddon) {
             damage *= 2;
-            break;
         }
         break;
     case eCreatureIronGolem:
@@ -1111,9 +1106,11 @@ MAC_ADDRESS(0x059200, 0x3c4)
 DC_LOC(1182, 88)
 bool armyGroup::Merge(armyGroup* ag)
 {
+    int i;
+    int j;
+    int k;
     armyGroup ag1;
     armyGroup ag2;
-    int i;
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         ag1.armies[i] = armies[i];
         ag1.numTroops[i] = numTroops[i];
@@ -1123,7 +1120,7 @@ bool armyGroup::Merge(armyGroup* ag)
     i = 0;
     while (i < ARMY_GROUP_SLOT_COUNT) {
         if (ag2.armies[i] != eCreatureNone && ag2.numTroops[i] > 0) {
-            int j = 0;
+            j = 0;
             while (j < ARMY_GROUP_SLOT_COUNT && ag2.armies[i] != ag1.armies[j])
                 ++j;
             if (j < ARMY_GROUP_SLOT_COUNT) {
@@ -1142,24 +1139,24 @@ bool armyGroup::Merge(armyGroup* ag)
                     ag2.armies[i] = eCreatureNone;
                     ++i;
                 } else {
-                    int a = 0;
                     bool progress = false;
-                    while (a < ARMY_GROUP_SLOT_COUNT - 1 && !progress) {
-                        int b = a;
-                        while (++b < ARMY_GROUP_SLOT_COUNT && ag1.armies[a] != ag1.armies[b]) {
-                        }
-                        if (b < ARMY_GROUP_SLOT_COUNT) {
-                            ag1.numTroops[a] += ag1.numTroops[b];
-                            ag1.numTroops[b] = 0;
-                            ag1.armies[b] = eCreatureNone;
+                    j = 0;
+                    while (j < ARMY_GROUP_SLOT_COUNT - 1 && !progress) {
+                        k = j + 1;
+                        while (k < ARMY_GROUP_SLOT_COUNT
+                               && ag1.armies[j] != ag1.armies[k])
+                            ++k;
+                        if (k < ARMY_GROUP_SLOT_COUNT) {
+                            ag1.numTroops[j] += ag1.numTroops[k];
+                            ag1.numTroops[k] = 0;
+                            ag1.armies[k] = eCreatureNone;
                             progress = true;
                         } else {
-                            ++a;
+                            ++j;
                         }
                     }
                     if (!progress)
                         return false;
-
                 }
             }
         } else {
@@ -1181,43 +1178,48 @@ MAC_ADDRESS(0x0595c4, 0x170)
 DC_LOC(1276, 60)
 void armyGroup::merge_armies(armyGroup& source)
 {
-    for (;;) {
-        int bestIndex = -1;
-        int weakestIndex = -1;
-        long bestGain = 0;
-        int weakestValue = 0;
-        for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+    int i;
+    long value;
+    long best_army;
+    long best_value;
+    long worst_army;
+    long worst_value;
+    do {
+        best_army = -1;
+        worst_army = -1;
+        best_value = 0;
+        worst_value = 0;
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
             if (armies[i] == eCreatureNone)
                 break;
-            long best_value = akCreatureTypeTraits[armies[i]].AI_value
-                         * numTroops[i];
-            if (weakestIndex < 0 || weakestValue >= best_value) {
-                weakestValue = best_value;
-                weakestIndex = i;
-            }
-        }
-        for (int j = 0; j < ARMY_GROUP_SLOT_COUNT; ++j) {
-            if (source.armies[j] == eCreatureNone)
+            value = numTroops[i] * akCreatureTypeTraits[armies[i]].AI_value;
+            if (worst_army >= 0 && worst_value < value)
                 continue;
-            long gain = akCreatureTypeTraits[source.armies[j]].AI_value
-                        * source.numTroops[j];
-            if (!CanJoin(source.armies[j]))
-                gain -= weakestValue;
-            if (gain > bestGain) {
-                bestGain = gain;
-                bestIndex = j;
+            worst_value = value;
+            worst_army = i;
+        }
+        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+            if (source.armies[i] == eCreatureNone)
+                continue;
+            value = source.numTroops[i]
+                    * akCreatureTypeTraits[source.armies[i]].AI_value;
+            if (!CanJoin(source.armies[i]))
+                value -= worst_value;
+            if (value <= best_value)
+                continue;
+            best_value = value;
+            best_army = i;
+        }
+        if (best_army >= 0) {
+            if (CanJoin(source.armies[best_army])) {
+                Add(source.armies[best_army], source.numTroops[best_army], -1);
+                source.Dismiss(best_army);
+            } else {
+                std::swap(source.armies[best_army], armies[worst_army]);
+                std::swap(source.numTroops[best_army], numTroops[worst_army]);
             }
         }
-        if (bestIndex < 0)
-            return;
-        if (CanJoin(source.armies[bestIndex])) {
-            Add(source.armies[bestIndex], source.numTroops[bestIndex], -1);
-            source.Dismiss(bestIndex);
-        } else {
-            std::swap(source.armies[bestIndex], armies[weakestIndex]);
-            std::swap(source.numTroops[bestIndex], numTroops[weakestIndex]);
-        }
-    }
+    } while (best_army >= 0);
 }
 
 // Complete adds the full-width magic-terrain
