@@ -88,12 +88,14 @@ iconWidget::~iconWidget()
 VA(0x004ea810, 0x2F4)
 DC_ADDRESS(0x0d94a4, 0x212)
 MAC_ADDRESS(0x10c514, 0x33c)  // vtable 0x63ec48 slot 2
+OD_ADDRESS(0x5868c0, 0x3be)
 DC_LOC(119, 134)
 int iconWidget::Main(message& msg)
 {
-    if (m_sleepCount > 0) {
+    short mouseX;
+    short mouseY;
+    if (isAsleep())
         return 0;
-    }
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
@@ -105,8 +107,7 @@ int iconWidget::Main(message& msg)
     if (status & WIDGET_DISABLED)
         isDisabled = true;
 
-    int messageId = msg.id;
-    switch (messageId) {
+    switch (msg.id) {
     case MESSAGE_WIDGET:
         if (msg.codeY == id) {
             switch (msg.codeX) {
@@ -120,7 +121,7 @@ int iconWidget::Main(message& msg)
                 SetIconSequence(msg.extra & 0xFFFF);
                 return 1;
             case WIDGET_SET_ICON_COLOR:
-                BackColor = static_cast<unsigned short>(msg.extra);
+                BackColor = msg.extra & 0xFFFF;
                 return 1;
             case WIDGET_SET_PALETTE:
                 SetPalette(reinterpret_cast<const char*>(msg.extra));
@@ -138,12 +139,12 @@ int iconWidget::Main(message& msg)
         if (isDisabled)
             return 0;
         // fall through
-    case MESSAGE_RIGHT_BUTTON_DOWN: {
-        short mouseX = msg.codeX - parentWindow->x;
-        short mouseY = msg.codeY - parentWindow->y;
+    case MESSAGE_RIGHT_BUTTON_DOWN:
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
         if (mouseX >= x && mouseY >= y && mouseX < x + width
             && mouseY < y + height) {
-            if (handle_click(true, messageId == MESSAGE_RIGHT_BUTTON_DOWN))
+            if (handle_click(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
                 return 1;
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
@@ -157,7 +158,6 @@ int iconWidget::Main(message& msg)
             return 2;
         }
         return 0;
-    }
 
     case MESSAGE_LEFT_BUTTON_UP:
         if (isDisabled)
@@ -238,8 +238,8 @@ MAC_ADDRESS(0x10c874, 0x6ec)
 DC_LOC(280, 154)
 void iconWidget::Draw() const
 {
-    int drawX = x + parentWindow->x;
-    int drawY = y + parentWindow->y;
+    int drawX = parentWindow->x + x;
+    int drawY = parentWindow->y + y;
 
     switch (style) {
     case ICON_STYLE_PLAIN:
@@ -340,16 +340,16 @@ void iconWidget::Draw() const
         sy = 0;
         sw = Sprite->GetWidth();
         sh = Sprite->GetHeight();
-        offX = width / 2 - Sprite->GetCroppedWidth(cs_wait, 0) / 2 - Sprite->GetCroppedX(cs_wait, 0);
+        offX = width / 2 - (Sprite->GetCroppedX(cs_wait, 0) + Sprite->GetCroppedWidth(cs_wait, 0) / 2);
         offY = height - 275;
         if (offX < 0) {
-            sx = -offX;
-            sw += offX;
+            sx += -offX;
+            sw -= -offX;
             offX = 0;
         }
         if (offY < 0) {
-            sy = -offY;
-            sh += offY;
+            sy += -offY;
+            sh -= -offY;
             offY = 0;
         }
         if (offX + sw > width)
@@ -357,7 +357,7 @@ void iconWidget::Draw() const
         if (offY + sh > height)
             sh = height - offY;
         Sprite->DrawCreature(seqId, Frame, sx, sy, sw, sh,
-            gpWindowManager->screenBitmap, offX + drawX, offY + drawY, false, 0);
+            gpWindowManager->screenBitmap, drawX + offX, drawY + offY, false, 0);
         break;
     }
 

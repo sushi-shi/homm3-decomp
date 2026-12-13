@@ -126,13 +126,14 @@ textEntryWidget::~textEntryWidget()
 VA(0x005bab50, 0x49)
 DC_ADDRESS(0x162b50, 0x6c)
 MAC_ADDRESS(0x1afa24, 0x7c)
+OD_ADDRESS(0x6c97f0, 0x76)
 DC_LOC(170, 9)
 void textEntryWidget::SetFocus(bool state)
 {
     focus = state;
     if (autoDraw) {
         Draw();
-        gpWindowManager->UpdateScreen(x + parentWindow->x, y + parentWindow->y,
+        gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y,
             width, height);
     }
 }
@@ -321,9 +322,12 @@ int textEntryWidget::OnKeyPress(message& msg)
 VA(0x005bb150, 0x2A6)
 DC_ADDRESS(0x162f2c, 0x222)
 MAC_ADDRESS(0x1afed0, 0x328)
+OD_ADDRESS(0x6c9fc0, 0x3d5)
 DC_LOC(335, 136)
 int textEntryWidget::Main(message& msg)
 {
+    short hitX;
+    short hitY;
     if (isAsleep())
         return 0;
 
@@ -332,49 +336,6 @@ int textEntryWidget::Main(message& msg)
         disabled = true;
 
     switch (msg.id) {
-        case MESSAGE_KEY_DOWN:
-            if (disabled)
-                return 0;
-            if ((status & WIDGET_DRAWN) && !(status & WIDGET_DIMMED))
-                return OnKeyPress(msg);
-            break;
-
-        case MESSAGE_LEFT_BUTTON_DOWN:
-            if (disabled)
-                return 0;
-            // fall through
-        case MESSAGE_RIGHT_BUTTON_DOWN:
-            if (!(status & WIDGET_DRAWN))
-                return 0;
-            {
-                short hitX = msg.codeX - parentWindow->x;
-                short hitY = msg.codeY - parentWindow->y;
-                if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
-                    if (hitX >= x && hitY >= y && hitX < x + width
-                        && hitY < y + height) {
-                        msg.id = MESSAGE_WIDGET;
-                        msg.codeX = WIDGET_RIGHT_SELECT;
-                        msg.codeY = id;
-                        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-                        return MESSAGE_DISPATCH_FORWARD;
-                    }
-                } else if (hitX >= x && hitY >= y && hitX < x + width
-                    && hitY < y + height) {
-                    if (!focus) {
-                        // DC textntry.cpp:448 proves the unused local
-                        // `message setFocus` and its default construction.
-                        message setFocus;
-                        if (parentWindow)
-                            parentWindow->SetFocus(id);
-                    }
-                    msg.id = MESSAGE_WIDGET;
-                    msg.codeX = WIDGET_SELECT;
-                    msg.codeY = id;
-                    return MESSAGE_DISPATCH_FORWARD;
-                }
-            }
-            return 0;
-
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
                 case WIDGET_SET_TEXT_LEN:
@@ -406,6 +367,51 @@ int textEntryWidget::Main(message& msg)
             }
             break;
 
+        case MESSAGE_KEY_DOWN:
+            if (disabled)
+                return 0;
+            if (!(status & WIDGET_DRAWN))
+                break;
+            if (status & WIDGET_DIMMED)
+                break;
+            return OnKeyPress(msg);
+
+        case MESSAGE_LEFT_BUTTON_DOWN:
+            if (disabled)
+                return 0;
+            // fall through
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            if (!(status & WIDGET_DRAWN))
+                return 0;
+            hitX = msg.codeX - parentWindow->x;
+            hitY = msg.codeY - parentWindow->y;
+            if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
+                if (hitX >= x && hitY >= y && hitX < x + width
+                    && hitY < y + height) {
+                    msg.id = MESSAGE_WIDGET;
+                    msg.codeX = WIDGET_RIGHT_SELECT;
+                    msg.codeY = id;
+                    msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+                    return MESSAGE_DISPATCH_FORWARD;
+                }
+                return 0;
+            }
+            if (hitX >= x && hitY >= y && hitX < x + width
+                && hitY < y + height) {
+                if (!focus) {
+                    // DC textntry.cpp:448 proves the unused local
+                    // `message setFocus` and its default construction.
+                    message setFocus;
+                    if (parentWindow)
+                        parentWindow->SetFocus(id);
+                }
+                msg.id = MESSAGE_WIDGET;
+                msg.codeX = WIDGET_SELECT;
+                msg.codeY = id;
+                return MESSAGE_DISPATCH_FORWARD;
+            }
+            return 0;
+
         default:
             if (disabled)
                 return 0;
@@ -417,6 +423,7 @@ int textEntryWidget::Main(message& msg)
 VA(0x005bb400, 0x254)
 DC_ADDRESS(0x163150, 0x288)
 MAC_ADDRESS(0x1b01f8, 0x318)
+OD_ADDRESS(0x6ca490, 0x3fa)
 DC_LOC(477, 88)
 void textEntryWidget::Draw() const
 {
@@ -426,14 +433,14 @@ void textEntryWidget::Draw() const
     if (textBack) {
         textBack->Draw(0, 0, textWidth, textHeight,
             gpWindowManager->screenBitmap,
-            x + parentWindow->x, y + parentWindow->y, false);
+            parentWindow->x + x, parentWindow->y + y, false);
     } else if (saveBack) {
         if (!saveBack->IsSaved())
             SaveBackground();
         else
             saveBack->Draw(0, 0, textWidth, textHeight,
                 gpWindowManager->screenBitmap,
-                x + parentWindow->x, y + parentWindow->y, false);
+                parentWindow->x + x, parentWindow->y + y, false);
     }
 
     if (type == FIELD_68_SCROLLED) {
@@ -444,21 +451,21 @@ void textEntryWidget::Draw() const
             shown[--len] = 0;
         if (focus)
             Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
-                textX + parentWindow->x, textY + parentWindow->y,
+                parentWindow->x + textX, parentWindow->y + textY,
                 textWidth, textHeight, font::TColor(Color), Justify, cursorIndex);
         else
             Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
-                textX + parentWindow->x, textY + parentWindow->y,
+                parentWindow->x + textX, parentWindow->y + textY,
                 textWidth, textHeight, font::TColor(Color), Justify, -1);
     } else if (focus) {
         Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
-            textX + parentWindow->x, textY + parentWindow->y,
+            parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
             Justify, cursorIndex);
     } else {
         Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
-            textX + parentWindow->x, textY + parentWindow->y,
+            parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
             Justify, -1);
@@ -468,6 +475,7 @@ void textEntryWidget::Draw() const
 VA(0x005bb660, 0x2E7)
 DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)
+OD_ADDRESS(0x6ca9b0, 0x340)
 DC_LOC(568, 55)
 void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorIndex)
 {
@@ -485,20 +493,33 @@ void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorInd
         Text.append(cCore + inCursorIndex);
 
     if (type == FIELD_68_SCROLLED) {
+        int changed = 1;
         char cDisplay[300];
-        for (;;) {
+        while (changed) {
+            changed = 0;
             strcpy(cDisplay, Text.substr(displayOffset).c_str());
-            if (Font->LineWidth(cDisplay) <= textWidth)
-                break;
-            cDisplay[inCursorIndex - displayOffset + 1] = 0;
-            if (Font->LineWidth(cDisplay) <= textWidth)
-                break;
-            displayOffset++;
+            if (Font->LineWidth(cDisplay) > textWidth) {
+                cDisplay[inCursorIndex - displayOffset + 1] = 0;
+                if (Font->LineWidth(cDisplay) > textWidth) {
+                    displayOffset++;
+                    changed = 1;
+                }
+            }
         }
         if (displayOffset > 0) {
-            strcpy(cDisplay, Text.substr(displayOffset - 1).c_str());
-            if (Font->LineWidth(cDisplay) <= textWidth)
-                displayOffset--;
+            changed = 1;
+            // Retail bug: the flag is cleared at the top of every pass, so
+            // the scroll back by one character runs at most once.
+            while (changed) {
+                changed = 0;
+                strcpy(cDisplay, Text.substr(displayOffset - 1).c_str());
+                if (Font->LineWidth(cDisplay) <= textWidth)
+                    displayOffset--;
+                else
+                    changed = 0;
+                if (displayOffset == 0)
+                    changed = 0;
+            }
         }
     }
 }
@@ -553,20 +574,23 @@ void textEntryWidget::OnKillFocus()
 VA(0x005bba70, 0x44)
 DC_ADDRESS(0x163650, 0x2a)
 MAC_ADDRESS(0x1b0830, 0x70)
+OD_ADDRESS(0x6caeb0, 0x4f)
 DC_LOC(658, 6)
 void textEntryWidget::SaveBackground() const
 {
-    if (saveBack)
-        saveBack->Save(x + parentWindow->x, y + parentWindow->y);
+    if (!saveBack)
+        return;
+    saveBack->Save(parentWindow->x + x, parentWindow->y + y);
 }
 
 VA(0x005bbac0, 0x82)
 DC_ADDRESS(0x16367c, 0x90)
 MAC_ADDRESS(0x1b08a0, 0x8c)
+OD_ADDRESS(0x6caf70, 0xaf)
 DC_LOC(666, 20)
 void textEntryWidget::SetAutoDraw(bool b)
 {
     autoDraw = b;
-    if (b && !textBack && !saveBack)
+    if (autoDraw && !textBack && !saveBack)
         saveBack = new CTextEntrySave(textWidth, textHeight);
 }
