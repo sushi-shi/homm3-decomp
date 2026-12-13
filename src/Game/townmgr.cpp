@@ -8166,7 +8166,9 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // &Widgets in a frame slot: 97.61%; at 3401..3418, 98.15%. Evidence:
 // retail's inline decisions only; DC shows no statement at these points.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-06): the eleven
-// HOMM3_RELEASE_VERIFY checks in this function.
+// HOMM3_RELEASE_VERIFY checks in this function. /Od cannot show them; the
+// /Od body (0x6fe080) differs more widely (its layout tables are stack
+// locals stored at entry, frame 0x3d0 against 0x384), not tried here.
 // Residual (98.91%, before 2026-12-06): the last push_back's insert keeps one _Construct call
 // retail expands; the inline replay puts the root at cb 3324 against
 // retail's 3357..3444. Passing gText directly as DC 9387 does is flat.

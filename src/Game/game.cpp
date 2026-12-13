@@ -3149,7 +3149,9 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // the single unrecorded line 3636 before MapExtraSize (3637), and their
 // number comes from retail's window alone.
 // FLAGGED FOR CLEANUP (accepted for 100%): four HOMM3_RELEASE_VERIFY checks
-// (outfile, gpGame == this, MapExtraSize > 0, mapExtra).
+// (outfile, gpGame == this, MapExtraSize > 0, mapExtra). /Od cannot show
+// them; it tests heroAllocInfo's write without the count store (92.77%
+// here), so SoD's statements are ~40 tuples lighter than retail's window.
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
@@ -3321,9 +3323,11 @@ int game::Save(TAbstractFile* outfile)
     // not through this->worldMap, and the *2 is applied LAST - retail's
     // `lea edi,[eax+eax]` follows both imuls. The count is computed once
     // into one local because a virtual call sits between its two uses.
+    // Evidence: the SoD 3.1 /Od body (0x541900) multiplies height by width
+    // before calling GetNumMapLevels.
     HOMM3_RELEASE_VERIFY(gpGame == this);
     int MapExtraSize =
-        gpGame->GetNumMapLevels() * MAP_HEIGHT * MAP_WIDTH;
+        MAP_HEIGHT * MAP_WIDTH * gpGame->GetNumMapLevels();
     HOMM3_RELEASE_VERIFY(MapExtraSize > 0);
     HOMM3_RELEASE_VERIFY(mapExtra != NULL);
     count = outfile->write(mapExtra, MapExtraSize * sizeof(unsigned short));
@@ -5557,7 +5561,11 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // The body is the /Od SoD 3.1 one (0x548640): the record located after the
 // presence test, one index for both artifact loops, the artifacts assigned
 // from the TArtifact (an implicit conversion, so the temporary itself is
-// copied), char reads of the sex and unsigned ones of the primary skills.
+// copied), char reads of the sex and unsigned ones of the primary skills,
+// and readValue (not readLittleEndianValue) for the experience and the
+// artifact shorts: the /Od body calls separate reader bodies there
+// (od 0x4ede20, 0x4ec780) and readLittleEndianValue<int>
+// (0x4ef830) only for the skill count.
 // With readLengthPrefixedString charged at the biography (map_io.h) the
 // biography temporary's _Tidy expands only from root cost 621 (or with a
 // reader cost of 172 or less); the SoD statements give 615 with the shared
@@ -5566,6 +5574,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // compares explicitly (`== 0`, `!= 0`: 3 tuples each over the plain truth
 // test, /Od-identical), which gives 636, inside retail's 621..842; the
 // same spelling as ScenarioStruct::read's text tests (customcampaign.cpp).
+// With the /Od readers the plain tests still give 92.49%.
 VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset walk
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
@@ -5578,7 +5587,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 
         if (readValue<char>(mapFile) != 0) {
             heroRecord->m_customExperience = true;
-            heroRecord->Experience = readLittleEndianValue<int>(mapFile);
+            heroRecord->Experience = readValue<int>(mapFile);
         }
 
         if (readValue<char>(mapFile) != 0) {
@@ -5598,14 +5607,14 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             for (i = 0; i < kNumArtifactSlots + 1; ++i) {
                 // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
                 heroRecord->artifacts[i] =
-                    static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+                    static_cast<TArtifact>(readValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             }
 
-            heroRecord->numInBackpack = readLittleEndianValue<short>(mapFile);
+            heroRecord->numInBackpack = readValue<short>(mapFile);
             for (i = 0; i < heroRecord->numInBackpack; ++i) {
                 // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
                 heroRecord->backpack[i] =
-                    static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+                    static_cast<TArtifact>(readValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             }
 
             heroRecord->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
@@ -6441,6 +6450,8 @@ void game::applyMapHeaderAvailability()
 // (89.28%). The first thirteen are written as DC has them; the last six
 // tests stay fused until the rest of the root's cost is accounted for.
 // FLAGGED FOR CLEANUP (accepted for 100%): only the first thirteen of Dreamcast's nineteen `count = write(...)` stores are written, a count chosen for the inline budget.
+// The SoD 3.1 /Od body (0x54ad60) stores all nineteen as well, and walks the
+// setup records with a const_iterator read through `it->` per field.
 // DC game.cpp:6920 records construction of the local string from the saved
 // hero name; Mac 0xdb804+0x40c retains that constructor call.
 VA(0x004c4f10, 0x71D)

@@ -374,6 +374,7 @@ int heroWindow::SaveBackground()
 // equally explained by a console `#if` variant of the update arm (Dreamcast's
 // arm has constant extents), and the check repeats the entry guard.
 // FLAGGED FOR CLEANUP (accepted for 100%): release-evaluated check that raises the body above VC6's save limit.
+// The /Od SoD 3.1 body (0x7297e0) is identical with or without it.
 VA(0x005ff1c0, 0x7E)
 DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)

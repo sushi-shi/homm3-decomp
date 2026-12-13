@@ -787,20 +787,13 @@ add, the constructor measures 96.14%.
 
 ## Do-while loops kept for 100% (lane CL-DW2, issue #227, 2026-12-13)
 
-Three loops outside the archive code read as decompiler shapes, but their
-plain forms lose an exact function; each carries a `FLAGGED FOR CLEANUP`
-comment.
+One loop outside the archive code reads as a decompiler shape, but its
+plain form loses an exact function; it carries a `FLAGGED FOR CLEANUP`
+comment. Two more were first flagged here and then settled by the /Od
+SoD 3.1 build (see the recheck below): `advManager::DrawShroud`'s
+`do { } while (0)` is gone (the SoD body, /Od-exact and retail 100%), and
+`Process1WindowsMessage`'s if-plus-do-while is SoD's own code.
 
-- `advManager::DrawShroud`: the cloud tile is drawn inside `do { ... }
-  while (0)`, whose two `break`s fall through to the star tile. Nested
-  `if (!gbAllBlack) { ... if (iCloudType) { ...; return; } }` measured
-  47.72%: VC6 then places the cloud arm after the test, while the game
-  falls into the star tile and jumps to the cloud arm.
-- `Process1WindowsMessage`: the iconic wait is an `if` and a do-while
-  repeating the same test. A top-tested while, alone after a `break` or
-  nested in the `if`, measured 78.69% and drops `GameTime::Delay` and
-  `DelayTil` (which inline the pump) to 86.05/82.25%. The game tests
-  `IsIconic` once before the loop and again only at its bottom.
 - `type_AI_creature_swapper::do_swap`: an empty `do { } while
   (do_best_swap(...) > 0)`. `while (...) ;` measured 89.66%; naming the
   result as `do_purchase` does keeps `do_swap` exact but takes its inlining
@@ -817,3 +810,69 @@ them in that order changes VC6's inline decision for `Destroy` in
 measures 84.48% and also dips the `CDPlayPlayer` destructor pair to
 99.94/99.95%. The chain stays until the inliner state Complete reached
 with the two statements is found.
+
+## Frame-slot recheck against the /Od SoD 3.1 game and Loki (lane OD-LEVERS, 2026-12-13)
+
+Every flagged lever was compiled at `/Od /ZI` in both its flagged and its
+natural form where it has an /Od pair, reading the frame-slot map and the
+declaration order as well as the instructions; editor levers were read
+against Loki's `h3maped` where it exports the body.
+
+- **Third shapes adopted, levers kept**:
+  - `MainMenuHandler`: the /Od body stores `dialogReturn` before `done` in
+    both arms (adopted, 100%); its frame has no `hoverRef` (4 bytes smaller,
+    `hoverID` compared directly), so the reference stays contradicted.
+  - `advManager::GiveBlackBoxReward`: `i` declared first, the bonus
+    converted before `GetExperienceBonusFactor`, `if (skillGiven) { ... }`
+    and the creature quantity in its own local (adopted, 100%). The /Od
+    mana arm (ManaBonus re-read in each test, amount assigned per arm)
+    makes the body /Od-exact but puts the root at cb 2336 (2338 with
+    Dreamcast's braced join dialog) against retail's 2327..2330 (99.52%):
+    retail is 8..11 tuples lighter than SoD's statements.
+  - `game::Save`: `MAP_HEIGHT * MAP_WIDTH * GetNumMapLevels()` (adopted).
+    SoD tests heroAllocInfo's write directly, without `count` (92.77%), so
+    SoD's statements are about 40 tuples under retail's window; the four
+    checks stay.
+  - `game::readMapHeroSetups`: `readValue` for the experience and the
+    artifact shorts, `readLittleEndianValue<int>` only for the skill count
+    (separate /Od reader bodies; adopted, /Od-exact). The plain flag tests
+    still give 92.49%.
+- **Invisible at /Od** (both spellings give the same /Od bytes):
+  `heroWindow::RestoreBackground`'s check, `ScenarioStruct::read`'s
+  `== 0`, `findLatestCrossoverScenario`'s `long`, `AI_value_of_event`'s
+  `int`, `DoSkeletonTransformer`'s and `decorateMapCell`'s braces,
+  `overWin`'s linkage, and (coord branch) `CAutoArray::Destroy`'s chained
+  reset: `size = allocSize = 0` and Dreamcast's two statements both store
+  allocSize, then size.
+- **Contradicted by /Od, kept for 100%**: `TRmgMapItem::isObjectEntrance`
+  and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
+  (SoD stores all nineteen counts and walks the setup records through a
+  const_iterator), `SetupDynamicStuff`'s `row = 0` and shared lookup,
+  `TCampaignBrief::AddBonusIcons` (SoD's unused locals and `help`
+  reference, 97.04%), and (coord branch) `type_AI_creature_swapper::
+  do_swap`: the /Od body stores each `do_best_swap` result in a local and
+  tests it (`do { value = ...; } while (value > 0)`, as get_swap_value);
+  with it, long or int, do_swap stays exact but buy_creatures, which
+  expands it, is 99.59% with every inline decision already retail's.
+- **Proven original by /Od** (coord branch, for the coordinator):
+  - `advManager::DrawShroud`: the SoD body (0x434e60) has no `do { }
+    while (0)`. It declares `baseX`, `baseY`, `cell = GetCell(...)`,
+    `iCloudType = 0`, `bDraw`, `bCloudFlip`, tests
+    `gbAllBlack || !(GetMapExtra(...) & giCurWatchPlayerBit)`, draws the
+    stars and returns for a zero cloud type, and draws the cloud under
+    `if (bDraw)`. Written so, the body is /Od-exact and retail advmgr stays
+    127/127 at 100%.
+  - `Process1WindowsMessage`: the do-while inside `if (IsIconic(...) &&
+    !gbRemoteOn)` is SoD's own (0x59a590), so it is source, not a lever;
+    the outer loop is `for (;;)` (no constant test at /Od), also 100%.
+- **Complete-only**: `army::animate_missile`'s `scrolled` (SoD calls
+  UpdateScreen there).
+- **Not decided**: `SetupThievesGuild`'s eleven checks (the /Od body's
+  layout tables are stack locals stored at entry; that rework was not
+  tried), `GiveBlackBoxReward`'s unbraced join dialog. Editors:
+  `TGameMap::_TImpl::save` (Loki's older save fills a named `signed
+  char[31]` with fill_n in place), `initializeTraitsTable` (Loki's assert,
+  already restored); Loki exports no body for `_generateRandomMap`,
+  `TTownDistanceLess` or the gender-check string. The campaign editor's
+  ten levers have no unoptimized, symbol-bearing or Loki build (the SoD
+  3.1 `h3ccmped` is an optimized RTM build).

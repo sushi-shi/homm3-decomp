@@ -706,7 +706,15 @@ static void add_reward(std::string& text, const std::string& alternate,
 // amount, operator[] or GetText at every text, DC's mana reload and per-arm
 // amount, bool skillGiven, DC's if (skillGiven) block, true literals; a
 // cached skill level gives 95.22%, !rewards.empty() 97.09%.
-// FLAGGED FOR CLEANUP (accepted for 100%): the join dialog's arm is unbraced against Dreamcast's scope depth at line 1098, for the inline budget.
+// The SoD 3.1 /Od body (0x517f30) declares i first, converts the bonus
+// before calling GetExperienceBonusFactor, guards the skill reward with
+// `if (skillGiven)` and keeps the creature quantity in its own local; all
+// four are cost-neutral here. Its mana arm re-reads ManaBonus in each test
+// and assigns amount per arm: that body is /Od-exact but its root cost is
+// 2336 unbraced (2338 braced) against retail's 2327..2330 (99.52%).
+// FLAGGED FOR CLEANUP (accepted for 100%): the join dialog's arm is unbraced against Dreamcast's scope depth at line 1098, for the inline budget;
+// with it braced 99.52%. The /Od mana arm is 99.52% too; Complete's body is
+// lighter than SoD's statements by 8..11 tuples somewhere.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
@@ -715,18 +723,18 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
     NewmapCell* cell, type_point point, bool human_player,
     BlackBoxData* BlackBox)
 {
+    int i;
     long experience_gained = 0;
     bool reward_given = false;
     std::string msg(text);
     std::string alternate;
     std::vector<type_dialog_resource> rewards;
-    int i;
     alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_REWARD_FORMAT],
                               current_hero->name);
 
     if (BlackBox->ExperienceBonus > 0) {
-        experience_gained = current_hero->GetExperienceBonusFactor()
-              * static_cast<float>(BlackBox->ExperienceBonus);
+        experience_gained = BlackBox->ExperienceBonus
+              * current_hero->GetExperienceBonusFactor();
         if (human_player)
             add_reward(msg, alternate, rewards, RES_EXPERIENCE, experience_gained);
         reward_given = true;
@@ -758,12 +766,12 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                 level - current_hero->SSLevel[skill]);
             skillGiven = true;
         }
-        if (!skillGiven)
-            continue;
-        if (human_player)
-            add_reward(msg, alternate, rewards, RES_SECONDARY_SKILL,
-                       skill * 3 + level + 2);
-        reward_given = true;
+        if (skillGiven) {
+            if (human_player)
+                add_reward(msg, alternate, rewards, RES_SECONDARY_SKILL,
+                           skill * 3 + level + 2);
+            reward_given = true;
+        }
     }
 
     long amount = BlackBox->ManaBonus;
@@ -889,18 +897,17 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
     armyGroup new_creatures = BlackBox->Creatures;
     // The retail loop-back uses signed jl; an unsigned index emits jb.
     // DC events.cpp:1062 (0x91a02..0x91a08) stores the creature quantity
-    // into the same procedure-local long amount at sp+0x24 used for mana;
-    // 1069/1078/1081/1086 read that carrier. Reusing it here preserves the
-    // native model and improves the full Windows caller 95.28% -> 95.62%.
+    // into the procedure-local long amount used for mana; the SoD 3.1 /Od
+    // body (0x517f30) gives it its own slot after type, as here.
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         // Read the native creature enum view and pass it directly to the
         // typed AI boundary; legacy Add/GetArmyName accept its int value.
         TCreatureType type = new_creatures.armies[i];
-        amount = new_creatures.numTroops[i];
+        long quantity = new_creatures.numTroops[i];
         if (type == eCreatureNone)
             continue;
         if (human_player) {
-            if (amount == 1)
+            if (quantity == 1)
                 alternate = format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURE_JOINS_FORMAT],
                     GetArmyName(type, 1), current_hero->name);
@@ -909,14 +916,14 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT],
                     GetArmyName(type, 2), current_hero->name);
             add_reward(msg, alternate, rewards, RES_MONSTER,
-                       MAKELONG(type, amount));
+                       MAKELONG(type, quantity));
         }
-        if (current_hero->heroArmy.Add(type, amount, -1)) {
+        if (current_hero->heroArmy.Add(type, quantity, -1)) {
             new_creatures.Dismiss(i);
         } else if (human_player) {
             join_dialog_needed = true;
         } else {
-            AI_join_decision(current_hero, type, amount);
+            AI_join_decision(current_hero, type, quantity);
         }
         reward_given = true;
     }
