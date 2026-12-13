@@ -341,8 +341,9 @@ MAC_ADDRESS(0x092034, 0x40)
 void t_start_spell_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL)
-        target->AddSpell(m_spell);
+    if (target == NULL)
+        return;
+    target->AddSpell(m_spell);
 }
 
 // The two spell rows share the general-text pair 708/709: the campaign
@@ -369,11 +370,11 @@ MAC_ADDRESS(0x092154, 0x58)
 void t_start_spell_scroll_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL) {
-        // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
-        type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->GiveArtifact(scroll, 0, false);
-    }
+    if (target == NULL)
+        return;
+    // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
+    type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+    target->GiveArtifact(scroll, 0, false);
 }
 
 // SCampaign::isCurrentScenario for the two campaign tests measures 85.88
@@ -384,16 +385,18 @@ MAC_ADDRESS(0x0921ac, 0x218)
 void t_start_creature_bonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
-    if ((gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GOOD2 &&
-         gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_0) ||
-        (gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GOOD3 &&
-         gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_1)) {
-        int creature = m_creature;
-        int faction = gpGame->getAlignment(creature);
-        for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* garrison = gpGame->GetTown(player->towns[townIndex]);
+    int i;
+    SCampaign* campaign = &gpGame->sCampaign;
+    town* garrison;
+    if ((campaign->getCurrentCampaign() == CAMPAIGN_GOOD2 &&
+         campaign->getCurrentMap() == GAME_SCENARIO_0) ||
+        (campaign->getCurrentCampaign() == CAMPAIGN_GOOD3 &&
+         campaign->getCurrentMap() == GAME_SCENARIO_1)) {
+        int faction = gpGame->getAlignment(m_creature);
+        for (i = 0; i < player->numTowns; ++i) {
+            garrison = gpGame->GetTown(player->towns[i]);
             if (garrison->townType == faction) {
-                garrison->get_army().Add(creature, m_count, -1);
+                garrison->get_army().Add(m_creature, m_count, -1);
                 return;
             }
         }
@@ -403,14 +406,13 @@ void t_start_creature_bonus::apply(int whichPlayer) const
         return;
     if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
         return;
-    int i;
     for (i = 0; i < player->numHeroes; ++i) {
-        hero* other = gpGame->GetHero(player->heroes[i]);
-        if (other->heroArmy.Add(m_creature, m_count, -1) != 0)
+        target = gpGame->GetHero(player->heroes[i]);
+        if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
             return;
     }
     for (i = 0; i < player->numTowns; ++i) {
-        town* garrison = gpGame->GetTown(player->towns[i]);
+        garrison = gpGame->GetTown(player->towns[i]);
         if (garrison->get_army().Add(m_creature, m_count, -1) != 0)
             return;
     }
@@ -453,14 +455,8 @@ VA(0x00484570, 0x7A)
 MAC_ADDRESS(0x092498, 0xac)
 std::string t_start_creature_bonus::getText() const
 {
-    const char* name;
-    if (m_creature < 0 || m_creature > g_creatureTypeLast)
-        name = "";
-    else if (m_count == 1)
-        name = akCreatureTypeTraits[m_creature].m_name;
-    else
-        name = akCreatureTypeTraits[m_creature].m_plural_name;
-    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_count, name);
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_count,
+                         GetArmyName(m_creature, m_count));
 }
 
 VA(0x004845f0, 0x24)
@@ -490,21 +486,22 @@ VA(0x00484650, 0x146)
 MAC_ADDRESS(0x0925b8, 0x1d0)
 void t_start_building_bonus::apply(int whichPlayer) const
 {
+    town* target = NULL;
     playerData* player = &gpGame->player[whichPlayer];
+    SCampaign* campaign = &gpGame->sCampaign;
     CMapHeaderData::TPlayerSlotAttributes* slot =
         &gpGame->sMapHeader.PlayerSlotAttributes[whichPlayer];
     if (player->numTowns == 0)
         return;
-    if (gpGame->sCampaign.isCurrentScenario(CAMPAIGN_GOOD2,
-                                             GAME_SCENARIO_3)
+    if (campaign->getCurrentCampaign() == CAMPAIGN_GOOD2
+        && campaign->getCurrentMap() == GAME_SCENARIO_3
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* each = gpGame->GetTown(player->towns[townIndex]);
-            each->BuildBuilding(m_building, false, false);
+            target = gpGame->GetTown(player->towns[townIndex]);
+            target->BuildBuilding(m_building, false, false);
         }
         return;
     }
-    town* target = NULL;
     if (slot->m_hasMainTown) {
         int townId = gpGame->GetTownId(slot->CastleLoc.x, slot->CastleLoc.y,
                                        slot->CastleLoc.z);
@@ -532,8 +529,8 @@ VA(0x004847a0, 0x3C)
 MAC_ADDRESS(0x092790, 0x70)
 std::string t_start_building_bonus::getText() const
 {
-    const char* format = (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT];
-    return format_string(format, GetBuildingName(m_town, m_building));
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
+                         GetBuildingName(m_town, m_building));
 }
 
 VA(0x004847e0, 0x22)
@@ -578,11 +575,12 @@ MAC_ADDRESS(0x0928ac, 0x58)
 void t_start_artifact_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL) {
-        // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
-        type_artifact granted(static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->GiveArtifact(granted, 0, false);
-    }
+    if (target == NULL)
+        return;
+    // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
+    TArtifact id = static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    type_artifact granted(id);
+    target->GiveArtifact(granted, 0, false);
 }
 
 VA(0x004848a0, 0x38)
@@ -663,12 +661,10 @@ MAC_ADDRESS(0x092ba8, 0xf0)  // anchor-vtable (0x63da00+0x14), retail-only
 void t_start_primary_skill_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL) {
-        for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
-            int current = target->GetPrimarySkill(stat);
-            target->SetPrimarySkill(stat, current + m_skills[stat]);
-        }
-    }
+    if (target == NULL)
+        return;
+    for (int stat = 0; stat < kNumPrimarySkills; ++stat)
+        target->SetPrimarySkill(stat, target->GetPrimarySkill(stat) + m_skills[stat]);
 }
 
 VA(0x00484bf0, 0x31)
@@ -719,13 +715,14 @@ MAC_ADDRESS(0x092dbc, 0x6c)
 void t_start_secondary_skill_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL
-        && target->get_secondary_skill(TSecondarySkill(m_skill)) <= m_level) {
-        if (target->get_secondary_skill(TSecondarySkill(m_skill)) == eMasteryNone)
-            target->GiveSS(m_skill, m_level);
-        else
-            target->SSLevel[m_skill] = m_level;
-    }
+    if (target == NULL)
+        return;
+    if (target->SSLevel[m_skill] > m_level)
+        return;
+    if (target->SSLevel[m_skill] == eMasteryNone)
+        target->GiveSS(m_skill, m_level);
+    else
+        target->SSLevel[m_skill] = m_level;
 }
 
 VA(0x00484cf0, 0x56)
@@ -756,9 +753,11 @@ VA(0x00484d70, 0x15)
 MAC_ADDRESS(0x092ee0, 0x24)
 int t_start_resource_bonus::getIconIndex() const
 {
-    if (m_resource < 0)
-        return (m_resource != kWoodAndOre) + 7;
-    return m_resource;
+    if (m_resource >= 0)
+        return m_resource;
+    if (m_resource == kWoodAndOre)
+        return 7;
+    return 8;
 }
 
 // The mixed rows take their own general-text lines; the seven plain ones
@@ -989,10 +988,9 @@ VA(0x00485380, 0x32)
 MAC_ADDRESS(0x0936a8, 0x58)
 void t_bonus_options::apply(void* scenario)
 {
-    std::vector<t_start_bonus*>& bonuses = m_bonuses;
-    unsigned int chosen = gpGame->sCampaign.briefing_choice;
-    if (chosen < bonuses.size())
-        bonuses[chosen]->apply(m_player);
+    SCampaign* campaign = &gpGame->sCampaign;
+    if (campaign->getBriefingChoice() < m_bonuses.size())
+        m_bonuses[campaign->getBriefingChoice()]->apply(m_player);
 }
 
 // The town every building bonus is bound to is the map header's own main
@@ -1257,7 +1255,8 @@ MAC_ADDRESS(0x093cac, 0x3c)
 const char* t_start_hero_options::getIconResourceName(void* activeCampaign,
                                                      int which) const
 {
-    if (m_choices[which].m_hero == -1)
+    int heroId = m_choices[which].m_hero;
+    if (heroId == -1)
         return "CBONN1A3.pcx";
     return akHeroTraits[m_choices[which].m_hero].m_large_portrait_name;
 }
@@ -1272,10 +1271,11 @@ VA(0x00485a90, 0xBA)
 MAC_ADDRESS(0x093cf0, 0xa4)
 std::string t_start_hero_options::getText(void* campaignHeader, int which) const
 {
-    if (m_choices[which].m_hero == -1)
+    int heroId = m_choices[which].m_hero;
+    if (heroId == -1)
         return (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO];
     return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
-                         akHeroTraits[m_choices[which].m_hero].m_name);
+                         akHeroTraits[heroId].m_name);
 }
 
 VA(0x00485b50, 0x10)
