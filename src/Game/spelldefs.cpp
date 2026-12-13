@@ -232,25 +232,26 @@ bool InitializeSpellTraitsTable()
         return false;
     }
 
+    int i;
+    int row = 0;
     int spell = 0;
-    int row = 5;
-    for (; spell < 10; ++spell, ++row)
+    row += 5;
+    for (i = 0; i < 10; i++) {
         InitializeSpellTraits(spell, resource->GetRow(row));
-
-    row += 3;
-    int count = 60;
-    while (count--) {
-        InitializeSpellTraits(spell, resource->GetRow(row));
-        ++spell;
-        ++row;
+        spell++;
+        row++;
     }
-
     row += 3;
-    count = 11;
-    while (count--) {
+    for (i = 0; i < 60; i++) {
         InitializeSpellTraits(spell, resource->GetRow(row));
-        ++spell;
-        ++row;
+        spell++;
+        row++;
+    }
+    row += 3;
+    for (i = 0; i < 11; i++) {
+        InitializeSpellTraits(spell, resource->GetRow(row));
+        spell++;
+        row++;
     }
 
     ResourceManager::Dispose(resource);
@@ -324,9 +325,9 @@ static void InitializeSpellTraits(
     if (resource[6][0] && resource[6][0] != ' ')
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolAir);
 
-    int column = 7;
     int i;
-    for (i = 0; i < 4; ++i) {
+    int column = 7;
+    for (i = 0; i <= 3; ++i) {
         traits.m_manaCost[i] = atoi(resource[column]);
         ++column;
     }
@@ -335,7 +336,7 @@ static void InitializeSpellTraits(
     traits.m_power_factor = atoi(resource[column++]);
 
     assert(column == SPELL_TRAITS_COLUMN_MASTERY_BONUS);
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i <= 3; ++i) {
         traits.m_mastery_bonus[i] = atoi(resource[column]);
         ++column;
     }
@@ -347,7 +348,7 @@ static void InitializeSpellTraits(
     }
 
     assert(column == SPELL_TRAITS_COLUMN_AI_VALUE);
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i <= 3; ++i) {
         traits.m_AI_value[i] = atoi(resource[column]);
         ++column;
     }
@@ -355,7 +356,7 @@ static void InitializeSpellTraits(
     DATA(0x006a3798)
     static TAutoStrPtr aDescAutoStrs[kNumSpellsAndCreatureEffects][4];
     assert(column == SPELL_TRAITS_COLUMN_DESCRIPTION);
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i <= 3; ++i) {
         aDescAutoStrs[id][i].set(
             new char[strlen(resource[column]) + 1]);
         strcpy(aDescAutoStrs[id][i].get(), resource[column]);

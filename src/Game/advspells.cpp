@@ -45,34 +45,37 @@ void advManager::CheckCastSpell()
         spell_book_window.DoModal(false);
     }
 
-    if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
-        return;
-
-    TAdventureObjectType objectType = currentHero->getSpecialTerrainObjectType();
-    if (objectType == CURSED_GROUND) {
-        if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
+        TAdventureObjectType objectType = currentHero->getSpecialTerrainObjectType();
+        if (objectType == CURSED_GROUND) {
+            if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
+                NormalDialog(
+                    (*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            } else {
+                CastSpell(SpellID(gpWindowManager->dialogReturn));
+            }
+        } else if (objectType == GARRISON) {
+            NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             CastSpell(SpellID(gpWindowManager->dialogReturn));
         }
-    } else if (objectType == GARRISON) {
-        NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    } else {
-        CastSpell(SpellID(gpWindowManager->dialogReturn));
-    }
 
-    UpdBottomView(true, true, true);
+        UpdBottomView(true, true, true);
+    }
 }
 
 // The dispatcher, and the ONE place every adventure spell is charged from.
 // Ten ascending cases; four of the arms are Dreamcast handlers inlined here
 // because each has exactly this one call site. Each arm re-derives its own
 // `who` because each inlined handler opens with its own
-// game::GetCurrHero, and the two ViewWorld arms hand their own case value
-// to both ViewWorld and GetManaCost.
+// game::GetCurrHero. The mastery is looked up with the hero's terrain read
+// into a local first, and the two ViewWorld arms pass the spell parameter.
+//
+// Evidence: SoD 0x445290 calls get_special_terrain (0x4452b3) and the
+// two-argument get_spell_level, with level at [ebp-0xc] ahead of the
+// terrain at [ebp-0x10]; both ViewWorld arms push [ebp+8].
 VA(0x0041c490, 0x404)
 DC_ADDRESS(0x021a2c, 0x158)
 MAC_ADDRESS(0x01d1a8, 0x1bc)  // linkorder + anchor-callee hero::Fly / get_spell_level
@@ -83,7 +86,9 @@ void advManager::CastSpell(SpellID whichSpell)
     if (who == NULL)
         return;
 
-    TSkillMastery level = who->get_spell_level(whichSpell);
+    TSkillMastery level;
+    int terrain = who->get_special_terrain();
+    level = who->get_spell_level(whichSpell, terrain);
 
     switch (whichSpell) {
     case eSpellSummonBoat:
@@ -99,8 +104,8 @@ void advManager::CastSpell(SpellID whichSpell)
         launch_sample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
                                    "view.wav"),
                       -1, 3);
-        ViewWorld(eSpellViewEarth, level);
-        who->UseSpell(who->GetManaCost(eSpellViewEarth));
+        ViewWorld(whichSpell, level);
+        who->UseSpell(who->GetManaCost(whichSpell));
         break;
     case eSpellDisguise:
         Disguise(level);
@@ -109,8 +114,8 @@ void advManager::CastSpell(SpellID whichSpell)
         launch_sample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
                                    "view.wav"),
                       -1, 3);
-        ViewWorld(eSpellViewAir, level);
-        who->UseSpell(who->GetManaCost(eSpellViewAir));
+        ViewWorld(whichSpell, level);
+        who->UseSpell(who->GetManaCost(whichSpell));
         break;
     case eSpellFly:
         Flight(level);
@@ -153,7 +158,7 @@ void advManager::SummonBoat(TSkillMastery level)
     if (who == NULL)
         return;
 
-    type_point point = who->get_location();
+    type_point point(who->mapX, who->mapY, who->mapZ);
     if (GetCell(point)->GroundSet == eTerrainWater) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
@@ -165,16 +170,16 @@ void advManager::SummonBoat(TSkillMastery level)
         return;
     }
 
+    bool foundWater = false;
+    NewmapCell* cell;
     int x;
     int y;
-    int direction;
-    bool foundWater = false;
-    for (direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
+    for (int direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
         x = who->mapX + normalDirTable[direction].m_x;
         y = who->mapY + normalDirTable[direction].m_y;
         if (x >= 0 && x < MAP_WIDTH && y >= 0
             && y < MAP_HEIGHT) {
-            NewmapCell* cell = GetCell(type_point(x, y, who->mapZ));
+            cell = GetCell(type_point(x, y, who->mapZ));
             if (cell->type == NOTHING && cell->GroundSet == eTerrainWater) {
                 foundWater = true;
                 break;
@@ -201,8 +206,11 @@ void advManager::SummonBoat(TSkillMastery level)
                 && theBoat->mapX < map_origin.x + 19
                 && theBoat->mapY >= map_origin.y
                 && theBoat->mapY < map_origin.y + 17) {
-                SLimitData boat_limits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
-                                      32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
+                SLimitData boat_limits(
+                    32 * (theBoat->mapX - map_origin.x) - 32,
+                    32 * (theBoat->mapY - map_origin.y) - 32,
+                    32 * (theBoat->mapX - map_origin.x) + 96,
+                    32 * (theBoat->mapY - map_origin.y) + 64);
                 boat_limits.Clip(mapLimits);
                 gpWindowManager->SaveFizzleSourceX(boat_limits);
                 CompleteDraw(false);
@@ -225,8 +233,9 @@ void advManager::SummonBoat(TSkillMastery level)
             }
         }
 
-        SLimitData boat_limits(((x - map_origin.x) - 1) * 32, ((y - map_origin.y) - 1) * 32,
-                              ((x - map_origin.x) + 3) * 32, ((y - map_origin.y) + 2) * 32);
+        SLimitData boat_limits(
+            32 * (x - map_origin.x) - 32, 32 * (y - map_origin.y) - 32,
+            32 * (x - map_origin.x) + 96, 32 * (y - map_origin.y) + 64);
         boat_limits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
@@ -273,9 +282,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
         <= akSpellTraits[eSpellScuttleBoat].m_mastery_bonus[level]) {
         // The CONST get_map_center overload
         // (?get_map_center@advManager@@QBE...).
-        boat& theBoat = *gpGame->GetBoat(
-            GetCell(get_mouse_map_point())
-                ->extraInfo);
+        NewmapCell* cell = GetCell(get_mouse_map_point());
+        boat& theBoat = gpGame->boatPool[cell->extraInfo];
         theBoat.restore_cell();
 
         // The fizzle covers the boat's sprite footprint: one cell of slack
@@ -284,8 +292,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
         SLimitData boat_limits(
             32 * (theBoat.mapX - map_origin.x) - 32,
             32 * (theBoat.mapY - map_origin.y) - 32,
-            32 * (theBoat.mapX - map_origin.x + 3),
-            32 * (theBoat.mapY - map_origin.y + 2));
+            32 * (theBoat.mapX - map_origin.x) + 96,
+            32 * (theBoat.mapY - map_origin.y) + 64);
         boat_limits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
@@ -312,7 +320,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
 // Dreamcast's own advspells.cpp line order. The four small DC handlers
 // between TownGate and TeleportTo (Identify, WaterWalk, Disguise, Flight)
 // are inlined into CastSpell; hero::Fly is Flight's own body.
-// DC398 names GetCurrHero, DC414 the one-argument get_spell_level,
+// DC398 names GetCurrHero, DC414 the one-argument get_spell_level (SoD
+// 0x446204 calls it inside the limit test, with no local),
 // DC425..427 the scoped doorWin, and DC462 one-argument GetManaCost.
 // The traits reference and mastery parameter retain their recorded types.
 VA(0x0041d090, 0x2C6)
@@ -332,8 +341,8 @@ void advManager::DimensionDoor(TSkillMastery level)
         return;
     }
 
-    TSkillMastery mastery = who->get_spell_level(eSpellDimensionDoor);
-    if (who->dWalkSpellsCast >= traits.m_mastery_bonus[mastery]) {
+    if (who->dWalkSpellsCast
+        >= traits.m_mastery_bonus[who->get_spell_level(eSpellDimensionDoor)]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
@@ -410,9 +419,9 @@ void advManager::TownGate(TSkillMastery level)
     const TSpellTraits& traits = akSpellTraits[eSpellTownPortal];
     const int movement_cost[4] = {300, 300, 300, 200};
     hero* who = gpGame->GetCurrHero();
+    int selectedTown = -1;
 
-    int cost = movement_cost[level];
-    if (who->currMobility < cost) {
+    if (who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
@@ -444,13 +453,13 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    int selectedTown;
     if (level >= eMasteryAdvanced) {
         TTownGateWindow TGWindow(true);
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                if (gpGame->GetTown(i)->occupyingHero == -1) {
-                    TGWindow.AddTown(i);
+                int townId = i;
+                if (gpGame->GetTown(townId)->occupyingHero == -1) {
+                    TGWindow.AddTown(townId);
                 }
             }
         }
@@ -462,12 +471,13 @@ void advManager::TownGate(TSkillMastery level)
         type_point hero_loc = who->get_location();
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                type_point town_loc = gpGame->GetTown(i)->get_location();
+                int townId = i;
+                type_point town_loc = gpGame->GetTown(townId)->get_location();
                 if (hero_loc.DistanceSquared(town_loc)
                     < closest_distance_2) {
                     closest_distance_2
                         = hero_loc.DistanceSquared(town_loc);
-                    closest_town = i;
+                    closest_town = townId;
                 }
             }
         }
@@ -489,7 +499,7 @@ void advManager::TownGate(TSkillMastery level)
 
     TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
     destination->GiveSpells(NULL);
-    who->currMobility -= cost;
+    who->currMobility -= movement_cost[level];
     who->currMobility = ::max(who->currMobility, 0);
     who->UseSpell(who->GetManaCost(eSpellTownPortal));
     advWindow->UpdateHeroLocator(-1, true, true);
@@ -506,9 +516,10 @@ MAC_ADDRESS(0x01e798, 0x138)
 DC_LOC(605, 16)
 void advManager::Identify(TSkillMastery level)
 {
+    const TSpellTraits* traits = &akSpellTraits[eSpellVisions];
     hero* who = gpGame->GetCurrHero();
-    SAMPLE2 sample = LoadPlaySample(akSpellTraits[eSpellVisions].m_sample);
-    who->identifyLevel = level;
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
+    who->set_identify_level(level);
     if (gpGame->IsLocalHuman(who->playerOwner)) {
         NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -543,8 +554,9 @@ MAC_ADDRESS(0x01e9f8, 0xc8)
 DC_LOC(654, 12)
 void advManager::Disguise(TSkillMastery level)
 {
+    const TSpellTraits* traits = &akSpellTraits[eSpellDisguise];
     hero* who = gpGame->GetCurrHero();
-    SAMPLE2 sample = LoadPlaySample(akSpellTraits[eSpellDisguise].m_sample);
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->disguiseLevel = level;
     who->UseSpell(who->GetManaCost(eSpellDisguise));
     WaitEndSample(sample, -1);
@@ -597,13 +609,13 @@ void advManager::TeleportTo(hero* who, type_point destination,
         bShowIt = 0;
 
     if (!bIsRemoteMove && !is_replay) {
-        CMCTeleportHero mapChange(who->id, destination);
-        SendMapChange(&mapChange);
+        SendMapChange(&CMCTeleportHero(who->id, destination));
         gpGame->record_teleport(who, destination);
     }
 
     NewmapCell* newCell = GetCell(destination);
-    GetCell(who->get_location());
+    NewmapCell* oldCell =
+        GetCell(type_point(who->mapX, who->mapY, who->mapZ));
 
     bool was_mobilized = bCurHeroMobile;
     SetHeroContext(who->id, 0, false, draw_changes);
@@ -638,9 +650,9 @@ void advManager::TeleportTo(hero* who, type_point destination,
             map_origin.z = destination.z;
             advWindow->SetElevationToggleImage(map_origin.z);
         }
-    } else {
-        who->restore_cell();
     }
+    if (bIsRemoteMove)
+        who->restore_cell();
 
     who->mapX = destination.x;
     who->mapY = destination.y;
@@ -652,9 +664,13 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            gpWindowManager->SaveFizzleSourceX(8, 8, 0x250, 0x220);
+            int fizzleWidth = 0x250;
+            int fizzleHeight = 0x220;
+            gpWindowManager->SaveFizzleSourceX(8, 8, fizzleWidth,
+                                               fizzleHeight);
             gpAdvManager->RedrawAdvScreen(false, false);
-            gpWindowManager->FizzleForwardX(8, 8, 0x250, 0x220, -1);
+            gpWindowManager->FizzleForwardX(8, 8, fizzleWidth, fizzleHeight,
+                                            -1);
             if (teleport_sample.playSample != NULL)
                 WaitEndSample(teleport_sample, -1);
         }

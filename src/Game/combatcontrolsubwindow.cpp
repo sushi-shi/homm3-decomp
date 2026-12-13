@@ -49,9 +49,9 @@ type_combat_sub_window::type_combat_sub_window(
 
     bitmapBorder* background = new bitmapBorder(0, 0, 800, 44, 0x7d0,
         background_sprite_name, 0x800);
-    int gamePos = gpCombatManager->iPlayer[gpCombatManager->currControl];
-    if (gamePos >= 0)
-        background->SetPlayerPaletteColors(gamePos);
+    if (gpCombatManager->iPlayer[gpCombatManager->currControl] >= 0)
+        background->SetPlayerPaletteColors(
+            gpCombatManager->iPlayer[gpCombatManager->currControl]);
     else
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
@@ -450,8 +450,9 @@ TCombatHeroSubWindow::~TCombatHeroSubWindow()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        widget* w = *it;
+        if (w)
+            delete w;
     }
 }
 
@@ -463,7 +464,6 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
                                   bool on_cursed_ground)
 {
     char buffer[64];
-    hero& mutableInfo = const_cast<hero&>(info);
 
     m_backgroundWidget->SetPlayerPaletteColors(info.playerOwner);
     m_portrait->SetImage(akHeroTraits[info.portrait].m_large_portrait_name);
@@ -478,12 +478,12 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     m_knowledgeText->SetText(buffer);
 
     m_moraleIcon->SetIconFrame(
-        mutableInfo.GetMorale(otherHero, on_cursed_ground, true) + 3);
+        info.GetMorale(otherHero, on_cursed_ground, true) + 3);
     m_luckIcon->SetIconFrame(
-        mutableInfo.GetLuck(otherHero, on_cursed_ground, true) + 3);
+        info.GetLuck(otherHero, on_cursed_ground, true) + 3);
 
     sprintf(buffer, "%s\n%d/%d", (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
-            mutableInfo.GetMaxMana());
+            info.GetMaxMana());
     m_manaText->SetText(buffer);
 }
 
@@ -493,21 +493,21 @@ MAC_ADDRESS(0x0799dc, 0xd0)
 DC_LOC(472, 39)
 void TCombatHeroSubWindow::Show()
 {
-    if (!m_shown) {
-        SaveBackground();
-        for (std::vector<widget*>::iterator current = Widgets.begin();
-             current != Widgets.end(); ++current) {
-            if (*current)
-                (*current)->status |= widget::WIDGET_ACTIVE |
-                                      widget::WIDGET_DRAWN;
-        }
-        Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        // DC refreshes the whole combat area; Complete posts this
-        // subwindow rectangle with width + 1.
-        gpWindowManager->UpdateScreen(
-            X + ParentWindow->x, Y + ParentWindow->y, Width + 1, Height);
-        m_shown = true;
+    if (m_shown)
+        return;
+    SaveBackground();
+    for (std::vector<widget*>::iterator current = Widgets.begin();
+         current != Widgets.end(); ++current) {
+        widget* w = *current;
+        if (w)
+            w->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     }
+    Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    // DC refreshes the whole combat area; Complete posts this
+    // subwindow rectangle with width + 1.
+    gpWindowManager->UpdateScreen(
+        X + ParentWindow->x, Y + ParentWindow->y, Width + 1, Height);
+    m_shown = true;
 }
 
 VA(0x0046ce70, 0x3A)
@@ -516,16 +516,16 @@ MAC_ADDRESS(0x079aac, 0x80)
 DC_LOC(523, 25)
 void TCombatHeroSubWindow::UnShow()
 {
-    if (m_shown) {
-        for (std::vector<widget*>::iterator current = Widgets.begin();
-             current != Widgets.end(); ++current) {
-            if (*current)
-                (*current)->status &= ~(widget::WIDGET_ACTIVE |
-                                        widget::WIDGET_DRAWN);
-        }
-        RestoreBackground();
-        m_shown = false;
+    if (!m_shown)
+        return;
+    for (std::vector<widget*>::iterator current = Widgets.begin();
+         current != Widgets.end(); ++current) {
+        widget* w = *current;
+        if (w)
+            w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
+    RestoreBackground();
+    m_shown = false;
 }
 
 // The compiland's last class: constructor, scalar deleting destructor,
@@ -536,10 +536,14 @@ void TCombatHeroSubWindow::UnShow()
 
 // The DC lexical map proves the two view-level arms and their common
 // spellText append; Complete adds the compact-stat labels and the
-// three-iteration standing-spell loops. DC573/578/583/588/593/598 pass named
-// text-resource arguments, each caption captured before formatting (the
-// local names are inferred). DC-separated member assignments stay apart from
+// three-iteration standing-spell loops. Each caption lookup is the format
+// call's own argument, and the spell icons' origin, size and spacing are
+// locals of each arm. DC-separated member assignments stay apart from
 // push_back.
+//
+// Evidence: SoD 0x4c2800 pushes operator[]'s result directly at all six
+// captions and stores 15, y, 48, 36 and 38 at [ebp-0x14] to [ebp-0x24]
+// (0x4c3126) and [ebp-0x2c] to [ebp-0x3c] (0x4c331f).
 VA(0x0046ceb0, 0xCD1)
 DC_ADDRESS(0x065dbc, 0x824)
 MAC_ADDRESS(0x079b2c, 0x10ec)  // roster order + vtable 0x63d444 + CCrPop/SpellInf
@@ -559,8 +563,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(m_creatureIcon);
 
-        const char* attackName = (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION];
-        sprintf(gText, "%s:", attackName);
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
         Widgets.push_back(new textWidget(
             9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89a, font::LEFT_JUSTIFIED, 0, 8));
@@ -569,8 +572,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89b, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_attackText);
 
-        const char* defenseName = (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION];
-        sprintf(gText, "%s:", defenseName);
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
         Widgets.push_back(new textWidget(
             9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89c, font::LEFT_JUSTIFIED, 0, 8));
@@ -579,8 +581,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89d, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_defenseText);
 
-        const char* damageName = (*GameText)[GENERAL_TEXT_DAMAGE_ABBREVIATION];
-        sprintf(gText, "%s:", damageName);
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DAMAGE_ABBREVIATION]);
         Widgets.push_back(new textWidget(
             9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x89e, font::LEFT_JUSTIFIED, 0, 8));
@@ -589,8 +590,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x89f, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_damageText);
 
-        const char* healthName = (*GameText)[GENERAL_TEXT_HEALTH_LABEL];
-        sprintf(gText, "%s:", healthName);
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_HEALTH_LABEL]);
         Widgets.push_back(new textWidget(
             9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a0, font::LEFT_JUSTIFIED, 0, 8));
@@ -599,8 +599,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8a1, font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(m_healthText);
 
-        const char* moraleName = (*GameText)[GENERAL_TEXT_MORALE];
-        sprintf(gText, "%s:", moraleName);
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_MORALE]);
         Widgets.push_back(new textWidget(
             9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a2, font::LEFT_JUSTIFIED, 0, 8));
@@ -609,8 +608,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(m_moraleIcon);
 
-        const char* luckName = (*GameText)[GENERAL_TEXT_LUCK];
-        sprintf(gText, "%s:", luckName);
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_LUCK]);
         Widgets.push_back(new textWidget(
             9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
             0x8a4, font::LEFT_JUSTIFIED, 0, 8));
@@ -624,13 +622,18 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, 8);
         Widgets.push_back(m_countText);
 
+        int spellX = 15;
         int spellY = 169;
+        int spellWidth = 48;
+        int spellHeight = 36;
+        int spellSpacing = 38;
         for (int i = 0; i < 3; ++i) {
             m_spellIcons[i] = new iconWidget(
-                15, spellY, 48, 36, 0x8a7 + i, "spellint.def",
+                spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
+                "spellint.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             Widgets.push_back(m_spellIcons[i]);
-            spellY += 38;
+            spellY += spellSpacing;
         }
         m_spellText = new textWidget(
             15, 169, 48, 36, "", "tiny.fnt", font::PRIMARY,
@@ -640,13 +643,18 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0, 0, 78, 126, 0x898, "SpellInf.pcx", 0x800);
         Widgets.push_back(m_backgroundWidget);
 
+        int spellX = 15;
         int spellY = 7;
+        int spellWidth = 48;
+        int spellHeight = 36;
+        int spellSpacing = 38;
         for (int i = 0; i < 3; ++i) {
             m_spellIcons[i] = new iconWidget(
-                15, spellY, 48, 36, 0x8a7 + i, "spellint.def",
+                spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
+                "spellint.def",
                 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             Widgets.push_back(m_spellIcons[i]);
-            spellY += 38;
+            spellY += spellSpacing;
         }
         m_spellText = new textWidget(
             15, 7, 48, 36, "", "tiny.fnt", font::PRIMARY,
@@ -674,8 +682,9 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 {
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        widget* w = *it;
+        if (w)
+            delete w;
     }
 }
 
@@ -685,10 +694,14 @@ MAC_ADDRESS(0x07acc8, 0x3b4)  // roster order + "%d(%d)" pair + the three spell 
 DC_LOC(688, 74)
 void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 {
+    int gamePos;
     char buffer[64];
 
-    m_backgroundWidget->SetPlayerPaletteColors(
-        owner != NULL ? owner->playerOwner : gpGame->GetLocalPlayerGamePos());
+    if (owner != NULL)
+        gamePos = owner->playerOwner;
+    else
+        gamePos = gpGame->GetLocalPlayerGamePos();
+    m_backgroundWidget->SetPlayerPaletteColors(gamePos);
 
     if (m_viewLevel == 1) {
         m_creatureIcon->SetIconFrame(info.armyType + 2);
@@ -700,6 +713,10 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         int defense = info.get_adjusted_defense(NULL, true);
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
+        // Dead in retail (never read; SoD 3.1 /Od 0x4c3a79, unconfirmed in
+        // Complete): the stack's own attack and a zero beside it.
+        int stackAttack = info.sMonInfo.attackSkill;
+        int attackBonus = 0;
 
         sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
@@ -720,10 +737,10 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         m_moraleIcon->SetIconFrame(info.GetMorale(true) + 3);
         m_luckIcon->SetIconFrame(info.GetLuck(true) + 3);
 
-        int count = info.numTroopsToShowOverride;
-        if (count == -1)
-            count = info.numTroops;
-        sprintf(buffer, "%d", count);
+        sprintf(buffer, "%d",
+                info.numTroopsToShowOverride != -1
+                    ? info.numTroopsToShowOverride
+                    : info.numTroops);
         m_countText->SetText(buffer);
     }
 
@@ -746,24 +763,25 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 
 VA(0x0046df00, 0x73)
 DC_ADDRESS(0x0668e8, 0x88)
-MAC_ADDRESS(0x07b07c, 0xcc)  // MAC_ABSTRACTION_FROM(tokens1:c25970ff8440,100.0000): restore DC 0x6695c's combat update facade; Mac expands the same rectangle, but the extra source boundary grows the candidate frame by 16 bytes.
+MAC_ADDRESS(0x07b07c, 0xcc)
 DC_LOC(773, 35)
 void TCombatCreatureSubWindow::Show()
 {
-    if (!m_shown) {
-        SaveBackground();
-        for (std::vector<widget*>::iterator current = Widgets.begin();
-             current != Widgets.end(); ++current) {
-            if (*current)
-                (*current)->status |= widget::WIDGET_ACTIVE |
-                                      widget::WIDGET_DRAWN;
-        }
-        Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        // DC 0x6695c retains the four-coordinate combat facade.
-        gpCombatManager->UpdateCombatArea(
-            X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
-        m_shown = true;
+    if (m_shown)
+        return;
+    SaveBackground();
+    for (std::vector<widget*>::iterator current = Widgets.begin();
+         current != Widgets.end(); ++current) {
+        widget* w = *current;
+        if (w)
+            w->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     }
+    Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    // SoD presents the rectangle through the window manager (0x4c3e9c);
+    // DC 0x6695c goes through the four-coordinate combat facade.
+    gpWindowManager->UpdateScreen(
+        X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
+    m_shown = true;
 }
 
 VA(0x0046df80, 0x3A)
@@ -772,16 +790,16 @@ MAC_ADDRESS(0x07b148, 0x80)
 DC_LOC(820, 26)
 void TCombatCreatureSubWindow::UnShow()
 {
-    if (m_shown) {
-        for (std::vector<widget*>::iterator current = Widgets.begin();
-             current != Widgets.end(); ++current) {
-            if (*current)
-                (*current)->status &= ~(widget::WIDGET_ACTIVE |
-                                        widget::WIDGET_DRAWN);
-        }
-        RestoreBackground();
-        m_shown = false;
+    if (!m_shown)
+        return;
+    for (std::vector<widget*>::iterator current = Widgets.begin();
+         current != Widgets.end(); ++current) {
+        widget* w = *current;
+        if (w)
+            w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
+    RestoreBackground();
+    m_shown = false;
 }
 
 VA_COMPGEN(0x0046a650, 0x26, VECTOR_DTOR, widget)
