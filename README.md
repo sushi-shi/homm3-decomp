@@ -36,10 +36,10 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
-| `game`       |   123 | 3997 / 3997 (100.0%) |   100.00% |
+| `game`       |   124 | 4008 / 4008 (100.0%) |   100.00% |
 | `rmg`        |     6 |   370 / 370 (100.0%) |   100.00% |
 | `network`    |     4 |   280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3` |    14 |     69 / 69 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    13 |     58 / 58 (100.0%) |   100.00% |
 | `codec`      |     4 |     43 / 43 (100.0%) |   100.00% |
 | `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
@@ -49,7 +49,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
 | `Platform libraries`  |       912 |      912 |  110,461 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     5,125 |    4,624 |   53,151 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
-| `init/cleanup thunks` |     1,173 |    1,164 |   95,322 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
+| `init/cleanup thunks` |     1,174 |    1,164 |   95,354 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        27 |       26 |      162 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
 **Byte accountability:** 1,051 file bytes unclaimed; 0 bytes with conflicting claims; 703 unverified and 0 mismatching game data bytes; 568 bytes of exception records pending their functions' matches; 26,080 bytes of reviewed padding. 12,188 / 12,200 enrolled initializer comparisons exact. 973 source-emitted CRT bodies exact (89,376 bytes). [Data reports](docs/tooling/data-matching.md) separate ownership, raw byte comparisons and verified library ranges.
@@ -72,14 +72,14 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.99% matched (MAX)**
+**GOG Complete map editor `h3maped.exe`: 100.00% matched (MAX)**
 
-- Functions exact: 6,152 / 6,161 (99.9%); 4 non-exact proven equivalent
+- Functions exact: 6,161 / 6,161 (100.0%)
 - Linked executable: 36.27% of the file identical to retail at the same offsets (774,094 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-12; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,520 bytes of code. CUR 6,150 exact (99.97%), HIST 6,152 exact (99.99%).
+Weighted by size over 821,520 bytes of code. CUR 6,161 exact (100.00%), HIST 6,161 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
@@ -93,24 +93,24 @@ Weighted by size over 821,520 bytes of code. CUR 6,150 exact (99.97%), HIST 6,15
 | `.idata`   |      2,927 / 11,801 |    24.80% |          11,801 / 11,801 |                                 |
 | whole file | 774,094 / 2,134,016 |    36.27% |    2,134,016 / 2,134,016 |                                 |
 
-| Module       | Units | Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | ------------------: | --------: |
-| `game`       |   164 | 5537 / 5544 (99.9%) |    99.99% |
-| `rmg`        |     6 |   479 / 481 (99.6%) |   100.00% |
-| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`      |     4 |    54 / 54 (100.0%) |   100.00% |
-| `victor`     |    12 |    26 / 26 (100.0%) |   100.00% |
+| Module       | Units |  Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | -------------------: | --------: |
+| `game`       |   164 | 5544 / 5544 (100.0%) |   100.00% |
+| `rmg`        |     6 |   481 / 481 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    12 |     56 / 56 (100.0%) |   100.00% |
+| `codec`      |     4 |     54 / 54 (100.0%) |   100.00% |
+| `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,577 |    2,490 |  259,413 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,577 |    2,577 |  259,413 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     4,394 |      518 |   47,687 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 2,773 / 16,671 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 2,773 / 16,670 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
@@ -150,12 +150,12 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,332 |    2,267 |  234,759 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,332 |    2,332 |  234,759 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     1,624 |    1,367 |   16,589 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |       472 |      164 |    5,662 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 3,766 / 9,375 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 3,766 / 9,374 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
