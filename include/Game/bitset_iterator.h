@@ -39,6 +39,15 @@ public:
         return result;
     }
 
+    // SoD 3.1 /Od emits each instance's members as constructor, operator+=,
+    // operator++, operator* (0x565e30, 0x565e70, 0x565ea0, 0x565ed0 for 145
+    // bits; the 128- and 156-bit runs likewise).
+    bitset_iterator& operator++()
+    {
+        ++m_position;
+        return *this;
+    }
+
     // Windows retains this dereference body; the Mac caller inlines it.
     // VA instance: bitset_iterator<144>::operator*
     VA(0x0048eb40, 0x14)
@@ -47,12 +56,6 @@ public:
     typename std::bitset<N>::reference operator*() const
     {
         return (*m_bits)[m_position];
-    }
-
-    bitset_iterator& operator++()
-    {
-        ++m_position;
-        return *this;
     }
 
     // Mac GetRandomMonster 0xdffa0 compares owner before position. A
