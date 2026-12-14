@@ -868,11 +868,11 @@ void type_sacrifice_window::update_slot(TArtifactSlot slot)
 
 VA(0x005629e0, 0x33)
 DC_ADDRESS(0x125c34, 0x2a)
-MAC_ADDRESS(0x15938c, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:9acbb51c4bc7,94.3548): canonical game::getGameVersion replaces the direct version read; same instructions, but the inline boundary grows the CW frame by 16 bytes.
+MAC_ADDRESS(0x15938c, 0x7c)
 DC_LOC(865, 8)
 void type_sacrifice_window::update_all_slots()
 {
-    long slotCount = gpGame->getGameVersion() >= 2 ? 19 : 18;
+    long slotCount = gpGame->iGameType >= 2 ? 19 : 18;
     for (long slot = 0; slot < slotCount; ++slot)
         update_slot(TArtifactSlot(slot));
 }

@@ -1750,8 +1750,14 @@ public:
     void GetVictoryConditionText(char* rText);
     int GetSideDesc(char* rText, int iStartPos, int iEndPos);
 
-    // Accessor boundary inferred from the existing property interface and
-    // external field operations; these additional names are project names.
+    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): an invented
+    // accessor. The SoD 3.1 /Od build has no body for it and its callers
+    // read iGameType directly (TQuickHeroWindow's constructor 0x5f3640,
+    // type_sacrifice_window::update_all_slots 0x64f090), as the other
+    // readers here do. Only the quick hero window still calls it: with the
+    // direct read VC6 expands basic_string::_Tidy in that constructor and
+    // it drops to 97.17% (an inline-budget difference; that constructor's
+    // /Od body is 46% and differs throughout).
     int getGameVersion() const { return iGameType; }
 };
 
