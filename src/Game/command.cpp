@@ -676,11 +676,11 @@ DC_ADDRESS(0x06bebc, 0x1b4)
 MAC_ADDRESS(0x082ebc, 0x64)  // anchor-callee IsQuickCombat + current-army forwarding
 OD_ADDRESS(0x4cdab0, 0x3f)
 DC_LOC(928, 62)
-bool combatManager::is_computer_action()
+bool combatManager::is_computer_action() const
 {
     if (IsQuickCombat())
         return true;
-    army* currentArmy = get_current_army();
+    const army* currentArmy = get_current_army();
     return is_computer_action(currentArmy);
 }
 
@@ -718,7 +718,7 @@ bool combatManager::is_computer_action()
 // Use the controlling player, which can change when a stack is hypnotized.
 VA(0x00474bf0, 0x188)
 MAC_ADDRESS(0x082f20, 0x28c)  // anchor-global + retained nullary caller, retail-only overload
-bool combatManager::is_computer_action(const army* currentArmy)
+bool combatManager::is_computer_action(const army* currentArmy) const
 {
     if (IsQuickCombat())
         return true;

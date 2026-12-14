@@ -1140,11 +1140,11 @@ public:
     void DrawBackground();
     void UpdateCombatArea();  // 0x493780
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
+    // Both automation tests are public const members: SoD 3.1's jumps for
+    // 0x4cdab0 and 0x4cdb50 fit only QBE (buckets 5944, 3961), and the
+    // no-argument test calls the const get_current_army (0x4cdb00).
+    bool is_computer_action() const;
 
-private:
-    bool is_computer_action();
-
-public:
     void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
                          bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
@@ -1384,7 +1384,7 @@ private:
                                long our_group);  // 0x4227a0
 
 public:
-    bool is_computer_action(const army* currentArmy);
+    bool is_computer_action(const army* currentArmy) const;
     // DC publishes void(int,int,int); Complete's x86 body changes the result
     // to an unsigned-byte "pointer changed" flag. Its retail field/call graph
     // fixes the three arguments as mouse x, mouse y and combat hex.
