@@ -1421,3 +1421,17 @@ A converting constructor's temporary for a `const T&` parameter is built
 ahead of the argument pushes at /Od (`AI_get_value_of_artifact(
 eArtifactHolyGrail, owner)` at 0x45fcb0); the explicit `T(x)` spelling is
 built in argument order, after the later arguments are pushed.
+
+## Complete state dips from SoD forms
+
+Native-proven forms land even when the compiler state they create moves a
+Complete function whose own source did not change (the user's decision,
+2026-12-14). Each row is open state work: find the natural source that gives
+the function back its state. Lanes append rows.
+
+| Complete function | CUR | Cause | Notes |
+| --- | ---: | --- | --- |
+| `TCampaignBrief::TCampaignBrief(bool, bool)` | 99.82% | `TCheatCode::encode` calls `min` (8254bef0d); `hero::set_identify_level` in hero.h | Needs a uniform +4 handles from the top of the unit in the encode lane's best probe (lane-notes/k-encode). |
+| `army::do_attack(army*, int)` | 99.96% | `TCheatCode::encode` calls `min` (8254bef0d) | Exact windows -4..+8, +11..+34, +36..+41, +43..+51 handles. |
+| `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
+| `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |
