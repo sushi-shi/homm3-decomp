@@ -1121,15 +1121,10 @@ static int ValueOfDefenseTower(const hero* current_hero, NewmapCell* cell)
 // combat fallback. Complete adds the removable-troops and early-campaign
 // gates plus the Angelic Alliance input used by its widened swapper method.
 //
-// SoD 3.1 (replaced in Complete): the owner's own garrison first returns 0
-// in an early campaign, then returns 0 when its troops are not removable
-//     if (currentGarrison->playerOwner == current_hero->playerOwner) {
-//         if (gbInCampaign && ...getCurrentCampaign() < CAMPAIGN_AB)
-//             return 0;
-//         if (!currentGarrison->m_removableTroops)
-//             return 0;
-// Complete tests the removable troops with the owner, so a fixed garrison
-// falls through to the same-team test, which also returns 0.
+// SoD 3.1 tests the early campaign before the removable troops of the
+// owner's own garrison. Complete tests the removable troops with the
+// owner, so a fixed garrison falls through to the same-team test, which
+// also returns 0.
 //
 // Evidence: Chinese SoD 3.1 /Od 0x5ead62..0x5ead9d and English SoD 3.1
 // 0x529827..0x529843 test the campaign before the troops; Complete
@@ -1140,9 +1135,10 @@ DC_LOC(2220, 23)
 static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
 {
     garrison* currentGarrison = gpGame->GetGarrison(cell->extraInfo);
-    if (currentGarrison->playerOwner == current_hero->playerOwner
-        && currentGarrison->m_removableTroops) {
+    if (currentGarrison->playerOwner == current_hero->playerOwner) {
         if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
+            return 0;
+        if (!currentGarrison->m_removableTroops)
             return 0;
 
         unsigned char hasAngelicAlliance =
