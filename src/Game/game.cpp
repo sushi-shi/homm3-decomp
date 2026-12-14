@@ -5754,8 +5754,8 @@ MAC_ADDRESS(0x0d9320, 0x588)
 DC_LOC(5687, 232)
 int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 {
-    m_victoryCondition.AllowNormalVictory = readValue<char>(infile) != 0;
-    m_victoryCondition.AppliesToComputer = readValue<char>(infile) != 0;
+    m_victoryCondition.AllowNormalVictory = readValue<unsigned char>(infile) != 0;
+    m_victoryCondition.AppliesToComputer = readValue<unsigned char>(infile) != 0;
 
     switch (type) {
     case eVCAquireArtifact: {
@@ -5764,7 +5764,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
                 static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         } else {
             m_victoryCondition.ArtifactNum =
-                static_cast<TArtifact>(readLittleEndianValue<short>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(readValue<short>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         }
         break;
     }
@@ -5773,15 +5773,15 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_victoryCondition.CreatureType = TCreatureType(readValue<unsigned char>(infile));
         } else {
-            m_victoryCondition.CreatureType = TCreatureType(readLittleEndianValue<short>(infile));
+            m_victoryCondition.CreatureType = TCreatureType(readValue<short>(infile));
         }
-        m_victoryCondition.NumCreatures = readLittleEndianValue<int>(infile);
+        m_victoryCondition.NumCreatures = readValue<int>(infile);
         break;
     }
 
     case eVCAccumulateResource: {
         m_victoryCondition.ResourceType = readValue<char>(infile);
-        m_victoryCondition.NumResources = readLittleEndianValue<int>(infile);
+        m_victoryCondition.NumResources = readValue<int>(infile);
         break;
     }
 
@@ -5834,7 +5834,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
 
     case eVCSurviveTime: {
-        m_victoryCondition.m_numDays = readLittleEndianValue<int>(infile);
+        m_victoryCondition.m_numDays = readValue<int>(infile);
         break;
     }
 
