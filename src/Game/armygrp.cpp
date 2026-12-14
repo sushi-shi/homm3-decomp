@@ -374,12 +374,17 @@ const std::bitset<kNumTownTypes>& getAllianceAlignmentSet()
     return angelicAlignments;
 }
 
-// The two switches share branch destinations: Resurrection only tests
-// undead; Bless adds the damage-high test used by Fortune/Misfortune/Slayer;
-// Precision shares Forgetfulness's shooter test. Stone tests the Troglodyte
-// pair; Poison tests living and the Gargoyle pair. Diamond Golems take the
-// normal path, Green/Red/Azure Dragons level <= 3, Gold level <= 4, and
-// Black/Magic Elemental the unconditional zero path.
+// Resurrection only tests undead; Bless adds the damage-high test of
+// Fortune/Misfortune/Slayer; Forgetfulness repeats Precision's shooter
+// test. Stone tests the Troglodyte pair; Poison tests living and the
+// Gargoyle pair. Diamond Golems take the normal path, Green/Red/Azure
+// Dragons level <= 3, Gold level <= 4, and Black/Magic Elemental the
+// unconditional zero path.
+//
+// Evidence: SoD 3.1 /Od 0x48a0a0 declares the chance after the trait
+// pointers and gives each case its own body in this order (the Crystal
+// Dragon's resistance after the Battle Dwarf's); Complete's /O2 merges the
+// identical tails.
 // DC lines 505..507 make mind immunity a creature trait OR a hero's Badge
 // of Courage. DC 564..565 apply GetMagicResistanceFactor after the entire
 // creature switch, including its default arm; it is not confined to
@@ -391,10 +396,10 @@ MAC_ADDRESS(0x0579bc, 0x574)  // linkorder
 DC_LOC(341, 238)
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
 {
-    float chance;
     const TCreatureTypeTraits* creatureRec = &akCreatureTypeTraits[target_army_type];
     unsigned int attrs = creatureRec->attributes;
     const TSpellTraits* spellRec = &akSpellTraits[spell];
+    float chance;
     if (target_hero && spellRec->m_level <= 4
         && target_hero->IsWieldingArtifact(eArtifactPowerOfTheDragonFather))
         return 0.0f;  // Power of the Dragon Father
@@ -439,7 +444,9 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         if (target_hero
             && target_hero->IsWieldingArtifact(eArtifactPendantOfTotalRecall))
             return 0.0f;
-        // fall through
+        if (!(attrs & creatureShootingArmy))
+            return 0.0f;
+        break;
     case eSpellPrecision:
         if (!(attrs & creatureShootingArmy))
             return 0.0f;
@@ -453,18 +460,20 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             && target_hero->IsWieldingArtifact(eArtifactPendantOfHoliness))
             return 0.0f;
         break;
-    case eSpellResurrection:
-        if (attrs & creatureUndead)
+    case eSpellFortune:
+    case eSpellMisfortune:
+    case eSpellSlayer:
+        if (creatureRec->damageHighBound == 0)
             return 0.0f;
         break;
     case eSpellBless:
         if (attrs & creatureUndead)
             return 0.0f;
-        // fall through
-    case eSpellFortune:
-    case eSpellMisfortune:
-    case eSpellSlayer:
         if (creatureRec->damageHighBound == 0)
+            return 0.0f;
+        break;
+    case eSpellResurrection:
+        if (attrs & creatureUndead)
             return 0.0f;
         break;
     case eSpellAnimateDead:
@@ -515,11 +524,13 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             return 0.0f;
         switch (target_army_type) {
         case eCreatureDwarf:
-        case eCreatureCrystalDragon:
             chance = 0.8f;
             break;
         case eCreatureBattleDwarf:
             chance = 0.6f;
+            break;
+        case eCreatureCrystalDragon:
+            chance = 0.8f;
             break;
         case eCreatureAirElemental:
         case eCreatureStormElemental:
