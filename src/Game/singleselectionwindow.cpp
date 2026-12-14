@@ -6811,14 +6811,12 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             DestroyMsg(pNetMsg);
             return true;
         }
-    }
-        // fall through - a failed transfer is a lost session
-    case RS_SESSION_LOST:
         NormalDialog(
             (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         ShutDown(NULL);
         break;
+    }
     case RS_PLAYER_DROPPED:
         OnPlayerDroppedMsg(pNetMsg);
         break;
@@ -6913,6 +6911,12 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         HandleNetMsg(dlg.m_pNetMsg, cancel);
         break;
     }
+    case RS_SESSION_LOST:
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        ShutDown(NULL);
+        break;
     case RS_BAD_VERSION:
         OnBadVersionMsg(pNetMsg);
         cancel = true;
