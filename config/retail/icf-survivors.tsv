@@ -76,7 +76,7 @@ retail	module	symbol	size	relocs
 0x4af4e0	events.obj	?size@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QBEIXZ	32	0
 0x4b6be0	forcefeedback.obj	??1t_create_failure@t_enclosure@force_feedback@@UAE@XZ	80	3
 0x4b7020	forcefeedback.obj	??1?$auto_ptr@VCImmMouse@@@std@@QAE@XZ	32	0
-0x4b7040	forcefeedback.obj	??1?$auto_ptr@D@std@@QAE@XZ	16	1
+0x4b7040	forcefeedback.obj	??1?$TAutoArrayPtr@D@@QAE@XZ	16	1
 0x4b7fe0	forcefeedback.obj	?_Construct@std@@YIXPAU?$pair@QAVCImmEnclosure@@UtagRECT@@@1@ABU21@@Z	32	0
 0x4b9230	game.obj	??1Sign@@QAE@XZ	64	1
 0x4cef80	game.obj	??A?$bitset@$0JA@@std@@QAE?AVreference@01@I@Z	32	0
