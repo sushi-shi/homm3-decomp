@@ -2660,18 +2660,15 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                                         simulate_only == 0, distance);
     switch (armyType) {
     case eCreatureBallista: {
-        hero* controlling = get_controller();
-        long mastery =
-            controlling->get_secondary_skill(eSecSkillBattlefieldBallistics);
+        long mastery = get_controller()->get_secondary_skill(
+            eSecSkillBattlefieldBallistics);
         if (!simulate_only
             && SRandom(1, 100) <= double_chance[mastery]) {
             bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
                 std::string text;
-                const char* creatureName;
-                creatureName = GetName();
                 text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
-                                     creatureName);
+                                     GetName());
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
             }
