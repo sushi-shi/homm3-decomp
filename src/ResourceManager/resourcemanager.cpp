@@ -874,6 +874,7 @@ void ResourceManager::SetPath(const char* path)
 VA(0x0055a6b0, 0xEF)
 DC_ADDRESS(0x1218c4, 0x168)
 MAC_ADDRESS(0x152c38, 0x16c)
+OD_ADDRESS(0x6409c0, 0x176)
 DC_LOC(374, 54)
 void ResourceManager::SetPixelFormat(unsigned long red_mask,
                                      unsigned long green_mask,
@@ -888,8 +889,8 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 
     RedShift = 0;
     while (!(red_mask & 1) && red_mask) {
-        red_mask >>= 1;
         ++RedShift;
+        red_mask >>= 1;
     }
     RedBits = 0;
     while (red_mask) {
@@ -899,8 +900,8 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 
     GreenShift = 0;
     while (!(green_mask & 1) && green_mask) {
-        green_mask >>= 1;
         ++GreenShift;
+        green_mask >>= 1;
     }
     GreenBits = 0;
     while (green_mask) {
@@ -910,8 +911,8 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 
     BlueShift = 0;
     while (!(blue_mask & 1) && blue_mask) {
-        blue_mask >>= 1;
         ++BlueShift;
+        blue_mask >>= 1;
     }
     BlueBits = 0;
     while (blue_mask) {
@@ -1129,9 +1130,10 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 
 VA(0x0055ac40, 0x388)
 MAC_ADDRESS(0x152fc8, 0x1b4)
+OD_ADDRESS(0x6417c0, 0x3e5)
 Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
 {
-    Bitmap16Bit* result = NULL;
+    Bitmap16Bit* result;
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
@@ -1728,6 +1730,10 @@ sample* ResourceManager::GetSample(const char* name)
 // which inlines this body (deleting the old palette and constructing from
 // the new value); the inline keyword is a source-model inference.
 // Complete's palette copy interface takes a pointer, where DC takes a ref.
+// SoD 3.1 /Od GetSprite (0x643760) instead calls CSprite::SetPalette
+// (TPalette16&) and a 24-bit CSprite member of the same shape (0x645950);
+// any declaration of that member in csprite.h moves TCampaignBrief's
+// constructor in Complete (99.82%), so these helpers stay.
 DC_ADDRESS(0x073b64, 0x48)
 DC_LOC(978, 7)  // csprite.cpp
 inline void addPal16(CSprite* sprite, const TPalette16* pal)
@@ -1796,6 +1802,7 @@ VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
 MAC_ADDRESS(0x153fcc, 0x618)  // anchor-caller/body records; wall
+OD_ADDRESS(0x643760, 0x931)
 DC_LOC(1888, 182)
 CSprite* ResourceManager::GetSprite(const char* name)
 {
@@ -2146,47 +2153,71 @@ bool ResourceManager::Report(const char* filename)
 
 VA(0x0055d0f0, 0xA1)
 MAC_ADDRESS(0x1547c4, 0x78)  // resource vslot 1 + cache-key/lower-bound proof
+OD_ADDRESS(0x644740, 0x27a)
 void resource::dispose()
 {
-    if (this) {
-        Release();
-        if (GetReferenceCount() == 0) {
-            ResourceManager::TCacheMap::iterator found =
-                ResourceManager::g_resourceCacheMap.find(get_Name());
-            if (found != ResourceManager::g_resourceCacheMap.end()) {
-                ResourceManager::g_resourceCacheMap.erase(found);
-                delete this;
-            }
+    if (!this)
+        return;
+    int referenceCount = Release();
+    if (referenceCount == 0) {
+        ResourceManager::TCacheMap::iterator found =
+            ResourceManager::g_resourceCacheMap.find(get_Name());
+        if (found != ResourceManager::g_resourceCacheMap.end()) {
+            ResourceManager::g_resourceCacheMap.erase(found);
+            delete this;
         }
+        // Dead in retail (debug build only; SoD 3.1 /Od 0x644740,
+        // unconfirmed in Complete): the report of a resource missing from
+        // the cache.
+#ifdef _DEBUG
+        else {
+            std::ostringstream message;
+            message << "ResourceManager::Dispose tried to find '" << get_Name()
+                    << "' in the cache and failed.";
+            MessageBoxA(GetForegroundWindow(), message.str().c_str(),
+                        "ResourceManager", MB_OK);
+        }
+#endif
     }
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x644740, unconfirmed
+    // in Complete): the report of a resource the manager does not own.
+#ifdef _DEBUG
+    else if (referenceCount < 0) {
+        std::ostringstream message;
+        message << "ResourceManager::Dispose tried to dispose '" << get_Name()
+                << "' but this object is not maintained by ResourceManager.";
+        MessageBoxA(GetForegroundWindow(), message.str().c_str(),
+                    "ResourceManager", MB_OK);
+    }
+#endif
 }
 
 // CSprite's retail vtable fixes this Complete-only override as slot 1; DC's
 // CSprite has no Dispose virtual. GetNumSeqs consumes resType, and every
-// live frame is released before the base cache-removal path.
+// live frame is released before the base cache-removal path, through its
+// own virtual: SoD 3.1 /Od (0x644aa0) calls it directly, where DC 0x122652's
+// older free sprite-disposal function goes through the resource facade.
 VA(0x0055d1a0, 0x118)
 MAC_ADDRESS(0x15483c, 0x118)
+OD_ADDRESS(0x644aa0, 0xca)
 void CSprite::dispose()
 {
-    if (this) {
-        Release();
-        if (GetReferenceCount() == 0) {
-            int sequenceCount = GetNumSeqs(get_resType());
-            for (int sequence = 0; sequence < sequenceCount; ++sequence) {
-                if (IsValidSeq(sequence)) {
-                    int frameCount = GetNumFrames(sequence);
-                    for (int frame = 0; frame < frameCount; ++frame) {
-                        CSpriteFrame* image = GetFrame(sequence, frame);
-                        if (image)
-                            // DC 0x122652 uses the resource facade in the
-                            // older free sprite-disposal function; Complete
-                            // moves this loop into the virtual override.
-                            ResourceManager::Dispose(image);
-                    }
+    if (!this)
+        return;
+    int referenceCount = Release();
+    if (referenceCount == 0) {
+        int sequenceCount = GetNumSeqs(get_resType());
+        for (int sequence = 0; sequence < sequenceCount; ++sequence) {
+            if (IsValidSeq(sequence)) {
+                int frameCount = GetNumFrames(sequence);
+                for (int frame = 0; frame < frameCount; ++frame) {
+                    CSpriteFrame* image = GetFrame(sequence, frame);
+                    if (image)
+                        image->dispose();
                 }
             }
-            resource::dispose();
         }
+        resource::dispose();
     }
 }
 
