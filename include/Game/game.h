@@ -1469,7 +1469,7 @@ public:
     // retail copy is in philai.obj; emission does not give that TU ownership.
     // Mac expands this version-aware wrapper before the retained global
     // IsBaseCreature call in CombatMonsterEvent and the hill-fort guards.
-    bool isBaseCreature(TCreatureType creature) const
+    bool is_base_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0 && isBaseElemental(creature))
             return false;
@@ -1477,7 +1477,7 @@ public:
     }
 
     VA(0x00529710, 0x34)
-    TCreatureType upgradedCreatureType(TCreatureType creature) const
+    TCreatureType get_upgraded_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0 && isBaseElemental(creature))
             return eCreatureNone;
@@ -1485,7 +1485,7 @@ public:
     }
     // Mac get_like_modifier expands this counterpart before calling the
     // retained global downgradedCreatureType at 0:0xb44b4.
-    TCreatureType downgradedCreatureType(TCreatureType creature) const
+    TCreatureType get_base_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0
             && (creature == eCreatureIceElemental

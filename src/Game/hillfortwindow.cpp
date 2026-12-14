@@ -273,7 +273,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
         TCreatureType creatureType = s.m_type;
-        if (gpGame->isBaseCreature(creatureType)) {
+        if (gpGame->is_base_creature_type(creatureType)) {
             upgrade_all_valid = true;
             all_upgraded = false;
             if (s.m_level == 0) {
@@ -282,7 +282,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             } else {
                 TCreatureType upgraded;
                 TCreatureType baseType = s.m_type;
-                upgraded = gpGame->upgradedCreatureType(baseType);
+                upgraded = gpGame->get_upgraded_creature_type(baseType);
                 get_upgrade_cost(s.m_type, upgraded, s.m_count, s.m_cost);
                 s.m_cost[GOLD] = static_cast<int>(
                     s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
@@ -351,7 +351,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             }
 
             TCreatureType stateType = s.m_type;
-            if (!gpGame->isBaseCreature(stateType)) {
+            if (!gpGame->is_base_creature_type(stateType)) {
                 s.m_state = UPGRADE_STATE_NONE;
             } else if (CanAfford(s.m_cost, gpCurPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
@@ -454,10 +454,10 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
     case UPGRADE_STATE_AFFORDABLE:
         if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0) {
             TCreatureType creatureType = slot[which].m_type;
-            if (gpGame->isBaseCreature(creatureType)) {
+            if (gpGame->is_base_creature_type(creatureType)) {
                 TCreatureType upgraded;
                 TCreatureType baseType = slot[which].m_type;
-                upgraded = gpGame->upgradedCreatureType(baseType);
+                upgraded = gpGame->get_upgraded_creature_type(baseType);
 
                 gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)

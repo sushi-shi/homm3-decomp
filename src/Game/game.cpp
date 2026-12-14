@@ -7129,7 +7129,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
                 && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
-                UpgradeToType = upgradedCreatureType(armyType);
+                UpgradeToType = get_upgraded_creature_type(armyType);
                 break;
             }
         }
@@ -7140,9 +7140,9 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             akHeroSpecificAbilities[this_hero->id];
         if (ability.m_type == eHeroAbilityCreatureUpgrade) {
             if (armyType == ability.m_creature
-                || armyType == upgradedCreatureType(ability.m_creature)
+                || armyType == get_upgraded_creature_type(ability.m_creature)
                 || armyType == ability.m_upgradeAlternateSubject
-                || armyType == upgradedCreatureType(ability.m_upgradeAlternateSubject))
+                || armyType == get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
                 UpgradeToType = ability.m_upgradeResult;
         }
     }

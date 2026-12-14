@@ -2057,7 +2057,7 @@ static bool DoCampaignWindow()
     do {
         {
             t_campaign_type_window campaignSetWindow;
-            campaignSetWindow.doModal();
+            campaignSetWindow.DoModal();
         }
 
         switch (gpWindowManager->dialogReturn) {

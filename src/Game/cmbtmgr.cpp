@@ -3816,7 +3816,7 @@ void combatManager::RaiseSkeletons(int side)
     }
     bool added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated, -1);
     if (!added) {
-        skeleton_type = gpGame->upgradedCreatureType(skeleton_type);
+        skeleton_type = gpGame->get_upgraded_creature_type(skeleton_type);
         SkeletonsCreated = (SkeletonsCreated * 2 + 2) / 3;
         added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated, -1);
     }

@@ -7323,7 +7323,7 @@ DC_LOC(6937, 29)
 bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 {
     CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
-    removePlayer(pNetMsg->m_dpidFrom);
+    remove_player(pNetMsg->m_dpidFrom);
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
     if (pPlayer)
         chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
@@ -9060,7 +9060,7 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
 
 // Mac retains this helper; its OnPlayerDroppedMsg calls it.
 MAC_ADDRESS(0x18640c, 0x3c)
-void TSingleSelectionWindow::removePlayer(unsigned long dpid)
+void TSingleSelectionWindow::remove_player(unsigned long dpid)
 {
     netPlayerHandler.DeletePlayer(dpid);
     m_commonGameContext = getCommonGameContext();

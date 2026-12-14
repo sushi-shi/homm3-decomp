@@ -6045,7 +6045,7 @@ int hero::GetMobility(bool sea_movement) const
                         akHeroSpecificAbilities[id].m_creature;
                     if (creature == specialty
                         || (specialty != eCreatureBallista
-                            && creature == gpGame->upgradedCreatureType(specialty)))
+                            && creature == gpGame->get_upgraded_creature_type(specialty)))
                         speed++;
                 }
                 if (speed < slowest)
@@ -6657,7 +6657,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
         TCreatureType specialty = ability.m_creature;
         if (creatureType == specialty
             || (specialty != eCreatureBallista
-                && creatureType == gpGame->upgradedCreatureType(specialty))) {
+                && creatureType == gpGame->get_upgraded_creature_type(specialty))) {
             if (ability.m_type == eHeroAbilityCreature) {
                 double scale = Level / (traits->level + 1) * 0.05;
                 traits->attackSkill = static_cast<int>(

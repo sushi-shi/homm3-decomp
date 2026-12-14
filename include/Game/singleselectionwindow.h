@@ -924,7 +924,7 @@ public:
     void UpdateNameLists();
     void UpdateTown(int pos, TTownType town, bool inPopup);
     void SetNewPlayerSlot(CNetPlayerInfo* playerInfo);
-    void removePlayer(unsigned long dpid);
+    void remove_player(unsigned long dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
     int getCommonGameContext();
