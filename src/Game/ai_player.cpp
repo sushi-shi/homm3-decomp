@@ -3955,7 +3955,10 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
     return cell == NULL && bNoMove == 0 && bFoughtBattle == 0;
 }
 
+VA(0x00430610, 0x384)
 DC_ADDRESS(0x0343c4, 0x142)
+MAC_ADDRESS(0x033df8, 0x1a8)
+OD_ADDRESS(0x461d00, 0x1f1)
 DC_LOC(3910, 35)
 static void build_path(hero* current_hero, searchArray* search_array,
                       std::vector<pathCell>& path,
@@ -3988,7 +3991,9 @@ static void build_path(hero* current_hero, searchArray* search_array,
     }
 }
 
+VA(0x004309a0, 0x103)
 DC_ADDRESS(0x034508, 0x126)
+MAC_ADDRESS(0x033fa0, 0x104)
 DC_LOC(3951, 42)
 static bool check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
@@ -4032,7 +4037,9 @@ static bool check_move_spell(hero* current_hero,
 // destination bookkeeping at the get_location call, holds the mastery's
 // cast allowance in its own local, scans forward with a pre-increment
 // while, and passes the path cell to TeleportTo through a temporary.
+VA(0x00430ab0, 0x4c1)
 DC_ADDRESS(0x034630, 0x44a)
+MAC_ADDRESS(0x0340a4, 0x574)  // caller/callee/body bridge
 DC_LOC(4000, 148)
 static bool attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
@@ -4349,29 +4356,6 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         }
     }
 }
-
-VA(0x00430610, 0x384)
-MAC_ADDRESS(0x033df8, 0x1a8)
-OD_ADDRESS(0x461d00, 0x1f1)
-static void build_path(hero* current_hero, searchArray* search_array,
-                      std::vector<pathCell>& path,
-                      HeroDestination& destination);
-
-VA(0x004309a0, 0x103)
-MAC_ADDRESS(0x033fa0, 0x104)
-static bool check_move_spell(hero* current_hero,
-                                    std::vector<pathCell>& path,
-                                    long step, SpellID spell,
-                                    bool already_active);
-
-// E:\gamedcs\ai_player.cpp:4000. The definition remains in the proven
-// source order above AI_AttemptMove; this redeclaration records VC6's later
-// retained emission slot.
-VA(0x00430ab0, 0x4c1)
-MAC_ADDRESS(0x0340a4, 0x574)  // caller/callee/body bridge
-static bool attempt_teleport(hero* currentHero,
-                                     std::vector<pathCell>& path,
-                                     long step);
 
 // value_of_hiring (1094 B static) grew to retail's 1611 B.
 // Double anchor: consider_hiring calls it at 0x432bce with (town ECX,

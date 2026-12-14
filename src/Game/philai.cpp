@@ -319,7 +319,9 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
 }
 
 // CodeView records internal linkage.
+VA(0x00529750, 0x78)
 DC_ADDRESS(0x10d91c, 0x114)
+MAC_ADDRESS(0x13dbe8, 0xfc)
 DC_LOC(298, 20)
 static long get_artifact_purchase_value(
     TArtifact artifact, long market_count, long* funds)
@@ -765,7 +767,10 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
                          short move_cost, NewmapCell* cell);
 
 // DC records both helpers as file-static with explore_mode by reference.
+VA(0x005267b0, 0x2da)
 DC_ADDRESS(0x10e9a8, 0x2b0)
+MAC_ADDRESS(0x1401d8, 0x3a4)
+OD_ADDRESS(0x5e6e40, 0x361)
 DC_LOC(934, 110)
 static void move_hero(hero* current_hero, unsigned char is_last_hero,
                      bool& explore_mode)
@@ -951,7 +956,9 @@ static void MoveHero(hero* current_hero, long* danger_zones,
 // records current_hero and skill_sum at procedure scope; town ID row 1210
 // precedes GetTown. The movable-hero scan indexes m_heroes directly; only
 // the garrison scan goes through getHero.
+VA(0x00526a90, 0x1d4)
 DC_ADDRESS(0x10eeb0, 0x220)
+MAC_ADDRESS(0x1408f0, 0x270)
 DC_LOC(1156, 77)
 static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
 {
@@ -1635,16 +1642,6 @@ void philAI::DoAI(int whichPlayer)
     gpMouseManager->ShowPointer(true);
 }
 
-VA(0x005267b0, 0x2da)
-MAC_ADDRESS(0x1401d8, 0x3a4)
-OD_ADDRESS(0x5e6e40, 0x361)
-static void move_hero(hero* current_hero, unsigned char is_last_hero,
-                     bool& explore_mode);
-
-VA(0x00526a90, 0x1d4)
-MAC_ADDRESS(0x1408f0, 0x270)
-static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero);
-
 VA(0x00526c70, 0x48)
 DC_ADDRESS(0x10f22c, 0xca)
 MAC_ADDRESS(0x140d40, 0x78)  // paired native overload; claim owns the definition
@@ -2153,17 +2150,8 @@ int hero::valueOfSpell(SpellID spell) const
     return value_of_learning(this, spell);
 }
 
-// Keep the address claim in retail order; the definition follows DC source order.
-VA(0x00528040, 0x1648)
-MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
-OD_ADDRESS(0x5e90e0, 0xb98)
 int AI_value_of_event(const hero* current_hero, type_point point,
                    long& move_cost);
-
-VA(0x00529750, 0x78)
-MAC_ADDRESS(0x13dbe8, 0xfc)
-static long get_artifact_purchase_value(
-    TArtifact artifact, long market_count, long* funds);
 
 VA(0x00529810, 0x7c)
 DC_ADDRESS(0x110174, 0x170)
@@ -3980,7 +3968,10 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // handles,phase --offsets 64`, `--knob heap`). Request 136 is the shipyard
 // arm's owner load; moving the tomb/survivor block to the SoD survivor slot
 // before SHIPYARD (97.50) or after it (97.38) does not supply the request.
+VA(0x00528040, 0x1648)
 DC_ADDRESS(0x113e24, 0x986)
+MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
+OD_ADDRESS(0x5e90e0, 0xb98)
 DC_LOC(3834, 286)
 int AI_value_of_event(const hero* current_hero, type_point point,
                        long& move_cost)
