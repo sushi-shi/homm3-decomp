@@ -2879,8 +2879,12 @@ void combatManager::AreaEffect(int targetCell, int iSpellType,
 
 // DC also preserves the original helper boundaries ClearEffects,
 // SpellCastWorks and CSprite::DrawSpellEffect. The tile coordinates are the
-// DC const locals `dy` and `sh`, derived from the loop indices; the total
-// damage is named.
+// DC const locals `dy` and `sh`, derived from the loop indices.
+//
+// Evidence: SoD 3.1 /Od 0x6a2770 declares the side and index counters and
+// the per-stack damage at function level, keeps a stack pointer in each
+// walk, initializes the frame budget with a conditional expression and
+// passes the total damage straight to sprintf.
 
 // CodeView type 0x1F67 proves `spell_traits` is an lvalue reference to const
 // TSpellTraits, not a pointer.
@@ -2892,36 +2896,36 @@ void combatManager::Armageddon(int level, int power)
 {
     const TSpellTraits& spell_traits = akSpellTraits[eSpellArmageddon];
     bool bDamageDone;
+    int side;
     int i;
+    int damage;
     ClearEffects();
     bDamageDone = false;
 
-    int side;
     for (side = 0; side < NUM_SIDES; side++) {
         for (i = 0; i < numArmies[side]; i++) {
+            army* currentArmy = &Armies[side][i];
             if (SpellCastWorks(eSpellArmageddon, currControl,
-                               &Armies[side][i], false, 0)) {
-                Armies[side][i].Damage(ComputeSpellDamage(
+                               currentArmy, false, 0)) {
+                damage = ComputeSpellDamage(
                     eSpellArmageddon, power, level, Heroes[currControl],
-                    Armies[side][i].get_controller(), &Armies[side][i], false));
-                bDamageDone = true;
+                    currentArmy->get_controller(), currentArmy, false);
+                currentArmy->Damage(damage);
                 ArmyEffected[side][i] = true;
+                bDamageDone = true;
             }
         }
     }
 
     if (!IsQuickCombat()) {
         LoadSpellEffect(spell_traits.m_effect);
-        int iMaxFrames;
-        if (gCurLoadedSpellIcon)
-            iMaxFrames = gCurLoadedSpellIcon->GetNumFrames(0);
-        else
-            iMaxFrames = 0;
+        int iMaxFrames = gCurLoadedSpellIcon
+            ? gCurLoadedSpellIcon->GetNumFrames(0) : 0;
 
         // Every stack the spell landed on drops into its wince or its
         // death sequence, and the animation runs for however many frames
         // the LONGEST of them needs - the fire sheet included.
-        for (int side = 0; side < NUM_SIDES; side++) {
+        for (side = 0; side < NUM_SIDES; side++) {
             for (i = 0; i < numArmies[side]; i++) {
                 army* currentArmy = &Armies[side][i];
                 if (ArmyEffected[side][i]) {
@@ -2950,7 +2954,7 @@ void combatManager::Armageddon(int level, int power)
         const int xtiles = (twidth + 799) / twidth;
         const int ytiles = (theight + 599) / theight;
         for (int frame = 0; frame < iMaxFrames; frame++) {
-            for (int side = 0; side < NUM_SIDES; side++) {
+            for (side = 0; side < NUM_SIDES; side++) {
                 for (i = 0; i < numArmies[side]; i++) {
                     army* currentArmy = &Armies[side][i];
                     if (ArmyEffected[side][i]) {
@@ -2976,8 +2980,8 @@ void combatManager::Armageddon(int level, int power)
                         ? theight : 556 - dy;
                     for (int tx = 0; tx < xtiles; tx++) {
                         const int dx = tx * twidth;
-                        const int sw = twidth > 800 - dx
-                            ? 800 - dx : twidth;
+                        const int sw = twidth <= 800 - dx
+                            ? twidth : 800 - dx;
                         gCurLoadedSpellIcon->DrawSpellEffect(
                             0, frame, 0, 0, sw, sh,
                             gpWindowManager->screenBitmap, dx, dy, false, false);
@@ -3016,9 +3020,9 @@ void combatManager::Armageddon(int level, int power)
         MakeCreaturesVanish();
     if (bDamageDone
         && !IsQuickCombat()) {
-        long totalDamage = ComputeSpellDamage(
-            eSpellArmageddon, power, level, NULL, NULL, NULL, false);
-        sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT], totalDamage);
+        sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ARMAGEDDON_DAMAGE_FORMAT],
+                ComputeSpellDamage(eSpellArmageddon, power, level,
+                                   NULL, NULL, NULL, false));
         mainWindow->combat_message(gText, true, false);
     }
     checkRebirth();
@@ -3793,12 +3797,11 @@ void combatManager::SetMassSpellInfluence(const hero* casting_hero, int spell,
     ClearEffects();
     for (int side = 0; side < NUM_SIDES; side++) {
         for (int i = 0; i < numArmies[side]; i++) {
-            if (Armies[side][i].get_spell_time(eSpellHypnotize))
-                continue;
-            if (SpellCastWorks(spell, casting_side, &Armies[side][i], false,
-                               creature_spell)) {
-                Armies[side][i].SetSpellInfluence(spell, power, level,
-                                                  casting_hero);
+            army* target = &Armies[side][i];
+            if (!target->spellInfluence[eSpellHypnotize]
+                && SpellCastWorks(spell, casting_side, target, false,
+                                  creature_spell)) {
+                target->SetSpellInfluence(spell, power, level, casting_hero);
                 ArmyEffected[side][i] = true;
             }
         }
@@ -4043,16 +4046,18 @@ found:
 // AddArmy build the real one.
 
 // The search is two nested loops with a no-repeat picker: the outer one
-// walks columns INWARD from both edges (1,15 then 2,14 ...) picking the
-// caster's own side's edge, the inner one draws rows 0..10 without
-// repetition and takes the first that fits. The inner `hex != -1` break
-// exits both loops, while the picker-exhausted break falls through to the
-// column step.
+// walks columns INWARD from the caster's own edge (1, 2 ... or 15, 14 ...),
+// the inner one draws rows 0..10 without repetition and takes the first
+// that fits. A found hex ends both loops; an exhausted picker moves on to
+// the next column.
 
 // The traits copy uses the canonical sMonInfo aggregate assignment. DC's
 // col/row_picker/hex scopes and lines 4729..4739 support the nested search
-// with a found test inside the picker's lifetime; both loops are ordinary
-// while(1) loops.
+// with a found test inside the picker's lifetime.
+//
+// Evidence: SoD 3.1 /Od 0x6a5c00 counts col from 1 to 15, selects the
+// column with a conditional expression, declares pick ahead of the picker
+// and repeats the draw while the pick is valid and nothing fits.
 
 // The message is built on the temporary, not through a named local.
 VA(0x005a7080, 0x29A)
@@ -4065,32 +4070,21 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     army test_army;
     test_army.InitClean();
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
-    int leftColumn = 1;
-    int rightColumn = 15;
     test_army.group = currControl;
     test_army.index = -1;
     test_army.facing = 1 - currControl;
     int hex = -1;
-    while (1) {
-        int column = leftColumn;
-        if (currControl)
-            column = rightColumn;
-        {
-            TPickANumber row_picker(0, 10);
-            while (1) {
-                int pick = row_picker.Pick();
-                const int candidate = GetHexIndex(column, pick);
-                if (pick >= 0 && test_army.CanFit(candidate, 0, NULL))
-                    hex = candidate;
-                if (pick < 0 || hex != -1)
-                    break;
-            }
-            if (hex != -1)
-                break;
-        }
-        leftColumn++;
-        rightColumn--;
-        if (rightColumn <= 0)
+    for (int col = 1; col < 16; col++) {
+        int column = currControl == 0 ? col : 16 - col;
+        int pick;
+        TPickANumber row_picker(0, 10);
+        do {
+            pick = row_picker.Pick();
+            const int candidate = GetHexIndex(column, pick);
+            if (pick >= 0 && test_army.CanFit(candidate, 0, NULL))
+                hex = candidate;
+        } while (pick >= 0 && hex == -1);
+        if (hex != -1)
             break;
     }
     SummonedElemental[currControl] = iMonType;
@@ -4466,19 +4460,20 @@ int combatManager::ModifySpellDamageForSpells(int damage, int spell,
 {
     if (!target)
         return damage;
-    if ((akSpellTraits[spell].m_school & eSchoolEarth)
+    TSpellSchool school = akSpellTraits[spell].m_school;
+    if ((school & eSchoolEarth)
         && target->get_spell_time(eSpellProtectionFromEarth))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromEarthFactor);
-    if ((akSpellTraits[spell].m_school & eSchoolAir)
+    if ((school & eSchoolAir)
         && target->get_spell_time(eSpellProtectionFromAir))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromAirFactor);
-    if ((akSpellTraits[spell].m_school & eSchoolFire)
+    if ((school & eSchoolFire)
         && target->get_spell_time(eSpellProtectionFromFire))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromFireFactor);
-    if ((akSpellTraits[spell].m_school & eSchoolWater)
+    if ((school & eSchoolWater)
         && target->get_spell_time(eSpellProtectionFromWater))
         return static_cast<long>(static_cast<float>(damage)
                                  * target->protectionFromWaterFactor);
