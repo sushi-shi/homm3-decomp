@@ -255,15 +255,6 @@ int TTownGateWindow::WindowHandler(message& msg)
 
     if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
-        case widget::WIDGET_SELECT:
-            if (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_8_ID) {
-                g_townGatewayScreen->selectedTown =
-                    g_townGatewayScreen->topTown + msg.codeY - TOWN_0_ID;
-                if (gpCurPlayer->IsLocalHuman())
-                    GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_townGatewayScreen->UpdateTownLocators();
-            }
-            break;
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case DIALOG_RETURN_CANCEL:
@@ -275,8 +266,24 @@ int TTownGateWindow::WindowHandler(message& msg)
                     g_townGatewayScreen->Towns[g_townGatewayScreen->selectedTown];
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
-            default:
-                return MESSAGE_DISPATCH_CONSUME;
+            }
+            break;
+        case widget::WIDGET_SELECT:
+            switch (msg.codeY) {
+            case TOWN_0_ID:
+            case TOWN_1_ID:
+            case TOWN_2_ID:
+            case TOWN_3_ID:
+            case TOWN_4_ID:
+            case TOWN_5_ID:
+            case TOWN_6_ID:
+            case TOWN_7_ID:
+            case TOWN_8_ID:
+                g_townGatewayScreen->selectedTown =
+                    g_townGatewayScreen->topTown + msg.codeY - TOWN_0_ID;
+                if (gpCurPlayer->IsLocalHuman())
+                    GetWidget(DIALOG_RETURN_OK)->enable(true);
+                g_townGatewayScreen->UpdateTownLocators();
             }
         }
     }
