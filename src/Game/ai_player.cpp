@@ -1136,7 +1136,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
         return false;
 
     std::sort(trade_qty.begin(), trade_qty.end());
-    for (int i = static_cast<int>(trade_qty.size()) - 1; i >= 1; --i) {
+    for (int i = trade_qty.size() - 1; i >= 1; --i) {
         if (trade_qty[i] == trade_qty[i - 1])
             trade_qty.erase(trade_qty.begin() + i);
     }
@@ -1864,7 +1864,7 @@ static long value_of_hall(town* current_town, type_building_id building)
 DC_ADDRESS(0x031030, 0x62)
 MAC_ADDRESS(0x02f178, 0x94)
 DC_LOC(1808, 24)
-static int __cdecl MaxBuyableCreatures(
+static int MaxBuyableCreatures(
     const long* funds, TCreatureType type, int limit)
 {
     int affordable;
@@ -2880,9 +2880,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     long heroShooterValue;
     long walker_count;
     int splitsNeeded;
-    if (openSlots <= 0) {
+    if (openSlots <= 0)
         return;
-    }
     enemyMaxValue = 0;
     enemyShooterCount = 0;
     enemyShooterValue = 0;
@@ -2916,15 +2915,13 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             openSlots -= split_army(current_army, slot, enemyMaxValue * 5,
                                      openSlots);
-            if (openSlots == 0) {
+            if (openSlots == 0)
                 return;
-            }
         }
     }
 
-    if (enemyShooterCount == 0) {
+    if (enemyShooterCount == 0)
         return;
-    }
     heroShooterValue = 0;
     walker_count = 0;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -2940,15 +2937,13 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
         }
     }
 
-    if (heroShooterValue >= enemyShooterValue) {
+    if (heroShooterValue >= enemyShooterValue)
         return;
-    }
     enemyShooterCount -= enemyShooterCount * heroShooterValue
                          / enemyShooterValue;
     splitsNeeded = (enemyShooterCount + 1) / 2 - walker_count;
-    if (splitsNeeded <= 0) {
+    if (splitsNeeded <= 0)
         return;
-    }
     if (splitsNeeded < openSlots)
         openSlots = splitsNeeded;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -5039,11 +5034,11 @@ DC_ADDRESS(0x036450, 0x8a)
 MAC_ADDRESS(0x0370d8, 0x34)  // artifact get_value cluster order-map + get_AI_value
 OD_ADDRESS(0x464920, 0x3b)
 DC_LOC(5152, 20)
-long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool __formal) const
+long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
     if (owner->SSLevel[eSecSkillNecromancy] == 0)
         return 0;
-    return type_base_necromancy_artifact::get_value(owner, equipped, __formal);
+    return type_base_necromancy_artifact::get_value(owner, equipped, exact);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -6104,13 +6099,6 @@ void AI_swap_artifacts(hero* source, hero* dest)
     }
 }
 
-inline type_elixir_of_life_artifact::type_elixir_of_life_artifact()
-{
-}
-
-inline type_statue_of_legion_artifact::type_statue_of_legion_artifact()
-{
-}
 
 static void initialize_artifact_effects();
 

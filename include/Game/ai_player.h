@@ -153,8 +153,7 @@ public:
     TCreatureType type;
     short* ptr;
     short number;
-    // Kept a byte: as bool, buy_creatures stops inlining this constructor.
-    unsigned char is_free;
+    bool is_free;
 };
 SIZE(type_creature_source, 12);
 
@@ -385,7 +384,7 @@ class type_necromancy_artifact : public type_base_necromancy_artifact {
 public:
     type_necromancy_artifact(long new_bonus);
     virtual long get_value(const hero* owner, bool equipped,
-                           bool __formal) const;
+                           bool exact) const;
 };
 
 class type_movement_artifact : public type_combat_artifact {
@@ -502,14 +501,12 @@ public:
 
 class type_elixir_of_life_artifact : public type_artifact_effect {
 public:
-    type_elixir_of_life_artifact();
     virtual long get_value(const hero* owner, bool equipped,
                            bool exact) const;
 };
 
 class type_statue_of_legion_artifact : public type_artifact_effect {
 public:
-    type_statue_of_legion_artifact();
     virtual long get_value(const hero* owner, bool equipped,
                            bool exact) const;
 };
