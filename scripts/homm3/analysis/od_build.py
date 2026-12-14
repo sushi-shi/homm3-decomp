@@ -90,7 +90,7 @@ OUT = ROOT / "build/od-build"
 RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
-CACHE_VERSION = 10
+CACHE_VERSION = 11
 OURS_VERSION = (CACHE_VERSION, 4)  # Object pairing changes independently of image decoding.
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
@@ -115,7 +115,30 @@ def locate(root: Path | None = None) -> Path | None:
     return None
 
 
-def read_od_image(root: Path | None = None) -> bytes:
+POST_LINK_EDITS = "config/od_post_link_edits.tsv"
+
+
+def post_link_edits(root: Path | None = None) -> list[tuple[int, bytes, bytes]]:
+    """(file offset, retail bytes, link bytes) of the reviewed edits made in
+    the linked Chinese image (config/od_post_link_edits.tsv)."""
+    path = Path(root or ROOT) / POST_LINK_EDITS
+    if not path.is_file():
+        return []
+    out = []
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#") or line.startswith("kind\t"):
+            continue
+        kind, offset, size, retail, link = line.split("\t")[:5]
+        retail, link = bytes.fromhex(retail), bytes.fromhex(link)
+        if kind != "bytes" or not len(retail) == len(link) == int(size, 0):
+            raise SystemExit(f"[odbuild] {path.name}:{number}: `bytes` row of equal sizes expected")
+        out.append((int(offset, 0), retail, link))
+    return out
+
+
+def read_od_image(root: Path | None = None, *, as_linked: bool = True) -> bytes:
+    """The pinned Chinese image; with as_linked, the reviewed post-link
+    edits are reverted to LINK's bytes."""
     folder = locate(root)
     name, size, digest = PIN
     if folder is None or not (folder / name).is_file():
@@ -124,7 +147,15 @@ def read_od_image(root: Path | None = None) -> bytes:
     data = (folder / name).read_bytes()
     if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
         raise SystemExit(f"[odbuild] {folder / name}: not the pinned SoD 3.1 /Od Heroes3.exe")
-    return data
+    if not as_linked:
+        return data
+    image = bytearray(data)
+    for offset, retail, link in post_link_edits(root):
+        if image[offset:offset + len(retail)] != retail:
+            raise SystemExit(f"[odbuild] {POST_LINK_EDITS}: the image does not hold "
+                             f"{retail.hex()} at {offset:#x}")
+        image[offset:offset + len(link)] = link
+    return bytes(image)
 
 
 # --------------------------------------------------------------------------
