@@ -114,7 +114,7 @@ private:
     unsigned char* Data;
 
 public:
-    // The glyph payload's byte count, byte-proven by GetSize below: the
+    // The glyph payload's byte count, byte-proven by get_memory_usage below: the
     // whole class is 0x1260 and the only member past `data` is the dword
     // at 0x125c that the size query adds to it. DC has no such member -
     // its port left the resource size query on a different slot shape.
@@ -124,7 +124,7 @@ public:
     font(const char* name, const TFontSpec& fontspec, int dsize,
          unsigned char* d);  // retail 0x4b5070
     virtual ~font();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     void SetPalette(const TPalette16& new_palette);
     void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);

@@ -189,7 +189,7 @@ void Bitmap16Bit::Remap(int old_green_bits)
 VA(0x0044e240, 0x07)
 MAC_ADDRESS(0x05c020, 0xc)  // vtable slot 2: fixed object extent + pixel bytes
 OD_ADDRESS(0x4908d0, 0x1c)
-unsigned int Bitmap16Bit::getSize() const
+int Bitmap16Bit::get_memory_usage() const
 {
     return sizeof(*this) + DataSize;
 }

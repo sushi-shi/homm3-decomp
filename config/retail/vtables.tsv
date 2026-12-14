@@ -105,7 +105,7 @@ rva	function_count	class
 0x23b9c8	3	Bitmap16Bit
 # retail 0x44ed9d: ??0Bitmap24Bit@@QAE@PBDHHPBEH@Z stores this vptr
 0x23b9f4	3	Bitmap24Bit
-# retail 0x44f86c: ??0Bitmap816@@QAE@PBDHHPAEPAVTPalette16@@H@Z stores this vptr
+# retail 0x44f86c: ??0Bitmap816@@QAE@PBDHHPAEABVTPalette16@@H@Z stores this vptr
 0x23ba14	4	Bitmap816
 0x23ba24	14	border
 # retail 0x450175: ??0coloredBorderFrame@@QAE@HHHHHHH@Z stores this vptr

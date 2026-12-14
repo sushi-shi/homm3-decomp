@@ -125,7 +125,7 @@ void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
 VA(0x004b5250, 0xC)
 MAC_ADDRESS(0x0c8f84, 0xc)
 OD_ADDRESS(0x5326a0, 0x21)
-unsigned int font::getSize() const
+int font::get_memory_usage() const
 {
     return m_dataSize + sizeof(font);
 }

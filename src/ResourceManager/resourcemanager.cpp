@@ -1075,9 +1075,9 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
 
         result = new Bitmap816(
             name, bmpHeader.Width, bmpHeader.Height, data.get(),
-            &palette16, bmpHeader.DataSize);
+            palette16, bmpHeader.DataSize);
         if (result)
-            result->SetPalette(&palette24);
+            result->SetPalette(palette24);
     }
 
     if (result)

@@ -1588,6 +1588,16 @@ name among such hits is still strong evidence; the junk rate measures the
 chance (about 4e-8 per candidate for nine three- to eight-bucket
 windows).
 
+**Resource interface names from era lane R3.** The resource size virtual
+is `virtual int get_memory_usage() const` (all twelve overrides' jumps fit;
+`getSize` fits none); Bitmap816's constructor and `import` take
+`const TPalette16&` and `SetPalette` takes `const TPalette24&` (the jumps
+and Loki's mangled names agree); `CSprite()` and `CSpriteFrame()` are
+private (`AAE` fits, public and protected do not). The quest leaves'
+slot 14 is `update()`; Smacker's helpers are `SmackManager::OpenSmacker`,
+`DrawCurrentSmackFrame`, `RestartSmack`, `SetSmackFrame(int)` and the
+global `GetSmackFilePtr`.
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a

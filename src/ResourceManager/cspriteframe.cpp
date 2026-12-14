@@ -176,7 +176,7 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
 VA(0x0047c560, 0x07)
 MAC_ADDRESS(0x08b704, 0xc)  // vtable slot 2: fixed object extent + owned bytes
 OD_ADDRESS(0x4da780, 0x1c)
-unsigned int CSpriteFrame::getSize() const
+int CSpriteFrame::get_memory_usage() const
 {
     return sizeof(*this) + DataSize;
 }

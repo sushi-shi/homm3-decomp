@@ -101,7 +101,7 @@ TTextResource::~TTextResource()
 VA(0x005bbe20, 0x1B)
 MAC_ADDRESS(0x1b0e18, 0xc)
 OD_ADDRESS(0x6cb640, 0x21)
-unsigned int TTextResource::getSize() const
+int TTextResource::get_memory_usage() const
 {
     return sizeof(*this) + Text.size();
 }
@@ -197,7 +197,7 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
 VA(0x005bc160, 0x7)
 MAC_ADDRESS(0x1b1118, 0xc)
 OD_ADDRESS(0x6cbb80, 0x1c)
-unsigned int TSpreadsheetResource::getSize() const
+int TSpreadsheetResource::get_memory_usage() const
 {
     return sizeof(*this) + m_dataSize;
 }

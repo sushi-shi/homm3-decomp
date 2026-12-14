@@ -56,7 +56,7 @@ public:
     // which VC6 only emits when that call is allowed to throw. A throw()
     // here erases that chain (the map collapses to one entry).
     virtual ~TPalette24();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     void Cycle(int begin, int end, int step);
     void Colorize(float hue, float saturation);
     void Gray();
@@ -119,7 +119,7 @@ public:
     // codegen-significant for owners of embedded palettes (font::~font).
     virtual ~TPalette16();
 
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
 
     TPalette16* operator=(const TPalette16* from);
     void Cycle(int begin, int end, int step);

@@ -36,9 +36,9 @@ MAC_ADDRESS(0x05daf0, 0xc4)
 OD_ADDRESS(0x494ec0, 0x107)
 DC_LOC(79, 41)
 Bitmap816::Bitmap816(const char* name, int w, int h, unsigned char* data,
-                     TPalette16* p16, int csize)
+                     const TPalette16& p16, int csize)
     : resource(name, RType_bitmap),
-      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(p16)
+      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(&p16)
 {
     DataSize = csize ? csize : ImageSize;
     map = new unsigned char[DataSize];
@@ -95,7 +95,7 @@ Bitmap816::~Bitmap816()
 DC_ADDRESS(0x053c5c, 0x104)
 DC_LOC(163, 53)
 void Bitmap816::import(int w, int h, unsigned char* data,
-                       TPalette16& p16, int size)
+                       const TPalette16& p16, int size)
 {
     clear();
     Width = w;
@@ -318,11 +318,11 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
 }
 
 // Vtable slot 2. Complete adds this resource virtual; DC Bitmap816 type
-// 0x105e / fields 0x244e has no GetSize member.
+// 0x105e / fields 0x244e has no get_memory_usage member.
 VA(0x0044fe30, 0x09)
 MAC_ADDRESS(0x05dfd4, 0xc)
 OD_ADDRESS(0x495c70, 0x1e)
-unsigned int Bitmap816::getSize() const
+int Bitmap816::get_memory_usage() const
 {
     return DataSize + sizeof(*this);
 }
@@ -342,9 +342,9 @@ DC_ADDRESS(0x054294, 0x6)
 MAC_ADDRESS(0x05e014, 0x24)
 OD_ADDRESS(0x495ce0, 0x27)
 DC_LOC(511, 2)
-void Bitmap816::SetPalette(TPalette24* pal24)
+void Bitmap816::SetPalette(const TPalette24& pal24)
 {
-    Palette24 = *pal24;
+    Palette24 = pal24;
 }
 
 VA(0x0044fe80, 0x40)

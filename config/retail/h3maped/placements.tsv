@@ -2585,7 +2585,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000de7a0	0x17	func	?AddFrame@CSprite@@QAEHHPAVCSpriteFrame@@@Z	csprite	external	referenced by ?GetSprite@ResourceManager@@YAPAVCSprite@@PBD@Z at +0x3f7
 0x000de7c0	0xe	func	?GetPalette@CSprite@@QAEPAGXZ	csprite	external	masked body (14 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000de7d0	0x1a	func	?ColorCycle@CSprite@@QAEXHHH@Z	csprite	external	masked body (26 bytes, 1 relocations) unique at a census start
-0x000de7f0	0x6	func	?getSize@CSprite@@UBEIXZ	csprite	external	vtable of CSprite (RTTI) slot 2
+0x000de7f0	0x6	func	?get_memory_usage@CSprite@@UBEHXZ	csprite	external	vtable of CSprite (RTTI) slot 2
 0x000de800	0x57	func	?DrawAdvObjWithFlag@CSprite@@QBEXHHHHHPAGHHHHHG_N@Z	csprite	external	masked body (87 bytes, 1 relocations) unique at a census start
 0x000de860	0x57	func	?DrawAdvObjWithFlagAlpha@CSprite@@QBEXHHHHHPAGHHHHHG_N@Z	csprite	external	referenced by ?OnPaint@TObjectPaletteWnd@@IAEXXZ at +0x29d
 0x000de8c0	0x52	func	?DrawAdvObjShadow@CSprite@@QBEXHHHHHPAGHHHHH_N@Z	csprite	external	referenced by 0x000be21e at +0x2a
@@ -2602,7 +2602,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ded20	0xd4	func	??0CSpriteFrame@@QAE@PBDHHPAEHW4TEncodingMethod@@HHHH@Z	cspriteframe	external	masked body (212 bytes, 8 relocations) unique at a census start
 0x000dee00	0x5a	func	??1CSpriteFrame@@UAE@XZ	cspriteframe	external	masked body (90 bytes, 7 relocations) unique at a census start
 0x000dee60	0xf0	func	?SetPixelFormat@CSpriteFrame@@SAXIII@Z	cspriteframe	external	masked body (240 bytes, 2 relocations) unique at a census start
-0x000def50	0x7	func	?getSize@CSpriteFrame@@UBEIXZ	cspriteframe	external	vtable of CSpriteFrame (RTTI) slot 2
+0x000def50	0x7	func	?get_memory_usage@CSpriteFrame@@UBEHXZ	cspriteframe	external	vtable of CSpriteFrame (RTTI) slot 2
 0x000def60	0x178	func	?GetPixel@CSpriteFrame@@QBEEHH@Z	cspriteframe	external	masked body (376 bytes, 6 relocations) unique at a census start
 0x000df0e0	0x494	func	?Draw@CSpriteFrame@@QBEXHHHHPAGHHHHHAAVTPalette16@@_N2@Z	cspriteframe	external	masked body (1172 bytes, 12 relocations) unique at a census start
 0x000df580	0x6fc	func	?DrawCreatureImpl@CSpriteFrame@@ABEXHHHHPAGHHHHHAAVTPalette16@@_NG2@Z	cspriteframe	external	masked body (1788 bytes, 60 relocations) unique at a census start
@@ -2619,15 +2619,15 @@ rva	size	kind	name	unit	linkage	evidence
 0x000e2990	0x2af	func	?DrawAdvObjShadowScaled25@CSpriteFrame@@QBEXHHHHPAGHHHHHAAVTPalette16@@@Z	cspriteframe	external	masked body (687 bytes, 7 relocations) unique at a census start
 0x000e2c40	0x866	func	?DrawTileScaled25@CSpriteFrame@@QBEXHHHHPAGHHHHHAAVTPalette16@@_N2@Z	cspriteframe	external	masked body (2150 bytes, 1 relocations) unique at a census start
 0x000e34b0	0x1e	func	??_GBitmap816@@UAEPAXI@Z	bitmap816	external	vtable of Bitmap816 (RTTI) slot 0
-0x000e34d0	0xd3	func	??0Bitmap816@@QAE@PBDHHPAEPAVTPalette16@@H@Z	bitmap816	external	masked body (211 bytes, 10 relocations) unique at a census start
+0x000e34d0	0xd3	func	??0Bitmap816@@QAE@PBDHHPAEABVTPalette16@@H@Z	bitmap816	external	masked body (211 bytes, 10 relocations) unique at a census start
 0x000e35b0	0x124	func	??0Bitmap816@@QAE@PBD0HHHHHH@Z	bitmap816	external	masked body (292 bytes, 9 relocations) unique at a census start
 0x000e36e0	0x77	func	??1Bitmap816@@UAE@XZ	bitmap816	external	masked body (119 bytes, 9 relocations) unique at a census start
 0x000e3760	0x166	func	?importPCXFile@Bitmap816@@AAEHPBDHHHHHH@Z	bitmap816	external	masked body (358 bytes, 6 relocations) unique at a census start
 0x000e38d0	0xdd	func	?zBufferDraw@Bitmap816@@QBEXHHHHPAGHHHHHH@Z	bitmap816	external	masked body (221 bytes, 0 relocations) unique at a census start
 0x000e39b0	0x142	func	?Draw@Bitmap816@@QBEXHHHHPAGHHHHH_N@Z	bitmap816	external	masked body (322 bytes, 0 relocations) unique at a census start
 0x000e3b00	0x3f	func	?zBufferDraw@Bitmap816@@UBEXHHHHPAGHHH@Z	bitmap816	external	masked body (63 bytes, 1 relocations) unique at a census start
-0x000e3b40	0x9	func	?getSize@Bitmap816@@UBEIXZ	bitmap816	external	vtable of Bitmap816 (RTTI) slot 2
-0x000e3b50	0x13	func	?SetPalette@Bitmap816@@QAEXPAVTPalette24@@@Z	bitmap816	external	masked body (19 bytes, 1 relocations) unique at a census start
+0x000e3b40	0x9	func	?get_memory_usage@Bitmap816@@UBEHXZ	bitmap816	external	vtable of Bitmap816 (RTTI) slot 2
+0x000e3b50	0x13	func	?SetPalette@Bitmap816@@QAEXABVTPalette24@@@Z	bitmap816	external	masked body (19 bytes, 1 relocations) unique at a census start
 0x000e3ba0	0xf8	func	__h3cg$gamecontext$static_ctor$g_gameContextFeatures	gamecontext	external	masked body (248 bytes, 8 relocations) unique at a census start
 0x000e3cb0	0x5d	func	?set@?$bitset@$03@std@@QAEAAV12@I_N@Z	gamecontext	external	masked body (93 bytes, 1 relocations) unique at a census start
 0x000e3d10	0xe0	func	?_Xran@?$bitset@$03@std@@ABEXXZ	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0xc5
@@ -2651,7 +2651,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000e48c0	0xb	func	??1TPalette16@@UAE@XZ	palette	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x2ab
 0x000e48d0	0x84	func	?Convert24to16@TPalette16@@AAEXPBEHHHHHH@Z	palette	external	masked body (132 bytes, 0 relocations) unique at a census start
 0x000e4960	0xb8	func	?Cycle@TPalette16@@QAEXHHH@Z	palette	external	masked body (184 bytes, 2 relocations) unique at a census start
-0x000e4a20	0x6	func	?getSize@TPalette16@@UBEIXZ	palette	external	vtable of TPalette16 (RTTI) slot 2
+0x000e4a20	0x6	func	?get_memory_usage@TPalette16@@UBEHXZ	palette	external	vtable of TPalette16 (RTTI) slot 2
 0x000e4a30	0x16	func	??0TPalette24@@QAE@XZ	palette	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x1bc
 0x000e4a50	0x1e	func	??_GTPalette24@@UAEPAXI@Z	palette	external	vtable of TPalette24 (RTTI) slot 0
 0x000e4a70	0x2a	func	??0TPalette24@@QAE@PBE@Z	palette	external	masked body (42 bytes, 2 relocations) unique at a census start
@@ -2659,17 +2659,17 @@ rva	size	kind	name	unit	linkage	evidence
 0x000e4ae0	0x2d	func	??0TPalette24@@QAE@PBV0@@Z	palette	external	masked body (45 bytes, 2 relocations) unique at a census start
 0x000e4b10	0x1e	func	??4TPalette24@@QAEAAV0@ABV0@@Z	palette	external	masked body (30 bytes, 0 relocations) unique at a census start
 0x000e4b30	0xb	func	??1TPalette24@@UAE@XZ	palette	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x2bc
-0x000e4b40	0x6	func	?getSize@TPalette24@@UBEIXZ	palette	external	vtable of TPalette24 (RTTI) slot 2
+0x000e4b40	0x6	func	?get_memory_usage@TPalette24@@UBEHXZ	palette	external	vtable of TPalette24 (RTTI) slot 2
 0x000e4b50	0x235	func	?AdjustHSV@TPalette24@@QAEXMMMM@Z	palette	external	masked body (565 bytes, 20 relocations) unique at a census start
 0x000e4d90	0x159	func	?RGBToHSV@@YAXIIIPAM00@Z	palette	internal	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x68
 0x000e4ef0	0x2d0	func	?HSVToRGB@@YAXMMMPAI00@Z	palette	internal	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x1d6
 0x000e51c0	0x1e	func	??_GTTextResource@@UAEPAXI@Z	textresource	external	vtable of TTextResource (RTTI) slot 0
 0x000e51e0	0x1fb	func	??0TTextResource@@QAE@PBDH0@Z	textresource	external	masked body (507 bytes, 8 relocations) unique at a census start
 0x000e53e0	0x49	func	??1TTextResource@@UAE@XZ	textresource	external	masked body (73 bytes, 4 relocations) unique at a census start
-0x000e5430	0x1b	func	?getSize@TTextResource@@UBEIXZ	textresource	external	masked body (27 bytes, 0 relocations) unique at a census start
+0x000e5430	0x1b	func	?get_memory_usage@TTextResource@@UBEHXZ	textresource	external	masked body (27 bytes, 0 relocations) unique at a census start
 0x000e5450	0x1e	func	??_GTSpreadsheetResource@@UAEPAXI@Z	textresource	external	vtable of TSpreadsheetResource (RTTI) slot 0
 0x000e5470	0x2c2	func	??0TSpreadsheetResource@@QAE@PBDH0@Z	textresource	external	masked body (706 bytes, 12 relocations) unique at a census start
-0x000e5740	0x7	func	?getSize@TSpreadsheetResource@@UBEIXZ	textresource	external	vtable of TSpreadsheetResource (RTTI) slot 2
+0x000e5740	0x7	func	?get_memory_usage@TSpreadsheetResource@@UBEHXZ	textresource	external	vtable of TSpreadsheetResource (RTTI) slot 2
 0x000e5750	0x7c	func	??1TSpreadsheetResource@@UAE@XZ	textresource	external	masked body (124 bytes, 6 relocations) unique at a census start
 0x000e57d0	0x22	func	??1?$vector@PAV?$vector@PADV?$allocator@PAD@std@@@std@@V?$allocator@PAV?$vector@PADV?$allocator@PAD@std@@@std@@@2@@std@@QAE@XZ	textresource	external	masked body (34 bytes, 1 relocations) unique at a census start; ICF-folded with 2 identical bodies
 0x000e5800	0x3	func	?_Destroy@?$vector@PADV?$allocator@PAD@std@@@std@@IAEXPAPAD0@Z	textresource	external	referenced by ??0TSpreadsheetResource@@QAE@PBDH0@Z at +0x1cd
