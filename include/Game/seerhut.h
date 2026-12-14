@@ -155,27 +155,9 @@ class TSeerHut : public type_quest_guard {
 public:
     // E:\gamedcs\SeerHut.h:108; the body is out of line in seerhut.cpp.
     TSeerHut();
-    // DC TSeerHut::SetRandomName (seerhut.cpp:139) survives as this static
-    // member declaration. Complete defines no body: TSeerHut::read writes
-    // its revised name selection in place (see src/Game/seerhut.cpp). Removing
-    // the declaration shifts C1 handles in its 64 includers (army::do_attack
-    // 99.9616 -> 99.9232%, armyGroup::get_morale_description byte movement).
-    static void SetRandomName(TSeerHut& thisHut);
     // Dreamcast supplies the surviving public name/signature; retail's
     // Complete-era body replaces the monolith with the virtual quest family.
     void DoSeerEvent(hero* current_hero, bool human_player);
-
-private:
-    // Dreamcast declaration (dc 0x12d158). The Windows source writes the
-    // empty-hut line in place in DoSeerEvent's no-quest arm: SoD 3.1 /Od and
-    // Mac have no separate body.
-    void DoEmptyDialog();
-    // Dreamcast declarations. Complete handles the offer in DoSeerEvent
-    // and reads the reward type through TSeerReward::getRewardType.
-    void DoCompletionDialog(hero* current_hero, bool human_player);
-    int GetRewardType();
-
-public:
     int getValue(hero* currentHero);
     void read(TAbstractFile* infile);
     // The savegame pair, reached from NewfullMap::Load and NewfullMap::Save
