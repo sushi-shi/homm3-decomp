@@ -1435,6 +1435,38 @@ ahead of the argument pushes at /Od (`AI_get_value_of_artifact(
 eArtifactHolyGrail, owner)` at 0x45fcb0); the explicit `T(x)` spelling is
 built in argument order, after the later arguments are pushed.
 
+## Map, events and path finding (lane P3, 2026-12-14)
+
+Shapes the /Od bodies of `events`, `victorylossconditions`, `findpath`,
+`path`, `search` and the loaders decided, each exact at /ZI and in Complete:
+
+- **A `const int` with a constant initializer** keeps its frame slot and
+  its store, while every use is the folded constant (`exchange_spells`'
+  `maxIcons = 7`, 0x51bcff). A slot written once and never read beside an
+  immediate operand is such a constant, not a dead local.
+- **One counter for every loop.** Most of these bodies declare one `i`
+  (or `hex`) at function scope and reuse it across loops, and reuse a
+  pointer local for a second object (`enter_town`'s town, `mark_teleport`'s
+  hex counter). Two slots mean two declarations; VC6 /Od never shares a slot
+  between sibling scopes.
+- **`if (!human_player) { ...; break; }`** in a switch arm jumps straight to
+  the switch end where an if/else jumps over the else arm first
+  (`DispatchEvent`'s black market, university and war machine arms); a
+  trailing `continue` likewise replaces an else chain in the generator loops.
+- **The victory checks return the member** they have just set
+  (`GameWon = true; return GameWon;`) and test the condition type, the
+  player and the team in separate early returns.
+- **Block scope decides a pointer's home in Complete.** `FindCombatPath`'s
+  `path_cell` declared in its block takes a dead parameter's stack home at
+  /O2 (0x4b3400); the same local at function scope gets a frame slot
+  (99.92%). /Od cannot tell the two apart.
+- **Names from the jump table.** The guard record is `type_quest_guard` with
+  snake-case members (do_event, get_quest, get_log_text, get_rollover_text,
+  get_right_click_text, has_log_text, has_quest); `t_complex_net_message`'s
+  virtual `write` is not const (CCombatInitMsg 2579, both singleselection
+  messages 3896 and 6733); the header accessor at 0x52a0c0 fits
+  `get_header() const` (6616).
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a

@@ -4249,8 +4249,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         doFreelancersGuild(current_hero);
         break;
     case QUEST_GUARD: {
-        TQuestGuard& questGuard = map->m_questGuardList[cell->extraInfo];
-        questGuard.doEvent(current_hero, human_player, cell, point);
+        type_quest_guard& questGuard = map->m_questGuardList[cell->extraInfo];
+        questGuard.do_event(current_hero, human_player, cell, point);
         break;
     }
     case EYE_OF_MAGI:

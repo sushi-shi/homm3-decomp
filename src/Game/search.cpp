@@ -388,16 +388,16 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case QUEST_GUARD: {
         if (search_type < const_AI_search)
             return false;
-        TQuestGuard* guard =
+        type_quest_guard* guard =
             &gpGame->worldMap.m_questGuardList[mapCell->extraInfo];
-        if (!guard->getQuest() || guard->getQuest()->hasExpired())
+        if (!guard->get_quest() || guard->get_quest()->hasExpired())
             return false;
         if (!guard->PlayerHasInfo(current_hero->playerOwner))
             return true;
-        if (!guard->getQuest()->isSatisfied(const_cast<hero*>(current_hero)))
+        if (!guard->get_quest()->isSatisfied(const_cast<hero*>(current_hero)))
             return false;
         cell.barrier_value -=
-            guard->getQuest()->getAIPaymentValue(current_hero->playerOwner);
+            guard->get_quest()->getAIPaymentValue(current_hero->playerOwner);
         return true;
     }
     case HERO:
