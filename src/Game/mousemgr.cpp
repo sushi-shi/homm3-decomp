@@ -3,7 +3,10 @@
 
 #include "platform.h"
 #include <ddraw.h>
-#include <bitset>
+// Evidence for <string>: SoD 3.1's mousemgr object carries the guarded
+// initializer pair of the library's stream headers; ours has it only with a
+// header that includes them (see border.cpp).
+#include <string>
 #include <string.h>
 
 #include "mousemgr.h"
