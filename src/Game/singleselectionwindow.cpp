@@ -5136,9 +5136,8 @@ MAC_ADDRESS(0x17c9b0, 0x384)  // anchor-callee OnNewPlayerMsg 0x589fa0 + SetCurr
 DC_LOC(4470, 148)
 void TSingleSelectionWindow::SetHumanSlot()
 {
-    CNetPlayerHandlerPlayer* player;
-    int i;
     NewSMapHeader* mp;
+    int i;
 
     if (saveGameMode)
         return;
@@ -5170,7 +5169,6 @@ void TSingleSelectionWindow::SetHumanSlot()
                     netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
             }
-            return;
         } else {
             int i;
             for (i = 0; i < kNumPlayers; ++i) {
@@ -5197,9 +5195,11 @@ void TSingleSelectionWindow::SetHumanSlot()
                     CNetPlayerHandlerPlayer* player;
                     player = GetThisPlayer();
                     if (player) {
-                        GameSelectionHeadersStruct* header = m_randomMapSelected
-                            ? &m_localHeader
-                            : &SelectionHeaders[currentMap];
+                        GameSelectionHeadersStruct* header;
+                        if (m_randomMapSelected)
+                            header = &m_localHeader;
+                        else
+                            header = &SelectionHeaders[currentMap];
                         player->m_playerPos = x;
                         player->m_townType = header->m_setup.alignment[x];
                     }
@@ -5231,7 +5231,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                 return;
             }
         }
-        player = GetThisPlayer();
+        CNetPlayerHandlerPlayer* player = GetThisPlayer();
         if (player)
             player->m_playerPos = -1;
     }
