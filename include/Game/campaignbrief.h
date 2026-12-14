@@ -175,14 +175,12 @@ public:
         CHOICE_2_HIGHLIGHT_ID,
         CHOICE_3_HIGHLIGHT_ID,
         // Each choice has a bitmap, a sprite and a selection frame.
-        FIRST_BONUS_BORDER_ID = 232,
+        FIRST_BONUS_BORDER_ID,
         SECOND_BONUS_BORDER_ID,
-        LAST_BONUS_BORDER_ID
-    };
-    // SoD and Complete have a separate difficulty control after the three choices.
-    // These names and the grouping are inferred from AddBonusIcons.
-    enum ECompleteDifficultyId {
-        DIFFICULTY_EASY_ID = 235,
+        LAST_BONUS_BORDER_ID,
+        // SoD and Complete follow the three choices with a difficulty
+        // control. These names are inferred from AddBonusIcons.
+        DIFFICULTY_EASY_ID,
         DIFFICULTY_NORMAL_ID,
         DIFFICULTY_HARD_ID,
         DIFFICULTY_EXPERT_ID,

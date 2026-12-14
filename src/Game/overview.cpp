@@ -926,15 +926,10 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         g_kingdomScrollSlider->SetResolution(1);
     }
 
-    // Dreamcast constructs this message after the slider branch; Complete
-    // overwrites all eight fields before the first use.
+    // Dreamcast constructs this message after the slider branch.
     message msg;
-    msg.codeY = 195 + (giOverviewType != 1);
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
+    msg.codeY = 195 + (giOverviewType != 1);
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.extra = widget::WIDGET_DIMMED;
     overWin->BroadcastMessage(msg);
@@ -960,7 +955,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
     }
 
     if (giOverviewType == 0) {
-        for (int title = 0; title < 2; title++) {
+        for (title = 0; title < 2; title++) {
             strcpy(gText, cOverviewText[title]);
             textWidgetTitle[title] = new textWidget(
                 titleXOffs[giOverviewType][title], 3,
@@ -971,7 +966,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
             overWin->AddWidget(textWidgetTitle[title], -1);
         }
     } else {
-        for (int title = 0; title < 3; title++) {
+        for (title = 0; title < 3; title++) {
             strcpy(gText, cOverviewText[title + 3]);
             textWidgetTitle[title] = new textWidget(
                 titleXOffs[giOverviewType][title], 3,
