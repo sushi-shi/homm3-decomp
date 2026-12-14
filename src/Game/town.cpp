@@ -1523,8 +1523,37 @@ void town::give_event_reward(const TTownEvent& thisEvent)
         show_creature_rewards(this, rewards);
 }
 
-// The shipyard helper is defined later in this source file.
-static bool check_shipyard_square(town* current_town, long x, long y);
+// Dreamcast (line 1889, ahead of initialize_buildings at 1914) and Mac
+// (0x1b5f84 before 0x1b604c) define it here. VC6 emits a file-static body
+// only behind the first function that uses it, so SoD 3.1 (0x6d3140) and
+// Complete (0x5c0c90) link it after initialize_buildings.
+// Written as the /Od SoD 3.1 body (0x6d3140) has it: one bounds test, then
+// an early return per condition, each flag read through its own NewmapCell
+// bitfield. Retail folds the two flag tests into one load of the +0xc word.
+// Dead in retail (never read; SoD 3.1 /Od 0x6d3140, unconfirmed in Complete):
+// the terrain copied into a local nothing reads (name ours).
+VA(0x005c0c90, 0x89)
+DC_ADDRESS(0x167f68, 0x8a)
+MAC_ADDRESS(0x1b5f84, 0xc8)
+OD_ADDRESS(0x6d3140, 0xd9)
+DC_LOC(1889, 19)
+static bool check_shipyard_square(town* current_town, long x, long y)
+{
+    if (x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
+        return false;
+
+    NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
+    TTerrainType terrain = cell->GroundSet;
+    if (cell->GroundSet != eTerrainWater)
+        return false;
+    if (cell->IsBlocked)
+        return false;
+    if (cell->is_trigger && cell->type != BOAT)
+        return false;
+    current_town->boatX = static_cast<unsigned char>(x);
+    current_town->boatY = static_cast<unsigned char>(y);
+    return true;
+}
 
 // DC locals: disabled_buildings and built_mask.
 VA(0x005c08c0, 0x3CE)
@@ -1688,34 +1717,6 @@ void town::initialize(const TownExtra* town_setup)
     update_full_building_mask();
     SpellDisabledMask = town_setup->SpellDisabledMask;
     initialize_spells(town_setup);
-}
-
-// Written as the /Od SoD 3.1 body (0x6d3140) has it: one bounds test, then
-// an early return per condition, each flag read through its own NewmapCell
-// bitfield. Retail folds the two flag tests into one load of the +0xc word.
-// Dead in retail (never read; SoD 3.1 /Od 0x6d3140, unconfirmed in Complete):
-// the terrain copied into a local nothing reads (name ours).
-VA(0x005c0c90, 0x89)
-DC_ADDRESS(0x167f68, 0x8a)
-MAC_ADDRESS(0x1b5f84, 0xc8)
-OD_ADDRESS(0x6d3140, 0xd9)
-DC_LOC(1889, 19)
-static bool check_shipyard_square(town* current_town, long x, long y)
-{
-    if (x < 0 || x >= MAP_WIDTH || y < 0 || y >= MAP_HEIGHT)
-        return false;
-
-    NewmapCell* cell = gpGame->worldMap.cell(x, y, current_town->mapZ);
-    TTerrainType terrain = cell->GroundSet;
-    if (cell->GroundSet != eTerrainWater)
-        return false;
-    if (cell->IsBlocked)
-        return false;
-    if (cell->is_trigger && cell->type != BOAT)
-        return false;
-    current_town->boatX = static_cast<unsigned char>(x);
-    current_town->boatY = static_cast<unsigned char>(y);
-    return true;
 }
 
 // DC records three scopes here and no more: the for statement and the if
