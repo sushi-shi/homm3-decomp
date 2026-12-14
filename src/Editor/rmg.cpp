@@ -1738,9 +1738,11 @@ TRmgZone::~TRmgZone()
 }
 
 // Only the generator uses these zone methods. SoD emits each pair or
-// overload after its first caller. Keeping the inline definitions with
-// the zone implementation also reproduces the four terrain initializers
-// between canFitObject and tryAddObject in the game. Placement inferred.
+// overload after its first caller, which any place ahead of those callers
+// gives. Placement inferred: the four terrain initializers between
+// canFitObject and tryAddObject that this place once reproduced need less
+// IL ahead of tryAddObject than the SoD bodies now carry
+// (docs/reference/link-layout.md, "Measured (lane P15, 2026-12-14)").
 inline int TRmgZone::getObjectCount(TAdventureObjectType objectType) const
 {
     return m_objectCountByType[objectType];
