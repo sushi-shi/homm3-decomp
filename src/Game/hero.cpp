@@ -4932,141 +4932,90 @@ void hero::TransferArtifacts(hero* src)
 // NOT EH-bearing: retail leaves all four bitset::_Xran sites out of line,
 // so no throw is expanded and no /GX frame is needed.
 
-// The redundant-looking DOUBLE capacity check in each block is real. The
-// empty-mask fold at +0x321 (`test eax,eax / je <continue>`) only exists
-// because a FIRST `locked >= capacity` test precedes the `capacity -
-// occupied` one; with capacity 0 VC6 folds it to always-taken. Do not
-// simplify it away. `locked` is UNSIGNED - retail compares it with `jbe`
-// and every later bound with `jae`, which is what bitset::count()'s
-// size_t return gives.
-
-// The component loop is a do/while on purpose. Retail emits
-// `components.test(component)`'s bitset<144>::_Xran bounds check as its own
-// UNSIGNED guard at the top of the body (`cmp esi,0x1200 / jb <body>`, 0x1200
-// = 144*32 strength-reduced onto the akArtifactTraits offset) with the loop's
-// exit test rotated to the bottom; a top-tested `for` lets VC6 merge the
-// guard into the signed exit test and fold the throw away. The same do/while
-// on the other three `component < 144` loops in this file (update_spell_list,
-// equip_artifact, remove_artifact) is byte-flat: VC6 already rotates those.
-// The two component-capacity failures set slotFits and break the component
-// scan; a false result continues the enclosing slot scan. The retail
-// capacity checks and one spared component establish the result, without
-// inventing a source helper. The initial mask test is the canonical
-// artifactAllowedInSlot helper, which VC6 expands byte-identically.
-// Mac 0x1033d8 snapshots the component count before count(), then reloads
-// counts[componentClass] for the increment at 0x10348c; keep that value
-// lifetime instead of a reference. Mac 0x103238/0x1032e4/0x10344c expands
-// the canonical equipped-record reader before each id load (vacancy plus
-// both capacity scans), hence getArtifact at these read-only sites.
-// The outer slot scan is post-tested too: `remaining` is 1 or 19, never 0.
-// Mac enters its body at 0x103238 straight from the count setup, with no
-// entry test and no branch to the latch (the inner `for` at 0x1032bc is
-// entered through `b 0x103300`), and closes at 0x1034b4..0x1034bc. Retail's
-// latch is `je <return 0>; jmp <body>` with the return-1 block ahead of the
-// return-0 block; a count tested in a `for` header rotates to `jne <body>`
-// and swaps the two returns (98.73%).
-// Failed probes (measured before the body matched): testing the exhausted
-// component index, a do/while or top-tested for(;;) outer loop with an
-// explicit break, and explicit outer-loop break/return exits all lose;
-// signed/unsigned snapshots, an unsigned count array, positive capacity arms
-// and eligible-slot nesting are byte-flat.
+// Each block tests the class capacity twice: once against the locked count
+// alone, then against what the occupied slots leave. `locked` is unsigned,
+// as bitset::count()'s size_t bound is. The component scan reuses the slot
+// class and locked count; a false result moves on to the next slot.
+//
+// Evidence: SoD 3.1 /Od 0x57b200 is this body (the counters and bitsets in
+// this declaration order, the slot advance in the do/while condition), less
+// English SoD 3.2's version guard. Complete's retail bytes match it too.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
 bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 {
-    if (gpGame->getGameVersion() < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
+    // SoD 3.1 (replaced in Complete): no version test; the nineteenth slot
+    // was open in any game (English SoD 3.2 added the guard).
+    if (gpGame->iGameType < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
         return false;
 
-    long remaining = 1;
+    unsigned long remaining = 1;
     if (slot == -1) {
         slot = 0;
         remaining = kNumArtifactSlots + 1;
     }
 
-    bool found = false;
     do {
-        bool skipSlot = false;
-        if (get_artifact(TArtifactSlot(slot)).type != eArtifactNone)
-            skipSlot = true;
-        else if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
-            skipSlot = true;
-        else {
+        if (equipped[slot].type == eArtifactNone
+            && artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot))) {
             int slotClass = akArtifactSlotTraits[slot].m_type;
             unsigned int locked = m_lockedSlotCounts[slotClass];
             if (locked > 0) {
                 std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
                 if (locked >= capacity)
-                    skipSlot = true;
-                else {
-                    int occupied = 0;
-                    for (int i = 0; i < kNumArtifactSlots + 1; i++) {
-                        if (classSlots[i] &&
-                            get_artifact(TArtifactSlot(i)).type != eArtifactNone)
-                            occupied++;
-                    }
-                    if (locked >= capacity - occupied)
-                        skipSlot = true;
+                    continue;
+                int occupied = 0;
+                for (int i = 0; i < kNumArtifactSlots + 1; i++) {
+                    if (classSlots[i] && equipped[i].type != eArtifactNone)
+                        occupied++;
                 }
+                if (locked >= capacity - occupied)
+                    continue;
             }
 
-            if (!skipSlot) {
-                int combination = akArtifactTraits[artifact].m_comboType;
-                if (combination != -1) {
-                    int counts[15];
-                    std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
+            int combination = akArtifactTraits[artifact].m_comboType;
+            if (combination == -1)
+                return true;
 
-                    const std::bitset<kNumArtifacts>& components =
-                        g_combinationArtifacts[combination].m_components;
-                    bool keptSlot = false;
-                    bool slotFits = true;
-                    int component = 0;
-                    do {
-                        if (!components.test(component))
-                            continue;
-                        int componentClass =
-                            akArtifactTraits[component].m_allowableSlotMask;
-                        if (componentClass
-                                == akArtifactTraits[artifact].m_allowableSlotMask
-                            && !keptSlot) {
-                            keptSlot = true;
-                            continue;
-                        }
-                        int componentCount = counts[componentClass];
-                        std::bitset<kNumArtifactSlots + 1> classSlots =
-                            aArtifactSlotMasks[componentClass];
-                        size_t capacity = classSlots.count();
-                        if (componentCount >= capacity) {
-                            slotFits = false;
-                            break;
-                        }
-                        int occupied =
-                            (akArtifactTraits[artifact].m_allowableSlotMask
-                             == componentClass) ? 1 : 0;
-                        for (int i = 0; i < kNumArtifactSlots + 1; i++) {
-                            if (classSlots[i] &&
-                                get_artifact(TArtifactSlot(i)).type != eArtifactNone)
-                                occupied++;
-                        }
-                        if (componentCount >= capacity - occupied) {
-                            slotFits = false;
-                            break;
-                        }
-                        counts[componentClass]++;
-                    } while (++component < kNumArtifacts);
-                    if (!slotFits)
-                        skipSlot = true;
+            int counts[15];
+            std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
+            bool slotFits = true;
+            const std::bitset<kNumArtifacts>& components =
+                g_combinationArtifacts[combination].m_components;
+            bool keptSlot = false;
+            for (int component = 0; component < kNumArtifacts; component++) {
+                if (!components[component])
+                    continue;
+                slotClass = akArtifactTraits[component].m_allowableSlotMask;
+                if (slotClass == akArtifactTraits[artifact].m_allowableSlotMask
+                    && !keptSlot) {
+                    keptSlot = true;
+                    continue;
                 }
+                locked = counts[slotClass];
+                std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
+                size_t capacity = classSlots.count();
+                if (locked >= capacity) {
+                    slotFits = false;
+                    break;
+                }
+                int occupied =
+                    akArtifactTraits[artifact].m_allowableSlotMask == slotClass;
+                for (int i = 0; i < kNumArtifactSlots + 1; i++) {
+                    if (classSlots[i] && equipped[i].type != eArtifactNone)
+                        occupied++;
+                }
+                if (locked >= capacity - occupied) {
+                    slotFits = false;
+                    break;
+                }
+                counts[slotClass]++;
             }
+            if (slotFits)
+                return true;
         }
-        if (!skipSlot) {
-            found = true;
-            break;
-        }
-        ++slot;
-    } while (--remaining != 0);
-    if (found)
-        return true;
+    } while (++slot, --remaining > 0);
     return false;
 }
 
