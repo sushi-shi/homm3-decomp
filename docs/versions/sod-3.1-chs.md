@@ -114,6 +114,50 @@ at 0x5be53a–0x5be55d and Complete at 0x5be030 also require the spell
 level to be below Wisdom plus three and exclude Titan's Lightning Bolt.
 The ordinary Mage Guild loop is separate.
 
+## Combat spell book
+
+**[3.1] Casting after a spell this round.** In 3.1 neither
+`combatManager::ViewSpells` nor `InitiateSpell` tests the side's
+already-cast flag. The book opens whenever the side has a hero and no
+anti-magic applies, and a chosen spell is initiated. Only the hero-tent
+command tests the flag after the book closes and shows the already-cast
+message (English 3.1 0x476a7b). English 3.2 and Complete add the test,
+skipped when the debug spell limit is off, at the top of both functions:
+`ViewSpells` returns −1 before opening the book and `InitiateSpell`
+returns without casting.
+
+| Image | `ViewSpells` after the hero test | `InitiateSpell` entry |
+| --- | --- | --- |
+| English SoD 3.0 | 0x59f58e tests the anti-magic garrison | 0x59f8f0 tests the spell for −1 |
+| English SoD 3.1 | 0x59f5ce tests the anti-magic garrison | 0x59f8d0 tests the spell for −1 |
+| Chinese SoD 3.1 | 0x69a1b2 tests the anti-magic garrison | 0x69a5f0 tests the spell for −1 |
+| English SoD 3.2 | 0x59ec3e tests the cast flag (+0x54b4) and the debug flag (+0x13d74) | 0x59ef86 tests the same two flags |
+| English Complete 4.0 | 0x59e948 tests the same two flags | 0x59ec76 tests the same two flags |
+
+The rest of the Chinese `ViewSpells` (0x69a170) matches the shared
+source.
+
+## Arrow towers
+
+**[Complete] Damage against a protected stack.** `combatManager::KeepAttack`
+sums 2 to 4 damage per archer and applies the target's
+`ComputeDefenderDamageReduction` factor (Air Shield, Stone and the
+defending hero's defense factor, each below 1). Every SoD build divides
+the sum by that factor, so a protected stack takes more damage from a
+tower than an unprotected one. Complete multiplies, so the protection
+lowers the damage, as it does for creature attacks.
+
+| Image | Reduction applied |
+| --- | --- |
+| English SoD 3.0 | 0x465d63 `fdivr` |
+| English SoD 3.1 | 0x465b23 `fdivr` |
+| Chinese SoD 3.1 | 0x4b767a `fdivr` |
+| English SoD 3.2 | 0x465943 `fdivr` |
+| English Complete 4.0 | 0x465d63 `fmul` |
+
+The rest of the Chinese `KeepAttack` (0x4b73e0) matches the shared
+source.
+
 ## Hero selection
 
 **[3.1] Picking a hero for no player.** `game::GetNewHeroId` counts the
@@ -212,13 +256,17 @@ mean that the corresponding source has already been recovered.
 | **[Unclassified]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name. The displayed quantity is still the actual count. A wording difference depends on the name lookup. |
 | **[Unclassified]** Lobby connections | `EnumLobbyConnections` at 0x50e680 passes a null pointer for `GUID_NULL` and the GUID address otherwise. | 0x499900 always passes the address, including for a zero GUID. |
 | **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
-| **[Unclassified]** Combat animation | `DoBolt` at 0x6a4047 and `Earthquake` at 0x6a7439 send the affected rectangle to `UpdateScreen`. | 0x5a5c20 and 0x5a7c80 first try to scroll to the affected area. They repaint through the combat manager if scrolling did not do so. |
 | **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return. Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. The debug traces alone do not establish an edition change. |
 | **[Chinese]** CD check | `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at 0x5bb372 and 0x5bb3c8 where the compiler's `je` instructions belong: after `IsCDDrive` for the registered drive and after `file != -1`. The patched image accepts the registered drive letter without a CD drive or the video archive. The rest of the body matches the shared source, so the function scores 98.71%. | 0x50c1c0 keeps both tests. No source difference: the four bytes were patched in the linked image. |
 | **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |
 
 ## Investigated and kept shared
 
+- `DoBolt` at 0x6a3cd0 and `Earthquake` at 0x6a6ff0 present the
+  affected rectangle through `UpdateScreen`. Complete's 0x5a5c20 and
+  0x5a7c80 are the same calls: Dreamcast's scroll-then-repaint facades
+  compile to nothing on the fixed Windows viewport, and the direct calls
+  match both games.
 - `FizzleCenter` at 0x5277d0 calls the single save and forward pair
   at 0x730c00 and 0x730db0. The earlier helper name suggested a different
   effect. The call targets and eight-frame fade agree with Complete.

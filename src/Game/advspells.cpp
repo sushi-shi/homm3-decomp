@@ -628,17 +628,17 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if (draw_changes || gpCurPlayer->IsLocalHuman()) {
         teleport_sample = LoadPlaySample(sample_name);
         CompleteDraw(false);
-        if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
-            if ((gConfig.BlackoutComputer == 0
-                 && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
-                                               giCurWatchPlayerBit))
-                || MapExtraPosAndAdjacentsSet(destination.x, destination.y,
-                                              destination.z,
-                                              giCurWatchPlayerBit)) {
-                bShowIt = 1;
-            } else {
-                bShowIt = 0;
-            }
+    }
+    if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
+        if ((gConfig.BlackoutComputer == 0
+             && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
+                                           giCurWatchPlayerBit))
+            || MapExtraPosAndAdjacentsSet(destination.x, destination.y,
+                                          destination.z,
+                                          giCurWatchPlayerBit)) {
+            bShowIt = 1;
+        } else {
+            bShowIt = 0;
         }
     }
     if (bShowIt)

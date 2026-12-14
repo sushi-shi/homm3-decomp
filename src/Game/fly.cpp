@@ -10,6 +10,7 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "global.h"
+#include "homm3_quotient.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -138,12 +139,11 @@ int army::FlyTo(int destIndex, bool restore_facing)
 // and the frame extent copied after the x/y steps. SoD presents the
 // accumulated extent through heroWindowManager::UpdateScreen (0x5317e9) with
 // no ScrollTo before it, and Complete's body is the same either way.
-// The one /Od difference left: SoD divides each span by the hop count with
-// `fild; fild; fdivp` (0x53154e) where every cast spelling tried here gives
-// `fidiv`: float, double and long double casts on either or both operands,
-// function-style and static casts, int and long operands, /G3 to /G6.
-// A divisor cast through double first loads it separately but also stores
-// a narrowed temporary (`fst`).
+// SoD divides each span by the hop count with `fild; fild; fdivp`
+// (0x53154e): the checked_quotient division (homm3_quotient.h) gives that
+// load, where every plain cast spelling gives `fidiv` (float, double and
+// long double casts on either or both operands, int and long operands,
+// /G3 to /G6); Complete's bytes are the same either way.
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
 MAC_ADDRESS(0x0c82a0, 0x5dc)
@@ -191,10 +191,10 @@ int army::Fly(int destIndex)
     else
         iTtlLoops = 1;
 
-    float stepX = static_cast<float>(spanX)
-                  / static_cast<float>(iTtlLoops);
-    float stepY = static_cast<float>(spanY)
-                  / static_cast<float>(iTtlLoops);
+    float stepX = checked_quotient(static_cast<float>(spanX),
+                                   static_cast<float>(iTtlLoops));
+    float stepY = checked_quotient(static_cast<float>(spanY),
+                                   static_cast<float>(iTtlLoops));
 
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;

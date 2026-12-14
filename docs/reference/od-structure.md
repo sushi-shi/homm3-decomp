@@ -1201,6 +1201,19 @@ exact at `/ZI` and holds Complete):
 - **A conditional expression argument** is evaluated into a temporary
   ahead of the pushes; an `if`/`else` assigning a named local gives the
   same instructions, and only the slot order tells them apart.
+- **A difference only a branch target shows.** `homm3 odbuild diff`
+  prints branches without their targets, so a pair can score below 100
+  with an empty diff when an `if` is nested instead of sequential or an
+  arm ends in `continue` instead of `else` (`army::consider_attack`,
+  `armyGroup::Add`, `combatManager::AreaEffect`,
+  `advManager::TeleportTo`). Compare each branch's target as an
+  instruction index relative to the branch to find it.
+- **A loop that ends in `if (A && B) { ...; continue; } break;`** has no
+  jump after its last `continue`: every failing test goes straight past
+  the loop and the unreachable `break` and back edge disappear
+  (`combatManager::place_obstacle`, 0x4b7cc8–0x4b7d31). Written as
+  `if (!A || !B) break; ... if (!x) break;`, each final test keeps a
+  `jcc skip; jmp exit` pair.
 
 ## Open leads
 

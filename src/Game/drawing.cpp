@@ -922,7 +922,7 @@ void combatManager::DrawFrame(bool update,
         for (column = 1; column < COMBAT_GRID_LAST_COLUMN; column++) {
             hexcell& tcell = cell[GetHexIndex(column, row)];
             if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-                TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
+                TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
                 if (obstacle.info->underlay) {
                     if (obstacle.is_visible
                             || (obstacle.owner == currControl
@@ -1060,7 +1060,7 @@ void combatManager::DrawObstacleAt(int hex_index)
 {
     hexcell& tcell = cell[hex_index];
     if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
-        TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
+        TObstacle& obstacle = Obstacles[tcell.obstacleIndex];
         if (!obstacle.info->underlay) {
             if (obstacle.is_visible
                     || (obstacle.owner == currControl
