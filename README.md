@@ -15,12 +15,12 @@ executables.
 
 **Windows `HEROES3.EXE`: 100.00% matched (MAX)**
 
-- Functions exact: 4,785 / 4,785 (100.0%)
+- Functions exact: 4,784 / 4,785 (100.0%); 1 non-exact proven equivalent
 - Linked executable: 16.72% of the file identical to retail at the same offsets (456,704 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4,785 exact (100.00%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,781 exact (100.00%), HIST 4,785 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
@@ -36,10 +36,10 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
-| `game`       |   124 | 4008 / 4008 (100.0%) |   100.00% |
-| `rmg`        |     6 |   370 / 370 (100.0%) |   100.00% |
+| `game`       |   123 | 3997 / 3997 (100.0%) |   100.00% |
+| `rmg`        |     6 |    369 / 370 (99.7%) |   100.00% |
 | `network`    |     4 |   280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3` |    13 |     58 / 58 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    14 |     69 / 69 (100.0%) |   100.00% |
 | `codec`      |     4 |     43 / 43 (100.0%) |   100.00% |
 | `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
