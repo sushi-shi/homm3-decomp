@@ -23,7 +23,6 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
-#include "includes.h"
 
 DATA(0x00681880) const char* g_puzzleFilePrefixes[kNumTownTypes] = { "cas", "ram", "tow", "inf", "nec", "dun", "str", "for", "Ele" };
 // Retail coordinates occupy nine 192-byte rows: 48 X words then 48 Y
@@ -225,27 +224,33 @@ int TPuzzleWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
+    bool exitFlag = false;
     PollSound();
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
+            exitFlag = true;
             msg.codeY = ACCEPT_ID;
             break;
-        default:
-            return MESSAGE_DISPATCH_CONSUME;
         }
-    } else if (msg.id != MESSAGE_WIDGET ||
-               msg.codeX != widget::WIDGET_DESELECT ||
-               msg.codeY != ACCEPT_ID) {
-        return MESSAGE_DISPATCH_CONSUME;
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            if (msg.codeY == ACCEPT_ID)
+                exitFlag = true;
+            break;
+        }
     }
 
-    msg.id = MESSAGE_WIDGET;
-    gpWindowManager->dialogReturn = msg.codeY;
-    msg.codeY = widget::WIDGET_END_DIALOG;
-    msg.codeX = widget::WIDGET_END_DIALOG;
-    return MESSAGE_DISPATCH_FORWARD;
+    if (exitFlag) {
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+    return MESSAGE_DISPATCH_CONSUME;
 }
 
 VA(0x0052c6c0, 0xAD)
@@ -258,13 +263,14 @@ int TPuzzleWindow::UpdatePuzzle(int full)
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (full || !puzzlePiecesRemoved[i]) {
-            int piece = g_puzzlePieceOrder[puzWhich][i];
-            Bitmap816* bitmap = puzzlePieces[piece];
-            const short* xCoordinate = g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X];
-            const short* yCoordinate = g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y];
+            Bitmap816* bitmap = puzzlePieces[g_puzzlePieceOrder[puzWhich][i]];
             bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
                          gpWindowManager->screenBitmap,
-                         xCoordinate[piece], yCoordinate[piece], true);
+                         g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X]
+                                            [g_puzzlePieceOrder[puzWhich][i]],
+                         g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y]
+                                            [g_puzzlePieceOrder[puzWhich][i]],
+                         true);
             ++piecesNotFound;
         }
     }
@@ -367,45 +373,59 @@ bool type_AI_puzzle_tile::operator==(
         && diggable == arg.diggable;
 }
 
+// Marks the map cells a puzzle piece still covers: one sample per 32-pixel
+// tile, taken from the piece's first pixel on the tile grid (offset by half
+// a tile).
 // DC puzzlewindow.cpp:390/391/393 advance sample/row cursors
 // unconditionally, an original defect: a 33x33 bitmap at dest(16,16) forms
 // a final source row at byte offset 2112 beyond its 1089-byte allocation,
 // and a clipped bottom puzzle row can form visible+324 beyond
 // visible[17*19]. These final cursors are not dereferenced, but their
 // formation is not valid portable C++.
+//
+// Evidence: the /Od SoD 3.1 body (0x5f0700) stores 608, 544 and 31 into three
+// never-read locals (named constants, names ours) and computes the offsets
+// from 624 and 560; VC6 /O2 reduces those under the mask to Complete's -16.
+// It divides both destinations by 32 in place and declares x and y ahead of
+// the loops.
 VA(0x0052c8b0, 0xFC)
 DC_ADDRESS(0x11577c, 0xbc)
 MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
 DC_LOC(334, 63)
 void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 {
-    int offsetX = (-16 - dest_x) & 31;
-    int offsetY = (-16 - dest_y) & 31;
-    int width = Width - offsetX;
-    int height = Height - offsetY;
+    const long kMapWidth = 19 * 32;
+    const long kMapHeight = 17 * 32;
+    const long kTileMask = 31;
+    long offsetX = (kMapWidth + 16 - dest_x) & kTileMask;
+    long offsetY = (kMapHeight + 16 - dest_y) & kTileMask;
+    long width = Width - offsetX;
+    long height = Height - offsetY;
 
     dest_x += offsetX;
     dest_y += offsetY;
 
-    if (dest_x + width > 608)
-        width = 608 - dest_x;
-    if (dest_y + height > 544)
-        height = 544 - dest_y;
+    if (dest_x + width > kMapWidth)
+        width = kMapWidth - dest_x;
+    if (dest_y + height > kMapHeight)
+        height = kMapHeight - dest_y;
 
     if (width <= 0 || height <= 0)
         return;
 
-    unsigned char* source = map + Pitch * offsetY + offsetX;
-    int row = dest_y / 32;
-    bool* destination = visible + 18 * row;
-    destination += row;
-    destination += dest_x / 32;
+    dest_x /= 32;
+    dest_y /= 32;
 
-    for (int y = 0; y < height; y += 32) {
+    unsigned char* source = map + offsetY * Pitch + offsetX;
+    bool* destination = visible + dest_y * 19 + dest_x;
+    long x;
+    long y;
+
+    for (y = 0; y < height; y += 32) {
         bool* destinationBlock = destination;
         unsigned char* sourceBlock = source;
 
-        for (int x = 0; x < width; x += 32) {
+        for (x = 0; x < width; x += 32) {
             if (*sourceBlock)
                 *destinationBlock = false;
             sourceBlock += 32;
@@ -417,14 +437,19 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
     }
 }
 
-// Complete reads setup alignment directly and disposes through the bitmap
-// vtable, overriding the older DC callees.
+// Evidence: the /Od SoD 3.1 body (0x5f0f20) calls game::get_alignment and
+// declares the counter and the two destinations ahead of the piece and its
+// bitmap.
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
 static bool mark_AI_puzzle(long player, bool* visible)
 {
-    long puzzle = player >= 0 ? gpGame->sSetup.alignment[player] : -1;
+    long puzzle = gpGame->get_alignment(player);
+    long i;
+    long x;
+    long y;
+
     if (puzzle == -1)
         puzzle = 0;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
@@ -432,22 +457,25 @@ static bool mark_AI_puzzle(long player, bool* visible)
     if (!gpGame->SetupPuzzlePieces(player, 0))
         return false;
     memset(visible, 1, 17 * 19);
-    for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
-        if (puzzlePiecesRemoved[i])
-            continue;
-        int piece = g_puzzlePieceOrder[puzzle][i];
-        Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
-        const short* xCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X];
-        const short* yCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y];
-        bitmap->mark_puzzle(visible, xCoordinate[piece] - 8,
-                            yCoordinate[piece] - 8);
-        ResourceManager::Dispose(bitmap);
+    for (i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
+        if (!puzzlePiecesRemoved[i]) {
+            long piece = g_puzzlePieceOrder[puzzle][i];
+            Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
+            x = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X][piece] - 8;
+            y = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y][piece] - 8;
+            bitmap->mark_puzzle(visible, x, y);
+            ResourceManager::Dispose(bitmap);
+        }
     }
     return true;
 }
 
 // DC proves the array reference and point local.
 // Complete's tile dimensions are 19x17.
+//
+// Evidence: the /Od SoD 3.1 body (0x5f10c0) computes the player's bit into a
+// local nothing reads, as check_match and match_puzzle do, and passes
+// get_cell's result straight to the tile constructor.
 DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
 DC_LOC(445, 18)
@@ -455,24 +483,32 @@ static void create_AI_puzzle_map(long player, bool* visible,
                             long puzzle_x, long puzzle_y,
                             type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
+    long x;
+    long y;
     type_point point;
-    point.z = gpGame->ultimateZ;
+    // Dead in retail (never read; SoD 3.1 /Od 0x5f10c0, unconfirmed in
+    // Complete): the player's bit, computed and not used here.
+    long playerMask = 1 << player;
 
-    for (int row = 0; row < 17; ++row) {
-        point.y = puzzle_y + row;
-        for (int col = 0; col < 19; ++col) {
-            point.x = puzzle_x + col;
-            if (point.is_valid() && visible[row * 19 + col]) {
-                NewmapCell* mapCell = gpGame->get_cell(point);
-                puzzle_map[col][row] =
-                    type_AI_puzzle_tile(mapCell, point);
-            }
+    point.z = gpGame->ultimateZ;
+    for (y = 0; y < 17; ++y) {
+        point.y = y + puzzle_y;
+        for (x = 0; x < 19; ++x) {
+            point.x = x + puzzle_x;
+            if (!point.is_valid() || !visible[y * 19 + x])
+                continue;
+            puzzle_map[x][y] =
+                type_AI_puzzle_tile(gpGame->get_cell(point), point);
         }
     }
 }
 
-// The result is constructed at this first-use boundary; DC 668/669 spans
-// put the point assignment before the scalar best update.
+// DC 668/669 spans put the point assignment before the scalar best update.
+//
+// Evidence: the /Od SoD 3.1 body (0x5f08e0) leaves through one early return
+// when the threshold or the marking fails, default-constructs guess before
+// the board and assigns it, and declares current, best, distance, result and
+// index together ahead of the scan.
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
@@ -482,58 +518,55 @@ type_point AI_attempt_puzzle_guess(long player)
     // Dreamcast's local static: the uncovered fraction the AI needs before
     // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
     DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
+    bool visible[17 * 19];
     int found = gpGame->SetupPuzzlePieces(player, 1);
     double percentage_removed =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (minimum_percentage[gpGame->sSetup.difficulty] <= percentage_removed) {
-        bool visible[17 * 19];
-        if (mark_AI_puzzle(player, visible)) {
-            type_point origin = gpGame->get_puzzle_origin();
-            type_AI_puzzle_tile puzzle_map[19][17];
+    if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
+        || !mark_AI_puzzle(player, visible))
+        return type_point(-1, -1, -1);
 
-            create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
+    type_point origin = gpGame->get_puzzle_origin();
+    type_point guess;
+    type_AI_puzzle_tile puzzle_map[19][17];
 
-            type_point guess = match_puzzle(player, puzzle_map);
-            if (guess.x < 0)
-                return guess;
+    create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
 
-            type_point result(-1, -1, -1);
+    guess = match_puzzle(player, puzzle_map);
+    if (guess.x < 0)
+        return guess;
 
-            int best = 0x7fff;
-            type_point current;
-            current.z = guess.z;
-            for (current.x = guess.x - 2; current.x <= guess.x + 2;
-                 ++current.x) {
-                for (current.y = guess.y - 2; current.y <= guess.y + 2;
-                     ++current.y) {
-                    if (!current.is_valid())
-                        continue;
-                    if (!gpGame->get_cell(current)->is_diggable())
-                        continue;
+    type_point current;
+    int best = 0x7fff;
+    int distance;
+    type_point result(-1, -1, -1);
+    type_point index;
 
-                    type_point index;
-                    index.x = current.x - guess.x + 9;
-                    index.y = current.y - guess.y + 8;
+    current.z = guess.z;
+    for (current.x = guess.x - 2; current.x <= guess.x + 2; ++current.x) {
+        for (current.y = guess.y - 2; current.y <= guess.y + 2;
+             ++current.y) {
+            if (current.is_valid()
+                && gpGame->get_cell(current)->is_diggable()) {
+                index.x = current.x - guess.x + 9;
+                index.y = current.y - guess.y + 8;
 
-                    if (puzzle_map[index.x][index.y].terrain >= 0) {
-                        if (puzzle_map[index.x][index.y].has_grail)
-                            return current;
-                    } else {
-                        int distance = abs(guess.y - current.y)
-                                       + abs(guess.x - current.x);
-                        if (result.x < 0 || distance < best) {
-                            result = current;
-                            best = distance;
-                        }
-                    }
+                if (puzzle_map[index.x][index.y].terrain >= 0) {
+                    if (puzzle_map[index.x][index.y].has_grail)
+                        return current;
+                    continue;
+                }
+                distance = abs(guess.x - current.x)
+                           + abs(guess.y - current.y);
+                if (result.x < 0 || distance < best) {
+                    result = current;
+                    best = distance;
                 }
             }
-
-            return result;
         }
     }
 
-    return type_point(-1, -1, -1);
+    return result;
 }
 
 // Inlined into match_puzzle below - its
@@ -552,7 +585,8 @@ static long check_match(long player, long first_x, long first_y,
     // As the /Od SoD 3.1 body has it (0x5f17f0): the counters, the point,
     // the mask, the cell and the tally declared at the top; origin moved
     // by compound assignment; y set before its loop sets it again; the
-    // three-coordinate GetMapExtra; the cell held in its local.
+    // three-coordinate GetMapExtra; the cell held in its local; a matching
+    // tile continues the scan and anything else falls to the return.
     long x;
     long y;
     type_point point;
@@ -577,10 +611,11 @@ static long check_match(long player, long first_x, long first_y,
             cell = gpGame->get_cell(point);
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.
-            if (type_AI_puzzle_tile(cell, point) == puzzle_map[x][y])
+            if (type_AI_puzzle_tile(cell, point) == puzzle_map[x][y]) {
                 ++matches;
-            else
-                return 0;
+                continue;
+            }
+            return 0;
         }
     }
     return matches;
@@ -593,41 +628,34 @@ static long check_match(long player, long first_x, long first_y,
 // DC puzzlewindow.cpp:523-579 names first, result, point, and the two RECT
 // locals extents/rect. Lines 547-550 update left/right/top/bottom in that
 // order; lines 560-577 clamp each rect member through min/max. Native Mac
-// selectors take references to the census counters and RECT members; long
-// counters expose that overload while VC6 retains its integer wrappers.
+// selectors take references to the census counters and RECT members.
 // Complete scans 19x17 cells instead of DC's 13x12. Retail and DC both use
 // map width in the Y window's first upper bound; preserve that asymmetry.
-// Restoring the rectangles, point constructors and map-level accessor gives
-// 95.3093%, from 92.4089% with scalar carriers and explicit long selectors.
-// Omitting DC's unused first-tile snapshot gives the same score. The remaining
-// differences are four size-only blocks with matching branch/call structure.
-// Whole-board references, long census counters and uncast RECT bounds retain
-// Windows 95.80%; the residual was the ebx/edi assignment of the first scan loop.
-// Mac reference selectors remain a non-exact source lead.
-// Byte-flat for that ebx/edi swap: int scan counters, bool found, long
-// firstX/firstY, declaration moves, a separate inner x in check_match, DC's
-// point-first check_match prologue, and named tile references. Worse: extents
-// or ties/best initialised earlier/later, found or firstY assigned first,
-// and an unnamed `1 << player` (90.55).
+//
+// Evidence: the /Od SoD 3.1 body (0x5f1240) has the two scan counters and the
+// first tile's position declared ahead of the tile, count ahead of ties and
+// best, and one `count == 0 || count < best` test in front of the tie rules.
 VA(0x0052cf10, 0x5B4)
 DC_ADDRESS(0x115be8, 0x37c)
 MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d
 DC_LOC(520, 87)
 static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
+    long x;
+    long y;
+    int firstX;
+    int firstY;
     type_AI_puzzle_tile first;
     bool found = false;
     type_point result(-1, -1, -1);
-    int firstX;
-    int firstY;
     RECT extents;
     extents.left = 19;
     extents.right = 0;
     extents.top = 17;
     extents.bottom = 0;
 
-    for (long x = 0; x < 19; ++x) {
-        for (long y = 0; y < 17; ++y) {
+    for (x = 0; x < 19; ++x) {
+        for (y = 0; y < 17; ++y) {
             if (!puzzle_map[x][y].visible)
                 continue;
             if (!found) {
@@ -650,10 +678,11 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     // The /Od SoD 3.1 body (0x5f1240) computes the player's bit here and
     // never reads it.
     long playerMask = 1 << player;
+    RECT rect;
+    int count;
     int ties = 0;
     int best = 0;
 
-    RECT rect;
     rect.left = firstX - 9;
     rect.left = max(rect.left, firstX - extents.left);
     rect.left = max(rect.left, 0);
@@ -672,22 +701,20 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
-                int count =
+                count =
                     check_match(player, firstX, firstY, point, puzzle_map);
-                if (count != 0) {
-                    if (count < best)
-                        continue;
-                    if (count * 2 < best)
-                        continue;
-                    ++ties;
-                    if (count > best) {
-                        if (count > best * 2)
-                            ties = 1;
-                        best = count;
-                        result.x = point.x - firstX + 9;
-                        result.y = point.y - firstY + 8;
-                        result.z = point.z;
-                    }
+                if (count == 0 || count < best)
+                    continue;
+                if (count * 2 < best)
+                    continue;
+                ++ties;
+                if (count > best) {
+                    if (count > best * 2)
+                        ties = 1;
+                    best = count;
+                    result.x = point.x - firstX + 9;
+                    result.y = point.y - firstY + 8;
+                    result.z = point.z;
                 }
             }
         }
