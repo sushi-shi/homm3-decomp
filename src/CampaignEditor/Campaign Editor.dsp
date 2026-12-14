@@ -249,10 +249,6 @@ SOURCE=..\..\include\Game\adventureobjecttype.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\advmgr_popup.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\AfxPrivMessages.h
 # End Source File
 # Begin Source File
@@ -373,18 +369,6 @@ SOURCE=..\..\include\Game\creaturetype_fwd.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\ResourceManager\csequence.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\ResourceManager\csprite.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\ResourceManager\cspriteframe.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\DCAttributeSelector.h
 # End Source File
 # Begin Source File
@@ -394,10 +378,6 @@ SOURCE=..\..\include\Editor\DIBSection.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\Digits.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\domains.h
 # End Source File
 # Begin Source File
 
@@ -453,10 +433,6 @@ SOURCE=..\..\include\Editor\Hero.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\hero.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\heroclass.h
 # End Source File
 # Begin Source File
@@ -482,10 +458,6 @@ SOURCE=..\..\include\ResourceManager\hsv.h
 # Begin Source File
 
 SOURCE=..\..\include\CampaignEditor\MainFrame.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\mapcell.h
 # End Source File
 # Begin Source File
 
@@ -702,10 +674,6 @@ SOURCE=..\..\include\Editor\VictoryCondition.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\videogamestate.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\window.h
 # End Source File
 # End Group
 # Begin Group "Resource Files"
