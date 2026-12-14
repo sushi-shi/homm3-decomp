@@ -237,7 +237,7 @@ public:
     t_complex_net_message();
     t_complex_net_message(eRS_Messages subType);
     virtual bool read(TAbstractFile* infile) = 0;
-    virtual bool write(TAbstractFile* outfile) const = 0;
+    virtual bool write(TAbstractFile* outfile) = 0;
     bool readMessage(CNetMsg* netMsg);
     unsigned char send(int toWho, bool compressMsg,
                                     bool guaranteed);
@@ -291,7 +291,7 @@ public:
         m_rightGold = 0;
     }
     virtual bool read(TAbstractFile* infile);
-    virtual bool write(TAbstractFile* outfile) const;
+    virtual bool write(TAbstractFile* outfile);
     type_point m_point;  // +0x018
     // Presence flags; the payloads are m_leftHeroData, m_town and
     // m_rightHeroData.

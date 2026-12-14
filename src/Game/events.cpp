@@ -5754,15 +5754,16 @@ bool CCombatInitMsg::read(TAbstractFile* infile)
     return true;
 }
 
-// The mirror. `write` is const across this whole message family - it is
-// the base class's virtual - while every sub-object's own save() is not,
-// so the five member calls share one mutable alias.
+// The mirror.
+//
+// Evidence: the SoD 3.1 /Od body (0x528280) calls each sub-object's save()
+// on the message itself; the incremental jump table's buckets give it and
+// both singleselectionwindow overrides the non-const name (2579, 3896, 6733;
+// the const names miss), so the family's virtual write is not const.
 VA(0x004ad340, 0x126)
 MAC_ADDRESS(0x0bab44, 0x228)  // anchor-vtable 0x63e508 slot 1; anchor-callee town::save + hero::save, retail-only
-bool CCombatInitMsg::write(TAbstractFile* outfile) const
+bool CCombatInitMsg::write(TAbstractFile* outfile)
 {
-    CCombatInitMsg* record = const_cast<CCombatInitMsg*>(this);
-
     outfile->write(&m_point, sizeof(m_point));
     writeValue<char>(outfile, m_hasLeftHero);
     writeValue<char>(outfile, m_hasRightTown);
@@ -5776,11 +5777,11 @@ bool CCombatInitMsg::write(TAbstractFile* outfile) const
     writeValue<char>(outfile, m_rightOwner);
     writeValue<int>(outfile, m_rightGold);
 
-    record->m_leftArmyGroup.save(outfile);
-    record->m_rightArmyGroup.save(outfile);
-    record->m_town.save(outfile);
-    record->m_leftHeroData.save(outfile);
-    record->m_rightHeroData.save(outfile);
+    m_leftArmyGroup.save(outfile);
+    m_rightArmyGroup.save(outfile);
+    m_town.save(outfile);
+    m_leftHeroData.save(outfile);
+    m_rightHeroData.save(outfile);
     return true;
 }
 
