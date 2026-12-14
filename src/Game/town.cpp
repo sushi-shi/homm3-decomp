@@ -153,9 +153,11 @@ MAC_ADDRESS(0x1b1c9c, 0x5f4)  // carcass promotion; anchor-callee armyGroup::loa
 DC_LOC(458, 152)
 int town::load(TAbstractFile* infile, int saveVersion)
 {
-    int count;
+    int spell;
     char char_buffer;
     unsigned char uchar_buffer;
+    int count;
+    int nameLength;
     unsigned char inBuf[kNumSpells];
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -199,7 +201,8 @@ int town::load(TAbstractFile* infile, int saveVersion)
         return -1;
     boatY = uchar_buffer;
 
-    if (town_army.load(infile) < 0)
+    count = town_army.load(infile);
+    if (count < 0)
         return -1;
 
     garrisonHero = loadHeroId(infile, saveVersion);
@@ -215,7 +218,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     bIsGrouped = char_buffer;
 
     if (saveVersion >= g_saveVersionTownNameString) {
-        unsigned short nameLength = readLittleEndianValue<unsigned short>(infile);
+        nameLength = readLittleEndianValue<unsigned short>(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
         cName = gText;
@@ -247,7 +250,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     count = infile->read(inBuf, sizeof(inBuf));
     if (count < sizeof(inBuf))
         return -1;
-    for (int spell = 0; spell < kNumSpells; ++spell) {
+    for (spell = 0; spell < kNumSpells; ++spell) {
         SpellDisabledMask[spell] =
             (inBuf[spell / 8] & (1 << (spell % 8))) != 0;
     }
@@ -772,6 +775,11 @@ void town::SwapHeroes()
     PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
+// Failed probe (2026-12-14): the /Od SoD 3.1 body (0x6d0440) declares
+// level, slot, totalWeight and spell ahead of the bitset, draws the roll
+// into totalWeight and walks the guild levels on level; that is /Od-exact
+// but puts Complete's root at cb 570 against the 576..673 window its
+// inline decisions need (98.09%; state oracle). Kept in Complete's form.
 // The array access and the DC-attested bitset reference assignment.
 // One function-scope spell index serves both the prohibition pass and the
 // weighted draw: it is born ahead of the draw's akSpellTraits load, so the
@@ -1525,6 +1533,7 @@ DC_LOC(1914, 98)
 static void initialize_buildings(town* current_town, const TownExtra* town_setup)
 {
     int i;
+    int j;
     memset(current_town->population, 0, sizeof(current_town->population));
     current_town->set_mask(0);
     current_town->create_building(HALL_VILLAGE_ID);
@@ -1533,7 +1542,7 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
     if (gpGame->sMapHeader.m_victoryCondition.Type
             == eVCBuildHolyGrailStruct
         && !gpGame->sMapHeader.m_victoryCondition.IsGrailTarget(current_town))
-        disabled_buildings = bitNumber[HOLY_GRAIL_ID];
+        disabled_buildings |= bitNumber[HOLY_GRAIL_ID];
 
     current_town->boatX = -1;
     current_town->boatY = -1;
@@ -1547,9 +1556,10 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
     if (town_setup->bCustomBuildings) {
         // Editor masks have 41 columns; canonical building masks have 44.
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
-            if (town_setup->BuildingDisabledMask & bitNumber[i])
-                disabled_buildings |= bitNumber[
-                    g_eventBuildingIds[current_town->townType][i]];
+            if (town_setup->BuildingDisabledMask & bitNumber[i]) {
+                j = g_eventBuildingIds[current_town->townType][i];
+                disabled_buildings |= bitNumber[j];
+            }
         }
         if (disabled_buildings & bitNumber[HORDE_ID])
             disabled_buildings |= bitNumber[HORDE_UPG_ID];
@@ -1559,19 +1569,20 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
 
         __int64 built_mask = 0;
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
-            if (town_setup->BuildingBuiltMask & bitNumber[i])
-                built_mask |= town::included_buildings[current_town->townType][
-                        g_eventBuildingIds[current_town->townType][i]]
-                    | bitNumber[g_eventBuildingIds[current_town->townType][i]];
+            if (town_setup->BuildingBuiltMask & bitNumber[i]) {
+                j = g_eventBuildingIds[current_town->townType][i];
+                built_mask |= bitNumber[j];
+                built_mask |= town::included_buildings[current_town->townType][j];
+            }
         }
-        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if ((built_mask & bitNumber[i])
-                && !current_town->is_legal_building(type_building_id(i)))
-                built_mask &= ~bitNumber[i];
+        for (j = 0; j < MAX_BUILDING_TYPE; j++) {
+            if ((built_mask & bitNumber[j])
+                && !current_town->is_legal_building(type_building_id(j)))
+                built_mask &= ~bitNumber[j];
         }
-        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if (built_mask & bitNumber[i])
-                current_town->create_building(type_building_id(i));
+        for (j = 0; j < MAX_BUILDING_TYPE; j++) {
+            if (built_mask & bitNumber[j])
+                current_town->create_building(type_building_id(j));
         }
         return;
     }
@@ -1603,6 +1614,10 @@ MAC_ADDRESS(0x1b648c, 0x1ac)
 DC_LOC(2017, 40)
 static void initialize_army(town* current_town, const TownExtra* town_setup)
 {
+    int slot;
+    TCreatureType troop;
+    int tier;
+
     DATA(0x00688e84) static long probability[4] = { 33, 33, 20, 13 };
 
     DATA(0x00688e94) static long quantity_low[4] = { 8, 5, 3, 1 };
@@ -1610,13 +1625,13 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
     DATA(0x00688ea4) static long quantity_high[4] = { 15, 7, 5, 3 };
 
     if (town_setup->bCustomArmies) {
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+        for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             current_town->get_army().numTroops[slot] =
                 town_setup->townArmy.numTroops[slot];
             if (current_town->get_army().numTroops[slot] > 0) {
-                TCreatureType troop = town_setup->townArmy.armies[slot];
+                troop = town_setup->townArmy.armies[slot];
                 if (troop <= randomBaseCreatureLevel1) {
-                    int tier = (randomBaseCreatureLevel1 - troop) / 2;
+                    tier = (-troop - 2) / 2;
                     if (troop & 1)
                         tier += TOWN_DWELLING_COUNT;
                     troop = gDwellingType[current_town->townType][tier];
@@ -1627,18 +1642,18 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
             }
         }
     } else {
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+        for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             current_town->get_army().armies[slot] = eCreatureNone;
             current_town->get_army().numTroops[slot] = 0;
         }
-        if (current_town->playerOwner < 0) {
-            for (int tier = 0; tier < 4; tier++) {
-                if (Random(1, 100) <= probability[tier]) {
-                    int creature = gDwellingType[current_town->townType][tier];
-                    current_town->get_army().Add(creature,
-                        Random(quantity_low[tier], quantity_high[tier]),
-                        -1);
-                }
+        if (current_town->playerOwner >= 0)
+            return;
+        for (slot = 0; slot < 4; slot++) {
+            if (Random(1, 100) <= probability[slot]) {
+                troop = gDwellingType[current_town->townType][slot];
+                current_town->get_army().Add(troop,
+                    Random(quantity_low[slot], quantity_high[slot]),
+                    -1);
             }
         }
     }
