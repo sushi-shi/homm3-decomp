@@ -1186,7 +1186,12 @@ exact at `/ZI` and holds Complete):
   the function's `return`, in reverse order. VC6 `/Od` emits one such
   stub per `goto` to a label not yet seen; `break` jumps straight to the
   end of the switch. The arms are `goto setPosition;` with the label
-  inside the last arm.
+  inside the last arm. In a function with an exception frame the same
+  `goto` jumps straight to its label with no stub (the hero screen's
+  `WindowHandler` 0x5726d0 and `UpdateHeroScreenStatusBar` 0x570740 share
+  one skill-range dispatch: two arms `goto showSkill`, the label inside the
+  third range's block; only the handler, which has the frame, jumps
+  directly).
 - **A contiguous case range** compiles to two compares and a spare `jmp`
   (`cmp 0; jle out; cmp 5; jle body; jmp out`); `x > 0 && x <= 5` has no
   spare jump and reloads the operand.
