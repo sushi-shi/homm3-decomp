@@ -6776,6 +6776,10 @@ void TTavernWindow::SetRolloverText(int codeY)
 // const hero receiver for the artifact counts (DC current_hero at line 7962).
 // Selection-scope count locals and successive count accumulation are byte-flat;
 // the remaining getHero expansion differs in its result-register choice.
+// Failed probe (2026-12-14): the SoD 3.1 /Od body (0x6f3810) counts the
+// backpack through current_hero as well; that gives 99.19% here, the state
+// oracle naming only a register-colouring tie (group k=6 on ECX) and every
+// inline decision already retail's. The rest of the /Od body is this source.
 // Chained initialization with g_tavernRecruit and predeclaring the DC const
 // receiver are byte-flat. The punctuation references gText-2/-1 at
 // 0x6973d6/0x6973d7; retail labels those same addresses as the adjacent
