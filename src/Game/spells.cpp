@@ -2145,46 +2145,45 @@ static int HandleCastTeleport(message& msg)
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == previous_hex)
-            break;
-        hero* currentHero =
-            gpCombatManager->Heroes[gpCombatManager->currControl];
-        if (gpCombatManager->ValidSpellTarget(
-                eSpellTeleport,
-                currentHero->get_spell_level(eSpellTeleport,
-                                              gpCombatManager->m_magicTerrain),
-                hex, gpCombatManager->currControl, true, 0)) {
-            army_hex = hex;
-            gpMouseManager->SetPointer(eSpellTeleport + 1,
-                                       mouseManager::SPELL_SET);
-            gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
-            gpCombatManager->CheckChangeHighlighter(hex);
-        } else {
-            army_hex = -1;
-            gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
-            gpCombatManager->display_failure_reason(
-                eSpellTeleport, (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
-            gpCombatManager->TurnOffHighlighter(true);
+        if (hex != previous_hex) {
+            hero* currentHero =
+                gpCombatManager->Heroes[gpCombatManager->currControl];
+            if (gpCombatManager->ValidSpellTarget(
+                    eSpellTeleport,
+                    currentHero->get_spell_level(eSpellTeleport,
+                                                  gpCombatManager->m_magicTerrain),
+                    hex, gpCombatManager->currControl, true, 0)) {
+                army_hex = hex;
+                gpMouseManager->SetPointer(eSpellTeleport + 1,
+                                           mouseManager::SPELL_SET);
+                gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
+                gpCombatManager->CheckChangeHighlighter(hex);
+            } else {
+                army_hex = -1;
+                gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
+                gpCombatManager->display_failure_reason(
+                    eSpellTeleport, (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
+                gpCombatManager->TurnOffHighlighter(true);
+            }
+            previous_hex = hex;
         }
-        previous_hex = hex;
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (army_hex == -1)
-            break;
-        gpCombatManager->giNextActionGridIndex = army_hex;
-        previous_hex = -1;
-        army_hex = -1;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
+        if (army_hex != -1) {
+            gpCombatManager->giNextActionGridIndex = army_hex;
+            army_hex = previous_hex = -1;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        break;
     case MESSAGE_KEY_DOWN:
         if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
-        previous_hex = -1;
-        army_hex = -1;
+        army_hex = previous_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2232,43 +2231,42 @@ static int HandleGetTeleportDestination(message& msg)
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == previous_hex)
-            break;
-        long sourceHex = gpCombatManager->giNextActionGridIndex;
-        const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
-        if (!gpCombatManager->ValidHex(sourceHex))
-            break;
-        army* sourceArmy = sourceCell->get_army();
-        if (gpCombatManager->is_valid_teleport(sourceArmy, hex)) {
-            destination_hex = hex;
-            gpMouseManager->SetPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
-            gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
-        } else {
-            destination_hex = -1;
-            gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
-            gpCombatManager->mainWindow->combat_message(
-                (*GameText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
+        if (hex != previous_hex) {
+            long sourceHex = gpCombatManager->giNextActionGridIndex;
+            const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
+            if (!gpCombatManager->ValidHex(sourceHex))
+                break;
+            army* sourceArmy = sourceCell->get_army();
+            if (gpCombatManager->is_valid_teleport(sourceArmy, hex)) {
+                destination_hex = hex;
+                gpMouseManager->SetPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
+                gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
+            } else {
+                destination_hex = -1;
+                gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
+                gpCombatManager->mainWindow->combat_message(
+                    (*GameText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
+            }
+            previous_hex = hex;
         }
-        previous_hex = hex;
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (destination_hex == -1)
-            break;
-        gpCombatManager->giNextActionGridIndex2 = destination_hex;
-        previous_hex = -1;
-        destination_hex = -1;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
+        if (destination_hex != -1) {
+            gpCombatManager->giNextActionGridIndex2 = destination_hex;
+            destination_hex = previous_hex = -1;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        break;
     case MESSAGE_KEY_DOWN:
         // Escape falls into the right-click cancel below.
         if (msg.codeX != KEYCODE_ESCAPE)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
-        previous_hex = -1;
-        destination_hex = -1;
+        destination_hex = previous_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -4826,8 +4824,8 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
     if (IsQuickCombat())
         return;
 
+    army* target = NULL;
     hexcell* tcell = &cell[targetIndex];
-    army* target;
     switch (spellId) {
     case eSpellSacrifice:
         if (first_target) {
@@ -4835,9 +4833,8 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
                     target->GetName());
         } else {
-            target = tcell->get_army();
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
-                    target->GetName());
+                    tcell->get_army()->GetName());
         }
         mainWindow->combat_message(gText, false, false);
         return;
@@ -4855,19 +4852,18 @@ void combatManager::SpellTargetMessage(int spellId, int targetIndex,
         strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
         mainWindow->combat_message(gText, false, false);
         return;
-    case eSpellResurrection:
-        target = find_resurrection_target(currControl, targetIndex, 0);
-        break;
-    case eSpellAnimateDead:
-        target = find_animate_dead_target(currControl, targetIndex);
-        break;
     case eSpellForceField:
     case eSpellFireWall:
     case eSpellFrostRing:
     case eSpellFireball:
     case eSpellInferno:
     case eSpellMeteorShower:
-        target = NULL;
+        break;
+    case eSpellResurrection:
+        target = find_resurrection_target(currControl, targetIndex, 0);
+        break;
+    case eSpellAnimateDead:
+        target = find_animate_dead_target(currControl, targetIndex);
         break;
     default:
         target = tcell->get_army();
