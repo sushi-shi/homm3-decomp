@@ -3,9 +3,11 @@
 
 Runs VC6 SP3 `link.exe` (LINK 6.00.8447 - the generation that built
 retail HEROES3.EXE) under wine over our base `.obj`s. Images with a table
-use the ICF comparator in homm3.build.icf_order unless --stock-icf is set.
---probe-layout tries relative moves on copies of the input objects. Both
-options default to separate directories beside the normal candidate.
+use the ICF comparator in homm3.build.icf_order unless --stock-icf or
+--stock-order is set. --stock-order uses two passes of unmodified LINK,
+first observing the folds, then placing the actual winners with /ORDER.
+--probe-layout tries relative moves on copies of the input objects.
+These modes default to separate directories beside the normal candidate.
 The game links with the real CRT and vendor imports. Every link
 requires a successful exit and no unresolved or duplicate symbols. A clean
 link alone does not establish runtime correctness. The `.map`
@@ -59,11 +61,14 @@ build/exe/HEROES3.shipped.EXE and prints whether it equals the pinned exe.
 Run inside `nix develop .#build`:
     homm3 link [-- <extra link flags>]
     homm3 link --study --order ORDER.txt
+    homm3 link --stock-order
+    homm3 link --stock-order --post-link
     homm3 link --post-link
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -75,8 +80,8 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from homm3.core.cc_wrap import (HOMM3_DIR, ensure_wineserver, find_ci, msvc_dir,
-                                winepath_w)
+from homm3.core.cc_wrap import (HOMM3_DIR, anchor_wine_prefix, ensure_wineserver,
+                                find_ci, msvc_dir, winepath_w)
 from homm3.core.images import path as _image_path
 
 
@@ -589,7 +594,7 @@ def shipped(out: Path) -> Path:
                          if ".candidate" in out.name else out.stem + ".shipped" + out.suffix)
 
 
-def post_link_step(out: Path) -> int:
+def post_link_step(out: Path, *, strict: bool = False) -> int:
     """LINK's candidate -> the shipped image (homm3.core.post_link.apply),
     with a one-line verdict against the pinned exe."""
     from homm3.core import common, post_link
@@ -597,10 +602,17 @@ def post_link_step(out: Path) -> int:
         die(f"{out}: no candidate; link first (`ninja candidate`)")
     image, findings = post_link.apply(out.read_bytes(), post_link.read_edits())
     target = shipped(out)
-    target.write_bytes(image)
     pinned = common.resolve_exe().read_bytes()
+    if strict:
+        from homm3.compare.canonicalize import _atomic_write
+        if target.is_symlink() or target.resolve() == common.resolve_exe().resolve():
+            die(f"not a private shipped image: {target}")
+        if image == pinned and not findings:
+            _atomic_write(target, image)
+    else:
+        target.write_bytes(image)
     shown = target.relative_to(HOMM3_DIR) if target.is_relative_to(HOMM3_DIR) else target
-    if image == pinned:
+    if image == pinned and not (strict and findings):
         print(f"[post-link] {shown} EQUALS the pinned {common.BUILD_EXE.name}")
     else:
         runs = post_link.first_differences(image, pinned)
@@ -609,7 +621,122 @@ def post_link_step(out: Path) -> int:
               "LINK's bytes")
     for finding in findings[:8]:
         print(f"[post-link]   {finding}")
+    return int(strict and (image != pinned or bool(findings)))
+
+
+def _check_stock_image(out: Path) -> bool:
+    """Compare LINK's actual output before applying any release edits."""
+    from homm3.core import common, post_link
+    original = common.load_image()[0].data
+    expected, findings = post_link.linked_view(original, post_link.read_edits())
+    if findings:
+        die(f"the original link image could not be established: {findings[0]}")
+    if not out.is_file():
+        die(f"no stock link output at {out}")
+    data = out.read_bytes()
+    if data != expected:
+        count = abs(len(data) - len(expected)) + sum(a != b for a, b in zip(data, expected))
+        print(f"[stock-order] {count:,} bytes differ from the original link", file=sys.stderr)
+        return False
+    print(f"[stock-order] all {len(data):,} bytes match the original link "
+          f"(SHA-256 {hashlib.sha256(data).hexdigest()})")
+    return True
+
+
+def _stock_outputs(out: Path, mapf: Path, base: Path, linker: Path, retail: Path,
+                   *, extra_inputs=()) -> None:
+    """Keep both passes and their maps separate from the user's inputs."""
+    folder = out.parent / (out.stem + ".order")
+    if any(p.is_symlink() for p in (out.parent, folder, folder / "inputs", folder / "ordered")):
+        raise ValueError("stock object staging directories must not be symlinks")
+    if out.suffix.lower() != ".exe" or mapf.suffix.lower() != ".map":
+        raise ValueError("stock link outputs must be an .exe and a .map")
+    first = folder / "first.exe"
+    outputs = [out, mapf, shipped(out), first, first.with_suffix(".map")]
+    for image in (out, first):
+        outputs.extend(image.with_suffix(ext)
+                       for ext in (".objs.rsp", ".link.log", ".unresolved.txt"))
+    if any(p.is_symlink() for p in outputs):
+        raise ValueError("stock link outputs must not be symlinks")
+    protected = {retail.resolve(), linker.resolve(), *(Path(p).resolve() for p in extra_inputs)}
+    roots = (base.resolve(), linker.resolve().parent.parent,
+             (HOMM3_DIR / "build/exe/native-crt").resolve(), (HOMM3_DIR / "config").resolve())
+    if len({p.resolve() for p in outputs}) != len(outputs):
+        raise ValueError("stock link outputs overlap")
+    for path in outputs:
+        resolved = path.resolve()
+        if resolved in protected or any(resolved.is_relative_to(root) for root in roots):
+            raise ValueError(f"{path} would overwrite a link input")
+
+
+def _invoke(linker: Path, out: Path, mapf: Path, options: list[str], objs: list[Path],
+            libraries: list[str], *, study: bool = False) -> int:
+    """Run one link, retaining its inputs, map and diagnostics together."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for path in (out, mapf):
+        path.unlink(missing_ok=True)
+    lines = [f'/OUT:"{winepath_w(out)}"', f'/MAP:"{winepath_w(mapf)}"', *options]
+    lines += [f'"{winepath_w(o.absolute())}"' for o in objs]
+    lines += [f'"{winepath_w(Path(lib)) if os.path.exists(lib) else lib}"'
+              for lib in libraries]
+    rsp = out.with_suffix(".objs.rsp")
+    rsp.write_text("\n".join(lines) + "\n")
+    output, rc = run_wine(["wine", str(linker), f"@{winepath_w(rsp)}"],
+                          out.parent, env=None if study else retail_clock())
+    if not study and not runtime_intact():
+        die("wine replaced the native linker runtime during the link; relink")
+    log = out.with_suffix(".link.log")
+    log.write_text(output)
+    unresolved = unresolved_symbols(output)
+    punch = out.with_suffix(".unresolved.txt")
+    punch.write_text("\n".join(unresolved) + ("\n" if unresolved else ""))
+    if not link_succeeded(output, rc, out.exists()):
+        sys.stderr.write(f"[link] FAILED: {out} (link exit {rc}; see {log.name})\n")
+        sys.stderr.write("\n".join(output.strip().splitlines()[-20:]) + "\n")
+        return rc or 1
+    warns = sum(1 for ln in output.splitlines() if "LNK4006" in ln)
+    print(f"[link] {len(unresolved)} unresolved externals -> {punch.name}, "
+          f"{warns} dup-symbol warnings")
     return 0
+
+
+def _stock_link(linker, out, mapf, options, objs, libraries, base, receipts, survivors):
+    """Observe stock ICF, then order its survivors with the very same LINK."""
+    from homm3.build import icf_order, stock_order
+    from homm3.core.project import Project
+    from homm3.vc6 import _toolchain
+
+    digest = hashlib.sha256(linker.read_bytes()).hexdigest()
+    if digest != _toolchain.PINNED["LINK.EXE"][0]:
+        raise ValueError("stock LINK copy differs from the pinned VC6 SP3 executable")
+    print(f"[stock-order] LINK.EXE SHA-256 {digest}")
+    folder = out.parent / (out.stem + ".order")
+    first = folder / "first.exe"
+    if not any(flag.upper() == "/VERBOSE" for flag in options):
+        options = [*options, "/VERBOSE"]
+    inputs, moves = stock_order.read_moves(HOMM3_DIR / "config/retail/stock-order.tsv", objs)
+    objs = stock_order.prepare(objs, inputs, folder / "inputs")
+    rc = _invoke(linker, first, first.with_suffix(".map"), options, objs, libraries)
+    if rc:
+        return rc
+    objs, order = stock_order.ordered_inputs(
+        objs, first, icf_order.read_table(survivors), inputs, moves, folder / "ordered")
+    ordered = [*options, f'/ORDER:@"{winepath_w(order)}"']
+    complete = False
+    try:
+        rc = _invoke(linker, out, mapf, ordered, objs, libraries)
+        if rc:
+            return rc
+        if not mapf.is_file() or not mapf.stat().st_size:
+            raise ValueError(f"stock link produced no map at {mapf}")
+        if stock_order.checked_inputs(Project(HOMM3_DIR), base) != receipts:
+            raise ValueError("stock link inputs changed while linking")
+        complete = True
+        return 0
+    finally:
+        # An interrupted or unverified link must not feed --post-link.
+        if not complete:
+            out.unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -621,6 +748,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--objs-dir", default=_image_path("build/objdiff/base"))
     ap.add_argument("--stock-icf", action="store_true",
                     help="use unmodified LINK and unmarked inputs on the retail line")
+    ap.add_argument("--stock-order", action="store_true",
+                    help="Complete game: use unmodified LINK and the reviewed /ORDER layout")
     ap.add_argument("--probe-layout", type=Path, metavar="FILE",
                     help="diagnostic only: try .text and .bss order on object copies "
                          "(docs/reference/link-layout.md)")
@@ -641,19 +770,32 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("flags", nargs=argparse.REMAINDER,
                     help="extra link flags after `--`.")
     args = ap.parse_args(argv)
-    if args.out is None:
+    if args.stock_order:
+        if os.environ.get(IMAGE_ENV, DEFAULT_IMAGE) != DEFAULT_IMAGE:
+            ap.error("--stock-order is available for the Complete game only")
+        if args.probe_layout or args.study or args.order or args.obj or args.stock_icf:
+            ap.error("--stock-order requires the retail link line without a layout probe")
+    default_output = args.out is None
+    if default_output:
         target = HOMM3_DIR / candidate()
-        if args.probe_layout or args.stock_icf:
+        if args.stock_order:
+            target = target.parent / "stock-order" / target.name
+        elif args.probe_layout or args.stock_icf:
             folder = "probe" if args.probe_layout else "stock"
             if args.probe_layout and args.stock_icf:
                 folder = "probe-stock"
             target = target.parent / folder / target.name
         args.out = str(target)
     if args.post_link:
-        return post_link_step(Path(args.out))
+        if args.stock_order and not _check_stock_image(Path(args.out)):
+            return 1
+        return post_link_step(Path(args.out), strict=args.stock_order)
     extra = args.flags[1:] if args.flags and args.flags[0] == "--" else args.flags
     if any(re.match(r"^[-/]force(?:[:=]|$)", flag, re.I) for flag in extra):
         ap.error("/FORCE is unsupported: the game must link without unresolved or duplicate symbols")
+    if args.stock_order and any(re.match(r"^(?:@|[-/](?:order|out|map)(?:[:=]|$))", flag, re.I)
+                                for flag in extra):
+        ap.error("--stock-order supplies its own response file, outputs and /ORDER")
     # An image without a reviewed retail line, and explicit object lists,
     # stay layout studies.
     try:
@@ -661,8 +803,8 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, OSError) as exc:
         die(f"retail link line: {exc}")
     study = bool(args.study or args.order or args.obj or line is None)
-    if study and (args.probe_layout or args.stock_icf):
-        ap.error("--probe-layout and --stock-icf require the retail link line")
+    if study and (args.probe_layout or args.stock_icf or args.stock_order):
+        ap.error("--probe-layout, --stock-icf and --stock-order require the retail link line")
     if args.base is None:
         from homm3.core import common
         args.base = hex(common.load_image()[0].image_base)
@@ -670,19 +812,34 @@ def main(argv: list[str] | None = None) -> int:
     if shutil.which("wine") is None:
         die("wine not found - run inside `nix develop .#build`.")
     msvc = msvc_dir()
-    link = find_ci(msvc / "bin", "link.exe")
+    if args.stock_order:
+        from homm3.vc6 import _toolchain
+        link = _toolchain.resolve("LINK.EXE")
+    else:
+        link = find_ci(msvc / "bin", "link.exe")
     if not link:
         die(f"link.exe not found under {msvc}/bin - run `homm3 init` first.")
-    if not Path(os.environ.get("WINEPREFIX", "")).is_dir():
-        os.environ["WINEPREFIX"] = str(HOMM3_DIR / "build/wineprefix")
+    anchor_wine_prefix(root=HOMM3_DIR)
 
-    out = Path(args.out).resolve()
-    mapf = Path(args.mapfile).resolve() if args.mapfile else out.with_suffix(".map")
+    out = Path(args.out).absolute()
+    mapf = Path(args.mapfile).absolute() if args.mapfile else out.with_suffix(".map")
     out.parent.mkdir(parents=True, exist_ok=True)
-    for f in (out, mapf):
-        if f.exists():
-            f.unlink()
-
+    if args.stock_order:
+        from homm3.build import stock_order
+        from homm3.core import common
+        from homm3.core.project import Project
+        base = Path(args.objs_dir).resolve()
+        try:
+            _stock_outputs(out, mapf, base, link, common.resolve_exe(), extra_inputs=args.lib)
+            if default_output:
+                # Never consume a previous success after a failed discovery.
+                for path in (out, shipped(out)):
+                    path.unlink(missing_ok=True)
+                if not args.mapfile:
+                    mapf.unlink(missing_ok=True)
+            receipts = stock_order.checked_inputs(Project(HOMM3_DIR), base)
+        except (ValueError, OSError) as exc:
+            die(f"stock order: {exc}")
     os.environ.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
     ensure_wineserver()
 
@@ -693,11 +850,7 @@ def main(argv: list[str] | None = None) -> int:
         vendor = {path.name.lower(): path for path in build_vendor_libraries(
             load_image()[0].data, out.parent / VENDOR_IMPORTS)}
 
-    rsp_lines = [
-        f'/OUT:"{winepath_w(out)}"',
-        f'/MAP:"{winepath_w(mapf)}"',
-        *link_options(args.base),
-    ]
+    rsp_lines = link_options(args.base)
     if study:
         objs = collect_objs(args)
         if not objs:
@@ -741,7 +894,7 @@ def main(argv: list[str] | None = None) -> int:
                 die(f"resources: {exc}")
             objs = objs + [res]
     survivors = HOMM3_DIR / _image_path(ICF_SURVIVORS)
-    icf_survivors = not study and not args.stock_icf and survivors.is_file()
+    icf_survivors = not (study or args.stock_icf or args.stock_order) and survivors.is_file()
     if icf_survivors:
         from homm3.build import icf_order
         marked = out.parent / "icf-marked"
@@ -751,41 +904,30 @@ def main(argv: list[str] | None = None) -> int:
         except (ValueError, OSError) as exc:
             die(f"{survivors.relative_to(HOMM3_DIR)}: {exc}")
         if search:      # a marked default library: found ahead of the toolchain's
-            rsp_lines.insert(3, f'/LIBPATH:"{winepath_w(marked)}"')
+            rsp_lines.insert(1, f'/LIBPATH:"{winepath_w(marked)}"')
     rsp_lines += list(extra)
-    rsp_lines += [f'"{winepath_w(o)}"' for o in objs]
-    rsp_lines += [f'"{winepath_w(Path(lib)) if os.path.exists(lib) else lib}"'
-                  for lib in libraries]
-
-    rsp = out.parent / (out.stem + ".objs.rsp")
-    rsp.write_text("\n".join(rsp_lines) + "\n")
-
     linker = link if study else native_crt_linker(link, icf_survivors)
-    output, rc = run_wine(["wine", str(linker), f"@{winepath_w(rsp)}"],
-                          out.parent, env=None if study else retail_clock())
-    if not study and not runtime_intact():
-        die("wine replaced the native linker runtime during the link; relink")
-
-    log = out.with_suffix(".link.log")
-    log.write_text(output)
-    unresolved = unresolved_symbols(output)
-    punch = out.parent / (out.stem + ".unresolved.txt")
-    punch.write_text("\n".join(unresolved) + ("\n" if unresolved else ""))
-    if not link_succeeded(output, rc, out.exists()):
-        sys.stderr.write(f"[link] FAILED: {out} (link exit {rc}; see {log.name})\n")
-        sys.stderr.write("\n".join(output.strip().splitlines()[-20:]) + "\n")
-        return rc or 1
-
-    warns = sum(1 for ln in output.splitlines() if "LNK4006" in ln)
+    if args.stock_order:
+        try:
+            rc = _stock_link(linker, out, mapf, rsp_lines, objs, libraries,
+                             base, receipts, survivors)
+        except (ValueError, OSError, struct.error, IndexError) as exc:
+            die(f"stock order: {exc}")
+    else:
+        rc = _invoke(linker, out, mapf, rsp_lines, objs, libraries, study=study)
+    if rc:
+        return rc
     shown = out.relative_to(HOMM3_DIR) if out.is_relative_to(HOMM3_DIR) else out
     mode = "study" if study else "retail line"
     if not study:
         mode += ", stated ICF" if icf_survivors else ", stock ICF"
     if args.probe_layout:
         mode += ", diagnostic layout"
+    if args.stock_order:
+        mode += ", /ORDER"
     print(f"[link] {len(objs)} objs ({mode}) -> {shown} ({out.stat().st_size} B) + {mapf.name}")
-    print(f"[link] {len(unresolved)} unresolved externals -> {punch.name}, "
-          f"{warns} dup-symbol warnings")
+    if args.stock_order and not _check_stock_image(out):
+        return 1
     return 0
 
 

@@ -217,7 +217,10 @@ Subcommands
         order, victor/zlib libraries, /OPT:REF) into
         build/exe/HEROES3.candidate.EXE (also `ninja candidate`). Images with
         a fold table use the modified ICF comparator. `--stock-icf` runs
-        unmodified LINK. `--probe-layout FILE` tries relative order on object
+        unmodified LINK. For Complete, `--stock-order` uses that same LINK
+        with /ORDER on object copies and checks every byte of the result in
+        build/exe/stock-order/. Add `--post-link` in a separate invocation
+        to check the shipped image. `--probe-layout FILE` tries relative order on object
         copies. `--study` keeps the name-ordered layout study. Unresolved or
         duplicate symbols fail the link. A .map and full linker diagnostics
         accompany it.

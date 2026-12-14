@@ -1,0 +1,31 @@
+# English Complete 4.0, LINK 6.00.8447. See docs/reference/link-layout.md.
+# Each row places a whole contribution after another in the same object.
+# Input rows give one solution for the unseen part of the stock ICF sort,
+# not a claim about original declaration order. The selected bodies are
+# discarded or folded. The named libraries are unchanged.
+# Order rows locate retained code. init: names a CRT initializer by its store.
+phase	unit	symbol	after
+input	advmgr	?Log@CLogFile@@QAAXPADZZ	?DrawArrowShadow@advManager@@QAEXHHHHH@Z
+input	objnames	??1runtime_error@std@@UAE@XZ	?_Doraise@runtime_error@std@@MBEXXZ
+input	ai_tactical	??0type_enchant_data@@QAE@W4SpellID@@W4TSkillMastery@@JJ@Z	?get_clone_value@type_AI_spellcaster@@IBEJPBVarmy@@Utype_enchant_data@@@Z
+input	palette	?Convert24to16@TPalette16@@AAEXPBEHHHHHH@Z	?getSize@TPalette24@@UBEIXZ
+input	palette	?ConvertRGBAto16@TPalette16@@AAEXPBUTRGBA@@HHHHHH@Z	?Convert24to16@TPalette16@@AAEXPBEHHHHHH@Z
+input	palette	?ConvertRGBQUADto16@TPalette16@@AAEXPBUtagRGBQUAD@@HHHHHH@Z	?ConvertRGBAto16@TPalette16@@AAEXPBUTRGBA@@HHHHHH@Z
+input	palette	?Colorize@TPalette16@@QAEXMM@Z	?ConvertRGBQUADto16@TPalette16@@AAEXPBUtagRGBQUAD@@HHHHHH@Z
+input	palette	?AdjustHue@TPalette16@@QAEXMM@Z	?Colorize@TPalette16@@QAEXMM@Z
+input	palette	?Cycle@TPalette24@@QAEXHHH@Z	?AdjustHue@TPalette16@@QAEXMM@Z
+input	palette	?Colorize@TPalette24@@QAEXMM@Z	?Cycle@TPalette24@@QAEXHHH@Z
+input	palette	?Gray@TPalette24@@QAEXXZ	?Colorize@TPalette24@@QAEXMM@Z
+input	seerhut	??_Gtype_skill_quest@@UAEPAXI@Z	?getRewardType@TSeerReward@@QAEHXZ
+order	campaignwindow	??1?$vector@Vhero@@V?$allocator@Vhero@@@std@@@std@@QAE@XZ	??4?$vector@UCampaignScenarioInfo@@V?$allocator@UCampaignScenarioInfo@@@std@@@std@@QAEAAV01@ABV01@@Z
+order	campaignwindow	??1hero@@QAE@XZ	??1?$vector@Vhero@@V?$allocator@Vhero@@@std@@@std@@QAE@XZ
+order	campaignwindow	??_Ghero@@QAEPAXI@Z	??_G?$vector@Utype_artifact@@V?$allocator@Utype_artifact@@@std@@@std@@QAEPAXI@Z
+order	customcampaign	?size@?$vector@Vhero@@V?$allocator@Vhero@@@std@@@std@@QBEIXZ	?size@?$vector@UCampaignScenarioInfo@@V?$allocator@UCampaignScenarioInfo@@@std@@@std@@QBEIXZ
+order	customcampaign	?_Tidy@?$bitset@$0JB@@std@@AAEXK@Z	?_Ucopy@?$vector@Vhero@@V?$allocator@Vhero@@@std@@@std@@IAEPAVhero@@PBV3@0PAV3@@Z
+order	customcampaign	?_Ufill@?$vector@Vhero@@V?$allocator@Vhero@@@std@@@std@@IAEXPAVhero@@IABV3@@Z	?_Ufill@?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@IAEXPAW4THeroID@@IABW43@@Z
+order	rmg	?tryAddObject@TRmgTreasureGroup@@QAE_NPAVtype_object@@@Z	init:_kSnowMask
+order	rmg	??0t_abstract_random_generator@@QAE@HHHPAVtype_progress_bar@@HH@Z	?traceOutline@TRmgTreasureGroup@@QAEXXZ
+order	rmg	??_Gt_abstract_random_generator@@UAEPAXI@Z	??0t_abstract_random_generator@@QAE@HHHPAVtype_progress_bar@@HH@Z
+order	rmg	?insert@?$vector@_NV?$allocator@_N@std@@@std@@QAEXPA_NIAB_N@Z	?erase@?$vector@PAUTRmgZone@@V?$allocator@PAUTRmgZone@@@std@@@std@@QAEPAPAUTRmgZone@@PAPAU3@0@Z
+order	rmg	?erase@?$vector@_NV?$allocator@_N@std@@@std@@QAEPA_NPA_N0@Z	?insert@?$vector@_NV?$allocator@_N@std@@@std@@QAEXPA_NIAB_N@Z
+order	singleselectionwindow	??0?$vector@Vhero@@V?$allocator@Vhero@@@std@@@std@@QAE@ABV01@@Z	??0?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@QAE@ABV01@@Z

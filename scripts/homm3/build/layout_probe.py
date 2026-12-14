@@ -42,7 +42,14 @@ def _text(coff: CoffObject, out: bytearray, moves: list[tuple[str, str, str]]) -
              if s.section > 0 and s.typ == 0x20 and s.value == 0
              and sections[s.section].name == ".text"
              and sections[s.section].characteristics & LNK_COMDAT}
-    new = _permutation(list(sections), names, moves)
+    permute_sections(coff, out, _permutation(list(sections), names, moves))
+
+
+def permute_sections(coff: CoffObject, out: bytearray, new: dict[int, int]) -> None:
+    """Reindex complete COFF sections, retaining every payload and relocation."""
+    sections = {s.index: s for s in coff.sections}
+    if set(new) != sections.keys() or set(new.values()) != sections.keys():
+        raise ValueError("not a permutation of this object's sections")
     for old, index in new.items():
         src, dst = sections[old].header_offset, sections[index].header_offset
         out[dst:dst + 40] = coff.data[src:src + 40]

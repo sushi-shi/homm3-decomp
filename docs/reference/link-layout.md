@@ -8,6 +8,9 @@ object. "Mask run" is the ten `terrain.h` initializers, "guard" the 32-byte
 `std::ctype<wchar_t>::id` initializer that ends an object that reached
 `<string>`.
 
+For the reproducible game link with Microsoft's unmodified VC6 linker,
+see [Complete with stock LINK](#complete-with-stock-link).
+
 ## Confidence in link inputs
 
 **Proven** inputs survive in native evidence, such as a path in an RTTI
@@ -2234,6 +2237,70 @@ discarded 96-byte `getFirstCrossoverHero` changes. Its size and relocation count
 the same. All 8,876 stock sort keys keep their positions and all three
 links (stock, project comparator and exact diagnostic) keep their hashes.
 The early instantiation of the inner hero vector remains open.
+
+### Complete with stock LINK
+
+For the English Complete 4.0 game, start in the configured build shell with
+the pinned game, VC6 SP3 tools and linker runtime. Run the two link commands
+separately so the original link and the shipped file can both be inspected.
+
+```sh
+homm3 configure
+ninja objects
+homm3 labels --all
+homm3 link --stock-order
+homm3 link --stock-order --post-link
+cmp build/exe/stock-order/HEROES3.shipped.EXE build/orig/HEROES3.EXE
+```
+
+Both files are 2,732,032 bytes. The first is exactly what LINK writes. The
+second includes the 461 byte differences recorded by the existing
+[release edits](../../config/retail/post-link-edits.tsv), including the import
+changes. The comparison for the first file reverses those edits on the
+reference only. Either command fails on a single differing byte.
+
+| File in `build/exe/stock-order/` | SHA-256 |
+| --- | --- |
+| `HEROES3.candidate.EXE` | `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27` |
+| `HEROES3.shipped.EXE` | `057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274` |
+
+This is a reconstruction of the link order. The original source order of
+discarded functions is unknown. The ordinary candidate still uses the
+[stated ICF comparator](#fold-survivors-as-a-link-step-lane-ol3-2026-12-12).
+Use `--stock-icf` for the control with the raw objects and no order file.
+
+**First pass.** LINK 6.00.8447 sorts executable COMDATs including entries it
+later discards. Identical sort keys can change places when a single dead
+function moves. The `input` rows of the [order plan](../../config/retail/stock-order.tsv)
+specify relative positions in private copies of five objects. Only section
+headers and the corresponding section numbers in COFF symbols and associative
+records move. LINK's `/VERBOSE` output must account for each moved function
+as discarded or folded into another body. The observed 8,859 sort entries
+include nine discarded and three folded functions moved by this plan.
+All 211 fold groups agree with the stock sort. Of the 30 library groups,
+27 keep the member in the [fold table](../../config/retail/icf-survivors.tsv).
+In `wiostrea.obj`, `wlocale.obj` and `xlocale.obj`, the immediately adjacent
+identical copy wins in the same archive member and occupies the same bytes.
+
+**Second pass.** For each direct fold group, name LINK's actual survivor
+in the position of the reviewed member. The `order` rows restore the relative
+positions of the hero vector operations and the generator functions. The
+anchor `init:_kSnowMask` denotes the unique CRT initializer storing to that
+static. VC6 does not accept a file-local symbol in `/ORDER`. Instead, 1,341
+local bodies form 332 contiguous runs named with `.text$XX` subgroups on
+private copies. Only each section name and its section-definition name
+change. LINK reads 4,856 directives for 5,865 distinct direct bodies. Both
+passes use the same archives, resources and `/OPT:REF`. There are no added
+symbols, changed section contents, relocation edits or ICF line-count marks.
+The responses, maps, verbose logs, copies and `ordered/code.order` are kept
+beside the result or in `HEROES3.candidate.order/`.
+
+The table gives one working input sequence for this object set. A changed
+COMDAT inventory can change library placement even when the edited code
+never reaches the executable. Check the first map and the stock sort before
+revising the table. The original game supplies the reference, import names
+and resource checks as in the ordinary build. The order file contains
+symbols and section names only.
 
 ### Exact diagnostic link and stock VC6 control
 
