@@ -1368,7 +1368,11 @@ void army::range_attack()
 // Evidence: SoD 3.1 /Od 0x47cfa0 and 0x47d020 reassign the direction
 // parameter (ring index, then the step, then the table read); that form
 // leaves do_attack, which expands both, at 99.98 in retail (no handle
-// shift recovers it), so the single expression stays.
+// shift recovers it), so the single expression stays. Combined with
+// animate_missile's direct UpdateScreen and do_attack's own SoD group read
+// (MarkCreatureEffect(group, index)) do_attack stays at 99.94-99.96 in
+// every pairing tried (2026-12-14); with all three the state oracle wants
+// +1..+12 or +15..+46 handles before akCreatureTypeTraits.
 DC_ADDRESS(0x045fc0, 0x46)
 MAC_ADDRESS(0x04beb0, 0x60)
 DC_LOC(1629, 6)
