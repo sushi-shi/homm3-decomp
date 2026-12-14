@@ -1471,7 +1471,8 @@ Shapes the /Od bodies of `events`, `victorylossconditions`, `findpath`,
 
 `homm3 odbuild ilt --fit [UNIT ...]` checks every paired body's current
 decorated name against the bounds of its incremental jumps (after
-`odbuild layout`). On the audit tip 7,677 names fit and 2,485 miss. A miss
+`odbuild layout`). On the audit tip 7,677 names fit and 2,485 miss; after the respellings
+below 7,708 and 2,454. A miss
 marks a spelling to review: the class or member name, a parameter or the
 return type. File-local bodies have no jump and are not checked. The misses
 concentrate in rmg (740), customcampaign (290), singleselectionwindow
@@ -1494,6 +1495,19 @@ one of global's startup bodies (0x568200), which unpaired global's 13
 registrations and dpnetwin's locale guard. A Mac-only helper can look
 the same: the opaque blit (Mac 0x20ca9c) has no Windows body, and SoD's
 `RobAppBlit` calls `DDBlit` itself.
+
+Respelling a miss mechanically (member name style, `get` prefix, member
+and pointer constness) finds names that fit narrow windows. Nine quest
+types agree on `do_progress_dialog(const hero*)` and `do_proposal_dialog`;
+the seer hut's texts are `get_rollover_text`, `get_right_click_text` and
+`get_log_text() const`, the quest guard's spellings. Single members with
+one- to three-bucket windows: `check_obstacle_attacks`,
+`is_computer_action(const army*) const`, `GetNextChainLightningTarget(const
+army*, int)`, `IsShown`, `DoEventBorderGate`, `SmackManager::PlaySmacker`,
+`set_text`, `SaveSeerList`/`LoadSeerList`. A single fit among some fifty
+variants in a wide window can be chance (about one in sixty per variant
+set for a three-bucket window); the remaining leads are in the lane
+report.
 
 Open:
 
