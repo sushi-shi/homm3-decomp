@@ -982,7 +982,7 @@ townObject::~townObject()
     ResourceManager::Dispose(objIcon);
     if (objOutline)
         ResourceManager::Dispose(objOutline);
-    // SoD 3.1 /Od 0x6d6600 calls the hotspot's dispose slot directly.
+    // SoD 3.1 /Od 0x6d6600 calls the hotspot's Dispose slot directly.
     if (objHotspot)
         objHotspot->Dispose();
 }
