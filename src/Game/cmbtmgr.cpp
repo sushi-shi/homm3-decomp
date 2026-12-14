@@ -1253,34 +1253,27 @@ MAC_ADDRESS(0x06fad4, 0x128)
 DC_LOC(1612, 31)
 void combatManager::UpdateArmyGroup(int whichSide)
 {
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+    int slot;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         ArmyGroups[whichSide]->armies[slot] = eCreatureNone;
         ArmyGroups[whichSide]->numTroops[slot] = 0;
     }
 
-    for (int index = 0; index < numArmies[whichSide]; index++) {
-        army& current = Armies[whichSide][index];
-        if (current.numTroops <= 0)
-            continue;
-
-        if (current.Is(creatureDead))
-            continue;
-        if (iPlayer[whichSide] != -1) {
-            if (current.Is(creatureSummoned))
+    for (slot = 0; slot < numArmies[whichSide]; slot++) {
+        army& current = Armies[whichSide][slot];
+        if (current.numTroops > 0 && !current.Is(creatureDead)
+            && (iPlayer[whichSide] == -1 || !current.Is(creatureSummoned))
+            && !current.Is(creatureClone)
+            && !current.Is(creatureSiegeWeapon)) {
+            if (current.origPos < 0
+                || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
                 continue;
-        }
-        if (current.Is(creatureClone))
-            continue;
-        if (current.Is(creatureSiegeWeapon))
-            continue;
-        if (current.origPos < 0
-            || current.origPos >= armyGroup::ARMY_GROUP_SLOT_COUNT)
-            continue;
 
-        ArmyGroups[whichSide]->armies[current.origPos] =
-            current.armyType;
-        ArmyGroups[whichSide]->numTroops[current.origPos] =
-            current.numTroops;
+            ArmyGroups[whichSide]->armies[current.origPos] =
+                current.armyType;
+            ArmyGroups[whichSide]->numTroops[current.origPos] =
+                current.numTroops;
+        }
     }
 }
 
@@ -2594,8 +2587,8 @@ MAC_ADDRESS(0x073328, 0xa8)
 DC_LOC(3351, 23)
 bool combatManager::should_lower_door(army* this_army, long hex) const
 {
-    int side = this_army->get_controlling_side();
-    if (side != 1 || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
+    if (this_army->get_controlling_side() != 1
+        || fortificationLevel == eFortificationNone || iDoorStatus != DOOR_UP)
         return false;
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
@@ -2661,12 +2654,12 @@ MAC_ADDRESS(0x07357c, 0x94)
 DC_LOC(3426, 25)
 void combatManager::TestRaiseDoor()
 {
-    if (!combatTown || iDoorStatus != DOOR_DOWN)
+    if (!combatTown)
         return;
-    if (cell[DOOR_GRIDINDEX].HasArmy()
-            || cell[DOOR_GRIDINDEX].iBodiesInHex)
-        return;
-    if (cell[COMBAT_HEX_GATE_MOAT].HasArmy()
+    if (iDoorStatus != DOOR_DOWN
+            || cell[DOOR_GRIDINDEX].HasArmy()
+            || cell[DOOR_GRIDINDEX].iBodiesInHex
+            || cell[COMBAT_HEX_GATE_MOAT].HasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
         return;
     if (combatTown->townType == eTownFortress
@@ -3803,24 +3796,18 @@ MAC_ADDRESS(0x0766dc, 0x114)
 DC_LOC(4826, 29)
 void combatManager::RaiseSkeletons(int side)
 {
-    if (SkeletonsCreated > 0) {
-        bool added;
-        added = ArmyGroups[side]->Add(
-            skeleton_type, SkeletonsCreated, -1);
-        if (!added) {
-            TCreatureType upgradedType =
-                gpGame->upgradedCreatureType(skeleton_type);
-
-            skeleton_type = upgradedType;
-            SkeletonsCreated = (SkeletonsCreated * 2 + 2) / 3;
-            added = ArmyGroups[side]->Add(
-                skeleton_type, SkeletonsCreated, -1);
-        }
-        if (added)
-            return;
+    if (SkeletonsCreated <= 0) {
+        SkeletonsCreated = 0;
+        return;
     }
-
-    SkeletonsCreated = 0;
+    bool added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated, -1);
+    if (!added) {
+        skeleton_type = gpGame->upgradedCreatureType(skeleton_type);
+        SkeletonsCreated = (SkeletonsCreated * 2 + 2) / 3;
+        added = ArmyGroups[side]->Add(skeleton_type, SkeletonsCreated, -1);
+    }
+    if (!added)
+        SkeletonsCreated = 0;
 }
 
 VA(0x00469fe0, 0x88)
