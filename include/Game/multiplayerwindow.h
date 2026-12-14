@@ -19,6 +19,9 @@ struct _DPCOMPORTADDRESS;
 // OnJoin 2, and kb.cpp 10.
 extern int iMPExtendedType;
 extern int gbWaitForRemoteReceive;
+// The session keep-alive flag (multiplayerwindow.cpp); kb.cpp's debug /K
+// switch clears it.
+extern bool gbKeepAlive;
 
 class bitmapBorder;
 class button;
