@@ -5337,10 +5337,11 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
             gpWindowManager->screenBitmap, baseX, baseY + 8, bCloudFlip, false);
 }
 
-// DC lines 6862/6871 retain hasFlag and GetCell. Points are
-// default-constructed and then assigned at both call sites. DC 6884/6896
-// read the signed TObjectCell nibble members at the two draw sites; DC
-// 6821/6822 and 6829/6830 give the clipping updates.
+// DC lines 6862/6871 retain hasFlag and GetCell. DC 6884/6896 read the
+// signed TObjectCell nibble members at the two draw sites; DC 6821/6822
+// and 6829/6830 give the clipping updates. SoD 3.1 /Od 0x435250 passes
+// both points as temporaries, computes the frame in each draw call and
+// clips as DrawGround does.
 VA(0x00412470, 0x482)
 DC_ADDRESS(0x0142e0, 0x4e4)
 MAC_ADDRESS(0x012fc8, 0x40c)  // linkorder
@@ -5350,32 +5351,30 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
-    int tilew;
-    int tileh;
-    int tilex;
-    int tiley;
     int baseX;
     int baseY;
     NewmapCell* thisCell;
+    int tilex;
+    int tiley;
+    int tilew;
+    int tileh;
 
-    type_point point;
-    point = type_point(srcX, srcY, z);
-    thisCell = GetCell(point);
+    thisCell = GetCell(type_point(srcX, srcY, z));
 
-    baseX = scrollX + destX * 32;
-    baseY = scrollY + destY * 32;
+    baseX = destX * 32 + scrollX;
+    baseY = destY * 32 + scrollY;
     tilex = 0;
     tiley = 0;
     tilew = 32;
     tileh = 32;
 
     if (baseX < ADVENTURE_VIEW_LEFT) {
-        tilex += ADVENTURE_VIEW_LEFT - baseX;
-        tilew -= ADVENTURE_VIEW_LEFT - baseX;
+        tilex += -baseX + ADVENTURE_VIEW_LEFT;
+        tilew -= -baseX + ADVENTURE_VIEW_LEFT;
         baseX = ADVENTURE_VIEW_LEFT;
     }
     if (baseY < 0) {
-        tiley -= baseY;
+        tiley += -baseY;
         tileh -= -baseY;
         baseY = 0;
     }
@@ -5389,55 +5388,44 @@ void advManager::DrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     if (thisCell->ObjectCellList.size() > 0) {
         for (int numObj = 0; numObj < thisCell->ObjectCellList.size();
              ++numObj) {
-            CSprite* SprPtr;
             NewmapCell::TObjectCell* ObjCell;
             CObjectType* ObjType;
+            CSprite* SprPtr;
             ObjCell = &thisCell->ObjectCellList[numObj];
             ObjType = &map->ObjectTypes[
                 map->Objects[ObjCell->ObjectIndex].TypeID];
             SprPtr = map->Sprites[
                 map->Objects[ObjCell->ObjectIndex].TypeID];
-            if (!ObjType->IsUnderlay)
-                continue;
-
-            // DC line 6862 retains the canonical hasFlag boundary.
-            if (hasFlag(ObjType->Type)) {
-                NewmapCell* triggerCell;
-                int triggerY;
-                int triggerX;
-                CObject* Obj;
-                int owner;
-                Obj = &map->Objects[ObjCell->ObjectIndex];
-                Obj->FindTrigger(triggerX, triggerY);
-                type_point triggerPoint;
-                triggerPoint = type_point(triggerX, triggerY, z);
-                // DC line 6871 retains the ordinary GetCell helper.
-                triggerCell = GetCell(triggerPoint);
-                owner = GetFlaggedObjectOwner(triggerCell);
-                int frame = (animCtr
-                             + map->Objects[ObjCell->ObjectIndex]
-                                   .frameOffset)
-                            % SprPtr->GetNumFrames(0);
-
-                SprPtr->DrawAdvObjWithFlag(
-                    frame,
-                    tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
-                    tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->screenBitmap,
-                    baseX, baseY + 8,
-                    gGamePalette->Palette[64 + owner], false);
-            } else {
-                int frame = (animCtr
-                             + map->Objects[ObjCell->ObjectIndex]
-                                   .frameOffset)
-                            % SprPtr->GetNumFrames(0);
-
-                SprPtr->DrawAdvObj(
-                    frame,
-                    tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
-                    tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->screenBitmap,
-                    baseX, baseY + 8, false);
+            if (ObjType->IsUnderlay) {
+                // DC line 6862 retains the canonical hasFlag boundary.
+                if (hasFlag(ObjType->Type)) {
+                    CObject* Obj;
+                    int triggerX;
+                    int triggerY;
+                    NewmapCell* triggerCell;
+                    int owner;
+                    Obj = &map->Objects[ObjCell->ObjectIndex];
+                    Obj->FindTrigger(triggerX, triggerY);
+                    // DC line 6871 retains the ordinary GetCell helper.
+                    triggerCell = GetCell(type_point(triggerX, triggerY, z));
+                    owner = GetFlaggedObjectOwner(triggerCell);
+                    SprPtr->DrawAdvObjWithFlag(
+                        (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
+                            % SprPtr->GetNumFrames(0),
+                        tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
+                        tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
+                        tilew, tileh, gpWindowManager->screenBitmap,
+                        baseX, baseY + 8,
+                        gGamePalette->Palette[64 + owner], false);
+                } else {
+                    SprPtr->DrawAdvObj(
+                        (map->Objects[ObjCell->ObjectIndex].frameOffset + animCtr)
+                            % SprPtr->GetNumFrames(0),
+                        tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
+                        tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
+                        tilew, tileh, gpWindowManager->screenBitmap,
+                        baseX, baseY + 8, false);
+                }
             }
         }
     }
