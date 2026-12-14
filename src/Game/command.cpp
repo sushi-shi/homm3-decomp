@@ -2550,11 +2550,11 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                     Heroes[currControl]->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
-        } else {
-            any_action_taken = true;
-            SideRetreated[currControl] = 1;
-            ResetCycleTimers();
+            break;
         }
+        any_action_taken = true;
+        SideRetreated[currControl] = 1;
+        ResetCycleTimers();
         break;
 
     case COMBAT_ACTION_SURRENDER:
@@ -2564,13 +2564,13 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                     Heroes[currControl]->name);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
-        } else {
-            any_action_taken = true;
-            SideSurrendered[currControl] = 1;
-            gpGame->player[iPlayer[currControl]].resources[GOLD] -= giNextActionExtra;
-            gpGame->player[iPlayer[1 - currControl]].resources[GOLD] += giNextActionExtra;
-            ResetCycleTimers();
+            break;
         }
+        any_action_taken = true;
+        SideSurrendered[currControl] = 1;
+        gpGame->player[iPlayer[currControl]].resources[GOLD] -= giNextActionExtra;
+        gpGame->player[iPlayer[1 - currControl]].resources[GOLD] += giNextActionExtra;
+        ResetCycleTimers();
         break;
 
     case COMBAT_ACTION_ARMY_DEFENSE:
