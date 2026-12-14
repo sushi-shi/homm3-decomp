@@ -477,12 +477,16 @@ bool InitializeHeroSpecificAbilitiesTable()
     return true;
 }
 
-// Inline: Mac's hero-screen handler expands it (the candidate called it out
-// of line), as Dreamcast's line 3718 does; Windows retail has no body and
-// expands it either way (byte-flat).
+// Dead in retail (never called; SoD 3.1 /Od 0x569fa0, unconfirmed in
+// Complete): the hero screen reads akHeroSpecificAbilities itself.
+//
+// Evidence: SoD 3.1 /Od keeps this body with no caller, an ordinary member,
+// while its hero-screen handler (0x5726d0) reads the table directly.
+// Dreamcast's line 3718 and Mac's hero-screen handler expand it, from an
+// older source.
 DC_ADDRESS(0x0ca7c0, 0x12)
 DC_LOC(254, 2)
-inline const char* hero::GetSpecificAbilityText()
+const char* hero::GetSpecificAbilityText()
 {
     return akHeroSpecificAbilities[id].m_longText;
 }
@@ -1525,13 +1529,10 @@ DC_LOC(1446, 16)
 unsigned char hero::IsWieldingArtifact(int whichArtifact) const
 {
     if (whichArtifact == eArtifactSpellbook) {
-        return get_artifact(eArtifactSlotSpellbook).type == whichArtifact;
+        return equipped[eArtifactSlotSpellbook].type == whichArtifact;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od reads
-            // `equipped[slot].type` here; that plain form measured GetLuck
-            // 94.23% and get_morale_description 94.99% (2026-12-13).
-            if (get_artifact(TArtifactSlot(slot)).type == whichArtifact)
+            if (equipped[slot].type == whichArtifact)
                 return 1;
         }
     }
@@ -3757,9 +3758,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case SPECIALTY_ICON_ID:
             case SPECIALTY_TEXT_ID:
                 if (holding_artifact.type == eArtifactNone) {
-                    // The /Od build reads akHeroSpecificAbilities here
-                    // directly; Dreamcast line 3718 expands this accessor.
-                    strcpy(gText, g_currentHero->GetSpecificAbilityText());
+                    strcpy(gText,
+                           akHeroSpecificAbilities[g_currentHero->id].m_longText);
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
                                             : NORMAL_DIALOG_DEFAULT,
