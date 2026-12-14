@@ -156,18 +156,18 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
         { 50,  50,  50,  50 }
     };
     DATA(0x0063e5e0) static const int road_terrain_map[kNumRoadTypes] = { 0, 10, 11, 12 };
-    // Complete places the diagonal multiplier after road_terrain_map in .rdata.
-    // SoD 3.1 (replaced in Complete): a local float initialized beside
-    // `special` (/Od 0x52d4e0 stores 0x3fb504f3 into its frame).
-    DATA(0x0063e5f0) static const float diagonalCost = 1.4142135f;
     DATA(0x006778ac) static int magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
 
     TTerrainType terrain = cell->GroundSet;
     TRoadType road = cell->RoadSet;
+    // Evidence: SoD 3.1 /Od 0x52d4e0 keeps the diagonal multiplier in this
+    // local (0x3fb504f3 stored behind `road`); Complete folds it into the
+    // constant behind road_terrain_map (0x63e5f0).
+    float diagonalCost = 1.4142135f;
+    long cost;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
     TAdventureObjectType special = cell->get_special_terrain();
-    long cost;
     if (road != eRoadNone && end_road != eRoadNone)
         cost = terrain_cost[road_terrain_map[road]][iPathfinding];
     else if (terrain == native_terrain && special != CURSED_GROUND)
