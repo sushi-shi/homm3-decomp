@@ -3717,30 +3717,23 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
     if (deaths > 0) {
         std::string death_text;
         const char* name;
-        bool stackWipedOut = false;
-        if (defender) {
+        if (defender)
             name = defender->GetName(deaths);
-            if (defender->Is(creatureSiegeWeapon)) {
-                death_text = format_string(
-                    (*GameText)[GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT],
-                    name);
-                stackWipedOut = true;
-            }
-        } else {
-            if (deaths == 1)
-                name = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_SINGULAR];
-            else
-                name = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
-        }
-        if (!stackWipedOut) {
-            if (deaths == 1)
-                death_text = format_string(
-                    (*GameText)[GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT], name);
-            else
-                death_text = format_string(
-                    (*GameText)[GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT],
-                    deaths, name);
-        }
+        else if (deaths == 1)
+            name = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_SINGULAR];
+        else
+            name = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
+        if (defender && defender->Is(creatureSiegeWeapon))
+            death_text = format_string(
+                (*GameText)[GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT],
+                name);
+        else if (deaths == 1)
+            death_text = format_string(
+                (*GameText)[GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT], name);
+        else
+            death_text = format_string(
+                (*GameText)[GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT],
+                deaths, name);
         message += death_text;
     }
 
