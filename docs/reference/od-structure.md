@@ -1231,6 +1231,22 @@ exact at `/ZI` and holds Complete):
   `if (!A || !B) break; ... if (!x) break;`, each final test keeps a
   `jcc skip; jmp exit` pair.
 
+- **`__LINE__` under `/ZI`** is a per-function static (`movsx reg, word ptr
+  [__LINE__Var]; add reg, N`) whose value is the line of the function's
+  opening brace; N is the token's distance from it. Complete's `/O2`
+  literals are the same sums, so `#line` before a definition (with the
+  body's spacing, or a further `#line` where the body is shorter than the
+  original) reproduces both builds (wingraph's DD* functions,
+  `InitConnection`).
+- **An enum tested for truth on the left of `&&`** (`attack_cursor[j] &&
+  distance < closest`) makes VC6 `/Od` materialise the right-hand comparison
+  with `setl` and test the byte; `attack_cursor[j] != SELECT_NULL && ...`
+  gives the ordinary `cmp; jge` chain the SoD body has
+  (`SetCombatDirections`).
+- **`switch` case bodies follow source order at `/Od`** but not at `/O2`:
+  DDSD's error names are in ddraw.h's order in SoD and either order is
+  exact in Complete.
+
 ## Open leads
 
 - A helper the /Od build calls can cost Complete bytes through the header
