@@ -1528,9 +1528,7 @@ MAC_ADDRESS(0x0703d4, 0x204)
 DC_LOC(2035, 52)
 void combatManager::CheckApplyGoodMorale(int group, int index)
 {
-    if (group < 0)
-        return;
-    if (index < 0)
+    if (group < 0 || index < 0)
         return;
     army* stack = &Armies[group][index];
     if (InPlacementPhase)
@@ -1543,7 +1541,8 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         return;
     if (SRandom(1, 24) > stack->GetMorale(true))
         return;
-    stack->sMonInfo.attributes = (stack->sMonInfo.attributes & ~creatureDone) | creatureMorale;
+    stack->sMonInfo.attributes &= ~creatureDone;
+    stack->sMonInfo.attributes |= creatureMorale;
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(
             DATA_COMPGEN(0x0066ff6c, goodMoraleSampleName, "GoodMrle.wav"));
@@ -1563,26 +1562,25 @@ MAC_ADDRESS(0x0705d8, 0x1d8)
 DC_LOC(2095, 38)
 int combatManager::CheckApplyBadMorale(int group, int index)
 {
-    if (group >= 0 && index >= 0) {
-        army* stack = &Armies[group][index];
-        if (SRandom(1, 12) <= -stack->GetMorale(true)) {
-            if (IsHuman[group] || SRandom(1, 4) != 1) {
-                stack->sMonInfo.attributes |= creatureDone;
-                if (!IsQuickCombat()) {
-                    SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
-                        0x0066ff7c, badMoraleSampleName, "BadMrle.wav"));
-                    sprintf(gText,
-                        (*GameText)[GENERAL_TEXT_BAD_MORALE_FORMAT],
-                        stack->GetName());
-                    mainWindow->combat_message(gText, true, false);
-                    SpellEffect(30, stack, 100, true);
-                    WaitEndSample(sample, -1);
-                }
-                return 1;
-            }
-        }
+    if (group < 0 || index < 0)
+        return 0;
+    army* stack = &Armies[group][index];
+    if (SRandom(1, 12) > -stack->GetMorale(true))
+        return 0;
+    if (!IsHuman[group] && SRandom(1, 4) == 1)
+        return 0;
+    stack->sMonInfo.attributes |= creatureDone;
+    if (!IsQuickCombat()) {
+        SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
+            0x0066ff7c, badMoraleSampleName, "BadMrle.wav"));
+        sprintf(gText,
+            (*GameText)[GENERAL_TEXT_BAD_MORALE_FORMAT],
+            stack->GetName());
+        mainWindow->combat_message(gText, true, false);
+        SpellEffect(30, stack, 100, true);
+        WaitEndSample(sample, -1);
     }
-    return 0;
+    return 1;
 }
 
 VA(0x00464d40, 0x20D)
@@ -1850,21 +1848,17 @@ DC_LOC(2425, 30)
 bool combatManager::CombatIsOver() const
 {
     for (int side = 0; side < NUM_SIDES; side++) {
-        if (SideSurrendered[side])
-            return true;
-        if (SideRetreated[side])
+        if (SideSurrendered[side] || SideRetreated[side])
             return true;
         bool hasArmy = false;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             const army& currentArmy = Armies[side][slot];
-            if (currentArmy.armyType == eCreatureNone)
-                continue;
-            if (currentArmy.Is(creatureDead))
-                continue;
-            if (currentArmy.Is(creatureSiegeWeapon))
-                continue;
-            hasArmy = true;
-            break;
+            if (currentArmy.armyType != eCreatureNone
+                && !currentArmy.Is(creatureDead)
+                && !currentArmy.Is(creatureSiegeWeapon)) {
+                hasArmy = true;
+                break;
+            }
         }
         if (!hasArmy)
             return true;
@@ -3917,8 +3911,7 @@ void combatManager::CalculateGainedExperience(int side, int* experience_gained)
         total += 500;
     if (Heroes[side])
         total = static_cast<int>(
-            Heroes[side]->GetExperienceBonusFactor()
-            * static_cast<float>(total));
+            total * Heroes[side]->GetExperienceBonusFactor());
     *experience_gained = total;
 }
 
