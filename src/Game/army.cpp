@@ -4758,7 +4758,9 @@ void army::cast_spell(long hex)
         SetupAnimation();
         if (dest_x > myX && facing == 0)
             shouldTurn = true;
-        if ((dest_x < myX && facing == FACING_RIGHT) || shouldTurn)
+        if (dest_x < myX && facing == FACING_RIGHT)
+            shouldTurn = true;
+        if (shouldTurn)
             Turn(true);
         gpCombatManager->ResetLimitCreature();
         // Direct side read: DC CastSpell has no get_owning_side call.
@@ -4772,10 +4774,10 @@ void army::cast_spell(long hex)
         if (dx == 0) {
             angle = (dy > 0) ? -90 : 90;
         } else {
+            const float RADIANS_TO_DEGREES = DATA_COMPGEN(
+                0x0063b8f0, missileRadiansToDegrees, 57.2957763671875f);
             angle = static_cast<float>(
-                atan(static_cast<double>(dy) / dx)
-                * DATA_COMPGEN(0x0063b8f0, missileRadiansToDegrees,
-                               57.2957763671875));
+                atan(static_cast<double>(dy) / dx) * RADIANS_TO_DEGREES);
         }
         if (angle > 25.0f)
             currFrameType = cs_special_ur;
