@@ -158,6 +158,21 @@ lowers the damage, as it does for creature attacks.
 The rest of the Chinese `KeepAttack` (0x4b73e0) matches the shared
 source.
 
+**[Complete] The computer's ballista target.**
+`combatManager::ChooseBallistaTarget` prices each enemy stack by the
+ballista's average damage and the stack's `ComputeDefenderDamageReduction`
+factor in both of its scans. Every SoD build divides by the factor, so the
+computer prefers to shoot a protected stack; Complete multiplies, as for
+the arrow towers.
+
+| Image | Reduction applied (first scan, second scan) |
+| --- | --- |
+| English SoD 3.0 | 0x41e4b3, 0x41e5ef `fdivr` |
+| English SoD 3.1 | 0x41e203, 0x41e33f `fdivr` |
+| Chinese SoD 3.1 | 0x447ca9 and its second scan `fdivr` |
+| English SoD 3.2 | 0x41e3a3, 0x41e4df `fdivr` |
+| English Complete 4.0 | 0x41e223, 0x41e35f `fmul` |
+
 ## Hero selection
 
 **[3.1] Picking a hero for no player.** `game::GetNewHeroId` counts the
