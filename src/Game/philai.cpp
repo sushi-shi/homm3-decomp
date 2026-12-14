@@ -235,10 +235,7 @@ static void check_for_town(hero* current_hero)
 // cost rows from short to int.
 // The body is the /Od SoD 3.1 one (od 0x5e5610, byte-equal at /ZI): nine
 // locals declared at the top, the slot's creature named, one index for the
-// affordability and the debit loop. AI_enter_town is exact with it under
-// town.h's sized bitNumber declaration (the separate debit index and the
-// unnamed creature left the debit loop's [player + index] address the other
-// way round, 99.96%).
+// affordability and the debit loop.
 DC_ADDRESS(0x10d684, 0x132)
 MAC_ADDRESS(0x13d8d8, 0x1d0)
 DC_LOC(207, 47)
@@ -918,12 +915,11 @@ static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestTyp
 // DC records the Arena, MapArtifact, BlackBox and Bank appraisals as static
 // philai.cpp procedures. Mac retains their bodies in that order at code0+
 // 0x141f14, 0x142010, 0x1422c4 and 0x14259c, called by its event dispatcher.
-// E:\\gamedcs\\philai.cpp:1854. Dreamcast preserves this source-real helper
+// E:\gamedcs\philai.cpp:1854. Dreamcast preserves this source-real helper
 // boundary and its two calls; Complete keeps the same four-block body but
 // expands it into AI_value_of_event's ARENA arm. The retail arm calls
 // VisitedArena, returns zero on the visited edge, then doubles the level
-// increment before applying turnExperienceToRVRatio. VC6 expands this ordinary
-// helper with the same event bytes and call sequence as the inline probe.
+// increment before applying turnExperienceToRVRatio.
 DC_ADDRESS(0x110390, 0x34)
 MAC_ADDRESS(0x141f14, 0x7c)
 DC_LOC(1854, 6)
@@ -937,7 +933,7 @@ static int ValueOfArena(const hero* current_hero, NewmapCell* cell)
         experienceValue * current_hero->turnExperienceToRVRatio);
 }
 
-// E:\\gamedcs\\philai.cpp:1883. Dreamcast preserves the complete helper:
+// E:\gamedcs\philai.cpp:1883. Dreamcast preserves the complete helper:
 // backpack capacity, artifact appraisal and minimum-value clamp, customized
 // and defended early returns, then the six MapArtifactInfo price cases.
 // Complete expands this helper into AI_value_of_event's ARTIFACT arm and
@@ -994,23 +990,12 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     return 0;
 }
 
-// E:\\gamedcs\\philai.cpp:1972. The Dreamcast line table recovers this
-// entire appraisal in source order, and Complete's BLACK_BOX arm preserves
-// the same field walks and control flow after inlining: guardians,
-// experience/resources, primary and secondary skills, artifacts, spells,
-// then joinable creatures.
-// SecondarySkills loop: the two tests read the hero's level through
-// separate getSecondarySkill calls, as retail's redundant second
-// `test dl,dl` shows. VC6 merges the repeated loads after branch threading, so
-// the skill-count failure falls into the else-if test and the first arm's
-// `value +=` cross-jumps onto the second arm's `imul/add` tail (`jl` into
-// it). A single current-level local lets VC6 thread that edge to the loop
-// increment and duplicate the tail instead (`jge`, one block short, 98.89%).
-// Dreamcast 2006 holds both vector reads; 2012..2017 keep the
-// if / else / nested-if bodies. The spell loop passes the element directly
-// (DC 2028 is one statement); a named SpellID local shifts the rotating
-// scratch-register cursor for every later arm (99.43 -> 99.56%).
-// Not inline: Dreamcast's AI_value_of_event calls it out of line.
+// E:\gamedcs\philai.cpp:1972. The Dreamcast line table recovers this
+// appraisal in source order: guardians, experience/resources, primary and
+// secondary skills, artifacts, spells, then joinable creatures. Line 2006
+// holds both skill-vector reads, 2012..2017 the if / else / nested-if bodies,
+// and 2028 passes the spell element directly. Not inline: Dreamcast's
+// AI_value_of_event calls it out of line.
 DC_ADDRESS(0x1105d8, 0x230)
 MAC_ADDRESS(0x1422c4, 0x2d8)
 DC_LOC(1972, 76)
@@ -1083,12 +1068,12 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// E:\\gamedcs\\philai.cpp:2115. Dreamcast gives one size statement and
+// E:\gamedcs\philai.cpp:2115. Dreamcast gives one size statement and
 // one value statement, with the size reused in the gold and special-resource
 // terms. Complete expands the two cell accessors and this helper into
 // AI_value_of_event's CAMPFIRE arm; retail proves the 100-gold unit and the
 // same left-to-right double expression. The size keeps the accessor's
-// short type; an int local costs the CAMPFIRE arm's scratch registers.
+// short type.
 DC_ADDRESS(0x1108e0, 0xd6)
 MAC_ADDRESS(0x1426c8, 0x6c)
 DC_LOC(2115, 5)
@@ -1100,7 +1085,7 @@ static int ValueOfCampfire(playerData* player, NewmapCell* cell)
         + size * player->ai.resource_value[cell->GetCampfireResource()]);
 }
 
-// E:\\gamedcs\\philai.cpp:2194. The recovered helper rejects a Defense
+// E:\gamedcs\philai.cpp:2194. The recovered helper rejects a Defense
 // Tower already visited by this hero, then prices one experience increment
 // through the hero's turn ratio. Complete expands the helper and the no-arg
 // experience accessor into the DEFENSE_TOWER arm.
@@ -1116,7 +1101,7 @@ static int ValueOfDefenseTower(const hero* current_hero, NewmapCell* cell)
         * current_hero->turnExperienceToRVRatio);
 }
 
-// E:\\gamedcs\\philai.cpp:2220. Dreamcast recovers the GetGarrison helper,
+// E:\gamedcs\philai.cpp:2220. Dreamcast recovers the GetGarrison helper,
 // the local creature swapper, the same-owner and same-team arms, and the
 // combat fallback. Complete adds the removable-troops and early-campaign
 // gates plus the Angelic Alliance input used by its widened swapper method.
@@ -1161,17 +1146,15 @@ static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
         current_hero, NULL, currentGarrison->garrisonArmy, NULL, cell);
 }
 
-// Windows 0x528b3c/0x528b93 and Mac 0x142e38/0x142e94 select the
-// non-Sunday benefit from the day low bit. The day tests sit in a braced
-// `moveCost <= movePoints` block that the earlier guard makes always true:
-// Dreamcast 2257..2267 (coincident scopes at dc 0x110df4, unbraced day
-// returns) and Mac 0x142e28 both keep its else path, morale plus half the
-// luck value (DC __divd by the literal 2.0 at dc 0x1110fc, Mac fmadd by
-// 0.5 at 0x142f34). VC6 folds the dead test, but its second moveCost use
-// is why retail loads moveCost once into EDI (0x528b13) for the guard at
-// 0x528b2e; without it the IDOL arm reloads it there. The path's front-end
-// cost is also part of what makes AI_value_of_event retain its school and
-// spring calls.
+// The day tests sit in a `move_cost <= currMobility` block that the guard
+// above makes always true; its else path, morale plus half the luck value,
+// never runs.
+//
+// Evidence: Dreamcast 2257..2267 (coincident scopes at dc 0x110df4, unbraced
+// day returns) and Mac 0x142e28 keep the else path (DC divides by the literal
+// 2.0 at dc 0x1110fc, Mac multiplies by 0.5 at 0x142f34). Windows 0x528b3c/
+// 0x528b93 and Mac 0x142e38/0x142e94 select the non-Sunday benefit from the
+// day's low bit.
 DC_ADDRESS(0x110db4, 0x1d4)
 MAC_ADDRESS(0x142dd8, 0x184)
 DC_LOC(2250, 18)
@@ -1202,7 +1185,7 @@ static long value_of_idol(const hero* current_hero, long move_cost)
         + AI_value_of_luck(current_hero->GetLuck(NULL, false, true), 1) / 2);
 }
 
-// E:\\gamedcs\\philai.cpp:2274. Dreamcast recovers this as one expression
+// E:\gamedcs\philai.cpp:2274. Dreamcast recovers this as one expression
 // with two resource-value products and one sum. Complete expands it into the
 // FLOTSAM arm; retail's literal pool fixes the expected haul at 175 gold and
 // five wood.
@@ -1216,7 +1199,7 @@ static int ValueOfFlotsam(playerData* player)
         + 5.0 * player->ai.resource_value[WOOD]);
 }
 
-// E:\\gamedcs\\philai.cpp:2283. A visited Garden of Revelation is worth
+// E:\gamedcs\philai.cpp:2283. A visited Garden of Revelation is worth
 // nothing; otherwise its one knowledge point is worth the hero's cached
 // knowledge value. Complete expands both the helper and accessor.
 DC_ADDRESS(0x111004, 0x24)
@@ -1229,7 +1212,7 @@ static int ValueOfGarden(const hero* current_hero, NewmapCell* cell)
     return current_hero->get_value_of_knowledge();
 }
 
-// E:\\gamedcs\\philai.cpp:2294. The recovered helper tests the item's
+// E:\gamedcs\philai.cpp:2294. The recovered helper tests the item's
 // visit bit in the player's Lean-To flags and prices an unvisited cache as
 // three average resource units. Complete expands the helper and GetItemId
 // into the event arm without changing that shape.
@@ -1243,7 +1226,7 @@ static int ValueOfLeanTo(NewmapCell* cell, playerData* player)
     return 3 * player->ai.average_resource_value;
 }
 
-// E:\\gamedcs\\philai.cpp:2392. Dreamcast recovers the complete meeting
+// E:\gamedcs\philai.cpp:2392. Dreamcast recovers the complete meeting
 // helper, including its two locals and the split between enemy and friendly
 // heroes. Complete expands it into AI_value_of_event and adds the Angelic
 // Alliance input to both creature-swap appraisals. Retail also confirms the
@@ -1315,7 +1298,7 @@ static long value_of_hero_event(const hero* current_hero,
     return 0;
 }
 
-// E:\\gamedcs\\philai.cpp:2465. Dreamcast proves the two seven-resource
+// E:\gamedcs\philai.cpp:2465. Dreamcast proves the two seven-resource
 // locals, the seven army-slot walk, upgrade lookup/cost calls, affordability
 // test, provisional-funds debit, and final movement/army-strength gate.
 // Complete expands the helper into AI_value_of_event and routes the upgrade
@@ -1372,7 +1355,7 @@ static long value_of_hill_fort(const hero* current_hero,
     return value;
 }
 
-// E:\\gamedcs\\philai.cpp:2550. Dreamcast recovers both early returns and
+// E:\gamedcs\philai.cpp:2550. Dreamcast recovers both early returns and
 // the exact value ingredients. Complete expands the helper and its two hero
 // value accessors into the event arm: a qualifying unvisited hero receives
 // two power values, two knowledge values, and one tenth of the army value,
@@ -1393,7 +1376,7 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
         + current_hero->get_value_of_knowledge() * 2;
 }
 
-// E:\\gamedcs\\philai.cpp:2567. The source helper indexes the lighthouse's
+// E:\gamedcs\philai.cpp:2567. The source helper indexes the lighthouse's
 // mine record, tests its owner through OnSameTeam, and returns 1,000 only
 // for an enemy lighthouse. Complete expands the vector access but retains
 // the same OnSameTeam boundary.
@@ -1409,7 +1392,7 @@ static int ValueOfLighthouse(NewmapCell* cell)
     return 1000;
 }
 
-// E:\\gamedcs\\philai.cpp:2615. An already visited Mercenary Camp is
+// E:\gamedcs\philai.cpp:2615. An already visited Mercenary Camp is
 // worthless; otherwise it grants one level increment, converted through the
 // hero's current experience-to-resource ratio. Complete expands the helper
 // and retains the static experience accessor call.
@@ -1426,7 +1409,7 @@ static int ValueOfMercenaryCamp(const hero* current_hero,
         * current_hero->turnExperienceToRVRatio);
 }
 
-// E:\\gamedcs\\philai.cpp:2775. Dreamcast preserves this one-statement
+// E:\gamedcs\philai.cpp:2775. Dreamcast preserves this one-statement
 // helper and the tiny type_AI_player accessor beneath it. Complete expands
 // both boundaries into AI_value_of_event's HUT_OF_MAGI arm.
 DC_ADDRESS(0x111e18, 0x1c)
@@ -1437,7 +1420,7 @@ static long value_of_magus_hut(long player_id)
     return AI_player[player_id].get_magus_hut_value();
 }
 
-// E:\\gamedcs\\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
+// E:\gamedcs\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
 // owner-player lookup, backpack-capacity branch, and the two value sources.
 // Complete expands the helper into AI_value_of_event's DEAD_GUY arm; retail
 // fixes the later constants as one fifth of an average artifact, or 200 gold
@@ -1458,7 +1441,7 @@ static int ValueOfSkeleton(const hero* current_hero, NewmapCell* cell)
     return static_cast<int>(200.0 * player->ai.resource_value[GOLD]);
 }
 
-// E:\\gamedcs\\philai.cpp:2997. The helper reads the shrine spell through
+// E:\gamedcs\philai.cpp:2997. The helper reads the shrine spell through
 // its named packed-cell accessor and prices learning it. Complete expands
 // the helper/accessor but retains value_of_learning as a real call.
 DC_ADDRESS(0x1125ec, 0x1e)
@@ -1558,40 +1541,17 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
     return schoolValue;
 }
 
-// Retail 0x524690 (1668 bytes; DC 1334)
-// takes the hero in ECX, the skill in EDX and complex_choice on the stack,
-// opens on the hero's skill level and walks the seven army slots, as DC
-// get_skill_value does; AI_choose_secondary_skill (0x52bbd0) calls it at
-// DC's two sites. Retail and Mac share the 28-entry jump table with its
-// repeat pattern (indices 3/12/21 share one target, 6/9 another); Mac also
-// has all six calls and the same linked size at -O3.
+// What one more level of a secondary skill is worth to this hero.
 //
-// The switch is Dreamcast's: one case per skill in id order, each with its
-// own return (DC 3510 Archery, 3516 Scouting, 3539 Luck, 3552 Necromancy,
-// 3609 Learning, 3615 Defense are separate rows), and the fall-out
-// `return 0` after the switch (DC 3637), not a `default:` inside it.
-// Retail proves every arm was compiled separately: each division's sign
-// scratch takes the next register of VC6's ECX/EDX rotation, and the
-// sequence only fits with a division at Archery, Scouting, Luck and
-// Necromancy. C2 then cross-jumps the identical arms (Scouting, Necromancy
-// and Learning; Leadership and Luck; the Archery and Defense `/ 100` tails),
-// which is where the shared jump-table targets come from. Grouped case
-// labels or a shared `scaled / 100` tail reproduce the layout but drop
-// those divisions and leave the Logistics and Eagle Eye scratch one step
-// off (99.94%). With `default: return 0;` inside the switch the same arms
-// merge the other way round (86.50%).
-//
-// Source facts the body keeps:
-// - The four getPrimarySkill * get_value_of_power/Knowledge products keep
-//   Mac's mullw operand order (that order raised Windows 78.20 -> 86.50%
-//   and Mac 97.59 -> 97.98%).
-// - The water factor first in Navigation fixes Mac register ownership and
-//   is Windows byte-flat. The creature traits are a pointer and Estates
-//   multiplies the gold value by the table entry, as at /Od.
-// - DC philai.obj never calls get_secondary_skill: get_skill_value and
-//   wants_skill index skillLevel directly (dc 0x1135c6,
-//   0x11382c..0x1139ac, 0x113b0c), as the SoD 3.1 /Od body does with no
-//   level local and the army loop's locals declared ahead of the loop.
+// Evidence: Dreamcast philai.cpp:3469 has one case per skill in id order,
+// each with its own return (3510 Archery, 3516 Scouting, 3539 Luck, 3552
+// Necromancy, 3609 Learning, 3615 Defense), and `return 0` after the switch
+// (3637), not a default label. Dreamcast philai.obj never calls
+// get_secondary_skill here: it indexes the skill levels directly
+// (dc 0x1135c6, 0x11382c..0x1139ac). The SoD 3.1 /Od body (0x5e4050) is this
+// one: no level local, the army loop's locals declared ahead of the loop,
+// the traits as a pointer, Estates multiplying the gold value by the table
+// entry. Mac shares the 28-entry jump table.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -1844,19 +1804,14 @@ void AI_visit_war_factory(hero* current_hero)
     visit_war_factory(current_hero, eArtifactAmmoCart);
 }
 
-// Retail keeps this helper out of all three expansions of visit_war_factory.
-// The whole-TU control reproduces that decision without auto_inline(off).
-// DC 521/522 refuses before the remaining body, 525/526 forms the creature
-// cost row before the value accumulator at 530, and 541/542 refuses excess
-// cost. Preserve those boundaries and the canonical type_artifact constructor.
-// Indexed costs score 96.5185%; walking the cost row raises this to 99.4198%.
-// Mac indexed loads do not prove indexed C++: the shared pointer walk
-// supplies the same costs and resource values on both targets.
-// An explicit sum or index declaration move is neutral; 78 traversal states
-// (14 objects) leave the funds/value increment ordering unresolved. A further
-// six distinct source states restore the early refusal and cost-row order;
-// three reproduced objects retain 99.4198% with no sibling changes.
-// Naming the dereferenced cost before the funds check is emitted-byte flat.
+// What one war machine is worth to this hero, less its price once the trip
+// costs more than 500 movement points.
+//
+// Evidence: Dreamcast 521/522 refuses before the rest, 525/526 forms the
+// creature cost row ahead of the accumulator at 530, 541/542 refuses excess
+// cost. SoD 3.1 /Od 0x5e4e20 walks the cost row through a pointer. Complete
+// keeps the function out of line in all three expansions of
+// visit_war_factory.
 VA(0x00525120, 0xE0)
 DC_ADDRESS(0x10dea8, 0x17e)
 MAC_ADDRESS(0x13f074, 0x160)
@@ -2461,7 +2416,7 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     return 1;
 }
 
-// E:\\gamedcs\\philai.cpp:1610. Dreamcast preserves this helper boundary,
+// E:\gamedcs\philai.cpp:1610. Dreamcast preserves this helper boundary,
 // its one type_creature_value local, the seven-slot scan, push_back and the
 // descending sort; inlined into the constructor.
 DC_ADDRESS(0x10fc6c, 0x84)
@@ -2606,52 +2561,18 @@ void AI_set_hero_bonuses(hero* our_hero)
             baseValue, 0, 0, 2 * initialMana - our_hero->mana));
 }
 
-// E:\gamedcs\philai.cpp:1770. Retail retains the DC hero-bonus sweep and
-// extends its artifact appraisal across Complete's full 144-entry table.
-// The older build calls AI_get_value_of_artifact in the artifact loop;
-// Complete's relocation instead names the exact retail-only
-// AI_get_artifact_player_value helper. Keep this revision local: the
-// independently exact value_of_obelisk still calls the older overload.
-
-// Without the embedded assignment below the natural form scores 97.8723%:
-// all 13 CFG blocks and the 94-instruction multiset agree. Retail reloads the staged double numerator before converting the
-// divisor; VC6 schedules that reload immediately afterward. why-reg reports
-// only a two-slot B16/C3/C4 transpose: its 16 guided mutations are flat or
-// worse. Naming the numerator is byte-flat, while carrying it through a
-// second average local falls to 95.57%, so the direct DC-shaped expression
-// remains the strongest defensible spelling. Naming the numerator while
-// implicitly promoting artifactCount is also Windows byte-flat; Mac falls
-// from 88.70% to 85.82%, so that probe was restored. Implicit numerator or
-// denominator conversions and C-style double casts are also byte-flat.
-// Also flat: a type_artifact temporary argument, int totals, swapped total/
-// count declarations, one shared C-style loop index. Worse: incrementing
-// the count after the call (91.59) or after the constructor (95.74), and
-// hoisting the totals above the hero loop (81.06). This is the open x87
-// rounding-temporary order of docs/vc6/regalloc.md.
-// A dividend the back end still has to fold when it orders the division is
-// exact (100%): `total + 0.0`, `total - 0.0`, `total / 1.0`, a comma
-// operand, a zero double local added to the total, and the embedded
-// assignment. None is a developer spelling, so none is kept. Flat at 97.87:
-// `1.0 * total`, unary plus, double negation, a double cast of the double
-// cast, long double on either side, a bound const reference, and a double
-// local assigned from the total. `float(total)` as the dividend interleaves
-// but rounds through a dword (99.67).
-// Natives at the dividend: Mac 0x141ce8..0x141d18 converts both operands
-// plainly (no frsp, helper or constant); Dreamcast 1796 divides by a literal
-// 120.0. 2026-12-05: quotient in a double local 95.57, a double divisor
-// local 95.62, implicit float conversion of the quotient 97.87 (flat).
-// 2026-12-06 extra-parameter helper: `(num + offset) / den` called with
-// offset 0 is exact (100%) inline or ordinary, with an explicit or default
-// argument, a double, int or templated parameter; so are `(num - base)`
-// with 0 and `(num / scale)` with 1. A weight (`num * weight`, either
-// order), a trailing `/ divisor`, and an offset added in long arithmetic
-// before the conversion stay at 97.87. No native evidence: CodeWarrior keeps
-// the fadd/fsub/fdiv against 0.0 or 1.0 (candidate 424 -> 432 bytes), while
-// retail Mac here and at the six sister sites has only the conversions and
-// one fdiv, and Dreamcast shows no inline residue at any of them. The
-// offset form is the recovered helper (homm3_quotient.h): the developers
-// called helpers and VC6 inlined them, so a helper that reproduces retail
-// is the natural source here, whatever its original name.
+// The average artifact value is the sum over every enabled artifact past the
+// war machines, divided by their count; Complete's table has 144 entries.
+//
+// Evidence: Dreamcast philai.cpp:1770 has the same hero sweep and divides by
+// the literal 120.0 (line 1796). SoD 3.1 /Od 0x5e86c0 divides with
+// `fild total; fidiv count`. Mac 0x141ce8..0x141d18 converts both operands
+// plainly.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-14: the compiled-out
+// check on the dividend (HOMM3_CHECKED_OPERAND) has no native evidence; SoD
+// 3.1 /Od 0x5e87a1 divides plainly (fild; fidiv). It holds Complete's
+// dividend-first x87 order (97.87% with the plain division).
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee
@@ -2781,7 +2702,6 @@ TPrimarySkill AI_ChooseMagicSkill(hero* current_hero)
     return ePriSkillKnowledge;
 }
 
-// Original: MoraleIncreaseValue.
 // DC MoraleIncreaseValue(const hero*, int), philai.cpp:2692, becomes this
 // hero member.
 VA(0x00527cf0, 0x89)
@@ -2799,7 +2719,6 @@ int hero::MoraleIncreaseValue(int value)
     return static_cast<int>(value_added);
 }
 
-// Original: LuckIncreaseValue.
 // DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
 // member.
 VA(0x00527d80, 0x90)
@@ -3901,83 +3820,22 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
         * current_hero->turnExperienceToRVRatio);
 }
 
-// The per-map-object event valuator: a giant
-// object-type dispatch. Dreamcast fixes the player/cell setup, one leading
-// absent source line, the arm order below and every named helper boundary.
-// Complete adds object variants and widens a few packed fields, but keeps the
-// same dispatch at this independently located retail address.
-// Keep the DC source position: after value_of_witch_hut, before AI_examine_map.
-// The four-state order/removal family reproduces all four objects: moving
-// this definition preserves 97.4610; removing all 24 pins gives 95.9975 in
-// either position. Source order alone does not recover the inline decisions.
-// A current-TU site census compiles all 24 individual removals plus baseline
-// and joint removal: 26 distinct objects, eight reproduced elites. No pin is
-// byte-inert here. Singles range 94.6723% (bank) to 97.3351% (refugee camp),
-// below 97.4610%; joint removal repeats 95.9975%. Preserve the named helpers
-// while recovering their retained-call decisions; moving the dispatcher is
-// not the missing source model.
-// DC's free MoraleIncreaseValue/LuckIncreaseValue calls became hero members
-// in Complete: retail passes their receiver in ECX at the retained sites.
-// A tomb guard falling through to the survivor appraisal recovers retail's
-// shared backpack check (94.8578 -> 95.23%). School and spring retained
-// bodies stay exact.
-// Dreamcast's switch body has no case-level scopes: every arm's `if` opens
-// its own statement/body pair directly at depth 5/6 (dc 0x114348 garden,
-// 0x114510 shipyard, 0x1145ba training grounds, 0x114678 tomb, 0x1146a8
-// wheel, 0x114756 windmill). The arms therefore use the cell's
-// ExtraInfoUnion base and its shipyard_info arm directly rather than braced
-// locals, the fountain and wheel returns are unbraced, and the windmill
-// joins its two tests on one line (4111, br=2). These forms, with
-// value_of_idol's dead else path and BlackBox's DC creature-slot `continue`,
-// take the gated trace from caller cb 1911 to 1851: the magic-school site
-// now sees budget 86 (< 115), so retail's school, spring and well calls stay
-// out of line and the Mercenary Camp (cb 52) expands as retail does.
-// `predict-inline --cb-window` had placed retail at 1808..1823 for the old
-// helper costs. All call decisions, blocks and branches now agree. One
-// residual remains: the SEER arm folds the vector base into the 19-byte
-// index chain where retail scales the index first and loads gpGame after it
-// (the same access through advManager's map pointer in DispatchEvent
-// compiles retail's way). Byte-flat here: a hut reference or pointer, a
-// begin() spelling, int/short/unsigned long index locals and casts, a map
-// pointer local, and inline hut, map, vector and index getters taking the
-// game, the map or nothing. An inline getter taking the cell and a static
-// ValueOfSeer(hero, cell) helper move the inline budget (98.3%).
-// Preserve all canonical helper paths.
-// 2026-12-10: the /Od build (od 0x5e90e0) gives the source shape: cell
-// declared ahead of player, the switch under `if (cell->is_trigger)`, the
-// garden and survivor arms testing positively, constants on the left of
-// the garden, training-grounds and wheel products, and a named seer hut
-// (its frame slot follows player, ahead of the switch temporary). The hut
-// reference gives retail's seer arm exactly, index scaled before the
-// vector base; every arm after it then takes its scratch registers one
-// rotation step behind retail (99.69 -> 99.02): `vc6 states --knob rotate` reaches
-// 100.00 with one more rotating request before request 136. SoD's own
-// tomb and survivor arms (a separate survivor arm after the shipwreck,
-// `knows || full` in the tomb) measure 98.44 without the hut and 98.27
-// with it; Complete's shared appraisal stays.
+// The value of visiting one map object: a dispatch on the cell's object
+// type, one appraisal helper per kind.
+//
+// Evidence: Dreamcast philai.cpp:3834 fixes the player/cell setup, the arm
+// order and every named helper, and places the function after
+// value_of_witch_hut and before AI_examine_map; its switch has no case-level
+// scopes. The body is the SoD 3.1 /Od one (od 0x5e90e0): cell declared ahead
+// of player, the switch under `if (cell->is_trigger)`, a named seer hut, its
+// own SHIPWRECK_SURVIVOR arm and the `knows || full` tomb test. Complete
+// passes the hero in ECX at the MoraleIncreaseValue/LuckIncreaseValue sites
+// (Dreamcast's free functions became hero members).
+//
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-10: the `int` return type
-// is fitted. Dreamcast's CodeView types this overload `long` (RoE era); the
-// SoD /Od build and retail cannot tell int from long, and the decorated name
-// is ours. With `int`, the ~25 int-valued arms need no int->long conversion
-// tuple, which puts the root cost at 1858, inside the 1850..1870 window the
-// inline oracle gives for retail's call set (Holista). Keeping `long` needs
-// the same ~25 tuples found elsewhere (casts to long, long-returning
-// getValue/MoraleIncreaseValue/LuckIncreaseValue), measured to the edge only.
-// 2026-12-10 (Holista): SoD 3.1 has its own `case SHIPWRECK_SURVIVOR:` in
-// alphabetical order, and retail's survivor jump slot (47) lands inside the
-// tomb arm right after its PlayerKnowsCell test: VC6 tail-merges the two,
-// but the survivor arm's gpCurPlayer load is the missing rotating request
-// before the shipyard owner load. With it and SoD's `knows || full` tomb the
-// body is byte-equal to the /Od build (od 0x5e90e0) and every arm from the
-// shipyard on takes retail's registers; the root cost is 1883 where
-// `vc6 states --knob inline` puts retail's call set at 1850..1870 (exact
-// there), so retail's body is 13..33 IL tuples lighter than SoD's
-// statement-identical one. Return statements without the explicit
-// float-to-long casts cost 6 less (1877, 98.48%), not enough.
-// 2026-12-10: no handle/heap/phase state reaches retail (`vc6 states --knob
-// handles,phase --offsets 64`, `--knob heap`). Request 136 is the shipyard
-// arm's owner load; moving the tomb/survivor block to the SoD survivor slot
-// before SHIPYARD (97.50) or after it (97.38) does not supply the request.
+// is fitted. Dreamcast's CodeView types this overload `long`; neither Windows
+// build can tell the two apart. docs/cleanup/levers.md, "`int` return type
+// for AI_value_of_event", has the measurements.
 DC_ADDRESS(0x113e24, 0x986)
 DC_LOC(3834, 286)
 int AI_value_of_event(const hero* current_hero, type_point point,
