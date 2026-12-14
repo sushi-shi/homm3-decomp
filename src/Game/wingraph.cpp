@@ -451,34 +451,42 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
     DWORD time = GameTime::Get();
     HRESULT result;
 
-    while (1) {
+    do {
         hr = lpFrontBuffer->Blt(&dst_rect, src_surface,
                                 const_cast<RECT*>(&src_rect), flags, NULL);
-        if (hr != DDERR_SURFACELOST)
-            return;
+        if (hr == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDBlitToFront: DDERR_SURFACELOST\n");
+            OutputDebugString("DDBlitToFront: DDERR_SURFACELOST\n");
 #endif
 #line 427
-        if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
-            result = lpFrontBuffer->Restore();
-            if (result == DDERR_WRONGMODE) {
+            if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
+                result = lpFrontBuffer->Restore();
+                if (result == DDERR_WRONGMODE) {
 #ifdef _DEBUG
-                OutputDebugString("DDBlitToFront: DDERR_WRONGMODE\n");
+                    OutputDebugString("DDBlitToFront: DDERR_WRONGMODE\n");
 #endif
-                DDRestoreFrontBuffer(dst_rect);
-            } else if (result != DD_OK)
-                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                         "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
-        }
+                    DDRestoreFrontBuffer(dst_rect);
+                } else if (result != DD_OK)
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+            }
 
-        if (src_surface->IsLost() == DDERR_SURFACELOST) {
-            result = DDRestoreSurfaces();
-            if (result != DD_OK)
-                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                         "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
-        }
-    }
+            if (src_surface->IsLost() == DDERR_SURFACELOST) {
+                result = DDRestoreSurfaces();
+                if (result != DD_OK)
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+            }
+        } else if (hr == DDERR_SURFACEBUSY) {
+#ifdef _DEBUG
+            OutputDebugString("DDBlitToFront: DDERR_SURFACEBUSY\n");
+#endif
+            return;
+        } else if (hr != DD_OK)
+#line 455
+            DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+    } while (hr != DD_OK);
 }
 
 // The copy out of the primary surface. DC keeps it as a source-static
@@ -505,34 +513,42 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
     DWORD time = GameTime::Get();
     HRESULT result;
 
-    while (1) {
+    do {
         hr = dstSurface->Blt(const_cast<RECT*>(&dstRect), lpFrontBuffer,
                              &srcRect, flags, NULL);
-        if (hr != DDERR_SURFACELOST)
-            return;
+        if (hr == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDBlitFromFront: DDERR_SURFACELOST\n");
+            OutputDebugString("DDBlitFromFront: DDERR_SURFACELOST\n");
 #endif
 #line 486
-        if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
-            result = lpFrontBuffer->Restore();
-            if (result == DDERR_WRONGMODE) {
+            if (lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
+                result = lpFrontBuffer->Restore();
+                if (result == DDERR_WRONGMODE) {
 #ifdef _DEBUG
-                OutputDebugString("DDBlitFromFront: DDERR_WRONGMODE\n");
+                    OutputDebugString("DDBlitFromFront: DDERR_WRONGMODE\n");
 #endif
-                DDRestoreFrontBuffer(srcRect);
-            } else if (result != DD_OK)
-                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                         "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
-        }
+                    DDRestoreFrontBuffer(srcRect);
+                } else if (result != DD_OK)
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+            }
 
-        if (dstSurface->IsLost() == DDERR_SURFACELOST) {
-            result = DDRestoreSurfaces();
-            if (result != DD_OK)
-                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                         "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
-        }
-    }
+            if (dstSurface->IsLost() == DDERR_SURFACELOST) {
+                result = DDRestoreSurfaces();
+                if (result != DD_OK)
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+            }
+        } else if (hr == DDERR_SURFACEBUSY) {
+#ifdef _DEBUG
+            OutputDebugString("DDBlitFromFront: DDERR_SURFACEBUSY\n");
+#endif
+            return;
+        } else if (hr != DD_OK)
+#line 514
+            DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+    } while (hr != DD_OK);
 }
 
 // Every surface-to-surface copy in the game goes through here: a copy onto
@@ -578,20 +594,28 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
     }
 
     time = GameTime::Get();
-    while (1) {
+    do {
         hr = dst_surface->Blt(const_cast<RECT*>(&dstRect), src_surface,
                               const_cast<RECT*>(&srcRect), flags, NULL);
-        if (hr != DDERR_SURFACELOST)
-            return;
+        if (hr == DDERR_SURFACELOST) {
 #ifdef _DEBUG
-        OutputDebugString("DDBlit: DDERR_SURFACELOST\n");
+            OutputDebugString("DDBlit: DDERR_SURFACELOST\n");
 #endif
 #line 560
-        result = DDRestoreSurfaces();
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            result = DDRestoreSurfaces();
+            if (result != DD_OK)
+                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                         "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+        } else if (hr == DDERR_SURFACEBUSY) {
+#ifdef _DEBUG
+            OutputDebugString("DDBlit: DDERR_SURFACEBUSY\n");
+#endif
+            return;
+        } else if (hr != DD_OK)
+#line 575
+            DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
-    }
+    } while (hr != DD_OK);
 }
 
 VA(0x006005f0, 0xE4)
