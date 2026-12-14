@@ -1740,6 +1740,8 @@ void combatManager::show_looted_artifacts(
 // DC command.cpp:2624 assigns min directly to the defender's mana.
 // Complete darkens the screen after FreeArmies; the older port's earlier
 // text drawing and extra results-dialog fade/surface setup are absent.
+// Dreamcast command.cpp:2710 calls mouseManager::Enable after ShowPointer;
+// SoD 3.1 /Od 0x4d108b goes straight on, so the Windows source has no call.
 VA(0x00477470, 0x58C)
 DC_ADDRESS(0x06e1c8, 0x6d0)
 MAC_ADDRESS(0x0853cc, 0x6e4)
@@ -1747,12 +1749,10 @@ DC_LOC(2504, 262)
 void combatManager::DoVictory(int winningGroup)
 {
     int iLastAliveSideIndex = 1 - winningGroup;
-    if (iLastAliveSideIndex == LOSING_SIDE_ATTACKER) {
-        if (Heroes[0])
-            Heroes[0]->remove_artifact(eArtifactHolyGrail);
-    } else if (iLastAliveSideIndex == LOSING_SIDE_DEFENDER) {
-        if (Heroes[1])
-            Heroes[1]->remove_artifact(eArtifactHolyGrail);
+    if (iLastAliveSideIndex == LOSING_SIDE_ATTACKER && Heroes[0]) {
+        Heroes[0]->remove_artifact(eArtifactHolyGrail);
+    } else if (iLastAliveSideIndex == LOSING_SIDE_DEFENDER && Heroes[1]) {
+        Heroes[1]->remove_artifact(eArtifactHolyGrail);
     } else if (iLastAliveSideIndex == LOSING_SIDE_BOTH) {
         if (Heroes[0])
             Heroes[0]->remove_artifact(eArtifactHolyGrail);
@@ -1765,7 +1765,9 @@ void combatManager::DoVictory(int winningGroup)
         int lastAliveSlot = -1;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
-            if (stack->armyType != eCreatureNone && stack->numTroops > 0) {
+            if (stack->armyType == eCreatureNone)
+                continue;
+            if (stack->numTroops > 0) {
                 lastAliveSlot = slot;
                 if (stack->numTroopsBattleResurrected > 0)
                     stack->numTroops -= stack->numTroopsBattleResurrected;
@@ -1793,22 +1795,22 @@ void combatManager::DoVictory(int winningGroup)
             bool anythingDied = false;
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
                 army* stack = &Armies[iLastAliveSideIndex][slot];
-                if (stack->armyType == eCreatureNone)
-                    continue;
-                int killed = stack->origNumTroops - stack->numTroops;
-                if (killed <= 0)
-                    continue;
-                anythingDied = true;
-                int hitPoints =
-                    akCreatureTypeTraits[stack->armyType].hitPoints;
-                if (hitPoints > raisedHitPoints)
-                    hitPoints = raisedHitPoints;
-                int raised = static_cast<int>(hitPoints * killed
-                                              * necromancyFactor
-                                              / raisedHitPoints);
-                if (raised > killed)
-                    raised = killed;
-                SkeletonsCreated += raised;
+                if (stack->armyType != eCreatureNone) {
+                    int killed = stack->origNumTroops - stack->numTroops;
+                    if (killed > 0) {
+                        anythingDied = true;
+                        int hitPoints =
+                            akCreatureTypeTraits[stack->armyType].hitPoints;
+                        if (hitPoints > raisedHitPoints)
+                            hitPoints = raisedHitPoints;
+                        int lostHitPoints = hitPoints * killed;
+                        int raised = static_cast<int>(
+                            lostHitPoints * necromancyFactor / raisedHitPoints);
+                        if (raised > killed)
+                            raised = killed;
+                        SkeletonsCreated += raised;
+                    }
+                }
             }
             if (anythingDied && SkeletonsCreated < 1)
                 SkeletonsCreated = 1;
@@ -1828,17 +1830,18 @@ void combatManager::DoVictory(int winningGroup)
 
     int iExperience = 0;
     std::vector<type_artifact> looted_artifacts;
+    if (winningGroup != -1 && Heroes[winningGroup]) {
+        CalculateGainedExperience(winningGroup, &iExperience);
+        // The LOCAL human's experience is awarded later, beside the
+        // results window; a remote or AI winner gets it here.
+        if (!IsLocalHuman[winningGroup])
+            Heroes[winningGroup]->GiveExperience(
+                iExperience, !IsLocalHuman[winningGroup], true);
+        RaiseSkeletons(winningGroup);
+        LearnSpellFromEagleEye(winningGroup);
+        LootDeadHero(winningGroup, looted_artifacts);
+    }
     if (winningGroup != -1) {
-        if (Heroes[winningGroup]) {
-            CalculateGainedExperience(winningGroup, &iExperience);
-            // The LOCAL human's experience is awarded later, beside the
-            // results window; a remote or AI winner gets it here.
-            if (!IsLocalHuman[winningGroup])
-                Heroes[winningGroup]->GiveExperience(iExperience, 1, true);
-            RaiseSkeletons(winningGroup);
-            LearnSpellFromEagleEye(winningGroup);
-            LootDeadHero(winningGroup, looted_artifacts);
-        }
         if (Heroes[winningGroup])
             Heroes[winningGroup]->ApplyBattleWinTemps();
         if (Heroes[iLastAliveSideIndex])
@@ -1856,9 +1859,6 @@ void combatManager::DoVictory(int winningGroup)
     gpMouseManager->bNoChangePointer = 0;
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
     gpMouseManager->ShowPointer(false);
-    // DC command.cpp:2710 follows ShowPointer with this header helper;
-    // Complete shares the pointer restoration before its result branches.
-    gpMouseManager->Enable();
     if (!IsQuickCombat()) {
         gpWindowManager->screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
                                                 WINDOW_SCREEN_HEIGHT);
@@ -1893,7 +1893,7 @@ void combatManager::DoVictory(int winningGroup)
         }
     } else if (!gbGoSolo) {
         TCombatResultsWindow results_window(
-            Heroes[0], Heroes[1], iLastAliveSideIndex, winningGroup,
+            Heroes[0], Heroes[1], 1 - winningGroup, winningGroup,
             combatTown != NULL, 0);
         gpSoundManager->StartMP3(
             combatMusicFile[combatMusic], 1, true);
