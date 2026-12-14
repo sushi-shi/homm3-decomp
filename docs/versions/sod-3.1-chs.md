@@ -158,6 +158,21 @@ lowers the damage, as it does for creature attacks.
 The rest of the Chinese `KeepAttack` (0x4b73e0) matches the shared
 source.
 
+**[Complete] The computer's ballista target.**
+`combatManager::ChooseBallistaTarget` prices each enemy stack by the
+ballista's average damage and the stack's `ComputeDefenderDamageReduction`
+factor in both of its scans. Every SoD build divides by the factor, so the
+computer prefers to shoot a protected stack; Complete multiplies, as for
+the arrow towers.
+
+| Image | Reduction applied (first scan, second scan) |
+| --- | --- |
+| English SoD 3.0 | 0x41e4b3, 0x41e5ef `fdivr` |
+| English SoD 3.1 | 0x41e203, 0x41e33f `fdivr` |
+| Chinese SoD 3.1 | 0x447ca9 and its second scan `fdivr` |
+| English SoD 3.2 | 0x41e3a3, 0x41e4df `fdivr` |
+| English Complete 4.0 | 0x41e223, 0x41e35f `fmul` |
+
 ## Hero selection
 
 **[3.1] Picking a hero for no player.** `game::GetNewHeroId` counts the
@@ -258,7 +273,8 @@ mean that the corresponding source has already been recovered.
 | **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
 | **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return. Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. The debug traces alone do not establish an edition change. |
 | **[Chinese]** CD check | `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at 0x5bb372 and 0x5bb3c8 where the compiler's `je` instructions belong: after `IsCDDrive` for the registered drive and after `file != -1`. The patched image accepts the registered drive letter without a CD drive or the video archive. The rest of the body matches the shared source, so the function scores 98.71%. | 0x50c1c0 keeps both tests. No source difference: the four bytes were patched in the linked image. |
-| **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |
+| **[Unclassified]** AI garrison valuation | `value_of_garrison` at 0x5ead30 values the computer's own garrison only outside an early campaign (0x5ead62) and returns 0 when its troops cannot be removed (0x5ead8a), as English SoD 3.1 does at 0x529827 and 0x52983e. | 0x528a83 (inside `AI_value_of_event`) tests the removable troops together with the owner, so a fixed garrison reaches the same-team test, which also returns 0. The value is the same; only the order of the tests differs. |
+| **[Chinese]** AI attack boost spells | `type_AI_spellcaster::get_attack_boost_value` at 0x470aa0 multiplies the target's combat value by the duration modifier and then scales that product by `sqrt(increase) - 1`. | The eight expansions in Complete (0x4375a2, 0x4377cc, 0x4379b8, 0x43863d, 0x438771, 0x4388ed, 0x43a0f3 and 0x43a30a) scale by `sqrt(increase) - 1`, then multiply by the combat value and the modifier, as English SoD 3.0 (0x437732), 3.1 (0x437212) and 3.2 (0x4371f2) do. The only difference is the floating-point rounding of the product. |
 | **[Unclassified]** Bit-set reader | `readBitset` at 0x5cef10 and 0x5cefb0 (the object type's terrain and land masks) assigns each bit through the bitset's subscript proxy, as Loki's RoE map editor does. | The map editor expands `bitset::set` (its `TObjectType` stream reader 0x490a11 matches only with it); the game's bytes are the same either way. The bits read are the same. |
 
 ## Investigated and kept shared
@@ -283,6 +299,13 @@ mean that the corresponding source has already been recovered.
   code. The shared source keeps them under `_DEBUG`.
 - Both games filter witch-hut skills. The extra widget report is debug
   code. See the [comparison notes](../reference/od-structure.md#the-ledger).
+- `AICheckRetreat` scales the besieged side's saved value by 1.1 at
+  0x448300, and Complete's 0x41e570 multiplies the accumulator. The
+  shared spelling, `iSideFV[side] * 1.1`, compiles to both, so the value
+  is the same. Both divide that side's value by the sum as floats. The
+  Chinese body loads the two integers and divides them directly, while
+  Complete rounds both to float first. This is a difference in compiled
+  code, not in the formula.
 
 The [score exceptions](../../config/od_exceptions.tsv) are the reviewed
 subset excluded from the shared-source score. Every definition remains
