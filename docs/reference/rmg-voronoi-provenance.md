@@ -120,7 +120,7 @@ artificial outer square changes which hull inputs normal map generation
 encounters. Outside-domain and arbitrary degenerate inputs were not executed
 in the game during this investigation.
 
-The lookup's [earlier source-family experiment](../vc6/source-families.md)
+The lookup's [earlier source-family experiment](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/vc6/source-families.md)
 found multiple exact C++ forms. Exactness of its 215 bytes verifies a candidate
 against retail; it neither recovers the original helper spelling nor identifies
 an external author. The incomplete match of other functions likewise does not

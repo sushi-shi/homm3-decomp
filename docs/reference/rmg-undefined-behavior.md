@@ -4,7 +4,7 @@ The pinned English GOG Complete retail generator is not a pure function of its
 seed and settings. The following uninitialized reads are present in retail and
 preserved in the recovered C++ retail implementation. The Rust implementation
 models the boundary test slot's observed draw explicitly below. Initializing
-these would change retail behavior; the [execution oracle](../oracles/rmg.md)
+these would change retail behavior; the [execution oracle](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/oracles/rmg.md)
 instead records and controls storage contents at its boundary.
 
 RMG has no Dreamcast counterpart. The evidence below is retail x86 code and
@@ -81,7 +81,7 @@ test slot is a junction. Its only observable effect is that one draw.
 
 **Residue.** The oracle captured the slot at the constructor call through a
 call-site thunk that writes no stack storage (see the `RMG_TRACE_SITE` hook in
-`scripts/homm3/rmg/driver.cpp`). With the harness entry stack at `0x22f518`,
+`decomp-complete-4.0`'s `scripts/homm3/rmg/driver.cpp`). With the harness entry stack at `0x22f518`,
 retail's slot is at `0x22de54`, so the flags are bytes `0x22de95..0x22de9d`.
 `buildZoneBoundaries` writes none of them, and its callees run below its frame.
 Both levels therefore see the bytes left before `generate` called it: the last

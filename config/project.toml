@@ -1,4 +1,6 @@
 # Project facts consumed at operation boundaries, never inferred from sibling repos.
+# homm3.core.common reads the retail entry when imported; the RMG data
+# extraction itself never reads the executable.
 [inputs.retail]
 name = "retail executable"
 path = "build/orig/HEROES3.EXE"
@@ -8,28 +10,7 @@ env = "HOMM3_EXE"
 option = "--exe"
 image_base = 0x400000
 
-[inputs.dreamcast]
-name = "Dreamcast executable"
-path = "build/orig/dreamcast/H3.EXE"
-size = 8425752
-sha256 = "cdbc7e75bd7d057171fa12b728aaaee01c1db133fff350b034950dd21dd07736"
-env = "HOMM3_DREAMCAST_EXE"
-option = "--dreamcast-exe"
-
-[inputs.mac]
-name = "Classic Mac PowerPC executable"
-path = "build/orig/mac/Heroes_III_raw.pef"
-size = 3418835
-sha256 = "650be8880cfda81ffa7704ce3bcdb9c5a6528f67afdf77c0c0c63e8259250d86"
-env = "HOMM3_MAC_EXE"
-option = "--mac-exe"
-
-# Positive CodeView/source spelling equivalences reviewed for this project.
-# Used only by the Dreamcast source-fact audit, never by the generic comparator.
-[type_aliases.dreamcast]
-TSpellBookEntry = "TSpellBookWindow::TSpellBookEntry"
-TRumour = "Game::TRumour"
-TWallTraits = "combatManager::TWallTraits"
-
+# Where homm3.core.cc_wrap.msvc_dir looks for the VC6 SP3 toolchain when
+# neither MSVC_DIR nor HOMM3_TOOLCHAIN names one. Only its include/ is read.
 [toolchain]
 locations = ["build/homm3-toolchain-vc6-sp3/msvc", "build/toolchain/msvc"]

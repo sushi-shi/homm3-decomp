@@ -37,10 +37,26 @@ cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
 ```
 
 The generator's tables are not copied by hand: at build time `homm3-rmg-data`
-extracts them from the recovered C++ definitions in this tree (`src/rmg.cpp`,
-`src/rmg_terrain.cpp`, `src/game.cpp` and the headers under `include/`) with
-Python and Clang, and a host C++ compiler evaluates the initializers.
-`HOMM3_PYTHON` selects the Python that has the Clang bindings.
+extracts them from the recovered C++ definitions in this tree with Python and
+Clang, and a host C++ compiler evaluates the initializers. The tree keeps only
+those inputs from [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches):
+the translation units in `src/` that define the tables (`rmg.cpp`,
+`rmg_terrain.cpp`, `rmg_support.cpp`, `game.cpp` and the artifact, creature,
+hero, spell and object-name definitions), the headers they include, and their
+compiler profiles in `config/units.toml`. `HOMM3_PYTHON` selects the Python
+that has the Clang bindings.
+
+Clang parses those sources against the Visual C++ 6.0 SP3 headers, which are
+not part of this tree. Only their `include/` directory is read; nothing runs
+VC6 or Wine. Unpack the project's toolchain archive to its default location:
+
+```sh
+gh release download toolchain-vc6-sp3 --repo sushi-shi/homm3-decomp \
+  --pattern homm3-toolchain-vc6-sp3.tar.xz --dir build
+tar -xJf build/homm3-toolchain-vc6-sp3.tar.xz -C build
+```
+
+or point `HOMM3_TOOLCHAIN` at an unpacked copy elsewhere.
 
 ## Generate a map
 
@@ -61,6 +77,10 @@ exactly. Options, modes and the replay format are described in the
 - [Complete hotfix coverage](docs/reconstruction/rust-rmg-hotfix-coverage.md)
 - [Reference corpus](docs/tooling/rmg-reference-corpus.md)
 - [The Rust workspace and its crates](tools/README.md)
+- C++ generator references: [retail undefined behavior](docs/reference/rmg-undefined-behavior.md),
+  [terrain and line shapes](docs/reference/rmg-terrain-shapes.md),
+  [Voronoi provenance](docs/reference/rmg-voronoi-provenance.md) and
+  [source-model evidence](docs/reconstruction/rmg-source-models.md)
 
 ## License
 

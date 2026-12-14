@@ -2,8 +2,7 @@
 
 The corpus records C++ outcomes for 100,000 deterministic requests in each of
 retail and hotfix modes. Generated references stay under ignored `build/`;
-only the capture/checking tools belong in Git. Rust never supplies reference
-values. Capture uses one worker; independent Rust checks can run while it works.
+only the checking tool belongs in Git. Rust never supplies reference values.
 
 Each reference records the uncompressed H3M SHA-256 and byte length, final RNG
 state, effective request, return code and x87 control words. Crashes, timeouts
@@ -19,10 +18,14 @@ the recorded harness policy: heap-derived water-town permissions, alignment
 matching when heap fill is nonzero, and the signed stack word as the initial
 key-tent cursor. This policy is specific to these captures.
 
-Run the following commands in the repository's Nix build environment with
-`PYTHONPATH=scripts`. Choose an absolute corpus path so different worktrees can
-share it. In this development session it is located at
-`/home/sheep/Projects/homm3/homm3-decomp/build/rmg-reference`.
+The native side is captured with the C++ oracle under Wine on
+`decomp-complete-4.0`, whose `homm3 rmg rainbow` writes the same schema; its
+[RMG rainbow tables guide](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/rmg-rainbow-tables.md)
+covers creating, extending and capturing. This branch only reads a corpus.
+
+Run the following commands in the repository's Nix environment (`nix develop`
+puts `scripts/` on `PYTHONPATH`). Use an absolute corpus path so different
+worktrees can share it.
 
 ```sh
 export RMG_CORPUS=/absolute/path/to/build/rmg-reference
@@ -31,36 +34,8 @@ export RMG_DATA=/absolute/path/to/game/Data
 python -m homm3.rmg.corpus --out "$RMG_CORPUS" status
 ```
 
-To create a corpus from the existing native captures:
-
-```sh
-python -m homm3.rmg.corpus --out "$RMG_CORPUS" init \
-  --retail-corpus /path/to/sampled-100000 \
-  --hotfix-oracle /path/to/frozen/hotfix \
-  --hotfix-captures /path/to/hotfix-campaign \
-  --data "$RMG_DATA"
-```
-
-The optional hotfix import checks archived job bytes and native result records;
-it does not trust a previous Rust comparison's pass/fail verdict. Retail imports
-select the native side's hash only when it is tied to the recorded native state.
-
-To capture or resume missing hotfix entries, set `WINEPREFIX` to the prepared
-oracle prefix, then run one background worker. This example restricts it to
-CPU 0 and lowers its scheduling priority:
-
-```sh
-nohup nice -n 10 taskset -c 0 python -m homm3.rmg.corpus \
-  --out "$RMG_CORPUS" capture --mode hotfix --data "$RMG_DATA" \
-  > "$RMG_CORPUS/capture.log" 2>&1 < /dev/null &
-```
-
-A writer lock prevents duplicate capture workers. Each committed batch survives
-interruption; restarting captures only missing entries. Faulting jobs are
-recorded, and jobs not reached after a crash are retried. Binaries are verified
-before capture. `progress.json`, `capture.log` and `run-*.json` record progress
-and execution provenance. A complete table includes fault outcomes; it does not
-mean every request generated a map successfully.
+A complete table includes fault outcomes; it does not mean every request
+generated a map successfully.
 
 Build the streaming Rust adapter once after code changes, then check either
 mode without Wine. Assets and workspaces are reused between requests:

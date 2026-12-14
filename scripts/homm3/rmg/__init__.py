@@ -1,1 +1,1 @@
-"""Opt-in execution of retail and recovered random-map generation."""
+"""RMG request records and Rust checks against stored native references."""

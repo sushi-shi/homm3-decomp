@@ -4,7 +4,8 @@ These are historical source-recovery findings and rejected alternatives, not
 current scores or runnable search instructions. The one-off generators and
 behavior fixtures have been retired; their filenames below identify archived
 experiments in [Git history](https://github.com/sushi-shi/homm3-decomp/commits/a9e013a71/scripts/experiments).
-Start new work with the [source-family runner](../vc6/source-families.md)
+Source recovery continues on `decomp-complete-4.0`; start new work there with
+its [source-family runner](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/vc6/source-families.md)
 and current retail comparisons.
 
 ## RMG placement: separate mask and world-coordinate ownership
@@ -712,7 +713,7 @@ resolve to the annotated physical definition, and is never compiled into the
 game. A narrow Clang/VC6 free-comparator spelling bridge validates the full
 ABI against an emitted symbol. Generated tree ownership retains the primitive
 template argument, so signed and unsigned instances cannot collapse. The
-contract is documented in `docs/matching/source-ownership.md`; 98 focused and existing
+contract is documented in `decomp-complete-4.0`'s `docs/matching/source-ownership.md`; 98 focused and existing
 ownership/label tests cover positive selection, aliases, conversions, foreign
 overloads, malformed selectors and mismatched manglings. No forced emission,
 copied specialization or second symbol ledger was introduced.
@@ -2773,7 +2774,7 @@ checkpoint also observes `placeZoneTreasures` at 68.8293% (previously 67.0569%)
 with unchanged function source; no existing score or banked peak falls.
 
 For finite single-TU source matrices, the newer
-[`homm3 hypotheses` runner](../matching/source-hypotheses.md) also records every scored
+[`homm3 hypotheses` runner](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/matching/source-hypotheses.md) also records every scored
 function in that TU. The river sprite/presence generators use this path, while
 the multi-TU family runner remains useful for shared declarations and population
 search. Both require semantic review and a canonical checkpoint before adoption.
