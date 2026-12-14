@@ -396,28 +396,17 @@ bool openArchiveResource(int archiveIndex)
     return opened;
 }
 
-// Steps an archive-list walk to its next LOD index; false after the last
-// one. Every walker advances the index pointer and then counts down, and
-// GetBitmapResourceSize steps without testing the result: its discarded
-// countdown is what leaves retail's unused context-row address at 0x55d086
-// (96.77% without the count, 100% with this call). The name is inferred; no
-// native build keeps the body. ResourceManager::Open writes the same step out:
-// two more inline sites change its vector::reserve expansion (84.69%).
-inline bool nextArchive(const int*& archive, int& remaining)
-{
-    ++archive;
-    return --remaining != 0;
-}
-
 // Mac retains the archive searches; resource loaders reuse them, and the
 // public pointTo* wrappers near the end of this file stay separate. Both
 // bind the selected context row.
-// The sprite search is the /Od SoD 3.1 body (od 0x63f740, byte-equal at
-// /ZI): an unsigned count, the archive's file named inside one do-while and
-// returned from it, the step written out. GetSprite expands it twice and is
-// exact only with it (the nextArchive form left two value-numbered
-// expressions more ahead of the frame-name address, 97.98%); the editors'
-// retained copies (h3maped 0x4db220) stay exact.
+// Both searches are the /Od SoD 3.1 bodies (od 0x63f740 and 0x63f7e0): an
+// unsigned count, the archive's file named inside one do-while and
+// returned from it, the step (advance the index, count down) written out
+// as in every archive walk of this file. GetSprite expands the sprite
+// search twice and is exact only with it (a step helper returning the
+// count left two value-numbered expressions more ahead of the frame-name
+// address, 97.98%); the editors' retained copies (h3maped 0x4db220) stay
+// exact.
 MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
@@ -441,17 +430,17 @@ LODFile* findBitmapResource(const char* name)
 {
     TResourceArchiveContext& context =
         ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context.m_bitmaps.m_count;
+    unsigned int remaining = context.m_bitmaps.m_count;
     const int* archive = context.m_bitmaps.m_indices;
-    LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+    do {
+        LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+        if (file->pointAt(name))
+            return file;
+        ++archive;
+        --remaining;
+    } while (remaining > 0);
 
-    while (!file->pointAt(name)) {
-        if (!nextArchive(archive, remaining))
-            return NULL;
-        file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
-    }
-
-    return file;
+    return NULL;
 }
 
 // The ostringstream used by both missing-resource reporters makes VC6 retain
@@ -1615,44 +1604,47 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 }
 
 // The direct Win32 file read replaces Dreamcast's separate data/header
-// outputs.
+// outputs. The buffer is a TAutoArrayPtr<char> and the walk names the
+// archive index before its descriptor, as SoD 3.1 /Od (0x6430b0) has them.
 VA(0x0055c130, 0x28F)
 DC_ADDRESS(0x1221fc, 0xe4)
 MAC_ADDRESS(0x153cc0, 0x144)  // dc GetSoundFile + caller/record layout
 DC_LOC(1566, 37)
 bool ResourceManager::GetSoundFile(const char* localName,
-                                   std::auto_ptr<char>& data,
+                                   TAutoArrayPtr<char>& data,
                                    int* size)
 {
-    DWORD bytesRead;
     std::string soundName = localName;
     std::string::size_type extension = soundName.find('.');
     if (extension != std::string::npos)
         soundName.erase(extension);
 
-    TResourceArchiveContext* context =
-        &g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context->m_sounds.m_count;
-    const int* archive = context->m_sounds.m_indices;
-    int x;
+    TResourceArchiveContext& context =
+        g_resourceArchiveProfiles[g_installedGameContext];
+    unsigned int remaining = context.m_sounds.m_count;
+    const int* archive = context.m_sounds.m_indices;
 
     do {
-        x = 0;
+        int archiveIndex = *archive;
         TSoundHeaderDescriptor& descriptor =
-            g_soundHeaderDescriptors[*archive];
-        for (; x < *descriptor.m_count; ++x) {
+            g_soundHeaderDescriptors[archiveIndex];
+        for (int x = 0; x < *descriptor.m_count; ++x) {
             if (stricmp((*descriptor.m_sounds)[x].filename,
-                         soundName.c_str()) == 0) {
-                SoundHeaderStruct& header = (*descriptor.m_sounds)[x];
-                *size = header.size;
-                data = std::auto_ptr<char>(new char[*size]);
-                SetFilePointer(*descriptor.m_file, header.offset, NULL,
-                               FILE_BEGIN);
-                ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
-                return true;
-            }
+                        soundName.c_str()))
+                continue;
+
+            SoundHeaderStruct& header = (*descriptor.m_sounds)[x];
+            *size = header.size;
+            data = TAutoArrayPtr<char>(new char[*size]);
+            SetFilePointer(*descriptor.m_file, header.offset, NULL,
+                           FILE_BEGIN);
+            DWORD bytesRead;
+            ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
+            return true;
         }
-    } while (nextArchive(archive, remaining));
+        ++archive;
+        --remaining;
+    } while (remaining > 0);
 
     return false;
 }
@@ -1662,16 +1654,17 @@ sample* loadSample(const char* name);
 }
 
 // loadSample's two reports go through the shared diagnostic. Do not paste
-// that helper's body back here or add an inline-depth control.
-static void reportMissingSample(const char* name)
+// that helper's body back here or add an inline-depth control. The caller
+// names its context (SoD 3.1 /Od 0x643630 takes it as the first argument).
+static void reportMissingSample(const char* context, const char* name)
 {
     reportMissingResource(
-        DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
-        DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
+        context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
 }
 
 VA(0x0055c3c0, 0x356)
 MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
+OD_ADDRESS(0x643300, 0x28d)
 sample* ResourceManager::loadSample(const char* name)
 {
     FILE* file = fopen(
@@ -1681,29 +1674,32 @@ sample* ResourceManager::loadSample(const char* name)
     if (file) {
         sample* result;
         try {
-            {
-                fseek(file, 0, SEEK_END);
-                int size = ftell(file);
-                fseek(file, 0, SEEK_SET);
-                std::auto_ptr<char> data(new char[size]);
-                fread(data.get(), size, 1, file);
-                result = new sample(name, data.get(), size, 0, 127, 1);
-            }
-            fclose(file);
-            return result;
-        } catch (...) {
+            fseek(file, 0, SEEK_END);
+            int size = ftell(file);
+            fseek(file, 0, SEEK_SET);
+            TAutoArrayPtr<char> data(new char[size]);
+            fread(data.get(), size, 1, file);
+            result = new sample(name, data.get(), size, 0, 127, 1);
+        }
+        catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
-    std::auto_ptr<char> data;
+    TAutoArrayPtr<char> data;
     int size;
     if (!GetSoundFile(name, data, &size)) {
-        reportMissingSample(name);
+        reportMissingSample(
+            DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
+            name);
         DATA(0x006410dc) static const char fallbackName[] = "default.wav";
         if (!GetSoundFile(fallbackName, data, &size)) {
-            reportMissingSample(fallbackName);
+            reportMissingSample(
+                DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
+                fallbackName);
             return NULL;
         }
     }
@@ -2060,12 +2056,14 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 }
 
 // Complete walks the context's bitmap archive indices until it finds the
-// entry. Mac 0x1546a0 loads that index list. The walk never tests the
-// count nextArchive returns; the bound context row is retail's unused
-// address calculation.
+// entry. Mac 0x1546a0 loads that index list. The walk counts down without
+// testing the count (SoD 3.1 /Od 0x644460); that discarded countdown is
+// what leaves retail's unused context-row address at 0x55d086 (96.77%
+// without it).
 VA(0x0055d070, 0x5C)
 DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration
+OD_ADDRESS(0x644460, 0x7a)
 DC_LOC(2130, 2)
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
@@ -2075,10 +2073,12 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
     const int* archive = context.m_bitmaps.m_indices;
 
     for (;;) {
-        LODEntry* entry = g_resourceLodArchives[*archive].m_file.getItemIndex(name);
+        LODFile* file = &g_resourceLodArchives[*archive].m_file;
+        LODEntry* entry = file->getItemIndex(name);
         if (entry)
             return entry->size;
-        nextArchive(archive, remaining);
+        ++archive;
+        --remaining;
     }
 }
 
