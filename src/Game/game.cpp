@@ -7179,7 +7179,8 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         }
         }
     }
-    delete view_army_window;
+    if (view_army_window)
+        delete view_army_window;
 }
 
 // Original GetRandomNumTroops, game.cpp:7572; inlined in RandomizeEvents.
@@ -7621,7 +7622,7 @@ void game::PerDay()
         currHero.disguiseLevel = eMasteryInvalid;
         currHero.flightLevel = eMasteryInvalid;
         currHero.waterWalkLevel = eMasteryInvalid;
-        currHero.identifyLevel = eMasteryInvalid;
+        currHero.set_identify_level(eMasteryInvalid);
         currHero.dWalkSpellsCast = 0;
     }
 
