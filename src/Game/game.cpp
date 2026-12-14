@@ -6209,8 +6209,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     // Bit 8 is Conflux (1 << eTownConflux), the Armageddon's Blade town.
     if (HasRandomAlignment)
         legal_alignments |= 0x100;
-    if (!static_cast<const std::bitset<4>&>(
-            g_gameContextFeatures[g_installedGameContext])[GAME_VERSION_AB])
+    if (!g_gameContextFeatures[g_installedGameContext][GAME_VERSION_AB])
         legal_alignments &= 0xfeff;
 
     m_hasMainTown = readValue<unsigned char>(infile) != 0;
