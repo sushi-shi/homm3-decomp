@@ -1287,18 +1287,19 @@ std::string armyGroup::get_morale_description(
         }
     }
 
+    int numAlignments;
     unsigned char alignments[kNumTownTypes + 1];
-    int numAlignments = GetAlignments(alignments);
+    numAlignments = GetAlignments(alignments);
     if (hasAngelicAlliance) {
         int grouped = 0;
         for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
             if (alignments[alignment + 1] > 0 && alignment != -1) {
-                if (getAllianceAlignmentSet().test(alignment))
+                if (getAllianceAlignmentSet()[alignment])
                     ++grouped;
             }
         }
         if (grouped > 1)
-            numAlignments += 1 - grouped;
+            numAlignments -= grouped - 1;
     }
 
     if (numAlignments >= 3) {
@@ -1344,7 +1345,7 @@ std::string armyGroup::get_morale_description(
         if (ownerTown->townType == eTownCastle
             && ownerTown->HasBuilding(EXTRA_1_ID, true))
             result += format_string(
-                "\n%s +2", GetBuildingName(eTownCastle, EXTRA_1_ID));
+                "\n%s +2", GetBuildingName(ownerTown->townType, EXTRA_1_ID));
     }
 
     if (creature == eCreatureMinotaur
