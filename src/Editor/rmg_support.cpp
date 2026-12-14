@@ -243,22 +243,22 @@ void computeLineShape(
             *pattern = eLS_e;
             *flipX = neighbours[TILE_DIR_WEST];
             *flipY = false;
-        } else {
-            if (neighbours[TILE_DIR_SOUTH]) {
-                *pattern = LINE_END_S;
-                *flipX = false;
-                *flipY = false;
-            } else {
-                *pattern = LINE_END_S;
-                *flipX = false;
-                *flipY = true;
-            }
+            return;
         }
-    } else {
-        *pattern = neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST] ? LINE_EW : LINE_NS;
+        if (neighbours[TILE_DIR_SOUTH]) {
+            *pattern = LINE_END_S;
+            *flipX = false;
+            *flipY = false;
+            return;
+        }
+        *pattern = LINE_END_S;
         *flipX = false;
-        *flipY = false;
+        *flipY = true;
+        return;
     }
+    *pattern = neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST] ? LINE_EW : LINE_NS;
+    *flipX = false;
+    *flipY = false;
 }
 
 // Shared fastcall refresh reached by the rectangle clear and point walker
