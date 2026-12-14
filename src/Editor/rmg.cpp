@@ -11297,9 +11297,10 @@ bool type_random_map_generator::generate()
         if (slot->m_kind == RMG_TEMPLATE_HUMAN) {
             humanSlots[slot->m_playerIndex] = 1;
             allSlots[slot->m_playerIndex] = 1;
-        } else if (slot->m_kind == RMG_TEMPLATE_COMPUTER) {
-            allSlots[slot->m_playerIndex] = 1;
+            continue;
         }
+        if (slot->m_kind == RMG_TEMPLATE_COMPUTER)
+            allSlots[slot->m_playerIndex] = 1;
     }
     j = 0;
     MEMSET(m_playerIndexMap, -1, sizeof(m_playerIndexMap), i);
