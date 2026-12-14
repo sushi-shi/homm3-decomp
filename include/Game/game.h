@@ -263,12 +263,15 @@ enum ENewMapHandicap {
 // owning vector TPlayerSlotAttributes::heroes, but its shared HeroIdentity
 // facade labels the first word portrait. This player's hero roster instead
 // stores an ID; keep the retail-derived heroId name and four-byte storage.
-struct type_map_hero_identity {
+//
+// Evidence: the SoD 3.1 jumps to the 30 vector, allocator and member
+// functions over this record fit t_hero_identity (struct).
+struct t_hero_identity {
 public:
     int m_heroId;
     std::string m_name;
 };
-SIZE(type_map_hero_identity, 0x14);
+SIZE(t_hero_identity, 0x14);
 
 // The three serialized aggregates embedded consecutively in `game` are
 // fixed by retail's t_save_game_header constructor, assignment calls, and copy
@@ -316,7 +319,7 @@ public:
         char nonRandomHeroCustomName[12];
         int m_numPlaceholders;
         // Hero IDs and names read from the map player slot.
-        std::vector<type_map_hero_identity> m_heroes;
+        std::vector<t_hero_identity> m_heroes;
 
         VA(0x0045a950, 0x3F)
         DC_ADDRESS(0x05ac3c, 0x44)

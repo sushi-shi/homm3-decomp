@@ -6184,7 +6184,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // readers; counting the saved total down changes the Windows inline frontier.
 // Mac 0xdaa94 constructs a string at r1+0xa8 before the resize call, passes
 // it nowhere, and destroys it after the loop (0xdab14); r1+0xa4 below it is
-// an untouched word, so the unused local is a whole type_map_hero_identity
+// an untouched word, so the unused local is a whole t_hero_identity
 // (Mac's 8-byte element). Windows agrees: retail's frame is sub esp,0x3c,
 // four bytes above a bare string local, with the dead word at ebp-0x48 under
 // the string at ebp-0x44. The feature index is GAME_VERSION_AB, as the Loki
@@ -6258,7 +6258,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
         m_numPlaceholders = readValue<unsigned char>(infile);
         count = readValue<unsigned int>(infile);
         int heroIndex;
-        type_map_hero_identity identity;
+        t_hero_identity identity;
         m_heroes.resize(count);
         for (heroIndex = 0; heroIndex < count; ++heroIndex) {
             m_heroes[heroIndex].m_heroId = readHeroId(infile, mapVersion);
@@ -10916,7 +10916,7 @@ VA_COMPGEN(0x004cfa60, 0x63, BITSET_SET, Bitset145)
 VA_COMPGEN(0x004cfad0, 0x37, BITSET_TEST, Bitset145)
 
 // readMapPlayerSlot's expanded resize reaches this three-argument insert.
-VA_COMPGEN(0x004cfb10, 0x31C, VECTOR_INSERT, type_map_hero_identity)
+VA_COMPGEN(0x004cfb10, 0x31C, VECTOR_INSERT, t_hero_identity)
 
 VA_COMPGEN(0x004cfef0, 0x34, BITSET_TEST, Bitset8)
 
@@ -11117,9 +11117,9 @@ VA_COMPGEN(0x004d1830, 0x17, BITSET_TIDY, Bitset28)
 
 VA_COMPGEN(0x004cf040, 0x6A, BITSET_REFERENCE_ASSIGN, Bitset156)
 
-VA_COMPGEN(0x004cfe30, 0x8F, VECTOR_ERASE, type_map_hero_identity)
+VA_COMPGEN(0x004cfe30, 0x8F, VECTOR_ERASE, t_hero_identity)
 
-VA_COMPGEN(0x004cfec0, 0x23, VECTOR_DESTROY, type_map_hero_identity)
+VA_COMPGEN(0x004cfec0, 0x23, VECTOR_DESTROY, t_hero_identity)
 
 VA_COMPGEN(0x004d2050, 0x32, TREE_MIN, type_map_hero_info)
 
@@ -11129,8 +11129,8 @@ VA_COMPGEN(0x004d1d50, 0x2F9, TREE_NODE_INSERT, type_map_hero_info)
 
 VA_COMPGEN(0x004d27b0, 0xB3, TREE_CONST_ITERATOR_DEC, type_map_hero_info)
 
-// COMDAT pairing: std::copy<type_map_hero_identity>.
-VA_COMPGEN(0x004d2e50, 0x18C, STD_COPY, type_map_hero_identity)
+// COMDAT pairing: std::copy<t_hero_identity>.
+VA_COMPGEN(0x004d2e50, 0x18C, STD_COPY, t_hero_identity)
 
 // COMDAT pairing: std::copy_backward<town>.
 VA_COMPGEN(0x004d32e0, 0x344, STD_COPY_BACKWARD, town)

@@ -910,8 +910,8 @@ MAC_COMPGEN_ADDRESS(0x0670cc, 0x60, IMPLICIT_DTOR, map)
 
 // Canonical body and VA: include/Game/victorylossconditions.h.
 
-// COMDAT pairing: vector<type_map_hero_identity>'s copy assignment.
-VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, type_map_hero_identity)
+// COMDAT pairing: vector<t_hero_identity>'s copy assignment.
+VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, t_hero_identity)
 
 // The same map's two-argument constructor - `map(const key_compare&, const
 // allocator_type&)`, the form the copy path builds through.
@@ -935,14 +935,14 @@ VA_COMPGEN(0x0045d270, 0xFF, TREE_COPY_NODE, type_map_hero_info)
 
 VA_COMPGEN(0x0045D370, 0xA3, TREE_CONST_ITERATOR_INC, type_map_hero_info)
 
-// type_map_hero_identity's implicit copy-assign, the element operation the
+// t_hero_identity's implicit copy-assign, the element operation the
 // map's node copy drives.
-VA_COMPGEN(0x0045d8e0, 0x157, IMPLICIT_COPY_ASSIGN, type_map_hero_identity)
+VA_COMPGEN(0x0045d8e0, 0x157, IMPLICIT_COPY_ASSIGN, t_hero_identity)
 
 // The vector copy-assignment above and both TPlayerSlotAttributes
 // assignment loops invoke this wrapper on hero-identity elements.
 VA_COMPGEN(0x0045DA40, 0x21, SCALAR_DELETING_DTOR,
-           type_map_hero_identity)
+           t_hero_identity)
 
 VA(0x0045afb0, 0x18F)
 DC_ADDRESS(0x05a11c, 0x198)
@@ -1297,8 +1297,8 @@ std::string get_campaign_name()
     return header->get_name();
 }
 
-// COMDAT pairing: std::_Construct<type_map_hero_identity>.
-VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, type_map_hero_identity)
+// COMDAT pairing: std::_Construct<t_hero_identity>.
+VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, t_hero_identity)
 
 VA_COMPGEN(0x0045d700, 0x1D6, STD_CONSTRUCT, CampaignScenarioPreview)
 
@@ -1326,5 +1326,5 @@ VA_COMPGEN(0x0045dcb0, 0x1E5, CLASS_CTOR, map)
 // COMDAT pairing: _Tree<int, type_map_hero_info>::_Buynode.
 VA_COMPGEN(0x0045dea0, 0x1D, TREE_BUYNODE, type_map_hero_info)
 
-// COMDAT pairing: vector<type_map_hero_identity>::_Ucopy.
-VA_COMPGEN(0x0045d230, 0x38, VECTOR_UCOPY, type_map_hero_identity)
+// COMDAT pairing: vector<t_hero_identity>::_Ucopy.
+VA_COMPGEN(0x0045d230, 0x38, VECTOR_UCOPY, t_hero_identity)
