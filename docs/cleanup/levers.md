@@ -1122,3 +1122,9 @@ both builds:
   backpack count at function scope, no unread title tables, the skill level
   read from `SSLevel`, the army rows' y as `monsterY[item] + 27 + row * 116`)
   Complete keeps its bytes without them and SoD 0x5d3b00 is exact.
+- **`TOverviewWindow::TOverviewWindow` (overview.cpp)**, newly flagged: the
+  garrison pass's `cell` local. SoD 3.1 /Od (0x5da430) tests
+  `worldMap.cell(...)->objectIndex` directly and is exact so; Complete then
+  falls to 98.99%. `vc6 states --knob inline`: root cost 3593..3606 where
+  the native form gives 3592, or `addFlaggableItem` 1..3 cheaper (aggregate
+  versus field-by-field record initialisation is flat).
