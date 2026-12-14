@@ -66,8 +66,9 @@ functions emitted by different compilers: a helper expanded by retail still
 needs its canonical source body and callers. An inactive reference stub does not account for that body.
 
 The statuses distinguish `matched`, `documented_dc_only`,
-`documented_win_only`, `missing_source`, `missing_dc`, and `invalid_source`.
-Only the first three account for an entry. A match establishes source identity;
+`documented_win_only`, `sod_evidence`, `mac_evidence`, `other_image`,
+`missing_source`, `missing_dc`, and `invalid_source`. All but the last three
+account for an entry. A match establishes source identity;
 the VC6 byte comparison measures reconstruction accuracy separately. Complete
 retail address admission and a high byte score do not establish complete source
 coverage or prove that an assigned name is correct.
@@ -84,6 +85,15 @@ text importer's inherited-module error for CRT library members.
 exclusions, including STLport and SDK/runtime bodies. Both lists exclude exact
 CodeView identities (source file, function, source line) with documented reasons.
 The gates read their union and reject duplicate identities across the two files.
+A definition Dreamcast lacks needs other native evidence: the SoD 3.1
+game's body (an `OD_ADDRESS` claim or a `paired`/`ambiguous` row of the
+banked `config/od_baseline.tsv` under the definition's decorated name, a
+file-local `name@unit` key only in its own unit), the Mac build's body (a
+`MAC_ADDRESS` claim), or a reviewed exemption. Such a body accounts for the
+definition (`sod_evidence`, `mac_evidence`); it cannot waive a Dreamcast
+procedure of the same name with another interface (`invalid_source`,
+`SIGNATURE`) or another owner (`OWNER`). A function the lane has just
+recovered resolves once the coordinator banks the SoD ledger.
 An unreconstructed function is not automatically DC-only. `config/source/win_only.tsv` admits exact
 Windows definition identities (physical file, qualified function, signature)
 without a Dreamcast counterpart. `config/source/win_only_modules.tsv` separates whole

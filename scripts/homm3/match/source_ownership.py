@@ -76,6 +76,10 @@ class Definition:
     # with the native symbol that evidences the definition.
     unemitted_body_type: int = 0
     unemitted_body_native: str = ""
+    # OD_ADDRESS(addr, size) in the claim block: the body the unoptimized
+    # Chinese SoD 3.1 game keeps (homm3 odbuild claims), native evidence
+    # that the function was written.
+    od_address: int | None = None
 
 
 def claimed_only_elsewhere(definition: Definition) -> bool:
@@ -430,6 +434,18 @@ _ORIGINAL_NAME = (
     # The DC_LOC macro carries the position: `// Original: name.` (prose may follow).
     re.compile(r"//\s+Original:\s+([A-Za-z_~][\w:~<>]*)\.(?:\s.*)?"),
 )
+
+
+_OD_CLAIM = re.compile(r"\s*OD_ADDRESS\s*\(\s*(0[xX][0-9a-fA-F]+)\s*,")
+
+
+def od_address_hint(raw: str | LineIndex, start: int) -> int | None:
+    """The SoD 3.1 address an attached `OD_ADDRESS(addr, size)` claims."""
+    for line in attached_prefix(raw, start):
+        match = _OD_CLAIM.match(line)
+        if match:
+            return int(match.group(1), 16)
+    return None
 
 
 def original_name_hint(raw: str | LineIndex, start: int) -> str:
@@ -1136,6 +1152,8 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
                           and cursor.storage_class == cindex.StorageClass.STATIC),
                 mac_offset=macs[0][0] if len(macs) == 1 else None,
                 mac_size=macs[0][1] if len(macs) == 1 else None,
+                od_address=od_address_hint(
+                    line_indexes[relative], char_offset(cursor.extent.start.offset)),
                 dc_addresses=tuple(dcs),
                 va_at=tuple(va_at),
                 canonical_argument_types=tuple(
@@ -1459,6 +1477,45 @@ def read_order_placements(root: Path):
                        ('file', 'function', 'signature', 'preceding_function', 'dc_file'))
 
 
+def read_sod_pairs(root: Path) -> set:
+    """The functions the banked SoD 3.1 ledger (config/od_baseline.tsv)
+    pairs with a body of the unoptimized Chinese game: decorated names, and
+    (name, unit) for a file-local `name@unit` key. An `ambiguous` row pairs
+    one of several byte-identical twins by place; each twin still has its
+    own body there (the /Od link folds nothing), so it counts too."""
+    path = root / 'config/od_baseline.tsv'
+    out = set()
+    if not path.is_file():
+        return out
+    for line in path.read_text().splitlines():
+        if not line or line.startswith('#'):
+            continue
+        cols = line.split('\t')
+        if len(cols) < 7 or cols[6] not in ('paired', 'ambiguous'):
+            continue
+        unit, name = cols[0].lower(), cols[1]
+        if name.endswith('@' + unit) or name.lower().endswith('@' + unit):
+            out.add((name[:-len(unit) - 1], unit))
+        else:
+            out.add(name)
+    return out
+
+
+def native_windows_evidence(d: Definition, sod_pairs: set) -> str:
+    """'sod' or 'mac' when a native build other than Dreamcast keeps this
+    definition's body (an OD_ADDRESS claim or a paired row of the banked SoD
+    ledger, a MAC_ADDRESS claim), else ''."""
+    if d.od_address is not None:
+        return 'sod'
+    if d.mangled and sod_pairs:
+        units = {Path(d.file).stem.lower(), Path(definition_owner(d)).stem.lower()}
+        if d.mangled in sod_pairs or any((d.mangled, u) in sod_pairs for u in units):
+            return 'sod'
+    if d.mac_offset is not None:
+        return 'mac'
+    return ''
+
+
 def emits_at_flush(definition: Definition) -> bool:
     """A retained header or explicit-inline body: VC6 emits its copy behind
     the first source function that needs one, not at its definition."""
@@ -1508,7 +1565,8 @@ def retail_function_starts(root: Path, project) -> list[int] | None:
 def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             win_only: dict, *, owner_placements=None, order_placements=None,
             symbols=None, matched_out=None, retail_functions=None,
-            strict_names: bool = False) -> tuple[list[str], dict]:
+            strict_names: bool = False, sod_pairs=None) -> tuple[list[str], dict]:
+    sod_pairs = sod_pairs or set()
     owner_placements = owner_placements or {}
     used_placements = set()
     order_placements = order_placements or {}
@@ -1791,8 +1849,13 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                 counts['generated'] += 1
             elif claimed_only_elsewhere(d):
                 counts['other_image'] += 1
+            elif evidence := native_windows_evidence(d, sod_pairs):
+                # No Dreamcast counterpart, but the SoD 3.1 game or the
+                # Mac build keeps the body: the function was written.
+                counts[f'{evidence}_only'] += 1
             else:
-                errors.append(f'WIN_ONLY {where} [{d.signature}]: no CodeView counterpart or reviewed exemption')
+                errors.append(f'WIN_ONLY {where} [{d.signature}]: no Dreamcast, SoD or Mac '
+                              'counterpart or reviewed exemption')
                 counts['unknown'] += 1
             continue
         candidates = written
@@ -1983,6 +2046,7 @@ def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, or
                                  owner_placements=owner_placements,
                                  order_placements=order_placements,
                                  retail_functions=retail_function_starts(root, project),
+                                 sod_pairs=read_sod_pairs(root),
                                  symbols=inputs.dreamcast_symbols(project)
                                  if any(d.inline_origin for d in definitions) else None)
     violations, leads = split_order_leads(violations)

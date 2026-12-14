@@ -703,6 +703,40 @@ class OwnershipTest(unittest.TestCase):
         errors, _ = compare([definition()], [], {}, {})
         self.assertTrue(any(e.startswith('WIN_ONLY ') for e in errors))
 
+    def test_sod_or_mac_body_is_evidence_for_a_definition_dreamcast_lacks(self):
+        from dataclasses import replace
+        d = replace(definition(name='mapVersionClass', file='src/widget.cpp', inline=False),
+                    mangled='?mapVersionClass@@YIHH@Z')
+        # An OD_ADDRESS claim, a paired row of the SoD ledger (global or
+        # file-local) and a MAC_ADDRESS claim each prove the body was written.
+        for case, pairs in ((replace(d, od_address=0x67a060), None),
+                            (d, {'?mapVersionClass@@YIHH@Z'}),
+                            (d, {('?mapVersionClass@@YIHH@Z', 'widget')}),
+                            (replace(d, mac_offset=0x1b9020), None)):
+            errors, counts = compare([case], [], {}, {}, sod_pairs=pairs)
+            self.assertEqual(errors, [], case)
+            self.assertEqual(counts.get('sod_only', 0) + counts.get('mac_only', 0), 1)
+        # A file-local pair of another unit, or no evidence at all, still fails.
+        for pairs in ({('?mapVersionClass@@YIHH@Z', 'other')}, None):
+            errors, _ = compare([d], [], {}, {}, sod_pairs=pairs)
+            self.assertTrue(any(e.startswith('WIN_ONLY ') for e in errors))
+        # SoD evidence cannot hide a Dreamcast counterpart in another file.
+        errors, _ = compare([replace(d, name='Widget::draw', od_address=0x67a060)],
+                            [origin(file='other.cpp')], {}, {})
+        self.assertTrue(any(e.startswith('OWNER ') for e in errors))
+
+    def test_sod_ledger_pairs_read_paired_and_ambiguous_rows(self):
+        from homm3.match.source_ownership import read_sod_pairs
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'config').mkdir()
+            (root / 'config/od_baseline.tsv').write_text(
+                '# unit\tfn\tcur\tmax\thist\tod_va\tstate\tsrc_hash\n'
+                'ui\t?a@@YIXXZ\t100\t100\t100\t0x1\tpaired\t-\n'
+                'ui\t?b@@YIXXZ@ui\t100\t100\t100\t0x2\tambiguous\t-\n'
+                'ui\t?c@@YIXXZ\t-\t0\t0\t-\tunpaired\t-\n')
+            self.assertEqual(read_sod_pairs(root), {'?a@@YIXXZ', ('?b@@YIXXZ', 'ui')})
+
     def test_dc_order_findings_are_leads_not_violations(self):
         from homm3.match.source_ownership import split_order_leads, write_order_leads
         findings = ['ORDER src/Game/mapcell.cpp:3371 NewfullMap::readSeerData (DC 2124) '
@@ -727,6 +761,13 @@ class OwnershipTest(unittest.TestCase):
         named = 'DC_LOC(70, 1)  // terrain.h, DC stub\nint g() { return 0; }\n'
         self.assertEqual(origin_hint(named, named.index('int g'), 'include/Game/x.h')[:2],
                          ('terrain.h', 70))
+
+    def test_od_address_hint_reads_the_claim_block(self):
+        from homm3.match.source_ownership import od_address_hint
+        raw = ('// note\nVA(0x401000, 0x10)\nOD_ADDRESS(0x41af00, 0x4e)\n'
+               'DC_LOC(52, 5)\nvoid f() {}\nvoid g() {}\n')
+        self.assertEqual(od_address_hint(raw, raw.index('void f')), 0x41af00)
+        self.assertIsNone(od_address_hint(raw, raw.index('void g')))
 
     def test_body_claimed_only_for_another_image_is_not_an_unclaimed_game_function(self):
         from dataclasses import replace
