@@ -5609,7 +5609,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
                 (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
         for (int skill = 0; skill < kNumSecSkills; ++skill) {
-            m_ssDisabled[skill] = 0;
+            m_ssDisabled[skill] = false;
         }
     }
 
