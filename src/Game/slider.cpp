@@ -343,9 +343,10 @@ int slider::Main(message& msg)
             break;
         if (status & WIDGET_SELECTED)
             return Deselect(&msg);
-        break;
+        goto passOn;
     }
 
+passOn:
     return widget::Main(msg);
 }
 
