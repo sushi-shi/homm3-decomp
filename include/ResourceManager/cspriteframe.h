@@ -78,8 +78,14 @@ public:
 
     CSpriteFrame();
     CSpriteFrame(const char* name, bool cropped);
+    // The default arguments in this class are the ones Loki h3maped's
+    // __PRETTY_FUNCTION__ strings print (GCC 2.95 keeps them): this
+    // constructor's `TEncodingMethod = eEncodeRaw`, Draw's `bool = false,
+    // bool = true`, DrawAdvObjWithFlagAlpha's `bool = false` and the two
+    // `bool = false` flips of DrawTile, DrawTileShadow, DrawSpellEffect,
+    // DrawTileScaled50 and DrawTileScaled25.
     CSpriteFrame(const char* name, int w, int h, TPixel* data,
-                 int csize, TEncodingMethod encoding);
+                 int csize, TEncodingMethod encoding = eEncodeRaw);
     CSpriteFrame(const char* name, int w, int h, TPixel* data,
                  int csize, TEncodingMethod encoding,
                  int cw, int ch, int cx, int cy);
@@ -91,158 +97,65 @@ public:
     virtual unsigned int getSize() const;
     void Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
               int dx, int dy, int dw, int dh, int dpitch,
-              TPalette16& pal, bool hflip,
-              bool tblit) const;
+              TPalette16& pal, bool hflip = false,
+              bool tblit = true) const;
 
-    // The eleven Draw facades below keep their bodies in class, against
-    // Dreamcast's out-of-class lines (147..198, an older build): the
-    // Windows bytes decide. Behind the class they add 143 handles to every
-    // unit that sees this header, which moves h3ccmped's
-    // TCampaign::_TImpl::importText off retail (docs/vc6/handle-period.md
-    // section 3); in class it is exact and std::getline is byte-identical.
-    // config/source/order_placements.tsv holds the reviewed rows.
-    // CSpriteFrame.h:147-148. Dreamcast emits this header wrapper as a
-    // standalone function; inlined.
-    DC_ADDRESS(0x074068, 0x68)
-    DC_LOC(147, 3)
     void DrawCreature(int sx, int sy, int sw, int sh,
                       unsigned short* dst, int dx, int dy, int dw, int dh,
                       int dpitch, TPalette16& pal, bool hflip,
-                      unsigned short outcolor) const
-    {
-        DrawCreatureImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
-                         pal, hflip, outcolor, false);
-    }
-
-    DC_ADDRESS(0x0740d0, 0x68)
-    DC_LOC(152, 3)
+                      unsigned short outcolor) const;
     void DrawCreatureAlpha(int sx, int sy, int sw, int sh,
                            unsigned short* dst, int dx, int dy, int dw, int dh,
                            int dpitch, TPalette16& pal, bool hflip,
-                           unsigned short outcolor) const
-    {
-        DrawCreatureImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
-                         pal, hflip, outcolor, true);
-    }
-
-    // DC CSpriteFrame.h:157..179 records each public forwarding boundary.
-    // Inlined in CSprite's draw members, which call the private impls.
-    DC_ADDRESS(0x074138, 0x60)
-    DC_LOC(157, 3)
+                           unsigned short outcolor) const;
     void DrawAdvObj(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
-    }
-
-    DC_ADDRESS(0x074198, 0x64)
-    DC_LOC(162, 3)
-    void DrawAdvObjWithFlag(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, unsigned short flagcolor, bool hflip) const
-    {
-        DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, flagcolor);
-    }
+                    int dx, int dy, int dw, int dh, int dpitch,
+                    TPalette16& pal, bool hflip) const;
+    void DrawAdvObjWithFlag(int sx, int sy, int sw, int sh,
+                            unsigned short* dst, int dx, int dy, int dw,
+                            int dh, int dpitch, TPalette16& pal,
+                            unsigned short flagcolor, bool hflip) const;
     void DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                                  unsigned short* dst, int dx, int dy,
                                  int dw, int dh, int dpitch, TPalette16& pal,
                                  unsigned short flagcolor,
-                                 bool hflip) const;
-
-    DC_ADDRESS(0x0741fc, 0x5c)
-    DC_LOC(167, 3)
+                                 bool hflip = false) const;
     void DrawAdvObjShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
-    }
-
-    // Inlined in CSprite::DrawPointer.
-    DC_ADDRESS(0x074314, 0x68)
-    DC_LOC(182, 3)
+                          int dx, int dy, int dw, int dh, int dpitch,
+                          TPalette16& pal, bool hflip) const;
     void DrawPointer(unsigned short* dst, int dx, int dy, int dw, int dh,
-                     int dpitch, TPalette16& pal, bool hflip) const
-    {
-        Draw(0, 0, Width, Height, dst, dx, dy, dw, dh, dpitch,
-             pal, hflip, true);
-    }
-
-    DC_ADDRESS(0x07437c, 0x60)
-    DC_LOC(187, 3)
+                     int dpitch, TPalette16& pal, bool hflip) const;
     void DrawInterface(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch,
-                       TPalette16& pal, bool hflip) const
-    {
-        Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, true);
-    }
+                       TPalette16& pal, bool hflip) const;
     void DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                   int dx, int dy, int dw, int dh, int dpitch,
-                  TPalette16& pal, bool hFlipped,
-                  bool vFlipped) const;
+                  TPalette16& pal, bool hFlipped = false,
+                  bool vFlipped = false) const;
     void DrawTileShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
-                        TPalette16& pal, bool hFlipped,
-                        bool vFlipped) const;
-
-    // The original public ends in _N2: both flip parameters are bool.
-    // Its palette/frame parameter lifetimes span both calls.
-    DC_ADDRESS(0x0743dc, 0xa8)
-    DC_LOC(192, 4)
+                        TPalette16& pal, bool hFlipped = false,
+                        bool vFlipped = false) const;
     void DrawShroudTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
                         TPalette16& pal, bool hFlipped,
-                        bool vFlipped) const
-    {
-        DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, vFlipped);
-        DrawTileShadow(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
-                       pal, hFlipped, vFlipped);
-    }
-
-    DC_ADDRESS(0x074258, 0x60)
-    DC_LOC(172, 3)
+                        bool vFlipped) const;
     void DrawHero(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
-    }
-
-    DC_ADDRESS(0x0742b8, 0x5c)
-    DC_LOC(177, 3)
+                  int dx, int dy, int dw, int dh, int dpitch,
+                  TPalette16& pal, bool hflip) const;
     void DrawHeroShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
-                 int dx, int dy, int dw, int dh, int dpitch, TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
-    }
-    // DC CSpriteFrame.h:198..200: canonical zero-flag wrapper.
-    // DrawSpellEffect calls it at DC line 3792; inlined there, calling
-    // DrawAdvObjWithFlagAlpha with flagcolor=0.
-    DC_ADDRESS(0x074484, 0x60)
-    DC_LOC(198, 3)
+                        int dx, int dy, int dw, int dh, int dpitch,
+                        TPalette16& pal, bool hflip) const;
     void DrawHeroAlpha(int sx, int sy, int sw, int sh, unsigned short* dst,
                        int dx, int dy, int dw, int dh, int dpitch,
-                       TPalette16& pal, bool hflip) const
-    {
-        DrawAdvObjWithFlagAlpha(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
-                                pal, 0, hflip);
-    }
-
-    // DrawCreature with outcolor 0, a header wrapper like the three above.
-    // Nothing calls it: CSprite::DrawCombatHero calls DrawCreature itself.
-    //
-    // Evidence: Loki h3maped keeps it at 0x081a4c0c among the header
-    // wrappers DrawHeroAlpha precedes; Dreamcast's class record declares it
-    // (type 0x1794) between DrawHeroAlpha and DrawSpellEffect and emits no
-    // body, and neither does SoD 3.1 /Od.
-    // @dc-declaration-only: 0x1794
+                       TPalette16& pal, bool hflip) const;
     void DrawCombatHero(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
-                        TPalette16& pal, bool hflip) const
-    {
-        DrawCreature(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
-    }
+                        TPalette16& pal, bool hflip) const;
     void DrawSpellEffect(int sx, int sy, int sw, int sh,
                          unsigned short* dst, int dx, int dy, int dw, int dh,
-                         int dpitch, TPalette16& pal, bool hflip,
-                         bool alpha) const;
+                         int dpitch, TPalette16& pal, bool hflip = false,
+                         bool alpha = false) const;
     void DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, unsigned short flagcolor) const;
@@ -251,7 +164,7 @@ public:
         TPalette16& pal) const;
     void DrawTileScaled50(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-        TPalette16& pal, bool hFlipped, bool vFlipped) const;
+        TPalette16& pal, bool hFlipped = false, bool vFlipped = false) const;
     void DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, unsigned short flagcolor) const;
@@ -260,7 +173,7 @@ public:
         TPalette16& pal) const;
     void DrawTileScaled25(int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-        TPalette16& pal, bool hFlipped, bool vFlipped) const;
+        TPalette16& pal, bool hFlipped = false, bool vFlipped = false) const;
 
     // DC field list 0x1787 declares these public accessors. Loki retains
     // their header bodies at 0x81a4668..0x81a4773; only the cropped
@@ -347,5 +260,151 @@ private:
         int dw, int dh, bool bHFlip, bool bVFlip) const;
 };
 SIZE(CSpriteFrame, 0x48);
+
+// The Draw facades are defined behind the class, in Dreamcast's line order.
+//
+// Evidence: Dreamcast's line table puts their bodies at CSpriteFrame.h
+// 147..200, behind the in-class accessors of lines 87..90, while the class
+// record declares every Draw member ahead of those accessors.
+DC_ADDRESS(0x074068, 0x68)
+DC_LOC(147, 3)
+inline void CSpriteFrame::DrawCreature(int sx, int sy, int sw, int sh,
+                                       unsigned short* dst, int dx, int dy,
+                                       int dw, int dh, int dpitch,
+                                       TPalette16& pal, bool hflip,
+                                       unsigned short outcolor) const
+{
+    DrawCreatureImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
+                     pal, hflip, outcolor, false);
+}
+
+DC_ADDRESS(0x0740d0, 0x68)
+DC_LOC(152, 3)
+inline void CSpriteFrame::DrawCreatureAlpha(int sx, int sy, int sw, int sh,
+                                            unsigned short* dst, int dx,
+                                            int dy, int dw, int dh,
+                                            int dpitch, TPalette16& pal,
+                                            bool hflip,
+                                            unsigned short outcolor) const
+{
+    DrawCreatureImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
+                     pal, hflip, outcolor, true);
+}
+
+// Inlined in CSprite's draw members, which call the private impls.
+DC_ADDRESS(0x074138, 0x60)
+DC_LOC(157, 3)
+inline void CSpriteFrame::DrawAdvObj(int sx, int sy, int sw, int sh,
+                                     unsigned short* dst, int dx, int dy,
+                                     int dw, int dh, int dpitch,
+                                     TPalette16& pal, bool hflip) const
+{
+    DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
+}
+
+DC_ADDRESS(0x074198, 0x64)
+DC_LOC(162, 3)
+inline void CSpriteFrame::DrawAdvObjWithFlag(int sx, int sy, int sw, int sh,
+                                             unsigned short* dst, int dx,
+                                             int dy, int dw, int dh,
+                                             int dpitch, TPalette16& pal,
+                                             unsigned short flagcolor,
+                                             bool hflip) const
+{
+    DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, flagcolor);
+}
+
+DC_ADDRESS(0x0741fc, 0x5c)
+DC_LOC(167, 3)
+inline void CSpriteFrame::DrawAdvObjShadow(int sx, int sy, int sw, int sh,
+                                           unsigned short* dst, int dx,
+                                           int dy, int dw, int dh, int dpitch,
+                                           TPalette16& pal, bool hflip) const
+{
+    DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
+}
+
+DC_ADDRESS(0x074258, 0x60)
+DC_LOC(172, 3)
+inline void CSpriteFrame::DrawHero(int sx, int sy, int sw, int sh,
+                                   unsigned short* dst, int dx, int dy,
+                                   int dw, int dh, int dpitch,
+                                   TPalette16& pal, bool hflip) const
+{
+    DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
+}
+
+DC_ADDRESS(0x0742b8, 0x5c)
+DC_LOC(177, 3)
+inline void CSpriteFrame::DrawHeroShadow(int sx, int sy, int sw, int sh,
+                                         unsigned short* dst, int dx, int dy,
+                                         int dw, int dh, int dpitch,
+                                         TPalette16& pal, bool hflip) const
+{
+    DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
+}
+
+// Inlined in CSprite::DrawPointer.
+DC_ADDRESS(0x074314, 0x68)
+DC_LOC(182, 3)
+inline void CSpriteFrame::DrawPointer(unsigned short* dst, int dx, int dy,
+                                      int dw, int dh, int dpitch,
+                                      TPalette16& pal, bool hflip) const
+{
+    Draw(0, 0, Width, Height, dst, dx, dy, dw, dh, dpitch,
+         pal, hflip, true);
+}
+
+DC_ADDRESS(0x07437c, 0x60)
+DC_LOC(187, 3)
+inline void CSpriteFrame::DrawInterface(int sx, int sy, int sw, int sh,
+                                        unsigned short* dst, int dx, int dy,
+                                        int dw, int dh, int dpitch,
+                                        TPalette16& pal, bool hflip) const
+{
+    Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, true);
+}
+
+// The original public ends in _N2: both flip parameters are bool.
+DC_ADDRESS(0x0743dc, 0xa8)
+DC_LOC(192, 4)
+inline void CSpriteFrame::DrawShroudTile(int sx, int sy, int sw, int sh,
+                                         unsigned short* dst, int dx, int dy,
+                                         int dw, int dh, int dpitch,
+                                         TPalette16& pal, bool hFlipped,
+                                         bool vFlipped) const
+{
+    DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, vFlipped);
+    DrawTileShadow(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
+                   pal, hFlipped, vFlipped);
+}
+
+// The zero-flag wrapper DrawSpellEffect calls (Dreamcast line 3792).
+DC_ADDRESS(0x074484, 0x60)
+DC_LOC(198, 3)
+inline void CSpriteFrame::DrawHeroAlpha(int sx, int sy, int sw, int sh,
+                                        unsigned short* dst, int dx, int dy,
+                                        int dw, int dh, int dpitch,
+                                        TPalette16& pal, bool hflip) const
+{
+    DrawAdvObjWithFlagAlpha(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
+                            pal, 0, hflip);
+}
+
+// DrawCreature with outcolor 0, a header wrapper like the three above.
+// Nothing calls it: CSprite::DrawCombatHero calls DrawCreature itself.
+//
+// Evidence: Loki h3maped keeps it at 0x081a4c0c among the header
+// wrappers DrawHeroAlpha precedes; Dreamcast's class record declares it
+// (type 0x1794) between DrawHeroAlpha and DrawSpellEffect and emits no
+// body, and neither does SoD 3.1 /Od.
+// @dc-declaration-only: 0x1794
+inline void CSpriteFrame::DrawCombatHero(int sx, int sy, int sw, int sh,
+                                         unsigned short* dst, int dx, int dy,
+                                         int dw, int dh, int dpitch,
+                                         TPalette16& pal, bool hflip) const
+{
+    DrawCreature(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, 0);
+}
 
 #endif  /* HOMM3_CSPRITEFRAME_H */

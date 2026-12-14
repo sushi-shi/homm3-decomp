@@ -193,11 +193,12 @@ follow [handle-order.md](handle-order.md); probe results are measured with
     exact): `OnKillFocus` 0..4 and 38..63 for its file static, `DoCombat`
     0..34 and 58..63 for its file-level handles, `AI_enter_town` 0 and
     12..63 for a top-of-TU insert.
-    The Windows bytes later decided cspriteframe.h (2026-12-07): with its
-    facades behind the class h3ccmped's `TCampaign::_TImpl::importText`
-    swaps two loads (99.99); back in class it is exact and `std::getline`
-    stays byte-identical, so cspriteframe.h keeps them in class for every
-    image (reviewed rows in config/source/order_placements.tsv).
+    cspriteframe.h kept its facades in class from 2026-12-07 because,
+    behind the class, h3ccmped's `TCampaign::_TImpl::importText` swapped
+    two loads (99.99). Later header edits moved importText to 99.99 either
+    way (era review R3, 2026-12-14), so the facades went back behind the
+    class at Dreamcast's lines 147..200 and the two order_placements rows
+    were dropped: that placement was a state lever, not order evidence.
 * **String literals** get a handle at their first use in the TU. A literal
   used in an earlier function body is created there, and any edit before
   that use moves it.
