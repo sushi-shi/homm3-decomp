@@ -903,8 +903,8 @@ MAC_ADDRESS(0x1b8d90, 0x1c4)
 DC_LOC(1855, 42)
 townObject::townObject(int iTownType, int iObjPos, const char* basename)
 {
-    char defName[16];
-    char maskName[16];
+    char objName[15];
+    char outlineName[15];
 
     currFrame = 0;
     objIcon = NULL;
@@ -913,28 +913,29 @@ townObject::townObject(int iTownType, int iObjPos, const char* basename)
 
     x = g_townObjectPositions[iTownType][iObjPos][1];
     y = g_townObjectPositions[iTownType][iObjPos][2];
-    objId = iObjPos;
+    int id = iObjPos;
+    objId = id;
 
-    sprintf(defName, DATA_COMPGEN(0x0068c1c4, townObjectSpriteFormat,
+    sprintf(objName, DATA_COMPGEN(0x0068c1c4, townObjectSpriteFormat,
                                   "%s.def"), basename);
-    objIcon = ResourceManager::GetSprite(defName);
+    objIcon = ResourceManager::GetSprite(objName);
     numFrames = objIcon->GetNumFrames(0);
     w = objIcon->GetWidth();
     h = objIcon->GetHeight();
 
-    if (iObjPos != -1) {
-        objBorder = new border(x, y, w, h, iObjPos, 1);
+    if (id != -1) {
+        objBorder = new border(x, y, w, h, id, 1);
         if (!objBorder)
             MemError();
     }
 
-    const char* maskFileName = g_townObjectMaskNames[iTownType][iObjPos];
-    if (maskFileName[0] != 0) {
-        sprintf(maskName, DATA_COMPGEN(0x0068c1bc, townObjectMaskFormat,
-                                       "%s.pcx"), maskFileName);
-        objOutline = ResourceManager::GetBitmap816(maskName);
-        maskName[1] = 'Z';
-        objHotspot = ResourceManager::GetBitmap816(maskName);
+    if (g_townObjectMaskNames[iTownType][iObjPos][0] != 0) {
+        sprintf(outlineName, DATA_COMPGEN(0x0068c1bc, townObjectMaskFormat,
+                                          "%s.pcx"),
+                g_townObjectMaskNames[iTownType][iObjPos]);
+        objOutline = ResourceManager::GetBitmap816(outlineName);
+        outlineName[1] = 'Z';
+        objHotspot = ResourceManager::GetBitmap816(outlineName);
     } else {
         objOutline = NULL;
         objHotspot = NULL;
@@ -998,73 +999,72 @@ MAC_ADDRESS(0x1b9104, 0x580)  // anchor-global 0x698784 ("Town Outlines") + anch
 DC_LOC(1925, 70)
 void townObject::Draw(int incFrame, bool drawHotspots)
 {
-    if (visible) {
-        town* currTown = gpTownManager->currTown;
-        if (currTown->townType == eTownDungeon && objId == EXTRA_0_ID) {
-            if (currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
-                objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
-                              objIcon->GetWidth(), objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, x, y, false, true);
-                if (currFrame != GUILD_LIT_FIRST_FRAME)
-                    objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
-                                  objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, x, y, false, true);
-                if (incFrame == 1) {
-                    currFrame++;
-                    if (currFrame == GUILD_LIT_FRAME_END)
-                        currFrame = GUILD_LIT_FIRST_FRAME;
-                }
-            } else {
-                objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
+    if (!visible)
+        return;
+    if (gpTownManager->currTown->townType == eTownDungeon && objId == EXTRA_0_ID) {
+        if (gpTownManager->currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
+            objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
+                          objIcon->GetWidth(), objIcon->GetHeight(),
+                          gpWindowManager->screenBitmap, x, y, false, true);
+            if (currFrame != GUILD_LIT_FIRST_FRAME)
+                objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
                               objIcon->GetHeight(),
                               gpWindowManager->screenBitmap, x, y, false, true);
-                if (currFrame != 0)
-                    objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
-                                  objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, x, y, false, true);
-                if (incFrame == 1) {
-                    currFrame++;
-                    if (currFrame == GUILD_LIT_FIRST_FRAME)
-                        currFrame = 0;
-                }
+            if (incFrame == 1) {
+                currFrame++;
+                if (currFrame == GUILD_LIT_FRAME_END)
+                    currFrame = GUILD_LIT_FIRST_FRAME;
             }
         } else {
-            if (currTown->townType == eTownCastle
-                && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID)) {
-                if (currTown->HasBuilding(CASTLE_CITADEL_ID, true))
-                    currFrame = 1;
-                else
-                    currFrame = 0;
-            }
-            if (numFrames > 2) {
-                objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
+            objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
+                          objIcon->GetHeight(),
+                          gpWindowManager->screenBitmap, x, y, false, true);
+            if (currFrame != 0)
+                objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
                               objIcon->GetHeight(),
                               gpWindowManager->screenBitmap, x, y, false, true);
-                if (currFrame != 0)
-                    objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
-                                  objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, x, y, false, true);
-                if (incFrame == 1) {
-                    currFrame++;
-                    if (currFrame == numFrames)
-                        currFrame = 0;
-                }
-            } else {
-                if (numFrames == 0)
-                    objIcon->Draw(0, 0, 0, 0,
-                                  objIcon->GetWidth(), objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, x, y, false, true);
-                else
-                    objIcon->Draw(0, currFrame, 0, 0,
-                                  objIcon->GetWidth(), objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, x, y, false, true);
+            if (incFrame == 1) {
+                currFrame++;
+                if (currFrame == GUILD_LIT_FIRST_FRAME)
+                    currFrame = 0;
             }
         }
-        if (g_outlinedTownObjectId == objId)
-            DrawOutline();
-        if (drawHotspots)
-            DrawHotspot();
+    } else {
+        if (gpTownManager->currTown->townType == eTownCastle
+            && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID)) {
+            if (gpTownManager->currTown->HasBuilding(CASTLE_CITADEL_ID, true))
+                currFrame = 1;
+            else
+                currFrame = 0;
+        }
+        if (numFrames > 2) {
+            objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
+                          objIcon->GetHeight(),
+                          gpWindowManager->screenBitmap, x, y, false, true);
+            if (currFrame != 0)
+                objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
+                              objIcon->GetHeight(),
+                              gpWindowManager->screenBitmap, x, y, false, true);
+            if (incFrame == 1) {
+                currFrame++;
+                if (currFrame == numFrames)
+                    currFrame = 0;
+            }
+        } else {
+            if (numFrames == 0)
+                objIcon->Draw(0, 0, 0, 0,
+                              objIcon->GetWidth(), objIcon->GetHeight(),
+                              gpWindowManager->screenBitmap, x, y, false, true);
+            else
+                objIcon->Draw(0, currFrame, 0, 0,
+                              objIcon->GetWidth(), objIcon->GetHeight(),
+                              gpWindowManager->screenBitmap, x, y, false, true);
+        }
     }
+    if (g_outlinedTownObjectId == objId)
+        DrawOutline();
+    if (drawHotspots)
+        DrawHotspot();
 }
 
 // The manager constructor, and with it the whole class layout: two arrays
@@ -1159,8 +1159,8 @@ TTownScreenWindow::TTownScreenWindow()
     if (topTown < 0)
         topTown = 0;
 
-    zBuffer = new unsigned short[height * width];
-    ZeroMemory(zBuffer, height * width * sizeof(zBuffer[0]));
+    zBuffer = new unsigned short[width * height];
+    ZeroMemory(zBuffer, width * height * sizeof(zBuffer[0]));
 
     Widgets.reserve(96);
 
@@ -1356,17 +1356,14 @@ TTownScreenWindow::TTownScreenWindow()
                                      1, 0, false, 0,
                                      iconWidget::ICON_STYLE_PLAIN));
 
-    button* control = new button(744, 414, 48, 16, TOWN_UP_ARROW_ID, "iam014.def",
-                             0, 1, false, 0, 2);
-    Widgets.push_back(control);
-    control = new button(744, 526, 48, 16, TOWN_DOWN_ARROW_ID, "iam015.def",
-                         0, 1, false, 0, 2);
-    Widgets.push_back(control);
-    control = new button(744, 382, 48, 30, DIVIDE_ID, "tsbtns.def",
-                         0, 1, false, 32, 2);
-    Widgets.push_back(control);
-    control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
-                         "tsbtns.def", 4, 5, true, 28, 2);
+    Widgets.push_back(new button(744, 414, 48, 16, TOWN_UP_ARROW_ID, "iam014.def",
+                                 0, 1, false, 0, 2));
+    Widgets.push_back(new button(744, 526, 48, 16, TOWN_DOWN_ARROW_ID, "iam015.def",
+                                 0, 1, false, 0, 2));
+    Widgets.push_back(new button(744, 382, 48, 30, DIVIDE_ID, "tsbtns.def",
+                                 0, 1, false, 32, 2));
+    button* control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
+                                 "tsbtns.def", 4, 5, true, 28, 2);
     control->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(control);
 
@@ -1378,13 +1375,11 @@ TTownScreenWindow::TTownScreenWindow()
         85, 387, 147, 20, NULL, "medfont.fnt",
         font::PRIMARY, TOWN_NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
-    widget** it = Widgets.begin();
-    while (it != Widgets.end()) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); it++) {
         if (*it)
             AddWidget(*it, -1);
         else
             MemError();
-        ++it;
     }
 }
 
@@ -1501,18 +1496,15 @@ MAC_ADDRESS(0x1bd804, 0xcc)
 DC_LOC(2547, 10)
 void TTownScreenWindow::bonus_right_click(long id)
 {
-    int creature = bonus_creatures[id];
-    if (creature != -1) {
-        widget* w = growth_bonus_icon[id];
-        // DC 0x16b0b2 calls widget::get_rclick_text; retail Main expands
-        // the same right-click/rollover fallback at both bonus arms.
-        int popupX = w->x + w->width;
-        int popupY = w->y;
-        const char* popupText = w->get_rclick_text();
-        NormalDialog(popupText,
-            NORMAL_DIALOG_POPUP, popupX, popupY,
-            RES_MONSTER, creature, -1, 0, -1, 0, -1, 0);
-    }
+    if (bonus_creatures[id] == -1)
+        return;
+    int popupX = growth_bonus_icon[id]->x + growth_bonus_icon[id]->width;
+    int popupY = growth_bonus_icon[id]->y;
+    // DC 0x16b0b2 calls widget::get_rclick_text; retail Main expands
+    // the same right-click/rollover fallback at both bonus arms.
+    NormalDialog(growth_bonus_icon[id]->get_rclick_text(),
+        NORMAL_DIALOG_POPUP, popupX, popupY,
+        RES_MONSTER, bonus_creatures[id], -1, 0, -1, 0, -1, 0);
 }
 
 // The bonus-display formatter: one growth-bonus slot per built dwelling
@@ -1692,6 +1684,8 @@ MAC_ADDRESS(0x1be22c, 0x2f4)
 DC_LOC(2716, 114)
 int townManager::Open(int newPriority)
 {
+    hero* thisHero;
+
     gpInputManager->Flush();
     StartMouseThread();
     gpGame->CheckHeroConsistency();
@@ -1739,23 +1733,23 @@ int townManager::Open(int newPriority)
     SetupTown(true);
     StopMouseThread();
 
-    status = STATUS_ACTIVE;
     id = 0x800;
     priority = newPriority;
+    status = STATUS_ACTIVE;
     strcpy(cMgrName, "townManager");
     gpInputManager->Flush();
 
-    if (currTown->garrisonHero != -1)
-        currTown->ApplySpecialBuildingEffect(
-            gpGame->GetHero(currTown->garrisonHero));
-    if (currTown->occupyingHero != -1)
-        currTown->ApplySpecialBuildingEffect(
-            gpGame->GetHero(currTown->occupyingHero));
+    if (currTown->garrisonHero != -1) {
+        thisHero = gpGame->GetHero(currTown->garrisonHero);
+        currTown->ApplySpecialBuildingEffect(thisHero);
+    }
+    if (currTown->occupyingHero != -1) {
+        thisHero = gpGame->GetHero(currTown->occupyingHero);
+        currTown->ApplySpecialBuildingEffect(thisHero);
+    }
 
     if (gbRemoteOn) {
-        CTownNetMsgHandler* handler =
-            new CTownNetMsgHandler(townBank);
-        pNetMsgHandler = handler;
+        pNetMsgHandler = new CTownNetMsgHandler(townBank);
         pNetMsgHandlerSave = pDPlay->GetNetMsgHandler();
         pDPlay->SetNetMsgHandler(pNetMsgHandler);
     }
@@ -2143,57 +2137,50 @@ void townManager::Close()
 // for a drop onto an empty far end - 8 dropping onto the visiting
 // slot, 7 onto the garrison - and 9 for a genuine two-hero exchange.
 // Anything that fails the ownership test takes the refusal line and
-// leaves the command alone, which is why that strcpy is the fall-
-// through of both arms rather than a return of its own.
+// leaves the command alone.
 VA(0x005c7250, 0x1AB)
 DC_ADDRESS(0x16c518, 0x18e)
 MAC_ADDRESS(0x1bf590, 0x1ec)
 DC_LOC(3213, 59)
 void townManager::SetHeroCommand()
 {
-    if (!srcStrip)
-        return;
-    if (!destStrip)
+    if (!srcStrip || !destStrip)
         return;
 
     hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
     hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (srcStrip == destStrip) {
-        hero* clickedHero = garrisonHero;
-        if (srcStrip->m_pos)
-            clickedHero = visitingHero;
-        sprintf(townText, cTownCommand[4], clickedHero->name);
+        if (!srcStrip->m_pos)
+            sprintf(townText, cTownCommand[4], garrisonHero->name);
+        else
+            sprintf(townText, cTownCommand[4], visitingHero->name);
         command = 4;
-        return;
-    }
-
-    if (!srcStrip->m_pos) {
+    } else if (!srcStrip->m_pos) {
         if (currTown->occupyingHero == -1) {
             sprintf(townText, cTownCommand[6], garrisonHero->name);
             command = 8;
-            return;
-        }
-        if (garrisonHero->playerOwner == visitingHero->playerOwner) {
+        } else if (garrisonHero->playerOwner == visitingHero->playerOwner) {
             sprintf(townText, cTownCommand[7], garrisonHero->name,
                     visitingHero->name);
             command = 9;
-            return;
+        } else {
+            strcpy(townText, cTownCommand[9]);
         }
     } else {
         if (visitingHero->playerOwner == currTown->playerOwner) {
             if (currTown->garrisonHero == -1) {
                 sprintf(townText, cTownCommand[6], visitingHero->name);
                 command = 7;
-                return;
+            } else {
+                sprintf(townText, cTownCommand[7], visitingHero->name,
+                        garrisonHero->name);
+                command = 9;
             }
-            sprintf(townText, cTownCommand[7], visitingHero->name,
-                    garrisonHero->name);
-            command = 9;
-            return;
+        } else {
+            strcpy(townText, cTownCommand[9]);
         }
     }
-    strcpy(townText, cTownCommand[9]);
 }
 
 VA(0x005c7400, 0x391)
@@ -2576,15 +2563,15 @@ void townManager::select_army(strip* whichStrip, long i,
     currStrip = whichStrip;
     currIndex = i;
 
-    if (!whichStrip->m_group || whichStrip->m_group->armies[i] < 0) {
+    if (!currStrip->m_group || currStrip->m_group->armies[currIndex] < 0) {
         strcpy(townText, cTownCommand[11]);
         command = -2;
         return;
     }
 
-    const char* name = GetArmyName(
-        currStrip->m_group->armies[currIndex],
-        currStrip->m_group->numTroops[currIndex]);
+    int creature = currStrip->m_group->armies[currIndex];
+    int count = currStrip->m_group->numTroops[currIndex];
+    const char* name = GetArmyName(creature, count);
 
     if (join_dialog) {
         if (!whichStrip->m_pos)
@@ -3457,18 +3444,17 @@ int TMageGuildWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT: {
+            int column, spell, level, slot;
             int qualifier = msg.qualifier & MESSAGE_MODIFIER_RIGHT;
-            int id = msg.codeY;
-            int slot = -1;
-            if (id >= 10 && id < 36)
-                slot = id - 10;
-            if (id >= 40 && id < 66)
-                slot = id - 40;
+            slot = -1;
+            if (msg.codeY >= 10 && msg.codeY < 36)
+                slot = msg.codeY - 10;
+            if (msg.codeY >= 40 && msg.codeY < 66)
+                slot = msg.codeY - 40;
             if (slot != -1) {
-                int level = 0;
                 town* thisTown = gpTownManager->currTown;
                 level = slot / 6;
-                int column = slot % 6;
+                column = slot % 6;
                 if (thisTown->townType == eTownConflux
                     && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     NormalDialog(
@@ -3480,9 +3466,9 @@ int TMageGuildWindow::WindowHandler(message& msg)
                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     return 1;
                 }
-                if (column >= thisTown->maxTownSpellAvailable[level])
+                if (column >= gpTownManager->currTown->maxTownSpellAvailable[level])
                     return 1;
-                int spell = thisTown->townSpells[level][column];
+                spell = gpTownManager->currTown->townSpells[level][column];
                 NormalDialog(akSpellTraits[spell].m_description[0],
                              qualifier ? NORMAL_DIALOG_POPUP
                                        : NORMAL_DIALOG_DEFAULT,
@@ -3499,7 +3485,7 @@ int TMageGuildWindow::WindowHandler(message& msg)
             return 1;
         gpWindowManager->lastHover = msg.codeY;
         SetRolloverText(msg.codeY);
-        return 1;
+        break;
     }
     return 1;
 }
@@ -3973,7 +3959,6 @@ int type_garrison_base_window::WindowHandler(message& msg)
             case BOTTOM_SLOT_FIRST_ID + 6:
                 gpTownManager->DoCommand(gpTownManager->command, true, win);
                 win->SetCommandAndText(msg);
-                return 1;
             }
             break;
 
@@ -3989,7 +3974,7 @@ int type_garrison_base_window::WindowHandler(message& msg)
                 gpTownManager->currStrip = gpTownManager->garrisonStrip;
                 gpTownManager->currIndex = msg.codeY - TOP_SLOT_FIRST_ID;
                 win->ViewArmy();
-                return 1;
+                break;
 
             case BOTTOM_SLOT_FIRST_ID + 0:
             case BOTTOM_SLOT_FIRST_ID + 1:
@@ -4001,39 +3986,34 @@ int type_garrison_base_window::WindowHandler(message& msg)
                 gpTownManager->currStrip = gpTownManager->heroStrip;
                 gpTownManager->currIndex = msg.codeY - BOTTOM_SLOT_FIRST_ID;
                 win->ViewArmy();
-                return 1;
+                break;
 
             case BOTTOM_OWNER_ID:
                 gpTownManager->DoCommand(gpTownManager->command, true, win);
                 win->SetCommandAndText(msg);
-                return 1;
-
-            default:
-                return 1;
             }
+            break;
 
         case widget::WIDGET_DESELECT:
             if (msg.codeY == DIVIDE_BUTTON_ID) {
-                townManager* mgr = gpTownManager;
-                TCreatureType creature = mgr->srcStrip->m_group->armies[mgr->srcIndex];
-                mgr->divideStatus = 1;
+                TCreatureType creature;
+                armyGroup* group = gpTownManager->srcStrip->m_group;
+                creature = group->armies[gpTownManager->srcIndex];
+                gpTownManager->divideStatus = 1;
                 gpTownManager->garrisonStrip->Draw(creature);
                 gpTownManager->heroStrip->Draw(creature);
-                return 1;
             }
-            break;
         }
         break;
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->ConvertToHover(msg);
-        if (msg.codeY != win->lastHover
-            || msg.qualifier != win->lastQualifier) {
-            win->lastHover = msg.codeY;
-            win->lastQualifier = msg.qualifier;
-            win->SetCommandAndText(msg);
-        }
-        return 1;
+        if (msg.codeY == win->lastHover
+            && msg.qualifier == win->lastQualifier)
+            return 1;
+        win->lastHover = msg.codeY;
+        win->lastQualifier = msg.qualifier;
+        win->SetCommandAndText(msg);
     }
     return 1;
 }
@@ -4278,22 +4258,20 @@ DC_LOC(5302, 19)
 void TBlacksmithWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
-    case DIALOG_RETURN_CANCEL:
-        sprintf(gText, (*GameText)[GENERAL_TEXT_DO_NOT_BUILD_FORMAT],
-                akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
-        break;
     case DIALOG_RETURN_OK:
         sprintf(gText, (*GameText)[GENERAL_TEXT_BUILD_FORMAT],
+                akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
+        break;
+    case DIALOG_RETURN_CANCEL:
+        sprintf(gText, (*GameText)[GENERAL_TEXT_DO_NOT_BUILD_FORMAT],
                 akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
         break;
     default:
         strcpy(gText, "");
         break;
     }
-    message textMessage;
-    textMessage.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
-                     textMessage.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 7, 8);
     gpWindowManager->UpdateScreen(x + 8, y + 363, 312, 17);
 }
@@ -4509,22 +4487,20 @@ void TShipWindow::SetRolloverText(int codeY)
     // CANCEL to the block that reads [rows + 0x960] = row 600, and
     // `dec esi / je L2` sends BUY to [rows + 0x95c] = row 599. The
     // arms are laid out in the REVERSE of their case values, which
-    // is this sunk-body switch's own convention and not a source
-    // order - swapping the two case labels is byte-flat.
-    case DIALOG_RETURN_CANCEL:
-        strcpy(gText, (*GameText)[GENERAL_TEXT_DO_NOT_BUILD_SHIP]);
-        break;
+    // is this sunk-body switch's own convention; the SoD 3.1 /Od body
+    // (0x6ebe10) puts BUY first in source.
     case DIALOG_RETURN_OK:
         strcpy(gText, (*GameText)[GENERAL_TEXT_BUILD_SHIP]);
+        break;
+    case DIALOG_RETURN_CANCEL:
+        strcpy(gText, (*GameText)[GENERAL_TEXT_DO_NOT_BUILD_SHIP]);
         break;
     default:
         strcpy(gText, "");
         break;
     }
-    message textMessage;
-    textMessage.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
-                     textMessage.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 7, 8);
     gpWindowManager->UpdateScreen(x + 8, y + 363, 312, 17);
 }
@@ -4680,7 +4656,7 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, bool bInclud
         if (type == eTownRampart && extended) {
             if (buildingId == EXTRA_0_ID) {
                 strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
-                strcat(buffer, gBuildingInfoSpecial[1][0]);
+                strcat(buffer, gBuildingInfoSpecial[type][0]);
             }
             if (buildingId == EXTRA_0_ID || buildingId == SPECIAL_BUILDING_ID) {
                 strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
@@ -6061,16 +6037,17 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
     // DC line 7281 retains this header helper.
     mask &= ~current_town->get_building_mask();
 
-    for (int i = 0; i < MAX_BUILDING_TYPE; ++i) {
-        if ((bitNumber[i] & mask) != 0 && i != HORDE_ID && i != HORDE_2_ID)
+    int i;
+    for (i = 0; i < MAX_BUILDING_TYPE; ++i) {
+        if ((mask & bitNumber[i]) != 0 && i != HORDE_ID && i != HORDE_2_ID)
             mask &= ~town::included_buildings[current_town->townType][i];
     }
 
     char* lineStart = gText;
     char* namePos = gText;
     font* this_font = m_prerequisiteText->Font;
-    for (int j = 0; j < MAX_BUILDING_TYPE; ++j) {
-        if ((bitNumber[j] & mask) != 0) {
+    for (i = 0; i < MAX_BUILDING_TYPE; ++i) {
+        if ((mask & bitNumber[i]) != 0) {
             if (iPreReqCount == 0) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_REQUIRES]);
                 strcat(gText, DATA_COMPGEN(0x006603bc, quickInfoNewLine, "\n"));
@@ -6085,7 +6062,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
             }
             ++iPreReqCount;
             namePos = lineStart + strlen(lineStart);
-            strcat(gText, GetBuildingName(current_town->townType, j));
+            strcat(gText, GetBuildingName(current_town->townType, i));
             if (this_font->get_string_width(lineStart) > m_prerequisiteText->width) {
                 namePos[-1] = '\n';
                 lineStart = namePos;
@@ -6829,7 +6806,9 @@ int TTavernWindow::WindowHandler(message& msg)
 
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
-            if (msg.codeY >= RECRUIT_0_ID && msg.codeY <= RECRUIT_1_ID) {
+            switch (msg.codeY) {
+            case RECRUIT_0_ID:
+            case RECRUIT_1_ID:
                 m_selectedRecruit = msg.codeY - RECRUIT_0_ID;
                 int recruitId = thisPlayer->recruits[m_selectedRecruit];
                 if (recruitId != -1) {
@@ -6879,12 +6858,12 @@ int TTavernWindow::WindowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->ConvertToHover(msg);
-        if (msg.codeY != m_lastHover || msg.qualifier != m_lastQualifier) {
-            m_lastHover = msg.codeY;
-            m_lastQualifier = msg.qualifier;
-            SetRolloverText(msg.codeY);
-        }
-        break;
+        if (msg.codeY == m_lastHover && msg.qualifier == m_lastQualifier)
+            return 1;
+        m_lastHover = msg.codeY;
+        m_lastQualifier = msg.qualifier;
+        SetRolloverText(msg.codeY);
+        return 1;
     }
     return 1;
 }
@@ -7941,21 +7920,22 @@ int TCastleWindow::WindowHandler(message& msg)
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->ConvertToHover(msg);
-        if (msg.codeY != gpTownManager->lastHover
-            || msg.qualifier != gpTownManager->lastQualifier) {
-            gpTownManager->lastHover = msg.codeY;
-            gpTownManager->lastQualifier = msg.qualifier;
-            SetRolloverText(msg);
-        }
+        if (msg.codeY == gpTownManager->lastHover
+            && msg.qualifier == gpTownManager->lastQualifier)
+            return 1;
+        gpTownManager->lastHover = msg.codeY;
+        gpTownManager->lastQualifier = msg.qualifier;
+        SetRolloverText(msg);
         return 1;
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    int i;
+    unsigned long now = GameTime::Get();
+    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
-        for (int i = 0; i < TOWN_DWELLING_COUNT; i++)
+        for (i = 0; i < TOWN_DWELLING_COUNT; i++)
             SpriteWidget[i]->NextRandomFrame();
         if (use8)
             SpriteWidget[TOWN_DWELLING_COUNT]->NextRandomFrame();
@@ -8463,21 +8443,28 @@ MAC_ADDRESS(0x1e2d84, 0x3e0)
 DC_LOC(9597, 93)
 void GetCategoryStats(int whichCat, long* value, signed char* index)
 {
-    for (int i = 0; i < gpGame->numPlayers; i++) {
-        long total = 0;
+    int i;
+    int j;
+    int k;
+    hero* thisHero;
+    long total;
+    long strength;
+    town* thisTown;
+
+    for (i = 0; i < gpGame->numPlayers; i++) {
+        total = 0;
         index[i] = static_cast<signed char>(i);
         if (gpGame->playerDead[i]) {
             value[i] = -1;
         } else {
             switch (whichCat) {
-            case TG_STAT_TOWNS: {
-                for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
-                    if (gpGame->townPool[t].playerOwner == i)
+            case TG_STAT_TOWNS:
+                for (j = 0; j < gpGame->townPool.size(); j++) {
+                    if (gpGame->townPool[j].playerOwner == i)
                         total++;
                 }
                 value[i] = total;
                 break;
-            }
             case TG_STAT_HEROES:
                 value[i] = gpGame->player[i].numHeroes;
                 break;
@@ -8485,8 +8472,8 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
                 value[i] = gpGame->player[i].resources[GOLD];
                 break;
             case TG_STAT_WOOD_ORE:
-                value[i] = gpGame->player[i].resources[ORE]
-                         + gpGame->player[i].resources[WOOD];
+                value[i] = gpGame->player[i].resources[WOOD]
+                         + gpGame->player[i].resources[ORE];
                 break;
             case TG_STAT_RARE_RESOURCES:
                 value[i] = gpGame->player[i].resources[GEMS]
@@ -8497,29 +8484,27 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
             case TG_STAT_OBELISKS:
                 value[i] = GetNumObelisks(i);
                 break;
-            case TG_STAT_ARTIFACTS: {
+            case TG_STAT_ARTIFACTS:
                 value[i] = 0;
-                for (int h = 0; h < gpGame->player[i].numHeroes; h++) {
-                    hero* thisHero = gpGame->GetHero(gpGame->player[i].heroes[h]);
+                for (j = 0; j < gpGame->player[i].numHeroes; j++) {
+                    thisHero = gpGame->GetHero(gpGame->player[i].heroes[j]);
                     value[i] += thisHero->get_number_in_backpack(true)
                               + thisHero->get_equipped_artifacts(true);
                 }
                 break;
-            }
-            case TG_STAT_ARMY_STRENGTH: {
-                long strength = 0;
-                for (int h = 0; h < gpGame->player[i].numHeroes; h++) {
-                    strength += AI_approximate_strength(
-                        gpGame->GetHero(gpGame->player[i].heroes[h]));
+            case TG_STAT_ARMY_STRENGTH:
+                strength = 0;
+                for (k = 0; k < gpGame->player[i].numHeroes; k++) {
+                    thisHero = gpGame->GetHero(gpGame->player[i].heroes[k]);
+                    strength += AI_approximate_strength(thisHero);
                 }
-                for (int t = 0; t < gpGame->player[i].numTowns; t++) {
-                    town* thisTown = gpGame->GetTown(gpGame->player[i].towns[t]);
+                for (k = 0; k < gpGame->player[i].numTowns; k++) {
+                    thisTown = gpGame->GetTown(gpGame->player[i].towns[k]);
                     if (thisTown->HasGarrison())
                         strength += AI_approximate_strength(NULL, thisTown->get_army());
                 }
                 value[i] = strength;
                 break;
-            }
             case TG_STAT_INCOME:
                 value[i] = gpGame->ComputeDailyGold(i, true);
                 break;
