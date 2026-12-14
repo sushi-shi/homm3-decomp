@@ -1191,7 +1191,7 @@ void playerData::ClearNetInfo()
 VA(0x004ba1c0, 0x50)
 MAC_ADDRESS(0x0cc788, 0x78)
 OD_ADDRESS(0x53bd00, 0x5b)
-int __fastcall readHeroId(TAbstractFile* infile, int mapVersion)
+int readHeroId(TAbstractFile* infile, int mapVersion)
 {
     int heroId = readValue<unsigned char>(infile);
     if (heroId == g_savedHeroNone)
@@ -1208,7 +1208,7 @@ int __fastcall readHeroId(TAbstractFile* infile, int mapVersion)
 VA(0x004ba210, 0x50)
 MAC_ADDRESS(0x0cc800, 0x78)
 OD_ADDRESS(0x53bd80, 0x5b)
-int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion)
+int loadHeroId(TAbstractFile* infile, int saveVersion)
 {
     int heroId = readValue<unsigned char>(infile);
     if (heroId == g_savedHeroNone)
@@ -1226,7 +1226,7 @@ int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion)
 // SoD 0x53be00 has its own incremental-link jump. Complete expands it
 // into NewSMapHeader::loadLossCondition.
 MAC_ADDRESS(0x0cc878, 0x74)
-int __fastcall loadHeroIdShort(TAbstractFile* infile, int saveVersion)
+int loadHeroIdShort(TAbstractFile* infile, int saveVersion)
 {
     int heroId = readValue<short>(infile);
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
@@ -2336,7 +2336,7 @@ DC_ADDRESS(0x0a7414, 0xf8)
 MAC_ADDRESS(0x0cec38, 0x104)
 OD_ADDRESS(0x53e920, 0xc3)
 DC_LOC(2492, 36)
-int __fastcall game::loadString(TAbstractFile* infile, std::string& s)
+int game::loadString(TAbstractFile* infile, std::string& s)
 {
     int count;
     short size;
@@ -2365,7 +2365,7 @@ DC_ADDRESS(0x0a750c, 0xc2)
 MAC_ADDRESS(0x0ced3c, 0xf0)
 OD_ADDRESS(0x53ea20, 0xc5)
 DC_LOC(2531, 31)
-int __fastcall game::saveString(TAbstractFile* outfile, std::string& s)
+int game::saveString(TAbstractFile* outfile, std::string& s)
 {
     // DC game.cpp:2532 is unrecorded before the first write. Removing
     // this stream precondition expands saveString at the retained retail
@@ -6889,7 +6889,7 @@ DC_ADDRESS(0x0b1110, 0x11e)
 MAC_ADDRESS(0x0dc878, 0x114)
 OD_ADDRESS(0x54c120, 0xc5)
 DC_LOC(7232, 49)
-int __fastcall NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
+int NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
 {
     int count;
     int size;
@@ -10333,7 +10333,7 @@ VA(0x004cd710, 0x200)
 DC_ADDRESS(0x0baca4, 0x20c)
 MAC_ADDRESS(0x0e4d9c, 0x2a8)
 DC_LOC(11459, 38)
-void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
+void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
 {
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -10342,7 +10342,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
     int i;
 
     for (j = 0; j < NUM_RESOURCES; ++j) {
-        iResToShow = thisEvent->ResQty[j];
+        iResToShow = thisEvent.ResQty[j];
         if (-iResToShow
             > gpGame->player[giCurPlayer].resources[j]) {
             iResToShow =
@@ -10350,7 +10350,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         }
 
         gpGame->player[giCurPlayer].resources[j]
-            += thisEvent->ResQty[j];
+            += thisEvent.ResQty[j];
         if (gpGame->player[giCurPlayer].resources[j] < 0)
             gpGame->player[giCurPlayer].resources[j] = 0;
 
@@ -10365,7 +10365,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
 
     if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        extended_dialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
+        extended_dialog(thisEvent.Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {
             if (get_current_turn() == g_campaignPopulationEventDay
@@ -10394,7 +10394,7 @@ void game::GiveTownEventReward(const TTownEvent& thisEvent)
 {
     town* thisTown = GetTown(thisEvent.TownNum);
     if (giCurPlayer == thisTown->playerOwner) {
-        GiveTimeEventReward(&thisEvent);
+        GiveTimeEventReward(thisEvent);
         thisTown->give_event_reward(thisEvent);
     }
 }
@@ -10410,15 +10410,15 @@ void game::CheckForTimeEvent()
     int iDay = get_current_turn();
 
     for (i = 0; i < worldMap.TimedEventList.size(); ++i) {
-        TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
+        const TTimedEvent& thisEvent = worldMap.TimedEventList[i];
         if ((IsHuman(giCurPlayer)
-                 ? thisEvent->m_applyToHuman
-                 : thisEvent->ApplyToComputer)
-            && (thisEvent->PlayerFlags & giCurPlayerBit)) {
-            if (thisEvent->FirstTime == iDay) {
+                 ? thisEvent.m_applyToHuman
+                 : thisEvent.ApplyToComputer)
+            && (thisEvent.PlayerFlags & giCurPlayerBit)) {
+            if (thisEvent.FirstTime == iDay) {
                 GiveTimeEventReward(thisEvent);
-            } else if (thisEvent->Interval && iDay > thisEvent->FirstTime
-                       && (iDay - thisEvent->FirstTime) % thisEvent->Interval
+            } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
+                       && (iDay - thisEvent.FirstTime) % thisEvent.Interval
                            == 0) {
                 GiveTimeEventReward(thisEvent);
             }

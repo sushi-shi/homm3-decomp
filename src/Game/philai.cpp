@@ -4092,7 +4092,7 @@ VA(0x0052b9c0, 0x20c)
 DC_ADDRESS(0x1147ac, 0x2ae)
 MAC_ADDRESS(0x146b8c, 0x2f4)
 DC_LOC(4126, 45)
-void __cdecl AI_examine_map()
+void AI_examine_map()
 {
     int cost;
     type_point point;

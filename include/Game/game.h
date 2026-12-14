@@ -43,8 +43,8 @@ enum EDayOfWeek {
     DAY_OF_WEEK_SUNDAY = 7
 };
 
-int __fastcall readHeroId(TAbstractFile* infile, int mapVersion);
-int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion);
+int readHeroId(TAbstractFile* infile, int mapVersion);
+int loadHeroId(TAbstractFile* infile, int saveVersion);
 
 // The map record GetWorldMapData hands out. Its first 0xd0 bytes are the
 // scenario's object/event vectors (13 of them at VC6's 16-byte
@@ -155,7 +155,7 @@ struct HeroExtra {
     // Complete-only; the Dreamcast HeroExtra has neither.
     bool m_hasCustomBiography;  // +0x306
 #pragma pack(pop)
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_biography;
+    std::string m_biography;
     // +0x318 is the hero's SEX, not experience: hero::initialize_hero gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
     // Experience is the dword at +0x1c above.
@@ -426,7 +426,7 @@ public:
     // DC game.cpp:7232 and the class method record name this static
     // string-reference reader. Retail 0x4c6010 uses the same two-register
     // ABI as game's short-length reader, with a dword map length instead.
-    static int __fastcall readString(TAbstractFile* infile, std::string& s);
+    static int readString(TAbstractFile* infile, std::string& s);
     int readVictoryCondition(char type, TAbstractFile* infile);
     int readLossCondition(char type, TAbstractFile* infile);
     int saveVictoryCondition(char type, TAbstractFile* outfile);
@@ -497,7 +497,7 @@ struct TownExtra {
     char bCustomArmies;
     armyGroup townArmy;
     char bCustomName;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > cName;
+    std::string cName;
     // A char in the Dreamcast record, a DWORD here: readTownData assigns it
     // from CObjectType::extra and from setup.alignment[], both int.
     int townType;
@@ -662,9 +662,6 @@ struct CampaignScenarioPreview : public NewSMapHeader {
 
     SGameSetupOptions m_gameSetup;
     unsigned char m_available;
-    // Inferred helper; no native record. The briefing constructor's two
-    // availability tests read through it (retail's inline call set).
-    unsigned char isAvailable() const { return m_available; }
 };
 SIZE(CampaignScenarioPreview, 0x4d4);
 
@@ -732,7 +729,7 @@ SIZE(TBlackMarket, 0x1c);
 
 struct Sign {
     unsigned char hasText;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > signText;
+    std::string signText;
 
     DC_ADDRESS(0x0bce54, 0x28)
     DC_LOC(578, 1)
@@ -968,7 +965,7 @@ public:
     game();
     ~game();
     struct TRumour {
-        std::basic_string<char, std::char_traits<char>, std::allocator<char> > RumourText;
+        std::string RumourText;
         unsigned char Unavailable;
     };
     // Dreamcast game::newGameWin is heroWindow* at +0; spellAllocInfo
@@ -1250,12 +1247,12 @@ public:
     // i.e. an eight-entry hero-ID array of pre-chosen starting heroes that
     // overrides GetStartingHeroId for human players.
     void CreateTownHeroes(THeroID* startingHeroIds);
-    static int __fastcall saveString(TAbstractFile* outfile, std::string& s);
+    static int saveString(TAbstractFile* outfile, std::string& s);
     // DC game.cpp:2492/2531 and the class method records explicitly
     // declare static loadString/saveString with a string reference.
     // Retail passes stream in ECX and string address in EDX at
     // 0x4bb990/0x4bbb60. Static /Gr members have that same ABI.
-    static int __fastcall loadString(TAbstractFile* infile, std::string& s);
+    static int loadString(TAbstractFile* infile, std::string& s);
 
 private:
     int LoadRumours(TAbstractFile* infile);  // 0x4bbe40
@@ -1328,7 +1325,7 @@ public:
     void ShowHeroesLogo();
     void SetMapSize(int width, int height);  // 0x4ccef0
     void CheckForTimeEvent();  // 0x4cd910
-    void GiveTimeEventReward(const TTimedEvent* thisEvent);  // 0x4cd710
+    void GiveTimeEventReward(const TTimedEvent& thisEvent);  // 0x4cd710
     void CheckForTownEvent();  // 0x4cda10
     void GiveTownEventReward(const TTownEvent& thisEvent);
     bool IsHuman(int gamePos) const;  // 0x4ce940
@@ -1855,7 +1852,7 @@ extern int iSandAnim;
 extern unsigned char giCurPlayerBit;
 // E:\gamedcs\philai.cpp:4126; defined in philai.cpp, called by game::NewMap
 // and game::Load.
-void __cdecl AI_examine_map();
+void AI_examine_map();
 // hero.cpp owns the DATA claim on 0x698400 (name unattested,
 // address-ordinal placeholder) and game.obj is a second reader, so this
 // is an extern-only declaration - the MAP_WIDTH/gpCurrentPlayer pattern.
