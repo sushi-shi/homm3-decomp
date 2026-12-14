@@ -224,28 +224,32 @@ int TPuzzleWindow::WindowHandler(message& msg)
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
+    bool exitFlag = false;
 
     PollSound();
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
+            exitFlag = true;
             msg.codeY = ACCEPT_ID;
-            break;
-        default:
-            return MESSAGE_DISPATCH_CONSUME;
         }
-    } else if (msg.id != MESSAGE_WIDGET ||
-               msg.codeX != widget::WIDGET_DESELECT ||
-               msg.codeY != ACCEPT_ID) {
-        return MESSAGE_DISPATCH_CONSUME;
+    } else if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            if (msg.codeY == ACCEPT_ID)
+                exitFlag = true;
+        }
     }
 
-    msg.id = MESSAGE_WIDGET;
-    gpWindowManager->dialogReturn = msg.codeY;
-    msg.codeY = widget::WIDGET_END_DIALOG;
-    msg.codeX = widget::WIDGET_END_DIALOG;
-    return MESSAGE_DISPATCH_FORWARD;
+    if (exitFlag) {
+        msg.id = MESSAGE_WIDGET;
+        gpWindowManager->dialogReturn = msg.codeY;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+    return MESSAGE_DISPATCH_CONSUME;
 }
 
 VA(0x0052c6c0, 0xAD)
@@ -258,13 +262,14 @@ int TPuzzleWindow::UpdatePuzzle(int full)
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (full || !puzzlePiecesRemoved[i]) {
-            int piece = g_puzzlePieceOrder[puzWhich][i];
-            Bitmap816* bitmap = puzzlePieces[piece];
-            const short* xCoordinate = g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X];
-            const short* yCoordinate = g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y];
+            Bitmap816* bitmap = puzzlePieces[g_puzzlePieceOrder[puzWhich][i]];
             bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
                          gpWindowManager->screenBitmap,
-                         xCoordinate[piece], yCoordinate[piece], true);
+                         g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X]
+                                            [g_puzzlePieceOrder[puzWhich][i]],
+                         g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y]
+                                            [g_puzzlePieceOrder[puzWhich][i]],
+                         true);
             ++piecesNotFound;
         }
     }
@@ -424,7 +429,10 @@ MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
 static bool mark_AI_puzzle(long player, bool* visible)
 {
-    long puzzle = player >= 0 ? gpGame->sSetup.alignment[player] : -1;
+    long puzzle = gpGame->get_alignment(player);
+    int i;
+    long x;
+    long y;
     if (puzzle == -1)
         puzzle = 0;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
@@ -432,16 +440,15 @@ static bool mark_AI_puzzle(long player, bool* visible)
     if (!gpGame->SetupPuzzlePieces(player, 0))
         return false;
     memset(visible, 1, 17 * 19);
-    for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
-        if (puzzlePiecesRemoved[i])
-            continue;
-        int piece = g_puzzlePieceOrder[puzzle][i];
-        Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
-        const short* xCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X];
-        const short* yCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y];
-        bitmap->mark_puzzle(visible, xCoordinate[piece] - 8,
-                            yCoordinate[piece] - 8);
-        ResourceManager::Dispose(bitmap);
+    for (i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
+        if (!puzzlePiecesRemoved[i]) {
+            int piece = g_puzzlePieceOrder[puzzle][i];
+            Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
+            x = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X][piece] - 8;
+            y = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y][piece] - 8;
+            bitmap->mark_puzzle(visible, x, y);
+            ResourceManager::Dispose(bitmap);
+        }
     }
     return true;
 }
@@ -471,8 +478,6 @@ static void create_AI_puzzle_map(long player, bool* visible,
     }
 }
 
-// The result is constructed at this first-use boundary; DC 668/669 spans
-// put the point assignment before the scalar best update.
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
@@ -482,58 +487,50 @@ type_point AI_attempt_puzzle_guess(long player)
     // Dreamcast's local static: the uncovered fraction the AI needs before
     // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
     DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
+    bool visible[17 * 19];
     int found = gpGame->SetupPuzzlePieces(player, 1);
     double percentage_removed =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (minimum_percentage[gpGame->sSetup.difficulty] <= percentage_removed) {
-        bool visible[17 * 19];
-        if (mark_AI_puzzle(player, visible)) {
-            type_point origin = gpGame->get_puzzle_origin();
-            type_AI_puzzle_tile puzzle_map[19][17];
+    if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
+            || !mark_AI_puzzle(player, visible))
+        return type_point(-1, -1, -1);
 
-            create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
+    type_point origin = gpGame->get_puzzle_origin();
+    type_point guess;
+    type_AI_puzzle_tile puzzle_map[19][17];
 
-            type_point guess = match_puzzle(player, puzzle_map);
-            if (guess.x < 0)
-                return guess;
+    create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
 
-            type_point result(-1, -1, -1);
+    guess = match_puzzle(player, puzzle_map);
+    if (guess.x < 0)
+        return guess;
 
-            int best = 0x7fff;
-            type_point current;
-            current.z = guess.z;
-            for (current.x = guess.x - 2; current.x <= guess.x + 2;
-                 ++current.x) {
-                for (current.y = guess.y - 2; current.y <= guess.y + 2;
-                     ++current.y) {
-                    if (!current.is_valid())
-                        continue;
-                    if (!gpGame->get_cell(current)->is_diggable())
-                        continue;
-
-                    type_point index;
-                    index.x = current.x - guess.x + 9;
-                    index.y = current.y - guess.y + 8;
-
-                    if (puzzle_map[index.x][index.y].terrain >= 0) {
-                        if (puzzle_map[index.x][index.y].has_grail)
-                            return current;
-                    } else {
-                        int distance = abs(guess.y - current.y)
-                                       + abs(guess.x - current.x);
-                        if (result.x < 0 || distance < best) {
-                            result = current;
-                            best = distance;
-                        }
-                    }
+    type_point current;
+    int best = 0x7fff;
+    int distance;
+    type_point result(-1, -1, -1);
+    type_point index;
+    current.z = guess.z;
+    for (current.x = guess.x - 2; current.x <= guess.x + 2; ++current.x) {
+        for (current.y = guess.y - 2; current.y <= guess.y + 2; ++current.y) {
+            if (current.is_valid() && gpGame->get_cell(current)->is_diggable()) {
+                index.x = current.x - guess.x + 9;
+                index.y = current.y - guess.y + 8;
+                if (puzzle_map[index.x][index.y].terrain >= 0) {
+                    if (puzzle_map[index.x][index.y].has_grail)
+                        return current;
+                    continue;
+                }
+                distance = abs(guess.x - current.x) + abs(guess.y - current.y);
+                if (result.x < 0 || distance < best) {
+                    result = current;
+                    best = distance;
                 }
             }
-
-            return result;
         }
     }
 
-    return type_point(-1, -1, -1);
+    return result;
 }
 
 // Inlined into match_puzzle below - its
@@ -577,10 +574,11 @@ static long check_match(long player, long first_x, long first_y,
             cell = gpGame->get_cell(point);
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.
-            if (type_AI_puzzle_tile(cell, point) == puzzle_map[x][y])
+            if (type_AI_puzzle_tile(cell, point) == puzzle_map[x][y]) {
                 ++matches;
-            else
-                return 0;
+                continue;
+            }
+            return 0;
         }
     }
     return matches;
