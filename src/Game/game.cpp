@@ -120,8 +120,15 @@ const int g_saveVersionLossHeroCoordinates = 16;
 const int g_saveVersionCompleteHeroRoster = 25;
 const int g_saveVersionMaxHeroLevel = 27;
 const int g_saveVersionWideAlignments = 28;
+const int g_saveVersionDisabledSecondarySkills = 29;
 const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
+const int g_saveVersionAllMonolithPools = 32;
+const int g_saveVersionFullArtifactTables = 34;
+const int g_saveVersionOfferedCombinations = 37;
+const int g_saveVersionProductField = 40;
+const int g_saveVersionGrailFinder = 41;
+const int g_saveVersionCurrent = 42;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
@@ -1338,7 +1345,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     placement_help_enabled = uchar_buffer != 0;
 
-    if (saveVersion >= 37) {
+    if (saveVersion >= g_saveVersionOfferedCombinations) {
         m_offeredCombinations = readPackedBits<kNumCombinationArtifacts>(infile);
     }
     return 0;
@@ -2647,7 +2654,7 @@ SavedGameHeader::SavedGameHeader()
 {
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
-    version = 42;
+    version = g_saveVersionCurrent;
 }
 
 VA(0x004bc350, 0x271)
@@ -2662,7 +2669,7 @@ void SavedGameHeader::Reset()
     else
         strcpy(id, "H3SVG");
 
-    version = 42;
+    version = g_saveVersionCurrent;
     m_gameVersion = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
@@ -2762,10 +2769,10 @@ int SavedGameHeader::Load(TAbstractFile* infile)
         return -1;
 
     version = readValue<int>(infile);
-    if (version > 42)
+    if (version > g_saveVersionCurrent)
         return -1;
 
-    if (version >= 40) {
+    if (version >= g_saveVersionProductField) {
         m_gameVersion = readValue<int>(infile);
     } else {
         if (version < 25 && (version < 16 || version > 18))
@@ -2929,13 +2936,13 @@ int game::Load(TAbstractFile* infile)
     // plane.
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.getVersion() >= 41) {
+    if (saved.getVersion() >= g_saveVersionGrailFinder) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.getVersion() >= 34) {
+    if (saved.getVersion() >= g_saveVersionFullArtifactTables) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
     } else if (saved.getVersion() >= 25) {
@@ -2943,7 +2950,7 @@ int game::Load(TAbstractFile* infile)
         infile->read(artifactAllocInfo, 0x81);
     }
 
-    if (saved.getVersion() >= 29)
+    if (saved.getVersion() >= g_saveVersionDisabledSecondarySkills)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
@@ -2983,7 +2990,7 @@ int game::Load(TAbstractFile* infile)
     if (LoadHeroPool(infile, saved.getVersion()) < 0)
         return -1;
 
-    if (saved.getVersion() < 31) {
+    if (saved.getVersion() < g_saveVersionCustomHeroAvailability) {
         // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
         unsigned char legacyTavernHeroes[8];
         if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
@@ -2993,7 +3000,7 @@ int game::Load(TAbstractFile* infile)
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.getVersion() >= 25) {
+    if (saved.getVersion() >= g_saveVersionCompleteHeroRoster) {
         if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
             < sizeof(heroAllocInfo))
             return -1;
@@ -3007,7 +3014,7 @@ int game::Load(TAbstractFile* infile)
                   hero::HERO_AVAILABILITY_RESERVED);
     }
 
-    if (saved.getVersion() >= 31) {
+    if (saved.getVersion() >= g_saveVersionCustomHeroAvailability) {
         for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
@@ -3051,7 +3058,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.getVersion() < 40)
+    if (saved.getVersion() < g_saveVersionProductField)
         iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3107,7 +3114,7 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     int i;
-    int poolCount = saved.getVersion() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount = saved.getVersion() >= g_saveVersionAllMonolithPools ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
