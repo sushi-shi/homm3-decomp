@@ -3458,6 +3458,9 @@ int game::Save(TAbstractFile* outfile)
     return 0;
 }
 
+// The body is the /Od SoD 3.1 one (0x5427f0): the timer declared before
+// the path buffer, and the timer stopped, traced and success returned after
+// the try block.
 VA(0x004beea0, 0x2F6)
 DC_ADDRESS(0x0a99d0, 0x4b8)
 MAC_ADDRESS(0x0d44fc, 0x2e8)
@@ -3467,8 +3470,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 {
     char nameNoExtension[351] = {0};
     char saveName[351] = {0};
-    char fullPath[351];
     CTimer saveGameTimer(1);
+    char fullPath[351];
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
@@ -3520,13 +3523,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
         compression = DATA_COMPGEN(0x00677d78, gzStoreWriteMode, "wb0+");
 
     try {
-        {
-            TGzFile outfile(fullPath, compression);
-            Save(&outfile);
-        }
-        saveGameTimer.stop();
-        DEBUG_TRACE(("Saved Game Elapsed Time: %dms", saveGameTimer.elapsed()));
-        return true;
+        TGzFile outfile(fullPath, compression);
+        Save(&outfile);
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
@@ -3535,6 +3533,9 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
     }
+    saveGameTimer.stop();
+    DEBUG_TRACE(("Saved Game Elapsed Time: %dms", saveGameTimer.elapsed()));
+    return true;
 }
 
 // SoD 3.1 /Od 0x542d90 clears playerDead, playerHeroFaces, heroAllocInfo,
