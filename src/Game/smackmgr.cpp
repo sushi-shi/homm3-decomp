@@ -255,7 +255,10 @@ DATA(0x0069fe54) static int insideNextFrame = 0;  // DC insideNextFrame: reentry
 // DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
 DATA(0x0069fe58) static int bSmackSound = 0;
-DATA(0x0069fe5c) bool SmackManager::PlayingSmacker = false;   // SmackDoFrame is allowed
+// Dreamcast's PlayingSmacker is bool; the SoD 3.1 /Od playSmacker
+// (0x691740) copies the cleared paused word into it as a byte, without the
+// bool normalization, so the Windows flag is an unsigned char.
+DATA(0x0069fe5c) unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
 
 // Separate Smacker and Bink service tails, with canonical service_sounds
 // calls. The WinCE counterpart is a four-byte stub.
@@ -1000,7 +1003,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
             gpWindowManager->screenBitmap->GetPitch(),
             gpWindowManager->screenBitmap->GetHeight(),
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmackState.m_bufferFlags);
-    SmackManager::PlayingSmacker = true;
+    SmackManager::PlayingSmacker = 1;
 }
 
 // SmackManager is a namespace in DC's raw publics (YA functions, 3 globals).
@@ -1091,7 +1094,7 @@ void CloseSmacker()
     SmackManager::g_playingSmackState.m_smack
         = SmackManager::g_playingSmackState.m_smack2 = NULL;
     SmackManager::g_playingSmackState.m_paused = 0;
-    SmackManager::PlayingSmacker = false;
+    SmackManager::PlayingSmacker = 0;
     SmackManager::needsUpdate = false;
 }
 
@@ -1103,8 +1106,7 @@ int playSmacker(int id, int x, int y, int w, int h)
 {
     gpSoundManager->m_playSounds = 1;
     unsigned char result = playSmackerCore(id, x, y, w, h);
-    SmackManager::g_playingSmackState.m_paused = 0;
-    PlayingSmacker = false;
+    PlayingSmacker = SmackManager::g_playingSmackState.m_paused = 0;
     return result;
 }
 

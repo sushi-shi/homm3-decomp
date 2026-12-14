@@ -43,7 +43,7 @@ extern SmackManagerStruct g_playingSmackState;
 // DC namespace globals; Windows VA mappings are documented at definitions.
 extern bool updateScreen;
 extern bool needsUpdate;
-extern bool PlayingSmacker;
+extern unsigned char PlayingSmacker;
 void drawSmackerFrame();  // 0x598e80
 void NextSmackerFrame();  // 0x598eb0
 void restartSmacker();

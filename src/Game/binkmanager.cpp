@@ -52,8 +52,11 @@ bool BinkManager::needsUpdate;
 DATA(0x00694d58)
 static int bBinkSound = 0;
 
+// Dreamcast's PlayingBink is bool; the SoD 3.1 /Od PlayBink (0x48fd70)
+// copies the cleared paused word into it as a byte, without the bool
+// normalization, so the Windows flag is an unsigned char.
 DATA(0x00694d5c)
-bool BinkManager::PlayingBink = false;
+unsigned char BinkManager::PlayingBink = 0;
 
 // Dreamcast BinkManager::playingBINK, type BinkManagerStruct (48 bytes).
 DATA(0x00694cb0)
@@ -189,7 +192,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
         playingBINK.x, playingBINK.y);
     playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
     playingBINK.height = gpWindowManager->screenBitmap->GetHeight();
-    PlayingBink = true;
+    PlayingBink = 1;
 }
 
 // smackmgr.cpp's VideoDrawCurrentFrame uses this namespace-qualified call.
@@ -306,7 +309,7 @@ void BinkManager::CloseBink()
     }
     playingBINK.bink = playingBINK.bink2 = NULL;
     playingBINK.paused = 0;
-    PlayingBink = false;
+    PlayingBink = 0;
     needsUpdate = false;
 }
 
@@ -322,13 +325,13 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h);
 VA(0x0044DD20, 0x227)
 DC_ADDRESS(0x050a98, 0x4)
 MAC_ADDRESS(0x25dcbc, 0x50)  // dc-order-map + caller (smackmgr VideoPlay)
+OD_ADDRESS(0x48fd70, 0x5a)
 DC_LOC(376, 13)  // DC stub
 int BinkManager::PlayBink(int id, int x, int y, int w, int h)
 {
     gpSoundManager->m_playSounds = 1;
     unsigned char result = playBinkCore(id, x, y, w, h);
-    playingBINK.paused = 0;
-    PlayingBink = false;
+    PlayingBink = playingBINK.paused = 0;
     return result;
 }
 
