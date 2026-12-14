@@ -1180,19 +1180,22 @@ void combatManager::CheckNativeTerrain()
     }
 }
 
+// Evidence: SoD 3.1 /Od 0x4b4a50 declares the neighbour inside the
+// direction loop, picks the odd-row neighbours with if/else and refuses
+// an invalid or invisible-column neighbour in one test.
 VA(0x004640a0, 0x144)
 DC_ADDRESS(0x05e9ac, 0x192)
 MAC_ADDRESS(0x06f8d8, 0x1fc)
 DC_LOC(1532, 70)
 void combatManager::SetupAdjacencyArray()
 {
-    int adjacent;
     for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         int row = GridY(hex);
         int iCol = GridX(hex);
 
         for (int direction = 0; direction < COMBAT_DIRECTION_COUNT;
                 direction++) {
+            int adjacent;
             // DC cmbtmgr.cpp:1541 names InInvisibleColumn here.
             if (InInvisibleColumn(hex)) {
                 gAdjacentIndex[hex].adjacent[direction] = -1;
@@ -1206,35 +1209,41 @@ void combatManager::SetupAdjacencyArray()
 
             switch (direction) {
             case COMBAT_DIRECTION_NORTHEAST:
-                adjacent = RowIsOdd(row) ? hex - 17 : hex - 16;
+                if (RowIsOdd(row))
+                    adjacent = hex - 17;
+                else
+                    adjacent = hex - 16;
                 break;
             case COMBAT_DIRECTION_EAST:
                 adjacent = hex + 1;
                 break;
             case COMBAT_DIRECTION_SOUTHEAST:
-                adjacent = RowIsOdd(row) ? hex + 17 : hex + 18;
+                if (RowIsOdd(row))
+                    adjacent = hex + 17;
+                else
+                    adjacent = hex + 18;
                 break;
             case COMBAT_DIRECTION_SOUTHWEST:
-                adjacent = RowIsOdd(row) ? hex + 16 : hex + 17;
+                if (RowIsOdd(row))
+                    adjacent = hex + 16;
+                else
+                    adjacent = hex + 17;
                 break;
             case COMBAT_DIRECTION_WEST:
                 adjacent = hex - 1;
                 break;
             case COMBAT_DIRECTION_NORTHWEST:
-                adjacent = RowIsOdd(row) ? hex - 18 : hex - 17;
+                if (RowIsOdd(row))
+                    adjacent = hex - 18;
+                else
+                    adjacent = hex - 17;
                 break;
             }
 
-            if (ValidHex(adjacent)) {
-                int adjacentColumn = GridX(adjacent);
-                if (adjacentColumn != 0
-                        && adjacentColumn != COMBAT_GRID_LAST_COLUMN) {
-                    gAdjacentIndex[hex].adjacent[direction] =
-                        static_cast<short>(adjacent);
-                    continue;
-                }
-            }
-            gAdjacentIndex[hex].adjacent[direction] = -1;
+            if (!ValidHex(adjacent) || InInvisibleColumn(adjacent))
+                gAdjacentIndex[hex].adjacent[direction] = -1;
+            else
+                gAdjacentIndex[hex].adjacent[direction] = adjacent;
         }
     }
 }
