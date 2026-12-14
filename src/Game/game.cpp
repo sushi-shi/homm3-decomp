@@ -3650,6 +3650,11 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 
 // DC records town_army as armyGroup&. townPool is subscripted directly,
 // without GetTown's sentinel guard.
+// The body is the /Od SoD 3.1 one (0x5432f0), with Dreamcast's local types:
+// the week count reused for the roll limit, the level picked in a while
+// loop, one slot counter for both army scans, the weakest-slot scan
+// continuing past stronger stacks, the upgraded dwelling indexed in place
+// and an early return before the upgrade pass.
 VA(0x004bf570, 0x203)
 DC_ADDRESS(0x0aa3f0, 0x308)
 MAC_ADDRESS(0x0d4d2c, 0x2d4)
@@ -3657,40 +3662,42 @@ DC_LOC(3953, 74)
 void game::GiveTroopsToNeutralTown(int iTownId)
 {
     DATA(0x006779b0) static int level_weight[6] = { 2, 3, 4, 5, 4, 3 };
-    town* current_town = &townPool[iTownId];
-    long week_number = get_current_turn() / 7;
-    int maxRoll = min(week_number, 8) + 1;
-    int iRoll = Random(0, maxRoll) + Random(0, maxRoll)
-              + Random(0, maxRoll);
-
     long monster_level;
-    for (monster_level = 0;
-         monster_level < 6 && level_weight[monster_level] < iRoll;
-         ++monster_level) {
+    int iRoll;
+    long week_number = get_current_turn() / 7;
+    town* current_town = &townPool[iTownId];
+
+    week_number = min(week_number, 8) + 1;
+    iRoll = Random(0, week_number) + Random(0, week_number)
+          + Random(0, week_number);
+
+    monster_level = 0;
+    while (monster_level < 6 && level_weight[monster_level] < iRoll) {
         iRoll -= level_weight[monster_level];
+        ++monster_level;
     }
 
-    int town_type = current_town->townType;
+    TTownType town_type = TTownType(current_town->townType);
+    long slot;
+    long amount;
     armyGroup& town_army = current_town->get_army();
-    TCreatureType creature;
-    TCreatureType upgraded_creature;
-    TCreatureType upgradedValue = gDwellingType[town_type][monster_level + TOWN_DWELLING_COUNT];
-    creature = gDwellingType[town_type][monster_level];
-    upgraded_creature = upgradedValue;
+    TCreatureType creature = gDwellingType[town_type][monster_level];
+    TCreatureType upgraded_creature =
+        gDwellingType[town_type][monster_level + TOWN_DWELLING_COUNT];
     if (town_army.get_creature_total(upgraded_creature))
         creature = upgraded_creature;
 
-    long amount = akCreatureTypeTraits[creature].growthRate;
+    amount = akCreatureTypeTraits[creature].growthRate;
     if (!town_army.CanJoin(creature)) {
         long worst_army = -1;
-        long worst_value = akCreatureTypeTraits[creature].AI_value * amount;
-        for (long slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            long value = akCreatureTypeTraits[town_army.armies[slot]].AI_value
-                       * town_army.numTroops[slot];
-            if (value < worst_value) {
-                worst_army = slot;
-                worst_value = value;
-            }
+        long worst_value = amount * akCreatureTypeTraits[creature].AI_value;
+        for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+            long value = town_army.numTroops[slot]
+                       * akCreatureTypeTraits[town_army.armies[slot]].AI_value;
+            if (value >= worst_value)
+                continue;
+            worst_army = slot;
+            worst_value = value;
         }
         if (worst_army < 0)
             return;
@@ -3703,17 +3710,16 @@ void game::GiveTroopsToNeutralTown(int iTownId)
     else
         current_town->population[monster_level] -= amount;
 
-    int upgradedSlot = monster_level + TOWN_DWELLING_COUNT;
-    if (current_town->population[upgradedSlot] < amount)
-        current_town->population[upgradedSlot] = 0;
+    if (current_town->population[monster_level + TOWN_DWELLING_COUNT] < amount)
+        current_town->population[monster_level + TOWN_DWELLING_COUNT] = 0;
     else
-        current_town->population[upgradedSlot] -= amount;
+        current_town->population[monster_level + TOWN_DWELLING_COUNT] -= amount;
 
-    if (creature != upgraded_creature && Random(1, 100) <= 5) {
-        for (long slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            if (town_army.armies[slot] == creature)
-                town_army.armies[slot] = upgraded_creature;
-        }
+    if (creature == upgraded_creature || Random(1, 100) > 5)
+        return;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (town_army.armies[slot] == creature)
+            town_army.armies[slot] = upgraded_creature;
     }
 }
 
