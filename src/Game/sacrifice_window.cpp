@@ -779,7 +779,10 @@ type_sacrifice_window::~type_sacrifice_window()
 
 // Dreamcast emits convert_with_commas, update_artifact_widget and
 // sacrifice_value as S_LPROC32 file-static helpers of this compiland.
+VA(0x00562660, 0x1d5)
 DC_ADDRESS(0x1258ac, 0xec)
+MAC_ADDRESS(0x158ea4, 0xf4)
+OD_ADDRESS(0x64ed10, 0xfb)
 DC_LOC(760, 18)
 static std::string convert_with_commas(long value)
 {
@@ -817,12 +820,10 @@ void type_sacrifice_window::update_experience()
     sacrifice_button->enable(total_experience > 0);
 }
 
-VA(0x00562660, 0x1d5)
-MAC_ADDRESS(0x158ea4, 0xf4)
-OD_ADDRESS(0x64ed10, 0xfb)
-static std::string convert_with_commas(long value);
-
+VA(0x005639e0, 0x5b)
 DC_ADDRESS(0x125a4c, 0x5e)
+MAC_ADDRESS(0x1590b0, 0xa0)
+OD_ADDRESS(0x64f010, 0x62)
 DC_LOC(800, 13)
 static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifact)
 {
@@ -1211,11 +1212,6 @@ void type_sacrifice_window::backpack_click(
         }
     }
 }
-
-VA(0x005639e0, 0x5b)
-MAC_ADDRESS(0x1590b0, 0xa0)
-OD_ADDRESS(0x64f010, 0x62)
-static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifact);
 
 VA(0x00563a40, 0x31)
 DC_ADDRESS(0x1265b8, 0x88)
