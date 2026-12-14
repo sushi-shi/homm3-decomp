@@ -4119,7 +4119,8 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 // and game-version selector; the body constructs the zlib stream and hands
 // exactly those latter two values to the stream-based NewMap overload.
 // Keep path construction outside the try: only opening and using TGzFile
-// participates in the TOpenFailure catch and its VC6 EH state.
+// participates in the TOpenFailure catch and its VC6 EH state. SoD 3.1 /Od
+// 0x544c30 returns true after the try block, once the stream is destroyed.
 // The `const` of path and name is unproven. The /Od SoD 3.1 build carries
 // no names (the `PBD` in its config/od_baseline.tsv row is our own decorated
 // name, paired to 0x544c30), and neither /Od nor retail code shows const on
@@ -4140,10 +4141,10 @@ bool game::NewMap(const char* mapPath, const char* mapName,
         TGzFile mapFile(
             gText, DATA_COMPGEN(0x00677d6c, newMapGzReadMode, "rb"));
         NewMap(&mapFile, playerHeroFaces, NULL, gameVersion);
-        return true;
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
+    return true;
 }
 
 // Original: SetupFirstPlayer.
