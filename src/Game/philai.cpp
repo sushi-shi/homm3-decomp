@@ -1,4 +1,3 @@
-#include "prefs.h"
 #include "va.h"
 #include "includes.h"
 
@@ -24,6 +23,7 @@
 #include "hillfortwindow.h"
 #include "kbwin.h"
 #include "mousemgr.h"
+#include "prefs.h"
 #include "recruit.h"
 #include "soundmgr.h"
 #include "town.h"
