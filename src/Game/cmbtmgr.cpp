@@ -2055,26 +2055,11 @@ void combatManager::KeepAttack(int iTowerPos)
     skill = tower->sMonInfo.attackSkill;
     for (int shot = 0; shot < numArchers; shot++)
         damage += SRandom(2, 4);
-    // SoD 3.1 (replaced in Complete): every SoD build divides the summed
-    // damage by the target's reduction factor, so a shield or Stone raised
-    // the tower's damage:
-    //     damage = static_cast<int>(damage
-    //         / target->ComputeDefenderDamageReduction(true));
-    // Evidence: `fdivr` at Chinese SoD 0x4b767a and English SoD 3.0
-    // 0x465d63, 3.1 0x465b23 and 3.2 0x465943; Complete's 0x465d63 is
-    // `fmul`.
-    // Complete names the converted damage, so it is loaded ahead of the
-    // reduction call as SoD's left operand was; without the local VC6 calls
-    // first (98.28%). Platform difference in this caller:
-    // Mac 0x71c20 divides by that multiplier, Windows multiplies it.
-    double scaledDamage = damage;
-#ifdef HOMM3_TARGET_MAC
-    damage = static_cast<int>(
-        scaledDamage / target->ComputeDefenderDamageReduction(1));
-#else
-    damage = static_cast<int>(
-        scaledDamage * target->ComputeDefenderDamageReduction(true));
-#endif
+    // Every SoD build divides the summed damage by the target's reduction
+    // factor, so a shield or Stone raised the tower's damage; Complete
+    // multiplies (version notes, Arrow towers).
+    damage = static_cast<int>(damage
+        / target->ComputeDefenderDamageReduction(true));
     if (damage <= 0)
         damage = 1;
 
