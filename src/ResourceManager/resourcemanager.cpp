@@ -1657,14 +1657,7 @@ namespace ResourceManager {
 sample* loadSample(const char* name);
 }
 
-// loadSample's two reports go through the shared diagnostic. Do not paste
-// that helper's body back here or add an inline-depth control. The caller
-// names its context (SoD 3.1 /Od 0x643630 takes it as the first argument).
-void reportMissingSample(const char* context, const char* name)
-{
-    reportMissingResource(
-        context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
-}
+void reportMissingSample(const char* context, const char* name);
 
 VA(0x0055c3c0, 0x356)
 MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
@@ -1709,6 +1702,20 @@ sample* ResourceManager::loadSample(const char* name)
     }
 
     return new sample(name, data.get(), size, 0, 127, 1);
+}
+
+// loadSample's two reports go through the shared diagnostic. Do not paste
+// that helper's body back here or add an inline-depth control. The caller
+// names its context.
+//
+// Evidence: SoD 3.1 /Od emits this external helper at 0x643630, directly
+// after loadSample (0x643300), and takes the context first. Defined after
+// its caller, it also puts "GetSample" (0x683078) ahead of "sfx"
+// (0x683084) in Complete's data, as retail has them.
+void reportMissingSample(const char* context, const char* name)
+{
+    reportMissingResource(
+        context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
 }
 
 VA(0x0055c720, 0x8A)

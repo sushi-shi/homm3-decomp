@@ -3,7 +3,6 @@
 #include "va.h"
 #include "objnames.h"
 
-#include <stdexcept>
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -741,8 +740,11 @@ int NewfullMap::SaveSeerList(TAbstractFile* outfile)
 
 // DC TSeerHut::LoadSeerList (0x12d854, seerhut.cpp:503..522) owns the
 // count/read/resize/row-load operation. Complete moves the pool into this
-// map, makes row load void, and registers quests in m_mapObjectData; the
-// map-owned member is an inferred interface.
+// map, makes row load void, and registers quests in m_mapObjectData.
+//
+// Evidence: the SoD jump table places this body (0x5a3e30) and its save
+// twin (0x5a3d80) under Dreamcast's capitalized names as NewfullMap
+// members (buckets 2040 of 2037..2041 and 4705 of 4704..4707).
 MAC_ADDRESS(0x11f67c, 0x11c)
 int NewfullMap::LoadSeerList(TAbstractFile* infile, int saveVersion)
 {
@@ -903,7 +905,7 @@ DC_ADDRESS(0x0ecdf8, 0x19e)
 MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, type_quest_guard::save
 OD_ADDRESS(0x5a43e0, 0x132)
 DC_LOC(759, 46)
-int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char two_layers)
+int NewfullMap::Save(TAbstractFile* outfile, int size, bool two_layers)
 {
     int count;
     count = saveMapLayer(outfile, size, 0);
@@ -1510,7 +1512,7 @@ int NewfullMap::saveTreasureList(TAbstractFile* outfile)
     if (count < sizeof(listSize))
         return -1;
     for (i = 0; i < CustomTreasureList.size(); ++i) {
-        int result = saveTreasureData(outfile, &CustomTreasureList[i]);
+        int result = saveTreasureData(outfile, CustomTreasureList[i]);
         if (result < 0)
             return -1;
     }
@@ -1521,19 +1523,19 @@ VA(0x004fef10, 0x4D)
 DC_ADDRESS(0x0ee020, 0x70)
 MAC_ADDRESS(0x121158, 0x90)
 DC_LOC(1316, 19)
-int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreasure)
+int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData& thisTreasure)
 {
     int count;
     char char_buffer;
 
-    count = game::saveString(outfile, thisTreasure->Message);
+    count = game::saveString(outfile, thisTreasure.Message);
 
-    char_buffer = thisTreasure->HasCustomGuardians;
+    char_buffer = thisTreasure.HasCustomGuardians;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (thisTreasure->HasCustomGuardians)
-        thisTreasure->Guardians.save(outfile);
+    if (thisTreasure.HasCustomGuardians)
+        thisTreasure.Guardians.save(outfile);
     return 0;
 }
 
@@ -1959,7 +1961,7 @@ int NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < BlackBoxList.size(); x++) {
-        err = saveBlackBox(outfile, &BlackBoxList[x]);
+        err = saveBlackBox(outfile, BlackBoxList[x]);
         if (err < 0)
             return -1;
     }
@@ -1979,7 +1981,7 @@ VA(0x004ffea0, 0x35A)
 DC_ADDRESS(0x0eebdc, 0x4c2)
 MAC_ADDRESS(0x1221bc, 0x4b0)
 DC_LOC(1751, 137)
-int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
+int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData& thisBox)
 {
     int count;
     int int_buffer;
@@ -1988,92 +1990,92 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     int x;
     long number;
 
-    char_buffer = thisBox->HasCustomTreasure;
+    char_buffer = thisBox.HasCustomTreasure;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
 
-    if (thisBox->HasCustomTreasure) {
+    if (thisBox.HasCustomTreasure) {
         if (saveTreasureData(outfile, thisBox) != 0)
             return -1;
     }
 
-    int_buffer = thisBox->ExperienceBonus;
+    int_buffer = thisBox.ExperienceBonus;
     count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
-    int_buffer = thisBox->ManaBonus;
+    int_buffer = thisBox.ManaBonus;
     count = outfile->write(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
 
-    char_buffer = thisBox->MoraleBonus;
+    char_buffer = thisBox.MoraleBonus;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    char_buffer = thisBox->LuckBonus;
+    char_buffer = thisBox.LuckBonus;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
-        int_buffer = thisBox->ResQty[x];
+        int_buffer = thisBox.ResQty[x];
         count = outfile->write(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
     }
     for (x = 0; x < kNumPrimarySkills; ++x) {
-        char_buffer = thisBox->PrimarySkillBonus[x];
+        char_buffer = thisBox.PrimarySkillBonus[x];
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
     }
 
-    char_buffer = thisBox->SecondarySkills.size();
+    char_buffer = thisBox.SecondarySkills.size();
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    for (x = 0; x < thisBox->SecondarySkills.size(); ++x) {
-        char_buffer = thisBox->SecondarySkills[x].type;
+    for (x = 0; x < thisBox.SecondarySkills.size(); ++x) {
+        char_buffer = thisBox.SecondarySkills[x].type;
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
-        char_buffer = thisBox->SecondarySkills[x].level;
+        char_buffer = thisBox.SecondarySkills[x].level;
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
     }
 
-    char_buffer = thisBox->Artifacts.size();
+    char_buffer = thisBox.Artifacts.size();
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    for (x = 0; x < thisBox->Artifacts.size(); ++x) {
-        char_buffer = thisBox->Artifacts[x];
+    for (x = 0; x < thisBox.Artifacts.size(); ++x) {
+        char_buffer = thisBox.Artifacts[x];
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
     }
 
-    char_buffer = thisBox->Spells.size();
+    char_buffer = thisBox.Spells.size();
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    for (x = 0; x < thisBox->Spells.size(); ++x) {
-        char_buffer = thisBox->Spells[x];
+    for (x = 0; x < thisBox.Spells.size(); ++x) {
+        char_buffer = thisBox.Spells[x];
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
     }
 
-    number = thisBox->Creatures.GetNumArmies();
+    number = thisBox.Creatures.GetNumArmies();
     char_buffer = number;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
     for (x = 0; x < number; ++x) {
-        writeValue<short>(outfile, thisBox->Creatures.armies[x]);
-        short_buffer = thisBox->Creatures.numTroops[x];
+        writeValue<short>(outfile, thisBox.Creatures.armies[x]);
+        short_buffer = thisBox.Creatures.numTroops[x];
         count = outfile->write(&short_buffer, sizeof(short_buffer));
         if (count < sizeof(short_buffer))
             return -1;
@@ -2741,7 +2743,7 @@ int NewfullMap::saveMonsterList(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < CustomMonsterList.size(); x++) {
-        err = saveMonsterData(outfile, &CustomMonsterList[x]);
+        err = saveMonsterData(outfile, CustomMonsterList[x]);
         if (err < 0)
             return -1;
     }
@@ -2776,23 +2778,23 @@ VA(0x00501980, 0x6B)
 DC_ADDRESS(0x0f0824, 0x92)
 MAC_ADDRESS(0x1240cc, 0xd8)
 DC_LOC(2740, 26)
-int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster)
+int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster)
 {
     int count;
     int int_buffer;
     char char_buffer;
     int x;
 
-    game::saveString(outfile, thisMonster->Message);
+    game::saveString(outfile, thisMonster.Message);
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
-        int_buffer = thisMonster->ResQty[x];
+        int_buffer = thisMonster.ResQty[x];
         count = outfile->write(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
     }
 
-    char_buffer = thisMonster->Artifact;
+    char_buffer = thisMonster.Artifact;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -4435,14 +4437,18 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 // the object type (its discarded subscript call precedes each position)
 // and tests the masks one at a time: VC6 /Od materializes a logical operand
 // paired with a bitset reference temporary, which the SoD body never does.
+//
+// Evidence: Dreamcast's signature is (const CObject &obj, char (&map)[8][6])
+// and the SoD jump at 0x5ada80 fits only that decorated name (bucket 3662
+// of 3662..3662).
 VA(0x00505060, 0x1CD)
 DC_ADDRESS(0x0f33fc, 0x2b4)
 MAC_ADDRESS(0x127a98, 0x1a0)
 DC_LOC(4018, 32)
-void NewfullMap::GenerateHeightMap(const CObject* object,
-                                   signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
+void NewfullMap::GenerateHeightMap(const CObject& obj,
+                                   char (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
-    int type = object->TypeID;
+    int type = obj.TypeID;
 
     memset(heightMap, 0, OBJECT_MASK_CELLS);
 
@@ -4462,7 +4468,7 @@ void NewfullMap::GenerateHeightMap(const CObject* object,
                             height = heightMap[Horiz - 1][Vert];
                     }
                 }
-                heightMap[Horiz][Vert] = static_cast<signed char>(height);
+                heightMap[Horiz][Vert] = static_cast<char>(height);
                 ++height;
             }
         }
@@ -4480,10 +4486,10 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
     std::vector<NewmapCell::TObjectCell>& objectList = thisCell.ObjectCellList;
     std::vector<NewmapCell::TObjectCell>::iterator pos
         = objectList.end();
-    signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     CObject* Obj = &Objects[objectCell.ObjectIndex];
 
-    GenerateHeightMap(Obj, HeightMap);
+    GenerateHeightMap(*Obj, HeightMap);
 
     for (;;) {
         if (pos == objectList.begin())
@@ -4701,12 +4707,12 @@ MAC_ADDRESS(0x12850c, 0x1fc)
 DC_LOC(4346, 55)
 int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 {
-    signed char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     TAdventureObjectType objectClass;
     CObject* Obj = &Objects[ObjectIndex];
     const CObjectType& objectType = ObjectTypes[Obj->TypeID];
 
-    GenerateHeightMap(Obj, HeightMap);
+    GenerateHeightMap(*Obj, HeightMap);
 
     objectClass = Obj->get_type();
 
@@ -4760,22 +4766,27 @@ int NewfullMap::placeObjects()
     return 0;
 }
 
+// Evidence: the SoD jump table names the two broadcasts and the quest
+// virtuals they call hero_defeated(THeroID, int) and
+// monster_defeated(type_point, int): six jumps fit (0x5aed50, 0x5aedd0,
+// type_quest 0x65d190 and 0x65d1b0, type_defeat_hero_quest 0x65eb10,
+// type_monster_quest 0x65f290), none fits an int hero id.
 VA(0x00505d20, 0x3F)
 MAC_ADDRESS(0x128764, 0x70)
 OD_ADDRESS(0x5aed50, 0x66)
-void NewfullMap::notifyHeroDefeated(int heroId, int player)
+void NewfullMap::hero_defeated(THeroID heroId, int player)
 {
     for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
-        m_mapObjectData[i]->notifyHeroDefeated(heroId, player);
+        m_mapObjectData[i]->hero_defeated(heroId, player);
 }
 
 VA(0x00505d60, 0x3F)
 MAC_ADDRESS(0x1287d4, 0x88)
 OD_ADDRESS(0x5aedd0, 0x66)
-void NewfullMap::notifyMonsterDefeated(type_point point, int player)
+void NewfullMap::monster_defeated(type_point point, int player)
 {
     for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
-        m_mapObjectData[i]->notifyMonsterDefeated(point, player);
+        m_mapObjectData[i]->monster_defeated(point, player);
 }
 
 VA(0x00505da0, 0xF8)

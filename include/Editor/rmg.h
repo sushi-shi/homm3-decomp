@@ -781,6 +781,8 @@ struct TRmgMapItem {
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use.
     // Evidence: the /Od body (0x613370) converts with an explicit compare.
+    // Probe (PR #285, 2026-12-14): static_cast<bool> of the bit gives SoD
+    // 91.89 (no compare).
     bool isConnectionVisited() const
     {
         return m_tileData.m_connectionVisited != 0;
@@ -968,6 +970,11 @@ public:
     // overload's shape. Mac also scales the column and the row index
     // separately and adds the base last (addObject 0x242708..0x24271c:
     // mulli x,44; mulli rows,44; add; add).
+    // Probe (PR #285, 2026-12-14): `m_mapItems + (x + rows * width)` is exact
+    // at /Od as well and gives the game's scoreObjectPlacement,
+    // floodWaterZoneDistances and createRiverToJoin back their 100, but
+    // drops placeSeerHutForArtifact to 94.78; Mac emits the separate
+    // scaling only for the spelling below.
     VA(0x005378E0, 0x27)
     VA_AT(h3maped, 0x0049eb6d, 0x20)
     TRmgMapItem* getMapItem(TRmgMapPosition point)

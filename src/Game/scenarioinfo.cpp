@@ -603,7 +603,9 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     case SCENARIO_INFO_TOWN_FIRST_ID + 7: {
         int playerPosition = id - SCENARIO_INFO_TOWN_FIRST_ID;
         int townType = gpGame->sSetup.alignment[playerPosition];
-        if (townType != -1) {
+        if (townType == -1) {
+            // A random town has nothing to show.
+        } else {
             CTownDlg dlg(false);
             dlg.CreateWin(
                 TownPix, townType * 2 + 2,

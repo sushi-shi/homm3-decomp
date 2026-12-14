@@ -547,26 +547,21 @@ public:
                                    bool apply_special_effect);
     void CalcNumLevelArchers(int* numArchers, int* archerLevel);
 
-    // Town.h:325-327 records the active-mask guard then the built-mask
-    // return. DC HasBuilding (Town.h:324-328) reads the active mask itself,
-    // with no GetBuildingMask call. Its scope depths (1 at the if, 2 at
-    // line 326) are those of an unbraced arm, but Complete needs this body
-    // at inline cost 62 or more: unbraced (60) turns hero::GetLuck's retained
-    // call into an expansion (100 -> 94.23) and moves nothing else in the
-    // 21 units that use it. One conditional return (54) lowers five exact
-    // callers there. In the seven units built for the rest (townmgr, castle,
-    // bottomviewsubwindow, ai_player, hero, town, philai): an if/else pair
-    // (64) and the AND operands swapped in either or both arms move nothing;
-    // a local for the bit or for the mask and `0 != (...)` lower between
-    // nine and sixty exact callers.
+    // Evidence: Dreamcast Town.h:324-328 gives the entry, the check_included
+    // test, both returns and the exit on five consecutive lines, so the
+    // first arm has no braces; it reads the masks itself, with no
+    // GetBuildingMask call. SoD 3.1 /Od 0x43c090 is byte-identical to this
+    // body (test, early return, fall-through return; no else, no conditional
+    // expression). In Complete this form lowers two callers' inline
+    // decisions (type_AI_player::end_turn 77.00%, town::BuildBuilding
+    // 97.55%), recorded in od-structure.md as state dips.
     VA(0x004305a0, 0x66)  // hd-crossbuild + exact body/callers x18
     DC_ADDRESS(0x01fe14, 0x98)
     DC_LOC(324, 5)
     bool HasBuilding(int buildingId, bool check_included) const
     {
-        if (check_included) {
+        if (check_included)
             return (full_building_mask & bitNumber[buildingId]) != 0;
-        }
         return (populationMask & bitNumber[buildingId]) != 0;
     }
 
