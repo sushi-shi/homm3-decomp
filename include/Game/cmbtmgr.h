@@ -273,24 +273,10 @@ public:
     static const float CombatSpeedMod[3];
     static const SLimitData s_visibleCombatAreaLimits;
 
-    // Dreamcast drawing.cpp:666. range_attack uses this
-    // five-argument overload to center the Magog effect before animating it.
-    // Complete inlines the fixed-viewport facade in army.cpp, so the
-    // delegation is header-visible. Older DC owns the scrolling facade in
-    // drawing.cpp.
-    DC_ADDRESS(0x0841d4, 0x52)
-    DC_LOC(666, 2)  // drawing.cpp
-    bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y)
-    {
-        return ScrollTo(SLimitData(x, y, x + 1, y + 1), draw,
-                        doscroll_x, doscroll_y);
-    }
-
-    // DC drawing.cpp:679/680 constructs the extent and delegates. The
-    // Complete combat missile callers keep the call (DC 3717/3865/4016) and
-    // expand this across translation units; Mac's contiguous drawing bodies
-    // leave no retained coordinate facade. The Windows body is with the
-    // other fixed-viewport definitions at the end of this header.
+    // The console's combat view scrolls (Dreamcast drawing.cpp:598, 666 and
+    // 679); the Windows view is fixed and no Windows image has a body for
+    // these. The callers present their areas through the window manager.
+    bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
     bool ScrollTo(int x, int y, int width, int height, bool draw,
                   bool doscrollX, bool doscrollY);
     static const SLimitData GridAreaLimits;
@@ -1162,10 +1148,10 @@ public:
     void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
                          bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
-    // Preserve DC UpdateCombatArea's extent and coordinate facade. The
-    // Windows fixed-viewport definitions, the extent's const-reference
-    // parameter and their platform evidence are below. The coordinate
-    // ScrollTo facades are visible above.
+    // The console's area presenters and scroller (Dreamcast drawing.cpp:513,
+    // 520 and 598). No Windows image has a body for these: the SoD 3.1
+    // debug build's missile animators, army::Fly and the creature window
+    // call heroWindowManager::UpdateScreen themselves.
     void UpdateCombatArea(const SLimitData& area);
     void UpdateCombatArea(int x, int y, int width, int height);
     bool ScrollTo(SLimitData extent, bool draw,
@@ -1649,7 +1635,7 @@ public:
                           army* targetArmy);  // 0x5a8950
 
     army* find_resurrection_target(SpellID spell, long group, long hex,
-                                   bool creature_spell);
+                                   long creature_spell);
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
     // Dreamcast spells.cpp:5041 emits this inline helper separately;
@@ -1762,11 +1748,13 @@ inline bool combatManager::ValidHex(int iHex)
 }
 
 // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-// Complete's three-argument leaf retains its wider creature-spell domain.
+// Complete's three-argument leaf retains its wider creature-spell domain,
+// and so does this forwarder: the SoD 3.1 /Od body (0x475200) passes its
+// creature-spell argument on unconverted, where Dreamcast's took a byte.
 DC_ADDRESS(0x042a3c, 0x38)
 DC_LOC(1466, 3)
 inline army* combatManager::find_resurrection_target(SpellID spell, long group, long hex,
-                               bool creature_spell)
+                               long creature_spell)
 {
     if (spell == eSpellAnimateDead)
         return find_animate_dead_target(group, hex);
@@ -1949,52 +1937,5 @@ enum TSpellEffectPlacement {
 extern const int g_moatDamage[];
 
 extern const char* g_moatAttackMessages[kNumTownTypes];
-
-// Windows fixed-viewport implementations. CE drawing.cpp:513/514 forwards
-// a by-value extent to the four-int UpdateCombatArea (dc 0x83ec0/0x83ee8).
-// Preserve the inclusive dimensions. The CE leaf clips/translates
-// viewport offsets, calls six-int Window::UpdateScreen and redraws a combat
-// window; retail Fly instead calls four-int updateScreen at 0x4b4df3.
-// Likewise CE ScrollTo (drawing.cpp:598, dc 0x8405c) moves/redraws a viewport;
-// retail Fly has neither its scrolling work nor a scrolled-result branch.
-// One shared Windows definition accounts for those cross-TU expansions.
-// Header placement is a platform visibility inference, not recovered lexical
-// source. dc_only.tsv retains the CE origins separately.
-//
-// Retail fixes three Windows departures from the CE chain. The extent
-// overload takes the rectangle by const reference: VC6 gives an expanded
-// by-value SLimitData parameter its own sixteen-byte copy, which retail's
-// frames lack. It presents the rectangle with one updateScreen call rather
-// than through the four-int overload, and the coordinate ScrollTo facade
-// is a fixed-viewport stub like the extent one instead of building and
-// forwarding a rectangle. Each extra expansion level costs the missile
-// animators (ShootBallisticMissile, ShootAnimatedMissile, ShootMissile,
-// army::animate_missile and attack_wall, PowEffect, DrawFrame,
-// UpdateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
-// the stub in the class body instead perturbs events.cpp's DoCombat.
-inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)
-{
-    gpWindowManager->UpdateScreen(x, y, width, height);
-}
-
-inline void combatManager::UpdateCombatArea(const SLimitData& area)
-{
-    gpWindowManager->UpdateScreen(area);
-}
-
-inline bool combatManager::ScrollTo(SLimitData, bool, bool, bool)
-{
-    return false;
-}
-
-// The seven-coordinate facade of DC drawing.cpp:679/680; its Windows body is
-// the same fixed-viewport stub.
-DC_ADDRESS(0x084248, 0x60)
-DC_LOC(679, 2)  // drawing.cpp
-inline bool combatManager::ScrollTo(int x, int y, int width, int height, bool draw,
-                                    bool doscroll_x, bool doscroll_y)
-{
-    return false;
-}
 
 #endif  /* HOMM3_CMBTMGR_H */

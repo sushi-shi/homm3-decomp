@@ -2520,14 +2520,15 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
 // TAbstractFile.
 // Retail Load's gate-pair arm zeroes its fill before resize:
 // that is the native long default, not the old point-vector pointer union.
-// Complete's native count reader preserves the short output and byte count.
-// The point and long calls expand in game::Load. Direct payload-result
-// returns change the retained creature-bank reader, so keep the two DC guards.
-// The generic university fill stays an aggregate; its elemental-school
-// initializer belongs only to the Conflux consumers (see type_university).
-// FLAGGED FOR CLEANUP (accepted for 100%): the /Od SoD 3.1 body (0x562230)
-// reads both straight through infile->read; that plain form inlines the
-// university reader into game::Load, measured 97.92%.
+// Both reads go straight through the stream, each tested against its byte
+// count. The point and long calls expand in game::Load. Direct
+// payload-result returns change the retained creature-bank reader, so keep
+// the two DC guards. The generic university fill stays an aggregate; its
+// elemental-school initializer belongs only to the Conflux consumers (see
+// type_university).
+//
+// Evidence: the SoD 3.1 /Od bodies (0x562230, 0x5624f0, 0x562580,
+// 0x562610) make both virtual read calls themselves.
 template <class T>
 DC_ADDRESS(0x0c184c, 0x80)
 DC_ADDRESS(0x0c19e8, 0x80)
@@ -2537,10 +2538,10 @@ DC_LOC(2698, 12)
 bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
 {
     short count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     destVector.resize(count);
-    if (readValues(infile, &destVector[0], count) < count * sizeof(T))
+    if (infile->read(&destVector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -5490,7 +5491,7 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // cost is 1446..1458 at 98.58, below the 99.99 of the body kept here. Its
 // two-edit fits remove an operator[] site, which the /Od body does not
 // support. Still /Od-only and untried in that state: the stream read as a
-// virtual call into a local where this body calls readLittleEndianValue.
+// virtual call into a local where this body calls readValue.
 // 2026-12-11 (lane OL), closed: the [eax + esi] order is the 6n rank sort
 // after strength reduction (HOMM3_VC6_RANK_TRACE): the combo loop's offset
 // temporary (category 3, hash (key << 6) & 0xffff) outranks the traits
@@ -5661,10 +5662,8 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // presence test, one index for both artifact loops, the artifacts assigned
 // from the TArtifact (an implicit conversion, so the temporary itself is
 // copied), char reads of the sex and unsigned ones of the primary skills,
-// and readValue (not readLittleEndianValue) for the experience and the
-// artifact shorts: the /Od body calls separate reader bodies there
-// (od 0x4ede20, 0x4ec780) and readLittleEndianValue<int>
-// (0x4ef830) only for the skill count.
+// and readValue for the experience, the skill count and the artifact shorts
+// (od 0x4ede20, 0x4ef830, 0x4ec780).
 // With readLengthPrefixedString charged at the biography (map_io.h) the
 // biography temporary's _Tidy expands only from root cost 621 (or with a
 // reader cost of 172 or less); the SoD statements give 615 with the shared
@@ -5692,7 +5691,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 
         if (readValue<char>(mapFile) != 0) {
             heroRecord->bCustomSecondarySkills = true;
-            heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
+            heroRecord->NumSecondarySkills = readValue<int>(mapFile);
             for (int skill = 0;
                  skill < heroRecord->NumSecondarySkills; ++skill) {
                 heroRecord->secondarySkill[skill] = readValue<char>(mapFile);
@@ -5764,7 +5763,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
                 static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         } else {
             m_victoryCondition.ArtifactNum =
-                static_cast<TArtifact>(readLittleEndianValue<short>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(readValue<short>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         }
         break;
     }
@@ -5773,15 +5772,15 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_victoryCondition.CreatureType = TCreatureType(readValue<unsigned char>(infile));
         } else {
-            m_victoryCondition.CreatureType = TCreatureType(readLittleEndianValue<short>(infile));
+            m_victoryCondition.CreatureType = TCreatureType(readValue<short>(infile));
         }
-        m_victoryCondition.NumCreatures = readLittleEndianValue<int>(infile);
+        m_victoryCondition.NumCreatures = readValue<int>(infile);
         break;
     }
 
     case eVCAccumulateResource: {
         m_victoryCondition.ResourceType = readValue<char>(infile);
-        m_victoryCondition.NumResources = readLittleEndianValue<int>(infile);
+        m_victoryCondition.NumResources = readValue<int>(infile);
         break;
     }
 
@@ -5834,7 +5833,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
 
     case eVCSurviveTime: {
-        m_victoryCondition.m_numDays = readLittleEndianValue<int>(infile);
+        m_victoryCondition.m_numDays = readValue<int>(infile);
         break;
     }
 
@@ -6056,7 +6055,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
     }
 
     case eVCSurviveTime: {
-        m_victoryCondition.m_numDays = readLittleEndianValue<int>(infile);
+        m_victoryCondition.m_numDays = readValue<int>(infile);
         return 0;
     }
 
@@ -6220,7 +6219,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     } else {
         if (mapVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
             readValue<char>(infile);
-        legal_alignments = readLittleEndianValue<unsigned short>(infile);
+        legal_alignments = readValue<unsigned short>(infile);
     }
 
     HasRandomAlignment = readValue<unsigned char>(infile) != 0;
@@ -6263,7 +6262,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     m_heroes.clear();
     if (mapVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_numPlaceholders = readValue<unsigned char>(infile);
-        count = readLittleEndianValue<int>(infile);
+        count = readValue<int>(infile);
         int heroIndex;
         type_map_hero_identity identity;
         m_heroes.resize(count);
@@ -6442,7 +6441,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 
     m_placeholders.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        count = readLittleEndianValue<int>(infile);
+        count = readValue<int>(infile);
         while (count--)
             m_placeholders.push_back(
                 H3_ENUM_DECODE(THeroID, readValue<unsigned char>(infile)));
@@ -6784,7 +6783,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
                 readValue<unsigned char>(infile);
         } else {
             PlayerSlotAttributes[i].legal_alignments =
-                readLittleEndianValue<unsigned short>(infile);
+                readValue<unsigned short>(infile);
         }
 
         if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
@@ -7641,7 +7640,7 @@ void game::PerDay()
         currHero.disguiseLevel = eMasteryInvalid;
         currHero.flightLevel = eMasteryInvalid;
         currHero.waterWalkLevel = eMasteryInvalid;
-        currHero.identifyLevel = eMasteryInvalid;
+        currHero.set_identify_level(eMasteryInvalid);
         currHero.dWalkSpellsCast = 0;
     }
 

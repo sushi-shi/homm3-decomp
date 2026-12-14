@@ -538,12 +538,8 @@ void TViewArmyWindow::DoModal()
 // ahead of the exit flag, basic_string::operator=, a switch on the widget
 // command with the accept case first, the upgrade type passed straight from
 // the member, an index local for the hovered spell slot and the rollover's
-// own offset added before the window's.
-// SoD also calls TTextResource::operator[] at all nine lookups. With those
-// Complete commutes the tail's `add eax, esi` in NextFrameTime (99.97%)
-// unless GameTime::NextFrameTime takes its two-slot SoD form (0x485290),
-// which is held back for TCampaignBrief's constructor; the direct GetText
-// calls stay until then.
+// own offset added before the window's, and TTextResource::operator[] at
+// all nine text lookups.
 VA(0x005f4850, 0x7D7)
 DC_ADDRESS(0x191804, 0x604)
 MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
@@ -626,7 +622,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 }
                 if (resource >= 0)
                     amount = upgrade_cost[resource];
-                NormalDialog(GameText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
+                NormalDialog((*GameText)[GENERAL_TEXT_UPGRADE_ARMY_PROMPT],
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, upgrade_cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -634,7 +630,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 break;
             }
             case DISMISS_ID:
-                NormalDialog(GameText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
+                NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_ARMY_PROMPT],
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     bExitFlag = true;
@@ -657,22 +653,22 @@ int TViewArmyWindow::WindowHandler(message& msg)
                         int slot = hoverID - AFFECTING_SPELLS_0_ID;
                         if (Influence[slot] == eSpellBind)
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_BIND]);
                         else if (Influence[slot] == eSpellBerserk)
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_BERSERK]);
                         else if (Influence[slot] == eSpellDisruptingRay)
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY));
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY]);
                         else
                             sprintf(gText,
-                                    GameText->GetText(GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT),
+                                    (*GameText)[GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
                                     Duration[slot]);
                         rollover = gText;
