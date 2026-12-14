@@ -1088,3 +1088,26 @@ is gone as well.
   known ([header boundaries](../reference/header-boundaries.md), "The
   forced-header stand-in"). Remove with the stand-in once the real header
   is found.
+
+## Gate hygiene, lane P13 (2026-12-14)
+
+- **`town::initialize_spells` (town.cpp)**: loop-scoped `level` and `slot`
+  where SoD 3.1 /Od (0x6d0440) declares level, slot, totalWeight and spell
+  at the top. Complete expands `bitset::_Tidy` only with the loop-scoped
+  declarations' root inline cost (cb 576 against 570). It was filed as a
+  Chinese version difference (od_exceptions.tsv, version notes); nothing
+  shows the Chinese source differed, so it is a state lever, now flagged.
+- **`advManager::CombatMonsterEvent` (events.cpp)**: the checked dividend
+  described above now carries its `FLAGGED FOR CLEANUP` note.
+- **townmgr.cpp's .bss names**: eighteen data names (seven unreferenced
+  cells, the tavern, guild and outline state) exist only because they put
+  retail's .bss walk in order; no native spelling survives. Flagged, with a
+  Dead in retail heading on the unreferenced block. They serve the linked
+  image's data layout, not a function's bytes.
+- **cspriteframe.h's Draw facades in class** (c9883d58c, two
+  order_placements rows): kept in class against Dreamcast's out-of-class
+  lines 147..200 because behind the class h3ccmped's
+  `TCampaign::_TImpl::importText` swapped two loads. Later header edits
+  moved importText to 99.99% either way (era review R3), so the in-class
+  placement protected nothing: the facades are back behind the class with
+  Loki's default arguments, and the rows are gone.

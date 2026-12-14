@@ -757,12 +757,14 @@ DATA(0x006aa9d8) int castleOpen;
 // (docs/vc6/data-layout.md); Dreamcast's townmgr.cpp keeps it in .data.
 DATA(0x006aaa5c) bool townCheat = false;
 
-// Seven unreferenced cells of townmgr's .bss. Two pairs walk: one between
-// the Swamp mask and g_outlinedTownObjectId, one between
-// blacksmithArtifactType and g_tavernOnMap. Three dwords follow townCheat,
-// defined with zeros (tradpost's .bss begins at its Lava mask, 0x6aaa6c, as
-// Dreamcast's 0x7c-byte one does). Names chosen for their .bss buckets; no
-// native spelling.
+// Dead in retail (never used; confirmed in Complete): seven unreferenced
+// cells of townmgr's .bss. Two pairs walk: one between the Swamp mask and
+// g_outlinedTownObjectId, one between blacksmithArtifactType and
+// g_tavernOnMap. Three dwords follow townCheat, defined with zeros
+// (tradpost's .bss begins at its Lava mask, 0x6aaa6c, as Dreamcast's
+// 0x7c-byte one does).
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14): no
+// native spelling survives; the names are chosen for their .bss buckets.
 DATA(0x006aa9e4) static int g_townUnreadX;
 DATA(0x006aa9e0) static int g_townUnreadY;
 DATA(0x006aaa44) static int g_townUnreadStart;
@@ -787,22 +789,26 @@ void SortStats(long* value, signed char* index);
 // Shared state of the tavern chooser. DoTavern selects a recruit into the
 // hero pointer; the flag distinguishes map-object hiring from town hiring.
 // Roles and storage are retail-byte-proven; names are provisional.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa628) hero* g_tavernRecruit;
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aaa48) int g_tavernOnMap;
 
 // Descriptive names: CycleOutline and SetCommandAndText publish the object
 // whose outline townObject::Draw renders; DoTavern owns the modal window.
 // Both cells are private to townmgr. Their original names are not recovered.
 DATA(0x006aa9e8) static int g_outlinedTownObjectId;
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa9ec) static heroWindow* g_tavernDialog;
 
 // Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
 // runs directly before blacksmithArtifactType' (0x5c2e20): VC6 emits a unit's
 // dynamic initializers in definition order, so this definition precedes it.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa660) armyGroup g_guildBestCreatureStacks[8];
 // The artifact each blacksmith's war machine occupies once bought. advmgr's
 // town-event path (0x525903) reads it too, so it is a definition rather
@@ -828,25 +834,29 @@ static bool DoTavern();
 // every one inside townmgr's bracket, so this compiland owns it; only
 // the read in UpdateTownLocator is reconstructed, so the name stays
 // neutral.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aaa50) static int g_activeTownSlot;
 
 // The recruit dialog the fort page runs modally. All sixteen image-wide
 // references sit inside townmgr's bracket, so this compiland owns it;
 // the name follows recruit.h's own gp<Type> convention.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aaa54) static recruitUnit* g_buyCreatureWindow;
 
 // The shipyard dialog. Six image-wide references, three in DoShipyard
 // 0x5d2720 and three in townManager::Main, so this compiland owns it
 // too; same naming convention.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
 
 // The blacksmith's, on the same evidence: all three image-wide
 // references to 0x6aa620 are DoBlacksmith's own new/DoModal/delete
 // trio, so this compiland owns the cell.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
 
 // The thieves' guild page the tavern puts up, on the same evidence
@@ -854,7 +864,8 @@ DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
 // compiland's tavern handler makes (new / MemError / DoModal / delete),
 // so the cell is this compiland's file-static and the name follows the
 // same gp<Type> convention.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa62c) static TThievesGuildWindow* g_guildDialog;
 
 // Dead in retail (never used; confirmed in Complete): retail keeps the cell,
@@ -891,7 +902,26 @@ public:
     }
 
 protected:
-    virtual void HandleGiftMsg(CNetMsg* pNetMsg) OVERRIDE;
+    // The town page's one network hook: a gift arriving while the player is
+    // inside a town is handled exactly as the adventure map handles it, and
+    // then the town's own resource bar is redrawn so the new stock shows.
+    // The forward is the base gift handler, called directly on this same
+    // object.
+    //
+    // Evidence: Dreamcast's lines 1844..1849 lie inside the class, after the
+    // constructor (1830) and SetResourceDisplay (1836); SoD 3.1 /Od emits
+    // the constructor, SetResourceDisplay, this body, the deleting and the
+    // implicit destructor in that order.
+    VA(0x005c66b0, 0x20)
+    DC_ADDRESS(0x18146c, 0x2c)
+    MAC_ADDRESS(0x1e3208, 0x3c)
+    OD_ADDRESS(0x6db460, 0x30)
+    DC_LOC(1844, 6)
+    virtual void HandleGiftMsg(CNetMsg* pNetMsg) OVERRIDE
+    {
+        CAdvMgrNetMsgHandler::HandleGiftMsg(pNetMsg);
+        m_resourceDisplay->Update(true, true);
+    }
 };
 SIZE(CTownNetMsgHandler, 0x10);
 
@@ -1756,22 +1786,6 @@ int townManager::Open(int newPriority)
     }
 
     return 0;
-}
-
-// The town page's one network hook: a gift arriving while the player is
-// inside a town is handled exactly as the adventure map handles it, and
-// then the town's own resource bar is redrawn so the new stock shows.
-// The forward is the base gift handler, called directly on
-// this same object.
-VA(0x005c66b0, 0x20)
-DC_ADDRESS(0x18146c, 0x2c)
-MAC_ADDRESS(0x1e3208, 0x3c)
-OD_ADDRESS(0x6db460, 0x30)
-DC_LOC(1844, 6)
-void CTownNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
-{
-    CAdvMgrNetMsgHandler::HandleGiftMsg(pNetMsg);
-    m_resourceDisplay->Update(true, true);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2773,9 +2787,11 @@ TThievesGuildWindow::~TThievesGuildWindow()
 // Eight player columns shared by the guild builder, rollover and click handler.
 // Retail folds HERO_P0/CREATURE_P0 into biased bases 0x6a9e00/0x6a98ec;
 // rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa9b8) int g_guildBestHeroIndex[8];
-// Name fits retail's .bss order; no native spelling.
+// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
+// no native spelling; the name is chosen for its .bss bucket.
 DATA(0x006aa634) int g_guildBestStackIndices[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
 DATA(0x006aa820) char g_buildingInfoText[400];

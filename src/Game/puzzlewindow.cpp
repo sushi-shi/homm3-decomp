@@ -486,61 +486,6 @@ static void create_AI_puzzle_map(long player, bool* visible,
     }
 }
 
-VA(0x0052c9b0, 0x55B)
-DC_ADDRESS(0x115f64, 0x3e4)
-MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
-DC_LOC(614, 61)
-type_point AI_attempt_puzzle_guess(long player)
-{
-    // Dreamcast's local static: the uncovered fraction the AI needs before
-    // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
-    DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
-    bool visible[17 * 19];
-    int found = gpGame->SetupPuzzlePieces(player, 1);
-    double percentage_removed =
-        found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
-    if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
-            || !mark_AI_puzzle(player, visible))
-        return type_point(-1, -1, -1);
-
-    type_point origin = gpGame->get_puzzle_origin();
-    type_point guess;
-    type_AI_puzzle_tile puzzle_map[19][17];
-
-    create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
-
-    guess = match_puzzle(player, puzzle_map);
-    if (guess.x < 0)
-        return guess;
-
-    type_point current;
-    int best = 0x7fff;
-    int distance;
-    type_point result(-1, -1, -1);
-    type_point index;
-    current.z = guess.z;
-    for (current.x = guess.x - 2; current.x <= guess.x + 2; ++current.x) {
-        for (current.y = guess.y - 2; current.y <= guess.y + 2; ++current.y) {
-            if (current.is_valid() && gpGame->get_cell(current)->is_diggable()) {
-                index.x = current.x - guess.x + 9;
-                index.y = current.y - guess.y + 8;
-                if (puzzle_map[index.x][index.y].terrain >= 0) {
-                    if (puzzle_map[index.x][index.y].has_grail)
-                        return current;
-                    continue;
-                }
-                distance = abs(guess.x - current.x) + abs(guess.y - current.y);
-                if (result.x < 0 || distance < best) {
-                    result = current;
-                    best = distance;
-                }
-            }
-        }
-    }
-
-    return result;
-}
-
 // Inlined into match_puzzle below - its
 // only call site; the Dreamcast build kept a body. `origin` arrives BY
 // VALUE and is rebased in place, and both index parameters are reused as
@@ -692,6 +637,61 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
 
     if (ties > 2)
         return type_point(-1, -1, -1);
+    return result;
+}
+
+VA(0x0052c9b0, 0x55B)
+DC_ADDRESS(0x115f64, 0x3e4)
+MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
+DC_LOC(614, 61)
+type_point AI_attempt_puzzle_guess(long player)
+{
+    // Dreamcast's local static: the uncovered fraction the AI needs before
+    // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
+    DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
+    bool visible[17 * 19];
+    int found = gpGame->SetupPuzzlePieces(player, 1);
+    double percentage_removed =
+        found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
+    if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
+            || !mark_AI_puzzle(player, visible))
+        return type_point(-1, -1, -1);
+
+    type_point origin = gpGame->get_puzzle_origin();
+    type_point guess;
+    type_AI_puzzle_tile puzzle_map[19][17];
+
+    create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
+
+    guess = match_puzzle(player, puzzle_map);
+    if (guess.x < 0)
+        return guess;
+
+    type_point current;
+    int best = 0x7fff;
+    int distance;
+    type_point result(-1, -1, -1);
+    type_point index;
+    current.z = guess.z;
+    for (current.x = guess.x - 2; current.x <= guess.x + 2; ++current.x) {
+        for (current.y = guess.y - 2; current.y <= guess.y + 2; ++current.y) {
+            if (current.is_valid() && gpGame->get_cell(current)->is_diggable()) {
+                index.x = current.x - guess.x + 9;
+                index.y = current.y - guess.y + 8;
+                if (puzzle_map[index.x][index.y].terrain >= 0) {
+                    if (puzzle_map[index.x][index.y].has_grail)
+                        return current;
+                    continue;
+                }
+                distance = abs(guess.x - current.x) + abs(guess.y - current.y);
+                if (result.x < 0 || distance < best) {
+                    result = current;
+                    best = distance;
+                }
+            }
+        }
+    }
+
     return result;
 }
 

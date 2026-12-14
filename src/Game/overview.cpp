@@ -1235,38 +1235,6 @@ void game::Overview()
     textButtonDynamic = NULL;
 }
 
-// The older two-page equipped-artifact refresh remains an ordinary helper.
-// Complete's page buttons rebuild the overview (SetupNewOverviewType) because
-// its third page contains the backpack; those callers do not use this path.
-DC_ADDRESS(0x1077e8, 0x100)
-DC_LOC(1562, 30)
-static void UpdateArtifacts(int iSlot)
-{
-    int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
-    int heroNumber = giOverviewTop[giOverviewType] + iSlot;
-    hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
-    message msg;
-    type_artifact artifact;
-    msg.id = MESSAGE_WIDGET;
-    for (int i = 0; i < kNumArtifactSlots / 2; ++i) {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
-        artifact = currHero->get_artifact(TArtifactSlot(
-            (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumArtifactSlots / 2)
-                + i) % kNumArtifactSlots));
-        msg.extra = artifact.type;
-        overWin->BroadcastMessage(msg);
-        msg.codeX = artifact.type == eArtifactNone
-            ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
-        msg.extra = widget::WIDGET_DRAWN;
-        overWin->BroadcastMessage(msg);
-    }
-    overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    overWin->DrawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
-                          slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
-    gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
-}
-
 // Mac and older DC place these retained helpers before backpack scrolling.
 VA(0x00522470, 0x15E)
 DC_ADDRESS(0x107668, 0x180)
@@ -1308,6 +1276,39 @@ static void UpdateBackpack(int iSlot)
                           heroWindow::MAX_WIDGET_ID);
     overWin->DrawWindow(false, iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                           iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID + 7);
+    gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x5dd220, unconfirmed in
+// Complete): the older two-page equipped-artifact refresh. Complete's page
+// buttons rebuild the overview (SetupNewOverviewType) because its third
+// page holds the backpack; SoD's artifact_mode_click still calls it.
+DC_ADDRESS(0x1077e8, 0x100)
+DC_LOC(1562, 30)
+static void UpdateArtifacts(int iSlot)
+{
+    int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
+    int heroNumber = giOverviewTop[giOverviewType] + iSlot;
+    hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
+    message msg;
+    type_artifact artifact;
+    msg.id = MESSAGE_WIDGET;
+    for (int i = 0; i < kNumArtifactSlots / 2; ++i) {
+        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+        msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
+        artifact = currHero->get_artifact(TArtifactSlot(
+            (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumArtifactSlots / 2)
+                + i) % kNumArtifactSlots));
+        msg.extra = artifact.type;
+        overWin->BroadcastMessage(msg);
+        msg.codeX = artifact.type == eArtifactNone
+            ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
+        msg.extra = widget::WIDGET_DRAWN;
+        overWin->BroadcastMessage(msg);
+    }
+    overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    overWin->DrawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
+                          slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
     gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 

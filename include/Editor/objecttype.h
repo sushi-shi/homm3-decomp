@@ -169,17 +169,6 @@ public:
     {
         return _m_triggerMask[_getBitPos(x, y)];
     }
-    // The const subscript calls test in VC6. SoD 3.1 uses this overload
-    // at 0x5c6811 and 0x61a0b5, and the Complete mine selector retains
-    // the checked call at 0x545a01. Method name inferred.
-    bool isRecommendedTerrain(int terrain)
-    {
-        return _m_recommendedTerrainMask[terrain];
-    }
-    bool isRecommendedTerrain(int terrain) const
-    {
-        return _m_recommendedTerrainMask[terrain];
-    }
     unsigned int getHeight() const { return _m_height; }
     // Mac conversion 0x128d7c..0x128d94 reads this metadata after the
     // masks. These read-only counterparts of the existing fluent setters

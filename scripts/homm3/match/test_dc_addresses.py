@@ -55,6 +55,15 @@ class ClaimsTest(unittest.TestCase):
         self.assertEqual(self.check(self.d,rows=[]), [])
         self.assertTrue(self.check(replace(self.d,dc_addresses=((0x300,12),)),rows=[]))
 
+    def test_sod_body_decides_an_older_dreamcast_name(self):
+        # hero::MoraleIncreaseValue binds Dreamcast's free MoraleIncreaseValue.
+        renamed = replace(self.d, dc_addresses=((0x300, 12),), mangled='?draw@Widget@@QAEXXZ')
+        self.assertTrue(self.check(renamed, rows=[], require_complete=False))
+        self.assertEqual(self.check(replace(renamed, od_address=0x5c0000), rows=[],
+                                    require_complete=False), [])
+        self.assertEqual(self.check(renamed, rows=[], require_complete=False,
+                                    sod_pairs={renamed.mangled}), [])
+
     def test_every_retained_emission_needs_a_claim(self):
         rows=self.rows+[dict(self.rows[0],dc_offset='0x200')]
         self.assertTrue(self.check(self.d,rows=rows))

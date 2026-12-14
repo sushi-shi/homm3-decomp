@@ -75,13 +75,6 @@ DC_ADDRESS(0x122530, 0x90)
 DC_LOC(2141, 52)  // resourcemanager.cpp
 inline void Dispose(resource* kill) { kill->Dispose(); }
 
-// Older DC resourcemanager.cpp:2280 had the cache sweep.
-// Complete has no cache-sweep work in the selection teardown; the original
-// call stays, with the empty helper visible across translation units.
-DC_ADDRESS(0x1226d4, 0x1d6)
-DC_LOC(2280, 71)  // resourcemanager.cpp
-inline void del_Spr_from_Cache() {}
-
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);
 

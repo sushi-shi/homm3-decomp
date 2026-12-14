@@ -141,3 +141,26 @@ class Sources(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Document(unittest.TestCase):
+    def test_ownership_order_leads_are_listed_with_their_reviewed_verdict(self):
+        leads = [dict(file="src/Game/mapcell.cpp", line="3371", function="NewfullMap::readSeerData",
+                      dc_line="2124", preceding="NewfullMap::loadMonsterData",
+                      preceding_dc_line="2768")]
+        text = eo.render([], {}, leads)
+        self.assertIn("## Header and inline bodies against Dreamcast's line order", text)
+        self.assertIn("| src/Game/mapcell.cpp | NewfullMap::readSeerData | 3371 | 2124 "
+                      "| NewfullMap::loadMonsterData (2768) | **open** |", text)
+        notes = {("src/Game/mapcell.cpp", "NewfullMap::readSeerData"):
+                 ("disagreement", "SoD emits it behind loadMonsterData")}
+        self.assertIn("**disagreement**: SoD emits it behind loadMonsterData", eo.render([], notes, leads))
+        self.assertIn("None in the last build", eo.render([], {}, []))
+
+    def test_order_leads_read_from_the_gate_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "leads.tsv"
+            self.assertEqual(eo.read_order_leads(path), [])
+            path.write_text("file\tline\tfunction\tdc_line\tpreceding\tpreceding_dc_line\n"
+                            "a.h\t3\tf\t9\tg\t12\n")
+            self.assertEqual(eo.read_order_leads(path)[0]["preceding_dc_line"], "12")

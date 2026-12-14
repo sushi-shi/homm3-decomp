@@ -12447,7 +12447,7 @@ static bool isRmgSelectablePrototype(const TObjectType& prototype,
     if (prototype.getSlotCategory() == eCategoryArtifact
         || prototype.getSlotCategory() == eCategoryTreasure)
         return terrain != eTerrainWater;
-    return prototype.isRecommendedTerrain(terrain) != 0;
+    return prototype.getRecommendedTerrainMask()[terrain];
 }
 
 static inline u32 findRmgPrototypeSubtypeIndex(

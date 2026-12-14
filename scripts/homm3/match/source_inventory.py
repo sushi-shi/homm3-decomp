@@ -39,14 +39,21 @@ def module_name(value):
 
 
 def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
-              order_placements=None, symbols=None, retail_functions=None):
-    """Return evidence rows and hard errors; never infer an exemption from absence."""
+              order_placements=None, symbols=None, retail_functions=None, sod_pairs=None):
+    """Return evidence rows and hard errors; never infer an exemption from absence.
+
+    A definition with no Dreamcast identity is resolved by the SoD 3.1 or
+    Mac body that keeps it (`sod_evidence` / `mac_evidence`), as by a
+    reviewed Windows-only row. Order findings against Dreamcast's lines are
+    leads for `homm3 order doc`, not errors (source_ownership.split_order_leads)."""
     matches = []
+    sod_pairs = sod_pairs or set()
     errors, _ = ownership.compare(definitions, origins, dc_only, win_only,
                                   owner_placements=owner_placements,
                                   order_placements=order_placements,
                                   symbols=symbols, matched_out=matches, strict_names=True,
-                                  retail_functions=retail_functions)
+                                  retail_functions=retail_functions, sod_pairs=sod_pairs)
+    errors, _leads = ownership.split_order_leads(errors)
     paired = defaultdict(list)
     matched_definitions = set()
     definitions_by_name = defaultdict(list)
@@ -143,8 +150,17 @@ def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
         else:
             has_identity = (ownership.procedure_name(definition.original_name or definition.name)
                             in origin_names or definition.dc_offset in origin_offsets)
-            row.update(status='invalid_source' if has_identity else 'missing_dc',
-                       reason='No verified DC counterpart or reviewed helper/platform disposition')
+            evidence = '' if has_identity else ownership.native_windows_evidence(definition, sod_pairs)
+            if evidence == 'sod':
+                row.update(status='sod_evidence',
+                           reason='No Dreamcast counterpart; the SoD 3.1 game keeps the body '
+                                  '(OD_ADDRESS or a paired config/od_baseline.tsv row)')
+            elif evidence == 'mac':
+                row.update(status='mac_evidence',
+                           reason='No Dreamcast counterpart; the Mac build keeps the body (MAC_ADDRESS)')
+            else:
+                row.update(status='invalid_source' if has_identity else 'missing_dc',
+                           reason='No verified DC counterpart or reviewed helper/platform disposition')
         rows.append(row)
     return sorted(rows, key=lambda r: (r['module'], r['dc_file'], r['dc_line'] or 0,
                                       r['source_file'], r['source_line'] or 0)), errors
@@ -192,11 +208,13 @@ def audit(root=common.HOMM3_DIR, *, modules=(), jobs=None, fresh=False, origins=
                               owner_placements=owner_placements,
                               order_placements=order_placements,
                               retail_functions=ownership.retail_function_starts(root, project),
-                              symbols=symbols if any(d.inline_origin for d in definitions) else None)
+                              symbols=symbols if any(d.inline_origin for d in definitions) else None,
+                              sod_pairs=ownership.read_sod_pairs(root))
     errors.extend(failures)
     from homm3.match import dc_addresses
     errors.extend(dc_addresses.validate(definitions, origins, rows, symbols,
-                                       require_complete=require_dc_addresses))
+                                       require_complete=require_dc_addresses,
+                                       sod_pairs=ownership.read_sod_pairs(root)))
     errors.extend(dc_addresses.validate_source_sites(root, definitions))
     if modules:
         selected = {module_name(m) for m in modules}
@@ -270,6 +288,8 @@ def main(argv=None):
                   f'{counts["documented_win_only"]} documented Windows-only, '
                   + (f'{counts["other_image"]} only in another image, '
                      if counts["other_image"] else '')
+                  + (f'{counts["sod_evidence"] + counts["mac_evidence"]} by SoD/Mac bodies, '
+                     if counts["sod_evidence"] + counts["mac_evidence"] else '')
                   + f'{missing} unresolved')
         for error in result['violations']:
             print(error)

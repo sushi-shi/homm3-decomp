@@ -66,8 +66,9 @@ functions emitted by different compilers: a helper expanded by retail still
 needs its canonical source body and callers. An inactive reference stub does not account for that body.
 
 The statuses distinguish `matched`, `documented_dc_only`,
-`documented_win_only`, `missing_source`, `missing_dc`, and `invalid_source`.
-Only the first three account for an entry. A match establishes source identity;
+`documented_win_only`, `sod_evidence`, `mac_evidence`, `other_image`,
+`missing_source`, `missing_dc`, and `invalid_source`. All but the last three
+account for an entry. A match establishes source identity;
 the VC6 byte comparison measures reconstruction accuracy separately. Complete
 retail address admission and a high byte score do not establish complete source
 coverage or prove that an assigned name is correct.
@@ -84,6 +85,15 @@ text importer's inherited-module error for CRT library members.
 exclusions, including STLport and SDK/runtime bodies. Both lists exclude exact
 CodeView identities (source file, function, source line) with documented reasons.
 The gates read their union and reject duplicate identities across the two files.
+A definition Dreamcast lacks needs other native evidence: the SoD 3.1
+game's body (an `OD_ADDRESS` claim or a `paired`/`ambiguous` row of the
+banked `config/od_baseline.tsv` under the definition's decorated name, a
+file-local `name@unit` key only in its own unit), the Mac build's body (a
+`MAC_ADDRESS` claim), or a reviewed exemption. Such a body accounts for the
+definition (`sod_evidence`, `mac_evidence`); it cannot waive a Dreamcast
+procedure of the same name with another interface (`invalid_source`,
+`SIGNATURE`) or another owner (`OWNER`). A function the lane has just
+recovered resolves once the coordinator banks the SoD ledger.
 An unreconstructed function is not automatically DC-only. `config/source/win_only.tsv` admits exact
 Windows definition identities (physical file, qualified function, signature)
 without a Dreamcast counterpart. `config/source/win_only_modules.tsv` separates whole
@@ -117,21 +127,24 @@ Header bodies, explicit inlines and helpers without a retail claim follow
 CodeView line order. The VA gate obtains inline definitions from the AST, so a source-local
 class body also follows source order independently of its COMDAT address.
 
-Windows retail decides first where it can. VC6 emits the out-of-line
-copies of header and inline bodies that one source function needs right
-behind that function, in definition order
-([emission order](../vc6/emission-order.md#inline-bodies-of-one-function-come-out-in-definition-order)).
-So two retained bodies of one source (`definition_owner`) whose retail
-addresses stand in one run, with no other function of the admitted universe
-(`config/retail/functions.tsv`) between them, must be defined in their
-retail order: `ORDER ... (retail 0x...) follows ... in one retail emission
-run`. Such a pair takes no Dreamcast line check, so a body may stand where
-retail puts it against Dreamcast's lines. Every other pair of header bodies,
-including bodies retail never emitted out of line and bodies emitted behind
-different source functions, keeps the CodeView line check. A body that is
-defined first but needed only by a later one of its run comes out behind it;
-such a pair is a reviewed `order_placements.tsv` row naming the body that
-needs it.
+Header bodies and explicit inlines of one source that retail emits in one
+run come out behind the first function that needs them, and a body needed
+by another body of the run joins it later (CMPInputDlg's constructor pulls
+CMPEdit::SetFocus in behind it), so their retail order is checked with the
+reference graph by `homm3 order check`
+([emission order](../vc6/emission-order.md#inline-bodies-of-one-function-come-out-in-definition-order)),
+not here. Such a pair takes no Dreamcast line check. Every other pair of
+header bodies, including bodies retail never emitted out of line and bodies
+emitted behind different source functions, is compared with CodeView's
+lines: `ORDER ... (DC x) follows ... (DC y)`. That finding is a lead, not a
+failure. Dreamcast is an older build; SoD 3.1 and Complete can place a body
+elsewhere (mapcell's `readSeerData`), and a move needs all the evidence to
+agree ([placement evidence](../reference/placement-evidence.md)). The audit
+prints the leads apart from its violations and writes them to
+`build/reconciliation/dc-order-leads.tsv`, which `homm3 order doc` lists in
+placement-evidence.md. A reviewed `order_placements.tsv` row still takes a
+pair out of the list, and an unused row is still an error.
+
 Header definitions retain their CodeView owner and source order; a
 VA annotation belongs on the canonical header body, even when its retained
 out-of-line copy was emitted by another translation unit. An unannotated
