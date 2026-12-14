@@ -49,7 +49,6 @@ static void MoveHero(hero* current_hero, long* danger_zones,
 static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero);
 static long get_artifact_purchase_price(TArtifact artifact, long market_count,
                                  EGameResource& best_resource);
-TCreatureType siege_artifact_to_creature(TArtifact engine);
 
 // DC local-procedure records prove this appraisal chain belongs to philai.cpp.
 // All callers are in this TU; keep ordinary static helpers in native order.
