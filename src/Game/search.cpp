@@ -32,8 +32,8 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
     type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
     type_point dest(current_hero->targetX, current_hero->targetY,
                     current_hero->targetZ);
-    pathCell* path_cell;
     bool flying = false;
+    pathCell* path_cell;
     int previousCost = 0x30d400;
     result.clear();
 
@@ -62,7 +62,7 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
         if (path_cell->cost <= limit)
             result.push_back(path_cell);
 
-        if (path_cell->last_point == dest) {
+        if (dest == path_cell->last_point) {
             result.clear();
             break;
         }
@@ -199,6 +199,10 @@ void searchArray::enter_lith(const hero* current_hero,
     }
 }
 
+// The x coordinate game::get_underground_gate_exit gives a gate without an
+// exit (events.cpp has the same constant).
+static const int kNoGateExit = 0xff;
+
 // DC search.cpp:244 proves the pathCell reference.
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
@@ -208,18 +212,18 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
     type_point exit_point = gpGame->get_underground_gate_exit(map_cell);
-    const int noGateExit = 0xff;
-    if (exit_point.x != noGateExit) {
-        pathCell exit_cell = cell;
-        // DC search.cpp:251 names game::get_cell; inlined.
-        NewmapCell* exitMapCell = gpGame->get_cell(exit_point);
-        exit_cell.x = exit_point.x;
-        exit_cell.y = exit_point.y;
-        exit_cell.z = exit_point.z;
-        PushPoint(cell, exit_cell, cell.direction, 0, limit,
-                  cell.barrier_value, cell.monster,
-                  exitMapCell->type == HERO);
-    }
+    if (exit_point.x == kNoGateExit)
+        return;
+
+    pathCell exit_cell = cell;
+    // DC search.cpp:251 names game::get_cell; inlined.
+    NewmapCell* exitMapCell = gpGame->get_cell(exit_point);
+    exit_cell.x = exit_point.x;
+    exit_cell.y = exit_point.y;
+    exit_cell.z = exit_point.z;
+    PushPoint(cell, exit_cell, cell.direction, 0, limit,
+              cell.barrier_value, cell.monster,
+              exitMapCell->type == HERO);
 }
 
 // Inlined in enter_trigger's boat arm.
@@ -366,14 +370,13 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case BORDER_GUARD:
         if (search_type < const_AI_search)
             return false;
-        // Falls through: the guard then answers as its gate.
-    case BORDER_GATE: {
-        bool visited =
-            (gpGame->GuardFlags[mapCell->objectIndex]
-             & giCurPlayerBit)
-            != 0;
-        return visited;
-    }
+        if (gpGame->GuardFlags[mapCell->objectIndex] & giCurPlayerBit)
+            return true;
+        return false;
+    case BORDER_GATE:
+        if (gpGame->GuardFlags[mapCell->objectIndex] & giCurPlayerBit)
+            return true;
+        return false;
     case QUEST_GUARD: {
         if (search_type < const_AI_search)
             return false;
@@ -385,9 +388,8 @@ bool searchArray::enter_trigger(const hero* current_hero,
             return true;
         if (!guard->getQuest()->isSatisfied(const_cast<hero*>(current_hero)))
             return false;
-        type_quest* quest = guard->getQuest();
-        int player = current_hero->playerOwner;
-        cell.barrier_value -= quest->getAIPaymentValue(player);
+        cell.barrier_value -=
+            guard->getQuest()->getAIPaymentValue(current_hero->playerOwner);
         return true;
     }
     case HERO:
@@ -396,21 +398,23 @@ bool searchArray::enter_trigger(const hero* current_hero,
             return false;
         if (search_type == const_AI_enemy_search)
             return true;
-        if (search_type >= const_AI_search)
-            return true;
-        return false;
+        if (search_type < const_AI_search)
+            return false;
+        return true;
     case GARRISON: {
         garrison* currentGarrison =
             gpGame->GetGarrison(mapCell->extraInfo);
         if (gpGame->OnSameTeam(currentGarrison->playerOwner,
                                current_hero->playerOwner))
             return true;
+        if (search_type < const_AI_search)
+            return false;
+        return true;
     }
-        // Falls through: an enemy garrison answers as a monster.
     case MONSTER:
-        if (search_type >= const_AI_search)
-            return true;
-        return false;
+        if (search_type < const_AI_search)
+            return false;
+        return true;
     case BOAT:
         if (cell.in_boat)
             return false;
