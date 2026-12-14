@@ -3596,9 +3596,9 @@ int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
     if (alignment == -1) {
         like = eCreatureNone;
     } else {
-        like = gpGame->upgradedCreatureType(creature);
+        like = gpGame->get_upgraded_creature_type(creature);
         if (like == eCreatureNone)
-            like = gpGame->downgradedCreatureType(creature);
+            like = gpGame->get_base_creature_type(creature);
     }
 
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -5477,13 +5477,13 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // Random/SRandom at 0x50b230, so its relocation label cannot choose
     // between them. Both creature helpers retain their version-aware
     // game wrappers, which contain the DC-named global helper calls.
-    if (gpGame->isBaseCreature(monType)
+    if (gpGame->is_base_creature_type(monType)
         && numGroups > 1
         && monType2 == eCreatureNone
         && monType3 == eCreatureNone
         && SRandom(1, 100) <= 50)
         army_group.armies[firstSlot + numGroups / 2]
-            = gpGame->upgradedCreatureType(monType);
+            = gpGame->get_upgraded_creature_type(monType);
     firstSlot += numGroups;
 
     if (monType2 != eCreatureNone) {

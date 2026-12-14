@@ -81,7 +81,7 @@ public:
     char playerWinner;
 
     // E:\gamedcs\VictoryLossConditions.h
-    VA(0x004bc340, 0xE)  // anchor-caller (SavedGameHeader ctor)
+    VA(0x004bc340, 0xE)  // anchor-caller (t_save_game_header ctor)
     DC_ADDRESS(0x0bccdc, 0x1e)
     DC_LOC(77, 1)
     VictoryConditionStruct()

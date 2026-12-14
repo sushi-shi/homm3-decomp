@@ -446,7 +446,7 @@ void TPalette16::AdjustValue(float amount)
 VA(0x00522b40, 0x6)
 MAC_ADDRESS(0x13be00, 0x8)  // TPalette16 vtable 0x640368 slot 2
 OD_ADDRESS(0x5e0a10, 0x18)
-unsigned int TPalette16::getSize() const
+int TPalette16::get_memory_usage() const
 {
     return sizeof(*this);
 }
@@ -708,7 +708,7 @@ void TPalette24::Gray()
 VA(0x00522f70, 0x06)
 MAC_ADDRESS(0x13c4c8, 0x8)  // TPalette24 vtable 0x640374 slot 2
 OD_ADDRESS(0x5e1870, 0x18)
-unsigned int TPalette24::getSize() const
+int TPalette24::get_memory_usage() const
 {
     return sizeof(*this);
 }

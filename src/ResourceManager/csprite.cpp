@@ -214,7 +214,7 @@ void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
 VA(0x0047bd50, 0x06)
 MAC_ADDRESS(0x08a810, 0x8)  // CSprite vtable slot 2 + literal sizeof(CSprite)
 OD_ADDRESS(0x4d8010, 0x1d)
-unsigned int CSprite::getSize() const
+int CSprite::get_memory_usage() const
 {
     unsigned int size = sizeof(*this);
     return size;

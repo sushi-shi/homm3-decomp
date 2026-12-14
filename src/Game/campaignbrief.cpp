@@ -45,7 +45,7 @@ DATA(0x00694de0) bool bSetupFlash;
 //
 // Evidence: the body equals the /Od SoD 3.1 one (0x4a1f00): the direct
 // m_available read at the guard and getScenario(which)->
-// getStartOptionCount() for the OK button.
+// get_bonus_count() for the OK button.
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor)
@@ -87,7 +87,7 @@ void TCampaignBrief::Select(int which)
         }
         BroadcastMessage(msg);
 
-        if (!m_campaign->getScenario(which)->getStartOptionCount()) {
+        if (!m_campaign->get_scenario(which)->get_bonus_count()) {
             widget* ok = GetWidget(DIALOG_RETURN_OK);
             if (ok)
                 ok->enable(true);
@@ -166,7 +166,7 @@ MAC_ADDRESS(0x06444c, 0x88)
 DC_LOC(452, 6)
 void TCampaignBrief::ClearSelected()
 {
-    for (int i = 0; i < m_campaign->getScenarioCount(); i++) {
+    for (int i = 0; i < m_campaign->get_region_count(); i++) {
         if (m_scenarios[i].m_available)
             GetWidget(MAP_SELECTED_1_ID + i)->hide();
     }
@@ -182,10 +182,10 @@ DC_LOC(462, 14)
 void TCampaignBrief::SetupCurrentTerritory()
 {
     if (g_campaignBriefViewFromGame) {
-        m_selectedScenario = gpGame->sCampaign.getCurrentMap();
+        m_selectedScenario = gpGame->sCampaign.get_scenario_id();
     } else {
         for (int selectedIndex = 0;
-             selectedIndex < m_campaign->getScenarioCount();
+             selectedIndex < m_campaign->get_region_count();
              ++selectedIndex) {
             if (m_scenarios[selectedIndex].m_available) {
                 m_selectedScenario = selectedIndex;
@@ -211,7 +211,7 @@ int playerSlot;
 
 // Evidence: the body equals the /Od SoD 3.1 one (0x4a29d0): the player
 // slot through the header's forwarding getStartOptionPlayer with the choice
-// from getBriefingChoice, an empty position skipped with `continue`, and
+// from get_bonus_choice, an empty position skipped with `continue`, and
 // each flag id computed at both GetWidget calls (no id local; Mac's single
 // r25 at 0x6468c/0x646c8 is CodeWarrior's common subexpression). The Mac
 // loop keeps separate zero-based enemy and ally counters in that
@@ -225,7 +225,7 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 {
     playerSlot =
         m_campaign->getStartOptionPlayer(m_selectedScenario,
-            gpGame->sCampaign.getBriefingChoice());
+            gpGame->sCampaign.get_bonus_choice());
     int enemyFlag = 0;
     int allyFlag = 0;
     int i = 0;
@@ -390,10 +390,10 @@ void TCampaignBrief::UpdateBonusIcons()
     // local and never uses it.
     int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
     int selectedScenario = m_selectedScenario;
-    ScenarioStruct* scenario = m_campaign->getScenario(selectedScenario);
+    t_scenario* scenario = m_campaign->get_scenario(selectedScenario);
     int i;
 
-    if (scenario->getStartOptionCount() == t_scenario_start_options::CHOICE_COUNT_PAIR) {
+    if (scenario->get_bonus_count() == t_scenario_start_options::CHOICE_COUNT_PAIR) {
         m_startBonusBorders[0]->x = 509;
         m_startBonusBorders[1]->x = 577;
     } else {
@@ -405,24 +405,24 @@ void TCampaignBrief::UpdateBonusIcons()
         m_spriteBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
     }
 
-    for (i = 0; i < scenario->getStartOptionCount(); i++) {
+    for (i = 0; i < scenario->get_bonus_count(); i++) {
         m_startBonusBorders[i]->show();
         m_startBonusBorders[i]->set_visible(
-            i == gpGame->sCampaign.getBriefingChoice());
+            i == gpGame->sCampaign.get_bonus_choice());
         const char* name =
-            scenario->getIconResourceName(&gpGame->sCampaign, i);
-        if (scenario->usesBitmapIcon(i)) {
+            scenario->get_bonus_image_name(gpGame->sCampaign, i);
+        if (scenario->bonus_is_bitmap(i)) {
             m_bitmapBonusImages[i]->show();
             m_bitmapBonusImages[i]->SetImage(name);
             m_spriteBonusImages[i]->hide();
         } else {
             m_spriteBonusImages[i]->show();
             m_spriteBonusImages[i]->SetSprite(name);
-            m_spriteBonusImages[i]->SetIconFrame(scenario->getIconIndex(i));
+            m_spriteBonusImages[i]->SetIconFrame(scenario->get_bonus_frame(i));
             m_bitmapBonusImages[i]->hide();
         }
         std::string text;
-        text = scenario->getBonusText(m_campaign, i);
+        text = scenario->get_right_click_text(*m_campaign, i);
         m_bitmapBonusImages[i]->set_help_text("", text.c_str(), true);
         m_spriteBonusImages[i]->set_help_text("", text.c_str(), true);
     }
@@ -437,22 +437,22 @@ void TCampaignBrief::UpdateBonusIcons()
 VA(0x00458fe0, 0x2C)
 MAC_ADDRESS(0x065394, 0x3c)
 OD_ADDRESS(0x4a3dd0, 0x4a)
-std::string TCampaignBrief::ScenarioStruct::getBonusText(
-    CampaignHeaderStruct* campaign, int option)
+std::string t_scenario::get_right_click_text(
+    t_campaign_header& campaign, int option) const
 {
-    return m_options->getText(campaign, option);
+    return m_options->get_right_click_text(campaign, option);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4a3e30, unconfirmed in Complete):
 // the selected scenario's index and getScenario result, both unread. The early
-// returns and the hasVariableDifficulty getter are /Od's form.
+// returns and the can_change_difficulty getter are /Od's form.
 VA(0x00459010, 0xB0)
 MAC_ADDRESS(0x0653d0, 0x148)
 OD_ADDRESS(0x4a3e30, 0x128)
 void TCampaignBrief::update_difficulty()
 {
     int selected = m_selectedScenario;
-    ScenarioStruct* scenario = m_campaign->getScenario(selected);
+    t_scenario* scenario = m_campaign->get_scenario(selected);
     for (int i = 0; i < 5; i++) {
         if (i == gpGame->sSetup.difficulty)
             m_difficultyButtons[i]->show();
@@ -463,11 +463,11 @@ void TCampaignBrief::update_difficulty()
         return;
     if (!m_difficultyDecrButton)
         return;
-    if (gpGame->sSetup.difficulty > 0 && m_campaign->hasVariableDifficulty())
+    if (gpGame->sSetup.difficulty > 0 && m_campaign->can_change_difficulty())
         m_difficultyDecrButton->show();
     else
         m_difficultyDecrButton->hide();
-    if (gpGame->sSetup.difficulty < 4 && m_campaign->hasVariableDifficulty())
+    if (gpGame->sSetup.difficulty < 4 && m_campaign->can_change_difficulty())
         m_difficultyIncrButton->show();
     else
         m_difficultyIncrButton->hide();
@@ -481,8 +481,8 @@ void TCampaignBrief::update_difficulty()
 //
 // Evidence: the body is the /Od SoD 3.1 one (0x4a3fd0), which it equals:
 // one function-scope i for every index loop but the bonus buttons, the
-// campaign read through getCurrentMap/setBriefingChoice/getBriefingChoice/
-// getMapScore and the load error through getFileError, a dead current-map
+// campaign read through get_scenario_id/set_bonus_choice/get_bonus_choice/
+// get_scenario and the load error through getFileError, a dead current-map
 // read after the load, the region map in a local, the availability flags
 // read and stored directly, bitMask declared at its fill, the briefing
 // choice read into a local inside the border test, and a widget* w in each
@@ -510,11 +510,11 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     if (bViewFromGame) {
         saveHeader = new game;
         BackupGameHeaders(saveHeader, gpGame);
-        m_selectedScenario = gpGame->sCampaign.getCurrentMap();
+        m_selectedScenario = gpGame->sCampaign.get_scenario_id();
     } else {
         for (i = 0; i < kNumPlayers; ++i)
             gpGame->player[i].Init();
-        gpGame->sCampaign.setBriefingChoice(-1);
+        gpGame->sCampaign.set_bonus_choice(-1);
     }
 
     zBuffer = new unsigned short[width * height];
@@ -522,20 +522,20 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.reserve(NWIDGETS);
 
     const char* campaignFilename =
-        gpGame->sCampaign.getCampaignFileName().c_str();
-    m_campaign = new CampaignHeaderStruct(campaignFilename);
-    if (!m_campaign->load()) {
+        gpGame->sCampaign.get_file_name().c_str();
+    m_campaign = new t_campaign_header(campaignFilename);
+    if (!m_campaign->open()) {
         // Retail's dec/je/dec/jne dispatch proves a sparse switch rather
         // than an if-chain; VC6 sinks these two arms ahead of the shared
         // campaign teardown in reverse case order.
         switch (m_campaign->getFileError()) {
-        case CampaignHeaderStruct::CAMPAIGN_FILE_OPEN_FAILED:
+        case t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
                 format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
             break;
-        case CampaignHeaderStruct::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
+        case t_campaign_header::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
             NormalDialog(
                 format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT], campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
@@ -549,27 +549,27 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     // The /Od SoD 3.1 body (0x4a3fd0) reads the current map here and never
     // uses it.
-    int currentMap = gpGame->sCampaign.getCurrentMap();
+    int currentMap = gpGame->sCampaign.get_scenario_id();
     if (bViewFromGame) {
         CampaignScenarioPreview preview;
         static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
         preview.m_gameSetup = gpGame->sSetup;
         for (i = 0;
-             i < m_campaign->getScenarioCount(); ++i) {
+             i < m_campaign->get_region_count(); ++i) {
             m_scenarios.push_back(preview);
         }
     } else {
         NewSMapHeader mapHeader;
         for (i = 0;
-             i < m_campaign->getScenarioCount(); ++i) {
+             i < m_campaign->get_region_count(); ++i) {
             CampaignScenarioPreview preview;
-            ScenarioStruct* scenario = m_campaign->getScenario(i);
+            t_scenario* scenario = m_campaign->get_scenario(i);
             gpGame->sSetup.bThisFileInitialized = 0;
-            if (scenario->hasMap()) {
+            if (scenario->valid()) {
                 m_campaign->loadScenario(i, &mapHeader);
                 gpGame->SetupOrigData();
                 gpGame->InitNewGame(
-                    scenario->getDifficulty(), i, &mapHeader, NULL);
+                    scenario->get_difficulty(), i, &mapHeader, NULL);
             }
             static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
             preview.m_gameSetup = gpGame->sSetup;
@@ -595,9 +595,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             mapTraits.m_akRegionTraits[i];
         int regionX = region.m_offsetX;
         int regionY = region.m_offsetY;
-        if (m_campaign->getScenario(i)->hasMap()) {
-            int color = m_campaign->getScenario(i)->getRegionColor();
-            if (gpGame->sCampaign.getMapScore(i).m_completed) {
+        if (m_campaign->get_scenario(i)->valid()) {
+            int color = m_campaign->get_scenario(i)->get_color();
+            if (gpGame->sCampaign.get_scenario(i).m_completed) {
                 Widgets.push_back(new bitmapBorder(
                                 regionX, regionY, 20, 20,
                                 MAP_CONQUERED_1_ID + i,
@@ -652,9 +652,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                  "CBCANCB.DEF"),
                     0, 1, false, KEYCODE_ESCAPE, 2));
 
-    if (m_campaign->getCampaignName().length() > 0) {
+    if (m_campaign->get_name().length() > 0) {
         Widgets.push_back(new textWidget(
-                        481, 22, 246, 32, m_campaign->getCampaignName().c_str(),
+                        481, 22, 246, 32, m_campaign->get_name().c_str(),
                         DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
                         font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID,
                         font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -664,10 +664,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
                     font::LEFT_JUSTIFIED, 0, 8));
-    if (m_campaign->getCampaignDescription().length() > 0) {
+    if (m_campaign->get_description().length() > 0) {
         Widgets.push_back(new textWidget(
                         481, 86, 277, 120,
-                        m_campaign->getCampaignDescription().c_str(),
+                        m_campaign->get_description().c_str(),
                         DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont,
                                      "smalfont.fnt"),
                         font::WHITE, CAMPAIGN_DESCRIPTION_ID,
@@ -759,7 +759,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             widget* w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w) {
-                int choice = gpGame->sCampaign.getBriefingChoice();
+                int choice = gpGame->sCampaign.get_bonus_choice();
                 w->set_visible(buttonIndex == choice);
             }
         }
@@ -767,10 +767,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     widget* w;
     for (i = 0;
-         i < m_campaign->getScenarioCount();
+         i < m_campaign->get_region_count();
          ++i) {
-        if (m_campaign->getScenario(i)->hasMap()) {
-            if (gpGame->sCampaign.getMapScore(i).m_completed) {
+        if (m_campaign->get_scenario(i)->valid()) {
+            if (gpGame->sCampaign.get_scenario(i).m_completed) {
                 w = GetWidget(MAP_CONQUERED_1_ID + i);
                 w->width = w->GetRealWidth();
                 w->height = w->GetRealHeight();
@@ -799,8 +799,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     bSetupFlash = true;
 }
 
-// Complete retains SCampaign::getCampaignFileName (customcampaign.h) and
-// the header's getCampaignName and getCampaignDescription (campaignbrief.h)
+// Complete retains t_campaign_state::get_file_name (customcampaign.h) and
+// the header's get_name and get_description (campaignbrief.h)
 // out of line here, adjacent to the campaign constructor.
 
 // Canonical body and VA: include/Game/game.h.
@@ -827,8 +827,8 @@ MAC_COMPGEN_ADDRESS(0x0670cc, 0x60, IMPLICIT_DTOR, map)
 
 // Canonical body and VA: include/Game/victorylossconditions.h.
 
-// COMDAT pairing: vector<type_map_hero_identity>'s copy assignment.
-VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, type_map_hero_identity)
+// COMDAT pairing: vector<t_hero_identity>'s copy assignment.
+VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, t_hero_identity)
 
 // The same map's two-argument constructor - `map(const key_compare&, const
 // allocator_type&)`, the form the copy path builds through.
@@ -852,14 +852,14 @@ VA_COMPGEN(0x0045d270, 0xFF, TREE_COPY_NODE, type_map_hero_info)
 
 VA_COMPGEN(0x0045D370, 0xA3, TREE_CONST_ITERATOR_INC, type_map_hero_info)
 
-// type_map_hero_identity's implicit copy-assign, the element operation the
+// t_hero_identity's implicit copy-assign, the element operation the
 // map's node copy drives.
-VA_COMPGEN(0x0045d8e0, 0x157, IMPLICIT_COPY_ASSIGN, type_map_hero_identity)
+VA_COMPGEN(0x0045d8e0, 0x157, IMPLICIT_COPY_ASSIGN, t_hero_identity)
 
 // The vector copy-assignment above and both TPlayerSlotAttributes
 // assignment loops invoke this wrapper on hero-identity elements.
 VA_COMPGEN(0x0045DA40, 0x21, SCALAR_DELETING_DTOR,
-           type_map_hero_identity)
+           t_hero_identity)
 
 VA(0x0045afb0, 0x18F)
 DC_ADDRESS(0x05a11c, 0x198)
@@ -932,7 +932,7 @@ void TCampaignBrief::DoModal()
 // tested on msg.codeY, the zBuffer index as width * mouseY, every branch
 // falling to the one exit test, a switch on codeX holding the switch on
 // codeY, the OK arm first, the briefing choice and current map read and set
-// through SCampaign's accessors, the selected-map arm before the enabled-map
+// through t_campaign_state's accessors, the selected-map arm before the enabled-map
 // arm, and the start-bonus frames indexed directly (the fitted
 // getStartBonusBorder accessor is gone). Retail 100% as it stands. With
 // GameTime::NextFrameTime's /Od forms see struct.h.
@@ -976,7 +976,7 @@ int TCampaignBrief::message_handler(message& msg)
             flashTime = GameTime::NextFrameTime(flashTime, 125);
             --flashLeft;
 
-            for (int i = 0; i < brief->m_campaign->getScenarioCount(); ++i) {
+            for (int i = 0; i < brief->m_campaign->get_region_count(); ++i) {
                 if (brief->m_scenarios[i].m_available) {
                     if (flashLeft & 1) {
                         brief->GetWidget(
@@ -1025,7 +1025,7 @@ int TCampaignBrief::message_handler(message& msg)
                         // prove default text construction, assignment from the
                         // returned region-description temporary, then its dtor.
                         std::string text;
-                        text = brief->m_campaign->getScenario(helpID)
+                        text = brief->m_campaign->get_scenario(helpID)
                                 ->getRegionDescription();
                         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
                                      -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1043,10 +1043,10 @@ int TCampaignBrief::message_handler(message& msg)
             switch (msg.codeY) {
             case DIALOG_RETURN_OK: {
                 int selected = brief->m_selectedScenario;
-                int choice = gpGame->sCampaign.getBriefingChoice();
+                int choice = gpGame->sCampaign.get_bonus_choice();
                 int difficulty = gpGame->sSetup.difficulty;
 
-                gpGame->sCampaign.setCurrentMap(selected);
+                gpGame->sCampaign.set_scenario(selected);
                 if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_NEUTRAL1
                     || selected != GAME_SCENARIO_2)
                     gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
@@ -1057,7 +1057,7 @@ int TCampaignBrief::message_handler(message& msg)
                 NewSMapHeader mapHeader;
                 brief->m_campaign->loadScenario(selected, &mapHeader);
                 gpGame->ResetGame(difficulty, selected, &mapHeader);
-                gpGame->sCampaign.applyBriefingChoice(choice);
+                gpGame->sCampaign.start_scenario(choice);
                 memset(ArtifactGoldResource, NEW_MAP_BONUS_RANDOM,
                        sizeof(ArtifactGoldResource));
                 IncProgressBar(true);
@@ -1066,7 +1066,7 @@ int TCampaignBrief::message_handler(message& msg)
                     brief->m_campaign->getStartOptionPlayer(selected, choice);
                 strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
                 giThisGamePos = gamePos;
-                brief->m_campaign->startScenario(selected, choice);
+                brief->m_campaign->start_scenario(selected, choice);
                 IncProgressBar(true);
                 gpSoundManager->StopMP3();
                 IncProgressBar(true);
@@ -1175,7 +1175,7 @@ int TCampaignBrief::message_handler(message& msg)
                     choice = msg.codeY - TCampaignBrief::CHOICE_1_ID;
                 else
                     choice = msg.codeY - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
-                gpGame->sCampaign.setBriefingChoice(choice);
+                gpGame->sCampaign.set_bonus_choice(choice);
                 for (int i = 0; i < 3; ++i)
                     brief->m_startBonusBorders[i]->set_visible(i == choice);
                 widget* ok = brief->GetWidget(DIALOG_RETURN_OK);
@@ -1202,7 +1202,7 @@ int TCampaignBrief::message_handler(message& msg)
 }
 
 // Retail bug: the header is never deleted, so each call leaks one
-// CampaignHeaderStruct.
+// t_campaign_header.
 VA(0x0045bc10, 0xC0)
 DC_ADDRESS(0x05ab48, 0x3a)
 MAC_ADDRESS(0x06824c, 0x94)
@@ -1210,16 +1210,16 @@ OD_ADDRESS(0x4a7570, 0xd9)
 DC_LOC(1401, 5)
 std::string get_campaign_name()
 {
-    const char* fileName = gpGame->sCampaign.getCampaignFileName().c_str();
-    TCampaignBrief::CampaignHeaderStruct* header =
-        new TCampaignBrief::CampaignHeaderStruct(fileName);
+    const char* fileName = gpGame->sCampaign.get_file_name().c_str();
+    t_campaign_header* header =
+        new t_campaign_header(fileName);
 
-    header->load();
-    return header->getCampaignName();
+    header->open();
+    return header->get_name();
 }
 
-// COMDAT pairing: std::_Construct<type_map_hero_identity>.
-VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, type_map_hero_identity)
+// COMDAT pairing: std::_Construct<t_hero_identity>.
+VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, t_hero_identity)
 
 VA_COMPGEN(0x0045d700, 0x1D6, STD_CONSTRUCT, CampaignScenarioPreview)
 
@@ -1247,5 +1247,5 @@ VA_COMPGEN(0x0045dcb0, 0x1E5, CLASS_CTOR, map)
 // COMDAT pairing: _Tree<int, type_map_hero_info>::_Buynode.
 VA_COMPGEN(0x0045dea0, 0x1D, TREE_BUYNODE, type_map_hero_info)
 
-// COMDAT pairing: vector<type_map_hero_identity>::_Ucopy.
-VA_COMPGEN(0x0045d230, 0x38, VECTOR_UCOPY, type_map_hero_identity)
+// COMDAT pairing: vector<t_hero_identity>::_Ucopy.
+VA_COMPGEN(0x0045d230, 0x38, VECTOR_UCOPY, t_hero_identity)

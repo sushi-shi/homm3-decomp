@@ -44,11 +44,13 @@ extern SmackManagerStruct g_playingSmackState;
 extern bool updateScreen;
 extern bool needsUpdate;
 extern unsigned char PlayingSmacker;
-void drawSmackerFrame();  // 0x598e80
+void OpenSmacker(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+                 bool advance);  // 0x598af0
+void DrawCurrentSmackFrame();  // 0x598e80
 void NextSmackerFrame();  // 0x598eb0
-void restartSmacker();
+void RestartSmack();
 int PlaySmacker(int id, int x, int y, int w, int h);
-void gotoSmackerFrame(unsigned long frame);  // 0x5990a0
+void SetSmackFrame(int frame);  // 0x5990a0
 void CloseSmacker();                                     // 0x599050
 void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
                     unsigned long blue_mask);             // 0x598a40
@@ -58,7 +60,7 @@ void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
 // and reads 44*count. OpenSmackerTrack (0x598790) walks 0x2c-byte
 // records, compares the name at +0 and seeks to the offset at +0x28.
 // Dreamcast's AnimHeaderStruct, members included. Under that tag VC6 emits
-// LoadAnimHeaders, DeleteAnimHeaders and openSmackerTrack differently
+// LoadAnimHeaders, DeleteAnimHeaders and GetSmackFilePtr differently
 // (identifier-spelling codegen, docs/vc6), so the record keeps this name.
 struct VideoHeaderStruct {
     char filename[40];
@@ -128,9 +130,6 @@ void VideoRealignBuffers();    // 0x5971f0
 int VideoPlay(int id, int x, int y, int w, int h);   // 0x5972d0
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance);  // 0x597570
-// Shared with remote.cpp's transfer animation; smackmgr.cpp owns the body.
-void openSmackerVideo(int id, int x, int y, int w, int h, int loop,
-                      bool autoDraw, bool advance);  // 0x598af0
 void VideoClose();             // 0x5975f0
 void VideoNextFrame();         // 0x5976e0
 void VideoDrawCurrentFrame();  // 0x597740

@@ -24,12 +24,12 @@ inline void decodePackedBits(const unsigned char* packed, std::bitset<N>& result
 // loop directly. An out-of-line reader leaves a readPackedBits call, and a
 // nested decodePackedBits leaves that call instead of set. The owned loop
 // takes VC6 hero::load 94.92 -> 100%, NewSMapHeader::Read 94.09 -> 97.03%,
-// game::LoadMap 85.03 -> 88.60% and ScenarioStruct::read 84.44 -> 89.67%;
+// game::LoadMap 85.03 -> 88.60% and t_scenario::read 84.44 -> 89.67%;
 // the inline keyword alone is VC6 byte-flat.
 // Probe (2026-10-08): result.set(index, bit) in the loop lifts LoadMap
-// 88.60 -> 93.14 but drops NewSMapHeader::Read/load, ScenarioStruct::read
+// 88.60 -> 93.14 but drops NewSMapHeader::Read/load, t_scenario::read
 // and hero::load and leaves four retained set/reference bodies unemitted.
-// The /Od SoD 3.1 bodies (0x4fce00, 0x4fcec0, 0x4fcf80 for ScenarioStruct::
+// The /Od SoD 3.1 bodies (0x4fce00, 0x4fcec0, 0x4fcf80 for t_scenario::
 // read) take the bit as index % 8; byte-flat at /O2 in every reader.
 template <size_t N>
 inline std::bitset<N> readPackedBits(TAbstractFile* infile)
@@ -81,14 +81,14 @@ inline bool writePackedBits(TAbstractFile* outfile, const std::bitset<N>& bits)
 // beside the chunk. Mac 0x93f80 decodes the word with lwbrx straight after
 // the read.
 // It is an inline header function: its /Od copy is the COMDAT emitted after
-// its first referencing function (MapTextStruct::read, 0x4ef5e0) and before
+// its first referencing function (t_campaign_movie::read, 0x4ef5e0) and before
 // the readValue<int> it references in turn, and retail's out-of-line copy
 // is customcampaign.obj's (the first in link order). Every caller still
 // calls it, but /Ob2 budget-tests and charges its body at each site:
-// ScenarioStruct::read's option constructors and type_quest's string
+// t_scenario::read's option constructors and type_quest's string
 // cleanups take retail's inline decisions only with that charge.
 VA(0x00485d90, 0x1BB)
-MAC_ADDRESS(0x093f48, 0xe8)  // anchor-caller(ScenarioStruct::Read +0x2b), retail-only
+MAC_ADDRESS(0x093f48, 0xe8)  // anchor-caller(t_scenario::Read +0x2b), retail-only
 inline std::string readLengthPrefixedString(TAbstractFile* infile)
 {
     unsigned int remaining = readValue<unsigned int>(infile);

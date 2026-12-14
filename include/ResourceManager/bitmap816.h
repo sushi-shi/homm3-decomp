@@ -14,15 +14,24 @@ class Bitmap16Bit;
 class Bitmap816 : public resource {
 public:
     Bitmap816(int w, int h);
+    // The palette parameters below are const references.
+    //
+    // Evidence: only ??0Bitmap816@@QAE@PBDHHPAEABVTPalette16@@H@Z,
+    // ?import@Bitmap816@@QAEXHHPAEABVTPalette16@@H@Z and
+    // ?SetPalette@Bitmap816@@QAEXABVTPalette24@@@Z fit the SoD 3.1 /Od
+    // incremental jumps of their bodies 0x494ec0, 0x495330 and 0x495ce0
+    // (buckets 2736 in 2736..2737, 2069 in 2064..2070, 6246 in 6246..6247);
+    // Loki h3maped mangles the same three (RC10TPalette16, RC10TPalette24).
     Bitmap816(const char* name, int w, int h, unsigned char* data,
-              TPalette16* p16, int csize);
+              const TPalette16& p16, int csize);
     Bitmap816(const char* name, int rbits, int rshift,
               int gbits, int gshift, int bbits, int bshift);
     Bitmap816(const char* name, const char* path,
               int rbits, int rshift, int gbits, int gshift,
               int bbits, int bshift);
     virtual ~Bitmap816();
-    void import(int w, int h, unsigned char* data, TPalette16& p16, int size);
+    void import(int w, int h, unsigned char* data, const TPalette16& p16,
+                int size);
     void clear();
     void zBufferDraw(int sx, int sy, int sw, int sh, unsigned short* dst,
         int dx, int dy, int dw, int dh, int dpitch, int id) const;
@@ -32,7 +41,7 @@ public:
         int dy, bool tblit) const;
     void mark_puzzle(bool* visible, long dest_x, long dest_y);
     void SetPalette(const unsigned short* pal);
-    void SetPalette(TPalette24* pal24);
+    void SetPalette(const TPalette24& pal24);
     void ResetPalette();
 
     // Bitmap816.h:70/71 header accessors. DrawBackground's Dreamcast xref
@@ -97,7 +106,7 @@ private:
     TPalette24 Palette24;
 
 public:
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     virtual void zBufferDraw(int sx, int sy, int sw, int sh,
         unsigned short* zBuffer, int dx, int dy, int id) const;
 };

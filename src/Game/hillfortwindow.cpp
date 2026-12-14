@@ -285,7 +285,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
-        if (gpGame->isBaseCreature(s.m_type)) {
+        if (gpGame->is_base_creature_type(s.m_type)) {
             upgrade_all_valid = true;
             all_upgraded = false;
             if (s.m_level == 0) {
@@ -293,7 +293,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 strcpy(s.m_resourceCost, "");
             } else {
                 get_upgrade_cost(s.m_type,
-                                 gpGame->upgradedCreatureType(s.m_type),
+                                 gpGame->get_upgraded_creature_type(s.m_type),
                                  s.m_count, s.m_cost);
                 s.m_cost[GOLD] = static_cast<int>(
                     s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
@@ -362,7 +362,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 BroadcastMessage(msg);
             }
 
-            if (!gpGame->isBaseCreature(s.m_type)) {
+            if (!gpGame->is_base_creature_type(s.m_type)) {
                 s.m_state = UPGRADE_STATE_NONE;
             } else if (CanAfford(s.m_cost, gpCurPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
@@ -471,9 +471,9 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
 
     case UPGRADE_STATE_AFFORDABLE:
         if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0
-            && gpGame->isBaseCreature(slot[which].m_type)) {
+            && gpGame->is_base_creature_type(slot[which].m_type)) {
             TCreatureType upgraded =
-                gpGame->upgradedCreatureType(slot[which].m_type);
+                gpGame->get_upgraded_creature_type(slot[which].m_type);
             gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
             for (int i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= slot[which].m_cost[i];

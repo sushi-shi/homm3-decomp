@@ -29,7 +29,7 @@ SIZE(TCampaignMapTraits, 16);
 
 // The type byte that opens a scenario's starting options in a campaign
 // file. The campaign editor writes it (CampaignDoc.cpp) and reads it back
-// (readStartingOptions); the game's ScenarioStruct::read switches on the
+// (readStartingOptions); the game's t_scenario::read switches on the
 // same byte. The enumerators follow the editor's RTTI-proven option classes
 // TScenarioOptionsBonus, TScenarioOptionsCrossoverScenario and
 // TScenarioOptionsStartingHero; the enum's own spelling is not recorded.

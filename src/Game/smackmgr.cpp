@@ -198,7 +198,7 @@ DATA(0x0069fdf8) SmackManager::SmackManagerStruct SmackManager::g_playingSmackSt
 // between BlueShift and GreenBits (bSmackNum ahead of updateScreen,
 // bMainDone behind the playback record), as Dreamcast's .bss does.
 namespace SmackManager {
-// DC bSmackNum: the descriptor row openSmackerVideo reads for m_noFrameSkip
+// DC bSmackNum: the descriptor row OpenSmacker reads for m_noFrameSkip
 // (SMACKPRELOADALL); it is distinct from the video id latched above.
 DATA(0x0069fdec) static unsigned char bSmackNum;
 // DC file statics with no retail reference. Their cells follow Dreamcast's
@@ -326,7 +326,7 @@ int VideoPlay(int id, int x, int y, int w, int h)
 
 // The WinCE stub records no parameter names. These last three names follow
 // the unchanged arguments' loop, screen-update and frame-advance stores in
-// openSmackerVideo; Bink consumes the same loop and screen-update policy.
+// OpenSmacker; Bink consumes the same loop and screen-update policy.
 VA(0x00597570, 0x75)
 DC_ADDRESS(0x14ac3c, 0x4)
 MAC_ADDRESS(0x25e5e4, 0x7c)
@@ -342,7 +342,7 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)))
         BinkManager::OpenBink(id, x, y, w, h, loop, autoDraw);
     else
-        openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
+        SmackManager::OpenSmacker(id, x, y, w, h, loop, autoDraw, advance);
 }
 
 VA(0x005975f0, 0xE1)
@@ -389,7 +389,7 @@ void VideoDrawCurrentFrame()
 {
     if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
         if (!SmackManager::g_playingSmackState.m_paused)
-            SmackManager::drawSmackerFrame();
+            SmackManager::DrawCurrentSmackFrame();
     }
     if (BinkManager::playingBINK.bink || BinkManager::playingBINK.bink2) {
         if (!BinkManager::playingBINK.paused)
@@ -448,7 +448,7 @@ OD_ADDRESS(0x68f750, 0x1a)
 DC_LOC(265, 3)  // DC stub
 void VideoRestart()
 {
-    SmackManager::restartSmacker();
+    SmackManager::RestartSmack();
     BinkManager::RestartBink();
 }
 
@@ -814,8 +814,7 @@ void DeleteSoundHeaders()
 VA(0x00598790, 0x2AB)
 MAC_ADDRESS(0x25f474, 0x270)
 OD_ADDRESS(0x690b60, 0x2a7)
-Smack* openSmackerTrack(const char* stem, unsigned long flags,
-                        unsigned long extraFlags)
+Smack* GetSmackFilePtr(char* filename, int flags, int extraFlags)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x690b60, unconfirmed in
     // Complete): each SetFilePointer result stored in a local nothing reads
@@ -824,7 +823,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
     unsigned long position;
     char name[40];
 
-    strcpy(name, stem);
+    strcpy(name, filename);
     strcat(name, ".smk");
 
     if (g_installedGameContext == GAME_CONTEXT_AB) {
@@ -925,8 +924,8 @@ void SmackManager::SetPixelFormat(unsigned long red_mask,
 VA(0x00598af0, 0x385)
 MAC_ADDRESS(0x25f6e4, 0x264)
 OD_ADDRESS(0x691020, 0x2dc)
-void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDraw,
-               bool advance)
+void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
+                               bool autoDraw, bool advance)
 {
     if (gbNoSound != 0 || gpSoundManager->ds == NULL
         || gConfig.soundOn == 0)
@@ -952,7 +951,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
     // Retail bug: compares the stem's address with ""'s, which holds only
     // because the compiler pools the table's empty literals.
     if (g_videoDescriptors[id].m_loopStem != "") {
-        SmackManager::g_playingSmackState.m_smack2 = openSmackerTrack(g_videoDescriptors[id].m_loopStem,
+        SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(g_videoDescriptors[id].m_loopStem,
             trackMask, SMACKPRELOADALL);
         if (!SmackManager::g_playingSmackState.m_smack2) {
             VideoClose();
@@ -966,7 +965,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmackState.m_bufferFlags);
     }
 
-    SmackManager::g_playingSmackState.m_smack = openSmackerTrack(g_videoDescriptors[id].m_smkStem,
+    SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(g_videoDescriptors[id].m_smkStem,
         trackMask, videoMode);
     if (!SmackManager::g_playingSmackState.m_smack) {
         VideoClose();
@@ -1004,12 +1003,12 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
 namespace SmackManager {
 // Mac retains this call from VideoDrawCurrentFrame and updates the screen
 // from this body; on Windows it only calls SmackDoFrame and VideoDrawRects
-// owns the screen updates. Defined here, ahead of restartSmacker, as Mac
+// owns the screen updates. Defined here, ahead of RestartSmack, as Mac
 // (0x25f948) has it: retail emits it directly ahead of NextSmackerFrame.
 VA(0x00598e80, 0x25)
 MAC_ADDRESS(0x25f948, 0xc8)
 OD_ADDRESS(0x6913c0, 0x3a)
-void drawSmackerFrame()
+void DrawCurrentSmackFrame()
 {
     if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker && !SmackManager::g_playingSmackState.m_paused)
         SmackDoFrame(SmackManager::g_playingSmackState.m_smack);
@@ -1018,7 +1017,7 @@ void drawSmackerFrame()
 // Mac retains this helper immediately before NextSmackerFrame and
 // VideoRestart calls it; inlined on Windows.
 MAC_ADDRESS(0x25fa10, 0x44)
-void restartSmacker()
+void RestartSmack()
 {
     if (SmackManager::g_playingSmackState.m_smack) {
         SmackGoto(SmackManager::g_playingSmackState.m_smack, 1);
@@ -1104,7 +1103,7 @@ int PlaySmacker(int id, int x, int y, int w, int h)
 VA(0x005990a0, 0x1C)
 MAC_ADDRESS(0x25fd40, 0x44)
 OD_ADDRESS(0x6917b0, 0x35)
-void gotoSmackerFrame(unsigned long frame)
+void SetSmackFrame(int frame)
 {
     if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker)
         SmackGoto(SmackManager::g_playingSmackState.m_smack, frame);
@@ -1119,7 +1118,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
     message msg;
     bool aborted;
 
-    openSmackerVideo(id, x, y, w, h, 0, false, true);
+    SmackManager::OpenSmacker(id, x, y, w, h, 0, false, true);
     if (!SmackManager::g_playingSmackState.m_smack)
         return 0;
 

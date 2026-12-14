@@ -23,8 +23,10 @@ public:
     // Inline here, height first: SoD 3.1 emits the two bodies behind the
     // placer object's locale guard (0x630150, 0x630170), where only a
     // precompiled header's bodies beyond the source's own stream come out.
-    int getHeight() const { return m_height; }
-    int getWidth() const { return m_width; }
+    // Their jumps fit get_height and get_width (5451..5453, 5409..5412), as
+    // type_random_map's do.
+    int get_height() const { return m_height; }
+    int get_width() const { return m_width; }
 
     virtual bool getFirstObject(unsigned int* pObjID) = 0;
     virtual bool getNextObject(unsigned int* pObjID) = 0;

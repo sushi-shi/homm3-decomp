@@ -105,7 +105,7 @@ rva	function_count	class
 0x23b9c8	3	Bitmap16Bit
 # retail 0x44ed9d: ??0Bitmap24Bit@@QAE@PBDHHPBEH@Z stores this vptr
 0x23b9f4	3	Bitmap24Bit
-# retail 0x44f86c: ??0Bitmap816@@QAE@PBDHHPAEPAVTPalette16@@H@Z stores this vptr
+# retail 0x44f86c: ??0Bitmap816@@QAE@PBDHHPAEABVTPalette16@@H@Z stores this vptr
 0x23ba14	4	Bitmap816
 0x23ba24	14	border
 # retail 0x450175: ??0coloredBorderFrame@@QAE@HHHHHHH@Z stores this vptr
@@ -333,35 +333,35 @@ rva	function_count	class
 0x240a3c	7	type_river_map
 # ??_7 site paired in order: 0x532510 ??1TAbstractMap@TRiverOp@@UAE@XZ; 0x537910 ??_GTAbstractMap@TRiverOp@@UAEPAXI@Z (+2 more)
 0x240a58	7	TAbstractMap@TRiverOp
-# ??_7 site paired in order: 0x5330e0 ??0type_object@@QAE@PAUTRmgObjectPropertiesRef@@@Z; 0x533120 ??_Gtype_object@@UAEPAXI@Z (+30 more)
+# ??_7 site paired in order: 0x5330e0 ??0type_object@@QAE@PAUtype_object_type_link@@@Z; 0x533120 ??_Gtype_object@@UAEPAXI@Z (+30 more)
 0x240a74	4	type_object
 # ??_7 site paired in order: 0x540b20 ?createGuard@type_random_map_generator@@QAEPAVtype_object@@HPAUTRmgZone@@@Z
 0x240a84	4	type_monster
 # ??_7 site paired in order: 0x544d90 ?tryPlaceAdditionalTown@type_random_map_generator@@QAEEPAUTRmgZone@@HHEH@Z; 0x545250 ?tryPlacePrimaryTown@type_random_map_generator@@QAEEPAUTRmgZone@@HHE@Z
 0x240a94	4	type_town
-# ??_7 site paired in order: 0x534790 ?generate@type_flaggable_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x541ad0 ?createShipyardConnection@type_random_map_generator@@QAEEPAUTRmgZone@@PAUTRmgZoneConnection@@@Z (+1 more)
+# ??_7 site paired in order: 0x534790 ?generate@type_flaggable_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x541ad0 ?createShipyardConnection@type_random_map_generator@@QAEEPAUTRmgZone@@PAUtype_zone_connection@@@Z (+1 more)
 0x240aa4	4	type_flaggable
-# ??_7 site paired in order: 0x5341f0 ?generate@type_artifact_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x5341f0 ?generate@type_artifact_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240ab4	4	type_random_artifact
-# ??_7 site paired in order: 0x534870 ?generate@type_resource_lump_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x545990 ?tryPlaceMine@type_random_map_generator@@QAEEPAUTRmgZone@@HEH@Z
+# ??_7 site paired in order: 0x534870 ?generate@type_resource_lump_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x545990 ?tryPlaceMine@type_random_map_generator@@QAEEPAUTRmgZone@@HEH@Z
 0x240ac4	4	type_resource_lump
-# ??_7 site paired in order: 0x534380 ?generate@type_black_box_creature_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x534410 ?generate@type_black_box_experience_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z (+2 more)
+# ??_7 site paired in order: 0x534380 ?generate@type_black_box_creature_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x534410 ?generate@type_black_box_experience_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z (+2 more)
 0x240ad4	4	type_black_box
-# ??_7 site paired in order: 0x534fd0 ?generate@type_key_tent_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x534fd0 ?generate@type_key_tent_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240ae4	4	type_key_tent
-# ??_7 site paired in order: 0x5339f0 ??1t_quest_artifact@@UAE@XZ; 0x534b90 ?generate@type_quest_creature_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z (+2 more)
+# ??_7 site paired in order: 0x5339f0 ??1t_quest_artifact@@UAE@XZ; 0x534b90 ?generate@type_quest_creature_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z (+2 more)
 0x240af4	4	t_quest_artifact
-# ??_7 site paired in order: 0x534b90 ?generate@type_quest_creature_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x534cc0 ?generate@type_quest_experience_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z (+1 more)
+# ??_7 site paired in order: 0x534b90 ?generate@type_quest_creature_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z; 0x534cc0 ?generate@type_quest_experience_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z (+1 more)
 0x240b04	4	type_seer_hut
-# ??_7 site paired in order: 0x5348d0 ?generate@type_prison_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x5348d0 ?generate@type_prison_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240b14	4	type_hero
-# ??_7 site paired in order: 0x534970 ?generate@type_scholar_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x534970 ?generate@type_scholar_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240b24	4	type_scholar
-# ??_7 site paired in order: 0x534a00 ?generate@type_shrine_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x534a00 ?generate@type_shrine_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240b34	4	type_shrine
-# ??_7 site paired in order: 0x534ed0 ?generate@type_spell_scroll_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x534ed0 ?generate@type_spell_scroll_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240b44	4	type_spell_scroll
-# ??_7 site paired in order: 0x534a90 ?generate@type_witch_hut_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
+# ??_7 site paired in order: 0x534a90 ?generate@type_witch_hut_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z
 0x240b54	4	type_witch_hut
 0x240b64	3	type_treasure_def
 # retail slots 0:0x5341f0, 1:0x534190 are the candidate type_artifact_def slot functions; no other census row pairs

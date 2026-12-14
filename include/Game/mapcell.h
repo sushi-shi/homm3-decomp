@@ -1081,8 +1081,8 @@ class TSeerHut;
 class type_quest_guard;
 class TTimedEvent;
 class TTownEvent;
-struct HeroPlaceholderData;
-struct RandomDwellingData;
+struct t_hero_placeholder;
+struct type_random_generator;
 class type_quest;
 
 class NewfullMap {
@@ -1111,12 +1111,12 @@ public:
     // +0xa0 and +0xc0, proven by readObject: it appends a sixteen-byte
     // record to each through push_back's `insert(_Last, 1, x)`, reading
     // _Last at +0xa8 and +0xc8.
-    std::vector<HeroPlaceholderData> m_heroPlaceholders;
+    std::vector<t_hero_placeholder> m_heroPlaceholders;
     // Both map readers and both savegame loaders register the same quest
     // pointers held by guards and seer huts. Init deletes them here, and
     // the two broadcasts call type_quest slots 9 and 10 on these entries.
     std::vector<type_quest*> m_mapObjectData;  // +0xb0
-    std::vector<RandomDwellingData> m_randomDwellings;  // +0xc0
+    std::vector<type_random_generator> m_randomDwellings;  // +0xc0
 
 private:
     NewmapCell* cellData;

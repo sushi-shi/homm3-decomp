@@ -111,8 +111,14 @@ enum hero_seqid {
 // Retail vtable 0x63d6b0: slot 0 = scalar deleting dtor (0x47b8f0),
 // slot 1 = Dispose (0x55d1a0), slot 2 = resource size (0x47bd50).
 class CSprite : public resource {
-public:
+private:
+    // Evidence: only the private ??0CSprite@@AAE@XZ fits the SoD 3.1 /Od
+    // incremental jump of the default constructor's body 0x4d7420 (bucket
+    // 1869 in 1869..1873; public hashes to 2841, protected to 1808).
+    // Dreamcast's older class record has it public.
     CSprite();
+
+public:
     CSprite(const char* name, int sprtype, int w, int h);
     virtual ~CSprite();  // slot 0
 
@@ -155,7 +161,7 @@ private:
 
 public:
     virtual void Dispose();
-    virtual unsigned int getSize() const;  // slot 2
+    virtual int get_memory_usage() const;  // slot 2
 
     // CSprite.h:148-151. The Dreamcast image carries out-of-line copies;
     // inlined in the remote caller.

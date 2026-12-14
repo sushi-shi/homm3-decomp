@@ -185,7 +185,7 @@ class type_random_map_generator;
 struct TRmgTemplateZone;
 struct TRmgZone;
 class TObjectType;
-struct TRmgObjectPropertiesRef;
+struct type_object_type_link;
 class type_object;
 
 // Complete's random-map object factories share this five-dword prefix.  The
@@ -208,7 +208,7 @@ public:
 
     // Shared caller 0x5464cd..0x5464de passes the selected property reference,
     // generator and zone, then consumes the result as a type_object pointer.
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
     virtual bool requiresLinkedPlacement();
@@ -229,14 +229,14 @@ SIZE(type_treasure_def, 0x14);
 class type_shrine_def : public type_treasure_def {
 public:
     type_shrine_def(int objectType, int value);
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
 class type_witch_hut_def : public type_treasure_def {
 public:
     type_witch_hut_def();
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -245,7 +245,7 @@ public:
     int m_spellLevel;
 
     type_spell_scroll_def(int spellLevel, int value);
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -255,7 +255,7 @@ public:
     int m_creatureCount;
 
     type_black_box_creature_def(int creatureType);
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
 };
@@ -268,7 +268,7 @@ class type_artifact_def : public type_treasure_def {
 public:
     type_artifact_def(int objectType, int value);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -278,7 +278,7 @@ public:
 
     type_black_box_experience_def(int experience);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -288,7 +288,7 @@ public:
 
     type_black_box_gold_def(int gold);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -301,7 +301,7 @@ public:
     type_black_box_spells_def(
         int value, int minimumLevel, int maximumLevel, int schoolMask);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -309,7 +309,7 @@ class type_key_tent_def : public type_treasure_def {
 public:
     type_key_tent_def(int subtype, int value);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
     virtual bool requiresLinkedPlacement();
@@ -323,7 +323,7 @@ class type_flaggable_def : public type_treasure_def {
 public:
     type_flaggable_def(int objectType, int subtype, int value, int density);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -339,7 +339,7 @@ public:
     type_resource_lump_def(
         int objectType, int subtype, int value, int density);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -349,7 +349,7 @@ public:
 
     type_prison_def(int experience, int value);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -357,7 +357,7 @@ class type_scholar_def : public type_treasure_def {
 public:
     type_scholar_def();
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
 };
 
@@ -365,7 +365,7 @@ class type_quest_creature_def : public type_black_box_creature_def {
 public:
     type_quest_creature_def(int creatureType, int questIndex);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
     virtual bool requiresLinkedPlacement();
@@ -377,7 +377,7 @@ public:
 
     type_quest_experience_def(int experience, int questIndex);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
     virtual bool requiresLinkedPlacement();
@@ -389,7 +389,7 @@ public:
 
     type_quest_gold_def(int gold, int questIndex);
 
-    virtual type_object* generate(TRmgObjectPropertiesRef* properties,
+    virtual type_object* generate(type_object_type_link* properties,
         type_random_map_generator* generator, TRmgZone* zone);
     virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
     virtual bool requiresLinkedPlacement();
@@ -884,8 +884,8 @@ public:
     void markCoastalTiles();
     void floodConnectionCosts(TRmgMapPosition position, bool waterZone);
 
-    int getWidth() const { return m_mapWidth; }
-    int getHeight() const { return m_mapHeight; }
+    int get_width() const { return m_mapWidth; }
+    int get_height() const { return m_mapHeight; }
     int getNumberLevels() const { return m_numberLevels; }
 
     // Retail keeps this lookup out of line inside nested reset, discard and
@@ -964,10 +964,10 @@ public:
         const std::vector<TRmgVector>& outline, TRmgMapPosition position,
         unsigned char allowEntrances, TRmgZone* zone, unsigned char requirePathClearance);
     bool isPlacementBlocked(
-        TRmgObjectPropertiesRef* properties, TRmgMapPosition position,
+        type_object_type_link* properties, TRmgMapPosition position,
         int zoneIndex, unsigned char rejectObstacleFill);
     bool canPlaceObject(
-        TRmgObjectPropertiesRef* properties,
+        type_object_type_link* properties,
         TRmgMapPosition position,
         TRmgZone* zone);
 };
@@ -1020,7 +1020,7 @@ public:
 // The rand_trn.txt reader appends 0x4c-byte rows. ScoreObjectPlacement
 // consumes the ten terrain values and the two vectors indexed by rule id.
 // These are Complete-only role names; no Dreamcast RMG records survive.
-struct TRmgObjectPlacementRule {
+struct type_obstacle_weight {
     int m_index;                         // +0x00
     int m_terrainScores[kNumTerrainTypes];             // +0x04
     std::vector<int> m_adjacentScores;    // +0x2c
@@ -1030,7 +1030,7 @@ struct TRmgObjectPlacementRule {
 // The prototype is the existing objects.txt TObjectType, whose 0x4c layout
 // and masks are independently recovered in the object-type compiland.
 // 0x532c80 owns the outline vector; 0x532e40 lazily fills the 8x6 priorities.
-struct TRmgObjectPropertiesRef {
+struct type_object_type_link {
     TObjectType* m_prototype;              // +0x00
     // Retail 0x536560 binds the first recommended terrain.
     int m_preferredTerrain;               // +0x04, rand_trn.txt rule binding
@@ -1038,12 +1038,12 @@ struct TRmgObjectPropertiesRef {
     int m_prototypeIndex;
     // Lazy builder 0x532c80 owns outline; 0x532e40
     // initializes overlapPriorities and the +0xe4 flag. +0xe5..e7 aligns the tail.
-    TRmgObjectPlacementRule* m_placementRule; // +0x10
+    type_obstacle_weight* m_placementRule; // +0x10
     std::vector<TRmgVector> m_outline;        // +0x14
     int m_overlapPriorities[8][6];         // +0x24
     bool m_prioritiesInitialized; // +0xe4
 
-    TRmgObjectPropertiesRef(TObjectType* prototype);
+    type_object_type_link(TObjectType* prototype);
 
     void buildOutline();
     void buildOverlapPriorities();
@@ -1061,7 +1061,7 @@ public:
     virtual bool completePlacement();
     virtual void write(TAbstractFile* outfile, int version);
 
-    TRmgObjectPropertiesRef* m_properties; // +0x04
+    type_object_type_link* m_properties; // +0x04
     TRmgMapPosition m_position;             // +0x08
     // Placement scorer 0x536bc0 marks this relation.
     bool m_candidateCovers;
@@ -1074,7 +1074,7 @@ public:
     // Placement scorer 0x536bc0 marks this relation.
     bool m_blockedByCandidate;
 
-    type_object(TRmgObjectPropertiesRef* newProperties);
+    type_object(type_object_type_link* newProperties);
     // Footprint mask cell (column, row)
     // lies at position - (column, row): the mask grows west and north from the
     // object's bottom-right cell P. North is up.
@@ -1092,11 +1092,11 @@ public:
     // one register there, an inlined getter's result (rmg.cpp has the
     // evidence). Role-derived name; other property reads stay direct until
     // measured.
-    TRmgObjectPropertiesRef* getProperties() const { return m_properties; }
+    type_object_type_link* getProperties() const { return m_properties; }
     // The /Od SoD 3.1 game's property swap (0x621de0, from
     // placeSeerHutForArtifact): release the old reference, take the new.
     // Role-derived name.
-    void setProperties(TRmgObjectPropertiesRef* properties)
+    void setProperties(type_object_type_link* properties)
     {
         m_properties->m_refCount--;
         m_properties = properties;
@@ -1138,7 +1138,7 @@ public:
     int m_disposition;    // +0x24, serialized as one byte
     int m_unknown28;      // +0x28
 
-    type_monster(TRmgObjectPropertiesRef* properties, int count,
+    type_monster(type_object_type_link* properties, int count,
         int disposition, int objectId);
     virtual void write(TAbstractFile* outfile, int version);
 };
@@ -1153,7 +1153,7 @@ public:
     int m_objectId;
     int m_player;
     unsigned char m_hasFort;
-    type_town(TRmgObjectPropertiesRef* properties, int player,
+    type_town(type_object_type_link* properties, int player,
         unsigned char hasFort, int objectId);
     virtual void write(TAbstractFile* outfile, int version);
 };
@@ -1165,7 +1165,7 @@ SIZE(type_town, 0x28);
 // 0x533460 appends an unowned player byte and three reserved bytes.
 class type_flaggable : public type_object {
 public:
-    type_flaggable(TRmgObjectPropertiesRef* properties);
+    type_flaggable(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
 };
 
@@ -1174,7 +1174,7 @@ public:
 // no additional instance fields are present. Complete-only role spelling.
 class type_random_artifact : public type_object {
 public:
-    type_random_artifact(TRmgObjectPropertiesRef* properties);
+    type_random_artifact(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_random_artifact, 0x1c);
@@ -1186,7 +1186,7 @@ SIZE(type_random_artifact, 0x1c);
 // type_resource_lump <- type_random_artifact <- type_object.
 class type_resource_lump : public type_random_artifact {
 public:
-    type_resource_lump(TRmgObjectPropertiesRef* properties);
+    type_resource_lump(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_resource_lump, 0x1c);
@@ -1204,7 +1204,7 @@ public:
     int m_creatureCount;               // +0x40
     std::vector<int> m_spells;         // +0x44
 
-    type_black_box(TRmgObjectPropertiesRef* properties);
+    type_black_box(type_object_type_link* properties);
     // SoD 3.1 emits these four reward helpers together at 0x602610,
     // 0x602640, 0x602670 and 0x6026b0. Names inferred.
     void setExperienceReward(int experience) { m_experience = experience; }
@@ -1231,7 +1231,7 @@ public:
     int m_creatureType;                // +0x2c, defaults to -1
     int m_creatureCount;               // +0x30
 
-    type_seer_hut(TRmgObjectPropertiesRef* properties);
+    type_seer_hut(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
     void setArtifact(int artifact) { m_artifact = artifact; }
     // SoD 3.1 emits the three reward setters at 0x6026e0, 0x602710
@@ -1259,7 +1259,7 @@ public:
     type_seer_hut* m_seerHut;             // +0x20
     type_treasure_def* m_definition;        // +0x24
 
-    t_quest_artifact(TRmgObjectPropertiesRef* properties,
+    t_quest_artifact(type_object_type_link* properties,
         type_random_map_generator* generator, type_seer_hut* seerHut,
         type_treasure_def* definition);
     virtual ~t_quest_artifact();
@@ -1281,7 +1281,7 @@ public:
     type_random_map_generator* m_generator; // +0x1c
     int m_value;                           // +0x20
 
-    type_key_tent(TRmgObjectPropertiesRef* properties,
+    type_key_tent(type_object_type_link* properties,
         type_random_map_generator* generator, int value);
     virtual bool completePlacement();
 };
@@ -1290,7 +1290,7 @@ SIZE(type_key_tent, 0x24);
 // Retail vtable 0x640b24.
 class type_scholar : public type_object {
 public:
-    type_scholar(TRmgObjectPropertiesRef* properties);
+    type_scholar(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_scholar, 0x1c);
@@ -1298,7 +1298,7 @@ SIZE(type_scholar, 0x1c);
 // Retail vtable 0x640b34.
 class type_shrine : public type_object {
 public:
-    type_shrine(TRmgObjectPropertiesRef* properties);
+    type_shrine(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_shrine, 0x1c);
@@ -1309,7 +1309,7 @@ SIZE(type_shrine, 0x1c);
 class type_spell_scroll : public type_object {
 public:
     int m_spell; // +0x1c, role-derived name
-    type_spell_scroll(TRmgObjectPropertiesRef* properties, int spell);
+    type_spell_scroll(type_object_type_link* properties, int spell);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_spell_scroll, 0x20);
@@ -1317,7 +1317,7 @@ SIZE(type_spell_scroll, 0x20);
 // Retail vtable 0x640b54.
 class type_witch_hut : public type_object {
 public:
-    type_witch_hut(TRmgObjectPropertiesRef* properties);
+    type_witch_hut(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_witch_hut, 0x1c);
@@ -1332,7 +1332,7 @@ public:
     int m_heroIndex;                        // +0x24
     int m_experience;                       // +0x28, prison definition experience
 
-    type_hero(TRmgObjectPropertiesRef* properties,
+    type_hero(type_object_type_link* properties,
         type_random_map_generator* generator, int heroIndex, int experience,
         int objectId);
 
@@ -1367,7 +1367,7 @@ struct TRmgTreasureGroup {
     void discard();
     void markPlacementOutline();
     bool addGuard(type_object* guard);
-    bool canFitObject(TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
+    bool canFitObject(type_object_type_link* properties, TRmgMapPosition position);
     bool tryAddObject(type_object* object);
     bool objectsAllowEntrances() const;
     void addObject(type_object* object, TRmgPoint point);
@@ -1397,9 +1397,9 @@ public:
     type_random_map m_map;                             // +0x00c
     // 0x536213 calls TObjectTypeTable::load with this complete member.
     TObjectTypeTable m_objectsTxt;                     // +0x024
-    std::vector<TRmgObjectPropertiesRef*> m_objectPrototypes[232]; // +0x034
+    std::vector<type_object_type_link*> m_objectPrototypes[232]; // +0x034
     // Terrain-relation records populated by the loader and used by the scorer.
-    std::vector<TRmgObjectPlacementRule> m_placementRules; // +0xeb4
+    std::vector<type_obstacle_weight> m_placementRules; // +0xeb4
     std::vector<type_object*> m_objects;             // +0xec4
     type_progress_bar* m_progress;                          // +0xed4
     t_abstract_random_generator(int width, int height, int levels,
@@ -1409,7 +1409,7 @@ public:
     void loadObjectPrototypes();
     void readObjectPlacementRules();
     int scoreObjectPlacement(
-        TRmgObjectPropertiesRef* properties, TRmgMapPosition position);
+        type_object_type_link* properties, TRmgMapPosition position);
     void decorateMap();
     void decorateMapCell(TRmgMapPosition position, int progressSteps);
     TRmgMapItem* getMapItem(int x, int y, int z)
@@ -1435,7 +1435,7 @@ SIZE(t_abstract_random_generator, 0xed8);
 // Complete's zone-connection records are walked at a 0x1c-byte stride by
 // the connection pass.  The first pointer identifies the opposite template
 // zone; the three adjacent bytes select guard policy and record completion.
-struct TRmgZoneConnection {
+struct type_zone_connection {
     TRmgTemplateZone* m_destination;             // +0x00
     int m_value;                             // +0x04
     bool m_unguarded;                        // +0x08
@@ -1505,7 +1505,7 @@ struct TRmgTemplateZone {
     bool m_guardsMatchZone;             // +0x94, provisional retail role
     unsigned char m_allowedMonsters[10]; // +0x95
     TRmgTreasureRange m_treasure[3];     // +0xa0
-    std::vector<TRmgZoneConnection> m_connections; // +0xc4
+    std::vector<type_zone_connection> m_connections; // +0xc4
 
 #if defined(HOMM3_RMG_HOTFIX)
     void getTownCategories(s32* densities, s32* counts) const;
@@ -1516,8 +1516,8 @@ struct TRmgTemplateZone {
 #if defined(HOMM3_RMG_HOTFIX)
     bool isUsable() const;
 #endif
-    const TRmgZoneConnection* findConnection(int destinationZone) const;
-    TRmgZoneConnection* findConnection(int destinationZone);
+    const type_zone_connection* findConnection(int destinationZone) const;
+    type_zone_connection* findConnection(int destinationZone);
 };
 SIZE(TRmgTemplateZone, 0xd4);
 
@@ -1844,7 +1844,7 @@ public:
 };
 SIZE(TRmgVoronoi, 0x14);
 
-SIZE(TRmgZoneConnection, 0x1c);
+SIZE(type_zone_connection, 0x1c);
 SIZE(TRmgZoneBounds, 0x10);
 SIZE(TRmgZone, 0x414);
 
@@ -2027,7 +2027,7 @@ public:
     void traceZoneBoundary(TRmgHalfEdge* first, bool irregular);
     bool createGroundConnection(
         TRmgZone* source,
-        TRmgZoneConnection* connection,
+        type_zone_connection* connection,
         std::vector<TRmgMapItem*>* borderItems,
         std::vector<TRmgMapPosition>* borderPositions);
     void floodConnectionRegion(TRmgMapPosition position);
@@ -2036,15 +2036,15 @@ public:
     // Retail 0x541ad0 selects objectPrototypes[SHIPYARD] and places it beside
     // reachable water. No Dreamcast RMG name is available.
     bool createShipyardConnection(
-        TRmgZone* source, TRmgZoneConnection* connection);
+        TRmgZone* source, type_zone_connection* connection);
     bool canPlaceShipyard(TRmgMapPosition position);
     bool createSubterraneanGate(
-        TRmgZone* source, TRmgZoneConnection* connection);
+        TRmgZone* source, type_zone_connection* connection);
     // Complete-only 0x542b00 places and marks a monolith entrance border.
     bool placeMonolithBorderGuard(TRmgMapPosition position, TRmgZone* zone);
     void createMonolithConnection(
         TRmgZone* source,
-        TRmgZoneConnection* connection,
+        type_zone_connection* connection,
         int prototypeIndex);
     void connectZones();
     // Retail 0x543e20: random midpoint displacement, queued side branches,
@@ -2062,7 +2062,7 @@ public:
     void placeGuard(int value, TRmgMapPosition position);
     int getZoneGuardValue(TRmgZone* zone, int value) const;
     // Complete-only prototype/subtype/terrain filter at retail 0x546040.
-    TRmgObjectPropertiesRef* selectObjectPrototype(
+    type_object_type_link* selectObjectPrototype(
         int terrain, int objectType, int subtype);
     void countPrimaryTownZones();
     void resetMovementCosts();
@@ -2122,8 +2122,8 @@ SIZE(TTilePoint, 0x08);
 SIZE(TRmgGroundTile, 0x04);
 SIZE(TRmgGroundTileData, 0x04);
 SIZE(TRmgBorderConnection, 0x04);
-SIZE(TRmgObjectPlacementRule, 0x4c);
-SIZE(TRmgObjectPropertiesRef, 0xe8);
+SIZE(type_obstacle_weight, 0x4c);
+SIZE(type_object_type_link, 0xe8);
 SIZE(type_object, 0x1c);
 SIZE(type_flaggable, 0x1c);
 SIZE(TRmgMapItem, 0x30);

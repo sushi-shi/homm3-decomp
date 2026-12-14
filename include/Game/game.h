@@ -58,7 +58,11 @@ class MonsterData;
 // pointer is stored FIRST, before the first stream read; the hero id widens
 // an 0xff sentinel to -1 and only that case reads a power rating, which is
 // why the rating byte can be left uninitialised.
-struct HeroPlaceholderData {
+//
+// Evidence: the SoD 3.1 jumps to the 30 vector and allocator members over
+// this record fit t_hero_placeholder (struct); the 8 sort helpers also name
+// the placeholder sort's predicate, whose spelling is still open.
+struct t_hero_placeholder {
 public:
     // The stream's "no fixed hero" sentinel. readObject widens it to -1 in
     // the record and only that case goes on to read the power-rating byte,
@@ -71,14 +75,18 @@ public:
     int m_heroId;
     unsigned char m_powerRating;
 };
-SIZE(HeroPlaceholderData, 0x10);
+SIZE(t_hero_placeholder, 0x10);
 
 // The random-dwelling record, shared by readObject's three id-216/217/218
 // arms: 216 takes both levels off the stream, 217 forces both to the object
 // type's own `extra` byte, and 218 zeroes the linked town and sets the
 // faction mask to `1 << extra`. The retail-only resolution pass at 0x502b60
 // walks the same vector with this stride.
-struct RandomDwellingData {
+//
+// Evidence: the SoD 3.1 jumps to all 24 vector and allocator members over
+// this record fit type_random_generator (struct), the editor's
+// TRandomGenerator role.
+struct type_random_generator {
 public:
     // The linked town's map object identifier (TownExtra::m_objRef), 0 for
     // none; resolveRandomDwellings searches townExtraPool for it. Not a
@@ -94,7 +102,7 @@ public:
     // pointer begins at +0x0c.
     CObject* m_object;
 };
-SIZE(RandomDwellingData, 0x10);
+SIZE(type_random_generator, 0x10);
 
 
 
@@ -246,15 +254,18 @@ enum ENewMapHandicap {
 // owning vector TPlayerSlotAttributes::heroes, but its shared HeroIdentity
 // facade labels the first word portrait. This player's hero roster instead
 // stores an ID; keep the retail-derived heroId name and four-byte storage.
-struct type_map_hero_identity {
+//
+// Evidence: the SoD 3.1 jumps to the 30 vector, allocator and member
+// functions over this record fit t_hero_identity (struct).
+struct t_hero_identity {
 public:
     int m_heroId;
     std::string m_name;
 };
-SIZE(type_map_hero_identity, 0x14);
+SIZE(t_hero_identity, 0x14);
 
 // The three serialized aggregates embedded consecutively in `game` are
-// fixed by retail's SavedGameHeader constructor, assignment calls, and copy
+// fixed by retail's t_save_game_header constructor, assignment calls, and copy
 // widths. Opaque bands remain opaque, but there is only one class layout for
 // every translation unit.
 class CMapHeaderData {
@@ -299,7 +310,7 @@ public:
         char nonRandomHeroCustomName[12];
         int m_numPlaceholders;
         // Hero IDs and names read from the map player slot.
-        std::vector<type_map_hero_identity> m_heroes;
+        std::vector<t_hero_identity> m_heroes;
 
         VA(0x0045a950, 0x3F)
         DC_ADDRESS(0x05ac3c, 0x44)
@@ -658,8 +669,14 @@ SIZE(CampaignScenarioPreview, 0x4d4);
 #include "gameversion.h"
 
 // The saved game's header record. Its field getters are defined below the
-// class.
-struct SavedGameHeader {
+// class. Dreamcast: SavedGameHeader with Reset, Save and Load (Game.h:1301..).
+//
+// Evidence: the Windows names come from SoD 3.1's jumps: the constructor,
+// destructor, copy constructor and assignment (0x53f330, 0x5414c0,
+// 0x689060, 0x66b210) fit the class t_save_game_header together, and its
+// members fit reset, save, load and get_version.
+class t_save_game_header {
+public:
     char id[kNumPlayers];
     int version;
     int m_gameVersion;
@@ -671,42 +688,42 @@ struct SavedGameHeader {
     bool m_campaignGame;
     // +0x4e1..+0x4e3 is natural alignment, not a source member. Naming it
     // makes VC6's implicit operator= copy three bytes retail deliberately
-    // skips before the aligned SCampaign member.
-    SCampaign m_campaign;
+    // skips before the aligned t_campaign_state member.
+    t_campaign_state m_campaign;
     std::string m_fileName;
     int m_difficultyRating;
     int m_numDeadPlayers;
     unsigned char m_deadPlayer[kNumPlayers];
     int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
-    int getVersion();
+    int get_version();
     int getGameVersion();
     NewSMapHeader& getMapHeader();
     SGameSetupOptions& getMapSetup();
     unsigned char* getDeadPlayers();
     int* getHumanPlayers();
-    SavedGameHeader();
-    void Reset();
-    int Save(TAbstractFile* outfile);
-    int Load(TAbstractFile* infile);
+    t_save_game_header();
+    void reset();
+    int save(TAbstractFile* outfile);
+    int load(TAbstractFile* infile);
     void applyToGame() const;
 };
-SIZE(SavedGameHeader, 0x5a4);
+SIZE(t_save_game_header, 0x5a4);
 
 // The saved player tables' getters: the unoptimized SoD 3.1 game calls them
 // from TSingleSelectionWindow::UpdateGameVars (0x678ef0, 0x678f20). The names
 // are ours.
-inline unsigned char* SavedGameHeader::getDeadPlayers() { return m_deadPlayer; }
-inline int* SavedGameHeader::getHumanPlayers() { return m_humanPlayer; }
+inline unsigned char* t_save_game_header::getDeadPlayers() { return m_deadPlayer; }
+inline int* t_save_game_header::getHumanPlayers() { return m_humanPlayer; }
 
 // The four field getters the /Od SoD 3.1 game keeps out of line: version
 // (0x5414a0, game::Load and TSingleSelectionWindow::GetHeader), game
 // version (0x676850; SetupAdvancedOptions, OnBeginGame, SetNewPlayerSlot),
 // map header and setup (0x678b80, 0x678ba0; GetHeader).
-inline int SavedGameHeader::getVersion() { return version; }
-inline int SavedGameHeader::getGameVersion() { return m_gameVersion; }
-inline NewSMapHeader& SavedGameHeader::getMapHeader() { return m_mapHeader; }
-inline SGameSetupOptions& SavedGameHeader::getMapSetup() { return m_mapSetup; }
+inline int t_save_game_header::get_version() { return version; }
+inline int t_save_game_header::getGameVersion() { return m_gameVersion; }
+inline NewSMapHeader& t_save_game_header::getMapHeader() { return m_mapHeader; }
+inline SGameSetupOptions& t_save_game_header::getMapSetup() { return m_mapSetup; }
 
 struct TBlackMarket {
 public:
@@ -979,7 +996,7 @@ public:
     // lands exactly on difficultyRating.
     HeroExtra heroExtraPool[kNumHeroes];
     short difficultyRating;
-    SCampaign sCampaign;  // +0x1f458
+    t_campaign_state sCampaign;  // +0x1f458
     // Dreamcast bNewCampaignStarted: signed char.
     signed char bNewCampaignStarted;
     // +0x1f4d5. game::SaveGame (0x4beea0)
@@ -991,7 +1008,7 @@ public:
     // gcRegAppPath, so one name buffer over the whole span is the
     // economical hypothesis. CORROBORATED FROM THE
     // OTHER SIDE: game::Load's header copy-out strcpy's
-    // SavedGameHeader::fileName into this exact offset, so the writer
+    // t_save_game_header::fileName into this exact offset, so the writer
     // and the reader agree on what the field is.
     char cGameFilename[0x15f];
     // DC game::numPlayers is signed char in all four complete type records;
@@ -1019,8 +1036,8 @@ public:
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
     // Complete product generation at +0x1f698 (0 RoE, 1 AB, 2 SoD): init
-    // assigns gameVersion; SavedGameHeader::applyToGame restores
-    // SavedGameHeader::m_gameVersion here. Dreamcast's game::iGameType holds
+    // assigns gameVersion; t_save_game_header::applyToGame restores
+    // t_save_game_header::m_gameVersion here. Dreamcast's game::iGameType holds
     // this slot (game::Load reads the same byte into it, after
     // ultimateValid); Complete widens it to an int.
     int iGameType;
@@ -1350,7 +1367,7 @@ public:
     void GiveTroopsToNeutralTowns();
     void SetupOrigData();
     void NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
-                TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
+                t_scenario* campaignContext, int gameVersion);
     bool NewMap(const char* mapPath, const char* mapName,
                 THeroID* playerHeroFaces, int gameVersion);
     void SetupFirstPlayer();
@@ -1448,7 +1465,7 @@ public:
     // retail copy is in philai.obj; emission does not give that TU ownership.
     // Mac expands this version-aware wrapper before the retained global
     // IsBaseCreature call in CombatMonsterEvent and the hill-fort guards.
-    bool isBaseCreature(TCreatureType creature) const
+    bool is_base_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0 && isBaseElemental(creature))
             return false;
@@ -1456,7 +1473,7 @@ public:
     }
 
     VA(0x00529710, 0x34)
-    TCreatureType upgradedCreatureType(TCreatureType creature) const
+    TCreatureType get_upgraded_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0 && isBaseElemental(creature))
             return eCreatureNone;
@@ -1464,7 +1481,7 @@ public:
     }
     // Mac get_like_modifier expands this counterpart before calling the
     // retained global downgradedCreatureType at 0:0xb44b4.
-    TCreatureType downgradedCreatureType(TCreatureType creature) const
+    TCreatureType get_base_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0
             && (creature == eCreatureIceElemental
@@ -1777,7 +1794,7 @@ extern type_week_type giWeekType;
 extern int giWeekTypeExtra;
 extern int giMonthType;
 extern int giMonthTypeExtra;
-// Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::Reset and
+// Retail 0x69774c selects H3SVC versus H3SVG. t_save_game_header::reset and
 // game::Load copy it directly to/from the canonical saved-header bool.
 // This is not DC's separate campaignMode selection-window flag (0x327d8).
 // Declared behind giWeekType: the two names collide in VC6's order of

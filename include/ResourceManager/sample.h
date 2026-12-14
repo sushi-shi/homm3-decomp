@@ -15,7 +15,7 @@ struct MemorySampleStructure {
     // Miles handle assigned by soundManager::MemorySample.
     ds_memsample* memHSample;
     void* m_data;
-    // NH3API size (size_t); retail getSize 0x566e90 adds this byte count
+    // NH3API size (size_t); retail get_memory_usage 0x566e90 adds this byte count
     // to sizeof(sample).
     unsigned int m_size;
     // Sound-channel range, volume, and AIL loop count for playback.
@@ -35,7 +35,7 @@ public:
     // DC records an ordinary destructor. Complete resource's virtual
     // destructor requires this override; slot 0 of 0x6416d0 proves it.
     virtual ~sample();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
 };
 SIZE(sample, 0x34);
 
