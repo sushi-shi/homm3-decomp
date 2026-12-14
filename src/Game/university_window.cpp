@@ -67,7 +67,9 @@ bool type_university_skill_button::handle_click(
         if (m_click)
             return true;
 
-        static_cast<type_university_window*>(parentWindow)->skill_click(m_skill);
+        type_university_window* window =
+            static_cast<type_university_window*>(parentWindow);
+        window->skill_click(m_skill);
         return true;
     }
 
@@ -99,6 +101,9 @@ type_university_window::type_university_window(
         {54, 234}, {158, 234}, {261, 234}, {365, 234}
     };
     long widgetId = 100;
+    widget* new_widget;
+    bitmapBorder* backgroundBorder;
+    iconWidget* resourceIcon;
 
     current_hero = new_hero;
     x = 135;
@@ -107,14 +112,14 @@ type_university_window::type_university_window(
     height = 388;
     type = SAVEBACK | DROP_SHADOW;
 
-    bitmapBorder* backgroundBorder = new bitmapBorder(
+    backgroundBorder = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);
     backgroundBorder->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
     selection_widgets.push_back(backgroundBorder);
 
-    widget* new_widget = new textWidget(
+    new_widget = new textWidget(
         21, 16, 422, 20, (*GameText)[GENERAL_TEXT_UNIVERSITY], "medfont.fnt",
         font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(new_widget);
@@ -181,14 +186,14 @@ type_university_window::type_university_window(
         199, 312, 66, 32, -1, "box64x30.pcx", 0x800));
     selection_widgets.push_back(Widgets.back());
 
-    type_func_button* exitButton = new type_func_button(
+    type_func_button* button = new type_func_button(
         200, 313, 64, 30, widgetId++, "iOkay.def",
         exit_click, 0, 1);
-    exitButton->set_hotkey(KEYCODE_ESCAPE);
-    exitButton->set_hotkey(KEYCODE_ENTER);
-    exitButton->set_help_text(gUniversityWindowHelp[1].Rollover, NULL, true);
-    Widgets.push_back(exitButton);
-    selection_widgets.push_back(exitButton);
+    button->set_hotkey(KEYCODE_ESCAPE);
+    button->set_hotkey(KEYCODE_ENTER);
+    button->set_help_text(gUniversityWindowHelp[1].Rollover, NULL, true);
+    Widgets.push_back(button);
+    selection_widgets.push_back(button);
 
     new_widget = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers2.pcx", 0x800);
@@ -220,7 +225,7 @@ type_university_window::type_university_window(
     Widgets.push_back(purchase_text_widget);
     purchase_widgets.push_back(purchase_text_widget);
 
-    iconWidget* resourceIcon = new iconWidget(
+    resourceIcon = new iconWidget(
         216, 208, 32, 32, widgetId++, "resource.def", 0,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     resourceIcon->SetIconFrame(6);
@@ -250,17 +255,17 @@ type_university_window::type_university_window(
         251, 299, 66, 34, -1, "box64x32.pcx", 0x800));
     purchase_widgets.push_back(Widgets.back());
 
-    type_func_button* cancelButton = new type_func_button(
+    button = new type_func_button(
         252, 300, 64, 32, widgetId++, "iCancel.def",
         cancel_click, 0, 1);
-    cancelButton->set_help_text(gUniversityWindowHelp[0].Rollover, NULL, true);
-    cancelButton->set_hotkey(KEYCODE_ESCAPE);
-    Widgets.push_back(cancelButton);
-    purchase_widgets.push_back(cancelButton);
+    button->set_help_text(gUniversityWindowHelp[0].Rollover, NULL, true);
+    button->set_hotkey(KEYCODE_ESCAPE);
+    Widgets.push_back(button);
+    purchase_widgets.push_back(button);
 
     rollover_widget = new textWidget(
         8, 362, 448, 18, "", "smalfont.fnt",
-        font::PRIMARY, widgetId, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(rollover_widget);
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -285,7 +290,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
 {
     std::string help_text;
 
-    if (current_hero->get_secondary_skill(skill.m_skill) > 0) {
+    if (current_hero->SSLevel[skill.m_skill] > 0) {
         help_text = (*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL];
         skill.m_topBar->SetIconFrame(0);
         skill.m_bottomBar->SetIconFrame(0);
@@ -348,7 +353,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     std::string help_text;
     unsigned int i;
 
-    if (current_hero->get_secondary_skill(skill) > 0) {
+    if (current_hero->SSLevel[skill] > 0) {
         NormalDialog((*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL], NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
