@@ -160,6 +160,8 @@ unsigned short color8888to0565(unsigned long color)
     return static_cast<unsigned short>(result);
 }
 
+// Evidence: Loki h3maped keeps both assert texts, `green_mask != 0x7e0` and
+// `green_mask == 0x7e0`.
 VA(0x0044e130, 0x110)
 DC_ADDRESS(0x050fd4, 0xa4)
 OD_ADDRESS(0x4907e0, 0xbd)
@@ -167,9 +169,9 @@ DC_LOC(262, 28)
 void Bitmap16Bit::Remap(int old_green_bits)
 {
     if (old_green_bits == BITMAP_GREEN_BITS_565)
-        assert(green_mask != GREEN_MASK_565);
+        assert(green_mask != 0x7e0);
     else
-        assert(green_mask == GREEN_MASK_565);
+        assert(green_mask == 0x7e0);
 
     for (int col = 0; col < Width; col++) {
         for (int row = 0; row < Height; row++) {
