@@ -6369,43 +6369,48 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     return 0;
 }
 
-// Complete-only: no Dreamcast procedure is present for this helper. It
-// enumerates random_maps/*.h3m and returns the generated filename: it builds
-// the fifteen canonical slot names, stamps each existing file's write time
-// into the matching slot (absent slots keep their zero), and returns the slot
-// with the smallest stamp - i.e. the free slot if there is one, otherwise the
+// No Dreamcast procedure is present for this helper. It enumerates
+// random_maps/*.h3m and returns the generated filename: it builds the
+// fifteen canonical slot names, stamps each existing file's write time into
+// the matching slot (absent slots keep their zero), and returns the slot with
+// the smallest stamp - i.e. the free slot if there is one, otherwise the
 // oldest.
+//
+// Evidence: SoD 3.1 /Od 0x67e7e0 fixes the locals (the count is a const int)
+// and zeroes each time inside the naming loop; VC6 /O2 turns those stores
+// into the rep stosd ahead of the loop that Complete and English SoD 3.1
+// (0x5880e7) both have.
 VA(0x005879A0, 0x219)
 MAC_ADDRESS(0x17e424, 0x220)
 std::string getRandomMapName()
 {
-    char names[15][30];
-    int times[15];
     _finddata_t fileinfo;
-    int i;
 
     chdir(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"));
     long findHandle = _findfirst(DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
-                            &fileinfo);
+                                 &fileinfo);
     if (findHandle == -1) {
         chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
         return DATA_COMPGEN(0x006837f8, firstRandomMapName,
                             "random_map_1.h3m");
     }
 
-    char* name = names[0];
-    i = 0;
-    memset(times, 0, sizeof(times));
-    for (; i < 15; ++i, name += 30)
-        sprintf(name,
+    const int numNames = 15;
+    char names[numNames][30];
+    int times[numNames];
+    int i;
+    for (i = 0; i < numNames; ++i) {
+        sprintf(names[i],
                 DATA_COMPGEN(0x006837e4, randomMapNameFormat,
                              "random_map_%i.h3m"),
                 i + 1);
+        times[i] = 0;
+    }
 
     do {
-        for (int j = 0; j < 15; ++j) {
-            if (strcmpi(names[j], fileinfo.name) == 0) {
-                times[j] = fileinfo.time_write;
+        for (i = 0; i < numNames; ++i) {
+            if (stricmp(names[i], fileinfo.name) == 0) {
+                times[i] = fileinfo.time_write;
                 break;
             }
         }
@@ -6414,12 +6419,12 @@ std::string getRandomMapName()
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
     _findclose(findHandle);
 
-    int oldest = times[0];
     int which = 0;
-    for (int k = 1; k < 15; ++k) {
-        if (times[k] < oldest) {
-            which = k;
-            oldest = times[k];
+    int oldest = times[0];
+    for (i = 1; i < numNames; ++i) {
+        if (times[i] < oldest) {
+            which = i;
+            oldest = times[i];
         }
     }
     return names[which];
@@ -7962,30 +7967,25 @@ bool TSingleSelectionWindow::OnBeginGame()
 
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
-            const char* gameType;
-            if (g_installedGameContext == GAME_CONTEXT_AB) {
-                gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            } else {
-                gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
-            }
-            const char* versionMessage = (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-            NormalDialog(format_string(versionMessage, gameType).c_str(),
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+            NormalDialog(
+                format_string(
+                    (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
+                    g_installedGameContext == GAME_CONTEXT_AB
+                        ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return false;
         }
     } else {
-        if (m_commonGameContext < mapVersionClass(gpGame->sMapHeader.iVersion)) {
-            const char* gameType;
-            if (g_installedGameContext == GAME_CONTEXT_AB) {
-                gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            } else {
-                gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
-            }
-            const char* versionMessage = (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-            NormalDialog(format_string(versionMessage, gameType).c_str(),
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+        int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+        if (m_commonGameContext < mapVersion) {
+            NormalDialog(
+                format_string(
+                    (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
+                    g_installedGameContext == GAME_CONTEXT_AB
+                        ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return false;
         }
     }
@@ -8024,7 +8024,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         pSessionDesc->dwFlags |=
             DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
         pDPlay->UpdateSessionDesc(pSessionDesc);
-        ::operator delete(pSessionDesc);
+        delete pSessionDesc;
     }
 
     ShowProgressBar();
