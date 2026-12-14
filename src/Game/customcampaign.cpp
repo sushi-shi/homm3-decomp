@@ -3178,6 +3178,8 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         // SoD 3.1 (replaced in Complete): a loop over the same seven flags,
         // `for (i = 0; i < CAMPAIGN_AB; ++i) bCampaignCompleted[i] =
         // saved.m_campaignCompleted[i];` (Chinese SoD 3.1 /Od 0x4f5ab0).
+        // English SoD 3.1 (0x48a366) and 3.2 (0x489f46) already copy the
+        // block, so the loop is the Chinese build's (od_exceptions.tsv).
         memcpy(bCampaignCompleted, saved.m_campaignCompleted, CAMPAIGN_AB);
 
         m_mapScores.resize(saved.m_numScenarios);
