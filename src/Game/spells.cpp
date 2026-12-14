@@ -2290,9 +2290,8 @@ static int HandleGetTeleportDestination(message& msg)
 // Dreamcast types creature_spell bool; Complete keeps it long.
 // DC 2614..2618 has Sacrifice's explicit two arms, then Resurrection
 // (2621), Animate Dead (2625), and the default GetArmy (2629); every arm's
-// result goes through one named result with a final return. The named
-// result's zero initializer (DC gap 2608..2611) keeps this function out of
-// line in its callers.
+// result goes through one named result with a final return. SoD 3.1 /Od
+// 0x6a0e50 declares that result without an initializer.
 VA(0x005a3950, 0x68)
 DC_ADDRESS(0x152dec, 0xee)
 MAC_ADDRESS(0x194120, 0xd8)
@@ -2303,10 +2302,7 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
 {
     if (!ValidHex(hex))
         return NULL;
-    // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od declares target
-    // without the NULL; that plain form measured ValidSpellTarget 72.65%,
-    // InitiateSpell 96.49%, CastSpell 97.61% (2026-12-13).
-    army* target = NULL;
+    army* target;
     switch (spell) {
     case eSpellSacrifice:
         if (first_target)

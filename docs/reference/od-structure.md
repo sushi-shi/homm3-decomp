@@ -1515,3 +1515,6 @@ the function back its state. Lanes append rows.
 | `type_quest_creature_def::generate` (game) | 99.73% | rmg.h loses the unused `TRmgMapPosition::operator-=` (no SoD or Mac body; only the hotfix build's `getEntrance` used it) (lane P7) | The same edit gives `writeMapHeader` back its 100%. |
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
+| `combatManager::ValidSpellTarget` (0x5a39c0) | 72.65% | `find_spell_target` declares its result without `= NULL`, as SoD 0x6a0e50 does; the flagged initializer goes (lane P9) | `vc6 states --knob inline`: find_spell_target costs 173 and is now expanded; retail needs 175 or more (+2..+48) at every site. English SoD 3.1 (0x5a4620) calls it out of line too, so the original body costs more for another reason. |
+| `combatManager::InitiateSpell` (0x59ec76) | 96.49% | same | expands find_spell_target |
+| `combatManager::CastSpell` | 97.59% | same | expands find_spell_target |
