@@ -7751,6 +7751,10 @@ static THeroID get_new_hero(THeroClass hero_class)
 
 // Complete passes a player index instead of the older recruits/align pair.
 // The local artifact is built with the TArtifact constructor.
+// The body is the /Od SoD 3.1 one (0x54f090): locals in that order, the
+// empty-slot test around the body, the other recruit's id staged in hero_id,
+// the general pick ahead of the tutorial chain and the hero taken from the
+// pool directly.
 VA(0x004c8450, 0x248)
 DC_ADDRESS(0x0b3e60, 0x1ee)
 MAC_ADDRESS(0x0df0ac, 0x238)  // MAC_ABSTRACTION_FROM(tokens1:1f05a99c1752,29.3706): DC function-scope hero, class, id and backpack locals restore the Windows lifetimes; CW allocates them differently (masked 88 -> 81 of 142).
@@ -7758,54 +7762,50 @@ DC_LOC(8308, 45)
 void game::set_weekly_recruits(int playerPos)
 {
     playerData* pPlayer = &player[playerPos];
-    hero* new_hero;
-    THeroClass excluded;
-    type_artifact artifact(eArtifactNone);
-    long i;
-    THeroID hero_id;
     long recruit;
+    THeroID hero_id;
+    THeroClass excluded;
+    hero* new_hero;
+    long i;
+    type_artifact artifact(eArtifactNone);
 
     for (recruit = 0; recruit < 2; ++recruit) {
-        if (pPlayer->recruits[recruit] >= 0)
-            continue;
+        if (pPlayer->recruits[recruit] < 0) {
+            if (pPlayer->recruits[1 - recruit] < 0) {
+                excluded = kNumHeroClasses;
+            } else {
+                hero_id = pPlayer->recruits[1 - recruit];
+                excluded = GetHero(hero_id)->hero_class;
+            }
 
-        if (pPlayer->recruits[1 - recruit] < 0)
-            excluded = kNumHeroClasses;
-        else
-        {
-            excluded = GetHero(pPlayer->recruits[1 - recruit])->hero_class;
-        }
-
-        if (is_tutorial
-            && static_cast<unsigned short>(week) <= 2) {
-            if (week == 1) {
+            if (!is_tutorial || week > 2) {
+                hero_id = GetNewHeroId(
+                    playerPos, excluded, recruit == 0, kNumHeroClasses);
+            } else if (week == 1) {
                 hero_id = get_new_hero(eClassCleric);
             } else if (recruit == 0) {
                 hero_id = get_new_hero(eClassPagan);
             } else {
                 hero_id = get_new_hero(eClassHeretic);
             }
-        } else {
-            hero_id = GetNewHeroId(
-                playerPos, excluded, recruit == 0, kNumHeroClasses);
+
+            pPlayer->recruits[recruit] = hero_id;
+            if (hero_id == eHeroNone)
+                continue;
+
+            heroAllocInfo[hero_id] = hero::HERO_AVAILABILITY_RESERVED;
+            new_hero = &heroPool[hero_id];
+            i = HERO_BACKPACK_CAPACITY;
+            while (i--) {
+                artifact = new_hero->get_backpack(i);
+                if (artifact.type != eArtifactNone
+                    && new_hero->equip_artifact(artifact, -1))
+                    new_hero->remove_backpack_artifact(i);
+            }
+
+            new_hero->mana = static_cast<short>(new_hero->GetMaxMana());
+            SetRandomHeroArmies(hero_id, 0, false);
         }
-
-        pPlayer->recruits[recruit] = hero_id;
-        if (hero_id == eHeroNone)
-            continue;
-
-        heroAllocInfo[hero_id] = hero::HERO_AVAILABILITY_RESERVED;
-        new_hero = GetHero(hero_id);
-        i = HERO_BACKPACK_CAPACITY;
-        while (i--) {
-            artifact = new_hero->get_backpack(i);
-            if (artifact.type != eArtifactNone
-                && new_hero->equip_artifact(artifact, -1))
-                new_hero->remove_backpack_artifact(i);
-        }
-
-        new_hero->mana = static_cast<short>(new_hero->GetMaxMana());
-        SetRandomHeroArmies(hero_id, 0, false);
     }
 }
 
