@@ -862,6 +862,8 @@ MAC_ADDRESS(0x1a61d8, 0x478)  // full retail body +  dossier
 DC_LOC(665, 120)
 int swapManager::Open(int newPriority)
 {
+    int skillIndex;
+    int hero;
     holding_artifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
     if (!m_parent)
@@ -883,7 +885,7 @@ int swapManager::Open(int newPriority)
     msg.codeY = kSwapSplitRight;
     m_parent->BroadcastMessage(msg);
 
-    for (int hero = 0; hero < 2; hero++) {
+    for (hero = 0; hero < 2; hero++) {
         // DC line 698 is one portrait-update statement; the portrait pointer
         // goes directly to the four-argument overload.
         m_parent->BroadcastMessage(
@@ -915,7 +917,7 @@ int swapManager::Open(int newPriority)
         msg.extra = m_heroes[hero]->id;
         m_parent->BroadcastMessage(msg);
 
-        for (int skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
+        for (skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
             if (skillIndex < m_heroes[hero]->numSSs) {
                 int skill = m_heroes[hero]->GetNthSS(skillIndex);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -2418,16 +2420,16 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
         SendHeroUpdate();
         break;
 
-    case kSwapRightBackpackLeft:
-        m_heroes[1]->rotate_backpack_left();
-        UpdateBackpack(1);
+    case kSwapLeftBackpackRight:
+        m_heroes[0]->rotate_backpack_right();
+        UpdateBackpack(0);
         DrawSwapWin();
         SendHeroUpdate();
         break;
 
-    case kSwapLeftBackpackRight:
-        m_heroes[0]->rotate_backpack_right();
-        UpdateBackpack(0);
+    case kSwapRightBackpackLeft:
+        m_heroes[1]->rotate_backpack_left();
+        UpdateBackpack(1);
         DrawSwapWin();
         SendHeroUpdate();
         break;
