@@ -3757,18 +3757,23 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     int startY = gpCombatManager->cell[gridIndex].refY
                  + sMonFrameInfo.iMissileOffset[1][1];
 
+    // Dead in retail (never read; SoD 3.1 /Od 0x483df5, unconfirmed in
+    // Complete): the leftward-shot flag of cmbtmgr's missile flights.
+    bool flipped = false;
     long dx = destX - startX;
-    if (dx < 0)
+    if (dx < 0) {
+        flipped = true;
         dx = -dx;
+    }
     long dy = destY - startY;
     float angle;
     if (dx == 0) {
         angle = (dy > 0) ? -90 : 90;
     } else {
+        const float RADIANS_TO_DEGREES = DATA_COMPGEN(
+            0x0063b8f0, missileRadiansToDegrees, 57.2957763671875f);
         angle = static_cast<float>(
-            atan(static_cast<double>(dy) / dx)
-            * DATA_COMPGEN(0x0063b8f0, missileRadiansToDegrees,
-                           57.2957763671875));
+            atan(static_cast<double>(dy) / dx) * RADIANS_TO_DEGREES);
     }
     long pose;
     if (angle > 25.0f) {
@@ -3801,9 +3806,9 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     ds_memsample* shoot_sample =
         gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
 
-    const int numFrames = sMonFrameInfo.iAttackFrames <= 0
-                           ? stdIcon->GetNumFrames(currFrameType)
-                           : sMonFrameInfo.iAttackFrames;
+    const int numFrames = sMonFrameInfo.iAttackFrames > 0
+                           ? sMonFrameInfo.iAttackFrames
+                           : stdIcon->GetNumFrames(currFrameType);
     long delay = sMonFrameInfo.iAttackStartCycleTime / numFrames;
     for (currFrameIndex = 0; currFrameIndex < numFrames; currFrameIndex++) {
         gpCombatManager->DrawFrame(true, true, false, delay, true, true);
