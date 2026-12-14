@@ -1403,7 +1403,10 @@ bool SaveGame(bool bCampaignWinMode);
 // scrolling and direction assignment join before the keypad break
 // (DC1718..1722), and other command arms also break to the final guard.
 // DC1898 constructs trigger_point (shadowing the parameter) inside
-// ValidMove's successful arm before HideRoute. SPACE is Complete-only.
+// ValidMove's successful arm before HideRoute. The SoD 3.1 /Od body
+// (0x427f10) wraps each command arm in a positive test, declares bNoMove and
+// bFoughtBattle ahead of trigger_point (as Dreamcast's CodeView lists them)
+// and passes waitingPlayer to the space bar's SetHeroContext.
 VA(0x00408c40, 0xB9D)
 DC_ADDRESS(0x008b70, 0x7c0)
 MAC_ADDRESS(0x009144, 0x8ec)  // anchor-callee
@@ -1423,28 +1426,18 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         currHero = NULL;
 
     switch (msg.codeX) {
-    case KEYCODE_SPACE: {
-        if (!currHero)
-            break;
-        if (waitingPlayer)
-            break;
+    case KEYCODE_SPACE:
+        if (currHero && !waitingPlayer) {
+            if (!bCurHeroMobile) {
+                HideRoute(1, 0, 1);
+                SetHeroContext(player->currHero, 0, waitingPlayer, true);
+            }
 
-        if (!bCurHeroMobile) {
-            HideRoute(1, 0, 1);
-            SetHeroContext(player->currHero, 0, false, true);
+            NewmapCell* standingOn = GetCell(currHero->get_location());
+            if (standingOn->is_trigger && standingOn->type != ANCHOR_POINT)
+                DoEvent(standingOn, currHero->get_location());
         }
-
-        type_point heroPoint = currHero->get_location();
-
-        NewmapCell* standingOn = GetCell(heroPoint);
-        if (!standingOn->is_trigger)
-            break;
-        if (standingOn->type == ANCHOR_POINT)
-            break;
-
-        DoEvent(standingOn, currHero->get_location());
         break;
-    }
 
     case KEYCODE_KP_8:
         if (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) {
@@ -1511,11 +1504,8 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_D:
-        if (waitingPlayer)
-            break;
-        if (!gpGame->GetCurrHero())
-            break;
-        ProcessSearch(-1, -1, -1);
+        if (!waitingPlayer && gpGame->GetCurrHero())
+            ProcessSearch(-1, -1, -1);
         break;
 
     case KEYCODE_P:
@@ -1527,29 +1517,29 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_N:
-        if (gpGame->IsMultiplayer())
-            break;
-        // Rows 68/69/70 are the new-game, load-game and exit confirms;
-        // their enum names describe those roles because no source symbol survives.
-        NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            break;
-        exitFlag = true;
-        gGameCommand = TMainMenu::NEW_GAME_ID;
+        if (!gpGame->IsMultiplayer()) {
+            // Rows 68/69/70 are the new-game, load-game and exit confirms;
+            // their enum names describe those roles because no source symbol survives.
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
+                         -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+                exitFlag = true;
+                gGameCommand = TMainMenu::NEW_GAME_ID;
+            }
+        }
         break;
 
     case KEYCODE_L:
-        if (gpGame->IsMultiplayer())
-            break;
-        NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            break;
-        exitFlag = true;
-        gGameCommand = TMainMenu::LOAD_GAME_ID;
+        if (!gpGame->IsMultiplayer()) {
+            NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
+                         -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+                exitFlag = true;
+                gGameCommand = TMainMenu::LOAD_GAME_ID;
+            }
+        }
         break;
 
     case KEYCODE_ESCAPE:
@@ -1558,10 +1548,10 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         VideoResume();
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            break;
-        exitFlag = true;
-        gGameCommand = TMainMenu::MAIN_MENU_ID;
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+            exitFlag = true;
+            gGameCommand = TMainMenu::MAIN_MENU_ID;
+        }
         break;
 
     case KEYCODE_S:
@@ -1571,24 +1561,24 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     case KEYCODE_I:
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpGame->ShowScenInfo();
-        if (gpWindowManager->dialogReturn != TCampaignBrief::RESTART_ID)
-            break;
-        NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            break;
-        gGameCommand = TMainMenu::RESTART_ID;
-        exitFlag = true;
+        if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID) {
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
+                         -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                break;
+            gGameCommand = TMainMenu::RESTART_ID;
+            exitFlag = true;
+        }
         break;
 
     case KEYCODE_T: {
         int townId = player->NextTown();
-        if (townId == -1)
-            break;
-        if (!waitingPlayer)
-            HideRoute(1, 0, 1);
-        SetTownContext(townId, waitingPlayer, true);
+        if (townId != -1) {
+            if (!waitingPlayer)
+                HideRoute(1, 0, 1);
+            SetTownContext(townId, waitingPlayer, true);
+        }
         break;
     }
 
@@ -1596,18 +1586,16 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (player->currTown != -1) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             DoAdvCommand(trigger_point);
-            break;
+        } else if (player->currHero != -1) {
+            if (bCurHeroMobile) {
+                advCommand = ADV_COMMAND_VIEW_HERO;
+                DoAdvCommand(trigger_point);
+            } else {
+                if (!waitingPlayer)
+                    HideRoute(1, 0, 1);
+                SetHeroContext(player->currHero, 0, waitingPlayer, true);
+            }
         }
-        if (player->currHero == -1)
-            break;
-        if (bCurHeroMobile) {
-            advCommand = ADV_COMMAND_VIEW_HERO;
-            DoAdvCommand(trigger_point);
-            break;
-        }
-        if (!waitingPlayer)
-            HideRoute(1, 0, 1);
-        SetHeroContext(player->currHero, 0, waitingPlayer, true);
         break;
 
     default:
@@ -1619,9 +1607,9 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         // also writes the path target, so its pointee must remain mutable.
         hero* const walker = gpGame->GetCurrHero();
         if (ValidMove(gpGame->GetCurrHero(), iMoveDir, 0, true)) {
-            type_point trigger_point;
             int bNoMove;
             int bFoughtBattle;
+            type_point trigger_point;
 
             HideRoute(1, 1, 1);
 
