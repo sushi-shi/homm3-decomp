@@ -2800,9 +2800,13 @@ void combatManager::mark_area_effect(SpellID spell, long hex, TSkillMastery mast
 // The recomputed figure goes through `damage` first, as a temporary in
 // source, not a nested argument.
 
-// The loop is `while (i--)`, not `while (i-- > 0)`. Deaths and victim are
-// initialised before casting_hero is loaded, and `damage` is never
+// The loop is `while (i--)`, not `while (i-- > 0)`, and `damage` is never
 // initialised at all.
+//
+// Evidence: SoD 3.1 /Od 0x6a24b0 declares the targets, damage, deaths, the
+// counter, casting_hero, the loop's target, victim and multiple_targets in
+// that order (Dreamcast's roster puts casting_hero and multiple_targets
+// first) and sets the counter after the flags.
 VA(0x005a4970, 0x249)
 DC_ADDRESS(0x153b60, 0x1cc)
 MAC_ADDRESS(0x195424, 0x21c)  // order-map+arity
@@ -2810,19 +2814,19 @@ DC_LOC(3324, 56)
 void combatManager::AreaEffect(int targetCell, int iSpellType,
                                TSkillMastery mastery, int power)
 {
-    hero* casting_hero;
-    bool multiple_targets;
     SpellEffect(akSpellTraits[iSpellType].m_effect, targetCell, 100, false);
     army_array targets;
     int damage;
     mark_area_effect(SpellID(iSpellType), targetCell, mastery, targets);
     long deaths = 0;
+    int i;
+    hero* casting_hero = Heroes[currControl];
+    army* target;
     army* victim = NULL;
-    casting_hero = Heroes[currControl];
-    multiple_targets = false;
-    int i = targets.size();
+    bool multiple_targets = false;
+    i = targets.size();
     while (i--) {
-        army* target = targets[i];
+        target = targets[i];
         if (!SpellCastWorks(iSpellType, currControl, target, false, 0)) {
             ArmyEffected[target->group][target->index] = false;
             continue;
@@ -3308,19 +3312,19 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
 {
     if (iSourceX < 0)
         iSourceX = 0;
-    else if (iSourceX > 799)
+    if (iSourceX > 799)
         iSourceX = 799;
     if (iSourceY < 0)
         iSourceY = 0;
-    else if (iSourceY > 555)
+    if (iSourceY > 555)
         iSourceY = 555;
     if (iDestX < 0)
         iDestX = 0;
-    else if (iDestX > 799)
+    if (iDestX > 799)
         iDestX = 799;
     if (iDestY < 0)
         iDestY = 0;
-    else if (iDestY > 555)
+    if (iDestY > 555)
         iDestY = 555;
 
     psBolt->m_sourceX = iSourceX;
@@ -3339,18 +3343,18 @@ void combatManager::AddBolt(SBolt* psBolt, int iSourceX, int iSourceY,
     psBolt->m_y = static_cast<float>(iSourceY);
     psBolt->m_pixelX = iSourceX;
     psBolt->m_pixelY = iSourceY;
-    psBolt->m_startX = iSourceX;
-    psBolt->m_startY = iSourceY;
     psBolt->m_atDestination = 0;
     psBolt->m_nearDestination = 0;
+    psBolt->m_startX = iSourceX;
+    psBolt->m_startY = iSourceY;
     psBolt->m_progress = 0;
     psBolt->m_distortAlways = bDistortAlways;
 
     if (iColor == BOLT_COLOR_SPECTRUM || iColor == BOLT_COLOR_SPECTRUM_REVERSED) {
-        if (iSourceX > 0 && iSourceX < 799)
-            psBolt->m_shallow = 0;
-        else
+        if (iSourceX <= 0 || iSourceX >= 799)
             psBolt->m_shallow = 1;
+        else
+            psBolt->m_shallow = 0;
     } else {
         psBolt->m_shallow = abs(iDestX - iSourceX) > abs(iDestY - iSourceY);
     }
@@ -3622,13 +3626,19 @@ DC_LOC(4202, 44)
 int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
                                                 int bUseSRandom)
 {
+    int iCurX;
+    int iCurY;
+    int dx;
+    int dy;
+    int distance;
     int iBestDist = 999999;
     int bestIndex = -1;
-    int iCurX = lastTargetArmy->MidX();
-    int iCurY = lastTargetArmy->MidY();
+    army* target;
+    iCurX = lastTargetArmy->MidX();
+    iCurY = lastTargetArmy->MidY();
     for (int side = 0; side < NUM_SIDES; side++) {
         for (int i = 0; i < numArmies[side]; i++) {
-            army* target = &Armies[side][i];
+            target = &Armies[side][i];
             if (ArmyEffected[side][i])
                 continue;
             if (bUseSRandom) {
@@ -3639,10 +3649,10 @@ int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
                                        target, false, true, 0) <= 0.0f)
                     continue;
             }
-            int dx = abs(target->MidX() - iCurX);
-            int dy = abs(target->MidY() - iCurY);
-            int distance = static_cast<int>(
-                sqrt(static_cast<double>(dy * dy + dx * dx)));
+            dx = abs(target->MidX() - iCurX);
+            dy = abs(target->MidY() - iCurY);
+            distance = static_cast<int>(
+                sqrt(static_cast<double>(dx * dx + dy * dy)));
             if (distance < iBestDist) {
                 iBestDist = distance;
                 bestIndex = target->gridIndex;
