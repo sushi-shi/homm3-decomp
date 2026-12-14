@@ -124,12 +124,12 @@ inline void button::set_hotkey(int code)
 }
 
 // Dead in retail (never called; SoD 3.1, unconfirmed in Complete):
-// Dreamcast declares remove_hotkey(int) between set_hotkey and
-// clear_hotkeys. SoD 3.1 emits vector<int>::begin
-// immediately after clear (0x41ff20), end only at 0x4204f0, and _Destroy
-// at 0x4205e0 before the three-argument insert (0x420ef0). An indexed
-// single erase accounts for all three. Searching by key with end() moves
-// end ahead of clear. The argument name and body are inferred.
+// Dreamcast declares remove_hotkey(int) between set_hotkey and clear_hotkeys.
+// SoD 3.1 emits vector<int>::begin immediately after clear (0x41ff20), end
+// only at 0x4204f0, and _Destroy at 0x4205e0 before the three-argument insert
+// (0x420ef0). An indexed single erase accounts for all three. Searching by
+// key with end() moves end ahead of clear. Argument name and body inferred.
+// @dc-declaration-only: 0x57ee
 inline void button::remove_hotkey(int index)
 {
     hotKeyCodes.erase(hotKeyCodes.begin() + index);
