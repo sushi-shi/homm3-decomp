@@ -910,8 +910,8 @@ public:
     void markCoastalTiles();
     void floodConnectionCosts(TRmgMapPosition position, bool waterZone);
 
-    int getWidth() const { return m_mapWidth; }
-    int getHeight() const { return m_mapHeight; }
+    int get_width() const { return m_mapWidth; }
+    int get_height() const { return m_mapHeight; }
     int getNumberLevels() const { return m_numberLevels; }
 
     // Retail keeps this lookup out of line inside nested reset, discard and

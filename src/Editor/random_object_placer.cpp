@@ -19,13 +19,16 @@
 #include "Editor/random_object_placer.h"
 
 // Retail evaluates the map dimensions before setting up the base-constructor
-// arguments. Ordinary accessors recover those loads; their names are provisional.
-int t_random_object_map::getWidth() const
+// arguments. Ordinary accessors recover those loads.
+//
+// Evidence: the SoD 3.1 jumps to the /Od bodies (0x630170, 0x630150) fit
+// get_width and get_height (5409..5412, 5451..5453), as type_random_map's do.
+int t_random_object_map::get_width() const
 {
     return m_width;
 }
 
-int t_random_object_map::getHeight() const
+int t_random_object_map::get_height() const
 {
     return m_height;
 }
@@ -98,12 +101,12 @@ private:
 VA(0x004af463, 0x1df)
 t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress,
                                                int version)
-    : t_abstract_random_generator(pMap->getWidth(), pMap->getHeight(), 1, pProgress, 261000, version),
+    : t_abstract_random_generator(pMap->get_width(), pMap->get_height(), 1, pProgress, 261000, version),
       m_pMap(pMap)
 {
     TTilePoint loc;
-    for (loc.y(0); loc.y() < pMap->getHeight(); loc.y(loc.y() + 1)) {
-        for (loc.x(0); loc.x() < pMap->getWidth(); loc.x(loc.x() + 1)) {
+    for (loc.y(0); loc.y() < pMap->get_height(); loc.y(loc.y() + 1)) {
+        for (loc.x(0); loc.x() < pMap->get_width(); loc.x(loc.x() + 1)) {
             TRmgMapItem* pItem = m_map.getMapItem(loc.x(), loc.y(), 0);
             pItem->setTerrain(pMap->getTerrain(loc.x(), loc.y()), 0, 0, 0);
             if (pMap->isClear(loc.x(), loc.y()))
@@ -160,11 +163,11 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
     cell.m_z = 0;
     for (row = 0; row < prototype->getHeight(); row++) {
         cell.m_y = position.m_y - row;
-        if (cell.m_y < 0 || cell.m_y >= m_map.getHeight())
+        if (cell.m_y < 0 || cell.m_y >= m_map.get_height())
             continue;
         for (col = 0; col < prototype->getWidth(); col++) {
             cell.m_x = position.m_x - col;
-            if (cell.m_x < 0 || cell.m_x >= m_map.getWidth())
+            if (cell.m_x < 0 || cell.m_x >= m_map.get_width())
                 continue;
             if (prototype->getBCellPassable(col, row))
                 continue;
@@ -249,11 +252,11 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
                 position = object->getPosition();
                 for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
                     mapPoint.m_y = position.m_y - cell.m_y;
-                    if (mapPoint.m_y < 0 || mapPoint.m_y >= m_map.getHeight())
+                    if (mapPoint.m_y < 0 || mapPoint.m_y >= m_map.get_height())
                         continue;
                     for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {
                         mapPoint.m_x = position.m_x - cell.m_x;
-                        if (mapPoint.m_x < 0 || mapPoint.m_x >= m_map.getWidth())
+                        if (mapPoint.m_x < 0 || mapPoint.m_x >= m_map.get_width())
                             continue;
                         if (prototype->getBCellPassable(cell.m_x, cell.m_y) && !prototype->getBCellTrigger(cell.m_x, cell.m_y))
                             continue;
