@@ -1155,12 +1155,10 @@ void combatManager::ResetRound()
             && (!any_action_taken || turn_number >= 3)) {
         finishCreaturePlacement();
 
-        if (gbRemoteOn) {
-            CEndPlacementPhaseMsg msg;
-            TransmitRemoteData(&msg,
+        if (gbRemoteOn)
+            TransmitRemoteData(&CEndPlacementPhaseMsg(),
                                iCombatControlNetPos[1 - currControl],
                                false, true);
-        }
         return;
     }
 
@@ -1191,14 +1189,15 @@ void combatManager::ResetRound()
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
 
-    for (TObstacle* obstacle = Obstacles.begin();
-            obstacle != Obstacles.end(); ++obstacle) {
-        if (obstacle->duration > 0) {
-            obstacle->duration--;
-            if (obstacle->duration == 0) {
-                RemoveObstacle(obstacle - Obstacles.begin());
-                if (obstacle->dispel_effect != eSpellEffectNone)
-                    SpellEffect(obstacle->dispel_effect, obstacle->grid_index, 100, false);
+    for (TObstacle* iter = Obstacles.begin(); iter != Obstacles.end();
+            ++iter) {
+        TObstacle& obstacle = *iter;
+        if (obstacle.duration > 0) {
+            obstacle.duration--;
+            if (obstacle.duration == 0) {
+                RemoveObstacle(iter - Obstacles.begin());
+                if (obstacle.dispel_effect != eSpellEffectNone)
+                    SpellEffect(obstacle.dispel_effect, obstacle.grid_index, 100, false);
             }
         }
     }
