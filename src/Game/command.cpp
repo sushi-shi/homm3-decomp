@@ -589,33 +589,37 @@ VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, SpellID_set)
 // after both. The named components recovered every Mac byte; the offset
 // quotient helper with the conversions as its arguments reaches Windows 100%
 // (with the named components it stays 98.5874%).
+// SoD 3.1 /Od 0x4cd7f0 declares the four locals at the top, calls GridY
+// twice (no row local), splits the vertical border into -5 and -21 around
+// the second x subtraction and builds the direction with +=.
 VA(0x00474a00, 0x198)
 MAC_ADDRESS(0x082cb0, 0x1e8)  // anchor-fields combatDirections/field_132d8 + SetPointer, dc member type 0x4c8e
 bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
 {
+    int xDifference;
     int yDifference;
     int direction;
     float slope;
 
     if (is_computer_action())
         return false;
-    int xDifference = x - (GridX(hex) - 1) * 44;
+    xDifference = x - (GridX(hex) - 1) * 44;
     xDifference -= 58;
-    int row = GridY(hex);
-    if (!RowIsOdd(row))
+    if (!RowIsOdd(GridY(hex)))
         xDifference -= 22;
+    yDifference = y - 86 - GridY(hex) * 42;
+    yDifference -= 5;
     xDifference -= 22;
-    yDifference = y - 86 - row * 42;
-    yDifference -= 26;
+    yDifference -= 21;
 
     direction = 0;
     if (xDifference < 0) {
         if (yDifference < 0)
-            direction = 9;
+            direction += 9;
         else
-            direction = 6;
+            direction += 6;
     } else if (yDifference >= 0) {
-        direction = 3;
+        direction += 3;
     }
 
     // Mac retains abs(x) then abs(y), once each, before the zero guard.
