@@ -897,10 +897,15 @@ module = "rmg"
 source = "src/Editor/rmg.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
+# SoD 3.1 emits this object's ten masks behind its functions and inside
+# its template tail (0x62f800, between allocator<t_map_object>::destroy and
+# vector<TObjectType*>::_Ucopy): the header block was precompiled, as in
+# the generator's other sources. Complete keeps no function of the object,
+# so its image cannot show the order.
 [[unit]]
 unit = "random_object_placer"
 source = "src/Editor/random_object_placer.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 compare = false
 
 [[unit]]
