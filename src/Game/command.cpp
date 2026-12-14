@@ -406,39 +406,52 @@ process_action:
 // 6 guard, while NeedToTurn's own DC body keeps the guard and >= 3/inequality
 // form. DC reuses attack_angle's register and retail its slot for the final
 // nearest-direction loop, so that loop indexes by attack_angle (91.37 -> 100).
+// SoD 3.1 /Od 0x4cd1a0 declares every local at the top (frame -8..-0x40),
+// runs all three loops on attack_angle and keeps the vertical cursor apart
+// from target_group.
+// Dead in retail (never read; SoD 3.1 /Od 0x4cd1a0, unconfirmed in
+// Complete): the old target's address.
+// Dead in retail (redundant; SoD 3.1 /Od 0x4cd3cb, unconfirmed in
+// Complete): second_is_valid cleared before it is computed.
 VA(0x00474690, 0x36B)
 DC_ADDRESS(0x06b66c, 0x410)
 MAC_ADDRESS(0x082810, 0x4a0)  // anchor-callee: CanFit/SeedCombatPosition/GetSpeed + order-map
 DC_LOC(475, 145)
 void combatManager::SetCombatDirections(int hex)
 {
-    if (is_computer_action())
-        return;
-
+    long attack_angle;
+    army* current_army;
     int oldSide;
     int oldSlot;
-    bool second_is_valid;
-    long attack_angle;
-    long first_hex;
-    int target_index;
+    army* oldTarget;
     int target_group;
-    army* current_army;
+    int target_index;
+    long first_hex;
     bool first_is_valid;
-    long closest;
     long second_hex;
+    bool second_is_valid;
+    int vertical_cursor;
+    long j;
+    long distance;
+    long closest;
+
+    if (is_computer_action())
+        return;
 
     current_army = get_current_army();
     oldSide = current_army->groupToAttack;
     oldSlot = current_army->indexToAttack;
+    oldTarget = &Armies[oldSide][oldSlot];
     current_army->groupToAttack = -1;
     current_army->indexToAttack = -1;
 
     gpSearchArray->SeedCombatPosition(current_army, currControl,
                                      current_army->GetSpeed(), false, -1);
 
-    for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
-        attack_cursor[i] = SELECT_NULL;
-        attack_hex[i] = -1;
+    for (attack_angle = COMBAT_ATTACK_ANGLE_0;
+         attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
+        attack_cursor[attack_angle] = SELECT_NULL;
+        attack_hex[attack_angle] = -1;
     }
 
     for (attack_angle = COMBAT_ATTACK_ANGLE_0;
@@ -465,6 +478,7 @@ void combatManager::SetCombatDirections(int hex)
         if (!current_army->Is(creatureDoubleWide))
             continue;
 
+        second_is_valid = false;
         second_hex = first_hex - current_army->OffsetToFront(-1);
         second_is_valid = cell[second_hex].bValidMove
                 && current_army->CanFit(second_hex, 0, NULL)
@@ -492,9 +506,9 @@ void combatManager::SetCombatDirections(int hex)
         }
 
         if (target_index >= 2 && target_index <= 3)
-            target_group = const_attack_up;
+            vertical_cursor = const_attack_up;
         else
-            target_group = const_attack_down;
+            vertical_cursor = const_attack_down;
         if (first_is_valid && second_is_valid) {
             if (attack_angle == COMBAT_ATTACK_ANGLE_5
                     || attack_angle == COMBAT_ATTACK_ANGLE_6
@@ -508,7 +522,7 @@ void combatManager::SetCombatDirections(int hex)
             attack_hex[attack_angle] = first_hex;
         } else {
             attack_hex[attack_angle] = second_hex;
-            attack_cursor[attack_angle] = static_cast<type_combat_cursor>(target_group);
+            attack_cursor[attack_angle] = static_cast<type_combat_cursor>(vertical_cursor);
         }
     }
 
@@ -518,16 +532,16 @@ void combatManager::SetCombatDirections(int hex)
             continue;
 
         closest = COMBAT_ATTACK_ANGLE_COUNT;
-        for (long j = 0; j < COMBAT_ATTACK_ANGLE_COUNT; j++) {
-            if (attack_angle == j)
-                continue;
-            long distance = abs(attack_angle - j);
-            if (distance > 6)
-                distance = 6 - distance;
-            if (attack_cursor[j] && distance < closest) {
-                closest = distance;
-                attack_cursor[attack_angle] = attack_cursor[j];
-                attack_hex[attack_angle] = attack_hex[j];
+        for (j = 0; j < COMBAT_ATTACK_ANGLE_COUNT; j++) {
+            if (attack_angle != j) {
+                distance = abs(attack_angle - j);
+                if (distance > 6)
+                    distance = 6 - distance;
+                if (attack_cursor[j] != SELECT_NULL && distance < closest) {
+                    closest = distance;
+                    attack_cursor[attack_angle] = attack_cursor[j];
+                    attack_hex[attack_angle] = attack_hex[j];
+                }
             }
         }
     }
