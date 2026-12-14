@@ -2727,7 +2727,7 @@ void t_scenario_state::write(TAbstractFile* outfile)
 }
 
 // Complete retains this constructor in all three cross-TU callers:
-// TCampaignWindow, SavedGameHeader and game. The older DC class used a
+// TCampaignWindow, t_save_game_header and game. The older DC class used a
 // header constructor that called clear() on its fixed arrays. SoD 3.1
 // (0x4f4b1a) and Mac (0x9811c) set the campaign before the pool index.
 VA(0x00489500, 0x88)
@@ -3154,7 +3154,7 @@ static void convertLegacyCampaignHero(hero& newHero,
 // inferred readAssignedHeroes is gone). It is exact once the
 // CampaignFilename read charges readLengthPrefixedString's cost (map_io.h).
 VA(0x0048a310, 0xB1E)
-MAC_ADDRESS(0x098ec8, 0x6d4)  // SavedGameHeader::Load caller + member/helper graph
+MAC_ADDRESS(0x098ec8, 0x6d4)  // t_save_game_header::load caller + member/helper graph
 void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
 {
     int i;

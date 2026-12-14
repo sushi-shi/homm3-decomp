@@ -271,7 +271,7 @@ public:
 SIZE(type_map_hero_identity, 0x14);
 
 // The three serialized aggregates embedded consecutively in `game` are
-// fixed by retail's SavedGameHeader constructor, assignment calls, and copy
+// fixed by retail's t_save_game_header constructor, assignment calls, and copy
 // widths. Opaque bands remain opaque, but there is only one class layout for
 // every translation unit.
 class CMapHeaderData {
@@ -683,7 +683,14 @@ SIZE(CampaignScenarioPreview, 0x4d4);
 // retained Reset/Save calls in game::Save. The three-state 64-TU family
 // preserves every field and helper; the embedded form only perturbs two
 // unrelated callers slightly downward. Keep the existing header structure.
-struct SavedGameHeader {
+// Dreamcast: SavedGameHeader with Reset, Save and Load (Game.h:1301..).
+//
+// Evidence: the Windows names come from SoD 3.1's jumps: the constructor,
+// destructor, copy constructor and assignment (0x53f330, 0x5414c0,
+// 0x689060, 0x66b210) fit the class t_save_game_header together, and its
+// members fit reset, save, load and get_version.
+class t_save_game_header {
+public:
     char id[kNumPlayers];
     int version;
     int m_gameVersion;
@@ -703,34 +710,34 @@ struct SavedGameHeader {
     unsigned char m_deadPlayer[kNumPlayers];
     int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
-    int getVersion();
+    int get_version();
     int getGameVersion();
     NewSMapHeader& getMapHeader();
     SGameSetupOptions& getMapSetup();
     unsigned char* getDeadPlayers();
     int* getHumanPlayers();
-    SavedGameHeader();
-    void Reset();
-    int Save(TAbstractFile* outfile);
-    int Load(TAbstractFile* infile);
+    t_save_game_header();
+    void reset();
+    int save(TAbstractFile* outfile);
+    int load(TAbstractFile* infile);
     void applyToGame() const;
 };
-SIZE(SavedGameHeader, 0x5a4);
+SIZE(t_save_game_header, 0x5a4);
 
 // The saved player tables' getters: the unoptimized SoD 3.1 game calls them
 // from TSingleSelectionWindow::UpdateGameVars (0x678ef0, 0x678f20). The names
 // are ours.
-inline unsigned char* SavedGameHeader::getDeadPlayers() { return m_deadPlayer; }
-inline int* SavedGameHeader::getHumanPlayers() { return m_humanPlayer; }
+inline unsigned char* t_save_game_header::getDeadPlayers() { return m_deadPlayer; }
+inline int* t_save_game_header::getHumanPlayers() { return m_humanPlayer; }
 
 // The four field getters the /Od SoD 3.1 game keeps out of line: version
 // (0x5414a0, game::Load and TSingleSelectionWindow::GetHeader), game
 // version (0x676850; SetupAdvancedOptions, OnBeginGame, SetNewPlayerSlot),
 // map header and setup (0x678b80, 0x678ba0; GetHeader).
-inline int SavedGameHeader::getVersion() { return version; }
-inline int SavedGameHeader::getGameVersion() { return m_gameVersion; }
-inline NewSMapHeader& SavedGameHeader::getMapHeader() { return m_mapHeader; }
-inline SGameSetupOptions& SavedGameHeader::getMapSetup() { return m_mapSetup; }
+inline int t_save_game_header::get_version() { return version; }
+inline int t_save_game_header::getGameVersion() { return m_gameVersion; }
+inline NewSMapHeader& t_save_game_header::getMapHeader() { return m_mapHeader; }
+inline SGameSetupOptions& t_save_game_header::getMapSetup() { return m_mapSetup; }
 
 struct TBlackMarket {
 public:
@@ -1020,7 +1027,7 @@ public:
     // gcRegAppPath, so one name buffer over the whole span is the
     // economical hypothesis. CORROBORATED FROM THE
     // OTHER SIDE: game::Load's header copy-out strcpy's
-    // SavedGameHeader::fileName into this exact offset, so the writer
+    // t_save_game_header::fileName into this exact offset, so the writer
     // and the reader agree on what the field is.
     char cGameFilename[0x15f];
     // DC game::numPlayers is signed char in all four complete type records;
@@ -1048,8 +1055,8 @@ public:
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
     // Complete product generation at +0x1f698 (0 RoE, 1 AB, 2 SoD): init
-    // assigns gameVersion; SavedGameHeader::applyToGame restores
-    // SavedGameHeader::m_gameVersion here. Dreamcast's game::iGameType holds
+    // assigns gameVersion; t_save_game_header::applyToGame restores
+    // t_save_game_header::m_gameVersion here. Dreamcast's game::iGameType holds
     // this slot (game::Load reads the same byte into it, after
     // ultimateValid); Complete widens it to an int.
     int iGameType;
@@ -1802,7 +1809,7 @@ extern type_week_type giWeekType;
 extern int giWeekTypeExtra;
 extern int giMonthType;
 extern int giMonthTypeExtra;
-// Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::Reset and
+// Retail 0x69774c selects H3SVC versus H3SVG. t_save_game_header::reset and
 // game::Load copy it directly to/from the canonical saved-header bool.
 // This is not DC's separate campaignMode selection-window flag (0x327d8).
 // Declared behind giWeekType: the two names collide in VC6's order of

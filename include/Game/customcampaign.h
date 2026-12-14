@@ -252,7 +252,7 @@ public:
     // vector::size calls while expanding the ordinary member itself.
     hero* find_hero(THeroID heroId);
     void write(TAbstractFile* outfile);
-    // Retail-only load surface at 0x48a310; SavedGameHeader::Load passes the
+    // Retail-only load surface at 0x48a310; t_save_game_header::load passes the
     // stream and save version and the callee reads both.
     void read(TAbstractFile* infile, int saveVersion);
 

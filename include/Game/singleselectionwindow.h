@@ -107,9 +107,9 @@ public:
     // COMPOSITION byte-proven round 2 by OnGameHeaderInfoInitMsg's two
     // resize temps (0x58a440): the default construction calls
     // ??0NewSMapHeader at +0, the SGameSetupOptions ctor at +0x304 and
-    // ??0SavedGameHeader at +0x700, then zero-fills 61 B at +0x58c and
+    // ??0t_save_game_header at +0x700, then zero-fills 61 B at +0x58c and
     // 301 B at +0x5c9 and stores 1 to setup.difficulty; the temp
-    // teardown calls ??1SavedGameHeader then ??1NewSMapHeader. Every
+    // teardown calls ??1t_save_game_header then ??1NewSMapHeader. Every
     // previously proven field lands inside a member: version/numPlayers/
     // maxNumHumanPlayers/Size/condition types are header's own
     // CMapHeaderData band, slotAlignments +0x314 = setup.alignment,
@@ -123,7 +123,7 @@ public:
     // Role inferred from the older header's eight-int band at DC +0x55c:
     // GetHeader 0x138b76 copies 32 bytes from original g_wasHuman into
     // it; the header ctor 0x14752c zeros the same band. Complete relocates
-    // the band and uses SavedGameHeader::humanPlayer for the live restore
+    // the band and uses t_save_game_header::humanPlayer for the live restore
     // path. No Complete producer of this legacy band has been located.
     int m_wasHuman[kNumPlayers];  // +0x4d0
     // The selected row copies this complete 156-byte band to the game's
@@ -143,9 +143,9 @@ public:
     // pad array here adds a fourth byte-copy loop retail lacks.
     // Windows uses FILETIME (+0x6f8, eight bytes). Mac serializers
     // 0:0x16e4d4/0x16e5d0 use DateTimeRec (+0x6ba, fourteen bytes);
-    // the following SavedGameHeader starts at Mac +0x6c8.
+    // the following t_save_game_header starts at Mac +0x6c8.
     FileTime m_fileTime;  // +0x6f8
-    SavedGameHeader m_saved;  // +0x700
+    t_save_game_header m_saved;  // +0x700
 
     VA(0x00578E00, 0x25F)  // retained retail body
     DC_ADDRESS(0x1474b8, 0xbc)
@@ -676,7 +676,7 @@ public:
     CNewPlayerUpdateMan* pNewPlayerUpdateMan;  // 0x388
     // The window's own scratch header row - 0x38c..0x1030 is exactly one
     // 0xCA4 element. The 11.6KB ctor constructs it in place (the
-    // SavedGameHeader member ctor at this+0x38c+0x700 on its claim), and
+    // t_save_game_header member ctor at this+0x38c+0x700 on its claim), and
     // SetCurrentMap points pCurrentHeader at it when m_randomMapSelected selects
     // the setup-local row.
     GameSelectionHeadersStruct m_localHeader;  // 0x38c

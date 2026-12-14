@@ -2643,7 +2643,7 @@ DC_ADDRESS(0x0bceb4, 0x4c)
 MAC_ADDRESS(0x0cf490, 0x260)
 OD_ADDRESS(0x53f330, 0xab)
 DC_LOC(1301, 9)  // Game.h
-SavedGameHeader::SavedGameHeader()
+t_save_game_header::t_save_game_header()
 {
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
@@ -2655,7 +2655,7 @@ DC_ADDRESS(0x0bcf00, 0x6c)
 MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
 OD_ADDRESS(0x53f410, 0x177)
 DC_LOC(1312, 11)  // Game.h
-void SavedGameHeader::Reset()
+void t_save_game_header::reset()
 {
     if (gbInCampaign)
         strcpy(id, "H3SVC");
@@ -2686,7 +2686,7 @@ VA(0x004bc5d0, 0x17A)
 DC_ADDRESS(0x0bcf6c, 0x78)
 MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
 DC_LOC(1325, 17)  // Game.h
-int SavedGameHeader::Save(TAbstractFile* outfile)
+int t_save_game_header::save(TAbstractFile* outfile)
 {
     int count;
     char compatibilityBuffer[32];
@@ -2734,7 +2734,7 @@ DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
 OD_ADDRESS(0x53f7e0, 0x52e)
 DC_LOC(1344, 22)  // Game.h
-int SavedGameHeader::Load(TAbstractFile* infile)
+int t_save_game_header::load(TAbstractFile* infile)
 {
     std::string openedName;
     bool inputWasProvided = infile != NULL;
@@ -2808,17 +2808,17 @@ int SavedGameHeader::Load(TAbstractFile* infile)
     return 0;
 }
 
-// Complete reading belongs to SavedGameHeader::Load. The caller tests
+// Complete reading belongs to t_save_game_header::load. The caller tests
 // its result before restoring any game state and retains the snapshot for
 // later version tests. This ordinary application phase owns the stores
 // below. Its name is ours.
 //
 // Evidence: SoD 3.1 /Od 0x53fe60 takes the snapshot in ECX and no stack
-// argument, right behind SavedGameHeader::Load in the object, so it is a
+// argument, right behind t_save_game_header::load in the object, so it is a
 // member of the snapshot; its jump lies in ILT bucket 3726, which no
 // natural spelling tried fits uniquely. Mac (0x0cffd8) keeps the boundary.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
-void SavedGameHeader::applyToGame() const
+void t_save_game_header::applyToGame() const
 {
     // Every store in this block goes through gpGame, RELOADED from the
     // global for each one, not through the implicit `this` retail
@@ -2896,17 +2896,17 @@ void game::setup_shipyards()
 }
 
 // Complete loads a
-// SavedGameHeader value and restores the acting-player and human-player state
+// t_save_game_header value and restores the acting-player and human-player state
 // before the map pools. DC's gzread interface became TAbstractFile::read.
 // Its scalar reads and final map-extra read stage their results through
 // count.
 // The /Od SoD 3.1 body (0x540290) reads the version through
-// SavedGameHeader::getVersion (0x5414a0) at all 16 tests, declares the six
+// t_save_game_header::get_version (0x5414a0) at all 16 tests, declares the six
 // staging scalars (Dreamcast's int_buffer among them) ahead of the snapshot,
 // gives the hero-mask loop its own index and declares i ahead of the pool
 // count, and passes the reserved-hero fill value as the enumerator (a
 // four-byte temporary, 0x540833), and applies the snapshot through a
-// member (SavedGameHeader::applyToGame).
+// member (t_save_game_header::applyToGame).
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
@@ -2919,8 +2919,8 @@ int game::Load(TAbstractFile* infile)
     unsigned short ushort_buffer;
     int int_buffer;
     int count;
-    SavedGameHeader saved;
-    if (saved.Load(infile))
+    t_save_game_header saved;
+    if (saved.load(infile))
         return -1;
     saved.applyToGame();
 
@@ -2929,21 +2929,21 @@ int game::Load(TAbstractFile* infile)
     // plane.
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.getVersion() >= 41) {
+    if (saved.get_version() >= 41) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.getVersion() >= 34) {
+    if (saved.get_version() >= 34) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
-    } else if (saved.getVersion() >= 25) {
+    } else if (saved.get_version() >= 25) {
         infile->read(reservedArtifactInfo, 0x81);
         infile->read(artifactAllocInfo, 0x81);
     }
 
-    if (saved.getVersion() >= 29)
+    if (saved.get_version() >= 29)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
@@ -2955,17 +2955,17 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
-                      saved.getVersion()) < 0)
+                      saved.get_version()) < 0)
         return -1;
     if (LoadSignPool(infile) < 0)
         return -1;
-    if (LoadMinePool(infile, saved.getVersion()) < 0)
+    if (LoadMinePool(infile, saved.get_version()) < 0)
         return -1;
 
     if (!load_object_vector(infile, generatorPool))
         return -1;
 
-    if (LoadGarrisonPool(infile, saved.getVersion()) < 0)
+    if (LoadGarrisonPool(infile, saved.get_version()) < 0)
         return -1;
     if (LoadBoatPool(infile) < 0)
         return -1;
@@ -2974,16 +2974,16 @@ int game::Load(TAbstractFile* infile)
     if (LoadObeliskPool(infile) < 0)
         return -1;
 
-    if (LoadPlayerData(infile, saved.getVersion()) < 0)
+    if (LoadPlayerData(infile, saved.get_version()) < 0)
         return -1;
 
-    if (LoadTownPool(infile, saved.getVersion()) < 0)
+    if (LoadTownPool(infile, saved.get_version()) < 0)
         return -1;
 
-    if (LoadHeroPool(infile, saved.getVersion()) < 0)
+    if (LoadHeroPool(infile, saved.get_version()) < 0)
         return -1;
 
-    if (saved.getVersion() < 31) {
+    if (saved.get_version() < 31) {
         // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
         unsigned char legacyTavernHeroes[8];
         if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
@@ -2993,7 +2993,7 @@ int game::Load(TAbstractFile* infile)
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.getVersion() >= 25) {
+    if (saved.get_version() >= 25) {
         if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
             < sizeof(heroAllocInfo))
             return -1;
@@ -3007,7 +3007,7 @@ int game::Load(TAbstractFile* infile)
                   hero::HERO_AVAILABILITY_RESERVED);
     }
 
-    if (saved.getVersion() >= 31) {
+    if (saved.get_version() >= 31) {
         for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
@@ -3051,7 +3051,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.getVersion() < 40)
+    if (saved.get_version() < 40)
         iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3107,7 +3107,7 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     int i;
-    int poolCount = saved.getVersion() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount = saved.get_version() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -3118,7 +3118,7 @@ int game::Load(TAbstractFile* infile)
     load_vector(infile, university_pool);
     load_object_vector(infile, creature_banks);
 
-    if (!load_recorded_events(infile, saved.getVersion()))
+    if (!load_recorded_events(infile, saved.get_version()))
         return -1;
 
     gpAdvManager->bCurHeroMobile = false;
@@ -3207,7 +3207,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // DC game.cpp:3311 records a distinct int count at sp+0x20 for
 // scalar-write results. Helper-return guards use their own temporary, so keep
 // their canonical calls separate from this status local. Complete moves the
-// older campaign/header prefix into SavedGameHeader.
+// older campaign/header prefix into t_save_game_header.
 // Retail's four narrow scalar staging locals plus zero live at function scope;
 // narrowing their lifetimes changes the frame. The hero-pool membership byte
 // is an indexed one-byte array, local to the hero loop.
@@ -3251,7 +3251,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // Complete (91.77% without them).
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
-MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
+MAC_ADDRESS(0x0d2954, 0x1ba8)  // t_save_game_header + write/pool callee sequence
 DC_LOC(3311, 349)
 int game::Save(TAbstractFile* outfile)
 {
@@ -3261,10 +3261,10 @@ int game::Save(TAbstractFile* outfile)
     unsigned short ushort_buffer;
     int zero;
     int count;
-    SavedGameHeader saved;
+    t_save_game_header saved;
     HOMM3_RELEASE_VERIFY(outfile != NULL);
-    saved.Reset();
-    if (saved.Save(outfile) < 0)
+    saved.reset();
+    if (saved.save(outfile) < 0)
         return -1;
 
     writeValue<char>(outfile, iWhichPlayerFoundGrail);
@@ -3446,7 +3446,7 @@ int game::Save(TAbstractFile* outfile)
     save_vector(outfile, university_pool);
     save_object_vector(outfile, creature_banks);
 
-    // Retail calls ~SavedGameHeader out of line at both final exits. The
+    // Retail calls ~t_save_game_header out of line at both final exits. The
     // recovered caller mass now selects that cleanup naturally.
     if (!save_recorded_events(outfile))
         return -1;
@@ -10847,8 +10847,8 @@ type_point game::getMonsterLocationByIdentifier(int identifier)
     return type_point(-1, -1, -1);
 }
 
-VA_COMPGEN(0x004bdf80, 0x1B1, IMPLICIT_DTOR, SavedGameHeader)
-MAC_COMPGEN_ADDRESS(0x0d23c8, 0x140, IMPLICIT_DTOR, SavedGameHeader)
+VA_COMPGEN(0x004bdf80, 0x1B1, IMPLICIT_DTOR, t_save_game_header)
+MAC_COMPGEN_ADDRESS(0x0d23c8, 0x140, IMPLICIT_DTOR, t_save_game_header)
 
 // Sign's one-string destructor is emitted out of line and is the callee used
 // by the vector helpers below.

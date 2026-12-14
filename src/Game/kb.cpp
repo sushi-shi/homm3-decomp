@@ -1303,7 +1303,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // TGameTypeWindow(`_N`), IncProgressBar(`_N`), ShowPointer(`_N`) and
 // FadeScreen(int, int, `_N`); retail's store widths fix the rest. SoD
 // 3.1's char gbInCampaign with its `gbInCampaign = gbGameOver = 0` is
-// flat here (96.75, same bytes) and breaks SavedGameHeader::Reset
+// flat here (96.75, same bytes) and breaks t_save_game_header::reset
 // (100 -> 97.86: m_campaignGame's bool copy then normalizes), so DC's
 // bool stays. Mac's callers test DoNewGame/DoLoadGame with `cmpwi` (an
 // int return; the callees' `clrlwi` widens the bool comparison). Flat:
