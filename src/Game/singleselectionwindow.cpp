@@ -8467,9 +8467,11 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
         static_cast<unsigned short>(slotAtt->legal_alignments), true);
 }
 
-// SoD 3.1 (replaced in Complete): the /Od body (0x685100) searches the
-// setups through a const map, calling the const find; Complete calls the
-// non-const _Tree::find (0x58eb60, from 0x58d27b and 0x58d38a).
+// SoD 3.1 /Od (0x685100) searches the setups through a const map: the one
+// _Tree::lower_bound it links (0x688280) builds its result with the plain
+// const_iterator constructor (0x4aa490), where the non-const overload's
+// iterator constructor would call that one. MakeHeroFilter shares the same
+// find. Complete's folded 0x58eb60 is either overload.
 VA(0x0058D1F0, 0x1E7)
 DC_ADDRESS(0x1436b4, 0x15c)
 MAC_ADDRESS(0x184b94, 0x200)
@@ -8486,9 +8488,9 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         int heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
             return (*GameText)[GENERAL_TEXT_SETUP_NONE];
-        std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+        const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
             gpGame->sMapHeader.m_heroPlayerSetups;
-        std::map<int, CMapHeaderData::type_map_hero_info>::iterator it = setups.find(heroId);
+        std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
         if (it != setups.end()
                 && !it->second.m_name.empty())
             return it->second.m_name.c_str();
@@ -8504,9 +8506,9 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
             && !slotAtt->hasRandomHero)
         heroId = slotAtt->nonRandomHeroId;
-    std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+    const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
-    std::map<int, CMapHeaderData::type_map_hero_info>::iterator it = setups.find(heroId);
+    std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
     if (it != setups.end()
             && !it->second.m_name.empty())
         return it->second.m_name.c_str();
