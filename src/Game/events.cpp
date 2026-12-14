@@ -2707,26 +2707,14 @@ DC_LOC(2918, 41)
 void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
+    int reward;
     type_artifact artifact;
-    int reward = cell->GetSeaChestReward();
+    reward = cell->GetSeaChestReward();
     if (reward == const_sea_chest_artifact
         && current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         reward = const_sea_chest_gold;
 
     switch (reward) {
-    case const_sea_chest_nothing:
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_EMPTY],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        break;
-    case const_sea_chest_gold:
-        if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_GOLD],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, 1500, -1, 0,
-                         -1, 0, -1, 0);
-        current_hero->GiveResource(GOLD, 1500);
-        break;
     case const_sea_chest_artifact:
         artifact.type = cell->GetSeaChestArtifact();
         if (human_player) {
@@ -2741,6 +2729,19 @@ void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
         current_hero->GiveResource(GOLD, 1000);
         if (!human_player)
             AI_equip_artifacts(current_hero);
+        break;
+    case const_sea_chest_gold:
+        if (human_player)
+            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_GOLD],
+                         NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, 1500, -1, 0,
+                         -1, 0, -1, 0);
+        current_hero->GiveResource(GOLD, 1500);
+        break;
+    case const_sea_chest_nothing:
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_EMPTY],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     }
 
