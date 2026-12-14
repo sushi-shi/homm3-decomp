@@ -469,13 +469,17 @@ def readme_block(s: dict) -> list[str]:
     if "both_cur" in s:
         shared.append(f"- Exact in both SoD and Complete (CUR) — {s['both_cur']:,} functions, "
                       f"including {s['both_by_order']:,} identified by position alone in SoD.")
+    from homm3.analysis import od_exe_diff
+    linked = od_exe_diff.readme_lines(od_exe_diff.read_state())
+    bullet = linked[0] if linked else "- Whole executable — byte identity has yet to be verified."
+    table = ["", *linked[1]] if linked else []
     return [START, "",
             "**[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) "
             "(`/Od /ZI`, July 2000)**", "",
             f"- Current function matches (CUR) — {s['current_exact']:,} / {s['definitions']:,} "
             "tracked definitions, including unpaired functions and version differences in the total.",
             *shared,
-            "- Whole executable — byte identity has yet to be verified.", "",
+            bullet, "",
             f"The [shared-source comparison](docs/reference/od-structure.md) sets aside "
             f"{s['exceptions']:,} reviewed version differences"
             + (f"; {s['exceptions_matched']:,} more match through this branch's version hunks "
@@ -484,6 +488,7 @@ def readme_block(s: dict) -> list[str]:
             f"{s['unpaired']:,} are unpaired and {s['ambiguous']:,} are identified by position alone. "
             f"Among the {scored:,} paired functions, {s['exact']:,} reached an exact match "
             f"(mean MAX {pct:.2f}%).",
+            *table,
             "", END]
 
 
