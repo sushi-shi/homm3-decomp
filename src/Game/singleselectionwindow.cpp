@@ -3743,39 +3743,20 @@ inline int mapVersionClass(int mapVersion)
         return 0;
 }
 
-// Raw NB11 places the main-loop i and nextColor at procedure scope, in that
-// order; the other i belongs to the nested mapChanged reset loop. It also
-// opens a dedicated lexical block around the four hero/bonus arrow pointers and
-// closes it after their y assignments. Both facts are source shape even though
-// they are byte-flat. All 101 retail blocks
-// and all 56 symbolic branches agree. Initializing the outer i at declaration
-// was tested as a separate lowering and rejected at 96.1750%.
-// 2026-09-07: naming the two Complete-only compatibility-message pointers
-// symmetrically fixes both hidden string-return-buffer schedules and raises
-// 99.3846 -> 99.8030 (14 instruction rows remain). Naming only the first falls
-// to 99.11, so the paired lifetimes are load-bearing. Moving the ten main-loop
-// widget declarations into the loop, or moving the adjacent `i, nextColor`
-// pair below those declarations, is byte-flat; retain their current scope.
-// All 24 declaration orders of the four arrow pointers in their DC block are
-// byte-flat. DC line 3042 stores all four y values in the order bonusPrev,
-// heroPrev, bonusNext, heroNext (retail agrees); one chained assignment
-// with bonusPrev rightmost would also explain the single line and is
-// byte-identical here. The widget-pointer names are invented (DC records
-// only i, nextColor and strNbr) and follow the constructor's widget roles. Naming the duration IsHost result and declaring
-// compatibilityMessage before gameType symmetrically are byte-flat.
-// Direct ordinary text indexing restores the retail branch-local table loads;
-// caching the table across both message arms had lowered Windows to 97.24%.
-// Both authored message lifetimes remain; Mac retains the same 74 ordered
-// call sites (exact references remain incomplete).
+// SoD 3.1 /Od (0x675de0) fixes the source shape: one combined early-return
+// test, each version check's class in a named local and its message built
+// inline (a conditional expression for the game name), the widget pointers
+// declared ahead of the loop in its frame order, chained y assignments for
+// the arrows and the type/handicap pair, and strNbr declared before its
+// three-way choice. Dreamcast records only i, nextColor and strNbr; the
+// widget-pointer names follow the constructor's widget roles.
 VA(0x00581100, 0x897)
 DC_ADDRESS(0x136388, 0x86c)
 MAC_ADDRESS(0x178ed0, 0x790)  // anchor-callee OnWidgetDeselect 0x5865b0 calls it (site 0x586d43) - the DC edge; size 1.02x
 DC_LOC(2933, 191)
 void TSingleSelectionWindow::SetupAdvancedOptions()
 {
-    if (loadMode && !IsMultiPlayer())
-        return;
-    if (saveGameMode)
+    if ((loadMode && !IsMultiPlayer()) || saveGameMode)
         return;
     if (inAdvancedOptions) {
         TurnOffAdvancedOptions();
@@ -3786,41 +3767,31 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         if (loadMode) {
             int gameVersionClass =
                 savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-
             if (!static_cast<const std::bitset<4>&>(
                     g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
-                if (!IsHost())
-                    return;
-                const char* gameType;
-                if (g_installedGameContext == 1) {
-                    gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-                } else {
-                    gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
+                if (IsHost()) {
+                    NormalDialog(
+                        format_string(
+                            (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
+                            g_installedGameContext == 1
+                                ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 }
-                const char* compatibilityMessage = (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-                NormalDialog(
-                    format_string(
-                        compatibilityMessage,
-                        gameType).c_str(),
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return;
             }
         } else if (!m_randomMapSelected) {
-            if (m_commonGameContext < mapVersionClass(gpGame->sMapHeader.iVersion)) {
-                if (!IsHost())
-                    return;
-                const char* gameType;
-                if (g_installedGameContext == 1) {
-                    gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-                } else {
-                    gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
+            int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+            if (m_commonGameContext < mapVersion) {
+                if (IsHost()) {
+                    NormalDialog(
+                        format_string(
+                            (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
+                            g_installedGameContext == 1
+                                ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 }
-                const char* compatibilityMessage = (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-                NormalDialog(
-                    format_string(
-                        compatibilityMessage,
-                        gameType).c_str(),
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return;
             }
         }
@@ -3850,21 +3821,23 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         mapChanged = false;
     }
 
-    int i;
     int nextColor = 0;
     widget* typeText;
     widget* handicapButton;
+    widget* townPrev;
+    widget* townNext;
+    widget* heroPrev;
+    widget* bonusPrev;
+    widget* heroNext;
+    widget* bonusNext;
     widget* nameText;
     widget* flagButton;
     widget* heroDetail;
     widget* townDetail;
     widget* bonusDetail;
     textEntryWidget* nameEdit;
-    widget* townPrev;
-    widget* townNext;
     UpdateGameVars();
-    for (i = 0; i < kNumPlayers; ++i) {
-        int strNbr = 0;
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
         if (loadMode && gpGame->playerDead[i])
@@ -3881,29 +3854,23 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             nameEdit = static_cast<textEntryWidget*>(GetWidget(i + PLAYER_NAME_EDIT_1));
         townPrev = GetWidget(i + 215);
         townNext = GetWidget(i + 223);
+        townNext->y = townPrev->y = nextColor * 50 + 133;
+        flagButton->y = 130 - y + nextColor * 50;
 
-        townPrev->y = nextColor * 50 + 133;
-        townNext->y = nextColor * 50 + 133;
-        flagButton->y = nextColor * 50 - y + 130;
+        heroPrev = GetWidget(i + 231);
+        bonusPrev = GetWidget(i + 247);
+        heroNext = GetWidget(i + 239);
+        bonusNext = GetWidget(i + 255);
+        heroNext->y = bonusNext->y = heroPrev->y = bonusPrev->y = nextColor * 50 + 133;
 
-        widget* heroPrev = GetWidget(i + 231);
-        widget* bonusPrev = GetWidget(i + 247);
-        widget* heroNext = GetWidget(i + 239);
-        widget* bonusNext = GetWidget(i + 255);
-        bonusPrev->y = nextColor * 50 + 133;
-        heroPrev->y = nextColor * 50 + 133;
-        bonusNext->y = nextColor * 50 + 133;
-        heroNext->y = nextColor * 50 + 133;
-
-        typeText->y = nextColor * 50 + 151;
-        handicapButton->y = nextColor * 50 + 151;
+        handicapButton->y = typeText->y = nextColor * 50 + 151;
         nameText->y = nextColor * 50 + 130;
         bonusDetail->y = nextColor * 50 + 130;
         heroDetail->y = nextColor * 50 + 130;
         townDetail->y = nextColor * 50 + 130;
         if (!IsMultiPlayer()) {
             nameEdit->y = nextColor * 50 + 130;
-            nameEdit->textY = nextColor * 50 + 130;
+            nameEdit->textY = nameEdit->y;
         }
 
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman) {
@@ -3929,6 +3896,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
 
+        int strNbr = 0;
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman
             && gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
             strNbr = 0;
