@@ -2745,16 +2745,17 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
                              int iGridIndex, int iSetAttributes,
                              int bFizzleItIn)
 {
-    long replaced = 0;
+    long candidate;
     int iSlot = -1;
-    for (long candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
-        const army* stack = &Armies[iSide][candidate];
-        if (stack->armyType == eCreatureNone) {
+    long replaced = 0;
+    for (candidate = 0; candidate < MAX_COMBAT_ARMIES; candidate++) {
+        if (Armies[iSide][candidate].armyType == eCreatureNone) {
             iSlot = candidate;
             break;
         }
-        if (stack->numTroops == 0
-                && stack->Is(creatureDead) && stack->Is(creatureSummoned)) {
+        if (Armies[iSide][candidate].numTroops == 0
+                && Armies[iSide][candidate].Is(creatureDead)
+                && Armies[iSide][candidate].Is(creatureSummoned)) {
             iSlot = candidate;
             replaced = 1;
             break;
@@ -2771,15 +2772,15 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
     if (!replaced)
         numArmies[iSide]++;
 
-    if (bFizzleItIn
-            && !IsQuickCombat()) {
-        ResetLimitCreature();
-        MarkCreatureEffect(iSide, iSlot);
-        ComputeMaxExtent();
-        gpWindowManager->SaveFizzleSourceX(Extent);
-        DrawFrame(false, false, false, 0, true, false);
-        gpWindowManager->FizzleForwardX(Extent, 75);
-    }
+    if (!bFizzleItIn || IsQuickCombat())
+        return newArmy;
+
+    ResetLimitCreature();
+    MarkCreatureEffect(iSide, iSlot);
+    ComputeMaxExtent();
+    gpWindowManager->SaveFizzleSourceX(Extent);
+    DrawFrame(false, false, false, 0, true, false);
+    gpWindowManager->FizzleForwardX(Extent, 75);
     return newArmy;
 }
 
