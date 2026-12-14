@@ -1960,7 +1960,7 @@ MAC_COMPGEN_ADDRESS(0x095dc4, 0x54, IMPLICIT_DTOR, TStreamBufFile)
 VA(0x00487e10, 0x2D)
 MAC_ADDRESS(0x095e74, 0x34)
 OD_ADDRESS(0x4f1fc0, 0x51)
-void TCampaignBrief::ScenarioStruct::markCrossoverHeroes(bool* wanted)
+void TCampaignBrief::ScenarioStruct::markCrossoverHeroes(bool* wanted) const
 {
     for (unsigned int placeholderIndex = 0;
          placeholderIndex < m_heroPlaceholders.size(); ++placeholderIndex)
