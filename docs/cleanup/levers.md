@@ -957,13 +957,10 @@ carried no flag are now flagged:
   through `current_hero`, like the equipped count beside it. The SoD form
   gives 99.19% in Complete with a const or a plain receiver (a
   register-colouring tie on ECX; every inline decision already retail's).
-- **`town::HasBuilding` (town.h)**: the braces around the first return.
-  Dreamcast's scope depths are those of an unbraced arm and /Od cannot see
-  braces. Unbraced, over the 21 units that call it:
-  `type_AI_player::end_turn` 100 -> 77.00% and `town::BuildBuilding`
-  100 -> 97.55% (inline cost 60 against the 62 Complete needs). The old
-  note named `hero::GetLuck`, which no longer moves.
 Fitted forms removed (the function stays exact in both builds):
+- `town::HasBuilding`'s braces around the first return (Dreamcast's line
+  table shows an unbraced arm; SoD /Od is identical either way). Removed
+  2026-12-14 on the user's rule; two callers dip in Complete (state work).
 - `TCampaignBrief`'s widget ids were split into a second enum to move the
   constructor's reload of `this`; one enum now.
 - `game::SetupNewOverviewType` wrote eight message fields in Complete's
