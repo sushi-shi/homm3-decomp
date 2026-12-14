@@ -21,6 +21,7 @@
 #include "armygrp.h"
 #include "bitmap816.h"
 #include "border.h"
+#include "autoarrayptr.h"
 #include "button.h"
 #include "campaignbrief.h"
 #include "crt_process.h"
@@ -3291,7 +3292,6 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
                         widget::WIDGET_HIGHLIGHTED);
 }
 
-// The version-data guards use std::auto_ptr<int>, which performs scalar deletion.
 VA(0x0057F330, 0x3E3)
 DC_ADDRESS(0x13575c, 0x348)
 MAC_ADDRESS(0x17778c, 0x344)
@@ -3315,13 +3315,15 @@ void TSingleSelectionWindow::SetupLoadGameMode()
 
             CAutoArray<CDPlayPlayer> playerArray;
             pDPlay->EnumPlayers(&playerArray, NULL, 0);
+            CDPlayPlayer* curr;
             for (int i = 0; i < playerArray.GetCount(); ++i) {
-                CDPlayPlayer* curr = playerArray.Get(i);
-                std::auto_ptr<int> version(static_cast<int*>(
+                curr = playerArray.Get(i);
+                TAutoArrayPtr<unsigned char> versionData(static_cast<unsigned char*>(
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
-                if (!version.get())
+                if (!versionData.get())
                     continue;
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), *version);
+                int version = *reinterpret_cast<int*>(versionData.get());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
                 SetNewPlayerSlot(&player);
             }
         }
@@ -3379,13 +3381,15 @@ void TSingleSelectionWindow::SetupNewGameMode()
 
             CAutoArray<CDPlayPlayer> playerArray;
             pDPlay->EnumPlayers(&playerArray, NULL, 0);
+            CDPlayPlayer* curr;
             for (int i = 0; i < playerArray.GetCount(); ++i) {
-                CDPlayPlayer* curr = playerArray.Get(i);
-                std::auto_ptr<int> version(static_cast<int*>(
+                curr = playerArray.Get(i);
+                TAutoArrayPtr<unsigned char> versionData(static_cast<unsigned char*>(
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
-                if (!version.get())
+                if (!versionData.get())
                     continue;
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), *version);
+                int version = *reinterpret_cast<int*>(versionData.get());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
                 SetNewPlayerSlot(&player);
             }
         }
