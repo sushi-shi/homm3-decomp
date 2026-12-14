@@ -1436,3 +1436,8 @@ the function back its state. Lanes append rows.
 | `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
 | `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |
 | `advManager::DoCombat` (0x4ad470) | 99.62% | includes.h's wrappers call the library's `_cpp_max`/`_cpp_min`, `max(double)` moves from army.cpp to includes.h, `homm3_minmax.h` goes (lane P2, min/max commit) | The same commit gives `army::do_attack` and `game::TransmitSaveGame` back their 100%. |
+| `game::Load` (0x4bcda0) | 97.93% | `load_vector` reads its count and payload through `infile->read`, as SoD 0x562230 does (lane P2, abstractfile commit) | VC6 now expands the university reader into `game::Load`. |
+| `initialize_game_data` (0x4eb730) | 96.06% | abstractfile.h: one `readValue`/`writeValue` per type, `writeValue` returns bool (lane P2, abstractfile commit) | Its own source is unchanged. |
+| `AI_enter_town` (0x5253d0) | 99.97% | same commit | |
+| `combatManager::GetCommand` (0x476490) | 99.95% | same commit | |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | 99.87% | same commit | The same commit gives `advManager::DoCombat` and `type_random_map_generator::writeMapHeader` back their 100%. |

@@ -11804,8 +11804,7 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
     }
     if (m_progress)
         m_progress->advance(2000);
-    bool complete = writeValue<int>(outfile, 0) == sizeof(int);
-    return complete;
+    return writeValue<int>(outfile, 0);
 }
 
 VA(0x0054B100, 0x71)

@@ -894,3 +894,6 @@ exact retail function; the retail form stays, flagged at the site.
   `infile->read`, as every other loader in game.cpp and mapcell.cpp now
   does; that plain form makes the university reader cheap enough for VC6
   to inline into `game::Load` (97.92%). Flagged at the template.
+  Landed (lane P2, 2026-12-14, the user's native-forms decision): the
+  template reads through the stream and `readValues` is gone; `game::Load`
+  is a recorded state dip in od-structure.md.
