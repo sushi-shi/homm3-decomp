@@ -6,6 +6,9 @@
 // locale-id guard at 0x4ece40. kb's terrain initializers start at 0x4ece60.
 #include "va.h"
 
+#include <windows.h>
+#include <string>
+
 #include "gamecontext.h"
 #include "log.h"
 
@@ -14,9 +17,70 @@
 // A named int reference emits exactly that eleven-byte store/return in VC6;
 // a pointer initializer is static data, and a literal-bound const reference
 // emits an additional backing-value store. All reviewed consumers load the
-// binding before reading its int; none rebind it.
+// binding before reading its int; none rebind it. SoD starts it at 2; its
+// Armageddon's Blade file probe (initLogFile below) raises it to 3.
 DATA(0x0067f554)
-static int g_defaultGameContext = 3;
+static int g_defaultGameContext = 2;
+
+// The Armageddon's Blade file names the installed-game probe looks for,
+// stored XOR-scrambled (h3blade.exe, data\h3ab_bmp.lod, data\h3ab_spr.lod,
+// data\h3ab_ahd.snd, data\h3ab_ahd.vid). toggleBladeFileNames applies the
+// same keys again, so each call flips them between scrambled and plain.
+// The names here are descriptive; no native spelling survives.
+//
+// Evidence: Chinese SoD 3.1 data 0x80ece0-0x80ed3a and the toggle at
+// 0x589ff0; English SoD 3.1 toggles its copy at 0x4ed1e0.
+static char g_bladeExecutable[12] = {
+    0x3b, 0x6f, 0x3e, 0x61, 0x32, 0x38, 0x39, 0x23,
+    0x36, 0x24, 0x39, 0x0d,
+};
+static char g_bladeBitmaps[18] = {
+    0x2b, 0x2f, 0x2b, 0x6c, 0x13, 0x26, 0x6c, 0x6c,
+    0x2d, 0x11, 0x3d, 0x60, 0x3f, 0x60, 0x33, 0x62,
+    0x2b, 0x4e,
+};
+static char g_bladeSprites[18] = {
+    0x2b, 0x2f, 0x13, 0x6c, 0x13, 0x26, 0x54, 0x6c,
+    0x2d, 0x11, 0x14, 0x7d, 0x3d, 0x60, 0x0b, 0x62,
+    0x2b, 0x4e,
+};
+static char g_bladeSounds[18] = {
+    0x37, 0x3d, 0x28, 0x2e, 0x12, 0x37, 0x3e, 0x32,
+    0x3e, 0x03, 0x2e, 0x26, 0x3b, 0x23, 0x20, 0x32,
+    0x38, 0x4f,
+};
+static char g_bladeVideos[18] = {
+    0x2b, 0x38, 0x26, 0x00, 0x0c, 0x3d, 0x3e, 0x2e,
+    0x3b, 0x0d, 0x00, 0x38, 0x31, 0x23, 0x39, 0x30,
+    0x36, 0x61,
+};
+
+void toggleBladeFileNames()
+{
+    g_bladeExecutable[0] ^= 'S'; g_bladeExecutable[1] ^= '\\'; g_bladeExecutable[2] ^= '\\'; g_bladeExecutable[3] ^= '\r';
+    g_bladeExecutable[4] ^= 'S'; g_bladeExecutable[5] ^= '\\'; g_bladeExecutable[6] ^= '\\'; g_bladeExecutable[7] ^= '\r';
+    g_bladeExecutable[8] ^= 'S'; g_bladeExecutable[9] ^= '\\'; g_bladeExecutable[10] ^= '\\'; g_bladeExecutable[11] ^= '\r';
+    g_bladeBitmaps[0] ^= 'O'; g_bladeBitmaps[1] ^= 'N'; g_bladeBitmaps[2] ^= '_'; g_bladeBitmaps[3] ^= '\r';
+    g_bladeBitmaps[4] ^= 'O'; g_bladeBitmaps[5] ^= 'N'; g_bladeBitmaps[6] ^= '_'; g_bladeBitmaps[7] ^= '\r';
+    g_bladeBitmaps[8] ^= 'O'; g_bladeBitmaps[9] ^= 'N'; g_bladeBitmaps[10] ^= '_'; g_bladeBitmaps[11] ^= '\r';
+    g_bladeBitmaps[12] ^= 'O'; g_bladeBitmaps[13] ^= 'N'; g_bladeBitmaps[14] ^= '_'; g_bladeBitmaps[15] ^= '\r';
+    g_bladeBitmaps[16] ^= 'O'; g_bladeBitmaps[17] ^= 'N';
+    g_bladeSprites[0] ^= 'O'; g_bladeSprites[1] ^= 'N'; g_bladeSprites[2] ^= 'g'; g_bladeSprites[3] ^= '\r';
+    g_bladeSprites[4] ^= 'O'; g_bladeSprites[5] ^= 'N'; g_bladeSprites[6] ^= 'g'; g_bladeSprites[7] ^= '\r';
+    g_bladeSprites[8] ^= 'O'; g_bladeSprites[9] ^= 'N'; g_bladeSprites[10] ^= 'g'; g_bladeSprites[11] ^= '\r';
+    g_bladeSprites[12] ^= 'O'; g_bladeSprites[13] ^= 'N'; g_bladeSprites[14] ^= 'g'; g_bladeSprites[15] ^= '\r';
+    g_bladeSprites[16] ^= 'O'; g_bladeSprites[17] ^= 'N';
+    g_bladeSounds[0] ^= 'S'; g_bladeSounds[1] ^= '\\'; g_bladeSounds[2] ^= '\\'; g_bladeSounds[3] ^= 'O';
+    g_bladeSounds[4] ^= 'N'; g_bladeSounds[5] ^= '_'; g_bladeSounds[6] ^= '\r'; g_bladeSounds[7] ^= 'S';
+    g_bladeSounds[8] ^= '\\'; g_bladeSounds[9] ^= '\\'; g_bladeSounds[10] ^= 'O'; g_bladeSounds[11] ^= 'N';
+    g_bladeSounds[12] ^= '_'; g_bladeSounds[13] ^= '\r'; g_bladeSounds[14] ^= 'S'; g_bladeSounds[15] ^= '\\';
+    g_bladeSounds[16] ^= '\\'; g_bladeSounds[17] ^= 'O';
+    g_bladeVideos[0] ^= 'O'; g_bladeVideos[1] ^= 'Y'; g_bladeVideos[2] ^= 'R'; g_bladeVideos[3] ^= 'a';
+    g_bladeVideos[4] ^= 'P'; g_bladeVideos[5] ^= 'U'; g_bladeVideos[6] ^= '\r'; g_bladeVideos[7] ^= 'O';
+    g_bladeVideos[8] ^= 'Y'; g_bladeVideos[9] ^= 'R'; g_bladeVideos[10] ^= 'a'; g_bladeVideos[11] ^= 'P';
+    g_bladeVideos[12] ^= 'U'; g_bladeVideos[13] ^= '\r'; g_bladeVideos[14] ^= 'O'; g_bladeVideos[15] ^= 'Y';
+    g_bladeVideos[16] ^= 'R'; g_bladeVideos[17] ^= 'a';
+}
 
 VA_COMPGEN(0x004eccf0, 0xb, STATIC_CTOR, g_installedGameContext)
 DATA(0x0069923c)
@@ -35,6 +99,21 @@ TGameContextFeatures g_gameContextFeatures[4] = {
     std::bitset<4>(3ul),
     std::bitset<4>(5ul),
     std::bitset<4>(15ul)
+};
+
+static const char* const g_bladeFiles[5] = {
+    g_bladeExecutable,
+    g_bladeBitmaps,
+    g_bladeSprites,
+    g_bladeSounds,
+    g_bladeVideos,
+};
+
+// Holds the file names in plain text for one scope.
+class TBladeFileNames {
+public:
+    TBladeFileNames() { toggleBladeFileNames(); }
+    ~TBladeFileNames() { toggleBladeFileNames(); }
 };
 
 // The release log hook is this unit's one function. In h3maped its body
@@ -59,6 +138,17 @@ TGameContextFeatures g_gameContextFeatures[4] = {
 MAC_ADDRESS(0x221ee0, 0x4)
 void initLogFile(const char* path)
 {
+    TBladeFileNames names;
+
+    for (unsigned int i = 0; i < 5; i++) {
+        std::string file(path);
+        if (file[file.size() - 1] != '\\')
+            file += '\\';
+        file += g_bladeFiles[i];
+        if (GetFileAttributesA(file.c_str()) == -1)
+            return;
+    }
+    g_defaultGameContext = 3;
 }
 
 VA_COMPGEN(0x004ecde0, 0x60, BITSET_SET, bitset4)
