@@ -177,24 +177,23 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 
 // SoD 3.1 /Od 0x7201c0 keeps every edge sum in one scratch int declared
 // ahead of the pointers and adds the row offset to the GetMap call in one
-// expression. Either form moves Complete's inlined copies (the scratch int
-// VWDrawAdvObjShadow to 86.41%, the single expression VWDrawRiver and
-// VWDrawRoad to 98.08% and 99.54%), so both keep Complete's spelling.
+// expression.
 DC_ADDRESS(0x1968d0, 0x148)
 DC_LOC(166, 57)
 inline void VWClipScaleToScreenBuffer(int destX, int destY)
 {
+    int pos;
     unsigned short* screenBuffer;
     unsigned short* screenBufferLineStart;
     unsigned short* sourceBuffer;
     unsigned short* sourceBufferLineStart;
     unsigned short* sourcePixel;
 
-    if (destX + giViewWorldScale < ADVENTURE_VIEW_LEFT
-        || destX >= ADVENTURE_VIEW_RIGHT)
+    pos = destX + giViewWorldScale;
+    if (pos < ADVENTURE_VIEW_LEFT || destX >= ADVENTURE_VIEW_RIGHT)
         return;
-    if (destY + giViewWorldScale < ADVENTURE_VIEW_TOP
-        || destY >= ADVENTURE_VIEW_BOTTOM)
+    pos = destY + giViewWorldScale;
+    if (pos < ADVENTURE_VIEW_TOP || destY >= ADVENTURE_VIEW_BOTTOM)
         return;
 
     int Mwidth = memoryBuffer->GetWidth();
@@ -216,22 +215,23 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
     sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < giViewWorldScale; ++y) {
-        if (destY + y < ADVENTURE_VIEW_TOP || destY + y >= ADVENTURE_VIEW_BOTTOM)
+        pos = destY + y;
+        if (pos < ADVENTURE_VIEW_TOP || pos >= ADVENTURE_VIEW_BOTTOM)
             continue;
 
         sourceBuffer = sourceBufferLineStart;
         screenBuffer = screenBufferLineStart;
         for (int x = 0; x < giViewWorldScale; ++x) {
-            if (destX + x >= ADVENTURE_VIEW_LEFT
-                && destX + x < ADVENTURE_VIEW_RIGHT) {
+            pos = destX + x;
+            if (pos >= ADVENTURE_VIEW_LEFT && pos < ADVENTURE_VIEW_RIGHT) {
                 sourcePixel = sourceBuffer + scaleLine[x];
                 if (*sourcePixel)
                     *screenBuffer = *sourcePixel;
                 ++screenBuffer;
             }
         }
-        sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
-        sourceBufferLineStart += Mwidth * scaleLine[y];
+        sourceBufferLineStart =
+            memoryBuffer->GetMap(0, 0) + scaleLine[y] * Mwidth;
         screenBufferLineStart += Swidth;
     }
 }
@@ -932,11 +932,8 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 // unit), the tileset array and the two flip bits (4 and 5 instead of 2 and
 // 3). Retail's identical instruction stream either side of those four
 // differences is what pairs the two.
-// The scale is read through a const reference, so VC6 reloads the global for
-// each coordinate; a value or const value local measured 99.5374%. SoD 3.1
-// /Od 0x720da0 has no such local (it reads the global as VWDrawRiver does);
-// without it Complete's expansion of VWScaleToScreenBuffer swaps the row
-// product's registers (99.54%), so Complete keeps the reference.
+// SoD 3.1 /Od 0x720da0 reads the scale global for each coordinate, as
+// VWDrawRiver does.
 VA(0x005f95b0, 0x38B)
 DC_ADDRESS(0x1949cc, 0x17c)
 MAC_ADDRESS(0x205750, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (3rd layer)
@@ -959,9 +956,8 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     if (!thisCell->RoadSet)
         return;
 
-    const int& scale = giViewWorldScale;
-    baseX = destX * scale + g_viewWorldMapPosX;
-    baseY = destY * scale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
     int tilex = 0;
     int tiley = 0;
     int tilew = 32;

@@ -1522,3 +1522,5 @@ the function back its state. Lanes append rows.
 | `soundManager::ModifySample` | 57.31% | same | expands ConvertVolume |
 | `soundManager::MemorySample` | 81.09% | same | expands ConvertVolume |
 | `ProcessStopAndPlayMP3` (0x59a840) | 83.84% | same | expands ConvertVolume |
+| `advManager::VWDrawRiver` (0x5f9220) | 97.92% | `VWClipScaleToScreenBuffer` keeps every edge sum in one scratch int and adds the row offset to GetMap in one expression, as SoD 0x7201c0 does (lane P9) | its expansion of the clip-scale helper; lane h-gfx measured the two forms separately (scratch int: VWDrawAdvObjShadow 86.41% at the time; single expression: VWDrawRiver 98.08%, VWDrawRoad 99.54%). |
+| `advManager::VWDrawRoad` (0x5f95b0) | 97.99% | same, and VWDrawRoad reads giViewWorldScale for each coordinate as SoD 0x720da0 does (the fitted const reference goes) | with the old helper the reference was what kept the row product's registers (99.54% without it). |
