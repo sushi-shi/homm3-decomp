@@ -296,7 +296,8 @@ void TCampaignWindow::DoModal()
     gpWindowManager->DoDialog(this, CampaignWindowHandler, 0);
 }
 
-// Dreamcast has a file-local callback. In SoD the private static member
+// Original: CampaignWindowHandler. Dreamcast's callback was file-local.
+// In SoD the private static member
 // gives the observed jump bucket 3969. At function scope x and q also
 // land between the observed terrain masks in both Windows builds.
 // SoD 3.1 stores the switch selectors at EBP - 0x14, -0x18, -0x1c
