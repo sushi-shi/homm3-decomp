@@ -163,7 +163,7 @@ adventuremapwindow	_$E51@adventuremapwindow	100.0000	100.0000	100.0000	0x0041ac7
 adventuremapwindow	_$E52@adventuremapwindow	100.0000	100.0000	100.0000	0x0041ac50	ambiguous	-
 adventuremapwindow	_$E84@adventuremapwindow	100.0000	100.0000	100.0000	0x00422550	paired	-
 adventuremapwindow	_$E85@adventuremapwindow	100.0000	100.0000	100.0000	0x004224f0	ambiguous	-
-adventureoptionswindow	??0TAdventureOptionsWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x00422960	paired	tokens1:a93223fcf470
+adventureoptionswindow	??0TAdventureOptionsWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x00422960	paired	tokens1:ed3f3e36dbd4
 adventureoptionswindow	??1TAdventureOptionsWindow@@UAE@XZ	100.0000	100.0000	100.0000	0x004230c0	paired	tokens1:f4b0c3a2c3a0
 adventureoptionswindow	??_GTAdventureOptionsWindow@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x00423070	ambiguous	-
 adventureoptionswindow	?WindowHandler@TAdventureOptionsWindow@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x00423270	paired	tokens1:0c1cadb5b353
@@ -7267,7 +7267,7 @@ multiplayerwindow	?OnJoin@TMultiPlayerWindow@@QAE_NXZ	100.0000	100.0000	100.0000
 multiplayerwindow	?OnKeyPress@CHotSeatEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x005be5c0	paired	tokens1:f1fbbf1d060c
 multiplayerwindow	?OnKeyPress@CMPEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x005be350	paired	tokens1:ed9907a7305b
 multiplayerwindow	?OnKeyPress@CMPInputEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x005be300	paired	tokens1:933fc107a098
-multiplayerwindow	?OnKeyPress@CMultiPlayerWindowEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x005bf6f0	paired	tokens1:5ba095e4cdc6
+multiplayerwindow	?OnKeyPress@CMultiPlayerWindowEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x005bf6f0	paired	tokens1:e0e9a2f42df8
 multiplayerwindow	?OnKillFocus@CHotSeatDlg@@QAEXH@Z	100.0000	100.0000	100.0000	0x005be490	paired	-
 multiplayerwindow	?OnKillFocus@CHotSeatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x005be450	paired	tokens1:bf009d85cbac
 multiplayerwindow	?OnModem@TMultiPlayerWindow@@QAE_NXZ	100.0000	100.0000	100.0000	0x005c3c80	paired	-
@@ -11597,7 +11597,7 @@ spellbookwindow	?PreviousPage@TSpellbookWindow@@QAEXXZ	100.0000	100.0000	100.000
 spellbookwindow	?Reset@TSpellbookWindow@@SIXXZ	100.0000	100.0000	100.0000	0x00694ce0	paired	tokens1:26be9e31b3f0
 spellbookwindow	?SetContext@TSpellbookWindow@@QAEXW4TSpellContext@1@@Z	100.0000	100.0000	100.0000	0x00696760	paired	-
 spellbookwindow	?SetSchool@TSpellbookWindow@@QAEXW4TSpellSchool@@@Z	100.0000	100.0000	100.0000	0x00696730	paired	-
-spellbookwindow	?WindowHandler@TSpellbookWindow@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006974e0	paired	tokens1:fe15d2525701
+spellbookwindow	?WindowHandler@TSpellbookWindow@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006974e0	paired	tokens1:dca05e63ec06
 spellbookwindow	?_Allocate@std@@YIPAVTSpellbookEntry@TSpellbookWindow@@HPAV23@@Z	100.0000	100.0000	100.0000	0x00698b40	paired	-
 spellbookwindow	?_Construct@std@@YIXPAVTSpellbookEntry@TSpellbookWindow@@ABV23@@Z	100.0000	100.0000	100.0000	0x00698c30	paired	-
 spellbookwindow	?_Destroy@?$vector@VTSpellbookEntry@TSpellbookWindow@@V?$allocator@VTSpellbookEntry@TSpellbookWindow@@@std@@@std@@IAEXPAVTSpellbookEntry@TSpellbookWindow@@0@Z	100.0000	100.0000	100.0000	0x00698660	paired	-
@@ -11625,7 +11625,7 @@ spellbookwindow	?end@?$vector@VTSpellbookEntry@TSpellbookWindow@@V?$allocator@VT
 spellbookwindow	?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z	100.0000	100.0000	100.0000	0x004219d0	paired	-
 spellbookwindow	?fill@std@@YIXPAVTSpellbookEntry@TSpellbookWindow@@0ABV23@@Z	100.0000	100.0000	100.0000	0x00698b80	paired	-
 spellbookwindow	?get_level_string@@YIPBDW4SpellID@@@Z@spellbookwindow	100.0000	100.0000	100.0000	0x00694fa0	paired	-
-spellbookwindow	?get_spell_description@TSpellbookWindow@@AAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HPBVhero@@_N@Z	100.0000	100.0000	100.0000	0x00694d30	paired	tokens1:d5a9ccc7806d
+spellbookwindow	?get_spell_description@TSpellbookWindow@@AAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4SpellID@@PBVhero@@_N@Z	100.0000	100.0000	100.0000	0x00694d30	paired	tokens1:a9e5084cca6a
 spellbookwindow	?insert@?$vector@VTSpellbookEntry@TSpellbookWindow@@V?$allocator@VTSpellbookEntry@TSpellbookWindow@@@std@@@std@@QAEPAVTSpellbookEntry@TSpellbookWindow@@PAV34@ABV34@@Z	100.0000	100.0000	100.0000	0x006985f0	paired	-
 spellbookwindow	?insert@?$vector@VTSpellbookEntry@TSpellbookWindow@@V?$allocator@VTSpellbookEntry@TSpellbookWindow@@@std@@@std@@QAEXPAVTSpellbookEntry@TSpellbookWindow@@IABV34@@Z	100.0000	100.0000	100.0000	0x00698770	paired	-
 spellbookwindow	?iter_swap@std@@YIXPAVTSpellbookEntry@TSpellbookWindow@@0@Z	100.0000	100.0000	100.0000	0x00699350	paired	-
@@ -12275,7 +12275,7 @@ townmgr	?DrawTown@townManager@@QAEXHH_N@Z	100.0000	100.0000	100.0000	0x006f01d0	
 townmgr	?ExitTownManager@@YIHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006ecf20	paired	-
 townmgr	?GetBuildingInfo@@YIPADPBVtown@@H_N1@Z@townmgr	100.0000	100.0000	100.0000	0x006ec6e0	paired	tokens1:7e464af1c704
 townmgr	?GetCategoryStats@@YIXHPAJPAC@Z	100.0000	100.0000	100.0000	0x006ffad0	paired	tokens1:863ec0af9c8f
-townmgr	?HandleGiftMsg@CTownNetMsgHandler@@MAEXPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x006db460	paired	tokens1:4142031a427a
+townmgr	?HandleGiftMsg@CTownNetMsgHandler@@MAEXPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x006db460	paired	tokens1:eeeb08f20b81
 townmgr	?Main@townManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x006ecf70	paired	tokens1:49382de27eee
 townmgr	?MoveHero@townManager@@QAEXPAVtown@@0@Z	100.0000	100.0000	100.0000	0x006f4860	paired	-
 townmgr	?MoveHeroFromGarrison@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x006efd20	paired	tokens1:6da9e93aad3a
@@ -12701,7 +12701,7 @@ window	??_GCHeroWindowEx@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x0072a300	ambigu
 window	??_GheroWindow@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x00728bb0	ambiguous	-
 window	?AddWidget@heroWindow@@QAEXPAVwidget@@H@Z	100.0000	100.0000	100.0000	0x00729000	paired	tokens1:2dd48c31b66b
 window	?AddWidgetsToMessageStream@heroWindow@@MAEXXZ	100.0000	100.0000	100.0000	0x0072a120	paired	tokens1:6ad758fde10a
-window	?BroadcastMessage@heroWindow@@QAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x007292f0	paired	tokens1:5e41ca162c57
+window	?BroadcastMessage@heroWindow@@QAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x007292f0	paired	tokens1:973cedbd884c
 window	?BroadcastMessage@heroWindow@@QAEHHHHH@Z	100.0000	100.0000	100.0000	0x007293c0	paired	tokens1:a55cc32e6cf2
 window	?CenterWindow@heroWindow@@QAEXHH@Z	100.0000	100.0000	100.0000	0x00729b10	paired	tokens1:70f848469e03
 window	?Close@heroWindow@@UAEX_N@Z	100.0000	100.0000	100.0000	0x00728f30	paired	tokens1:1f25d4252d1b
