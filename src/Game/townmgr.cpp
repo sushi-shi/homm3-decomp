@@ -8157,17 +8157,21 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // expands vector<widget*>::size in the rank loop's insert and, in the last
 // push_back's insert, the realloc path's _Ufill construct, while calling the
 // in-place path's _Ucopy construct; the call counts agree at cb 3375 but the
-// positions only at cb 3419..3455 (replay), where every byte agrees. The
-// eleven release checks below raise the root from 3320 to 3432. At cb 3375
-// (the 2026-12-05 set: the three hero/town pointers, m_resourceDisplay, the
-// rank group, playerIndex and flag index) the last insert's realloc path
-// still calls _Ufill's construct and expands the in-place one, keeping
-// &Widgets in a frame slot: 97.61%; at 3401..3418, 98.15%. Evidence:
-// retail's inline decisions only; DC shows no statement at these points.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-06): the eleven
-// HOMM3_RELEASE_VERIFY checks in this function. /Od cannot show them; the
-// /Od body (0x6fe080) differs more widely (its layout tables are stack
-// locals stored at entry, frame 0x3d0 against 0x384), not tried here.
+// positions only at cb 3419..3455 (replay), where every byte agrees.
+// 2026-12-14: the body is now the /Od build's (0x6fe080): fourteen local
+// short constants, the counters, value/index, msg and the best-hero and
+// best-monster locals declared at entry ahead of the two layout tables and
+// a dead copy of the constructor's strip x positions, one counter reused
+// across the rank and player loops, the best hero copied into h for the
+// skill rows, the portrait read through its own hero and int locals, the
+// crest sent straight to BroadcastMessage. That puts the root at cb 3405
+// (98.15%; the state oracle finds every traced inline decision already
+// retail's).
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the three
+// HOMM3_RELEASE_VERIFY checks in this function (the guild count, a living
+// player, the rank group size), down from eleven. They emit nothing at /Od
+// and leave its register rotation alone, unlike the old flag-index check
+// inside the rank insert loop, which moved the /Od registers by one step.
 // Residual (98.91%, before 2026-12-06): the last push_back's insert keeps one _Construct call
 // retail expands; the inline replay puts the root at cb 3324 against
 // retail's 3357..3444. Passing gText directly as DC 9387 does is flat.
@@ -8203,6 +8207,42 @@ MAC_ADDRESS(0x1e1c44, 0x1140)  // order-map(SetupWell 0x5dd390 .. GetCategorySta
 DC_LOC(9206, 389)
 void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
 {
+    // The /Od SoD 3.1 body (0x6fe080) opens by storing fourteen shorts:
+    // local layout constants, most of them folded into the code below
+    // (DC names SetupWell's like constants in capitals). Their names are
+    // inferred.
+    const short FIRST_COLUMN_X = 284;
+    const short COLUMN_WIDTH = 66;
+    const short FIRST_ROW_Y = 40;
+    const short ROW_HEIGHT = 32;
+    const short FLAG_WIDTH = 15;
+    const short FLAG_HEIGHT = 20;
+    const short COLUMN_HEIGHT = 60;
+    const short RANK_STRIP_ID = 700;
+    const short RANK_FLAG_ID = 800;
+    const short PLAYER_CREST_ID = 900;
+    const short HERO_ROW_Y = 360;
+    const short SKILL_ROW_Y = 396;
+    const short PERSONALITY_ROW_Y = 452;
+    const short CREATURE_ROW_Y = 478;
+    int category;
+    int i;
+    int playerIndex;
+    int j;
+    int index2;
+    long value[kNumPlayers];
+    signed char index[kNumPlayers];
+    // DC line 9243 constructs the original `msg` before the player/stat
+    // passes; nothing reads it.
+    message msg;
+    int numStats;
+    hero* iBestHero;
+    int iBestHeroValue;
+    long strength;
+    int iBestMonster;
+    int iBestMonsterValue;
+    hero* h;
+    town* t;
     int flagPosX[kNumPlayers][kNumPlayers] = {
         { 18, 0, 0, 0, 0, 0, 0, 0 },
         { 12, 24, 0, 0, 0, 0, 0, 0 },
@@ -8223,16 +8263,18 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         { 1, 1, 1, 1, 5, 5, 5, 0 },
         { 1, 1, 1, 1, 5, 5, 5, 5 }
     };
-
-    // DC line 9243 constructs the original `msg` before the player/stat passes.
-    message msg;
+    // Dead in retail (never read; SoD 3.1 /Od 0x6fe603, unconfirmed in
+    // Complete): the rank strips' x positions, as the constructor lays
+    // them out.
+    int stripX[TTownScreenWindow::GUILD_PLAYER_COLUMNS - 1] = {
+        317, 383, 449, 515, 581, 647, 713
+    };
 
     int gamePos = gpGame->GetLocalPlayerGamePos();
     if (iThievesGuilds == -1)
         iThievesGuilds = gpGame->GetNumThievesGuilds(gamePos);
     HOMM3_RELEASE_VERIFY(iThievesGuilds >= 0);
 
-    int numStats;
     if (iThievesGuilds >= TTownScreenWindow::GUILD_COUNT_5)
         numStats = 9;
     else if (iThievesGuilds == TTownScreenWindow::GUILD_COUNT_4)
@@ -8245,32 +8287,28 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         numStats = 2;
 
     int numDeadPlayers = 0;
-    int i;
-    int index2;
     for (i = 0; i < kNumPlayers; i++)
         if (gpGame->playerDead[i])
             numDeadPlayers++;
     HOMM3_RELEASE_VERIFY(numDeadPlayers < kNumPlayers);
 
-    for (i = kNumPlayers - 1 - numDeadPlayers; i < kNumPlayers - 1; i++)
+    for (i = kNumPlayers - numDeadPlayers - 1; i < kNumPlayers - 1; i++)
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                         0x2bc + i, widget::WIDGET_DRAWN);
+                         i + RANK_STRIP_ID, widget::WIDGET_DRAWN);
     for (i = kNumPlayers - numDeadPlayers; i < kNumPlayers; i++) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                         0x2bc + i + 0x64, widget::WIDGET_DRAWN);
+                         i + RANK_FLAG_ID, widget::WIDGET_DRAWN);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                         0x2bc + i + 0xc8, widget::WIDGET_DRAWN);
+                         i + PLAYER_CREST_ID, widget::WIDGET_DRAWN);
     }
 
-    long value[kNumPlayers];
-    signed char index[kNumPlayers];
-    for (int category = 0; category < numStats; category++) {
+    for (category = 0; category < numStats; category++) {
         GetCategoryStats(category, value, index);
         SortStats(value, index);
 
         int startIndex = 0;
         int last = 0;
-        for (int rankColumn = 0; rankColumn < kNumPlayers; rankColumn++) {
+        for (playerIndex = 0; playerIndex < kNumPlayers; playerIndex++) {
             if (startIndex
                 == gpGame->numPlayers - numDeadPlayers)
                 break;
@@ -8281,16 +8319,16 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 group++;
                 last++;
             }
-            int columnX = 0x103 + 66 * rankColumn;
+            int columnX = playerIndex * COLUMN_WIDTH + 259;
             HOMM3_RELEASE_VERIFY(group >= 1 && group <= kNumPlayers);
-            for (int m = startIndex; m <= last; m++) {
-                HOMM3_RELEASE_VERIFY(index[m] >= 0 && index[m] < kNumPlayers);
+            for (i = startIndex; i <= last; i++) {
                 Widgets.push_back(new iconWidget(
-                    flagPosX[group - 1][m - startIndex] + columnX,
-                    flagPosY[group - 1][m - startIndex] + 32 * category + 40,
-                    15, 20, -1,
+                    columnX + flagPosX[group - 1][i - startIndex],
+                    category * ROW_HEIGHT + flagPosY[group - 1][i - startIndex]
+                        + FIRST_ROW_Y,
+                    FLAG_WIDTH, FLAG_HEIGHT, -1,
                     DATA_COMPGEN(0x00660d18, itgFlagsSprite, "itgflags.def"),
-                    index[m], 0, false, 0, 0x10));
+                    index[i], 0, false, 0, 0x10));
                 AddWidget(Widgets.back(), -1);
             }
             last++;
@@ -8298,46 +8336,39 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         }
     }
 
-    int iBestHeroValue;
-    hero* iBestHero;
-    int iBestMonster;
-    int iBestMonsterValue;
-    int playerIndex = 0;
-    for (int column = 0; column < kNumPlayers; column++) {
+    playerIndex = 0;
+    for (i = 0; i < kNumPlayers; i++) {
         while (playerIndex < kNumPlayers && gpGame->playerDead[playerIndex])
             playerIndex++;
         if (playerIndex == TTownScreenWindow::GUILD_PLAYER_COLUMNS)
             break;
-        HOMM3_RELEASE_VERIFY(playerIndex < kNumPlayers);
 
-        m_owners[column] = playerIndex;
+        m_owners[i] = playerIndex;
         strcpy(gText, g_playerCrestNames[playerIndex]);
-        msg.extra = reinterpret_cast<int>(gText);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
-                         column + 0x384, msg.extra);
+                         i + PLAYER_CREST_ID, reinterpret_cast<int>(gText));
 
         if (iThievesGuilds < 1)
             goto nextPlayer;
         iBestHero = NULL;
         iBestHeroValue = 0;
-        for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
-            hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
-            HOMM3_RELEASE_VERIFY(h != NULL);
-            long strength = AI_approximate_strength(h);
+        for (j = 0; j < gpGame->player[playerIndex].numHeroes; j++) {
+            h = gpGame->GetHero(gpGame->player[playerIndex].heroes[j]);
+            strength = AI_approximate_strength(h);
             if (strength > iBestHeroValue) {
                 iBestHeroValue = strength;
                 iBestHero = h;
             }
         }
         if (iBestHero) {
-            g_guildBestHeroIndex[column] = iBestHero->id;
-            HOMM3_RELEASE_VERIFY(g_guildBestHeroIndex[column] >= 0);
+            g_guildBestHeroIndex[i] = iBestHero->id;
             // DC 9413/9414 re-fetch the hero by the recorded id before
-            // reading its portrait; retail expands that getHero here.
-            int portrait = gpGame->GetHero(g_guildBestHeroIndex[column])->portrait;
+            // reading its portrait.
+            hero* bestHero = gpGame->GetHero(g_guildBestHeroIndex[i]);
+            int portrait = bestHero->portrait;
             Widgets.push_back(new bitmapBorder(
-                66 * column + 260, 360, 48, 32,
-                column + HERO_P0,
+                i * COLUMN_WIDTH + 260, HERO_ROW_Y, 48, 32,
+                i + HERO_P0,
                 akHeroTraits[portrait].m_small_portrait_name,
                 0x800));
             AddWidget(Widgets.back(), -1);
@@ -8345,43 +8376,44 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         if (iThievesGuilds < 2)
             goto nextPlayer;
         if (iBestHero) {
+            h = iBestHero;
             Widgets.push_back(new textWidget(
-                66 * column + 258, 396, 53, 44,
+                i * COLUMN_WIDTH + 258, SKILL_ROW_Y, 53, 44,
                 (*GameText)[GENERAL_TEXT_PRIMARY_SKILL_ABBREVIATIONS],
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
                 font::PRIMARY, -1, 0, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(ePriSkillAttack));
+                    h->GetPrimarySkill(ePriSkillAttack));
             Widgets.push_back(new textWidget(
-                66 * column + 258, 396, 53, 20, gText,
+                i * COLUMN_WIDTH + 258, SKILL_ROW_Y, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + BEST_HERO_ATTACK_P0, 2, 0, 8));
+                font::PRIMARY, i + BEST_HERO_ATTACK_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(ePriSkillDefense));
+                    h->GetPrimarySkill(ePriSkillDefense));
             Widgets.push_back(new textWidget(
-                66 * column + 258, 407, 53, 20, gText,
+                i * COLUMN_WIDTH + 258, 407, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + BEST_HERO_DEFENSE_P0, 2, 0, 8));
+                font::PRIMARY, i + BEST_HERO_DEFENSE_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(ePriSkillPower));
+                    h->GetPrimarySkill(ePriSkillPower));
             Widgets.push_back(new textWidget(
-                66 * column + 258, 418, 53, 20, gText,
+                i * COLUMN_WIDTH + 258, 418, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + BEST_HERO_POWER_P0, 2, 0, 8));
+                font::PRIMARY, i + BEST_HERO_POWER_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
 
             sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                    iBestHero->GetPrimarySkill(ePriSkillKnowledge));
+                    h->GetPrimarySkill(ePriSkillKnowledge));
             Widgets.push_back(new textWidget(
-                66 * column + 258, 429, 53, 20, gText,
+                i * COLUMN_WIDTH + 258, 429, 53, 20, gText,
                 DATA_COMPGEN(0x00660cb4, tinyFontName, "tiny.fnt"),
-                font::PRIMARY, column + 30, 2, 0, 8));
+                font::PRIMARY, i + BEST_HERO_KNOWLEDGE_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
         }
         if (iThievesGuilds < TTownScreenWindow::GUILD_COUNT_3)
@@ -8389,7 +8421,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         strcpy(gText,
                cPersonality[gpGame->player[playerIndex].personality]);
         Widgets.push_back(new textWidget(
-            66 * column + 251, 452, 66, 20, gText,
+            i * COLUMN_WIDTH + 251, PERSONALITY_ROW_Y, 66, 20, gText,
             DATA_COMPGEN(0x0065f2f8, combatChatSmallFont,
                          "smalfont.fnt"),
             font::PRIMARY, -1, 1, 0, 8));
@@ -8398,9 +8430,8 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             goto nextPlayer;
         iBestMonster = -1;
         iBestMonsterValue = 0;
-        for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
-            town* t = gpGame->GetTown(gpGame->player[playerIndex].towns[i]);
-            HOMM3_RELEASE_VERIFY(t != NULL);
+        for (j = 0; j < gpGame->player[playerIndex].numTowns; j++) {
+            t = gpGame->GetTown(gpGame->player[playerIndex].towns[j]);
             for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
                 if (t->get_army().armies[index2] != eCreatureNone
                     && t->get_army().numTroops[index2] > 0
@@ -8410,14 +8441,13 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonster = t->get_army().armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
                         t->get_army().armies[index2]].AI_value;
-                    g_guildBestCreatureStacks[column] = t->get_army();
-                    g_guildBestStackIndices[column] = index2;
+                    g_guildBestCreatureStacks[i] = t->get_army();
+                    g_guildBestStackIndices[i] = index2;
                 }
             }
         }
-        for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
-            hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
-            HOMM3_RELEASE_VERIFY(h != NULL);
+        for (j = 0; j < gpGame->player[playerIndex].numHeroes; j++) {
+            h = gpGame->GetHero(gpGame->player[playerIndex].heroes[j]);
             for (index2 = 0; index2 < armyGroup::ARMY_GROUP_SLOT_COUNT; index2++) {
                 if (h->heroArmy.armies[index2] != eCreatureNone
                     && h->heroArmy.numTroops[index2] > 0
@@ -8427,16 +8457,15 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonster = h->heroArmy.armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
                         h->heroArmy.armies[index2]].AI_value;
-                    g_guildBestCreatureStacks[column] = h->heroArmy;
-                    g_guildBestStackIndices[column] = index2;
+                    g_guildBestCreatureStacks[i] = h->heroArmy;
+                    g_guildBestStackIndices[i] = index2;
                 }
             }
         }
         if (iBestMonster != -1) {
-            HOMM3_RELEASE_VERIFY(g_guildBestStackIndices[column] < armyGroup::ARMY_GROUP_SLOT_COUNT);
             Widgets.push_back(new iconWidget(
-                66 * column + 255, 478, 58, 64,
-                column + CREATURE_P0,
+                i * COLUMN_WIDTH + 255, CREATURE_ROW_Y, 58, 64,
+                i + CREATURE_P0,
                 DATA_COMPGEN(0x006601e0, townCreaturePortraitSprite,
                              "twcrport.def"),
                 iBestMonster + 2, 2, false, 0, 0x11));
@@ -8447,7 +8476,6 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     }
 
     m_resourceDisplay = new TResourceDisplay(this, true);
-    HOMM3_RELEASE_VERIFY(m_resourceDisplay != NULL);
     m_resourceDisplay->Update(false, false);
 }
 
