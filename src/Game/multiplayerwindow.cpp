@@ -1698,12 +1698,17 @@ bool TMultiPlayerWindow::OnTCP()
     return true;
 }
 
-// DC retains these three member helpers and OnWidgetDeselect calls them.
-// Complete inlines them into the corresponding case arms; the IPX arm's
-// session setup there is the member InitRemote this helper calls.
+// Complete expands this helper, OnModem and OnDirect in OnWidgetDeselect's
+// arms; the IPX arm's session setup there is the member InitRemote this
+// helper calls.
+//
+// Evidence: Dreamcast keeps all three out of line at lines 1924, 2025 and
+// 2043, and SoD 3.1 /Od emits them as ordinary functions in that order
+// (0x5c2c00 behind OnTCP, 0x5c3c80 and 0x5c3d20 behind OnHotSeat and its
+// dialog).
 DC_ADDRESS(0x1018ec, 0x7e)
 DC_LOC(1924, 16)
-inline bool TMultiPlayerWindow::OnIPX()
+bool TMultiPlayerWindow::OnIPX()
 {
     if (!InitRemote(MP_IPX, NULL, NULL)) {
         NormalDialog(
@@ -1809,7 +1814,7 @@ bool TMultiPlayerWindow::OnHotSeat()
 DC_ADDRESS(0x101c4c, 0x56)
 MAC_ADDRESS(0x21c67c, 0x94)
 DC_LOC(2025, 15)
-inline bool TMultiPlayerWindow::OnModem()
+bool TMultiPlayerWindow::OnModem()
 {
     iMPNetProtocol = MP_MODEM;
     hostJoinScreen = true;
@@ -1824,7 +1829,7 @@ inline bool TMultiPlayerWindow::OnModem()
 
 DC_ADDRESS(0x101ca4, 0x56)
 DC_LOC(2043, 15)
-inline bool TMultiPlayerWindow::OnDirect()
+bool TMultiPlayerWindow::OnDirect()
 {
     iMPNetProtocol = MP_SERIAL;
     hostJoinScreen = true;
