@@ -40,13 +40,17 @@ def module_name(value):
 
 def reconcile(definitions, origins, dc_only, win_only, *, owner_placements=None,
               order_placements=None, symbols=None, retail_functions=None):
-    """Return evidence rows and hard errors; never infer an exemption from absence."""
+    """Return evidence rows and hard errors; never infer an exemption from absence.
+
+    Order findings against Dreamcast's lines are leads for `homm3 order
+    doc`, not errors (source_ownership.split_order_leads)."""
     matches = []
     errors, _ = ownership.compare(definitions, origins, dc_only, win_only,
                                   owner_placements=owner_placements,
                                   order_placements=order_placements,
                                   symbols=symbols, matched_out=matches, strict_names=True,
                                   retail_functions=retail_functions)
+    errors, _leads = ownership.split_order_leads(errors)
     paired = defaultdict(list)
     matched_definitions = set()
     definitions_by_name = defaultdict(list)

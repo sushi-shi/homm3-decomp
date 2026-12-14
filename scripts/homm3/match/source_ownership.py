@@ -1926,8 +1926,38 @@ class AuditResult(TypedDict):
     definitions: int
     counts: dict[str, int]
     violations: list[str]
+    order_leads: list[str]
     unpaired_generated_claims: list[str]
     reached: list[str]
+
+
+_ORDER_LEAD = re.compile(r'ORDER (?P<file>\S+):(?P<line>\d+) (?P<name>.+) \(DC (?P<dc>\d+)\) '
+                         r'follows (?P<prior>.+) \(DC (?P<prior_dc>\d+)\)$')
+
+
+def split_order_leads(findings: list[str]) -> tuple[list[str], list[str]]:
+    """(violations, leads): a header or inline body standing against
+    Dreamcast's line order is evidence for `homm3 order doc`, not a build
+    failure. Dreamcast is an older build; SoD 3.1 and Complete can place
+    the body elsewhere (mapcell's readSeerData), and only all the evidence
+    together decides a move (docs/reference/placement-evidence.md)."""
+    leads = [f for f in findings if _ORDER_LEAD.match(f)]
+    chosen = set(leads)
+    return [f for f in findings if f not in chosen], leads
+
+
+ORDER_LEADS = 'build/reconciliation/dc-order-leads.tsv'
+
+
+def write_order_leads(leads: list[str], path: Path) -> None:
+    """The leads as rows for `homm3 order doc`."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', newline='') as stream:
+        writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+        writer.writerow(('file', 'line', 'function', 'dc_line', 'preceding', 'preceding_dc_line'))
+        for lead in leads:
+            m = _ORDER_LEAD.match(lead)
+            writer.writerow((m['file'], m['line'], m['name'], m['dc'], m['prior'], m['prior_dc']))
 
 
 def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, origins=None) -> AuditResult:
@@ -1955,6 +1985,7 @@ def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, or
                                  retail_functions=retail_function_starts(root, project),
                                  symbols=inputs.dreamcast_symbols(project)
                                  if any(d.inline_origin for d in definitions) else None)
+    violations, leads = split_order_leads(violations)
     errors.extend(violations)
     claims = all_claims(project.fragments)
     from homm3.match.status import load_baseline
@@ -1962,6 +1993,7 @@ def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, or
         definitions, claims, load_baseline(root / _image_path('config/match_baseline.tsv')), image_base=image_base))
     errors.extend(claim_identity(definitions, claims, image_base=image_base))
     return {'definitions': len(definitions), 'counts': counts, 'violations': errors,
+            'order_leads': leads,
             'unpaired_generated_claims': unpaired_generated_claims(claims, image_base=image_base), 'reached': reached}
 
 
@@ -2033,6 +2065,12 @@ def run_gate(*, origins=None) -> list[str]:
               "source line/order remain unknown")
     print(f"[build] source-ownership: {result['definitions']} canonical definitions; "
           f"{len(result['violations'])} violations")
+    from homm3.core import paths as image_paths
+    if image_paths.is_game():
+        write_order_leads(result['order_leads'], ROOT / ORDER_LEADS)
+    if result['order_leads']:
+        print(f"[build] source-ownership: {len(result['order_leads'])} header/inline bodies "
+              f"against Dreamcast's line order ({ORDER_LEADS}; `homm3 order doc` lists them)")
     if result['unpaired_generated_claims']:
         print(f"[build] {len(result['unpaired_generated_claims'])} generated enrollments "
               "have no paired compiler body (code-emission debt)")
@@ -2047,11 +2085,17 @@ def main(argv=None):
                         help='parallel cold scans (default: min(8, CPUs))')
     args = parser.parse_args(argv)
     result = audit(jobs=args.jobs, fresh=args.fresh)
+    from homm3.core import paths as image_paths
+    if image_paths.is_game():
+        write_order_leads(result['order_leads'], ROOT / ORDER_LEADS)
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         print(f"{result['definitions']} definitions: {result['counts']}")
         print('\n'.join(result['violations']))
+        if result['order_leads']:
+            print(f"{len(result['order_leads'])} order leads (not failures):")
+            print('\n'.join('  ' + lead for lead in result['order_leads']))
     return bool(result['violations'])
 
 

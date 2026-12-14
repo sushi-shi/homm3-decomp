@@ -156,6 +156,13 @@ class SourceInventoryTest(unittest.TestCase):
         _, errors = reconcile([], [], {}, {key: 'Stale'})
         self.assertTrue(any('stale win_only.tsv' in e for e in errors))
 
+    def test_dreamcast_order_is_a_lead_not_an_inventory_error(self):
+        first = replace(definition('Widget::b'), va=None, inline=True)
+        second = replace(definition('Widget::a'), va=None, inline=True, line=30, offset=30)
+        origins = [replace(origin('Widget::a'), line=100), replace(origin('Widget::b'), line=200)]
+        _, errors = reconcile([first, second], origins, {}, {})
+        self.assertFalse([e for e in errors if e.startswith('ORDER ')], errors)
+
     def test_body_kept_only_by_another_image_is_accounted(self):
         d = replace(definition('TEraseOp::onTerrainTypeChanged'), va=None,
                     va_at=(('h3maped', 0x4b3cd2, 0x63),))

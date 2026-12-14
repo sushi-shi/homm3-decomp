@@ -703,6 +703,22 @@ class OwnershipTest(unittest.TestCase):
         errors, _ = compare([definition()], [], {}, {})
         self.assertTrue(any(e.startswith('WIN_ONLY ') for e in errors))
 
+    def test_dc_order_findings_are_leads_not_violations(self):
+        from homm3.match.source_ownership import split_order_leads, write_order_leads
+        findings = ['ORDER src/Game/mapcell.cpp:3371 NewfullMap::readSeerData (DC 2124) '
+                    'follows NewfullMap::loadMonsterData (DC 2768)',
+                    'WIN_ONLY src/a.cpp:1 f [void ()]: no Dreamcast, SoD or Mac counterpart',
+                    "FILTER stale order_placements.tsv entry ('a', 'b')"]
+        violations, leads = split_order_leads(findings)
+        self.assertEqual(leads, findings[:1])
+        self.assertEqual(violations, findings[1:])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'leads.tsv'
+            write_order_leads(leads, path)
+            self.assertEqual(path.read_text().splitlines()[1].split('\t'),
+                             ['src/Game/mapcell.cpp', '3371', 'NewfullMap::readSeerData', '2124',
+                              'NewfullMap::loadMonsterData', '2768'])
+
     def test_dc_loc_note_names_a_file_only_when_it_is_one(self):
         from homm3.match.source_ownership import origin_hint
         stub = 'DC_ADDRESS(0x0d9f94, 0x4)\nDC_LOC(33, 1)  // DC stub\nint f() { return 0; }\n'
