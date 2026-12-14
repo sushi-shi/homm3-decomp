@@ -2126,8 +2126,9 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
 // get_skill_award is defined further down (0x4dad00): retail emits this
 // caller FIRST, so the helper needs a declaration here. Being only
 // declared is also what keeps /Ob2 from expanding it - retail calls it
-// four times.
-TSecondarySkill get_skill_award(const hero* current_hero,
+// four times. File-local, as Dreamcast's hero.obj records it and as SoD
+// 3.1 /Od 0x56fb90 shows (no incremental jump).
+static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,
                                 TSecondarySkill excluded);
@@ -2155,8 +2156,7 @@ static bool isLevelUpCampaignOverride(const hero* current_hero)
 // lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
 // Dead in retail (never read; SoD 3.1 /Od 0x56f190, unconfirmed in Complete):
 // the unread levelsGained. The early return, `Level++` and the seed's operand
-// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free function
-// and get_skill_award with external linkage (not restored).
+// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free function.
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
@@ -2321,7 +2321,7 @@ VA(0x004dad00, 0x283)
 DC_ADDRESS(0x0ccf78, 0x204)
 MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
 DC_LOC(2014, 126)
-TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
+static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
 {
     // Dreamcast's local static `schools`, retail .DATA 0x679cbc. NOT const:
     // the loops below read it with a live `mov eax,[esi]` each iteration,
