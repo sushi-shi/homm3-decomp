@@ -242,15 +242,7 @@ DC_LOC(203, 246)
 void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 {
     message msg;
-    msg.id = 0;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
-
+    int i;
     hero* currHero = gpGame->GetCurrHero();
 
     bool upgrade_all_valid = false;
@@ -258,7 +250,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
     // Mac clears the two seven-resource arrays through bzero.
     ZeroMemory(totalCost, sizeof totalCost);
 
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         TUpgradeSlot& s = slot[i];
         s.m_countText[0] = 0;
         s.m_goldCost[0] = 0;
@@ -270,18 +262,16 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
-        TCreatureType creatureType = s.m_type;
-        if (gpGame->isBaseCreature(creatureType)) {
+        if (gpGame->isBaseCreature(s.m_type)) {
             upgrade_all_valid = true;
             all_upgraded = false;
             if (s.m_level == 0) {
                 strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
             } else {
-                TCreatureType upgraded;
-                TCreatureType baseType = s.m_type;
-                upgraded = gpGame->upgradedCreatureType(baseType);
-                get_upgrade_cost(s.m_type, upgraded, s.m_count, s.m_cost);
+                get_upgrade_cost(s.m_type,
+                                 gpGame->upgradedCreatureType(s.m_type),
+                                 s.m_count, s.m_cost);
                 s.m_cost[GOLD] = static_cast<int>(
                     s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
                 totalCost[GOLD] += s.m_cost[GOLD];
@@ -329,13 +319,14 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
             msg.extra = reinterpret_cast<int>(s.m_goldCost);
             BroadcastMessage(msg);
 
-            msg.id = MESSAGE_WIDGET;
             if (s.m_resourceIndex == -1) {
+                msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = res_icon_id;
                 msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
             } else {
+                msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = res_icon_id;
                 msg.extra = s.m_resourceIndex;
@@ -348,8 +339,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 BroadcastMessage(msg);
             }
 
-            TCreatureType stateType = s.m_type;
-            if (!gpGame->isBaseCreature(stateType)) {
+            if (!gpGame->isBaseCreature(s.m_type)) {
                 s.m_state = UPGRADE_STATE_NONE;
             } else if (CanAfford(s.m_cost, gpCurPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
@@ -396,11 +386,12 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         }
     }
 
-    char totalCostText[10];
-    for (int t = 0; t < NUM_RESOURCES; t++) {
-        int totalID = TOTAL_RES_COST_1_ID + t;
-        if (totalCost[t] > 0) {
-            sprintf(totalCostText, "%d", totalCost[t]);
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        int iconID = TOTAL_RES_ICON_1_ID + i;
+        int totalID = TOTAL_RES_COST_1_ID + i;
+        char totalCostText[10];
+        if (totalCost[i] > 0) {
+            sprintf(totalCostText, "%d", totalCost[i]);
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
@@ -416,7 +407,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.codeY = totalID - (TOTAL_RES_COST_1_ID - TOTAL_RES_ICON_1_ID);
+            msg.codeY = iconID;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             BroadcastMessage(msg);
         }
