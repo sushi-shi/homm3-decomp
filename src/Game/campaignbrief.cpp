@@ -264,39 +264,36 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
     }
 }
 
-// The two release checks are the receivers each widget loop configures
-// first: a bonus frame and a difficulty button allocated above. They emit
-// no code; their tuples (15 each) raise the body from 1587 to 1617, inside
-// the 1615..1621 window in which the last push_back's _Destroy is expanded
-// as retail does (98.83 -> 100%). One check alone gives 1602; all
-// three bonus arrays 1632 and three plus the button 1647 overshoot (98.25%).
-// Evidence: retail's inline decisions only. Dreamcast's body
-// (campaignbrief.cpp:584..640, 27 unrecorded lines) is the older
-// push_back/back() version and cannot place or refute a check; Mac
-// 0x064720 is release code and shows none. The cost is not a recovered fact.
-// The unoptimized SoD 3.1 body (0x4a2c10) cannot show a discarded check, but
-// it shows the source around them: after the first push_back two unused
-// locals, `int currentCampaign = gpGame->sCampaign.getCurrentCampaign()` and
-// `int selectedScenario = m_selectedScenario`, the counter declared by the
-// first loop (`for (int i = 0; ...)`) and the second loop reading
-// `THelpText& help = gSingleSelectionHelp[i + 7]`. That form, without the
-// checks, is exact at /ZI but 97.04% in retail (98.83% without the two
-// locals; with the checks added 97.04%), so the checks stay.
-// FLAGGED FOR CLEANUP (accepted for 100%): two HOMM3_RELEASE_VERIFY
-// pointer checks, one at the top of each widget loop.
+// The body is the unoptimized SoD 3.1 one (0x4a2c10, exact at /ZI): after
+// the first push_back two unused locals read the current campaign and the
+// selected scenario, the counter is declared ahead of the first loop and
+// the second loop reads its help row through a reference. In Complete that
+// body sits at 1606 IL tuples, under the 1615..1621 window in which the
+// last push_back's _Destroy is expanded as retail does (98.83%).
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): one
+// HOMM3_RELEASE_VERIFY of the bonus frame each pass of the first widget
+// loop configures; it emits no code and its 15 tuples bring the body to
+// 1621 (100%). The earlier pair (with a difficulty-button check) gives
+// 1636 with this body (98.25%). Evidence: retail's inline decisions only;
+// Dreamcast's body (campaignbrief.cpp:584..640) is the older
+// push_back/back() version and Mac 0x064720 is release code.
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)
 DC_LOC(584, 57)
 void TCampaignBrief::AddBonusIcons()
 {
-    int i;
-
     Widgets.push_back(new textWidget(
         476, 425, 194, 30, (*GameText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         DATA_COMPGEN(0x0065f2ec, campaignBonusMediumFont, "medfont.fnt"),
         font::WHITE, CHOOSE_BONUS_TEXT_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+
+    // Dead in retail (never used; SoD 3.1 /Od 0x4a2c10, unconfirmed in
+    // Complete): the current campaign and the selected scenario, read
+    // into locals nothing reads.
+    int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
+    int selectedScenario = m_selectedScenario;
 
     m_startBonusBorders[0] = new coloredBorderFrame(
         475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
@@ -322,6 +319,7 @@ void TCampaignBrief::AddBonusIcons()
         612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
 
+    int i;
     for (i = 0; i < 3; ++i) {
         HOMM3_RELEASE_VERIFY(m_startBonusBorders[i] != NULL);
         m_startBonusBorders[i]->set_visible(false);
@@ -354,10 +352,9 @@ void TCampaignBrief::AddBonusIcons()
         0, 1, false, 0, 2);
 
     for (i = 0; i < 5; ++i) {
-        HOMM3_RELEASE_VERIFY(m_difficultyButtons[i] != NULL);
-        m_difficultyButtons[i]->set_help_text(
-            gSingleSelectionHelp[i + 7].Rollover,
-            gSingleSelectionHelp[i + 7].RightClick, false);
+        THelpText& help = gSingleSelectionHelp[i + 7];
+        m_difficultyButtons[i]->set_help_text(help.Rollover, help.RightClick,
+                                              false);
         m_difficultyButtons[i]->hide();
         Widgets.push_back(m_difficultyButtons[i]);
     }

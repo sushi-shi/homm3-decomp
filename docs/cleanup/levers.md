@@ -106,14 +106,16 @@ measured each removal separately against the current source.
   map-editor constructor the assert leaves 96.02%, so the bound is now
   `HOMM3_RELEASE_VERIFY`d (100%).
 - `TCampaignBrief::AddBonusIcons` (campaignbrief.cpp, adopted 2026-12-05
-  for 100%): `HOMM3_RELEASE_VERIFY` of the bonus frame and of the
-  difficulty button at the top of the two widget loops, the receivers each
-  loop configures first. They raise the body from 1587 to 1617 IL tuples,
-  inside the 1615..1621 window where the last `push_back`'s `_Destroy`
-  expands as in retail (98.83 -> 100%); the unit's other rows are
-  unchanged. Dreamcast's body is the older `push_back`/`back()` version
-  and the Mac pair has no comparison (TOC literal), so neither places nor
-  refutes the checks: flagged for cleanup.
+  for 100%, reduced 2026-12-14): one `HOMM3_RELEASE_VERIFY` of the bonus
+  frame at the top of the first widget loop. The body is now the SoD 3.1
+  /Od one (0x4a2c10, exact: two unused locals, the counter ahead of the
+  first loop, the help row through a reference), at 1606 IL tuples; the
+  check brings it to 1621, inside the 1615..1621 window where the last
+  `push_back`'s `_Destroy` expands as in retail (98.83 -> 100%). The old
+  second check (the difficulty button) overshoots with this body (1636,
+  98.25%). Dreamcast's body is the older `push_back`/`back()` version and
+  the Mac pair has no comparison (TOC literal), so neither places nor
+  refutes the check: flagged for cleanup.
 - `TSingleSelectionWindow::UpdateGameVars` (singleselectionwindow.cpp,
   adopted 2026-12-05 for 100%): in the load-mode block, before the row is
   re-resolved after `setText` ran widget code,
@@ -841,8 +843,7 @@ against Loki's `h3maped` where it exports the body.
   and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
   (SoD stores all nineteen counts and walks the setup records through a
   const_iterator), `SetupDynamicStuff`'s `row = 0` and shared lookup,
-  `TCampaignBrief::AddBonusIcons` (SoD's unused locals and `help`
-  reference, 97.04%), and (coord branch) `type_AI_creature_swapper::
+  and (coord branch) `type_AI_creature_swapper::
   do_swap`: the /Od body stores each `do_best_swap` result in a local and
   tests it (`do { value = ...; } while (value > 0)`, as get_swap_value);
   with it, long or int, do_swap stays exact but buy_creatures, which
