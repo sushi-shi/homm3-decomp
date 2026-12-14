@@ -891,7 +891,26 @@ public:
     }
 
 protected:
-    virtual void HandleGiftMsg(CNetMsg* pNetMsg) OVERRIDE;
+    // The town page's one network hook: a gift arriving while the player is
+    // inside a town is handled exactly as the adventure map handles it, and
+    // then the town's own resource bar is redrawn so the new stock shows.
+    // The forward is the base gift handler, called directly on this same
+    // object.
+    //
+    // Evidence: Dreamcast's lines 1844..1849 lie inside the class, after the
+    // constructor (1830) and SetResourceDisplay (1836); SoD 3.1 /Od emits
+    // the constructor, SetResourceDisplay, this body, the deleting and the
+    // implicit destructor in that order.
+    VA(0x005c66b0, 0x20)
+    DC_ADDRESS(0x18146c, 0x2c)
+    MAC_ADDRESS(0x1e3208, 0x3c)
+    OD_ADDRESS(0x6db460, 0x30)
+    DC_LOC(1844, 6)
+    virtual void HandleGiftMsg(CNetMsg* pNetMsg) OVERRIDE
+    {
+        CAdvMgrNetMsgHandler::HandleGiftMsg(pNetMsg);
+        m_resourceDisplay->Update(true, true);
+    }
 };
 SIZE(CTownNetMsgHandler, 0x10);
 
@@ -1756,22 +1775,6 @@ int townManager::Open(int newPriority)
     }
 
     return 0;
-}
-
-// The town page's one network hook: a gift arriving while the player is
-// inside a town is handled exactly as the adventure map handles it, and
-// then the town's own resource bar is redrawn so the new stock shows.
-// The forward is the base gift handler, called directly on
-// this same object.
-VA(0x005c66b0, 0x20)
-DC_ADDRESS(0x18146c, 0x2c)
-MAC_ADDRESS(0x1e3208, 0x3c)
-OD_ADDRESS(0x6db460, 0x30)
-DC_LOC(1844, 6)
-void CTownNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
-{
-    CAdvMgrNetMsgHandler::HandleGiftMsg(pNetMsg);
-    m_resourceDisplay->Update(true, true);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
