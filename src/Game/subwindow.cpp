@@ -127,6 +127,7 @@ void TSubWindow::RestoreBackground()
         return;
     int drawX = X + ParentWindow->x;
     int drawY = Y + ParentWindow->y;
+    // The Bitmap16Bit-destination Draw overload.
     Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
     gpWindowManager->UpdateScreen(drawX, drawY, Width + 1, Height);

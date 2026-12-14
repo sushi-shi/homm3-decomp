@@ -56,7 +56,6 @@ bool TDialogBox::Setup(int winX, int winY,
     int i;
     int j;
     int id = 200;
-
     x = winX;
     y = winY;
 
