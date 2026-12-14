@@ -1873,7 +1873,9 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
 }
 
 // DC lines 2373/2420 call UpdateScreen after each map repaint; lines
-// 2410-2413 name the includes.h by-value max/min wrappers.
+// 2410-2413 name the includes.h by-value max/min wrappers. The SoD 3.1 /Od
+// body (0x429180) declares rx before ry, declares rMsg before rSaveMsg,
+// clears rMsg.id ahead of a while loop and reuses rx and ry for the drag.
 VA(0x0040a0c0, 0x50D)
 DC_ADDRESS(0x00a168, 0x722)
 MAC_ADDRESS(0x00a240, 0x59c)
@@ -1905,10 +1907,10 @@ void advManager::ProcessRadarSelect(const message* msg)
         break;
     }
 
-    int ry = static_cast<int>(
-        (msg->mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
     int rx = static_cast<int>(
         (msg->mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
+    int ry = static_cast<int>(
+        (msg->mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
     map_origin.x = rx - HERO_VIEW_TILE_X;
     map_origin.y = ry - HERO_VIEW_TILE_Y;
 
@@ -1925,15 +1927,14 @@ void advManager::ProcessRadarSelect(const message* msg)
     CompleteDraw(false);
     UpdateScreen(0, 0);
 
-    message rSaveMsg;
     message rMsg;
-    do {
+    message rSaveMsg;
+    rMsg.id = 0;
+    while (rMsg.id != MESSAGE_LEFT_BUTTON_UP) {
         Process1WindowsMessage();
         rMsg = gpInputManager->GetEvent();
         rSaveMsg = rMsg;
-        while (rMsg.id != MESSAGE_LEFT_BUTTON_UP) {
-            if (!rMsg.id)
-                break;
+        while (rMsg.id != MESSAGE_LEFT_BUTTON_UP && rMsg.id) {
             if (rMsg.id == MESSAGE_MOUSE_MOVE)
                 rSaveMsg = rMsg;
             Process1WindowsMessage();
@@ -1957,23 +1958,23 @@ void advManager::ProcessRadarSelect(const message* msg)
 
             gpMouseManager->Main(rSaveMsg);
 
-            int dragY = static_cast<int>(
-                (rSaveMsg.codeY - advWindow->RadarWidget->y) / fRadarDivisor);
-            int dragX = static_cast<int>(
+            rx = static_cast<int>(
                 (rSaveMsg.codeX - advWindow->RadarWidget->x) / fRadarDivisor);
-            dragX = max(dragX, 0);
-            dragX = min(dragX, MAP_WIDTH - 1);
-            dragY = max(dragY, 0);
-            dragY = min(dragY, MAP_WIDTH - 1);  // MAP_WIDTH: maps are square
-            map_origin.x = dragX - HERO_VIEW_TILE_X;
-            map_origin.y = dragY - HERO_VIEW_TILE_Y;
+            ry = static_cast<int>(
+                (rSaveMsg.codeY - advWindow->RadarWidget->y) / fRadarDivisor);
+            rx = max(rx, 0);
+            rx = min(rx, MAP_WIDTH - 1);
+            ry = max(ry, 0);
+            ry = min(ry, MAP_WIDTH - 1);  // MAP_WIDTH: maps are square
+            map_origin.x = rx - HERO_VIEW_TILE_X;
+            map_origin.y = ry - HERO_VIEW_TILE_Y;
 
             UpdateRadar(true, true, false, false, false);
             CompleteDraw(false);
             UpdateScreen(0, 0);
             rSaveMsg.id = 0;
         }
-    } while (rMsg.id != MESSAGE_LEFT_BUTTON_UP);
+    }
 }
 
 // DC proves const message&, type_point&, NewmapCell*&, the const pathCell*
