@@ -1864,13 +1864,18 @@ inline hexcell& combatManager::GetCell(int x, int y)
     return cell[GetHexIndex(x, y)];
 }
 
-// DC header inline (CmbtMgr.h:1542); kept because the DC roster attests
-// the accessor.
+// DC header inline (CmbtMgr.h:1542): the obstacle on a combat hex. Its
+// parameter is the hex; the cell supplies the obstacle index.
+//
+// Evidence: Dreamcast 0x027fa0 and SoD 3.1 /Od 0x44d0c0 read the hex's
+// cell before indexing the obstacle vector. SoD calls it from
+// mark_firewalls, army::WalkTo, check_landmine and check_fire_wall; the
+// drawing, path and message code index the vector directly.
 DC_ADDRESS(0x027fa0, 0x34)
 DC_LOC(1542, 5)
 inline combatManager::TObstacle& combatManager::GetObstacle(int index)
 {
-    return Obstacles[index];
+    return Obstacles[cell[index].obstacleIndex];
 }
 
 DC_ADDRESS(0x04cc74, 0x18)

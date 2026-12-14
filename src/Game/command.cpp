@@ -999,7 +999,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                                && (cell[gridIndex].attributes & hexcell::IS_BLOCKED)
                                && cell[gridIndex].obstacleIndex != -1) {
                         TObstacle& obstacle =
-                            GetObstacle(cell[gridIndex].obstacleIndex);
+                            Obstacles[cell[gridIndex].obstacleIndex];
                         sprintf(gText,
                                 "Obstacle name: %s, owner: %d, visible:%s",
                                 obstacle.info->FileName, obstacle.owner,

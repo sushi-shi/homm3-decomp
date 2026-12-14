@@ -1696,7 +1696,7 @@ void combatManager::mark_firewalls(const army* current_army, long* enemy_attacks
     for (long hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         if ((cell[hex].attributes & hexcell::IS_FIREWALL) == 0)
             continue;
-        TObstacle* obstacle = &GetObstacle(cell[hex].obstacleIndex);
+        TObstacle* obstacle = &GetObstacle(hex);
         long base = obstacle->damage;
         long damage = ModifySpellDamage(base, eSpellFireWall,
                                         Heroes[obstacle->owner],

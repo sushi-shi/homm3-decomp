@@ -582,7 +582,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
     if ((cell[hex].attributes & hexcell::IS_LANDMINE) == 0)
         return false;
 
-    TObstacle* obstacle = &GetObstacle(cell[hex].obstacleIndex);
+    TObstacle* obstacle = &GetObstacle(hex);
 
     if (obstacle->IsVisible(current_army->get_owning_side()))
         return false;
@@ -594,12 +594,13 @@ bool combatManager::check_landmine(long hex, army* current_army,
     if (is_walking)
         current_army->stop_sample(army::WALK_SAMPLE);
 
-    long base = obstacle->damage;
-    long damage = ModifySpellDamage(base, eSpellLandMine,
-                                    Heroes[obstacle->owner],
-                                    current_army->get_controller(),
-                                    current_army, true);
-    int deaths = current_army->Damage(damage);
+    long damage = obstacle->damage;
+    int deaths = 0;
+    damage = ModifySpellDamage(damage, eSpellLandMine,
+                               Heroes[obstacle->owner],
+                               current_army->get_controller(),
+                               current_army, true);
+    deaths = current_army->Damage(damage);
 
     damage_message(akSpellTraits[eSpellLandMine].m_name, 1, damage,
                    current_army, deaths);
@@ -634,7 +635,7 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
     if ((cell[hex].attributes & hexcell::IS_FIREWALL) == 0)
         return false;
 
-    TObstacle* obstacle = &GetObstacle(cell[hex].obstacleIndex);
+    TObstacle* obstacle = &GetObstacle(hex);
 
     if (SpellCastWorkChance(eSpellFireWall, obstacle->owner, current_army,
                             false, true, 0) <= 0.0f)
@@ -643,12 +644,13 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
     if (is_walking)
         current_army->stop_sample(army::WALK_SAMPLE);
 
-    long base = obstacle->damage;
-    long damage = ModifySpellDamage(base, eSpellFireWall,
-                                    Heroes[obstacle->owner],
-                                    current_army->get_controller(),
-                                    current_army, true);
-    int deaths = current_army->Damage(damage);
+    long damage = obstacle->damage;
+    int deaths = 0;
+    damage = ModifySpellDamage(damage, eSpellFireWall,
+                               Heroes[obstacle->owner],
+                               current_army->get_controller(),
+                               current_army, true);
+    deaths = current_army->Damage(damage);
 
     damage_message(akSpellTraits[eSpellFireWall].m_name, 1, damage,
                    current_army, deaths);
@@ -3023,38 +3025,41 @@ void combatManager::Armageddon(int level, int power)
 }
 
 // Mac retains the same five direct calls as this source (abs twice, sqrt,
-// atan2, random). Windows differs first in the FPU spill order for the
-// progress fraction; naming its numerator and denominator, or naming only
-// the numerator, was byte-flat at 97.3158%.
-// Mac 0x195fec/0x19601c divides distortion by 100 in each selector arm.
-// Restoring those expressions raises Windows to 98.5146%; all 20 blocks,
-// 10 branches and five calls then agree. The remaining 20 instruction rows
-// are float spill/reload scheduling and slot selection. A reproduced
-// 12-state cast/declaration-lifetime family emits three objects but leaves
-// this target flat; compound progress update and direct angle-field reuse
-// also fail to improve it. The register model finds no binding divergence.
-// The progress quotient's dividend must be loaded before the divisor is
-// converted (docs/vc6/regalloc.md, x87 rounding temporaries); the offset
-// quotient helper gives that order exactly, as an assigned numerator did.
+// atan2, random). Mac 0x195fec/0x19601c divides distortion by 100 in each
+// selector arm.
+//
+// Evidence: SoD 3.1 /Od 0x6a3040 declares every local ahead of the first
+// test, in this order, with no initial values. It loads the progress
+// divisor separately (`fild; fild; fdivp` at 0x6a30d9, the checked
+// quotient; docs/vc6/regalloc.md, x87 rounding temporaries), stores
+// atan2's result straight into the angle and scales the stored wobble
+// and step in place (`fst` at 0x6a31ce).
 VA(0x005a5260, 0x1DC)
 DC_ADDRESS(0x1542b4, 0x3ca)
 MAC_ADDRESS(0x195d20, 0x348)  // order-map+arity
 DC_LOC(3572, 80)
 void combatManager::ResetBoltAngle(SBolt* psBolt)
 {
-    float wobble = 0;
-    float angle;
+    long dx;
+    long dy;
+    long thickness;
+    long span;
+    long remaining;
+    long toX;
+    long toY;
+    float wobble;
+    float scaled;
 
     if (psBolt->m_nearDestination)
         return;
 
-    long dx = abs(psBolt->m_destX - psBolt->m_pixelX);
-    long dy = abs(psBolt->m_destY - psBolt->m_pixelY);
-    long remaining = static_cast<long>(sqrt(static_cast<double>(dx * dx + dy * dy)));
+    dx = abs(psBolt->m_destX - psBolt->m_pixelX);
+    dy = abs(psBolt->m_destY - psBolt->m_pixelY);
+    remaining = static_cast<long>(sqrt(static_cast<double>(dx * dx + dy * dy)));
     if (remaining > psBolt->m_totalLength) {
         psBolt->m_progress = 0;
     } else {
-        psBolt->m_progress = quotient(
+        psBolt->m_progress = checked_quotient(
             static_cast<float>(psBolt->m_totalLength - remaining),
             static_cast<float>(psBolt->m_totalLength));
     }
@@ -3062,14 +3067,13 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     if (psBolt->m_startThickness != psBolt->m_endThickness) {
         // The +-1 nudge is retail's: it biases the interpolation away
         // from zero so a taper of one pixel still moves.
-        long span = psBolt->m_endThickness - psBolt->m_startThickness;
+        span = psBolt->m_endThickness - psBolt->m_startThickness;
         if (span > 0)
             span++;
         else
             span--;
-        long thickness = static_cast<long>(static_cast<float>(span)
-                                           * psBolt->m_progress)
-            + psBolt->m_startThickness;
+        thickness = psBolt->m_startThickness
+            + static_cast<long>(span * psBolt->m_progress);
         if (thickness < 1)
             thickness = 1;
         psBolt->m_thickness = thickness;
@@ -3078,33 +3082,26 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     psBolt->m_spanFirst = -(psBolt->m_thickness >> 1);
     psBolt->m_spanLast = psBolt->m_spanFirst + psBolt->m_thickness - 1;
 
-    long toX = psBolt->m_destX - psBolt->m_pixelX;
-    long toY = psBolt->m_destY - psBolt->m_pixelY;
-    angle = static_cast<float>(atan2(static_cast<double>(toX),
-                                     static_cast<double>(toY)));
-    psBolt->m_angle = angle;
-    wobble = static_cast<float>((psBolt->m_angleDistortMin
-                                 + psBolt->m_angleDistortMax) / 200);
-    wobble = (2.5 - psBolt->m_progress) / 2.0 * wobble;
-    psBolt->m_distortedAngle = angle + wobble;
+    toX = psBolt->m_destX - psBolt->m_pixelX;
+    toY = psBolt->m_destY - psBolt->m_pixelY;
+    psBolt->m_angle = atan2(static_cast<double>(toX), static_cast<double>(toY));
+    wobble = (psBolt->m_angleDistortMin + psBolt->m_angleDistortMax) / 200;
+    wobble = wobble * ((2.5 - psBolt->m_progress) / 2.0);
+    psBolt->m_distortedAngle = wobble + psBolt->m_angle;
 
     if (psBolt->m_angleDistortMin == 0 && psBolt->m_angleDistortMax == 0)
         return;
 
     // A bolt only wanders once it has further to go than one and a
     // half segments - unless it was asked to wander always.
-    if (static_cast<double>(remaining)
-            > static_cast<double>(psBolt->m_segmentLength) * 1.5
-        || psBolt->m_distortAlways) {
-        float scaled;
+    if (remaining > psBolt->m_segmentLength * 1.5 || psBolt->m_distortAlways) {
         if (psBolt->m_angleDistortMin == psBolt->m_angleDistortMax)
-            scaled = static_cast<float>(psBolt->m_angleDistortMin) / 100.0f;
+            scaled = psBolt->m_angleDistortMin / 100.0f;
         else
-            scaled = static_cast<float>(
-                Random(psBolt->m_angleDistortMin,
-                       psBolt->m_angleDistortMax)) / 100.0f;
-        float step = (2.0f - psBolt->m_progress) / 1.5 * scaled;
-        psBolt->m_angle = step + psBolt->m_angle;
+            scaled = Random(psBolt->m_angleDistortMin,
+                            psBolt->m_angleDistortMax) / 100.0f;
+        scaled = scaled * ((2.0f - psBolt->m_progress) / 1.5);
+        psBolt->m_angle = scaled + psBolt->m_angle;
     }
 }
 
@@ -3831,15 +3828,16 @@ void combatManager::SetMassSpellInfluence(const hero* casting_hero, int spell,
 
 // Both numTroops tests are `<= 0` with the death arm first: retail jumps
 // `jg` into the wince arm and falls through to death in both walks, the
-// arm order a `> 0` spelling cannot produce. The frame count is assigned
-// in both arms of the sprite null test, as retail writes the slot;
-// `int frames = 0; if (sprite) ...` emits an earlier redundant store, and
-// `frames = sprite ? sprite->GetNumFrames(0) : 0` merges the null test
-// into GetNumFrames' own zero returns (rejected, 91.54%).
+// arm order a `> 0` spelling cannot produce.
 
-// DC records iMaxFrames in procedure scope, outside the animation block.
-// Its assignment follows LoadSpellEffect; it is not initialized on entry.
 // Complete uses a dword death latch before clearing the vanish state.
+//
+// Evidence: SoD 3.1 /Od 0x6a4f40 declares the side, index and frame
+// counters ahead of the quick-combat test and the frame budget after
+// LoadSpellEffect, initialized by a conditional expression (temporary at
+// EBP - 0x2c). Each walk has its own stack reference; the frame walk reads
+// the sequence from the stack each time. (An earlier state of the TU took
+// the conditional expression to 91.54% in Complete; it now matches.)
 VA(0x005a67c0, 0x4AC)
 DC_ADDRESS(0x155b28, 0x3e2)
 MAC_ADDRESS(0x1976b8, 0x588)  // order-map+arity
@@ -3847,16 +3845,15 @@ DC_LOC(4424, 143)
 void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES],
                                   int spellEffect, bool bShowWince)
 {
-    int iMaxFrames;
+    int side;
+    int i;
+    int frame;
     if (!IsQuickCombat()) {
         LoadSpellEffect(spellEffect);
-        if (gCurLoadedSpellIcon)
-            iMaxFrames = gCurLoadedSpellIcon->GetNumFrames(0);
-        else
-            iMaxFrames = 0;
-        int side;
+        int iMaxFrames = gCurLoadedSpellIcon
+            ? gCurLoadedSpellIcon->GetNumFrames(0) : 0;
         for (side = 0; side < NUM_SIDES; side++) {
-            for (int i = 0; i < numArmies[side]; i++) {
+            for (i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (bEffected[side][i] && gCurLoadedSpellIcon)
                     stack.bShowPowEffect = true;
@@ -3875,7 +3872,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
             }
         }
         for (side = 0; side < NUM_SIDES; side++) {
-            for (int i = 0; i < numArmies[side]; i++) {
+            for (i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (bShowWince && bEffected[side][i]) {
                     if (stack.numTroops <= 0) {
@@ -3893,16 +3890,15 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
             }
         }
         force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
-        for (int frame = 0; frame < iMaxFrames; frame++) {
-            for (int side = 0; side < NUM_SIDES; side++) {
-                for (int i = 0; i < numArmies[side]; i++) {
+        for (frame = 0; frame < iMaxFrames; frame++) {
+            for (side = 0; side < NUM_SIDES; side++) {
+                for (i = 0; i < numArmies[side]; i++) {
                     army& stack = Armies[side][i];
                     if (bShowWince && bEffected[side][i]) {
-                        int sequence = stack.currFrameType;
                         if (stack.currFrameIndex
-                            < stack.stdIcon->GetNumFrames(sequence) - 1) {
+                            < stack.stdIcon->GetNumFrames(stack.currFrameType) - 1) {
                             stack.currFrameIndex++;
-                        } else if (sequence == cs_wince) {
+                        } else if (stack.currFrameType == cs_wince) {
                             stack.currFrameType = cs_wait;
                             stack.currFrameIndex = 0;
                         }
@@ -3915,7 +3911,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
             DrawFrame(true, false, false, 100, true, true);
         }
         for (side = 0; side < NUM_SIDES; side++) {
-            for (int i = 0; i < numArmies[side]; i++)
+            for (i = 0; i < numArmies[side]; i++)
                 Armies[side][i].bShowPowEffect = false;
         }
     }
@@ -3923,8 +3919,8 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
     int anyDied = 0;
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
     bSomeCreaturesVanish = false;
-    for (int side = 0; side < NUM_SIDES; side++) {
-        for (int i = 0; i < numArmies[side]; i++) {
+    for (side = 0; side < NUM_SIDES; side++) {
+        for (i = 0; i < numArmies[side]; i++) {
             army& stack = Armies[side][i];
             if (bEffected[side][i] && stack.numTroops == 0) {
                 stack.ProcessDeath(0);

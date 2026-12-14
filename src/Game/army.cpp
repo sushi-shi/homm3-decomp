@@ -2052,9 +2052,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
             if (attributes & hexcell::IS_QUICKSAND) {
                 stop = i;
                 succeeded = false;
-                gpCombatManager->GetObstacle(
-                    gpCombatManager->cell[next_cell].obstacleIndex)
-                    .is_visible = 1;
+                gpCombatManager->GetObstacle(next_cell).is_visible = 1;
             }
         }
         if (Is(creatureDoubleWide)) {
@@ -2070,9 +2068,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
                 if (attributes & hexcell::IS_QUICKSAND) {
                     stop = i;
                     succeeded = false;
-                    gpCombatManager->GetObstacle(
-                        gpCombatManager->cell[next_cell].obstacleIndex)
-                        .is_visible = 1;
+                    gpCombatManager->GetObstacle(next_cell).is_visible = 1;
                 }
             }
         }

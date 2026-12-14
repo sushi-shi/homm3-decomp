@@ -1018,7 +1018,7 @@ void searchArray::set_moat(const army* current_army)
     for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
         if (gpCombatManager->cell[cell].attributes & hexcell::IS_QUICKSAND) {
             const combatManager::TObstacle* obstacle =
-                &gpCombatManager->GetObstacle(gpCombatManager->cell[cell].obstacleIndex);
+                &gpCombatManager->Obstacles[gpCombatManager->cell[cell].obstacleIndex];
             if (obstacle->IsVisible(current_army->get_owning_side()))
                 bIsMoatSlowed[cell] = true;
         }
