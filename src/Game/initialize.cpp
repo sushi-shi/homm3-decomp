@@ -195,23 +195,17 @@ static void add_to_included_mask(const int* include_list, __int64* included_buil
     } while (*++include_list >= 0);
 }
 
-// SoD 3.1 /Od 0x588270 clears the table with a plain counted loop (its one
-// local, -4) and passes g_commonBuildingInclusions straight to
-// add_to_included_mask, with no commonList local; this body is then exact
-// in Complete too, but initialize_game_data expands a fifth row of it and
-// keeps two add_to_included_mask calls (58.91%): the local's cost is what
-// leaves retail's four inline rows. Kept until that cost is accounted for.
+// SoD 3.1 /Od 0x588270 clears the table with a plain counted loop and
+// passes the common list straight to add_to_included_mask.
 VA(0x004ebb70, 0xD8)
 DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
 DC_LOC(524, 9)
 static void create_included_mask(const int* include_list, __int64* included_buildings)
 {
-    const int* const commonList = g_commonBuildingInclusions;
-    MEMSET_LOCAL(included_buildings, 0,
-                 MAX_BUILDING_TYPE * sizeof(included_buildings[0]),
-                 MAX_BUILDING_TYPE, index);
-    add_to_included_mask(commonList, included_buildings);
+    for (int i = 0; i < MAX_BUILDING_TYPE; ++i)
+        included_buildings[i] = 0;
+    add_to_included_mask(g_commonBuildingInclusions, included_buildings);
     add_to_included_mask(include_list, included_buildings);
 }
 
