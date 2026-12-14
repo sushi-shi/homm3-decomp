@@ -5661,10 +5661,9 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // presence test, one index for both artifact loops, the artifacts assigned
 // from the TArtifact (an implicit conversion, so the temporary itself is
 // copied), char reads of the sex and unsigned ones of the primary skills,
-// and readValue (not readLittleEndianValue) for the experience and the
-// artifact shorts: the /Od body calls separate reader bodies there
-// (od 0x4ede20, 0x4ec780) and readLittleEndianValue<int>
-// (0x4ef830) only for the skill count.
+// and readValue<int> and <short> for the experience and the artifact
+// shorts (od 0x4ede20, 0x4ec780); the skill count is the unsigned int
+// reader (0x4ef830). SoD has one reader body per type.
 // With readLengthPrefixedString charged at the biography (map_io.h) the
 // biography temporary's _Tidy expands only from root cost 621 (or with a
 // reader cost of 172 or less); the SoD statements give 615 with the shared
@@ -5692,7 +5691,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 
         if (readValue<char>(mapFile) != 0) {
             heroRecord->bCustomSecondarySkills = true;
-            heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
+            heroRecord->NumSecondarySkills = readValue<unsigned int>(mapFile);
             for (int skill = 0;
                  skill < heroRecord->NumSecondarySkills; ++skill) {
                 heroRecord->secondarySkill[skill] = readValue<char>(mapFile);
@@ -6037,7 +6036,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         break;
 
     case eVCSurviveTime:
-        m_victoryCondition.m_numDays = readLittleEndianValue<int>(infile);
+        m_victoryCondition.m_numDays = readValue<int>(infile);
         break;
 
     case eVCTransportArtifact:
@@ -6197,7 +6196,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     } else {
         if (mapVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
             readValue<char>(infile);
-        legal_alignments = readLittleEndianValue<unsigned short>(infile);
+        legal_alignments = readValue<unsigned short>(infile);
     }
 
     HasRandomAlignment = readValue<unsigned char>(infile) != 0;
@@ -6240,7 +6239,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     m_heroes.clear();
     if (mapVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_numPlaceholders = readValue<unsigned char>(infile);
-        count = readLittleEndianValue<int>(infile);
+        count = readValue<unsigned int>(infile);
         int heroIndex;
         type_map_hero_identity identity;
         m_heroes.resize(count);
@@ -6419,10 +6418,12 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 
     m_placeholders.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        count = readLittleEndianValue<int>(infile);
-        while (count--)
-            m_placeholders.push_back(
-                H3_ENUM_DECODE(THeroID, readValue<unsigned char>(infile)));
+        count = readValue<unsigned int>(infile);
+        while (count--) {
+            THeroID placeholder =
+                H3_ENUM_DECODE(THeroID, readValue<unsigned char>(infile));
+            m_placeholders.push_back(placeholder);
+        }
     }
 
     m_heroPlayerSetups.clear();
@@ -6761,7 +6762,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
                 readValue<unsigned char>(infile);
         } else {
             PlayerSlotAttributes[i].legal_alignments =
-                readLittleEndianValue<unsigned short>(infile);
+                readValue<unsigned short>(infile);
         }
 
         if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
