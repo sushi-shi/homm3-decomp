@@ -264,8 +264,8 @@ int heroWindow::BroadcastMessage(message& msg)
     while (current) {
         result = current->Main(msg);
         switch (result) {
-        case 1:
-        case 2:
+        case MESSAGE_DISPATCH_CONSUME:
+        case MESSAGE_DISPATCH_FORWARD:
             return result;
         }
         current = current->prevWidget;
