@@ -274,10 +274,9 @@ MAC_ADDRESS(0x10e810, 0x40)
 static void openCampaignVideo()
 {
     // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
-    // locals (0, 370); Complete opens the video at the top (retail
-    // +0x484 pushes 0).
+    // locals; Complete opens the video at the top (version notes).
     const int x = 0;
-    const int y = 0;
+    const int y = 370;
     VideoOpen(33, x, y, 800, 600, 1, false, true);
 }
 
@@ -1631,13 +1630,10 @@ int oldmain()
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
-            if (VideoPlay(28, 0, 0, 800, 600)
-                && VideoPlay(29, 0, 0, 800, 600)) {
-                playFramedVideo(
-                    30,
-                    DATA_COMPGEN(0x0067f718, oldMainIntroFrame,
-                                 "introrim.pcx"));
-            }
+            // Complete plays the framed intro 30 (introrim.pcx) after
+            // both videos (version notes).
+            if (VideoPlay(28, 0, 0, 800, 600))
+                VideoPlay(29, 0, 0, 800, 600);
         }
 
         if (gbFirstTimeThrough) {
