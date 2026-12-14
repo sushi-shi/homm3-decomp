@@ -1,4 +1,3 @@
-#include "prefs.h"
 #include "va.h"
 
 #include <direct.h>
@@ -15,6 +14,7 @@
 #include "kbwin.h"
 #include "netgame.h"
 #include "netplayer.h"
+#include "prefs.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "slider.h"
@@ -376,9 +376,9 @@ public:
         Widgets.push_back(header1);
         Widgets.push_back(header2);
         Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                     false, 28, 2));
+                                     false, KEYCODE_ENTER, 2));
         Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                     false, 1, 2));
+                                     false, KEYCODE_ESCAPE, 2));
 
         rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
                                   ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
@@ -548,7 +548,6 @@ public:
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                            "muhotsea.pcx", 0x800));
         // DC multiplayerwindow.cpp:637 looks up this text through its indexer.
-        // Complete keeps the existing getText helper.
         Widgets.push_back(new textWidget(0, 30, width, 150,
                                          (*GameText)[GENERAL_TEXT_HOTSEAT_NAME_PROMPT], "bigfont.fnt",
                                          font::WHITE, HEADER_ID,
@@ -572,9 +571,9 @@ public:
         edit[7]->SetNextEdit(edit[0]);
 
         Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                     false, 28, 2));
+                                     false, KEYCODE_ENTER, 2));
         Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                     false, 1, 2));
+                                     false, KEYCODE_ESCAPE, 2));
 
         m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
@@ -748,8 +747,8 @@ void DeleteTempSaveGame(const char* filename)
 // temporary, and DC 938..940 guards the host button's push like the
 // hot-seat one. Complete registers the player edit before the two headers
 // (the older DC run is header-first).
-// DC multiplayerwindow.cpp:926/927 looks up the session and user headers;
-// Complete keeps its getText helper.
+// DC multiplayerwindow.cpp:926/927 looks up the session and user headers
+// through the text indexer.
 VA(0x0050e050, 0xCFC)
 DC_ADDRESS(0x0ffb70, 0x898)
 MAC_ADDRESS(0x219ee8, 0xc3c)  // anchor-vtable 0x6400a0 + CHeroWindowEx base + DeleteFileA + 800x600 dims
@@ -786,7 +785,8 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, 2);
     search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, 2);
-    cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false, 1, 2);
+    cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false,
+                        KEYCODE_ESCAPE, 2);
 
     sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_SESSION_NAME], "smalfont.fnt",
@@ -870,20 +870,14 @@ VA_COMPGEN(0x00558350, 0x54, IMPLICIT_DTOR, CHeroSessions)
 
 VA_COMPGEN(0x0050edb0, 0x21, SCALAR_DELETING_DTOR, TMultiPlayerWindow)
 
-// multiplayerwindow.cpp:1000, behind the window's constructor and ahead of
-// SliderGames (Dreamcast's lines). Construction initializes its CAutoArray
-// base; there are no additional members. Inlined at the constructor's
-// `new CHeroSessions`: retail emits no body of its own, its vtable store is
-// at 0x50ec80, and the class's deleting destructor stands in the window's
-// closing batch (0x50ede0, ahead of SliderGames) with the CAutoArray vtable
-// behind the window's in .rdata (0x6400d8). An ordinary definition ahead
-// of the window's constructor (this tree's earlier form) emitted its own
-// body there, and with it that batch and the base vtable.
-DC_ADDRESS(0x102fcc, 0x3c)
-DC_LOC(1000, 1)
-inline CHeroSessions::CHeroSessions()
-{
-}
+// CHeroSessions declares no constructor; the compiler's own initializes the
+// CAutoArray base for the window constructor's `new CHeroSessions`.
+//
+// Evidence: Dreamcast attributes CHeroSessions::CHeroSessions (dc 0x102fcc)
+// to multiplayerwindow.cpp:1000, the closing line of the window's
+// constructor (889..1000), as it does every implicit member. SoD 3.1 /Od
+// emits it (0x5bf830) behind the window's deleting destructor, ahead of
+// SliderGames.
 
 // The slider's callback. Both builds use the global window, store its
 // index, redraw, then call update; the parent is unused.
@@ -1012,22 +1006,22 @@ void TMultiPlayerWindow::Update()
                 GameState->Draw(0, status, 0, 0,
                                 g_multiplayerWindow->GameState->GetWidth(),
                                 g_multiplayerWindow->GameState->GetHeight(),
-                                gpWindowManager->screenBitmap, gx + 0x12,
-                                row * 0x19 + gy + 0x70, false, true);
+                                gpWindowManager->screenBitmap, gx + 18,
+                                row * 25 + gy + 112, false, true);
                 smallFont->DrawBoundedString(
-                    sessName, gpWindowManager->screenBitmap, gx + 0x2b,
-                    row * 0x19 + gy + 0x70, 0x80, 0x16,
+                    sessName, gpWindowManager->screenBitmap, gx + 43,
+                    row * 25 + gy + 112, 128, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 smallFont->DrawBoundedString(
-                    userName, gpWindowManager->screenBitmap, gx + 0xad,
-                    row * 0x19 + gy + 0x70, 0x80, 0x16,
+                    userName, gpWindowManager->screenBitmap, gx + 173,
+                    row * 25 + gy + 112, 128, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
                 sprintf(temp, "%d", numPlayers);
                 smallFont->DrawBoundedString(
-                    temp, gpWindowManager->screenBitmap, gx + 0x130,
-                    row * 0x19 + gy + 0x70, 0x1e, 0x16,
+                    temp, gpWindowManager->screenBitmap, gx + 304,
+                    row * 25 + gy + 112, 30, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
@@ -1726,7 +1720,7 @@ inline bool TMultiPlayerWindow::OnIPX()
     return true;
 }
 
-// DC lines 1947/1948 look up the two headers; keep Complete's getText calls.
+// DC lines 1947/1948 look up the two headers through the text indexer.
 // Complete expands CMPInputDlg's constructor at this site, asks for a TCP
 // address, tears down the browser's current DirectPlay connection, and runs
 // one bounded session enumeration. The four failure dialogs are pinned by
@@ -1777,10 +1771,9 @@ bool TMultiPlayerWindow::OnSearch()
         return false;
     }
 
-    // Retail finishes Get before staging JoinSession's password argument.
-    // The named session (also used by the sibling join flows) restores that
-    // order and all four cleanup exits: nested Get scored 89.8072%, this 100%.
-    // Keep the negative guard and the error snapshot before the first dialog.
+    // The session is a named local, as in the sibling join flows: the SoD
+    // 3.1 /Od body (0x5c2ce0) stores Get's result before it stages
+    // JoinSession's arguments.
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
         long lastError = pDPlay->GetLastError();

@@ -23,7 +23,6 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
-#include "includes.h"
 
 DATA(0x00681880) const char* g_puzzleFilePrefixes[kNumTownTypes] = { "cas", "ram", "tow", "inf", "nec", "dun", "str", "for", "Ele" };
 // Retail coordinates occupy nine 192-byte rows: 48 X words then 48 Y
@@ -426,8 +425,9 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
     }
 }
 
-// Complete reads setup alignment directly and disposes through the bitmap
-// vtable, overriding the older DC callees.
+// Evidence: the /Od SoD 3.1 body (0x5f0f20) calls game::get_alignment and
+// keeps the two destinations in locals declared ahead of the piece and its
+// bitmap.
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
@@ -599,22 +599,13 @@ static long check_match(long player, long first_x, long first_y,
 // DC puzzlewindow.cpp:523-579 names first, result, point, and the two RECT
 // locals extents/rect. Lines 547-550 update left/right/top/bottom in that
 // order; lines 560-577 clamp each rect member through min/max. Native Mac
-// selectors take references to the census counters and RECT members; long
-// counters expose that overload while VC6 retains its integer wrappers.
+// selectors take references to the census counters and RECT members.
 // Complete scans 19x17 cells instead of DC's 13x12. Retail and DC both use
 // map width in the Y window's first upper bound; preserve that asymmetry.
-// Restoring the rectangles, point constructors and map-level accessor gives
-// 95.3093%, from 92.4089% with scalar carriers and explicit long selectors.
-// Omitting DC's unused first-tile snapshot gives the same score. The remaining
-// differences are four size-only blocks with matching branch/call structure.
-// Whole-board references, long census counters and uncast RECT bounds retain
-// Windows 95.80%; the residual was the ebx/edi assignment of the first scan loop.
-// Mac reference selectors remain a non-exact source lead.
-// Byte-flat for that ebx/edi swap: int scan counters, bool found, long
-// firstX/firstY, declaration moves, a separate inner x in check_match, DC's
-// point-first check_match prologue, and named tile references. Worse: extents
-// or ties/best initialised earlier/later, found or firstY assigned first,
-// and an unnamed `1 << player` (90.55).
+//
+// Evidence: the /Od SoD 3.1 body (0x5f1240) has the two scan counters and the
+// first tile's position declared ahead of the tile, count ahead of ties and
+// best, and one `count == 0 || count < best` test in front of the tie rules.
 VA(0x0052cf10, 0x5B4)
 DC_ADDRESS(0x115be8, 0x37c)
 MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d

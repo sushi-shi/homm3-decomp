@@ -403,10 +403,7 @@ bool openArchiveResource(int archiveIndex)
 // unsigned count, the archive's file named inside one do-while and
 // returned from it, the step (advance the index, count down) written out
 // as in every archive walk of this file. GetSprite expands the sprite
-// search twice and is exact only with it (a step helper returning the
-// count left two value-numbered expressions more ahead of the frame-name
-// address, 97.98%); the editors' retained copies (h3maped 0x4db220) stay
-// exact.
+// search twice; the editors keep their copies (h3maped 0x4db220).
 MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
@@ -472,14 +469,11 @@ DATA(0x0069d85c) int BlueShift;
 DATA(0x0069e5b0) bool SaturatedGraphicsEasterEgg = false;
 }
 
-// Complete-only common diagnostic, reconstructed from the identical seven-part
-// messages in 0x559510, 0x5599e0 and both 0x55c3c0 error paths. Retail evaluates
-// typeName.c_str() before constructing the stream; an ordinary shared helper
-// recovers that argument boundary and the stream's short lifetime. VC6 expands
-// this body naturally: no source inline keyword or inline-depth controls.
-// Both typed reporters use ordinary string assignments; pasting this body
-// into those callers gives the wrong stream expansion.
-// The original helper name and exact source location are not available.
+// The message box both typed reporters and reportMissingSample show.
+//
+// Evidence: SoD 3.1 /Od 0x63f880, which all three call; Complete expands it in
+// each caller. Its incremental jump is the table's third (bucket 0 or 1),
+// where this name does not hash: the original name is unknown.
 void reportMissingResource(const char* caller, const char* typeName,
                            const char* resourceName)
 {
@@ -754,31 +748,12 @@ VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, t_lod_index)
 // Retail bug: the inner handler drains a list of opened archives, but
 // neither loop records a successful open. The list always stays empty.
 //
-// Dreamcast supplies the two flags and the sprite and bitmap walks.
-// SoD 0x640670 calls a separate specialization from vector<int>.
-// Its empty, back and pop_back bodies follow reserve at 0x646270,
-// 0x6462a0 and 0x6462d0. The elements index the LOD table. The enum
-// and its spelling are inferred. See docs/reference/od-structure.md.
-//
-// The Mac release retains openArchiveResource at 0:0x152210 and calls it from
-// both archive lists; Complete auto-inlines the same ordinary helper. The
-// direct archive-name and file expressions preserve Complete's separate field
-// relocations. Saving the result of opening a temporary pathname before its
-// destructor recovers the returned-string c_str load and matches all 0x2f1
-// Windows bytes: 36/36 CFG blocks, sixteen branches and nineteen call sites.
-// A shared slot reference/pointer is byte-flat at 97.41%; a named pathname
-// reaches 99.91%; returning the direct temporary comparison without a saved
-// result drops to 90.02% and adds three blocks. The Mac caller keeps thirteen
-// ordered calls but is 516 bytes versus retail's 528 at this TU's measured
-// -O3 profile, with a different vector frame/cleanup layout. File-static
-// LODPath now emits its retained direct TOC address. A shared slot
-// expression removes the Mac helper's extra index multiplication, but loses
-// Complete's exact inlined lowering; both field expressions remain. Explicit
-// else arms emit the two Mac post-throw
-// branches and preserve Windows exactness. Throwing the named constant in the
-// archive-index-one arm matches Mac's literal store and also preserves Windows
-// exactness. The Mac frame gap remains.
-// The flags arrive in ECX/EDX; ret 4 removes the added error-code pointer.
+// Evidence: Dreamcast supplies the two flags and the sprite and bitmap walks.
+// SoD 3.1 /Od 0x640670 calls a vector specialization of its own: its reserve,
+// empty, back and pop_back (0x646270, 0x6462a0, 0x6462d0) are not
+// vector<int>'s. The elements index the LOD table, so the element type is an
+// enum; its name is ours (docs/reference/od-structure.md). Both walks call
+// openArchiveResource (SoD 0x63f670, Mac 0:0x152210), which Complete expands.
 VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
 MAC_ADDRESS(0x152924, 0x210)  // sole retail caller + two flags/error output
@@ -1704,12 +1679,12 @@ sample* ResourceManager::loadSample(const char* name)
     return new sample(name, data.get(), size, 0, 127, 1);
 }
 
-// loadSample's two reports go through the shared diagnostic. Do not paste
-// that helper's body back here or add an inline-depth control. The caller
-// names its context.
+// loadSample's two reports: the caller's name first, the "sfx" kind supplied
+// here.
 //
 // Evidence: SoD 3.1 /Od emits this external helper at 0x643630, directly
-// after loadSample (0x643300), and takes the context first. Defined after
+// after loadSample (0x643300), and takes the context first; Complete
+// expands it in loadSample. Defined after
 // its caller, it also puts "GetSample" (0x683078) ahead of "sfx"
 // (0x683084) in Complete's data, as retail has them.
 void reportMissingSample(const char* context, const char* name)
@@ -1735,52 +1710,16 @@ sample* ResourceManager::GetSample(const char* name)
     return result;
 }
 
-// Dreamcast proves the cache calls, archive load and local name Sdef; its
-// frame decoder is platform-specific. The completed Linux loader supplies
-// typed 13-byte frame names, indexed sequence/frame traversal and the advancing
-// DEF cursor. Together these reproduce all map-editor retail bytes; the game
-// retains its canonical cache/resource helpers (97.9790% until 2026-12-11,
-// below; the residual was frame-name load scheduling in the expanded cache
-// lookup and compact-frame constructor). Separate frame initialization and AddFrame status
-// assignment are byte-flat; caching the name across allocation worsens both
-// images. Mac reloads that table after allocation, supporting repeated indexing.
-// Mac 0x153fcc..0x1545e4 independently supports the same DEF decoding and
-// palette helpers. Its TempNewHandle/NewHandle buffer adapter remains an
-// unresolved platform difference; Windows uses ordinary new[]/delete[].
-// 2026-11-28, measured in all three images: a frame-name local declared
-// just before the cache lookup is flat in the game and takes h3maped's
-// exact copy to 98.47%; pointer arithmetic for the name and passing the
-// sequence number unnamed to AllocateSeq are flat everywhere. The game's
-// residual is the operand order of `index * 13 + names` (retail copies the
-// index and adds the loaded table), a C2 expression-rank state like the one
-// type_dialog_icon::set had.
-// 2026-12-06 (game): compile-m gives no declaration state above 97.98. An
-// inline accessor returning the name (m_frameNames[index], or the table
-// cast to char* plus index * 13) is flat at all three uses, as is the
-// index written first. A getter returning the name table at one
-// constructor arm gives 98.75: the cache lookup and the other arm then
-// take retail's registers, but that arm loads the table early where retail
-// (and the plain member read) loads it late, so it is not the source. The
-// table getter at the cache lookup 96.42, at both arms 96.97; a name or
-// table local shared with either arm 94.56..96.05.
-// 2026-12-10: the /Od SoD 3.1 body (0x643760) declares Sdef ahead of the
+// Evidence: Dreamcast proves the cache calls, the archive load and the local
+// name Sdef; its frame decoder is platform-specific. The Linux map editor's
+// loader supplies the 13-byte frame names, the indexed sequence and frame walk
+// and the advancing DEF cursor; Mac 0x153fcc..0x1545e4 has the same DEF
+// decoding and palette helpers (its TempNewHandle/NewHandle buffer is the
+// Mac's own). The SoD 3.1 /Od body (0x643760) declares Sdef ahead of the
 // buffer, takes the DEF cursor before the archive read, keeps AddFrame's
-// result and starts the frame pointer at NULL: its frame layout, flat in
-// all three images. It has none of the decode statements; leaving out the
-// sequence header's two self-assignments costs 97.98 -> 96.17 here, and
-// the other groups are flat. Its palette setters are CSprite members
-// (0x4d7dc0, 0x645950), also flat.
-// 2026-12-11 (lane FA): 97.98 -> 100 with the two things the /Od body says
-// together. findSpriteResource in its /Od shape (above), and no decode
-// statement on Windows: the Mac byte swaps are PowerPC-only source, as the
-// frame-offset loop already was, not `x = (x)` assignments. Either alone is
-// lower (the /Od search with the sequence header's two self-assignments
-// 97.20, one of them 96.17). The rank trace named the state: the frame-name
-// sum is `index * 13` (an expression symbol) plus the table loaded through
-// a strength-reduced pointer, whose hash is its key's low two bits; the
-// lookup's pointer needed them 0 or 1 and the constructor arms' 2 or 3,
-// which is a count of value-numbered expressions, i.e. source
-// (regalloc.md, "Which AND operand a HasBuilding chain overwrites").
+// result, starts the frame pointer at NULL and has no decode statement: the
+// byte swaps are PowerPC-only source. Its palette setters are CSprite members
+// (0x4d7dc0, 0x645950).
 VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
@@ -2048,8 +1987,7 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 // Complete walks the context's bitmap archive indices until it finds the
 // entry. Mac 0x1546a0 loads that index list. The walk counts down without
 // testing the count (SoD 3.1 /Od 0x644460); that discarded countdown is
-// what leaves retail's unused context-row address at 0x55d086 (96.77%
-// without it).
+// what leaves the unused context-row address in Complete's body (0x55d086).
 VA(0x0055d070, 0x5C)
 DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration

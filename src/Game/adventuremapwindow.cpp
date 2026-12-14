@@ -38,9 +38,6 @@
 // 0x6a56e4 is gAdventureWindowHelp[0].RightClick, not another array.
 // Dreamcast's gQuickViewText belongs to the distinct object-name table.
 
-// Dreamcast Game.h names both substitution alphabets. Retail's encoder reads
-// the second pointer; retaining both definitions preserves the original
-// adjacent data pair.
 // The GoSolo state, adventuremapwindow.obj's in Dreamcast (.data, zeros, in
 // this order) and in retail, behind the walk-ordered .bss. gbGoSoloTest is
 // the GoSolo combat-display gate; StartLocalPlayerTurn and StartMP3 test
@@ -49,6 +46,8 @@ DATA(0x00691208) bool gbGoSoloTest = false;
 DATA(0x00691209) bool gbGoSolo = false;
 DATA(0x0069120c) int giSoloPos = 0;
 
+// Dreamcast Game.h names both substitution alphabets. The encoder reads only
+// the second; the first is the adjacent data it was written beside.
 DATA(0x0065f220)
 const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
 DATA(0x0065f224)
@@ -190,7 +189,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
-        gpCurPlayer->extraPuzzlePieces = 0x30;
+        gpCurPlayer->extraPuzzlePieces = 48;
         gpAdvManager->ViewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
@@ -251,10 +250,13 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 }
 
-// In Dreamcast adventuremapwindow.cpp the cheat scanner starts at line 63,
-// these two methods at 257 and 261, and the window constructor at 318.
-// Defining the chat methods in class lets VC6 emit Activate, SendChat and
-// the static scanner after the window constructor, in retail order.
+// The chat methods are defined in the class.
+//
+// Evidence: in Dreamcast adventuremapwindow.cpp the cheat scanner starts at
+// line 63, these two methods at 257 and 261 (the class's own lines) and the
+// window constructor at 318. SoD 3.1 /Od emits the class's constructor
+// (0x41c570) and SendChat (0x41c910) behind the window constructor
+// (0x41b000), their first user, as Complete does.
 class CAdventurMapChatEdit : public CGameChatEdit {
 public:
     DC_ADDRESS(0x003274, 0x98)
@@ -1334,7 +1336,7 @@ void TAdventureMapWindow::SetSleepImage(int image)
     static const char* button_sprites[2] = { "iam005.def", "iam011.def" };
 
     DATA(0x0063a570)
-    static const int button_keys[2] = { 44, 17 };
+    static const int button_keys[2] = { KEYCODE_Z, KEYCODE_W };
 
     DATA(0x0065f240) static int current_image = -1;
     if (image != current_image) {

@@ -203,6 +203,13 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     }
 }
 
+// The left-button-up arm leaves the switch with a goto to the label behind
+// it, where the other arms break (label name ours), and the key arm repeats
+// the active test.
+//
+// Evidence: SoD 3.1 /Od 0x68d6b0. The arm ends in a jump to a stub placed
+// behind the function's return (0x68dd9b -> 0x68ddab -> 0x68dd9d), VC6's
+// code for a forward goto, and the frame holds one named local (isDisabled).
 VA(0x005964E0, 0x4A0)
 DC_ADDRESS(0x149f04, 0x47a)
 MAC_ADDRESS(0x189904, 0x620)

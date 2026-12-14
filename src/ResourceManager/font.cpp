@@ -139,10 +139,6 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
                              int clipY, int clipWidth, int clipHeight,
                              int cursorPos)
 {
-    int currPos;
-    bool highlighted;
-    unsigned char c;
-
     y += fs.baseyoffset;
     if (*text && fs.abc[static_cast<unsigned char>(*text)].abcA < 0)
         x -= fs.abc[static_cast<unsigned char>(*text)].abcA;
@@ -168,10 +164,10 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
         return;
     }
 
-    highlighted = false;
-    currPos = 0;
+    bool highlighted = false;
+    int currPos = 0;
     while (count > 0) {
-        c = *text;
+        unsigned char c = *text;
         if (c == '{') {
             highlighted = true;
         } else if (c == '}') {
@@ -225,9 +221,10 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
 // Retail bug: two of the three bearing adjustments (the line-start abcA
 // and the backtrack abcC) test fs.abc[] through the zero-extended character
 // but read the value through the plain (signed) char, so a character of
-// 0x80 or above reads before the table. The plain bottom-justification
-// `total` is retained, and currY is initialized before strlen, pos after
-// it.
+// 0x80 or above reads before the table.
+//
+// Evidence: the declarations and the loop head are the SoD 3.1 /Od body's
+// (0x532bc0), whose Chinese text handling is the only difference.
 VA(0x004b5490, 0x308)
 DC_ADDRESS(0x0a2108, 0x316)
 MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
@@ -237,18 +234,11 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              font::TColor color_scheme, unsigned justification,
                              int cursorPos)
 {
-    int currY;
-    int pos;
-    int limit;
-    int lineStart;
-    int height;
-    int width;
-
     if (!str)
         return;
-    currY = 0;
-    limit = strlen(str);
-    pos = 0;
+    int limit = strlen(str);
+    int currY = 0;
+    int pos = 0;
     if (limit == 0) {
         if (cursorPos != -1) {
             DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
@@ -261,12 +251,11 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         int total;
 
         justification &= ~VERT_CENTER_JUSTIFIED;
-        height = fs.height;
-        total = LineLength(str, boxWidth) * height;
+        total = LineLength(str, boxWidth) * fs.height;
         if (total < boxHeight)
             currY = (boxHeight - total) / 2;
-        else if (boxHeight < height * 2)
-            currY = (boxHeight - height) / 2;
+        else if (boxHeight < fs.height * 2)
+            currY = (boxHeight - fs.height) / 2;
     }
     if (justification & BOTTOM_JUSTIFIED) {
         int total;
@@ -276,31 +265,21 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
         if (total < boxHeight)
             currY = boxHeight - total;
     }
-    if (limit <= 0)
-        return;
-
-    while (pos < limit) {
-        int k;
-        int currX;
-
-        if (str[pos] == 0)
-            return;
-        height = fs.height;
-        if (currY + height > boxHeight && currY != 0)
-            return;
-        width = 0;
-        lineStart = pos;
+    while (pos < limit && str[pos] != 0
+           && (currY + fs.height <= boxHeight || currY == 0)) {
+        int width = 0;
+        int lineStart = pos;
         while (str[pos] == '{' || str[pos] == '}')
             ++pos;
         if (str[pos] != 0
             && fs.abc[static_cast<unsigned char>(str[pos])].abcA < 0)
-            width = -fs.abc[str[pos]].abcA;
+            width -= fs.abc[str[pos]].abcA;
         while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
             ++pos;
         }
-        k = pos - 1;
+        int k = pos - 1;
         while ((str[k] == '{' || str[k] == '}') && k > lineStart)
             --k;
         if (pos > 0 && fs.abc[static_cast<unsigned char>(str[k])].abcC < 0)
@@ -314,7 +293,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {
                     width -= GetCharacterWidth(str[pos]);
-                    if (currY + 2 * height > boxHeight && width < boxWidth)
+                    if (currY + 2 * fs.height > boxHeight && width < boxWidth)
                         break;
                     if (okWidthIndex == 0 && width < boxWidth)
                         okWidthIndex = pos;
@@ -328,7 +307,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             if (str[pos] == ' ')
                 width -= GetCharacterWidth(' ');
         }
-        currX = 0;
+        int currX = 0;
         switch (justification) {
         case LEFT_JUSTIFIED:
             currX = 0;
@@ -340,8 +319,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             currX = boxWidth - width;
             break;
         }
-        DrawStringExecute(str + lineStart, pos - lineStart, bitmap, x + currX,
-                          y + currY, color_scheme, x, y, boxWidth, boxHeight,
+        DrawStringExecute(str + lineStart, pos - lineStart, bitmap, currX + x,
+                          currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
         currY += fs.height;
         ++pos;
@@ -366,8 +345,9 @@ OD_ADDRESS(0x5331f0, 0x96)
 DC_LOC(420, 6)
 long font::get_string_width(const char* arg) const
 {
+    const char* p = arg;
     long width = 0;
-    for (const char* p = arg; *p;)
+    while (*p)
         width += GetCharacterWidth(*p++);
     return width;
 }
@@ -392,17 +372,14 @@ int font::LineLength(const char* str, int boxWidth) const
         }
         if (width > boxWidth) {
             int candidate = 0;
-            for (;;) {
-                pos--;
-                if (str[pos] == ' ')
-                    break;
-                if (pos < lineStart)
-                    break;
+            pos--;
+            while (str[pos] != ' ' && pos >= lineStart) {
                 if (str[pos] != '{' && str[pos] != '}') {
                     width -= GetCharacterWidth(str[pos]);
                     if (candidate == 0 && width < boxWidth)
                         candidate = pos;
                 }
+                pos--;
             }
             if (pos <= lineStart)
                 pos = candidate;
@@ -427,10 +404,11 @@ int font::LineWidth(const char* text) const
     int len = strlen(text);
     int idx = 0;
     int width = 0;
-    while (idx < len && text[idx] != 0) {
-        while (text[idx] != 0 && text[idx] != '\n') {
-            if (text[idx] != '{' && text[idx] != '}')
-                width += GetCharacterWidth(text[idx]);
+    const char* str = text;
+    while (idx < len && str[idx] != 0) {
+        while (str[idx] != 0 && str[idx] != '\n') {
+            if (str[idx] != '{' && str[idx] != '}')
+                width += GetCharacterWidth(str[idx]);
             idx++;
         }
     }
@@ -465,10 +443,9 @@ VA(0x004b5a10, 0x6F)
 DC_ADDRESS(0x0a2650, 0x84)
 MAC_ADDRESS(0x0c994c, 0xd4)
 DC_LOC(572, 21)
-int font::longest_word_length(const char* str) const
+int font::longest_word_length(const char* p) const
 {
     int best = 0;
-    const char* p = str;
     while (*p != 0) {
         int wordWidth = 0;
         while (*p == ' ' || *p == '\n')
@@ -492,16 +469,12 @@ DC_LOC(602, 60)
 int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 {
     int limit = strlen(str);
-    int maxWidth = 0;
     int pos = 0;
+    int maxWidth = 0;
     while (pos < limit && str[pos] != 0) {
         int width = 0;
         int lineStart = pos;
-        while (str[pos] != 0) {
-            if (str[pos] == '\n')
-                break;
-            if (width > boxWidth)
-                break;
+        while (str[pos] != 0 && str[pos] != '\n' && width <= boxWidth) {
             if (str[pos] != '{' && str[pos] != '}')
                 width += GetCharacterWidth(str[pos]);
             pos++;
@@ -533,19 +506,21 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 // produces text rather than measuring it: it word-wraps `str` into
 // `result` at `boxWidth` pixels; the space width is `fs.abc[' ']`. NH3API
 // corroborates the name and the parameter shape only. Line width is added
-// before word width is subtracted, and pending spaces count down. Entry
-// declarations: p, wordEnd, wordWidth, lineWidth, spaceCount, spaceWidth.
+// before word width is subtracted, and pending spaces count down. The
+// declarations follow the SoD 3.1 /Od frame (0x533b60): the blank and the
+// characters of a long word share one width local.
 VA(0x004b5b90, 0x3A5)
 MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
 OD_ADDRESS(0x533b60, 0x2b9)
 void font::fillLinesVector(const char* str, int boxWidth,
                            std::vector<std::string>& result)
 {
+    std::string line;
     const char* p;
     const char* wordEnd;
     int wordWidth;
-    std::string line;
     int lineWidth = 0;
+    int charWidth;
     int spaceCount;
     int spaceWidth;
     line = "";
@@ -554,7 +529,7 @@ void font::fillLinesVector(const char* str, int boxWidth,
     while (*p != 0) {
         spaceWidth = 0;
         spaceCount = 0;
-        int blankWidth = GetCharacterWidth(' ');
+        charWidth = GetCharacterWidth(' ');
         while (*p == ' ' || *p == '\n') {
             if (*p == '\n') {
                 result.push_back(line);
@@ -564,7 +539,7 @@ void font::fillLinesVector(const char* str, int boxWidth,
                 spaceWidth = 0;
             } else {
                 spaceCount++;
-                spaceWidth += blankWidth;
+                spaceWidth += charWidth;
             }
             p++;
         }
@@ -582,11 +557,11 @@ void font::fillLinesVector(const char* str, int boxWidth,
             }
             spaceCount = 0;
             spaceWidth = 0;
-            // Quirk: a character wider than boxWidth makes no progress
-            // here; the loop would append empty lines without end.
+            // Retail bug: a character wider than boxWidth makes no progress
+            // here; the loop appends empty lines without end.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
-                    int charWidth = GetCharacterWidth(*p);
+                    charWidth = GetCharacterWidth(*p);
                     if (lineWidth + charWidth > boxWidth)
                         break;
                     line += *p;

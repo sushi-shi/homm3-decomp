@@ -61,17 +61,17 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new button(246, 298, 100, 48,
-        TMainMenu::LOAD_GAME_ID, "soload.def", 1, 0, false, 38, 2));
+        TMainMenu::LOAD_GAME_ID, "soload.def", 1, 0, false, KEYCODE_L, 2));
     Widgets.push_back(new button(357, 298, 100, 48,
-        TMainMenu::SAVE_GAME_ID, "sosave.def", 1, 0, false, 31, 2));
+        TMainMenu::SAVE_GAME_ID, "sosave.def", 1, 0, false, KEYCODE_S, 2));
     Widgets.push_back(new button(246, 357, 100, 48,
-        TMainMenu::RESTART_ID, "sorstrt.def", 1, 0, false, 19, 2));
+        TMainMenu::RESTART_ID, "sorstrt.def", 1, 0, false, KEYCODE_R, 2));
     Widgets.push_back(new button(357, 357, 100, 48,
-        TMainMenu::MAIN_MENU_ID, "somain.def", 1, 0, false, 50, 2));
+        TMainMenu::MAIN_MENU_ID, "somain.def", 1, 0, false, KEYCODE_M, 2));
     Widgets.push_back(new button(246, 415, 100, 48,
-        TMainMenu::QUIT_ID, "soquit.def", 1, 0, false, 16, 2));
+        TMainMenu::QUIT_ID, "soquit.def", 1, 0, false, KEYCODE_Q, 2));
     Widgets.push_back(new button(357, 415, 100, 48,
-        DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, 1, 2));
+        DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, KEYCODE_ESCAPE, 2));
 
     // Retail indexes both slider rows by slot and derives the x coordinate.
     for (i = 0; i < 10; i++) {
@@ -189,11 +189,11 @@ TSystemOptionsWindow::TSystemOptionsWindow()
             MemError();
     }
 
-    // DC 130..136 send the status bits directly: the Dreamcast compiler
-    // never expands widget::set_visible (all 51 DC uses call dc 0x56df8) and
-    // none comes from this compiland. Retail pushes both constants ahead of
-    // each GetWidget call, as a direct send does; the set_visible spelling
-    // pushed after it (76.55 -> 98.31).
+    // The status bits are sent directly, not through widget::set_visible.
+    //
+    // Evidence: Dreamcast lines 130..136 call send_message; that compiler
+    // never expands set_visible (all 51 Dreamcast uses call dc 0x56df8) and
+    // none comes from this compiland.
     for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
         GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
@@ -646,5 +646,3 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
     if (!bFirstUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
-
-// E:\gamedcs\systemoptionswindow.cpp:194

@@ -3605,8 +3605,8 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
         else
             header.PlayerSlotAttributes[i].CanBeComputer = 0;
     }
-    header.Size = m_randomMapOptions.m_mapSize;
     header.numTeams = 0;
+    header.Size = m_randomMapOptions.m_mapSize;
 
     memset(m_localHeader.m_heroAvailability, -1,
            sizeof(m_localHeader.m_heroAvailability));
@@ -4445,37 +4445,14 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
     return gameFileProblem;
 }
 
-// Retail preserves the selected description through AssignData and SetText,
-// then reloads currentMap and SelectionHeaders at 0x583833/0x583839 for the
-// saved-player flags. A reference retained across SetText keeps the old row
-// instead; the final block must resolve its own selection. Repeating every
-// indexed read earlier also discards the description's proved lifetime and
-// is not retained (55.0450% with the old pins; 49.0856% without them).
-// Load-mode tail: retail and Mac 0x17b2c8 index the row once for both
-// copies (retail keeps the row in a register across the first copy's stores
-// while it reloads gpGame; Mac holds it in r30 across the memcpy call), so
-// the block resolves one `loaded` row; its two copies are written here, as
-// DC 3916/3917 write them in UpdateGameVars itself (no Game.h inline rows).
-// The old per-copy index (79.95%) contradicts that single evaluation, and a
-// SavedGameHeader::restorePlayerFlags helper (85.24%) had no native support
-// and addressed the m_saved subobject instead of the row; both are retired.
-// Residual: retail refuses both random-arm string assigns and the selected
-// arm's _Eos. By the traced budgets (floor 1000, cb 274) retail has four
-// depth-1 candidates from the second applyHeaderToGame on where this has
-// two; rebuildRandomMapPlayerSetup's retail decisions rule out extra sites
-// inside applyHeaderToGame. The load-mode release check supplies the two
-// missing sites (see the note on UpdateGameVars).
-// The bounds, from the traced budgets: the first expansion's nested budget
-// must stay below 133 (seven root candidates from it on) and the second's in
-// 133..178 (four from it on), so both extra candidates are free (cb <= 40)
-// and follow the second call. Mac 0x17b1fc passes this before
-// &m_localHeader, so the random arm has no pointer local; with that the Mac
-// body agrees in all 80 instructions and shows no further call in the tail
-// (CodeWarrior expands such wrappers without a trace). Brace or declaration
-// corrections cannot stand in for them: the caller is below the 1000 floor,
-// and the costs of applyHeaderToGame (122) and AssignData (64) are fixed by
-// rebuildRandomMapPlayerSetup's exact decisions (67 refuses the first assign
-// there, 134 accepts the second).
+// Load mode resolves the selected row again after the description's setText,
+// which can run widget code, and uses that one row for both table copies.
+//
+// Evidence: retail reloads currentMap and SelectionHeaders at
+// 0x583833/0x583839 and keeps the row in a register across the first copy;
+// Mac 0x17b2c8 holds it in r30 across the memcpy; Dreamcast 3916/3917 write
+// the two copies in UpdateGameVars itself. Mac 0x17b1fc passes `this` before
+// &m_localHeader, so the random arm has no pointer local.
 
 // E:\gamedcs\singleselectionwindow.cpp:3871
 // Inlined in rebuildRandomMapPlayerSetup, both UpdateGameVars arms and
@@ -4540,11 +4517,6 @@ void TSingleSelectionWindow::UpdateGameVars()
     if (campaignMode)
         gpGame->sSetup.turnDuration = 10;
 
-    // Retail inlines less of applyHeaderToGame than this model: both random-
-    // arm string assigns and the selected arm's _Eos stay calls. Spelling
-    // AssignData's base copy as `CMapHeaderData::operator=(*data)` raises this
-    // to 82.86% (selected arm exact) but perturbs string COMDATs in TUs that
-    // never call AssignData (seerhut, adventuremapwindow), so it is rejected.
     if (loadMode) {
         // SetText can run widget code; retail resolves this row afterwards.
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
@@ -4702,6 +4674,9 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     // member destructors are expanded as in retail (100%), without it they
     // are not (96.94%). So the statement stood in the Windows source with
     // the sweep compiled away; how that was spelled is not known.
+    // FLAGGED FOR CLEANUP (accepted for 100%): an empty statement kept for
+    // its inline cost; the Windows spelling of the compiled-away sweep is
+    // not recovered.
     if (!saveGameMode)
         ;
 }
@@ -8992,26 +8967,11 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 // eight map slots and clears every seat still holding the ninth (Conflux)
 // alignment. The inner GetPlayerInPos scan is expanded THREE times, once
 // per use, each with its computer-bank fallback.
-// 2026-09-06: GetDisplayTown(pos) and UpdateTown(pos, eTownNeutral, 0)
-// restore the shared source boundaries (68.8219 -> 98.89). Dreamcast names
-// both helpers: GetDisplayTown at 8166 includes HasMultipleTowns; UpdateTown
-// at 7997 calls GetCompPlayerInPos, MakeHeroFilter, CheckFaces and the row
-// redraw. Complete +0x236 repeats the HasRandomAlignment test because the
-// GetDisplayTown -> HasMultipleTowns boundary survives optimization. The
-// reset at +0x278 is UpdateTown expanded with CheckFaces still called.
-// Flattening both helpers was 68.8219; restoring only GetDisplayTown is
-// 71.87 and retains HasMultipleTowns while expanding CheckFaces. Both real
-// source calls are needed to recover retail's natural nested decisions.
-// Residual (98.89%): the instruction sequence before +0x2cc agrees aside
-// from branch displacements and folded symbols. After UpdateTown the
-// candidate emits `mov ebx,esi; jmp` instead of joining retail's common
-// `mov ebx,[ebp-4]` loop tail. Nested seat guards vs continues and a positive
-// level-change scope vs the early return are byte-flat controls. Restoring
-// UpdateTown's GetCompPlayerInPos call is also byte-flat, including its
-// independently exact retained body. Folding each `required` expression
-// into the bitset subscript reaches 100%; if/else assignment and one shared
-// `required` are flat at 98.89%; bitset::test() adds the range check
-// (92.17%). Mac computes the 2/1/0 index, then calls bitset<4>::test.
+// GetDisplayTown (Dreamcast 8166, with HasMultipleTowns) and UpdateTown
+// (Dreamcast 7997) are the source's helpers: Complete +0x236 repeats the
+// HasRandomAlignment test across the GetDisplayTown boundary, and the reset
+// at +0x278 is UpdateTown expanded with CheckFaces still called. Mac computes
+// the 2/1/0 version index, then calls bitset<4>::test.
 VA(0x0058e700, 0x2F9)
 DC_ADDRESS(0x13b178, 0xb4)
 MAC_ADDRESS(0x186224, 0x1e8)  // header-declared identity + anchor-callee AddNewPlayer/TurnOffAdvancedOptions, retail-only

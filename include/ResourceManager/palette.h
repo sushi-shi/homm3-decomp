@@ -85,11 +85,6 @@ public:
                int rbits, int rshift, int gbits, int gshift,
                int bbits, int bshift);
 
-    // The resource base with an empty name and type 0, plus the vptr store.
-    // Declared here because font embeds a TPalette16 BY VALUE (DC LF_MEMBER
-    // `Palette`, offset 0x103c) and its constructor runs this body on that
-    // subobject as a member initializer. Declaration only - the body stays
-    // palette's.
     // DC Palette.h:137-140. No receiver; three mask stores. Inlined in
     // ResourceManager::SetPixelFormat.
     DC_ADDRESS(0x122b08, 0x1c)

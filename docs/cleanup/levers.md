@@ -83,13 +83,24 @@ measured each removal separately against the current source.
   constructor that retail expands. The alternative byte and bool
   spellings of `bShowedEndMessage` give the same result. The surviving
   source lines do not identify the wording of either check.
+- `TSingleSelectionWindow::~TSingleSelectionWindow`
+  (singleselectionwindow.cpp, flagged 2026-12-14 by the era review; the
+  statement is older): `if (!saveGameMode) ;` at the end of the destructor,
+  where Dreamcast line 4069 has `if (!saveGameMode) del_Spr_from_Cache();`.
+  No Windows build has the sweep or a call (the /Od SoD body 0x679280 ends
+  at the saveHeader block), and an empty statement compiles to nothing at
+  /Od, but without it Complete does not expand the member destructors
+  (96.94%). One candidate is the same call through a macro or inline that
+  is empty on Windows (`ResourceManager::del_Spr_from_Cache` is such an
+  empty inline in resourcemanager.h with no caller); it would show as a
+  call at /Od unless Complete added it after SoD. Not measured.
 - `heroWindow::RestoreBackground` (window.cpp, adopted 2026-12-05 for
-  100%): `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete, in
-  Dreamcast's unrecorded lines 689..691. It raises the body from 174 to
-  184 IL tuples, above the save limit, so `heroWindow::Close` keeps
-  retail's call (0 -> 100%); RestoreBackground stays exact and both Mac
-  pairs stay 100%. The gap is equally explained by a console `#if` update
-  arm and the check repeats the entry guard: flagged for cleanup.
+  100%, removed 2026-12-14 by the era review):
+  `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete raised the
+  body from 174 to 184 IL tuples so that `heroWindow::Close` kept retail's
+  call. The entry guard written `if (background == NULL)` costs 176 and
+  keeps the call without any added statement: Close and RestoreBackground
+  are exact, the /Od body is unchanged. No lever remains.
 - Map editor hero `initializeTraitsTable` (src/Editor/Hero.cpp, adopted
   2026-12-05 for 100%): `std::bitset<3> gameVersions;` default-constructed
   instead of `gameVersions(0)` (no native record of the initializer; the
@@ -230,10 +241,17 @@ measured each removal separately against the current source.
   100%): `const int& hoverRef = hoverID` is bound before the hover test.
   It makes hoverID the function's last address-taken local, which lets
   the two `format_string` temporaries of the CD arms share one slot as
-  retail's do (frame 0x14, no zero cached in ESI). No native build shows
-  which later local had its address taken; an inline with a reference
-  parameter would do the same. The direct compare measures 93.48%.
-  Flagged for cleanup.
+  retail's do (frame 0x14, no zero cached in ESI). The direct compare
+  measures 93.48%. English SoD 3.0 (0x4fb980), 3.1 (0x4fc1c0) and 3.2
+  (0x4fbda0) already have the handler with frame 0x14 and Complete's 349
+  instructions, while the Chinese SoD 3.1 /Od body of the same source
+  has no such local: the plain source produced the shared slot, and
+  nothing was added in Complete. The helpers the handler expands behind
+  the two temporaries (`TTextResource::operator[]`,
+  `GameTime::ElapsedSince`) take values and have no locals at /Od;
+  `vc6 states --knob bins,handles,inline` finds no state. The lever
+  stands in for an unidentified difference of the build, not for missing
+  source (era review, 2026-12-14). Flagged for cleanup.
 
 - `TThievesGuildWindow::SetupThievesGuild` (townmgr.cpp, adopted
   2026-12-06 for 100%, reduced 2026-12-14): three `HOMM3_RELEASE_VERIFY`
@@ -727,7 +745,8 @@ move handles are invisible there.
 
 - **Contradicted by SoD, kept for 100%**: `MainMenuHandler`'s `hoverRef`
   (the /Od frame is 4 bytes smaller and compares the hover id directly; it
-  also sets the dialog return ahead of `done`); `NewSMapHeader::Save`'s
+  also sets the dialog return ahead of `done`; the English SoD builds
+  have Complete's frame, so the local is not a later addition); `NewSMapHeader::Save`'s
   thirteen stores (SoD stores every result in `count`, the two
   `saveString` results included: nine more than ours); `game::
   SetupDynamicStuff`'s `row = 0` and shared lookup; `TRmgMapItem::
