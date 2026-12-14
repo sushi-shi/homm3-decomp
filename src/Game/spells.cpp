@@ -175,11 +175,14 @@ DC_LOC(2061, 67)
 static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
 {
     army_array targets;
+    int i;
     bool changed = false;
+    int side;
+    army* thisArmy;
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
-    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
-        army* thisArmy = gpCombatManager->Armies[side];
-        for (int i = 0; i < gpCombatManager->numArmies[side];
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
+        thisArmy = gpCombatManager->Armies[side];
+        for (i = 0; i < gpCombatManager->numArmies[side];
              i++, thisArmy++) {
             if (thisArmy->Is(creatureDead))
                 continue;
@@ -201,12 +204,12 @@ static void mark_area_highlights(SpellID spell, TSkillMastery mastery, long hex)
             gpCombatManager->mark_area_effect(hex, radius, includeCenter,
                                               hexes);
         }
-        int i = hexes.size();
+        i = hexes.size();
         while (i--) {
             if (!combatManager::ValidHex(hexes[i]))
                 continue;
-            army* target = gpCombatManager->cell[hexes[i]].get_army();
-            if (target && !target->is_in_area_highlight())
+            thisArmy = gpCombatManager->cell[hexes[i]].get_army();
+            if (thisArmy && !thisArmy->is_in_area_highlight())
                 hexes.erase(hexes.begin() + i);
         }
         gpCombatManager->UpdateMouseGrid(hex, hexes, true);
