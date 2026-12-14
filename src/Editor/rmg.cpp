@@ -6545,25 +6545,26 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     int height = bounds.m_maximumY - bounds.m_minimumY;
     unsigned char* mask = new unsigned char[width * height];
     TRmgMapPosition point;
+    TRmgMapItem* item;
     // Mac 0x240cf0..0x240cfc destroys the painter and its level map
     // before the following pass changes obstacle flags.
     {
         int terrain = rand() % 6;
         type_random_map map(m_map.getMapItem(0, 0, level),
-            m_map.m_mapWidth, m_map.m_mapHeight);
+            m_map.getWidth(), m_map.getHeight(), 1);
         TTerrainPlacementOp brush(&map, terrain, RMG_BRUSH_STRENGTH);
         generateRmgIslandMask(mask, width, height);
         point.m_z = level;
         for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
             for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
-                if (mask[(point.m_y - bounds.m_minimumY) * width + point.m_x - bounds.m_minimumX] > 0)
+                if (mask[point.m_x - bounds.m_minimumX + (point.m_y - bounds.m_minimumY) * width] > 0)
                     brush(point.m_x, point.m_y, 1, 1);
             }
         }
     }
     for (point.m_y = bounds.m_minimumY; point.m_y < bounds.m_maximumY; ++point.m_y) {
         for (point.m_x = bounds.m_minimumX; point.m_x < bounds.m_maximumX; ++point.m_x) {
-            TRmgMapItem* item = m_map.getMapItem(point);
+            item = m_map.getMapItem(point);
             if (item->getLandType() != eTerrainWater)
                 item->setObstacleFill(1);
         }
@@ -6709,12 +6710,12 @@ MAC_ADDRESS(0x24123c, 0x638)
 VA_AT(h3maped, 0x004a4913, 0x37b)
 void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
 {
-    if (zone->m_terrain != eTerrainWater)
+    if (zone->getTerrain() != eTerrainWater)
         return;
-    TRmgZoneBounds bounds = zone->m_bounds;
+    TRmgZoneBounds bounds = zone->getBounds();
     int zoneIndex = zone->getTemplateZone()->m_zoneIndex;
-    TRmgMapPosition position;
     TRmgMapItem* item;
+    TRmgMapPosition position;
     position.m_z = zone->getLevelPosition().m_z;
     for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
         for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
@@ -6723,39 +6724,42 @@ void type_random_map_generator::populateWaterZoneIslands(TRmgZone* zone)
         }
     }
     TRmgZoneBounds surrounding;
+    TRmgZoneBounds island;
+    int radius;
     surrounding.m_minimumX = max(bounds.m_minimumX - 1, 0);
     surrounding.m_minimumY = max(bounds.m_minimumY - 1, 0);
     surrounding.m_maximumX = min(bounds.m_maximumX + 1, m_map.getWidth());
     surrounding.m_maximumY = min(bounds.m_maximumY + 1, m_map.getHeight());
     for (position.m_y = surrounding.m_minimumY; position.m_y < surrounding.m_maximumY; ++position.m_y) {
         for (position.m_x = surrounding.m_minimumX; position.m_x < surrounding.m_maximumX; ++position.m_x) {
-            item = getMapItem(position);
-            if (item->m_zone != zoneIndex)
-                floodWaterZoneDistances(position, zoneIndex);
+            item = m_map.getMapItem(position);
+            if (item->getZone() == zoneIndex)
+                continue;
+            floodWaterZoneDistances(position, zoneIndex);
         }
     }
     bounds.m_minimumX = max(bounds.m_minimumX, 3);
     bounds.m_minimumY = max(bounds.m_minimumY, 3);
     bounds.m_maximumX = min(bounds.m_maximumX, m_map.getWidth() - 4);
     bounds.m_maximumY = min(bounds.m_maximumY, m_map.getHeight() - 4);
-    while (1) {
+    while (true) {
         std::vector<TRmgMapPosition> candidates;
         for (position.m_y = bounds.m_minimumY; position.m_y < bounds.m_maximumY; ++position.m_y) {
             for (position.m_x = bounds.m_minimumX; position.m_x < bounds.m_maximumX; ++position.m_x) {
                 item = m_map.getMapItem(position);
-                if (item->m_zonePathCost >= RMG_ISLAND_CLEARANCE)
-                    candidates.push_back(position);
+                if (item->getZonePathCost() < RMG_ISLAND_CLEARANCE)
+                    continue;
+                candidates.push_back(position);
             }
         }
-        if (!candidates.size())
+        if (candidates.size() == 0)
             break;
         position = candidates[rand() % candidates.size()];
         item = m_map.getMapItem(position);
-        int range = item->m_zonePathCost / 3 - 5;
-        int radius = rand() % range + RMG_ISLAND_MINIMUM_RADIUS;
+        radius = item->getZonePathCost() / 3 - 5;
+        radius = rand() % radius + RMG_ISLAND_MINIMUM_RADIUS;
         if (radius > RMG_ISLAND_MAXIMUM_RADIUS)
             radius = RMG_ISLAND_MAXIMUM_RADIUS;
-        TRmgZoneBounds island;
         island.m_minimumX = max(position.m_x - radius, 0);
         island.m_minimumY = max(position.m_y - radius, 0);
         island.m_maximumX = min(position.m_x + radius, m_map.getWidth());
@@ -6804,41 +6808,51 @@ MAC_ADDRESS(0x241874, 0x628)
 VA_AT(h3maped, 0x004a4c8e, 0x337)
 void type_random_map_generator::markZoneBoundaryObstacles()
 {
-    TRmgMapItem* current = m_map.m_mapItems;
     TRmgMapPosition position;
     TRmgMapPosition nearby;
+    TRmgZoneBounds bounds;
+    TRmgMapItem* current = m_map.getMapItem(0, 0, 0);
     TRmgMapItem* item;
-    for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z) {
-        for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y) {
-            for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x, ++current) {
-                int zoneIndex = current->m_zone;
-                if (zoneIndex < 0 || current->getLandType() == eTerrainWater)
+    TRmgZone* zone;
+    TRmgZoneConnection* connection;
+    int zoneIndex;
+    int radius;
+    int otherZone;
+    bool found;
+    for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z) {
+        for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y) {
+            for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x, ++current) {
+                zoneIndex = current->getZone();
+                if (zoneIndex < 0)
                     continue;
-                TRmgZoneBounds bounds;
+                if (current->getLandType() == eTerrainWater)
+                    continue;
                 bounds.m_minimumY = max(position.m_y - 1, 0);
                 bounds.m_minimumX = max(position.m_x - 1, 0);
                 bounds.m_maximumY = min(position.m_y + 2, m_map.getHeight());
                 bounds.m_maximumX = min(position.m_x + 2, m_map.getWidth());
-                TRmgZone* zone = m_zones[zoneIndex];
-                bool found = false;
-                int radius = 1;
                 nearby.m_z = position.m_z;
+                found = false;
+                zone = m_zones[zoneIndex];
+                radius = 1;
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         item = getMapItem(nearby);
-                        int otherZone = item->m_zone;
+                        otherZone = item->getZone();
                         if (otherZone < 0) {
                             if (item->getLandType() == eTerrainWater)
                                 found = true;
-                        } else if (otherZone != zoneIndex) {
-                            TRmgZoneConnection* connection = zone->getTemplateZone()->findConnection(otherZone);
-                            if (!connection || position.m_z == RMG_UNDERGROUND_LEVEL)
-                                found = true;
-                            if (connection && !connection->m_unguarded)
-                                found = true;
-                            if (item->getLandType() != eTerrainWater)
-                                radius = 1;
+                            continue;
                         }
+                        if (otherZone == zoneIndex)
+                            continue;
+                        if (item->getLandType() != eTerrainWater)
+                            radius = 1;
+                        connection = zone->getTemplateZone()->findConnection(otherZone);
+                        if (!connection || position.m_z == RMG_UNDERGROUND_LEVEL)
+                            found = true;
+                        if (connection && !connection->m_unguarded)
+                            found = true;
                     }
                 }
                 if (!found)
@@ -6851,9 +6865,11 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         item = getMapItem(nearby);
-                        if (item->getLandType() != eTerrainWater
-                            && static_cast<int>(item->m_objects.size()) <= 0)
-                            item->setObstacleFill(1);
+                        if (item->getLandType() == eTerrainWater)
+                            continue;
+                        if (item->getObjectCount() > 0)
+                            continue;
+                        item->setObstacleFill(1);
                     }
                 }
                 bounds.m_minimumY = max(position.m_y - radius, 0);
@@ -6863,8 +6879,9 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         item = getMapItem(nearby);
-                        if (static_cast<int>(item->m_objects.size()) <= 0)
-                            item->setPathClearance(0);
+                        if (item->getObjectCount() > 0)
+                            continue;
+                        item->setPathClearance(0);
                     }
                 }
             }
@@ -7426,9 +7443,9 @@ MAC_ADDRESS(0x24356c, 0x2b8) // anchor-callee createShipyardConnection; thiscall
 int type_random_map_generator::placeBorderGuard(
     TRmgMapPosition position, int count, TRmgZone* zone)
 {
+    int index;
     int color = m_nextKeyTentColor;
-    int index = 0;
-    for (; index < m_objectPrototypes[BORDER_TENT].size(); ++index) {
+    for (index = 0; index < m_objectPrototypes[BORDER_TENT].size(); ++index) {
         if (m_objectPrototypes[BORDER_TENT][index]->m_prototype->getExtra() == color)
             break;
     }
@@ -7436,8 +7453,7 @@ int type_random_map_generator::placeBorderGuard(
         return RMG_BORDER_GUARD_NOT_PLACED;
     TRmgObjectPropertiesRef* tentProperties = m_objectPrototypes[BORDER_TENT][index];
 
-    index = 0;
-    for (; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
+    for (index = 0; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)
             break;
     }
@@ -7455,18 +7471,18 @@ int type_random_map_generator::placeBorderGuard(
     for (index = 0; index < count; ++index) {
         type_object* guard = new type_object(guardProperties);
         TRmgMapItem* item = m_map.getMapItem(position);
-        item->m_connection.m_present = 0;
-        item->m_connection.m_guardColor = 0;
+        item->setConnection(false, 0);
         item->setPathClearance(1);
         addObject(guard, position);
         ++position.m_x;
     }
 
     m_disabledKeyTents[color] = true;
-    m_nextKeyTentColor = 0;
-    while (m_nextKeyTentColor < m_disabledKeyTents.size()
-           && m_disabledKeyTents[m_nextKeyTentColor])
-        ++m_nextKeyTentColor;
+    for (m_nextKeyTentColor = 0; m_nextKeyTentColor < m_disabledKeyTents.size();
+         ++m_nextKeyTentColor) {
+        if (!m_disabledKeyTents[m_nextKeyTentColor])
+            break;
+    }
     return color;
 }
 
@@ -7790,15 +7806,19 @@ void type_random_map_generator::floodShipyardWater(type_object* shipyard)
 {
     TRmgMapPosition shipyardPosition = shipyard->getPosition();
     TRmgMapPosition waterPosition;
-    int waterOffset = 0;
-    for (; waterOffset < RMG_SHIPYARD_WATER_OFFSET_COUNT; ++waterOffset) {
+    int waterOffset;
+    TRmgMapItem* item;
+    for (waterOffset = 0; waterOffset < RMG_SHIPYARD_WATER_OFFSET_COUNT; ++waterOffset) {
         waterPosition = shipyardPosition + g_rmgShipyardWaterOffsets[waterOffset];
-        if (waterPosition.m_x >= 0 && waterPosition.m_x < m_map.getWidth()
-            && m_map.getMapItem(waterPosition)->getLandType() == eTerrainWater)
+        if (waterPosition.m_x < 0 || waterPosition.m_x >= m_map.getWidth())
+            continue;
+        item = m_map.getMapItem(waterPosition);
+        if (item->getLandType() == eTerrainWater)
             break;
     }
-    if (waterOffset != RMG_SHIPYARD_WATER_OFFSET_COUNT)
-        floodConnectionRegion(waterPosition);
+    if (waterOffset == RMG_SHIPYARD_WATER_OFFSET_COUNT)
+        return;
+    floodConnectionRegion(waterPosition);
 }
 
 // Complete-only shipyard connection pass. connectZones calls this at
@@ -9395,8 +9415,7 @@ int type_random_map_generator::getZoneGuardValue(const TRmgZone* zone, int value
     strength += m_monsterStrength - RMG_ZONE_MONSTERS_AVERAGE;
     if (strength > RMG_STRONGEST_GUARD_STRENGTH) strength = RMG_STRONGEST_GUARD_STRENGTH;
     if (strength < 0) strength = 0;
-    int guardValue = getRmgGuardValue(value, strength);
-    return guardValue;
+    return getRmgGuardValue(value, strength);
 }
 
 // Site selector called at 0x545aee. Complete-only names are provisional.
@@ -9709,8 +9728,9 @@ MAC_ADDRESS(0x249f60, 0x194) // anchor-callee openConnectionPath; thiscall, ret 
 TRmgObjectPropertiesRef* type_random_map_generator::selectObjectPrototype(
     int terrain, int objectType, int subtype)
 {
+    unsigned int index;
     std::vector<TRmgObjectPropertiesRef*> candidates;
-    for (unsigned int index = 0; index < m_objectPrototypes[objectType].size(); ++index) {
+    for (index = 0; index < m_objectPrototypes[objectType].size(); ++index) {
         TRmgObjectPropertiesRef* properties = m_objectPrototypes[objectType][index];
         const TObjectType* prototype = properties->m_prototype;
         if (prototype->getExtra() != subtype)
