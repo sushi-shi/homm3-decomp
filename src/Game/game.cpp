@@ -5878,11 +5878,11 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
 
     switch (type) {
     case eVCAquireArtifact:
-        writeValue<char>(outfile, m_victoryCondition.ArtifactNum);
+        writeValue<unsigned char>(outfile, m_victoryCondition.ArtifactNum);
         break;
 
     case eVCAccumulateCreature:
-        writeValue<char>(outfile, m_victoryCondition.CreatureType);
+        writeValue<unsigned char>(outfile, m_victoryCondition.CreatureType);
         int_buffer = m_victoryCondition.NumCreatures;
         count = outfile->write(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
@@ -5901,9 +5901,9 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCUpgradeTown:
-        writeValue<char>(outfile, m_victoryCondition.TownX);
-        writeValue<char>(outfile, m_victoryCondition.TownY);
-        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
         char_buffer = m_victoryCondition.HallLevel;
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -5915,25 +5915,25 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCBuildHolyGrailStruct:
-        writeValue<char>(outfile, m_victoryCondition.TownX);
-        writeValue<char>(outfile, m_victoryCondition.TownY);
-        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
         break;
 
     case eVCDefeatHero:
-        writeValue<char>(outfile, m_victoryCondition.HeroID);
+        writeValue<unsigned char>(outfile, m_victoryCondition.HeroID);
         break;
 
     case eVCCaptureTown:
-        writeValue<char>(outfile, m_victoryCondition.TownX);
-        writeValue<char>(outfile, m_victoryCondition.TownY);
-        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
         break;
 
     case eVCDefeatMonster:
-        writeValue<char>(outfile, m_victoryCondition.MonsterX);
-        writeValue<char>(outfile, m_victoryCondition.MonsterY);
-        writeValue<char>(outfile, m_victoryCondition.MonsterZ);
+        writeValue<unsigned char>(outfile, m_victoryCondition.MonsterX);
+        writeValue<unsigned char>(outfile, m_victoryCondition.MonsterY);
+        writeValue<unsigned char>(outfile, m_victoryCondition.MonsterZ);
         break;
 
     case eVCSurviveTime:
@@ -5941,10 +5941,10 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCTransportArtifact:
-        writeValue<char>(outfile, m_victoryCondition.ArtifactNum);
-        writeValue<char>(outfile, m_victoryCondition.TownX);
-        writeValue<char>(outfile, m_victoryCondition.TownY);
-        writeValue<char>(outfile, m_victoryCondition.TownZ);
+        writeValue<unsigned char>(outfile, m_victoryCondition.ArtifactNum);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
+        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
         break;
     }
 
