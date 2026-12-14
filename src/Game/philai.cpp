@@ -2964,14 +2964,10 @@ MAC_ADDRESS(0x1421e8, 0x6c)
 DC_LOC(1945, 6)
 static int ValueOfSpell(const hero* current_hero, SpellID spell)
 {
-    // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od returns 0 on
-    // each failed guard (no spellbook artifact: 'if (!...) return 0;'); the
-    // two-guard form measured value_of_learning 9.31%, value_of_pyramid
-    // 92.34% and hero::valueOfSpell 46.18% CUR (2026-12-13).
-    if (!current_hero->is_in_spellbook(spell)
-        && current_hero->IsWieldingArtifact(eArtifactSpellbook))
-        return AI_get_spell_value(current_hero, spell);
-    return 0;
+    if (current_hero->is_in_spellbook(spell)
+        || !current_hero->IsWieldingArtifact(eArtifactSpellbook))
+        return 0;
+    return AI_get_spell_value(current_hero, spell);
 }
 
 VA(0x005298d0, 0x4b)
