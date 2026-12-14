@@ -385,20 +385,26 @@ def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
     return prefix
 
 
+# A source file a DC_LOC comment names: `Game.h`, `terrain.h`, `E:\\gamedcs\\x.cpp`.
+_LOC_FILE_NOTE = re.compile(r'[^\s,;]+\.(?:cpp|h|hpp|c|inl)', re.IGNORECASE)
+
+
 def origin_hint(raw: str | LineIndex, start: int, relative: str = '') -> tuple[str, int, str]:
     """The Dreamcast (file, line, dc offset) the attached prefix names.
 
     `DC_LOC(line, size)` gives the line; its trailing comment names the owning
     file when it is not the claim's own file (`relative`), as the older
-    `// E:\\gamedcs\\file.cpp:N` comments did."""
+    `// E:\\gamedcs\\file.cpp:N` comments did. The comment's other notes
+    (`DC stub`, written by `homm3 loc`) name no file."""
     from homm3.core.claim_macros import LOC_LINE_RE
     prefix = attached_prefix(raw, start)
     origin_file, origin_line, dc_offset = '', 0, ''
     for line in prefix:
         loc = LOC_LINE_RE.match(line)
         if loc:
-            comment = line.partition('//')[2].strip()
-            named = comment or (relative.replace('\\', '/').rsplit('/', 1)[-1] if relative else '')
+            notes = [note.strip() for note in line.partition('//')[2].split(',')]
+            named = next((note for note in notes if _LOC_FILE_NOTE.fullmatch(note)), '') \
+                or (relative.replace('\\', '/').rsplit('/', 1)[-1] if relative else '')
             if named:
                 origin_file, origin_line = source_file(named), int(loc.group(1))
             continue

@@ -703,6 +703,15 @@ class OwnershipTest(unittest.TestCase):
         errors, _ = compare([definition()], [], {}, {})
         self.assertTrue(any(e.startswith('WIN_ONLY ') for e in errors))
 
+    def test_dc_loc_note_names_a_file_only_when_it_is_one(self):
+        from homm3.match.source_ownership import origin_hint
+        stub = 'DC_ADDRESS(0x0d9f94, 0x4)\nDC_LOC(33, 1)  // DC stub\nint f() { return 0; }\n'
+        self.assertEqual(origin_hint(stub, stub.index('int f'), 'include/Game/resrce.h')[:2],
+                         ('resrce.h', 33))
+        named = 'DC_LOC(70, 1)  // terrain.h, DC stub\nint g() { return 0; }\n'
+        self.assertEqual(origin_hint(named, named.index('int g'), 'include/Game/x.h')[:2],
+                         ('terrain.h', 70))
+
     def test_body_claimed_only_for_another_image_is_not_an_unclaimed_game_function(self):
         from dataclasses import replace
         d = replace(definition(name='TEraseOp::TEraseOp', file='src/widget.cpp', inline=False),
