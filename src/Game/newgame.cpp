@@ -1,4 +1,3 @@
-#include "text.h"
 #include "va.h"
 
 #include <stdio.h>
@@ -14,6 +13,7 @@
 #include "savegame.h"
 #include "scenarioinfo.h"
 #include "terrain.h"
+#include "text.h"
 #include "textresource.h"
 #include "town.h"
 #include "window.h"
@@ -75,12 +75,13 @@ TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
     return eTownCastle;
 }
 
-// InitNewGame accepts game.h's three EMapFormatVersion values and tests
-// them in the order Shadow of Death, Restoration of Erathia, Armageddon's
-// Blade.
 // SGameSetupOptions::playerPos carries a human's seat ordinal, or this
 // sentinel for a slot the computer takes.
 const int g_setupPlayerPosComputer = 10;
+
+// InitNewGame accepts game.h's three EMapFormatVersion values and tests
+// them in the order Shadow of Death, Restoration of Erathia, Armageddon's
+// Blade.
 
 VA(0x00513320, 0x41A)
 DC_ADDRESS(0x1034fc, 0x2f8)

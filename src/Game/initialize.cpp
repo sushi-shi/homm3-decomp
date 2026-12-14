@@ -282,28 +282,10 @@ static void create_building_masks()
                              gTownEligibleBuildMask[eTownConflux]);
 }
 
-// Declaration-handle state (docs/vc6/handle-period.md): the function's
-// bytes follow the unit's declaration count mod 64. compile-m, 2026-12-07,
-// without an extra include: 100 at top-of-TU offsets 33..45, 97.04 at
-// 16..18 and 31..32, 94.07 at 19..21 and 23..30, 90.14 at 22, the current
-// 96.06 elsewhere. Of the 181 headers outside the unit's closure, ten
-// included alone after town.h give 100 with no other function moving:
-// border.h, button.h, campaignmusic.h, castle.h, combatwindowchatedit.h,
-// heroid.h, secondaryskill.h, spellbookwindow.h, subwindow.h and
-// towngatewindow.h. None is evidenced. The unit uses nothing from them,
-// and none changes the object beyond this function's registers: symbols,
-// data and initializers stay the same (only button.h and
-// combatwindowchatedit.h add a .drectve default library, which the linked
-// image does not keep). Retail initialize.obj runs the ten terrain-mask
-// initializers and the <string> guard, as ours does, and Dreamcast's line
-// table names only terrain.h, a lower bound. Bisect, 2026-12-06: exact
-// through 84740355e; 9c9c5fa1f's fourteen inferred negative TCreatureType
-// enumerators moved the count, and c93a1c294's enum dedup moved it again.
-// MAX 100 was banked (2026-12-07) from a commit that included castle.h
-// after town.h; the include was removed after banking, and without it
-// CUR was 96.06. 2026-12-11: with initialize.h included in place of the
-// carcass's commented-out include and local redeclaration (which carried
-// this claim), CUR is 100 without any extra include.
+// Complete expands the two static mask builders into this function; with
+// create_included_mask in the SoD 3.1 form above it expands a fifth included
+// row where the game calls it (docs/reference/od-structure.md, "Complete
+// state dips from SoD forms").
 VA(0x004eb730, 0x3D5)
 DC_ADDRESS(0x0dc614, 0x20)
 MAC_ADDRESS(0x10d9b0, 0x28)

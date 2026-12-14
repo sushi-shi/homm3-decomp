@@ -113,8 +113,7 @@ inline void type_AI_player::clear_magus_hut_value()
     magus_hut_value = 0;
 }
 
-// Inlined into type_income_artifact::get_value, whose by-value double
-// return temp at [ebp-8] is what the retail bytes home under /Op.
+// DC ai_player.h:278: one resource's value to this player.
 DC_ADDRESS(0x037df8, 0xe)
 DC_LOC(278, 2)
 inline double type_AI_player::get_resource_value(enum EGameResource resource) const
@@ -153,8 +152,7 @@ public:
     TCreatureType type;
     short* ptr;
     short number;
-    // Kept a byte: as bool, buy_creatures stops inlining this constructor.
-    unsigned char is_free;
+    bool is_free;
 };
 SIZE(type_creature_source, 12);
 
@@ -282,8 +280,6 @@ extern long AI_event_visibility_values[];
 
 long AI_value_of_observatory(struct type_point origin, long player_id, long range);
 
-// --- type_antimorale_artifact ---
-
 // Artifact-effect layout and virtual slot order are shared by the Dreamcast
 // roster and the retail get_value bodies.
 class type_artifact_effect {
@@ -385,7 +381,7 @@ class type_necromancy_artifact : public type_base_necromancy_artifact {
 public:
     type_necromancy_artifact(long new_bonus);
     virtual long get_value(const hero* owner, bool equipped,
-                           bool __formal) const;
+                           bool exact) const;
 };
 
 class type_movement_artifact : public type_combat_artifact {
@@ -502,14 +498,12 @@ public:
 
 class type_elixir_of_life_artifact : public type_artifact_effect {
 public:
-    type_elixir_of_life_artifact();
     virtual long get_value(const hero* owner, bool equipped,
                            bool exact) const;
 };
 
 class type_statue_of_legion_artifact : public type_artifact_effect {
 public:
-    type_statue_of_legion_artifact();
     virtual long get_value(const hero* owner, bool equipped,
                            bool exact) const;
 };

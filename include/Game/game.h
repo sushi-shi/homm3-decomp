@@ -43,26 +43,17 @@ enum EDayOfWeek {
     DAY_OF_WEEK_SUNDAY = 7
 };
 
-int __fastcall readHeroId(TAbstractFile* infile, int mapVersion);
-int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion);
+int readHeroId(TAbstractFile* infile, int mapVersion);
+int loadHeroId(TAbstractFile* infile, int saveVersion);
 
-// The map record GetWorldMapData hands out. Its first 0xd0 bytes are the
-// scenario's object/event vectors (13 of them at VC6's 16-byte
-// std::vector; the DC build has 9 at STLport's 12). The seventh and eighth
-// vectors are exposed only to advmgr.cpp: retail SetRolloverText reads their
-// first pointers at +0x64/+0x74; the DC vector order names the seventh
-// SeerHutList, while admitted retail structure evidence names the SoD-only
-// eighth QuestGuardList. cellData/Size/HasTwoLevels are the DC's own tail
-// names, and the offsets are byte-proven: game::get_cell reads the pointer at
-// +0xd0 and the square extent at +0xd4, find_magus_hut_value the level count
-// at +0xd8.
 class CObjectType;
 class CObject;
 class type_event_record;
 class MonsterData;
-// Two of the map-object pools readObject (0x502e00) appends to. Both
-// elements are sixteen bytes wide.
 
+// The two records below are elements of map-object pools readObject
+// (0x502e00) appends to. Both are sixteen bytes wide.
+//
 // The hero-placeholder record, from readObject's id-214 arm. The object
 // pointer is stored FIRST, before the first stream read; the hero id widens
 // an 0xff sentinel to -1 and only that case reads a power rating, which is
@@ -155,7 +146,7 @@ struct HeroExtra {
     // Complete-only; the Dreamcast HeroExtra has neither.
     bool m_hasCustomBiography;  // +0x306
 #pragma pack(pop)
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_biography;
+    std::string m_biography;
     // +0x318 is the hero's SEX, not experience: hero::initialize_hero gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
     // Experience is the dword at +0x1c above.
@@ -184,8 +175,8 @@ public:
 };
 SIZE(type_university, 0x10);
 
-// Canonical declaration and inline constructors are in struct.h, as
-// identified by Dreamcast CodeView. Only a forward declaration is needed here.
+// Declared with its inline constructors in struct.h, as Dreamcast CodeView
+// identifies.
 class CNetPlayerInfo;
 
 enum EMapFormatVersion {
@@ -340,8 +331,8 @@ public:
     // player slots. SoD 3.1 emits the slot's hero vector before the
     // eight-player mask. The map key supplies the hero ID. LoadMap copies
     // the first dword to HeroExtra::portraitNumber after testing for -1.
-    // Inheriting the roster record and assigning its fields in the body
-    // changes the constructor, _Tree::_Copy and _Tree::erase.
+    // The constructor takes the name and the mask by value (SoD 3.1 /Od
+    // 0x54ab40).
     struct type_map_hero_info {
     public:
         int m_portrait;
@@ -426,7 +417,7 @@ public:
     // DC game.cpp:7232 and the class method record name this static
     // string-reference reader. Retail 0x4c6010 uses the same two-register
     // ABI as game's short-length reader, with a dword map length instead.
-    static int __fastcall readString(TAbstractFile* infile, std::string& s);
+    static int readString(TAbstractFile* infile, std::string& s);
     int readVictoryCondition(char type, TAbstractFile* infile);
     int readLossCondition(char type, TAbstractFile* infile);
     int saveVictoryCondition(char type, TAbstractFile* outfile);
@@ -497,7 +488,7 @@ struct TownExtra {
     char bCustomArmies;
     armyGroup townArmy;
     char bCustomName;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > cName;
+    std::string cName;
     // A char in the Dreamcast record, a DWORD here: readTownData assigns it
     // from CObjectType::extra and from setup.alignment[], both int.
     int townType;
@@ -509,21 +500,14 @@ struct TownExtra {
 };
 SIZE(TownExtra, 0x88);
 
-// `mine` and `generator`, two of the four object-pool element types.
-// The DC roster declares both in E:\gamedcs\Game.h, i.e. here.
-
-// `generator` transfers from the Dreamcast unchanged - DC size 92 IS
-// retail's pool stride, and DC's mapX/mapY/mapZ at 84/85/86 are exactly
-// the three bytes game::GetGeneratorId compares at +0x54/+0x55/+0x56.
-// So the whole DC record is carried, with armyGroup (56 B) closing
-// 28..84 on the nose.
-
-// `mine` does NOT transfer: the DC record is 12 bytes and retail's pool
-// stride is 64 (game::MineTypesOwned divides the byte span by `sar 6`).
-// SaveMinePool serializes the first three bytes, passes +0x04 to
-// armyGroup::save, then serializes +0x3c..+0x3e. The remaining alignment
-// bytes stay opaque.
-// Dreamcast types genClass, genType, playerOwner and town_id as signed char.
+// `generator` and `mine` below are two of the four object-pool element
+// types. Dreamcast declares both in E:\gamedcs\Game.h.
+//
+// The generator record is Dreamcast's unchanged: its size, 92, is the
+// pool stride, and its mapX/mapY/mapZ at 84/85/86 are the three bytes
+// game::GetGeneratorId compares at +0x54/+0x55/+0x56, with armyGroup
+// (56 B) filling 28..84. Dreamcast types genClass, genType, playerOwner
+// and town_id as signed char.
 class generator {
 public:
     signed char genClass;  // +0x00
@@ -567,6 +551,10 @@ public:
 };
 SIZE(generator, 0x5c);
 
+// Dreamcast's mine record is 12 bytes; the pool stride here is 64
+// (game::MineTypesOwned divides the byte span by `sar 6`). SaveMinePool
+// serializes the first three bytes, passes +0x04 to armyGroup::save, then
+// serializes +0x3c..+0x3e. The remaining alignment bytes stay opaque.
 class mine {
 public:
     // Lighthouse objects share the mine ownership pool so sea-mobility and
@@ -654,27 +642,23 @@ SIZE(SGameSetupOptions, 0x1cc);
 // Vector insertion and cleanup in the briefing window identify the two
 // records and the availability byte at +0x4d0.
 struct CampaignScenarioPreview : public NewSMapHeader {
-    // A user constructor: reading the class writes the base's destructor,
-    // which puts campaignbrief's ~NewSMapHeader (0x45ad00) behind
-    // SGameSetupOptions() and ahead of ??_GTCampaignBrief, retail's run
-    // (lane OL1).
+    // Inferred: an empty user constructor; no native record names it.
+    //
+    // Evidence: Complete emits campaignbrief's ~NewSMapHeader (0x45ad00)
+    // behind SGameSetupOptions() and ahead of ??_GTCampaignBrief, the order
+    // a user constructor gives; SoD 3.1 /Od 0x4a6550 pairs identical with
+    // or without it.
     CampaignScenarioPreview() {}
 
     SGameSetupOptions m_gameSetup;
     unsigned char m_available;
-    // Inferred helper; no native record. The briefing constructor's two
-    // availability tests read through it (retail's inline call set).
-    unsigned char isAvailable() const { return m_available; }
 };
 SIZE(CampaignScenarioPreview, 0x4d4);
 
 #include "gameversion.h"
 
-// Placement recovery control: moving this class beside its inline bodies,
-// or embedding the same bodies inside it there, does not recover the
-// retained Reset/Save calls in game::Save. The three-state 64-TU family
-// preserves every field and helper; the embedded form only perturbs two
-// unrelated callers slightly downward. Keep the existing header structure.
+// The saved game's header record. Its field getters are defined below the
+// class.
 struct SavedGameHeader {
     char id[kNumPlayers];
     int version;
@@ -732,7 +716,7 @@ SIZE(TBlackMarket, 0x1c);
 
 struct Sign {
     unsigned char hasText;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > signText;
+    std::string signText;
 
     DC_ADDRESS(0x0bce54, 0x28)
     DC_LOC(578, 1)
@@ -793,21 +777,17 @@ SIZE(AI, 0x78);
 // the other side: eight such records starting at 0x20ad0 end at
 // 0x21610, sixteen bytes short of the hero array at 0x21620.
 
-// The 0x00..0x40 head and the 0x88..0xe8 tail come from
-// REPACKING THE DREAMCAST ROSTER (NB11 member records, class
-// `playerData`, 344 B / 26 members) onto retail's alignment - the same
-// lever the hero roster answered to. One member changes width and
-// everything else follows: DC's `currHero` is a char at 2, retail's is a
-// dword at +4, so every later DC offset shifts by +4 until the two
-// type_point/vector width differences absorb it. Five independent retail
-// facts fall out of the repack with no further assumption, and all five
-// were already byte-proven from unrelated bodies:
+// The members are Dreamcast's roster (class `playerData`, 344 B, 26
+// members) on Windows alignment. Dreamcast's currHero is a char at 2;
+// here it is a dword at +4, so later Dreamcast offsets shift by +4 until
+// the type_point and vector width differences absorb it.
+//
+// Evidence, offsets read by other bodies:
+//   +0x01 numHeroes, +0x04 currHero, +0x08 heroes, +0x39 puzzle_guess
+//                         (FindHero, NextHero, guess_grail_location),
 //   +0x3e numTowns, +0x3f currTown, +0x40 towns   (town::Deallocate),
 //   +0x9c resources                               (recruit.obj),
-//   +0xc8 dpid, +0xe1 isLocal, +0xe2 isHuman      (this TU's accessors).
-// The repack additionally predicted +0x01 numHeroes, +0x04 currHero,
-// +0x08 heroes and +0x39 puzzle_guess before those bytes were read, and
-// all four then confirmed (FindHero/NextHero/guess_grail_location).
+//   +0xc8 dpid, +0xe1 isLocal, +0xe2 isHuman      (game.cpp's accessors).
 
 // Only the +0x38..+0x3f band is packed. puzzleGuess occupies the unaligned
 // dword at +0x39; compiler-generated copies skip padding elsewhere.
@@ -955,9 +935,8 @@ SIZE(playerData, 360);
 #include "adventure_info.h"
 
 class game;
-// Retail .bss 0x6994e8 (the game record) and 0x69ccb0 (the acting
-// player's record). Names provisional. 2,264 dir32 references
-// image-wide make gpGame the central object.
+// The game record (.bss 0x6994e8) and the acting player's record
+// (0x69ccb0), under their Dreamcast names.
 extern game* gpGame;
 extern playerData* gpCurPlayer;
 
@@ -968,7 +947,7 @@ public:
     game();
     ~game();
     struct TRumour {
-        std::basic_string<char, std::char_traits<char>, std::allocator<char> > RumourText;
+        std::string RumourText;
         unsigned char Unavailable;
     };
     // Dreamcast game::newGameWin is heroWindow* at +0; spellAllocInfo
@@ -1250,12 +1229,12 @@ public:
     // i.e. an eight-entry hero-ID array of pre-chosen starting heroes that
     // overrides GetStartingHeroId for human players.
     void CreateTownHeroes(THeroID* startingHeroIds);
-    static int __fastcall saveString(TAbstractFile* outfile, std::string& s);
+    static int saveString(TAbstractFile* outfile, std::string& s);
     // DC game.cpp:2492/2531 and the class method records explicitly
     // declare static loadString/saveString with a string reference.
     // Retail passes stream in ECX and string address in EDX at
     // 0x4bb990/0x4bbb60. Static /Gr members have that same ABI.
-    static int __fastcall loadString(TAbstractFile* infile, std::string& s);
+    static int loadString(TAbstractFile* infile, std::string& s);
 
 private:
     int LoadRumours(TAbstractFile* infile);  // 0x4bbe40
@@ -1328,7 +1307,7 @@ public:
     void ShowHeroesLogo();
     void SetMapSize(int width, int height);  // 0x4ccef0
     void CheckForTimeEvent();  // 0x4cd910
-    void GiveTimeEventReward(const TTimedEvent* thisEvent);  // 0x4cd710
+    void GiveTimeEventReward(const TTimedEvent& thisEvent);  // 0x4cd710
     void CheckForTownEvent();  // 0x4cda10
     void GiveTownEventReward(const TTownEvent& thisEvent);
     bool IsHuman(int gamePos) const;  // 0x4ce940
@@ -1387,8 +1366,8 @@ public:
     void InitRandomArtifacts();
 
 private:
-    // Raw LF_FIELDLIST 0x3edc orders this shared pair as written. Its
-    // private access flag is DC-only: retail decorates both as public QAEX.
+    // Raw LF_FIELDLIST 0x3edc orders this shared pair as written. Private
+    // in Windows too (SoD 3.1 jump table).
     void match_underground_gates();
     void randomize_university(NewmapCell* cell);
 
@@ -1535,14 +1514,20 @@ public:
         return !IsHumanTeam(teamNum);
     }
 
+    // Evidence: Dreamcast records lines 866, 868 and 872 with both returns
+    // one scope deeper than the test (game.h:865-873): a braced if/else.
+    // Both forms are the same SoD 3.1 /Od body (0x45b9d0) and the same
+    // retained Complete body; they differ in what Complete expands.
     VA(0x004a5960, 0x16)  // exact selected events.obj COMDAT
     DC_ADDRESS(0x037fbc, 0x1c)
     DC_LOC(865, 8)
     int GetTeam(int playerNum) const
     {
-        if (playerNum < 0)
+        if (playerNum < 0) {
             return playerNum;
-        return sMapHeader.teamInfo[playerNum];
+        } else {
+            return sMapHeader.teamInfo[playerNum];
+        }
     }
 
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
@@ -1726,8 +1711,6 @@ public:
         return &boatPool[which];
     }
 
-    // DC Game.h:1197. The Dreamcast keeps this header helper as a row;
-    // retail expands the map's byte flag plus one at both cheat loops.
     // DC game.h:1405, dc 0x12cabc: const reference to the whirlpool list.
     // searchArray::enterTrigger passes its address to enter_lith in retail.
     inline const std::vector<type_point>& get_liths(long color) const;
@@ -1852,22 +1835,20 @@ extern int iSandAnim;
 extern unsigned char giCurPlayerBit;
 // E:\gamedcs\philai.cpp:4126; defined in philai.cpp, called by game::NewMap
 // and game::Load.
-void __cdecl AI_examine_map();
-// hero.cpp owns the DATA claim on 0x698400 (name unattested,
-// address-ordinal placeholder) and game.obj is a second reader, so this
-// is an extern-only declaration - the MAP_WIDTH/gpCurrentPlayer pattern.
-// hero.cpp's note already records THIS call site: every reader treats
-// nonzero as "suppress the interactive path", and game::ClaimTown skips
-// its notify call.
+void AI_examine_map();
+// Set for the whole of the scenario-setup pass (.bss 0x698400, defined in
+// global.cpp under Dreamcast's name): every reader treats nonzero as
+// "suppress the interactive path", and game::ClaimTown skips its notify
+// call.
 extern int gbInNewGameSetup;
 
-// --- the local-player pair, read by GetLocalPlayer and
-// GetLocalPlayerGamePos (both in this TU). The mode selector they
-// branch on is iMPNetProtocol, in netgame.h.
+// The local-player pair, read by GetLocalPlayer and GetLocalPlayerGamePos
+// (game.cpp). The mode selector they branch on is iMPNetProtocol, in
+// netgame.h.
 // 0x69cca8: the game position of the player whose turn it is
-// (gpCurPlayer = &player[giCurPlayer]) - the dword eight bytes ahead of
-// gpCurrentPlayer, and range-checked against [0,8) before use. Only
-// under hot-seat is that also this machine's player.
+// (gpCurPlayer = &player[giCurPlayer]), the dword eight bytes ahead of
+// gpCurPlayer and range-checked against [0,8) before use. Only under
+// hot-seat is that also this machine's player.
 DATA(0x0069cca8)
 extern int giCurPlayer;                // .bss 0x69cca8
 
@@ -1963,8 +1944,6 @@ inline bool game::TownAlreadyBuiltOn(int id) const
     return townPool[id].builtThisTurn != 0;
 }
 
-// --- type_creature_bank ---
-
 // Dreamcast Game.h proves the complete 200-byte class and its single char
 // array. Retail's adventure/combat cheat handlers inline the string-taking
 // constructor and compare members while sharing the encoder at 0x402a30.
@@ -1999,10 +1978,7 @@ SIZE(TCheatCode, 200);
 // unsigned without the cast, which makes the int and double overloads tie.
 //
 // Evidence: Dreamcast and SoD 3.1 /Od (0x41d580, calling 0x41d650) call the
-// wrapper; Complete's 0x402a30 expands the same call. Exact in both. Open
-// state work: with this form Complete's TCampaignBrief constructor, army::do_attack
-// and game::TransmitSaveGame read CUR 99.82/99.96/99.98 (their own source
-// unchanged; the cppMin<int> spelling held their handle state).
+// wrapper; Complete's 0x402a30 expands the same call.
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)

@@ -36,7 +36,7 @@ public:
 
 // Complete's computer-owner purchase wrapper, defined at 0x526d20 in
 // philai.cpp. town::buy_building calls it before charging the resource row.
-// No original name is known; retain the ordinal until source evidence exists.
+// No original name is known.
 void tradePlayerResources(int playerId, int* costs, int number);
 
 long AI_get_spell_value(const hero* our_hero, SpellID spell);
