@@ -51,10 +51,10 @@ retail	module	symbol	size	relocs
 0x48b440	customcampaign.obj	?size@?$vector@Ut_scenario_state@@V?$allocator@Ut_scenario_state@@@std@@@std@@QBEIXZ	48	0
 0x48b4a0	customcampaign.obj	?clear@?$vector@PAVt_scenario@@V?$allocator@PAVt_scenario@@@std@@@std@@QAEXXZ	64	0
 0x48d940	customcampaign.obj	?_Ufill@?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@IAEXPAW4THeroID@@IABW43@@Z	48	0
-0x48dba0	customcampaign.obj	?_Ucopy@?$vector@UTCampaignCrossoverChoice@@V?$allocator@UTCampaignCrossoverChoice@@@std@@@std@@IAEPAUTCampaignCrossoverChoice@@PBU3@0PAU3@@Z	64	0
-0x48dbe0	customcampaign.obj	?_Ufill@?$vector@UTCampaignCrossoverChoice@@V?$allocator@UTCampaignCrossoverChoice@@@std@@@std@@IAEXPAUTCampaignCrossoverChoice@@IABU3@@Z	48	0
-0x48dc10	customcampaign.obj	?_Ucopy@?$vector@UTCampaignHeroChoice@@V?$allocator@UTCampaignHeroChoice@@@std@@@std@@IAEPAUTCampaignHeroChoice@@PBU3@0PAU3@@Z	64	0
-0x48dc50	customcampaign.obj	?_Ufill@?$vector@UTCampaignHeroChoice@@V?$allocator@UTCampaignHeroChoice@@@std@@@std@@IAEXPAUTCampaignHeroChoice@@IABU3@@Z	48	0
+0x48dba0	customcampaign.obj	?_Ucopy@?$vector@Ut_crossover_option@@V?$allocator@Ut_crossover_option@@@std@@@std@@IAEPAUt_crossover_option@@PBU3@0PAU3@@Z	64	0
+0x48dbe0	customcampaign.obj	?_Ufill@?$vector@Ut_crossover_option@@V?$allocator@Ut_crossover_option@@@std@@@std@@IAEXPAUt_crossover_option@@IABU3@@Z	48	0
+0x48dc10	customcampaign.obj	?_Ucopy@?$vector@Ut_start_hero_option@@V?$allocator@Ut_start_hero_option@@@std@@@std@@IAEPAUt_start_hero_option@@PBU3@0PAU3@@Z	64	0
+0x48dc50	customcampaign.obj	?_Ufill@?$vector@Ut_start_hero_option@@V?$allocator@Ut_start_hero_option@@@std@@@std@@IAEXPAUt_start_hero_option@@IABU3@@Z	48	0
 0x48dc80	customcampaign.obj	?copy@std@@YIPAVhero@@PBV2@0PAV2@@Z	64	1
 0x48e220	customcampaign.obj	?copy@std@@YIPAV?$vector@Vhero@@V?$allocator@Vhero@@@std@@@1@PAV21@00@Z	720	8
 0x48ebe0	customcampaign.obj	?do_max_length@codecvt_base@std@@MBEHXZ	16	0

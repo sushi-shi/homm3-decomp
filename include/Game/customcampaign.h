@@ -546,7 +546,10 @@ SIZE(t_bonus_options, 0x18);
 // One crossover choice: the player position the carry-over pool is handed
 // to, and the scenario whose mapScores row names that pool. Both are one
 // byte in the file and every consumer sign-extends them (`movsx`).
-struct TCampaignCrossoverChoice {
+//
+// Evidence: the SoD 3.1 jumps to the 22 vector and allocator members over
+// this record fit t_crossover_option (struct).
+struct t_crossover_option {
     signed char m_player;
     signed char m_scenario;
 };
@@ -569,14 +572,17 @@ public:
     virtual void update(NewSMapHeader& header);
     virtual bool uses_hero_pool(const t_scenario& scenario, int value) const;
 
-    std::vector<TCampaignCrossoverChoice> m_choices;
+    std::vector<t_crossover_option> m_choices;
 };
 SIZE(t_crossover_options, 0x14);
 
 // One starting-hero choice: the player position and the hero id, both read
 // as a signed byte and a signed word but held as ints - GetPlayer reads the
 // element at stride 8 and slot 7 the dword behind it.
-struct TCampaignHeroChoice {
+//
+// Evidence: the SoD 3.1 jumps to the 25 vector and allocator members over
+// this record fit t_start_hero_option (struct).
+struct t_start_hero_option {
     int m_player;
     int m_hero;
 };
@@ -600,7 +606,7 @@ public:
     virtual void setup_map(t_scenario& scenario);
     virtual void update(NewSMapHeader& header);
 
-    std::vector<TCampaignHeroChoice> m_choices;
+    std::vector<t_start_hero_option> m_choices;
 };
 SIZE(t_start_hero_options, 0x14);
 

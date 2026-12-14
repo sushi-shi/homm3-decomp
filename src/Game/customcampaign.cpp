@@ -1182,7 +1182,7 @@ void t_crossover_options::read(TAbstractFile* file)
     int count;
     count = readValue<unsigned char>(file);
     while (count--) {
-        TCampaignCrossoverChoice choice;
+        t_crossover_option choice;
         choice.m_player = readValue<unsigned char>(file);
         choice.m_scenario = readValue<unsigned char>(file);
         m_choices.push_back(choice);
@@ -1287,7 +1287,7 @@ void t_start_hero_options::read(TAbstractFile* file)
     count = readValue<char>(file);
     m_choices.clear();
     while (count--) {
-        TCampaignHeroChoice choice;
+        t_start_hero_option choice;
         choice.m_player = readValue<char>(file);
         choice.m_hero = readValue<short>(file);
         m_choices.push_back(choice);
@@ -3541,13 +3541,13 @@ VA_COMPGEN(0x0048ec10, 0x18, CODECVT_DO_LENGTH, char)
 // The two starting-options records' own vector helpers; the hero choice's
 // _Ucopy folds onto vector<type_artifact>'s (same element width), so only
 // its _Ufill has its own address.
-VA_COMPGEN(0x0048dba0, 0x31, VECTOR_UCOPY, TCampaignCrossoverChoice)
+VA_COMPGEN(0x0048dba0, 0x31, VECTOR_UCOPY, t_crossover_option)
 
-VA_COMPGEN(0x0048dbe0, 0x28, VECTOR_UFILL, TCampaignCrossoverChoice)
+VA_COMPGEN(0x0048dbe0, 0x28, VECTOR_UFILL, t_crossover_option)
 
-VA_COMPGEN(0x0048dc50, 0x2C, VECTOR_UFILL, TCampaignHeroChoice)
+VA_COMPGEN(0x0048dc50, 0x2C, VECTOR_UFILL, t_start_hero_option)
 
-VA_COMPGEN(0x0048e9e0, 0xB, STD_CONSTRUCT, TCampaignCrossoverChoice)
+VA_COMPGEN(0x0048e9e0, 0xB, STD_CONSTRUCT, t_crossover_option)
 
 // t_scenario::read's prerequisite append retains single-element insert
 // in retail: ret 8, returned iterator and byte-sized copies distinguish it
