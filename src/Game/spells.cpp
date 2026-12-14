@@ -2321,8 +2321,8 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
 //   through ValidSpellTargetArmy.
 // - The obstacle family (flag bit 8): its mastery ladder is a real switch
 //   (retail's four-entry jump table: none/basic share one arm, advanced
-//   has its own, expert accepts unconditionally). The advanced arm loads
-//   the cell's attributes once and tests two bits.
+//   has its own, expert accepts unconditionally). The advanced arm tests
+//   two bits of the cell's attributes.
 // - The two wall spells walk their cells through the same screen: in
 //   range, in neither invisible column, no obstacle on the cell, nobody
 //   standing there. Force Field takes its cells from the obstacle-shape
@@ -2330,8 +2330,9 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
 //   GetSpellWallHex.
 // DC proves the ValidSpellTargetArmy, GetSpellWallHex, InInvisibleColumn,
 // HasArmy, GridY and RowIsOdd calls and records only `attributes` and
-// `base_row_is_odd` as locals, so both flag tests index
-// akSpellTraits[spellId] in place. Each wall arm returns inside its own
+// `base_row_is_odd` as locals; `attributes` is the spell's flag word, which
+// DC loads once before the first flag test and SoD 3.1 /Od 0x6a0f9b keeps
+// in its first slot. Each wall arm returns inside its own
 // block (DC 2718/2751, scope depth 3); with those returns the Fire Wall
 // count `mastery < eMasteryAdvanced ? 2 : 3` takes retail's setge and
 // register allocation, and the force-field shape uses the same less-than
