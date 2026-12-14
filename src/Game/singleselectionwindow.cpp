@@ -5581,22 +5581,17 @@ void TSingleSelectionWindow::SetFilter(int size)
     filterSize = size;
     currentIndex = 0;
     currentMap = 0;
-    std::vector<GameSelectionHeadersStruct>& dst = SelectionHeaders;
-    dst.clear();
+    SelectionHeaders.clear();
     for (unsigned int i = 0; i < src->size(); ++i) {
         if (filterSize == 0 || filterSize == (*src)[i].m_header.Size) {
-            dst.push_back((*src)[i]);
+            SelectionHeaders.push_back((*src)[i]);
         }
     }
-    if (SelectionHeaders.size() != 0) {
-        m_currentHeader = SelectionHeaders.begin();
+    if (SelectionHeaders.size() > 0) {
+        m_currentHeader = &SelectionHeaders[0];
         UpdateGameVars();
     }
     message msg;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = 189;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
