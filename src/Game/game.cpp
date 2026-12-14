@@ -8172,17 +8172,12 @@ MAC_ADDRESS(0x0dfed4, 0x398)  // MAC_ABSTRACTION_FROM(tokens1:38ec85859b6c,28.13
 DC_LOC(8707, 30)
 TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
 {
-    int i;
-    int curCount;
-    int x;
-
     std::bitset<eCreatureCatapult> monsterOk;
     monsterOk.set();
 
     if (!iGameType) {
-        std::fill(bitset_iterator<eCreatureCatapult>(monsterOk) + eCreaturePixie,
-                  bitset_iterator<eCreatureCatapult>(monsterOk, eCreatureCatapult),
-                  false);
+        std::fill(bitset_begin(monsterOk) + eCreaturePixie,
+                  bitset_end(monsterOk), false);
     } else {
         monsterOk[eCreatureAzureDragon] = false;
         monsterOk[eCreatureCrystalDragon] = false;
@@ -8205,23 +8200,21 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
         }
     }
 
-    for (i = 0; i < eCreatureCatapult; ++i) {
-        if (akCreatureTypeTraits[i].level < minLevel
-            || akCreatureTypeTraits[i].level > maxLevel)
+    for (int i = 0; i < eCreatureCatapult; ++i) {
+        int level = akCreatureTypeTraits[i].level;
+        if (level < minLevel || level > maxLevel)
             monsterOk[i] = false;
     }
 
-    curCount = Random(0, monsterOk.count() - 1);
-    x = 0;
-    for (;;) {
-        if (monsterOk[x]) {
+    int curCount = Random(0, monsterOk.count() - 1);
+    for (i = 0; true; ++i) {
+        if (monsterOk[i]) {
             if (curCount == 0)
                 break;
             --curCount;
         }
-        ++x;
     }
-    return TCreatureType(x);
+    return TCreatureType(i);
 }
 
 // The body is the /Od SoD 3.1 one (0x550600): i, x and the three counts
