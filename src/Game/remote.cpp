@@ -1805,14 +1805,13 @@ bool CreateDPlayObject()
 VA(0x005556e0, 0x224)
 DC_ADDRESS(0x11d770, 0x17c)
 DC_LOC(1858, 47)
+#line 1862
 bool InitConnection(char* IpAddressOrPhoneNbr,
                     _DPCOMPORTADDRESS* comportInfo)
 {
     if (!CreateDPlayObject()) {
-        DPSD(pDPlay->GetLastError(),
-             DATA_COMPGEN(0x00682bb8, remoteSourceFile,
-                          "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
-             1867);
+        DPSD(pDPlay->GetLastError(), DATA_COMPGEN(0x00682bb8, remoteSourceFile,
+             "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"), __LINE__);
         return false;
     }
 
@@ -1820,47 +1819,30 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
     switch (iMPNetProtocol) {
         case MP_TCP:
             if (IpAddressOrPhoneNbr)
-                connection = pDPlay->CreateTCPIPConnection(
-                    IpAddressOrPhoneNbr,
-                    DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection,
-                                 "TCP/IP Connection"),
-                    NULL);
+                connection = pDPlay->CreateTCPIPConnection(IpAddressOrPhoneNbr,
+                    DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection, "TCP/IP Connection"), NULL);
             else
-                connection = pDPlay->CreateTCPIPConnection(
-                    "",
-                    DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection,
-                                 "TCP/IP Connection"),
-                    NULL);
+                connection = pDPlay->CreateTCPIPConnection("",
+                    DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection, "TCP/IP Connection"), NULL);
             break;
-
         case MP_IPX:
             connection = pDPlay->CreateIPXConnection(
-                DATA_COMPGEN(0x00682b94, remoteIPXConnection,
-                             "IPX Connection"),
-                NULL);
+                DATA_COMPGEN(0x00682b94, remoteIPXConnection, "IPX Connection"), NULL);
             break;
-
         case MP_MODEM:
             connection = pDPlay->CreateModemConnection(
-                DATA_COMPGEN(0x00682b80, remoteModemConnection,
-                             "Modem Connection"),
-                IpAddressOrPhoneNbr,
-                NULL);
+                DATA_COMPGEN(0x00682b80, remoteModemConnection, "Modem Connection"),
+                IpAddressOrPhoneNbr, NULL);
             break;
-
         case MP_SERIAL:
             connection = pDPlay->CreateSerialConnection(
-                DATA_COMPGEN(0x00682b6c, remoteSerialConnection,
-                             "Serial Connection"),
+                DATA_COMPGEN(0x00682b6c, remoteSerialConnection, "Serial Connection"),
                 comportInfo);
             break;
     }
-
     if (!connection) {
-        DPSD(pDPlay->GetLastError(),
-             DATA_COMPGEN(0x00682bb8, remoteSourceFile,
-                          "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
-             1898);
+        DPSD(pDPlay->GetLastError(), DATA_COMPGEN(0x00682bb8, remoteSourceFile,
+             "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"), __LINE__);
         return false;
     }
 

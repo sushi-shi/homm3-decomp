@@ -1188,9 +1188,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // Mac 0x191620 and 0x191814 retain SpellCastWorks in both mass-damage
     // arms; preserve the shared roll/chance helper instead of its expansion.
     // SoD 3.1 /Od 0x69bcb0 passes the fallback ComputeSpellDamage straight
-    // to sprintf in both arms; storing it in damage first is what keeps
-    // Complete's register choice at MarkCreatureEffect (0x5a13d3) exact
-    // (99.99% without it, either arm; no handle shift helps).
+    // to sprintf in both arms.
     case eSpellDeathRipple: {
         ShowSpellMessage(0, eSpellDeathRipple, NULL);
         ClearEffects();
@@ -1216,10 +1214,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
         if (!IsQuickCombat()) {
             if (multiple_victims || !bAnyEffects) {
-                damage = ComputeSpellDamage(
-                    eSpellDeathRipple, power, mastery,
-                    castingHero, NULL, NULL, false);
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
+                sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT],
+                        ComputeSpellDamage(eSpellDeathRipple, power, mastery,
+                                           castingHero, NULL, NULL, false));
             } else {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT], damage);
             }
@@ -1259,10 +1256,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
         if (!IsQuickCombat()) {
             if (multiple_victims || !bAnyEffects) {
-                damage = ComputeSpellDamage(
-                    eSpellDestroyUndead, power, mastery,
-                    castingHero, NULL, NULL, false);
-                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
+                sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name,
+                        ComputeSpellDamage(eSpellDestroyUndead, power, mastery,
+                                           castingHero, NULL, NULL, false));
             } else {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT], traits->m_name, damage);
             }
@@ -2294,9 +2290,8 @@ static int HandleGetTeleportDestination(message& msg)
 // Dreamcast types creature_spell bool; Complete keeps it long.
 // DC 2614..2618 has Sacrifice's explicit two arms, then Resurrection
 // (2621), Animate Dead (2625), and the default GetArmy (2629); every arm's
-// result goes through one named result with a final return. The named
-// result's zero initializer (DC gap 2608..2611) keeps this function out of
-// line in its callers.
+// result goes through one named result with a final return. SoD 3.1 /Od
+// 0x6a0e50 declares that result without an initializer.
 VA(0x005a3950, 0x68)
 DC_ADDRESS(0x152dec, 0xee)
 MAC_ADDRESS(0x194120, 0xd8)
@@ -2307,10 +2302,7 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
 {
     if (!ValidHex(hex))
         return NULL;
-    // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od declares target
-    // without the NULL; that plain form measured ValidSpellTarget 72.65%,
-    // InitiateSpell 96.49%, CastSpell 97.61% (2026-12-13).
-    army* target = NULL;
+    army* target;
     switch (spell) {
     case eSpellSacrifice:
         if (first_target)

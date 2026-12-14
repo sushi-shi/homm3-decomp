@@ -716,15 +716,6 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
     return committed + bestOther;
 }
 
-// ECombatAction's move code (cmbtmgr.h), which only move_toward's debug
-// trace reads here.
-// FLAGGED FOR CLEANUP (accepted for 100%): like command.cpp's seven codes it
-// is a file-local constant only because the full enum in the header moves
-// game::TransmitSaveGame and combatManager::GetCommand by declaration count;
-// the period form is one enum in cmbtmgr.h (docs/cleanup/levers.md, era
-// review).
-static const int COMBAT_ACTION_ARMY_MOVE = 2;
-
 // DC calls get_spell_time but reads the side without a call.
 // Its move_toward public ends in PBJ_N, proving the waiting flag is bool.
 VA(0x0041f580, 0x304)

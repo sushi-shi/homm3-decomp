@@ -98,9 +98,6 @@ void soundManager::SetMusicVolume()
 }
 
 // SoD 3.1 /Od 0x692040 reads gConfig's music and sound settings in place.
-// Spelled so here, Complete's inlined copies move (SetMusicVolume 0%,
-// ModifySample 57.31%, MemorySample 81.09%, ProcessStopAndPlayMP3 83.84%),
-// so each setting stays a const reference.
 VA(0x005996c0, 0x97)
 DC_ADDRESS(0x14b170, 0x7c)
 MAC_ADDRESS(0x218434, 0xdc)
@@ -109,16 +106,14 @@ int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
 {
     int result = 0;
     if (iVolumeType == VOLUME_TYPE_MUSIC) {
-        const int& setting = gConfig.musicOn;
-        if (setting >= 1 && setting <= 10) {
-            result = (setting + 1) * iVolumeValue / 10;
+        if (gConfig.musicOn >= 1 && gConfig.musicOn <= 10) {
+            result = iVolumeValue * (gConfig.musicOn + 1) / 10;
             if (result < 1)
                 result = 1;
         }
     } else {
-        const int& setting = gConfig.soundOn;
-        if (setting >= 1 && setting <= 10) {
-            result = (setting + 1) * iVolumeValue / 10;
+        if (gConfig.soundOn >= 1 && gConfig.soundOn <= 10) {
+            result = iVolumeValue * (gConfig.soundOn + 1) / 10;
             if (result < 1)
                 result = 1;
         }

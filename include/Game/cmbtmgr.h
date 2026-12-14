@@ -227,8 +227,9 @@ enum ECombatGateHex {
 // by hexcell::get_army/get_dead_army, which index side*21 + slot.
 // The combat action codes combatManager::giNextAction carries (the
 // network command's m_nextAction): ProcessNextAction's twelve-entry switch
-// dispatches 1..12. No Dreamcast roster survives; the spellings are
-// NH3API's ECombatAction, which lines up one to one with the retail rungs:
+// dispatches 1..12, and 0 is "no action chosen yet". No Dreamcast roster
+// survives; the spellings are NH3API's ECombatAction, which lines up one
+// to one with the retail rungs:
 //   - army::berserk_attack (0x4222c0) stores 6 on both of its melee paths
 //     and 12 on the path where it gives up, and fills the
 //     (giNextActionExtra, giNextActionGridIndex) pair "(where I go, what I
@@ -237,18 +238,33 @@ enum ECombatGateHex {
 //     a stack with shots left, and 12 when the target list comes back empty;
 //   - ai_tactical's consider_teleport (0x43aa60) accepts a teleport only
 //     while the code is 6;
-//   - command.cpp's handlers store the hero cast 1 and the creature cast
-//     10, and its own constants name the other rungs (move 2, defense 3,
-//     retreat 4, surrender 5, wait 8, catapult 9, first-aid cure 11): the
-//     full thirteen-member enum here moves combatManager::GetCommand
-//     (100% -> 99.95%), so only the rungs read outside command.cpp are
-//     enumerators.
+//   - command.cpp's handlers store the hero cast 1, the creature cast 10,
+//     move 2, defense 3, retreat 4, surrender 5, wait 8, catapult 9 and the
+//     first-aid cure 11.
 enum ECombatAction {
+    COMBAT_ACTION_NONE = 0,
     COMBAT_ACTION_CAST_SPELL = 1,
+    COMBAT_ACTION_ARMY_MOVE = 2,
+    COMBAT_ACTION_ARMY_DEFENSE = 3,
+    COMBAT_ACTION_RETREAT = 4,
+    COMBAT_ACTION_SURRENDER = 5,
     COMBAT_ACTION_ARMY_MELEE_ATTACK = 6,
     COMBAT_ACTION_ARMY_SHOOT_ATTACK = 7,
+    COMBAT_ACTION_ARMY_WAIT = 8,
+    COMBAT_ACTION_CATAPULT_SHOOT = 9,
     COMBAT_ACTION_ARMY_CAST_SPELL = 10,
+    COMBAT_ACTION_FIRST_AID_TENT_CURE = 11,
     COMBAT_ACTION_SKIP_TURN = 12
+};
+
+// The domain of combatManager::winner (+0x13d48), the post-combat
+// verdict DoCombat returns and switches its finish-heroes teardown on:
+// 0 = the left (attacking) side won, 1 = the right (defending) side won,
+// -1 = nobody did (retreat / surrender / mutual destruction).
+enum ECombatWinner {
+    COMBAT_WINNER_NONE = -1,
+    COMBAT_WINNER_LEFT = 0,
+    COMBAT_WINNER_RIGHT = 1
 };
 
 class combatManager : public baseManager {
@@ -1140,11 +1156,11 @@ public:
     void DrawBackground();
     void UpdateCombatArea();  // 0x493780
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
+    // Both automation tests are public const members: SoD 3.1's jumps for
+    // 0x4cdab0 and 0x4cdb50 fit only QBE (buckets 5944, 3961), and the
+    // no-argument test calls the const get_current_army (0x4cdb00).
+    bool is_computer_action() const;
 
-private:
-    bool is_computer_action();
-
-public:
     void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
                          bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);

@@ -97,9 +97,8 @@ private:
 
 public:
     // Dreamcast makes these private. Complete's Windows-only blit in
-    // wingraph.cpp reads LastDraw, Sprite, ImageX/ImageY and Busy directly
-    // (Dreamcast's isBusy is private too), and the natives show no public
-    // accessor for them.
+    // wingraph.cpp reads LastDraw, Sprite and ImageX/ImageY directly, and
+    // the natives show no public accessor for them.
     RECT LastDraw;
 
 private:
@@ -131,16 +130,16 @@ private:
     // DC mousemgr.cpp:934; ordinary helper used by Update and ShowPointer.
     void GetPointerPosition();
 
-public:
     int Busy;
-
-private:
     CRITICAL_SECTION CriticalSection;
 
 public:
     // DC wingraph.cpp:1789 directly calls LoadFrame after GetFrame;
     // retail 0x601a00 retains that call. Preserve this specific friend.
     friend bool DDSetFullScreenStatus(int newStatus);
+    // RobAppBlit waits on the private busy test: SoD 3.1 /Od 0x72bf10
+    // calls ?isBusy@mouseManager@@ABE_NXZ (0x5bdba0, private const).
+    friend void RobAppBlit(tagRECT* comb_rect);
     void ShowSystemCursor(bool show_it);
     void Reset();                 // 0x50cc80
 

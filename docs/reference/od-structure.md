@@ -1231,6 +1231,22 @@ exact at `/ZI` and holds Complete):
   `if (!A || !B) break; ... if (!x) break;`, each final test keeps a
   `jcc skip; jmp exit` pair.
 
+- **`__LINE__` under `/ZI`** is a per-function static (`movsx reg, word ptr
+  [__LINE__Var]; add reg, N`) whose value is the line of the function's
+  opening brace; N is the token's distance from it. Complete's `/O2`
+  literals are the same sums, so `#line` before a definition (with the
+  body's spacing, or a further `#line` where the body is shorter than the
+  original) reproduces both builds (wingraph's DD* functions,
+  `InitConnection`).
+- **An enum tested for truth on the left of `&&`** (`attack_cursor[j] &&
+  distance < closest`) makes VC6 `/Od` materialise the right-hand comparison
+  with `setl` and test the byte; `attack_cursor[j] != SELECT_NULL && ...`
+  gives the ordinary `cmp; jge` chain the SoD body has
+  (`SetCombatDirections`).
+- **`switch` case bodies follow source order at `/Od`** but not at `/O2`:
+  DDSD's error names are in ddraw.h's order in SoD and either order is
+  exact in Complete.
+
 ## Open leads
 
 - A helper the /Od build calls can cost Complete bytes through the header
@@ -1673,3 +1689,12 @@ the function back its state. Lanes append rows.
 | `VictoryConditionStruct::CheckForArtifactWin` | 99.75% | same commit | |
 | `type_random_map_generator::writeMapHeader` | 99.86% | not this lane's: measured the same with the base game.h (b6dfd80e9) | The rows above give 99.99 and 100; the merged tree has 99.86. |
 | `type_AI_player::end_turn` | 77.00% | `town::HasBuilding` written unbraced as Dreamcast's line table shows (d351873ec, the user's decision 2026-12-14) | The braces only kept end_turn's inline decisions; SoD /Od is identical either way. `town::BuildBuilding`, 97.55% when measured alone, is exact on the merged tree. |
+| `combatManager::ValidSpellTarget` (0x5a39c0) | 72.65% | `find_spell_target` declares its result without `= NULL`, as SoD 0x6a0e50 does; the flagged initializer goes (lane P9) | `vc6 states --knob inline`: find_spell_target costs 173 and is now expanded; retail needs 175 or more (+2..+48) at every site. English SoD 3.1 (0x5a4620) calls it out of line too, so the original body costs more for another reason. |
+| `combatManager::InitiateSpell` (0x59ec76) | 96.49% | same | expands find_spell_target |
+| `combatManager::CastSpell` | 97.59% | same; and the Death Ripple / Destroy Undead messages pass ComputeSpellDamage straight to sprintf as SoD does (lane P9) | expands find_spell_target. With find_spell_target out of line the old lane measured the straight call at 99.99% (register choice at MarkCreatureEffect, 0x5a13d3; no handle shift helped), so the stored `damage` was a fitted form. |
+| `soundManager::SetMusicVolume` (0x5994b0) | 0.00% | `ConvertVolume` reads `gConfig.musicOn`/`soundOn` in place and multiplies `iVolumeValue * (setting + 1)`, as SoD 0x692040 does; the const-reference locals go (lane P9) | `vc6 states --knob inline`: ConvertVolume costs 170 and is now expanded; retail calls it, which needs 175 or more (+5..+48) at every site. find_spell_target's wall is the same (173 against 175): both native bodies are a few units cheaper than the original's. |
+| `soundManager::ModifySample` | 57.31% | same | expands ConvertVolume |
+| `soundManager::MemorySample` | 81.09% | same | expands ConvertVolume |
+| `ProcessStopAndPlayMP3` (0x59a840) | 83.84% | same | expands ConvertVolume |
+| `advManager::VWDrawRiver` (0x5f9220) | 97.92% | `VWClipScaleToScreenBuffer` keeps every edge sum in one scratch int and adds the row offset to GetMap in one expression, as SoD 0x7201c0 does (lane P9) | its expansion of the clip-scale helper; lane h-gfx measured the two forms separately (scratch int: VWDrawAdvObjShadow 86.41% at the time; single expression: VWDrawRiver 98.08%, VWDrawRoad 99.54%). |
+| `advManager::VWDrawRoad` (0x5f95b0) | 97.99% | same, and VWDrawRoad reads giViewWorldScale for each coordinate as SoD 0x720da0 does (the fitted const reference goes) | with the old helper the reference was what kept the row product's registers (99.54% without it). |

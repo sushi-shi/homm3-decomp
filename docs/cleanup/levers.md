@@ -904,10 +904,12 @@ exact retail function; the retail form stays, flagged at the site.
   /Od body reads `equipped[slot].type` (GetLuck 94.23%,
   get_morale_description 94.99% in retail with it). The spellbook test
   takes the /Od `== whichArtifact` form without loss.
-- `combatManager::find_spell_target` initializes `target` to NULL; the
+- `combatManager::find_spell_target` initialized `target` to NULL; the
   /Od body declares it without a value (every switch arm assigns it).
-  Without the NULL, ValidSpellTarget drops to 72.65%, InitiateSpell to
-  96.49% and CastSpell to 97.61% (CUR, their own sources unchanged).
+  Resolved (lane P9, 2026-12-14): the native declaration landed under the
+  land-what-the-developers-wrote policy; ValidSpellTarget (72.65%),
+  InitiateSpell (96.49%) and CastSpell (97.59%) are state dips recorded
+  in docs/reference/od-structure.md.
 
 ## Lane OD-G2 (2026-12-13)
 

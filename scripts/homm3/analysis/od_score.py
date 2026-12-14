@@ -274,6 +274,12 @@ def _od_image(root: Path):
     return ob.od_image(root)
 
 
+#: Second public names of one CRT body: VC6's stricmp.obj defines __stricmp
+#: and __strcmpi at the same code, so a call to either reaches the /Od
+#: build's one body (lodfile's qsort comparator spells _strcmpi).
+CRT_ALIASES = {"__strcmpi": "_stricmp", "_strcmpi": "_stricmp"}
+
+
 def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
     """Score every function our /Od objects define (each key once, from the
     first unit that defines it, as the /Od link kept the first COMDAT)."""
@@ -291,6 +297,8 @@ def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
 
     def same_callee(symbol: str, va: int) -> bool:
         paired = ours.od_of.get(symbol)
+        if paired is None and symbol in CRT_ALIASES:
+            paired = ours.od_of.get(CRT_ALIASES[symbol])
         if paired == va:
             return True
         if paired is None and va not in ours.od_name:
