@@ -2812,24 +2812,24 @@ MAC_ADDRESS(0x030f74, 0x1dc)
 DC_LOC(2718, 53)
 void AI_arrange_army(armyGroup& current_army)
 {
-    std::vector<type_creature_value> values;
+    int i;
     type_creature_value creature_info;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        TCreatureType type = current_army.armies[i];
-        if (type != eCreatureNone) {
-            creature_info.type = type;
+    std::vector<type_creature_value> values;
+    int slot;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (current_army.armies[i] != eCreatureNone) {
+            creature_info.type = current_army.armies[i];
             creature_info.amount = static_cast<short>(current_army.numTroops[i]);
-            creature_info.value = akCreatureTypeTraits[type].speed;
+            creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
             values.push_back(creature_info);
             current_army.Dismiss(i);
         }
     }
     std::sort(values.begin(), values.end());
 
-    int slot = 0;
-    for (int shooter = static_cast<int>(values.size()) - 1; shooter >= 0;
-         --shooter) {
-        creature_info = values[shooter];
+    slot = 0;
+    for (i = values.size() - 1; i >= 0; --i) {
+        creature_info = values[i];
         if (akCreatureTypeTraits[creature_info.type].attributes
             & creatureShootingArmy) {
             current_army.Add(creature_info.type, creature_info.amount, slot);
@@ -2839,14 +2839,14 @@ void AI_arrange_army(armyGroup& current_army)
         }
     }
 
-    int freeSlot = 0;
-    for (unsigned int walker = 0; walker < values.size(); ++walker) {
-        creature_info = values[walker];
+    slot = 0;
+    for (i = 0; i < values.size(); ++i) {
+        creature_info = values[i];
         if (!(akCreatureTypeTraits[creature_info.type].attributes
               & creatureShootingArmy)) {
-            while (current_army.armies[freeSlot] != eCreatureNone)
-                ++freeSlot;
-            current_army.Add(creature_info.type, creature_info.amount, freeSlot);
+            while (current_army.armies[slot] != eCreatureNone)
+                ++slot;
+            current_army.Add(creature_info.type, creature_info.amount, slot);
         }
     }
 }
@@ -2867,13 +2867,23 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
 {
     armyGroup& current_army = current_hero->heroArmy;
     int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - current_army.GetNumArmies();
+    int slot;
+    long value;
+    int enemyMaxValue;
+    int enemyShooterCount;
+    int enemyShooterValue;
+    float ratio;
+    TCreatureType type;
+    const TCreatureTypeTraits* traits;
+    long heroShooterValue;
+    long walker_count;
+    int splitsNeeded;
     if (openSlots <= 0) {
         return;
     }
-    int enemyMaxValue = 0;
-    int enemyShooterCount = 0;
-    int enemyShooterValue = 0;
-    float ratio;
+    enemyMaxValue = 0;
+    enemyShooterCount = 0;
+    enemyShooterValue = 0;
     if (enemy_hero == NULL)
         ratio = 1.0f;
     else
@@ -2881,27 +2891,25 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
                     ->get_combat_value_modifier();
     ratio /= current_hero->get_combat_value_modifier();
 
-    int k;
-    for (k = 0; k < armyGroup::ARMY_GROUP_SLOT_COUNT; ++k) {
-        TCreatureType type = enemy.armies[k];
-        if (type == eCreatureNone)
-            continue;
-        long value = static_cast<long>(
-            enemy.numTroops[k] * akCreatureTypeTraits[type].AI_value
-            * ratio);
-        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy) {
-            ++enemyShooterCount;
-            enemyShooterValue += value;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        type = enemy.armies[slot];
+        if (type != eCreatureNone) {
+            traits = &akCreatureTypeTraits[type];
+            value = static_cast<long>(
+                traits->AI_value * enemy.numTroops[slot] * ratio);
+            if (traits->attributes & creatureShootingArmy) {
+                ++enemyShooterCount;
+                enemyShooterValue += value;
+            }
+            if (value > enemyMaxValue)
+                enemyMaxValue = value;
         }
-        if (value > enemyMaxValue)
-            enemyMaxValue = value;
     }
 
     // Retail bug: split_army's limit is a short (DC signature), so the
     // strongest enemy stack's value (five times it here) is cut to 16 bits.
-    int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = current_army.armies[slot];
+        type = current_army.armies[slot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             openSlots -= split_army(current_army, slot, enemyMaxValue * 5,
@@ -2915,42 +2923,43 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     if (enemyShooterCount == 0) {
         return;
     }
-    long heroShooterValue = 0;
-    long walker_count = 0;
-    int m;
-    for (m = 0; m < armyGroup::ARMY_GROUP_SLOT_COUNT; ++m) {
-        TCreatureType type = current_army.armies[m];
-        if (type == eCreatureNone)
-            continue;
-        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
-            heroShooterValue += current_army.numTroops[m]
-                * akCreatureTypeTraits[type].AI_value;
-        else
-            ++walker_count;
+    heroShooterValue = 0;
+    walker_count = 0;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        type = current_army.armies[slot];
+        if (type != eCreatureNone) {
+            traits = &akCreatureTypeTraits[type];
+            if (traits->attributes & creatureShootingArmy) {
+                value = traits->AI_value * current_army.numTroops[slot];
+                heroShooterValue += value;
+            } else {
+                ++walker_count;
+            }
+        }
     }
 
     if (heroShooterValue >= enemyShooterValue) {
         return;
     }
-    int splitsNeeded = (enemyShooterCount
-        - heroShooterValue * enemyShooterCount
-            / enemyShooterValue
-        + 1) / 2 - walker_count;
+    enemyShooterCount -= enemyShooterCount * heroShooterValue
+                         / enemyShooterValue;
+    splitsNeeded = (enemyShooterCount + 1) / 2 - walker_count;
     if (splitsNeeded <= 0) {
         return;
     }
     if (splitsNeeded < openSlots)
         openSlots = splitsNeeded;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = current_army.armies[slot];
-        if (type == eCreatureNone)
-            continue;
-        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
-            continue;
-        openSlots -= split_army(current_army, slot, enemyMaxValue,
-                               openSlots);
-        if (openSlots == 0)
-            return;
+        type = current_army.armies[slot];
+        if (type != eCreatureNone) {
+            traits = &akCreatureTypeTraits[type];
+            if (!(traits->attributes & creatureShootingArmy)) {
+                openSlots -= split_army(current_army, slot, enemyMaxValue,
+                                       openSlots);
+                if (openSlots == 0)
+                    return;
+            }
+        }
     }
 }
 
@@ -4017,9 +4026,11 @@ static bool check_move_spell(hero* current_hero,
 
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.
-// A named destination copy reproduces all 1217 retail bytes, including the
-// EDX mana-cost argument after TeleportTo; passing the path cell's point
-// directly leaves that argument in EAX. Keep the recorded DC local spellings.
+// Keep the recorded DC local spellings. The SoD 3.1 /Od body (0x4620b0)
+// declares the locals up to in_boat C-style, then start_point and the
+// destination bookkeeping at the get_location call, holds the mastery's
+// cast allowance in its own local, scans forward with a pre-increment
+// while, and passes the path cell to TeleportTo through a temporary.
 DC_ADDRESS(0x034630, 0x44a)
 DC_LOC(4000, 148)
 static bool attempt_teleport(hero* current_hero,
@@ -4030,16 +4041,18 @@ static bool attempt_teleport(hero* current_hero,
     DATA(0x00660500) static long const_thresholds[6] = {
         1000, 150, 100, 75, 50, 25
     };
+    long mana_cost;
+    long mastery;
+    long casts_allowed;
+    long threshold;
+    long castsRemaining;
     bool targetIsManaSource;
+    TAdventureObjectType targetType;
+    long pathIndex;
+    long i;
     bool will_teleport;
-    type_point start_point;
     long start_cost;
     unsigned char in_boat;
-    long best_savings;
-    long mana_cost;
-    long savings;
-    long destination_index;
-    long threshold;
 
     if (!path[step].last_can_stop)
         return false;
@@ -4052,9 +4065,9 @@ static bool attempt_teleport(hero* current_hero,
     if (mana_cost + 20 > current_hero->mana)
         return false;
 
-    long mastery = current_hero->get_spell_level(eSpellDimensionDoor);
-    if (current_hero->dWalkSpellsCast
-        >= akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery]) {
+    mastery = current_hero->get_spell_level(eSpellDimensionDoor);
+    casts_allowed = akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery];
+    if (current_hero->dWalkSpellsCast >= casts_allowed) {
         if (path[step].dimension_door) {
             if (step == 0)
                 current_hero->currMobility = 0;
@@ -4063,9 +4076,9 @@ static bool attempt_teleport(hero* current_hero,
         return false;
     }
 
-    long castsRemaining = (current_hero->mana - 20) / mana_cost;
-    TAdventureObjectType targetType =
-        gpGame->get_cell(current_hero->get_target())->type;
+    castsRemaining = (current_hero->mana - 20) / mana_cost;
+    targetIsManaSource = false;
+    targetType = gpGame->get_cell(current_hero->get_target())->type;
     targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
@@ -4074,14 +4087,13 @@ static bool attempt_teleport(hero* current_hero,
     if (targetIsManaSource && castsRemaining > 1)
         threshold = 200;
 
+    pathIndex = step - 1;
     in_boat = (current_hero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
-    // Dreamcast decrements this index in get_location's call delay slot. Its
-    // placement immediately before that call also reproduces retail VC6's
-    // interleaved lifetime; moving it after the call falls to 96.3350%.
-    long pathIndex = step - 1;
-    destination_index = -1;
-    start_point = current_hero->get_location();
-    best_savings = 0;
+    type_point start_point = current_hero->get_location();
+    long candidateDestination;
+    long destination_index = -1;
+    long savings;
+    long best_savings = 0;
 
     do {
         will_teleport = false;
@@ -4091,8 +4103,7 @@ static bool attempt_teleport(hero* current_hero,
             start_cost = path[pathIndex].cost + 200;
 
         savings = 0;
-        long candidateDestination = -1;
-        long i;
+        candidateDestination = -1;
         for (i = pathIndex + 1; i < path.size(); ++i) {
             if (path[i].dimension_door)
                 will_teleport = true;
@@ -4125,7 +4136,7 @@ static bool attempt_teleport(hero* current_hero,
             destination_index = candidateDestination;
         }
 
-        for (++pathIndex; pathIndex < destination_index; ++pathIndex) {
+        while (++pathIndex < destination_index) {
             if (!path[pathIndex].can_stop
                 || path[pathIndex].dimension_door) {
                 pathIndex = destination_index;
@@ -4139,8 +4150,7 @@ static bool attempt_teleport(hero* current_hero,
         }
     } while (pathIndex < destination_index);
 
-    type_point destination = path[destination_index];
-    gpAdvManager->TeleportTo(current_hero, destination, NULL, false, true, false);
+    gpAdvManager->TeleportTo(current_hero, path[destination_index], NULL, false, true, false);
     current_hero->UseSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
     return true;

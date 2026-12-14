@@ -241,14 +241,21 @@ bool combatManager::failed_siege()
 // experienceBonus in that order: one `i` serves the town census, the
 // backpack, the stack walk's count and the army loop; one `value` and one
 // `currentArmy` serve every loop; the town tests read currControl itself.
-// SoD 3.1 (replaced in Complete): it scales iSideFV[side] by 1.1 where
-// Complete multiplies combat_value, and divides by a double sum where
-// Complete rounds both operands to float.
+// The town bonus scales iSideFV[side] itself, as the /Od body does
+// (0x448300); Complete compiles that to its accumulator multiply, so the
+// spelling is shared.
 // Byte-flat in retail (98.99).
 // 2026-12-11: the ratio goes through the quotient helper the other x87
 // division sites use (docs/vc6/regalloc.md, "x87 rounding temporaries"):
 // the dividend is loaded before the divisor is rounded into the shared
 // slot, 98.99 -> 100%.
+// 2026-12-14: the /Od body divides through checked operands (no quotient
+// call or body: `fild; fild; fdivp`), and checked_quotient here makes the
+// whole SoD body exact (with the iSideFV spelling above), but Complete then
+// falls to 99.56%: the fight-value multiply keeps numTroops in ECX
+// (`imul eax, ecx`) where the game reuses EAX (`imul eax, [edi+0x64]`).
+// The state oracle (rotate, color, priority) finds no state that restores
+// it, so the quotient helper stays until the operand-rank cause is found.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
@@ -355,7 +362,7 @@ bool combatManager::AICheckRetreat()
         iSideFV[side] = combat_value;
         if (combatTown && side == 1)
             iSideFV[side] =
-                static_cast<long>(combat_value * 1.1);
+                static_cast<long>(iSideFV[side] * 1.1);
     }
     iSideFV[1 - currControl] *= 1.1;
 

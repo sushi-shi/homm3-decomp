@@ -274,7 +274,6 @@ mean that the corresponding source has already been recovered.
 | **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return. Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. The debug traces alone do not establish an edition change. |
 | **[Chinese]** CD check | `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at 0x5bb372 and 0x5bb3c8 where the compiler's `je` instructions belong: after `IsCDDrive` for the registered drive and after `file != -1`. The patched image accepts the registered drive letter without a CD drive or the video archive. The rest of the body matches the shared source, so the function scores 98.71%. | 0x50c1c0 keeps both tests. No source difference: the four bytes were patched in the linked image. |
 | **[Unclassified]** AI garrison valuation | `value_of_garrison` at 0x5ead30 values the computer's own garrison only outside an early campaign (0x5ead62) and returns 0 when its troops cannot be removed (0x5ead8a), as English SoD 3.1 does at 0x529827 and 0x52983e. | 0x528a83 (inside `AI_value_of_event`) tests the removable troops together with the owner, so a fixed garrison reaches the same-team test, which also returns 0. The value is the same; only the order of the tests differs. |
-| **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |
 
 ## Investigated and kept shared
 
@@ -298,6 +297,13 @@ mean that the corresponding source has already been recovered.
   code. The shared source keeps them under `_DEBUG`.
 - Both games filter witch-hut skills. The extra widget report is debug
   code. See the [comparison notes](../reference/od-structure.md#the-ledger).
+- `AICheckRetreat` scales the besieged side's saved value by 1.1 at
+  0x448300, and Complete's 0x41e570 multiplies the accumulator. The
+  shared spelling, `iSideFV[side] * 1.1`, compiles to both, so the value
+  is the same. Both divide that side's value by the sum as floats. The
+  Chinese body loads the two integers and divides them directly, while
+  Complete rounds both to float first. This is a difference in compiled
+  code, not in the formula.
 
 The [score exceptions](../../config/od_exceptions.tsv) are the reviewed
 subset excluded from the shared-source score. Every definition remains
