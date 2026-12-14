@@ -190,10 +190,8 @@ DC_LOC(169, 5)
 THillFortWindow::~THillFortWindow()
 {
     g_hillFortView = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 // Complete's handler uses named widget cases directly; this source query
@@ -504,7 +502,7 @@ DC_LOC(530, 73)
 void THillFortWindow::HandleClick(message& msg)
 {
     unsigned char rightClick =
-        (static_cast<unsigned int>(msg.qualifier) >> 9) & 1;
+        (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
 
     switch (msg.codeY) {
     case HERO_PORTRAIT_ID:
@@ -526,7 +524,8 @@ void THillFortWindow::HandleClick(message& msg)
     case CREATURE_NUM_5_ID:
     case CREATURE_NUM_6_ID:
     case CREATURE_NUM_7_ID:
-        msg.codeY -= CREATURE_NUM_1_ID - CREATURE_PORTRAIT_1_ID;
+        msg.codeY -= CREATURE_NUM_1_ID;
+        msg.codeY += CREATURE_PORTRAIT_1_ID;
         // fall through - the count row shares the portrait row's popup
     case CREATURE_PORTRAIT_1_ID:
     case CREATURE_PORTRAIT_2_ID:
@@ -538,14 +537,14 @@ void THillFortWindow::HandleClick(message& msg)
         {
             int creature =
                 g_hillFortView->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
-            if (creature == eCreatureNone)
-                break;
-            TViewArmyWindow view_army_window(creature, 119, 32, !rightClick);
-            view_army_window.CenterWindow(-1, -1);
-            if (rightClick)
-                view_army_window.QuickView();
-            else
-                view_army_window.DoModal();
+            if (creature != eCreatureNone) {
+                TViewArmyWindow view_army_window(creature, 119, 32, !rightClick);
+                view_army_window.CenterWindow(-1, -1);
+                if (rightClick)
+                    view_army_window.QuickView();
+                else
+                    view_army_window.DoModal();
+            }
         }
         break;
     }
@@ -559,8 +558,8 @@ static int HillFortWindowHandler(message& msg)
 {
     DATA(0x0067f184) static int lastIMHoverID = -1;
 
-    PollSound();
     bool closeWindow = false;
+    PollSound();
 
     if (msg.id == MESSAGE_KEY_DOWN) {
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -602,63 +601,64 @@ static int HillFortWindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_hillFortView->findWidget(msg.mouseX, msg.mouseY);
-        if (hoverID == lastIMHoverID)
-            return MESSAGE_DISPATCH_CONSUME;
+        if (hoverID != lastIMHoverID) {
+            lastIMHoverID = hoverID;
+            gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
 
-        lastIMHoverID = hoverID;
-        gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
+            switch (hoverID) {
+            case THillFortWindow::HERO_PORTRAIT_ID:
+                sprintf(gText,
+                        (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                        gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
+                msg.extra = reinterpret_cast<int>(gText);
+                break;
 
-        switch (hoverID) {
-        case THillFortWindow::HERO_PORTRAIT_ID:
-            sprintf(gText,
-                    (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
-            msg.extra = reinterpret_cast<int>(gText);
-            break;
+            case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
+                msg.extra = reinterpret_cast<int>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
+                break;
 
-        case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-            msg.extra = reinterpret_cast<int>((*GameText)[GENERAL_TEXT_UPGRADE_ALL_CREATURES]);
-            break;
+            case THillFortWindow::CREATURE_PORTRAIT_1_ID:
+            case THillFortWindow::CREATURE_PORTRAIT_2_ID:
+            case THillFortWindow::CREATURE_PORTRAIT_3_ID:
+            case THillFortWindow::CREATURE_PORTRAIT_4_ID:
+            case THillFortWindow::CREATURE_PORTRAIT_5_ID:
+            case THillFortWindow::CREATURE_PORTRAIT_6_ID:
+            case THillFortWindow::CREATURE_PORTRAIT_7_ID: {
+                TCreatureType creature = g_hillFortView->GetCreatureType(
+                    hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID);
+                msg.extra = reinterpret_cast<int>(
+                    akCreatureTypeTraits[creature].m_plural_name);
+                break;
+            }
 
-        case THillFortWindow::CREATURE_PORTRAIT_1_ID:
-        case THillFortWindow::CREATURE_PORTRAIT_2_ID:
-        case THillFortWindow::CREATURE_PORTRAIT_3_ID:
-        case THillFortWindow::CREATURE_PORTRAIT_4_ID:
-        case THillFortWindow::CREATURE_PORTRAIT_5_ID:
-        case THillFortWindow::CREATURE_PORTRAIT_6_ID:
-        case THillFortWindow::CREATURE_PORTRAIT_7_ID:
-            msg.extra = reinterpret_cast<int>(akCreatureTypeTraits[
-                g_hillFortView->GetCreatureType(
-                    hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID)].m_plural_name);
-            break;
+            case THillFortWindow::UPGRADE_BUTTON_1_ID:
+            case THillFortWindow::UPGRADE_BUTTON_2_ID:
+            case THillFortWindow::UPGRADE_BUTTON_3_ID:
+            case THillFortWindow::UPGRADE_BUTTON_4_ID:
+            case THillFortWindow::UPGRADE_BUTTON_5_ID:
+            case THillFortWindow::UPGRADE_BUTTON_6_ID:
+            case THillFortWindow::UPGRADE_BUTTON_7_ID: {
+                TCreatureType creature = g_hillFortView->GetCreatureType(
+                    hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID);
+                sprintf(gText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT],
+                        akCreatureTypeTraits[creature].m_plural_name);
+                msg.extra = reinterpret_cast<int>(gText);
+                break;
+            }
 
-        case THillFortWindow::UPGRADE_BUTTON_1_ID:
-        case THillFortWindow::UPGRADE_BUTTON_2_ID:
-        case THillFortWindow::UPGRADE_BUTTON_3_ID:
-        case THillFortWindow::UPGRADE_BUTTON_4_ID:
-        case THillFortWindow::UPGRADE_BUTTON_5_ID:
-        case THillFortWindow::UPGRADE_BUTTON_6_ID:
-        case THillFortWindow::UPGRADE_BUTTON_7_ID:
-            sprintf(gText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT],
-                    akCreatureTypeTraits[
-                        g_hillFortView->GetCreatureType(
-                            hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID)].m_plural_name);
-            msg.extra = reinterpret_cast<int>(gText);
-            break;
+            default:
+                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+                msg.extra = reinterpret_cast<int>("");
+                break;
+            }
 
-        default:
-            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-            msg.extra = reinterpret_cast<int>("");
-            break;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_SET_TEXT;
+            msg.codeY = THillFortWindow::ROLLOVER_ID;
+            g_hillFortView->BroadcastMessage(msg);
+            g_hillFortView->DrawWindow(true, THillFortWindow::ROLLOVER_ID,
+                                         THillFortWindow::ROLLOVER_ID);
         }
-
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = THillFortWindow::ROLLOVER_ID;
-        g_hillFortView->BroadcastMessage(msg);
-        g_hillFortView->DrawWindow(true, THillFortWindow::ROLLOVER_ID,
-                                     THillFortWindow::ROLLOVER_ID);
-        return MESSAGE_DISPATCH_CONSUME;
     }
 
     if (closeWindow) {
