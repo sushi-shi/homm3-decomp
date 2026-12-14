@@ -1,6 +1,7 @@
 #include "prefs.h"
 #include "va.h"
 
+#include <crtdbg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +18,7 @@
 #include "mousemgr.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
 
@@ -28,18 +30,28 @@
 // IAT form from mmsystem.h via <windows.h> and must never see
 // winmm_thunks.h's plain declaration (see that header).
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw);
+static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
 // DC AppWndProc and SetMenus are (static) procedures of this file.
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
 static void SetMenus(HMENU menu, int enabled);
+// SoD 3.1 /Od links the About callback without an incremental jump
+// (0x59a760): a procedure of this file, as AppWndProc is.
+static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
+    LPARAM messageData);
 
 VA(0x004f7a30, 0x1CF)
 DC_ADDRESS(0x0e7c90, 0x8e)
 DC_LOC(102, 58)
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 {
+    // The debug CRT's leak report at exit; the release macros compile to
+    // nothing.
+    int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+    tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
+    _CrtSetDbgFlag(tmpFlag);
     DWORD lastError;
+    MMRESULT timerResult;
 
     hInstApp = hInst;
     gEventHandle = CreateEventA(NULL, 0, 0,
@@ -58,11 +70,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
-    timeBeginPeriod(1);
+    timerResult = timeBeginPeriod(1);
     if (!EarlySetup())
         return 0;
-    if (!AppInit(hInst, hPrev, sw))
+    if (!AppInit(hInst, hPrev, sw, szCmdLine))
         return 0;
+    force_feedback::initialize(hInstApp, hwndApp);
     oldmain();
     return 0;
 }
@@ -72,12 +85,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 // Inlined into WinMain.
 DC_ADDRESS(0x0e7d20, 0x118)
 DC_LOC(166, 126)
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
+static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
 {
     WNDCLASSA cls;
-    RECT rectWind;
-    DWORD windowStyle;
-    DWORD windowExStyle;
     if (!hPrev) {
         cls.hCursor = NULL;
         cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
@@ -92,6 +102,25 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
         if (!RegisterClassA(&cls))
             return 0;
     }
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x599d30, unconfirmed
+    // in Complete): the title gets the product version and the build time;
+    // English SoD 3.1's release WinMain (0x4f85a4) goes from RegisterClassA
+    // straight to the window style.
+#ifdef _DEBUG
+    strcat(g_windowTitle, "  ");
+    {
+        char path[352];
+        GetModuleFileNameA(NULL, path, sizeof(path) - 1);
+        TFileVersionInfo versionInfo(path);
+        std::string version;
+        if (versionInfo.GetProductVersion(&version))
+            strcat(g_windowTitle, version.c_str());
+        strcat(g_windowTitle, " " __DATE__ " " __TIME__);
+    }
+#endif
+    DWORD windowStyle;
+    DWORD windowExStyle;
+    RECT rectWind;
     if (gConfig.wc.bFullScreen) {
         windowStyle = WS_POPUP | WS_VISIBLE;
         windowExStyle = WS_EX_TOPMOST;
@@ -112,7 +141,6 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
         return 0;
     InitGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    force_feedback::initialize(hInstApp, hwndApp);
     return 1;
 }
 
@@ -122,37 +150,18 @@ DC_ADDRESS(0x0e7e38, 0x180)
 DC_LOC(335, 152)
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
+    // WM_ACTIVATE's two flags, as SoD 3.1 /Od (0x59a060) keeps them; the
+    // game reads only the minimized one.
+    int active;
+    bool minimized;
+
     switch (msg) {
+        default:
+            return DefWindowProcA(hwnd, msg, wParam, lParam);
         case WM_CREATE:
             // GameTime::Get before srand (timeGetTime on Windows).
             srand(GameTime::Get());
             GdiSetBatchLimit(1);
-            return 0;
-        case WM_ACTIVATE:
-            if (hwnd != hwndApp)
-                break;
-            if (gpMouseManager) {
-                bool minimized = HIWORD(wParam) != 0;
-                if ((IsIconic(hwndApp) != 0) != minimized)
-                    gpMouseManager->Reset();
-            }
-            return 0;
-        case WM_MOVE:
-            if (!hwndApp)
-                return 0;
-            lTemp = GetWindowLongA(hwndApp, GWL_STYLE);
-            if (!(lTemp & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
-                force_feedback::on_window_moved();
-                if (!gConfig.wc.bFullScreen) {
-                    GetWindowRect(hwnd, &rcTemp);
-                    gConfig.wc.winX = rcTemp.left;
-                    gConfig.wc.winY = rcTemp.top;
-                    WritePrefs();
-                }
-            }
-            return 0;
-        case WM_PAINT:
-            AppPaint(hwnd, NULL);
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:
@@ -169,6 +178,62 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             if (MouseMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
+        case WM_ACTIVATEAPP:
+            if (hwnd == hwndApp) {
+                gbForegroundApp = wParam != 0;
+                if (gbForegroundApp) {
+                    if (bWasInactive) {
+                        g_musicWasPlaying = false;
+                        gpSoundManager->ResumeStream();
+                        gpSoundManager->ResumeSamples();
+                        if (!gbRemoteOn)
+                            VideoResume();
+                        gpMouseManager->ShowSystemCursor(false);
+                        bWasInactive = false;
+                    }
+                } else {
+                    if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
+                        g_musicWasPlaying = true;
+                    gpSoundManager->PauseSamples();
+                    if (!gbRemoteOn)
+                        VideoPause();
+                    if (!bWasInactive)
+                        gpMouseManager->ShowSystemCursor(true);
+                    bWasInactive = true;
+                }
+                return 0;
+            }
+            break;
+        case WM_ACTIVATE:
+            if (hwnd == hwndApp) {
+                active = LOWORD(wParam);
+                minimized = (BOOL)HIWORD(wParam);
+                if (gpMouseManager && (IsIconic(hwndApp) != 0) != minimized)
+                    gpMouseManager->Reset();
+                return 0;
+            }
+            break;
+        case WM_ERASEBKGND:
+            return 1;
+        case WM_MOVE:
+            if (!hwndApp)
+                return 0;
+            lTemp = GetWindowLongA(hwndApp, GWL_STYLE);
+            if (!(lTemp & WS_MAXIMIZE) && !(lTemp & WS_MINIMIZE) && !gbClosingApp) {
+                force_feedback::on_window_moved();
+                if (!gConfig.wc.bFullScreen) {
+                    GetWindowRect(hwnd, &rcTemp);
+                    gConfig.wc.winX = rcTemp.left;
+                    gConfig.wc.winY = rcTemp.top;
+                    WritePrefs();
+                }
+            }
+            return 0;
+        case WM_COMMAND:
+            return AppCommand(hwnd, msg, wParam, lParam);
+        case WM_PAINT:
+            AppPaint(hwnd, NULL);
+            return 0;
         case WM_CLOSE:
             if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
@@ -188,39 +253,6 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             if (!bInShutDown)
                 ShutDown(NULL);
             return 0;
-        case WM_ACTIVATEAPP: {
-            if (hwnd != hwndApp)
-                break;
-            bool active = wParam != 0;
-            gbForegroundApp = active;
-            if (active) {
-                if (bWasInactive) {
-                    g_musicWasPlaying = false;
-                    gpSoundManager->ResumeStream();
-                    gpSoundManager->ResumeSamples();
-                    if (!gbRemoteOn)
-                        VideoResume();
-                    gpMouseManager->ShowSystemCursor(false);
-                    bWasInactive = false;
-                }
-            } else {
-                if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
-                    g_musicWasPlaying = true;
-                gpSoundManager->PauseSamples();
-                if (!gbRemoteOn)
-                    VideoPause();
-                if (!bWasInactive)
-                    gpMouseManager->ShowSystemCursor(true);
-                bWasInactive = true;
-            }
-            return 0;
-        }
-        case WM_ERASEBKGND:
-            return 1;
-        case WM_COMMAND:
-            return AppCommand(hwnd, msg, wParam, lParam);
-        default:
-            return DefWindowProcA(hwnd, msg, wParam, lParam);
     }
     return DefWindowProcA(hwnd, msg, wParam, lParam);
 }
@@ -249,9 +281,7 @@ void Process1WindowsMessage()
         if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&winMsg);
             DispatchMessageA(&winMsg);
-            continue;
-        }
-        if (IsIconic(hwndApp) && !gbRemoteOn) {
+        } else if (IsIconic(hwndApp) && !gbRemoteOn) {
             // Evidence: SoD 3.1 /Od (0x59a590) has this do-while after the
             // if; a top-tested while measures 78.69%.
             do {
@@ -305,30 +335,38 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-// The released menu-update hook has an empty body; the adjacent procedure
-// is the four-argument About callback, not this one-argument hook.
-DC_ADDRESS(0x0e8018, 0x4)
-DC_LOC(680, 38)  // DC stub
-void UpdateDfltMenu(HMENU menu)
-{
-}
-
 VA(0x004f8140, 0x37)  // address-taken DialogBoxParamA callback, retail-only
-BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
+static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
 {
-    unsigned short command;
+    int command;
+    HWND control;
+    WORD notification;
 
     switch (message) {
         case WM_INITDIALOG:
             return 1;
         case WM_COMMAND:
             command = LOWORD(messageParam);
+            control = (HWND)messageData;
+            notification = HIWORD(messageParam);
             if (command == IDOK)
                 EndDialog(dialog, 1);
             return 1;
     }
     PollSound();
     return 0;
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x59a800, unconfirmed in
+// Complete): the released menu-update hook has an empty body and no caller.
+//
+// Evidence: SoD emits it between appAbout (0x59a760) and KBChangeMenu
+// (0x59a820); Dreamcast has no About callback.
+DC_ADDRESS(0x0e8018, 0x4)
+OD_ADDRESS(0x59a800, 0x10)
+DC_LOC(680, 38)  // DC stub
+void UpdateDfltMenu(HMENU menu)
+{
 }
 
 VA(0x004f8180, 0x5C)
@@ -375,12 +413,12 @@ DC_ADDRESS(0x0e8054, 0x4)
 DC_LOC(779, 40)  // DC stub
 static void SetMenus(HMENU menu, int enabled)
 {
-    int count;
-    unsigned int commandId;
-    unsigned int scanPosition;
-    unsigned int commandPosition;
-    int changeItem;
     int index;
+    unsigned int commandPosition;
+    unsigned int commandId;
+    int count;
+    int changeItem;
+    unsigned int scanPosition;
 
     count = GetMenuItemCount(menu);
     for (index = 0; index < count; index++) {
