@@ -706,10 +706,8 @@ MAC_ADDRESS(0x1a5b9c, 0xb0)
 DC_LOC(457, 5)
 TSwapWindow::~TSwapWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005ae430, 0xCB)
@@ -995,10 +993,11 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         m_exitRequested = true;
         break;
 
-    case RS_CHAT_MSG:
-        ReceiveChat(static_cast<CChatMsg*>(pNetMsg)->m_sMsg,
-                    pNetMsg->m_from);
+    case RS_CHAT_MSG: {
+        CChatMsg* chatMsg = static_cast<CChatMsg*>(pNetMsg);
+        ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
         break;
+    }
 
     case RS_GIVE_ME_STUFF:
         g_swapManager->OnGiveMeStuffMsg();
@@ -1036,7 +1035,8 @@ void swapManager::Close()
     status = 0;
     if (pDPlay)
         pDPlay->SetNetMsgHandler(m_previousNetMsgHandler);
-    delete m_netMsgHandler;
+    if (m_netMsgHandler)
+        delete m_netMsgHandler;
     gpAdvManager->SetStatus(STATUS_ACTIVE);
     gpAdvManager->EnableButtons();
     gpAdvManager->Reseed(0, 0);
@@ -1324,7 +1324,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 
     m_destinationHeroIndex = iHero;
     m_destinationArmySlot = iMonster;
-    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
+    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == m_destinationArmySlot)
         ViewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
     {
@@ -1477,19 +1477,19 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
     type_artifact old_artifact = our_hero->get_backpack(id);
 
     if (holding_artifact.type == eArtifactNone) {
-        if (old_artifact.type != eArtifactNone && CanModHero(side)) {
-            if (right_click) {
-                our_hero->ViewArtifact(old_artifact, right_click);
-                return;
-            }
-            holding_artifact = old_artifact;
-            our_hero->remove_backpack_artifact(id);
-            UpdateBackpack(side);
-            update_all_slots();
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+        if (old_artifact.type == eArtifactNone || !CanModHero(side))
+            return;
+        if (right_click) {
+            our_hero->ViewArtifact(old_artifact, right_click);
+            return;
         }
+        holding_artifact = old_artifact;
+        our_hero->remove_backpack_artifact(id);
+        UpdateBackpack(side);
+        update_all_slots();
+        gpMouseManager->SetPointer(
+            holding_artifact.type,
+            mouseManager::ARTIFACT_SET);
     } else if (!right_click) {
         if (!our_hero->add_to_backpack(holding_artifact, id)) {
             NormalDialog(
