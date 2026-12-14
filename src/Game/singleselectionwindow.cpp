@@ -1861,6 +1861,49 @@ void CNewPlayerUpdateProc::Tick()
 VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
 MAC_COMPGEN_ADDRESS(0x17064c, 0x2c8, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
 
+// DC and Mac show no accessor calls in either body. SendSetupInfo copies
+// the flag and the eight random-map options into the message one field at
+// a time; memcpy (rep movsd) or passing them through the CNewSetupInfoMsg
+// constructor do not match.
+VA(0x005795A0, 0x2CA)
+DC_ADDRESS(0x1484c8, 0x1b0)
+MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot2
+OD_ADDRESS(0x66b910, 0x1b4)
+DC_LOC(1393, 34)
+void CNewPlayerUpdateProc::Finish()
+{
+    CGameHeaderInfoEndMsg endMsg;
+    TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
+
+    CSetFilterMsg filterMsg(g_scenarioSelectionWindow->filterSize);
+    TransmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
+
+    CScrollMsg scrollMsg(g_scenarioSelectionWindow->currentMap,
+                         g_scenarioSelectionWindow->currentIndex);
+    TransmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
+
+    g_scenarioSelectionWindow->SendSetupInfo(m_dpid);
+
+    if (g_scenarioSelectionWindow->inAdvancedOptions) {
+        CClickMsg clickMsg(129);
+        TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+    } else {
+        if (g_scenarioSelectionWindow->inScenarioOptions) {
+            CClickMsg clickMsg(128);
+            TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+        } else if (g_scenarioSelectionWindow->m_inRandomMapOptions) {
+            CClickMsg clickMsg(130);
+            TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+        }
+    }
+
+    CClickMsg clickMsg(gpGame->sSetup.difficulty + 107);
+    TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+    g_scenarioSelectionWindow->SendPlayerPositions(m_dpid);
+    g_scenarioSelectionWindow->CheckFaces();
+    g_scenarioSelectionWindow->SendPlayerFaces();
+}
+
 // SoD 3.1 keeps the constructor between SliderFileMenu and CChatSlider
 // (0x670530). The destructor first appears with the selection window
 // destructor at 0x6796d0, immediately ahead of the two procedure
@@ -2346,49 +2389,6 @@ public:
         return ret;
     }
 };
-
-// DC and Mac show no accessor calls in either body. SendSetupInfo copies
-// the flag and the eight random-map options into the message one field at
-// a time; memcpy (rep movsd) or passing them through the CNewSetupInfoMsg
-// constructor do not match.
-VA(0x005795A0, 0x2CA)
-DC_ADDRESS(0x1484c8, 0x1b0)
-MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot2
-OD_ADDRESS(0x66b910, 0x1b4)
-DC_LOC(1393, 34)
-void CNewPlayerUpdateProc::Finish()
-{
-    CGameHeaderInfoEndMsg endMsg;
-    TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
-
-    CSetFilterMsg filterMsg(g_scenarioSelectionWindow->filterSize);
-    TransmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
-
-    CScrollMsg scrollMsg(g_scenarioSelectionWindow->currentMap,
-                         g_scenarioSelectionWindow->currentIndex);
-    TransmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
-
-    g_scenarioSelectionWindow->SendSetupInfo(m_dpid);
-
-    if (g_scenarioSelectionWindow->inAdvancedOptions) {
-        CClickMsg clickMsg(129);
-        TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-    } else {
-        if (g_scenarioSelectionWindow->inScenarioOptions) {
-            CClickMsg clickMsg(128);
-            TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-        } else if (g_scenarioSelectionWindow->m_inRandomMapOptions) {
-            CClickMsg clickMsg(130);
-            TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-        }
-    }
-
-    CClickMsg clickMsg(gpGame->sSetup.difficulty + 107);
-    TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
-    g_scenarioSelectionWindow->SendPlayerPositions(m_dpid);
-    g_scenarioSelectionWindow->CheckFaces();
-    g_scenarioSelectionWindow->SendPlayerFaces();
-}
 
 // DC's allies/enemies and generic flag widget are widget*, not pointers to
 // their allocated subclasses. Retail and DC2055 require a boolean backdrop
