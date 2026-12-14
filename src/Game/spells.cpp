@@ -2354,13 +2354,14 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
 {
     if (!ValidHex(targetIndex))
         return false;
-    if (akSpellTraits[spellId].m_flags & 0x20070) {
+    const unsigned int attributes = akSpellTraits[spellId].m_flags;
+    if (attributes & 0x20070) {
         army* target = find_spell_target(spellId, casting_side, targetIndex,
                                          first_target, creature_spell);
         return target && ValidSpellTargetArmy(spellId, casting_side, target,
                                               first_target, creature_spell);
     }
-    if (akSpellTraits[spellId].m_flags & SPELL_TARGET_OBSTACLE) {
+    if (attributes & SPELL_TARGET_OBSTACLE) {
         if (cell[targetIndex].obstacleIndex >= 0) {
             switch (mastery) {
             case eMasteryNone:
@@ -2368,12 +2369,11 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                 if (!(cell[targetIndex].attributes & hexcell::IS_MAGIC_OBSTACLE))
                     return true;
                 break;
-            case eMasteryAdvanced: {
-                const unsigned int attributes = cell[targetIndex].attributes;
-                if (!(attributes & hexcell::IS_MAGIC_OBSTACLE) || (attributes & hexcell::IS_FIREWALL))
+            case eMasteryAdvanced:
+                if (!(cell[targetIndex].attributes & hexcell::IS_MAGIC_OBSTACLE)
+                        || (cell[targetIndex].attributes & hexcell::IS_FIREWALL))
                     return true;
                 break;
-            }
             case eMasteryExpert:
                 return true;
             }
