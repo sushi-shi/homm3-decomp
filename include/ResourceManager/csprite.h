@@ -351,14 +351,33 @@ public:
         bool hFlipped, bool vFlipped) const;
     void SetPalette(const unsigned short* pal);
 
-    // Inlined in ResetPalette.
+    // Inlined in ResetPalette. The parameter is a const reference.
+    //
+    // Evidence: only ?SetPalette@CSprite@@QAEXABVTPalette16@@@Z fits the
+    // SoD 3.1 /Od incremental jump of its body 0x4d7dc0 (bucket 6220 in
+    // 6218..6221).
     DC_ADDRESS(0x0744e4, 0x64)
     DC_LOC(259, 8)
-    void SetPalette(TPalette16& pal)
+    void SetPalette(const TPalette16& pal)
     {
         if (p)
             delete p;
         p = new TPalette16(&pal);
+    }
+
+    // The 24-bit twin; ResourceManager::GetSprite installs both palettes
+    // through these two.
+    //
+    // Evidence: SoD 3.1 /Od GetSprite (0x643760) calls 0x4d7dc0 and then this
+    // body, 0x645950, whose jump fits
+    // ?SetPalette@CSprite@@QAEXABVTPalette24@@@Z (bucket 6200 in
+    // 6198..6200). Dreamcast's csprite.cpp has the pair as the free
+    // functions addPal16 and addPal24 (lines 978 and 986).
+    void SetPalette(const TPalette24& pal)
+    {
+        if (p24)
+            delete p24;
+        p24 = new TPalette24(&pal);
     }
     void ResetPalette();
     unsigned short* GetPalette();
