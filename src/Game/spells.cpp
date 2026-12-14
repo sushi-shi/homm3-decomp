@@ -3709,55 +3709,54 @@ void combatManager::ChainLightning(int index, int level, int power)
 
     long baseDamage = ComputeSpellDamage(eSpellChainLightning, power, level,
                                          NULL, NULL, NULL, false);
-    int current_damage = baseDamage;
     int total_killed = 0;
+    int current_damage = baseDamage;
+    int i;
     // Not initialised: the pen is only ever read on an iteration after the
     // one that stamps it.
     int iCurX;
     int iCurY;
 
-    for (int i = 0; i < max_affected[level]; i++) {
-        if (ValidHex(index)) {
-            army* target = cell[index].get_army();
-            if (!IsQuickCombat()) {
-                if (i == 0) {
-                    SpellEffect(eSpellEffectChainLightning_Bolt, target, 0,
-                                false);
-                    iCurX = target->MidX();
-                    iCurY = target->MidY();
-                } else {
-                    const int dest_x = target->MidX();
-                    long destY = target->MidY();
-                    const int dx = dest_x - iCurX;
-                    const int dy = destY - iCurY;
-                    long distance = static_cast<long>(
-                        sqrt(static_cast<double>(
-                            dx * dx + dy * dy)))
-                        / 10;
-                    const int iSegmentLength = limit(8, distance, 30);
-                    DoBolt(0, iCurX, iCurY, dest_x, destY, 0, 80, 9, 2,
-                           BOLT_COLOR_CHAIN_LIGHTNING, 10, 80,
-                           iSegmentLength, (iSegmentLength > 20) + 2, 0, 0,
-                           0);
-                    iCurX = dest_x;
-                    iCurY = destY;
-                    GameTime::Delay(static_cast<long>(
-                        combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
-                        * 100.0f));
-                    DrawFrame(true, false, false, 0, true, false);
-                }
-                if (i <= 2 && target->get_owning_side() == currControl)
-                    PlayDoh[currControl] = 1;
+    for (i = 0; i < max_affected[level]; i++) {
+        if (!ValidHex(index))
+            continue;
+        army* target = cell[index].get_army();
+        if (!IsQuickCombat()) {
+            if (i == 0) {
+                SpellEffect(eSpellEffectChainLightning_Bolt, target, 0,
+                            false);
+                iCurX = target->MidX();
+                iCurY = target->MidY();
+            } else {
+                const int dest_x = target->MidX();
+                long destY = target->MidY();
+                const int dx = dest_x - iCurX;
+                const int dy = destY - iCurY;
+                long distance = static_cast<long>(
+                    sqrt(static_cast<double>(dx * dx + dy * dy)));
+                const int iSegmentLength = limit(8, distance / 10, 30);
+                int iDrawsPerSegment = iSegmentLength > 20 ? 3 : 2;
+                DoBolt(0, iCurX, iCurY, dest_x, destY, 0, 80, 9, 2,
+                       BOLT_COLOR_CHAIN_LIGHTNING, 10, 80,
+                       iSegmentLength, iDrawsPerSegment, 0, 0, 0);
+                iCurX = dest_x;
+                iCurY = destY;
+                GameTime::Delay(static_cast<long>(
+                    100.0f
+                    * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
+                DrawFrame(true, false, false, 0, true, false);
             }
-            total_killed += target->Damage(ModifySpellDamage(
-                current_damage, eSpellChainLightning, Heroes[currControl],
-                target->get_controller(), target, false));
-            ArmyEffected[target->get_owning_side()][target->index] = true;
-            index = GetNextChainLightningTarget(target, 1);
-            if (index == -1)
-                break;
-            current_damage /= 2;
+            if (i <= 2 && target->get_owning_side() == currControl)
+                PlayDoh[currControl] = 1;
         }
+        total_killed += target->Damage(ModifySpellDamage(
+            current_damage, eSpellChainLightning, Heroes[currControl],
+            target->get_controller(), target, false));
+        ArmyEffected[target->group][target->index] = true;
+        index = GetNextChainLightningTarget(target, 1);
+        if (index == -1)
+            break;
+        current_damage /= 2;
     }
 
     for (int side = 0; side < NUM_SIDES; side++) {
@@ -3765,12 +3764,12 @@ void combatManager::ChainLightning(int index, int level, int power)
             Armies[side][i].bShowPowEffect = ArmyEffected[side][i];
     }
 
-    long shownDamage = ModifySpellDamage(
+    baseDamage = ModifySpellDamage(
         baseDamage, eSpellChainLightning, Heroes[currControl],
         Heroes[1 - currControl], NULL, false);
     PowEffect(akSpellTraits[eSpellChainLightning].m_effect, 1);
     damage_message(akSpellTraits[eSpellChainLightning].m_name, 1,
-                   shownDamage, NULL, total_killed);
+                   baseDamage, NULL, total_killed);
     DrawFrame(true, false, false, 0, true, false);
     gpMouseManager->ShowPointer(false);
 }
