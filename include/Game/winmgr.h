@@ -96,19 +96,17 @@ public:
     void sleepAllWindows(bool sleep);
     // DC winmgr.cpp:844 and :856.
     // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
-    // that translates its combat viewport. Complete has one 800x600 client
-    // surface and no such body: every `UpdateScreen()` caller, in every TU,
-    // passes 0, 0, 800, 600 to this function (Mac 0x0186d8 and 0x1a61c0 load
-    // the same four arguments ahead of the call to 0x20df2c). The full-screen
-    // form is the default arguments, not an in-class forwarding overload:
-    // - a forwarding overload is one more inline candidate at each call and
-    //   leaves its four argument tuples out of the caller's cost. VC6 then
-    //   charges swapManager::DrawSwapWin 47 where retail's expansions in
-    //   OnWidgetDeselect need 52..64 (55 with the defaults), so IsLeftHero
-    //   was expanded inside GetOtherHero and CNetMsg's constructor called;
-    // - with the defaults OnWidgetDeselect (88.95%), IsLeftHero (0%, no
-    //   body emitted) and advManager::SetHeroContext (96.65%) are exact, and
-    //   the other 35 no-argument callers in 16 units keep their bytes.
+    // that translates its combat viewport. Windows has one 800x600 client
+    // surface and no such body: the full-screen form is the default
+    // arguments.
+    //
+    // Evidence: every SoD 3.1 /Od caller of `UpdateScreen()` pushes 600,
+    // 800, 0, 0 itself and calls this four-argument body (0x41e6b7 in
+    // TAdventureMapWindow::UpdateHeroLocators, 0x41e4f0); that image, which keeps
+    // every inline member as a function, has no forwarding body. Mac
+    // 0x0186d8 and 0x1a61c0 load the same four arguments ahead of their
+    // call to 0x20df2c. Complete agrees: with a forwarding overload VC6
+    // expands swapManager::IsLeftHero where retail calls it.
     void UpdateScreen(int x = 0, int y = 0, int width = 800, int height = 600);
     // Dreamcast's heroWindowManager declares UpdateScreen(const SLimitData&)
     // with the rectangle overloads of the fizzle functions below (WinMgr.h)
