@@ -2798,9 +2798,9 @@ double army::ComputeDefenderDamageReduction(bool is_shooting) const
     return reduction;
 }
 
-// Complete-only damage estimate used by the two ai_tactical skill-value
-// helpers. Its original name is unknown; the DC DamageEnemy interface and
-// helper sequence describe a different operation.
+// Damage estimate used by the two ai_tactical skill-value helpers (SoD 3.1
+// has it too, /Od 0x4815f0). Its original name is unknown; the DC
+// DamageEnemy interface and helper sequence describe a different operation.
                        // functions) + arity ret 0x10, retail-only slot
 VA(0x00443e30, 0x101)
 MAC_ADDRESS(0x04fd8c, 0xf4)  // anchor-callee (ai_tactical's two skill-value; MAC_ABSTRACTION_FROM(tokens1:c55baa363583,55.5556): DC-backed bool ranged interface and accumulated damage local; masked shape rises from 40 to 48 of 61 retail instructions.
@@ -2809,11 +2809,12 @@ long army::getEstimatedDamage(const army* target, long amount,
 {
     if (!target)
         return 0;
-    long damage = amount + computeAttackerBonus(
+    long damage = amount;
+    damage += computeAttackerBonus(
         amount, ranged, const_cast<army*>(target), false, distance);
     damage += target->ComputeDefenderDamageBonuses(amount);
     damage = static_cast<long>(
-        ComputeAttackerDamageReduction(target, ranged) * damage);
+        damage * ComputeAttackerDamageReduction(target, ranged));
     damage = static_cast<long>(
         damage * target->ComputeDefenderDamageReduction(ranged));
     if (damage <= 0)
