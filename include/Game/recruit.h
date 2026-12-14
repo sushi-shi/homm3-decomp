@@ -21,6 +21,7 @@ class town;
 void GetMonsterCost(int monId, int* resCost);
 void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
     long amount, long* cost);
+TCreatureType siege_artifact_to_creature(TArtifact engine);
 void QuickViewRecruit(town* newTown, int newDwellingIndex);
 void QuickViewRecruit(enum TCreatureType MonType, short* numMon);
 

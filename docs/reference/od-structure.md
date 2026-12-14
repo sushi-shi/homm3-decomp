@@ -1202,7 +1202,12 @@ exact at `/ZI` and holds Complete):
   the function's `return`, in reverse order. VC6 `/Od` emits one such
   stub per `goto` to a label not yet seen; `break` jumps straight to the
   end of the switch. The arms are `goto setPosition;` with the label
-  inside the last arm.
+  inside the last arm. In a function with an exception frame the same
+  `goto` jumps straight to its label with no stub (the hero screen's
+  `WindowHandler` 0x5726d0 and `UpdateHeroScreenStatusBar` 0x570740 share
+  one skill-range dispatch: two arms `goto showSkill`, the label inside the
+  third range's block; only the handler, which has the frame, jumps
+  directly).
 - **A contiguous case range** compiles to two compares and a spare `jmp`
   (`cmp 0; jle out; cmp 5; jle body; jmp out`); `x > 0 && x <= 5` has no
   spare jump and reloads the operand.
@@ -1214,6 +1219,11 @@ exact at `/ZI` and holds Complete):
   `a = (a + 1) % n` does not (`inputManager::GetEvent` 0x5892e0).
 - **`p = q = r = 0`** reads each stored value back into the next
   (`localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0`).
+- **An implicit conversion to a class argument** is constructed before
+  any argument is pushed; an explicit `T(x)` temporary is built in
+  argument order, after the arguments to its right
+  (`equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook)` at
+  0x57b820 through `type_artifact`'s converting constructor).
 - **A conditional expression argument** is evaluated into a temporary
   ahead of the pushes; an `if`/`else` assigning a named local gives the
   same instructions, and only the slot order tells them apart.
@@ -1340,6 +1350,21 @@ What the /Od build can say about statements release code drops:
   (`GetVictoryConditionText`, 0x5c5a8a), and the address of a temporary
   (`SendMapChange(&CMCBuildBoat(...))`) pushes the constructor's result
   (`CreateBoat`, 0x53d9e1).
+- **A value stored before the outer call's first push, one slot per
+  site,** is a named local, not an argument temporary. In
+  `swapManager::SetRolloverText` (0x6b5ec0) each artifact and backpack case
+  stores its slot difference before pushing `gText` for
+  `get_artifact(slot).get_rollover_text(gText)`; four case-scoped locals
+  take four slots after the earlier cases' locals. Written inline, the
+  difference is computed after the push. Repeated layout constants are the
+  same: `THillFortWindow`'s constructor (0x5818d0) stores x, y, width,
+  height and the step into named locals before each widget loop.
+- **A test that jumps to a return's `jmp`** is the left operand of an `||`
+  whose last operand guards that return: `if (!gbRemoteOn ||
+  !m_humanPlayerTrade) return;` gives `je` to the `jmp` behind the second
+  test's `jne` (`swapManager::SendHeroUpdate`, 0x6b4d10). A body with no
+  `jne next; jmp end` pairs at all is an if/else-if chain without early
+  returns (`swapManager::handle_artifact_click`, 0x6b4640).
 
 ### The 24 release checks in src/Game
 
@@ -1698,3 +1723,5 @@ the function back its state. Lanes append rows.
 | `ProcessStopAndPlayMP3` (0x59a840) | 83.84% | same | expands ConvertVolume |
 | `advManager::VWDrawRiver` (0x5f9220) | 97.92% | `VWClipScaleToScreenBuffer` keeps every edge sum in one scratch int and adds the row offset to GetMap in one expression, as SoD 0x7201c0 does (lane P9) | its expansion of the clip-scale helper; lane h-gfx measured the two forms separately (scratch int: VWDrawAdvObjShadow 86.41% at the time; single expression: VWDrawRiver 98.08%, VWDrawRoad 99.54%). |
 | `advManager::VWDrawRoad` (0x5f95b0) | 97.99% | same, and VWDrawRoad reads giViewWorldScale for each coordinate as SoD 0x720da0 does (the fitted const reference goes) | with the old helper the reference was what kept the row product's registers (99.54% without it). |
+| `type_sacrifice_window::backpack_click` (0x5636c0) | 89.03% | `update_all_slots` declares `slot` ahead of `slotCount` as SoD 3.1 /Od 0x64f090 (and Dreamcast's line table) show (lane P8, 5f5f4ee0b) | Inline trace: the cheaper callee (cb 65) now fits the 69 left for `put_down_artifact`'s nested call, so both `update_all_slots` sites expand where retail keeps the second call; retail's callee or the earlier expansions cost at least 5 more. `backpack_click`'s own SoD form (returns after the empty check and after `ViewArtifact`) is exact in Complete with the old callee. |
+| `hero::GetLuck` (0x4e36c0), `hero::get_morale_description` (0x4dc320) | 94.23%, 92.02% | `hero::IsWieldingArtifact` reads `equipped[]` as SoD 3.1 /Od 0x56d4e0 does (lane P8) | The cheaper callee changes both callers' inline expansions; IsWieldingArtifact itself stays exact. |

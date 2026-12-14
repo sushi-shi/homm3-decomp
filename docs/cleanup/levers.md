@@ -905,6 +905,9 @@ exact retail function; the retail form stays, flagged at the site.
   get_morale_description 94.99% in retail with it). The spellbook test
   takes the /Od `== whichArtifact` form without loss.
 - `combatManager::find_spell_target` initialized `target` to NULL; the
+  Landed (lane P8, 2026-12-14, the user's native-forms decision): both
+  tests read `equipped[]`; the dips (GetLuck 94.23%,
+  get_morale_description 92.02%) are in od-structure.md's state-dip table.
   /Od body declares it without a value (every switch arm assigns it).
   Resolved (lane P9, 2026-12-14): the native declaration landed under the
   land-what-the-developers-wrote policy; ValidSpellTarget (72.65%),

@@ -67,12 +67,13 @@ MAC_ADDRESS(0x14d19c, 0x70)
 DC_LOC(157, 11)
 void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount, long* cost)
 {
+    short i;
     const int* toCost = akCreatureTypeTraits[upgrade].cost;
     const int* fromCost = akCreatureTypeTraits[creature].cost;
 
-    for (int i = 0; i < NUM_RESOURCES; i++) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
         if (toCost[i] > fromCost[i])
-            cost[i] = (toCost[i] - fromCost[i]) * amount;
+            cost[i] = amount * (toCost[i] - fromCost[i]);
         else
             cost[i] = 0;
     }
@@ -371,9 +372,8 @@ int recruitUnit::Open(int newPriority)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     g_recruitWindow->BroadcastMessage(msg);
 
-    const char* creatureName = GetArmyName(monsterType, 2);
     sprintf(gText, "%s %s",
-        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
+        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], GetArmyName(monsterType, 2));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
@@ -458,8 +458,8 @@ int recruitUnit::Open(int newPriority)
     hmnuRecruitSave = hmnuCurrent;
     KBChangeMenu(gDefaultMenu);
 
-    priority = newPriority;
     id = 0x4000;
+    priority = newPriority;
     status = STATUS_ACTIVE;
     strcpy(cMgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
@@ -568,9 +568,6 @@ void recruitUnit::Update(bool new_monster, long slot)
         slot = selectedPosition;
 
     UpdateCost();
-    int& resourceCost = resourcesPerTroop;
-    long& goldCost = goldPerTroop;
-    int& quantity = numberToBuy;
 
     sprintf(gText, "%s %s",
         (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
@@ -630,7 +627,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    totalGold = goldCost * quantity;
+    totalGold = numberToBuy * goldPerTroop;
     sprintf(gText, "%d", totalGold);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -647,7 +644,7 @@ void recruitUnit::Update(bool new_monster, long slot)
 
     if (altResource == -1)
         resourcesPerTroop = 0;
-    totalResources = resourceCost * quantity;
+    totalResources = numberToBuy * resourcesPerTroop;
     sprintf(gText, "%d", totalResources);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -786,9 +783,10 @@ int recruitUnit::Main(message& msg)
         }
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    unsigned long curTime = GameTime::Get();
+    if (static_cast<long>(
+            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(DELAY, elapsed);
 
@@ -926,6 +924,14 @@ int recruitUnit::Main(message& msg)
                                             heroWindow::MAX_WIDGET_ID);
                 break;
 
+            case RECRUIT_CANCEL_ID:
+                if (rightClick)
+                    break;
+                numberToBuy = 0;
+                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
+                exitFlag = 1;
+                break;
+
             case RECRUIT_ACCEPT_ID:
                 if (rightClick)
                     break;
@@ -946,11 +952,11 @@ int recruitUnit::Main(message& msg)
 
                     for (int i = 0; i < numberToBuy; i++) {
                         if (monsterType == eCreatureBallista) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactBallista), 1, true);
+                            thisHero->GiveArtifact(eArtifactBallista, 1, true);
                         } else if (monsterType == eCreatureFirstAidTent) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactFirstAidTent), 1, true);
+                            thisHero->GiveArtifact(eArtifactFirstAidTent, 1, true);
                         } else if (monsterType == eCreatureAmmoCart) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactAmmoCart), 1, true);
+                            thisHero->GiveArtifact(eArtifactAmmoCart, 1, true);
                         }
                     }
                 } else if (currArmyGroup->CanJoin(monsterType)) {
@@ -960,20 +966,19 @@ int recruitUnit::Main(message& msg)
                         NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        const char* creatureName =
-                            GetArmyName(monsterType, numberToBuy);
                         NormalDialog(format_string(
-                            (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
+                            (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                            GetArmyName(monsterType, numberToBuy)).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
                 }
 
                 gpCurPlayer->resources[GOLD] -=
-                    goldPerTroop * numberToBuy;
+                    numberToBuy * goldPerTroop;
                 if (altResource != -1)
                     gpCurPlayer->resources[altResource] -=
-                        resourcesPerTroop * numberToBuy;
+                        numberToBuy * resourcesPerTroop;
                 *numAvail -= static_cast<short>(numberToBuy);
                 numberToBuy = 0;
                 g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
@@ -990,13 +995,6 @@ int recruitUnit::Main(message& msg)
                 }
                 break;
 
-            case RECRUIT_CANCEL_ID:
-                if (rightClick)
-                    break;
-                numberToBuy = 0;
-                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                exitFlag = 1;
-                break;
             }
             break;
 
@@ -1040,7 +1038,7 @@ void recruitUnit::UpdateCost()
     }
     if (i < GOLD) {
         altResource = i;
-        resourcesPerTroop = resCost[i];
+        resourcesPerTroop = resCost[altResource];
     } else {
         altResource = -1;
         resourcesPerTroop = 0;
@@ -1133,11 +1131,11 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     currArmyGroup = &newTown->get_army();
     bCurrArmyGroupIsTownGarrison = true;
     view_only = newTown->playerOwner != giCurPlayer;
+    selectedPosition = 0;
+    MonType1 = monsterType;
     MonType2 = eCreatureNone;
     MonType3 = eCreatureNone;
     MonType4 = eCreatureNone;
-    selectedPosition = 0;
-    MonType1 = monsterType;
     available[0] = numAvail;
     available[1] = NULL;
     available[2] = NULL;
@@ -1181,9 +1179,9 @@ MAC_ADDRESS(0x150b70, 0x48)
 DC_LOC(1232, 5)
 void QuickViewRecruit(town* newTown, int newDwellingIndex)
 {
-    QuickViewRecruit(
-        gDwellingType[newTown->townType][newDwellingIndex],
-        &newTown->population[newDwellingIndex]);
+    TCreatureType MonType = gDwellingType[newTown->townType][newDwellingIndex];
+    short* numMon = &newTown->population[newDwellingIndex];
+    QuickViewRecruit(MonType, numMon);
 }
 
 // DC recruit.cpp:1295 names GetArmyName.
@@ -1193,30 +1191,32 @@ MAC_ADDRESS(0x150bb8, 0x688)
 DC_LOC(1239, 162)
 void QuickViewRecruit(TCreatureType MonType, short* numMon)
 {
-    message msg;
+    int MonCost;
+    int ResCost;
+    int altResource = 0;
+    int resourceX = 0;
     int resCost[NUM_RESOURCES];
-    GetMonsterCost(MonType, resCost);
-
     int i;
+    message msg;
+    TRecruitQuickWindow* recruitWindow;
+
+    GetMonsterCost(MonType, resCost);
+    MonCost = resCost[GOLD];
     for (i = 0; i < GOLD; i++) {
         if (resCost[i] != 0)
             break;
     }
-    int altResource;
-    int resourcesPerTroop;
-    int resourceX;
     if (i < GOLD) {
         altResource = i;
-        resourcesPerTroop = resCost[i];
+        ResCost = resCost[altResource];
         resourceX = 0;
     } else {
         altResource = -1;
-        resourcesPerTroop = 0;
+        ResCost = 0;
         resourceX = 24;
     }
 
-    TRecruitQuickWindow* recruitWindow =
-        new TRecruitQuickWindow(356, 16);
+    recruitWindow = new TRecruitQuickWindow(356, 16);
     if (!recruitWindow)
         MemError();
 
@@ -1284,7 +1284,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
 
     sprintf(gText,
         DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
-        resCost[GOLD]);
+        MonCost);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
@@ -1294,7 +1294,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     if (altResource != -1) {
         sprintf(gText,
             DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
-            resourcesPerTroop);
+            ResCost);
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;

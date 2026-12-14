@@ -1442,16 +1442,17 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // with the two forms above). Passing currentHero->id straight to
 // vector<THeroID>::push_back loses the temporary (91.76). SoD 3.1
 // retains the missing SCampaign call at 0x4f0bee.
-// Chinese SoD 3.1 /Od (0x4f01c0) is this body except for the sex and the
-// biography, which it copies through four hero accessors emitted behind
-// clearSpells: hasCustomBiography (0x4f0ef0), setBiography(const char*)
-// (0x4f0f20, flag then text), getSex (0x4f0f60) and setSex (0x4f0f90),
-// with `currentHero->setBiography(sourceHero->getBiography())` and no named
-// pointer. In Complete that form costs this function its own bytes: the
-// setBiography call leaves the root at cb 2027, below the 2035..2059
-// window (`vc6 states --knob inline`), so the final push_back's _Construct
-// stays a call (96.16%, remeasured 2026-12-14 with the merged header forms
-// of lane P2).
+// Chinese SoD 3.1 /Od (0x4f01c0) copies the sex and the biography through
+// four hero accessors emitted behind clearSpells: hasCustomBiography
+// (0x4f0ef0), setBiography(const char*) (0x4f0f20, flag then text), getSex
+// (0x4f0f60) and setSex (0x4f0f90). getSex, setSex and hasCustomBiography
+// are called here as SoD calls them; the three cost Complete nothing. SoD's
+// `currentHero->setBiography(sourceHero->getBiography())` (with it the
+// SoD body is exact) costs this function its own Complete bytes: the call
+// leaves the root at cb 2027, below the 2035..2059 window (`vc6 states
+// --knob inline`), so the final push_back's _Construct stays a call
+// (96.16%, remeasured 2026-12-14). Until the missing root cost is found,
+// the biography store stays expanded (SoD 87.26%).
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
@@ -1623,8 +1624,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         }
     }
 
-    currentHero->m_sex = sourceHero->m_sex;
-    if (sourceHero->m_hasCustomBiography) {
+    currentHero->setSex(sourceHero->getSex());
+    if (sourceHero->hasCustomBiography()) {
         const char* customName = sourceHero->getBiography();
         currentHero->m_hasCustomBiography = true;
         currentHero->m_biography = customName;

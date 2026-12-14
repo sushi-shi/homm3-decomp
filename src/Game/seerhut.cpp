@@ -2137,13 +2137,13 @@ int TSeerReward::getValue(const hero* currentHero)
         return currentHero->get_value_of_knowledge() * m_value.m_mana / 20;
 
     case eRewardMorale:
-        return const_cast<hero*>(currentHero)->MoraleIncreaseValue(
+        return currentHero->MoraleIncreaseValue(
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardLuck:
         // Retail bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
-        const_cast<hero*>(currentHero)->LuckIncreaseValue(
+        currentHero->LuckIncreaseValue(
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardResource:
@@ -2168,7 +2168,7 @@ int TSeerReward::getValue(const hero* currentHero)
         break;
 
     case eRewardSecondarySkill:
-        return const_cast<hero*>(currentHero)->getSeerSkillRewardValue(
+        return currentHero->getSeerSkillRewardValue(
             m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_level);
 
     case eRewardArtifact: {

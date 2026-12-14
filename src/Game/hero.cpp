@@ -477,12 +477,16 @@ bool InitializeHeroSpecificAbilitiesTable()
     return true;
 }
 
-// Inline: Mac's hero-screen handler expands it (the candidate called it out
-// of line), as Dreamcast's line 3718 does; Windows retail has no body and
-// expands it either way (byte-flat).
+// Dead in retail (never called; SoD 3.1 /Od 0x569fa0, unconfirmed in
+// Complete): the hero screen reads akHeroSpecificAbilities itself.
+//
+// Evidence: SoD 3.1 /Od keeps this body with no caller, an ordinary member,
+// while its hero-screen handler (0x5726d0) reads the table directly.
+// Dreamcast's line 3718 and Mac's hero-screen handler expand it, from an
+// older source.
 DC_ADDRESS(0x0ca7c0, 0x12)
 DC_LOC(254, 2)
-inline const char* hero::GetSpecificAbilityText()
+const char* hero::GetSpecificAbilityText()
 {
     return akHeroSpecificAbilities[id].m_longText;
 }
@@ -1278,8 +1282,8 @@ void hero::initialize_hero(const HeroExtra* setup)
         portrait = setup->PortraitNumber;
 
     if (setup->m_customPrimarySkills) {
-        for (i = 0; i < kNumPrimarySkills; i++)
-            SetPrimarySkill(i, setup->m_primarySkills[i]);
+        for (int skill = 0; skill < kNumPrimarySkills; skill++)
+            SetPrimarySkill(skill, setup->m_primarySkills[skill]);
     }
 
     if (setup->bCustomSecondarySkills) {
@@ -1301,21 +1305,22 @@ void hero::initialize_hero(const HeroExtra* setup)
     }
 
     if (setup->m_customSpells) {
-        clearSpells();
-        for (i = 0; i < kNumSpells; i++) {
-            if (setup->m_spells.test(i))
-                AddSpell(i);
+        std::fill_n(in_spellbook, sizeof(in_spellbook), false);
+        std::fill_n(available_spells, sizeof(available_spells), false);
+        for (int spell = 0; spell < kNumSpells; spell++) {
+            if (setup->m_spells[spell])
+                AddSpell(spell);
         }
     }
 
     if (setup->bCustomArtifacts) {
-        for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (equipped[i].type != eArtifactNone)
-                remove_artifact(TArtifactSlot(i));
+        for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+            if (equipped[slot].type != eArtifactNone)
+                remove_artifact(TArtifactSlot(slot));
         }
-        for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (setup->artifacts[i].type != eArtifactNone)
-                equip_artifact(setup->artifacts[i], i);
+        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+            if (setup->artifacts[slot].type != eArtifactNone)
+                equip_artifact(setup->artifacts[slot], slot);
         }
         std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
         for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {
@@ -1340,9 +1345,8 @@ void hero::initialize_hero(const HeroExtra* setup)
         if (gbInCampaign
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
             && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3) {
-            int level = gpGame->GetHero(eHeroMutare)->Level
-                       + SCampaign::MUTARE_START_LEVEL_BONUS;
-            amount = GetExperience(level);
+            amount = GetExperience(gpGame->GetHero(eHeroMutare)->Level
+                                   + SCampaign::MUTARE_START_LEVEL_BONUS);
         }
         GiveExperience(amount, 1, false);
         CheckLevel();
@@ -1525,13 +1529,10 @@ DC_LOC(1446, 16)
 unsigned char hero::IsWieldingArtifact(int whichArtifact) const
 {
     if (whichArtifact == eArtifactSpellbook) {
-        return get_artifact(eArtifactSlotSpellbook).type == whichArtifact;
+        return equipped[eArtifactSlotSpellbook].type == whichArtifact;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            // FLAGGED FOR CLEANUP (accepted for 100%): SoD 3.1 /Od reads
-            // `equipped[slot].type` here; that plain form measured GetLuck
-            // 94.23% and get_morale_description 94.99% (2026-12-13).
-            if (get_artifact(TArtifactSlot(slot)).type == whichArtifact)
+            if (equipped[slot].type == whichArtifact)
                 return 1;
         }
     }
@@ -2126,8 +2127,9 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
 // get_skill_award is defined further down (0x4dad00): retail emits this
 // caller FIRST, so the helper needs a declaration here. Being only
 // declared is also what keeps /Ob2 from expanding it - retail calls it
-// four times.
-TSecondarySkill get_skill_award(const hero* current_hero,
+// four times. File-local, as Dreamcast's hero.obj records it and as SoD
+// 3.1 /Od 0x56fb90 shows (no incremental jump).
+static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,
                                 TSecondarySkill excluded);
@@ -2155,8 +2157,7 @@ static bool isLevelUpCampaignOverride(const hero* current_hero)
 // lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
 // Dead in retail (never read; SoD 3.1 /Od 0x56f190, unconfirmed in Complete):
 // the unread levelsGained. The early return, `Level++` and the seed's operand
-// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free function
-// and get_skill_award with external linkage (not restored).
+// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free function.
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
 MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
@@ -2321,7 +2322,7 @@ VA(0x004dad00, 0x283)
 DC_ADDRESS(0x0ccf78, 0x204)
 MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
 DC_LOC(2014, 126)
-TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
+static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
 {
     // Dreamcast's local static `schools`, retail .DATA 0x679cbc. NOT const:
     // the loops below read it with a live `mov eax,[esi]` each iteration,
@@ -2622,6 +2623,8 @@ MAC_ADDRESS(0x0f76ac, 0x7b8)
 DC_LOC(2477, 244)
 void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
 {
+    int slot;
+    int nth;
     if (holding_artifact.type != eArtifactNone)
         return;
 
@@ -2656,75 +2659,6 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
             strcpy(gText, cHeroScreen[7]);
         else
             strcpy(gText, cHeroScreen[8]);
-        break;
-
-    case ARMY_SLOT_0_ID:
-    case ARMY_SLOT_1_ID:
-    case ARMY_SLOT_2_ID:
-    case ARMY_SLOT_3_ID:
-    case ARMY_SLOT_4_ID:
-    case ARMY_SLOT_5_ID:
-    case ARMY_SLOT_6_ID: {
-        int slot = msg->codeY - ARMY_SLOT_0_ID;
-        if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
-            if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
-                sprintf(gText, cHeroScreen[10],
-                        GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
-            else
-                strcpy(gText, cHeroScreen[11]);
-        } else if (giHeroScreenSrcIndex == slot) {
-            sprintf(gText, cHeroScreen[10],
-                    GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
-        } else if (castleOpen != 0) {
-            if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
-                sprintf(gText, cHeroScreen[10],
-                        GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
-            else
-                strcpy(gText, cHeroScreen[11]);
-        } else if (g_currentHero->heroArmy.armies[slot] == eCreatureNone) {
-            if (divideStatus)
-                sprintf(gText, cHeroScreen[20],
-                        GetArmyName(g_currentHero->heroArmy.armies[
-                                        giHeroScreenSrcIndex],
-                                    2));
-            else
-                sprintf(gText, cHeroScreen[12],
-                        GetArmyName(g_currentHero->heroArmy.armies[
-                                        giHeroScreenSrcIndex],
-                                    2));
-        } else if (g_currentHero->heroArmy.armies[slot]
-                   == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
-            sprintf(gText, cHeroScreen[19],
-                    GetArmyName(g_currentHero->heroArmy.armies[slot], 2));
-        } else {
-            sprintf(gText, cHeroScreen[13],
-                    GetArmyName(g_currentHero->heroArmy.armies[
-                                    giHeroScreenSrcIndex],
-                                1),
-                    GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
-        }
-        break;
-    }
-
-    case ARTIFACT_SLOT_0_ID:  case ARTIFACT_SLOT_1_ID:
-    case ARTIFACT_SLOT_2_ID:  case ARTIFACT_SLOT_3_ID:
-    case ARTIFACT_SLOT_4_ID:  case ARTIFACT_SLOT_5_ID:
-    case ARTIFACT_SLOT_6_ID:  case ARTIFACT_SLOT_7_ID:
-    case ARTIFACT_SLOT_8_ID:  case ARTIFACT_SLOT_9_ID:
-    case ARTIFACT_SLOT_10_ID: case ARTIFACT_SLOT_11_ID:
-    case ARTIFACT_SLOT_12_ID: case ARTIFACT_SLOT_13_ID:
-    case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
-    case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
-    case ARTIFACT_SLOT_18_ID:
-        g_currentHero->get_artifact(TArtifactSlot(msg->codeY - ARTIFACT_SLOT_0_ID))
-            .get_rollover_text(gText);
-        break;
-
-    case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
-    case BACKPACK_SLOT_2_ID: case BACKPACK_SLOT_3_ID:
-    case BACKPACK_SLOT_4_ID:
-        g_currentHero->get_backpack(msg->codeY - BACKPACK_SLOT_0_ID)
-            .get_rollover_text(gText);
         break;
 
     case SPECIALTY_LABEL_ID:
@@ -2769,6 +2703,77 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
         strcpy(gText, cHeroScreen[0]);
         break;
 
+    case ARMY_SLOT_0_ID:
+    case ARMY_SLOT_1_ID:
+    case ARMY_SLOT_2_ID:
+    case ARMY_SLOT_3_ID:
+    case ARMY_SLOT_4_ID:
+    case ARMY_SLOT_5_ID:
+    case ARMY_SLOT_6_ID:
+        slot = msg->codeY - ARMY_SLOT_0_ID;
+        if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
+            if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
+                sprintf(gText, cHeroScreen[10],
+                        GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
+            else
+                strcpy(gText, cHeroScreen[11]);
+        } else if (giHeroScreenSrcIndex == slot) {
+            sprintf(gText, cHeroScreen[10],
+                    GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
+        } else if (castleOpen != 0) {
+            if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
+                sprintf(gText, cHeroScreen[10],
+                        GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
+            else
+                strcpy(gText, cHeroScreen[11]);
+        } else if (g_currentHero->heroArmy.armies[slot] == eCreatureNone) {
+            if (divideStatus)
+                sprintf(gText, cHeroScreen[20],
+                        GetArmyName(g_currentHero->heroArmy.armies[
+                                        giHeroScreenSrcIndex],
+                                    2));
+            else
+                sprintf(gText, cHeroScreen[12],
+                        GetArmyName(g_currentHero->heroArmy.armies[
+                                        giHeroScreenSrcIndex],
+                                    2));
+        } else if (g_currentHero->heroArmy.armies[slot]
+                   == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
+            sprintf(gText, cHeroScreen[19],
+                    GetArmyName(g_currentHero->heroArmy.armies[slot], 2));
+        } else {
+            sprintf(gText, cHeroScreen[13],
+                    GetArmyName(g_currentHero->heroArmy.armies[
+                                    giHeroScreenSrcIndex],
+                                1),
+                    GetArmyName(g_currentHero->heroArmy.armies[slot], 1));
+        }
+        break;
+
+    case ARTIFACT_SLOT_0_ID:  case ARTIFACT_SLOT_1_ID:
+    case ARTIFACT_SLOT_2_ID:  case ARTIFACT_SLOT_3_ID:
+    case ARTIFACT_SLOT_4_ID:  case ARTIFACT_SLOT_5_ID:
+    case ARTIFACT_SLOT_6_ID:  case ARTIFACT_SLOT_7_ID:
+    case ARTIFACT_SLOT_8_ID:  case ARTIFACT_SLOT_9_ID:
+    case ARTIFACT_SLOT_10_ID: case ARTIFACT_SLOT_11_ID:
+    case ARTIFACT_SLOT_12_ID: case ARTIFACT_SLOT_13_ID:
+    case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
+    case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
+    case ARTIFACT_SLOT_18_ID: {
+        int artifactSlot = msg->codeY - ARTIFACT_SLOT_0_ID;
+        g_currentHero->get_artifact(TArtifactSlot(artifactSlot))
+            .get_rollover_text(gText);
+        break;
+    }
+
+    case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
+    case BACKPACK_SLOT_2_ID: case BACKPACK_SLOT_3_ID:
+    case BACKPACK_SLOT_4_ID: {
+        int backpackSlot = msg->codeY - BACKPACK_SLOT_0_ID;
+        g_currentHero->get_backpack(backpackSlot).get_rollover_text(gText);
+        break;
+    }
+
     case DISMISS_ID:
         sprintf(gText, cHeroScreen[16],
                 g_currentHero->name, g_currentHero->getClassName());
@@ -2778,32 +2783,32 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
         strcpy(gText, cHeroScreen[17]);
         break;
 
-    default: {
-        int nth;
+    default:
         if (msg->codeY >= SKILL_ICON_FIRST_ID
-            && msg->codeY <= SKILL_ICON_LAST_ID)
+            && msg->codeY <= SKILL_ICON_LAST_ID) {
             nth = msg->codeY - SKILL_ICON_FIRST_ID;
-        else if (msg->codeY >= SKILL_NAME_FIRST_ID
-                 && msg->codeY <= SKILL_NAME_LAST_ID)
+            goto showSkill;
+        }
+        if (msg->codeY >= SKILL_NAME_FIRST_ID
+            && msg->codeY <= SKILL_NAME_LAST_ID) {
             nth = msg->codeY - SKILL_NAME_FIRST_ID;
-        else if (msg->codeY >= SKILL_LEVEL_FIRST_ID
-                 && msg->codeY <= SKILL_LEVEL_LAST_ID)
+            goto showSkill;
+        }
+        if (msg->codeY >= SKILL_LEVEL_FIRST_ID
+            && msg->codeY <= SKILL_LEVEL_LAST_ID) {
             nth = msg->codeY - SKILL_LEVEL_FIRST_ID;
-        else {
-            gText[0] = 0;
-            break;
+        showSkill:
+            if (nth < g_currentHero->numSSs) {
+                int skill = g_currentHero->GetNthSS(nth);
+                sprintf(gText, cHeroScreen[21],
+                        gSecondarySkillLevels[
+                            g_currentHero->SSLevel[skill] - 1],
+                        akSSkillTraits[skill].m_name);
+                break;
+            }
         }
-        if (nth < g_currentHero->numSSs) {
-            int skill = g_currentHero->GetNthSS(nth);
-            sprintf(gText, cHeroScreen[21],
-                    gSecondarySkillLevels[
-                        g_currentHero->SSLevel[skill] - 1],
-                    akSSkillTraits[skill].m_name);
-        } else {
-            gText[0] = 0;
-        }
+        gText[0] = 0;
         break;
-    }
     }
 
     HeroMessageUpdate(gText);
@@ -3757,9 +3762,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case SPECIALTY_ICON_ID:
             case SPECIALTY_TEXT_ID:
                 if (holding_artifact.type == eArtifactNone) {
-                    // The /Od build reads akHeroSpecificAbilities here
-                    // directly; Dreamcast line 3718 expands this accessor.
-                    strcpy(gText, g_currentHero->GetSpecificAbilityText());
+                    strcpy(gText,
+                           akHeroSpecificAbilities[g_currentHero->id].m_longText);
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
                                             : NORMAL_DIALOG_DEFAULT,
@@ -3944,30 +3948,34 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 // this widget-id/rightMouse popup or justify a new wrapper.
                 if (holding_artifact.type == eArtifactNone) {
                     if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
-                        && msg.codeY <= THeroScreenWindow::SKILL_ICON_LAST_ID)
+                        && msg.codeY <= THeroScreenWindow::SKILL_ICON_LAST_ID) {
                         nth = msg.codeY - THeroScreenWindow::SKILL_ICON_FIRST_ID;
-                    else if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID
-                             && msg.codeY <= THeroScreenWindow::SKILL_NAME_LAST_ID)
+                        goto showSkill;
+                    }
+                    if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID
+                        && msg.codeY <= THeroScreenWindow::SKILL_NAME_LAST_ID) {
                         nth = msg.codeY - THeroScreenWindow::SKILL_NAME_FIRST_ID;
-                    else if (msg.codeY >= THeroScreenWindow::SKILL_LEVEL_FIRST_ID
-                             && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID)
+                        goto showSkill;
+                    }
+                    if (msg.codeY >= THeroScreenWindow::SKILL_LEVEL_FIRST_ID
+                        && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID) {
                         nth = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
-                    else
-                        break;
-                    if (nth < g_currentHero->numSSs) {
-                        int skill = g_currentHero->GetNthSS(nth);
-                        // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
-                        // keeps jsr calls to get_secondary_skill in IsMobile and
-                        // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
-                        strcpy(gText,
-                               akSSkillTraits[skill]
-                                   .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
-                        NormalDialog(gText,
-                                     rightMouse ? NORMAL_DIALOG_POPUP
-                                                : NORMAL_DIALOG_DEFAULT,
-                                     -1, -1, RES_SECONDARY_SKILL,
-                                     3 * skill + g_currentHero->SSLevel[skill] + 2,
-                                     -1, 0, -1, 0, -1, 0);
+                    showSkill:
+                        if (nth < g_currentHero->numSSs) {
+                            int skill = g_currentHero->GetNthSS(nth);
+                            // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
+                            // keeps jsr calls to get_secondary_skill in IsMobile and
+                            // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
+                            strcpy(gText,
+                                   akSSkillTraits[skill]
+                                       .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
+                            NormalDialog(gText,
+                                         rightMouse ? NORMAL_DIALOG_POPUP
+                                                    : NORMAL_DIALOG_DEFAULT,
+                                         -1, -1, RES_SECONDARY_SKILL,
+                                         3 * skill + g_currentHero->SSLevel[skill] + 2,
+                                         -1, 0, -1, 0, -1, 0);
+                        }
                     }
                 }
                 break;
@@ -4571,14 +4579,10 @@ void THeroScreenWindow::SetupHeroView()
         noDismiss = 1;
 
     playerData* thisPlayer = gpGame->GetLocalPlayer();
-
+    int i;
+    int skill;
     message msg;
     msg.id = MESSAGE_WIDGET;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->GetLocalPlayerGamePos();
@@ -4605,19 +4609,19 @@ void THeroScreenWindow::SetupHeroView()
 
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.extra = widget::WIDGET_DRAWN;
-    for (int slotIcon = 0; slotIcon < armyGroup::ARMY_GROUP_SLOT_COUNT; slotIcon++) {
-        msg.codeY = slotIcon + ARMY_SLOT_0_ID;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        msg.codeY = i + ARMY_SLOT_0_ID;
         BroadcastMessage(msg);
     }
 
-    if (!noDismiss && !castleOpen &&
-        (thisPlayer->numTowns || thisPlayer->numHeroes != 1)) {
+    if (noDismiss || castleOpen ||
+        (!thisPlayer->numTowns && thisPlayer->numHeroes == 1)) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
-                         widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     } else {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
+                         widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     }
 
@@ -4687,17 +4691,15 @@ void THeroScreenWindow::SetupHeroView()
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x8d;
-    if (g_currentHero->playerOwner == -1)
-        msg.extra = 8;
-    else
-        msg.extra = g_currentHero->playerOwner;
+    msg.extra = g_currentHero->playerOwner == -1
+        ? 8 : g_currentHero->playerOwner;
     BroadcastMessage(msg);
 
     g_currentHero->UpdateArmies();
 
-    for (int i = 0; i < kNumSecSkillsPerHero; i++) {
+    for (i = 0; i < kNumSecSkillsPerHero; i++) {
         if (i < g_currentHero->numSSs) {
-            int skill = g_currentHero->GetNthSS(i);
+            skill = g_currentHero->GetNthSS(i);
 
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
@@ -4930,141 +4932,90 @@ void hero::TransferArtifacts(hero* src)
 // NOT EH-bearing: retail leaves all four bitset::_Xran sites out of line,
 // so no throw is expanded and no /GX frame is needed.
 
-// The redundant-looking DOUBLE capacity check in each block is real. The
-// empty-mask fold at +0x321 (`test eax,eax / je <continue>`) only exists
-// because a FIRST `locked >= capacity` test precedes the `capacity -
-// occupied` one; with capacity 0 VC6 folds it to always-taken. Do not
-// simplify it away. `locked` is UNSIGNED - retail compares it with `jbe`
-// and every later bound with `jae`, which is what bitset::count()'s
-// size_t return gives.
-
-// The component loop is a do/while on purpose. Retail emits
-// `components.test(component)`'s bitset<144>::_Xran bounds check as its own
-// UNSIGNED guard at the top of the body (`cmp esi,0x1200 / jb <body>`, 0x1200
-// = 144*32 strength-reduced onto the akArtifactTraits offset) with the loop's
-// exit test rotated to the bottom; a top-tested `for` lets VC6 merge the
-// guard into the signed exit test and fold the throw away. The same do/while
-// on the other three `component < 144` loops in this file (update_spell_list,
-// equip_artifact, remove_artifact) is byte-flat: VC6 already rotates those.
-// The two component-capacity failures set slotFits and break the component
-// scan; a false result continues the enclosing slot scan. The retail
-// capacity checks and one spared component establish the result, without
-// inventing a source helper. The initial mask test is the canonical
-// artifactAllowedInSlot helper, which VC6 expands byte-identically.
-// Mac 0x1033d8 snapshots the component count before count(), then reloads
-// counts[componentClass] for the increment at 0x10348c; keep that value
-// lifetime instead of a reference. Mac 0x103238/0x1032e4/0x10344c expands
-// the canonical equipped-record reader before each id load (vacancy plus
-// both capacity scans), hence getArtifact at these read-only sites.
-// The outer slot scan is post-tested too: `remaining` is 1 or 19, never 0.
-// Mac enters its body at 0x103238 straight from the count setup, with no
-// entry test and no branch to the latch (the inner `for` at 0x1032bc is
-// entered through `b 0x103300`), and closes at 0x1034b4..0x1034bc. Retail's
-// latch is `je <return 0>; jmp <body>` with the return-1 block ahead of the
-// return-0 block; a count tested in a `for` header rotates to `jne <body>`
-// and swaps the two returns (98.73%).
-// Failed probes (measured before the body matched): testing the exhausted
-// component index, a do/while or top-tested for(;;) outer loop with an
-// explicit break, and explicit outer-loop break/return exits all lose;
-// signed/unsigned snapshots, an unsigned count array, positive capacity arms
-// and eligible-slot nesting are byte-flat.
+// Each block tests the class capacity twice: once against the locked count
+// alone, then against what the occupied slots leave. `locked` is unsigned,
+// as bitset::count()'s size_t bound is. The component scan reuses the slot
+// class and locked count; a false result moves on to the next slot.
+//
+// Evidence: SoD 3.1 /Od 0x57b200 is this body (the counters and bitsets in
+// this declaration order, the slot advance in the do/while condition), less
+// English SoD 3.2's version guard. Complete's retail bytes match it too.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
 bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 {
+    // SoD 3.1 (replaced in Complete): no version test; the nineteenth slot
+    // was open in any game (English SoD 3.2 added the guard).
     if (gpGame->iGameType < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
         return false;
 
-    long remaining = 1;
+    unsigned long remaining = 1;
     if (slot == -1) {
         slot = 0;
         remaining = kNumArtifactSlots + 1;
     }
 
-    bool found = false;
     do {
-        bool skipSlot = false;
-        if (get_artifact(TArtifactSlot(slot)).type != eArtifactNone)
-            skipSlot = true;
-        else if (!artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot)))
-            skipSlot = true;
-        else {
+        if (equipped[slot].type == eArtifactNone
+            && artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot))) {
             int slotClass = akArtifactSlotTraits[slot].m_type;
             unsigned int locked = m_lockedSlotCounts[slotClass];
             if (locked > 0) {
                 std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
                 if (locked >= capacity)
-                    skipSlot = true;
-                else {
-                    int occupied = 0;
-                    for (int i = 0; i < kNumArtifactSlots + 1; i++) {
-                        if (classSlots[i] &&
-                            get_artifact(TArtifactSlot(i)).type != eArtifactNone)
-                            occupied++;
-                    }
-                    if (locked >= capacity - occupied)
-                        skipSlot = true;
+                    continue;
+                int occupied = 0;
+                for (int i = 0; i < kNumArtifactSlots + 1; i++) {
+                    if (classSlots[i] && equipped[i].type != eArtifactNone)
+                        occupied++;
                 }
+                if (locked >= capacity - occupied)
+                    continue;
             }
 
-            if (!skipSlot) {
-                int combination = akArtifactTraits[artifact].m_comboType;
-                if (combination != -1) {
-                    int counts[15];
-                    std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
+            int combination = akArtifactTraits[artifact].m_comboType;
+            if (combination == -1)
+                return true;
 
-                    const std::bitset<kNumArtifacts>& components =
-                        g_combinationArtifacts[combination].m_components;
-                    bool keptSlot = false;
-                    bool slotFits = true;
-                    int component = 0;
-                    do {
-                        if (!components.test(component))
-                            continue;
-                        int componentClass =
-                            akArtifactTraits[component].m_allowableSlotMask;
-                        if (componentClass
-                                == akArtifactTraits[artifact].m_allowableSlotMask
-                            && !keptSlot) {
-                            keptSlot = true;
-                            continue;
-                        }
-                        int componentCount = counts[componentClass];
-                        std::bitset<kNumArtifactSlots + 1> classSlots =
-                            aArtifactSlotMasks[componentClass];
-                        size_t capacity = classSlots.count();
-                        if (componentCount >= capacity) {
-                            slotFits = false;
-                            break;
-                        }
-                        int occupied =
-                            (akArtifactTraits[artifact].m_allowableSlotMask
-                             == componentClass) ? 1 : 0;
-                        for (int i = 0; i < kNumArtifactSlots + 1; i++) {
-                            if (classSlots[i] &&
-                                get_artifact(TArtifactSlot(i)).type != eArtifactNone)
-                                occupied++;
-                        }
-                        if (componentCount >= capacity - occupied) {
-                            slotFits = false;
-                            break;
-                        }
-                        counts[componentClass]++;
-                    } while (++component < kNumArtifacts);
-                    if (!slotFits)
-                        skipSlot = true;
+            int counts[15];
+            std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
+            bool slotFits = true;
+            const std::bitset<kNumArtifacts>& components =
+                g_combinationArtifacts[combination].m_components;
+            bool keptSlot = false;
+            for (int component = 0; component < kNumArtifacts; component++) {
+                if (!components[component])
+                    continue;
+                slotClass = akArtifactTraits[component].m_allowableSlotMask;
+                if (slotClass == akArtifactTraits[artifact].m_allowableSlotMask
+                    && !keptSlot) {
+                    keptSlot = true;
+                    continue;
                 }
+                locked = counts[slotClass];
+                std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
+                size_t capacity = classSlots.count();
+                if (locked >= capacity) {
+                    slotFits = false;
+                    break;
+                }
+                int occupied =
+                    akArtifactTraits[artifact].m_allowableSlotMask == slotClass;
+                for (int i = 0; i < kNumArtifactSlots + 1; i++) {
+                    if (classSlots[i] && equipped[i].type != eArtifactNone)
+                        occupied++;
+                }
+                if (locked >= capacity - occupied) {
+                    slotFits = false;
+                    break;
+                }
+                counts[slotClass]++;
             }
+            if (slotFits)
+                return true;
         }
-        if (!skipSlot) {
-            found = true;
-            break;
-        }
-        ++slot;
-    } while (--remaining != 0);
-    if (found)
-        return true;
+    } while (++slot, --remaining > 0);
     return false;
 }
 
@@ -5109,27 +5060,21 @@ DC_LOC(4883, 30)
 bool hero::equip_artifact(const type_artifact& artifact, long slot)
 {
     if (slot == -1) {
-        slot = 0;
-        while (1) {
+        for (slot = 0; true; slot++) {
             if (slot >= kNumArtifactSlots + 1)
                 return false;
             if (canEquipArtifactInEmptySlot(artifact.type, slot))
                 break;
-            ++slot;
         }
-    } else {
-        if (!canEquipArtifactInEmptySlot(artifact.type, slot))
-            return false;
+    } else if (!canEquipArtifactInEmptySlot(artifact.type, slot)) {
+        return false;
     }
 
-    equipped[slot].type = artifact.type;
-    equipped[slot].spell = artifact.spell;
+    equipped[slot] = artifact;
 
     if (artifact.type == eArtifactTitansThunder
-        && equipped[eArtifactSlotSpellbook].type == eArtifactNone) {
-        type_artifact spellbook(eArtifactSpellbook);
-        equip_artifact(spellbook, eArtifactSlotSpellbook);
-    }
+        && equipped[eArtifactSlotSpellbook].type == eArtifactNone)
+        equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook);
 
     bool updateSpells = false;
     int combinationIndex =
@@ -5139,22 +5084,22 @@ bool hero::equip_artifact(const type_artifact& artifact, long slot)
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
         for (int component = 0; component < kNumArtifacts; component++) {
-            if (components.test(component)) {
-                for (int skill = 0; skill < kNumPrimarySkills; skill++)
-                    AdjustPrimarySkill(skill,
-                        g_artifactPrimarySkillBonuses[component][skill]);
-                updateSpells = updateSpells
-                    || akArtifactTraits[component].m_givesSpells;
-                int componentClass =
-                    akArtifactTraits[component].m_allowableSlotMask;
-                if (componentClass
-                        == akArtifactTraits[artifact.type]
-                               .m_allowableSlotMask
-                    && !keptSlot)
-                    keptSlot = true;
-                else
-                    m_lockedSlotCounts[componentClass]++;
+            if (!components[component])
+                continue;
+            for (int skill = 0; skill < kNumPrimarySkills; skill++)
+                AdjustPrimarySkill(skill,
+                    g_artifactPrimarySkillBonuses[component][skill]);
+            updateSpells = updateSpells
+                || akArtifactTraits[component].m_givesSpells;
+            int componentClass =
+                akArtifactTraits[component].m_allowableSlotMask;
+            if (componentClass
+                    == akArtifactTraits[artifact.type].m_allowableSlotMask
+                && !keptSlot) {
+                keptSlot = true;
+                continue;
             }
+            m_lockedSlotCounts[componentClass]++;
         }
     }
 
@@ -5404,6 +5349,8 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, -1)) {
         placed = true;
+        // SoD 3.1 (replaced in Complete): no version test; any game looked
+        // for a combination here (English SoD 3.2 added the guard).
         if (gpGame->iGameType >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
