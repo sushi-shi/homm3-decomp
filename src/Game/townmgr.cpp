@@ -1522,125 +1522,128 @@ DC_LOC(2562, 152)
 void TTownScreenWindow::set_bonus_display(town* currTown)
 {
     int count = 0;
+    int slot;
+    long growth;
+    int iOffsetToMon;
+    TCreatureType creature;
     std::string help_text;
     std::string right_text;
-    TCreatureType creature;
-    int iOffsetToMon;
+    const char* name;
+    int i;
 
     memset(bonus_creatures, eCreatureNone, sizeof(bonus_creatures));
 
-    int i;
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        if (currTown->HasBuilding(DWELLING_0_ID + i, true)) {
-            int slot = i;
-            if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
-                slot = i + TOWN_DWELLING_COUNT;
+        if (!currTown->HasBuilding(DWELLING_0_ID + i, true))
+            continue;
+        slot = i;
+        if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
+            slot = i + TOWN_DWELLING_COUNT;
 
-            creature = gDwellingType[currTown->townType][slot];
-            long growth = akCreatureTypeTraits[creature].growthRate;
-            iOffsetToMon = currTown->get_growth_rate(slot) - growth;
-            const char* name = GetArmyName(creature, 1);
+        creature = gDwellingType[currTown->townType][slot];
+        growth = akCreatureTypeTraits[creature].growthRate;
+        iOffsetToMon = currTown->get_growth_rate(slot) - growth;
+        name = GetArmyName(creature, 1);
 
-            help_text = format_string((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
-            right_text = format_string((*GameText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
-                                       iOffsetToMon + growth);
-            if (iOffsetToMon > 0) {
-                right_text += format_string((*GameText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
-                                            growth);
+        help_text = format_string((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
+        right_text = format_string((*GameText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
+                                   growth + iOffsetToMon);
+        if (iOffsetToMon > 0) {
+            right_text += format_string((*GameText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
+                                        growth);
 
-                if (currTown->get_castle_growth_bonus(creature) > 0) {
-                    const char* buildingName;
-                    if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
-                        buildingName = GetBuildingName(currTown->townType,
-                                                       CASTLE_CASTLE_ID);
-                    else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false))
-                        buildingName = GetBuildingName(currTown->townType,
-                                                       CASTLE_CITADEL_ID);
-                    else
-                        buildingName = GetBuildingName(currTown->townType,
-                                                       CASTLE_FORT_ID);
-                    right_text += format_string(
-                        DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
-                        buildingName,
-                        currTown->get_castle_growth_bonus(creature));
-                    iOffsetToMon -= currTown->get_castle_growth_bonus(creature);
-                }
-
-                if (currTown->playerOwner >= 0) {
-                    long statueBonus = currTown->getAssembledLegionBonus(slot);
-                    if (statueBonus > 0) {
-                        right_text += format_string(
-                            DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                            akArtifactTraits[0x85].m_name, statueBonus);
-                        iOffsetToMon -= statueBonus;
-                    }
-                    long legionPieceBonus = currTown->get_legion_bonus(slot);
-                    if (legionPieceBonus > 0) {
-                        // Tier n's growth artifact, eArtifactLegsOfLegion
-                        // (0x76) .. eArtifactHeadOfLegion (0x7a) in DC
-                        // enum order. The dispatch domain is the dwelling
-                        // INDEX (tier - 1, town::get_legion_bonus's dwelling%7+1
-                        // read backwards).
-                        int artifact = -1;
-                        switch (i) {
-                        case TOWN_DWELLING_TIER_2 - 1:
-                            artifact = 0x76;
-                            break;
-                        case TOWN_DWELLING_TIER_3 - 1:
-                            artifact = 0x77;
-                            break;
-                        case TOWN_DWELLING_TIER_4 - 1:
-                            artifact = 0x78;
-                            break;
-                        case TOWN_DWELLING_TIER_5 - 1:
-                            artifact = 0x79;
-                            break;
-                        case TOWN_DWELLING_TIER_6 - 1:
-                            artifact = 0x7a;
-                            break;
-                        }
-                        right_text += format_string(
-                            DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                            akArtifactTraits[artifact].m_name, legionPieceBonus);
-                        iOffsetToMon -= legionPieceBonus;
-                    }
-                }
-
-                if (currTown->get_horde_bonus(slot) > 0) {
-                    int hordeBuilding = currTown->get_horde(slot);
-                    right_text += format_string(
-                        DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                        GetBuildingName(currTown->townType, hordeBuilding),
-                        currTown->get_horde_bonus(slot));
-                    iOffsetToMon -= currTown->get_horde_bonus(slot);
-                }
-
-                if (currTown->get_generator_bonus(slot) > 0) {
-                    right_text += format_string((*GameText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
-                                                currTown->get_generator_bonus(slot));
-                    iOffsetToMon -= currTown->get_generator_bonus(slot);
-                }
-
-                if (iOffsetToMon > 0 && currTown->HasBuilding(HOLY_GRAIL_ID, true))
-                    right_text += format_string(
-                        DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
-                        GetBuildingName(currTown->townType, HOLY_GRAIL_ID),
-                        iOffsetToMon);
+            if (currTown->get_castle_growth_bonus(creature) > 0) {
+                const char* buildingName;
+                if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
+                    buildingName = GetBuildingName(currTown->townType,
+                                                   CASTLE_CASTLE_ID);
+                else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false))
+                    buildingName = GetBuildingName(currTown->townType,
+                                                   CASTLE_CITADEL_ID);
+                else
+                    buildingName = GetBuildingName(currTown->townType,
+                                                   CASTLE_FORT_ID);
+                right_text += format_string(
+                    DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
+                    buildingName,
+                    currTown->get_castle_growth_bonus(creature));
+                iOffsetToMon -= currTown->get_castle_growth_bonus(creature);
             }
 
-            growth_bonus_icon[count]->SetIconFrame(creature + 2);
-            growth_bonus_icon[count]->set_help_text(help_text.c_str(),
-                                                    right_text.c_str(), true);
-            growth_bonus_icon[count]->set_visible(true);
-            sprintf(gText, DATA_COMPGEN(0x006817c0, plusDecimalFormat, "+%d"),
-                    currTown->get_growth_rate(slot));
-            growth_bonus_text[count]->SetText(gText);
-            growth_bonus_text[count]->set_help_text(help_text.c_str(),
-                                                    right_text.c_str(), true);
-            growth_bonus_text[count]->set_visible(true);
-            bonus_creatures[count] = creature;
-            count++;
+            if (currTown->playerOwner >= 0) {
+                long legionBonus = currTown->getAssembledLegionBonus(slot);
+                if (legionBonus > 0) {
+                    right_text += format_string(
+                        DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
+                        akArtifactTraits[0x85].m_name, legionBonus);
+                    iOffsetToMon -= legionBonus;
+                }
+                legionBonus = currTown->get_legion_bonus(slot);
+                if (legionBonus > 0) {
+                    // Tier n's growth artifact, eArtifactLegsOfLegion
+                    // (0x76) .. eArtifactHeadOfLegion (0x7a) in DC
+                    // enum order. The dispatch domain is the dwelling
+                    // INDEX (tier - 1, town::get_legion_bonus's dwelling%7+1
+                    // read backwards).
+                    int artifact = -1;
+                    switch (i) {
+                    case TOWN_DWELLING_TIER_2 - 1:
+                        artifact = 0x76;
+                        break;
+                    case TOWN_DWELLING_TIER_3 - 1:
+                        artifact = 0x77;
+                        break;
+                    case TOWN_DWELLING_TIER_4 - 1:
+                        artifact = 0x78;
+                        break;
+                    case TOWN_DWELLING_TIER_5 - 1:
+                        artifact = 0x79;
+                        break;
+                    case TOWN_DWELLING_TIER_6 - 1:
+                        artifact = 0x7a;
+                        break;
+                    }
+                    right_text += format_string(
+                        DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
+                        akArtifactTraits[artifact].m_name, legionBonus);
+                    iOffsetToMon -= legionBonus;
+                }
+            }
+
+            if (currTown->get_horde_bonus(slot) > 0) {
+                int hordeBuilding = currTown->get_horde(slot);
+                right_text += format_string(
+                    DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
+                    GetBuildingName(currTown->townType, hordeBuilding),
+                    currTown->get_horde_bonus(slot));
+                iOffsetToMon -= currTown->get_horde_bonus(slot);
+            }
+
+            if (currTown->get_generator_bonus(slot) > 0) {
+                right_text += format_string((*GameText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
+                                            currTown->get_generator_bonus(slot));
+                iOffsetToMon -= currTown->get_generator_bonus(slot);
+            }
+
+            if (iOffsetToMon > 0 && currTown->HasBuilding(HOLY_GRAIL_ID, true))
+                right_text += format_string(
+                    DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
+                    GetBuildingName(currTown->townType, HOLY_GRAIL_ID),
+                    iOffsetToMon);
         }
+
+        growth_bonus_icon[count]->SetIconFrame(creature + 2);
+        growth_bonus_icon[count]->set_help_text(help_text.c_str(),
+                                                right_text.c_str(), true);
+        growth_bonus_icon[count]->set_visible(true);
+        sprintf(gText, DATA_COMPGEN(0x006817c0, plusDecimalFormat, "+%d"),
+                currTown->get_growth_rate(slot));
+        growth_bonus_text[count]->SetText(gText);
+        growth_bonus_text[count]->set_help_text(help_text.c_str(),
+                                                right_text.c_str(), true);
+        growth_bonus_text[count]->set_visible(true);
+        bonus_creatures[count] = creature;
+        count++;
     }
 
     if (currTown->townType == eTownDungeon
@@ -1648,7 +1651,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
         if (currTown->summoningType == eCreatureNone)
             currTown->SetSummoningGenerator();
         if (currTown->summoningType != eCreatureNone) {
-            const char* name = GetArmyName(currTown->summoningType, 1);
+            name = GetArmyName(currTown->summoningType, 1);
 
             help_text = format_string((*GameText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
             right_text = format_string((*GameText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
@@ -1668,13 +1671,13 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
         }
     }
 
-    for (i = count; i < 8; i++) {
-        growth_bonus_icon[i]->set_visible(false);
-        growth_bonus_icon[i]->set_help_text("",
-                                            "", true);
-        growth_bonus_text[i]->set_visible(false);
-        growth_bonus_text[i]->set_help_text("",
-                                            "", true);
+    for (; count < 8; count++) {
+        growth_bonus_icon[count]->set_visible(false);
+        growth_bonus_icon[count]->set_help_text("",
+                                                "", true);
+        growth_bonus_text[count]->set_visible(false);
+        growth_bonus_text[count]->set_help_text("",
+                                                "", true);
     }
 }
 
@@ -3820,6 +3823,10 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
     gpTownManager->command = -2;
 
     switch (code) {
+    case DIALOG_RETURN_CLOSE:
+        strcpy(gpTownManager->townText, cTownCommand[8]);
+        break;
+
     case TOP_SLOT_FIRST_ID + 0:
     case TOP_SLOT_FIRST_ID + 1:
     case TOP_SLOT_FIRST_ID + 2:
@@ -3852,20 +3859,14 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
         break;
     }
 
-    case DIVIDE_BUTTON_ID: {
-        townManager* mgr = gpTownManager;
-        if (mgr->srcIndex == -2) {
-            strcpy(mgr->townText, cTownCommand[3]);
-        } else {
-            TCreatureType creature = mgr->srcStrip->m_group->armies[mgr->srcIndex];
-            sprintf(mgr->townText, cTownCommand[0],
-                    GetArmyName(creature, 2));
-        }
-        break;
-    }
-
-    case DIALOG_RETURN_CLOSE:
-        strcpy(gpTownManager->townText, cTownCommand[8]);
+    case DIVIDE_BUTTON_ID:
+        if (gpTownManager->srcIndex == -2)
+            strcpy(gpTownManager->townText, cTownCommand[3]);
+        else
+            sprintf(gpTownManager->townText, cTownCommand[0],
+                    GetArmyName(gpTownManager->srcStrip->m_group
+                                    ->armies[gpTownManager->srcIndex],
+                                2));
         break;
 
     default:
@@ -6532,7 +6533,7 @@ void townManager::BuildObj(int buildingId)
 // runs, both laid out five rows of six by TMageGuildWindow's
 // constructor: ids 10..39 are the TPMageS.def frames and ids 40..69 the
 // spellscr.def scrolls, and this pass sorts every slot into one of the
-// three EMageGuildSlotState values and drives both runs from it.
+// three slot states and drives both runs from it.
 
 // A guild level's width comes from town.h's .data table of base counts
 // plus one for Tower's Library; a level the town cannot legally build
@@ -6546,6 +6547,15 @@ MAC_ADDRESS(0x1d43c4, 0x2bc)  // MAC_ABSTRACTION_FROM(tokens1:4683f38cbe85,16.71
 DC_LOC(7693, 103)
 void townManager::SetupMage(heroWindow* mageWin)
 {
+    // The /Od SoD 3.1 body (0x6f2620) opens by storing six shorts that
+    // nothing loads: local constants, the three slot states and the
+    // frame, scroll and Grail ids below. Their names are inferred.
+    const short slotStocked = 0;
+    const short slotEmpty = 1;
+    const short slotAbsent = 999;
+    const short firstFrameId = 10;
+    const short firstScrollId = 40;
+    const short grailScrollFrame = 70;
     message msg;
 
     msg.id = MESSAGE_WIDGET;
@@ -6556,29 +6566,30 @@ void townManager::SetupMage(heroWindow* mageWin)
 
     for (int level = 0; level < 5; level++) {
         for (int slot = 0; slot < 6; slot++) {
-            int state = gSpellLimits[level];
+            int state;
+            int limit = gSpellLimits[level];
             if (currTown->townType == eTownTower
                 && (currTown->HasBuilding(EXTRA_1_ID, true)))
-                state++;
-            int storage;
-            storage = level;
-            if (!currTown->is_legal_building(type_building_id(storage)))
-                state = 0;
+                limit++;
+            if (!currTown->is_legal_building(type_building_id(level)))
+                limit = 0;
             if (slot < currTown->maxTownSpellAvailable[level])
-                state = MAGE_SLOT_STOCKED;
+                state = slotStocked;
+            else if (slot < limit)
+                state = slotEmpty;
             else
-                state = slot < state ? MAGE_SLOT_EMPTY : MAGE_SLOT_ABSENT;
+                state = slotAbsent;
 
-            msg.codeX = state == MAGE_SLOT_ABSENT
+            msg.codeX = state == slotAbsent
                             ? widget::WIDGET_CLEAR_STATUS
                             : widget::WIDGET_SET_STATUS;
-            msg.codeY = 10 + level * 6 + slot;
+            msg.codeY = firstFrameId + level * 6 + slot;
             msg.extra = widget::WIDGET_DRAWN;
             mageWin->BroadcastMessage(msg);
 
-            if (state == MAGE_SLOT_EMPTY) {
+            if (state == slotEmpty) {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.codeY = 10 + level * 6 + slot;
+                msg.codeY = firstFrameId + level * 6 + slot;
                 msg.extra = state;
                 mageWin->BroadcastMessage(msg);
             }
@@ -6586,14 +6597,14 @@ void townManager::SetupMage(heroWindow* mageWin)
             if (state) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.extra = widget::WIDGET_DRAWN;
-                msg.codeY = 40 + level * 6 + slot;
+                msg.codeY = firstScrollId + level * 6 + slot;
                 mageWin->BroadcastMessage(msg);
             } else {
-                msg.codeY = 40 + level * 6 + slot;
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+                msg.codeY = firstScrollId + level * 6 + slot;
                 if (currTown->townType == eTownConflux
                     && (currTown->HasBuilding(HOLY_GRAIL_ID, true)))
-                    msg.extra = 70;
+                    msg.extra = grailScrollFrame;
                 else
                     msg.extra = currTown->townSpells[level][slot];
                 mageWin->BroadcastMessage(msg);
