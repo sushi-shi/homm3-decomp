@@ -359,29 +359,33 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
         if (SpellTargetsASingleArmy(spellToCast, mastery)) {
             updateSpellTargetFromMouse();
             gpWindowManager->DoDialog(NULL, HandleCastSpell, 0);
-            if (!giNextAction)
-                break;
-
-            army* target = find_spell_target(spellToCast, currControl,
-                                             giNextActionGridIndex, true, 0);
-            if (target && spellToCast != eSpellDispel
-                    && target->get_owning_side() != currControl
-                    && !target->Is(creatureDead)) {
-                // SoD 3.1 /Od 0x69a89b compares the call's result with
-                // Random directly. Without the local Complete's /O2 calls
-                // Random first (99.46%); retail calls the mirror first.
-                int mirrorChance = target->getMagicMirrorChance();
-                if (mirrorChance >= Random(1, 100)) {
-                    TPickANumber picker(0, numArmies[currControl] - 1);
-                    int picked;
-                    // Both retail builds test creature type (+0x34), not hex (+0x38).
-                    do {
-                        picked = picker.Pick();
-                    } while (picked >= 0
-                             && (Armies[currControl][picked].Is(creatureDead)
-                                 || Armies[currControl][picked].armyType
-                                        == eCreatureArrowTower));
-                    giNextActionGridIndex2 = Armies[currControl][picked].gridIndex;
+            // SoD 3.1 /Od 0x69a829 skips the target test when no action was
+            // chosen (`je` to the case's break); Complete's bytes are the same
+            // either way.
+            if (giNextAction) {
+                army* target = find_spell_target(spellToCast, currControl,
+                                                 giNextActionGridIndex, true, 0);
+                if (target && spellToCast != eSpellDispel
+                        && target->get_owning_side() != currControl
+                        && !target->Is(creatureDead)) {
+                    // SoD 3.1 /Od 0x69a89b compares the call's result with
+                    // Random directly. Without the local Complete's /O2 calls
+                    // Random first (99.46%); retail calls the mirror first, as
+                    // English SoD 3.0, 3.1 and 3.2 do (0x59fb51, 0x59fb31,
+                    // 0x59f1da).
+                    int mirrorChance = target->getMagicMirrorChance();
+                    if (mirrorChance >= Random(1, 100)) {
+                        TPickANumber picker(0, numArmies[currControl] - 1);
+                        int picked;
+                        // Both retail builds test creature type (+0x34), not hex (+0x38).
+                        do {
+                            picked = picker.Pick();
+                        } while (picked >= 0
+                                 && (Armies[currControl][picked].Is(creatureDead)
+                                     || Armies[currControl][picked].armyType
+                                            == eCreatureArrowTower));
+                        giNextActionGridIndex2 = Armies[currControl][picked].gridIndex;
+                    }
                 }
             }
         }
