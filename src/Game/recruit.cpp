@@ -67,12 +67,13 @@ MAC_ADDRESS(0x14d19c, 0x70)
 DC_LOC(157, 11)
 void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount, long* cost)
 {
+    short i;
     const int* toCost = akCreatureTypeTraits[upgrade].cost;
     const int* fromCost = akCreatureTypeTraits[creature].cost;
 
-    for (int i = 0; i < NUM_RESOURCES; i++) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
         if (toCost[i] > fromCost[i])
-            cost[i] = (toCost[i] - fromCost[i]) * amount;
+            cost[i] = amount * (toCost[i] - fromCost[i]);
         else
             cost[i] = 0;
     }
@@ -1040,7 +1041,7 @@ void recruitUnit::UpdateCost()
     }
     if (i < GOLD) {
         altResource = i;
-        resourcesPerTroop = resCost[i];
+        resourcesPerTroop = resCost[altResource];
     } else {
         altResource = -1;
         resourcesPerTroop = 0;
