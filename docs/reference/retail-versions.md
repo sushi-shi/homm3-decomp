@@ -810,7 +810,7 @@ whose differing bytes are known product deltas.
   - **Helper queue** (`homm3 odbuild compare`, callee by callee): the /Od
     build calls, where ours reads fields, `TPoint<unsigned>::x()/y()` (20
     functions), `TRmgMapItem::getZone` (17), a `(x, y) -> item` accessor of
-    the random map (0x6014c0, 17), `type_random_map::getWidth/getHeight`
+    the random map (0x6014c0, 17), `type_random_map::get_width/get_height`
     (11), `SCampaign`'s score accessor (0x4a5e40, 7) and its two getters
     (0x4a29b0, 0x4a3920; restored in `ValidateVictoryLossConditions`, 12
     and 24 more callers to go), a `return m_2c > 0` predicate (0x496310,

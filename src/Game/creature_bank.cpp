@@ -228,7 +228,7 @@ void initialize_creature_bank(type_creature_bank& bank,
     }
 
     if (Random(1, 100) <= level->m_upgradeChance) {
-        if (gpGame->isBaseCreature(bank.guards.armies[slot]))
-            bank.guards.armies[slot] = gpGame->upgradedCreatureType(bank.guards.armies[slot]);
+        if (gpGame->is_base_creature_type(bank.guards.armies[slot]))
+            bank.guards.armies[slot] = gpGame->get_upgraded_creature_type(bank.guards.armies[slot]);
     }
 }

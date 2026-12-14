@@ -54,7 +54,7 @@ enum EResourceType {
 //   slot 1  0x55d0f0  Dispose - the base cache-removal body
 //   slot 2  _purecall - the resource-size query; concrete derived bodies
 //                     return their fixed extent plus owned data bytes
-// Complete adds the Dispose/GetSize virtual interface. Pinned DC resource
+// Complete adds the Dispose/get_memory_usage virtual interface. Pinned DC resource
 // types 0x1037/0x1dc9 (field lists 0x1860/0x1dca) have only destructor
 // virtuals at slot 0, and ordinary AddRef/Release; neither added method is
 // present. DC's full derived-class records also lack these overrides.
@@ -101,7 +101,7 @@ private:
 
 public:
     virtual void Dispose();  // slot 1, base body 0x55d0f0
-    virtual unsigned int getSize() const = 0;  // slot 2, pure at the base
+    virtual int get_memory_usage() const = 0;  // slot 2, pure at the base
 };
 SIZE(resource, 28);
 

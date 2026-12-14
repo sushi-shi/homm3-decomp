@@ -27,7 +27,7 @@ public:
     unsigned char* m_data;
 
     virtual ~Bitmap24Bit();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
 
     Bitmap24Bit();
     Bitmap24Bit(const char* name, int w, int h,

@@ -56,7 +56,7 @@ private:
     bool referenced;
 
 public:
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     Bitmap16Bit(int w, int h);
     Bitmap16Bit(const char* name, int w, int h);
     Bitmap16Bit(const char* name, int w, int h,

@@ -98,7 +98,7 @@ public:
     // 21-byte memset (five dwords plus a byte) and then filled by the
     // constructor's three-way switch; the widget loop walks 0..19 and the
     // page switch writes as high as index 19, so the block is the same
-    // 21 wide as SCampaign::campaignCompleted, which every gate reads.
+    // 21 wide as t_campaign_state::campaignCompleted, which every gate reads.
     bool m_campaignAvailable[21];
     // The PC constructor clears 21 campaign bytes at +0x60, then stores
     // firstCampaign at +0x78.
@@ -157,7 +157,7 @@ extern SCampaignPreview CampaignSmacks[20];
 extern THelpText gCampaignWindowHelp[24];
 
 // The twenty campaign data-file names the handler hands to
-// SCampaign::select_campaign. Retail addresses them as
+// t_campaign_state::select_campaign. Retail addresses them as
 // `[4*id + 0x66c92c]` with id in 108..127, i.e. base 0x66cadc indexed by
 // id - CAMPAIGN_FIRST_ID - the constant-folded form of a twenty-entry
 // table that starts immediately after the 0x66cad8 hover latch

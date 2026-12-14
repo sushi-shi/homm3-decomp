@@ -76,7 +76,14 @@ public:
     typedef unsigned char TPixel;
     enum { PixelSize = 1 };
 
+private:
+    // Evidence: only the private ??0CSpriteFrame@@AAE@XZ fits the SoD 3.1
+    // /Od incremental jump of the default constructor's body 0x4d9f80
+    // (bucket 6555 in 6553..6557; public hashes to 5557, protected to 6573).
+    // Dreamcast's older class record has it public.
     CSpriteFrame();
+
+public:
     CSpriteFrame(const char* name, bool cropped);
     // The default arguments in this class are the ones Loki h3maped's
     // __PRETTY_FUNCTION__ strings print (GCC 2.95 keeps them): this
@@ -94,7 +101,7 @@ public:
     virtual ~CSpriteFrame();
     void clear();
 
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     void Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
               int dx, int dy, int dw, int dh, int dpitch,
               TPalette16& pal, bool hflip = false,

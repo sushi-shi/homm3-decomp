@@ -336,7 +336,7 @@ public:
     // +0x1e. The map object identifier: hero::initialize_hero copies the
     // setup record's m_objRef (readHeroData's leading identifier, absent on
     // Restoration of Erathia maps) in here, and type_defeat_hero_quest's
-    // setDefaultText finds its target by matching it with m_mapHero. The
+    // update finds its target by matching it with m_mapHero. The
     // custom campaign code zeroes it. No name survives.
     int m_mapIdentifier;  // +0x1e
     // Owning player. SIGNED char: town::View widens it with

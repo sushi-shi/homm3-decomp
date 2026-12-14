@@ -1722,13 +1722,6 @@ report.
 
 Open:
 
-- The refcounted handle (`TResourceHandle`, army.h) misses the bounds of
-  all its members. No template or plain class name among 5.2 million
-  generated combinations of handle, resource and pointer words fits its
-  three CSprite accessors together. SoD also has two equal
-  `operator CSprite*() const` bodies, at 0x487760 (army's callers) and
-  0x509ad0 (the tower archer's in `DrawWallAt`), so the tower's handle is
-  another type or member.
 - The game's string writer (0x5cb900) calls `size()` twice and hands the
   first result to a cdecl helper (0x5ce2e0) that copies it into a long,
   writes it and returns zero, the writer twin of the object-type reader's
@@ -1821,6 +1814,88 @@ ordinary definitions at the top of their sources in SoD (0x649970,
 0x64a470); `rmg.h` reads `mapcell.h` in its middle where SoD has no room
 for it; `TRmgObjectPropertiesRef`'s constructor comes out behind
 `readObjectPlacementRules` (0x6011f0), as an inline one does.
+
+## Jump-table names, lane P18 (2026-12-14)
+
+**The refcounted resource pointer is `t_resource_ptr<T>`.** Its constructor,
+copy constructor and destructor carry only the class name, so they test it
+without guessing members: among 360 million generated class names only
+`t_resource_ptr` fits both destructors and both copy constructors (CSprite
+and sample), and then every other jump of the class fits too. The accessors
+come in const pairs: `operator T*()` (0x487760, 0x487840) and
+`operator const T*() const` (0x509ad0, emitted in drawing.obj for the
+tower), `T* operator->()` (0x487780, 0x487860) and
+`const T* operator->() const` (0x4877a0). The earlier reading of two equal
+`operator CSprite*() const` bodies was the const pair.
+
+**The campaign records are `t_campaign_state`, `t_campaign_header`,
+`t_scenario`, `t_scenario_state` and `t_campaign_movie`** (era lane R2
+read them; lane P18 applied them). Each class name fits its constructor
+and destructor jumps, which carry nothing else, and the members then fit
+with their own names: the start bonuses' `bonus_is_bitmap`,
+`get_bonus_image_name`, `get_bonus_frame` and `get_right_click_text` fit
+all seven leaf jumps each, `give_bonus` and `update(TTownType)` the
+others; the options' `setup_map(t_scenario&)`, `update(NewSMapHeader&)`,
+`get_hero_pool_id(const t_scenario&, int)` and `get_start_hero` returning
+`THeroID`. The `void*` parameters that stood in for the campaign and its
+header are typed references. The jump bound is weak on a name's last few
+characters (a late one-byte change moves the hash by a few buckets), so
+both `const` and non-`const` fit for some getters; those keep the
+qualifier the callers need.
+
+**Three generator records keep their STL names.** A provisional element
+type is tested by every vector, list and allocator member over it: those
+names are fixed apart from the type. `TRmgObjectPropertiesRef` is
+`type_object_type_link` (26 of 26 jumps fit), `TRmgObjectPlacementRule`
+`type_obstacle_weight` (44 of 44) and `TRmgZoneConnection`
+`type_zone_connection` (23 of 23), all structs, the style of the editor's
+RTTI names (`type_random_map_generator`, `type_treasure_def`). The same
+search over one- to three-word names found nothing for the zone, map item,
+point, map position, half edge, vector, template, template zone, noise
+region or packed terrain cell.
+
+The joint probability of several fits is not the product of the window
+fractions when the varying part is a prefix: the 32-bit state after the
+prefix decides every suffix, and the hash mixes weakly, so unrelated
+prefixes reach states that fit the same windows (`uiViconPanorama` fits
+all nine quest leaves' slot 14 alongside the natural `update`). A natural
+name among such hits is still strong evidence; the junk rate measures the
+chance (about 4e-8 per candidate for nine three- to eight-bucket
+windows).
+
+**Resource interface names from era lane R3.** The resource size virtual
+is `virtual int get_memory_usage() const` (all twelve overrides' jumps fit;
+`getSize` fits none); Bitmap816's constructor and `import` take
+`const TPalette16&` and `SetPalette` takes `const TPalette24&` (the jumps
+and Loki's mangled names agree); `CSprite()` and `CSpriteFrame()` are
+private (`AAE` fits, public and protected do not). The quest leaves'
+slot 14 is `update()`; Smacker's helpers are `SmackManager::OpenSmacker`,
+`DrawCurrentSmackFrame`, `RestartSmack`, `SetSmackFrame(int)` and the
+global `GetSmackFilePtr`.
+
+**Anonymous namespaces carry SoD's own scope.** The 108 jump misses whose
+names hold `?%` are not wrong source: SoD compiled from
+`D:\Source_Code\Game\` at its own seconds, so its scope strings differ
+from Complete's. Forcefeedback's scope is known from SoD's RTTI
+(`?%D:\Source_Code\Game\ForceFeedback.cpp3179019771`); with it all six of
+its anonymous names fit their jumps. The other units (random_object_placer
+31, rmg_terrain 31, objecttype 13, resourcemanager 10, creaturetype,
+herodefs, spelldefs and rmg_support 4 each) need their SoD path and second;
+lane P18's notes (anon.c) search all 2^31 generator seeds for
+one path against a unit's jumps; from forcefeedback's six jumps alone it
+returns exactly 3179019771 (about ten minutes per path). The /Od build still compiles every unit
+with Complete's scope, so the linked SoD image needs these per-unit scopes.
+
+Open jump misses after lane P18 (1,906 of 10,162, from 2,428 at its
+start), by blocker: map generator names with no native record (738: rmg
+628, rmg_terrain 49, rmg_voronoi 46); STL and records over a type whose name is still open
+(332: `CMapHeaderData::type_map_hero_info` maps and the resource cache map
+key, `game::MonsterIdentifier`, `CampaignScenarioPreview`,
+`overview_item_record`); campaign members (102, e.g. the crossover hero
+helpers); anonymous namespaces (108); quest
+virtuals other than the dialogs and `update` (98); other units (528, game
+61, singleselectionwindow 46, hero 45).
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
@@ -1854,7 +1929,7 @@ the function back its state. Lanes append rows.
 | `type_quest_creature_def::generate` (game) | 100% again | the generator's geometry ahead of `terrain.h` (lane P16, 4fa9ec79b) | `writeMapHeader` stays at 99.86. |
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
-| `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. Probe (era lane R3): declaring one of the three message-cast locals and assigning it afterwards does not move the root cost (still 98.48). |
+| `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `remove_player`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. Probe (era lane R3): declaring one of the three message-cast locals and assigning it afterwards does not move the root cost (still 98.48). |
 | `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
 | `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4); the handler itself is in SoD's full form (one-case switch, widget coordinate first; era lane R3) | English SoD 3.2's handler (0x59d340) has Complete's instructions, so this is not a version difference. `vc6 states`: handles +0..+63 and phase 0/1 give one assembly; inline decisions are retail's; the best single colouring (k=3 to esi) reaches 99.44, four together 99.36. Residue: the two `rollover = ""` assigns cross-jump one pair earlier in retail and the rollover widget sits in ESI. |
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
@@ -1874,4 +1949,14 @@ the function back its state. Lanes append rows.
 | `advManager::VWDrawRoad` (0x5f95b0) | 97.99% | same, and VWDrawRoad reads giViewWorldScale for each coordinate as SoD 0x720da0 does (the fitted const reference goes) | with the old helper the reference was what kept the row product's registers (99.54% without it). |
 | `type_sacrifice_window::backpack_click` (0x5636c0) | 89.03% | `update_all_slots` declares `slot` ahead of `slotCount` as SoD 3.1 /Od 0x64f090 (and Dreamcast's line table) show (lane P8, 5f5f4ee0b) | Inline trace: the cheaper callee (cb 65) now fits the 69 left for `put_down_artifact`'s nested call, so both `update_all_slots` sites expand where retail keeps the second call; retail's callee or the earlier expansions cost at least 5 more. `backpack_click`'s own SoD form (returns after the empty check and after `ViewArtifact`) is exact in Complete with the old callee. |
 | `hero::GetLuck` (0x4e36c0), `hero::get_morale_description` (0x4dc320) | 94.23%, 92.02% | `hero::IsWieldingArtifact` reads `equipped[]` as SoD 3.1 /Od 0x56d4e0 does (lane P8) | The cheaper callee changes both callers' inline expansions; IsWieldingArtifact itself stays exact. |
+| `TCampaignBrief::ScenarioStruct::placeCrossoverHeroes` (0x487290) | 98.52% | `SCampaign::addCrossoverHeroPool` instantiates `vector<hero>` at the end of `SCampaign` (lane P19) | Its expanded `vector<hero>::operator=` calls `size` and `capacity` in the other order and compares the other way round. The same edit gives `game::TransmitSaveGame`, `advManager::monsters_sell_out` and `searchArray::FindCombatPath` back their 100%. |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | 99.87% | same | Two saved registers swap frame slots. |
+| `army::do_attack(army*, int)` | 99.96% | same | One argument load moves. |
+| `hero::GiveArtifact` | 99.91% | merge of lanes P13 and P19 (2026-12-14; header declarations removed and `SCampaign::addCrossoverHeroPool` restored) | Exact in each lane alone; the combined headers move its state. |
+| `army::do_attack(army*, int)` (0x441610) | 99.96% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Handle oracle: exact at +2..+33 or +52..+63 handles before the top of the unit. |
+| `advManager::DoCombat` (0x4ad470) | 99.62% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Exact with the old handle class (same tree otherwise). |
+| `CEnterNameEdit::OnKeyPress` (singleselectionwindow) | 99.89% | campaign record names (lane P18) | Exact before in this tree; the same function dipped under lane P2's header batch. |
+| `army::do_attack(army*, int)` (0x441610) | 100% | exact again at the lane P18 tip (after the campaign and resource renames) | The 99.96% row above was transient. |
+| `army::do_attack`, `advManager::DoCombat`, `CEnterNameEdit::OnKeyPress` | 100% | merge of lane P18 onto the coordinator tip (27dbec314) | All three exact again; the P18 rows above are superseded. |
+| `combatManager::UpdateGrid` (drawing) | 99.98% | present at the coordinator tip 27dbec314 (measured with the tip's headers and drawing.cpp); not from P18 | The banked CUR is 100. |
 | `searchArray::FindCombatPath` (0x4b3400) | 76.40% | `build_combat_path` keeps the opposite direction in a local, as SoD 0x52fde0 does (lane P22) | VC6 no longer expands `build_combat_path` here (retail expands it and calls `OppositeDirection`). `vc6 states --knob inline`: no root cost reproduces retail (best 85.43 at 1151..1183). |

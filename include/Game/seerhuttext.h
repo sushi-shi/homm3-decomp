@@ -18,7 +18,7 @@ class TSpreadsheetResource;
 // at 0x56bed0 and destructor at 0x56bf30 unroll all five in place, where an
 // array member routes through the ??_L / ??_M vector iterators - which is
 // exactly what the enclosing record's own pair does for its ten quests. The
-// roles follow type_quest's QUEST_TEXT_* slots: every setDefaultText fills
+// roles follow type_quest's QUEST_TEXT_* slots: every update fills
 // the proposal, progress and completion texts from the first three, the
 // getQuestDescription bodies read the fourth, and the quest-log builders
 // (and has_log_text) the fifth.

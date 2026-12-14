@@ -44,7 +44,7 @@ sample::~sample()
 VA(0x00566e90, 0x07)
 MAC_ADDRESS(0x15dbf4, 0xc)
 OD_ADDRESS(0x655900, 0x1c)
-unsigned int sample::getSize() const
+int sample::get_memory_usage() const
 {
     return sizeof(sample) + memSample.m_size;
 }

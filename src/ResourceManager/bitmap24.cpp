@@ -223,7 +223,7 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
 VA(0x0044f180, 0x7)
 MAC_ADDRESS(0x05d21c, 0xc)
 OD_ADDRESS(0x493a80, 0x1c)
-unsigned int Bitmap24Bit::getSize() const
+int Bitmap24Bit::get_memory_usage() const
 {
     return m_dataSize + sizeof(Bitmap24Bit);
 }

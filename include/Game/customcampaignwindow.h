@@ -33,9 +33,9 @@ public:
     int m_selectedRow;  // +0xf0
     unsigned long m_lastClickTime;  // +0xf4
     // LoadCampaignList binds insert's const T& straight to its
-    // CampaignHeaderStruct* local (address-taken, memory-homed), which a
+    // t_campaign_header* local (address-taken, memory-homed), which a
     // void* element would have copied through a temporary first.
-    std::vector<TCampaignBrief::CampaignHeaderStruct*> m_campaignHeaders;  // +0xf8
+    std::vector<t_campaign_header*> m_campaignHeaders;  // +0xf8
 
     t_custom_campaign_window();
     virtual ~t_custom_campaign_window();
@@ -57,8 +57,8 @@ SIZE(t_custom_campaign_window, 0x108);
 // specialization in customcampaign.obj.
 class CampaignHeaderPointerLess {
 public:
-    bool operator()(TCampaignBrief::CampaignHeaderStruct* left,
-                    TCampaignBrief::CampaignHeaderStruct* right) const;
+    bool operator()(t_campaign_header* left,
+                    t_campaign_header* right) const;
 };
 
 #endif // HOMM3_CUSTOMCAMPAIGNWINDOW_H
