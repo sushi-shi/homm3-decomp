@@ -96,6 +96,9 @@ The rows (ratcheted unless noted; floors start at the tree's current counts):
                       every ordinary cast remains ratcheted at zero.
   magic case labels   a `case <number>:` is an un-named member of some
                       domain. Fix: declare the enum, case on enumerators.
+                      A range check is exempt: one contiguous run of
+                      numeric labels falling through to a lone `break;`
+                      before `default:` bounds a number, it names nothing.
   unnamed domain      `x == 0x36` - the comparison twin of magic case
   compares            labels. `== 0`/`== 1` are exempt (null/bool tests),
                       and so is arithmetic: a loop counter against its
@@ -497,6 +500,36 @@ def _dc_local_classes(sources, dc_origins=None, rtti_origins=None):
 
 _MAGIC_CASE = re.compile(
     r"^[ \t]*case[ \t]+(?:0[xX][0-9a-fA-F]+|-?[0-9]+)[ \t]*:", re.MULTILINE)
+# A switch that opens with numeric labels all falling through to a lone
+# `break;` ahead of `default:` - the shape of a range check.
+_RANGE_CHECK = re.compile(
+    r"\bswitch\s*\([^{};]*\)\s*\{\s*"
+    r"((?:case\s+(?:0[xX][0-9a-fA-F]+|-?[0-9]+)\s*:\s*)+)"
+    r"break\s*;\s*default\s*:")
+_CASE_VALUE = re.compile(r"case\s+(0[xX][0-9a-fA-F]+|-?[0-9]+)\s*:")
+
+
+def _case_value(text: str) -> int:
+    return int(text, 16) if text[:2] in ("0x", "0X") else int(text, 10)
+
+
+def _magic_case_sites(code: str, _ctx) -> list:
+    """`case 5:` names no domain member - unless the switch is a range check.
+
+    A switch whose labels are one contiguous ascending run of numbers, all
+    falling through to a lone `break;` before a `default:` that repairs the
+    value (CheckConfigFile's preference bounds: `case 0: case 1: case 2:
+    break; default: x = 0;`), tests a numeric range. Its labels are bounds,
+    not members of an enum nobody declared, and inventing enumerators for
+    them would not recover anything. Every other numeric label counts.
+    """
+    exempt = []
+    for match in _RANGE_CHECK.finditer(code):
+        values = [_case_value(v) for v in _CASE_VALUE.findall(match.group(1))]
+        if len(values) >= 2 and values == list(range(values[0], values[0] + len(values))):
+            exempt.append((match.start(1), match.end(1)))
+    return [m.start() for m in _MAGIC_CASE.finditer(code)
+            if not any(start <= m.end() - 1 < end for start, end in exempt)]
 _UNNAMED_COMPARE = re.compile(
     r"[=!]=[ \t]*(?:0[xX](?!0\b|1\b)[0-9a-fA-F]+|(?!0\b|1\b)[0-9]+)\b")
 _COMPARED_NAME = re.compile(r"(\w+)\s*$")
@@ -743,7 +776,7 @@ METRICS = (
     ("casts to enum types", _enum_cast_sites, False,
      "a cast into an enum domain usually means two mis-modeled enums - "
      "unify or re-model them; raise the floor only via `board --update`"),
-    ("magic case labels", _regex_sites(_MAGIC_CASE), False,
+    ("magic case labels", _magic_case_sites, False,
      "declare the domain enum and case on its enumerators"),
     ("unnamed domain compares", _unnamed_compare_sites, False,
      "name the domain member: declare/extend the enum and compare on it"),
@@ -1074,11 +1107,15 @@ _SAMPLES = {
     "magic case labels": (
         ("case 5:",
          "  case 0x1f:  DoThing(); break;",
-         "case -1:"),
+         "case -1:",
+         "switch (x) {\ncase 0: case 2:\n    break;\ndefault:\n    x = 0;\n}",
+         "switch (x) {\ncase 1:\ncase 2:\n    return x;\n}"),
         ("case eHero::KNIGHT:",
          "case KNIGHT_ID:",
          "int case5 = 1;",
-         "// case 3: retired")),
+         "// case 3: retired",
+         "switch (cfg.speed) {\ncase 0: case 1: case 2:\n    break;\ndefault:\n    cfg.speed = 0;\n}",
+         "switch (v[1]) {\ncase 5: case 6: case 7: case 8: case 9:\ncase 10:\n    break;\ndefault:\n    v[1] = 5;\n}")),
     "unnamed domain compares": (
         ("if (x == 0x36)",
          "while (kind != 7)",
