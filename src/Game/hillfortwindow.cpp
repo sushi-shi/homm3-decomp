@@ -93,83 +93,106 @@ THillFortWindow::THillFortWindow()
         DATA_COMPGEN(0x0067016c, hillFortOkayBorder, "Box64x30.pcx"),
         0x800));
 
-    button* okay = new button(
+    button* newButton = new button(
         294, 275, 64, 30, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x00670160, hillFortOkayButton, "iOkay.def"),
         0, 1, false, 0, 2);
-    okay->set_hotkey(KEYCODE_ESCAPE);
-    okay->set_hotkey(KEYCODE_ENTER);
-    Widgets.push_back(okay);
+    newButton->set_hotkey(KEYCODE_ESCAPE);
+    newButton->set_hotkey(KEYCODE_ENTER);
+    Widgets.push_back(newButton);
 
+    int xStep;
+    int x;
+    int y;
+    int width;
+    int height;
     int i;
-    int slotX = 0x68;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; slotX += 0x4c, ++i) {
+
+    x = 0x6b;
+    y = 60;
+    width = 58;
+    height = 64;
+    xStep = 0x4c;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         int id = CREATURE_PORTRAIT_1_ID + i;
         int num_id = CREATURE_NUM_1_ID + i;
         int gold_icon_id = GOLD_ICON_1_ID + i;
         int gold_cost_id = GOLD_COST_1_ID + i;
         int res_icon_id = RES_ICON_1_ID + i;
         int resCostId = RES_COST_1_ID + i;
-        int numY = 0x7c - caligFont->fs.height;
+        int numY = y + height - caligFont->fs.height;
 
         Widgets.push_back(new iconWidget(
-            slotX + 3, 60, 58, 64, id,
+            x, y, width, height, id,
             DATA_COMPGEN(0x006601e0, hillFortCreatureSprite,
                          "twcrport.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX + 3, numY, 58, 64, "",
+            x, numY, width, height, "",
             DATA_COMPGEN(0x006700b4, hillFortCountFont, "Verd10B.fnt"),
             font::PRIMARY, num_id, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new iconWidget(
-            slotX, 128, 62, 18, gold_icon_id,
+            x - 3, y + 68, 62, 18, gold_icon_id,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX, 128, 62, 18, "",
+            x - 3, y + 68, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
             font::PRIMARY, gold_cost_id, font::RIGHT_JUSTIFIED, 0, 8));
         Widgets.push_back(new iconWidget(
-            slotX, 148, 62, 18, res_icon_id,
+            x - 3, y + 88, 62, 18, res_icon_id,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX, 148, 62, 18, "",
+            x - 3, y + 88, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
             font::PRIMARY, resCostId, font::RIGHT_JUSTIFIED, 0, 8));
+        x += xStep;
     }
 
-    slotX = 0x68;
-    for (i = 0; i < NUM_RESOURCES; slotX += 0x4c, ++i) {
+    x = 0x68;
+    y = 237;
+    width = 62;
+    height = 20;
+    xStep = 0x4c;
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        int iconId = TOTAL_RES_ICON_1_ID + i;
+        int costId = TOTAL_RES_COST_1_ID + i;
         Widgets.push_back(new iconWidget(
-            slotX, 237, 62, 20, TOTAL_RES_ICON_1_ID + i,
+            x, y, width, height, iconId,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
             i, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
-            slotX, 237, 62, 20, "",
+            x, y, width, height, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
-            font::PRIMARY, TOTAL_RES_COST_1_ID + i,
-            font::RIGHT_JUSTIFIED, 0, 8));
+            font::PRIMARY, costId, font::RIGHT_JUSTIFIED, 0, 8));
+        x += xStep;
     }
 
-    slotX = 0x6b;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; slotX += 0x4c, ++i) {
-        button* upgrade = new button(
-            slotX, 171, 58, 29, UPGRADE_BUTTON_1_ID + i,
+    x = 0x6b;
+    y = 171;
+    width = 58;
+    height = 29;
+    xStep = 0x4c;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        int buttonId = UPGRADE_BUTTON_1_ID + i;
+        newButton = new button(
+            x, y, width, height, buttonId,
             g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE], 0, 1, false, 0, 2);
-        upgrade->set_hotkey(i + 2);
-        Widgets.push_back(upgrade);
+        newButton->set_hotkey(i + 2);
+        Widgets.push_back(newButton);
+        x += xStep;
     }
 
-    button* upgradeAll = new button(
+    newButton = new button(
         30, 232, 58, 29, UPGRADE_ALL_BUTTON_ID,
         DATA_COMPGEN(0x0067f1a0, hillFortUpgradeAllButton, "aphlf4y.def"),
         0, 1, false, 0, 2);
-    upgradeAll->set_hotkey(KEYCODE_A);
-    Widgets.push_back(upgradeAll);
+    newButton->set_hotkey(KEYCODE_A);
+    Widgets.push_back(newButton);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
