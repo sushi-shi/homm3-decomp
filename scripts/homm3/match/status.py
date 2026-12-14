@@ -1448,8 +1448,8 @@ def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
         return "not built yet", None
     from homm3.verify import link_diff
     state = link_diff.read_state(paths.ROOT / image_path("config/link_state.tsv", key))
-    summary = link_diff.file_summary(state)
-    if summary is None:
+    summary = link_diff.remaining_summary(state)
+    if summary is None or link_diff.file_summary(state) is None:
         return "not measured yet", None
     measured = state.get(f"{link_diff.FILE_PREFIX}measured", 0)
     date = (f"{measured // 10000:04d}-{measured // 100 % 100:02d}-{measured % 100:02d}"
@@ -1481,7 +1481,7 @@ def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
                  "`homm3 link --post-link` applies them to the candidate to make the "
                  "shipped file.")
     note += " Function-level scores are above."
-    return (f"{summary}, linked {date}; per segment in the details",
+    return (f"{summary} Last linked {date}; byte figures per section are in the details.",
             "\n".join([note, ""] + _md_table(table, "lrrrr")))
 
 
