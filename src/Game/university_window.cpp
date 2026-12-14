@@ -78,8 +78,9 @@ bool type_university_skill_button::handle_click(
 
 // DC 124/133/236 use TTextResource::operator[] for all four text lookups.
 // DC records widget* new_widget; the
-// typed background/exit/cancel locals below are inferred, not recovered
-// local names. DC 147 rereads university->skills for the skill-button
+// typed background, resource-icon and button locals below are inferred, not recovered
+// local names (one button local serves OK and Cancel, as SoD 3.1 /Od
+// 0x715350 shows). DC 147 rereads university->skills for the skill-button
 // constructor. DC 199..201 keeps the second background in new_widget and
 // calls push_back twice; unlike 187/188, 247/248 and 255/256, there is no
 // back() call at this site. Complete adds the townUniversity image arm.
