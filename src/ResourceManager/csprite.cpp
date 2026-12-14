@@ -53,13 +53,12 @@ CSprite::CSprite(const char* name, int sprtype, int w, int h)
 VA(0x0047ba40, 0xae)
 DC_ADDRESS(0x072284, 0xc8)
 MAC_ADDRESS(0x08a450, 0x108)  // vtable identity + complete owned-field teardown
+OD_ADDRESS(0x4d7680, 0x149)
 DC_LOC(116, 27)
 CSprite::~CSprite()
 {
-    for (int i = 0; i < numSequences; ++i) {
-        if (s[i])
-            delete s[i];
-    }
+    for (int i = 0; i < numSequences; ++i)
+        delete s[i];
     if (s)
         delete[] s;
     if (p)
@@ -153,18 +152,21 @@ void CSprite::SetPalette(const unsigned short* pal)
     p = new TPalette16(pal);
 }
 
+// The stored 24-bit palette reaches TPalette16 through TPalette24's
+// implicit conversion: Dreamcast line 222 holds the whole call, and SoD 3.1
+// /Od (0x4d7ce0) builds no named TPalette24 ahead of the conversion.
 VA(0x0047bc00, 0xb8)
 DC_ADDRESS(0x072538, 0x52)
 MAC_ADDRESS(0x08a684, 0xa8)
+OD_ADDRESS(0x4d7ce0, 0xa9)
 DC_LOC(220, 4)
 void CSprite::ResetPalette()
 {
-    TPalette24 palette24(p24->Palette);
 #ifdef __clang__
-    TPalette16 palette16(palette24);
+    TPalette16 palette16(p24->Palette);
     SetPalette(palette16);
 #else
-    SetPalette(TPalette16(palette24));
+    SetPalette(TPalette16(p24->Palette));
 #endif
 }
 

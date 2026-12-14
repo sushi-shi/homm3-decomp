@@ -959,34 +959,32 @@ TGenericResource* ResourceManager::loadGenericResource(const char* name)
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        TGenericResource* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
-            TGenericResource* result;
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            result = loadGenericResourceData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadGenericResourceData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
 
-    if (!lodFile)
-        return NULL;
-
-    int fileSize = lodFile->getItemIndex(name)->size;
-    t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadGenericResourceData(name, streamInterface, fileSize);
+    if (lodFile) {
+        LODEntry* entry = lodFile->getItemIndex(name);
+        int fileSize = entry->size;
+        t_lod_file_adapter stream(lodFile);
+        return loadGenericResourceData(name, &stream, fileSize);
+    }
+    return NULL;
 }
 
 DC_ADDRESS(0x121a2c, 0x9c)
@@ -1012,25 +1010,22 @@ VA_COMPGEN(0x0055a7d0, 0x21, SCALAR_DELETING_DTOR,
 
 // The findBitmapResource helper serves name and default.pcx (both calls
 // inlined here). Dreamcast names the anonymous bmpHeader local; it is
-// function-scoped.
+// function-scoped, declared after the archive (SoD 3.1 /Od 0x6410b0 holds
+// result, file, lodFile, bmpHeader in that order), and the loaded pixels
+// and palettes are released before the cache insert. Complete's frame
+// (0x590) needs bmpHeader outside their block.
 VA(0x0055a800, 0x41F)
 DC_ADDRESS(0x121ac8, 0x194)
 MAC_ADDRESS(0x152df8, 0x1d0)  // bitmapBorder::SetImage loader;
+OD_ADDRESS(0x6410b0, 0x36e)
 DC_LOC(729, 77)
 Bitmap816* ResourceManager::GetBitmap816(const char* name)
 {
-    Bitmap816* cached = static_cast<Bitmap816*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    Bitmap816* result = static_cast<Bitmap816*>(GetFromCache(name));
+    if (result)
+        return result;
 
     FILE* file = fopen((LODPath + name).c_str(), "rb");
-
-    struct {
-        int DataSize;
-        int Width;
-        int Height;
-    } bmpHeader;
-    Bitmap816* result;
     if (file) {
         fclose(file);
         result = new Bitmap816(
@@ -1065,8 +1060,14 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
         }
     }
 
+    struct {
+        int DataSize;
+        int Width;
+        int Height;
+    } bmpHeader;
+    lodFile->read(&bmpHeader, sizeof(bmpHeader));
+
     {
-        lodFile->read(&bmpHeader, sizeof(bmpHeader));
         TAutoArrayPtr<unsigned char> data(
             new unsigned char[bmpHeader.DataSize]);
         lodFile->read(data.get(), bmpHeader.DataSize);
@@ -1108,6 +1109,9 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (file) {
         fclose(file);
         result = new Bitmap24Bit(name, LODPath.c_str());
+        if (result)
+            AddToCache(result);
+        return result;
     } else {
         LODFile* lodFile = findBitmapResource(name);
         if (!lodFile) {
@@ -1115,8 +1119,9 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
             DATA(0x00641098) static const char fallbackName[] = "dfault24.pcx";
             lodFile = findBitmapResource(fallbackName);
             if (!lodFile) {
-                // Both failure reports in Loki name the requested resource.
-                reportMissingTypedResource("GetBitmap24", RType_bitmap24, name);
+                // As in GetBitmap816 and SoD 3.1 /Od (0x641500); Loki's
+                // second report names the requested resource instead.
+                reportMissingTypedResource("GetBitmap24", RType_bitmap24, fallbackName);
                 return NULL;
             }
         }
@@ -1236,23 +1241,23 @@ TPalette16* ResourceManager::loadPaletteData(const char* name,
 
 VA(0x0055b060, 0x377)
 MAC_ADDRESS(0x15335c, 0x84)  // public GetPalette callee + retail conversion tuple
+OD_ADDRESS(0x641eb0, 0x188)
 TPalette16* ResourceManager::loadPalette(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        TPalette16* result;
         try {
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            TPalette16* result = loadPaletteData(name, streamInterface);
-
-            fclose(file);
-            return result;
+            result = loadPaletteData(name, &stream);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1276,8 +1281,7 @@ TPalette16* ResourceManager::loadPalette(const char* name)
     }
 
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadPaletteData(name, streamInterface);
+    return loadPaletteData(name, &stream);
 }
 
 // Like GetBitmap16, Complete always consults the cache and removes the
@@ -1330,18 +1334,17 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
     if (file) {
+        TPalette24* result;
         try {
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            TPalette24* result = loadPalette24Data(name, streamInterface);
-
-            fclose(file);
-            return result;
+            result = loadPalette24Data(name, &stream);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1366,8 +1369,7 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
     // Complete routes Dreamcast's two direct LODFile::read calls through the
     // t_lod_file_adapter::Read receiver.
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadPalette24Data(name, streamInterface);
+    return loadPalette24Data(name, &stream);
 }
 
 // Dreamcast's older GetFont body records a TFontSpec local and calls the
@@ -1409,27 +1411,27 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
 // FILE resources. Both findBitmapResource calls are inlined here.
 VA(0x0055b8d0, 0x229)
 MAC_ADDRESS(0x1538a8, 0x9c)
+OD_ADDRESS(0x6426c0, 0x1db)
 font* ResourceManager::loadFont(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        font* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            font* result = loadFontData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadFontData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1450,10 +1452,10 @@ font* ResourceManager::loadFont(const char* name)
         }
     }
 
-    int fileSize = lodFile->getItemIndex(name)->size;
+    LODEntry* entry = lodFile->getItemIndex(name);
+    int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadFontData(name, streamInterface, fileSize);
+    return loadFontData(name, &stream, fileSize);
 }
 
 VA(0x0055bb00, 0x8A)
@@ -1487,6 +1489,7 @@ TTextResource* ResourceManager::loadTextData(const char* name,
 
 VA(0x0055bb90, 0x240)
 MAC_ADDRESS(0x153a4c, 0x8c)
+OD_ADDRESS(0x642a90, 0x1b1)
 TTextResource* ResourceManager::loadText(const char* name)
 {
     FILE* file = fopen(
@@ -1494,23 +1497,21 @@ TTextResource* ResourceManager::loadText(const char* name)
         DATA_COMPGEN(0x00677d6c, resourceReadMode, "rb"));
 
     if (file) {
+        TTextResource* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
-            TTextResource* result;
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            result = loadTextData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadTextData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1522,10 +1523,10 @@ TTextResource* ResourceManager::loadText(const char* name)
         return NULL;
     }
 
-    int fileSize = lodFile->getItemIndex(name)->size;
+    LODEntry* entry = lodFile->getItemIndex(name);
+    int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadTextData(name, streamInterface, fileSize);
+    return loadTextData(name, &stream, fileSize);
 }
 
 VA(0x0055bdd0, 0x8A)
@@ -1557,28 +1558,27 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheetData(
 
 VA(0x0055be60, 0x240)
 MAC_ADDRESS(0x153be0, 0x8c)
+OD_ADDRESS(0x642e20, 0x1b1)
 TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        TSpreadsheetResource* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
-            TSpreadsheetResource* result;
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            result = loadSpreadsheetData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadSpreadsheetData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1591,10 +1591,10 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
         return NULL;
     }
 
-    int fileSize = lodFile->getItemIndex(name)->size;
+    LODEntry* entry = lodFile->getItemIndex(name);
+    int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadSpreadsheetData(name, streamInterface, fileSize);
+    return loadSpreadsheetData(name, &stream, fileSize);
 }
 
 VA(0x0055c0a0, 0x8A)
@@ -2042,6 +2042,7 @@ void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
 VA(0x0055cf50, 0x83)
 DC_ADDRESS(0x122484, 0x16)
 MAC_ADDRESS(0x154660, 0x20)
+OD_ADDRESS(0x644400, 0x1c)
 DC_LOC(2110, 2)
 LODFile* ResourceManager::PointToSpriteResource(const char* name)
 {
@@ -2100,13 +2101,9 @@ MAC_ADDRESS(0x154748, 0x7c)
 DC_LOC(2359, 10)
 void ResourceManager::Expunge()
 {
-    TCacheMap::iterator position = g_resourceCacheMap.begin();
-    while (position != g_resourceCacheMap.end()) {
-        resource* value = position->second;
-        if (value)
-            delete value;
-        ++position;
-    }
+    for (TCacheMap::iterator position = g_resourceCacheMap.begin();
+         position != g_resourceCacheMap.end(); ++position)
+        delete position->second;
 
     g_resourceCacheMap.clear();
 }

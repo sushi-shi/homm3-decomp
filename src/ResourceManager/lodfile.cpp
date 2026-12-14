@@ -376,13 +376,15 @@ int LODFile::open(const char* filename, int flags)
 // _strcmpi, not Dreamcast's stricmp: the editors load LIBCMT's stricmp.obj
 // right behind 87fmod (h3ccmped __strcmpi 0x453270, after _fmod 0x453230),
 // which only a direct __strcmpi reference from this object does. Find's
-// OLDNAMES spelling reaches stricmp.obj in a later search.
+// OLDNAMES spelling reaches stricmp.obj in a later search. Chinese SoD 3.1
+// /Od (0x59f320) calls stricmp; the Complete spelling stays.
 DC_ADDRESS(0x0e9654, 0x12)
 DC_LOC(393, 5)
 int __cdecl compare(const void* arg1, const void* arg2)
 {
-    return _strcmpi(static_cast<const LODEntry*>(arg1)->name,
-                      static_cast<const LODEntry*>(arg2)->name);
+    const LODEntry* entry1 = static_cast<const LODEntry*>(arg1);
+    const LODEntry* entry2 = static_cast<const LODEntry*>(arg2);
+    return _strcmpi(entry1->name, entry2->name);
 }
 
 DC_ADDRESS(0x0e9668, 0x28)
