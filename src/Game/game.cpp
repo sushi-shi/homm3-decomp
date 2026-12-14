@@ -7855,63 +7855,79 @@ void game::set_recruits()
 // garden, wheel and windmill setters; DC 8543/8547 writes the signed
 // fountain bitfield. DC 8563 takes the weekly-visit hero row directly, not
 // through getHero.
+// The body is the /Od SoD 3.1 one (0x54f530): the roll for a creature week
+// kept in i, a count and a creature index of their own, both creature
+// scans starting from an if/else and skipping through getAlignment (which
+// retail expands twice in the second scan: the elemental tests at 0x4c8878
+// and 0x4c889e are its RoE branch, in English SoD 3.0-3.2 as well), the
+// grail week reading bonus_creature back, the monster growth added in
+// place with the remainder masked, and obscuring_hero cleared before the
+// map walk.
 VA(0x004c8780, 0x7B7)
 DC_ADDRESS(0x0b41e0, 0x5d8)
 MAC_ADDRESS(0x0df4d8, 0x6bc)  // PerDay/PerMonth bracket + dc lines/callees; MAC_ABSTRACTION_FROM(tokens1:1041d282a786,21.8677): DC-evidenced recoveries since this checkpoint (57336c584 weekly-visit hero row, e01fd6b03 calendar domain, cell helpers in place of the ExtraInfoUnion casts, DC traits spellings); CW reallocates the loop.
 DC_LOC(8398, 187)
 void game::PerWeek()
 {
-    hero* obscuring_hero;
-    int iAlign;
-    TCreatureType alternate_bonus;
-    long bonus_amount;
+    int i;
+    // Dead in retail (never read; SoD 3.1 /Od 0x54f53f, unconfirmed in
+    // Complete): Dreamcast's iAlign store (8400).
+    int iAlign = 0;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x54f546, unconfirmed in
+    // Complete): set again below (Dreamcast 8401 and 8408).
+    long bonus_amount = g_creatureWeekGrowthBonus;
+    TCreatureType bonus_creature = eCreatureNone;
+    TCreatureType alternate_bonus = eCreatureNone;
+    int count;
+    int creature;
     int x;
     int y;
-    int i;
     int z;
-    TCreatureType bonus_creature;
     NewmapCell* map_cell;
+    hero* obscuring_hero;
     int iCount;
-    int iIncrease;
     int luck_bonus;
     hero* currHero;
-
-    bonus_creature = eCreatureNone;
-    alternate_bonus = eCreatureNone;
 
     giWeekType = weekTypeNormal;
     giWeekTypeExtra = Random(0, sizeof(gWeekNames) / sizeof(gWeekNames[0]) - 1);
     bonus_amount = g_creatureWeekGrowthBonus;
 
-    if (week != g_weeksPerMonth
-        && Random(1, g_specialWeekRollMax) == 1) {
-        giWeekType = weekTypeCreature;
-        i = 0;
+    if (week != g_weeksPerMonth) {
+        i = Random(1, g_specialWeekRollMax);
+        if (i == 1) {
+            giWeekType = weekTypeCreature;
+            count = 0;
+            if (iGameType == 0)
+                creature = eCreaturePixie;
+            else
+                creature = eCreatureCatapult;
+            while (creature--) {
+                if (getAlignment(creature) == -1)
+                    continue;
+                if (akCreatureTypeTraits[creature].level < 0)
+                    continue;
+                ++count;
+            }
 
-        for (iAlign = iGameType ? eCreatureCatapult : eCreaturePixie;
-             iAlign--;) {
-            if (getAlignment(iAlign) != -1
-                && akCreatureTypeTraits[iAlign].level >= 0)
-                ++i;
-        }
-
-        i = rand() % i;
-        for (iAlign = iGameType ? eCreatureCatapult : eCreaturePixie;
-             iAlign--;) {
-            if (getAlignment(iAlign) != -1
-                && akCreatureTypeTraits[iAlign].level >= 0) {
-                if ((iGameType
-                     || iAlign == eCreatureAirElemental
-                     || iAlign == eCreatureEarthElemental
-                     || iAlign == eCreatureFireElemental
-                     || iAlign == eCreatureWaterElemental
-                     || akCreatureTypeTraits[iAlign].townType != eTownConflux)
-                    && i-- <= 0)
+            count = rand() % count;
+            if (iGameType == 0)
+                creature = eCreaturePixie;
+            else
+                creature = eCreatureCatapult;
+            while (creature--) {
+                if (getAlignment(creature) == -1)
+                    continue;
+                if (akCreatureTypeTraits[creature].level < 0)
+                    continue;
+                if (iGameType == 0 && getAlignment(creature) == eTownConflux)
+                    continue;
+                if (count-- <= 0)
                     break;
             }
+            giWeekTypeExtra = creature;
+            bonus_creature = TCreatureType(giWeekTypeExtra);
         }
-        giWeekTypeExtra = iAlign;
-        bonus_creature = TCreatureType(iAlign);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -7920,8 +7936,8 @@ void game::PerWeek()
             giWeekType = weekTypeInfernoGrail;
             bonus_creature = eCreatureImp;
             alternate_bonus = eCreatureFamiliar;
-            bonus_amount = akCreatureTypeTraits[eCreatureImp].growthRate;
-            giWeekTypeExtra = eCreatureImp;
+            bonus_amount = akCreatureTypeTraits[bonus_creature].growthRate;
+            giWeekTypeExtra = bonus_creature;
             break;
         }
     }
@@ -7937,11 +7953,10 @@ void game::PerWeek()
 
     set_recruits();
 
-    for (i = 0; i < generatorPool.size(); ++i) {
-        generator* currentGenerator = &generatorPool[i];
-        currentGenerator->Grow(false);
-    }
+    for (i = 0; i < generatorPool.size(); ++i)
+        generatorPool[i].Grow(false);
 
+    obscuring_hero = NULL;
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
@@ -7963,16 +7978,15 @@ void game::PerWeek()
                     break;
 
                 case MONSTER: {
-                    if (!map_cell->monster_info.dont_grow) {
-                        iCount = (map_cell->monster_info.qty << 4)
-                                + map_cell->monster_info.m_growthRemainder;
-                        iIncrease = iCount / 10;
-                        iCount += iIncrease;
-                        if (iCount > 64000)
-                            iCount = 64000;
-                        map_cell->monster_info.qty = iCount >> 4;
-                        map_cell->monster_info.m_growthRemainder = iCount;
-                    }
+                    if (map_cell->monster_info.dont_grow)
+                        break;
+                    iCount = (map_cell->monster_info.qty << 4)
+                            + map_cell->monster_info.m_growthRemainder;
+                    iCount += iCount / 10;
+                    if (iCount > 64000)
+                        iCount = 64000;
+                    map_cell->monster_info.qty = iCount >> 4;
+                    map_cell->monster_info.m_growthRemainder = iCount & 0xf;
                     break;
                 }
 
