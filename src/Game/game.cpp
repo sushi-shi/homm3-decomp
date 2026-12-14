@@ -6905,8 +6905,7 @@ int NewSMapHeader::Get(const char* path, const char* filename,
         TGzFile infile(
             fullPath.c_str(),
             DATA_COMPGEN(0x00677d6c, newMapGetGzReadMode, "rb"));
-        int hr = Read(&infile, campaignMap);
-        if (hr < 0)
+        if (Read(&infile, campaignMap) < 0)
             return -1;
     } catch (const TGzFile::TOpenFailure&) {
         return -1;
