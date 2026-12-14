@@ -952,8 +952,8 @@ the code and close their line loops on `--linesToGo > 0`.
 
 `CSpriteFrame::DrawCombatHero` has no SoD body between 0x4e0980 and
 0x4e1730. An in-class body removes ours, but moves Complete's
-`TCampaignBrief` constructor to 99.82%. The definition stays in
-`cspriteframe.cpp` for now, one body and one jump over the SoD layout.
+`TCampaignBrief` constructor to 99.82%. The member is a header wrapper now
+(a3b959ddd); no object emits it.
 
 ## The ledger
 
@@ -1547,6 +1547,69 @@ Open:
   body): with `checked_quotient` its fight-value multiply needs phase 0
   (99.56%).
 
+## The widget library, UI windows and resource code (era review R3, 2026-12-14)
+
+The era review read every function of the widget and window units, the UI
+dialogs and the sprite, bitmap, font and resource code. Where a body was
+exact in Complete and not at `/Od`, the `/Od` form was written and
+Complete kept its bytes, so the old form had been shaped to the optimizer:
+
+- `slider::Main` (0x68d6b0): one named local (`isDisabled`), the widget
+  arm first, the key arm with its own active/drawn/dimmed tests, a `while`
+  over the two button-up messages, the 40-pixel snap tests spelled out
+  twice, and a forward `goto` from the left-button-up arm to the
+  `widget::Main` call (the stub at 0x68ddab behind the return). The old
+  body had a timer local, a `handled` flag, `for (;;)` with two breaks and
+  two `distance` locals.
+- `TDialogBox::Setup` (0x500230) declares two counters first and reuses
+  them in all five loops; the strips are guarded by `moreWidth > 0` and
+  `moreHeight > 0` alone. `CTextDialog::CalcDimensions` (0x501130) forms
+  the height as one product and adds 40 to the rounded width in its own
+  statement. `TSubWindow::RestoreBackground` (0x6aae80) returns early.
+- `heroWindowManager::FadeBlit` (0x731670) has `FizzleForwardX`'s form.
+  Its red channel uses `red_mask` (0x8217e4) and its blue `blue_mask`
+  (0x8217e0): the scores mask data relocations, so the swapped names of
+  the Dreamcast-derived body scored 100.
+- `font`'s measuring and drawing functions declare their locals where
+  they are first used; `DrawBoundedString`'s loop head carries all three
+  conditions. The remaining `/Od` differences in font.cpp are the Chinese
+  double-byte hunks.
+- A `break` that ends the last case of a switch emits no jump when the
+  switch's end follows it, so `/Od` cannot tell it from a missing one
+  (`slider::Main`'s two inner switches: both spellings are identical).
+- An include can be the only source of a body: `border.obj` and
+  `subwindow.obj` end in the guarded initializer pair of the library's
+  stream headers (0x4973a0, 0x4973c0). With no such include our objects
+  lose both bodies; `<string>` restores them (border.cpp had `<bitset>`).
+- `heroWindow::RestoreBackground`'s release check is gone: the entry guard
+  spelled `background == NULL` keeps `heroWindow::Close`'s call.
+- `heroWindowManager::UpdateScreen()` is the default arguments of the
+  four-argument body: every SoD caller pushes 600, 800, 0, 0 itself
+  (0x41e6b7) and no forwarding body exists.
+
+Names the incremental jump table fits (not yet applied; patches in
+lane-notes/r3-era): the resource size virtual is `virtual int
+get_memory_usage() const` (all twelve overrides fit only
+`?get_memory_usage@<class>@@UBEHXZ`: Bitmap16Bit 597 in 597..599 ...
+TTextResource 3922 in 3920..3922); `CSprite::CSprite()` and
+`CSpriteFrame::CSpriteFrame()` are private (1869 in 1869..1873, 6555 in
+6553..6557); Bitmap816's data constructor and `import` take `const
+TPalette16&` and `SetPalette` takes `const TPalette24&` (2736 in
+2736..2737, 2069 in 2064..2070, 6246 in 6246..6247; Loki mangles the
+same); SmackManager's helpers follow BinkManager's Dreamcast names
+(`OpenSmacker` 0x691020, `PlaySmacker` 0x691740, `DrawCurrentSmackFrame`
+0x6913c0, `RestartSmack` 0x691410, `SetSmackFrame(int)` 0x6917b0, the
+global `GetSmackFilePtr` 0x690b60). In resourcemanager the Dreamcast
+names `TCacheMapKey`, `AddToCache`, `GetFromCache` and
+`ReadFromBitmapResource` miss their jumps (`ReadFromResource` fits
+0x644500); the game's anonymous-namespace scope for ResourceManager.cpp
+is not recovered.
+
+Open layout rows: cspriteframe's three `next == other` rows are one fact,
+`std::numeric_limits<unsigned char>::max()` at 0x4deb40 between
+`DrawAdvObjWithFlagAlpha` and `DrawAdvObjShadowImpl` although its only
+callers are the two initializers at the head of the object.
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
@@ -1579,7 +1642,7 @@ the function back its state. Lanes append rows.
 | `type_quest_creature_def::generate` (game) | 99.73% | rmg.h loses the unused `TRmgMapPosition::operator-=` (no SoD or Mac body; only the hotfix build's `getEntrance` used it) (lane P7) | The same edit gives `writeMapHeader` back its 100%. |
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
-| `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. |
+| `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. Probe (era lane R3): declaring one of the three message-cast locals and assigning it afterwards does not move the root cost (still 98.48). |
 | `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
-| `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4) | Register assignment (esi/edi) in the rollover arms. |
+| `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4); the handler itself is in SoD's full form (one-case switch, widget coordinate first; era lane R3) | English SoD 3.2's handler (0x59d340) has Complete's instructions, so this is not a version difference. `vc6 states`: handles +0..+63 and phase 0/1 give one assembly; inline decisions are retail's; the best single colouring (k=3 to esi) reaches 99.44, four together 99.36. Residue: the two `rollover = ""` assigns cross-jump one pair earlier in retail and the rollover widget sits in ESI. |
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
