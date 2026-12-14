@@ -287,6 +287,88 @@ void RobAppBlit(tagRECT* comb_rect)
 // the first caller in retail emission order.
 static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 
+// The DDERR_WRONGMODE recovery DDBlit's two primary-surface loops call when
+// Restore reports the display mode changed underneath the game. If we were
+// already fullscreen the mode is simply re-asserted and the primary
+// restored; otherwise the primary and its clipper are dropped, the desktop
+// caps re-read, and - unless the desktop is itself 16-bit - the window is
+// pushed into fullscreen (popup style, topmost, no menu) with the blit's own
+// rectangle re-origined against the moved client area, which is why the
+// caller hands its working copy in. The windowed recovery rebuilds the
+// primary and writes preferences when it switches into fullscreen.
+//
+// DC DDRestoreFrontBuffer:725/729/733 calls SetCooperativeLevel,
+// SetDisplayMode and primary Restore in that order; :775 creates a primary
+// surface. Complete has the same recovery sequence plus the PC
+// windowed-mode/clipper path WinCE elides. DC's mutable tagRECT& parameter
+// fits the OffsetRect use. GetDesktopInfo is an ordinary same-TU call,
+// inlined.
+VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
+DC_ADDRESS(0x1990e4, 0x86)
+DC_LOC(719, 74)
+static void DDRestoreFrontBuffer(tagRECT& dst_rect)
+{
+    if (gConfig.wc.bFullScreen) {
+        HRESULT result = lpDD->SetCooperativeLevel(
+            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+        if (result != DD_OK)
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x157);
+        result = lpDD->SetDisplayMode(800, 600, 16);
+        if (result != DD_OK)
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15b);
+        result = lpFrontBuffer->Restore();
+        if (result != DD_OK)
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15f);
+        return;
+    }
+
+    bool desktopIsHighColor = GetDesktopInfo();
+
+    HRESULT result = lpFrontBuffer->SetClipper(NULL);
+    if (result != DD_OK)
+        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x168);
+    lpFrontBuffer->Release();
+    lpFrontBuffer = NULL;
+
+    if (!desktopIsHighColor) {
+        POINT origin;
+        origin.x = 0;
+        origin.y = 0;
+        ScreenToClient(hwndApp, &origin);
+        OffsetRect(&dst_rect, origin.x, origin.y);
+        g_ddClipper->Release();
+        g_ddClipper = NULL;
+        gConfig.wc.bFullScreen = 1;
+        SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+        KBChangeMenu(NULL);
+        result = lpDD->SetCooperativeLevel(
+            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+        if (result != DD_OK)
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x17e);
+        result = lpDD->SetDisplayMode(800, 600, 16);
+        if (result != DD_OK)
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x182);
+    }
+
+    lpFrontBuffer = DDCreateSurface(800, 600, 1);
+
+    if (!gConfig.wc.bFullScreen) {
+        result = lpFrontBuffer->SetClipper(g_ddClipper);
+        if (result != DD_OK)
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x18c);
+    } else {
+        WritePrefs();
+    }
+}
+
 // The copy out of the primary surface. DC keeps it as a source-static
 // stub, DDBlitFromFront(IDirectDrawSurface4*, const tagRECT&, tagRECT,
 // unsigned long) at wingraph.cpp:861, called from DDBlit:971 when the
@@ -414,88 +496,6 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x233);
-    }
-}
-
-// The DDERR_WRONGMODE recovery DDBlit's two primary-surface loops call when
-// Restore reports the display mode changed underneath the game. If we were
-// already fullscreen the mode is simply re-asserted and the primary
-// restored; otherwise the primary and its clipper are dropped, the desktop
-// caps re-read, and - unless the desktop is itself 16-bit - the window is
-// pushed into fullscreen (popup style, topmost, no menu) with the blit's own
-// rectangle re-origined against the moved client area, which is why the
-// caller hands its working copy in. The windowed recovery rebuilds the
-// primary and writes preferences when it switches into fullscreen.
-//
-// DC DDRestoreFrontBuffer:725/729/733 calls SetCooperativeLevel,
-// SetDisplayMode and primary Restore in that order; :775 creates a primary
-// surface. Complete has the same recovery sequence plus the PC
-// windowed-mode/clipper path WinCE elides. DC's mutable tagRECT& parameter
-// fits the OffsetRect use. GetDesktopInfo is an ordinary same-TU call,
-// inlined.
-VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
-DC_ADDRESS(0x1990e4, 0x86)
-DC_LOC(719, 74)
-static void DDRestoreFrontBuffer(tagRECT& dst_rect)
-{
-    if (gConfig.wc.bFullScreen) {
-        HRESULT result = lpDD->SetCooperativeLevel(
-            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x157);
-        result = lpDD->SetDisplayMode(800, 600, 16);
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15b);
-        result = lpFrontBuffer->Restore();
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15f);
-        return;
-    }
-
-    bool desktopIsHighColor = GetDesktopInfo();
-
-    HRESULT result = lpFrontBuffer->SetClipper(NULL);
-    if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x168);
-    lpFrontBuffer->Release();
-    lpFrontBuffer = NULL;
-
-    if (!desktopIsHighColor) {
-        POINT origin;
-        origin.x = 0;
-        origin.y = 0;
-        ScreenToClient(hwndApp, &origin);
-        OffsetRect(&dst_rect, origin.x, origin.y);
-        g_ddClipper->Release();
-        g_ddClipper = NULL;
-        gConfig.wc.bFullScreen = 1;
-        SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
-        KBChangeMenu(NULL);
-        result = lpDD->SetCooperativeLevel(
-            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x17e);
-        result = lpDD->SetDisplayMode(800, 600, 16);
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x182);
-    }
-
-    lpFrontBuffer = DDCreateSurface(800, 600, 1);
-
-    if (!gConfig.wc.bFullScreen) {
-        result = lpFrontBuffer->SetClipper(g_ddClipper);
-        if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x18c);
-    } else {
-        WritePrefs();
     }
 }
 
@@ -1203,6 +1203,50 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
     __inside__ = false;
 }
 
+VA(0x006018a0, 0x100)  // wrapper tail-jump + DirectDraw release chain
+DC_ADDRESS(0x19a09c, 0x76)
+DC_LOC(1476, 59)
+static void DDCleanUpWinGraphics()
+{
+    HRESULT result;
+
+    if (lpDD) {
+        result = lpDD->RestoreDisplayMode();
+
+        if (g_ddClipper) {
+            if (lpFrontBuffer) {
+                result = lpFrontBuffer->SetClipper(NULL);
+                if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
+                    DDSD(result,
+                         DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
+                         0x378);
+            }
+            result = g_ddClipper->Release();
+            g_ddClipper = NULL;
+        }
+
+        if (lpFrontBuffer) {
+            result = lpFrontBuffer->Release();
+            lpFrontBuffer = NULL;
+        }
+        if (lpBackBuffer) {
+            result = lpBackBuffer->Release();
+            lpBackBuffer = NULL;
+        }
+        DDReleaseMouseSurfaces();
+
+        result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
+        if (result != DD_OK)
+            DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
+                 0x396);
+        result = lpDD->Release();
+        lpDD = NULL;
+    }
+}
+
 // Dead in retail (debug build only; SoD 3.1 /Od 0x72e370, unconfirmed in
 // Complete): the trace naming each lost surface before it is restored.
 VA(0x006013a0, 0xC0)
@@ -1281,6 +1325,93 @@ void ResizeWindow(int windowX, int windowY)
                    windowRect.bottom - windowRect.top, 1);
         WritePrefs();
     }
+}
+
+// the mode change itself, one linear
+// sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
+// re-query the desktop, restyle the window, bring DirectDraw back up, remap
+// and blit the scratch back, then reset the pointer and re-place the window
+// (ResizeWindow acts only in windowed mode).
+//
+// GetDesktopInfo is inlined here (as in DDRestoreFrontBuffer), and the
+// colour-mask triple is saved BEFORE the teardown and compared AFTER the
+// rebuild, so the remap only runs when DirectDraw came back in a different
+// pixel format. GetDesktopInfo's result is a named local.
+VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
+DC_ADDRESS(0x19a234, 0x1ac)
+OD_ADDRESS(0x72f0f0, 0x2af)
+DC_LOC(1712, 97)
+static bool DDSetFullScreenStatus(int iNewStatus)
+{
+    Bitmap16Bit saved_bitmap(800, 600);
+
+    if (gConfig.wc.bFullScreen == iNewStatus)
+        return true;
+    if (g_switchingDisplayMode)
+        return false;
+
+    bool result = true;
+    g_switchingDisplayMode = 1;
+    if (MP3stream)
+        AIL_pause_stream(MP3stream, 1);
+    VideoPause();
+    Sleep(100);
+
+    unsigned long savedRed = 0;
+    unsigned long savedGreen = 0;
+    unsigned long savedBlue = 0;
+    if (!gbClosingApp) {
+        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
+        savedRed = Bitmap16Bit::red_mask;
+        savedGreen = Bitmap16Bit::green_mask;
+        savedBlue = Bitmap16Bit::blue_mask;
+    }
+
+    DDCleanUpWinGraphics();
+    g_switchingDisplayMode = 0;
+
+    bool desktopOk = GetDesktopInfo();
+    if (iNewStatus == 0 && !desktopOk) {
+        iNewStatus = 1;
+        result = false;
+    }
+    gConfig.wc.bFullScreen = iNewStatus;
+
+    if (gConfig.wc.bFullScreen) {
+        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+    } else {
+        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
+        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
+    }
+
+    DDInitGraphics();
+    g_switchingDisplayMode = 1;
+
+    if (!gbClosingApp) {
+        if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
+            || savedBlue != Bitmap16Bit::blue_mask) {
+            saved_bitmap.Remap(savedGreen == GREEN_MASK_565
+                                  ? BITMAP_GREEN_BITS_565
+                                  : BITMAP_GREEN_BITS_1555);
+            ResourceManager::RemapGraphics();
+        }
+        saved_bitmap.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
+    }
+
+    gpMouseManager->Reset();
+    gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
+
+    ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
+
+    KBChangeMenu(NULL);
+    VideoRealignBuffers();
+    if (MP3stream)
+        AIL_pause_stream(MP3stream, 0);
+    VideoResume();
+    Sleep(100);
+    g_switchingDisplayMode = 0;
+    return result;
 }
 
 VA(0x00601460, 0x52)
@@ -1420,50 +1551,6 @@ void CleanUpWinGraphics()
     DDCleanUpWinGraphics();
 }
 
-VA(0x006018a0, 0x100)  // wrapper tail-jump + DirectDraw release chain
-DC_ADDRESS(0x19a09c, 0x76)
-DC_LOC(1476, 59)
-static void DDCleanUpWinGraphics()
-{
-    HRESULT result;
-
-    if (lpDD) {
-        result = lpDD->RestoreDisplayMode();
-
-        if (g_ddClipper) {
-            if (lpFrontBuffer) {
-                result = lpFrontBuffer->SetClipper(NULL);
-                if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
-                    DDSD(result,
-                         DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
-                         0x378);
-            }
-            result = g_ddClipper->Release();
-            g_ddClipper = NULL;
-        }
-
-        if (lpFrontBuffer) {
-            result = lpFrontBuffer->Release();
-            lpFrontBuffer = NULL;
-        }
-        if (lpBackBuffer) {
-            result = lpBackBuffer->Release();
-            lpBackBuffer = NULL;
-        }
-        DDReleaseMouseSurfaces();
-
-        result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
-        if (result != DD_OK)
-            DDSD(result,
-                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
-                 0x396);
-        result = lpDD->Release();
-        lpDD = NULL;
-    }
-}
-
 VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
 OD_ADDRESS(0x72f060, 0x6f)
@@ -1483,89 +1570,3 @@ bool SetFullScreenStatus(int bFullScreenOn)
     return changed;
 }
 
-// the mode change itself, one linear
-// sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
-// re-query the desktop, restyle the window, bring DirectDraw back up, remap
-// and blit the scratch back, then reset the pointer and re-place the window
-// (ResizeWindow acts only in windowed mode).
-//
-// GetDesktopInfo is inlined here (as in DDRestoreFrontBuffer), and the
-// colour-mask triple is saved BEFORE the teardown and compared AFTER the
-// rebuild, so the remap only runs when DirectDraw came back in a different
-// pixel format. GetDesktopInfo's result is a named local.
-VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
-DC_ADDRESS(0x19a234, 0x1ac)
-OD_ADDRESS(0x72f0f0, 0x2af)
-DC_LOC(1712, 97)
-static bool DDSetFullScreenStatus(int iNewStatus)
-{
-    Bitmap16Bit saved_bitmap(800, 600);
-
-    if (gConfig.wc.bFullScreen == iNewStatus)
-        return true;
-    if (g_switchingDisplayMode)
-        return false;
-
-    bool result = true;
-    g_switchingDisplayMode = 1;
-    if (MP3stream)
-        AIL_pause_stream(MP3stream, 1);
-    VideoPause();
-    Sleep(100);
-
-    unsigned long savedRed = 0;
-    unsigned long savedGreen = 0;
-    unsigned long savedBlue = 0;
-    if (!gbClosingApp) {
-        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
-        savedRed = Bitmap16Bit::red_mask;
-        savedGreen = Bitmap16Bit::green_mask;
-        savedBlue = Bitmap16Bit::blue_mask;
-    }
-
-    DDCleanUpWinGraphics();
-    g_switchingDisplayMode = 0;
-
-    bool desktopOk = GetDesktopInfo();
-    if (iNewStatus == 0 && !desktopOk) {
-        iNewStatus = 1;
-        result = false;
-    }
-    gConfig.wc.bFullScreen = iNewStatus;
-
-    if (gConfig.wc.bFullScreen) {
-        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
-    } else {
-        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
-    }
-
-    DDInitGraphics();
-    g_switchingDisplayMode = 1;
-
-    if (!gbClosingApp) {
-        if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
-            || savedBlue != Bitmap16Bit::blue_mask) {
-            saved_bitmap.Remap(savedGreen == GREEN_MASK_565
-                                  ? BITMAP_GREEN_BITS_565
-                                  : BITMAP_GREEN_BITS_1555);
-            ResourceManager::RemapGraphics();
-        }
-        saved_bitmap.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
-    }
-
-    gpMouseManager->Reset();
-    gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
-
-    ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
-
-    KBChangeMenu(NULL);
-    VideoRealignBuffers();
-    if (MP3stream)
-        AIL_pause_stream(MP3stream, 0);
-    VideoResume();
-    Sleep(100);
-    g_switchingDisplayMode = 0;
-    return result;
-}

@@ -3542,6 +3542,16 @@ bool army::attack_hex(int hex, bool restore_facing)
     return true;
 }
 
+VA(0x00445d10, 0x14)
+DC_ADDRESS(0x04a8b8, 0x10)
+MAC_ADDRESS(0x051c88, 0x20)
+OD_ADDRESS(0x483940, 0x25)
+DC_LOC(4427, 2)
+bool army::move_to(int hex, bool restore_facing)
+{
+    return simple_move(hex, restore_facing);
+}
+
 // STATIC: no retail out-of-line copy; inlined at its one call site,
 // attack_wall.
 DC_ADDRESS(0x04a8c8, 0xb2)
@@ -3568,16 +3578,6 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
         chosen = targets[i];
     }
     return chosen;
-}
-
-VA(0x00445d10, 0x14)
-DC_ADDRESS(0x04a8b8, 0x10)
-MAC_ADDRESS(0x051c88, 0x20)
-OD_ADDRESS(0x483940, 0x25)
-DC_LOC(4427, 2)
-bool army::move_to(int hex, bool restore_facing)
-{
-    return simple_move(hex, restore_facing);
 }
 
 // One catapult (or cyclops) bombardment: aim once at the segment the

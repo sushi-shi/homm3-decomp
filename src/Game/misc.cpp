@@ -392,29 +392,6 @@ void SetDefaultCombatOptions()
     gConfig.AutoFirstAidTent = 1;
 }
 
-// Mac reads a native preferences file: its branches call CheckConfigFile
-// twice and SetGameDefaults once. Windows uses the registry helper below.
-VA(0x0050b750, 0x59)
-DC_ADDRESS(0x0fdbd0, 0x7c)
-MAC_ADDRESS(0x1311bc, 0x10c)
-OD_ADDRESS(0x5ba390, 0x73)
-DC_LOC(525, 11)
-void ReadPrefs()
-{
-    memset(&gConfig, 0, sizeof(gConfig));
-    ReadPrefsFromRegistry();
-    sprintf(gConfig.cCurRemoteReceive,
-        DATA_COMPGEN(0x0067fea8, readPrefsRcFileFormat, "RMT%sRC.BIN"),
-        gConfig.cUniqueSystemID);
-    sprintf(gConfig.cRemoteReceiveDiff,
-        DATA_COMPGEN(0x0067fe9c, readPrefsRdFileFormat, "RMT%sRD.BIN"),
-        gConfig.cUniqueSystemID);
-    sprintf(gConfig.cCurRemoteSend,
-        DATA_COMPGEN(0x0067fe90, readPrefsScFileFormat, "RMT%sSC.BIN"),
-        gConfig.cUniqueSystemID);
-    WritePrefsToRegistry();
-}
-
 // SoD 3.1 at 0x5bac60 has one direct call from ReadPrefsFromRegistry.
 // Complete expands the query and the write of the missing default.
 static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
@@ -618,6 +595,29 @@ static void ReadPrefsFromRegistry()
 
     }
     CheckConfigFile();
+}
+
+// Mac reads a native preferences file: its branches call CheckConfigFile
+// twice and SetGameDefaults once. Windows uses the registry helper below.
+VA(0x0050b750, 0x59)
+DC_ADDRESS(0x0fdbd0, 0x7c)
+MAC_ADDRESS(0x1311bc, 0x10c)
+OD_ADDRESS(0x5ba390, 0x73)
+DC_LOC(525, 11)
+void ReadPrefs()
+{
+    memset(&gConfig, 0, sizeof(gConfig));
+    ReadPrefsFromRegistry();
+    sprintf(gConfig.cCurRemoteReceive,
+        DATA_COMPGEN(0x0067fea8, readPrefsRcFileFormat, "RMT%sRC.BIN"),
+        gConfig.cUniqueSystemID);
+    sprintf(gConfig.cRemoteReceiveDiff,
+        DATA_COMPGEN(0x0067fe9c, readPrefsRdFileFormat, "RMT%sRD.BIN"),
+        gConfig.cUniqueSystemID);
+    sprintf(gConfig.cCurRemoteSend,
+        DATA_COMPGEN(0x0067fe90, readPrefsScFileFormat, "RMT%sSC.BIN"),
+        gConfig.cUniqueSystemID);
+    WritePrefsToRegistry();
 }
 
 VA(0x0050be10, 0x399)
