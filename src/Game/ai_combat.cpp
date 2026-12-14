@@ -865,7 +865,7 @@ void type_AI_combat_data::cast_spell(
         return;
 
     type_spell_choice best_choice;
-    register long spell_power;
+    long spell_power;
     long spell_duration;
     long manaCost;
     long bestManaCost;
@@ -1504,8 +1504,8 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
             if (gpGame->sMapHeader.m_victoryCondition.Type
                     == eVCDefeatHero
                 && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
-                && static_cast<unsigned char>(gpGame->sMapHeader.m_victoryCondition
-                    .applies_to_player(giCurPlayer)))
+                && gpGame->sMapHeader.m_victoryCondition
+                    .applies_to_player(giCurPlayer))
                 value += 5000000;
             if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
                 && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
