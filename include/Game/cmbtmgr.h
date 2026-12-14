@@ -570,12 +570,6 @@ public:
         int UpperTowerY;
         const char* MissileName;
     };
-    // InitializeArchers' two simultaneously live resource locals. Keeping
-    // them as one record preserves retail VC6's [-8]/[-4] stack ordering.
-    struct TArcherLoadState {
-        CSprite* m_sprite;
-        const char* m_spriteName;
-    };
     // baseManager occupies +0x00..+0x37. soundManager::SetMusicVolume
     // (0x5994b0) independently reads its status member at +0x34 while
     // combat music is active; the retail ctor's baseManager call and
