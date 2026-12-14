@@ -7878,28 +7878,28 @@ MAC_ADDRESS(0x183374, 0x1c8)
 DC_LOC(7591, 71)
 void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
 {
-    UpdateNameLists();
+    CUpdatePlayerPosMsg* pMsg = static_cast<CUpdatePlayerPosMsg*>(pNetMsg);
     int i;
+    CNetPlayerHandlerPlayer* p;
+    UpdateNameLists();
     for (i = 0; i < kNumPlayers; ++i)
         netPlayerHandler.m_humanPlayers[i].m_playerPos = -1;
-    CUpdatePlayerPosMsg* pMsg = static_cast<CUpdatePlayerPosMsg*>(pNetMsg);
     for (i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* rec = &pMsg->m_netPlayer[i];
-        if (rec->IsHuman()) {
-            CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayer(rec->dpid);
+        if (pMsg->m_netPlayer[i].IsHuman()) {
+            p = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
             if (!p) {
-                SetNewPlayerSlot(rec);
+                SetNewPlayerSlot(&pMsg->m_netPlayer[i]);
                 UpdateNameLists();
-                p = netPlayerHandler.GetPlayer(rec->dpid);
+                p = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
             }
             if (p)
-                *p = *rec;
+                *p = pMsg->m_netPlayer[i];
         }
     }
     memcpy(netPlayerHandler.m_computerPlayers, pMsg->m_compPlayer,
            sizeof(netPlayerHandler.m_computerPlayers));
     for (i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayerInPos(i);
+        p = netPlayerHandler.GetPlayerInPos(i);
         if (!p)
             p = netPlayerHandler.GetCompPlayerInPos(i);
         if (p) {
