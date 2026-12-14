@@ -139,17 +139,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 {
     g_combatResultsWnd = this;
 
-    long amount;
-    TCreatureType type;
-    int iDeadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
-    int iDeadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
-
     // The hero whose result the window narrates.
     const hero* const my_hero = my_side == 0 ? attacker : defender;
-
-    int iTtlDeadArmies[combatManager::NUM_SIDES];
-    char cText[100];
-    int firstX;
 
     Widgets.push_back(new bitmapBorder(
         0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", 0x800));
@@ -179,15 +170,21 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         // in the plural as soon as more than one stack is alive. The Arrow
         // Tower (0x95) never counts. The native `type` local holds the
         // chosen SLOT, not a creature type.
-        long amount = 0;
+        //
+        // Evidence: SoD frame order type, amount, value, slot, numMons,
+        // stack at [ebp-0x18] to [ebp-0x2c], with value and slot left
+        // uninitialised until the loop (0x4c7821).
         TCreatureType type = TCreatureType(0);
+        long amount = 0;
+        int value;
+        int slot;
         int numMons = 0;
-        for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
+        for (slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[0][slot];
             if (stack.armyType != eCreatureNone &&
                     stack.armyType != eCreatureArrowTower) {
                 numMons++;
-                int value = stack.sMonInfo.AI_value;
+                value = stack.sMonInfo.AI_value;
                 if (value > amount) {
                     amount = value;
                     type = TCreatureType(slot);
@@ -220,15 +217,17 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             392, 38, 58, 64, DEFENDER_PORTRAIT_ID,
             akHeroTraits[defender->portrait].m_large_portrait_name, 0x800));
     } else {
-        long amount = 0;
         TCreatureType type = TCreatureType(0);
+        long amount = 0;
+        int value;
+        int slot;
         int numMons = 0;
-        for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
+        for (slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[1][slot];
             if (stack.armyType != eCreatureNone &&
                     stack.armyType != eCreatureArrowTower) {
                 numMons++;
-                int value = stack.sMonInfo.AI_value;
+                value = stack.sMonInfo.AI_value;
                 if (value > amount) {
                     amount = value;
                     type = TCreatureType(slot);
@@ -336,27 +335,39 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         68, 202, 332, 70, gText, "smalfont.fnt", font::WHITE,
         RESULTS_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    // DC277 writes the enum to sp+0x38 and DC279 the loss count to
-    // sp+0x3c, the locations recorded for type/amount. Reuse those typed
-    // locals here; source identity cannot be inferred from slot sharing
-    // alone, but this preserves the named declarations and statement order.
-    // Thirty VC6 states tested independent/together reuse, typed separate
-    // locals, hero-choice orientation and array declarator grouping. Reuse
-    // is score-flat at 99.8607%; reversing the hero choice costs 99.7300%.
-    // Six objects and six reproduced elites preserve all six exact siblings.
-    // Direct initialization of the const hero pointer (also with an extra
-    // parenthesis pair) is rejected by VC6 as a function declaration.
+    // The loss tables, their counters and the row geometry are declared
+    // together ahead of the two loops, which share `side` and `slot`.
+    //
+    // Evidence: the SoD frame (0x4c7410) orders them [ebp-0xe8] to
+    // [ebp-0x2b4] with iMaxToShow and x after them, stores the two short
+    // constants at 0x4c835a before the first loop and reads the spacing
+    // from [ebp-0x248] at 0x4c868e and 0x4c86e5. Dreamcast's older body
+    // declares amount, type and the tables at the head of the function.
     // Losses, aggregated per side into (creature, count) rows: the display
     // is data-driven, so every icon and every count text it emits carries
     // BACKGROUND_ID rather than one of the Dreamcast-only LOSS ids.
-    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
+    int iTtlDeadArmies[combatManager::NUM_SIDES];
+    int iDeadArmyTypes[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    int iDeadArmyNumTroops[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES];
+    int side;
+    int slot;
+    int row;
+    TCreatureType type;
+    long amount;
+    int rowY;
+    int firstX;
+    int spacing;
+    char cText[100];
+    const short lossRowWidth = 468;
+    const short lossTextHeight = 36;
+
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
         iTtlDeadArmies[side] = 0;
-        for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
+        for (slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             type = gpCombatManager->Armies[side][slot].armyType;
             amount = gpCombatManager->Armies[side][slot].origNumTroops
                 - gpCombatManager->Armies[side][slot].numTroops;
             if (type != eCreatureNone && amount > 0) {
-                int row;
                 for (row = 0; row < iTtlDeadArmies[side]; row++)
                     if (iDeadArmyTypes[side][row] == type)
                         break;
@@ -371,22 +382,23 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         }
     }
 
-    for (int lossSide = 0; lossSide < 2; lossSide++) {
-        int rowY = lossSide ? 440 : 343;
-        if (iTtlDeadArmies[lossSide] <= 0)
+    for (side = 0; side < 2; side++) {
+        rowY = side ? 440 : 343;
+        if (iTtlDeadArmies[side] <= 0)
             Widgets.push_back(new textWidget(
-                42, rowY + 10, 384, 36, (*GameText)[GENERAL_TEXT_NONE],
+                42, rowY + 10, 384, lossTextHeight, (*GameText)[GENERAL_TEXT_NONE],
                 "smalfont.fnt", font::PRIMARY, BACKGROUND_ID,
                 font::CENTER_JUSTIFIED, 0, 8));
-        int iMaxToShow = min(iTtlDeadArmies[lossSide], 7);
-        firstX = (468 - 42 * iMaxToShow) / 2 + 11;
-        for (int row = 0; row < iMaxToShow; row++) {
-            int x = firstX + 42 * row;
+        int iMaxToShow = min(iTtlDeadArmies[side], 7);
+        spacing = 42;
+        firstX = (lossRowWidth - spacing * iMaxToShow) / 2 + 11;
+        for (slot = 0; slot < iMaxToShow; slot++) {
+            int x = firstX + slot * spacing;
             Widgets.push_back(new iconWidget(
                 x, rowY, 32, 32, BACKGROUND_ID, "cprsmall.def",
-                iDeadArmyTypes[lossSide][row] + 2, 0, false, 0,
+                iDeadArmyTypes[side][slot] + 2, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
-            sprintf(cText, "%d", iDeadArmyNumTroops[lossSide][row]);
+            sprintf(cText, "%d", iDeadArmyNumTroops[side][slot]);
             Widgets.push_back(new textWidget(
                 x - 5, rowY + 38, 32, 32, cText, "smalfont.fnt",
                 font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));

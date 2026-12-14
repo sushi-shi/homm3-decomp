@@ -67,13 +67,13 @@ public:
     // DC Bitmap816.h:98/99; inlined in masked Darken.
     DC_ADDRESS(0x052570, 0xe)
     DC_LOC(98, 2)
-    unsigned char* GetMap(int x, int y) { return map + Pitch * y + x; }
+    unsigned char* GetMap(int x, int y) { return map + y * Pitch + x; }
 
     DC_ADDRESS(0x19c5f0, 0xe)
     DC_LOC(104, 2)
     const unsigned char* GetMap(int x, int y) const
     {
-        return map + Pitch * y + x;
+        return map + y * Pitch + x;
     }
 
 private:

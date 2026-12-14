@@ -211,9 +211,12 @@ static void InitializeCreatureTypeTraits(int id,
 
 // Provisional name: Mac retains this source helper immediately before
 // IsBaseCreature, and all three following queries call it there; inlined
-// on Windows.
+// on Windows. It has external linkage.
+//
+// Evidence: SoD 0x4d6130 has an incremental jump (slot 1527, buckets
+// 1176..1178). This name hashes to 3952, so the original spelling differs.
 MAC_ADDRESS(0x0888d0, 0x70)
-static int getCreatureDwellingIndex(TCreatureType type)
+int getCreatureDwellingIndex(TCreatureType type)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[type];
     int townType = traits.townType;
@@ -246,9 +249,15 @@ MAC_ADDRESS(0x08897c, 0x24)
 DC_LOC(228, 10)
 bool IsSiegeWeapon(TCreatureType creature)
 {
-    if (creature >= eCreatureCatapult && creature <= eCreatureAmmoCart)
-        return true;
-    return false;
+    switch (creature) {
+        case eCreatureCatapult:
+        case eCreatureBallista:
+        case eCreatureFirstAidTent:
+        case eCreatureAmmoCart:
+            return true;
+        default:
+            return false;
+    }
 }
 
 // SoD 3.1 /Od 0x4d6260 form: the town type local.
@@ -295,44 +304,81 @@ bool InitializeCreatureTypeTraitsTable()
         return false;
     }
 
-    int id = 0;
-    int row = 2;
     int i;
-    for (; id < TOWN_CREATURE_ROWS; id++, row++)
+    int row = 0;
+    int id = 0;
+    row += 2;
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < ORIGINAL_NEUTRAL_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < ORIGINAL_NEUTRAL_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < EXPANSION_NEUTRAL_CREATURE_ROWS; i++, id++, row++)
+    for (i = 0; i < EXPANSION_NEUTRAL_CREATURE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     row += 3;
-    for (i = 0; i < WAR_MACHINE_ROWS; i++, id++, row++)
+    for (i = 0; i < WAR_MACHINE_ROWS; i++) {
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
+        id++;
+        row++;
+    }
     ResourceManager::Dispose(traitsSheet);
     return true;
 }

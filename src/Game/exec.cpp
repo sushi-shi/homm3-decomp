@@ -82,11 +82,13 @@ int executive::DoDialog(baseManager* newDialog)
     int count = 0;
     int i;
 
-    for (m = headManager; m; count++) {
+    m = headManager;
+    while (m) {
         inst[count] = m;
         prev[count] = m->prevManager;
         next[count] = m->nextManager;
         m = m->nextManager;
+        count++;
     }
     if (AddManager(newDialog, -1))
         ShutDown((*GameText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
@@ -247,7 +249,7 @@ void executive::MainLoop()
 {
     message execMessage;
     int done = 0;
-    int dispatch;
+    int dispatch = 1;
 
     if (!headManager)
         return;
@@ -271,11 +273,11 @@ void executive::MainLoop()
                         if (execMessage.id & MESSAGE_EXECUTIVE) {
                             switch (execMessage.codeX) {
                                 case EXECUTIVE_COMMAND_TERMINATE_LOOP:
-                                    done = 1;
+                                    done++;
                                     break;
                                 case EXECUTIVE_COMMAND_RETURN_RESULT:
                                     dialogReturn = execMessage.extra;
-                                    done = 1;
+                                    done++;
                                     break;
                                 case EXECUTIVE_COMMAND_REMOVE_MANAGER:
                                     RemoveManager(currentManager);

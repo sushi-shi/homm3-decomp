@@ -482,50 +482,46 @@ float type_AI_player::get_attack_bonus(short player)
 // its 0xc0 home. The final running sum is an explicit assignment, as in
 // get_resource_value. Together they let VC6 expand sort's _Unguarded_insert as
 // retail does (the += sum and independent counters keep it out of line).
-// The building and dwelling passes count their towns in one townIndex; the
-// marketplace pass has its own counter. One shared counter gives retail's
-// four spill homes (counter, town, building, this) and, through them, the
-// operand order of the 64-bit build-mask test (99.67 -> 100). Sharing the
-// resource counters too, or one currentTown, is lower (99.24, 99.16);
-// declaration order, for-scoped counters, the mask test's operand order or a
-// helper around it, a long cast sum and the efficiency declaration's
-// placement are byte-neutral.
-// Independent population locals or one collapsed value double lose native
-// stores. Direct final-loop reads are supported by DC; an accessor lost score.
+// The locals are declared C-style ahead of the first statement and shared:
+// one resource counter, one town counter and one town pointer serve every
+// pass (the SoD 3.1 /Od frame at 0x457430 has a single slot for each).
+// The top-three loop declares its own counter in the for statement, behind
+// the creature list; hoisting that declaration compiles to the same /Od
+// body but leaves the function three intermediate bytes short (cb 1196
+// against 1199), and VC6 then keeps sort's _Unguarded_insert out of line.
 VA(0x00428740, 0x68E)
 DC_ADDRESS(0x02e188, 0x64e)
 MAC_ADDRESS(0x02b43c, 0x704)  // linkorder
 DC_LOC(258, 151)
 void type_AI_player::calculate_demand()
 {
-    // Preserve the named DC procedure locals and their separate lifetimes.
-    __int64 build_mask;
-    double total_value;
-    double average_value;
-    type_creature_value creature;
-    int* build_cost;
     playerData* player = &gpGame->player[team];
+    int i;
+    town* currentTown;
+    int townIndex;
+    int building;
+    __int64 build_mask;
+    int* build_cost;
+    int dwelling;
+    type_creature_value creature;
+
     memset(resource_supply, 0, sizeof(resource_supply));
     memset(resource_demand, 0, sizeof(resource_demand));
 
-    int supplyResource;
-    for (supplyResource = 0; supplyResource < NUM_RESOURCES; supplyResource++)
-        resource_supply[supplyResource] = player->resources[supplyResource]
-            + 2 * player->ai.turnProductionResource[supplyResource];
+    for (i = 0; i < NUM_RESOURCES; i++)
+        resource_supply[i] = player->resources[i]
+            + 2 * player->ai.turnProductionResource[i];
 
-    int townIndex;
     for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         build_mask = currentTown->get_buildable_mask();
-        int building;
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
-            if (bitNumber[building] & build_mask) {
+            if (build_mask & bitNumber[building]) {
                 build_cost = currentTown->get_build_cost_array(
                     type_building_id(building));
-                int buildResource;
-                for (buildResource = 0; buildResource < NUM_RESOURCES; buildResource++)
-                    resource_demand[buildResource] = max(
-                        resource_demand[buildResource], build_cost[buildResource]);
+                for (i = 0; i < NUM_RESOURCES; i++)
+                    resource_demand[i] = max(
+                        resource_demand[i], build_cost[i]);
             }
         }
     }
@@ -538,8 +534,8 @@ void type_AI_player::calculate_demand()
     }
 
     for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
-        for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
+        for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.amount = currentTown->population[dwelling];
             if (gpGame->day >= 5) {
                 creature.amount += currentTown->get_growth_rate(dwelling);
@@ -558,62 +554,54 @@ void type_AI_player::calculate_demand()
 
     std::sort(creatures.begin(), creatures.end(),
               std::greater<type_creature_value>());
-    int valuableCreature;
-    for (valuableCreature = 0;
+    for (int valuableCreature = 0;
          valuableCreature < 3 && valuableCreature < creatures.size();
          valuableCreature++) {
         creature = creatures[valuableCreature];
-        int costResource;
-        for (costResource = 0; costResource < NUM_RESOURCES; costResource++)
-            resource_demand[costResource] +=
-                akCreatureTypeTraits[creature.type].cost[costResource]
-                * creature.amount;
+        for (i = 0; i < NUM_RESOURCES; i++)
+            resource_demand[i] += creature.amount
+                * akCreatureTypeTraits[creature.type].cost[i];
     }
 
     int markets = 0;
-    int marketTownIndex;
-    for (marketTownIndex = 0; marketTownIndex < player->numTowns;
-         marketTownIndex++) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[marketTownIndex]);
+    for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
+        currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->is_legal_building(MARKETPLACE_ID))
             markets++;
     }
     markets = limit(1, markets, 10);
     double efficiency = fTradingPostEfficency[markets];
+    double average_value;
+    double total_value;
 
-    int valueResource;
-    for (valueResource = 0; valueResource < NUM_RESOURCES;
-         valueResource++) {
-        if (resource_demand[valueResource] == 0) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        if (resource_demand[i] == 0) {
             average_value = efficiency;
         } else {
-            if (resource_demand[valueResource]
-                <= resource_supply[valueResource]) {
-                total_value = resource_demand[valueResource];
-                total_value += (resource_supply[valueResource]
-                    - resource_demand[valueResource]) * efficiency;
-                average_value = total_value / resource_supply[valueResource];
+            if (resource_demand[i] <= resource_supply[i]) {
+                total_value = resource_demand[i];
+                total_value += (resource_supply[i]
+                    - resource_demand[i]) * efficiency;
+                average_value = total_value / resource_supply[i];
             } else {
-                average_value = resource_demand[valueResource];
-                if (resource_supply[valueResource] > 1)
-                    average_value /= resource_supply[valueResource];
+                average_value = resource_demand[i];
+                if (resource_supply[i] > 1)
+                    average_value /= resource_supply[i];
                 if (average_value > 1.0 / efficiency)
                     average_value = 1.0 / efficiency;
             }
         }
-        resource_value[valueResource] = average_value
-            * get_market_value(EGameResource(valueResource));
-        player->ai.resource_value[valueResource] = resource_value[valueResource];
+        resource_value[i] = average_value
+            * get_market_value(EGameResource(i));
+        player->ai.resource_value[i] = resource_value[i];
     }
 
     // The final accumulator is separate from the double average_value above.
     // DC 0x2e73c..0x2e7b4, Mac 0x2ba68..0x2baf4 and Windows all convert each
     // sum back to integer before the next resource, then divide by five.
     int resourceTotal = 0;
-    int averageResource;
-    for (averageResource = 0; averageResource < GOLD; averageResource++)
-        resourceTotal = resourceTotal + resource_value[averageResource];
+    for (i = 0; i < GOLD; i++)
+        resourceTotal = resourceTotal + resource_value[i];
     player->ai.average_resource_value = resourceTotal / 5;
 }
 
@@ -623,13 +611,14 @@ MAC_ADDRESS(0x02bba4, 0x3a8)
 DC_LOC(414, 85)
 void type_AI_player::end_turn()
 {
+    short i;
     playerData* player = &gpGame->player[team];
     gpGame->calculate_production();
 
-    for (int resource = 0; resource < NUM_RESOURCES; resource++) {
-        reserved_funds[resource] -= player->ai.turnProductionResource[resource];
-        if (reserved_funds[resource] < 0)
-            reserved_funds[resource] = 0;
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        reserved_funds[i] -= player->ai.turnProductionResource[i];
+        if (reserved_funds[i] < 0)
+            reserved_funds[i] = 0;
     }
 
     type_garrison_purchaser purchaser(team);
@@ -641,35 +630,42 @@ void type_AI_player::end_turn()
     hire_heroes();
     calculate_demand();
 
-    for (short townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
-        if (currentTown->HasBuilding(MARKETPLACE_ID, true)) {
-            for (short playerId = 0; playerId < kNumPlayers; playerId++) {
-                if (!gpGame->playerDead[playerId]
-                    && playerId != team
-                    && gpGame->OnSameTeam(playerId, team)
-                    && !gpGame->player[playerId].IsHuman())
-                    make_gift(playerId);
-            }
-            for (short humanPlayerId = 0; humanPlayerId < kNumPlayers;
-                 humanPlayerId++) {
-                if (!gpGame->playerDead[humanPlayerId]
-                    && humanPlayerId != team
-                    && gpGame->OnSameTeam(humanPlayerId, team)
-                    && gpGame->player[humanPlayerId].IsHuman())
-                    make_gift(humanPlayerId);
-            }
+    bool hasMarket = false;
+    for (i = 0; i < player->numTowns; i++) {
+        if (gpGame->GetTown(player->towns[i])->HasBuilding(MARKETPLACE_ID, true)) {
+            hasMarket = true;
             break;
         }
     }
 
+    if (hasMarket) {
+        for (i = 0; i < kNumPlayers; i++) {
+            if (gpGame->playerDead[i] || i == team)
+                continue;
+            if (!gpGame->OnSameTeam(i, team))
+                continue;
+            if (gpGame->player[i].IsHuman())
+                continue;
+            make_gift(i);
+        }
+        for (i = 0; i < kNumPlayers; i++) {
+            if (gpGame->playerDead[i] || i == team)
+                continue;
+            if (!gpGame->OnSameTeam(i, team))
+                continue;
+            if (!gpGame->player[i].IsHuman())
+                continue;
+            make_gift(i);
+        }
+    }
+
     std::string msg;
-    for (short warningResource = 0; warningResource < NUM_RESOURCES; ++warningResource) {
-        if (player->resources[warningResource] < 0) {
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        if (player->resources[i] < 0) {
             msg += format_string(
                 "Warning!  AI player has %i %s.\n",
-                player->resources[warningResource],
-                gResourceNames[warningResource]);
+                player->resources[i],
+                gResourceNames[i]);
         }
     }
     if (msg.length() > 0)
@@ -698,9 +694,9 @@ MAC_ADDRESS(0x02bf4c, 0x6e0)  // linkorder
 DC_LOC(504, 155)
 void type_AI_player::make_gift(long player_id)
 {
-    playerData& player = gpGame->player[team];
     long surplus[NUM_RESOURCES];
     int resource;
+    playerData& player = gpGame->player[team];
 
     for (resource = 0; resource < NUM_RESOURCES; resource++) {
         surplus[resource] = resource_supply[resource]
@@ -720,7 +716,7 @@ void type_AI_player::make_gift(long player_id)
             surplus[resource] -= reserved_funds[resource];
             if (resource == GOLD) {
                 if (surplus[resource] < 1000)
-                    surplus[GOLD] = 0;
+                    surplus[resource] = 0;
             } else if (surplus[resource] < 5) {
                 surplus[resource] = 0;
             }
@@ -760,65 +756,64 @@ void type_AI_player::make_gift(long player_id)
         }
     }
 
-    if (!gpGame->player[player_id].IsHuman())
-        return;
-
-    std::vector<type_dialog_resource> list;
-    for (resource = 0; resource < NUM_RESOURCES; resource++) {
-        if (surplus[resource] > 0) {
-            type_dialog_resource displayedResource;
-            displayedResource.resource = resource;
-            displayedResource.qualifier = surplus[resource];
-            if (gpGame->player[player_id].IsLocalHuman()) {
-                list.push_back(displayedResource);
-            } else if (gbRemoteOn) {
-                CGiftMsg msg(giCurPlayer, displayedResource.resource,
-                             displayedResource.qualifier);
-                TransmitRemoteData(&msg, player_id, false, true);
+    if (gpGame->player[player_id].IsHuman()) {
+        std::vector<type_dialog_resource> list;
+        for (resource = 0; resource < NUM_RESOURCES; resource++) {
+            if (surplus[resource] > 0) {
+                type_dialog_resource displayedResource;
+                displayedResource.resource = resource;
+                displayedResource.qualifier = surplus[resource];
+                if (gpGame->player[player_id].IsLocalHuman()) {
+                    list.push_back(displayedResource);
+                } else if (gbRemoteOn) {
+                    CGiftMsg msg(giCurPlayer, displayedResource.resource,
+                                 displayedResource.qualifier);
+                    TransmitRemoteData(&msg, player_id, false, true);
+                }
             }
         }
-    }
 
-    std::string message;
-    if (gpGame->player[player_id].IsLocalHuman()) {
-        message = format_string(
-            (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
-            gColors[team]);
-        extended_dialog(message.c_str(), list, -1, -1, 0);
-    }
-
-    list.clear();
-    for (resource = 0; resource < NUM_RESOURCES; resource++) {
-        if (surplus[resource] < 0) {
-            type_dialog_resource requestedResource;
-            requestedResource.resource = resource;
-            requestedResource.qualifier = 0;
-            if (gpGame->player[player_id].IsLocalHuman()) {
-                list.push_back(requestedResource);
-            } else if (gbRemoteOn) {
-                CGiftRequestMsg msg(giCurPlayer, requestedResource.resource);
-                TransmitRemoteData(&msg, player_id, false, true);
-            }
-        }
-    }
-
-    if (gpGame->player[player_id].IsLocalHuman() && list.size()) {
-        if (list.size() == 1) {
+        std::string message;
+        if (gpGame->player[player_id].IsLocalHuman()) {
             message = format_string(
-                (*GameText)[
-                    GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
-                gColors[team],
-                gResourceNames[list[0].resource]);
-        } else {
-            message = format_string(
-                (*GameText)[
-                    GENERAL_TEXT_MULTIPLE_RESOURCE_REQUEST_FORMAT],
+                (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
                 gColors[team]);
+            extended_dialog(message.c_str(), list, -1, -1, 0);
         }
-        int timeout = 0;
-        if (g_turnDuration.IsOn())
-            timeout = 15000;
-        extended_dialog(message.c_str(), list, -1, -1, timeout);
+
+        list.clear();
+        for (resource = 0; resource < NUM_RESOURCES; resource++) {
+            if (surplus[resource] < 0) {
+                type_dialog_resource requestedResource;
+                requestedResource.resource = resource;
+                requestedResource.qualifier = 0;
+                if (gpGame->player[player_id].IsLocalHuman()) {
+                    list.push_back(requestedResource);
+                } else if (gbRemoteOn) {
+                    CGiftRequestMsg msg(giCurPlayer, requestedResource.resource);
+                    TransmitRemoteData(&msg, player_id, false, true);
+                }
+            }
+        }
+
+        if (gpGame->player[player_id].IsLocalHuman() && list.size() > 0) {
+            if (list.size() == 1) {
+                message = format_string(
+                    (*GameText)[
+                        GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
+                    gColors[team],
+                    gResourceNames[list[0].resource]);
+            } else {
+                message = format_string(
+                    (*GameText)[
+                        GENERAL_TEXT_MULTIPLE_RESOURCE_REQUEST_FORMAT],
+                    gColors[team]);
+            }
+            int timeout = 0;
+            if (g_turnDuration.IsOn())
+                timeout = 15000;
+            extended_dialog(message.c_str(), list, -1, -1, timeout);
+        }
     }
 }
 
@@ -896,7 +891,8 @@ void type_AI_player::reset_magus_hut_value()
 
 // DC ai_player.cpp:784..788 separates the population load (785), record
 // amount store (786), short multiplication (787) and record value store
-// (788), hence the short amount and value locals. DC function-scope
+// (788); one short local carries the amount and then the value (SoD 3.1
+// /Od 0x458e40 keeps both in the slot at -0x64). DC function-scope
 // total_cost is long[7], distinct from int cost[7], and creature_info is
 // copied into the vector.
 VA(0x00429ad0, 0x280)
@@ -905,26 +901,32 @@ MAC_ADDRESS(0x02c9d8, 0x2ac)  // anchor-callee
 DC_LOC(752, 62)
 void type_AI_player::calculate_reserve()
 {
+    short townIndex;
+    short creature;
     playerData* player = &gpGame->player[team];
+    short townId;
+    town* currentTown;
     int cost[NUM_RESOURCES];
     long total_cost[NUM_RESOURCES];
+    short dwelling;
+    short value;
+    short resource;
     type_creature_value creature_info;
     std::vector<type_creature_value> creatures;
-    memset(reserved_funds, 0, sizeof(reserved_funds));
-    short dwelling;
-    town* currentTown;
 
-    for (short townIndex = 0; townIndex < player->numTowns; townIndex++) {
-        currentTown = gpGame->GetTown(player->towns[townIndex]);
+    memset(reserved_funds, 0, sizeof(reserved_funds));
+
+    for (townIndex = 0; townIndex < player->numTowns; townIndex++) {
+        townId = player->towns[townIndex];
+        currentTown = gpGame->GetTown(townId);
         creatures.clear();
 
-        dwelling = 0;
-        for (; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
+        for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             if (currentTown->population[dwelling] > 0) {
                 creature_info.type = gDwellingType[currentTown->townType][dwelling];
-                short amount = currentTown->population[dwelling];
-                creature_info.amount = amount;
-                short value = amount * akCreatureTypeTraits[creature_info.type].AI_value;
+                value = currentTown->population[dwelling];
+                creature_info.amount = value;
+                value *= akCreatureTypeTraits[creature_info.type].AI_value;
                 creature_info.value = value;
                 creatures.push_back(creature_info);
             }
@@ -935,18 +937,18 @@ void type_AI_player::calculate_reserve()
         // Reserves for the two most valuable stacks. Retail bug: the
         // bound size() - 2 is unsigned, so a town with a single stack
         // wraps it and reserves nothing.
-        for (short creature = static_cast<short>(creatures.size() - 1);
+        for (creature = creatures.size() - 1;
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
             GetMonsterCost(creatures[creature].type, cost);
-            for (short resource = 0; resource < NUM_RESOURCES; resource++)
+            for (resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
                     * creatures[creature].amount;
         }
 
-        for (short reserveResource = 0; reserveResource < NUM_RESOURCES; reserveResource++) {
-            if (total_cost[reserveResource] > reserved_funds[reserveResource])
-                reserved_funds[reserveResource] = total_cost[reserveResource];
+        for (resource = 0; resource < NUM_RESOURCES; resource++) {
+            if (total_cost[resource] > reserved_funds[resource])
+                reserved_funds[resource] = total_cost[resource];
         }
     }
 }
@@ -984,31 +986,36 @@ MAC_ADDRESS(0x02d03c, 0x3a8)
 DC_LOC(926, 73)
 static void fill_prohibited_array(playerData* player, bool* prohibited)
 {
-    long human_strength;
-    int income[NUM_RESOURCES];
+    town* currentTown;
     short i;
+    short townId;
+    short dwelling;
+    int creature;
+    short resource;
     int resources[NUM_RESOURCES];
+    int income[NUM_RESOURCES];
+    short growth;
 
     for (i = 0; i < NUM_RESOURCES; ++i)
         income[i] = player->ai.turnProductionResource[i] * 7;
 
     for (i = 0; i < player->numTowns; ++i) {
-        town* currentTown = gpGame->GetTown(player->towns[i]);
-        short dwelling;
+        townId = player->towns[i];
+        currentTown = gpGame->GetTown(townId);
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            short growth = currentTown->get_growth_rate(dwelling);
+            growth = currentTown->get_growth_rate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
+                creature = gDwellingType[currentTown->townType][dwelling];
                 GetMonsterCost(creature, resources);
-                for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
-                    income[resource] -= resources[resource] * growth;
+                for (resource = 0; resource < NUM_RESOURCES; ++resource) {
+                    income[resource] -= growth * resources[resource];
                 }
             }
         }
     }
 
     long ownStrength = 0;
-    human_strength = 0;
+    long human_strength = 0;
     if (gpGame->sSetup.difficulty == 0) {
         if (!gpGame->is_human_ally(giCurPlayer)) {
             for (i = 0; i < kNumPlayers; ++i) {
@@ -1022,11 +1029,11 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (int creature = 0; creature < kNumCreatureTypes; ++creature) {
+    for (creature = 0; creature < kNumCreatureTypes; ++creature) {
         prohibited[creature] = false;
         GetMonsterCost(creature, resources);
-        for (short resource = 0; resource < GOLD; ++resource) {
-            if (resources[resource] > 0 && income[resource] <= 0)
+        for (i = 0; i < GOLD; ++i) {
+            if (resources[i] > 0 && income[i] <= 0)
                 prohibited[creature] = true;
         }
 
@@ -1095,6 +1102,7 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
     int resource;
     bool trade_needed = false;
     bool supplyAvailable = false;
+    long reserve;
     long limit;
     playerData* player = &gpGame->player[team];
 
@@ -1107,9 +1115,11 @@ bool type_AI_player::check_trade_supply(const int* cost, long number,
             limit = player->resources[resource] / cost[resource] + 1;
             trade_qty.push_back(limit);
         } else {
-            supply[resource] -= reserved_funds[resource] < 20
-                                    ? 20
-                                    : reserved_funds[resource];
+            if (reserved_funds[resource] < 20)
+                reserve = 20;
+            else
+                reserve = reserved_funds[resource];
+            supply[resource] -= reserve;
 
             if (supply[resource]
                 > resource_supply[resource] - resource_demand[resource])
@@ -1168,16 +1178,16 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     // Dreamcast records the long market counts and values, double efficiency,
     // and separate vector<long> constructors and inserts at lines 1505-1506 and 1509-1510.
     long markets = 0;
+    town* currentTown;
     bool canBuildMarket = false;
+    int j;
     playerData* player = &gpGame->player[team];
     if (supply[0] >= 0
         && player->ai.turnProductionResource[0] > 0)
         canBuildMarket = true;
 
-    for (int townIndex = 0; townIndex < player->numTowns;
-         ++townIndex) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[townIndex]);
+    for (j = 0; j < player->numTowns; ++j) {
+        currentTown = gpGame->GetTown(player->towns[j]);
         // Mac 0x2e64c and 0x2e66c count existing and buildable markets separately.
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++markets;
@@ -1190,44 +1200,45 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     markets = min(markets, 10);
     if (markets == 0)
         return false;
-    double efficiency = fTradingPostEfficency[markets];
     long market_value = 0;
+    double efficiency = fTradingPostEfficency[markets];
+    int i;
+    long on_hand;
+    long required;
+    long value;
 
     std::vector<long> base_cost;
     std::vector<long> unit_cost;
     base_cost.insert(base_cost.begin(), trade_qty.size(), 0);
     unit_cost.insert(unit_cost.begin(), trade_qty.size(), 0);
 
-    int i;
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        const int& offered = supply[i];
-        if (offered > 0) {
-            EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
-            market_value = static_cast<long>(
-                get_market_value(resource) * offered
-                * efficiency + market_value);
-        } else if (offered != 0) {
-            long on_hand = player->resources[i];
-            long value = get_market_value(EGameResource(i));
-            for (unsigned int j = 0; j < trade_qty.size(); ++j) {
-                const long required = trade_qty[j] * cost[i];
-                if (required > on_hand) {
-                    base_cost[j] += (required - on_hand) * value;
-                    unit_cost[j] += cost[i] * value;
-                }
+        if (supply[i] > 0) {
+            market_value += supply[i] * get_market_value(EGameResource(i))
+                * efficiency;
+            continue;
+        }
+        if (supply[i] == 0)
+            continue;
+        on_hand = player->resources[i];
+        value = get_market_value(EGameResource(i));
+        for (j = 0; j < trade_qty.size(); ++j) {
+            required = cost[i] * trade_qty[j];
+            if (required > on_hand) {
+                base_cost[j] += (required - on_hand) * value;
+                unit_cost[j] += cost[i] * value;
             }
         }
     }
 
-    int j;
-    for (j = static_cast<int>(base_cost.size()) - 1; j >= 0; --j) {
+    for (j = base_cost.size() - 1; j >= 0; --j) {
         if (base_cost[j] <= market_value)
             break;
     }
     if (j < 0)
         return false;
 
-    if (j == static_cast<int>(trade_qty.size()) - 1)
+    if (j == trade_qty.size() - 1)
         return true;
 
     long qty = trade_qty[j];
@@ -1239,11 +1250,11 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     }
 
     long remaining = trade_qty.back() - qty;
-    for (int k = 0; k < NUM_RESOURCES; ++k) {
-        if (supply[k] < 0) {
-            supply[k] += cost[k] * remaining;
-            if (supply[k] > 0)
-                supply[k] = 0;
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        if (supply[i] < 0) {
+            supply[i] += remaining * cost[i];
+            if (supply[i] > 0)
+                supply[i] = 0;
         }
     }
     return true;
@@ -1933,37 +1944,52 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     // purchaser destructor leaves Mac flat, and modeling the MSL vector as
     // implicit without its base destructor emits an unsupported call, so
     // neither probe is retained.
-    // Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45bb20) declares
-    // build_mask, value, bestValue, building, best_building, creature, cost,
-    // affordable, resource, amount, funds, morale and traits here in that
-    // order, tests build_mask directly (no maskPtr) and reuses cost and
-    // resource for the purchase. With do_swap's named result and set's
-    // indexed loop that is exact at /Od but 92.69% in Complete.
+    // The SoD 3.1 /Od body (0x45bb20) declares build_mask, value, bestValue,
+    // building, best_building, creature, cost, affordable, resource, amount,
+    // funds, morale and traits C-style in that order; the declarations
+    // below follow it. It also tests build_mask directly (no maskPtr) and
+    // reuses the short resource counter for the purchase loop, which is
+    // exact at /Od (this form: 82.66%) but 99.59% in Complete: the mask
+    // test then loads bitNumber's dwords ahead of the mask's, where the
+    // game loads the mask first. Probes that leave Complete at 99.59%
+    // (2026-12-13): maskPtr alone with the shared counter, the int counter
+    // alone with the direct test, either operand order, an unsigned mask,
+    // an explicit != 0, and every handle shift of the state oracle. The
+    // direct form is also five intermediate bytes short for the inliner
+    // (cb 698, needs 703..710; 92.69%) unless three single-statement
+    // bodies are braced.
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     if (!gpGame->sSetup.difficulty
         && !gpGame->is_human_ally(giCurPlayer))
         return;
-    short amount;
-    const TCreatureTypeTraits* traits;
-    TCreatureType creature;
-    long funds[NUM_RESOURCES];
+    __int64 build_mask;
+    long value;
     long bestValue = 0;
+    int building;
     type_building_id best_building;
-    __int64 build_mask = current_town->get_buildable_mask();
-    short morale = current_hero->GetMorale(NULL, false, true);
+    TCreatureType creature;
+    int* cost;
+    bool affordable;
+    short resource;
+    short amount;
+    long funds[NUM_RESOURCES];
+    short morale;
+    const TCreatureTypeTraits* traits;
+    build_mask = current_town->get_buildable_mask();
+    morale = current_hero->GetMorale(NULL, false, true);
     __int64* maskPtr = &build_mask;
-    for (int building = DWELLING_0_ID;
+    for (building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
         if (*maskPtr & bitNumber[building]) {
             creature = gDwellingType[current_town->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
-            int* cost = current_town->get_build_cost_array(
+            cost = current_town->get_build_cost_array(
                 static_cast<type_building_id>(building));
-            bool affordable = true;
+            affordable = true;
             // Mac 0:0x2f4ec increments and sign-extends this index before
             // comparing it with seven; the short spelling gives that loop.
-            for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
+            for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 funds[resource] = player->resources[resource] - cost[resource];
                 if (funds[resource] < 0)
                     affordable = false;
@@ -1971,7 +1997,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
             if (affordable) {
                 amount = traits->growthRate;
                 purchaser.set(creature, &amount);
-                long value = purchaser.get_purchase_value(
+                value = purchaser.get_purchase_value(
                     &current_hero->heroArmy, morale,
                     &current_town->get_army(),
                     funds, alliance);
@@ -1983,11 +2009,11 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
         }
     }
     if (bestValue > 0) {
-        int* cost =
+        cost =
             current_town->get_build_cost_array(best_building);
         current_town->BuildBuilding(best_building, true, true);
-        for (int resource = 0; resource < NUM_RESOURCES; ++resource)
-            player->resources[resource] -= cost[resource];
+        for (int r = 0; r < NUM_RESOURCES; ++r)
+            player->resources[r] -= cost[r];
         purchaser.set(current_town);
         purchaser.do_purchase(&current_hero->heroArmy, morale,
                               &current_town->get_army(), player->resources,
@@ -2364,13 +2390,11 @@ long type_AI_creature_swapper::choose_weakest_army(
     bool is_shooter, bool check_alignments)
 {
     long shooter_count = 0;
-    int shooterSlot;
-    for (shooterSlot = 0;
-         shooterSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
-         ++shooterSlot) {
-        TCreatureType type = army->armies[shooterSlot];
-        if (type != eCreatureNone
-            && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
+    int slot;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (army->armies[slot] != eCreatureNone
+            && (akCreatureTypeTraits[army->armies[slot]].attributes
+                & creatureShootingArmy)) {
             ++shooter_count;
         }
     }
@@ -2378,32 +2402,29 @@ long type_AI_creature_swapper::choose_weakest_army(
     bool replaceShooter = is_shooter && shooter_count > 3;
     bool preserveShooter = !is_shooter && shooter_count == 1;
     long weakestSlot = -1;
+    long value;
     long weakestValue = 0;
 
-    int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (army->armies[slot] == eCreatureNone)
             continue;
 
-        int groupedAlignment;
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[army->armies[slot]];
-        if (check_alignments) {
-            int alignment = gpGame->getAlignment(army->armies[slot]);
-            groupedAlignment = normalizeAlignment(alignment);
-            if (alignments[groupedAlignment + 1] != 1)
-                continue;
-        }
+        if (check_alignments
+            && alignments[normalizeAlignment(
+                   gpGame->getAlignment(army->armies[slot])) + 1] != 1)
+            continue;
 
         if (replaceShooter && !(traits.attributes & creatureShootingArmy))
             continue;
         if (preserveShooter && (traits.attributes & creatureShootingArmy))
             continue;
 
-        long value = army->numTroops[slot] * traits.AI_value;
-        if (weakestSlot < 0 || value < weakestValue) {
-            weakestValue = value;
-            weakestSlot = slot;
-        }
+        value = traits.AI_value * army->numTroops[slot];
+        if (weakestSlot >= 0 && value >= weakestValue)
+            continue;
+        weakestValue = value;
+        weakestSlot = slot;
     }
     return weakestSlot;
 }
@@ -3042,11 +3063,139 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
     }
 }
 
-// The three helpers below are source-visible in the Dreamcast line table but
-// folded into their callers by retail VC6 (check_holy_grail into
-// find_all_destinations, the other two into AI_choose_destination). Their
-// boundaries are reconstruction facts: keeping them here preserves the same
-// helper calls without manufacturing retail-only out-of-line slots.
+// Seeds the hero's own search, then for every OTHER hero of the current
+// player seeds a friendly allied search from that hero's path target (or
+// position when the target is invalid) and folds each visited cell's cost
+// plus the friend's remaining-target cost into the friendly-distance map,
+// clipped to that friend's patrol radius. Returns the danger under the
+// hero's feet.
+// A type_point built from three fresh coordinates is a constructor call,
+// not three field assignments: the constructor lets VC6 merge the two
+// fields that share the +2 word into retail's single clear-then-or, where
+// field stores apply the bitfield xor-trick to each one. Rejected: assigning
+// `type_point(a, b, c)` into an existing local (a copy through a temporary),
+// and the constructor form on `point`, which retail reassigns in the
+// is_valid arm and so declares uninitialised.
+// DC lines 3060/3078 read the hero through get_location for the danger
+// query and the seed; Complete expands both into separate point temporaries
+// at entry. DC line 3053 names level_size; line 3054 calls GetNumMapLevels
+// and multiplies by it, then drops the product (the indexed distance map
+// keeps its single-level stride). DC 3102 builds the friend's cell point as
+// an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
+// function-scope point field by field from the path target, then the
+// position; get_target()/get_location() accessors for the friend are lower.
+// DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
+// current hero's; DC 3095/3096 are separate rows for the hero id and
+// GetHero; DC 3144 forms the distance-slot address before 3146's cost.
+// Lower or flat: inlining movePoints, DC local names, point-first
+// declarations and a named friendPoint.
+VA(0x0042f570, 0x40e)
+DC_ADDRESS(0x032a84, 0x3ac)
+MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
+DC_LOC(3044, 111)
+static long mark_destinations(hero* current_hero, long max_distance,
+                             searchArray* search_array,
+                             unsigned short* friendly_distances,
+                             type_search_type search_type)
+{
+    pathCell* cell;
+    hero* friendly;
+    NewmapCell* map_cell;
+    int i;
+    int j;
+    int heroId;
+    type_point point;
+    long level_size = MAP_WIDTH * MAP_HEIGHT;
+    // DC 3054 evaluates the whole-map cell count and discards it; the
+    // inline accessor leaves no retail code but stays in the body.
+    long mapSize = level_size * gpGame->GetNumMapLevels();
+    unsigned short extraCost;
+    unsigned short cost;
+    unsigned short* distance;
+    long heroDanger;
+    searchArray friendly_search;
+    long movePoints = current_hero->currMobility;
+
+    heroDanger = search_array->get_danger_value(
+        current_hero->get_location());
+    gpAdvManager->advWindow->animate_bottom_view(false);
+    search_array->SeedPosition(current_hero, current_hero->get_location(),
+                               type_point(-1, -1, -1),
+                               max_distance,
+                               current_hero->flags & hero::HERO_FLAG_IN_BOAT, search_type,
+                               movePoints, false);
+    // DC 3090 looks up the hero's own search cell and drops the result;
+    // the inline lookup leaves no retail code (byte-flat).
+    cell = search_array->get_cell(
+        type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
+
+    for (i = 0; i < gpCurPlayer->numHeroes; ++i) {
+        heroId = gpCurPlayer->heroes[i];
+        friendly = gpGame->GetHero(heroId);
+        if (friendly != current_hero) {
+            cell = search_array->get_cell(
+                type_point(friendly->mapX, friendly->mapY, friendly->mapZ), false);
+            if (!cell->visited)
+                continue;
+
+            point.x = friendly->targetX;
+            point.y = friendly->targetY;
+            point.z = friendly->targetZ;
+            if (!point.is_valid()) {
+                point.x = friendly->mapX;
+                point.y = friendly->mapY;
+                point.z = friendly->mapZ;
+                extraCost = 0;
+            } else {
+                // Retail bug: the test is the reverse of
+                // AI_choose_destination's remaining-distance tail. A target
+                // beyond this turn's movement adds nothing; a nearer one
+                // wraps the unsigned difference.
+                extraCost = friendly->target_distance;
+                if (extraCost > friendly->currMobility)
+                    extraCost = 0;
+                else
+                    extraCost -= friendly->currMobility;
+            }
+
+            map_cell = gpAdvManager->GetCell(point);
+            gpAdvManager->advWindow->animate_bottom_view(false);
+            friendly_search.SeedPosition(
+                friendly, point, type_point(-1, -1, -1),
+                friendly->maxMobility,
+                map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
+                friendly->maxMobility, false);
+
+            j = friendly_search.get_visited_count();
+            while (j--) {
+                cell = friendly_search.get_visited_cell(j);
+                if (friendly->is_in_patrol_radius(*cell)) {
+                    distance = &friendly_distances[
+                        cell->x + cell->y * MAP_WIDTH + cell->z * level_size];
+                    cost = cell->cost + extraCost;
+                    if (cost < *distance)
+                        *distance = cost;
+                }
+            }
+        }
+    }
+    return heroDanger;
+}
+
+// check_holy_grail, mark_strategic_map and unblock_lith are source-visible
+// in the Dreamcast line table but folded into their callers by retail VC6
+// (check_holy_grail into find_all_destinations, the other two into
+// AI_choose_destination). Their boundaries are reconstruction facts: keeping
+// them here preserves the same helper calls without manufacturing
+// retail-only out-of-line slots.
+//
+// Evidence: the destination helpers stand in Dreamcast line order
+// (mark_destinations 3044, check_holy_grail 3164, find_all_destinations 3225,
+// mark_strategic_map 3390, net_value_of_location 3498, unblock_lith 3573,
+// AI_choose_destination 3645). The Chinese SoD 3.1 /Od object emits the
+// file-static ones behind AI_choose_destination (0x45e9e0) in exactly that
+// order (0x45f130 find_all_destinations first, as the first one needed, then
+// 0x45f6e0, 0x45fcb0, 0x45ff60, 0x460850, 0x460c90).
 
 // Dreamcast preserves this
 // static helper boundary, vector-reference parameter and local `point`;
@@ -3089,9 +3238,8 @@ static void check_holy_grail(
         return;
     point.move_cost = guessCell->cost;
     if (point.move_cost > friendly_distances[
-            (point.z * MAP_HEIGHT + point.y)
-                * MAP_WIDTH
-            + point.x])
+            point.x + point.y * MAP_WIDTH
+            + point.z * MAP_HEIGHT * MAP_WIDTH])
         return;
     if (gpGame->sMapHeader.m_victoryCondition.Type
         == eVCBuildHolyGrailStruct) {
@@ -3100,13 +3248,165 @@ static void check_holy_grail(
         point.value = 5000000;
     } else {
         point.value = AI_get_value_of_artifact(
-            type_artifact(eArtifactHolyGrail), current_hero->playerOwner);
+            eArtifactHolyGrail, current_hero->playerOwner);
     }
     point.move_cost = max(
         point.move_cost,
-        current_hero->GetMobility() + current_hero->currMobility);
+        current_hero->currMobility + current_hero->GetMobility());
     if (point.value > 0)
         destinations.push_back(point);
+}
+
+// The nine functions below are located by the callee-fingerprint join against
+// Dreamcast call targets: for each retail carve row the cross-unit resolved
+// calls (homm3 sema disasm) form a set that matches a unique ai_player DC
+// callee-set through the RVA scramble. Reciprocal-best pairs; sizes carve-exact
+// from config/retail/functions.tsv.
+//   0x2edd0 find_all_destinations - 7 shared (game::GetTownId, CheckDoMain,
+//           AI_value_of_event, hero::is_in_patrol_radius, ...), marginR=12.
+//   0x2f570 mark_destinations - searchArray ctor/dtor + is_in_patrol_radius +
+//           type_point::is_valid (6 shared), marginD=7, r=1.10.
+//   0x2f980 net_value_of_location - Random + advManager::FindAdjacentMonster
+//           are each unique to this fn in both dc-xref and retail (proof).
+//   0x2fc50 attempt_step - NewmapCell::cell_is_trigger, ::get_map_object and
+//           hero::can_summon_boat are all unique-callee proofs.
+//   0x30f80 AI_build_ship - game::CreateBoat + hero::belongs_to_human unique.
+//   0x31800 consider_hiring - town::hire unique + 5 more (searchArray, town::*).
+//   0x336c0 AI_get_value_of_artifact - hero::GetFirstAidFactor unique.
+//   0x33c60 get_full_value - armyGroup::GetArmyLuck/GetArmyMorale and
+//           type_spellvalue::get_best_spell_value all unique to this fn.
+//   0x33fe0 AI_swap_artifacts - 4 backpack callees (equip/remove_artifact,
+//           get_last_backpack_index, remove_backpack_artifact), r=1.03.
+// E:\gamedcs\ai_player.cpp:3225
+// Builds the candidate-destination list: every visited search cell that is
+// a trigger (or an unexplored tile while the player still has towns) inside
+// the patrol radius becomes a HeroDestination - valued 100/100000 for
+// exploration or by AI_value_of_event, cost-adjusted, with one-use objects
+// left to a friendly hero who reaches them more cheaply. Inside a town only enemy
+// heroes within this turn's movement qualify (is_critical). The tail adds
+// the player's puzzle-guess grail spot, valued 5000000 under the build-grail
+// victory or as the Holy Grail artifact otherwise. Returns the danger under
+// the hero (mark_destinations' result).
+// Dreamcast proves push_back itself; do not replace it with insert.
+int AI_value_of_event(const hero* current_hero, type_point point,
+                      long& move_cost);
+
+// DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
+// extraction; DC 3300 is one if scope, so the trigger/explored test is one
+// condition. Retail loads MAP_WIDTH first for level_size where
+// mark_destinations' W*H loads MAP_HEIGHT first, hence H*W here. Byte-flat
+// probes: a while loop for j, function-scope cell/mapCell, a nested trigger
+// test.
+VA(0x0042edd0, 0x79b)
+DC_ADDRESS(0x033038, 0x3ca)
+MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
+DC_LOC(3225, 157)
+static long find_all_destinations(hero* current_hero, searchArray* search_array,
+                                std::vector<HeroDestination>& destinations,
+                                long max_distance, bool hiring_hero,
+                                bool allow_spells,
+                                bool explore_mode)
+{
+    HeroDestination point;
+    pathCell* cell;
+    NewmapCell* mapCell;
+    unsigned short* friendlyDistances;
+    long current_value;
+    long levelCells = 0;
+    long level_size = MAP_HEIGHT * MAP_WIDTH;
+
+    levelCells = level_size * gpGame->GetNumMapLevels();
+    friendlyDistances = new unsigned short[levelCells];
+    memset(friendlyDistances, 0xff, levelCells * sizeof(unsigned short));
+
+    type_search_type searchType;
+    if (allow_spells) {
+        searchType = const_AI_search;
+    } else {
+        searchType = const_AI_alternate_search;
+    }
+    current_value = mark_destinations(
+        current_hero, max_distance, search_array, friendlyDistances,
+        searchType);
+
+    bool protecting_town = false;
+    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
+                                    current_hero->mapZ);
+    town* currentTown;
+    if (townId >= 0) {
+        currentTown = gpGame->GetTown(townId);
+        if (currentTown->threatening_heroes > 0) {
+            protecting_town = currentTown->threatening_heroes > 0;
+            if (currentTown->threatening_heroes > 1) {
+                delete[] friendlyDistances;
+                return current_value;
+            }
+        }
+    }
+
+    long j = search_array->get_visited_count();
+    hero* other;
+    while (j--) {
+        cell = search_array->get_visited_cell(j);
+        if (!allow_spells && cell->cost < cell->adjusted_cost)
+            continue;
+        mapCell = gpAdvManager->GetCell(*cell);
+        if (!mapCell->is_trigger
+            && ((GetMapExtra(*cell) & giCurPlayerBit)
+                || gpCurPlayer->numTowns == 0))
+            continue;
+        if (!current_hero->is_in_patrol_radius(*cell))
+            continue;
+        gpAdvManager->advWindow->animate_bottom_view(false);
+        CheckDoMain(0, 0);
+
+        point.is_critical = false;
+        if (protecting_town) {
+            if (mapCell->type != HERO)
+                continue;
+            other = gpGame->GetHero(mapCell->extraInfo);
+            if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
+                continue;
+            if (cell->cost > current_hero->currMobility)
+                continue;
+            point.is_critical = true;
+        }
+
+        point.x = cell->x;
+        point.y = cell->y;
+        point.z = cell->z;
+        point.move_cost = cell->cost;
+        if (point == current_hero->get_location())
+            continue;
+
+        if (g_oneUseFlags[mapCell->type]
+            && point.move_cost > friendlyDistances[
+                point.x + point.y * MAP_WIDTH
+                + point.z * level_size])
+            continue;
+        point.move_cost = cell->adjusted_cost;
+        if (hiring_hero)
+            point.move_cost = 10000;
+        if (!(GetMapExtra(point) & giCurPlayerBit)
+            && gpCurPlayer->numTowns > 0) {
+            if (explore_mode) {
+                point.value = 100000;
+            } else {
+                point.value = 100;
+            }
+        } else {
+            point.value = AI_value_of_event(current_hero, point,
+                                            point.move_cost);
+        }
+        if (point.value > 0 || (point.value == 0 && current_value < 0))
+            destinations.push_back(point);
+    }
+
+    if (!protecting_town)
+        check_holy_grail(current_hero, search_array, destinations,
+                         friendlyDistances);
+    delete[] friendlyDistances;
+    return current_value;
 }
 
 DC_ADDRESS(0x033404, 0x450)
@@ -3116,23 +3416,32 @@ static void mark_strategic_map(
     hero* current_hero, long* strategic_map,
     std::vector<HeroDestination>& destinations)
 {
-    tagRECT rect;
+    short i;
     searchArray currentSearchArray;
     HeroDestination point;
+    NewmapCell* cell;
+    pathCell* path_cell;
+    long j;
     short top_x;
-    unsigned char was_trigger;
     short top_y;
+    short stopX;
+    short stopY;
     type_point pt;
+    long value;
+    int type;
+    short nearbyCost;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
+    tagRECT rect;
+    unsigned char was_trigger = 0;
 
-    for (short i = 0; i < destinations.size(); ++i) {
+    for (i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
-        NewmapCell* cell = gpAdvManager->GetCell(point);
-        int type = cell->type;
+        cell = gpAdvManager->GetCell(point);
+        type = cell->type;
         if (!(GetMapExtra(point)
               & giCurPlayerBit)) {
-            strategic_map[point.z * level_size
-                          + point.y * MAP_WIDTH + point.x]
+            strategic_map[point.x + point.y * MAP_WIDTH
+                          + point.z * level_size]
                 += point.value;
             continue;
         }
@@ -3152,40 +3461,114 @@ static void mark_strategic_map(
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, false);
 
-        short nearbyCost;
         if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
             nearbyCost = 0;
         } else {
             cell->is_trigger = was_trigger;
             top_x = max(0, point.x - 1);
             top_y = max(0, point.y - 1);
-            short stopX = min(MAP_WIDTH, point.x + 2);
-            short stopY = min(MAP_HEIGHT, point.y + 2);
+            stopX = min(MAP_WIDTH, point.x + 2);
+            stopY = min(MAP_HEIGHT, point.y + 2);
             pt.z = point.z;
             nearbyCost = 0;
             for (pt.x = top_x; pt.x < stopX; ++pt.x) {
                 for (pt.y = top_y; pt.y < stopY; ++pt.y) {
-                    pathCell* nearby = currentSearchArray.get_cell(pt, false);
-                    if (nearby->cost > nearbyCost)
-                        nearbyCost = nearby->cost;
+                    path_cell = currentSearchArray.get_cell(pt, false);
+                    if (path_cell->cost > nearbyCost)
+                        nearbyCost = path_cell->cost;
                 }
             }
         }
 
-        for (long j = currentSearchArray.get_visited_count(); j-- != 0;) {
-            pathCell* visited = currentSearchArray.get_visited_cell(j);
-            long value;
-            if (visited->cost <= nearbyCost) {
+        j = currentSearchArray.get_visited_count();
+        while (j--) {
+            path_cell = currentSearchArray.get_visited_cell(j);
+            if (path_cell->cost <= nearbyCost) {
                 value = point.value;
             } else {
-                value = point.value * 300
-                    / (visited->cost - nearbyCost + 300);
+                value = point.value * 3 * 100
+                    / (path_cell->cost + 300 - nearbyCost);
             }
-            strategic_map[visited->z * level_size
-                          + visited->y * MAP_WIDTH + visited->x]
+            strategic_map[path_cell->x + path_cell->y * MAP_WIDTH
+                          + path_cell->z * level_size]
                 += value;
         }
     }
+}
+
+// Dreamcast line 3539 calls type_point::operator!= after
+// FindAdjacentMonster. DC's monster and point locals both belong to function
+// scope; currentPathCell is reused after the refund. DC3510 groups the three
+// refund guards; its monster local is declared at 3531, after danger
+// accumulation.
+// Prices one candidate destination: a stop-on-trigger cell already revealed
+// to this player (its shroud bit) refunds the final step (move_cost re-based to last_point's
+// cost), the strategic map plus the path's barrier/danger fields give the
+// base value, an adjacent monster other than the path's own adds its event
+// value, and the hero's current path target scales the result by 1.5 (+20)
+// where anything else is scaled by Random(1,25)+75 percent.
+VA(0x0042f980, 0x2c9)
+DC_ADDRESS(0x033854, 0x1f6)
+MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
+DC_LOC(3498, 69)
+static int net_value_of_location(hero* current_hero, HeroDestination& destination,
+                       long* strategic_map, pathCell* path_cell,
+                       searchArray* search_array)
+{
+    NewmapCell* cell;
+    int type;
+    long value;
+    type_point point = destination;
+
+    cell = gpAdvManager->GetCell(point);
+    type = cell->type;
+    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_stopOnTrigger
+        && (GetMapExtra(point) & giCurPlayerBit)) {
+        point = path_cell->last_point;
+        destination.move_cost -= path_cell->cost;
+        // The refund changes the active path cell, not just its cost.
+        path_cell = search_array->get_cell(point, false);
+        destination.move_cost += path_cell->cost;
+    }
+
+    value = strategic_map[point.x
+                          + (point.y + point.z * MAP_HEIGHT) * MAP_WIDTH]
+        + path_cell->barrier_value;
+    if (path_cell->danger_value <= -500000000 && value >= 5000000)
+        path_cell->danger_value = -2500000;
+    if (value >= -500000000)
+        value += path_cell->danger_value;
+
+    type_point monster;
+    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger
+        && gpAdvManager->FindAdjacentMonster(destination, monster,
+                                             destination)
+        && path_cell->monster != monster
+        && value >= -500000000)
+        value += AI_value_of_event(current_hero, monster,
+                                   destination.move_cost);
+
+    if (destination.x == current_hero->targetX
+        && destination.y == current_hero->targetY
+        && destination.z == current_hero->targetZ) {
+        if (value < 0)
+            value = static_cast<float>(value) / kTargetDestinationScale;
+        else
+            value = static_cast<float>(value) * kTargetDestinationScale;
+        value += 20;
+        if (current_hero->target_is_critical)
+            destination.is_critical = true;
+    } else {
+        int factor = Random(1, 25) + 75;
+        if (value <= 0)
+            value = value * (100.0 / factor);
+        else {
+            value = value * factor / 100;
+            if (value < 1)
+                value = 1;
+        }
+    }
+    return value;
 }
 
 DC_ADDRESS(0x033a4c, 0x2ac)
@@ -3327,28 +3710,29 @@ int AI_choose_destination(hero* current_hero, long max_distance,
                         bool allow_spells,
                         bool explore_mode)
 {
-    long raw_value;
-    long nearby_cost;
-    bool no_towns;
-    short i;
     std::vector<HeroDestination> destinations(0);
-    type_point start;
     HeroDestination point;
-    long best_distance;
-    pathCell* cell;
-
-    long mapCells = gpGame->GetNumMapLevels() * MAP_WIDTH * MAP_HEIGHT;
-    raw_value = find_all_destinations(current_hero, gpSearchArray,
-                                      destinations, max_distance, false,
-                                      allow_spells, explore_mode);
+    long mapCells = MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels();
+    long raw_value = find_all_destinations(current_hero, gpSearchArray,
+                                           destinations, max_distance, false,
+                                           allow_spells, explore_mode);
     long* strategicMap = new long[mapCells];
     memset(strategicMap, 0, mapCells * sizeof(long));
     mark_strategic_map(current_hero, strategicMap, destinations);
 
-    start = current_hero->get_location();
-    nearby_cost = current_hero->maxMobility * 21 / 100;
-    best_distance = 0x7fff;
-    no_towns = false;
+    short i;
+    // Direct initialization: the copy-initialized spelling compiles to the
+    // same SoD /Od body but gives the function eight fewer intermediate
+    // bytes, which leaves the inliner enough budget to expand the loop's
+    // type_point::operator== that the game calls.
+    type_point start(current_hero->get_location());
+    bool isNearby;
+    long nearby_cost = current_hero->maxMobility * 21 / 100;
+    long best_distance = 0x7fff;
+    long value;
+    long candidateRaw;
+    bool no_towns = false;
+    pathCell* cell;
     // Retail forms the player record from the global index here, not from
     // the cached pointer: 0x42e397 loads gpGame and reads
     // [eax + 8*edx + 0x20b0e] with edx = 45 * gNetLocalGamePos, i.e.
@@ -3370,7 +3754,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         best_distance = best_point.move_cost;
         raw_value = best_raw_value;
         if (best_point.move_cost > 100)
-            raw_value = raw_value * 100 / best_point.move_cost;
+            raw_value = best_raw_value * 100 / best_point.move_cost;
         cell = gpSearchArray->get_cell(best_point, false);
         best_point.is_nearby =
             cell->last_point == start
@@ -3387,7 +3771,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
             continue;
 
         cell = gpSearchArray->get_cell(point, false);
-        bool isNearby = false;
+        isNearby = false;
         if (cell->last_point == start
             && gpGame->get_cell(*cell)->is_trigger) {
             isNearby = true;
@@ -3398,9 +3782,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
         if (cell->adjusted_cost > cell->cost || no_towns)
             isNearby = false;
 
-        long candidateRaw = net_value_of_location(
+        candidateRaw = net_value_of_location(
             current_hero, point, strategicMap, cell, gpSearchArray);
-        long value;
         if (candidateRaw <= 0) {
             value = candidateRaw;
         } else {
@@ -3441,9 +3824,9 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
         best_point = point;
         best_distance = cell->cost;
+        raw_value = value;
         best_raw_value = candidateRaw;
         best_point.is_nearby = isNearby;
-        raw_value = value;
         if (best_point.is_critical)
             break;
     }
@@ -3459,346 +3842,6 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     current_hero->target_distance = static_cast<unsigned short>(best_distance);
     delete[] strategicMap;
     return raw_value;
-}
-
-// The nine functions below are located by the callee-fingerprint join against
-// Dreamcast call targets: for each retail carve row the cross-unit resolved
-// calls (homm3 sema disasm) form a set that matches a unique ai_player DC
-// callee-set through the RVA scramble. Reciprocal-best pairs; sizes carve-exact
-// from config/retail/functions.tsv.
-//   0x2edd0 find_all_destinations - 7 shared (game::GetTownId, CheckDoMain,
-//           AI_value_of_event, hero::is_in_patrol_radius, ...), marginR=12.
-//   0x2f570 mark_destinations - searchArray ctor/dtor + is_in_patrol_radius +
-//           type_point::is_valid (6 shared), marginD=7, r=1.10.
-//   0x2f980 net_value_of_location - Random + advManager::FindAdjacentMonster
-//           are each unique to this fn in both dc-xref and retail (proof).
-//   0x2fc50 attempt_step - NewmapCell::cell_is_trigger, ::get_map_object and
-//           hero::can_summon_boat are all unique-callee proofs.
-//   0x30f80 AI_build_ship - game::CreateBoat + hero::belongs_to_human unique.
-//   0x31800 consider_hiring - town::hire unique + 5 more (searchArray, town::*).
-//   0x336c0 AI_get_value_of_artifact - hero::GetFirstAidFactor unique.
-//   0x33c60 get_full_value - armyGroup::GetArmyLuck/GetArmyMorale and
-//           type_spellvalue::get_best_spell_value all unique to this fn.
-//   0x33fe0 AI_swap_artifacts - 4 backpack callees (equip/remove_artifact,
-//           get_last_backpack_index, remove_backpack_artifact), r=1.03.
-// E:\gamedcs\ai_player.cpp:3225
-// Builds the candidate-destination list: every visited search cell that is
-// a trigger (or an unexplored tile while the player still has towns) inside
-// the patrol radius becomes a HeroDestination - valued 100/100000 for
-// exploration or by AI_value_of_event, cost-adjusted, with one-use objects
-// left to a friendly hero who reaches them more cheaply. Inside a town only enemy
-// heroes within this turn's movement qualify (is_critical). The tail adds
-// the player's puzzle-guess grail spot, valued 5000000 under the build-grail
-// victory or as the Holy Grail artifact otherwise. Returns the danger under
-// the hero (mark_destinations' result).
-// Dreamcast proves push_back itself; do not replace it with insert.
-// Forward prototypes: all three bodies sit later in RVA order.
-static long mark_destinations(hero* current_hero, long max_distance,
-                             searchArray* search_array,
-                             unsigned short* friendly_distances,
-                             type_search_type search_type);
-int AI_value_of_event(const hero* current_hero, type_point point,
-                      long& move_cost);
-
-// DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
-// extraction; DC 3300 is one if scope, so the trigger/explored test is one
-// condition. Retail loads MAP_WIDTH first for level_size where
-// mark_destinations' W*H loads MAP_HEIGHT first, hence H*W here. Byte-flat
-// probes: a while loop for j, function-scope cell/mapCell, a nested trigger
-// test.
-VA(0x0042edd0, 0x79b)
-DC_ADDRESS(0x033038, 0x3ca)
-MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
-DC_LOC(3225, 157)
-static long find_all_destinations(hero* current_hero, searchArray* search_array,
-                                std::vector<HeroDestination>& destinations,
-                                long max_distance, bool hiring_hero,
-                                bool allow_spells,
-                                bool explore_mode)
-{
-    HeroDestination point;
-    long current_value;
-    bool protecting_town;
-    long level_size;
-
-    level_size = MAP_HEIGHT * MAP_WIDTH;
-    int levelCells = gpGame->GetNumMapLevels() * level_size;
-    unsigned short* friendlyDistances = new unsigned short[levelCells];
-    memset(friendlyDistances, -1, levelCells * sizeof(unsigned short));
-
-    type_search_type searchType;
-    if (allow_spells) {
-        searchType = const_AI_search;
-    } else {
-        searchType = const_AI_alternate_search;
-    }
-    current_value = mark_destinations(
-        current_hero, max_distance, search_array, friendlyDistances,
-        searchType);
-
-    protecting_town = false;
-    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
-                                    current_hero->mapZ);
-    if (townId >= 0) {
-        town* currentTown = gpGame->GetTown(townId);
-        if (currentTown->threatening_heroes > 0) {
-            protecting_town = true;
-            if (currentTown->threatening_heroes > 1) {
-                delete[] friendlyDistances;
-                return current_value;
-            }
-        }
-    }
-
-    for (long j = search_array->get_visited_count(); j-- != 0;) {
-        pathCell* cell = search_array->get_visited_cell(j);
-        if (!allow_spells && cell->cost < cell->adjusted_cost)
-            continue;
-        NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
-        if (!mapCell->is_trigger
-            && ((GetMapExtra(*cell) & giCurPlayerBit)
-                || gpCurPlayer->numTowns == 0))
-            continue;
-        if (!current_hero->is_in_patrol_radius(*cell))
-            continue;
-        gpAdvManager->advWindow->animate_bottom_view(false);
-        CheckDoMain(0, 0);
-
-        point.is_critical = false;
-        if (protecting_town) {
-            if (mapCell->type != HERO)
-                continue;
-            hero* other = gpGame->GetHero(mapCell->extraInfo);
-            if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
-                continue;
-            if (static_cast<int>(cell->cost) > current_hero->currMobility)
-                continue;
-            point.is_critical = true;
-        }
-
-        point.x = cell->x;
-        point.y = cell->y;
-        point.z = cell->z;
-        point.move_cost = cell->cost;
-        if (point == current_hero->get_location())
-            continue;
-
-        if (g_oneUseFlags[mapCell->type]
-            && point.move_cost > friendlyDistances[
-                point.z * level_size + point.y * MAP_WIDTH
-                + point.x])
-            continue;
-        point.move_cost = cell->adjusted_cost;
-        if (hiring_hero)
-            point.move_cost = 10000;
-        if (!(GetMapExtra(point) & giCurPlayerBit)
-            && gpCurPlayer->numTowns > 0) {
-            if (explore_mode) {
-                point.value = 100000;
-            } else {
-                point.value = 100;
-            }
-        } else {
-            point.value = AI_value_of_event(current_hero, point,
-                                            point.move_cost);
-            if (point.value <= 0
-                && (point.value != 0 || current_value >= 0))
-                continue;
-        }
-        destinations.push_back(point);
-    }
-
-    if (!protecting_town)
-        check_holy_grail(current_hero, search_array, destinations,
-                         friendlyDistances);
-    delete[] friendlyDistances;
-    return current_value;
-}
-
-// Seeds the hero's own search, then for every OTHER hero of the current
-// player seeds a friendly allied search from that hero's path target (or
-// position when the target is invalid) and folds each visited cell's cost
-// plus the friend's remaining-target cost into the friendly-distance map,
-// clipped to that friend's patrol radius. Returns the danger under the
-// hero's feet.
-// A type_point built from three fresh coordinates is a constructor call,
-// not three field assignments: the constructor lets VC6 merge the two
-// fields that share the +2 word into retail's single clear-then-or, where
-// field stores apply the bitfield xor-trick to each one. Rejected: assigning
-// `type_point(a, b, c)` into an existing local (a copy through a temporary),
-// and the constructor form on `point`, which retail reassigns in the
-// is_valid arm and so declares uninitialised.
-// DC lines 3060/3078 read the hero through get_location for the danger
-// query and the seed; Complete expands both into separate point temporaries
-// at entry. DC line 3053 names level_size; line 3054 calls GetNumMapLevels
-// and multiplies by it, then drops the product (the indexed distance map
-// keeps its single-level stride). DC 3102 builds the friend's cell point as
-// an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
-// function-scope point field by field from the path target, then the
-// position; get_target()/get_location() accessors for the friend are lower.
-// DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
-// current hero's; DC 3095/3096 are separate rows for the hero id and
-// GetHero; DC 3144 forms the distance-slot address before 3146's cost.
-// Lower or flat: inlining movePoints, DC local names, point-first
-// declarations and a named friendPoint.
-VA(0x0042f570, 0x40e)
-DC_ADDRESS(0x032a84, 0x3ac)
-MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
-DC_LOC(3044, 111)
-static long mark_destinations(hero* current_hero, long max_distance,
-                             searchArray* search_array,
-                             unsigned short* friendly_distances,
-                             type_search_type search_type)
-{
-    long level_size = MAP_WIDTH * MAP_HEIGHT;
-    // DC 3054 evaluates the whole-map cell count and discards it; the
-    // inline accessor leaves no retail code but stays in the body.
-    long mapSize = gpGame->GetNumMapLevels() * level_size;
-    searchArray friendly_search;
-    long movePoints = current_hero->currMobility;
-    long heroDanger;
-    type_point point;
-    NewmapCell* map_cell;
-    heroDanger = search_array->get_danger_value(
-        current_hero->get_location());
-    gpAdvManager->advWindow->animate_bottom_view(false);
-    search_array->SeedPosition(current_hero, current_hero->get_location(),
-                               type_point(-1, -1, -1),
-                               max_distance,
-                               (current_hero->flags >> 18) & 1, search_type,
-                               movePoints, false);
-    // DC 3090 looks up the hero's own search cell and drops the result;
-    // the inline lookup leaves no retail code (byte-flat).
-    search_array->get_cell(
-        type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
-
-    for (int i = 0; i < gpCurPlayer->numHeroes; ++i) {
-        int heroId = gpCurPlayer->heroes[i];
-        hero* friendly = gpGame->GetHero(heroId);
-        if (friendly == current_hero)
-            continue;
-        pathCell* friendCell = search_array->get_cell(
-            type_point(friendly->mapX, friendly->mapY, friendly->mapZ), false);
-        if (!friendCell->visited)
-            continue;
-
-        point.x = friendly->targetX;
-        point.y = friendly->targetY;
-        point.z = friendly->targetZ;
-        unsigned short extraCost;
-        if (!point.is_valid()) {
-            point.x = friendly->mapX;
-            point.y = friendly->mapY;
-            point.z = friendly->mapZ;
-            extraCost = 0;
-        } else {
-            // Retail bug: the test is the reverse of AI_choose_destination's
-            // remaining-distance tail. A target beyond this turn's movement
-            // adds nothing; a nearer one wraps the unsigned difference.
-            extraCost = friendly->target_distance;
-            if (extraCost > friendly->currMobility)
-                extraCost = 0;
-            else
-                extraCost -= friendly->currMobility;
-        }
-
-        map_cell = gpAdvManager->GetCell(point);
-        gpAdvManager->advWindow->animate_bottom_view(false);
-        friendly_search.SeedPosition(
-            friendly, point, type_point(-1, -1, -1),
-            friendly->maxMobility,
-            map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
-            friendly->maxMobility, false);
-
-        for (int j = static_cast<int>(friendly_search.get_visited_count());
-             j-- != 0;) {
-            pathCell* visited = friendly_search.get_visited_cell(j);
-            if (friendly->is_in_patrol_radius(*visited)) {
-                unsigned short* distance = &friendly_distances[
-                    visited->z * level_size
-                    + visited->y * MAP_WIDTH + visited->x];
-                unsigned short cost = visited->cost + extraCost;
-                if (cost < *distance)
-                    *distance = cost;
-            }
-        }
-    }
-    return heroDanger;
-}
-
-// Dreamcast line 3539 calls type_point::operator!= after
-// FindAdjacentMonster. DC's monster and point locals both belong to function
-// scope; currentPathCell is reused after the refund. DC3510 groups the three
-// refund guards; its monster local is declared at 3531, after danger
-// accumulation.
-// Prices one candidate destination: a stop-on-trigger cell already revealed
-// to this player (its shroud bit) refunds the final step (move_cost re-based to last_point's
-// cost), the strategic map plus the path's barrier/danger fields give the
-// base value, an adjacent monster other than the path's own adds its event
-// value, and the hero's current path target scales the result by 1.5 (+20)
-// where anything else is scaled by Random(1,25)+75 percent.
-VA(0x0042f980, 0x2c9)
-DC_ADDRESS(0x033854, 0x1f6)
-MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
-DC_LOC(3498, 69)
-static int net_value_of_location(hero* current_hero, HeroDestination& destination,
-                       long* strategic_map, pathCell* path_cell,
-                       searchArray* search_array)
-{
-    type_point point = destination;
-    NewmapCell* cell = gpAdvManager->GetCell(point);
-    int type = cell->type;
-    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_stopOnTrigger
-        && (GetMapExtra(point) & giCurPlayerBit)) {
-        point = path_cell->last_point;
-        destination.move_cost -= path_cell->cost;
-        // The refund changes the active path cell, not just its cost.
-        path_cell = search_array->get_cell(point, false);
-        destination.move_cost += path_cell->cost;
-    }
-
-    long value = get_danger_cell(strategic_map, point)
-        + path_cell->barrier_value;
-    if (path_cell->danger_value <= -500000000 && value >= 5000000)
-        path_cell->danger_value = -2500000;
-    if (value >= -500000000)
-        value += path_cell->danger_value;
-
-    type_point monster;
-    if (!akAdvObjectTypeTraits[type].m_stopOnTrigger) {
-        point = destination;
-        if (gpAdvManager->FindAdjacentMonster(point, monster, point)) {
-            if (path_cell->monster != monster
-                && value >= -500000000)
-                value += AI_value_of_event(current_hero, monster,
-                                           destination.move_cost);
-        }
-    }
-
-    if (destination.x == current_hero->targetX
-        && destination.y == current_hero->targetY
-        && destination.z == current_hero->targetZ) {
-        if (value < 0)
-            value = static_cast<float>(value) / kTargetDestinationScale;
-        else
-            value = static_cast<float>(value) * kTargetDestinationScale;
-        value += 20;
-        if (current_hero->target_is_critical) {
-            destination.is_critical = true;
-            return value;
-        }
-        return value;
-    }
-
-    int factor = Random(1, 25) + 75;
-    if (value <= 0)
-        value = 100.0 / factor * value;
-    else {
-        value = factor * value / 100;
-        if (value < 1)
-            value = 1;
-    }
-    return value;
 }
 
 void AI_set_hero_bonuses(hero* our_hero);

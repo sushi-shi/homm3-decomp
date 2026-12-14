@@ -118,12 +118,22 @@ int heroWindowManager::Main(message& msg)
 {
     int result = 0;
 
-    for (heroWindow* w = tailWindow; w; w = w->prevWindow) {
-        if (w->m_sleepCount > 0)
-            continue;
-        result = w->BroadcastMessage(msg);
-        if (result > 0 && result <= MESSAGE_DISPATCH_FORWARD)
-            break;
+    heroWindow* w = tailWindow;
+    while (w) {
+        // SoD 3.1 /Od 0x72fcc4 asks a heroWindow member for this test
+        // (0x72fd30, `[this+0x48] > 0`). Declaring that member in window.h,
+        // in or after the class, moves Complete's TCampaignBrief
+        // constructor off its exact bytes (CUR 99.82%), so the test stays
+        // spelled out until that state is recovered.
+        if (!(w->m_sleepCount > 0)) {
+            result = w->BroadcastMessage(msg);
+            switch (result) {
+            case MESSAGE_DISPATCH_CONSUME:
+            case MESSAGE_DISPATCH_FORWARD:
+                return result;
+            }
+        }
+        w = w->prevWindow;
     }
     return result;
 }
@@ -164,18 +174,16 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
 {
     heroWindow* at = tailWindow;
 
-    if (newWindow->type & heroWindow::BACKDROP) {
+    if (newWindow->type & heroWindow::BACKDROP)
         newPriority = 0;
-    } else {
-        if (newPriority == -1) {
-            if (!tailWindow)
-                newPriority = 0;
-            else
-                newPriority = tailWindow->priority + 1;
-        }
-        if (newPriority != 0 && !headWindow)
-            return;
+    if (newPriority == -1) {
+        if (!at)
+            newPriority = 0;
+        else
+            newPriority = at->priority + 1;
     }
+    if (newPriority != 0 && !headWindow)
+        return;
 
     if (newWindow->Open(newPriority, update))
         return;
@@ -223,16 +231,17 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
         tailWindow = killWindow->prevWindow;
         tailWindow->nextWindow = NULL;
     } else {
-        heroWindow* prev = killWindow->prevWindow;
-        if (prev)
-            prev->nextWindow = killWindow->nextWindow;
-        heroWindow* next = killWindow->nextWindow;
-        if (next)
-            next->prevWindow = killWindow->prevWindow;
+        if (killWindow->prevWindow)
+            killWindow->prevWindow->nextWindow = killWindow->nextWindow;
+        if (killWindow->nextWindow)
+            killWindow->nextWindow->prevWindow = killWindow->prevWindow;
     }
     if (activeWindow == killWindow)
         activeWindow = NULL;
-    lastActive = activeWindow ? activeWindow : tailWindow;
+    if (!activeWindow)
+        lastActive = tailWindow;
+    else
+        lastActive = activeWindow;
 }
 
 // FOUR try levels, each re-running one cleanup and rethrowing. Innermost
@@ -261,17 +270,10 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     if (bFadeIn)
                         gpWindowManager->FadeScreen(0, 4, false);
                     gpInputManager->Flush();
-                    message msg;
                     dialogReturn = -1;
                     endFlag = 0;
-                    msg.id = 0;
-                    msg.codeX = 0;
-                    msg.codeY = 0;
-                    msg.qualifier = 0;
-                    msg.mouseX = 0;
-                    msg.mouseY = 0;
-                    msg.extra = 0;
-                    msg.window = NULL;
+                    message msg;
+                    int result;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();
@@ -281,7 +283,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                         if (dialogWindow
                             && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
-                            int result = dialogWindow->BroadcastMessage(msg);
+                            result = dialogWindow->BroadcastMessage(msg);
                             if (result == MESSAGE_DISPATCH_CONSUME)
                                 continue;
                             if (result == MESSAGE_DISPATCH_FORWARD
@@ -292,7 +294,8 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                             }
                         }
                         msg.window = dialogWindow;
-                        if (dialogFunction(msg) == MESSAGE_DISPATCH_FORWARD
+                        result = dialogFunction(msg);
+                        if (result == MESSAGE_DISPATCH_FORWARD
                             && msg.id == MESSAGE_WIDGET
                             && msg.codeX == widget::WIDGET_END_DIALOG)
                             endFlag = 1;
@@ -351,16 +354,9 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                 if (dialogWindow)
                     AddWindow(dialogWindow, -1, true);
                 try {
-                    message msg;
                     endFlag = 0;
-                    msg.id = 0;
-                    msg.codeX = 0;
-                    msg.codeY = 0;
-                    msg.qualifier = 0;
-                    msg.mouseX = 0;
-                    msg.mouseY = 0;
-                    msg.extra = 0;
-                    msg.window = NULL;
+                    message msg;
+                    int result;
                     dialogDrawFunction(msg);
                     if (bFadeIn)
                         gpWindowManager->FadeScreen(0, 4, false);
@@ -375,8 +371,8 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                         if (dialogWindow
                             && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
-                            if (dialogWindow->BroadcastMessage(msg)
-                                    == MESSAGE_DISPATCH_FORWARD
+                            result = dialogWindow->BroadcastMessage(msg);
+                            if (result == MESSAGE_DISPATCH_FORWARD
                                 && msg.id == MESSAGE_WIDGET
                                 && msg.codeX == widget::WIDGET_END_DIALOG) {
                                 dialogReturn = msg.codeY;
@@ -384,7 +380,8 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                             }
                         }
                         msg.window = dialogWindow;
-                        if (dialogFunction(msg) == MESSAGE_DISPATCH_FORWARD
+                        result = dialogFunction(msg);
+                        if (result == MESSAGE_DISPATCH_FORWARD
                             && msg.id == MESSAGE_WIDGET) {
                             switch (msg.codeX) {
                             case widget::WIDGET_END_DIALOG:
@@ -437,13 +434,13 @@ void heroWindowManager::DoQuickView(heroWindow* window)
             if (window)
                 AddWindow(window, -1, true);
             try {
-                for (;;) {
-                    message msg;
+                message msg;
+                bool done = false;
+                do {
                     PollSound();
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
-                    bool done =
-                        msg.id == MESSAGE_RIGHT_BUTTON_UP
+                    done = msg.id == MESSAGE_RIGHT_BUTTON_UP
                         || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                         || msg.id == MESSAGE_LEFT_BUTTON_UP;
                     if (gbRemoteOn && pDPlay) {
@@ -452,12 +449,10 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                         if (pump) {
                             pump->CheckHandleNet(true, NULL);
                             if (pump->GetAbortPopupMsg())
-                                break;
+                                done = true;
                         }
                     }
-                    if (done)
-                        break;
-                }
+                } while (!done);
             } catch (...) {
                 if (window)
                     RemoveWindow(window);
@@ -566,27 +561,27 @@ DC_LOC(1125, 37)
 void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
                                           int height)
 {
-    if (bShowIt) {
-        if (startX < 0) {
-            width += startX;
-            startX = 0;
-        }
-        if (startY < 0) {
-            height += startY;
-            startY = 0;
-        }
-        if (startX + width > WINDOW_SCREEN_WIDTH)
-            width = WINDOW_SCREEN_WIDTH - startX;
-        if (startY + height > WINDOW_SCREEN_HEIGHT)
-            height = WINDOW_SCREEN_HEIGHT - startY;
-
-        if (width > 0 && height > 0) {
-            delete bmpFizzleSource;
-            bmpFizzleSource = new Bitmap16Bit(width, height);
-            bmpFizzleSource->Grab(gpWindowManager->screenBitmap,
-                                    startX, startY);
-        }
+    if (!bShowIt)
+        return;
+    if (startX < 0) {
+        width += startX;
+        startX = 0;
     }
+    if (startY < 0) {
+        height += startY;
+        startY = 0;
+    }
+    if (startX + width > WINDOW_SCREEN_WIDTH)
+        width = WINDOW_SCREEN_WIDTH - startX;
+    if (startY + height > WINDOW_SCREEN_HEIGHT)
+        height = WINDOW_SCREEN_HEIGHT - startY;
+
+    if (width <= 0 || height <= 0)
+        return;
+    if (bmpFizzleSource)
+        delete bmpFizzleSource;
+    bmpFizzleSource = new Bitmap16Bit(width, height);
+    bmpFizzleSource->Grab(gpWindowManager->screenBitmap, startX, startY);
 }
 
 // E:\gamedcs\winmgr.cpp:1314. Cross-fade the saved fizzle source forward
@@ -918,15 +913,14 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
             bmpFadeSource.GetMap(0, 0));
         for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
-            const unsigned int* pixelSrc = src;
             unsigned int* pixelDst = dst;
+            const unsigned int* pixelSrc = src;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
-                const unsigned int r = *pixelSrc;
-                unsigned long blue = (r & red_mask_2) >> shift;
-                unsigned long green = (r & green_mask_2) >> shift;
-                unsigned long red = (r & blue_mask_2) >> shift;
-                *pixelDst = (red & blue_mask_2) | (green & green_mask_2)
-                    | (blue & red_mask_2);
+                unsigned long blue = (*pixelSrc & red_mask_2) >> shift;
+                unsigned long green = (*pixelSrc & green_mask_2) >> shift;
+                unsigned long red = (*pixelSrc & blue_mask_2) >> shift;
+                *pixelDst = (blue & red_mask_2) | (green & green_mask_2)
+                    | (red & blue_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }
@@ -994,14 +988,14 @@ void heroWindowManager::FadeFromBlack(int speed)
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
             bmpFadeSource.GetMap(0, 0));
         for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
-            const unsigned int* pixelSrc = src;
             unsigned int* pixelDst = dst;
+            const unsigned int* pixelSrc = src;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
                 unsigned long blue = (*pixelSrc & red_mask_2) >> shift;
                 unsigned long green = (*pixelSrc & green_mask_2) >> shift;
                 unsigned long red = (*pixelSrc & blue_mask_2) >> shift;
-                *pixelDst = (red & blue_mask_2) | (green & green_mask_2)
-                    | (blue & red_mask_2);
+                *pixelDst = (blue & red_mask_2) | (green & green_mask_2)
+                    | (red & blue_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }

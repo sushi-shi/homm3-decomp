@@ -341,8 +341,9 @@ MAC_ADDRESS(0x092034, 0x40)
 void t_start_spell_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL)
-        target->AddSpell(m_spell);
+    if (target == NULL)
+        return;
+    target->AddSpell(m_spell);
 }
 
 // The two spell rows share the general-text pair 708/709: the campaign
@@ -369,11 +370,11 @@ MAC_ADDRESS(0x092154, 0x58)
 void t_start_spell_scroll_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL) {
-        // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
-        type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->GiveArtifact(scroll, 0, false);
-    }
+    if (target == NULL)
+        return;
+    // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
+    type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+    target->GiveArtifact(scroll, 0, false);
 }
 
 // SCampaign::isCurrentScenario for the two campaign tests measures 85.88
@@ -384,16 +385,18 @@ MAC_ADDRESS(0x0921ac, 0x218)
 void t_start_creature_bonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
-    if ((gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GOOD2 &&
-         gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_0) ||
-        (gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GOOD3 &&
-         gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_1)) {
-        int creature = m_creature;
-        int faction = gpGame->getAlignment(creature);
-        for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* garrison = gpGame->GetTown(player->towns[townIndex]);
+    int i;
+    SCampaign* campaign = &gpGame->sCampaign;
+    town* garrison;
+    if ((campaign->getCurrentCampaign() == CAMPAIGN_GOOD2 &&
+         campaign->getCurrentMap() == GAME_SCENARIO_0) ||
+        (campaign->getCurrentCampaign() == CAMPAIGN_GOOD3 &&
+         campaign->getCurrentMap() == GAME_SCENARIO_1)) {
+        int faction = gpGame->getAlignment(m_creature);
+        for (i = 0; i < player->numTowns; ++i) {
+            garrison = gpGame->GetTown(player->towns[i]);
             if (garrison->townType == faction) {
-                garrison->get_army().Add(creature, m_count, -1);
+                garrison->get_army().Add(m_creature, m_count, -1);
                 return;
             }
         }
@@ -403,14 +406,13 @@ void t_start_creature_bonus::apply(int whichPlayer) const
         return;
     if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
         return;
-    int i;
     for (i = 0; i < player->numHeroes; ++i) {
-        hero* other = gpGame->GetHero(player->heroes[i]);
-        if (other->heroArmy.Add(m_creature, m_count, -1) != 0)
+        target = gpGame->GetHero(player->heroes[i]);
+        if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
             return;
     }
     for (i = 0; i < player->numTowns; ++i) {
-        town* garrison = gpGame->GetTown(player->towns[i]);
+        garrison = gpGame->GetTown(player->towns[i]);
         if (garrison->get_army().Add(m_creature, m_count, -1) != 0)
             return;
     }
@@ -453,14 +455,8 @@ VA(0x00484570, 0x7A)
 MAC_ADDRESS(0x092498, 0xac)
 std::string t_start_creature_bonus::getText() const
 {
-    const char* name;
-    if (m_creature < 0 || m_creature > g_creatureTypeLast)
-        name = "";
-    else if (m_count == 1)
-        name = akCreatureTypeTraits[m_creature].m_name;
-    else
-        name = akCreatureTypeTraits[m_creature].m_plural_name;
-    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_count, name);
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT], m_count,
+                         GetArmyName(m_creature, m_count));
 }
 
 VA(0x004845f0, 0x24)
@@ -490,21 +486,22 @@ VA(0x00484650, 0x146)
 MAC_ADDRESS(0x0925b8, 0x1d0)
 void t_start_building_bonus::apply(int whichPlayer) const
 {
+    town* target = NULL;
     playerData* player = &gpGame->player[whichPlayer];
+    SCampaign* campaign = &gpGame->sCampaign;
     CMapHeaderData::TPlayerSlotAttributes* slot =
         &gpGame->sMapHeader.PlayerSlotAttributes[whichPlayer];
     if (player->numTowns == 0)
         return;
-    if (gpGame->sCampaign.isCurrentScenario(CAMPAIGN_GOOD2,
-                                             GAME_SCENARIO_3)
+    if (campaign->getCurrentCampaign() == CAMPAIGN_GOOD2
+        && campaign->getCurrentMap() == GAME_SCENARIO_3
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* each = gpGame->GetTown(player->towns[townIndex]);
-            each->BuildBuilding(m_building, false, false);
+            target = gpGame->GetTown(player->towns[townIndex]);
+            target->BuildBuilding(m_building, false, false);
         }
         return;
     }
-    town* target = NULL;
     if (slot->m_hasMainTown) {
         int townId = gpGame->GetTownId(slot->CastleLoc.x, slot->CastleLoc.y,
                                        slot->CastleLoc.z);
@@ -532,8 +529,8 @@ VA(0x004847a0, 0x3C)
 MAC_ADDRESS(0x092790, 0x70)
 std::string t_start_building_bonus::getText() const
 {
-    const char* format = (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT];
-    return format_string(format, GetBuildingName(m_town, m_building));
+    return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
+                         GetBuildingName(m_town, m_building));
 }
 
 VA(0x004847e0, 0x22)
@@ -541,7 +538,7 @@ MAC_ADDRESS(0x092800, 0x28)
 void t_start_building_bonus::setTown(int town)
 {
     m_town = town;
-    m_building = g_eventBuildingIds[town][m_building];
+    m_building = g_eventBuildingIds[m_town][m_building];
 }
 
 MAC_ADDRESS(0x092828, 0x8)
@@ -578,11 +575,12 @@ MAC_ADDRESS(0x0928ac, 0x58)
 void t_start_artifact_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL) {
-        // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
-        type_artifact granted(static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        target->GiveArtifact(granted, 0, false);
-    }
+    if (target == NULL)
+        return;
+    // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
+    TArtifact id = static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    type_artifact granted(id);
+    target->GiveArtifact(granted, 0, false);
 }
 
 VA(0x004848a0, 0x38)
@@ -663,12 +661,10 @@ MAC_ADDRESS(0x092ba8, 0xf0)  // anchor-vtable (0x63da00+0x14), retail-only
 void t_start_primary_skill_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL) {
-        for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
-            int current = target->GetPrimarySkill(stat);
-            target->SetPrimarySkill(stat, current + m_skills[stat]);
-        }
-    }
+    if (target == NULL)
+        return;
+    for (int stat = 0; stat < kNumPrimarySkills; ++stat)
+        target->SetPrimarySkill(stat, target->GetPrimarySkill(stat) + m_skills[stat]);
 }
 
 VA(0x00484bf0, 0x31)
@@ -719,13 +715,14 @@ MAC_ADDRESS(0x092dbc, 0x6c)
 void t_start_secondary_skill_bonus::apply(int whichPlayer) const
 {
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
-    if (target != NULL
-        && target->get_secondary_skill(TSecondarySkill(m_skill)) <= m_level) {
-        if (target->get_secondary_skill(TSecondarySkill(m_skill)) == eMasteryNone)
-            target->GiveSS(m_skill, m_level);
-        else
-            target->SSLevel[m_skill] = m_level;
-    }
+    if (target == NULL)
+        return;
+    if (target->SSLevel[m_skill] > m_level)
+        return;
+    if (target->SSLevel[m_skill] == eMasteryNone)
+        target->GiveSS(m_skill, m_level);
+    else
+        target->SSLevel[m_skill] = m_level;
 }
 
 VA(0x00484cf0, 0x56)
@@ -756,9 +753,11 @@ VA(0x00484d70, 0x15)
 MAC_ADDRESS(0x092ee0, 0x24)
 int t_start_resource_bonus::getIconIndex() const
 {
-    if (m_resource < 0)
-        return (m_resource != kWoodAndOre) + 7;
-    return m_resource;
+    if (m_resource >= 0)
+        return m_resource;
+    if (m_resource == kWoodAndOre)
+        return 7;
+    return 8;
 }
 
 // The mixed rows take their own general-text lines; the seven plain ones
@@ -989,10 +988,9 @@ VA(0x00485380, 0x32)
 MAC_ADDRESS(0x0936a8, 0x58)
 void t_bonus_options::apply(void* scenario)
 {
-    std::vector<t_start_bonus*>& bonuses = m_bonuses;
-    unsigned int chosen = gpGame->sCampaign.briefing_choice;
-    if (chosen < bonuses.size())
-        bonuses[chosen]->apply(m_player);
+    SCampaign* campaign = &gpGame->sCampaign;
+    if (campaign->getBriefingChoice() < m_bonuses.size())
+        m_bonuses[campaign->getBriefingChoice()]->apply(m_player);
 }
 
 // The town every building bonus is bound to is the map header's own main
@@ -1257,7 +1255,8 @@ MAC_ADDRESS(0x093cac, 0x3c)
 const char* t_start_hero_options::getIconResourceName(void* activeCampaign,
                                                      int which) const
 {
-    if (m_choices[which].m_hero == -1)
+    int heroId = m_choices[which].m_hero;
+    if (heroId == -1)
         return "CBONN1A3.pcx";
     return akHeroTraits[m_choices[which].m_hero].m_large_portrait_name;
 }
@@ -1272,10 +1271,11 @@ VA(0x00485a90, 0xBA)
 MAC_ADDRESS(0x093cf0, 0xa4)
 std::string t_start_hero_options::getText(void* campaignHeader, int which) const
 {
-    if (m_choices[which].m_hero == -1)
+    int heroId = m_choices[which].m_hero;
+    if (heroId == -1)
         return (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO];
     return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
-                         akHeroTraits[m_choices[which].m_hero].m_name);
+                         akHeroTraits[heroId].m_name);
 }
 
 VA(0x00485b50, 0x10)
@@ -1356,9 +1356,12 @@ VA(0x00485fe0, 0x12C)
 MAC_ADDRESS(0x09413c, 0x10c)
 TCampaignBrief::ScenarioStruct::~ScenarioStruct()
 {
-    delete m_prologue;
-    delete m_epilogue;
-    delete m_options;
+    if (m_prologue != NULL)
+        delete m_prologue;
+    if (m_epilogue != NULL)
+        delete m_epilogue;
+    if (m_options != NULL)
+        delete m_options;
 }
 
 // Complete-only. DoPreLoadCustomization's per-hero half: the map's own
@@ -1382,7 +1385,10 @@ void game::rehomeCampaignHeroSetup(int heroId)
     if (setup.location.x < 0)
         return;
 
-    THeroClass heroClass = akHeroTraits[heroId].m_class;
+    const THeroTraits& traits = akHeroTraits[heroId];
+    THeroClass heroClass = traits.m_class;
+    // Dead in retail (never read; SoD 3.1 /Od 0x4efbab, unconfirmed in Complete):
+    TTownType townType = akHeroClassTraits[heroClass].m_townType;
     int newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == -1) {
         setup.location.x = -1;
@@ -1390,7 +1396,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
     }
 
     HeroExtra& newSetup = heroExtraPool[newHeroId];
-    newSetup = heroExtraPool[heroId];
+    newSetup = setup;
     newSetup.id = static_cast<THeroID>(newHeroId);
     setup.location.x = -1;
     heroAllocInfo[newHeroId] = setup.Owner;
@@ -1406,6 +1412,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
 VA(0x00486440, 0x145)
 DC_ADDRESS(0x07d22c, 0x148)
 MAC_ADDRESS(0x0944d8, 0x170)
+OD_ADDRESS(0x4f0090, 0xe9)
 DC_LOC(147, 49)
 void SCampaign::DoPreLoadCustomization() const
 {
@@ -1443,12 +1450,26 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // with the two forms above). Passing currentHero->id straight to
 // vector<THeroID>::push_back loses the temporary (91.76). SoD 3.1
 // retains the missing SCampaign call at 0x4f0bee.
+// Chinese SoD 3.1 /Od (0x4f01c0) is this body except for the sex and the
+// biography, which it copies through four hero accessors emitted behind
+// clearSpells: hasCustomBiography (0x4f0ef0), setBiography(const char*)
+// (0x4f0f20, flag then text), getSex (0x4f0f60) and setSex (0x4f0f90),
+// with `currentHero->setBiography(sourceHero->getBiography())` and no named
+// pointer. Two things keep them out of hero.h for now. The setBiography
+// call leaves this root at cb 2027, below the 2035..2059 window
+// (`vc6 states --knob inline`), so the final push_back's _Construct stays a
+// call (96.16%); a named pointer passed to setBiography measures the same.
+// And the four inline members move the handle numbering of every unit that
+// includes hero.h: TCampaignBrief's constructor (99.82, exact again 14 or
+// 18 handles earlier), advManager::DoCombat (99.62) and AI_enter_town
+// (99.97) lose CUR.
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     HeroPlaceholderData* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
+    int index;
     hero* currentHero = gpGame->GetHero(sourceHero->id);
     SCampaign* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
@@ -1458,8 +1479,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
         && (currentCampaign->getCurrentMap() == GAME_SCENARIO_0
             || currentCampaign->getCurrentMap() == GAME_SCENARIO_1)
-        && (currentCampaign->m_mapScores[0].m_completed
-            || currentCampaign->m_mapScores[1].m_completed)) {
+        && (currentCampaign->getMapScore(0).m_completed
+            || currentCampaign->getMapScore(1).m_completed)) {
         m_crossoverCreatures.reset();
     }
 
@@ -1488,9 +1509,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->equip_artifact(artifact, slot);
         }
 
-        for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
+        for (index = 0; index < kNumPrimarySkills; ++index) {
             currentHero->SetPrimarySkill(
-                skill, sourceHero->GetPrimarySkill(skill));
+                index, sourceHero->GetPrimarySkill(index));
         }
 
         for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
@@ -1549,11 +1570,11 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     currentHero->heroArmy.Initialize();
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (sourceHero->heroArmy.armies[slot] != eCreatureNone
-            && m_crossoverCreatures[sourceHero->heroArmy.armies[slot]]) {
-            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[slot],
-                                  sourceHero->heroArmy.numTroops[slot], -1);
+    for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
+        if (sourceHero->heroArmy.armies[index] != eCreatureNone
+            && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
+            currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
+                                  sourceHero->heroArmy.numTroops[index], -1);
         }
     }
     if (currentHero->heroArmy.get_creature_total() == 0)
@@ -1570,8 +1591,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 == eArtifactSpellbook
             && currentHero->get_artifact(eArtifactSlotSpellbook).type
                 == eArtifactNone) {
-            type_artifact spellbook(eArtifactSpellbook);
-            currentHero->equip_artifact(spellbook, -1);
+            currentHero->equip_artifact(eArtifactSpellbook, -1);
         }
     }
 
@@ -1590,9 +1610,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             currentHero->remove_backpack_artifact(
                 static_cast<short>(currentHero->get_last_backpack_index()));
         }
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            if (sourceHero->get_backpack(slot).type != eArtifactNone)
-                currentHero->add_to_backpack(sourceHero->get_backpack(slot), -1);
+        for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+            if (sourceHero->get_backpack(index).type != eArtifactNone)
+                currentHero->add_to_backpack(sourceHero->get_backpack(index), -1);
         }
     } else {
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
@@ -1605,8 +1625,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->equip_artifact(artifact, slot);
             }
         }
-        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-            type_artifact artifact = sourceHero->get_backpack(slot);
+        for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+            type_artifact artifact = sourceHero->get_backpack(index);
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
                 currentHero->add_to_backpack(artifact, -1);
@@ -1617,14 +1637,13 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->m_sex = sourceHero->m_sex;
     if (sourceHero->m_hasCustomBiography) {
         const char* customName = sourceHero->getBiography();
-        currentHero->m_hasCustomBiography = 1;
+        currentHero->m_hasCustomBiography = true;
         currentHero->m_biography = customName;
     }
 
     currentHero->mana = static_cast<short>(currentHero->GetMaxMana());
-    int mobility = currentHero->GetMobility();
-    currentHero->currMobility = mobility;
-    currentHero->maxMobility = mobility;
+    currentHero->currMobility = currentHero->GetMobility();
+    currentHero->maxMobility = currentHero->currMobility;
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
@@ -1634,8 +1653,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
             --currentHero->mapX;
     }
 
-    gpGame->player[currentHero->playerOwner].heroes[
-        gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
+    int heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
+    gpGame->player[currentHero->playerOwner].heroes[heroCount] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscure_cell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
@@ -1694,8 +1713,8 @@ MAC_ADDRESS(0x095254, 0x300)  // anchor-caller(0x487290's two placeholder loops)
 void TCampaignBrief::ScenarioStruct::placeStartingHero(
     HeroPlaceholderData* placeholder)
 {
-    int heroId = placeholder->m_heroId;
     int owner = static_cast<signed char>(placeholder->m_owner);
+    int heroId = placeholder->m_heroId;
     if (heroId == -1) {
         heroId = gpGame->GetStartingHeroId(
             gpGame->sSetup.alignment[owner], owner, 0);
@@ -1719,9 +1738,8 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
     gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
-    int mobility = currentHero->GetMobility();
-    currentHero->currMobility = mobility;
-    currentHero->maxMobility = mobility;
+    currentHero->currMobility = currentHero->GetMobility();
+    currentHero->maxMobility = currentHero->currMobility;
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
@@ -1731,8 +1749,8 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
             --currentHero->mapX;
     }
 
-    gpGame->player[currentHero->playerOwner].heroes[
-        gpGame->player[currentHero->playerOwner].numHeroes] = currentHero->id;
+    int heroCount = gpGame->player[currentHero->playerOwner].numHeroes;
+    gpGame->player[currentHero->playerOwner].heroes[heroCount] = currentHero->id;
     ++gpGame->player[currentHero->playerOwner].numHeroes;
     currentHero->obscure_cell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
@@ -1789,6 +1807,11 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
     std::vector<hero> heroes;
     std::vector<HeroPlaceholderData> placeholders =
         gpGame->worldMap.m_heroPlaceholders;
+    unsigned int placeholderIndex;
+    int carried;
+    HeroPlaceholderData* placeholder;
+    hero* carriedHero;
+    CObject* object;
     int triggerX;
     int triggerY;
     if (placeholders.size() == 0)
@@ -1800,15 +1823,12 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
     if (slot >= 0)
         heroes = campaign->getCrossoverHeroes(slot);
 
-    HeroPlaceholderData* placeholder;
-    unsigned int placeholderIndex;
     for (placeholderIndex = 0; placeholderIndex < placeholders.size();
          ++placeholderIndex) {
         placeholder = &placeholders[placeholderIndex];
         if (placeholder->m_heroId == -1)
             continue;
 
-        int carried;
         for (carried = heroes.size(); carried--;) {
             if (heroes[carried].id == placeholder->m_heroId)
                 break;
@@ -1816,22 +1836,23 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
         if (carried >= 0)
             heroes.erase(heroes.begin() + carried);
 
-        hero* carriedHero = campaign->findCrossoverHero(placeholder->m_heroId);
+        carriedHero = campaign->findCrossoverHero(placeholder->m_heroId);
         if (carriedHero)
             initializeCrossoverHero(placeholder, carriedHero);
     }
 
-    if (heroes.size() != 0) {
+    if (heroes.size() > 0) {
         for (placeholderIndex = 0; placeholderIndex < placeholders.size();
              ++placeholderIndex) {
             placeholder = &placeholders[placeholderIndex];
-            if (placeholder->m_heroId == -1
-                && static_cast<signed char>(placeholder->m_owner) == player) {
-                initializeCrossoverHero(placeholder, &heroes[0]);
-                heroes.erase(heroes.begin());
-                if (heroes.size() == 0)
-                    break;
-            }
+            if (placeholder->m_heroId != -1)
+                continue;
+            if (static_cast<signed char>(placeholder->m_owner) != player)
+                continue;
+            initializeCrossoverHero(placeholder, &heroes[0]);
+            heroes.erase(heroes.begin());
+            if (heroes.size() == 0)
+                break;
         }
     }
 
@@ -1845,7 +1866,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
             for (placeholderIndex = 0; placeholderIndex < placeholders.size();
                  ++placeholderIndex) {
                 placeholder = &placeholders[placeholderIndex];
-                CObject* object = placeholder->m_object;
+                object = placeholder->m_object;
                 object->FindTrigger(triggerX, triggerY);
                 if (triggerX == lossHero.x && triggerY == lossHero.y
                     && object->z == lossHero.z) {
@@ -1868,15 +1889,16 @@ MAC_ADDRESS(0x095a78, 0xd8)
 static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
                                       const hero& sourceHero)
 {
-    type_artifact artifact;
     int slot;
+    int packSlot;
+    type_artifact artifact;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = sourceHero.get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
-    for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
-        artifact = sourceHero.get_backpack(slot);
+    for (packSlot = 0; packSlot < HERO_BACKPACK_CAPACITY; ++packSlot) {
+        artifact = sourceHero.get_backpack(packSlot);
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
@@ -1905,9 +1927,9 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
     if (slot >= 0) {
         std::vector<hero>& heroes = campaign->getCrossoverHeroes(slot);
         type_artifact artifact(eArtifactNone);
+        unsigned int itemIndex;
         std::vector<type_artifact> artifacts = campaign->getCrossoverArtifacts(slot);
 
-        unsigned int itemIndex;
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
             hero& carried = heroes[itemIndex];
             if (gpGame->heroAllocInfo[carried.id]
@@ -1918,11 +1940,9 @@ void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
 
         for (itemIndex = 0; itemIndex < artifacts.size(); ++itemIndex) {
             artifact = artifacts[itemIndex];
-            if (artifact.type == eArtifactNone)
-                continue;
-            if (!m_crossoverArtifacts[artifact.type])
-                continue;
-            offerArtifactToPlayerHeroes(artifact, player);
+            if (artifact.type != eArtifactNone
+                && m_crossoverArtifacts[artifact.type])
+                offerArtifactToPlayerHeroes(artifact, player);
         }
     }
 
@@ -2004,9 +2024,9 @@ void TCampaignBrief::ScenarioStruct::applyMapHeader(NewSMapHeader* mapHeader)
 MAC_ADDRESS(0x096060, 0x50)
 bool TCampaignBrief::ScenarioStruct::usesCrossoverPool(int pool) const
 {
-    if (hasMap())
-        return m_options->canUseCrossoverPool(this, pool);
-    return false;
+    if (!hasMap())
+        return false;
+    return m_options->canUseCrossoverPool(this, pool);
 }
 
 // Complete-only, reached only from CampaignHeaderStruct::Load's creation
@@ -2080,7 +2100,7 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
     m_name = readLengthPrefixedString(infile);
 
     // Native 0x9611c/0x96154 decode the size and zero-filled bit word.
-    m_mapDataSize = readLittleEndianValue<int>(infile);
+    m_mapDataSize = readValue<int>(infile);
 
     int prerequisiteBits = 0;
     infile->read(&prerequisiteBits, (numScenarios + 7) / 8);
@@ -2166,7 +2186,9 @@ MAC_ADDRESS(0x0967f8, 0x13c)  // CampaignHeaderStruct::StartScenario sole caller
 void TCampaignBrief::ScenarioStruct::startScenario(
     std::streambuf* stream, int option)
 {
-    int position = m_options->getPlayer(option);
+    // Dead in retail (never read; SoD 3.1 /Od 0x4f2c6e, unconfirmed in Complete):
+    SCampaign* campaign = &gpGame->sCampaign;
+    int position = getStartOptionPlayer(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
 
@@ -2244,7 +2266,8 @@ bool TCampaignBrief::CampaignHeaderStruct::loadScenario(
 {
     if (!load())
         return false;
-    getScenario(which)->loadMapHeader(m_stream, mapHeader, which);
+    ScenarioStruct* scenario = m_scenarios[which];
+    scenario->loadMapHeader(m_stream, mapHeader, which);
     return true;
 }
 
@@ -2345,7 +2368,7 @@ bool TCampaignBrief::CampaignHeaderStruct::load()
     {
         TGzInflateBuf inflateBuf(m_stream);
         TStreamBufFile streamFile(&inflateBuf);
-        m_campaignVersion = readLittleEndianValue<int>(&streamFile);
+        m_campaignVersion = readValue<int>(&streamFile);
         if (m_campaignVersion < 4) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
             return false;
@@ -2390,7 +2413,8 @@ VA(0x00488ee0, 0x1D)
 MAC_ADDRESS(0x097548, 0x44)
 void TCampaignBrief::CampaignHeaderStruct::startMusic()
 {
-    gpSoundManager->StartMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, true);
+    const char* name = g_campaignMusicTraits[m_campaignMusic].m_name;
+    gpSoundManager->StartMP3(name, 0, true);
 }
 
 // Mac retains this shared prerequisite check; both the start-option
@@ -2431,11 +2455,23 @@ void TCampaignBrief::CampaignHeaderStruct::getAvailableScenarios(
 MAC_ADDRESS(0x0976c4, 0x3c)
 void TCampaignBrief::ScenarioStruct::playText(bool epilogue)
 {
-    MapTextStruct* text = epilogue ? m_epilogue : m_prologue;
-    if (text)
-        text->play();
+    MapTextStruct* text;
+    if (epilogue)
+        text = m_epilogue;
+    else
+        text = m_prologue;
+    if (text == NULL)
+        return;
+    text->play();
 }
 
+// SoD 3.1 (replaced in Complete): the three subtitle blits call the raw
+// surface Bitmap16Bit::Draw with the screen bitmap's GetMap(0, 0), width,
+// height and pitch written out (Chinese SoD 3.1 /Od 0x4f418f, 0x4f41f8,
+// 0x4f4278); Complete calls the Bitmap16Bit* overload. The SoD body also
+// keeps its event in a message declared with the locals, six constant
+// locals for the scroll interval and the strip rectangle, and loops with
+// `while (!finished)`.
 VA(0x00488fb0, 0x528)
 MAC_ADDRESS(0x097700, 0x6bc)  // PlayScenarioPrologue callee + music-cell reader, retail-only
 void TCampaignBrief::MapTextStruct::play()
@@ -2649,7 +2685,8 @@ MAC_ADDRESS(0x097dbc, 0x64)
 void TCampaignBrief::CampaignHeaderStruct::playScenarioText(int which, bool epilogue)
 {
     gpSoundManager->StopAllSamples(1);
-    m_scenarios[which]->playText(epilogue);
+    ScenarioStruct* scenario = m_scenarios[which];
+    scenario->playText(epilogue);
 }
 
 VA(0x004894e0, 0x1D)
@@ -2657,7 +2694,8 @@ MAC_ADDRESS(0x097e20, 0x30)
 void TCampaignBrief::CampaignHeaderStruct::startScenario(
     int which, int option)
 {
-    m_scenarios[which]->startScenario(m_stream, option);
+    ScenarioStruct* scenario = m_scenarios[which];
+    scenario->startScenario(m_stream, option);
 }
 
 MAC_ADDRESS(0x097e50, 0x20)
@@ -2683,9 +2721,9 @@ void CampaignScenarioInfo::read(TAbstractFile* infile)
 MAC_ADDRESS(0x097f74, 0xf0)
 void CampaignScenarioInfo::write(TAbstractFile* outfile) const
 {
-    writeValue<char>(outfile, m_completed);
-    writeValue<int>(outfile, m_days);
-    writeValue<int>(outfile, m_score);
+    writeValue<unsigned char>(outfile, m_completed);
+    writeValue<unsigned int>(outfile, m_days);
+    writeValue<unsigned int>(outfile, m_score);
     writeValue<char>(outfile, m_completeOrder);
     writeValue<char>(outfile, m_index);
 }
@@ -2769,7 +2807,7 @@ MAC_ADDRESS(0x098484, 0x4b0)  // anchor-caller(oldmain end-of-campaign arm), ret
 void SCampaign::completeCurrentMap(
     const TCampaignBrief::CampaignHeaderStruct* header)
 {
-    CampaignScenarioInfo& scenario = *getCurrentScenario();
+    CampaignScenarioInfo& scenario = m_mapScores[iCurMap];
 
     if (scenario.m_completed) {
         return;
@@ -2800,9 +2838,10 @@ void SCampaign::completeCurrentMap(
     for (index = 0; index < assigned_carryover.size(); ++index) {
         THeroID heroId = assigned_carryover[index];
         int pool = carryover_pool.size();
+        int which;
         while (pool--) {
             std::vector<hero>& pooled = carryover_pool[pool];
-            int which = pooled.size();
+            which = pooled.size();
             while (which--) {
                 if (pooled[which].id == heroId) {
                     break;
@@ -2916,46 +2955,47 @@ MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(CompleteCurrentMap +0x5e8), retai
 void SCampaign::pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header)
 {
     bool wanted[kNumHeroes];
+    int pool;
+    int index;
+    int keepCount;
     header->markRequiredCampaignHeroes(wanted);
 
-    for (int pool = carryover_pool.size(); pool--;) {
+    pool = carryover_pool.size();
+    while (pool--) {
         std::vector<hero>& pooled = carryover_pool[pool];
         std::vector<hero> kept;
 
-        for (unsigned int which = pooled.size(); which--;) {
-            if (wanted[pooled[which].id]) {
-                kept.push_back(pooled[which]);
-                pooled.erase(pooled.begin() + which);
+        index = pooled.size();
+        while (index--) {
+            if (wanted[pooled[index].id]) {
+                kept.push_back(pooled[index]);
+                pooled.erase(pooled.begin() + index);
             }
         }
 
-        int keepCount = 0;
-        for (int scenarioIndex = 0;
-             scenarioIndex < header->getScenarioCount();
-             ++scenarioIndex) {
+        keepCount = 0;
+        for (index = 0; index < header->getScenarioCount(); ++index) {
             const TCampaignBrief::ScenarioStruct* scenario =
-                header->getScenario(scenarioIndex);
+                header->getScenario(index);
+            if (m_mapScores[index].m_completed)
+                continue;
             // Mac 0x98a1c tests the caller's size before 0x98a30 calls
             // usesCrossoverPool, whose own 0x96074 guard remains distinct.
-            if (!m_mapScores[scenarioIndex].m_completed
-                && scenario->hasMap()
-                && scenario->usesCrossoverPool(pool))
-                keepCount = max(keepCount, scenario->getMaxCrossoverHeroes());
+            if (!scenario->hasMap() || !scenario->usesCrossoverPool(pool))
+                continue;
+            keepCount = max(keepCount, scenario->getMaxCrossoverHeroes());
         }
 
         std::sort(pooled.begin(), pooled.end(), CrossoverHeroStronger());
 
-        for (int taken = 0; taken < keepCount; ++taken) {
-            if (pooled.size() == 0)
-                break;
+        for (index = 0; index < keepCount && pooled.size() > 0; ++index) {
             kept.push_back(pooled[0]);
             pooled.erase(pooled.begin());
         }
 
-        for (unsigned int rest = pooled.size(); rest--;) {
-            std::vector<type_artifact>& pooledArtifacts = carryover_artifact[pool];
-            collectCrossoverArtifacts(pooledArtifacts, pooled[rest]);
-        }
+        index = pooled.size();
+        while (index--)
+            collectCrossoverArtifacts(carryover_artifact[pool], pooled[index]);
 
         std::sort(kept.begin(), kept.end(), CrossoverHeroStronger());
         pooled = kept;
@@ -2985,15 +3025,14 @@ int SCampaign::findLatestCrossoverScenario(int slot) const
     int score;
     long source = -1;
     for (score = 0; score < m_mapScores.size(); ++score) {
-        if (m_mapScores[score].m_completed) {
-            if (m_mapScores[score].m_index != slot)
-                continue;
-            if (source >= 0
-                && m_mapScores[score].m_completeOrder
-                       < m_mapScores[source].m_completeOrder)
-                continue;
-            source = score;
-        }
+        if (!m_mapScores[score].m_completed
+            || m_mapScores[score].m_index != slot)
+            continue;
+        if (source >= 0
+            && m_mapScores[score].m_completeOrder
+                   < m_mapScores[source].m_completeOrder)
+            continue;
+        source = score;
     }
     return source;
 }
@@ -3002,16 +3041,14 @@ VA(0x0048a270, 0x2F)
 MAC_ADDRESS(0x098bf0, 0x34)
 void SCampaign::playScenarioPrologue(TCampaignBrief::CampaignHeaderStruct* header)
 {
-    int map = iCurMap;
-    header->playScenarioText(map, false);
+    header->playScenarioText(iCurMap, false);
 }
 
 VA(0x0048a2a0, 0x70)
 MAC_ADDRESS(0x098c24, 0x8c)
 void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header)
 {
-    int map = iCurMap;
-    header->playScenarioText(map, true);
+    header->playScenarioText(iCurMap, true);
     if (iCurrentCampaign == CAMPAIGN_NEUTRAL1 && m_mapScores[0].m_completed
         && m_mapScores[1].m_completed && !m_mapScores[2].m_completed) {
         header->playScenarioText(2, false);
@@ -3035,6 +3072,10 @@ void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* heade
 // Mac retains this pre-v28 per-hero conversion at code 0:0x98cb0 and calls it
 // from SCampaign::load. VC6 expands the helper at that same source call and
 // changes the surrounding vector inlining. Its original spelling is unproved.
+// Chinese SoD 3.1 /Od (0x4f63e0) keeps one index for the backpack, spell and
+// primary skill loops. Reusing it for either later loop costs Complete's
+// SCampaign::load its hero-load receiver (99.02%), so the two loops keep
+// their own counters here.
 MAC_ADDRESS(0x098cb0, 0x218)
 static void convertLegacyCampaignHero(hero& newHero,
                                       const LegacyCampaignHero& oldHero)
@@ -3061,10 +3102,10 @@ static void convertLegacyCampaignHero(hero& newHero,
         if (artifact.type != eArtifactNone)
             newHero.equip_artifact(artifact, equippedSlot);
     }
-    for (int backpackSlot = 0; backpackSlot < HERO_BACKPACK_CAPACITY; ++backpackSlot) {
-        type_artifact artifact = oldHero.m_backpack[backpackSlot];
+    for (int index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+        type_artifact artifact = oldHero.m_backpack[index];
         if (artifact.type != eArtifactNone)
-            newHero.add_to_backpack(artifact, backpackSlot);
+            newHero.add_to_backpack(artifact, index);
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (oldHero.m_inSpellbook[spell])
@@ -3137,6 +3178,10 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
         // Retail 0x48a406..0x48a41f copies 4+2+1 bytes: only the seven
         // built-in campaigns are promoted from the legacy eight-slot array.
+        //
+        // SoD 3.1 (replaced in Complete): a loop over the same seven flags,
+        // `for (i = 0; i < CAMPAIGN_AB; ++i) bCampaignCompleted[i] =
+        // saved.m_campaignCompleted[i];` (Chinese SoD 3.1 /Od 0x4f5ab0).
         memcpy(bCampaignCompleted, saved.m_campaignCompleted, CAMPAIGN_AB);
 
         m_mapScores.resize(saved.m_numScenarios);
@@ -3241,50 +3286,41 @@ MAC_ADDRESS(0x09960c, 0x3b4)  // link-order successor of LegacyCampaignHero's ct
 void SCampaign::save(TAbstractFile* outfile)
 {
     unsigned int index;
+    unsigned int inner;
 
-    writeValue<char>(outfile, bIsCheater);
-    writeValue<char>(outfile, bSecretActive);
-    writeValue<char>(outfile, iCurMap);
-    writeValue<char>(outfile, iCurrentCampaign);
+    writeValue<unsigned char>(outfile, bIsCheater);
+    writeValue<unsigned char>(outfile, bSecretActive);
+    writeValue<unsigned char>(outfile, iCurMap);
+    writeValue<unsigned char>(outfile, iCurrentCampaign);
     writeValue<char>(outfile, NumMapRegions);
     writeValue<char>(outfile, m_crossoverArrayIndex);
     writeValue<char>(outfile, briefing_choice);
 
-    writeLittleEndianCopy<int>(outfile, CampaignFilename.length());
-    outfile->write(CampaignFilename.c_str(), CampaignFilename.length());
+    type_quest::writeText(outfile, CampaignFilename);
     outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
-    writeValue<char>(outfile, m_mapScores.size());
-    for (index = 0; index < m_mapScores.size();
-         ++index) {
+    writeValue<unsigned char>(outfile, m_mapScores.size());
+    for (index = 0; index < m_mapScores.size(); ++index)
         m_mapScores[index].write(outfile);
-    }
 
-    writeValue<char>(outfile, carryover_pool.size());
+    writeValue<unsigned char>(outfile, carryover_pool.size());
     for (index = 0; index < carryover_pool.size(); ++index) {
         std::vector<hero>& heroPool = carryover_pool[index];
-        writeValue<char>(outfile, heroPool.size());
-
-        for (unsigned int whichHero = 0;
-             whichHero < heroPool.size(); ++whichHero)
-            heroPool[whichHero].save(outfile);
+        writeValue<unsigned char>(outfile, heroPool.size());
+        for (inner = 0; inner < heroPool.size(); ++inner)
+            heroPool[inner].save(outfile);
 
         std::vector<type_artifact>& artifactPool = carryover_artifact[index];
-        writeLittleEndianCopy<unsigned short>(outfile, artifactPool.size());
-        for (unsigned int whichArtifact = 0;
-             whichArtifact < artifactPool.size(); ++whichArtifact) {
-            writeLittleEndianCopy<short>(
-                outfile, artifactPool[whichArtifact].type);
-            writeLittleEndianCopy<short>(outfile, artifactPool[whichArtifact].spell);
+        writeValue<unsigned short>(outfile, artifactPool.size());
+        for (inner = 0; inner < artifactPool.size(); ++inner) {
+            writeValue<short>(outfile, artifactPool[inner].type);
+            writeValue<short>(outfile, artifactPool[inner].spell);
         }
     }
 
-    writeValue<char>(outfile, assigned_carryover.size());
-    for (index = 0; index < assigned_carryover.size();
-         ++index) {
-        writeLittleEndianCopy<short>(
-            outfile, static_cast<short>(assigned_carryover[index]));
-    }
+    writeValue<unsigned char>(outfile, assigned_carryover.size());
+    for (inner = 0; inner < assigned_carryover.size(); ++inner)
+        writeValue<short>(outfile, assigned_carryover[inner]);
 }
 
 // SCampaign::Load's retained Dinkumware helper cluster.

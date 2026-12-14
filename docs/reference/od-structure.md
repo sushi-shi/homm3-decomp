@@ -530,6 +530,88 @@ spans and 11,711 successors agree, and the end is 6,480 bytes early.
 Only three accumulated addresses agree. This prediction covers game
 contributions and leaves executable identity open.
 
+### Campaign records and town bodies
+
+In `customcampaign.cpp` and `town.cpp` the SoD frames mostly named plain
+declaration facts: one counter declared ahead of the loops that share it,
+a pointer to `gpGame->sCampaign` bound once, early returns in place of
+nested tests, and members read at each use where the optimized source
+had a copy. Four findings go beyond one function.
+
+- **One writer and one reader per scalar type.** `SCampaign::save` at
+  0x4f6740 writes through 0x4f49f0 (unsigned char), 0x4f49b0 (char),
+  0x4f6a80 (short), 0x4f6ac0 (unsigned short) and the string writer at
+  0x4f6b00; `CampaignScenarioInfo::write` uses 0x4f4a30 for both four-byte
+  fields. No byte-reversing twin exists, so the campaign code calls
+  `readValue` and `writeValue` directly. The writers return
+  `write(&value, sizeof value) == sizeof value` as `bool` (0x4f4a30,
+  0x528430); with that body four of them are exact. It waits on
+  `TQuestGuard::save`, `TSeerHut::save` and `writeMap`, which return the
+  writer's result in Complete. The first two end on the call at 0x663ab0
+  and 0x664940 with no conversion, as `void` functions do.
+- **A conversion temporary is built before the other arguments.**
+  `initializeCrossoverHero` at 0x4f0761 constructs the spellbook artifact
+  and only then pushes the slot. `equip_artifact(eArtifactSpellbook, -1)`
+  through the converting constructor gives that order. An explicit
+  `type_artifact(...)` argument is constructed between the pushes, and a
+  named local takes a slot among the locals instead of the temporaries.
+- **Hero accessors behind `clearSpells`.** 0x4f0ef0, 0x4f0f20, 0x4f0f60
+  and 0x4f0f90 read the custom biography flag, set flag and text, and get
+  and set the sex. They are not in `hero.h` yet. See the note at
+  `initializeCrossoverHero` for the two Complete states they move.
+- **Const subscript.** `markCrossoverHeroes` at 0x4f1fc0 calls the const
+  `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const. The
+  rename needs Complete's target refreshed with `homm3 delink`.
+
+`SCampaign::load` copies the seven legacy completion flags in a loop at
+0x4f5ab0 where Complete has a seven-byte `memcpy`, and
+`MapTextStruct::play` calls the raw-surface `Bitmap16Bit::Draw` where
+Complete calls the bitmap overload. Both stay as Complete has them.
+
+### Generator writers, key tents and open rmg differences
+
+The generator's object and header writers call the same six scalar
+writers as `hero::save`: char at 0x4f49b0, a second one-byte type at
+0x4f49f0 (taken as `unsigned char`), short at 0x4f6a80, unsigned short at
+0x4f6ac0, int at 0x528430 and unsigned int at 0x4f4a30. No other
+instantiation has these bytes, so `writeLittleEndianCopy` is not a
+separate Windows helper, and the `long` and `signed char` writers used
+elsewhere have no SoD body. Each SoD writer returns
+`write(...) == sizeof(value)` as a byte. Ours returns the count (90.48%).
+`writeMap` (0x620990) tests that result and stays open until the shared
+header changes.
+
+The generator's key-tent vector is a `vector<bool>`. Its constructor
+calls the campaign code's body at 0x4f6f00. The three boundary drawers
+clamp through the by-value `max` and `min` (0x4297f0, 0x41d650), so
+`cppMax<long>` and `cppMin<long>` are gone from the unit. An uncalled
+member at 0x617a50 counts obstacle-fill cells and discards the total.
+The dead four-argument body at 0x6015c0 and the 19-byte body at
+0x5fdc50 are still unidentified.
+
+Four SoD shapes cost Complete bytes and are not applied.
+
+- `bitset_iterator::operator+` (0x62ba60, 0x563260) takes the iterator
+  by reference, copies it and calls a member `operator+=` (0x62dc20).
+  That form drops `game::GetRandomMonster` to 95.93% and
+  `writeMapHeader` to 99.85%: one `bitset::operator[]` stops expanding.
+- `TRmgHalfEdge::splice` (0x725800) reads `m_next` directly. Complete's
+  `TRmgVoronoi` constructor then expands a `createEdge` call (83.35%).
+- `TRiverOp::_isCellBlocked` and `TRoadOp::_isCellBlocked` (0x649ad0,
+  0x64a5d0) return a byte in SoD (`mov al, [tmp]`). Complete 0x55ee00
+  returns `mov eax, 1`. The return type changed between the builds, or
+  the SoD interface differs. Unclassified.
+- The placer's constructor (0x62deb0) passes the tile point's fields to
+  the map interface and calls the two-coordinate `getMapItem`. The map
+  editor (0x4af463) calls `x()` and `y()` and the three-coordinate
+  lookup.
+
+`writeMapHeader` in Complete is sensitive to the unit's handle count.
+`homm3 vc6 states 0x00549cb0 --knob handles` gives exact windows at +6
+to +37 and +41 to +54 handles before `akArtifactTraits`. Removing or
+adding declarations ahead of it moved it between 99.99% and 100% three
+times in this pass.
+
 ## Reading names from the incremental jump table
 
 ```sh
@@ -833,6 +915,30 @@ spans and 11,682 successors agree. No predicted absolute body address
 agrees. The two builds still need separate layout checks. Complete's
 7,459 game entries retained their order and folding keys.
 
+## Shared forms in the sprite and bitmap code
+
+All 41 paired `cspriteframe` bodies and every `bitmap16`, `bitmap24`
+and `bitmap8` body match both Windows builds. The renderers share one
+row loop. `Draw` at 0x4dc8e0 returns early on an empty extent, declares
+`code` and `runLength` ahead of `skipped`, reads each packet inside the
+skip loop, and ends every run copy on `--count > 0` (`ja` after the
+decrement). A mirrored row starts at the row's pixel pointer plus `dx`
+plus `sw`, two scaled additions. The packed-cell renderers decode
+`*src >> 5` and `(*src & 31) + 1` without a packet local. Their flag
+case is a `switch` that falls into the default when no flag colour is
+given (0x4ddec0). The shadow renderers bind a palette they never read.
+
+`Clip` at 0x4dcf60 keeps two deltas and two end coordinates in separate
+locals, like the scaled clippers. The PCX importers declare the image,
+one result for every Victor call, then the header (0x490b10, 0x4935d0,
+0x494b00, 0x4da7b0). The encoders count the control byte before picking
+the code and close their line loops on `--linesToGo > 0`.
+
+`CSpriteFrame::DrawCombatHero` has no SoD body between 0x4e0980 and
+0x4e1730. An in-class body removes ours, but moves Complete's
+`TCampaignBrief` constructor to 99.82%. The definition stays in
+`cspriteframe.cpp` for now, one body and one jump over the SoD layout.
+
 ## The ledger
 
 The score is instruction-level, like objdiff's: both bodies with relocated
@@ -1066,8 +1172,59 @@ build --fast`, all three images for the shared `resourcemanager`):
   9 rise (the /Od `type_record_erase::save`, for one, writes the type
   byte itself where ours calls `type_event_record::save`).
 
+### Statement shapes the /Od bodies decide
+
+Reading rules confirmed on the window and input units (each rewrite is
+exact at `/ZI` and holds Complete):
+
+- **Frame order.** Named locals take slots in declaration order, class
+  temporaries follow them, and the temporaries of `switch` statements
+  come last, in the order the switches open. A slot loaded once from
+  `msg.codeY` and compared several times is a `switch`, not a local.
+- **A forward `goto` leaves a stub.** `MouseMessageHandler` (0x588d30)
+  ends each button arm with a jump to its own `jmp 0x588e8e` placed after
+  the function's `return`, in reverse order. VC6 `/Od` emits one such
+  stub per `goto` to a label not yet seen; `break` jumps straight to the
+  end of the switch. The arms are `goto setPosition;` with the label
+  inside the last arm.
+- **A contiguous case range** compiles to two compares and a spare `jmp`
+  (`cmp 0; jle out; cmp 5; jle body; jmp out`); `x > 0 && x <= 5` has no
+  spare jump and reloads the operand.
+- **An empty arm** shows as `jne next; jmp end` (`else if (msg.id ==
+  MESSAGE_KEY_DOWN) { }` in the system options handler, 0x6b9ada).
+- **A last case without `break`** has no jump before the switch's end
+  (`THighScoreWindow`'s handler 0x586021, system options 0x6ba1ae).
+- **`a++; a %= n;`** stores and reloads `a` between the two statements;
+  `a = (a + 1) % n` does not (`inputManager::GetEvent` 0x5892e0).
+- **`p = q = r = 0`** reads each stored value back into the next
+  (`localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0`).
+- **A conditional expression argument** is evaluated into a temporary
+  ahead of the pushes; an `if`/`else` assigning a named local gives the
+  same instructions, and only the slot order tells them apart.
+- **A difference only a branch target shows.** `homm3 odbuild diff`
+  prints branches without their targets, so a pair can score below 100
+  with an empty diff when an `if` is nested instead of sequential or an
+  arm ends in `continue` instead of `else` (`army::consider_attack`,
+  `armyGroup::Add`, `combatManager::AreaEffect`,
+  `advManager::TeleportTo`). Compare each branch's target as an
+  instruction index relative to the branch to find it.
+- **A loop that ends in `if (A && B) { ...; continue; } break;`** has no
+  jump after its last `continue`: every failing test goes straight past
+  the loop and the unreachable `break` and back edge disappear
+  (`combatManager::place_obstacle`, 0x4b7cc8–0x4b7d31). Written as
+  `if (!A || !B) break; ... if (!x) break;`, each final test keeps a
+  `jcc skip; jmp exit` pair.
+
 ## Open leads
 
+- A helper the /Od build calls can cost Complete bytes through the header
+  alone. `heroWindow`'s sleep test (0x72fd30, called by
+  `heroWindowManager::Main` at 0x72fcc4) moves Complete's `TCampaignBrief`
+  constructor to CUR 99.82% when declared in `window.h`, in the class or
+  after it; the campaign's cheater getter (0x584820) moved
+  `army::do_attack` to 99.96% when defined after `SCampaign` and holds
+  when defined in the class. A whole-tree `homm3 build --fast` does not
+  print `CUR ... (MAX held)` lines; name the units to see them.
 - 77 retail-exact functions still differ only in declaration order, most
   in units lane FC is editing: `game` 9, `ai_player` 7,
   `singleselectionwindow` 6, `hero` 6, `seerhut` 5, `rmg` 5, `town` 4,
@@ -1116,6 +1273,28 @@ What the /Od build can say about statements release code drops:
   called from `openConnectionPath` ("(%i,%i,%i) is unconnected.") and
   `generate` ("zone %i (%i,%i,%i) size %i"); `random_object_placer` has an
   uncalled one (0x62de40). Our source has none of these calls.
+
+- **Dead code moves the scratch registers.** VC6 `/Od` emits nothing for
+  a statement under a constant false condition, but its register requests
+  still advance the EAX, ECX, EDX rotation (probe: after a jump-table
+  switch a loop increment takes EDX; with `if (0) { }`, `do { } while (0)`
+  or `if (0) f("x")` in between it takes EAX, with `if (0) { a = b; }`
+  ECX; a discarded `m;`, `(void)m` or `if (m) { }` leaves it alone). A body
+  whose instructions all agree while every scratch register from one point
+  on is one or two steps off therefore marks removed dead source there (a
+  disabled trace or check macro), not a different statement.
+  `game::GetStartingHeroId` (0x53dc60) is two steps ahead from its first
+  loop on, between the class switch and the loop; what stood there is
+  unknown.
+- **Where an argument's temporary is built.** An implicit conversion to a
+  class argument (`GiveArtifact(eArtifactAngelicAlliance, 0, false)`) builds
+  its temporary before any argument is pushed; the explicit
+  `type_artifact(...)` builds it in argument order, after the pushes to its
+  right (`game::NewMap`, 0x544391). A conditional argument is also
+  evaluated into a temporary before the first push
+  (`GetVictoryConditionText`, 0x5c5a8a), and the address of a temporary
+  (`SendMapChange(&CMCBuildBoat(...))`) pushes the constructor's result
+  (`CreateBoat`, 0x53d9e1).
 
 ### The 24 release checks in src/Game
 
@@ -1225,3 +1404,34 @@ each needs its own VC6 pass):
   (`& 0x200`).
 - `button::initialize` stores the highlighted frame ahead of the normal
   one in SoD; ours follows the Mac body.
+
+### File-static helpers behind their first caller (ai_player, 2026-12-13)
+
+SoD emits `find_all_destinations` (0x45f130), `mark_destinations`
+(0x45f6e0), `check_holy_grail` (0x45fcb0), `mark_strategic_map`
+(0x45ff60), `net_value_of_location` (0x460850) and `unblock_lith`
+(0x460c90) behind `AI_choose_destination` (0x45e9e0). That is the
+[needed-and-lowest-offset rule](../vc6/emission-order.md) applied to
+statics defined in Dreamcast line order (3044, 3164, 3225, 3390, 3498,
+3573) ahead of their caller at 3645: the first one needed comes out
+first and each later one in definition order. With the definitions in
+that order both unpaired bodies pair and Complete's order is unchanged.
+
+A converting constructor's temporary for a `const T&` parameter is built
+ahead of the argument pushes at /Od (`AI_get_value_of_artifact(
+eArtifactHolyGrail, owner)` at 0x45fcb0); the explicit `T(x)` spelling is
+built in argument order, after the later arguments are pushed.
+
+## Complete state dips from SoD forms
+
+Native-proven forms land even when the compiler state they create moves a
+Complete function whose own source did not change (the user's decision,
+2026-12-14). Each row is open state work: find the natural source that gives
+the function back its state. Lanes append rows.
+
+| Complete function | CUR | Cause | Notes |
+| --- | ---: | --- | --- |
+| `TCampaignBrief::TCampaignBrief(bool, bool)` | 99.82% | `TCheatCode::encode` calls `min` (8254bef0d); `hero::set_identify_level` in hero.h | Needs a uniform +4 handles from the top of the unit in the encode lane's best probe (lane-notes/k-encode). |
+| `army::do_attack(army*, int)` | 99.96% | `TCheatCode::encode` calls `min` (8254bef0d) | Exact windows -4..+8, +11..+34, +36..+41, +43..+51 handles. |
+| `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
+| `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |

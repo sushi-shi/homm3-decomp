@@ -561,7 +561,7 @@ protected:
     signed char town_id;  // +0x58
 
 public:
-    void Grow(int unusedArg);
+    void Grow(bool addGuards);
 
 };
 SIZE(generator, 0x5c);
@@ -1982,8 +1982,14 @@ private:
 };
 SIZE(TCheatCode, 200);
 
-// DC calls the by-value int min wrapper (?min@@YAHHH@Z) here; retail's
-// body is the reference selector's (the by-value wrapper scores 83.42%).
+// The bound goes through the by-value int min wrapper. Both arguments are
+// unsigned without the cast, which makes the int and double overloads tie.
+//
+// Evidence: Dreamcast and SoD 3.1 /Od (0x41d580, calling 0x41d650) call the
+// wrapper; Complete's 0x402a30 expands the same call. Exact in both. Open
+// state work: with this form Complete's TCampaignBrief constructor, army::do_attack
+// and game::TransmitSaveGame read CUR 99.82/99.96/99.98 (their own source
+// unchanged; the cppMin<int> spelling held their handle state).
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)
@@ -1991,8 +1997,7 @@ DC_LOC(1439, 14)
 inline void TCheatCode::encode(const char* _code)
 {
     int i;
-    for (i = 0; i < cppMin<int>(static_cast<int>(strlen(_code)),
-                               static_cast<int>(sizeof code) - 1); i++) {
+    for (i = 0; i < min((int)strlen(_code), sizeof code - 1); i++) {
         if (isalpha(_code[i]))
             code[i] = b[tolower(_code[i]) - 'a'];
         else

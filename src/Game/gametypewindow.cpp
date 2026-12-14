@@ -46,38 +46,46 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     gpGame->is_tutorial = false;
 
     Widgets.reserve(NWIDGETS);
+    int x = 114;
+    int y = 312;
     Widgets.push_back(new bitmapBorder16(
-        114, 312, 300, 48, NEW_LOAD_ID,
+        x, y, 300, 48, NEW_LOAD_ID,
         NewLoadPic[loadGameMode], 0x800));
-
-    const TGameTypeButtonRect& single = g_gameTypeButtonRects[0];
-    const TGameTypeButtonRect& multi = g_gameTypeButtonRects[1];
-    const TGameTypeButtonRect& campaign = g_gameTypeButtonRects[2];
-    const TGameTypeButtonRect& tutorial = g_gameTypeButtonRects[3];
-    const TGameTypeButtonRect& back = g_gameTypeButtonRects[4];
 
     if (!gbNoCDRom) {
         Widgets.push_back(new button(
-            single.m_x, single.m_y, single.m_width, single.m_height, SINGLE_ID,
-            "gtsingl.def", 0, 1, false, 31, 2));
+            g_gameTypeButtonRects[0].m_x, g_gameTypeButtonRects[0].m_y,
+            g_gameTypeButtonRects[0].m_width, g_gameTypeButtonRects[0].m_height,
+            SINGLE_ID, "gtsingl.def", 0, 1, false, 31, 2));
 
         Widgets.push_back(new button(
-            campaign.m_x, campaign.m_y, campaign.m_width, campaign.m_height,
+            g_gameTypeButtonRects[2].m_x, g_gameTypeButtonRects[2].m_y,
+            g_gameTypeButtonRects[2].m_width, g_gameTypeButtonRects[2].m_height,
             CAMPAIGN_ID, "gtcampn.def", 0, 1, false, 46, 2));
 
         Widgets.push_back(new button(
-            tutorial.m_x, tutorial.m_y, tutorial.m_width, tutorial.m_height,
+            g_gameTypeButtonRects[3].m_x, g_gameTypeButtonRects[3].m_y,
+            g_gameTypeButtonRects[3].m_width, g_gameTypeButtonRects[3].m_height,
             TUTORIAL_ID, "gttutor.def", 0, 1, false, 20, 2));
     }
 
     Widgets.push_back(new button(
-        multi.m_x, multi.m_y, multi.m_width, multi.m_height,
+        g_gameTypeButtonRects[1].m_x, g_gameTypeButtonRects[1].m_y,
+        g_gameTypeButtonRects[1].m_width, g_gameTypeButtonRects[1].m_height,
         MULTIPLAYER_ID, "gtmulti.def", 0, 1, false, 50, 2));
 
     Widgets.push_back(new button(
-        back.m_x, back.m_y, back.m_width, back.m_height, QUIT_ID,
-        "gtback.def", 0, 1, false, 1, 2));
+        g_gameTypeButtonRects[4].m_x, g_gameTypeButtonRects[4].m_y,
+        g_gameTypeButtonRects[4].m_width, g_gameTypeButtonRects[4].m_height,
+        QUIT_ID, "gtback.def", 0, 1, false, 1, 2));
 
+    // Chinese SoD 0x567541 has the plain loop
+    // `for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)` and no
+    // `first`. Spelled that way the SoD body is exact, but Complete then
+    // keeps vector::size() out of line inside reserve() and expands _Destroy
+    // (93.71%): Complete's inliner needs one more free call site at or after
+    // reserve(), which this guard supplies. The site Complete's source really
+    // had is not recovered.
     widget** first = Widgets.begin();
     if (first != Widgets.end()) {
         for (widget** it = first; it != Widgets.end(); ++it) {
@@ -98,8 +106,7 @@ DC_LOC(96, 6)
 TGameTypeWindow::~TGameTypeWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
     g_gameTypeDlg = NULL;
 }
@@ -161,11 +168,17 @@ static int GameTypeWindowHandler(message& msg)
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
-        if (msg.codeX == widget::WIDGET_DESELECT
-            && msg.codeY >= TGameTypeWindow::SINGLE_ID
-            && msg.codeY <= TGameTypeWindow::QUIT_ID) {
-            gpWindowManager->dialogReturn = msg.codeY;
-            exitFlag = true;
+        if (msg.codeX == widget::WIDGET_DESELECT) {
+            switch (msg.codeY) {
+            case TGameTypeWindow::SINGLE_ID:
+            case TGameTypeWindow::CAMPAIGN_ID:
+            case TGameTypeWindow::MULTIPLAYER_ID:
+            case TGameTypeWindow::TUTORIAL_ID:
+            case TGameTypeWindow::QUIT_ID:
+                gpWindowManager->dialogReturn = msg.codeY;
+                exitFlag = true;
+                break;
+            }
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = g_gameTypeDlg->findWidget(msg.mouseX, msg.mouseY);

@@ -148,7 +148,7 @@ struct SCampaign {
     VA(0x0045a3e0, 0x134)
     MAC_ADDRESS(0x06774c, 0x24)
     std::string getCampaignFileName() const { return CampaignFilename; }
-    unsigned char bCampaignCompleted[21];
+    bool bCampaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
     // this class, needs its thirteen tests to be inline candidates for
     // retail's ~vector<MapScore> call. Inferred accessor; name unproven.
@@ -209,6 +209,10 @@ public:
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
     // cheatKillSide and twelve menu cheats); name inferred.
     void setCheater(bool cheater);
+    // The high score table asks the campaign for the flag through this
+    // (/Od 0x584820, `mov al, [ecx]`, from
+    // highScoreManager::AddScoreToHighScore); name inferred.
+    unsigned char isCheater() const { return bIsCheater; }
 
     std::vector<MapScore> m_mapScores;
 

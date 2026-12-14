@@ -231,25 +231,25 @@ bool combatManager::automate_first_aid_tent()
 VA(0x00474040, 0x8C)
 DC_ADDRESS(0x06b268, 0xb0)
 MAC_ADDRESS(0x0822b4, 0xd0)
+OD_ADDRESS(0x4cca60, 0xad)
 DC_LOC(266, 19)
 void combatManager::do_animations()
 {
-    if (IsQuickCombat())
-        return;
+    if (!IsQuickCombat()) {
+        if (GameTime::IsPast(glTimers[0])) {
+            PollSound();
+            glTimers[0] = GameTime::NextFrameTime(
+                glTimers[0],
+                static_cast<long>(
+                    100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
+        }
 
-    if (GameTime::IsPast(glTimers[0])) {
-        PollSound();
-        long interval = static_cast<long>(
-            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
-        glTimers[0] =
-            GameTime::NextFrameTime(glTimers[0], interval);
-    }
-
-    if (GameTime::IsPast(glTimers[8])
-            && !gbProcessingCombatAction) {
-        gbProcessingCombatAction = 1;
-        CycleCombatScreen();
-        gbProcessingCombatAction = 0;
+        if (GameTime::IsPast(glTimers[8])
+                && !gbProcessingCombatAction) {
+            gbProcessingCombatAction = 1;
+            CycleCombatScreen();
+            gbProcessingCombatAction = 0;
+        }
     }
 }
 
@@ -636,9 +636,11 @@ MAC_ADDRESS(0x082e98, 0x24)
 DC_LOC(907, 9)
 int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
 {
-    if (inCombatCommand >= SELECT_ENEMY_TENT
-            && inCombatCommand <= const_select_tower_info)
+    switch (inCombatCommand) {
+    case SELECT_ENEMY_TENT:
+    case const_select_tower_info:
         return SELECT_ARMY_INFO;
+    }
     return inCombatCommand;
 }
 
@@ -997,7 +999,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                                && (cell[gridIndex].attributes & hexcell::IS_BLOCKED)
                                && cell[gridIndex].obstacleIndex != -1) {
                         TObstacle& obstacle =
-                            GetObstacle(cell[gridIndex].obstacleIndex);
+                            Obstacles[cell[gridIndex].obstacleIndex];
                         sprintf(gText,
                                 "Obstacle name: %s, owner: %d, visible:%s",
                                 obstacle.info->FileName, obstacle.owner,
@@ -1935,33 +1937,32 @@ void combatManager::CheckChangeSelector()
 VA(0x00477b60, 0xB6)
 DC_ADDRESS(0x06eb18, 0xa4)
 MAC_ADDRESS(0x085e38, 0xf0)
+OD_ADDRESS(0x4d17f0, 0xac)
 DC_LOC(2869, 17)
 void combatManager::TurnOffSelector(bool draw_it)
 {
-    if (!m_selectorArmy)
-        return;
+    if (m_selectorArmy) {
+        if (draw_it) {
+            ResetLimitCreature();
+            if (!m_selectorArmy->Is(creatureDead))
+                MarkCreatureEffect(m_selectorArmy->group,
+                                   m_selectorArmy->index);
+        }
 
-    if (draw_it) {
-        ResetLimitCreature();
-        if (!m_selectorArmy->Is(creatureDead))
-            MarkCreatureEffect(m_selectorArmy->get_owning_side(),
-                               m_selectorArmy->index);
+        m_selectorArmy = NULL;
+        if (draw_it)
+            DrawFrame(true, true, false, 0, true, false);
     }
-
-    m_selectorArmy = NULL;
-    if (draw_it)
-        DrawFrame(true, true, false, 0, true, false);
 }
 
 VA(0x00477c20, 0x1E4)
 DC_ADDRESS(0x06ebbc, 0x15c)
 MAC_ADDRESS(0x085f28, 0x258)
+OD_ADDRESS(0x4d18d0, 0x1db)
 DC_LOC(2894, 62)
 void combatManager::CheckChangeHighlighter(int current_index)
 {
-    if (IsQuickCombat())
-        return;
-    if (bBattleOver)
+    if (IsQuickCombat() || bBattleOver)
         return;
 
     army* currentArmy;
@@ -1993,8 +1994,7 @@ void combatManager::CheckChangeHighlighter(int current_index)
             currentArmy->currFrameType = cs_wait;
             currentArmy->currFrameIndex = 0;
         }
-        int slot = currentArmy->index;
-        MarkCreatureEffect(currentArmy->get_owning_side(), slot);
+        MarkCreatureEffect(currentArmy->group, currentArmy->index);
     }
 
     DrawFrame(true, true, false, 0, true, false);
@@ -2348,31 +2348,33 @@ bool combatManager::process_move_then_attack(message& msg)
 VA(0x00478b90, 0x1E5)
 DC_ADDRESS(0x06f824, 0x160)
 MAC_ADDRESS(0x086fa4, 0x22c)
+OD_ADDRESS(0x4d2d10, 0x193)
 DC_LOC(3431, 28)
 void combatManager::process_first_aid(army* current_army)
 {
-    if (ValidHex(giNextActionGridIndex)) {
-        army* targetArmy = cell[giNextActionGridIndex].get_army();
-        int maximum = SRandom(
-            1, static_cast<int>(
-                   current_army->get_controller()->GetFirstAidFactor()
-                   * 25.0f));
-        int result = targetArmy->residualDamage;
-        result = min(maximum, result);
-        targetArmy->residualDamage -= result;
-        current_army->sMonInfo.attributes |= creatureDone;
+    if (!ValidHex(giNextActionGridIndex))
+        return;
 
-        if (!IsQuickCombat()) {
-            SAMPLE2 sample = LoadPlaySample(
-                DATA_COMPGEN(0x00660a94, regenerSampleName,
-                             "Regener.wav"));
-            std::string text = format_string(
-                (*GameText)[GENERAL_TEXT_FIRST_AID_HEAL_FORMAT], current_army->GetName(),
-                targetArmy->GetName(), result);
-            mainWindow->combat_message(text.c_str(), true, false);
-            SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
-            WaitEndSample(sample, -1);
-        }
+    hexcell* targetCell = &cell[giNextActionGridIndex];
+    army* targetArmy = targetCell->get_army();
+    int result = SRandom(
+        1, static_cast<int>(
+               current_army->get_controller()->GetFirstAidFactor()
+               * 25.0f));
+    result = min(result, targetArmy->residualDamage);
+    targetArmy->residualDamage -= result;
+    current_army->sMonInfo.attributes |= creatureDone;
+
+    if (!IsQuickCombat()) {
+        SAMPLE2 sample = LoadPlaySample(
+            DATA_COMPGEN(0x00660a94, regenerSampleName,
+                         "Regener.wav"));
+        std::string text = format_string(
+            (*GameText)[GENERAL_TEXT_FIRST_AID_HEAL_FORMAT], current_army->GetName(),
+            targetArmy->GetName(), result);
+        mainWindow->combat_message(text.c_str(), true, false);
+        SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
+        WaitEndSample(sample, -1);
     }
 }
 
@@ -2622,11 +2624,13 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 VA(0x00479de0, 0x14F)
 DC_ADDRESS(0x0701b0, 0x10a)
 MAC_ADDRESS(0x087d0c, 0x164)
+OD_ADDRESS(0x4d3ed0, 0x1a1)
 DC_LOC(3742, 40)
 void combatManager::ResetCyclingCreatures()
 {
+    int side;
     int cyclingCreatures = 0;
-    for (int side = 0; side < NUM_SIDES; side++) {
+    for (side = 0; side < NUM_SIDES; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (!stack->Is(creatureDead)
@@ -2637,22 +2641,23 @@ void combatManager::ResetCyclingCreatures()
         }
     }
 
-    if (cyclingCreatures) {
-        ComputeMaxExtent();
-        for (int side = 0; side < NUM_SIDES; side++) {
-            for (int slot = 0; slot < numArmies[side]; slot++) {
-                army* stack = &Armies[side][slot];
-                if (!stack->Is(creatureDead)) {
-                    stack->currFrameType = cs_wait;
-                    stack->currFrameIndex = 0;
-                    stack->iLastFidgetTime = GameTime::Get();
-                }
+    if (!cyclingCreatures)
+        return;
+
+    ComputeMaxExtent();
+    for (side = 0; side < NUM_SIDES; side++) {
+        for (int slot = 0; slot < numArmies[side]; slot++) {
+            army* stack = &Armies[side][slot];
+            if (!stack->Is(creatureDead)) {
+                stack->currFrameType = cs_wait;
+                stack->currFrameIndex = 0;
+                stack->iLastFidgetTime = GameTime::Get();
             }
         }
-        cmbtHeroLastFidgetTime[0] =
-            cmbtHeroLastFidgetTime[1] = GameTime::Get();
-        DrawFrame(true, true, false, 0, true, false);
     }
+    cmbtHeroLastFidgetTime[0] =
+        cmbtHeroLastFidgetTime[1] = GameTime::Get();
+    DrawFrame(true, true, false, 0, true, false);
 }
 
 // Dreamcast command.cpp:3800 is the inner `for` at scope depth 1 (the outer

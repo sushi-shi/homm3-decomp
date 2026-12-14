@@ -101,15 +101,14 @@ DATA(0x006aac3c) int gbInViewWorld = 0;
 // and TViewWorldWindow::init's scale-table loop is its only call site,
 // where it is inlined. Dreamcast names the local `const unsigned long
 // magic`; its 0x59c00000 bits are read as a float and added to the double
-// argument through a named double temporary.
+// argument in place (SoD 3.1 /Od 0x724750).
 DC_ADDRESS(0x192ee8, 0x62)
 DC_LOC(100, 5)
 static long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
-    double adjusted = d;
-    adjusted = *reinterpret_cast<const float*>(&magic) + adjusted;
-    return *reinterpret_cast<long*>(&adjusted);
+    d = *reinterpret_cast<const float*>(&magic) + d;
+    return *reinterpret_cast<long*>(&d);
 }
 
 // E:\gamedcs\viewwrld.cpp:110
@@ -120,40 +119,22 @@ static long ftol(double d)
 // file already claims, and the SH4:x86 size ratios (320:333, 844:1015 twice,
 // 424:481 twice) hold across the whole run.
 
-// Two facts here are the retail bytes' and not the Dreamcast's. The 32/2
-// float pool constants and the .data 0x68c6b8 tile scale give the centering
-// offset through __ftol, and the DESTINATION passed to CSprite::Draw is the
-// UNCLIPPED origin: the four clip statements trim the source rectangle and
-// leave a separate copy of the origin untouched, which retail proves by
-// keeping x and y live in ESI/EDI across the whole clip block and pushing
-// those, never the clamped copies.
-// The reviewed Mac body computes adjusted x before y, retains both separately,
-// and updates frame before the draw. That source shape aligns 99/107 Mac
-// instructions at -O3.
-// Its left clip computes width as 32 - tilex, while Windows retail emits
-// baseX + 24. Substituting the former here changed Windows control flow and
-// lowered its byte match, so the retail expression remains below.
-// DC 119/120 and 127/128 apply the clipped amount to the zeroed/full tile
-// fields (tilex += 8 - x; tilew -= 8 - x) and 145/146 guard the draw with a
-// positive tilew/tileh block; both forms are byte-identical to the direct
-// assignments and early return (89.00%). Clipping the offset-adjusted x/y
-// parameters and drawing from saved copies instead drops to 84.93%; retail
-// compares the clipped copies (ECX/EAX) where VC6 here compares the originals.
-// Loki's GCC body subtracts the offset from the x/y parameter slots just
-// before the draw, but DC stores the adjusted copies at lines 111/114 and
-// retail reuses the dead x/y slots for tilew/tiley. Spelling the late
-// `x -= offset; y -= offset;` scores 93.39% yet keeps x/y live, so it is
-// rejected; adjusting x/y first and clipping copies scores 87.05%.
+// The centering offset goes through __ftol from the 32/2 float constants
+// and the tile scale; the clips trim the source rectangle only, and the
+// destination passed to CSprite::Draw is the unclipped origin, recomputed
+// at the call (SoD 3.1 /Od 0x71e100, which also writes each left/top clip
+// as a negated edge plus the margin and returns early on an empty tile).
+// The reviewed Mac body computes adjusted x before y, retains both
+// separately, and updates frame before the draw.
 VA(0x005f73b0, 0x14D)
 DC_ADDRESS(0x192f4c, 0x140)
 MAC_ADDRESS(0x202fa4, 0x1ac)  // exhaustive dc-order-map inside the VWDrawAdvObj bracket
+OD_ADDRESS(0x71e100, 0x199)
 DC_LOC(110, 52)
 void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int y, int z)
 {
     int offset = (32.0f - giViewWorldScaleFloat) / 2.0f;
-    int drawX = x - offset;
     int baseX = x - offset;
-    int drawY = y - offset;
     int baseY = y - offset;
 
     int tilex = 0;
@@ -162,41 +143,53 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     int tileh = 32;
 
     if (baseX < 8) {
-        tilex += 8 - baseX;
-        tilew -= 8 - baseX;
+        tilex += -baseX + 8;
+        tilew -= -baseX + 8;
         baseX = 8;
     }
     if (baseY < 0) {
-        tiley -= baseY;
-        tileh += baseY;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > 600)
         tilew = 600 - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
-    if (tilew > 0 && tileh > 0) {
-        int owner = -1;
-        if (thisCell->type == HERO)
-            owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
-        else if (hasFlag(thisCell->type))
-            owner = GetFlaggedObjectOwner(thisCell);
+    if (tilew <= 0 || tileh <= 0)
+        return;
 
-        if (owner >= 0)
-            frame += owner * 19;
-        else
-            frame += 8 * 19;
+    int owner = -1;
+    if (thisCell->type == HERO)
+        owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
+    else if (hasFlag(thisCell->type))
+        owner = GetFlaggedObjectOwner(thisCell);
 
-        srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
-                      gpWindowManager->screenBitmap, drawX, drawY, false,
-                      true);
-    }
+    if (owner >= 0)
+        frame += owner * 19;
+    else
+        frame += 8 * 19;
+
+    srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
+                  gpWindowManager->screenBitmap, x - offset, y - offset, false,
+                  true);
 }
 
+// SoD 3.1 /Od 0x7201c0 keeps every edge sum in one scratch int declared
+// ahead of the pointers and adds the row offset to the GetMap call in one
+// expression. Either form moves Complete's inlined copies (the scratch int
+// VWDrawAdvObjShadow to 86.41%, the single expression VWDrawRiver and
+// VWDrawRoad to 98.08% and 99.54%), so both keep Complete's spelling.
 DC_ADDRESS(0x1968d0, 0x148)
 DC_LOC(166, 57)
 inline void VWClipScaleToScreenBuffer(int destX, int destY)
 {
+    unsigned short* screenBuffer;
+    unsigned short* screenBufferLineStart;
+    unsigned short* sourceBuffer;
+    unsigned short* sourceBufferLineStart;
+    unsigned short* sourcePixel;
+
     if (destX + giViewWorldScale < ADVENTURE_VIEW_LEFT
         || destX >= ADVENTURE_VIEW_RIGHT)
         return;
@@ -218,27 +211,25 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
     else if (screenY > ADVENTURE_VIEW_BOTTOM)
         screenY = ADVENTURE_VIEW_BOTTOM;
 
-    unsigned short* screenBufferLineStart =
+    screenBufferLineStart =
         gpWindowManager->screenBitmap->GetMap(screenX, screenY);
-    unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
+    sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < giViewWorldScale; ++y) {
         if (destY + y < ADVENTURE_VIEW_TOP || destY + y >= ADVENTURE_VIEW_BOTTOM)
             continue;
 
-        unsigned short* screenBuffer = screenBufferLineStart;
+        sourceBuffer = sourceBufferLineStart;
+        screenBuffer = screenBufferLineStart;
         for (int x = 0; x < giViewWorldScale; ++x) {
             if (destX + x >= ADVENTURE_VIEW_LEFT
                 && destX + x < ADVENTURE_VIEW_RIGHT) {
-                unsigned short* sourcePixel =
-                    sourceBufferLineStart + scaleLine[x];
+                sourcePixel = sourceBuffer + scaleLine[x];
                 if (*sourcePixel)
                     *screenBuffer = *sourcePixel;
                 ++screenBuffer;
             }
         }
-        // The retained call in the river/road expansions precedes the
-        // row-offset calculation; keep that evaluation order explicit.
         sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
         sourceBufferLineStart += Mwidth * scaleLine[y];
         screenBufferLineStart += Swidth;
@@ -253,6 +244,12 @@ DC_ADDRESS(0x196a18, 0x100)
 DC_LOC(226, 34)
 inline void VWScaleToScreenBuffer(int destX, int destY)
 {
+    unsigned short* screenBuffer;
+    unsigned short* screenBufferLineStart;
+    unsigned short* sourceBuffer;
+    unsigned short* sourceBufferLineStart;
+    unsigned short* sourcePixel;
+
     if (destX < ADVENTURE_VIEW_LEFT
         || destX + giViewWorldScale >= ADVENTURE_VIEW_RIGHT
         || destY < ADVENTURE_VIEW_TOP
@@ -263,20 +260,20 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
 
     int Mwidth = memoryBuffer->GetWidth();
     int Swidth = gpWindowManager->screenBitmap->GetWidth();
-    unsigned short* screenBufferLineStart =
-        gpWindowManager->screenBitmap->GetMap(destX, destY);
-    unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
+    screenBufferLineStart = gpWindowManager->screenBitmap->GetMap(destX, destY);
+    sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < giViewWorldScale; ++y) {
-        unsigned short* screenBuffer = screenBufferLineStart;
+        sourceBuffer = sourceBufferLineStart;
+        screenBuffer = screenBufferLineStart;
         for (int x = 0; x < giViewWorldScale; ++x) {
-            unsigned short* sourcePixel = sourceBufferLineStart + scaleLine[x];
+            sourcePixel = sourceBuffer + scaleLine[x];
             if (*sourcePixel)
                 *screenBuffer = *sourcePixel;
             ++screenBuffer;
         }
         sourceBufferLineStart =
-            memoryBuffer->GetMap(0, 0) + Mwidth * scaleLine[y];
+            memoryBuffer->GetMap(0, 0) + scaleLine[y] * Mwidth;
         screenBufferLineStart += Swidth;
     }
 }
@@ -286,6 +283,7 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
 VA(0x005f7500, 0x3F7)
 DC_ADDRESS(0x19308c, 0x34c)
 MAC_ADDRESS(0x203150, 0x530)
+OD_ADDRESS(0x71e300, 0x36e)
 DC_LOC(265, 77)
 void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
@@ -296,9 +294,7 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->get_location());
-
-        if (!heroCell->IsBeachBorder) {
+        if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 currHero->GetStandSequence(),
                 animCtr
@@ -349,6 +345,7 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 VA(0x005f7900, 0x3F7)
 DC_ADDRESS(0x1933d8, 0x34c)
 MAC_ADDRESS(0x203680, 0x530)
+OD_ADDRESS(0x71e750, 0x36e)
 DC_LOC(346, 77)
 void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
@@ -359,9 +356,7 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->get_location());
-
-        if (!heroCell->IsBeachBorder) {
+        if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
                 currHero->GetStandSequence(),
                 animCtr
@@ -412,21 +407,20 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
 VA(0x005f7d00, 0x1E1)
 DC_ADDRESS(0x193724, 0x1a8)
 MAC_ADDRESS(0x203bb0, 0x298)
+OD_ADDRESS(0x71eba0, 0x18a)
 DC_LOC(427, 33)
 void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
     boat* currBoat = gpGame->GetBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    NewmapCell* boatCell = GetCell(currBoat->get_location());
-
-    if (!boatCell->IsBeachBorder) {
+    if (!GetCell(currBoat->get_location())->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHero(
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (2 - boatCellY) * 32,
-            tiley - boatCellX * 32 + 32, tilew, tileh,
+            tilex + (3 - boatCellY - 1) * 32,
+            tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -434,8 +428,8 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
     boatIcons[currBoat->type]->DrawHero(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (2 - boatCellY) * 32,
-        tiley - boatCellX * 32 + 32, tilew, tileh,
+        tilex + (3 - boatCellY - 1) * 32,
+        tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -443,21 +437,20 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
 VA(0x005f7ef0, 0x1E1)
 DC_ADDRESS(0x1938cc, 0x1a8)
 MAC_ADDRESS(0x203e48, 0x298)
+OD_ADDRESS(0x71ed90, 0x18a)
 DC_LOC(464, 34)
 void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
     boat* currBoat = gpGame->GetBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    NewmapCell* boatCell = GetCell(currBoat->get_location());
-
-    if (!boatCell->IsBeachBorder) {
+    if (!GetCell(currBoat->get_location())->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHeroShadow(
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (2 - boatCellY) * 32,
-            tiley - boatCellX * 32 + 32, tilew, tileh,
+            tilex + (3 - boatCellY - 1) * 32,
+            tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -465,8 +458,8 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
     boatIcons[currBoat->type]->DrawHeroShadow(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (2 - boatCellY) * 32,
-        tiley - boatCellX * 32 + 32, tilew, tileh,
+        tilex + (3 - boatCellY - 1) * 32,
+        tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -474,6 +467,7 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
 VA(0x005f80e0, 0x1F6)
 DC_ADDRESS(0x193a74, 0x200)
 MAC_ADDRESS(0x2040e0, 0x27c)
+OD_ADDRESS(0x71ef80, 0x2c3)
 DC_LOC(510, 60)
 void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -482,46 +476,45 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    if (!thisCell->is_trigger)
-        return;
+    if (thisCell->is_trigger) {
+        bool explored =
+            (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
-    bool explored =
-        (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
+        int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+        int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
 
-    int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
-
-    switch (thisCell->type) {
-    case ARTIFACT:
-    case RANDOM_ARTIFACT:
-    case RANDOM_ARTIFACT_1:
-    case RANDOM_ARTIFACT_2:
-    case RANDOM_ARTIFACT_3:
-    case RANDOM_ARTIFACT_4:
-        if (iVWArtifacts || explored)
-            VWDrawSprite(csVWIcons, thisCell, 2, baseX, baseY + 8, z);
-        break;
-    case HERO:
-    case RANDOM_HERO:
-        if (iVWHeroes || explored)
-            VWDrawSprite(csVWIcons, thisCell, 1, baseX, baseY + 8, z);
-        break;
-    case MINE:
-        if (iVWMines || explored)
-            VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 5,
-                         baseX, baseY + 8, z);
-        break;
-    case RANDOM_RESOURCE:
-    case RESOURCE:
-        if (iVWResources || explored)
-            VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 12,
-                         baseX, baseY + 8, z);
-        break;
-    case RANDOM_TOWN:
-    case TOWN:
-        if (iVWTowns || explored)
-            VWDrawSprite(csVWIcons, thisCell, 0, baseX, baseY + 8, z);
-        break;
+        switch (thisCell->type) {
+        case ARTIFACT:
+        case RANDOM_ARTIFACT:
+        case RANDOM_ARTIFACT_1:
+        case RANDOM_ARTIFACT_2:
+        case RANDOM_ARTIFACT_3:
+        case RANDOM_ARTIFACT_4:
+            if (iVWArtifacts || explored)
+                VWDrawSprite(csVWIcons, thisCell, 2, baseX, baseY + 8, z);
+            break;
+        case HERO:
+        case RANDOM_HERO:
+            if (iVWHeroes || explored)
+                VWDrawSprite(csVWIcons, thisCell, 1, baseX, baseY + 8, z);
+            break;
+        case MINE:
+            if (iVWMines || explored)
+                VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 5,
+                             baseX, baseY + 8, z);
+            break;
+        case RANDOM_RESOURCE:
+        case RESOURCE:
+            if (iVWResources || explored)
+                VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 12,
+                             baseX, baseY + 8, z);
+            break;
+        case RANDOM_TOWN:
+        case TOWN:
+            if (iVWTowns || explored)
+                VWDrawSprite(csVWIcons, thisCell, 0, baseX, baseY + 8, z);
+            break;
+        }
     }
 }
 
@@ -532,9 +525,13 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005f82e0, 0x8F1)
 DC_ADDRESS(0x193c74, 0x778)
 MAC_ADDRESS(0x20435c, 0x9bc)  // link order + signature/callee/CFG corroboration
+OD_ADDRESS(0x71f300, 0xa70)
 DC_LOC(578, 235)
 void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -550,15 +547,20 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     // project's. One reassigned playerBit measured 96.50%.
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    int baseX = destX * giViewWorldScale + g_viewWorldMapPosX,
-        baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    bool foundHero =
-        ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    bool foundBoat =
-        ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
+    bool foundHero = false;
+    bool foundBoat = false;
+    foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
+    foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -582,55 +584,54 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     // Dreamcast line 620 performs this third CObject lookup as a
                     // standalone source statement. Its value is optimized out of
                     // Complete, but the statement is part of the original shape.
-                    unsigned short objectTypeIndex =
+                    int objectTypeIndex =
                         map->Objects[objCell->ObjectIndex].TypeID;
 
-                    if (!explored
-                        && (!iVWTerrains
-                            || !akAdvObjectTypeTraits[objType->Type].m_isDecoration))
-                        continue;
+                    if ((explored
+                         || (iVWTerrains
+                             && akAdvObjectTypeTraits[objType->Type]
+                                    .m_isDecoration))
+                        && objType->PlacementMask[
+                               CObjectType::_getBitPos(objCell->CellX,
+                                                       objCell->CellY)]
+                        && !objType->IsUnderlay) {
+                        drewSomething = 1;
+                        if (hasFlag(objType->Type)) {
+                            CObject& object =
+                                map->Objects[objCell->ObjectIndex];
+                            int triggerX;
+                            int triggerY;
+                            object.FindTrigger(triggerX, triggerY);
+                            NewmapCell* triggerCell =
+                                GetCell(type_point(triggerX, triggerY, z));
+                            int owner = GetFlaggedObjectOwner(triggerCell);
 
-                    if (!objType->PlacementMask[
-                            CObjectType::_getBitPos(objCell->CellX,
-                                                    objCell->CellY)]
-                        || objType->IsUnderlay)
-                        continue;
-
-                    drewSomething = 1;
-                    if (hasFlag(objType->Type)) {
-                        int triggerX;
-                        int triggerY;
-                        map->Objects[objCell->ObjectIndex].FindTrigger(
-                            triggerX, triggerY);
-                        int owner = GetFlaggedObjectOwner(
-                            GetCell(type_point(triggerX, triggerY, z)));
-
-                        SprPtr->DrawAdvObjWithFlag(
-                            (animCtr
-                             + map->Objects[objCell->ObjectIndex]
-                                   .frameOffset)
-                                % SprPtr->GetNumFrames(0),
-                            (objType->Width - objCell->CellX - 1) * 32,
-                            (objType->Height - objCell->CellY - 1) * 32,
-                            32, 32, memoryBuffer, 0, 0,
-                            gGamePalette->Palette[64 + owner], false);
-                    } else {
-                        SprPtr->DrawAdvObj(
-                            (animCtr
-                             + map->Objects[objCell->ObjectIndex]
-                                   .frameOffset)
-                                % SprPtr->GetNumFrames(0),
-                            (objType->Width - objCell->CellX - 1) * 32,
-                            (objType->Height - objCell->CellY - 1) * 32,
-                            32, 32, memoryBuffer, 0, 0, false);
+                            SprPtr->DrawAdvObjWithFlag(
+                                (map->Objects[objCell->ObjectIndex]
+                                     .frameOffset
+                                 + animCtr)
+                                    % SprPtr->GetNumFrames(0),
+                                tilex + (objType->Width - objCell->CellX - 1) * 32,
+                                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                                tilew, tileh, memoryBuffer, 0, 0,
+                                gGamePalette->Palette[64 + owner], false);
+                        } else {
+                            SprPtr->DrawAdvObj(
+                                (map->Objects[objCell->ObjectIndex]
+                                     .frameOffset
+                                 + animCtr)
+                                    % SprPtr->GetNumFrames(0),
+                                tilex + (objType->Width - objCell->CellX - 1) * 32,
+                                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                                tilew, tileh, memoryBuffer, 0, 0, false);
+                        }
                     }
                 }
             }
 
             if (foundHero && explored) {
-                int part;
-                int partHigh;
                 int partLow;
+                int partHigh;
                 if (row == OBJECT_DRAW_LAYER_HERO_FRONT) {
                     partLow = 0;
                     partHigh = 2;
@@ -641,19 +642,18 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     continue;
                 }
 
-                for (part = partLow; part <= partHigh; ++part) {
+                for (int part = partLow; part <= partHigh; ++part) {
                     if (heroParts[part].IsValid) {
                         drewSomething = 1;
                         VWDrawHeroPart(part, heroParts[part], baseX, baseY,
-                                       0, 0, 32, 32);
+                                       tilex, tiley, tilew, tileh);
                     }
                 }
             }
 
             if (foundBoat && explored) {
-                int boatPart;
-                int boatPartHigh;
                 int boatPartLow;
+                int boatPartHigh;
                 if (row == OBJECT_DRAW_LAYER_HERO_FRONT) {
                     boatPartLow = 0;
                     boatPartHigh = 2;
@@ -664,12 +664,12 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     continue;
                 }
 
-                for (boatPart = boatPartLow; boatPart <= boatPartHigh;
+                for (int boatPart = boatPartLow; boatPart <= boatPartHigh;
                      ++boatPart) {
                     if (boatParts[boatPart].IsValid) {
                         drewSomething = 1;
                         VWDrawBoatPart(boatPart, boatParts[boatPart], baseX, baseY,
-                                       0, 0, 32, 32);
+                                       tilex, tiley, tilew, tileh);
                     }
                 }
             }
@@ -699,27 +699,26 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
         }
     } else {
         if (foundHero && explored) {
-            int fallbackHeroPart;
-            for (fallbackHeroPart = 0; fallbackHeroPart <= 5;
-                 ++fallbackHeroPart) {
-                if (heroParts[fallbackHeroPart].IsValid) {
+            int partLow = 0;
+            int partHigh = 5;
+            for (int part = partLow; part <= partHigh; ++part) {
+                if (heroParts[part].IsValid) {
                     drewSomething = 1;
-                    VWDrawHeroPart(fallbackHeroPart,
-                                   heroParts[fallbackHeroPart],
-                                   baseX, baseY, 0, 0, 32, 32);
+                    VWDrawHeroPart(part, heroParts[part],
+                                   baseX, baseY, tilex, tiley, tilew, tileh);
                 }
             }
         }
 
         if (foundBoat && explored) {
-            int fallbackBoatPart;
-            for (fallbackBoatPart = 0; fallbackBoatPart <= 5;
-                 ++fallbackBoatPart) {
-                if (boatParts[fallbackBoatPart].IsValid) {
+            int boatPartLow = 0;
+            int boatPartHigh = 5;
+            for (int boatPart = boatPartLow; boatPart <= boatPartHigh;
+                 ++boatPart) {
+                if (boatParts[boatPart].IsValid) {
                     drewSomething = 1;
-                    VWDrawBoatPart(fallbackBoatPart,
-                                   boatParts[fallbackBoatPart],
-                                   baseX, baseY, 0, 0, 32, 32);
+                    VWDrawBoatPart(boatPart, boatParts[boatPart],
+                                   baseX, baseY, tilex, tiley, tilew, tileh);
                 }
             }
         }
@@ -760,9 +759,10 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // lines before each loop). Those constant locals are what VC6's inline budget
 // sees: they raise this body's cb from 949 to 993, enough for the third GetMap
 // in the nested VWClipScaleToScreenBuffer expansion (needs 990), and with
-// them srcY is no longer held across the prologue. The scale is read through
-// a const reference as in VWDrawRoad; a value or const value local measured
-// 99.0725%, the plain global 99.4752%. A named frame local costs 0.04.
+// them srcY is no longer held across the prologue. SoD 3.1 /Od 0x720400
+// gives the rest: the scaled origin declared ahead of the guard, the two
+// found flags cleared before the scans, and the object filter as one
+// condition (Dreamcast line 859, five branches).
 // Mac 0x204f54/0x204f6c calls GetLocalPlayerGamePos before GetMapExtra, so
 // the mask uses VWDrawAdvObj's two-statement form; Dreamcast keeps 1 << pos
 // in playerBit's home and the masked value in r9, retail holds the bit in edi.
@@ -771,9 +771,13 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005f8be0, 0x636)
 DC_ADDRESS(0x1943ec, 0x462)
 MAC_ADDRESS(0x204ea0, 0x5e4)  // exhaustive dc-order-map + VWCompleteDraw call order (5th layer)
+OD_ADDRESS(0x720400, 0x5fe)
 DC_LOC(822, 114)
 void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -782,9 +786,8 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    const int& scale = giViewWorldScale;
-    int baseX = destX * scale + g_viewWorldMapPosX;
-    int baseY = destY * scale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
 
     int tilex = 0;
     int tiley = 0;
@@ -793,10 +796,10 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
-    bool foundHero =
-        ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
-    bool foundBoat =
-        ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
+    bool foundHero = false;
+    bool foundBoat = false;
+    foundHero = ScanForHeroOrBoat(srcX, srcY, z, HERO, heroParts);
+    foundBoat = ScanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     int drewSomething = 0;
     ZeroMemory(memoryBuffer->GetMap(0, 0),
@@ -811,24 +814,21 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         CSprite* sprPtr = map->Sprites[
             map->Objects[objCell->ObjectIndex].TypeID];
 
-        if (!explored
-            && (!iVWTerrains
-                || !akAdvObjectTypeTraits[objType->Type].m_isDecoration))
-            continue;
-
-        if (!objType->ShadowMask[
-                CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
-            || objType->IsUnderlay)
-            continue;
-
-        drewSomething = 1;
-        sprPtr->DrawAdvObjShadow(
-            (animCtr
-             + map->Objects[objCell->ObjectIndex].frameOffset)
-                % sprPtr->GetNumFrames(0),
-            tilex + (objType->Width - objCell->CellX - 1) * 32,
-            tiley + (objType->Height - objCell->CellY - 1) * 32,
-            tilew, tileh, memoryBuffer, 0, 0, false);
+        if ((explored
+             || (iVWTerrains
+                 && akAdvObjectTypeTraits[objType->Type].m_isDecoration))
+            && objType->ShadowMask[
+                   CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
+            && !objType->IsUnderlay) {
+            drewSomething = 1;
+            sprPtr->DrawAdvObjShadow(
+                (map->Objects[objCell->ObjectIndex].frameOffset
+                 + animCtr)
+                    % sprPtr->GetNumFrames(0),
+                tilex + (objType->Width - objCell->CellX - 1) * 32,
+                tiley + (objType->Height - objCell->CellY - 1) * 32,
+                tilew, tileh, memoryBuffer, 0, 0, false);
+        }
     }
 
     // DC 874..895 and Mac 0x2051d4..0x205298 test both cursor rows and each
@@ -851,13 +851,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     }
 
     if (foundHero && explored) {
-        int part;
-        int partHigh;
-        int partLow;
-
-        partLow = 0;
-        partHigh = 5;
-        for (part = partLow; part <= partHigh; ++part) {
+        int partLow = 0;
+        int partHigh = 5;
+        for (int part = partLow; part <= partHigh; ++part) {
             if (heroParts[part].IsValid) {
                 drewSomething = 1;
                 VWDrawHeroPartShadow(part, heroParts[part], baseX, baseY,
@@ -867,13 +863,10 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     }
 
     if (foundBoat && explored) {
-        int boatPart;
-        int boatPartHigh;
-        int boatPartLow;
-
-        boatPartLow = 0;
-        boatPartHigh = 5;
-        for (boatPart = boatPartLow; boatPart <= boatPartHigh; ++boatPart) {
+        int boatPartLow = 0;
+        int boatPartHigh = 5;
+        for (int boatPart = boatPartLow; boatPart <= boatPartHigh;
+             ++boatPart) {
             if (boatParts[boatPart].IsValid) {
                 drewSomething = 1;
                 VWDrawBoatPartShadow(boatPart, boatParts[boatPart],
@@ -896,9 +889,13 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 VA(0x005f9220, 0x38A)
 DC_ADDRESS(0x194850, 0x17c)
 MAC_ADDRESS(0x205484, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (2nd layer)
+OD_ADDRESS(0x720b80, 0x1ac)
 DC_LOC(946, 31)
 void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -906,20 +903,24 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
+    if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
     if (!thisCell->RiverSet)
         return;
 
-    int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     riverTileset[thisCell->RiverSet]->DrawTile(
-        thisCell->RiverIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
+        thisCell->RiverIndex, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,
         thisCell->RiverFlippedHorizontal,
         thisCell->RiverFlippedVertical);
 
@@ -932,13 +933,19 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 // 3). Retail's identical instruction stream either side of those four
 // differences is what pairs the two.
 // The scale is read through a const reference, so VC6 reloads the global for
-// each coordinate; a value or const value local measured 99.5374%.
+// each coordinate; a value or const value local measured 99.5374%. SoD 3.1
+// /Od 0x720da0 has no such local (it reads the global as VWDrawRiver does);
+// without it Complete's expansion of VWScaleToScreenBuffer swaps the row
+// product's registers (99.54%), so Complete keeps the reference.
 VA(0x005f95b0, 0x38B)
 DC_ADDRESS(0x1949cc, 0x17c)
 MAC_ADDRESS(0x205750, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (3rd layer)
 DC_LOC(985, 33)
 void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -946,21 +953,25 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
+    if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
     if (!thisCell->RoadSet)
         return;
 
     const int& scale = giViewWorldScale;
-    int baseX = destX * scale + g_viewWorldMapPosX;
-    int baseY = destY * scale + g_viewWorldMapPosY;
+    baseX = destX * scale + g_viewWorldMapPosX;
+    baseY = destY * scale + g_viewWorldMapPosY;
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     roadTileset[thisCell->RoadSet]->DrawTile(
-        thisCell->RoadIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
+        thisCell->RoadIndex, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,
         thisCell->RoadFlippedHorizontal,
         thisCell->RoadFlippedVertical);
 
@@ -969,51 +980,51 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 
 // Mac 0x205b88/0x205ba4 assigns lookup in both branches. At 0x205bc4 and
 // 0x205d98 it clears the scratch bitmap with bzero. Windows uses ZeroMemory.
+// SoD 3.1 /Od 0x720fc0 gives the statement order: one joined guard, the
+// shroud test with its drawing arm first, the tile rectangle in locals and
+// the star frame computed before the clear. The terrain and final draw
+// tests nest as Dreamcast's scopes do (lines 1040/1041, 1091..1099); /Od
+// emits the same code for the nested and joined forms, and Complete's
+// inline budget needs the nested ones.
 VA(0x005f9940, 0x44A)
 DC_ADDRESS(0x194b48, 0x284)
 MAC_ADDRESS(0x205a1c, 0x4dc)  // exhaustive dc-order-map + VWCompleteDraw call order (the iVWTerrains-gated layer)
+OD_ADDRESS(0x720fc0, 0x300)
 DC_LOC(1026, 79)
 void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 {
-    if (srcX < 0) {
+    int baseX;
+    int baseY;
+
+    if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
+        || (srcY >= MAP_HEIGHT && !gbAllBlack)) {
         return;
-    }
-    if (srcY < 0) {
-        return;
-    }
-    if (srcX >= MAP_WIDTH) {
-        return;
-    }
-    if (srcY >= MAP_HEIGHT) {
-        if (!gbAllBlack) {
-            return;
-        }
     }
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z))) {
+    if (!(GetMapExtra(srcX, srcY, z) & playerBit)) {
         if (!iVWTerrains) {
             return;
         }
     }
 
     int lookup = 0;
+    bool drawShroud = false;
     bool hflip = false;
 
-    const int scale = giViewWorldScale;
-    int baseX = destX * scale + g_viewWorldMapPosX;
-    int baseY = destY * scale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
-    bool drawShroud;
-
-    if (!gbAllBlack
-        && ((GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)
-            || gbDrawingPuzzle)) {
-        drawShroud = false;
-    } else {
+    if (gbAllBlack
+        || (!(GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)
+            && !gbDrawingPuzzle)) {
         drawShroud = true;
         if (gbAllBlack) {
             lookup = 0;
@@ -1021,10 +1032,11 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
             lookup = GetCloudLookup(srcX, srcY, z);
         }
         if (!lookup) {
+            int starFrame = ((srcX * 85 ^ srcY * 85) / 64) & 3;
             ZeroMemory(memoryBuffer->GetMap(0, 0),
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             starTileset->DrawShroudTile(
-                ((srcX * 85 ^ srcY * 85) / 64) & 3, 0, 0, 32, 32, memoryBuffer,
+                starFrame, tilex, tiley, tilew, tileh, memoryBuffer,
                 0, 0, false, false);
             VWScaleToScreenBuffer(baseX, baseY + 8);
             return;
@@ -1039,22 +1051,22 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
             ++lookup;
         }
         if (lookup == CLOUD_DRAW_FRAME_3 && (srcY & 1)) {
-            lookup = CLOUD_DRAW_FRAME_4;
+            ++lookup;
+        }
+    } else {
+        drawShroud = false;
+    }
+
+    if (!gbDrawingPuzzle) {
+        if (drawShroud) {
+            ZeroMemory(memoryBuffer->GetMap(0, 0),
+                   memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
+            cloudIcons->DrawShroudTile(
+                lookup - 1, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,
+                hflip, false);
+            VWScaleToScreenBuffer(baseX, baseY + 8);
         }
     }
-
-    if (gbDrawingPuzzle) {
-        return;
-    }
-    if (!drawShroud) {
-        return;
-    }
-
-    ZeroMemory(memoryBuffer->GetMap(0, 0),
-           memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
-    cloudIcons->DrawShroudTile(
-        lookup - 1, 0, 0, 32, 32, memoryBuffer, 0, 0, hflip, false);
-    VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
 VA(0x005f9d90, 0x13C)
@@ -1064,9 +1076,13 @@ void VWClipScaleToScreenBuffer(int destX, int destY);
 VA(0x005f9ed0, 0x310)
 DC_ADDRESS(0x194dcc, 0x1e2)
 MAC_ADDRESS(0x205ef8, 0x370)
+OD_ADDRESS(0x721380, 0x2a2)
 DC_LOC(1114, 51)
 void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -1074,11 +1090,15 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
+    if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
-    int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -1099,13 +1119,12 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 drewSomething = 1;
 
                 sprPtr->DrawAdvObj(
-                    (animCtr
-                     + map->Objects[objCell->ObjectIndex]
-                           .frameOffset)
+                    (map->Objects[objCell->ObjectIndex].frameOffset
+                     + animCtr)
                         % sprPtr->GetNumFrames(0),
-                    (objType->Width - objCell->CellX - 1) * 32,
-                    (objType->Height - objCell->CellY - 1) * 32,
-                    32, 32, memoryBuffer, 0, 0, false);
+                    tilex + (objType->Width - objCell->CellX - 1) * 32,
+                    tiley + (objType->Height - objCell->CellY - 1) * 32,
+                    tilew, tileh, memoryBuffer, 0, 0, false);
             }
         }
     }
@@ -1125,9 +1144,13 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 VA(0x005fa1e0, 0x41F)
 DC_ADDRESS(0x194fb0, 0x308)
 MAC_ADDRESS(0x206268, 0x574)
+OD_ADDRESS(0x7216d0, 0x35c)
 DC_LOC(1174, 87)
 void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 {
+    int baseX;
+    int baseY;
+
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH || srcY >= MAP_HEIGHT)
         return;
 
@@ -1135,11 +1158,15 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
+    if (!(GetMapExtra(srcX, srcY, z) & playerBit) && !iVWTerrains)
         return;
 
-    int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+    baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
+    int tilex = 0;
+    int tiley = 0;
+    int tilew = 32;
+    int tileh = 32;
 
     // Original quirk: the guard above already returned for every cell
     // outside the map, so this border arm never runs (and its last test
@@ -1153,7 +1180,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
             } else if (srcY == MAP_HEIGHT) {
                 frame = 19;
             } else if (srcY >= 0 && srcY < MAP_HEIGHT) {
-                frame = 32 + (srcY & 3);
+                frame = 32 + ((srcY + 16) & 3);
             }
         } else if (srcX == MAP_WIDTH) {
             if (srcY == -1) {
@@ -1161,15 +1188,15 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
             } else if (srcY == MAP_HEIGHT) {
                 frame = 18;
             } else if (srcY >= 0 && srcY < MAP_HEIGHT) {
-                frame = 24 + (srcY & 3);
+                frame = 24 + ((srcY + 16) & 3);
             }
         } else if (srcY == -1) {
             if (srcX >= 0 && srcX < MAP_WIDTH) {
-                frame = 20 + (srcX & 3);
+                frame = 20 + ((srcX + 16) & 3);
             }
         } else if (srcY == MAP_HEIGHT) {
             if (srcX >= 0 && srcX < MAP_HEIGHT) {
-                frame = 28 + (srcX & 3);
+                frame = 28 + ((srcX + 16) & 3);
             }
         }
 
@@ -1181,7 +1208,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
         borderTileset->DrawTile(
-            frame, 0, 0, 32, 32, memoryBuffer, 0, 0, false, false);
+            frame, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0, false,
+            false);
 
         VWScaleToScreenBuffer(baseX, baseY + 8);
     } else {
@@ -1189,7 +1217,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
         groundTileset[thisCell->GroundSet]->DrawTile(
-            thisCell->GroundIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
+            thisCell->GroundIndex, tilex, tiley, tilew, tileh, memoryBuffer,
+            0, 0,
             thisCell->GroundFlippedHorizontal,
             thisCell->GroundFlippedVertical);
 
@@ -1465,28 +1494,22 @@ int viewWorldUndergroundHandler(message& msg)
 VA(0x005fbf90, 0x2A3)
 DC_ADDRESS(0x195b48, 0x1e6)
 MAC_ADDRESS(0x209020, 0x27c)
+OD_ADDRESS(0x723f90, 0x2d0)
 DC_LOC(1409, 84)
 void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 {
     gbInViewWorld = 1;
-    iVWArtifacts = false;
-    iVWTowns = false;
-    iVWHeroes = false;
-    iVWResources = false;
-    iVWTerrains = false;
-    iVWMines = false;
+    iVWMines = iVWTerrains = iVWResources = iVWHeroes = iVWTowns =
+        iVWArtifacts = false;
 
     switch (iWhatToDraw) {
     case eSpellViewEarth:
         switch (level) {
         case eMasteryAdvanced:
-            iVWMines = true;
-            iVWResources = true;
+            iVWResources = iVWMines = true;
             break;
         case eMasteryExpert:
-            iVWTerrains = true;
-            iVWMines = true;
-            iVWResources = true;
+            iVWResources = iVWMines = iVWTerrains = true;
             break;
         default:
             iVWResources = true;
@@ -1496,13 +1519,10 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     case eSpellViewAir:
         switch (level) {
         case eMasteryAdvanced:
-            iVWHeroes = true;
-            iVWArtifacts = true;
+            iVWArtifacts = iVWHeroes = true;
             break;
         case eMasteryExpert:
-            iVWTowns = true;
-            iVWHeroes = true;
-            iVWArtifacts = true;
+            iVWArtifacts = iVWHeroes = iVWTowns = true;
             break;
         default:
             iVWArtifacts = true;
@@ -1512,7 +1532,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     }
 
     giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
-    giViewWorldScale = 11;
+    giViewWorldScale = giViewWorldScaleFloat;
     csVWIcons = ResourceManager::GetSprite("VWsymbol.def");
     memoryBuffer = new Bitmap16Bit(64, 64);
     gpAdvManager->DemobilizeCurrHero(false, true);
@@ -1544,15 +1564,14 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 VA(0x005fc240, 0x274)
 DC_ADDRESS(0x195d30, 0x2ca)
 MAC_ADDRESS(0x20929c, 0x514)  // anchor-caller ViewWorld, anchor-callee UpdateRadar
+OD_ADDRESS(0x724320, 0x358)
 DC_LOC(1496, 51)
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
-    int i;
-
     viewable_width = 608 / giViewWorldScale;
     viewable_height = 544 / giViewWorldScale;
     float iSkipLevel = 32.0f / giViewWorldScaleFloat;
-    for (i = 0; i < giViewWorldScale; i++)
+    for (int i = 0; i < giViewWorldScale; i++)
         scaleLine[i] = ftol(static_cast<float>(i) * iSkipLevel);
 
     if (viewable_width > MAP_WIDTH)
@@ -1585,7 +1604,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
-    if (gpGame->GetNumMapLevels() > 1) {
+    if (gpGame->worldMap.GetNumLevels() > 1) {
         if (origin.z == 1) {
             m_undergroundButton->hide();
             m_surfaceButton->show();
@@ -1661,6 +1680,7 @@ void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
 VA(0x005fc7a0, 0x147)
 DC_ADDRESS(0x196228, 0xd4)
 MAC_ADDRESS(0x209ac0, 0x178)
+OD_ADDRESS(0x724be0, 0x11a)
 DC_LOC(1646, 24)
 void TViewWorldWindow::update_view_world(message& msg)
 {
@@ -1680,10 +1700,9 @@ void TViewWorldWindow::update_view_world(message& msg)
     msg2.extra = widget::WIDGET_HIGHLIGHTED;
     BroadcastMessage(msg2);
 
-    type_point center(origin.x + iVWCenterOffsetW,
-                      origin.y + iVWCenterOffsetH, origin.z);
-
-    init(center, true);
+    init(type_point(origin.x + iVWCenterOffsetW,
+                    origin.y + iVWCenterOffsetH, origin.z),
+         true);
     draw_window();
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
@@ -1692,14 +1711,14 @@ void TViewWorldWindow::update_view_world(message& msg)
 VA(0x005fc8f0, 0x213)
 DC_ADDRESS(0x1962fc, 0x1e0)
 MAC_ADDRESS(0x209c38, 0x2a8)
+OD_ADDRESS(0x724d40, 0x27f)
 DC_LOC(1675, 30)
 void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 {
-    const widget* radar = gpAdvManager->advWindow->RadarWidget;
-    int rx = radar->x;
-    int ry = radar->y;
-    int rw = radar->width;
-    int rh = radar->height;
+    int rx = gpAdvManager->advWindow->RadarWidget->x;
+    int ry = gpAdvManager->advWindow->RadarWidget->y;
+    int rw = gpAdvManager->advWindow->RadarWidget->width;
+    int rh = gpAdvManager->advWindow->RadarWidget->height;
 
     // Original quirk: the upper clamps use two radar pixels per tile, the
     // radar's scale only for a 72x72 map; the origin clamps below absorb it.
@@ -1712,8 +1731,10 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     if (mry >= ry + rh)
         mry = ry + MAP_HEIGHT * 2 - 1;
 
-    origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - iVWCenterOffsetW;
-    origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - iVWCenterOffsetH;
+    int mapX = (mrx - rx) / fRadarDivisor;
+    int mapY = (mry - ry) / fRadarDivisor;
+    origin.x = mapX - iVWCenterOffsetW;
+    origin.y = mapY - iVWCenterOffsetH;
     origin.x = max(origin.x, 0);
     origin.y = max(origin.y, 0);
     origin.x = min(origin.x, MAP_WIDTH - viewable_width);
@@ -1733,16 +1754,11 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 VA(0x005fcb10, 0x37F)
 DC_ADDRESS(0x1964dc, 0x3f4)
 MAC_ADDRESS(0x209ee0, 0x464)  // vtable slot 9 + anchor-callee update_view_world/update_radar
+OD_ADDRESS(0x725060, 0x428)
 DC_LOC(1710, 116)
 int TViewWorldWindow::WindowHandler(message& msg)
 {
-    message rMsg;
-    message rSaveMsg;
-    type_point center;
-    float radarDivisor;
-    int handled;
-
-    handled = CAdvPopup::WindowHandler(msg);
+    int handled = CAdvPopup::WindowHandler(msg);
     if (handled)
         return handled;
 
@@ -1761,58 +1777,67 @@ int TViewWorldWindow::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (msg.codeY != RADAR_ID)
-                break;
-            if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
-                break;
-            switch (MAP_HEIGHT) {
-            case MAP_DIMENSION_SMALL:
-                radarDivisor = 4.0f;
-                break;
-            case MAP_DIMENSION_MEDIUM:
-                radarDivisor = 2.0f;
-                break;
-            case MAP_DIMENSION_LARGE:
-                radarDivisor = 1.3333f;
-                break;
-            default:
-                radarDivisor = 1.0f;
-                break;
-            }
-            update_radar(msg.mouseX, msg.mouseY, radarDivisor);
-            do {
-                Process1WindowsMessage();
-                rMsg = gpInputManager->GetEvent();
-                rSaveMsg = rMsg;
-                while (rMsg.id != MESSAGE_LEFT_BUTTON_UP
-                       && rMsg.id != MESSAGE_NONE) {
-                    if (rMsg.id == MESSAGE_MOUSE_MOVE)
-                        rSaveMsg = rMsg;
+            if (msg.codeY == RADAR_ID) {
+                if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
+                    break;
+                float radarDivisor;
+                switch (MAP_HEIGHT) {
+                case MAP_DIMENSION_SMALL:
+                    radarDivisor = 4.0f;
+                    break;
+                case MAP_DIMENSION_MEDIUM:
+                    radarDivisor = 2.0f;
+                    break;
+                case MAP_DIMENSION_LARGE:
+                    radarDivisor = 1.3333f;
+                    break;
+                default:
+                    radarDivisor = 1.0f;
+                    break;
+                }
+                int mouseX = msg.mouseX;
+                int mouseY = msg.mouseY;
+                update_radar(mouseX, mouseY, radarDivisor);
+
+                message rMsg;
+                message rSaveMsg;
+                rMsg.id = MESSAGE_NONE;
+                while (rMsg.id != MESSAGE_LEFT_BUTTON_UP) {
                     Process1WindowsMessage();
                     rMsg = gpInputManager->GetEvent();
+                    rSaveMsg = rMsg;
+                    while (rMsg.id != MESSAGE_LEFT_BUTTON_UP
+                           && rMsg.id != MESSAGE_NONE) {
+                        if (rMsg.id == MESSAGE_MOUSE_MOVE)
+                            rSaveMsg = rMsg;
+                        Process1WindowsMessage();
+                        rMsg = gpInputManager->GetEvent();
+                    }
+                    if (rSaveMsg.id == MESSAGE_MOUSE_MOVE) {
+                        update_radar(rSaveMsg.codeX, rSaveMsg.codeY,
+                                     radarDivisor);
+                        rSaveMsg.id = MESSAGE_NONE;
+                    }
                 }
-                if (rSaveMsg.id == MESSAGE_MOUSE_MOVE)
-                    update_radar(rSaveMsg.codeX, rSaveMsg.codeY,
-                                 radarDivisor);
-            } while (rMsg.id != MESSAGE_LEFT_BUTTON_UP);
+            }
             break;
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case MAGNIFY_FAR_ID:
                 giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FAR;
-                giViewWorldScale = 7;
+                giViewWorldScale = giViewWorldScaleFloat;
                 update_view_world(msg);
-                return MESSAGE_DISPATCH_CONSUME;
+                break;
             case MAGNIFY_MID_ID:
                 giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
-                giViewWorldScale = 11;
+                giViewWorldScale = giViewWorldScaleFloat;
                 update_view_world(msg);
-                return MESSAGE_DISPATCH_CONSUME;
+                break;
             case MAGNIFY_FULL_ID:
                 giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FULL;
-                giViewWorldScale = 16;
+                giViewWorldScale = giViewWorldScaleFloat;
                 update_view_world(msg);
-                return MESSAGE_DISPATCH_CONSUME;
+                break;
             case PUZZLE_ID:
                 gpWindowManager->FadeScreen(1, 4, false);
                 gpAdvManager->ViewPuzzle();
@@ -1820,12 +1845,12 @@ int TViewWorldWindow::WindowHandler(message& msg)
                 gpAdvManager->RedrawAdvScreen(false, false);
                 DrawWindow(false,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-                center = type_point(origin.x + iVWCenterOffsetW,
-                                    origin.y + iVWCenterOffsetH, origin.z);
-                init(center, false);
+                init(type_point(origin.x + iVWCenterOffsetW,
+                                origin.y + iVWCenterOffsetH, origin.z),
+                     false);
                 draw_window();
                 gpWindowManager->UpdateScreen();
-                return MESSAGE_DISPATCH_CONSUME;
+                break;
             case ACCEPT_ID:
                 gpWindowManager->dialogReturn = msg.codeY;
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;

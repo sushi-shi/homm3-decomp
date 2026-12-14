@@ -46,8 +46,7 @@ int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
         break;
     }
     if (e->id != 0) {
-        int quals = gpInputManager->GetCurrQuals();
-        e->qualifier = quals;
+        e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
         gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
         if (gpInputManager->iHead == gpInputManager->iTail) {
@@ -56,8 +55,11 @@ int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
         }
         gpInputManager->extendFlag = 0;
         if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
-            if (gpAdvManager == NULL || gpAdvManager->advWindow == NULL
-                || gpAdvManager->advWindow->chatEdit->focus == 0) {
+            bool chatting = false;
+            if (gpAdvManager != NULL && gpAdvManager->advWindow != NULL
+                && gpAdvManager->advWindow->chatEdit->focus)
+                chatting = true;
+            if (!chatting) {
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
                     AppCommand(hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
@@ -73,9 +75,9 @@ DC_ADDRESS(0x0dcaa0, 0x1ac)
 DC_LOC(190, 80)
 int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
+    BOOL released;
     message* e;
-    int x;
-    int y;
+    int result;
 
     if (gpInputManager == NULL)
         return 1;
@@ -86,48 +88,39 @@ int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lPara
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
-    bool hasPosition = true;
     switch (winMsg) {
     case WM_MOUSEMOVE:
         e->id = MESSAGE_MOUSE_MOVE;
-        break;
+        goto setPosition;
     case WM_LBUTTONDBLCLK:
         e->id = MESSAGE_LEFT_BUTTON_DOWN;
-        break;
+        goto setPosition;
     case WM_LBUTTONDOWN:
         e->id = MESSAGE_LEFT_BUTTON_DOWN;
         SetCapture(hwndApp);
-        break;
+        goto setPosition;
     case WM_RBUTTONDOWN:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
         SetCapture(hwndApp);
-        break;
+        goto setPosition;
     case WM_RBUTTONDBLCLK:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
-        break;
+        goto setPosition;
     case WM_LBUTTONUP:
         e->id = MESSAGE_LEFT_BUTTON_UP;
-        ReleaseCapture();
-        break;
+        released = ReleaseCapture();
+        goto setPosition;
     case WM_RBUTTONUP:
         e->id = MESSAGE_RIGHT_BUTTON_UP;
-        ReleaseCapture();
-        break;
-    default:
-        hasPosition = false;
-        break;
-    }
-    if (hasPosition) {
-        x = static_cast<short>(LOWORD(lParam));
-        y = static_cast<short>(HIWORD(lParam));
-        e->codeX = x;
-        e->codeY = y;
-        e->mouseX = x;
-        e->mouseY = y;
+        released = ReleaseCapture();
+    setPosition:
+        e->codeX = static_cast<short>(LOWORD(lParam));
+        e->codeY = static_cast<short>(HIWORD(lParam));
+        e->mouseX = e->codeX;
+        e->mouseY = e->codeY;
     }
     if (e->id != 0) {
-        int quals = gpInputManager->GetCurrQuals();
-        e->qualifier = quals;
+        e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
         gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
         if (gpInputManager->iHead == gpInputManager->iTail) {
@@ -136,7 +129,8 @@ int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lPara
         }
     }
     gpInputManager->bufferBusy = 0;
-    return e->id == 0;
+    result = e->id == 0;
+    return result;
 }
 
 // The message array is built by its canonical default constructor during
@@ -147,12 +141,12 @@ MAC_ADDRESS(0x10e068, 0x7c)
 DC_LOC(779, 15)
 inputManager::inputManager()
 {
-    keyboardFilter = 1;
-    keyCodeType = 1;
     status = 0;
     bufferBusy = 0;
+    keyboardFilter = 1;
     keyboardInstalled = 0;
     mouseInstalled = 0;
+    keyCodeType = 1;
     currWidgetID = -1;
     prevDialog = 0;
 }
@@ -221,16 +215,15 @@ message inputManager::GetEvent()
     message localEvent;
 
     PollSound();
-    if (status == STATUS_ACTIVE && iHead != iTail) {
+    if (status != STATUS_ACTIVE || iHead == iTail) {
+        localEvent.id = 0;
+        localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
+    } else {
         localEvent = iBuffer[iHead];
-        iHead = (iHead + 1) % MAX_NUM_MESSAGES;
+        iHead++;
+        iHead %= MAX_NUM_MESSAGES;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             AsciiConvert(&localEvent);
-    } else {
-        localEvent.id = 0;
-        localEvent.codeY = 0;
-        localEvent.codeX = 0;
-        localEvent.qualifier = 0;
     }
     return localEvent;
 }
@@ -244,16 +237,14 @@ message inputManager::PeekEvent()
     message localEvent;
 
     PollSound();
-    if (status == STATUS_ACTIVE && iHead != iTail) {
+    if (status != STATUS_ACTIVE || iHead == iTail) {
+        localEvent.id = 0;
+        localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
+    } else {
         localEvent = iBuffer[iHead];
         iHead = iHead % MAX_NUM_MESSAGES;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             AsciiConvert(&localEvent);
-    } else {
-        localEvent.id = 0;
-        localEvent.codeY = 0;
-        localEvent.codeX = 0;
-        localEvent.qualifier = 0;
     }
     return localEvent;
 }
@@ -436,7 +427,6 @@ DC_LOC(1139, 26)
 void inputManager::ForceMouseMove()
 {
     message* e;
-    int quals;
 
     if (bufferBusy)
         return;
@@ -446,10 +436,12 @@ void inputManager::ForceMouseMove()
     gpMouseManager->MouseCoords(e->codeX, e->codeY);
     e->mouseX = e->codeX;
     e->mouseY = e->codeY;
-    quals = GetCurrQuals();
-    e->qualifier = quals;
-    iTail = (iTail + 1) % MAX_NUM_MESSAGES;
-    if (iHead == iTail)
-        iHead = (iHead + 1) % MAX_NUM_MESSAGES;
+    e->qualifier = GetCurrQuals();
+    iTail++;
+    iTail %= MAX_NUM_MESSAGES;
+    if (iHead == iTail) {
+        iHead++;
+        iHead %= MAX_NUM_MESSAGES;
+    }
     bufferBusy = 0;
 }

@@ -44,17 +44,16 @@ DC_LOC(74, 6)
 TDimensionDoorWindow::~TDimensionDoorWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
 // The two handlers are one shape as well - a base forward, an animation
-// catch-up, then a switch on msg->id with the same three arms. They differ
-// in exactly three places: the skuttle-boat one has no WIDGET_DESELECT arm,
-// its hover test is `cell->type == BOAT && cell->is_trigger` instead of the
-// dimension-door passability mask, and it arms cursor 42 instead of 41.
-
+// catch-up, then a switch on msg->id with the same three arms. The
+// skuttle-boat one has no WIDGET_DESELECT arm, keeps its exit flag in an
+// int, tests the message's own mouse position, hovers on
+// `cell->type == BOAT && cell->is_trigger` instead of the dimension-door
+// passability mask, and arms cursor 42 instead of 41.
 
 VA(0x00491900, 0x1B9)
 DC_ADDRESS(0x0829a0, 0x1e2)
@@ -66,8 +65,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    unsigned long nextFrameTime = glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (GameTime::ElapsedSince(nextFrameTime) > 0) {
+    if (GameTime::ElapsedSince(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) > 0) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }
@@ -84,23 +82,50 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
         }
         break;
 
+    case MESSAGE_WIDGET:
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
+            if (msg.codeY == MAP_ID) {
+                gpWindowManager->dialogReturn = 0;
+                exitFlag = true;
+            }
+            break;
+        case widget::WIDGET_SELECT:
+            switch (msg.codeY) {
+            case MAP_ID:
+                if (gpWindowManager->dialogReturn == 1)
+                    exitFlag = true;
+                break;
+            }
+            break;
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case DIALOG_RETURN_CANCEL:
+                gpWindowManager->dialogReturn = 0;
+                exitFlag = true;
+                break;
+            }
+            break;
+        }
+        break;
+
     case MESSAGE_MOUSE_MOVE:
         if (gpAdvManager->InMapArea(mouseX, mouseY)) {
-            int cellX = mouseX / 32;
-            int cellY = mouseY / 32;
-            if (gpAdvManager->lastHoverX != cellX
-                || gpAdvManager->lastHoverY != cellY) {
-                gpAdvManager->lastHoverX = cellX;
-                gpAdvManager->lastHoverY = cellY;
+            mouseX /= 32;
+            mouseY /= 32;
+            if (gpAdvManager->lastHoverX != mouseX
+                || gpAdvManager->lastHoverY != mouseY) {
+                gpAdvManager->lastHoverX = mouseX;
+                gpAdvManager->lastHoverY = mouseY;
                 NewmapCell* cell = gpAdvManager->GetCell(
                     gpAdvManager->get_mouse_map_point());
-                if (!cell->IsBlocked && !cell->is_trigger) {
-                    gpWindowManager->dialogReturn = 1;
-                    gpMouseManager->SetPointer(ADV_DIMENSION_DOOR_POINTER,
-                        mouseManager::ADVENTURE_SET);
-                } else {
+                if (cell->is_trigger || cell->IsBlocked) {
                     gpWindowManager->dialogReturn = 0;
                     gpMouseManager->SetPointer(ADV_ARROW_POINTER,
+                        mouseManager::ADVENTURE_SET);
+                } else {
+                    gpWindowManager->dialogReturn = 1;
+                    gpMouseManager->SetPointer(ADV_DIMENSION_DOOR_POINTER,
                         mouseManager::ADVENTURE_SET);
                 }
             }
@@ -108,31 +133,7 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
             gpWindowManager->dialogReturn = 0;
             gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                 mouseManager::ADVENTURE_SET);
-        }
-        break;
-
-    case MESSAGE_WIDGET:
-        switch (msg.codeX) {
-        case widget::WIDGET_SELECT:
-            if (msg.codeY != MAP_ID)
-                break;
-            if (gpWindowManager->dialogReturn != 1)
-                break;
-            msg.id = MESSAGE_WIDGET;
-            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-            return MESSAGE_DISPATCH_FORWARD;
-        case widget::WIDGET_DESELECT:
-            if (msg.codeY == DIALOG_RETURN_CANCEL) {
-                gpWindowManager->dialogReturn = 0;
-                exitFlag = true;
-            }
-            break;
-        case widget::WIDGET_RIGHT_SELECT:
-            if (msg.codeY == MAP_ID) {
-                gpWindowManager->dialogReturn = 0;
-                exitFlag = true;
-            }
-            break;
+            return MESSAGE_DISPATCH_CONSUME;
         }
         break;
     }
@@ -190,12 +191,10 @@ DC_LOC(254, 3)
 TSkuttleBoatWindow::~TSkuttleBoatWindow()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
+        delete *it;
     }
 }
 
-// DC uses the same exit-flag/common message tail, with no gotos.
 VA(0x00491d00, 0x1A9)
 DC_ADDRESS(0x082d14, 0x1bc)
 MAC_ADDRESS(0x0a3244, 0x248)  // vtable slot 9 + source order
@@ -206,8 +205,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    unsigned long nextFrameTime = glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (GameTime::ElapsedSince(nextFrameTime) > 0) {
+    if (GameTime::ElapsedSince(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) > 0) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }
@@ -215,23 +213,38 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;
 
-    bool exitFlag = false;
+    BOOL exitFlag = FALSE;
     switch (msg.id) {
     case MESSAGE_KEY_DOWN:
         if (msg.codeX == KEYCODE_ESCAPE) {
             gpWindowManager->dialogReturn = 0;
-            exitFlag = true;
+            exitFlag = TRUE;
+        }
+        break;
+
+    case MESSAGE_WIDGET:
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
+            if (msg.codeY == MAP_ID) {
+                gpWindowManager->dialogReturn = 0;
+                exitFlag = TRUE;
+            }
+            break;
+        case widget::WIDGET_SELECT:
+            if (msg.codeY == MAP_ID && gpWindowManager->dialogReturn == 1)
+                exitFlag = TRUE;
+            break;
         }
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        if (gpAdvManager->InMapArea(mouseX, mouseY)) {
-            int cellX = mouseX / 32;
-            int cellY = mouseY / 32;
-            if (gpAdvManager->lastHoverX != cellX
-                || gpAdvManager->lastHoverY != cellY) {
-                gpAdvManager->lastHoverX = cellX;
-                gpAdvManager->lastHoverY = cellY;
+        if (gpAdvManager->InMapArea(msg.mouseX, msg.mouseY)) {
+            mouseX /= 32;
+            mouseY /= 32;
+            if (gpAdvManager->lastHoverX != mouseX
+                || gpAdvManager->lastHoverY != mouseY) {
+                gpAdvManager->lastHoverX = mouseX;
+                gpAdvManager->lastHoverY = mouseY;
                 NewmapCell* cell = gpAdvManager->GetCell(
                     gpAdvManager->get_mouse_map_point());
                 if (cell->type == BOAT && cell->is_trigger) {
@@ -248,25 +261,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
             gpWindowManager->dialogReturn = 0;
             gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                 mouseManager::ADVENTURE_SET);
-        }
-        break;
-
-    case MESSAGE_WIDGET:
-        switch (msg.codeX) {
-        case widget::WIDGET_SELECT:
-            if (msg.codeY != MAP_ID)
-                break;
-            if (gpWindowManager->dialogReturn != 1)
-                break;
-            msg.id = MESSAGE_WIDGET;
-            msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-            return MESSAGE_DISPATCH_FORWARD;
-        case widget::WIDGET_RIGHT_SELECT:
-            if (msg.codeY == MAP_ID) {
-                gpWindowManager->dialogReturn = 0;
-                exitFlag = true;
-            }
-            break;
+            return MESSAGE_DISPATCH_CONSUME;
         }
         break;
     }

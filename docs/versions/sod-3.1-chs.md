@@ -114,6 +114,91 @@ at 0x5be53a–0x5be55d and Complete at 0x5be030 also require the spell
 level to be below Wisdom plus three and exclude Titan's Lightning Bolt.
 The ordinary Mage Guild loop is separate.
 
+## Combat spell book
+
+**[3.1] Casting after a spell this round.** In 3.1 neither
+`combatManager::ViewSpells` nor `InitiateSpell` tests the side's
+already-cast flag. The book opens whenever the side has a hero and no
+anti-magic applies, and a chosen spell is initiated. Only the hero-tent
+command tests the flag after the book closes and shows the already-cast
+message (English 3.1 0x476a7b). English 3.2 and Complete add the test,
+skipped when the debug spell limit is off, at the top of both functions:
+`ViewSpells` returns −1 before opening the book and `InitiateSpell`
+returns without casting.
+
+| Image | `ViewSpells` after the hero test | `InitiateSpell` entry |
+| --- | --- | --- |
+| English SoD 3.0 | 0x59f58e tests the anti-magic garrison | 0x59f8f0 tests the spell for −1 |
+| English SoD 3.1 | 0x59f5ce tests the anti-magic garrison | 0x59f8d0 tests the spell for −1 |
+| Chinese SoD 3.1 | 0x69a1b2 tests the anti-magic garrison | 0x69a5f0 tests the spell for −1 |
+| English SoD 3.2 | 0x59ec3e tests the cast flag (+0x54b4) and the debug flag (+0x13d74) | 0x59ef86 tests the same two flags |
+| English Complete 4.0 | 0x59e948 tests the same two flags | 0x59ec76 tests the same two flags |
+
+The rest of the Chinese `ViewSpells` (0x69a170) matches the shared
+source.
+
+## Arrow towers
+
+**[Complete] Damage against a protected stack.** `combatManager::KeepAttack`
+sums 2 to 4 damage per archer and applies the target's
+`ComputeDefenderDamageReduction` factor (Air Shield, Stone and the
+defending hero's defense factor, each below 1). Every SoD build divides
+the sum by that factor, so a protected stack takes more damage from a
+tower than an unprotected one. Complete multiplies, so the protection
+lowers the damage, as it does for creature attacks.
+
+| Image | Reduction applied |
+| --- | --- |
+| English SoD 3.0 | 0x465d63 `fdivr` |
+| English SoD 3.1 | 0x465b23 `fdivr` |
+| Chinese SoD 3.1 | 0x4b767a `fdivr` |
+| English SoD 3.2 | 0x465943 `fdivr` |
+| English Complete 4.0 | 0x465d63 `fmul` |
+
+The rest of the Chinese `KeepAttack` (0x4b73e0) matches the shared
+source.
+
+## Hero selection
+
+**[3.1] Picking a hero for no player.** `game::GetNewHeroId` counts the
+unallocated heroes a player may hire and then picks one of them. In 3.1
+both loops test the hero's availability mask with the player index
+directly: Chinese 0x53e02a–0x53e06e and 0x53e2c8–0x53e30c, English 3.0
+0x4bb316–0x4bb344 and English 3.1 0x4bb7c6–0x4bb7f4. An index of −1
+is outside the eight-player mask and reaches the bitset range error.
+English 3.2 at 0x4bb323 and Complete at 0x4bb663 compare the index with
+−1 first and then accept every unallocated hero. The rest of the body is
+shared: with the two tests removed the source matches the Chinese body.
+
+## Map hero records
+
+**[3.1] An Armageddon's Blade hero with no starting spell.** In an
+Armageddon's Blade map each placed hero carries one spell byte: 254 keeps
+the hero's own spells, any other value replaces them with that one spell.
+`NewfullMap::readHeroData` in SoD 3.1 sets the bit for every value except
+254, so 255 (no spell) reaches `bitset<70>::operator[]` with position −1
+and throws `out_of_range`. SoD 3.2 and Complete clear the spells and skip
+the store for 255.
+
+| Image | Test for 254 | Store |
+| --- | --- | --- |
+| English SoD 3.0 | 0x5028fd | Range check at 0x50292c, no test for 255 |
+| English SoD 3.1 | 0x50316d | Range check at 0x50319c, no test for 255 |
+| Chinese SoD 3.1 | 0x5aa648 | `operator[]` at 0x5aa6a1 and `reference::operator=` at 0x5aa6a8, no test for 255 |
+| English SoD 3.2 | 0x502d4d | Tests 255 at 0x502d7c before the range check |
+| English Complete 4.0 | 0x5026fd | Tests 255 at 0x50272c before the range check |
+
+The optimized English 3.1 body also shows what the edit did to the
+statement. Its second bit store, in the Shadow of Death spell mask loop,
+keeps a call to `basic_string::assign` on the range error path (0x50335f)
+and loads the stream's vtable into EAX for the next read (0x5032d5). The
+shared source with `m_spells[spell] = true` reproduces both. Complete
+expands that `assign` and uses EDX (0x502868): the earlier statement no
+longer charges the two `reference` expansions to the caller's inline
+budget. A guarded `m_spells.set(spell)` reproduces Complete; the guarded
+subscript does not. The shared source keeps Complete's statement, so the
+Chinese body differs there by the test and the direct `set` call.
+
 ## Adventure screen menus [Unclassified]
 
 In the Chinese debug game, `InitVars` selects the two menu handles at
@@ -145,6 +230,20 @@ the scanner call at 0x402340 when it returns true. English SoD 3.0
 general 3.1 to 3.2 change. The Chinese executable alone cannot tell
 us whether this was a debug setting or an edit to that release.
 
+## Combat chat [Unclassified]
+
+The combat chat edit has the same difference. In Chinese SoD 3.1
+`CCombatChatEdit::SendChat` at 0x4ca180 constructs the string and calls
+`CheckCombatCheatCode` at 0x4ca1bc with no test in between. A chat line
+typed during a multiplayer battle is therefore scanned for the three
+combat codes.
+
+English SoD 3.0, 3.1 and 3.2 call `IsMultiplayer` at 0x4726dd, 0x4726cd
+and 0x47227d and skip the scanner when it returns true. Complete does
+the same at 0x47272d. The shared source keeps the test. As with the
+adventure chat, the Chinese executable alone cannot separate a debug
+setting from an edit to that release.
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not
@@ -153,15 +252,21 @@ mean that the corresponding source has already been recovered.
 | Area | Chinese SoD 3.1 | English Complete 4.0 |
 | --- | --- | --- |
 | **[Complete]** Intro and campaign video | `oldmain` at 0x58c710 lacks the third framed intro. The campaign video uses origin 370. | 0x4ee3e0 plays video 30 with `introrim.pcx` after videos 28 and 29 succeed. The campaign video uses origin zero. |
+| **[Chinese]** Dialog starting size | `NormalDialog` at 0x5979e0 and `extended_dialog` at 0x599600 give the size calculation a 612 by 356 dialog (0x264, 0x164) to start from. | 0x4f6570 and 0x4f7690 start from 256 by 128, as English SoD 3.0, 3.1 and 3.2 do (one `0x100`, `0x80`, `0x14` store sequence in each image, none of the Chinese pair). |
 | **[Unclassified]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name. The displayed quantity is still the actual count. A wording difference depends on the name lookup. |
 | **[Unclassified]** Lobby connections | `EnumLobbyConnections` at 0x50e680 passes a null pointer for `GUID_NULL` and the GUID address otherwise. | 0x499900 always passes the address, including for a zero GUID. |
 | **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
-| **[Unclassified]** Combat animation | `DoBolt` at 0x6a4047 and `Earthquake` at 0x6a7439 send the affected rectangle to `UpdateScreen`. | 0x5a5c20 and 0x5a7c80 first try to scroll to the affected area. They repaint through the combat manager if scrolling did not do so. |
 | **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return. Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. The debug traces alone do not establish an edition change. |
+| **[Chinese]** CD check | `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at 0x5bb372 and 0x5bb3c8 where the compiler's `je` instructions belong: after `IsCDDrive` for the registered drive and after `file != -1`. The patched image accepts the registered drive letter without a CD drive or the video archive. The rest of the body matches the shared source, so the function scores 98.71%. | 0x50c1c0 keeps both tests. No source difference: the four bytes were patched in the linked image. |
 | **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |
 
 ## Investigated and kept shared
 
+- `DoBolt` at 0x6a3cd0 and `Earthquake` at 0x6a6ff0 present the
+  affected rectangle through `UpdateScreen`. Complete's 0x5a5c20 and
+  0x5a7c80 are the same calls: Dreamcast's scroll-then-repaint facades
+  compile to nothing on the fixed Windows viewport, and the direct calls
+  match both games.
 - `FizzleCenter` at 0x5277d0 calls the single save and forward pair
   at 0x730c00 and 0x730db0. The earlier helper name suggested a different
   effect. The call targets and eight-frame fade agree with Complete.
@@ -170,6 +275,11 @@ mean that the corresponding source has already been recovered.
 - The seer hut's empty dialog at 0x663c80 is expanded in place, and the
   diagonal movement cost at 0x52d4e0 is a local float. Neither establishes
   a different dialog or movement cost.
+- `InterpretCommandLine` at 0x58f330 also accepts `/P` (debug level,
+  0x58f596) and `/K` (clears the session keep-alive flag, 0x58f5b6). The
+  English SoD 3.1 release body (file offset 0xf1236) tests `I`, `N` and
+  `S` alone, as Complete's 0x4f0690 does, so the two cases are debug
+  code. The shared source keeps them under `_DEBUG`.
 - Both games filter witch-hut skills. The extra widget report is debug
   code. See the [comparison notes](../reference/od-structure.md#the-ledger).
 

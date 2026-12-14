@@ -31,9 +31,9 @@ MAC_ADDRESS(0x07b3b0, 0x2068)
 DC_LOC(60, 112)
 TCombatOptionsWindow::TCombatOptionsWindow()
     : heroWindow(159, 84, 481, 431,
-                 SAVEBACK | DROP_SHADOW)
+                 SAVEBACK | DROP_SHADOW),
+      bPrefsChanged(false)
 {
-    bPrefsChanged = false;
     g_combatOptionsScreen = this;
     Widgets.reserve(46);
 
@@ -52,16 +52,16 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    for (int musicSlot = 0; musicSlot < 10; ++musicSlot)
+    for (int i = 0; i < 10; ++i)
         Widgets.push_back(new iconWidget(
-            29 + musicSlot * 19, 303, 18, 36,
-            musicSlot + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0,
+            29 + i * 19, 303, 18, 36,
+            i + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN));
 
-    for (int effectsSlot = 0; effectsSlot < 10; ++effectsSlot)
+    for (i = 0; i < 10; ++i)
         Widgets.push_back(new iconWidget(
-            29 + effectsSlot * 19, 369, 18, 36,
-            effectsSlot + EFFECTS_VOLUME_0_ID, "syslb.def",
+            29 + i * 19, 369, 18, 36,
+            i + EFFECTS_VOLUME_0_ID, "syslb.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new button(
@@ -175,17 +175,16 @@ TCombatOptionsWindow::TCombatOptionsWindow()
 
     // As in systemoptionswindow.cpp, DC calls send_message directly for the
     // slider highlight (set_visible is always an out-of-line call there).
-    for (int music = MUSIC_VOLUME_0_ID; music <= MUSIC_VOLUME_9_ID; ++music)
-        GetWidget(music)->send_message(
+    for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
+        GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
 
-    for (int effects = EFFECTS_VOLUME_0_ID; effects <= EFFECTS_VOLUME_9_ID;
-         ++effects)
-        GetWidget(effects)->send_message(
+    for (i = EFFECTS_VOLUME_0_ID; i <= EFFECTS_VOLUME_9_ID; ++i)
+        GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
     GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
@@ -323,21 +322,20 @@ static int CombatOptionsWindowHandler(message& msg)
     // Dreamcast's local static; neither build reads it. Retail keeps its -1
     // cell at the head of this unit's .data, ahead of the unit's literals.
     DATA(0x006700ec) static int lastIMHoverID = -1;
+    int i;
     bool exitFlag = false;
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int id = msg.codeY;
-            if (id >= 0) {
-                int helpID = g_combatOptionsScreen->convertID2HelpID(id);
-                if (helpID >= 0)
-                    NormalDialog(gCombatOptionsHelp[helpID].RightClick,
-                        NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            }
+            int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            if (helpID >= 0)
+                NormalDialog(gCombatOptionsHelp[helpID].RightClick,
+                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
-    } else if (msg.id != MESSAGE_KEY_DOWN && msg.id == MESSAGE_WIDGET) {
+    } else if (msg.id == MESSAGE_KEY_DOWN) {
+    } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT: {
             int id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
@@ -349,15 +347,14 @@ static int CombatOptionsWindowHandler(message& msg)
                 button::click_sample->memSample.memCindex = 3;
                 gpSoundManager->MemorySample(button::click_sample);
             }
-            return MESSAGE_DISPATCH_CONSUME;
+            break;
         }
         case widget::WIDGET_DESELECT: {
-            int id = msg.codeY;
-            if (id == DIALOG_RETURN_OK) {
+            if (msg.codeY == DIALOG_RETURN_OK) {
                 exitFlag = true;
             } else {
                 bool prefsChanged = false;
-                switch (id) {
+                switch (msg.codeY) {
                 case TCombatOptionsWindow::DEFAULT_ID: {
                     SetDefaultCombatOptions();
                     g_combatOptionsScreen->HighlightCombatSpeed();
@@ -420,10 +417,10 @@ static int CombatOptionsWindowHandler(message& msg)
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         break;
                     }
-                    gConfig.musicOn = id - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
-                    for (int music = TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
-                         music <= TCombatOptionsWindow::MUSIC_VOLUME_9_ID; ++music)
-                        g_combatOptionsScreen->GetWidget(music)->send_message(
+                    gConfig.musicOn = msg.codeY - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
+                    for (i = TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
+                         i <= TCombatOptionsWindow::MUSIC_VOLUME_9_ID; ++i)
+                        g_combatOptionsScreen->GetWidget(i)->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
                     g_combatOptionsScreen->GetWidget(gConfig.musicOn
                             + TCombatOptionsWindow::MUSIC_VOLUME_0_ID)->send_message(
@@ -454,12 +451,11 @@ static int CombatOptionsWindowHandler(message& msg)
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         break;
                     }
-                    gConfig.soundOn = id - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
+                    gConfig.soundOn = msg.codeY - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
                     gConfig.lastSoundVolume = gConfig.soundOn;
-                    for (int effects = TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
-                         effects <= TCombatOptionsWindow::EFFECTS_VOLUME_9_ID;
-                         ++effects)
-                        g_combatOptionsScreen->GetWidget(effects)->send_message(
+                    for (i = TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
+                         i <= TCombatOptionsWindow::EFFECTS_VOLUME_9_ID; ++i)
+                        g_combatOptionsScreen->GetWidget(i)->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
                     g_combatOptionsScreen->GetWidget(gConfig.soundOn
                             + TCombatOptionsWindow::EFFECTS_VOLUME_0_ID)->send_message(
@@ -537,7 +533,7 @@ static int CombatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::ANIMATION_SPEED_1_ID:
                 case TCombatOptionsWindow::ANIMATION_SPEED_2_ID: {
                     gConfig.iCombatSpeed =
-                        id - TCombatOptionsWindow::ANIMATION_SPEED_0_ID;
+                        msg.codeY - TCombatOptionsWindow::ANIMATION_SPEED_0_ID;
                     g_combatOptionsScreen->HighlightCombatSpeed();
                     prefsChanged = true;
                     g_combatOptionsScreen->bPrefsChanged = true;
@@ -618,7 +614,7 @@ static int CombatOptionsWindowHandler(message& msg)
     }
     if (exitFlag) {
         msg.id = MESSAGE_WIDGET;
-        gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
+        gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

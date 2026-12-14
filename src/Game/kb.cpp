@@ -478,37 +478,30 @@ static int CheckMem();
 // The guard at 0x4ed9df is `jne +0x70` in LINK's bytes, as compiled here;
 // the pinned GOG image makes it `jmp` after linking (no-CD edit,
 // config/retail/post-link-edits.tsv), and the target is LINK's bytes.
-// Two explicit head-tested while(1) scans remove
-// four control labels and improve the 95.3801% goto version. The older
-// claim that an unconditional retail back edge proved source goto was
-// too strong. Changing these headers to conventional for-tests, including
-// the earlier found-result variant, scores 94.2515%.
-// Checking each scan's exhaustion independently instead of taking its found
-// exit scores 99.0000% for the first scan, 92.4123% for the fallback, and
-// 91.8275% together, versus 99.5994%. Both must skip the version fallback
-// on success; those scoped alternatives do so but change the retail CFG.
-// The other differences exchange the 5/6 assignment blocks and one InitVars
-// store. The named InitLogFile mismatch resolves to the shared bare-ret
-// body represented by textWidget::Dim at 0x5bc690, not a different action.
-// Keeping the two explicit while(1) headers and adding a found result
-// removes both CD-version exits at 99.5994%: 1251 compiled bytes and 122
-// references/addends agree. Bool, byte and int results are identical; the
-// older flag probe also changed the loop headers and is not this control.
-// The release logging hook belongs to a separate source unit: keeping its
-// empty body here incorrectly eliminates retail's call (99.0146 -> 99.5994).
+// The two CD scans are for (i = 0; 1; i++) loops whose bodies test the
+// bound, which SoD 3.1 /Od 0x58b5e0 shows (increment block, then the
+// constant-true test) and Complete compiles to the same bytes as the
+// earlier head-tested while(1) spelling. The body opens with Dreamcast's
+// logFile.InitLogFile() (kb.cpp:648), an empty member SoD still calls at
+// 0x58b419.
+// The installed-game hook belongs to a separate source unit: keeping its
+// empty body here incorrectly eliminates retail's call.
 VA(0x004ed650, 0x4E8)
 DC_ADDRESS(0x0df91c, 0x11e)
 MAC_ADDRESS(0x10f24c, 0x208)  // anchor-caller (kbwin WinMain) + dc-order-map
 DC_LOC(645, 73)
 int EarlySetup()
 {
+    bool desktopOk;
     ResourceManager::t_open_errors openResult;
+    int i;
 
+    logFile.InitLogFile();
     if (bEarlySetupDone)
         return 0;
     initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
     InitMainClasses();
-    bool desktopOk = GetDesktopInfo();
+    desktopOk = GetDesktopInfo();
     ReadPrefs();
     if (!gConfig.wc.bFullScreen && !desktopOk) {
         gConfig.wc.bFullScreen = 1;
@@ -540,32 +533,26 @@ int EarlySetup()
         ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
             "Unable to initialize resources - possible disk problem."));
     if (!g_cdRomErr) {
-        int i;
-
-        i = 0;
-        while (1) {
+        for (i = 0; 1; i++) {
             if (i >= numAnim) {
-                i = 0;
-                while (1) {
+                for (i = 0; 1; i++) {
                     if (i >= numAnim) {
                         g_cdRomErr = CD_ROM_RESTORATION_OF_ERATHIA_DISC;
                         break;
                     }
-                    if (!strcmpi(AnimHeader[i].filename,
-                                  DATA_COMPGEN(0x0067f5e0, expansionOneVideoName,
-                                      "h3abab1.smk"))) {
+                    if (!stricmp(AnimHeader[i].filename,
+                                 DATA_COMPGEN(0x0067f5e0, expansionOneVideoName,
+                                     "h3abab1.smk"))) {
                         g_cdRomErr = CD_ROM_ARMAGEDDONS_BLADE_DISC;
                         break;
                     }
-                    i++;
                 }
                 break;
             }
-            if (!strcmpi(AnimHeader[i].filename,
-                          DATA_COMPGEN(0x0067f5ec, expansionTwoVideoName,
-                              "h3x2_rne1.smk")))
+            if (!stricmp(AnimHeader[i].filename,
+                         DATA_COMPGEN(0x0067f5ec, expansionTwoVideoName,
+                             "h3x2_rne1.smk")))
                 break;
-            i++;
         }
     }
 
@@ -600,17 +587,33 @@ static void InitMainClasses()
 VA(0x004edda0, 0x407)
 DC_ADDRESS(0x0dfa3c, 0x520)
 MAC_ADDRESS(0x10f454, 0x430)
+OD_ADDRESS(0x58bb90, 0x5c8)
 DC_LOC(722, 90)
 void CreditsWait()
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x58bba9, unconfirmed in
+    // Complete): the scroll step, the panel rectangle and a sixth constant
+    // kept as locals, a second zeroed counter and a flag set once (the
+    // last three names ours).
+    const int speed = 2;
+    const int panelX = 460;
+    const int panelY = 10;
+    const int panelWidth = 328;
+    const int panelHeight = 580;
+    const int unused60 = 60;
     message msg;
     font* CreditsFont = ResourceManager::GetFont("Credits.fnt");
     int done = 0;
     int textHeight = CreditsFont->LineLength(Credits[0], 328)
         * CreditsFont->fs.height;
+    Bitmap16Bit* credits;
+    Bitmap16Bit* background;
     int yOffset = 0;
     int startOffset = 580;
-    Bitmap16Bit* background = new Bitmap16Bit(328, 580);
+    int endOffset = 0;
+    int unusedCount = 0;
+    bool unusedFlag = true;
+    background = new Bitmap16Bit(328, 580);
     if (!background)
         MemError();
     gpWindowManager->screenBitmap->Draw(
@@ -618,8 +621,7 @@ void CreditsWait()
         gpWindowManager->screenBitmap->GetHeight(), background->GetMap(0, 0),
         0, 0, background->GetWidth(), background->GetHeight(),
         background->GetPitch(), true);
-    Bitmap16Bit* credits =
-        new Bitmap16Bit(328, textHeight + CreditsFont->fs.height);
+    credits = new Bitmap16Bit(328, textHeight + CreditsFont->fs.height);
     if (!credits)
         MemError();
     credits->FillRect(0, 0, credits->GetWidth(), credits->GetHeight(), 1);
@@ -632,70 +634,66 @@ void CreditsWait()
     gpInputManager->Flush();
     if (VideoNeedsUpdate())
         VideoDrawRects();
-    int endOffset = 580;
-    while (1) {
-        if (!VideoPlaying())
-            break;
+    while (!done && VideoPlaying()) {
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         switch (msg.id) {
-        case MESSAGE_LEFT_BUTTON_DOWN:
-        case MESSAGE_RIGHT_BUTTON_DOWN:
-            break;
         case MESSAGE_KEY_DOWN:
-            if (msg.codeX != KEYCODE_F4)
+            if (msg.codeX == KEYCODE_F4)
                 break;
             // fall through
-        default:
-            if (VideoNeedsUpdate()) {
-                Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-                background->Draw(0, 0, background->GetWidth(),
-                                 background->GetHeight(), screen->GetMap(0, 0),
-                                 460, 10, screen->GetWidth(), screen->GetHeight(),
-                                 screen->GetPitch(), false);
-                if (startOffset) {
-                    startOffset -= 2;
-                    screen = gpWindowManager->screenBitmap;
-                    credits->Draw(0, 0, 328, 580 - startOffset,
-                                  screen->GetMap(0, 0), 460, startOffset + 10,
-                                  screen->GetWidth(), screen->GetHeight(),
-                                  screen->GetPitch(), true);
-                } else if (yOffset < textHeight - 580) {
-                    yOffset += 2;
-                    screen = gpWindowManager->screenBitmap;
-                    credits->Draw(0, yOffset, 328, 580, screen->GetMap(0, 0), 460,
-                                  10, screen->GetWidth(), screen->GetHeight(),
-                                  screen->GetPitch(), true);
-                } else if (endOffset >= 0) {
-                    endOffset -= 2;
-                    yOffset += 2;
-                    screen = gpWindowManager->screenBitmap;
-                    credits->Draw(0, yOffset, 328, endOffset, screen->GetMap(0, 0),
-                                  460, 10, screen->GetWidth(), screen->GetHeight(),
-                                  screen->GetPitch(), true);
-                    if (endOffset < 435)
-                        smallFont->DrawBoundedString(
-                            Credits[1], gpWindowManager->screenBitmap, 460, 10,
-                            328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
-                } else {
-                    done = 1;
-                }
-                gpWindowManager->UpdateScreen(460, 10, 328, 580);
-                VideoDrawRects();
-                if (done)
-                    break;
-            }
-
-            continue;
+        case MESSAGE_LEFT_BUTTON_DOWN:
+        case MESSAGE_RIGHT_BUTTON_DOWN:
+            done = 1;
+            break;
         }
-        break;
+        if (!done && VideoNeedsUpdate()) {
+            background->Draw(0, 0, background->GetWidth(),
+                             background->GetHeight(),
+                             gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                             10, gpWindowManager->screenBitmap->GetWidth(),
+                             gpWindowManager->screenBitmap->GetHeight(),
+                             gpWindowManager->screenBitmap->GetPitch(), false);
+            if (startOffset) {
+                startOffset -= 2;
+                int top = startOffset + 10;
+                credits->Draw(0, 0, 328, 580 - startOffset,
+                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                              top, gpWindowManager->screenBitmap->GetWidth(),
+                              gpWindowManager->screenBitmap->GetHeight(),
+                              gpWindowManager->screenBitmap->GetPitch(), true);
+            } else if (yOffset < textHeight - 580) {
+                yOffset += 2;
+                credits->Draw(0, yOffset, 328, 580,
+                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                              10, gpWindowManager->screenBitmap->GetWidth(),
+                              gpWindowManager->screenBitmap->GetHeight(),
+                              gpWindowManager->screenBitmap->GetPitch(), true);
+            } else if (endOffset <= 580) {
+                yOffset += 2;
+                // The remaining height is advanced inside the argument list:
+                // SoD 3.1 /Od 0x58bf5e adds the step between the GetMap call
+                // and the push of 580 - endOffset.
+                credits->Draw(0, yOffset, 328, 580 - (endOffset += 2),
+                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                              10, gpWindowManager->screenBitmap->GetWidth(),
+                              gpWindowManager->screenBitmap->GetHeight(),
+                              gpWindowManager->screenBitmap->GetPitch(), true);
+                if (endOffset > 145)
+                    smallFont->DrawBoundedString(
+                        Credits[1], gpWindowManager->screenBitmap, 460, 10,
+                        328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
+            } else {
+                done = 1;
+            }
+            gpWindowManager->UpdateScreen(460, 10, 328, 580);
+            VideoDrawRects();
+        }
     }
 
-    if (credits)
-        delete credits;
-    if (background)
-        delete background;
+    delete credits;
+    delete background;
     ResourceManager::Dispose(CreditsFont);
 }
 
@@ -2217,11 +2215,11 @@ static int DoNewGame()
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING], 1, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
-            } else {
-                IncProgressBar(true);
-                IncProgressBar(true);
-                exitNewGame = true;
+                break;
             }
+            IncProgressBar(true);
+            IncProgressBar(true);
+            exitNewGame = true;
             break;
         }
 
@@ -2466,6 +2464,12 @@ void ReadTCPAddressArgument(const char* argument)
     gcTCPAddress[i] = 0;
 }
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x58f5b6, unconfirmed in
+// Complete): the debug command line's /K reaches the session keep-alive flag.
+#ifdef _DEBUG
+extern bool gbKeepAlive;
+#endif
+
 // EarlySetup's last gate: reset the process-wide session flags, take the
 // default scenario name from general text, then walk the upper-cased
 // command line once. A space followed by `?`/`h`/`H` asks for the usage
@@ -2480,20 +2484,21 @@ void ReadTCPAddressArgument(const char* argument)
 VA(0x004f0690, 0x238)
 DC_ADDRESS(0x0e1990, 0x1fe)
 MAC_ADDRESS(0x111b1c, 0x84)  // anchor-caller (EarlySetup) + gcCommandLine walk
+OD_ADDRESS(0x58f330, 0x2e0)
 DC_LOC(2174, 89)
 static int InterpretCommandLine()
 {
-    int showUsage;
     int i;
+    int showUsage;
     int length;
 
-    giScreenScroll = 1;
-    gbBlackoutPlayer = 1;
     gbMPlayer = false;
     gbUseWaveout = 0;
     giDebugLevel = 0;
     gbNoSound = 0;
+    giScreenScroll = 1;
     giLimitPlayer = 0;
+    gbBlackoutPlayer = 1;
     showUsage = 0;
     strcpy(gMapName, (*GameText)[GENERAL_TEXT_DEFAULT_MAP_FILENAME]);
     length = strlen(gcCommandLine);
@@ -2505,10 +2510,6 @@ static int InterpretCommandLine()
             showUsage = 1;
         if (gcCommandLine[i] == '/' && i + 1 < length) {
             switch (toupper(gcCommandLine[i + 1])) {
-            case 'I':
-                if (i + 2 < length)
-                    giShowIntro = gcCommandLine[i + 2] - '0';
-                break;
             case 'N':
                 if (i + 8 < length
                     && toupper(gcCommandLine[i + 2]) == 'W'
@@ -2524,6 +2525,24 @@ static int InterpretCommandLine()
                 if (i + 2 < length)
                     gbNoSound = 1 - (gcCommandLine[i + 2] - '0');
                 break;
+            case 'I':
+                if (i + 2 < length)
+                    giShowIntro = gcCommandLine[i + 2] - '0';
+                break;
+            // Dead in retail (debug build only; SoD 3.1 /Od 0x58f596,
+            // unconfirmed in Complete): the /P debug level and the /K
+            // switch that hosts sessions without DirectPlay keep-alives.
+            // The English SoD 3.1 release body (file offset 0xf1236) tests
+            // I, N and S alone, as Complete does.
+#ifdef _DEBUG
+            case 'P':
+                if (i + 2 < length)
+                    giDebugLevel = gcCommandLine[i + 2] - '0';
+                break;
+            case 'K':
+                gbKeepAlive = false;
+                break;
+#endif
             }
         }
     }
@@ -2741,6 +2760,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
 VA(0x004f0fc0, 0x1C3)
 DC_ADDRESS(0x0e206c, 0x1ee)
 MAC_ADDRESS(0x112404, 0x25c)
+OD_ADDRESS(0x58ffc0, 0x29a)
 DC_LOC(2549, 76)
 int EventWindowHandler(message& msg)
 {
@@ -2752,62 +2772,61 @@ int EventWindowHandler(message& msg)
         giDialogTimeout = 0;
         return MESSAGE_DISPATCH_FORWARD;
     }
-    if (msg.id == MESSAGE_WIDGET
-        && msg.codeX == widget::WIDGET_DESELECT) {
-        switch (msg.codeY) {
-        case DIALOG_RETURN_CHOICE_1:
-            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
-                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
-                widget* first =
-                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1);
-                first->set_visible(true);
-                widget* second =
-                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
-                second->set_visible(false);
-                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_normalDialogReturnValue = DIALOG_RETURN_CHOICE_1;
-                GetCurrentNormalDialog()->DrawWindow(
-                    true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            }
-            break;
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case DIALOG_RETURN_CHOICE_1:
+                if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                    || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1)
+                        ->set_visible(true);
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2)
+                        ->set_visible(false);
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
+                    g_normalDialogReturnValue = DIALOG_RETURN_CHOICE_1;
+                    GetCurrentNormalDialog()->DrawWindow(
+                        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                }
+                break;
 
-        case DIALOG_RETURN_CHOICE_2:
-            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
-                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
-                widget* first =
-                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1);
-                first->set_visible(false);
-                widget* second =
-                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
-                second->set_visible(true);
-                GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
-                g_normalDialogReturnValue = DIALOG_RETURN_CHOICE_2;
-                GetCurrentNormalDialog()->DrawWindow(
-                    true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            }
-            break;
+            case DIALOG_RETURN_CHOICE_2:
+                if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                    || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1)
+                        ->set_visible(false);
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2)
+                        ->set_visible(true);
+                    GetCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(true);
+                    g_normalDialogReturnValue = DIALOG_RETURN_CHOICE_2;
+                    GetCurrentNormalDialog()->DrawWindow(
+                        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                }
+                break;
 
-        case DIALOG_RETURN_OK: {
-            if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
-                || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
-                gpWindowManager->dialogReturn = g_normalDialogReturnValue;
-            } else {
+            case DIALOG_RETURN_OK: {
+                if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
+                    || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
+                    gpWindowManager->dialogReturn = g_normalDialogReturnValue;
+                } else {
+                    gpWindowManager->dialogReturn = msg.codeY;
+                }
+                msg.codeY = widget::WIDGET_END_DIALOG;
+                msg.codeX = widget::WIDGET_END_DIALOG;
+                giDialogTimeout = 0;
+                return MESSAGE_DISPATCH_FORWARD;
+            }
+            case DIALOG_RETURN_CLOSE:
+            case DIALOG_RETURN_CANCEL:
+            case DIALOG_RETURN_ACCEPT:
+            case DIALOG_RETURN_DECLINE:
                 gpWindowManager->dialogReturn = msg.codeY;
+                msg.codeY = widget::WIDGET_END_DIALOG;
+                msg.codeX = widget::WIDGET_END_DIALOG;
+                giDialogTimeout = 0;
+                return MESSAGE_DISPATCH_FORWARD;
             }
-            msg.codeY = widget::WIDGET_END_DIALOG;
-            msg.codeX = widget::WIDGET_END_DIALOG;
-            giDialogTimeout = 0;
-            return MESSAGE_DISPATCH_FORWARD;
-        }
-        case DIALOG_RETURN_CLOSE:
-        case DIALOG_RETURN_CANCEL:
-        case DIALOG_RETURN_ACCEPT:
-        case DIALOG_RETURN_DECLINE:
-            gpWindowManager->dialogReturn = msg.codeY;
-            msg.codeY = widget::WIDGET_END_DIALOG;
-            msg.codeX = widget::WIDGET_END_DIALOG;
-            giDialogTimeout = 0;
-            return MESSAGE_DISPATCH_FORWARD;
+            break;
         }
     }
     return MESSAGE_DISPATCH_CONSUME;
@@ -2826,12 +2845,10 @@ int TrueFalseDialogHandler(message* msg)
 VA(0x004f11a0, 0x2bc)
 DC_ADDRESS(0x0e226c, 0x234)
 MAC_ADDRESS(0x112680, 0x36c)
+OD_ADDRESS(0x590330, 0x318)
 DC_LOC(2636, 79)
 void PlayerDead(int iWhichPlayer)
 {
-    int level;
-    int y;
-    int x;
     int i;
 
     gbRetreatWin = false;
@@ -2840,9 +2857,9 @@ void PlayerDead(int iWhichPlayer)
     playerData* player = &gpGame->player[iWhichPlayer];
     gpGame->playerDead[iWhichPlayer] = 1;
 
-    for (level = 0; level < gpGame->GetNumMapLevels(); level++) {
-        for (y = 0; y < MAP_HEIGHT; y++) {
-            for (x = 0; x < MAP_WIDTH; x++) {
+    for (int level = 0; level < gpGame->GetNumMapLevels(); level++) {
+        for (int y = 0; y < MAP_HEIGHT; y++) {
+            for (int x = 0; x < MAP_WIDTH; x++) {
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
 
                 if (cell->is_trigger && cell->type == SHIPYARD &&
@@ -2885,8 +2902,7 @@ void PlayerDead(int iWhichPlayer)
         if (gpGame->IsHuman(iWhichPlayer)) {
             HandleRemoteDeadPlayerExit(iWhichPlayer, false);
         } else {
-            CMCDeadPlayer deadMsg(iWhichPlayer);
-            SendMapChange(&deadMsg);
+            SendMapChange(&CMCDeadPlayer(iWhichPlayer));
         }
     }
 }
@@ -2908,55 +2924,57 @@ static void check_player_loss()
     if (gbGameOver)
         return;
     bool tookLocalControl;
+    playerData* player;
+    int i;
     tookLocalControl = false;
     if (gbGoSolo && giCurPlayer == giSoloPos
         && !gpGame->player[giSoloPos].isLocal) {
         gpGame->player[giSoloPos].isHuman = true;
-        tookLocalControl = true;
         gpGame->player[giSoloPos].isLocal = true;
+        tookLocalControl = true;
     }
 
-    for (int i = 0; i < kNumPlayers; i++) {
-        if (gpGame->playerDead[i])
-            continue;
-        playerData& player = gpGame->player[i];
-        if (player.numHeroes == 0
-            && player.numTowns == 0) {
-            PlayerDead(i);
-            if (i == gpGame->GetLocalPlayerGamePos()) {
-                gbGoSolo = false;
-                NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
-                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            } else {
-                const char* deadFormat = (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT];
-                sprintf(gText, deadFormat, gpGame->GetPlayerName(i));
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                             RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
-            }
-        } else if (player.numTowns == 0) {
-            if (player.iDeathCountDown == -1) {
-                if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
-                    const char* warnFormat = (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT];
-                    sprintf(gText, warnFormat, gpGame->GetPlayerName(i));
+    for (i = 0; i < kNumPlayers; i++) {
+        if (!gpGame->playerDead[i]) {
+            player = &gpGame->player[i];
+            if (player->numHeroes == 0
+                && player->numTowns == 0) {
+                PlayerDead(i);
+                if (i == gpGame->GetLocalPlayerGamePos()) {
+                    gbGoSolo = false;
+                    NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
+                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                } else {
+                    sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+                            gpGame->GetPlayerName(i));
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                                 RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
+                }
+            } else if (player->numTowns == 0) {
+                if (player->iDeathCountDown == -1) {
+                    if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
+                                gpGame->GetPlayerName(i));
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                                     RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+                    }
+                    player->iDeathCountDown = 7;
+                } else if (player->iDeathCountDown == 0) {
+                    PlayerDead(i);
+                    if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT],
+                                gpGame->GetPlayerName(i));
+                        gbGoSolo = false;
+                    } else {
+                        sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT],
+                                gpGame->GetPlayerName(i));
+                    }
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                                  RES_COLOR, i, -1, 0, -1, 0, -1, 0);
                 }
-                player.iDeathCountDown = 7;
-            } else if (player.iDeathCountDown == 0) {
-                PlayerDead(i);
-                if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
-                    const char* localFormat = (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT];
-                    sprintf(gText, localFormat, gpGame->GetPlayerName(i));
-                    gbGoSolo = false;
-                } else {
-                    const char* otherFormat = (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT];
-                    sprintf(gText, otherFormat, gpGame->GetPlayerName(i));
-                }
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                             RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+            } else {
+                player->iDeathCountDown = -1;
             }
-        } else {
-            player.iDeathCountDown = -1;
         }
     }
 
@@ -2970,15 +2988,18 @@ static void check_player_loss()
 VA(0x004f1460, 0x172)
 DC_ADDRESS(0x0e2808, 0x128)
 MAC_ADDRESS(0x112dd4, 0x294)
+OD_ADDRESS(0x590750, 0x188)
 DC_LOC(2811, 52)
 bool GetTeamNames(int player, char* sNames)
 {
     unsigned short teamMask = gpGame->GetTeamMask(player);
+    int playerBit;
     int numPlayers = 0;
     int i;
 
     for (i = 0; i < kNumPlayers; ++i) {
-        if ((teamMask & (1 << i)) && !gpGame->playerDead[i])
+        playerBit = 1 << i;
+        if ((playerBit & teamMask) && !gpGame->playerDead[i])
             ++numPlayers;
     }
 
@@ -2990,7 +3011,8 @@ bool GetTeamNames(int player, char* sNames)
     sNames[0] = 0;
     int numPlayersAdded = 0;
     for (i = 0; i < kNumPlayers; ++i) {
-        if ((teamMask & (1 << i)) && !gpGame->playerDead[i]) {
+        playerBit = 1 << i;
+        if ((playerBit & teamMask) && !gpGame->playerDead[i]) {
             strcat(sNames, gpGame->GetPlayerName(i));
             ++numPlayersAdded;
             if (numPlayersAdded < numPlayers) {
@@ -3803,8 +3825,12 @@ MAC_ADDRESS(0x11505c, 0xe0)
 DC_LOC(3763, 33)
 static void InitVars()
 {
+    // The play handle is copied from the resource pointer just cleared:
+    // Dreamcast types it void*, which a chained assignment reaches without
+    // the cast our typed handle needs (SoD 3.1 /Od 0x592e60 reloads it).
     NULL_SAMPLE2.resSample = NULL;
-    NULL_SAMPLE2.playSample = NULL;
+    NULL_SAMPLE2.playSample =
+        reinterpret_cast<ds_memsample*>(NULL_SAMPLE2.resSample);
     gGameCommand = -1;
     gPalette = NULL;
     gpGame->viewFrame = 0;
@@ -3812,7 +3838,8 @@ static void InitVars()
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
     gpGame->sSetup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;
-    memset(glTimers, 0, sizeof(glTimers));
+    for (int i = 0; i < 10; i++)
+        glTimers[i] = 0;
     if (gbCheatMenus) {
         gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
         gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x71));
@@ -3914,10 +3941,19 @@ void FileError(const char* cBuf)
 VA(0x004f3ab0, 0x374)
 DC_ADDRESS(0x0e3e48, 0x450)
 MAC_ADDRESS(0x115694, 0x458)
+OD_ADDRESS(0x593c70, 0x48e)
 DC_LOC(3970, 102)
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x593c79, unconfirmed in
+    // Complete): Dreamcast's smk and a second zeroed local (name ours).
+    Smack* smk = NULL;
+    int x = 0;
+    int i;
+    int done = 0;
+    char temp[100];
     message msg;
+    int color = 281;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
     const char* WinText[5] = {
         (*GameText)[GENERAL_TEXT_TOTAL_TIME],
@@ -3926,21 +3962,14 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
         (*GameText)[GENERAL_TEXT_FINAL_SCORE],
         (*GameText)[GENERAL_TEXT_CAMPAIGN_RANK]
     };
-    char temp[100];
-    Smack* smk = NULL;
-    int i;
-    int x;
 
     gpInputManager->Flush();
     VideoDrawCurrentFrame();
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
-        x = i * 160;
-        currentFont->DrawBoundedString(WinText[i],
-                                       gpWindowManager->screenBitmap,
-                                       x, 450, 160, 100, font::TColor(281),
-                                       font::CENTER_JUSTIFIED
-                                           | font::VERT_CENTER_JUSTIFIED,
-                                       -1);
+        currentFont->DrawBoundedString(
+            WinText[i], gpWindowManager->screenBitmap, i * 160, 450, 160, 100,
+            font::TColor(color),
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         switch (i) {
         case CONGRATS_COLUMN_DAYS:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
@@ -3961,69 +3990,61 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
             strcpy(temp, rank);
             break;
         }
-        currentFont->DrawBoundedString(temp, gpWindowManager->screenBitmap,
-                                       x, 540, 160, 50, font::TColor(281),
-                                       font::CENTER_JUSTIFIED
-                                           | font::VERT_CENTER_JUSTIFIED,
-                                       -1);
+        currentFont->DrawBoundedString(
+            temp, gpWindowManager->screenBitmap, i * 160, 540, 160, 50,
+            font::TColor(color),
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }
     gpWindowManager->UpdateScreen();
-    while (!smk && VideoPlaying()) {
+    while (!done && VideoPlaying()) {
         PollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
         switch (msg.id) {
+        case MESSAGE_KEY_DOWN:
+            if (msg.codeX == KEYCODE_F4)
+                break;
+            // fall through
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_LEFT_BUTTON_UP:
         case MESSAGE_RIGHT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_UP:
+            done = 1;
             break;
-        case MESSAGE_KEY_DOWN:
-            if (msg.codeX != KEYCODE_F4)
-                break;
-            // fall through
-        default:
-            if (VideoNeedsUpdate()) {
-                for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
-                    x = i * 160;
-                    currentFont->DrawBoundedString(
-                        WinText[i], gpWindowManager->screenBitmap, x, 450,
-                        160, 100, font::TColor(281),
-                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                        -1);
-                    switch (i) {
-                    case CONGRATS_COLUMN_DAYS:
-                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), iDayz);
-                        break;
-                    case CONGRATS_COLUMN_BASE_SCORE:
-                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), iBase);
-                        break;
-                    case CONGRATS_COLUMN_DIFFICULTY:
-                        strcpy(temp,
-                               cDifficulty[gpGame->sSetup.difficulty]);
-                        break;
-                    case CONGRATS_COLUMN_SCORE:
-                        sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), iScore);
-                        break;
-                    case CONGRATS_COLUMN_RANK:
-                        strcpy(temp, rank);
-                        break;
-                    }
-                    currentFont->DrawBoundedString(
-                        temp, gpWindowManager->screenBitmap, x, 540, 160,
-                        50, font::TColor(281),
-                        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                        -1);
-                }
-                VideoDrawRects();
-            }
-
-            continue;
         }
-        break;
+        if (!done && VideoNeedsUpdate()) {
+            for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
+                currentFont->DrawBoundedString(
+                    WinText[i], gpWindowManager->screenBitmap, i * 160, 450, 160, 100,
+                    font::TColor(color),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                switch (i) {
+                case CONGRATS_COLUMN_DAYS:
+                    sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                        "%d"), iDayz);
+                    break;
+                case CONGRATS_COLUMN_BASE_SCORE:
+                    sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                        "%d"), iBase);
+                    break;
+                case CONGRATS_COLUMN_DIFFICULTY:
+                    strcpy(temp, cDifficulty[gpGame->sSetup.difficulty]);
+                    break;
+                case CONGRATS_COLUMN_SCORE:
+                    sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
+                        "%d"), iScore);
+                    break;
+                case CONGRATS_COLUMN_RANK:
+                    strcpy(temp, rank);
+                    break;
+                }
+                currentFont->DrawBoundedString(
+                    temp, gpWindowManager->screenBitmap, i * 160, 540, 160, 50,
+                    font::TColor(color),
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            }
+            VideoDrawRects();
+        }
     }
 
     ResourceManager::Dispose(currentFont);
@@ -5544,16 +5565,29 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 VA(0x004f7620, 0x66)
 DC_ADDRESS(0x0e1b94, 0x62)
 MAC_ADDRESS(0x111ba0, 0xc4)
+OD_ADDRESS(0x599520, 0xac)
 DC_LOC(2279, 45)
 static int WaitHandler(message& msg)
 {
+    int exitDialog = 0;
+
     gbFunctionComplete = 1;
     PollSound();
-    if (msg.id == MESSAGE_WIDGET
-            && msg.codeX == widget::WIDGET_DESELECT
-            && msg.codeY >= DIALOG_RETURN_CLOSE
-            && msg.codeY <= DIALOG_RETURN_OK) {
-        gbFunctionComplete = 0;
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case DIALOG_RETURN_CLOSE:
+            case DIALOG_RETURN_CANCEL:
+            case DIALOG_RETURN_OK:
+                gbFunctionComplete = 0;
+                exitDialog = 1;
+                break;
+            }
+            break;
+        }
+    }
+    if (exitDialog) {
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         msg.id = MESSAGE_WIDGET;
         msg.codeY = widget::WIDGET_END_DIALOG;
@@ -5579,6 +5613,7 @@ void extended_dialog(const char* text,
                      long x, long y, long timeout)
 {
     long i = 0;
+    int icon;
 
     do {
         int count = resources.size() - i;
@@ -5597,7 +5632,6 @@ void extended_dialog(const char* text,
         dialog_info.iMBType = NORMAL_DIALOG_DEFAULT;
         dialog_info.iSpecial = -1;
 
-        int icon;
         for (icon = 0; icon < count; ++icon) {
             dialog_info.icons[icon].set(static_cast<EGameResource>(resources[i].resource) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resources[i].qualifier);
             ++i;

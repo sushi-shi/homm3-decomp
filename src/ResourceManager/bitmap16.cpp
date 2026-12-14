@@ -82,9 +82,9 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
 {
     DataSize = size ? size : ImageSize;
     map = new unsigned short[DataSize / 2];
-    referenced = false;
     if (map)
         memcpy(map, data, DataSize);
+    referenced = false;
 }
 
 DC_ADDRESS(0x050e04, 0xb8)
@@ -113,47 +113,56 @@ Bitmap16Bit::~Bitmap16Bit()
 
 // E:\gamedcs\bitmap16.cpp:224/234/243/253. The four pixel-format converters
 // the compiland's own Remap runs the surface through, all four inlined at
-// Remap's two arms.
+// Remap's two arms. Each builds its result channel by channel in one local.
+//
+// Evidence: SoD 3.1 /Od 0x490600, 0x490690, 0x490700 and 0x490780 store the
+// first channel in the local and OR the others into it; Remap at 0x4907e0
+// keeps the 8888 value in a local between the two calls.
 DC_ADDRESS(0x050f34, 0x2c)
 DC_LOC(224, 6)
 unsigned long color1555to8888(unsigned short color)
 {
-    return ((((((color & 0xffff8000) << 7 | (color & 0x7c00)) << 3)
-              | (color & 0x3e0))
-             << 3
-             | (color & 0x1f))
-            << 3);
+    unsigned long result = (color & 0x8000) << 16;
+    result |= (color & 0x7c00) << 9;
+    result |= (color & 0x3e0) << 6;
+    result |= (color & 0x1f) << 3;
+    return result;
 }
 
 DC_ADDRESS(0x050f60, 0x20)
 DC_LOC(234, 5)
 unsigned long color0565to8888(unsigned short color)
 {
-    return ((((color & 0xf800) << 3 | (color & 0x7e0)) << 2 | (color & 0x1f))
-            << 3);
+    unsigned long result = (color & 0xf800) << 8;
+    result |= (color & 0x7e0) << 5;
+    result |= (color & 0x1f) << 3;
+    return result;
 }
 
 DC_ADDRESS(0x050f80, 0x2e)
 DC_LOC(243, 7)
 unsigned short color8888to1555(unsigned long color)
 {
-    return static_cast<unsigned short>(((color >> 9) & 0x7c00)
-                                       | ((color >> 6) & 0x3e0)
-                                       | ((color >> 3) & 0x1f)
-                                       | ((color >> 16) & 0x8000));
+    unsigned long result = (color & 0xf8) >> 3;
+    result |= (color & 0xf800) >> 6;
+    result |= (color & 0xf80000) >> 9;
+    result |= (color & 0x80000000) >> 16;
+    return static_cast<unsigned short>(result);
 }
 
 DC_ADDRESS(0x050fb0, 0x22)
 DC_LOC(253, 6)
 unsigned short color8888to0565(unsigned long color)
 {
-    return static_cast<unsigned short>(((color >> 8) & 0xf800)
-                                       | ((color >> 5) & 0x7e0)
-                                       | ((color >> 3) & 0x1f));
+    unsigned long result = (color & 0xf8) >> 3;
+    result |= (color & 0xfc00) >> 5;
+    result |= (color & 0xf80000) >> 8;
+    return static_cast<unsigned short>(result);
 }
 
 VA(0x0044e130, 0x110)
 DC_ADDRESS(0x050fd4, 0xa4)
+OD_ADDRESS(0x4907e0, 0xbd)
 DC_LOC(262, 28)
 void Bitmap16Bit::Remap(int old_green_bits)
 {
@@ -165,10 +174,14 @@ void Bitmap16Bit::Remap(int old_green_bits)
     for (int col = 0; col < Width; col++) {
         for (int row = 0; row < Height; row++) {
             unsigned short* pixel = GetMap(col, row);
-            if (old_green_bits == BITMAP_GREEN_BITS_565)
-                *pixel = color8888to1555(color0565to8888(*pixel));
-            else
-                *pixel = color8888to0565(color1555to8888(*pixel));
+            unsigned long color;
+            if (old_green_bits == BITMAP_GREEN_BITS_565) {
+                color = color0565to8888(*pixel);
+                *pixel = color8888to1555(color);
+            } else {
+                color = color1555to8888(*pixel);
+                *pixel = color8888to0565(color);
+            }
         }
     }
 }
@@ -192,9 +205,9 @@ void Bitmap16Bit::import(int w, int h, const unsigned short* data, int size)
     ImageSize = w * h * 2;
     DataSize = size ? size : ImageSize;
     map = new unsigned short[DataSize / 2];
-    referenced = false;
     if (map)
         memcpy(map, data, DataSize);
+    referenced = false;
 }
 
 VA(0x0044e250, 0x5D)
@@ -240,9 +253,12 @@ DC_ADDRESS(0x051228, 0x150)
 DC_LOC(472, 65)
 int Bitmap16Bit::importPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    if (pcxinfo(filename, &pdat))
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     Width = pdat.width;
@@ -251,29 +267,25 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     ImageSize = Width * Height * 2;
     DataSize = ImageSize;
     map = new unsigned short[DataSize / 2];
-    referenced = false;
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
     for (int y = 0; y < Height; ++y) {
         // DC 0x51310..0x5132a advances this destination by Width bytes,
         // although the copied row contains Width words. Preserve that old
         // importer's addressing; neither retained PCX importer calls it.
-        memcpy(reinterpret_cast<unsigned char*>(map) + y * Width,
-               pcxfile.ibuff + y * pcxfile.buffwidth,
-               Width * sizeof(unsigned short));
+        unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
+        unsigned char* dst = reinterpret_cast<unsigned char*>(map) + y * Width;
+        memcpy(dst, src, Width * sizeof(unsigned short));
     }
     freeimage(&pcxfile);
     return 0;
 }
 
-// The draw/grab/rectangle family reads dimension and byte pitch through the
-// canonical Bitmap16.h getters (DC header lines 111-113); the source-call
-// spelling is inferred.
 // SoD 3.1 /Od 0x490cc0 form: the clip arithmetic and operand order, the
 // early return, out before in, and the row step through Pitch.
 VA(0x0044e2b0, 0x139)
@@ -384,25 +396,29 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
 // bottom-edge rectangle with x > 0 leaves an unused out-of-range row
 // pointer: for an owned 4x4 bitmap, fillRect(1,3,1,1) ends at pixel offset
 // 17, beyond one-past 16.
+// SoD 3.1 /Od 0x491060 form: Width/Height/Pitch read directly, the early
+// return and a per-row pixel pointer, as in FrameRect.
 VA(0x0044e4c0, 0x7D)
 DC_ADDRESS(0x05150c, 0x70)
 MAC_ADDRESS(0x05c348, 0xec)  // anchor-caller(textWidget::Draw, FadeToBlack) + order-map(DC bitmap16.obj)
+OD_ADDRESS(0x491060, 0xc7)
 DC_LOC(679, 22)
 void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
 {
-    if (w > GetWidth() - x)
-        w = GetWidth() - x;
-    if (h > GetHeight() - y)
-        h = GetHeight() - y;
+    if (w > Width - x)
+        w = Width - x;
+    if (h > Height - y)
+        h = Height - y;
+    if (!w || !h)
+        return;
 
-    if (w && h) {
-        unsigned short* dst = GetMap(x, y);
-        for (int row = 0; row < h; ++row) {
-            for (int col = 0; col < w; ++col)
-                dst[col] = color;
-            dst = reinterpret_cast<unsigned short*>(
-                reinterpret_cast<unsigned char*>(dst) + GetPitch());
-        }
+    unsigned short* dst = GetMap(x, y);
+    for (int row = 0; row < h; ++row) {
+        unsigned short* pixel = dst;
+        for (int col = 0; col < w; ++col)
+            *pixel++ = color;
+        dst = reinterpret_cast<unsigned short*>(
+            reinterpret_cast<unsigned char*>(dst) + Pitch);
     }
 }
 
@@ -533,6 +549,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h, Bitmap816* mask,
 VA(0x0044e780, 0x1BF)
 DC_ADDRESS(0x05177c, 0x246)
 MAC_ADDRESS(0x05c804, 0x1b0)
+OD_ADDRESS(0x4915f0, 0x209)
 DC_LOC(815, 49)
 void Bitmap16Bit::Colorize(int x, int y, int width, int height,
                            unsigned short color)
@@ -544,17 +561,23 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
     float blueLevel = static_cast<float>(color & Bitmap16Bit::blue_mask)
                       / static_cast<float>(Bitmap16Bit::blue_mask);
 
-    float top = redLevel > greenLevel ? redLevel : greenLevel;
+    float hue;
+    float saturation;
+    float value;
+    float bottom;
+    float top;
+
+    top = redLevel > greenLevel ? redLevel : greenLevel;
     if (top < blueLevel)
         top = blueLevel;
 
-    float bottom = redLevel > greenLevel ? greenLevel : redLevel;
+    bottom = redLevel > greenLevel ? greenLevel : redLevel;
     if (bottom > blueLevel)
         bottom = blueLevel;
 
-    float saturation = top != 0.0 ? (top - bottom) / top : 0.0f;
+    value = top;
+    saturation = top != 0.0 ? (top - bottom) / top : 0.0f;
 
-    float hue;
     if (saturation == 0.0) {
         hue = 0.0f;
     } else {
@@ -583,6 +606,7 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
 VA(0x0044e940, 0x3B8)
 DC_ADDRESS(0x0519c4, 0x47c)
 MAC_ADDRESS(0x05c9b4, 0x328)  // anchor-caller(the 16-bit Colorize tail call) + order-map(DC bitmap16.obj)
+OD_ADDRESS(0x491880, 0x3dd)
 DC_LOC(873, 58)
 void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
                            float saturation)
@@ -614,9 +638,8 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
             unsigned int b =
                 (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
 
-            const unsigned int max =
-                (r > g ? r : g) > b ? (r > g ? r : g) : b;
-            const float v = static_cast<float>(max);
+            const float v = static_cast<float>(
+                (r > g ? r : g) > b ? (r > g ? r : g) : b);
             const float f =
                 static_cast<float>(fmod(hue * 6.0f, 1.0));
             const float p = v * (1.0f - saturation);
@@ -657,9 +680,9 @@ void Bitmap16Bit::Colorize(int x, int y, int w, int h, float hue,
             }
 
             *pixel = static_cast<unsigned short>(
-                ((b / blue_norm) & Bitmap16Bit::blue_mask)
+                ((r / red_norm) & Bitmap16Bit::red_mask)
                 | ((g / green_norm) & Bitmap16Bit::green_mask)
-                | ((r / red_norm) & Bitmap16Bit::red_mask));
+                | ((b / blue_norm) & Bitmap16Bit::blue_mask));
             ++pixel;
         }
         row = reinterpret_cast<unsigned short*>(
@@ -723,14 +746,13 @@ void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)
         unsigned short* d = dst_row;
         const unsigned short* s = src_row;
         for (int x = 0; x < w; ++x) {
-            int spp = sp / 2;
             unsigned int r = 0;
             unsigned int g = 0;
             unsigned int b = 0;
-            unsigned int color;
-            const int blurRadius = 4;
-            if (sx + x >= blurRadius && sx + x < sw - blurRadius &&
-                sy + y >= blurRadius && sy + y < sh - blurRadius) {
+            int spp = sp / 2;
+            if (sx + x >= 4 && sx + x < sw - 4 &&
+                sy + y >= 4 && sy + y < sh - 4) {
+                unsigned short color;
                 color = s[-4];
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
@@ -771,51 +793,52 @@ void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[-4 * spp];
+                color = *(s - spp * 4);
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[-3 * spp];
+                color = *(s - spp * 3);
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[-2 * spp];
+                color = *(s - spp * 2);
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[-1 * spp];
+                color = *(s - spp);
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[1 * spp];
+                color = s[spp];
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[2 * spp];
+                color = s[spp * 2];
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[3 * spp];
+                color = s[spp * 3];
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                color = s[4 * spp];
+                color = s[spp * 4];
                 r += color & Bitmap16Bit::red_mask;
                 g += color & Bitmap16Bit::green_mask;
                 b += color & Bitmap16Bit::blue_mask;
 
-                r = (r / (blurRadius * 4)) & Bitmap16Bit::red_mask;
-                g = (g / (blurRadius * 4)) & Bitmap16Bit::green_mask;
-                b = (b / (blurRadius * 4)) & Bitmap16Bit::blue_mask;
+                r = (r / 16) & Bitmap16Bit::red_mask;
+                g = (g / 16) & Bitmap16Bit::green_mask;
+                b = (b / 16) & Bitmap16Bit::blue_mask;
             } else {
                 int count = 0;
+                unsigned short color;
                 if (sx + x - 4 >= 0) {
                     color = s[-4];
                     r += color & Bitmap16Bit::red_mask;
@@ -873,56 +896,56 @@ void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)
                     ++count;
                 }
                 if (sy + y - 4 >= 0) {
-                    color = s[-4 * spp];
+                    color = *(s - spp * 4);
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y - 3 >= 0) {
-                    color = s[-3 * spp];
+                    color = *(s - spp * 3);
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y - 2 >= 0) {
-                    color = s[-2 * spp];
+                    color = *(s - spp * 2);
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y - 1 >= 0) {
-                    color = s[-1 * spp];
+                    color = *(s - spp);
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y + 1 < sh) {
-                    color = s[1 * spp];
+                    color = s[spp];
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y + 2 < sh) {
-                    color = s[2 * spp];
+                    color = s[spp * 2];
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y + 3 < sh) {
-                    color = s[3 * spp];
+                    color = s[spp * 3];
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;
                     ++count;
                 }
                 if (sy + y + 4 < sh) {
-                    color = s[4 * spp];
+                    color = s[spp * 4];
                     r += color & Bitmap16Bit::red_mask;
                     g += color & Bitmap16Bit::green_mask;
                     b += color & Bitmap16Bit::blue_mask;

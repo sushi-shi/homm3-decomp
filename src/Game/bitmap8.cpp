@@ -107,15 +107,21 @@ DC_LOC(208, 35)
 int Bitmap8Bit::exportPCXFile(const char* filename)
 {
     imgdes pcxfile;
+    int result;
+    int i;
+
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, Width, Height, 8);
-    for (int y = 0; y < Height; ++y) {
-        memcpy(pcxfile.ibuff + y * pcxfile.buffwidth, map + y * Width,
-               Width);
+    result = allocimage(&pcxfile, Width, Height, 8);
+    for (i = 0; i < Height; ++i) {
+        unsigned char* src;
+        unsigned char* dst;
+        dst = pcxfile.ibuff + i * pcxfile.buffwidth;
+        src = map + i * Width;
+        memcpy(dst, src, Width);
     }
-    for (int i = 0; i < bitmap8PaletteColors; ++i) {
+    for (i = 0; i < bitmap8PaletteColors; ++i) {
         pcxfile.palette[i].rgbRed = palette.Palette[i * 3];
         pcxfile.palette[i].rgbBlue = palette.Palette[i * 3 + 1];
         pcxfile.palette[i].rgbGreen = palette.Palette[i * 3 + 2];
@@ -129,29 +135,34 @@ DC_ADDRESS(0x053708, 0x118)
 DC_LOC(248, 55)
 int Bitmap8Bit::importPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
-    if (error)
+    int result;
+    PcxData pdat;
+    int i;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     Width = pdat.width;
     Height = pdat.length;
     ImageSize = Width * Height;
     DataSize = ImageSize;
-    map = new unsigned char[ImageSize];
+    map = new unsigned char[DataSize];
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.width, pdat.length, pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
 
-    for (int y = 0; y < Height; ++y) {
-        memcpy(map + y * Width, pcxfile.ibuff + y * pcxfile.buffwidth,
-               Width);
+    for (i = 0; i < Height; ++i) {
+        unsigned char* src = pcxfile.ibuff + i * pcxfile.buffwidth;
+        unsigned char* dst = map + i * Width;
+        memcpy(dst, src, Width);
     }
-    for (int i = 0; i < bitmap8PaletteColors; ++i) {
+    for (i = 0; i < bitmap8PaletteColors; ++i) {
         palette.Palette[i * 3] = pcxfile.palette[i].rgbRed;
         palette.Palette[i * 3 + 1] = pcxfile.palette[i].rgbGreen;
         palette.Palette[i * 3 + 2] = pcxfile.palette[i].rgbBlue;

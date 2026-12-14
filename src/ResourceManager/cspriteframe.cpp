@@ -142,22 +142,23 @@ void CSpriteFrame::clear()
 VA(0x0047c460, 0xF7)
 DC_ADDRESS(0x074918, 0xfe)
 MAC_ADDRESS(0x08b458, 0x2ac)
+OD_ADDRESS(0x4da5b0, 0x16d)
 DC_LOC(245, 34)
 void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
                                   unsigned bmask)
 {
-    int i;
     int rBits = 0;
     int gBits = 0;
     int bBits = 0;
+    int i;
     for (i = 0; i < 16; i++)
-        if (rmask & (1 << i))
+        if ((1 << i) & rmask)
             rBits++;
     for (i = 0; i < 16; i++)
-        if (gmask & (1 << i))
+        if ((1 << i) & gmask)
             gBits++;
     for (i = 0; i < 16; i++)
-        if (bmask & (1 << i))
+        if ((1 << i) & bmask)
             bBits++;
 
     div2mask = ((((1 << rBits) - 1) / 2) << (gBits + bBits))
@@ -183,10 +184,12 @@ DC_ADDRESS(0x074a18, 0xdc)
 DC_LOC(283, 80)
 int CSpriteFrame::importPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
-    if (error)
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     Width = pdat.width;
@@ -201,13 +204,15 @@ int CSpriteFrame::importPCXFile(const char* filename)
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
-    for (int y = 0; y < Height; ++y)
-        memcpy(map + y * Width,
-               pcxfile.ibuff + y * pcxfile.buffwidth, Width);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
+    for (int y = 0; y < Height; ++y) {
+        unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
+        unsigned char* dst = map + y * Width;
+        memcpy(dst, src, Width);
+    }
     freeimage(&pcxfile);
     return 0;
 }
@@ -216,61 +221,64 @@ DC_ADDRESS(0x074af4, 0x26a)
 DC_LOC(368, 170)
 int CSpriteFrame::importCroppedPCXFile(const char* filename)
 {
-    PcxData pdat;
     imgdes pcxfile;
-    int error = pcxinfo(filename, &pdat);
-    if (error)
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
         return 1;
 
     Width = CroppedWidth = pdat.width;
     Height = CroppedHeight = pdat.length;
     Pitch = pdat.width;
     DataSize = ImageSize = Width * Height;
-    allocimage(&pcxfile, pdat.width, pdat.length,
-               pdat.BPPixel * pdat.Nplanes);
-    loadpcx(filename, &pcxfile);
-    flipimage(&pcxfile, &pcxfile);
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
 
-    int x;
-    int y;
+    unsigned char* src = pcxfile.ibuff;
+    unsigned char* dst;
     int leftoff = -1;
     int rightoff = -1;
     int topoff = -1;
     int bottomoff = -1;
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (pcxfile.ibuff[y * pcxfile.buffwidth + x]) {
-                leftoff = x;
+    int i;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[pcxfile.buffwidth * j + i]) {
+                leftoff = i;
                 break;
             }
         }
         if (leftoff >= 0)
             break;
     }
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (pcxfile.ibuff[y * pcxfile.buffwidth + Width - x - 1]) {
-                rightoff = x;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[pcxfile.buffwidth * j + Width - i - 1]) {
+                rightoff = i;
                 break;
             }
         }
         if (rightoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (pcxfile.ibuff[y * pcxfile.buffwidth + x]) {
-                topoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[pcxfile.buffwidth * i + j]) {
+                topoff = i;
                 break;
             }
         }
         if (topoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (pcxfile.ibuff[(Height - y - 1) * pcxfile.buffwidth + x]) {
-                bottomoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[pcxfile.buffwidth * (Height - i - 1) + j]) {
+                bottomoff = i;
                 break;
             }
         }
@@ -294,12 +302,12 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     if (!map)
         return 2;
 
-    unsigned char* dest = map;
-    unsigned char* source = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
-    for (y = 0; y < CroppedHeight; ++y) {
-        memcpy(dest, source, CroppedWidth);
-        dest += CroppedWidth;
-        source += pcxfile.buffwidth;
+    dst = map;
+    src = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
+    for (int y = 0; y < CroppedHeight; ++y) {
+        memcpy(dst, src, CroppedWidth);
+        dst += CroppedWidth;
+        src += pcxfile.buffwidth;
     }
     // DC retains the original PCX width as Pitch even after packing the crop.
     Pitch = pdat.width;
@@ -325,73 +333,77 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
         pixel = map[y * Pitch + x];
         break;
     case eEncodeGeneralRLE: {
-        const TGeneralRLEOffset* lineOffsets =
+        const TGeneralRLEOffset* aLineOffset =
             static_cast<const TGeneralRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* source = map + lineOffsets[y];
-        unsigned int position = 0;
-        unsigned char code = *source++;
-        unsigned int run = *source++ + 1;
-        while (position + run <= static_cast<unsigned int>(x)) {
-            position += run;
+        const unsigned char* src = map + aLineOffset[y];
+        unsigned int skipped = 0;
+        unsigned char code;
+        unsigned int runLength;
+        for (;;) {
+            code = *src++;
+            runLength = *src++ + 1;
+            if (skipped + runLength > static_cast<unsigned int>(x)) {
+                if (code == kGeneralRLEOpaqueRunCode)
+                    pixel = src[x - skipped];
+                else
+                    pixel = code;
+                break;
+            }
+            skipped += runLength;
             if (code == kGeneralRLEOpaqueRunCode)
-                source += run;
-            code = *source++;
-            run = *source++ + 1;
+                src += runLength;
         }
-        if (code == kGeneralRLEOpaqueRunCode)
-            pixel = source[x - position];
-        else
-            pixel = code;
         break;
     }
     case eEncodeTilesetRLE: {
-        const TTilesetRLEOffset* lineOffsets =
+        const TTilesetRLEOffset* aLineOffset =
             static_cast<const TTilesetRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* source = map + lineOffsets[y];
-        unsigned int position = 0;
-        unsigned char control = *source;
-        unsigned char code = control >> 5;
-        unsigned int run = (control & 31) + 1;
-        ++source;
-        while (position + run <= static_cast<unsigned int>(x)) {
-            position += run;
+        const unsigned char* src = map + aLineOffset[y];
+        unsigned int skipped = 0;
+        unsigned char code;
+        unsigned int runLength;
+        for (;;) {
+            code = *src >> 5;
+            runLength = (*src & 31) + 1;
+            ++src;
+            if (skipped + runLength > static_cast<unsigned int>(x)) {
+                if (code == ePackedRleLiteral)
+                    pixel = src[x - skipped];
+                else
+                    pixel = code;
+                break;
+            }
+            skipped += runLength;
             if (code == ePackedRleLiteral)
-                source += run;
-            control = *source;
-            code = control >> 5;
-            run = (control & 31) + 1;
-            ++source;
+                src += runLength;
         }
-        if (code == ePackedRleLiteral)
-            pixel = source[x - position];
-        else
-            pixel = code;
         break;
     }
     case eEncodeAdvObjRLE: {
         assert(CroppedWidth % kCellWidth == 0);
-        unsigned int cellsPerRow = static_cast<unsigned int>(CroppedWidth) >> 5;
-        const TAdvObjRLEOffset* cellOffsets =
+        const TAdvObjRLEOffset* aCellOffset =
             static_cast<const TAdvObjRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* source = map + cellOffsets[y * cellsPerRow + (static_cast<unsigned int>(x) >> 5)];
-        unsigned int position = x - (x & 31);
-        unsigned char control = *source;
-        unsigned char code = control >> 5;
-        unsigned int run = (control & 31) + 1;
-        ++source;
-        while (position + run <= static_cast<unsigned int>(x)) {
-            position += run;
+        unsigned int cellsPerLine = CroppedWidth / kCellWidth;
+        const unsigned char* src =
+            map + aCellOffset[y * cellsPerLine + x / kCellWidth];
+        unsigned int skipped = x - x % kCellWidth;
+        unsigned char code;
+        unsigned int runLength;
+        for (;;) {
+            code = *src >> 5;
+            runLength = (*src & 31) + 1;
+            ++src;
+            if (skipped + runLength > static_cast<unsigned int>(x)) {
+                if (code == ePackedRleLiteral)
+                    pixel = src[x - skipped];
+                else
+                    pixel = code;
+                break;
+            }
+            skipped += runLength;
             if (code == ePackedRleLiteral)
-                source += run;
-            control = *source;
-            code = control >> 5;
-            run = (control & 31) + 1;
-            ++source;
+                src += runLength;
         }
-        if (code == ePackedRleLiteral)
-            pixel = source[x - position];
-        else
-            pixel = code;
         break;
     }
     }
@@ -403,46 +415,47 @@ DC_ADDRESS(0x074ecc, 0x1c6)
 DC_LOC(645, 118)
 int CSpriteFrame::Crop()
 {
-    int x;
-    int y;
+    unsigned char* src = map;
+    unsigned char* dst;
     int leftoff = -1;
     int rightoff = -1;
     int topoff = -1;
     int bottomoff = -1;
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (map[y * Width + x]) {
-                leftoff = x;
+    int i;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[Width * j + i]) {
+                leftoff = i;
                 break;
             }
         }
         if (leftoff >= 0)
             break;
     }
-    for (x = 0; x < Width; ++x) {
-        for (y = 0; y < Height; ++y) {
-            if (map[y * Width + Width - x - 1]) {
-                rightoff = x;
+    for (i = 0; i < Width; ++i) {
+        for (int j = 0; j < Height; ++j) {
+            if (src[Width * j + Width - i - 1]) {
+                rightoff = i;
                 break;
             }
         }
         if (rightoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (map[y * Width + x]) {
-                topoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[Width * i + j]) {
+                topoff = i;
                 break;
             }
         }
         if (topoff >= 0)
             break;
     }
-    for (y = 0; y < Height; ++y) {
-        for (x = 0; x < Width; ++x) {
-            if (map[(Height - y - 1) * Width + x]) {
-                bottomoff = y;
+    for (i = 0; i < Height; ++i) {
+        for (int j = 0; j < Width; ++j) {
+            if (src[Width * (Height - i - 1) + j]) {
+                bottomoff = i;
                 break;
             }
         }
@@ -465,12 +478,12 @@ int CSpriteFrame::Crop()
     unsigned char* newMap = new unsigned char[DataSize];
     if (!newMap)
         return 2;
-    unsigned char* dest = newMap;
-    unsigned char* source = map + topoff * Width + leftoff;
-    for (y = 0; y < CroppedHeight; ++y) {
-        memcpy(dest, source, CroppedWidth);
-        dest += CroppedWidth;
-        source += Width;
+    dst = newMap;
+    src = map + topoff * Width + leftoff;
+    for (int y = 0; y < CroppedHeight; ++y) {
+        memcpy(dst, src, CroppedWidth);
+        dst += CroppedWidth;
+        src += Width;
     }
     Pitch = Width;
     delete[] map;
@@ -507,17 +520,16 @@ void CSpriteFrame::EncodeGeneral()
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     static const unsigned int kMaxRunLength = kGeneralRLEMaxRunLength;
     unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
-    unsigned int linesToGo = CroppedHeight;
     unsigned char* source = map;
+    unsigned int linesToGo = CroppedHeight;
     do {
-        unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
         newDataSize += 2;
+        unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
         unsigned int run = 0;
         int x = 1;
-        bool opaque = code == kOpaqueRunCode;
-        while (1) {
+        for (;;) {
             ++run;
-            if (opaque)
+            if (code == kOpaqueRunCode)
                 ++newDataSize;
             if (x >= CroppedWidth)
                 break;
@@ -526,18 +538,17 @@ void CSpriteFrame::EncodeGeneral()
                 newDataSize += 2;
                 code = nextCode;
                 run = 0;
-                opaque = code == kOpaqueRunCode;
             }
             ++x;
         }
         source += CroppedWidth;
-    } while (--linesToGo);
+    } while (--linesToGo > 0);
 
     unsigned char* newMap = new unsigned char[newDataSize];
     TOffset* lineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
-    linesToGo = CroppedHeight;
     TOffset curOffset = CroppedHeight * sizeof(TOffset);
     source = map;
+    linesToGo = CroppedHeight;
     do {
         *lineOffset++ = curOffset;
         unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
@@ -545,7 +556,7 @@ void CSpriteFrame::EncodeGeneral()
         unsigned char* runLength = newMap + curOffset++;
         unsigned int run = 0;
         int x = 1;
-        while (1) {
+        for (;;) {
             ++run;
             if (code == kOpaqueRunCode)
                 newMap[curOffset++] = source[x - 1];
@@ -563,7 +574,7 @@ void CSpriteFrame::EncodeGeneral()
         }
         *runLength = static_cast<unsigned char>(run - 1);
         source += CroppedWidth;
-    } while (--linesToGo);
+    } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
     delete[] map;
     map = newMap;
@@ -587,18 +598,17 @@ void CSpriteFrame::EncodeTileset()
     if (hasControlPixels) {
         static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
         static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-        unsigned int linesToGo = CroppedHeight;
         unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
         unsigned char* source = map;
+        unsigned int linesToGo = CroppedHeight;
         do {
-            unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
             ++newDataSize;
+            unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
             unsigned int run = 0;
             int x = 1;
-            bool opaque = code == kOpaqueRunCode;
-            while (1) {
+            for (;;) {
                 ++run;
-                if (opaque)
+                if (code == kOpaqueRunCode)
                     ++newDataSize;
                 if (x >= CroppedWidth)
                     break;
@@ -607,30 +617,27 @@ void CSpriteFrame::EncodeTileset()
                     ++newDataSize;
                     code = nextCode;
                     run = 0;
-                    opaque = code == kOpaqueRunCode;
                 }
                 ++x;
             }
             source += CroppedWidth;
-        } while (--linesToGo);
+        } while (--linesToGo > 0);
 
         unsigned char* newMap = new unsigned char[newDataSize];
         TOffset* pLineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
-        linesToGo = CroppedHeight;
         TOffset curOffset = static_cast<TOffset>(CroppedHeight * sizeof(TOffset));
         source = map;
+        linesToGo = CroppedHeight;
         do {
             *pLineOffset++ = curOffset;
             unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
-            bool opaque = code == kOpaqueRunCode;
-            unsigned char* control = newMap + curOffset;
-            *control = static_cast<unsigned char>(code << 5);
-            ++curOffset;
+            newMap[curOffset] = static_cast<unsigned char>(code << 5);
+            unsigned char* control = newMap + curOffset++;
             unsigned int run = 0;
             int x = 1;
-            while (1) {
+            for (;;) {
                 ++run;
-                if (opaque)
+                if (code == kOpaqueRunCode)
                     newMap[curOffset++] = source[x - 1];
                 if (x >= CroppedWidth)
                     break;
@@ -638,17 +645,15 @@ void CSpriteFrame::EncodeTileset()
                 if (nextCode != code || run == kMaxRunLength) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
-                    control = newMap + curOffset;
-                    *control = static_cast<unsigned char>(code << 5);
-                    ++curOffset;
+                    newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                    control = newMap + curOffset++;
                     run = 0;
-                    opaque = code == kOpaqueRunCode;
                 }
                 ++x;
             }
             *control |= static_cast<unsigned char>(run - 1);
             source += CroppedWidth;
-        } while (--linesToGo);
+        } while (--linesToGo > 0);
         assert(curOffset == newDataSize);
         delete[] map;
         map = newMap;
@@ -665,53 +670,32 @@ void CSpriteFrame::EncodeAdvObj()
 
     static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
     static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-    int oldWidth = CroppedWidth;
-    int right = CroppedX + oldWidth;
-    int newCroppedX = CroppedX - (CroppedX & 31);
-    int newRight = right + 31 - ((right + 31) & 31);
+    int right = CroppedX + CroppedWidth;
+    int newCroppedX = CroppedX - CroppedX % kCellWidth;
+    int newRight = right + (kCellWidth - 1) - (right + (kCellWidth - 1)) % kCellWidth;
     unsigned int newCroppedWidth = newRight - newCroppedX;
     unsigned int addLeft = CroppedX - newCroppedX;
     unsigned int addRight = newRight - right;
-    unsigned int cellsPerLine = newCroppedWidth >> 5;
-    unsigned int newDataSize = 2 * cellsPerLine * CroppedHeight;
-    unsigned int linesToGo = CroppedHeight;
+    unsigned int cellsPerLine = newCroppedWidth / kCellWidth;
+    unsigned int newDataSize = CroppedHeight * cellsPerLine * sizeof(TOffset);
     unsigned char* source = map;
+    unsigned int linesToGo = CroppedHeight;
     do {
-        unsigned char* sourceCell = source;
-        int pixelsDone = 0;
-        unsigned int cellsToGo = cellsPerLine;
         unsigned char code;
-        if (addLeft) {
-            code = source[0] < 6 ? source[0] : kOpaqueRunCode;
+        unsigned char* sourceCell = source;
+        unsigned int cellsToGo = cellsPerLine;
+        int pixelsDone = 0;
+        if (addLeft > 0) {
+            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             if (code != 0)
                 ++newDataSize;
             ++newDataSize;
             unsigned int x = 1;
-            while (1) {
-                ++pixelsDone;
+            ++pixelsDone;
+            for (;;) {
                 if (code == kOpaqueRunCode)
                     ++newDataSize;
-                if (x >= kMaxRunLength - addLeft || pixelsDone >= oldWidth)
-                    break;
-                unsigned char nextCode = source[x] < 6 ? source[x] : kOpaqueRunCode;
-                if (nextCode != code) {
-                    ++newDataSize;
-                    code = nextCode;
-                }
-                ++x;
-            }
-            sourceCell += x;
-            --cellsToGo;
-        }
-        while (cellsToGo) {
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
-            ++newDataSize;
-            unsigned int x = 1;
-            while (1) {
-                ++pixelsDone;
-                if (code == kOpaqueRunCode)
-                    ++newDataSize;
-                if (x >= kMaxRunLength || pixelsDone >= oldWidth)
+                if (x >= kMaxRunLength - addLeft || pixelsDone >= CroppedWidth)
                     break;
                 unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
@@ -719,30 +703,53 @@ void CSpriteFrame::EncodeAdvObj()
                     code = nextCode;
                 }
                 ++x;
+                ++pixelsDone;
             }
             sourceCell += x;
             --cellsToGo;
         }
-        if (addRight && code != 0)
+        while (cellsToGo > 0) {
+            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             ++newDataSize;
-        source += oldWidth;
-    } while (--linesToGo);
+            unsigned int x = 1;
+            ++pixelsDone;
+            for (;;) {
+                if (code == kOpaqueRunCode)
+                    ++newDataSize;
+                if (x >= kMaxRunLength || pixelsDone >= CroppedWidth)
+                    break;
+                unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                if (nextCode != code) {
+                    ++newDataSize;
+                    code = nextCode;
+                }
+                ++x;
+                ++pixelsDone;
+            }
+            sourceCell += x;
+            --cellsToGo;
+        }
+        if (addRight > 0 && code != 0)
+            ++newDataSize;
+        source += CroppedWidth;
+    } while (--linesToGo > 0);
 
     unsigned char* newMap = new unsigned char[newDataSize];
     TOffset* pCellOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
-    TOffset curOffset = static_cast<TOffset>(2 * cellsPerLine * CroppedHeight);
+    TOffset curOffset =
+        static_cast<TOffset>(CroppedHeight * cellsPerLine * sizeof(TOffset));
     source = map;
     linesToGo = CroppedHeight;
     do {
-        unsigned char* sourceCell = source;
-        int srcLineX = 0;
-        unsigned int cellsToGo = cellsPerLine;
         unsigned char code;
-        unsigned char* control;
         unsigned int run;
-        if (addLeft) {
+        unsigned char* control;
+        unsigned char* sourceCell = source;
+        unsigned int cellsToGo = cellsPerLine;
+        int srcLineX = 0;
+        if (addLeft > 0) {
             *pCellOffset++ = curOffset;
-            code = source[0] < 6 ? source[0] : kOpaqueRunCode;
+            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
             run = 0;
             if (code != 0) {
                 newMap[curOffset] = 0;
@@ -750,78 +757,77 @@ void CSpriteFrame::EncodeAdvObj()
             } else {
                 run += addLeft;
             }
-            control = newMap + curOffset;
-            *control = static_cast<unsigned char>(code << 5);
-            ++curOffset;
+            newMap[curOffset] = static_cast<unsigned char>(code << 5);
+            control = newMap + curOffset++;
             unsigned int x = 1;
-            while (1) {
-                ++srcLineX;
-                ++run;
-                if (code == kOpaqueRunCode)
-                    newMap[curOffset++] = source[x - 1];
-                if (x >= kMaxRunLength - addLeft || srcLineX >= oldWidth)
-                    break;
-                unsigned char nextCode = source[x] < 6 ? source[x] : kOpaqueRunCode;
-                if (nextCode != code) {
-                    *control |= static_cast<unsigned char>(run - 1);
-                    code = nextCode;
-                    control = newMap + curOffset;
-                    *control = static_cast<unsigned char>(code << 5);
-                    ++curOffset;
-                    run = 0;
-                }
-                ++x;
-            }
-            sourceCell += x;
-            if (--cellsToGo)
-                *control |= static_cast<unsigned char>(run - 1);
-        }
-        while (cellsToGo) {
-            *pCellOffset++ = curOffset;
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
-            control = newMap + curOffset;
-            *control = static_cast<unsigned char>(code << 5);
-            ++curOffset;
-            run = 0;
-            unsigned int x = 1;
-            while (1) {
-                ++srcLineX;
+            ++srcLineX;
+            for (;;) {
                 ++run;
                 if (code == kOpaqueRunCode)
                     newMap[curOffset++] = sourceCell[x - 1];
-                if (x >= kMaxRunLength || srcLineX >= oldWidth)
+                if (x >= kMaxRunLength - addLeft || srcLineX >= CroppedWidth)
                     break;
                 unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
-                    control = newMap + curOffset;
-                    *control = static_cast<unsigned char>(code << 5);
-                    ++curOffset;
+                    newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                    control = newMap + curOffset++;
                     run = 0;
                 }
                 ++x;
+                ++srcLineX;
             }
             sourceCell += x;
-            if (!--cellsToGo)
-                break;
-            *control |= static_cast<unsigned char>(run - 1);
+            if (--cellsToGo > 0)
+                *control |= static_cast<unsigned char>(run - 1);
+        }
+        if (cellsToGo > 0) {
+            for (;;) {
+                *pCellOffset++ = curOffset;
+                code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
+                newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                control = newMap + curOffset++;
+                run = 0;
+                unsigned int x = 1;
+                ++srcLineX;
+                for (;;) {
+                    ++run;
+                    if (code == kOpaqueRunCode)
+                        newMap[curOffset++] = sourceCell[x - 1];
+                    if (x >= kMaxRunLength || srcLineX >= CroppedWidth)
+                        break;
+                    unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                    if (nextCode != code) {
+                        *control |= static_cast<unsigned char>(run - 1);
+                        code = nextCode;
+                        newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                        control = newMap + curOffset++;
+                        run = 0;
+                    }
+                    ++x;
+                    ++srcLineX;
+                }
+                sourceCell += x;
+                if (--cellsToGo == 0)
+                    break;
+                *control |= static_cast<unsigned char>(run - 1);
+            }
         }
         assert(srcLineX == CroppedWidth);
-        if (addRight) {
+        if (addRight > 0) {
             if (code != 0) {
                 *control |= static_cast<unsigned char>(run - 1);
-                control = newMap + curOffset;
-                *control = 0;
-                ++curOffset;
+                newMap[curOffset] = 0;
+                control = newMap + curOffset++;
                 run = addRight;
             } else {
                 run += addRight;
             }
         }
         *control |= static_cast<unsigned char>(run - 1);
-        source += oldWidth;
-    } while (--linesToGo);
+        source += CroppedWidth;
+    } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
     // Unlike the other two encoders, DC 1256 replaces the map without deleting it.
     map = newMap;
@@ -841,8 +847,6 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
                                bool bHFlip,
                                bool bVFlip) const
 {
-    int deltaX;
-
     if (bHFlip)
         sx = Width - (sx + sw);
     if (bVFlip)
@@ -860,42 +864,42 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
         sh += dy;
         dy = 0;
     }
-    if (sw + dx > dw) {
+    if (dx + sw > dw) {
         if (bHFlip)
-            sx += sw + dx - dw;
+            sx += dx + sw - dw;
         sw = dw - dx;
     }
-    if (sh + dy > dh) {
+    if (dy + sh > dh) {
         if (bVFlip)
-            sy += sh + dy - dh;
+            sy += dy + sh - dh;
         sh = dh - dy;
     }
 
     if (sx < CroppedX) {
-        deltaX = CroppedX - sx;
+        int delta = CroppedX - sx;
         if (!bHFlip)
-            dx += deltaX;
-        sw -= deltaX;
+            dx += delta;
+        sw -= delta;
         sx = CroppedX;
     }
     if (sy < CroppedY) {
-        deltaX = CroppedY - sy;
+        int delta = CroppedY - sy;
         if (!bVFlip)
-            dy += deltaX;
-        sh -= deltaX;
+            dy += delta;
+        sh -= delta;
         sy = CroppedY;
     }
-    deltaX = CroppedX + CroppedWidth;
-    if (sw + sx > deltaX) {
+    int endX = CroppedX + CroppedWidth;
+    if (sx + sw > endX) {
         if (bHFlip)
-            dx += sw + sx - deltaX;
-        sw = deltaX - sx;
+            dx += sx + sw - endX;
+        sw = endX - sx;
     }
-    deltaX = CroppedY + CroppedHeight;
-    if (sh + sy > deltaX) {
+    int endY = CroppedY + CroppedHeight;
+    if (sy + sh > endY) {
         if (bVFlip)
-            dy += sh + sy - deltaX;
-        sh = deltaX - sy;
+            dy += sy + sh - endY;
+        sh = endY - sy;
     }
 
     sx -= CroppedX;
@@ -911,11 +915,13 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
 // Loki's packet-reading loop keeps code/count decoding inside the skip loop
 // and exits when the requested source column lies in the current run.
 // Every run holds at least one pixel, and the renderers copy runs with
-// `do ... while (--count)`: retail has no entry test, and a for/while form
-// adds one (2026-11-05: eight renderers fall from 100% to 78-98%).
+// `do ... while (--count > 0)`: retail has no entry test, and a for/while
+// form adds one (2026-11-05: eight renderers fall from 100% to 78-98%).
+// SoD 3.1 /Od 0x4dc8e0 tests the decremented unsigned count with `ja`.
 VA(0x0047c570, 0x465)
 DC_ADDRESS(0x075810, 0x310)
 MAC_ADDRESS(0x08b710, 0x430)  // unique PC/DC renderer identity; retail byte verdict
+OD_ADDRESS(0x4dc8e0, 0x52c)
 DC_LOC(1357, 196)
 void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
@@ -985,7 +991,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *out++ = palette[*src++];
-                    } while (--count);
+                    } while (--count > 0);
                 } else if (tblit) {
                     out += runLength;
                 } else {
@@ -993,7 +999,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *out++ = color;
-                    } while (--count);
+                    } while (--count > 0);
                 }
                 remaining -= runLength;
                 if (!remaining)
@@ -1010,7 +1016,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
             static_cast<unsigned char*>(static_cast<void*>(dst))
-            + dy * dpitch + (dx + sw) * 2));
+            + dy * dpitch)) + dx + sw;
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             unsigned char* src = map + aLineOffset[y];
@@ -1042,7 +1048,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *--out = palette[*src++];
-                    } while (--count);
+                    } while (--count > 0);
                 } else if (tblit) {
                     out -= runLength;
                 } else {
@@ -1050,7 +1056,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength;
                     do {
                         *--out = color;
-                    } while (--count);
+                    } while (--count > 0);
                 }
                 remaining -= runLength;
                 if (!remaining)
@@ -1071,12 +1077,15 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 // half-alpha blending.  Encoded control runs darken the destination to
 // three quarters or to one half, or install the caller's outline color.
 
-// Loki's h3maped (GCC -O0) supplies the shape, and its parts hold only
-// together: the map and palette loads inside the positive-extent guard, a
-// row cursor `lineDst` separate from the `dst` parameter, the source row
-// read before `skipped`, and the reverse half shade reading through the
-// decremented cursor without a widening local. Measured singly in older TU
-// states each of these lost (93.52%, 94.73%, 95.33%). CodeView also proves
+// The row loop is Draw's: an early return on an empty extent, the packet
+// read inside the skip loop, `code` and `runLength` declared ahead of
+// `skipped`, and run copies that end on `--count > 0`. The reverse arm
+// starts at the row's pixel pointer plus dx plus sw.
+//
+// Evidence: SoD 3.1 /Od 0x4dd2c0 (frame slots -0x20/-0x24/-0x28, the
+// `ja` after each count decrement, two scaled adds for the reverse start);
+// Draw at 0x4dc8e0 and DrawSpellEffect at 0x4e1730 have the same loop.
+// CodeView also proves
 // the function-scope `TOffset`/`TDstPixel` identities and that
 // `aLineOffset` precedes the const `kOpaqueRunCode`. The three-quarter
 // blends' word AND of div4mask follows the unit's .bss order (the note above
@@ -1086,6 +1095,7 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 VA(0x0047c9e0, 0x6BC)
 DC_ADDRESS(0x075b20, 0x540)
 MAC_ADDRESS(0x08bb40, 0x6f4)  // unique PC/DC renderer identity; retail byte verdict
+OD_ADDRESS(0x4dd2c0, 0x98f)
 DC_LOC(1878, 353)
 void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                                     unsigned short* dst, int dx, int dy,
@@ -1120,236 +1130,239 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
 
-    if (sw > 0 && sh > 0) {
-        lineOffset =
-            static_cast<const TOffset*>(static_cast<const void*>(map));
-        palette = pal.Palette;
-        if (!hflip) {
-            unsigned short* lineDst =
-                static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + dx * 2));
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            for (int y = sy; y < sy + sh; ++y) {
-                unsigned short* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned int skipped = 0;
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+    lineOffset =
+        static_cast<const TOffset*>(static_cast<const void*>(map));
+    palette = pal.Palette;
+    if (!hflip) {
+        unsigned short* lineDst =
+            static_cast<unsigned short*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch + dx * 2));
+
+        for (int y = sy; y < sy + sh; ++y) {
+            unsigned short* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
                 }
-
-                runLength += skipped - sx;
+                skipped += runLength;
                 if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        if (!bAlpha) {
-                            do {
-                                *out++ = palette[*src++];
-                            } while (--count);
-                        } else {
-                            do {
-                                *out = (div2mask
-                                        & (palette[*src++] >> 1))
-                                     + (div2mask & (*out >> 1));
-                                ++out;
-                            } while (--count);
-                        }
-                    } else if (!outcolor) {
-                        switch (code) {
-                        case eRleControlShadow75:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50:
-                        case eRleControlOutline6: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = (*out >> 1) & div2mask;
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out += runLength;
-                            break;
-                        }
-                    } else {
-                        switch (code) {
-                        case eRleControlShadow75: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50: {
-                            unsigned int count = runLength;
-                            do {
-                                *out = (*out >> 1) & div2mask;
-                                ++out;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlOutline5:
-                        case eRleControlOutline6:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                *out++ = outcolor;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out += runLength;
-                            break;
-                        }
-                    }
-                    remaining -= runLength;
-                    if (!remaining)
-                        break;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                lineDst = static_cast<unsigned short*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    src += runLength;
             }
-        } else {
-            unsigned short* lineDst =
-                static_cast<unsigned short*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + (dx + sw) * 2));
 
-            for (int y = sy; y < sy + sh; ++y) {
-                unsigned short* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned int skipped = 0;
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+            unsigned int remaining = sw;
+            for (;;) {
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
-                    if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                runLength += skipped - sx;
-                if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        if (!bAlpha) {
-                            do {
-                                *--out = palette[*src++];
-                            } while (--count);
-                        } else {
-                            do {
-                                --out;
-                                *out = (div2mask
-                                        & (palette[*src++] >> 1))
-                                     + (div2mask & (*out >> 1));
-                            } while (--count);
-                        }
-                    } else if (!outcolor) {
-                        switch (code) {
-                        case eRleControlShadow75:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50:
-                        case eRleControlOutline6: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = (*out >> 1) & div2mask;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out -= runLength;
-                            break;
-                        }
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    if (!bAlpha) {
+                        do {
+                            *out++ = palette[*src++];
+                        } while (--count > 0);
                     } else {
-                        switch (code) {
-                        case eRleControlShadow75: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = ((*out >> 1) & div2mask)
-                                     + ((*out >> 2) & div4mask);
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlShadow50: {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = (*out >> 1) & div2mask;
-                            } while (--count);
-                            break;
-                        }
-                        case eRleControlOutline5:
-                        case eRleControlOutline6:
-                        case eRleControlOutline7: {
-                            unsigned int count = runLength;
-                            do {
-                                *--out = outcolor;
-                            } while (--count);
-                            break;
-                        }
-                        default:
-                            out -= runLength;
-                            break;
-                        }
+                        do {
+                            *out = ((palette[*src++] >> 1) & div2mask)
+                                 + ((*out >> 1) & div2mask);
+                            ++out;
+                        } while (--count > 0);
                     }
-                    remaining -= runLength;
-                    if (!remaining)
+                } else if (!outcolor) {
+                    switch (code) {
+                    case eRleControlShadow75:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                            ++out;
+                        } while (--count > 0);
                         break;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                    }
+                    case eRleControlShadow50:
+                    case eRleControlOutline6: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = (*out >> 1) & div2mask;
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out += runLength;
+                        break;
+                    }
+                } else {
+                    switch (code) {
+                    case eRleControlShadow75: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = (*out >> 1) & div2mask;
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlOutline5:
+                    case eRleControlOutline6:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            *out++ = outcolor;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out += runLength;
+                        break;
+                    }
                 }
-
-                lineDst = static_cast<unsigned short*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
             }
+
+            lineDst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+        }
+    } else {
+        unsigned short* lineDst =
+            static_cast<unsigned short*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch)) + dx + sw;
+
+        for (int y = sy; y < sy + sh; ++y) {
+            unsigned short* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
+                assert(runLength > 0);
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
+                    if (code == kOpaqueRunCode)
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    if (!bAlpha) {
+                        do {
+                            *--out = palette[*src++];
+                        } while (--count > 0);
+                    } else {
+                        do {
+                            --out;
+                            *out = ((palette[*src++] >> 1) & div2mask)
+                                 + ((*out >> 1) & div2mask);
+                        } while (--count > 0);
+                    }
+                } else if (!outcolor) {
+                    switch (code) {
+                    case eRleControlShadow75:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50:
+                    case eRleControlOutline6: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = (*out >> 1) & div2mask;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out -= runLength;
+                        break;
+                    }
+                } else {
+                    switch (code) {
+                    case eRleControlShadow75: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = (*out >> 1) & div2mask;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlOutline5:
+                    case eRleControlOutline6:
+                    case eRleControlOutline7: {
+                        unsigned int count = runLength;
+                        do {
+                            *--out = outcolor;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out -= runLength;
+                        break;
+                    }
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
+            }
+
+            lineDst = static_cast<unsigned short*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
@@ -1365,6 +1378,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
 VA(0x0047d0a0, 0x44B)
 DC_ADDRESS(0x076060, 0x324)
 MAC_ADDRESS(0x08c234, 0x460) // retail packed-cell decoder + DC source identity
+OD_ADDRESS(0x4ddec0, 0x4fc)
 DC_LOC(2234, 207)
 void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                                   unsigned short* dst, int dx, int dy, int dw,
@@ -1394,143 +1408,151 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeAdvObjRLE);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
-    if (sw > 0) {
-        if (sh > 0) {
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            assert(CroppedWidth % kCellWidth == 0);
-            cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
-            cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
-            const TDstPixel* const palette = pal.Palette;
+    assert(CroppedWidth % kCellWidth == 0);
+    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
+    cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
 
-            if (!hflip) {
-                TDstPixel* lineDst =
-                    static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                    dy * dpitch + dx * 2));
+    if (!hflip) {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            dy * dpitch)) + dx;
 
-                for (int y = sy; y < sy + sh; ++y) {
-                    TDstPixel* out = lineDst;
-                    unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
-                    const unsigned char* src =
-                        map + cellOffset[y * cellsPerLine +
-                                          (static_cast<unsigned int>(sx) >> 5)];
-                    unsigned char packet = *src;
-                    unsigned char code = packet >> 5;
-                    unsigned int runLength = (packet & 31) + 1;
-                    ++src;
-
-                    while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                        skipped += runLength;
-                        if (code == kOpaqueRunCode)
-                            src += runLength;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    runLength += skipped - sx;
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src =
+                map + cellOffset[y * cellsPerLine +
+                                  (static_cast<unsigned int>(sx) >> 5)];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            for (;;) {
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
 
-                    unsigned int remaining = sw;
-                    for (;;) {
-                        assert(runLength > 0);
-                        if (runLength > remaining)
-                            runLength = remaining;
-                        if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
-                            do {
-                                *out++ = palette[*src++];
-                            } while (--count);
-                        } else if (code == eRleControlOutline5 && flagcolor) {
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        *out++ = palette[*src++];
+                    } while (--count > 0);
+                } else {
+                    switch (code) {
+                    case eRleControlOutline5:
+                        if (flagcolor) {
                             unsigned int count = runLength;
                             do {
                                 *out++ = flagcolor;
-                            } while (--count);
-                        } else {
-                            out += runLength;
-                        }
-                        remaining -= runLength;
-                        if (!remaining)
+                            } while (--count > 0);
                             break;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
+                        }
+                    default:
+                        out += runLength;
+                        break;
                     }
-
-                    lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                            static_cast<unsigned char*>(
-                                static_cast<void*>(lineDst)) +
-                            dpitch));
                 }
-            } else {
-                TDstPixel* lineDst =
-                    static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                    dy * dpitch + (dx + sw) * 2));
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+            }
 
-                for (int y = sy; y < sy + sh; ++y) {
-                    TDstPixel* out = lineDst;
-                    unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
-                    const unsigned char* src =
-                        map + cellOffset[y * cellsPerLine +
-                                          (static_cast<unsigned int>(sx) >> 5)];
-                    unsigned char packet = *src;
-                    unsigned char code = packet >> 5;
-                    unsigned int runLength = (packet & 31) + 1;
-                    ++src;
+            lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(
+                        static_cast<void*>(lineDst)) +
+                    dpitch));
+        }
+    } else {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            dy * dpitch)) + dx + sw;
 
-                    while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                        skipped += runLength;
-                        if (code == kOpaqueRunCode)
-                            src += runLength;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    runLength += skipped - sx;
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src =
+                map + cellOffset[y * cellsPerLine +
+                                  (static_cast<unsigned int>(sx) >> 5)];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            for (;;) {
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
 
-                    unsigned int remaining = sw;
-                    for (;;) {
-                        assert(runLength > 0);
-                        if (runLength > remaining)
-                            runLength = remaining;
-                        if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
-                            do {
-                                *--out = palette[*src++];
-                            } while (--count);
-                        } else if (code == eRleControlOutline5 && flagcolor) {
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        *--out = palette[*src++];
+                    } while (--count > 0);
+                } else {
+                    switch (code) {
+                    case eRleControlOutline5:
+                        if (flagcolor) {
                             unsigned int count = runLength;
                             do {
                                 *--out = flagcolor;
-                            } while (--count);
-                        } else {
-                            out -= runLength;
-                        }
-                        remaining -= runLength;
-                        if (!remaining)
+                            } while (--count > 0);
                             break;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
+                        }
+                    default:
+                        out -= runLength;
+                        break;
                     }
-
-                    lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                            static_cast<unsigned char*>(
-                                static_cast<void*>(lineDst)) +
-                            dpitch));
                 }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
             }
+
+            lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(
+                        static_cast<void*>(lineDst)) +
+                    dpitch));
         }
     }
 }
@@ -1556,6 +1578,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
 VA(0x0047d4f0, 0x43C)
 DC_ADDRESS(0x076384, 0x302)
 MAC_ADDRESS(0x08c694, 0x450)  // anchor-caller (DrawSpellEffect 0x47efca) + DC source identity
+OD_ADDRESS(0x4de500, 0x4f9)
 DC_LOC(2444, 198)
 void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                                            unsigned short* dst, int dx, int dy,
@@ -1574,148 +1597,159 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeAdvObjRLE);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
-    if (sw > 0) {
-        if (sh > 0) {
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            assert(CroppedWidth % kCellWidth == 0);
-            cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
-            cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    assert(CroppedWidth % kCellWidth == 0);
+    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
+    cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
 
-            const TDstPixel* const palette = pal.Palette;
+    if (!hflip) {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            dy * dpitch)) + dx;
 
-            if (!hflip) {
-                TDstPixel* lineDst =
-                    static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                    dy * dpitch + dx * 2));
-
-                for (int y = sy; y < sy + sh; ++y) {
-                    TDstPixel* out = lineDst;
-                    const unsigned char* src =
-                        map + cellOffset[y * cellsPerLine +
-                                          (static_cast<unsigned int>(sx) >> 5)];
-                    unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
-                    unsigned char packet = *src;
-                    unsigned char code = packet >> 5;
-                    unsigned int runLength = (packet & 31) + 1;
-                    ++src;
-
-                    while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                        skipped += runLength;
-                        if (code == kOpaqueRunCode)
-                            src += runLength;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    runLength += skipped - sx;
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src =
+                map + cellOffset[y * cellsPerLine +
+                                  (static_cast<unsigned int>(sx) >> 5)];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            for (;;) {
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
-
-                    unsigned int remaining = sw;
-                    for (;;) {
-                        assert(runLength > 0);
-                        if (runLength > remaining)
-                            runLength = remaining;
-                        if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
-                            do {
-                                *out = (div2mask
-                                        & (palette[*src++] >> 1))
-                                     + (div2mask & (*out >> 1));
-                                ++out;
-                            } while (--count);
-                        } else if (code == eRleControlOutline5 && flagcolor) {
-                            unsigned int count = runLength;
-                            do {
-                                *out = (div2mask & (flagcolor >> 1))
-                                     + (div2mask & (*out >> 1));
-                                ++out;
-                            } while (--count);
-                        } else {
-                            out += runLength;
-                        }
-                        remaining -= runLength;
-                        if (!remaining)
-                            break;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    skipped = sx;
+                    break;
                 }
-            } else {
-                TDstPixel* lineDst =
-                    static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                    dy * dpitch + (dx + sw) * 2));
-
-                for (int y = sy; y < sy + sh; ++y) {
-                    TDstPixel* out = lineDst;
-                    const unsigned char* src =
-                        map + cellOffset[y * cellsPerLine +
-                                          (static_cast<unsigned int>(sx) >> 5)];
-                    unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
-                    unsigned char packet = *src;
-                    unsigned char code = packet >> 5;
-                    unsigned int runLength = (packet & 31) + 1;
-                    ++src;
-
-                    while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                        skipped += runLength;
-                        if (code == kOpaqueRunCode)
-                            src += runLength;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    runLength += skipped - sx;
-                    if (code == kOpaqueRunCode)
-                        src += sx - skipped;
-
-                    unsigned int remaining = sw;
-                    for (;;) {
-                        assert(runLength > 0);
-                        if (runLength > remaining)
-                            runLength = remaining;
-                        if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = (div2mask
-                                        & (palette[*src++] >> 1))
-                                     + (div2mask & (*out >> 1));
-                            } while (--count);
-                        } else if (code == eRleControlOutline5 && flagcolor) {
-                            unsigned int count = runLength;
-                            do {
-                                --out;
-                                *out = (div2mask & (flagcolor >> 1))
-                                     + (div2mask & (*out >> 1));
-                            } while (--count);
-                        } else {
-                            out -= runLength;
-                        }
-                        remaining -= runLength;
-                        if (!remaining)
-                            break;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
             }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        *out = ((palette[*src++] >> 1) & div2mask)
+                             + ((*out >> 1) & div2mask);
+                        ++out;
+                    } while (--count > 0);
+                } else {
+                    switch (code) {
+                    case eRleControlOutline5:
+                        if (flagcolor) {
+                            unsigned int count = runLength;
+                            do {
+                                *out = ((flagcolor >> 1) & div2mask)
+                                     + ((*out >> 1) & div2mask);
+                                ++out;
+                            } while (--count > 0);
+                            break;
+                        }
+                    default:
+                        out += runLength;
+                        break;
+                    }
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+            }
+
+            lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(
+                        static_cast<void*>(lineDst)) +
+                    dpitch));
+        }
+    } else {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            dy * dpitch)) + dx + sw;
+
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src =
+                map + cellOffset[y * cellsPerLine +
+                                  (static_cast<unsigned int>(sx) >> 5)];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            for (;;) {
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
+                    if (code == kOpaqueRunCode)
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        --out;
+                        *out = ((palette[*src++] >> 1) & div2mask)
+                             + ((*out >> 1) & div2mask);
+                    } while (--count > 0);
+                } else {
+                    switch (code) {
+                    case eRleControlOutline5:
+                        if (flagcolor) {
+                            unsigned int count = runLength;
+                            do {
+                                --out;
+                                *out = ((flagcolor >> 1) & div2mask)
+                                     + ((*out >> 1) & div2mask);
+                            } while (--count > 0);
+                            break;
+                        }
+                    default:
+                        out -= runLength;
+                        break;
+                    }
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+            }
+
+            lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(
+                        static_cast<void*>(lineDst)) +
+                    dpitch));
         }
     }
 }
@@ -1749,6 +1783,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 VA(0x0047d930, 0x40F)
 DC_ADDRESS(0x076688, 0x2fe)
 MAC_ADDRESS(0x08cae4, 0x440)  // anchor-callee (CSprite::DrawAdvObjShadow/DrawHeroShadow) + DC source identity
+OD_ADDRESS(0x4deb60, 0x4da)
 DC_LOC(2645, 208)
 void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                                         unsigned short* dst, int dx, int dy,
@@ -1766,165 +1801,165 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeAdvObjRLE);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
-    if (sw > 0) {
-        if (sh > 0) {
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            assert(CroppedWidth % kCellWidth == 0);
-            cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
-            cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    assert(CroppedWidth % kCellWidth == 0);
+    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
+    cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
 
-            if (!hflip) {
-                TDstPixel* lineDst =
-                    static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                    dy * dpitch + dx * 2));
+    if (!hflip) {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            dy * dpitch)) + dx;
 
-                for (int y = sy; y < sy + sh; ++y) {
-                    TDstPixel* out = lineDst;
-                    const unsigned char* src =
-                        map + cellOffset[y * cellsPerLine +
-                                          (static_cast<unsigned int>(sx) >> 5)];
-                    unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
-                    unsigned char packet = *src;
-                    unsigned char code = packet >> 5;
-                    unsigned int runLength = (packet & 31) + 1;
-                    ++src;
-
-                    while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                        skipped += runLength;
-                        if (code == kOpaqueRunCode)
-                            src += runLength;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    runLength += skipped - sx;
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src =
+                map + cellOffset[y * cellsPerLine +
+                                  (static_cast<unsigned int>(sx) >> 5)];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            for (;;) {
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
-
-                    unsigned int remaining = sw;
-                    for (;;) {
-                        assert(runLength > 0);
-                        if (runLength > remaining)
-                            runLength = remaining;
-                        if (code == kOpaqueRunCode) {
-                            out += runLength;
-                            src += runLength;
-                        } else {
-                            switch (code) {
-                            case eRleControlShadow75: {
-                                unsigned int count = runLength;
-                                do {
-                                    *out = ((*out >> 1) & div2mask)
-                                         + ((*out >> 2) & div4mask);
-                                    ++out;
-                                } while (--count);
-                                break;
-                            }
-                            case eRleControlShadow50: {
-                                unsigned int count = runLength;
-                                do {
-                                    unsigned int color = *out;
-                                    *out = (color >> 1) & div2mask;
-                                    ++out;
-                                } while (--count);
-                                break;
-                            }
-                            default:
-                                out += runLength;
-                                break;
-                            }
-                        }
-                        remaining -= runLength;
-                        if (!remaining)
-                            break;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    skipped = sx;
+                    break;
                 }
-            } else {
-                TDstPixel* lineDst =
-                    static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                    dy * dpitch + (dx + sw) * 2));
-
-                for (int y = sy; y < sy + sh; ++y) {
-                    TDstPixel* out = lineDst;
-                    const unsigned char* src =
-                        map + cellOffset[y * cellsPerLine +
-                                          (static_cast<unsigned int>(sx) >> 5)];
-                    unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
-                    unsigned char packet = *src;
-                    unsigned char code = packet >> 5;
-                    unsigned int runLength = (packet & 31) + 1;
-                    ++src;
-
-                    while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                        skipped += runLength;
-                        if (code == kOpaqueRunCode)
-                            src += runLength;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    runLength += skipped - sx;
-                    if (code == kOpaqueRunCode)
-                        src += sx - skipped;
-
-                    unsigned int remaining = sw;
-                    for (;;) {
-                        assert(runLength > 0);
-                        if (runLength > remaining)
-                            runLength = remaining;
-                        if (code == kOpaqueRunCode) {
-                            out -= runLength;
-                            src += runLength;
-                        } else {
-                            switch (code) {
-                            case eRleControlShadow75: {
-                                unsigned int count = runLength;
-                                do {
-                                    --out;
-                                    *out = ((*out >> 1) & div2mask)
-                                         + ((*out >> 2) & div4mask);
-                                } while (--count);
-                                break;
-                            }
-                            case eRleControlShadow50: {
-                                unsigned int count = runLength;
-                                do {
-                                    --out;
-                                    *out = (*out >> 1) & div2mask;
-                                } while (--count);
-                                break;
-                            }
-                            default:
-                                out -= runLength;
-                                break;
-                            }
-                        }
-                        remaining -= runLength;
-                        if (!remaining)
-                            break;
-                        packet = *src;
-                        code = packet >> 5;
-                        runLength = (packet & 31) + 1;
-                        ++src;
-                    }
-
-                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
             }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    out += runLength;
+                    src += runLength;
+                } else {
+                    switch (code) {
+                    case eRleControlShadow75: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50: {
+                        unsigned int count = runLength;
+                        do {
+                            *out = (*out >> 1) & div2mask;
+                            ++out;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out += runLength;
+                        break;
+                    }
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+            }
+
+            lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(
+                        static_cast<void*>(lineDst)) +
+                    dpitch));
+        }
+    } else {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            dy * dpitch)) + dx + sw;
+
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src =
+                map + cellOffset[y * cellsPerLine +
+                                  (static_cast<unsigned int>(sx) >> 5)];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            for (;;) {
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
+                    if (code == kOpaqueRunCode)
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    out -= runLength;
+                    src += runLength;
+                } else {
+                    switch (code) {
+                    case eRleControlShadow75: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = ((*out >> 1) & div2mask)
+                                 + ((*out >> 2) & div4mask);
+                        } while (--count > 0);
+                        break;
+                    }
+                    case eRleControlShadow50: {
+                        unsigned int count = runLength;
+                        do {
+                            --out;
+                            *out = (*out >> 1) & div2mask;
+                        } while (--count > 0);
+                        break;
+                    }
+                    default:
+                        out -= runLength;
+                        break;
+                    }
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src >> 5;
+                runLength = (*src & 31) + 1;
+                ++src;
+            }
+
+            lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(
+                        static_cast<void*>(lineDst)) +
+                    dpitch));
         }
     }
 }
@@ -1944,6 +1979,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
 VA(0x0047dd40, 0xAD8)
 DC_ADDRESS(0x076988, 0x762)
 MAC_ADDRESS(0x08cf24, 0x834) // retail raw/tileset decoder + DC source identity
+OD_ADDRESS(0x4df170, 0x133d)
 DC_LOC(2856, 506)
 void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                             int dx, int dy, int dw, int dh, int dpitch,
@@ -1967,386 +2003,381 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 
     assert(EncodingMethod == eEncodeTilesetRLE || EncodingMethod == eEncodeRaw);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hFlipped, vFlipped);
-    if (sw > 0) {
-        if (sh > 0) {
-            const TOffset* const aLineOffset = static_cast<const TOffset*>(
-                static_cast<const void*>(map));
-            const TDstPixel* const palette = pal.Palette;
-            if (!vFlipped) {
-                if (!hFlipped) {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        dy * dpitch + dx * 2));
+    if (sw <= 0 || sh <= 0)
+        return;
 
-                    if (EncodingMethod == eEncodeRaw) {
-                        unsigned char* line = map + sy * Pitch + sx;
+    const TOffset* const aLineOffset = static_cast<const TOffset*>(
+        static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
+    if (!vFlipped) {
+        if (!hFlipped) {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                dy * dpitch)) + dx;
+
+            if (EncodingMethod == eEncodeRaw) {
+                unsigned char* line = map + sy * Pitch + sx;
+                do {
+                    TDstPixel* out = lineDst;
+                    unsigned char* src = line;
+                    int remaining = sw;
+                    switch (remaining & 7) {
                         do {
-                            TDstPixel* out = lineDst;
-                            unsigned char* src = line;
-                            int remaining = sw;
-                            switch (remaining & 7) {
-                                do {
-                                case eRawRowUnroll8:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll7:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll6:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll5:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll4:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll3:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll2:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll1:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                } while (remaining > 0);
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                            line += Pitch;
-                        } while (--sh > 0);
-                    } else {
-                        for (int y = sy; y < sy + sh; ++y) {
-                            TDstPixel* out = lineDst;
-                            const unsigned char* src = map + aLineOffset[y];
-                            unsigned int skipped = 0;
-                            unsigned char packet = *src;
-                            unsigned char code = packet >> 5;
-                            unsigned int runLength = (packet & 31) + 1;
-                            ++src;
-
-                            while (skipped + runLength <=
-                                   static_cast<unsigned int>(sx)) {
-                                skipped += runLength;
-                                if (code == kOpaqueRunCode)
-                                    src += runLength;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            runLength += skipped - sx;
-                            if (code == kOpaqueRunCode)
-                                src += sx - skipped;
-
-                            unsigned int remaining = sw;
-                            for (;;) {
-                                assert(runLength > 0);
-                                if (runLength > remaining)
-                                    runLength = remaining;
-                                if (code == kOpaqueRunCode) {
-                                    unsigned int count = runLength;
-                                    do {
-                                        *out++ = palette[*src++];
-                                    } while (--count);
-                                } else {
-                                    out += runLength;
-                                }
-                                remaining -= runLength;
-                                if (!remaining)
-                                    break;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                        }
+                        case eRawRowUnroll8:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll7:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll6:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll5:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll4:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll3:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll2:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll1:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        } while (remaining > 0);
                     }
-                } else {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        dy * dpitch + (dx + sw) * 2));
-
-                    if (EncodingMethod == eEncodeRaw) {
-                        unsigned char* line = map + sy * Pitch + sx;
-                        do {
-                            TDstPixel* out = lineDst;
-                            unsigned char* src = line;
-                            int remaining = sw;
-                            switch (remaining & 7) {
-                                do {
-                                case eRawRowUnroll8:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll7:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll6:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll5:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll4:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll3:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll2:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll1:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                } while (remaining > 0);
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                            line += Pitch;
-                        } while (--sh > 0);
-                    } else {
-                        for (int y = sy; y < sy + sh; ++y) {
-                            TDstPixel* out = lineDst;
-                            const unsigned char* src = map + aLineOffset[y];
-                            unsigned int skipped = 0;
-                            unsigned char packet = *src;
-                            unsigned char code = packet >> 5;
-                            unsigned int runLength = (packet & 31) + 1;
-                            ++src;
-
-                            while (skipped + runLength <=
-                                   static_cast<unsigned int>(sx)) {
-                                skipped += runLength;
-                                if (code == kOpaqueRunCode)
-                                    src += runLength;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            runLength += skipped - sx;
-                            if (code == kOpaqueRunCode)
-                                src += sx - skipped;
-
-                            unsigned int remaining = sw;
-                            for (;;) {
-                                assert(runLength > 0);
-                                if (runLength > remaining)
-                                    runLength = remaining;
-                                if (code == kOpaqueRunCode) {
-                                    unsigned int count = runLength;
-                                    do {
-                                        *--out = palette[*src++];
-                                    } while (--count);
-                                } else {
-                                    out -= runLength;
-                                }
-                                remaining -= runLength;
-                                if (!remaining)
-                                    break;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                        }
-                    }
-                }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    line += Pitch;
+                } while (--sh > 0);
             } else {
-                if (!hFlipped) {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        (dy + sh - 1) * dpitch + dx * 2));
-
-                    if (EncodingMethod == eEncodeRaw) {
-                        unsigned char* line = map + sy * Pitch + sx;
-                        do {
-                            TDstPixel* out = lineDst;
-                            unsigned char* src = line;
-                            int remaining = sw;
-                            switch (remaining & 7) {
-                                do {
-                                case eRawRowUnroll8:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll7:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll6:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll5:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll4:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll3:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll2:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll1:
-                                    *out++ = palette[*src++];
-                                    --remaining;
-                                } while (remaining > 0);
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
-                            line += Pitch;
-                        } while (--sh > 0);
-                    } else {
-                        for (int y = sy; y < sy + sh; ++y) {
-                            TDstPixel* out = lineDst;
-                            const unsigned char* src = map + aLineOffset[y];
-                            unsigned int skipped = 0;
-                            unsigned char packet = *src;
-                            unsigned char code = packet >> 5;
-                            unsigned int runLength = (packet & 31) + 1;
-                            ++src;
-
-                            while (skipped + runLength <=
-                                   static_cast<unsigned int>(sx)) {
-                                skipped += runLength;
-                                if (code == kOpaqueRunCode)
-                                    src += runLength;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            runLength += skipped - sx;
+                for (int y = sy; y < sy + sh; ++y) {
+                    TDstPixel* out = lineDst;
+                    const unsigned char* src = map + aLineOffset[y];
+                    unsigned char code;
+                    unsigned int runLength;
+                    unsigned int skipped = 0;
+                    for (;;) {
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                        if (skipped + runLength >
+                            static_cast<unsigned int>(sx)) {
+                            runLength -= sx - skipped;
                             if (code == kOpaqueRunCode)
                                 src += sx - skipped;
-
-                            unsigned int remaining = sw;
-                            for (;;) {
-                                assert(runLength > 0);
-                                if (runLength > remaining)
-                                    runLength = remaining;
-                                if (code == kOpaqueRunCode) {
-                                    unsigned int count = runLength;
-                                    do {
-                                        *out++ = palette[*src++];
-                                    } while (--count);
-                                } else {
-                                    out += runLength;
-                                }
-                                remaining -= runLength;
-                                if (!remaining)
-                                    break;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                            skipped = sx;
+                            break;
                         }
+                        skipped += runLength;
+                        if (code == kOpaqueRunCode)
+                            src += runLength;
                     }
-                } else {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        (dy + sh - 1) * dpitch + (dx + sw) * 2));
 
-                    if (EncodingMethod == eEncodeRaw) {
-                        unsigned char* line = map + sy * Pitch + sx;
+                    unsigned int remaining = sw;
+                    for (;;) {
+                        assert(runLength > 0);
+                        if (runLength > remaining)
+                            runLength = remaining;
+                        if (code == kOpaqueRunCode) {
+                            unsigned int count = runLength;
+                            do {
+                                *out++ = palette[*src++];
+                            } while (--count > 0);
+                        } else {
+                            out += runLength;
+                        }
+                        remaining -= runLength;
+                        if (!remaining)
+                            break;
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                }
+            }
+        } else {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                dy * dpitch)) + dx + sw;
+
+            if (EncodingMethod == eEncodeRaw) {
+                unsigned char* line = map + sy * Pitch + sx;
+                do {
+                    TDstPixel* out = lineDst;
+                    unsigned char* src = line;
+                    int remaining = sw;
+                    switch (remaining & 7) {
                         do {
-                            TDstPixel* out = lineDst;
-                            unsigned char* src = line;
-                            int remaining = sw;
-                            switch (remaining & 7) {
-                                do {
-                                case eRawRowUnroll8:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll7:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll6:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll5:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll4:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll3:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll2:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                case eRawRowUnroll1:
-                                    *--out = palette[*src++];
-                                    --remaining;
-                                } while (remaining > 0);
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
-                            line += Pitch;
-                        } while (--sh > 0);
-                    } else {
-                        for (int y = sy; y < sy + sh; ++y) {
-                            TDstPixel* out = lineDst;
-                            const unsigned char* src = map + aLineOffset[y];
-                            unsigned int skipped = 0;
-                            unsigned char packet = *src;
-                            unsigned char code = packet >> 5;
-                            unsigned int runLength = (packet & 31) + 1;
-                            ++src;
-
-                            while (skipped + runLength <=
-                                   static_cast<unsigned int>(sx)) {
-                                skipped += runLength;
-                                if (code == kOpaqueRunCode)
-                                    src += runLength;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            runLength += skipped - sx;
+                        case eRawRowUnroll8:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll7:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll6:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll5:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll4:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll3:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll2:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll1:
+                            *--out = palette[*src++];
+                            --remaining;
+                        } while (remaining > 0);
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    line += Pitch;
+                } while (--sh > 0);
+            } else {
+                for (int y = sy; y < sy + sh; ++y) {
+                    TDstPixel* out = lineDst;
+                    const unsigned char* src = map + aLineOffset[y];
+                    unsigned char code;
+                    unsigned int runLength;
+                    unsigned int skipped = 0;
+                    for (;;) {
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                        if (skipped + runLength >
+                            static_cast<unsigned int>(sx)) {
+                            runLength -= sx - skipped;
                             if (code == kOpaqueRunCode)
                                 src += sx - skipped;
-
-                            unsigned int remaining = sw;
-                            for (;;) {
-                                assert(runLength > 0);
-                                if (runLength > remaining)
-                                    runLength = remaining;
-                                if (code == kOpaqueRunCode) {
-                                    unsigned int count = runLength;
-                                    do {
-                                        *--out = palette[*src++];
-                                    } while (--count);
-                                } else {
-                                    out -= runLength;
-                                }
-                                remaining -= runLength;
-                                if (!remaining)
-                                    break;
-                                packet = *src;
-                                code = packet >> 5;
-                                runLength = (packet & 31) + 1;
-                                ++src;
-                            }
-                            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                                static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                            skipped = sx;
+                            break;
                         }
+                        skipped += runLength;
+                        if (code == kOpaqueRunCode)
+                            src += runLength;
                     }
+
+                    unsigned int remaining = sw;
+                    for (;;) {
+                        assert(runLength > 0);
+                        if (runLength > remaining)
+                            runLength = remaining;
+                        if (code == kOpaqueRunCode) {
+                            unsigned int count = runLength;
+                            do {
+                                *--out = palette[*src++];
+                            } while (--count > 0);
+                        } else {
+                            out -= runLength;
+                        }
+                        remaining -= runLength;
+                        if (!remaining)
+                            break;
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                }
+            }
+        }
+    } else {
+        if (!hFlipped) {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                (dy + sh - 1) * dpitch)) + dx;
+
+            if (EncodingMethod == eEncodeRaw) {
+                unsigned char* line = map + sy * Pitch + sx;
+                do {
+                    TDstPixel* out = lineDst;
+                    unsigned char* src = line;
+                    int remaining = sw;
+                    switch (remaining & 7) {
+                        do {
+                        case eRawRowUnroll8:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll7:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll6:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll5:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll4:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll3:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll2:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll1:
+                            *out++ = palette[*src++];
+                            --remaining;
+                        } while (remaining > 0);
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                    line += Pitch;
+                } while (--sh > 0);
+            } else {
+                for (int y = sy; y < sy + sh; ++y) {
+                    TDstPixel* out = lineDst;
+                    const unsigned char* src = map + aLineOffset[y];
+                    unsigned char code;
+                    unsigned int runLength;
+                    unsigned int skipped = 0;
+                    for (;;) {
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                        if (skipped + runLength >
+                            static_cast<unsigned int>(sx)) {
+                            runLength -= sx - skipped;
+                            if (code == kOpaqueRunCode)
+                                src += sx - skipped;
+                            skipped = sx;
+                            break;
+                        }
+                        skipped += runLength;
+                        if (code == kOpaqueRunCode)
+                            src += runLength;
+                    }
+
+                    unsigned int remaining = sw;
+                    for (;;) {
+                        assert(runLength > 0);
+                        if (runLength > remaining)
+                            runLength = remaining;
+                        if (code == kOpaqueRunCode) {
+                            unsigned int count = runLength;
+                            do {
+                                *out++ = palette[*src++];
+                            } while (--count > 0);
+                        } else {
+                            out += runLength;
+                        }
+                        remaining -= runLength;
+                        if (!remaining)
+                            break;
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                }
+            }
+        } else {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                (dy + sh - 1) * dpitch)) + dx + sw;
+
+            if (EncodingMethod == eEncodeRaw) {
+                unsigned char* line = map + sy * Pitch + sx;
+                do {
+                    TDstPixel* out = lineDst;
+                    unsigned char* src = line;
+                    int remaining = sw;
+                    switch (remaining & 7) {
+                        do {
+                        case eRawRowUnroll8:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll7:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll6:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll5:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll4:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll3:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll2:
+                            *--out = palette[*src++];
+                            --remaining;
+                        case eRawRowUnroll1:
+                            *--out = palette[*src++];
+                            --remaining;
+                        } while (remaining > 0);
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                    line += Pitch;
+                } while (--sh > 0);
+            } else {
+                for (int y = sy; y < sy + sh; ++y) {
+                    TDstPixel* out = lineDst;
+                    const unsigned char* src = map + aLineOffset[y];
+                    unsigned char code;
+                    unsigned int runLength;
+                    unsigned int skipped = 0;
+                    for (;;) {
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                        if (skipped + runLength >
+                            static_cast<unsigned int>(sx)) {
+                            runLength -= sx - skipped;
+                            if (code == kOpaqueRunCode)
+                                src += sx - skipped;
+                            skipped = sx;
+                            break;
+                        }
+                        skipped += runLength;
+                        if (code == kOpaqueRunCode)
+                            src += runLength;
+                    }
+
+                    unsigned int remaining = sw;
+                    for (;;) {
+                        assert(runLength > 0);
+                        if (runLength > remaining)
+                            runLength = remaining;
+                        if (code == kOpaqueRunCode) {
+                            unsigned int count = runLength;
+                            do {
+                                *--out = palette[*src++];
+                            } while (--count > 0);
+                        } else {
+                            out -= runLength;
+                        }
+                        remaining -= runLength;
+                        if (!remaining)
+                            break;
+                        code = *src >> 5;
+                        runLength = (*src & 31) + 1;
+                        ++src;
+                    }
+                    lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
                 }
             }
         }
@@ -2393,6 +2424,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 VA(0x0047e820, 0x740)
 DC_ADDRESS(0x0770ec, 0x576)
 MAC_ADDRESS(0x08d758, 0x7a0)  // anchor-callee (CSprite::DrawTileShadow/DrawShroudTile) + DC source identity
+OD_ADDRESS(0x4e0980, 0xaf1)
 DC_LOC(3365, 408)
 void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                                   unsigned short* dst, int dx, int dy, int dw,
@@ -2410,317 +2442,311 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeTilesetRLE);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hFlipped, vFlipped);
-    if (sw > 0) {
-        if (sh > 0) {
-            const TOffset* lineOffset =
-                static_cast<const TOffset*>(
-                    static_cast<const void*>(map));
-            if (!vFlipped) {
-                if (!hFlipped) {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        dy * dpitch + dx * 2));
+    if (sw <= 0 || sh <= 0)
+        return;
 
-                    for (int y = sy; y < sy + sh; ++y) {
-                        TDstPixel* out = lineDst;
-                        const unsigned char* src = map + lineOffset[y];
-                        unsigned int skipped = 0;
-                        unsigned char packet = *src;
-                        unsigned char code = packet >> 5;
-                        unsigned int runLength = (packet & 31) + 1;
-                        ++src;
+    const TOffset* lineOffset =
+        static_cast<const TOffset*>(
+            static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
+    if (!vFlipped) {
+        if (!hFlipped) {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                dy * dpitch)) + dx;
 
-                        while (skipped + runLength <=
-                               static_cast<unsigned int>(sx)) {
-                            skipped += runLength;
-                            if (code == kOpaqueRunCode)
-                                src += runLength;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
-                        }
-                        runLength += skipped - sx;
+            for (int y = sy; y < sy + sh; ++y) {
+                TDstPixel* out = lineDst;
+                const unsigned char* src = map + lineOffset[y];
+                unsigned char code;
+                unsigned int runLength;
+                unsigned int skipped = 0;
+                for (;;) {
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                    if (skipped + runLength >
+                        static_cast<unsigned int>(sx)) {
+                        runLength -= sx - skipped;
                         if (code == kOpaqueRunCode)
                             src += sx - skipped;
-
-                        unsigned int remaining = sw;
-                        for (;;) {
-                            assert(runLength > 0);
-                            if (runLength > remaining)
-                                runLength = remaining;
-                            if (code == kOpaqueRunCode) {
-                                out += runLength;
-                                src += runLength;
-                            } else {
-                                switch (code) {
-                                case eRleControlShadow75:
-                                case eRleControlShadow2: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        *out = ((*out >> 1) & div2mask)
-                                             + ((*out >> 2) & div4mask);
-                                        ++out;
-                                    } while (--count);
-                                    break;
-                                }
-                                case eRleControlShadow3:
-                                case eRleControlShadow50: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        unsigned int color = *out;
-                                        *out = (color >> 1) & div2mask;
-                                        ++out;
-                                    } while (--count);
-                                    break;
-                                }
-                                default:
-                                    out += runLength;
-                                    break;
-                                }
-                            }
-                            remaining -= runLength;
-                            if (!remaining)
-                                break;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
-                        }
-
-                        lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                            static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                        skipped = sx;
+                        break;
                     }
-                } else {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        dy * dpitch + (dx + sw) * 2));
-
-                    for (int y = sy; y < sy + sh; ++y) {
-                        TDstPixel* out = lineDst;
-                        const unsigned char* src = map + lineOffset[y];
-                        unsigned int skipped = 0;
-                        unsigned char packet = *src;
-                        unsigned char code = packet >> 5;
-                        unsigned int runLength = (packet & 31) + 1;
-                        ++src;
-
-                        while (skipped + runLength <=
-                               static_cast<unsigned int>(sx)) {
-                            skipped += runLength;
-                            if (code == kOpaqueRunCode)
-                                src += runLength;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
-                        }
-                        runLength += skipped - sx;
-                        if (code == kOpaqueRunCode)
-                            src += sx - skipped;
-
-                        unsigned int remaining = sw;
-                        for (;;) {
-                            assert(runLength > 0);
-                            if (runLength > remaining)
-                                runLength = remaining;
-                            if (code == kOpaqueRunCode) {
-                                out -= runLength;
-                                src += runLength;
-                            } else {
-                                switch (code) {
-                                case eRleControlShadow75:
-                                case eRleControlShadow2: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        --out;
-                                        *out = ((*out >> 1) & div2mask)
-                                             + ((*out >> 2) & div4mask);
-                                    } while (--count);
-                                    break;
-                                }
-                                case eRleControlShadow3:
-                                case eRleControlShadow50: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        --out;
-                                        *out = (*out >> 1) & div2mask;
-                                    } while (--count);
-                                    break;
-                                }
-                                default:
-                                    out -= runLength;
-                                    break;
-                                }
-                            }
-                            remaining -= runLength;
-                            if (!remaining)
-                                break;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
-                        }
-
-                        lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                            static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
-                    }
+                    skipped += runLength;
+                    if (code == kOpaqueRunCode)
+                        src += runLength;
                 }
-            } else {
-                if (!hFlipped) {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        (dy + sh - 1) * dpitch + dx * 2));
 
-                    for (int y = sy; y < sy + sh; ++y) {
-                        TDstPixel* out = lineDst;
-                        const unsigned char* src = map + lineOffset[y];
-                        unsigned int skipped = 0;
-                        unsigned char packet = *src;
-                        unsigned char code = packet >> 5;
-                        unsigned int runLength = (packet & 31) + 1;
-                        ++src;
-
-                        while (skipped + runLength <=
-                               static_cast<unsigned int>(sx)) {
-                            skipped += runLength;
-                            if (code == kOpaqueRunCode)
-                                src += runLength;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
+                unsigned int remaining = sw;
+                for (;;) {
+                    assert(runLength > 0);
+                    if (runLength > remaining)
+                        runLength = remaining;
+                    if (code == kOpaqueRunCode) {
+                        out += runLength;
+                        src += runLength;
+                    } else {
+                        switch (code) {
+                        case eRleControlShadow75:
+                        case eRleControlShadow2: {
+                            unsigned int count = runLength;
+                            do {
+                                *out = ((*out >> 1) & div2mask)
+                                     + ((*out >> 2) & div4mask);
+                                ++out;
+                            } while (--count > 0);
+                            break;
                         }
-                        runLength += skipped - sx;
-                        if (code == kOpaqueRunCode)
-                            src += sx - skipped;
-
-                        unsigned int remaining = sw;
-                        for (;;) {
-                            assert(runLength > 0);
-                            if (runLength > remaining)
-                                runLength = remaining;
-                            if (code == kOpaqueRunCode) {
-                                out += runLength;
-                                src += runLength;
-                            } else {
-                                switch (code) {
-                                case eRleControlShadow75:
-                                case eRleControlShadow2: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        *out = ((*out >> 1) & div2mask)
-                                             + ((*out >> 2) & div4mask);
-                                        ++out;
-                                    } while (--count);
-                                    break;
-                                }
-                                case eRleControlShadow3:
-                                case eRleControlShadow50: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        unsigned int color = *out;
-                                        *out = (color >> 1) & div2mask;
-                                        ++out;
-                                    } while (--count);
-                                    break;
-                                }
-                                default:
-                                    out += runLength;
-                                    break;
-                                }
-                            }
-                            remaining -= runLength;
-                            if (!remaining)
-                                break;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
+                        case eRleControlShadow3:
+                        case eRleControlShadow50: {
+                            unsigned int count = runLength;
+                            do {
+                                *out = (*out >> 1) & div2mask;
+                                ++out;
+                            } while (--count > 0);
+                            break;
                         }
-
-                        lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                            static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                        default:
+                            out += runLength;
+                            break;
+                        }
                     }
-                } else {
-                    TDstPixel* lineDst =
-                        static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(dst)) +
-                        (dy + sh - 1) * dpitch + (dx + sw) * 2));
-
-                    for (int y = sy; y < sy + sh; ++y) {
-                        TDstPixel* out = lineDst;
-                        const unsigned char* src = map + lineOffset[y];
-                        unsigned int skipped = 0;
-                        unsigned char packet = *src;
-                        unsigned char code = packet >> 5;
-                        unsigned int runLength = (packet & 31) + 1;
-                        ++src;
-
-                        while (skipped + runLength <=
-                               static_cast<unsigned int>(sx)) {
-                            skipped += runLength;
-                            if (code == kOpaqueRunCode)
-                                src += runLength;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
-                        }
-                        runLength += skipped - sx;
-                        if (code == kOpaqueRunCode)
-                            src += sx - skipped;
-
-                        unsigned int remaining = sw;
-                        for (;;) {
-                            assert(runLength > 0);
-                            if (runLength > remaining)
-                                runLength = remaining;
-                            if (code == kOpaqueRunCode) {
-                                out -= runLength;
-                                src += runLength;
-                            } else {
-                                switch (code) {
-                                case eRleControlShadow75:
-                                case eRleControlShadow2: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        --out;
-                                        *out = ((*out >> 1) & div2mask)
-                                             + ((*out >> 2) & div4mask);
-                                    } while (--count);
-                                    break;
-                                }
-                                case eRleControlShadow3:
-                                case eRleControlShadow50: {
-                                    unsigned int count = runLength;
-                                    do {
-                                        --out;
-                                        *out = (*out >> 1) & div2mask;
-                                    } while (--count);
-                                    break;
-                                }
-                                default:
-                                    out -= runLength;
-                                    break;
-                                }
-                            }
-                            remaining -= runLength;
-                            if (!remaining)
-                                break;
-                            packet = *src;
-                            code = packet >> 5;
-                            runLength = (packet & 31) + 1;
-                            ++src;
-                        }
-
-                        lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                            static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
-                    }
+                    remaining -= runLength;
+                    if (!remaining)
+                        break;
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
                 }
+
+                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+            }
+        } else {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                dy * dpitch)) + dx + sw;
+
+            for (int y = sy; y < sy + sh; ++y) {
+                TDstPixel* out = lineDst;
+                const unsigned char* src = map + lineOffset[y];
+                unsigned char code;
+                unsigned int runLength;
+                unsigned int skipped = 0;
+                for (;;) {
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                    if (skipped + runLength >
+                        static_cast<unsigned int>(sx)) {
+                        runLength -= sx - skipped;
+                        if (code == kOpaqueRunCode)
+                            src += sx - skipped;
+                        skipped = sx;
+                        break;
+                    }
+                    skipped += runLength;
+                    if (code == kOpaqueRunCode)
+                        src += runLength;
+                }
+
+                unsigned int remaining = sw;
+                for (;;) {
+                    assert(runLength > 0);
+                    if (runLength > remaining)
+                        runLength = remaining;
+                    if (code == kOpaqueRunCode) {
+                        out -= runLength;
+                        src += runLength;
+                    } else {
+                        switch (code) {
+                        case eRleControlShadow75:
+                        case eRleControlShadow2: {
+                            unsigned int count = runLength;
+                            do {
+                                --out;
+                                *out = ((*out >> 1) & div2mask)
+                                     + ((*out >> 2) & div4mask);
+                            } while (--count > 0);
+                            break;
+                        }
+                        case eRleControlShadow3:
+                        case eRleControlShadow50: {
+                            unsigned int count = runLength;
+                            do {
+                                --out;
+                                *out = (*out >> 1) & div2mask;
+                            } while (--count > 0);
+                            break;
+                        }
+                        default:
+                            out -= runLength;
+                            break;
+                        }
+                    }
+                    remaining -= runLength;
+                    if (!remaining)
+                        break;
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                }
+
+                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+            }
+        }
+    } else {
+        if (!hFlipped) {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                (dy + sh - 1) * dpitch)) + dx;
+
+            for (int y = sy; y < sy + sh; ++y) {
+                TDstPixel* out = lineDst;
+                const unsigned char* src = map + lineOffset[y];
+                unsigned char code;
+                unsigned int runLength;
+                unsigned int skipped = 0;
+                for (;;) {
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                    if (skipped + runLength >
+                        static_cast<unsigned int>(sx)) {
+                        runLength -= sx - skipped;
+                        if (code == kOpaqueRunCode)
+                            src += sx - skipped;
+                        skipped = sx;
+                        break;
+                    }
+                    skipped += runLength;
+                    if (code == kOpaqueRunCode)
+                        src += runLength;
+                }
+
+                unsigned int remaining = sw;
+                for (;;) {
+                    assert(runLength > 0);
+                    if (runLength > remaining)
+                        runLength = remaining;
+                    if (code == kOpaqueRunCode) {
+                        out += runLength;
+                        src += runLength;
+                    } else {
+                        switch (code) {
+                        case eRleControlShadow75:
+                        case eRleControlShadow2: {
+                            unsigned int count = runLength;
+                            do {
+                                *out = ((*out >> 1) & div2mask)
+                                     + ((*out >> 2) & div4mask);
+                                ++out;
+                            } while (--count > 0);
+                            break;
+                        }
+                        case eRleControlShadow3:
+                        case eRleControlShadow50: {
+                            unsigned int count = runLength;
+                            do {
+                                *out = (*out >> 1) & div2mask;
+                                ++out;
+                            } while (--count > 0);
+                            break;
+                        }
+                        default:
+                            out += runLength;
+                            break;
+                        }
+                    }
+                    remaining -= runLength;
+                    if (!remaining)
+                        break;
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                }
+
+                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+            }
+        } else {
+            TDstPixel* lineDst =
+                static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                (dy + sh - 1) * dpitch)) + dx + sw;
+
+            for (int y = sy; y < sy + sh; ++y) {
+                TDstPixel* out = lineDst;
+                const unsigned char* src = map + lineOffset[y];
+                unsigned char code;
+                unsigned int runLength;
+                unsigned int skipped = 0;
+                for (;;) {
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                    if (skipped + runLength >
+                        static_cast<unsigned int>(sx)) {
+                        runLength -= sx - skipped;
+                        if (code == kOpaqueRunCode)
+                            src += sx - skipped;
+                        skipped = sx;
+                        break;
+                    }
+                    skipped += runLength;
+                    if (code == kOpaqueRunCode)
+                        src += runLength;
+                }
+
+                unsigned int remaining = sw;
+                for (;;) {
+                    assert(runLength > 0);
+                    if (runLength > remaining)
+                        runLength = remaining;
+                    if (code == kOpaqueRunCode) {
+                        out -= runLength;
+                        src += runLength;
+                    } else {
+                        switch (code) {
+                        case eRleControlShadow75:
+                        case eRleControlShadow2: {
+                            unsigned int count = runLength;
+                            do {
+                                --out;
+                                *out = ((*out >> 1) & div2mask)
+                                     + ((*out >> 2) & div4mask);
+                            } while (--count > 0);
+                            break;
+                        }
+                        case eRleControlShadow3:
+                        case eRleControlShadow50: {
+                            unsigned int count = runLength;
+                            do {
+                                --out;
+                                *out = (*out >> 1) & div2mask;
+                            } while (--count > 0);
+                            break;
+                        }
+                        default:
+                            out -= runLength;
+                            break;
+                        }
+                    }
+                    remaining -= runLength;
+                    if (!remaining)
+                        break;
+                    code = *src >> 5;
+                    runLength = (*src & 31) + 1;
+                    ++src;
+                }
+
+                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
             }
         }
     }
@@ -2755,6 +2781,7 @@ void CSpriteFrame::DrawCombatHero(int sx, int sy, int sw, int sh,
 VA(0x0047ef60, 0x47C)
 DC_ADDRESS(0x077664, 0x338)
 MAC_ADDRESS(0x08def8, 0x44c)  // anchor-callee (CSprite::DrawSpellEffect) + DC source identity
+OD_ADDRESS(0x4e1730, 0x525)
 DC_LOC(3776, 170)
 void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
                                    unsigned short* dst, int dx, int dy, int dw,
@@ -2788,115 +2815,118 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
 
-    if (sw > 0 && sh > 0) {
-        lineOffset =
-            static_cast<const TOffset*>(static_cast<const void*>(map));
-        // DC 0x77664 local palette, bound after the line table at line 3811.
-        const TDstPixel* const palette = pal.Palette;
-        if (!hflip) {
-            TDstPixel* lineDst =
-                static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + dx * 2));
+    if (sw <= 0 || sh <= 0)
+        return;
 
-            for (int y = sy; y < sy + sh; ++y) {
-                TDstPixel* out = lineDst;
-                unsigned int skipped = 0;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+    lineOffset =
+        static_cast<const TOffset*>(static_cast<const void*>(map));
+    // DC 0x77664 local palette, bound after the line table at line 3811.
+    const TDstPixel* const palette = pal.Palette;
+    if (!hflip) {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch + dx * 2));
+
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
                 }
-
-                runLength += skipped - sx;
+                skipped += runLength;
                 if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        do {
-                            *out = (div2mask
-                                    & (palette[*src++] >> 1))
-                                 + (div2mask & (*out >> 1));
-                            ++out;
-                        } while (--count);
-                    } else {
-                        out += runLength;
-                    }
-                    remaining -= runLength;
-                    if (!remaining)
-                        break;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    src += runLength;
             }
-        } else {
-            TDstPixel* lineDst =
-                static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
-                + dy * dpitch + (dx + sw) * 2));
 
-            for (int y = sy; y < sy + sh; ++y) {
-                TDstPixel* out = lineDst;
-                unsigned int skipped = 0;
-                const unsigned char* src = map + lineOffset[y];
-                unsigned char code = *src++;
-                unsigned int runLength = *src++ + 1;
+            unsigned int remaining = sw;
+            for (;;) {
                 assert(runLength > 0);
-
-                while (skipped + runLength <= static_cast<unsigned int>(sx)) {
-                    skipped += runLength;
-                    if (code == kOpaqueRunCode)
-                        src += runLength;
-                    code = *src++;
-                    runLength = *src++ + 1;
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        *out = ((palette[*src++] >> 1) & div2mask)
+                             + ((*out >> 1) & div2mask);
+                        ++out;
+                    } while (--count > 0);
+                } else {
+                    out += runLength;
                 }
-
-                runLength += skipped - sx;
-                if (code == kOpaqueRunCode)
-                    src += sx - skipped;
-
-                unsigned int remaining = sw;
-                for (;;) {
-                    assert(runLength > 0);
-                    if (runLength > remaining)
-                        runLength = remaining;
-                    if (code == kOpaqueRunCode) {
-                        unsigned int count = runLength;
-                        do {
-                            --out;
-                            *out = (div2mask
-                                    & (palette[*src++] >> 1))
-                                 + (div2mask & (*out >> 1));
-                        } while (--count);
-                    } else {
-                        out -= runLength;
-                    }
-                    remaining -= runLength;
-                    if (!remaining)
-                        break;
-                    code = *src++;
-                    runLength = *src++ + 1;
-                }
-
-                lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
             }
+
+            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+        }
+    } else {
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dy * dpitch)) + dx + sw;
+
+        for (int y = sy; y < sy + sh; ++y) {
+            TDstPixel* out = lineDst;
+            const unsigned char* src = map + lineOffset[y];
+            unsigned char code;
+            unsigned int runLength;
+            unsigned int skipped = 0;
+            for (;;) {
+                code = *src++;
+                runLength = *src++ + 1;
+                assert(runLength > 0);
+                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                    runLength -= sx - skipped;
+                    if (code == kOpaqueRunCode)
+                        src += sx - skipped;
+                    skipped = sx;
+                    break;
+                }
+                skipped += runLength;
+                if (code == kOpaqueRunCode)
+                    src += runLength;
+            }
+
+            unsigned int remaining = sw;
+            for (;;) {
+                assert(runLength > 0);
+                if (runLength > remaining)
+                    runLength = remaining;
+                if (code == kOpaqueRunCode) {
+                    unsigned int count = runLength;
+                    do {
+                        --out;
+                        *out = ((palette[*src++] >> 1) & div2mask)
+                             + ((*out >> 1) & div2mask);
+                    } while (--count > 0);
+                } else {
+                    out -= runLength;
+                }
+                remaining -= runLength;
+                if (!remaining)
+                    break;
+                code = *src++;
+                runLength = *src++ + 1;
+            }
+
+            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
+                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
@@ -2925,14 +2955,14 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
         sh += dy;
         dy = 0;
     }
-    if (sw + dx > dw) {
+    if (dx + sw > dw) {
         if (bHFlip)
-            sx += sw + dx - dw;
+            sx += dx + sw - dw;
         sw = dw - dx;
     }
-    if (sh + dy > dh) {
+    if (dy + sh > dh) {
         if (bVFlip)
-            sy += sh + dy - dh;
+            sy += dy + sh - dh;
         sh = dh - dy;
     }
     int scaledCroppedX = (CroppedX + 1) >> 1;
@@ -3111,6 +3141,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
@@ -3148,7 +3179,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                     count--;
                 out += (count + 1) / 2;
                 src += runLength;
-                skip = count & 1;
+                skip = (count & 1) != 0;
             }
             else {
                 switch (code) {
@@ -3191,7 +3222,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                     if (skip)
                         count--;
                     out += (count + 1) / 2;
-                    skip = count & 1;
+                    skip = (count & 1) != 0;
                     break;
                 }
                 }
@@ -3605,14 +3636,14 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
         sh += dy;
         dy = 0;
     }
-    if (sw + dx > dw) {
+    if (dx + sw > dw) {
         if (bHFlip)
-            sx += sw + dx - dw;
+            sx += dx + sw - dw;
         sw = dw - dx;
     }
-    if (sh + dy > dh) {
+    if (dy + sh > dh) {
         if (bVFlip)
-            sy += sh + dy - dh;
+            sy += dy + sh - dh;
         sh = dh - dy;
     }
     int scaledCroppedX = (CroppedX + 3) >> 2;
@@ -3807,6 +3838,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
+    const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));

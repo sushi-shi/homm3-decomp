@@ -149,20 +149,29 @@ t_random_object_placer::~t_random_object_placer()
 VA(0x004af6db, 0xaa)
 bool t_random_object_placer::_isInObstacleArea(type_object* object)
 {
-    const TObjectType* prototype = object->m_properties->m_prototype;
-    TRmgMapPosition position = object->m_position;
+    const TObjectType* prototype = object->getProperties()->m_prototype;
+    unsigned int col = 0;
+    unsigned int row = 0;
+    TRmgMapPosition position = object->getPosition();
+    TRmgMapPosition cell;
+    TRmgMapItem* item;
+    bool bBlocked = false;
     bool bInArea = false;
-    for (unsigned int row = 0; row < prototype->getHeight(); row++) {
-        int y = position.m_y - row;
-        if (y >= 0 && y < m_map.m_mapHeight) {
-            for (unsigned int col = 0; col < prototype->getWidth(); col++) {
-                int x = position.m_x - col;
-                if (x >= 0 && x < m_map.m_mapWidth && !prototype->getBCellPassable(col, row)) {
-                    bInArea = true;
-                    if (m_map.getMapItem(x, y, 0)->hasPathClearance())
-                        return false;
-                }
-            }
+    cell.m_z = 0;
+    for (row = 0; row < prototype->getHeight(); row++) {
+        cell.m_y = position.m_y - row;
+        if (cell.m_y < 0 || cell.m_y >= m_map.getHeight())
+            continue;
+        for (col = 0; col < prototype->getWidth(); col++) {
+            cell.m_x = position.m_x - col;
+            if (cell.m_x < 0 || cell.m_x >= m_map.getWidth())
+                continue;
+            if (prototype->getBCellPassable(col, row))
+                continue;
+            bInArea = true;
+            item = getMapItem(cell);
+            if (item->hasPathClearance())
+                return false;
         }
     }
     return bInArea;
@@ -174,11 +183,13 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
 VA(0x004af785, 0x11a)
 TRmgObjectPropertiesRef* t_random_object_placer::_getProperties(const TObjectType& objType)
 {
+    int type;
     int extra = objType.getExtra();
-    int type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
+    type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
+    unsigned int i;
     int terrain = getPreferredTerrain(objType);
     TRmgObjectPlacementRule* pRule;
-    for (unsigned int i = 0; i < m_objectPrototypes[type].size(); i++) {
+    for (i = 0; i < m_objectPrototypes[type].size(); i++) {
         TRmgObjectPropertiesRef* pProperties = m_objectPrototypes[type][i];
         if (pProperties->m_preferredTerrain == terrain && pProperties->m_prototype->getExtra() == extra) {
             pRule = pProperties->m_placementRule;
@@ -211,7 +222,8 @@ VA(0x004af8d5, 0x3b)
 void t_random_object_placer::addObject(type_object* object, TRmgMapPosition position)
 {
     t_abstract_random_generator::addObject(object, position);
-    m_pMap->placeObject(*object->m_properties->m_prototype, TTilePoint(position.m_x, position.m_y));
+    TTilePoint loc(position.m_x, position.m_y);
+    m_pMap->placeObject(*object->getProperties()->m_prototype, loc);
 }
 
 VA(0x004af910, 0x189)
@@ -221,30 +233,34 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
         unsigned int i = m_aObject.size();
         while (i--) {
             type_object* object = m_aObject[i].m_object;
-            const TObjectType* prototype = object->m_properties->m_prototype;
-            if (prototype->hasTrigger() || !_isInObstacleArea(object))
-                continue;
-            std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
-            if (found != m_objects.end())
-                m_objects.erase(found);
-            m_pMap->eraseObject(m_aObject[i].m_id);
-            m_aObject.erase(&m_aObject[i]);
-            TRmgMapPosition position = object->m_position;
-            TTilePoint cell;
-            TRmgMapPosition mapPosition;
-            for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
-                mapPosition.m_y = position.m_y - cell.m_y;
-                if (mapPosition.m_y < 0 || mapPosition.m_y >= m_map.m_mapHeight)
-                    continue;
-                for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {
-                    mapPosition.m_x = position.m_x - cell.m_x;
-                    if (mapPosition.m_x < 0 || mapPosition.m_x >= m_map.m_mapWidth)
+            const TObjectType* prototype = object->getProperties()->m_prototype;
+            TRmgVector cell;
+            TRmgMapPosition position;
+            TRmgPoint mapPoint;
+            TRmgMapItem* item;
+            if (!prototype->hasTrigger() && _isInObstacleArea(object)) {
+                std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
+                if (found != m_objects.end())
+                    m_objects.erase(found);
+                m_pMap->eraseObject(m_aObject[i].m_id);
+                m_aObject.erase(m_aObject.begin() + i);
+                position = object->getPosition();
+                for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
+                    mapPoint.m_y = position.m_y - cell.m_y;
+                    if (mapPoint.m_y < 0 || mapPoint.m_y >= m_map.getHeight())
                         continue;
-                    if (!prototype->getBCellPassable(cell.m_x, cell.m_y) || prototype->getBCellTrigger(cell.m_x, cell.m_y))
-                        m_map.getMapItem(mapPosition.m_x, mapPosition.m_y, 0)->removeObject(object);
+                    for (cell.m_x = 0; cell.m_x < prototype->getWidth(); ++cell.m_x) {
+                        mapPoint.m_x = position.m_x - cell.m_x;
+                        if (mapPoint.m_x < 0 || mapPoint.m_x >= m_map.getWidth())
+                            continue;
+                        if (prototype->getBCellPassable(cell.m_x, cell.m_y) && !prototype->getBCellTrigger(cell.m_x, cell.m_y))
+                            continue;
+                        item = m_map.getMapItem(mapPoint);
+                        item->removeObject(object);
+                    }
                 }
+                delete object;
             }
-            delete object;
         }
     }
     decorateMap();

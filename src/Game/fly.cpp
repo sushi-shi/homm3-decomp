@@ -10,6 +10,7 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "global.h"
+#include "homm3_quotient.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -135,10 +136,14 @@ int army::FlyTo(int destIndex, bool restore_facing)
 // 2026-12-11 (lane OT2): the locals follow the /Od SoD 3.1 body (0x531370):
 // iLoop declared with the grid columns, the destination's pixel origin read
 // before the source's, the rounded distance kept apart from the hop count,
-// and the frame extent copied after the x/y steps. Complete adds the
-// ScrollTo/UpdateCombatArea pair where SoD redraws through UpdateScreen.
-// The one /Od difference left: SoD divides each span by the hop count with
-// `fild; fild; fdivp` where every cast spelling tried here gives `fidiv`.
+// and the frame extent copied after the x/y steps. SoD presents the
+// accumulated extent through heroWindowManager::UpdateScreen (0x5317e9) with
+// no ScrollTo before it, and Complete's body is the same either way.
+// SoD divides each span by the hop count with `fild; fild; fdivp`
+// (0x53154e): the checked_quotient division (homm3_quotient.h) gives that
+// load, where every plain cast spelling gives `fidiv` (float, double and
+// long double casts on either or both operands, int and long operands,
+// /G3 to /G6); Complete's bytes are the same either way.
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
 MAC_ADDRESS(0x0c82a0, 0x5dc)
@@ -186,10 +191,10 @@ int army::Fly(int destIndex)
     else
         iTtlLoops = 1;
 
-    float stepX = static_cast<float>(spanX)
-                  / static_cast<float>(iTtlLoops);
-    float stepY = static_cast<float>(spanY)
-                  / static_cast<float>(iTtlLoops);
+    float stepX = checked_quotient(static_cast<float>(spanX),
+                                   static_cast<float>(iTtlLoops));
+    float stepY = checked_quotient(static_cast<float>(spanY),
+                                   static_cast<float>(iTtlLoops));
 
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;
@@ -226,13 +231,10 @@ int army::Fly(int destIndex)
                 gpCombatManager->SaveBiggestExtent = true;
                 DrawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;
-                bool scrolled = gpCombatManager->ScrollTo(
-                    gpCombatManager->Extent, true, true, true);
                 TtlExtent.Include(gpCombatManager->Extent);
                 GameTime::DelayTil(glTimers[0]);
                 glTimers[0] = GameTime::NextFrameTime(glTimers[0], FLY_PERIOD);
-                if (!scrolled)
-                    gpCombatManager->UpdateCombatArea(TtlExtent);
+                gpWindowManager->UpdateScreen(TtlExtent);
             }
         }
     }

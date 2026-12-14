@@ -313,7 +313,9 @@ numerator to a dead local inside the division (97.87%).
 The loop's unused counter and its decrement are gone (96.77%). 2026-12-06:
 the walkers' shared step is the inline `nextArchive(archive, remaining)`
 helper; this function discards its result, which reproduces retail (100%)
-as ordinary source.
+as ordinary source. 2026-12-14: SoD 3.1 /Od (0x644460, 0x63f7e0, 0x6430b0)
+writes the step out in every walker (`++archive; --remaining;`); the
+helper is gone and all three stay exact.
 
 `game::Save` uses Dreamcast's unbraced error returns for the eighteen
 scalar and array guards changed in 807cd3b6f (91.77%). The main menu

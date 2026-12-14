@@ -957,6 +957,10 @@ public:
     inline const char* GetName() const;
     inline const char* GetName(int count) const;
     bool IsIncapacitated() const;
+    // SoD 3.1 /Od 0x4b6800: a 28-byte getter emitted behind
+    // combatManager::NextArmy, its only caller. Its jump (slot 1554,
+    // buckets 1194..1202) fits this name at 1199; name ours.
+    bool was_reset_this_round() const { return reset_this_round; }
     void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, int magicTerrain);

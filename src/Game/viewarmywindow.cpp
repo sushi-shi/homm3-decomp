@@ -147,48 +147,32 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     int side = this_army->get_owning_side();
     hero* this_hero = this_army->get_owner();
-    const town* ourTown = NULL;
     hero* enemy_hero = gpCombatManager->Heroes[1 - side];
     armyGroup* group = gpCombatManager->ArmyGroups[side];
     armyGroup* enemies = gpCombatManager->ArmyGroups[1 - side];
+    const town* ourTown = NULL;
     unsigned char hasAngelicAlliance = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
         ourTown = gpCombatManager->combatTown;
-    // DC 81..86 fix side, owner, enemy hero, group, enemy group, alignment
-    // byte; DC's town null-init row is 87. Declaring ourTown with the owner
-    // gives retail's whole frame: town/alignment take the dead thisArmy/x0
-    // homes and group shares the attack max temp's bin (97.48 -> 97.65).
-    // The full DC order scores 97.20, alignment-first 97.48 (over 200 orders
-    // measured).
-    // 2026-11-29 (97.80 -> 99.02): the alignment byte precedes the ourTown
-    // branch again, as DC lists them and as retail computes them (the byte
-    // load sits between the side compare and its jne). The order with the
-    // branch first had scored higher (97.80 against 97.65) only because the
-    // morale description then read iMorale directly: retail holds that value
-    // as an inlined getter's result (docs/vc6/regalloc.md, 3a-1), and with
-    // getMorale() there the DC order is 98.57 and the branch-first order
-    // 98.40.
-    // 2026-12-06 (99.02 -> 100): the luck description takes a local read
-    // before the call, and create_luck_widget limits the member directly.
-    // Dreamcast line 102 reads the luck member (0x190d3a) on its own row
-    // between create_luck_widget (line 100) and the description call (107);
-    // morale has no such row. Retail loads the luck into EAX ahead of the
-    // call's other arguments, as a named value is loaded. The local's name
-    // is inferred. getLuck() directly as the argument is one more top-level
-    // inline site and stops reserve's _Ucopy expanding (96.45); getLuck()
-    // inside the limit with the local 98.47; a magic-terrain local 99.54.
-    // Measured and rejected earlier: getMorale() or the parameter inside
-    // create_morale_widget (98.38..98.54), the parameter inside
-    // create_luck_widget (98.79).
+    // The owner, both groups, the town and the alignment byte are declared
+    // in this order, and each description takes its value from a local read
+    // of the member.
+    //
+    // Evidence: SoD frame (0x71a1b0) [ebp-0x28] to [ebp-0x48]: side, owner,
+    // enemy hero, group, enemies, town (zeroed at 0x71a422), alignment byte,
+    // then the morale read at 0x71a452 and the luck read at 0x71a4da.
+    // Dreamcast 81..87 lists the town's null row last and reads only the
+    // luck on its own row (102).
     // DC lines 98/107 append the returned strings, and retail retains the
     // append calls. Complete reloads ArmyType for each added creature arg.
+    int currentMorale = morale;
     morale_help += group->get_morale_description(
-        ArmyType, getMorale(), this_hero, ourTown,
+        ArmyType, currentMorale, this_hero, ourTown,
         enemy_hero, enemies, gpCombatManager->m_magicTerrain,
         hasAngelicAlliance);
 
     create_luck_widget(this_army->GetLuck(false));
-    int currentLuck = getLuck();
+    int currentLuck = luck;
     luck_help += group->get_luck_description(
         ArmyType, currentLuck, this_hero, ourTown,
         enemy_hero, enemies, gpCombatManager->m_magicTerrain);
@@ -286,6 +270,10 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
     create_name_widget(GetArmyName(ArmyType, 2));
 
+    // SoD (0x71aac5) passes getAlignment's result straight to the portrait
+    // builder, with no local. Without the local Complete stops expanding
+    // create_luck_widget here (97.43%), so it stays until the inliner state
+    // is recovered.
     int townType = gpGame->getAlignment(ArmyType);
     create_portrait_widget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                            group->numTroops[iarmy]);
@@ -321,7 +309,8 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     if (show_dismiss) {
         create_dismiss_widget();
         ShowingDismissButton = true;
-    } else if (upgrade == -1 && traits.special_ability) {
+    }
+    if (!show_dismiss && upgrade == -1 && traits.special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
@@ -374,8 +363,8 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
     create_background_widget(NULL);
     create_name_widget(traits->m_plural_name);
 
-    int townType = gpGame->getAlignment(army_type);
-    create_portrait_widget(traits->m_sprite_name, static_cast<TTownType>(townType), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+    create_portrait_widget(traits->m_sprite_name,
+                           static_cast<TTownType>(gpGame->getAlignment(army_type)), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
 
     create_attack_widget(traits->attackSkill, traits->attackSkill);
     create_defense_widget(traits->defenseSkill, traits->defenseSkill);
@@ -544,16 +533,17 @@ void TViewArmyWindow::DoModal()
 // spells whose effect has no turn count (Bind, Berserk, Disrupting Ray)
 // the strip gets a fixed descriptor instead of Duration.
 //
-// DC lines 412/511-583 prove the shared exit flag. On Windows the help-text
-// stores use assign, the rollover spell is a const reference to its
-// Influence slot, and the dialog/rollover texts call GetText directly
-// (the Dreamcast build uses operator=, TTextResource::operator[] and a
-// copied spell value).
-// The /Od SoD 3.1 build (0x71b790) has the Dreamcast's three spellings on
-// Windows too: basic_string::operator=, TTextResource::operator[] at all
-// nine lookups and no reference. They score 99.97 here (the tail's
-// `add eax, esi` commutes), so the three exact spellings stay until what
-// else differs is found.
+// DC lines 412/511-583 prove the shared exit flag.
+// The handler follows the SoD body (0x71b790): the base result declared
+// ahead of the exit flag, basic_string::operator=, a switch on the widget
+// command with the accept case first, the upgrade type passed straight from
+// the member, an index local for the hovered spell slot and the rollover's
+// own offset added before the window's.
+// SoD also calls TTextResource::operator[] at all nine lookups. With those
+// Complete commutes the tail's `add eax, esi` in NextFrameTime (99.97%)
+// unless GameTime::NextFrameTime takes its two-slot SoD form (0x485290),
+// which is held back for TCampaignBrief's constructor; the direct GetText
+// calls stay until then.
 VA(0x005f4850, 0x7D7)
 DC_ADDRESS(0x191804, 0x604)
 MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
@@ -562,14 +552,13 @@ int TViewArmyWindow::WindowHandler(message& msg)
 {
     DATA(0x0068c660) static int lastIMHoverID = -1;
 
-    bool bExitFlag;
     PollSound();
 
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    bExitFlag = false;
+    bool bExitFlag = false;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
@@ -579,13 +568,13 @@ int TViewArmyWindow::WindowHandler(message& msg)
             switch (helpID) {
             case g_moraleHelpIndex:
                 if (morale > 0) {
-                    text.assign(format_string(cMoraleInfo[3], cMoraleInfo[0]));
+                    text = format_string(cMoraleInfo[3], cMoraleInfo[0]);
                     resType = RES_GOOD_MORALE;
                 } else if (morale == 0) {
-                    text.assign(format_string(cMoraleInfo[3], cMoraleInfo[1]));
+                    text = format_string(cMoraleInfo[3], cMoraleInfo[1]);
                     resType = RES_NEUTRAL_MORALE;
                 } else {
-                    text.assign(format_string(cMoraleInfo[3], cMoraleInfo[2]));
+                    text = format_string(cMoraleInfo[3], cMoraleInfo[2]);
                     resType = RES_BAD_MORALE;
                 }
                 if (morale_help.length() == 0)
@@ -595,13 +584,13 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 break;
             case g_luckHelpIndex:
                 if (luck > 0) {
-                    text.assign(format_string(cLuckInfo[3], cLuckInfo[0]));
+                    text = format_string(cLuckInfo[3], cLuckInfo[0]);
                     resType = RES_GOOD_LUCK;
                 } else if (luck == 0) {
-                    text.assign(format_string(cLuckInfo[3], cLuckInfo[1]));
+                    text = format_string(cLuckInfo[3], cLuckInfo[1]);
                     resType = RES_NEUTRAL_LUCK;
                 } else {
-                    text.assign(format_string(cLuckInfo[3], cLuckInfo[2]));
+                    text = format_string(cLuckInfo[3], cLuckInfo[2]);
                     resType = RES_BAD_LUCK;
                 }
                 if (luck_help.length() == 0)
@@ -611,7 +600,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 break;
             default:
                 if (helpID >= 0)
-                    text.assign(gViewArmyHelp[helpID].RightClick);
+                    text = gViewArmyHelp[helpID].RightClick;
                 break;
             }
             if (text.length() > 0)
@@ -619,15 +608,16 @@ int TViewArmyWindow::WindowHandler(message& msg)
                              resType, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
-        if (msg.codeX == widget::WIDGET_DESELECT) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
+            case ACCEPT_ID:
+                bExitFlag = true;
+                break;
             case UPGRADE_ID: {
                 long upgrade_cost[NUM_RESOURCES];
-                int amount;
-                amount = 0;
-                int upgradeType;
-                upgradeType = Upgrade;
-                get_upgrade_cost(ArmyType, TCreatureType(upgradeType),
+                int amount = 0;
+                get_upgrade_cost(ArmyType, TCreatureType(Upgrade),
                                  ArmySize, upgrade_cost);
                 int resource;
                 for (resource = 5; resource >= 0; resource--) {
@@ -649,10 +639,8 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     bExitFlag = true;
                 break;
-            case ACCEPT_ID:
-                bExitFlag = true;
-                break;
             }
+            break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hoverID = findWidget(msg.mouseX, msg.mouseY);
@@ -666,28 +654,27 @@ int TViewArmyWindow::WindowHandler(message& msg)
                     if (hoverID >= AFFECTING_SPELLS_0_ID
                         && hoverID <= AFFECTING_SPELLS_2_ID
                         && Influence[hoverID - AFFECTING_SPELLS_0_ID] != eSpellNone) {
-                        const SpellID& spell =
-                            Influence[hoverID - AFFECTING_SPELLS_0_ID];
-                        if (spell == eSpellBind)
+                        int slot = hoverID - AFFECTING_SPELLS_0_ID;
+                        if (Influence[slot] == eSpellBind)
                             sprintf(gText,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
-                                    akSpellTraits[spell].m_name,
+                                    akSpellTraits[Influence[slot]].m_name,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
-                        else if (spell == eSpellBerserk)
+                        else if (Influence[slot] == eSpellBerserk)
                             sprintf(gText,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
-                                    akSpellTraits[spell].m_name,
+                                    akSpellTraits[Influence[slot]].m_name,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
-                        else if (spell == eSpellDisruptingRay)
+                        else if (Influence[slot] == eSpellDisruptingRay)
                             sprintf(gText,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT),
-                                    akSpellTraits[spell].m_name,
+                                    akSpellTraits[Influence[slot]].m_name,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_DISRUPTING_RAY));
                         else
                             sprintf(gText,
                                     GameText->GetText(GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT),
-                                    akSpellTraits[spell].m_name,
-                                    Duration[hoverID - AFFECTING_SPELLS_0_ID]);
+                                    akSpellTraits[Influence[slot]].m_name,
+                                    Duration[slot]);
                         rollover = gText;
                     } else {
                         rollover = gViewArmyHelp[helpID].Rollover;
@@ -698,8 +685,8 @@ int TViewArmyWindow::WindowHandler(message& msg)
             }
             RolloverWidget->SetText(rollover);
             DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            gpWindowManager->UpdateScreen(x + RolloverWidget->x,
-                                          y + RolloverWidget->y,
+            gpWindowManager->UpdateScreen(RolloverWidget->x + x,
+                                          RolloverWidget->y + y,
                                           RolloverWidget->width,
                                           RolloverWidget->height);
         }

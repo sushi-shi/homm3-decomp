@@ -1572,9 +1572,13 @@ struct TRmgTemplate {
 #if defined(HOMM3_RMG_HOTFIX)
     void getPlayerSlots(b8* humanSlots, b8* allSlots) const;
 #endif
-    bool hasPlayerSlots(s32 humanPlayers, s32 computerPlayers) const;
 #if defined(HOMM3_RMG_HOTFIX)
+    bool hasPlayerSlots(s32 humanPlayers, s32 computerPlayers) const;
     bool isUsable(s32 humanPlayers, s32 computerPlayers) const;
+#else
+    // SoD 3.1 /Od 0x5fa280 indexes the zones through the mutable
+    // subscript, so the query is not a const member.
+    bool hasPlayerSlots(s32 humanPlayers, s32 computerPlayers);
 #endif
 };
 SIZE(TRmgTemplate, 0x38);
@@ -1845,12 +1849,10 @@ struct TRmgHalfEdge {
     {
         return m_vertex;
     }
-    void setPosition(const TRmgPoint& position)
+    // The /Od SoD 3.1 game's setter (0x7277f0) takes the point by value.
+    void setPosition(TRmgPoint position)
     {
-        // A named snapshot gives buildVertices retail's final two-coordinate
-        // transfer before each of its three expanded stores.
-        TRmgPoint copy = position;
-        m_vertex = copy;
+        m_vertex = position;
         m_vertexComputed = true;
     }
 };
@@ -1956,12 +1958,11 @@ public:
     std::vector<TRmgTemplate*> m_templates;            // +0x10d0
     std::vector<TRmgZone*> m_zones;                    // +0x10e0
     std::vector<type_treasure_def*> m_objectGenerators; // +0x10f0
-    // Retail Mac resizes an MSL vector<bool> here and calls its set()
-    // (0x252468, 0xe73b8); on VC6 a std::vector<bool> is the byte vector
-    // retail uses. Switching needs a bool owner for the shared
-    // VECTOR_INSERT/VECTOR_ERASE compgen claims, which the label tooling
-    // does not yet spell, so the byte element type stays for now.
-    std::vector<unsigned char> m_disabledKeyTents;     // +0x1100
+    // SoD 3.1 /Od constructs this member with the vector<bool> bodies the
+    // campaign code uses (0x4f6f00), and retail Mac resizes an MSL
+    // vector<bool> here and calls its set() (0x252468, 0xe73b8). On VC6 a
+    // std::vector<bool> is a plain byte vector.
+    std::vector<bool> m_disabledKeyTents;              // +0x1100
     int m_objectCountByType[232];                      // +0x1110
     std::vector<TRmgMapPosition> m_roadTargets;        // +0x14b0
     std::vector<type_object*> m_monolithsOneWay;       // +0x14c0
@@ -1989,6 +1990,8 @@ public:
     // Role-derived from generation coordinator 0x549b30 and placement 0x545250.
     void placeMines();
     // Provisional roles from the Complete-only connection coordinator.
+    // SoD 3.1 /Od 0x617a50; never called there. Name provisional.
+    void countObstacleFill();
     void prepareZoneConnections();
     void markZoneBoundaryObstacles();
     void populateWaterZoneIslands(TRmgZone* zone);
@@ -2003,7 +2006,9 @@ public:
     void placePrimaryTown(TRmgZone* zone);
     bool tryPlacePrimaryTown(TRmgZone* zone, int alignment,
         int player, unsigned char hasFort);
-    void initializeZones(TRmgTemplate* mapTemplate);
+    // SoD 3.1 /Od 0x60aae0 indexes the template's zones through the const
+    // subscript in both loops.
+    void initializeZones(const TRmgTemplate* mapTemplate);
     void positionZone(TRmgZone* zone, int mapSize);
     void appendZonePositions(const TRmgZone* center, TRmgZone* zone,
         std::vector<TRmgMapPosition>& candidates);

@@ -21,11 +21,13 @@
 VA(0x005a9d20, 0x57)
 DC_ADDRESS(0x158880, 0x62)
 MAC_ADDRESS(0x19af44, 0x6c)
+OD_ADDRESS(0x6aa090, 0x81)
 DC_LOC(53, 13)
 strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
              long new_owner, hero* new_hero, armyGroup* groupToDraw,
              int firstId, bool update, heroWindow* inWin)
 {
+    m_current = -2;
     m_x = inX;
     m_y = inY;
     m_owner = new_owner;
@@ -34,7 +36,6 @@ strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
     m_icons = newIcons;
     m_iconFrame = newIconFrame;
     m_group = groupToDraw;
-    m_current = -2;
     m_win = inWin;
     DrawIcons(update, eCreatureNone);
 }
@@ -105,10 +106,8 @@ void strip::DrawNumber(int i)
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    if (m_pos == 0)
-        msg.codeY = i + STRIP_TOP_NUMBER_ID;
-    else
-        msg.codeY = i + STRIP_BOTTOM_NUMBER_ID;
+    msg.codeY = m_pos == 0 ? i + STRIP_TOP_NUMBER_ID
+                             : i + STRIP_BOTTOM_NUMBER_ID;
     msg.extra = reinterpret_cast<int>(gText);
     m_win->BroadcastMessage(msg);
     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -188,23 +187,20 @@ void strip::DrawOwner(int frame)
 VA(0x005aa230, 0xEE)
 DC_ADDRESS(0x158c00, 0xba)
 MAC_ADDRESS(0x19b490, 0x13c)
+OD_ADDRESS(0x6aa6e0, 0x11d)
 DC_LOC(221, 30)
 void strip::DrawMonster(int i, int frame)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
-    if (m_pos == 0)
-        msg.codeY = i + STRIP_TOP_ICON_ID;
-    else
-        msg.codeY = i + STRIP_BOTTOM_ICON_ID;
+    msg.codeY = m_pos == 0 ? i + STRIP_TOP_ICON_ID
+                             : i + STRIP_BOTTOM_ICON_ID;
     if (frame == 0) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
         m_win->BroadcastMessage(msg);
-        if (m_pos == 0)
-            msg.codeY = i + STRIP_TOP_NUMBER_ID;
-        else
-            msg.codeY = i + STRIP_BOTTOM_NUMBER_ID;
+        msg.codeY = m_pos == 0 ? i + STRIP_TOP_NUMBER_ID
+                                 : i + STRIP_BOTTOM_NUMBER_ID;
         m_win->BroadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -214,10 +210,8 @@ void strip::DrawMonster(int i, int frame)
         msg.extra = widget::WIDGET_DRAWN;
         m_win->BroadcastMessage(msg);
     }
-    if (m_pos == 0)
-        msg.codeY = i + STRIP_TOP_SELECTOR_ID;
-    else
-        msg.codeY = i + STRIP_BOTTOM_SELECTOR_ID;
+    msg.codeY = m_pos == 0 ? i + STRIP_TOP_SELECTOR_ID
+                             : i + STRIP_BOTTOM_SELECTOR_ID;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.extra = widget::WIDGET_DRAWN;
     m_win->BroadcastMessage(msg);

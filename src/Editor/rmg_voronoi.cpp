@@ -64,9 +64,12 @@ void TRmgHalfEdge::initialize()
 }
 
 // Fix the successors' back links before exchanging the successors.
-// The SoD 3.1 /Od body (0x725800) uses swap for both pairs. With getNext
-// on both edges the game keeps the diagonal's createEdge call and the
-// editor finishes the fourth splice before loading the twin (0x4cc788).
+// The SoD 3.1 /Od body (0x725800) uses swap for both pairs and reads both
+// successors as fields (m_next->m_previous), with no getNext call. With
+// getNext on both edges the game keeps the diagonal's createEdge call and
+// the editor finishes the fourth splice before loading the twin
+// (0x4cc788); the direct fields expand that createEdge call in the game's
+// TRmgVoronoi constructor (100 -> 83.35), so the accessor form stays.
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void TRmgHalfEdge::splice(TRmgHalfEdge* other)
@@ -208,11 +211,11 @@ bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
     s32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
     if (firstDistance > edgeDistance || secondDistance > edgeDistance)
         return false;
-    const TRmgPoint& origin = m_sitePosition;
-    s32 dx = opposite.m_x - origin.m_x;
-    s32 dy = opposite.m_y - origin.m_y;
-    s32 c = -(dy * origin.m_x - dx * origin.m_y);
-    return dy * point.m_x - dx * point.m_y + c == 0;
+    s32 dx = opposite.m_x - m_sitePosition.m_x;
+    s32 dy = opposite.m_y - m_sitePosition.m_y;
+    s32 value = dy * point.m_x - dx * point.m_y
+        - (dy * m_sitePosition.m_x - dx * m_sitePosition.m_y);
+    return value == 0;
 }
 
 // Starts as a large square split by a diagonal. North is up (y down); 1-4 are
@@ -378,7 +381,7 @@ void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
         edge = base->getPrevious();
     } while (edge->getTwin()->getPrevious() != m_startingEdge);
 
-    for (;;) {
+    do {
         TRmgHalfEdge* previous = edge->getPrevious();
         TRmgHalfEdge* twinPrevious = edge->getTwin()->getPrevious();
         if (edge->isRightOf(previous->getOppositeSitePosition())
@@ -391,7 +394,7 @@ void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
                 return;
             edge = edge->getNext()->getNext()->getTwin();
         }
-    }
+    } while (true);
 }
 
 // The subdivision constructor retains seven single-edge insertions at
@@ -452,17 +455,26 @@ VA(0x005FDB40, 0x16E)
 MAC_ADDRESS(0x25d144, 0x12c) // anchor-caller 0x53e050; Complete-only, thiscall ret 0
 void TRmgVoronoi::buildVertices()
 {
-    for (unsigned int index = 0; index < m_edges.size(); ++index) {
-        TRmgHalfEdge* edge = m_edges[index];
-        if (edge->getZone() && !edge->isPositionComputed()) {
-            const TRmgPoint& second = edge->getOppositeSitePosition();
-            TRmgPoint position = computeRmgCircumcenter(
-                edge->getSitePosition(), second, edge->getNext()->getOppositeSitePosition());
-            edge->setPosition(position);
-            edge = edge->getNext()->getTwin();
-            edge->setPosition(position);
-            edge = edge->getNext()->getTwin();
-            edge->setPosition(position);
-        }
+    unsigned int index;
+    TRmgHalfEdge* edge;
+    TRmgPoint first;
+    TRmgPoint second;
+    TRmgPoint third;
+    TRmgPoint position;
+    for (index = 0; index < m_edges.size(); ++index) {
+        edge = m_edges[index];
+        if (!edge->getZone())
+            continue;
+        if (edge->isPositionComputed())
+            continue;
+        first = edge->getSitePosition();
+        second = edge->getOppositeSitePosition();
+        third = edge->getNext()->getOppositeSitePosition();
+        position = computeRmgCircumcenter(first, second, third);
+        edge->setPosition(position);
+        edge = edge->getNext()->getTwin();
+        edge->setPosition(position);
+        edge = edge->getNext()->getTwin();
+        edge->setPosition(position);
     }
 }

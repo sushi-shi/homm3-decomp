@@ -3545,3 +3545,26 @@ Three reusable results from trying `cell()` as the carrier:
   (same TU, no decision change at any cost) gains 98.16 -> 99.94 whenever a
   live check reads all three coordinates and loses (96.26) when it reads only
   `z`, so a score move in a sibling is not evidence for the carrier.
+
+## Spellings that change a root's cb and not its /Od body (2026-12-13)
+
+The Chinese SoD 3.1 `/Od /ZI` body fixes a function's locals, statements
+and calls, yet several spellings of that same body give Complete's inliner
+another root size (`homm3 vc6 predict-inline --tu UNIT --root NAME` prints
+`cb`; `--solve` names the window retail's decisions need). Measured in
+`ai_player`:
+
+- `type_point start(expr);` against `type_point start = expr;`: +8.
+  `AI_choose_destination` needs 1116..1123 for the loop's out-of-line
+  `type_point::operator==`; copy initialization gives 1111, direct 1119.
+- `for (int k = 0; ...)` against `int k; for (k = 0; ...)`: +3.
+  `type_AI_player::calculate_demand` needs 1199 or more for sort's
+  `_Unguarded_insert` expansion; the hoisted counter gives 1196. The SoD
+  frame order says where a for-scoped declaration can stand (the counter's
+  slot follows the locals declared ahead of the loop).
+- A compound statement around a single-statement body: +2 a pair.
+- No change: a scalar's initializer against a later assignment, `NULL`
+  against `0`, `> -1` against `>= 0`, either operand order of a 64-bit `&`.
+
+So a Complete drop that follows a SoD-exact rewrite is first a budget
+question: read both cb values before changing the statements back.

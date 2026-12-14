@@ -265,8 +265,11 @@ extern int stables_bonus;
 // m_biography) have no native name and follow the project convention.
 class hero : public type_obscuring_object {
     // DC DoCombat (events.cpp:6569, dc 0x9bf56) and Loki's (0x080f9ca9)
-    // pass the private stats array straight to CHeroLevelUpdateMsg.
+    // pass the private stats array straight to CHeroLevelUpdateMsg, and the
+    // receiving dialog copies the message's band straight back (SoD 3.1 /Od
+    // 0x63b580 calls memcpy on hero+0x476 itself).
     friend class advManager;
+    friend class CLevelPickWaitDlg;
 
 public:
     enum {
@@ -680,10 +683,6 @@ private:
     long value_of_well;
 
 public:
-    // Retail level-update messages carry the raw four-byte skill band,
-    // including values outside GetPrimarySkill's clamped gameplay range.
-    // Bulk-copy boundary name provisional; its body precedes its caller.
-    void setPrimarySkills(const signed char* newStats);
     unsigned char HasArtifact(int whichArtifact) const;
     bool HasSecondarySkill(int iWhich);
     // Complete-only custom-spell setup and campaign carry-over share these
@@ -797,6 +796,12 @@ private:
 
 public:
     TSkillMastery getIdentifyLevel() const;
+    // The Visions spell's setter, also called by the daily reset.
+    //
+    // Evidence: SoD 0x446df0 stores its argument at +0x129, called from
+    // advManager::Identify (0x446d3f) and 0x54eb8b. Its incremental jump
+    // lies between buckets 3721 and 3723; this spelling hashes to 3722.
+    void set_identify_level(TSkillMastery level) { identifyLevel = level; }
     void applyCreatureStatBonuses(int creatureType,
                          TCreatureTypeTraits* traits) const;
     class playerData* get_player() const;

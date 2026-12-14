@@ -32,24 +32,29 @@ MAC_ADDRESS(0x22210c, 0x1ec)
 TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileLineShape)
     : _m_numTiles(frameCount), m_framePatterns(NULL)
 {
-    TLineShape* allocated = new TLineShape[_m_numTiles];
-    m_framePatterns = allocated;
-    if (!allocated)
+    u32 value;
+    u32 index;
+    // SoD 3.1 /Od 0x59c8a0 tests the allocation's own result after storing
+    // it in the member, with no named pointer between them.
+    if ((m_framePatterns = new TLineShape[_m_numTiles]) == NULL)
         throw TAllocationFailure();
     std::copy(akTileLineShape, akTileLineShape + _m_numTiles, m_framePatterns);
-    for (u32 value = LINE_END_S; value < kNumLineShapes; ++value) {
+    for (value = LINE_END_S; value < kNumLineShapes; ++value) {
         _m_aLineShapeProps[value].m_firstFrame = 0;
         _m_aLineShapeProps[value].m_numTiles = 0;
     }
     // Each pattern occupies one contiguous frame range.
-    TLineShape runPattern = m_framePatterns[0];
-    ++_m_aLineShapeProps[runPattern].m_numTiles;
-    for (u32 index = 1; index < _m_numTiles; ++index) {
-        if (m_framePatterns[index] != runPattern) {
-            runPattern = m_framePatterns[index];
-            _m_aLineShapeProps[runPattern].m_firstFrame = index;
+    index = 0;
+    value = m_framePatterns[0];
+    for (;;) {
+        ++_m_aLineShapeProps[value].m_numTiles;
+        ++index;
+        if (index >= _m_numTiles)
+            break;
+        if (m_framePatterns[index] != value) {
+            value = m_framePatterns[index];
+            _m_aLineShapeProps[value].m_firstFrame = index;
         }
-        ++_m_aLineShapeProps[runPattern].m_numTiles;
     }
 }
 
@@ -229,7 +234,8 @@ void computeLineShape(
             return;
         }
     }
-    if (traits.getNumTilesOfLineShape(LINE_END_S) > 0) {
+    bool hasEndTiles = traits.getNumTilesOfLineShape(LINE_END_S) > 0;
+    if (hasEndTiles) {
         if (neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST]) {
             *pattern = eLS_e;
             *flipX = neighbours[TILE_DIR_WEST];
@@ -273,8 +279,7 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
     tile.getInfo(&current);
     if (traits.getLineShape(current.m_frame) != selected
         || current.m_flipX != flipX || current.m_flipY != flipY) {
-        u32 frame = traits.pickRandom(selected);
-        current.m_frame = frame;
+        current.m_frame = traits.pickRandom(selected);
         current.m_flipX = flipX;
         current.m_flipY = flipY;
         tile.setInfo(current);
@@ -428,8 +433,10 @@ void TLinePlacementOp::_placeLine(const TTilePoint& point)
     computeAdjacentLines(_m_pMapFilter, point, _m_lineType, matches);
     u32 direction;
     for (direction = 0; direction < TILE_DIR_COUNT; ++direction) {
-        if (matches[direction])
-            recalcLineShape(_m_pMapFilter, TPoint<int>(point) + akAdjOffset[direction]);
+        if (matches[direction]) {
+            TTilePoint adjacent(TPoint<int>(point) + akAdjOffset[direction]);
+            recalcLineShape(_m_pMapFilter, adjacent);
+        }
     }
 }
 
