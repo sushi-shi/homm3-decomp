@@ -110,7 +110,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Data:** 2,773 / 16,670 referenced data objects claimed (placements and the image's own `DATA()` claims).
+**Data:** 2,774 / 16,670 referenced data objects claimed (placements and the image's own `DATA()` claims).
 
 </details>
 
