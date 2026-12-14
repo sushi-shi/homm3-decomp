@@ -360,7 +360,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
                        int sw, int sh, int spitch)
 {
     int dx = 0;
-    int dstY = 0;
+    int dy = 0;
     int w = Width;
     int h = Height;
 
@@ -370,7 +370,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
         sx = 0;
     }
     if (sy < 0) {
-        dstY += -sy;
+        dy += -sy;
         h -= -sy;
         sy = 0;
     }
@@ -382,7 +382,7 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
     if (w <= 0 || h <= 0)
         return;
 
-    unsigned char* dst = reinterpret_cast<unsigned char*>(GetMap(dx, dstY));
+    unsigned char* dst = reinterpret_cast<unsigned char*>(GetMap(dx, dy));
     const unsigned char* source = reinterpret_cast<const unsigned char*>(src)
                                 + sy * spitch + sx * sizeof(unsigned short);
     for (int row = 0; row < h; ++row) {
@@ -481,7 +481,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
     if (!w || !h)
         return;
 
-    unsigned int shiftMask =
+    unsigned int shift_mask =
         (Bitmap16Bit::red_mask & (Bitmap16Bit::red_mask >> 1))
         | (Bitmap16Bit::green_mask & (Bitmap16Bit::green_mask >> 1))
         | (Bitmap16Bit::blue_mask & (Bitmap16Bit::blue_mask >> 1));
@@ -491,7 +491,7 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
         unsigned short* pixel = row;
         for (int ix = 0; ix < w; ++ix) {
             *pixel = static_cast<unsigned short>(
-                (*pixel >> 1) & shiftMask);
+                (*pixel >> 1) & shift_mask);
             ++pixel;
         }
 
@@ -566,27 +566,27 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
     float hue;
     float saturation;
     float value;
-    float bottom;
-    float top;
+    float min;
+    float max;
 
-    top = redLevel > greenLevel ? redLevel : greenLevel;
-    if (top < blueLevel)
-        top = blueLevel;
+    max = redLevel > greenLevel ? redLevel : greenLevel;
+    if (max < blueLevel)
+        max = blueLevel;
 
-    bottom = redLevel > greenLevel ? greenLevel : redLevel;
-    if (bottom > blueLevel)
-        bottom = blueLevel;
+    min = redLevel > greenLevel ? greenLevel : redLevel;
+    if (min > blueLevel)
+        min = blueLevel;
 
-    value = top;
-    saturation = top != 0.0 ? (top - bottom) / top : 0.0f;
+    value = max;
+    saturation = max != 0.0 ? (max - min) / max : 0.0f;
 
     if (saturation == 0.0) {
         hue = 0.0f;
     } else {
-        float span = top - bottom;
-        if (redLevel == top)
+        float span = max - min;
+        if (redLevel == max)
             hue = (greenLevel - blueLevel) / span;
-        else if (greenLevel == top)
+        else if (greenLevel == max)
             hue = (blueLevel - redLevel) / span + 2.0f;
         else
             hue = (redLevel - greenLevel) / span + 4.0f;
@@ -707,9 +707,9 @@ void Bitmap16Bit::Gray(int x, int y, int w, int h)
     const unsigned int green_norm = std::numeric_limits<int>::max() / Bitmap16Bit::green_mask;
     const unsigned int blue_norm = std::numeric_limits<int>::max() / Bitmap16Bit::blue_mask;
     unsigned short* row = GetMap(x, y);
-    for (int rowIndex = 0; rowIndex < h; ++rowIndex) {
+    for (int i = 0; i < h; ++i) {
         unsigned short* pixel = row;
-        for (int column = 0; column < w; ++column) {
+        for (int j = 0; j < w; ++j) {
             unsigned int r = (*pixel & Bitmap16Bit::red_mask) * red_norm;
             unsigned int g = (*pixel & Bitmap16Bit::green_mask) * green_norm;
             unsigned int b = (*pixel & Bitmap16Bit::blue_mask) * blue_norm;
