@@ -8166,6 +8166,12 @@ void game::PerMonth()
 // The final scan has NO bound and no `count() == 0` guard: on an empty
 // bitset retail rolls Random(0, -1) and walks off the end. Transcribed
 // faithfully.
+// The body is the /Od SoD 3.1 one (0x550220) but for operator+: SoD's takes
+// the iterator by reference, copies it and calls a member operator+=
+// (0x563260, 0x565e70). That header form leaves one bitset::operator[] a
+// call here in Complete (95.93%): `vc6 states --knob inline` wants root
+// cost 623..642 where this body gives 609, or an operator+ of cost 40 or
+// less where SoD's costs 53; writeMapHeader falls to 99.85 with it.
 VA(0x004c92c0, 0x202)
 DC_ADDRESS(0x0b4b58, 0x12a)
 MAC_ADDRESS(0x0dfed4, 0x398)  // MAC_ABSTRACTION_FROM(tokens1:38ec85859b6c,28.1385): native iterator addition replaces the provisional fromOffset factory; by-value temporary copies shift CW stack and register allocation.
