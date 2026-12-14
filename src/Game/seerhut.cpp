@@ -179,12 +179,12 @@ void type_quest::takePayment(hero* currentHero)
 }
 
 MAC_ADDRESS(0x164170, 0x4)
-void type_quest::notifyHeroDefeated(int heroId, int player)
+void type_quest::hero_defeated(THeroID heroId, int player)
 {
 }
 
 MAC_ADDRESS(0x164174, 0x4)
-void type_quest::notifyMonsterDefeated(TQuestPosition where, int player)
+void type_quest::monster_defeated(TQuestPosition where, int player)
 {
 }
 
@@ -734,7 +734,7 @@ void type_defeat_hero_quest::doProposalDialog()
 
 VA(0x0056e550, 0x26)
 MAC_ADDRESS(0x165764, 0x30)
-void type_defeat_hero_quest::notifyHeroDefeated(int heroId, int player)
+void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
 {
     if (player < 0 || heroId != m_targetHero)
         return;
@@ -874,8 +874,7 @@ void type_monster_quest::doProposalDialog()
 
 VA(0x0056ed40, 0x45)
 MAC_ADDRESS(0x165dc8, 0xb0)
-void type_monster_quest::notifyMonsterDefeated(TQuestPosition where,
-                                                int player)
+void type_monster_quest::monster_defeated(TQuestPosition where, int player)
 {
     if (m_defeatedBy >= 0)
         return;

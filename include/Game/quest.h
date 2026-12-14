@@ -27,6 +27,7 @@
 
 #include "armygrp.h"
 #include "artifact.h"
+#include "heroid.h"
 #include "questtype.h"
 
 class hero;
@@ -165,10 +166,10 @@ public:
     // default to the shared `ret 8` stub at 0x5bc7e0, so both take two dword
     // arguments and return nothing. The NAMES are provisional inventions -
     // only the argument shape and the two overriding bodies are attested.
-    virtual void notifyHeroDefeated(int heroId, int player);
+    virtual void hero_defeated(THeroID heroId, int player);
     // Slot 10's monster override is reconstructed at 0x56ed40; see its
     // compiler-generation residual note in seerhut.cpp.
-    virtual void notifyMonsterDefeated(TQuestPosition where, int player);
+    virtual void monster_defeated(TQuestPosition where, int player);
     // Slot 11 / slot 12: the two deserializers. Both are loads - every body
     // in the family calls TAbstractFile slot 1 and then stores what came back
     // into the object - and they differ in format, not direction: slot 11
@@ -326,7 +327,7 @@ public:
 
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
-    virtual void notifyHeroDefeated(int heroId, int player);
+    virtual void hero_defeated(THeroID heroId, int player);
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void doProgressDialog(hero* currentHero);
@@ -355,7 +356,7 @@ public:
     virtual void loadFromMap(TAbstractFile* file);
     virtual void doProgressDialog(hero* currentHero);
     virtual void doProposalDialog();
-    virtual void notifyMonsterDefeated(TQuestPosition where, int player);
+    virtual void monster_defeated(TQuestPosition where, int player);
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();

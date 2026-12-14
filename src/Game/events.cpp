@@ -2796,7 +2796,7 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
 {
     if (cell->SkeletonHasTreasure()) {
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
-            type_artifact artifact(TArtifact(cell->GetSkeletonArtifact()));
+            type_artifact artifact(cell->GetSkeletonArtifact());
             if (human_player) {
                 sprintf(gText,
                         DATA_COMPGEN(0x00660344, twoWordFormat, "%s %s"),
@@ -2819,7 +2819,7 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
             }
             current_hero->GiveResource(GOLD, 1000);
         }
-        cell->SetSkeleton(cell->GetItemId(), false, -1);
+        cell->SetSkeleton(cell->GetItemId(), false, eArtifactNone);
     } else {
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SKELETON_EMPTY],
@@ -3459,7 +3459,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
+    gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
             current_hero, point))
@@ -3499,7 +3499,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
         }
     }
 
-    gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
+    gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     if (!current_hero->heroArmy.Add(iMonType, numMons, -1)) {
         if (human_player)
             do_monster_join_dialog(current_hero, iMonType, numMons);
@@ -3571,7 +3571,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
         }
     }
 
-    gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
+    gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     gpGame->player[current_hero->playerOwner].resources[GOLD] -= cost;
     if (!current_hero->heroArmy.Add(iMonType, numMons, -1)) {
         if (human_player)
@@ -6084,12 +6084,12 @@ combatFinished:
     int winning_player;  // DC winning_player
     int iWinner = gpCombatManager->winner;
     if (iWinner != 0)
-        gpGame->worldMap.notifyHeroDefeated(leftHero->id, iRightPlayer);
+        gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != 1) {
         if (rightHero)
-            gpGame->worldMap.notifyHeroDefeated(rightHero->id, iLeftPlayer);
+            gpGame->worldMap.hero_defeated(rightHero->id, iLeftPlayer);
         else
-            gpGame->worldMap.notifyMonsterDefeated(point, iLeftPlayer);
+            gpGame->worldMap.monster_defeated(point, iLeftPlayer);
     }
     if (iWinner == -1) {
         if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
