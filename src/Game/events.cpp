@@ -1874,6 +1874,9 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     taughtIconCount = max(taughtIconCount, maxIcons - spells_learned.size());
 
     if (spells_learned.size() > 0) {
+        // Chinese: "from <hero>" leads the learned spells; Complete and the
+        // English builds append it after the list.
+        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         for (i = 0; i < spells_learned.size(); i++) {
             if (i < learnedIconCount) {
@@ -1889,7 +1892,6 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             }
             msg += akSpellTraits[spells_learned[i]].m_name;
         }
-        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
     }
 
     if (spells_taught.size() > 0) {
