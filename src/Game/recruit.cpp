@@ -1181,9 +1181,9 @@ MAC_ADDRESS(0x150b70, 0x48)
 DC_LOC(1232, 5)
 void QuickViewRecruit(town* newTown, int newDwellingIndex)
 {
-    QuickViewRecruit(
-        gDwellingType[newTown->townType][newDwellingIndex],
-        &newTown->population[newDwellingIndex]);
+    TCreatureType MonType = gDwellingType[newTown->townType][newDwellingIndex];
+    short* numMon = &newTown->population[newDwellingIndex];
+    QuickViewRecruit(MonType, numMon);
 }
 
 // DC recruit.cpp:1295 names GetArmyName.
@@ -1193,30 +1193,32 @@ MAC_ADDRESS(0x150bb8, 0x688)
 DC_LOC(1239, 162)
 void QuickViewRecruit(TCreatureType MonType, short* numMon)
 {
-    message msg;
+    int MonCost;
+    int ResCost;
+    int altResource = 0;
+    int resourceX = 0;
     int resCost[NUM_RESOURCES];
-    GetMonsterCost(MonType, resCost);
-
     int i;
+    message msg;
+    TRecruitQuickWindow* recruitWindow;
+
+    GetMonsterCost(MonType, resCost);
+    MonCost = resCost[GOLD];
     for (i = 0; i < GOLD; i++) {
         if (resCost[i] != 0)
             break;
     }
-    int altResource;
-    int resourcesPerTroop;
-    int resourceX;
     if (i < GOLD) {
         altResource = i;
-        resourcesPerTroop = resCost[i];
+        ResCost = resCost[altResource];
         resourceX = 0;
     } else {
         altResource = -1;
-        resourcesPerTroop = 0;
+        ResCost = 0;
         resourceX = 24;
     }
 
-    TRecruitQuickWindow* recruitWindow =
-        new TRecruitQuickWindow(356, 16);
+    recruitWindow = new TRecruitQuickWindow(356, 16);
     if (!recruitWindow)
         MemError();
 
@@ -1284,7 +1286,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
 
     sprintf(gText,
         DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
-        resCost[GOLD]);
+        MonCost);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_COST_GOLD_ID;
@@ -1294,7 +1296,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     if (altResource != -1) {
         sprintf(gText,
             DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
-            resourcesPerTroop);
+            ResCost);
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
