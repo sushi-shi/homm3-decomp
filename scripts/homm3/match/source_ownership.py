@@ -1628,7 +1628,13 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                             and re.search(r'\?A0x[0-9a-fA-F]+@', d.mangled)):
                         name = name.removeprefix("`anonymous namespace'::")
                     return procedure_name(name) == expected_name
-                if strict_names and key not in win_only and not any(same_name(o) for o in bridged):
+                # The SoD 3.1 game keeps this body under our name (an
+                # OD_ADDRESS claim or a paired ledger row): Dreamcast's
+                # older spelling of the procedure DC_ADDRESS binds is a
+                # rename the native evidence already decides.
+                renamed_since = native_windows_evidence(d, sod_pairs) == 'sod'
+                if (strict_names and key not in win_only and not renamed_since
+                        and not any(same_name(o) for o in bridged)):
                     errors.append(f'IDENTITY {where}: dc {d.dc_offset} names '
                                   + ', '.join(sorted({o.name for o in bridged}))
                                   + '; correct the mapping or document a proven rename with Original:')

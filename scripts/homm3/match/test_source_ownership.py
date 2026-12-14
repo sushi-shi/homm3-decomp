@@ -1370,6 +1370,31 @@ class CoverageTest(unittest.TestCase):
         wrong_const = replace(d, const=True)
         self.assertTrue(compare([wrong_const], [o], {}, {})[0][0].startswith('SIGNATURE '))
 
+    def test_sod_body_decides_a_rename_of_the_bound_dreamcast_procedure(self):
+        from dataclasses import replace
+        o = replace(origin(name='SetupFirstPlayer'), argument_types=())
+        d = replace(definition(name='Widget::SetupFirstPlayer'), dc_offset=o.offset,
+                    mangled='?SetupFirstPlayer@Widget@@QAEXXZ')
+        renamed = replace(d, name='game::SetupFirstPlayer')
+        renamed_class = replace(origin(name='TSeerHut::PlayerHasInfo'), argument_types=())
+        guard = replace(d, name='type_quest_guard::PlayerHasInfo', dc_offset=renamed_class.offset)
+        # Without native evidence the strict inventory asks for the rename.
+        self.assertTrue(compare([guard], [renamed_class], {}, {}, strict_names=True)[0][0]
+                        .startswith('IDENTITY '))
+        # An OD_ADDRESS claim or a paired ledger row decides it.
+        self.assertEqual(compare([replace(guard, od_address=0x41f520)], [renamed_class], {}, {},
+                                 strict_names=True)[0], [])
+        self.assertEqual(compare([guard], [renamed_class], {}, {}, strict_names=True,
+                                 sod_pairs={guard.mangled})[0], [])
+        # A Mac body says nothing about the Windows spelling.
+        self.assertTrue(compare([replace(guard, mac_offset=0x3714)], [renamed_class], {}, {},
+                                strict_names=True)[0][0].startswith('IDENTITY '))
+        # A free Dreamcast function made a member, as game::SetupFirstPlayer.
+        self.assertTrue(compare([renamed], [o], {}, {}, strict_names=True)[0][0]
+                        .startswith('IDENTITY '))
+        self.assertEqual(compare([replace(renamed, od_address=0x544d30)], [o], {}, {},
+                                 strict_names=True)[0], [])
+
     def test_constness_mismatch_does_not_silently_inherit_source_order(self):
         from dataclasses import replace
         d = definition()
