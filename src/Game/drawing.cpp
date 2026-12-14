@@ -57,8 +57,8 @@ static void get_creature_spell_message(char* buffer,
         return;
     }
 
-    int currentSide = current_army->get_controlling_side();
     army* targetArmy;
+    int currentSide = current_army->get_controlling_side();
     switch (current_army->armyType) {
     case eCreatureArchangel:
         targetArmy = gpCombatManager->find_resurrection_target(
@@ -81,10 +81,10 @@ static void get_creature_spell_message(char* buffer,
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         if (!targetArmy) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT],
-                    akSpellTraits[current_army->m_faerieDragonSpell].m_name);
+                    akSpellTraits[current_army->getFaerieDragonSpell()].m_name);
         } else {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
-                    akSpellTraits[current_army->m_faerieDragonSpell].m_name,
+                    akSpellTraits[current_army->getFaerieDragonSpell()].m_name,
                     targetArmy->GetName());
         }
         break;
@@ -131,9 +131,9 @@ static std::string format_rounded(long amount, long high)
             amount);
 
     if (high < 10000) {
-        long rounded = (amount + 50) / 100;
-        long whole = rounded / 10;
-        long fraction = rounded % 10;
+        amount = (amount + 50) / 100;
+        long whole = amount / 10;
+        long fraction = amount % 10;
         if (fraction == 0) {
             return format_string(
                 DATA_COMPGEN(0x00660cb0, roundedDamageThousandsFormat,
@@ -162,8 +162,8 @@ static std::string get_estimated_damage(const army* currentArmy,
     long high = currentArmy->sMonInfo.damageHighBound * currentArmy->numTroops;
     std::string result;
 
-    if (currentArmy->get_spell_time(eSpellBless)
-        || currentArmy->get_spell_time(eSpellCurse)) {
+    if (currentArmy->spellInfluence[eSpellBless]
+        || currentArmy->spellInfluence[eSpellCurse]) {
         low = high = currentArmy->ComputeBaseDamage(true);
     } else if (currentArmy->armyType == eCreatureBallista) {
         hero* controller = currentArmy->get_controller();
@@ -190,96 +190,98 @@ static std::string get_estimated_damage(const army* currentArmy,
 VA(0x004922f0, 0x54C)
 DC_ADDRESS(0x08354c, 0x3a2)
 MAC_ADDRESS(0x0a3f84, 0x724)
+OD_ADDRESS(0x503280, 0x4d6)
 DC_LOC(178, 142)
 bool combatManager::show_creature_spell_error(
     char* buffer, const army* current_army)
 {
-    if (ValidHex(lastCellIndex) && (current_army->armyType == eCreatureArchangel
-            || current_army->armyType == eCreaturePitLord
-            || current_army->armyType == eCreatureOgreMage)) {
-        hexcell* tcell;
-        army* targetArmy;
-        int i;
+    if (!ValidHex(lastCellIndex))
+        return false;
+    if (current_army->armyType != eCreatureArchangel
+            && current_army->armyType != eCreaturePitLord
+            && current_army->armyType != eCreatureOgreMage)
+        return false;
 
-        tcell = &cell[lastCellIndex];
-        targetArmy = tcell->get_army();
-        if (!targetArmy) {
-            if (tcell->attributes & hexcell::IS_BLOCKED) {
-                return false;
-            }
-            for (i = tcell->iBodiesInHex - 1; i >= 0; i--) {
-                int deadSide = tcell->deadArmyGroup[i];
-                int deadSlot = tcell->deadArmyIndex[i];
-                if (deadSide == currControl) {
-                    targetArmy = &Armies[deadSide][deadSlot];
-                    break;
-                }
-            }
-        }
-        if (!targetArmy) {
-            return false;
-        }
-        if (targetArmy->get_owning_side() != currControl) {
-            return false;
-        }
-        if ((targetArmy->Is(creatureDead))
-                && current_army->armyType == eCreatureOgreMage) {
-            return false;
-        }
-        if (!(targetArmy->Is(creatureDead))
-                && current_army->armyType == eCreaturePitLord) {
-            return false;
-        }
+    hexcell* tcell;
+    army* targetArmy;
+    int i;
 
-        if (!current_army->sMonInfo.m_numSpells) {
-            if (current_army->numTroops == 1) {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT],
-                        current_army->GetName());
-            } else {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_MANY_FORMAT],
-                        current_army->GetName());
-            }
+    tcell = &cell[lastCellIndex];
+    targetArmy = tcell->get_army();
+    if (!targetArmy) {
+        if (tcell->attributes & hexcell::IS_BLOCKED) {
+            return false;
+        }
+        for (i = tcell->iBodiesInHex - 1; i >= 0; i--) {
+            int deadSide = tcell->deadArmyGroup[i];
+            int deadSlot = tcell->deadArmyIndex[i];
+            if (deadSide != currControl)
+                continue;
+            targetArmy = &Armies[deadSide][deadSlot];
+            break;
+        }
+    }
+    if (!targetArmy) {
+        return false;
+    }
+    if (targetArmy->get_owning_side() != currControl) {
+        return false;
+    }
+    if ((targetArmy->Is(creatureDead))
+            && current_army->armyType == eCreatureOgreMage) {
+        return false;
+    }
+    if (!(targetArmy->Is(creatureDead))
+            && current_army->armyType == eCreaturePitLord) {
+        return false;
+    }
+
+    if (!current_army->sMonInfo.m_numSpells) {
+        if (current_army->numTroops == 1) {
+            sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT],
+                    current_army->GetName());
+        } else {
+            sprintf(buffer, (*GameText)[GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_MANY_FORMAT],
+                    current_army->GetName());
+        }
+        return true;
+    }
+
+    if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
+        strcpy(buffer, (*GameText)[GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT]);
+        return true;
+    }
+    if (OnAntiMagicGarrison) {
+        strcpy(buffer, (*GameText)[GENERAL_TEXT_GARRISON_ANTI_MAGIC]);
+        return true;
+    }
+    for (i = 0; i < 2; i++) {
+        if (Heroes[i]
+                && Heroes[i]->IsWieldingArtifact(
+                    eArtifactOrbOfInhibition)) {
+            sprintf(buffer, (*GameText)[GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT],
+                    akArtifactTraits[eArtifactOrbOfInhibition].m_name);
             return true;
         }
+    }
 
-        if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
-            strcpy(buffer, (*GameText)[GENERAL_TEXT_CURSED_GROUND_SPELL_LIMIT]);
-            return true;
-        }
-        if (OnAntiMagicGarrison) {
-            strcpy(buffer, (*GameText)[GENERAL_TEXT_GARRISON_ANTI_MAGIC]);
-            return true;
-        }
-        for (i = 0; i < 2; i++) {
-            if (Heroes[i]
-                    && Heroes[i]->IsWieldingArtifact(
-                        eArtifactOrbOfInhibition)) {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_CREATURE_PREVENTS_SPELLCASTING_FORMAT],
-                        akArtifactTraits[eArtifactOrbOfInhibition].m_name);
-                return true;
-            }
-        }
-
-        switch (current_army->armyType) {
-        case eCreatureOgreMage: {
-            if (get_spell_work_chance(eSpellBloodLust,
-                                      targetArmy->armyType, NULL, NULL) > 0.0f) {
-                break;
-            }
+    switch (current_army->armyType) {
+    case eCreatureOgreMage:
+        if (get_spell_work_chance(eSpellBloodLust,
+                                  targetArmy->armyType, NULL, NULL) <= 0.0f) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_SPELL_IMMUNITY_FORMAT], targetArmy->GetName(2),
                     akSpellTraits[eSpellBloodLust].m_name);
             return true;
         }
+        break;
 
-        case eCreaturePitLord: {
-            if (!(targetArmy->Is(creatureAlive))) {
-                sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
-                        GetArmyName(eCreatureDemon, 2));
-                return true;
-            }
-            if (current_army->get_resurrection_size(targetArmy) > 0) {
-                break;
-            }
+    case eCreaturePitLord:
+        if (!(targetArmy->Is(creatureAlive))) {
+            sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
+                    GetArmyName(eCreatureDemon, 2));
+            return true;
+        }
+        if (current_army->get_resurrection_size(targetArmy) <= 0) {
             if (targetArmy->numTroops == 1) {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT], targetArmy->GetName(),
                         GetArmyName(eCreatureDemon, 2));
@@ -289,18 +291,16 @@ bool combatManager::show_creature_spell_error(
             }
             return true;
         }
+        break;
 
-        case eCreatureArchangel: {
-            if (targetArmy->origNumTroops <= targetArmy->numTroops) {
-                break;
-            }
-            if (!(targetArmy->Is(creatureAlive))) {
-                strcpy(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_LIVING_ONLY]);
-                return true;
-            }
-            if (current_army->get_resurrection_size(targetArmy) > 0) {
-                break;
-            }
+    case eCreatureArchangel:
+        if (targetArmy->origNumTroops <= targetArmy->numTroops)
+            return false;
+        if (!(targetArmy->Is(creatureAlive))) {
+            strcpy(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_LIVING_ONLY]);
+            return true;
+        }
+        if (current_army->get_resurrection_size(targetArmy) <= 0) {
             if (current_army->numTroops == 1) {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_RESURRECTION_INSUFFICIENT_POWER_ONE_FORMAT], current_army->GetName(),
                         targetArmy->GetName());
@@ -310,20 +310,25 @@ bool combatManager::show_creature_spell_error(
             }
             return true;
         }
-        }
-
+        break;
     }
     return false;
 }
 
+// SoD 3.1 /Od 0x503890 also keeps the target's creature type in an unread
+// int between targetArmy and highPriority (zeroed, then set with the
+// target). Restoring it moves Complete's inlining here (GetArmyName
+// expanded, a string _Tidy kept out of line; 96.02%), so Complete's form
+// stays without it.
 VA(0x00492840, 0xB8E)
 DC_ADDRESS(0x0838f0, 0x4c0)
 MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape
 DC_LOC(326, 133)
 void combatManager::CombatMessage(int command)
 {
-    if (!bCombatShowIt
-            || IsQuickCombat())
+    if (!bCombatShowIt)
+        return;
+    if (IsQuickCombat())
         return;
 
     army* currentArmy = get_current_army();
@@ -365,8 +370,8 @@ void combatManager::CombatMessage(int command)
 
     case SELECT_SPECIAL_ATTACK:
     case SELECT_SPECIAL_ATTACK_BROKEN: {
-        distance = get_distance(currentArmy->gridIndex,
-                                targetArmy->gridIndex);
+        long distance = get_distance(currentArmy->gridIndex,
+                                     targetArmy->gridIndex);
         long targetHits = targetArmy->get_total_hit_points(false);
         long currentHits = currentArmy->get_total_hit_points(false);
         long expectedDamage = AI_get_attack_damage(*(currentArmy), currentHits, *(targetArmy), true, distance);
@@ -398,16 +403,17 @@ void combatManager::CombatMessage(int command)
         strcpy(gText, (*GameText)[GENERAL_TEXT_VIEW_ARROW_TOWER_INFO]);
         break;
 
-    case SELECT_ARMY_INFO:
-        if (ValidHex(lastCellIndex)) {
-            army* viewedArmy = cell[lastCellIndex].get_army();
-            if (viewedArmy)
-                sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT],
-                        viewedArmy->GetName(1));
-            else
-                gText[0] = 0;
-        }
+    case SELECT_ARMY_INFO: {
+        if (!ValidHex(lastCellIndex))
+            break;
+        army* viewedArmy = cell[lastCellIndex].get_army();
+        if (viewedArmy)
+            sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT],
+                    viewedArmy->GetName(1));
+        else
+            gText[0] = 0;
         break;
+    }
 
     case SELECT_ATTACK_WALL: {
         int wall;
@@ -453,6 +459,7 @@ void combatManager::CombatMessage(int command)
 // to adjust_damage's bool parameter.
 VA(0x004933d0, 0x27A)
 MAC_ADDRESS(0x0a3d7c, 0x208)
+OD_ADDRESS(0x504570, 0x244)
 static std::string get_estimated_damage(const army* currentArmy,
                                         army* targetArmy,
                                         bool ranged,
@@ -460,6 +467,7 @@ static std::string get_estimated_damage(const army* currentArmy,
 
 VA(0x00493650, 0xBD)
 MAC_ADDRESS(0x0a3c9c, 0xe0)
+OD_ADDRESS(0x504850, 0xf9)
 static std::string format_rounded(long amount, long high);
 
 VA(0x00493710, 0x63)
@@ -547,6 +555,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
 VA(0x00493930, 0x3c0)
 DC_ADDRESS(0x084420, 0x3bc)
 MAC_ADDRESS(0x0a5134, 0x4b8)
+OD_ADDRESS(0x504cc0, 0x4b8)
 DC_LOC(755, 155)
 int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 {
@@ -569,10 +578,11 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
             && !gConfig.bCombatShowEntireGrid && !DebugShowBlockedHexes)
         return 0;
 
+    int i;
     unsigned char update = 0;
 
     if (DebugShowBlockedHexes) {
-        for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+        for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (cell[i].attributes & hexcell::IS_BLOCKED) {
                 CombatCellShaded->Draw(
                     0, 0, 45, 52, SaveScreenPostGrid,
@@ -586,7 +596,6 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
         bool newGrid = false;
         bool oldGrid = false;
         bool changed = false;
-        int i;
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (iLastDrawGridShade[i] != iCurDrawGridShade[i]) {
                 changed = true;
@@ -648,7 +657,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 
     if (gConfig.bCombatShowEntireGrid
             && (!bGridWasShowing || update)) {
-        for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+        for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (!InInvisibleColumn(i)) {
                 CombatCellGrid->Draw(
                     0, 0, CombatCellGrid->GetWidth(),
@@ -717,12 +726,14 @@ void combatManager::DrawBackground()
 }
 
 // DC's offset_used[19] has procedure scope (record 12712), alongside
-// SaveExtent and both recorded int locals. UpdateCombatArea goes through
-// the const-reference Windows extent overload. Keep the DC-proven
-// vector<long> and canonical clear().
+// SaveExtent and both recorded int locals. SoD 3.1 /Od 0x5055e0 walks all
+// four hex lists through one cell pointer and posts the extent through the
+// window manager's extent overload. Keep the DC-proven vector<long> and
+// canonical clear().
 VA(0x00493ea0, 0x4ca)
 DC_ADDRESS(0x0849c4, 0x3d4)
 MAC_ADDRESS(0x0a581c, 0x5d8)
+OD_ADDRESS(0x5055e0, 0x521)
 DC_LOC(982, 122)
 void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     std::vector<long>& hexes,
@@ -746,42 +757,43 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         return;
 
     int i;
+    hexcell* tcell;
     int iCopyHeight;
     for (i = 0; i < old_hexes.size(); ++i) {
-        hexcell& tcell = cell[old_hexes[i]];
+        tcell = &cell[old_hexes[i]];
         iCopyHeight = 52;
-        if (tcell.hexULY > 504)
-            iCopyHeight = 556 - tcell.hexULY;
+        if (tcell->hexULY > 504)
+            iCopyHeight = 556 - tcell->hexULY;
 
         combatMouseBackground->Draw(
-            tcell.background_offset * 45, 0, 45, iCopyHeight,
-            SaveScreenPostGrid, tcell.hexULX, tcell.hexULY, false);
-        tcell.background_offset = -1;
+            tcell->background_offset * 45, 0, 45, iCopyHeight,
+            SaveScreenPostGrid, tcell->hexULX, tcell->hexULY, false);
+        tcell->background_offset = -1;
     }
 
     unsigned char offset_used[19];
-    memset(offset_used, 0, sizeof(offset_used));
     int offset = 0;
+    memset(offset_used, 0, sizeof(offset_used));
     for (i = 0; i < hexes.size(); ++i) {
-        hexcell& tcell = cell[hexes[i]];
+        tcell = &cell[hexes[i]];
         // Retail bug: offset_used[offset] is read before the bound test.
         while (offset_used[offset] && offset < 19)
             ++offset;
 
-        tcell.background_offset = offset;
+        tcell->background_offset = offset;
         offset_used[offset] = 1;
         iCopyHeight = 52;
-        if (tcell.hexULY > 504)
-            iCopyHeight = 556 - tcell.hexULY;
+        if (tcell->hexULY > 504)
+            iCopyHeight = 556 - tcell->hexULY;
 
         SaveScreenPostGrid->Draw(
-            tcell.hexULX, tcell.hexULY, 45, iCopyHeight,
+            tcell->hexULX, tcell->hexULY, 45, iCopyHeight,
             combatMouseBackground, offset * 45, 0, false);
     }
 
     for (i = 0; i < hexes.size(); ++i) {
-        hexcell& tcell = cell[hexes[i]];
-        SaveScreenPostGrid->Darken(tcell.hexULX, tcell.hexULY, 45, 52,
+        tcell = &cell[hexes[i]];
+        SaveScreenPostGrid->Darken(tcell->hexULX, tcell->hexULY, 45, 52,
                            CombatCellShaded, 0, 0);
     }
 
@@ -791,16 +803,16 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     LimitToExtent = 1;
 
     for (i = 0; i < old_hexes.size(); ++i) {
-        const hexcell& tcell = cell[old_hexes[i]];
-        Extent.Include(SLimitData(tcell.hexULX, tcell.hexULY,
-                                  tcell.hexULX + 44,
-                                  tcell.hexULY + 51));
+        tcell = &cell[old_hexes[i]];
+        Extent.Include(SLimitData(tcell->hexULX, tcell->hexULY,
+                                  tcell->hexULX + 44,
+                                  tcell->hexULY + 51));
     }
     for (i = 0; i < hexes.size(); ++i) {
-        const hexcell& tcell = cell[hexes[i]];
-        Extent.Include(SLimitData(tcell.hexULX, tcell.hexULY,
-                                  tcell.hexULX + 44,
-                                  tcell.hexULY + 51));
+        tcell = &cell[hexes[i]];
+        Extent.Include(SLimitData(tcell->hexULX, tcell->hexULY,
+                                  tcell->hexULX + 44,
+                                  tcell->hexULY + 51));
     }
 
     Extent.Clip(combatManager::CombatAreaLimits);
@@ -810,7 +822,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         gpWindowManager->screenBitmap,
         Extent.iMinX, Extent.iMinY, false);
     DrawFrame(false, false, false, 0, true, false);
-    UpdateCombatArea(Extent);
+    gpWindowManager->UpdateScreen(Extent);
 
     Extent = SaveExtent;
     LimitToExtent = iSaveLimitToExtent;
