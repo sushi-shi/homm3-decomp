@@ -474,6 +474,21 @@ public:
 };
 SIZE(CMPInputDlg, 0x64);
 
+// The same focus/navigation/base-key helper as CHotSeatEdit, before
+// updating the dialog.
+VA(0x0050de50, 0x8F)
+DC_ADDRESS(0x0ffac0, 0x2c)
+MAC_ADDRESS(0x219a1c, 0xc4)
+OD_ADDRESS(0x5be300, 0x38)
+DC_LOC(527, 6)
+int CMPInputEdit::OnKeyPress(message& msg)
+{
+    int handled = CMPEdit::OnKeyPress(msg);
+
+    static_cast<CMPInputDlg*>(parentWindow)->UpdateOK();
+    return handled;
+}
+
 // DC groups the dialog methods in this source, from the constructor
 // through the rollover getter and the keyboard override. SoD 3.1 emits
 // them after OnHotSeat (0x5c3120), leaving the deleting wrapper last,
@@ -675,21 +690,6 @@ public:
 SIZE(CHotSeatDlg, 0x114);
 
 static void SliderGames(int state, heroWindow* parent_window);
-
-// The same focus/navigation/base-key helper as CHotSeatEdit, before
-// updating the dialog.
-VA(0x0050de50, 0x8F)
-DC_ADDRESS(0x0ffac0, 0x2c)
-MAC_ADDRESS(0x219a1c, 0xc4)
-OD_ADDRESS(0x5be300, 0x38)
-DC_LOC(527, 6)
-int CMPInputEdit::OnKeyPress(message& msg)
-{
-    int handled = CMPEdit::OnKeyPress(msg);
-
-    static_cast<CMPInputDlg*>(parentWindow)->UpdateOK();
-    return handled;
-}
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
@@ -1069,44 +1069,6 @@ void TMultiPlayerWindow::Update()
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
-// DC retains these three member helpers and OnWidgetDeselect calls them.
-// Complete inlines them into the corresponding case arms; the IPX arm's
-// session setup there is the member InitRemote this helper calls.
-DC_ADDRESS(0x1018ec, 0x7e)
-DC_LOC(1924, 16)
-inline bool TMultiPlayerWindow::OnIPX()
-{
-    if (!InitRemote(MP_IPX, NULL, NULL)) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return false;
-    }
-
-    if (host)
-        host->show();
-    join->show();
-    join->enable(false);
-    RefreshSessions();
-    return true;
-}
-
-DC_ADDRESS(0x101c4c, 0x56)
-MAC_ADDRESS(0x21c67c, 0x94)
-DC_LOC(2025, 15)
-inline bool TMultiPlayerWindow::OnModem()
-{
-    iMPNetProtocol = MP_MODEM;
-    hostJoinScreen = true;
-    splash->show();
-    if (host)
-        host->show();
-    join->show();
-    join->enable(true);
-    Update();
-    return true;
-}
-
 // DC 1197..1297 fixes every arm's shape: CANCEL tests inSessionList
 // positively, HOST nests its cancel test and host/join-screen test under the
 // failed OnHost with the success flag in the else arm, and every arm leaves
@@ -1397,21 +1359,6 @@ bool TMultiPlayerWindow::OnModemHost()
         return false;
     }
     ShowCursor(0);
-    return true;
-}
-
-DC_ADDRESS(0x101ca4, 0x56)
-DC_LOC(2043, 15)
-inline bool TMultiPlayerWindow::OnDirect()
-{
-    iMPNetProtocol = MP_SERIAL;
-    hostJoinScreen = true;
-    splash->show();
-    if (host)
-        host->show();
-    join->show();
-    join->enable(true);
-    Update();
     return true;
 }
 
@@ -1757,6 +1704,28 @@ bool TMultiPlayerWindow::OnTCP()
     return true;
 }
 
+// DC retains these three member helpers and OnWidgetDeselect calls them.
+// Complete inlines them into the corresponding case arms; the IPX arm's
+// session setup there is the member InitRemote this helper calls.
+DC_ADDRESS(0x1018ec, 0x7e)
+DC_LOC(1924, 16)
+inline bool TMultiPlayerWindow::OnIPX()
+{
+    if (!InitRemote(MP_IPX, NULL, NULL)) {
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return false;
+    }
+
+    if (host)
+        host->show();
+    join->show();
+    join->enable(false);
+    RefreshSessions();
+    return true;
+}
+
 // DC lines 1947/1948 look up the two headers through the text indexer.
 // Complete expands CMPInputDlg's constructor at this site, asks for a TCP
 // address, tears down the browser's current DirectPlay connection, and runs
@@ -1840,6 +1809,37 @@ bool TMultiPlayerWindow::OnHotSeat()
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
     iMPNetProtocol = MP_HOTSEAT;
+    return true;
+}
+
+DC_ADDRESS(0x101c4c, 0x56)
+MAC_ADDRESS(0x21c67c, 0x94)
+DC_LOC(2025, 15)
+inline bool TMultiPlayerWindow::OnModem()
+{
+    iMPNetProtocol = MP_MODEM;
+    hostJoinScreen = true;
+    splash->show();
+    if (host)
+        host->show();
+    join->show();
+    join->enable(true);
+    Update();
+    return true;
+}
+
+DC_ADDRESS(0x101ca4, 0x56)
+DC_LOC(2043, 15)
+inline bool TMultiPlayerWindow::OnDirect()
+{
+    iMPNetProtocol = MP_SERIAL;
+    hostJoinScreen = true;
+    splash->show();
+    if (host)
+        host->show();
+    join->show();
+    join->enable(true);
+    Update();
     return true;
 }
 

@@ -105,7 +105,7 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
         this, this->x + width - 16, this->y, 16, height, -1,
         max(1, m_textLines.size() - m_lineWidgets.size() + 1),
         graphics, m_lineWidgets.size(), true);
-    // The resource-disposal wrapper setText also uses; the resource overload
+    // The resource-disposal wrapper set_text also uses; the resource overload
     // has no null guard.
     ResourceManager::Dispose(textFont);
 }
@@ -223,7 +223,7 @@ void type_text_scroller::refresh(int firstLine)
 VA(0x005BA6E0, 0x1EF)
 MAC_ADDRESS(0x25b8d8, 0x1dc)  // anchor-callee (font::FillLinesVector) + slider slots, retail-only
 OD_ADDRESS(0x6c9120, 0x216)
-void type_text_scroller::setText(const char* text)
+void type_text_scroller::set_text(const char* text)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     unsigned int i;

@@ -3961,7 +3961,7 @@ void combatManager::beginObstacleTraversal(army* stack)
 // forwards its result unchanged in retail, and this body returns only 0/1.
 VA(0x0046a570, 0xE0)
 MAC_ADDRESS(0x076cf0, 0x15c)
-bool combatManager::checkObstacleAttacks(army* thisArmy, bool isWalking)
+bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
 {
     bool attacked = false;
     bool moatAttacked = false;

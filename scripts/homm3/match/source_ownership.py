@@ -1861,27 +1861,16 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             return True
         return False
 
-    # Header bodies and explicit inlines: retail decides the order of two
-    # bodies of one source that stand in one emission run of one object
-    # (Windows retail is the target); Dreamcast's lines decide where retail
-    # says nothing, that is for bodies retail never emitted out of line or
-    # emitted behind different source functions.
+    # Header bodies and explicit inlines: two bodies of one source in one
+    # retail emission run stand in definition order only when the first
+    # function of the run needed both; a body needed by another body of the
+    # run joins it later (CMPInputDlg's constructor pulls CMPEdit::SetFocus
+    # in behind it). The retail order of such bodies is therefore checked
+    # with the reference graph by `homm3 order check`
+    # (homm3.analysis.emission_order), not here. Dreamcast's lines decide
+    # where retail says nothing: for bodies retail never emitted out of
+    # line or emitted behind different source functions.
     runs = retail_emission_runs(definitions, retail_functions)
-    latest = {}
-    dc_files = {id(m): f for m, f, _ in matches}
-    for d in definitions:
-        run = runs.get(d.va) if emits_at_flush(d) else None
-        if run is None:
-            continue
-        key = (definition_owner(d), run)
-        prior = latest.get(key)
-        if prior and d.va < prior.va:
-            if not reviewed_order(d, prior.name, dc_files.get(id(d), Path(d.file).name)):
-                errors.append(f'ORDER {d.file}:{d.line} {d.name} (retail {d.va:#x}) follows '
-                              f'{prior.name} (retail {prior.va:#x}) in one retail emission run')
-                counts['order'] += 1
-        else:
-            latest[key] = d
     previous = {}
     for d, file, dc_line in matches:
         # Ordinary retained .cpp bodies follow retail RVA order, checked by

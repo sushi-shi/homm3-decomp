@@ -1365,10 +1365,10 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
             result->SetPalette(*palette);
         }
         catch (...) {
-            palette->dispose();
+            palette->Dispose();
             throw;
         }
-        palette->dispose();
+        palette->Dispose();
     }
 
     return result.release();
@@ -1931,7 +1931,7 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
     if (source) {
         source->Draw(0, 0, source->GetWidth(), source->GetHeight(),
                      destBmap, 0, 0, false);
-        source->dispose();
+        source->Dispose();
     } else {
         reportMissingTypedResource(
             DATA_COMPGEN(0x00683094, getBackdropErrorContext, "GetBackdrop"),
@@ -2069,7 +2069,7 @@ bool ResourceManager::Report(const char* filename)
 VA(0x0055d0f0, 0xA1)
 MAC_ADDRESS(0x1547c4, 0x78)  // resource vslot 1 + cache-key/lower-bound proof
 OD_ADDRESS(0x644740, 0x27a)
-void resource::dispose()
+void resource::Dispose()
 {
     if (!this)
         return;
@@ -2115,7 +2115,7 @@ void resource::dispose()
 VA(0x0055d1a0, 0x118)
 MAC_ADDRESS(0x15483c, 0x118)
 OD_ADDRESS(0x644aa0, 0xca)
-void CSprite::dispose()
+void CSprite::Dispose()
 {
     if (!this)
         return;
@@ -2128,11 +2128,11 @@ void CSprite::dispose()
                 for (int frame = 0; frame < frameCount; ++frame) {
                     CSpriteFrame* image = GetFrame(sequence, frame);
                     if (image)
-                        image->dispose();
+                        image->Dispose();
                 }
             }
         }
-        resource::dispose();
+        resource::Dispose();
     }
 }
 

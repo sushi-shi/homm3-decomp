@@ -1858,6 +1858,14 @@ to be read on its own bytes.
 - status: explained, byte-proven on advmgr
 - probe: none yet (advmgr ctor is the in-tree case)
 
+The zero store need not have a loop of its own (2026-12-14, lane P4). In
+`getRandomMapName` SoD 3.1 /Od (0x67e7e0) zeroes `times[i]` inside the loop
+that also `sprintf`s each slot name; VC6 /O2 splits the store out and emits
+`mov ecx,0xf` / `xor eax,eax` / `lea edi,[ebp-0x44]` / `rep stosd` ahead of
+the `sprintf` loop - the memset register order of the table above - and the
+Complete body (0x5879a0) is exact from that source. So the setup order does
+not separate a `memset` from a zero store that shares its loop with a call.
+
 ### D26. An object copied from a temporary keeps its zero out of the zero register
 `TEditArtifactDlg::_isAllowed` (h3maped 0x40d9ae, 2026-12-06): an iterator
 constructed in place at position 0 (`It current(bits, 0);`) lets VC6 park

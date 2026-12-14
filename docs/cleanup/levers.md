@@ -938,3 +938,14 @@ forms; od-structure.md lists the dips they leave.
   3.1 /Od body (0x526fd0) divides plainly (`fild; fidiv`); a checked
   dividend (`HOMM3_CHECKED_OPERAND`) keeps that and gives the game's load
   order, exact in both builds with the /Od locals and statements.
+
+## Inventions audit against the SoD 3.1 jump table (lane P12, 2026-12-14)
+
+- **`game::getGameVersion`** (game.h): no SoD 3.1 /Od body; the hero,
+  quick hero window and sacrifice window callers read `iGameType`
+  directly (0x5f3640, 0x64f090; SoD's `canEquipArtifactInEmptySlot` at
+  0x57b200 has no version test at all). The hero and sacrifice callers
+  read the field again. The quick hero window constructor keeps the
+  accessor: with the direct read VC6 expands `basic_string::_Tidy` there
+  (97.17%), so it is kept as a flagged lever until that constructor's SoD
+  shape (46% at /Od) is recovered.

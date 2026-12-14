@@ -1510,10 +1510,6 @@ bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
     return true;
 }
 
-// SoD 3.1 (replaced in Complete): /Od 0x50e680 passes m_guid only when it
-// is not GUID_NULL (NULL otherwise, through its GUID operator); Complete
-// always passes &m_guid. Rechecked 2026-12-11: retail has no comparison at
-// all, which no inline or state choice could fold away.
 // Clearing the array through the member is /Od's form.
 VA(0x00499900, 0x97)
 DC_ADDRESS(0x08b964, 0x4)
@@ -1524,6 +1520,17 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
         return false;
     m_pConnectionArray = pConnectionArray;
     m_pConnectionArray->Destroy(1);
+    // Dead in retail (never used; SoD 3.1 /Od 0x50e6af, unconfirmed in
+    // Complete): the application GUID is chosen, NULL for GUID_NULL, but
+    // the call passes &m_guid.
+    //
+    // Evidence: the /Od body compares m_guid with GUID_NULL through the GUID
+    // operator (0x50e6c2) and stores the choice, then pushes this + 0x30
+    // (0x50e6e5); Complete (0x499900) and English SoD 3.0, 3.1 and 3.2
+    // (0x4994a0, 0x4999e0, 0x499500) fold the unused choice away.
+    const GUID* application = NULL;
+    if (m_guid != GUID_NULL)
+        application = &m_guid;
     m_hRes = m_lpDP->EnumConnections(&m_guid, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
     if (m_hRes < 0)

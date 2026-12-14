@@ -695,7 +695,7 @@ bool combatManager::is_computer_action()
 // Use the controlling player, which can change when a stack is hypnotized.
 VA(0x00474bf0, 0x188)
 MAC_ADDRESS(0x082f20, 0x28c)  // anchor-global + retained nullary caller, retail-only overload
-bool combatManager::is_computer_action(const army* currentArmy)
+bool combatManager::is_computer_action(const army* currentArmy) const
 {
     if (IsQuickCombat())
         return true;

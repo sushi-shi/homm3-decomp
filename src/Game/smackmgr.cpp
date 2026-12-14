@@ -247,7 +247,7 @@ DATA(0x0069fe54) static int insideNextFrame = 0;  // DC insideNextFrame: reentry
 // DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
 DATA(0x0069fe58) static int bSmackSound = 0;
-// Dreamcast's PlayingSmacker is bool; the SoD 3.1 /Od playSmacker
+// Dreamcast's PlayingSmacker is bool; the SoD 3.1 /Od PlaySmacker
 // (0x691740) copies the cleared paused word into it as a byte, without the
 // bool normalization, so the Windows flag is an unsigned char.
 DATA(0x0069fe5c) unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
@@ -321,7 +321,7 @@ int VideoPlay(int id, int x, int y, int w, int h)
                 || g_installedGameContext == GAME_CONTEXT_SOD
                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)))
         return BinkManager::PlayBink(id, x, y, w, h);
-    return SmackManager::playSmacker(id, x, y, w, h);
+    return SmackManager::PlaySmacker(id, x, y, w, h);
 }
 
 // The WinCE stub records no parameter names. These last three names follow
@@ -1093,7 +1093,7 @@ void CloseSmacker()
 static unsigned char playSmackerCore(int id, int x, int y, int w, int h);
 
 MAC_ADDRESS(0x25fcec, 0x54)
-int playSmacker(int id, int x, int y, int w, int h)
+int PlaySmacker(int id, int x, int y, int w, int h)
 {
     gpSoundManager->m_playSounds = 1;
     unsigned char result = playSmackerCore(id, x, y, w, h);
@@ -1110,7 +1110,7 @@ void gotoSmackerFrame(unsigned long frame)
         SmackGoto(SmackManager::g_playingSmackState.m_smack, frame);
 }
 
-// Mac 0:0x25fd84 retains this body; Windows expands it through playSmacker.
+// Mac 0:0x25fd84 retains this body; Windows expands it through PlaySmacker.
 // SoD 3.1 /Od 0x691800 is the file-local body: it centres and redraws
 // through its own parameters and keeps only the message and abort flag.
 MAC_ADDRESS(0x25fd84, 0x24c)

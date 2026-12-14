@@ -1645,15 +1645,6 @@ public:
             return &heroPool[which];
     }
 
-    // Selection's two hero-detail owners expand an unguarded hero lookup
-    // (DC ProcessRightSelect lines 3244/3290; Mac 17a12c..17a14c and
-    // 17a308..17a328). These callers require a valid ID, unlike getHero's
-    // nullable -1 lookup. The original helper spelling is unknown.
-    hero& getHeroReference(int which)
-    {
-        return heroPool[which];
-    }
-
     // DC `game::GetCurrHero` (E:\gamedcs\Game.h:991) and `game::GetCurrTown`
     // (dc 0x1ff40, Game.h:1023) - the acting player's pair, and NOT
     // GetHero/GetTown applied to the id. The id is compared at char width and
@@ -1761,8 +1752,14 @@ public:
     void GetVictoryConditionText(char* rText);
     int GetSideDesc(char* rText, int iStartPos, int iEndPos);
 
-    // Accessor boundary inferred from the existing property interface and
-    // external field operations; these additional names are project names.
+    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): an invented
+    // accessor. The SoD 3.1 /Od build has no body for it and its callers
+    // read iGameType directly (TQuickHeroWindow's constructor 0x5f3640,
+    // type_sacrifice_window::update_all_slots 0x64f090), as the other
+    // readers here do. Only the quick hero window still calls it: with the
+    // direct read VC6 expands basic_string::_Tidy in that constructor and
+    // it drops to 97.17% (an inline-budget difference; that constructor's
+    // /Od body is 46% and differs throughout).
     int getGameVersion() const { return iGameType; }
 };
 

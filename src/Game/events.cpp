@@ -1124,7 +1124,7 @@ void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
 // Mac's separate border-gate visitor, called by DispatchEvent; this body
 // does not use point. The earlier Dreamcast build has no named body.
 MAC_ADDRESS(0x0abe24, 0x9c)
-void advManager::doEventBorderGate(type_point, NewmapCell* cell,
+void advManager::DoEventBorderGate(type_point, NewmapCell* cell,
                                    bool humanPlayer)
 {
     if (!(gpGame->GuardFlags[cell->objectIndex]
@@ -1740,43 +1740,6 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* otherHero);
 // game::GetHero is inlined at the top - its `-1` arm gives the null hero
 // the cell can carry - and so is game::OnSameTeam.
 
-// The town test passes the point's three coordinates separately to
-// GetTownId.
-VA(0x004a2800, 0x13F)
-DC_ADDRESS(0x0939bc, 0x15a)
-MAC_ADDRESS(0x0aeab8, 0x1c0)
-OD_ADDRESS(0x51b820, 0x167)
-DC_LOC(2029, 34)
-void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
-                             type_point point, bool human_player)
-{
-    DemobilizeCurrHero(false, true);
-
-    hero* target_hero = gpGame->GetHero(cell->extraInfo);
-    if (human_player || target_hero->belongs_to_human()) {
-        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        gpMouseManager->ShowPointer(true);
-    }
-
-    if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
-        exchange_spells(current_hero, target_hero);
-        if (human_player)
-            HeroSwap(current_hero, target_hero);
-        else
-            AI_friendly_hero_meeting(current_hero, target_hero);
-        return;
-    }
-
-    int townId = gpGame->GetTownId(point.x, point.y, point.z);
-    if (townId >= 0) {
-        TownEvent(cell, point, human_player);
-        return;
-    }
-
-    DoCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
-             target_hero, &target_hero->heroArmy, -1, true, false);
-}
-
 // Allied heroes exchange every spell the other
 // can learn through Scholar. Dreamcast supplies the original helper, local
 // inventory and scope order; retail proves the Complete limits, dialog rows
@@ -1917,6 +1880,43 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
 
     msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
     extended_dialog(msg.c_str(), spells_exchanged, -1, -1, 0);
+}
+
+// The town test passes the point's three coordinates separately to
+// GetTownId.
+VA(0x004a2800, 0x13F)
+DC_ADDRESS(0x0939bc, 0x15a)
+MAC_ADDRESS(0x0aeab8, 0x1c0)
+OD_ADDRESS(0x51b820, 0x167)
+DC_LOC(2029, 34)
+void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
+                             type_point point, bool human_player)
+{
+    DemobilizeCurrHero(false, true);
+
+    hero* target_hero = gpGame->GetHero(cell->extraInfo);
+    if (human_player || target_hero->belongs_to_human()) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(true);
+    }
+
+    if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
+        exchange_spells(current_hero, target_hero);
+        if (human_player)
+            HeroSwap(current_hero, target_hero);
+        else
+            AI_friendly_hero_meeting(current_hero, target_hero);
+        return;
+    }
+
+    int townId = gpGame->GetTownId(point.x, point.y, point.z);
+    if (townId >= 0) {
+        TownEvent(cell, point, human_player);
+        return;
+    }
+
+    DoCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
+             target_hero, &target_hero->heroArmy, -1, true, false);
 }
 
 VA(0x004a31a0, 0xDF)
@@ -4241,7 +4241,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_dragon_city(current_hero, cell, point, human_player);
         break;
     case BORDER_GATE:
-        doEventBorderGate(point, cell, human_player);
+        DoEventBorderGate(point, cell, human_player);
         break;
     case FREELANCERS_GUILD:
         if (!human_player)
@@ -6077,7 +6077,6 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
             rightHero->CheckLevel();
         }
     }
-
 
 combatFinished:
     hero* loser;

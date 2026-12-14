@@ -1054,6 +1054,25 @@ static void find_attack_hexes(const army* our_army, long target_hex, long start,
 // the ENEMY's, and the enemy's facing picks both the tail hex and which
 // half of the direction ring is searched.
 
+VA(0x00420060, 0x1FB)
+DC_ADDRESS(0x025308, 0x9e)
+MAC_ADDRESS(0x021a9c, 0x124)
+DC_LOC(1097, 16)
+static void find_attack_hexes(const army* our_army, long target_hex, long start, long stop, long limit_cost, const searchArray* currentSearchArray, std::vector<long>& result)
+{
+    const pathCell* cell;
+    long direction;
+    long hex;
+    for (direction = start; direction < stop; direction++) {
+        hex = our_army->get_adjacent_hex(target_hex, direction);
+        if (combatManager::ValidHex(hex)) {
+            cell = currentSearchArray->get_hex(hex);
+            if (cell->visited && cell->cost <= limit_cost)
+                result.push_back(hex);
+        }
+    }
+}
+
 // DC ai.cpp:1124 calls vector::clear at this helper's entry; the result is
 // a reference in DC CodeView.
 DC_ADDRESS(0x0253a8, 0xa4)
@@ -1146,25 +1165,6 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
                 counted[target] = 1;
                 priced[target] = 1;
             }
-        }
-    }
-}
-
-VA(0x00420060, 0x1FB)
-DC_ADDRESS(0x025308, 0x9e)
-MAC_ADDRESS(0x021a9c, 0x124)
-DC_LOC(1097, 16)
-static void find_attack_hexes(const army* our_army, long target_hex, long start, long stop, long limit_cost, const searchArray* currentSearchArray, std::vector<long>& result)
-{
-    const pathCell* cell;
-    long direction;
-    long hex;
-    for (direction = start; direction < stop; direction++) {
-        hex = our_army->get_adjacent_hex(target_hex, direction);
-        if (combatManager::ValidHex(hex)) {
-            cell = currentSearchArray->get_hex(hex);
-            if (cell->visited && cell->cost <= limit_cost)
-                result.push_back(hex);
         }
     }
 }

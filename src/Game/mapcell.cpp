@@ -727,7 +727,7 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
 
 // Inlined in NewfullMap::Save; Mac retains it.
 MAC_ADDRESS(0x11f5cc, 0xb0)
-int NewfullMap::saveSeerList(TAbstractFile* outfile)
+int NewfullMap::SaveSeerList(TAbstractFile* outfile)
 {
     unsigned int i;
     short listSize = static_cast<short>(SeerHutList.size());
@@ -744,7 +744,7 @@ int NewfullMap::saveSeerList(TAbstractFile* outfile)
 // map, makes row load void, and registers quests in m_mapObjectData; the
 // map-owned member is an inferred interface.
 MAC_ADDRESS(0x11f67c, 0x11c)
-int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
+int NewfullMap::LoadSeerList(TAbstractFile* infile, int saveVersion)
 {
     int hutIndex;
     short seerCount;
@@ -869,7 +869,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
     if (count < 0)
         return -1;
 
-    count = loadSeerList(infile, saveVersion);
+    count = LoadSeerList(infile, saveVersion);
     if (count < 0)
         return -1;
 
@@ -928,7 +928,7 @@ int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char two_layers)
     if (count < 0)
         return -1;
 
-    count = saveSeerList(outfile);
+    count = SaveSeerList(outfile);
     if (count < 0)
         return -1;
     saveQuestGuardList(outfile);
@@ -4279,7 +4279,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        oldSprites[x]->dispose();
+        oldSprites[x]->Dispose();
     oldSprites.clear();
 
     IncProgressBar(true);
@@ -4404,7 +4404,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        oldSprites[x]->dispose();
+        oldSprites[x]->Dispose();
     oldSprites.clear();
 
     IncProgressBar(true);

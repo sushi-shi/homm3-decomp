@@ -618,23 +618,24 @@ class OwnershipTest(unittest.TestCase):
         caller = replace(definition(name='caller', file='src/widget.cpp', inline=False), va=0x401000)
         origins = [origin(name=a.name, line=200), origin(name=b.name, line=100),
                    origin(name=caller.name, file='widget.cpp')]
-        # Dreamcast has b first; retail emits a, b behind one source function.
+        # Dreamcast has b first; retail emits a, b behind one source function,
+        # so Dreamcast's lines do not decide this pair.
         self.assertEqual(compare([caller, a, b], origins, {}, {})[0], [])
+        # Nor does the run's address order: b may be needed by a, which emits
+        # it behind a whatever their definition order (homm3 order check
+        # models that with the reference graph).
         errors, _ = compare([caller, b, a], origins, {}, {})
-        self.assertEqual([e for e in errors if e.startswith('ORDER ')],
-                         ['ORDER include/widget.h:10 Widget::a (retail 0x401010) follows '
-                          'Widget::b (retail 0x401020) in one retail emission run'])
+        self.assertEqual([e for e in errors if e.startswith('ORDER ')], [])
 
-    def test_retail_order_holds_for_bodies_dreamcast_does_not_place(self):
+    def test_retail_order_of_bodies_dreamcast_does_not_place_is_not_checked_here(self):
         from dataclasses import replace
         a = replace(definition(name='Widget::a', line=10), va=0x401010)
         b = replace(definition(name='Widget::b', line=20), va=0x401020)
         errors, counts = compare([b, a], [], {}, {})
-        self.assertEqual(counts['order'], 1)
+        self.assertEqual(counts.get('order', 0), 0)
         key = (a.file, a.name, a.signature, b.name, 'widget.h')
         errors, counts = compare([b, a], [], {}, {}, order_placements={key: 'needed by b'})
-        self.assertFalse([e for e in errors if e.startswith('ORDER ')])
-        self.assertEqual(counts['reviewed_order_placement'], 1)
+        self.assertTrue(any(e.startswith('FILTER stale order_placements.tsv') for e in errors))
 
     def test_separate_emission_runs_fall_back_to_dc_lines(self):
         from dataclasses import replace

@@ -1483,6 +1483,70 @@ Shapes the /Od bodies of `events`, `victorylossconditions`, `findpath`,
   messages 3896 and 6733); the header accessor at 0x52a0c0 fits
   `get_header() const` (6616).
 
+## Inventions audit against the jump table (lane P12, 2026-12-14)
+
+`homm3 odbuild ilt --fit [UNIT ...]` checks every paired body's current
+decorated name against the bounds of its incremental jumps (after
+`odbuild layout`). On the audit tip 7,677 names fit and 2,485 miss; after the respellings
+below 7,708 and 2,454. A miss
+marks a spelling to review: the class or member name, a parameter or the
+return type. File-local bodies have no jump and are not checked. The misses
+concentrate in rmg (740), customcampaign (290), singleselectionwindow
+(151), campaignbrief (133), resourcemanager (129), game (124) and seerhut
+(117); most are STL instances over a provisional type.
+
+The bounds also decide types that `/Od` code cannot show. The jump to the
+first `AI_value_of_event` overload (0x5e90e0) fits only a `long` result,
+as Dreamcast types it. The army's spell queue is `deque<SpellID>`: its 22
+deque members in ai_tactical (0x477670..0x4783a0) and the allocator's
+deallocate and `_Charalloc` (0x477c50, 0x4784f0) fit only with the enum
+element. The three overrides of the complex net message's `write` are
+non-const virtuals.
+
+An object body the SoD image does not have is usually an invented helper.
+`zlibBytes` (gzinflatebuf) and `game::getGameVersion` have no SoD body;
+the callers cast or read the field themselves. A misplaced pairing of such
+a body can take another object's body: `zlibBytes` paired by order onto
+one of global's startup bodies (0x568200), which unpaired global's 13
+registrations and dpnetwin's locale guard. A Mac-only helper can look
+the same: the opaque blit (Mac 0x20ca9c) has no Windows body, and SoD's
+`RobAppBlit` calls `DDBlit` itself.
+
+Respelling a miss mechanically (member name style, `get` prefix, member
+and pointer constness) finds names that fit narrow windows. Nine quest
+types agree on `do_progress_dialog(const hero*)` and `do_proposal_dialog`;
+the seer hut's texts are `get_rollover_text`, `get_right_click_text` and
+`get_log_text() const`, the quest guard's spellings. Single members with
+one- to three-bucket windows: `check_obstacle_attacks`,
+`is_computer_action(const army*) const`, `GetNextChainLightningTarget(const
+army*, int)`, `IsShown`, `DoEventBorderGate`, `SmackManager::PlaySmacker`,
+`set_text`, `SaveSeerList`/`LoadSeerList`; and the resource virtual
+`Dispose` (resource and CSprite both fit, beside the free
+`Dispose(resource*)`). The quest types' other virtuals (questType,
+isSatisfied, the requirement and description texts, load, loadFromMap,
+setDefaultText) fit none of nine million one- to four-word snake_case
+names across five classes at once. A single fit among some fifty
+variants in a wide window can be chance (about one in fifty for fifty
+variants against a three-bucket window); the remaining leads are in the lane
+report.
+
+Open:
+
+- The refcounted handle (`TResourceHandle`, army.h) misses the bounds of
+  all its members. No template or plain class name among 5.2 million
+  generated combinations of handle, resource and pointer words fits its
+  three CSprite accessors together. SoD also has two equal
+  `operator CSprite*() const` bodies, at 0x487760 (army's callers) and
+  0x509ad0 (the tower archer's in `DrawWallAt`), so the tower's handle is
+  another type or member.
+- The game's string writer (0x5cb900) calls `size()` twice and hands the
+  first result to a cdecl helper (0x5ce2e0) that copies it into a long,
+  writes it and returns zero, the writer twin of the object-type reader's
+  scalar helper (0x5ce180).
+- `combatManager::AICheckRetreat` keeps the `quotient` template (no SoD
+  body): with `checked_quotient` its fight-value multiply needs phase 0
+  (99.56%).
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
@@ -1515,3 +1579,7 @@ the function back its state. Lanes append rows.
 | `type_quest_creature_def::generate` (game) | 99.73% | rmg.h loses the unused `TRmgMapPosition::operator-=` (no SoD or Mac body; only the hotfix build's `getEntrance` used it) (lane P7) | The same edit gives `writeMapHeader` back its 100%. |
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
+| `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. |
+| `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
+| `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4) | Register assignment (esi/edi) in the rollover arms. |
+| `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
