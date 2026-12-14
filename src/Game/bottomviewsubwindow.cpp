@@ -174,14 +174,14 @@ MAC_COMPGEN_ADDRESS(0x062898, 0x60, IMPLICIT_DTOR, TBottomViewNewTurn)
 VA(0x004511a0, 0x79)
 DC_ADDRESS(0x055448, 0x64)
 MAC_ADDRESS(0x05f6c0, 0xe4)
+OD_ADDRESS(0x497f00, 0xa2)
 DC_LOC(121, 11)
 void TBottomViewNewTurn::animate()
 {
     if (m_frame == m_icon->Sprite->GetNumFrames(0) - 1)
         return;
 
-    unsigned long lastStep = m_lastStepTime;
-    if (GameTime::ElapsedSince(lastStep) < m_frameDelay)
+    if (GameTime::ElapsedSince(m_lastStepTime) < m_frameDelay)
         return;
 
     ++m_frame;
@@ -368,6 +368,7 @@ MAC_COMPGEN_ADDRESS(0x0627d8, 0x60, IMPLICIT_DTOR, TBottomViewMessage)
 VA(0x00451ab0, 0x68A)
 DC_ADDRESS(0x0558a8, 0x54c)
 MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomViewHero
+OD_ADDRESS(0x498ac0, 0x793)
 DC_LOC(222, 118)
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
@@ -387,6 +388,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
     };
 
+    int i;
+
     Widgets.reserve(25);
 
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
@@ -401,12 +404,16 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         "smalfont.fnt", font::WHITE, BOTTOM_VIEW_HERO_NAME_ID,
         font::LEFT_JUSTIFIED, 0, 8));
 
+    // Dead in retail (never read; SoD 3.1 /Od 0x498ac0, unconfirmed in
+    // Complete): a running x position, stepped by 28 beside the table.
+    int x = 65;
     int id = BOTTOM_VIEW_HERO_ATTACK_ID;
-    for (int i = 0; i < kNumPrimarySkills; i++) {
+    for (i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", who->GetPrimarySkill(i));
         Widgets.push_back(new textWidget(primary_loc[i].x,
             primary_loc[i].y, 23, 16, gText, "smalfont.fnt",
             font::WHITE, id, font::CENTER_JUSTIFIED, 0, 8));
+        x += 28;
         id++;
     }
 
@@ -425,31 +432,35 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
         iconWidget::ICON_STYLE_PLAIN));
 
     int numStacks = 0;
-    for (int n = 0; n < armyGroup::ARMY_GROUP_SLOT_COUNT; n++) {
-        if (who->heroArmy.armies[n] != eCreatureNone)
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        if (who->heroArmy.armies[i] != eCreatureNone)
             numStacks++;
     }
 
     if (numStacks > 0) {
+        int pos = 0;
         id = BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID;
-        for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
-            TCreatureType type = who->heroArmy.armies[j];
-            if (type != eCreatureNone) {
-                Widgets.push_back(new iconWidget(army_pos[j][0],
-                    army_pos[j][1], 32, 32, id++, "cprsmall.def",
-                    type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            pos = i;
+            TCreatureType type = who->heroArmy.armies[i];
+            if (type == eCreatureNone)
+                continue;
 
-                std::string quantity_text;
-                if (who->heroArmy.numTroops[j] < 10000)
-                    quantity_text = format_string("%d", who->heroArmy.numTroops[j]);
-                else
-                    quantity_text = format_string("%dk", who->heroArmy.numTroops[j] / 1000);
+            Widgets.push_back(new iconWidget(army_pos[pos][0],
+                army_pos[pos][1], 32, 32, id++, "cprsmall.def",
+                type + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-                Widgets.push_back(new textWidget(army_pos[j][0],
-                    army_pos[j][1] + 34, 32, 13, quantity_text.c_str(),
-                    "tiny.fnt", font::WHITE, id++,
-                    font::CENTER_JUSTIFIED, 0, 8));
-            }
+            std::string quantity_text;
+            if (who->heroArmy.numTroops[i] < 10000)
+                quantity_text = format_string("%d", who->heroArmy.numTroops[i]);
+            else
+                quantity_text = format_string("%dk", who->heroArmy.numTroops[i] / 1000);
+
+            Widgets.push_back(new textWidget(army_pos[pos][0],
+                army_pos[pos][1] + 34, 32, 13, quantity_text.c_str(),
+                "tiny.fnt", font::WHITE, id++,
+                font::CENTER_JUSTIFIED, 0, 8));
+            pos++;
         }
     }
 
@@ -751,12 +762,11 @@ MAC_COMPGEN_ADDRESS(0x062718, 0x60, IMPLICIT_DTOR, TBottomViewTown)
 VA(0x00452b80, 0x620)
 DC_ADDRESS(0x0563b8, 0x4c8)
 MAC_ADDRESS(0x061434, 0x8a4)  // anchor-vtable 0x63bb3c + advManager::UpdBottomViewKingdom
+OD_ADDRESS(0x49a210, 0x744)
 DC_LOC(515, 72)
 TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    int i;
-
     Widgets.reserve(8);
 
     int id = BOTTOM_VIEW_BACKGROUND_ID;
@@ -766,6 +776,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     int town_count[4];
     memset(town_count, 0, sizeof(town_count));
 
+    int i;
     for (i = 0; i < gpCurPlayer->numTowns; i++) {
         town* which = gpGame->GetTown(gpCurPlayer->towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
@@ -796,22 +807,21 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
 
-    int allyX, enemyX;
-    enemyX = 67;
-    allyX = 67;
+    int enemies = 0;
+    int allies = 0;
     for (i = 0; i < kNumPlayers; i++) {
-        if (!gpGame->playerDead[i]) {
-            if (gpGame->OnSameTeam(i, giCurWatchPlayer)) {
-                Widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
-                    "itgflags.def", i, 0, false, 0,
-                    iconWidget::ICON_STYLE_PLAIN));
-                allyX += 15;
-            } else {
-                Widgets.push_back(new iconWidget(enemyX, 133, 15, 20, id++,
-                    "itgflags.def", i, 0, false, 0,
-                    iconWidget::ICON_STYLE_PLAIN));
-                enemyX += 15;
-            }
+        if (gpGame->playerDead[i])
+            continue;
+        if (gpGame->OnSameTeam(i, giCurWatchPlayer)) {
+            Widgets.push_back(new iconWidget(67 + allies * 15, 102, 15, 20,
+                id++, "itgflags.def", i, 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN));
+            allies++;
+        } else {
+            Widgets.push_back(new iconWidget(67 + enemies * 15, 133, 15, 20,
+                id++, "itgflags.def", i, 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN));
+            enemies++;
         }
     }
 
@@ -842,11 +852,13 @@ MAC_COMPGEN_ADDRESS(0x0626b8, 0x60, IMPLICIT_DTOR, TBottomViewKingdom)
 VA(0x00453250, 0x3EE)
 DC_ADDRESS(0x056880, 0x33c)
 MAC_ADDRESS(0x061cd8, 0x5fc)
+OD_ADDRESS(0x49abb0, 0x468)
 DC_LOC(599, 45)
 TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
     int id = BOTTOM_VIEW_ENEMY_TURN_ID;
+    int i;
 
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatNx.pcx", 0x800));
@@ -870,7 +882,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     m_step = 0;
     m_lastPlayerPos = giCurPlayer;
 
-    for (int i = 0; i < kNumPlayers; i++) {
+    for (i = 0; i < kNumPlayers; i++) {
         if (gpGame->playerDead[i] || gpGame->player[i].IsHuman())
             m_mobility[i] = 0;
         else
@@ -886,8 +898,8 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
             -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
-    for (unsigned int w = 0; w < Widgets.size(); w++)
-        AddWidget(Widgets[w], -1);
+    for (i = 0; i < Widgets.size(); i++)
+        AddWidget(Widgets[i], -1);
 
     m_lastStepTime = GameTime::Get();
 }
@@ -911,26 +923,34 @@ long TBottomViewEnemyTurn::sum_mobility(long player_id)
 {
     long total = 1000;
     playerData* player = &gpGame->player[player_id];
+    hero* this_hero;
     for (int i = 0; i < player->numHeroes; i++) {
-        hero* this_hero = gpGame->GetHero(player->heroes[i]);
+        this_hero = gpGame->GetHero(player->heroes[i]);
         total += this_hero->GetMobility();
     }
     return total;
 }
 
-// lastStepTime IS READ INTO A LOCAL BEFORE THE FIRST CALL, exactly as
-// in TBottomViewNewTurn::animate.
+// SoD 3.1 /Od 0x49b270 declares every local at the top, clears the mobility
+// total before the hero walk and clamps against the stored row itself.
 VA(0x004536f0, 0x271)
 DC_ADDRESS(0x056c14, 0x1e4)
 MAC_ADDRESS(0x06236c, 0x2ec)
+OD_ADDRESS(0x49b270, 0x29d)
 DC_LOC(661, 63)
 void TBottomViewEnemyTurn::animate()
 {
-    unsigned long lastStep = m_lastStepTime;
-    if (GameTime::ElapsedSince(lastStep) < m_frameDelay)
+    int numFrames;
+    int i;
+    int movePointsLeft;
+    int total;
+    hero* thisHero;
+    int target;
+
+    if (GameTime::ElapsedSince(m_lastStepTime) < m_frameDelay)
         return;
 
-    int numFrames = m_hourGlass->Sprite->GetNumFrames(0);
+    numFrames = m_hourGlass->Sprite->GetNumFrames(0);
 
     m_lastStepTime = GameTime::Get();
 
@@ -953,16 +973,17 @@ void TBottomViewEnemyTurn::animate()
     if (gpCurPlayer->IsHuman())
         return;
 
-    int movePointsLeft = 0;
-    for (int i = 0; i < gpCurPlayer->numHeroes; i++)
-        movePointsLeft +=
-            gpGame->GetHero(gpCurPlayer->heroes[i])->currMobility;
+    movePointsLeft = 0;
+    total = 0;
+    for (i = 0; i < gpCurPlayer->numHeroes; i++) {
+        thisHero = gpGame->GetHero(gpCurPlayer->heroes[i]);
+        movePointsLeft += thisHero->currMobility;
+    }
 
-    int total = m_mobility[giCurPlayer];
-    if (movePointsLeft > total)
-        movePointsLeft = total;
+    total = m_mobility[giCurPlayer];
+    if (movePointsLeft > m_mobility[giCurPlayer])
+        movePointsLeft = m_mobility[giCurPlayer];
 
-    int target;
     if (total == 0)
         target = numFrames - 1;
     else
