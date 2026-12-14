@@ -2143,15 +2143,15 @@ long army::get_adjusted_attack(const army* enemy,
             || (enemy->Is(creatureKing2) && slayerLevel >= eMasteryAdvanced)
             || (enemy->Is(creatureKing3) && slayerLevel >= eMasteryExpert)) {
             attack += 8;
-            if (get_controller()) {
-                hero* castingHero = get_controller();
-                attack += castingHero->GetHeroSpellBonus(eSpellSlayer, sMonInfo.level, 8);
-            }
+            if (get_controller())
+                attack += get_controller()->GetHeroSpellBonus(
+                    eSpellSlayer, sMonInfo.level, 8);
         }
     }
-    if (spellInfluence[eSpellFrenzy])
-        return static_cast<long>(
-            get_adjusted_defense(enemy, false) * frenzyAdjust + attack);
+    if (spellInfluence[eSpellFrenzy]) {
+        long defense = get_adjusted_defense(enemy, false);
+        attack = static_cast<long>(attack + defense * frenzyAdjust);
+    }
     return attack;
 }
 
@@ -2186,11 +2186,8 @@ long army::get_adjusted_defense(const army* enemy,
             defense = static_cast<long>(defense - defense * 0.8f);
     }
     if (gpCombatManager->bMoatOn) {
-        int secondHex;
-        if (Is(creatureDoubleWide))
-            secondHex = gridIndex + OffsetToFront(-1);
-        else
-            secondHex = -1;
+        int secondHex = Is(creatureDoubleWide)
+            ? gridIndex + OffsetToFront(-1) : -1;
         if (gpCombatManager->IsInMoat(gridIndex, NULL)
             || gpCombatManager->IsInMoat(secondHex, NULL))
             defense -= 3;
@@ -2320,8 +2317,10 @@ bool army::is_enemy(const army* arg) const
     return get_controlling_side() != arg->get_owning_side();
 }
 
-// DC line 2797 is a combined predicate; Complete adds the controller artifact
-// exemption before adjacency.
+// DC line 2797 is a combined predicate; SoD 3.1 (/Od 0x47ff50) already adds
+// the controller artifact exemption before adjacency, reading the hero
+// through Heroes[get_controlling_side()] (Mac retail calls no
+// get_controller here either).
 VA(0x004428f0, 0xF6)
 DC_ADDRESS(0x047c04, 0x6e)
 MAC_ADDRESS(0x04e840, 0x118)
@@ -2333,7 +2332,7 @@ bool army::can_shoot(const army* excluded) const
         return true;
     if (!Is(creatureShootingArmy) || sMonInfo.numShots <= 0)
         return false;
-    hero* controller = get_controller();
+    hero* controller = gpCombatManager->Heroes[get_controlling_side()];
     return ((controller
              && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
             || !enemy_is_adjacent(excluded))
