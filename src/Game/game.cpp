@@ -6519,28 +6519,11 @@ void game::applyMapHeaderAvailability()
 // (6906/6914), the victory type, loss type and team count through char_buffer
 // (6935..6957) - and retail's frame keeps exactly those groups in separate
 // byte slots (-0xe, -0xd, -0xf, -0x18).
-// The Complete-only setup records end with the canonical packed-bit writer:
-// retail's loop is its `packed[index >> 3] |= 1 << (index & 7)` over an
-// unsigned index, and the bitset range-throw sits one inline level deeper
-// than a direct test(), so _Grow expands at depth 8 and its own children
-// (_Refcnt, _Tidy, _Copy, max_size) are refused by the depth limit, as in
-// retail. The setup key and portrait are value writes: retail homes them in
-// the slot the other writeValue<char> temporaries use (-0x11), and the
-// record is bound to one reference, which leaves the iterator increment its
-// inline share. The name bytes are written with length() again; the length
-// word is the owned swapped value (Mac) of DC's count.
-// The indexed slot statements raise the root cost into retail's window
-// (root cb 1198 -> 1245). 95.45 -> 100%.
-// DC also stores each checked write's status in count before testing it.
-// All nineteen statements raise the root cost past retail's window (cb
-// 1338: basic_string::_Eos expands in the range-throw, 97.46%). With the
-// victory and loss Type members plain char, as Dreamcast records them, the
-// window admits one to thirteen of them and none leaves _Grow a call
-// (89.28%). The first thirteen are written as DC has them; the last six
-// tests stay fused until the rest of the root's cost is accounted for.
-// FLAGGED FOR CLEANUP (accepted for 100%): only the first thirteen of Dreamcast's nineteen `count = write(...)` stores are written, a count chosen for the inline budget.
-// The SoD 3.1 /Od body (0x54ad60) stores all nineteen as well, and walks the
-// setup records with a const_iterator read through `it->` per field.
+// The body is the /Od SoD 3.1 one (0x54ad60): count, bool_buffer,
+// char_buffer, uchar_buffer, enum_buffer, sbyte_buffer and i declared in
+// that order, every checked write's status stored in count (both saveString
+// results included), and the setup records walked with a const_iterator,
+// their names written through type_quest::writeText (0x4f6b00).
 // DC game.cpp:6920 records construction of the local string from the saved
 // hero name; Mac 0xdb804+0x40c retains that constructor call.
 VA(0x004c4f10, 0x71D)
@@ -6549,14 +6532,14 @@ MAC_ADDRESS(0x0db804, 0x6f0)  // game::Save caller + DC identity + stream-write 
 DC_LOC(6792, 180)
 int NewSMapHeader::Save(TAbstractFile* outfile)
 {
-    char enum_buffer;
     int count;
-    int i;
-    unsigned char uchar_buffer;
-    char char_buffer;
     char bool_buffer;
+    char char_buffer;
+    unsigned char uchar_buffer;
+    char enum_buffer;
     // DC NewSMapHeader::Save records sbyte_buffer as signed char.
     signed char sbyte_buffer;
+    int i;
 
     count = outfile->write(&iVersion, sizeof(iVersion));
     if (count < sizeof(iVersion))
@@ -6576,9 +6559,11 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     if (count < sizeof(bool_buffer))
         return -1;
 
-    if (game::saveString(outfile, Name) < 0)
+    count = game::saveString(outfile, Name);
+    if (count < 0)
         return -1;
-    if (game::saveString(outfile, Description) < 0)
+    count = game::saveString(outfile, Description);
+    if (count < 0)
         return -1;
 
     enum_buffer = iDifficulty;
@@ -6586,10 +6571,9 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     if (count < sizeof(enum_buffer))
         return -1;
 
-    writeValue<char>(outfile, m_maxHeroLevel);
+    writeValue<unsigned char>(outfile, m_maxHeroLevel);
 
     for (i = 0; i < kNumPlayers; ++i) {
-
         bool_buffer = PlayerSlotAttributes[i].CanBeHuman;
         count = outfile->write(&bool_buffer, sizeof(bool_buffer));
         if (count < sizeof(bool_buffer))
@@ -6634,59 +6618,55 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
         }
 
         sbyte_buffer = PlayerSlotAttributes[i].nonRandomHeroId;
-        if (outfile->write(&sbyte_buffer, sizeof(sbyte_buffer))
-            < sizeof(sbyte_buffer))
+        count = outfile->write(&sbyte_buffer, sizeof(sbyte_buffer));
+        if (count < sizeof(sbyte_buffer))
             return -1;
 
         if (PlayerSlotAttributes[i].nonRandomHeroId != eHeroNone) {
             sbyte_buffer = PlayerSlotAttributes[i].nonRandomHeroCustomPortrait;
-            if (outfile->write(&sbyte_buffer, sizeof(sbyte_buffer))
-                < sizeof(sbyte_buffer))
+            count = outfile->write(&sbyte_buffer, sizeof(sbyte_buffer));
+            if (count < sizeof(sbyte_buffer))
                 return -1;
 
             std::string s(PlayerSlotAttributes[i].nonRandomHeroCustomName);
-            if (game::saveString(outfile, s) < 0)
+            count = game::saveString(outfile, s);
+            if (count < 0)
                 return -1;
         }
     }
 
     char_buffer = m_victoryCondition.Type;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     if (m_victoryCondition.Type != eVCNone)
         saveVictoryCondition(char_buffer, outfile);
 
     char_buffer = m_lossCondition.Type;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-
     if (m_lossCondition.Type != eLCNone)
         saveLossCondition(char_buffer, outfile);
 
     char_buffer = numTeams;
-    if (outfile->write(&char_buffer, sizeof(char_buffer))
-        < sizeof(char_buffer))
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
     if (numTeams) {
-        if (outfile->write(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))
+        count = outfile->write(teamInfo, sizeof(teamInfo));
+        if (count < sizeof(teamInfo))
             return -1;
     }
 
     writeValue<unsigned char>(outfile, m_heroPlayerSetups.size());
-    for (std::map<int, type_map_hero_info>::iterator it =
+    for (std::map<int, type_map_hero_info>::const_iterator it =
              m_heroPlayerSetups.begin();
          it != m_heroPlayerSetups.end(); ++it) {
-        writeValue<char>(outfile, it->first);
-        const type_map_hero_info& info = it->second;
-        writeValue<char>(outfile, info.m_portrait);
-
-        count = info.m_name.length();
-        writeValue<int>(outfile, LITTLE_ENDIAN_LONG(count));
-        outfile->write(info.m_name.c_str(), info.m_name.length());
-
-        writePackedBits(outfile, info.m_players);
+        writeValue<unsigned char>(outfile, it->first);
+        writeValue<unsigned char>(outfile, it->second.m_portrait);
+        type_quest::writeText(outfile, it->second.m_name);
+        writePackedBits(outfile, it->second.m_players);
     }
 
     return 0;

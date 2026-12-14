@@ -456,12 +456,11 @@ slot.
   the function). `show_creature_rewards` (town.cpp) is exact with the
   `long` member through `HIWORD`/`LOWORD`, which is ordinary source.
   Flagged for cleanup.
-- `NewSMapHeader::Save` (game.cpp, lane FA 2026-12-06; exact): writes the
-  first thirteen of Dreamcast's nineteen `count = outfile->write(...)` status
-  stores and keeps the last six tests fused. The statements are Dreamcast's,
-  but the count is chosen for VC6's inline window (one to thirteen fit; all
-  nineteen push basic_string::_Eos into the range-throw, 97.46%). Flagged
-  for cleanup.
+- `NewSMapHeader::Save` (game.cpp): resolved (lane P6, 2026-12-14). The
+  whole SoD 3.1 /Od body (0x54ad60) - every status stored in `count`, a
+  const_iterator over the setup records and the name written through
+  `type_quest::writeText` - is exact in both builds; the thirteen-store
+  lever is gone.
 
 `TTownDistanceLess::operator()` (RandomGeneratorPropsDlg.cpp, h3maped
 82.88% -> 100%) declares its displacement point and assigns it for both
