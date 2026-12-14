@@ -101,15 +101,14 @@ DATA(0x006aac3c) int gbInViewWorld = 0;
 // and TViewWorldWindow::init's scale-table loop is its only call site,
 // where it is inlined. Dreamcast names the local `const unsigned long
 // magic`; its 0x59c00000 bits are read as a float and added to the double
-// argument through a named double temporary.
+// argument in place (SoD 3.1 /Od 0x724750).
 DC_ADDRESS(0x192ee8, 0x62)
 DC_LOC(100, 5)
 static long ftol(double d)
 {
     const unsigned long magic = 0x59c00000;
-    double adjusted = d;
-    adjusted = *reinterpret_cast<const float*>(&magic) + adjusted;
-    return *reinterpret_cast<long*>(&adjusted);
+    d = *reinterpret_cast<const float*>(&magic) + d;
+    return *reinterpret_cast<long*>(&d);
 }
 
 // E:\gamedcs\viewwrld.cpp:110
@@ -120,40 +119,22 @@ static long ftol(double d)
 // file already claims, and the SH4:x86 size ratios (320:333, 844:1015 twice,
 // 424:481 twice) hold across the whole run.
 
-// Two facts here are the retail bytes' and not the Dreamcast's. The 32/2
-// float pool constants and the .data 0x68c6b8 tile scale give the centering
-// offset through __ftol, and the DESTINATION passed to CSprite::Draw is the
-// UNCLIPPED origin: the four clip statements trim the source rectangle and
-// leave a separate copy of the origin untouched, which retail proves by
-// keeping x and y live in ESI/EDI across the whole clip block and pushing
-// those, never the clamped copies.
-// The reviewed Mac body computes adjusted x before y, retains both separately,
-// and updates frame before the draw. That source shape aligns 99/107 Mac
-// instructions at -O3.
-// Its left clip computes width as 32 - tilex, while Windows retail emits
-// baseX + 24. Substituting the former here changed Windows control flow and
-// lowered its byte match, so the retail expression remains below.
-// DC 119/120 and 127/128 apply the clipped amount to the zeroed/full tile
-// fields (tilex += 8 - x; tilew -= 8 - x) and 145/146 guard the draw with a
-// positive tilew/tileh block; both forms are byte-identical to the direct
-// assignments and early return (89.00%). Clipping the offset-adjusted x/y
-// parameters and drawing from saved copies instead drops to 84.93%; retail
-// compares the clipped copies (ECX/EAX) where VC6 here compares the originals.
-// Loki's GCC body subtracts the offset from the x/y parameter slots just
-// before the draw, but DC stores the adjusted copies at lines 111/114 and
-// retail reuses the dead x/y slots for tilew/tiley. Spelling the late
-// `x -= offset; y -= offset;` scores 93.39% yet keeps x/y live, so it is
-// rejected; adjusting x/y first and clipping copies scores 87.05%.
+// The centering offset goes through __ftol from the 32/2 float constants
+// and the tile scale; the clips trim the source rectangle only, and the
+// destination passed to CSprite::Draw is the unclipped origin, recomputed
+// at the call (SoD 3.1 /Od 0x71e100, which also writes each left/top clip
+// as a negated edge plus the margin and returns early on an empty tile).
+// The reviewed Mac body computes adjusted x before y, retains both
+// separately, and updates frame before the draw.
 VA(0x005f73b0, 0x14D)
 DC_ADDRESS(0x192f4c, 0x140)
 MAC_ADDRESS(0x202fa4, 0x1ac)  // exhaustive dc-order-map inside the VWDrawAdvObj bracket
+OD_ADDRESS(0x71e100, 0x199)
 DC_LOC(110, 52)
 void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int y, int z)
 {
     int offset = (32.0f - giViewWorldScaleFloat) / 2.0f;
-    int drawX = x - offset;
     int baseX = x - offset;
-    int drawY = y - offset;
     int baseY = y - offset;
 
     int tilex = 0;
@@ -162,35 +143,36 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     int tileh = 32;
 
     if (baseX < 8) {
-        tilex += 8 - baseX;
-        tilew -= 8 - baseX;
+        tilex += -baseX + 8;
+        tilew -= -baseX + 8;
         baseX = 8;
     }
     if (baseY < 0) {
-        tiley -= baseY;
-        tileh += baseY;
+        tiley += -baseY;
+        tileh -= -baseY;
         baseY = 0;
     }
     if (baseX + tilew > 600)
         tilew = 600 - baseX;
     if (baseY + tileh > 544)
         tileh = 544 - baseY;
-    if (tilew > 0 && tileh > 0) {
-        int owner = -1;
-        if (thisCell->type == HERO)
-            owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
-        else if (hasFlag(thisCell->type))
-            owner = GetFlaggedObjectOwner(thisCell);
+    if (tilew <= 0 || tileh <= 0)
+        return;
 
-        if (owner >= 0)
-            frame += owner * 19;
-        else
-            frame += 8 * 19;
+    int owner = -1;
+    if (thisCell->type == HERO)
+        owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
+    else if (hasFlag(thisCell->type))
+        owner = GetFlaggedObjectOwner(thisCell);
 
-        srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
-                      gpWindowManager->screenBitmap, drawX, drawY, false,
-                      true);
-    }
+    if (owner >= 0)
+        frame += owner * 19;
+    else
+        frame += 8 * 19;
+
+    srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
+                  gpWindowManager->screenBitmap, x - offset, y - offset, false,
+                  true);
 }
 
 DC_ADDRESS(0x1968d0, 0x148)
@@ -296,9 +278,7 @@ void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->get_location());
-
-        if (!heroCell->IsBeachBorder) {
+        if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 currHero->GetStandSequence(),
                 animCtr
@@ -359,9 +339,7 @@ void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
-        NewmapCell* heroCell = GetCell(currHero->get_location());
-
-        if (!heroCell->IsBeachBorder) {
+        if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
                 currHero->GetStandSequence(),
                 animCtr
@@ -418,15 +396,13 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
     boat* currBoat = gpGame->GetBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    NewmapCell* boatCell = GetCell(currBoat->get_location());
-
-    if (!boatCell->IsBeachBorder) {
+    if (!GetCell(currBoat->get_location())->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHero(
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (2 - boatCellY) * 32,
-            tiley - boatCellX * 32 + 32, tilew, tileh,
+            tilex + (3 - boatCellY - 1) * 32,
+            tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -434,8 +410,8 @@ void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
     boatIcons[currBoat->type]->DrawHero(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (2 - boatCellY) * 32,
-        tiley - boatCellX * 32 + 32, tilew, tileh,
+        tilex + (3 - boatCellY - 1) * 32,
+        tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -449,15 +425,13 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
     boat* currBoat = gpGame->GetBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
-    NewmapCell* boatCell = GetCell(currBoat->get_location());
-
-    if (!boatCell->IsBeachBorder) {
+    if (!GetCell(currBoat->get_location())->IsBeachBorder) {
         boatFrothIcons[currBoat->type]->DrawHeroShadow(
             currBoat->GetStandSequence(),
             animCtr
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-            tilex + (2 - boatCellY) * 32,
-            tiley - boatCellX * 32 + 32, tilew, tileh,
+            tilex + (3 - boatCellY - 1) * 32,
+            tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
             memoryBuffer, 0, 0,
             currBoat->GetHflip());
     }
@@ -465,8 +439,8 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
     boatIcons[currBoat->type]->DrawHeroShadow(
         currBoat->GetStandSequence(),
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
-        tilex + (2 - boatCellY) * 32,
-        tiley - boatCellX * 32 + 32, tilew, tileh,
+        tilex + (3 - boatCellY - 1) * 32,
+        tiley + (2 - boatCellX - 1) * 32, tilew, tileh,
         memoryBuffer, 0, 0,
         currBoat->GetHflip());
 }
@@ -474,6 +448,7 @@ void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
 VA(0x005f80e0, 0x1F6)
 DC_ADDRESS(0x193a74, 0x200)
 MAC_ADDRESS(0x2040e0, 0x27c)
+OD_ADDRESS(0x71ef80, 0x2c3)
 DC_LOC(510, 60)
 void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -482,46 +457,45 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    if (!thisCell->is_trigger)
-        return;
+    if (thisCell->is_trigger) {
+        bool explored =
+            (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
-    bool explored =
-        (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
+        int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
+        int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
 
-    int baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
-    int baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
-
-    switch (thisCell->type) {
-    case ARTIFACT:
-    case RANDOM_ARTIFACT:
-    case RANDOM_ARTIFACT_1:
-    case RANDOM_ARTIFACT_2:
-    case RANDOM_ARTIFACT_3:
-    case RANDOM_ARTIFACT_4:
-        if (iVWArtifacts || explored)
-            VWDrawSprite(csVWIcons, thisCell, 2, baseX, baseY + 8, z);
-        break;
-    case HERO:
-    case RANDOM_HERO:
-        if (iVWHeroes || explored)
-            VWDrawSprite(csVWIcons, thisCell, 1, baseX, baseY + 8, z);
-        break;
-    case MINE:
-        if (iVWMines || explored)
-            VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 5,
-                         baseX, baseY + 8, z);
-        break;
-    case RANDOM_RESOURCE:
-    case RESOURCE:
-        if (iVWResources || explored)
-            VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 12,
-                         baseX, baseY + 8, z);
-        break;
-    case RANDOM_TOWN:
-    case TOWN:
-        if (iVWTowns || explored)
-            VWDrawSprite(csVWIcons, thisCell, 0, baseX, baseY + 8, z);
-        break;
+        switch (thisCell->type) {
+        case ARTIFACT:
+        case RANDOM_ARTIFACT:
+        case RANDOM_ARTIFACT_1:
+        case RANDOM_ARTIFACT_2:
+        case RANDOM_ARTIFACT_3:
+        case RANDOM_ARTIFACT_4:
+            if (iVWArtifacts || explored)
+                VWDrawSprite(csVWIcons, thisCell, 2, baseX, baseY + 8, z);
+            break;
+        case HERO:
+        case RANDOM_HERO:
+            if (iVWHeroes || explored)
+                VWDrawSprite(csVWIcons, thisCell, 1, baseX, baseY + 8, z);
+            break;
+        case MINE:
+            if (iVWMines || explored)
+                VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 5,
+                             baseX, baseY + 8, z);
+            break;
+        case RANDOM_RESOURCE:
+        case RESOURCE:
+            if (iVWResources || explored)
+                VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 12,
+                             baseX, baseY + 8, z);
+            break;
+        case RANDOM_TOWN:
+        case TOWN:
+            if (iVWTowns || explored)
+                VWDrawSprite(csVWIcons, thisCell, 0, baseX, baseY + 8, z);
+            break;
+        }
     }
 }
 
@@ -1544,15 +1518,14 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 VA(0x005fc240, 0x274)
 DC_ADDRESS(0x195d30, 0x2ca)
 MAC_ADDRESS(0x20929c, 0x514)  // anchor-caller ViewWorld, anchor-callee UpdateRadar
+OD_ADDRESS(0x724320, 0x358)
 DC_LOC(1496, 51)
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
-    int i;
-
     viewable_width = 608 / giViewWorldScale;
     viewable_height = 544 / giViewWorldScale;
     float iSkipLevel = 32.0f / giViewWorldScaleFloat;
-    for (i = 0; i < giViewWorldScale; i++)
+    for (int i = 0; i < giViewWorldScale; i++)
         scaleLine[i] = ftol(static_cast<float>(i) * iSkipLevel);
 
     if (viewable_width > MAP_WIDTH)
@@ -1585,7 +1558,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
-    if (gpGame->GetNumMapLevels() > 1) {
+    if (gpGame->worldMap.GetNumLevels() > 1) {
         if (origin.z == 1) {
             m_undergroundButton->hide();
             m_surfaceButton->show();
@@ -1661,6 +1634,7 @@ void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
 VA(0x005fc7a0, 0x147)
 DC_ADDRESS(0x196228, 0xd4)
 MAC_ADDRESS(0x209ac0, 0x178)
+OD_ADDRESS(0x724be0, 0x11a)
 DC_LOC(1646, 24)
 void TViewWorldWindow::update_view_world(message& msg)
 {
@@ -1680,10 +1654,9 @@ void TViewWorldWindow::update_view_world(message& msg)
     msg2.extra = widget::WIDGET_HIGHLIGHTED;
     BroadcastMessage(msg2);
 
-    type_point center(origin.x + iVWCenterOffsetW,
-                      origin.y + iVWCenterOffsetH, origin.z);
-
-    init(center, true);
+    init(type_point(origin.x + iVWCenterOffsetW,
+                    origin.y + iVWCenterOffsetH, origin.z),
+         true);
     draw_window();
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     gpWindowManager->UpdateScreen();
@@ -1692,14 +1665,14 @@ void TViewWorldWindow::update_view_world(message& msg)
 VA(0x005fc8f0, 0x213)
 DC_ADDRESS(0x1962fc, 0x1e0)
 MAC_ADDRESS(0x209c38, 0x2a8)
+OD_ADDRESS(0x724d40, 0x27f)
 DC_LOC(1675, 30)
 void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
 {
-    const widget* radar = gpAdvManager->advWindow->RadarWidget;
-    int rx = radar->x;
-    int ry = radar->y;
-    int rw = radar->width;
-    int rh = radar->height;
+    int rx = gpAdvManager->advWindow->RadarWidget->x;
+    int ry = gpAdvManager->advWindow->RadarWidget->y;
+    int rw = gpAdvManager->advWindow->RadarWidget->width;
+    int rh = gpAdvManager->advWindow->RadarWidget->height;
 
     // Original quirk: the upper clamps use two radar pixels per tile, the
     // radar's scale only for a 72x72 map; the origin clamps below absorb it.
@@ -1712,8 +1685,10 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     if (mry >= ry + rh)
         mry = ry + MAP_HEIGHT * 2 - 1;
 
-    origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - iVWCenterOffsetW;
-    origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - iVWCenterOffsetH;
+    int mapX = (mrx - rx) / fRadarDivisor;
+    int mapY = (mry - ry) / fRadarDivisor;
+    origin.x = mapX - iVWCenterOffsetW;
+    origin.y = mapY - iVWCenterOffsetH;
     origin.x = max(origin.x, 0);
     origin.y = max(origin.y, 0);
     origin.x = min(origin.x, MAP_WIDTH - viewable_width);
