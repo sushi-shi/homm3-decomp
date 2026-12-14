@@ -518,31 +518,33 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 }
 
-// Complete factors the live rollover update out of InitiateSpell and the
-// dialog handler. There is no Dreamcast counterpart, so the name is
-// behaviour-derived; an out-of-range hex still reaches ValidSpellTarget,
-// whose InInvisibleColumn helper rejects it.
+// SoD 3.1 already factors the live rollover update out of InitiateSpell
+// and the dialog handler (0x69b270). There is no Dreamcast counterpart, so
+// the name is behaviour-derived; an out-of-range hex still reaches
+// ValidSpellTarget, whose InInvisibleColumn helper rejects it.
 VA(0x0059f700, 0x192)
 MAC_ADDRESS(0x18f538, 0x22c)  // retail-only factored helper
 static int updateSpellTarget(long hex)
 {
-    combatManager* manager = gpCombatManager;
-    bool markArea = false;
-    SpellID spell = SpellID(manager->giNextActionExtra);
-    hero* castingHero = manager->Heroes[manager->currControl];
-    int creatureSpell = manager->giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL;
+    hero* castingHero =
+        gpCombatManager->Heroes[gpCombatManager->currControl];
+    SpellID spell = SpellID(gpCombatManager->giNextActionExtra);
+    int creatureSpell =
+        gpCombatManager->giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL;
     unsigned int spellFlags = akSpellTraits[spell].m_flags;
     TSkillMastery mastery;
+    bool markArea = false;
+    int result = hex;
     if (!castingHero)
         mastery = eMasteryNone;
     else
-        mastery = castingHero->get_spell_level(spell, manager->m_magicTerrain);
+        mastery = castingHero->get_spell_level(
+            spell, gpCombatManager->m_magicTerrain);
 
     if ((spellFlags & SPELL_TARGET_MARK_AREA) == SPELL_TARGET_MARK_AREA
             || spell == eSpellBerserk)
         markArea = true;
 
-    int result;
     if (!combatManager::InInvisibleColumn(hex)
             && gpCombatManager->ValidSpellTarget(
                 spell, mastery, hex, gpCombatManager->currControl, true,
