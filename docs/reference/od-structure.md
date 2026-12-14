@@ -1203,6 +1203,11 @@ exact at `/ZI` and holds Complete):
   `a = (a + 1) % n` does not (`inputManager::GetEvent` 0x5892e0).
 - **`p = q = r = 0`** reads each stored value back into the next
   (`localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0`).
+- **An implicit conversion to a class argument** is constructed before
+  any argument is pushed; an explicit `T(x)` temporary is built in
+  argument order, after the arguments to its right
+  (`equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook)` at
+  0x57b820 through `type_artifact`'s converting constructor).
 - **A conditional expression argument** is evaluated into a temporary
   ahead of the pushes; an `if`/`else` assigning a named local gives the
   same instructions, and only the slot order tells them apart.

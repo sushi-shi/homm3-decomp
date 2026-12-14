@@ -5111,27 +5111,21 @@ DC_LOC(4883, 30)
 bool hero::equip_artifact(const type_artifact& artifact, long slot)
 {
     if (slot == -1) {
-        slot = 0;
-        while (1) {
+        for (slot = 0; true; slot++) {
             if (slot >= kNumArtifactSlots + 1)
                 return false;
             if (canEquipArtifactInEmptySlot(artifact.type, slot))
                 break;
-            ++slot;
         }
-    } else {
-        if (!canEquipArtifactInEmptySlot(artifact.type, slot))
-            return false;
+    } else if (!canEquipArtifactInEmptySlot(artifact.type, slot)) {
+        return false;
     }
 
-    equipped[slot].type = artifact.type;
-    equipped[slot].spell = artifact.spell;
+    equipped[slot] = artifact;
 
     if (artifact.type == eArtifactTitansThunder
-        && equipped[eArtifactSlotSpellbook].type == eArtifactNone) {
-        type_artifact spellbook(eArtifactSpellbook);
-        equip_artifact(spellbook, eArtifactSlotSpellbook);
-    }
+        && equipped[eArtifactSlotSpellbook].type == eArtifactNone)
+        equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook);
 
     bool updateSpells = false;
     int combinationIndex =
@@ -5141,22 +5135,22 @@ bool hero::equip_artifact(const type_artifact& artifact, long slot)
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
         for (int component = 0; component < kNumArtifacts; component++) {
-            if (components.test(component)) {
-                for (int skill = 0; skill < kNumPrimarySkills; skill++)
-                    AdjustPrimarySkill(skill,
-                        g_artifactPrimarySkillBonuses[component][skill]);
-                updateSpells = updateSpells
-                    || akArtifactTraits[component].m_givesSpells;
-                int componentClass =
-                    akArtifactTraits[component].m_allowableSlotMask;
-                if (componentClass
-                        == akArtifactTraits[artifact.type]
-                               .m_allowableSlotMask
-                    && !keptSlot)
-                    keptSlot = true;
-                else
-                    m_lockedSlotCounts[componentClass]++;
+            if (!components[component])
+                continue;
+            for (int skill = 0; skill < kNumPrimarySkills; skill++)
+                AdjustPrimarySkill(skill,
+                    g_artifactPrimarySkillBonuses[component][skill]);
+            updateSpells = updateSpells
+                || akArtifactTraits[component].m_givesSpells;
+            int componentClass =
+                akArtifactTraits[component].m_allowableSlotMask;
+            if (componentClass
+                    == akArtifactTraits[artifact.type].m_allowableSlotMask
+                && !keptSlot) {
+                keptSlot = true;
+                continue;
             }
+            m_lockedSlotCounts[componentClass]++;
         }
     }
 
