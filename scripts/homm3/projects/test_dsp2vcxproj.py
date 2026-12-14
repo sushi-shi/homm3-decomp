@@ -2103,10 +2103,12 @@ class TreeWorkspaceTest(unittest.TestCase):
                           "MachineX86"))
         libraries = linker["AdditionalDependencies"].split(";")
         self.assertEqual((libraries[0], libraries[-1]), ("version.lib", "zlib.lib"))
+        # The shared sources' profile forces <string> and VC6's <iostream.h>
+        # (config/units.toml, game_o2_mt_gr_windows_string).
         self.assertEqual(xml.metadata("ClCompile", "..\\ResourceManager\\bitmap16.cpp"),
-                         {"ForcedIncludeFiles": "%(ForcedIncludeFiles);string"})
+                         {"ForcedIncludeFiles": "%(ForcedIncludeFiles);string;iostream.h"})
         self.assertEqual(xml.metadata("ClCompile", "advmgr.cpp"), {})
-        # /YX has no equivalent: the six units are reported, not changed.
+        # /YX has no equivalent: its units are reported, not changed.
         self.assertEqual(xml.metadata("ClCompile", "..\\Editor\\rmg.cpp"), {})
         automatic = [note.file for note in self.conversion.report.of("Heroes3", upgrade.APPROXIMATED)
                      if note.subject == "/YX"]
