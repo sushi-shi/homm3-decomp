@@ -1442,8 +1442,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
         return true;
     }
 
-    int i = start;
-    while (i < kNumPlayers) {
+    for (int i = start; i < kNumPlayers; ++i) {
         if (m_humanPlayers[i].IsHuman()) {
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
@@ -1451,7 +1450,6 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
             m_humanPlayers[i].m_townType = -1;
             return true;
         }
-        ++i;
     }
     return true;
 }
@@ -5325,8 +5323,8 @@ MAC_ADDRESS(0x17d1d8, 0x240)
 DC_LOC(4704, 67)
 void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 {
-    long ally_count = 0;
     long enemy_count = 0;
+    long ally_count = 0;
 
     if (saveGameMode || (loadMode && !IsMultiPlayer()))
         return;
@@ -5551,7 +5549,9 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 MAC_ADDRESS(0x17db20, 0x1c)
 std::vector<GameSelectionHeadersStruct>* TSingleSelectionWindow::getSourceHeaders()
 {
-    return m_randomMapMode ? &m_randomMapHeaders : &m_fileHeaders;
+    if (m_randomMapMode)
+        return &m_randomMapHeaders;
+    return &m_fileHeaders;
 }
 
 VA(0x00585d90, 0x2C5)
@@ -6726,9 +6726,9 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                     gpGame->sSetup.alignment[i] = pick_alignment(
                         gpGame->sMapHeader.PlayerSlotAttributes[i]
                             .legal_alignments, false);
+                if (!loadMode)
+                    gpGame->sSetup.handicap[i] = pPlayer->m_handicap;
             }
-            if (!loadMode)
-                gpGame->sSetup.handicap[i] = pPlayer->m_handicap;
         }
     }
 
@@ -7548,8 +7548,8 @@ inline void TSingleSelectionWindow::SendChat(
 {
     if (stricmp(cChat,
                  (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
-        CPingMsg msg(GameTime::Get(), RS_SETUP_PING);
-        TransmitRemoteDataDPID(&msg, dpid, false, false);
+        TransmitRemoteDataDPID(&CPingMsg(GameTime::Get(), RS_SETUP_PING),
+                               dpid, false, false);
         return;
     }
 
@@ -7752,20 +7752,18 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
 {
     receivedMaps = false;
     receivingMaps = true;
-    if (chatShowing) {
-        widget* chatBox = GetWidget(CHAT_TEXT_ID);
-        chatBox->hide();
-    }
+    if (chatShowing)
+        GetWidget(CHAT_TEXT_ID)->hide();
     currentIndex = 0;
     currentMap = 0;
     sortDirection = 1;
     sortWhich = 0;
     TurnOffScenarioOptions();
     TurnOffAdvancedOptions();
-    TurnChatOn(true);
     char text[0x100];
-    CNetPlayerHandlerPlayer* pPlayer =
-        netPlayerHandler.GetPlayer(static_cast<CNewHostMsg*>(pNetMsg)->m_dpidHost);
+    CNewHostMsg* pMsg = static_cast<CNewHostMsg*>(pNetMsg);
+    TurnChatOn(true);
+    CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayer(pMsg->m_dpidHost);
     if (pPlayer)
         sprintf(text, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT], pPlayer->sName);
     else
@@ -7786,23 +7784,22 @@ void TSingleSelectionWindow::OnNameClick(int pos)
         return;
     SetFocus(-1);
     CNetPlayerHandlerPlayer* player = GetThisPlayer();
-    if (player->m_playerPos != pos)
-        return;
-
-    textWidget* w = static_cast<textWidget*>(GetWidget(pos + PLAYER_NAME_EDIT_1));
-    int colorPos = CalcPosition(pos);
-    if (w) {
-        Panels[pos]->Draw(w->x - 57, w->y - 128 - colorPos * 50,
-                          w->width, w->height,
-                          gpWindowManager->screenBitmap, 57,
-                          128 + colorPos * 50, true);
-        w->SetText(player->sName);
-        w->show();
-        w = static_cast<textWidget*>(GetWidget(pos + HERO_SETTING_1_ID));
-        if (w)
-            w->hide();
-        w->SetText(player->sName);
-        SetFocus(pos + PLAYER_NAME_EDIT_1);
+    if (player->m_playerPos == pos) {
+        textWidget* w = static_cast<textWidget*>(GetWidget(pos + PLAYER_NAME_EDIT_1));
+        int colorPos = CalcPosition(pos);
+        if (w) {
+            Panels[pos]->Draw(w->x - 57, w->y - (128 + colorPos * 50),
+                              w->width, w->height,
+                              gpWindowManager->screenBitmap, 57,
+                              128 + colorPos * 50, true);
+            w->SetText(player->sName);
+            w->show();
+            w = static_cast<textWidget*>(GetWidget(pos + HERO_SETTING_1_ID));
+            if (w)
+                w->hide();
+            w->SetText(player->sName);
+            SetFocus(pos + PLAYER_NAME_EDIT_1);
+        }
     }
 }
 
@@ -8198,12 +8195,12 @@ DC_LOC(7900, 33)
 void TSingleSelectionWindow::UpdateNameLists()
 {
     char sNames[256];
-    char line[256];
     int i;
 
     sNames[0] = 0;
     for (i = 0; i < 4; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
+            char line[256];
             sprintf(line, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
             strcat(sNames, line);
         }
@@ -8212,6 +8209,7 @@ void TSingleSelectionWindow::UpdateNameLists()
     sNames[0] = 0;
     for (i = 4; i < kNumPlayers; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
+            char line[256];
             sprintf(line, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
             strcat(sNames, line);
         }
