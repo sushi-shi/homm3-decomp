@@ -1758,7 +1758,7 @@ void combatManager::SetNextArmy(int group, int index)
     army* stack = &Armies[group][index];
     currArmyGroup = group;
     currArmyIndex = index;
-    currControl = stack->get_controlling_side();
+    currControl = Armies[group][index].get_controlling_side();
     if (!InPlacementPhase) {
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
@@ -1785,37 +1785,34 @@ void combatManager::SetNextArmy(int group, int index)
 
         switch (stack->armyType) {
         case eCreatureWraith:
-            if (in_second_phase)
-                break;
-            {
+            if (!in_second_phase) {
                 hero* drained = Heroes[1 - stack->get_controlling_side()];
-                if (!drained)
-                    break;
-                if (drained->mana <= 0)
-                    break;
-                drained->mana = static_cast<short>(drained->mana - 2);
-                if (drained->mana < 0)
-                    drained->mana = 0;
-                if (!IsQuickCombat()) {
-                    SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
-                        0x0066ff94, manaDrainSampleName, "ManaDrai.wav"));
-                    std::string result;
-                    if (stack->numTroops == 1)
-                        result = format_string(
-                            (*GameText)[
-                                GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
-                            stack->GetName(),
-                            drained->name);
-                    else
-                        result = format_string(
-                            (*GameText)[
-                                GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
-                            stack->GetName(),
-                            drained->name);
-                    if (mainWindow)
-                        mainWindow->combat_message(result.c_str(), true, false);
-                    SpellEffect(77, stack, 100, false);
-                    WaitEndSample(sample, -1);
+                if (drained && drained->mana > 0) {
+                    drained->mana -= 2;
+                    if (drained->mana < 0)
+                        drained->mana = 0;
+                    if (!IsQuickCombat()) {
+                        SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
+                            0x0066ff94, manaDrainSampleName, "ManaDrai.wav"));
+                        std::string result;
+                        if (stack->numTroops == 1)
+                            result = format_string(
+                                (*GameText)[
+                                    GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT],
+                                stack->GetName(),
+                                drained->name);
+                        else
+                            result = format_string(
+                                (*GameText)[
+                                    GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT],
+                                stack->GetName(),
+                                drained->name);
+                        if (mainWindow)
+                            mainWindow->combat_message(result.c_str(), true,
+                                                       false);
+                        SpellEffect(77, stack, 100, false);
+                        WaitEndSample(sample, -1);
+                    }
                 }
             }
             break;
