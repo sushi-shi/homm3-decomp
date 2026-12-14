@@ -4845,13 +4845,12 @@ DC_LOC(5717, 32)
 void army::consider_attack(const army* enemy, long value, long attack_distance)
 {
     long turns;
-    if (!GetSpeed()) {
+    if (!GetSpeed())
         turns = 1;
-    } else {
+    else
         turns = (attack_distance + GetSpeed() - 1) / GetSpeed();
-        if (turns < 1)
-            turns = 1;
-    }
+    if (turns < 1)
+        turns = 1;
     if (turns == 1)
         AI_possible_targets |= 1 << enemy->index;
     if (AI_target) {
