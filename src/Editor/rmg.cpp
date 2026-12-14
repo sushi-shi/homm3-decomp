@@ -9,6 +9,7 @@
 // attested by Dreamcast. Calling internal selectors or expanding container
 // bodies had hidden some remaining nested-inline and lifetime differences.
 #include "va.h"
+#include <time.h>
 #include "includes.h"
 
 #include <math.h>
@@ -33,7 +34,6 @@
 #include <stdlib.h>
 #include <string>
 #include <string.h>
-#include <time.h>
 
 #include "bitset_iterator.h"
 #include "map_io.h"
@@ -7817,33 +7817,12 @@ void type_random_map_generator::floodShipyardWater(type_object* shipyard)
 // entrance column. Mac 0x24488c tests the row below the scanned position.
 // Keep the value copy of the chosen candidate (a reference removes
 // retail's coordinate value homes) and the shared exit on border success.
-// Capture strength before requested value: either input alone leaves the
-// table calculation's registers wrong.
-// The row-below test reads the map height through getHeight(): the editor
-// then loads it before copying the scanned position, as retail does
-// (97.80 -> 99.05; the game is exact either way).
-// Editor residual: retail pushes both guard inputs straight from memory.
-// Passing both fields directly, as the other three callers do, closes the
-// editor (100) but lowers the game 100 -> 97.00; the strength local alone
-// gives the same pair, the value local alone 99.52 / 98.52.
-// No form found serves both (2026-12-06, game / editor): a generator
-// wrapper taking the connection 97.61 / 100 or the value 97.74 / 99.52,
-// with a strength local inside 94.62 / 100, the whole unguarded test in a
-// helper 94.62 / 100, accessors for the strength, the value or both 97.00
-// ..97.74 / 99.52..100, const references 97.00 / 100, const locals and
-// function-scope locals 100 / 99.05, the value captured first 98.52 /
-// 99.52. Retail's game copy snapshots the strength in EBX and rereads the
-// value; its editor copy pushes both from memory.
-// The rest is written as the /Od SoD 3.1 game has it (0x613900): locals up
-// front in that frame order, one position for the scan and the pick, the
-// cell's zone and connection zone through accessors, continue tests, the
-// entrance passed as the position itself. Exact in the game; the editor
-// residual above is unchanged. (The /Od build passes both guard inputs as
-// fields, the editor's form.)
-// 2026-12-10: under the /Od TRmgMapPosition(x, y, z) and placeGuard the
-// strength and value locals above (a budget fit; the /Od SoD 3.1 body,
-// 0x613900, passes both straight from their fields) drop the game copy to
-// 99.63; the direct call is exact in both images.
+//
+// Evidence: SoD 3.1 /Od (0x613900) declares the scan locals up front
+// and passes the two guard inputs directly, as the editor does at
+// 0x4a6c65. The game holds the strength in EBX and rereads the value.
+// With the one-bit conversion in isConnectionVisited and the height
+// read through getHeight, both release copies match the direct call.
 VA(0x00541AD0, 0x5B0)
 MAC_ADDRESS(0x2446ac, 0x55c) // anchor-callee connectZones; thiscall, ret 8; retail-only
 OD_ADDRESS(0x613900, 0x574)

@@ -4,9 +4,7 @@
 // ownership and layout follow the Windows game and editor. The older Linux
 // editor and the unoptimized SoD build retain the terrain trait interfaces.
 #include "va.h"
-#include "includes.h"
 
-#include <limits>
 #include <set>
 #include <stdlib.h>
 #include <vector>
@@ -14,6 +12,7 @@
 #include "rmg_terrain.h"
 #include "rmg_terrain_tile.h"
 #include "terrain.h"
+#include <limits>
 #include "terrain_type.h"
 #include "homm3_bool.h"
 #include "exceptions.h"

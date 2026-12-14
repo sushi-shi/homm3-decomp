@@ -786,10 +786,13 @@ struct TRmgMapItem {
     }
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use.
-    // Evidence: the /Od body (0x613370) converts with an explicit compare.
+    // SoD 3.1 /Od 0x613370 has a separate nonzero comparison. VC6
+    // drops that conversion for a one-bit field cast to bool. This
+    // leaves createShipyardConnection's guard calculation in the registers
+    // used by Complete and lets the editor pass both fields directly.
     bool isConnectionVisited() const
     {
-        return m_tileData.m_connectionVisited != 0;
+        return static_cast<bool>(m_tileData.m_connectionVisited);
     }
     void setConnectionVisited(bool visited)
     {
@@ -967,18 +970,17 @@ public:
     // expanded placeGuard copies, where
     // retail refuses this lookup but expands the cell's objects.size():
     // their nested budgets are 42..52 in retail, 54..107 here.
-    // The column is added to the base first, then the level's scaled row,
-    // as in the three-coordinate overload above.
-    //
-    // Evidence: the SoD 3.1 /Od body (0x601400) has the three-coordinate
-    // overload's shape. Mac also scales the column and the row index
-    // separately and adds the base last (addObject 0x242708..0x24271c:
-    // mulli x,44; mulli rows,44; add; add).
+    // SoD 3.1 /Od 0x601400 adds the column to the base first. Mac
+    // addObject 0x242708..0x24271c also scales the column separately.
+    // In Complete, grouping the column and row into a single cell index
+    // lowers VC6's inline cost from 55 to 53. This keeps the retained
+    // lookup behind decorateMapCell and restores scoreObjectPlacement,
+    // fillZoneArea, floodWaterZoneDistances and createRiverToJoin.
     VA(0x005378E0, 0x27)
     VA_AT(h3maped, 0x0049eb6d, 0x20)
     TRmgMapItem* getMapItem(TRmgMapPosition point)
     {
-        return m_mapItems + point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth;
+        return m_mapItems + (point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth);
     }
 
     // Complete-only path carving at 0x543e20 calls these retained map

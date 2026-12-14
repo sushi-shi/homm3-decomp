@@ -5,6 +5,13 @@
 // own in the original link order. The original file name is unknown.
 #include "va.h"
 #include "rmg_point.h"
+// Read the point operators before the project's common header.
+//
+// The seven _Ucopy calls in createEdge and the single-edge
+// insertion share 0x574ce0. The three _Ufill calls reach a separate
+// body at 0x5fdf20, just ahead of the first mask at 0x5fdf50. With
+// this inferred /YX prefix, _kDirtMask enters the latter checksum.
+#include "includes.h"
 
 #include <algorithm>
 #include <math.h>
