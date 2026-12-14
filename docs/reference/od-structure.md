@@ -1505,8 +1505,8 @@ one- to three-bucket windows: `check_obstacle_attacks`,
 `is_computer_action(const army*) const`, `GetNextChainLightningTarget(const
 army*, int)`, `IsShown`, `DoEventBorderGate`, `SmackManager::PlaySmacker`,
 `set_text`, `SaveSeerList`/`LoadSeerList`. A single fit among some fifty
-variants in a wide window can be chance (about one in sixty per variant
-set for a three-bucket window); the remaining leads are in the lane
+variants in a wide window can be chance (about one in fifty for fifty
+variants against a three-bucket window); the remaining leads are in the lane
 report.
 
 Open:
