@@ -780,15 +780,19 @@ const CSprite* TGUITown::_getPSprite() const
 }
 
 // An object of game class T with nothing to add but its edit dialog.
+// Both specialized-object templates declare the stream constructor first:
+// retail emits it ahead of the plain one for every instance (TEvent's at
+// 0x443ef2 and 0x443f88, TGenerator's owner pair at 0x443b4c and 0x443be2),
+// and VC6 writes a template's in-class bodies in declaration order.
 template <class T>
 class TGUIStandardSpecializedObject : public T, public TGUISpecializedObject {
 public:
-    TGUIStandardSpecializedObject(const TObjectType& objType) : TGameObject(objType), T(objType),
-                                                                TGUISpecializedObject(objType)
-    {
-    }
     TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version)
         : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
+    {
+    }
+    TGUIStandardSpecializedObject(const TObjectType& objType) : TGameObject(objType), T(objType),
+                                                                TGUISpecializedObject(objType)
     {
     }
     virtual ~TGUIStandardSpecializedObject() {}
@@ -808,12 +812,12 @@ public:
 template <class T>
 class TGUIOwnableSpecializedObject : public T, public TGUISpecializedObject {
 public:
-    TGUIOwnableSpecializedObject(const TObjectType& objType, TPlayer owner)
-        : TGameObject(objType), T(objType, owner), TGUISpecializedObject(objType)
-    {
-    }
     TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version)
         : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
+    {
+    }
+    TGUIOwnableSpecializedObject(const TObjectType& objType, TPlayer owner)
+        : TGameObject(objType), T(objType, owner), TGUISpecializedObject(objType)
     {
     }
     virtual ~TGUIOwnableSpecializedObject() {}
