@@ -2372,48 +2372,44 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
     DATA(0x0063b7f0) static const double skill_value[4] = { 1.0, 1.5, 1.5, 2.0 };
     long attackDiff = get_attack_modifier(NULL, ranged) - lowest_attack;
     long defenseDiff = get_defense_modifier() - lowest_defense;
-    double defense = ComputeDefenderDamageReduction(ranged);
-    defense = (defenseDiff * 0.05 + 1.0) * defense;
+    double attack;
+    double defense = (defenseDiff * 0.05 + 1.0)
+                     * ComputeDefenderDamageReduction(ranged);
     if (ranged && !can_shoot(NULL))
         ranged = false;
-    double attack = attackDiff * 0.05 + 1.0;
+    attack = attackDiff * 0.05 + 1.0;
     if (!ranged && Is(creatureShootingArmy))
-        attack = attack * 0.5;
-    if (armyType == eCreatureBallista) {
-        if (get_controller()) {
-            if (get_controller()
-                    ->get_secondary_skill(eSecSkillBattlefieldBallistics) > eMasteryBasic)
-                attack = attack + attack;
-            attack =
-                attack
-                * skill_value[get_controller()->get_secondary_skill(
-                    eSecSkillBattlefieldBallistics)];
-        }
+        attack *= 0.5;
+    if (armyType == eCreatureBallista && get_controller()) {
+        if (get_controller()->SSLevel[eSecSkillBattlefieldBallistics]
+                > eMasteryBasic)
+            attack *= 2;
+        int skill = get_controller()->get_secondary_skill(
+            eSecSkillBattlefieldBallistics);
+        attack *= skill_value[skill];
     }
     if (spellInfluence[eSpellBless] || spellInfluence[eSpellCurse]) {
-        long damageRange = sMonInfo.damageLowBound + sMonInfo.damageHighBound;
-        double baseAverage = damageRange / 2.0;
-        double average_damage = get_average_damage();
-        attack = average_damage / baseAverage * attack;
+        double baseAverage =
+            (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
+        attack = get_average_damage() / baseAverage * attack;
     }
     if (ranged && Is(creatureTwoAttacks))
-        attack = attack + attack;
+        attack *= 2;
     double result = sqrt(attack * defense)
                     * akCreatureTypeTraits[armyType].baseFightValue;
     if (Is(creatureSiegeWeapon | creatureSummoned)) {
         long total = get_total_hit_points(false);
         long sum = 0;
+        long i;
         army* stack = gpCombatManager->Armies[group];
-        for (long i = 0; i < gpCombatManager->numArmies[group];
-             i++, stack++) {
-            if (!stack->Is(creatureSiegeWeapon | creatureDead | creatureSummoned)) {
+        for (i = 0; i < gpCombatManager->numArmies[group]; i++, stack++) {
+            if (!stack->Is(creatureSiegeWeapon | creatureDead | creatureSummoned))
                 sum += stack->get_total_hit_points(false);
-            }
         }
         if (total == 0)
             result = 0.1;
         else
-            result = sum * result / (total + sum);
+            result = sum * result / (sum + total);
     }
     return result;
 }
