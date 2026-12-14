@@ -45,6 +45,8 @@ user before more of them are expanded; rows marked "Reviewed" have had it.
 | `zlibBytes` | gzinflatebuf | 7081078e2 (lane P12, not yet merged) | No SoD body; SoD's deflate constructor casts and calls the three-argument `setp` (0x568270) | cast in place | |
 | `ddBlitOpaque` (Windows copy) | wingraph | 474a1476f (lane P12, not yet merged) | A Mac-only helper; SoD's RobAppBlit calls `DDBlit` directly (0x72bdc0) | `DDBlit` calls | |
 | `game::getGameVersion` (most callers) | hero, sacrifice_window | 617218d19, c5cc8984b | No SoD body; SoD reads `iGameType` | direct reads; the accessor stays for the TQuickHeroWindow constructor as a flagged lever | |
+| `CampaignScenarioPreview::isAvailable` | game.h (campaignbrief) | e2f30f15d (lane R1) | An inferred accessor with no native record and no caller: campaignbrief.cpp reads `m_available` at all nine sites, and its comments record the accessor as a rejected probe. Nothing to expand, so no macro question | field reads (unchanged) | removal of dead code; restores with `git show e2f30f15d^:include/Game/game.h` |
+| `type_elixir_of_life_artifact()` and `type_statue_of_legion_artifact()` as written constructors | ai_player | b2a98524e (lane R1) | The source had them as out-of-class `inline` empty bodies at the foot of ai_player.cpp. SoD emits both `??0` behind `initialize_artifact_effects` (0x468a60, 0x468a90), then both `??_G`, then both `??1`: where implicit constructors come out, not ahead of each class's `get_value` like the written constructors of the other effect classes. Mac's `initialize_artifact_effects` calls the effect base constructor directly for the two | the compiler's implicit constructors (same bodies, pair exact at /Od; Complete expands them as before) | not removed logic; an in-class `{}` would compile the same in both builds, so only the out-of-class spelling is ruled out |
 
 ## Helper families replaced by the original's helpers
 
@@ -71,6 +73,11 @@ the original calls.
 - **Template instances no longer instantiated:** element types corrected
   (`vector<unsigned char>` to `vector<bool>` in the generator, the hero-info map
   types) or the call they served was replaced.
+- **Invented macro use written out:** `playerData::Init` filled `heroes` through
+  va.h's `MEMSET(destination, value, byteCount, index)` marker (a project macro
+  that expands to a counted loop). Dreamcast records the loop itself (local
+  `hc`, game.cpp:1309-1310, between the two real memsets), so the loop is
+  written (e435f3195, lane R1). One site in one function: no macro question.
 
 ## Rule for new removals
 

@@ -981,3 +981,75 @@ none of them carries a `FLAGGED FOR CLEANUP` comment yet:
 | nested `OppositeDirection` call | findpath.cpp `build_combat_path` | SoD 0x52fe6d keeps it in a local | the copy expanded in `FindCombatPath` 76.40% |
 | Complete-shaped body | findpath.cpp `TestPossibleDirections`, victorylossconditions.cpp `CheckForArtifactWin`, scenarioinfo.cpp `CScenarioInfoDlg` constructor and `setPlayerInfo` | their SoD bodies | 99.75% for `CheckForArtifactWin`; the others not measured as a whole |
 | in-class body moved behind the class | customcampaign.h `SCampaign::setCheater` | in-class beside `isCheater` | `t_crossover_options::getText` moves |
+
+## Era review, lane R1 (2026-12-14)
+
+Read of ai, ai_player, ai_tactical, ai_combat, philai, game, initialize,
+newgame, exec, global and gamecontext as a period programmer. Forms that
+neither build's native evidence supports and that Complete's bytes still
+need are flagged where they stand; forms that turned out not to carry any
+bytes were removed.
+
+Newly flagged (each was in the source without the marker):
+
+- **`philAI::GetTurnAIVars` (philai.cpp)** and
+  **`type_AI_spellcaster::get_frenzy_value` (ai_tactical.cpp)** wrap only the
+  dividend in `HOMM3_CHECKED_OPERAND`. SoD 3.1 /Od divides plainly at both
+  (0x5e87a1 and 0x470d94, `fild; fidiv`) and a wrapper round the dividend
+  leaves no code at /Od, so only Complete's dividend-first x87 order asks
+  for it (GetTurnAIVars 97.87% with the plain division). The same holds for
+  `advManager::CombatMonsterEvent` in events.cpp (entry above, not this
+  lane's file). At the seven `checked_quotient` sites SoD loads both
+  operands separately (`fild; fild; fdivp`), which is evidence of something
+  round the divisor there; what the original macro was is unknown.
+- **`game::saveString`'s `HOMM3_RELEASE_VERIFY(outfile != NULL)`** (listed
+  under "Release VERIFYs" above) now carries the marker.
+- **`game::game()`'s `allPlayers` local**: SoD 0x557c80 passes
+  `~std::bitset<kNumPlayers>()` straight to `fill_n`; the named copy is the
+  whole difference from the /Od body (75.33%) and holds Complete's inline
+  budget (96.70% without it).
+- **`game::LoadMap`**: the named `serializedArtifacts` copy (SoD assigns
+  `readPackedBits<kNumArtifacts>`'s result directly) and the counted loop
+  that clears `m_ssDisabled` (SoD calls `std::fill_n(m_ssDisabled, 28,
+  false)`). With SoD's forms the /Od body is exact and Complete falls to
+  95.83%.
+
+Still open, not a lever in the flagged sense: `combatManager::AICheckRetreat`
+(ai.cpp) calls the `quotient` template that SoD 0x448300 contradicts
+(`checked_quotient` there is SoD-exact and 99.56% in Complete; the state
+oracle names phase 0).
+
+Re-measured and kept: `type_AI_player::buy_creatures`' braces (92.69%
+without them, also with `bool is_free`); `calculate_demand`'s
+`resourceTotal = resourceTotal + x` (95.70% with `+=`; both spellings are
+the same /Od body, so Complete decides between two natural forms);
+`RandomizeEvents`' `(extraInfo & 0xfff) == 0` monster test (99.54% as
+`monster_info.qty == 0`, same /Od body).
+
+Removed because they carried nothing (both builds unchanged): the `register`
+keyword on `cast_spell`'s `spell_power`; `static_cast<unsigned char>` round
+bool results in `AI_value_of_combat`, `ValueOfGenerator`, `value_of_town` and
+`NextPlayer`; `type_creature_source::is_free` as a byte ("as bool,
+buy_creatures stops inlining this constructor" no longer holds); the braces
+round five lone returns in `split_armies` and four town arms in `NewMap`;
+`SaveHeroPool`'s unsigned index; the explicit `__fastcall`/`__cdecl`
+keywords in game.h, game.cpp and philai.cpp; `__cdecl` on
+`MaxBuyableCreatures`; include lines hoisted ahead of va.h in newgame,
+philai and ai_player (object symbol tables unchanged).
+
+Cross-lane, not changed here: `ECombatAction` (cmbtmgr.h) holds five of
+the thirteen action codes and command.cpp and ai.cpp define the others as
+file-local `static const int`, by their own comments because the full enum
+moves `combatManager::GetCommand` (99.95%) and `game::TransmitSaveGame` by
+declaration count. The period form is the one enum in the header.
+
+Later the same day (coordinator's instruction, lane R2's finding):
+`game::GetTeam` takes the braced if/else Dreamcast records (game.h:865-873;
+one /Od body either way), and `advManager::DoEventShrine` loses its lever (the
+discarded `result.c_str()` and the `get_secondary_skill` call; the Lane P3
+entry above): it is exact in both builds as SoD 0x51f0d0 has it. The cost is
+state: `type_AI_player::buy_creatures` 92.69% and
+`VictoryConditionStruct::CheckForArtifactWin` 99.75%
+(docs/reference/od-structure.md). `buy_creatures`' flagged braces stopped
+mattering with that (92.69% with and without) and are removed, so that lever
+is gone as well.
