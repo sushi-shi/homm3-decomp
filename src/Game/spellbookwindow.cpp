@@ -156,7 +156,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
       EnemyGroup(g),
       m_magicTerrain(magicTerrain)
 {
-    if (h.id != LastHero) {
+    if (Hero.id != LastHero) {
         LastPage = -1;
         LastSchool = const_invalid_school;
         LastContext = eContextInvalid;
@@ -176,65 +176,127 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
-    int spell_level_widgets_index = Widgets.size();
-    int id = SPELL_LEVEL_0_ID;
+    // Each block of the page grid sets the cell box, the spacing and the
+    // row and column counts, as SoD 3.1 /Od (0x695080) does before every
+    // pair of loops.
     int row;
-    int column;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 117; column < 289; column += 86) {
+    int id;
+    int numRows;
+    int numColumns;
+    int xSpacing;
+    int ySpacing;
+    int left;
+    int top;
+    int cellWidth;
+    int cellHeight;
+
+    int spell_level_widgets_index = Widgets.size();
+    left = 117;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
+    id = SPELL_LEVEL_0_ID;
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++, NULL, 0, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, NULL,
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
+    left = 333;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_LEVEL_6_ID;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 333; column < 505; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++, NULL, 0, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, NULL,
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
 
     int spell_icon_widgets_index = Widgets.size();
+    left = 117;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_0_ID;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 117; column < 289; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++,
-                DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
+    left = 333;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_6_ID;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 333; column < 505; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++,
-                DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
 
+    left = 113;
+    top = 154;
+    cellWidth = 86;
+    cellHeight = 36;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     int spell_name_widgets_index = Widgets.size();
     id = SPELL_0_NAME_ID;
-    for (row = 154; row < 442; row += 96) {
-        for (column = 113; column < 285; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new textWidget(
-                column, row, 86, 36, NULL,
-                DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
-                font::PRIMARY, id++,
-                font::CENTER_JUSTIFIED, 0, 8));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, NULL,
+                    DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, 8));
         }
     }
+    left = 329;
+    top = 154;
+    cellWidth = 86;
+    cellHeight = 36;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_6_NAME_ID;
-    for (row = 154; row < 442; row += 96) {
-        for (column = 329; column < 501; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new textWidget(
-                column, row, 86, 36, NULL,
-                DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
-                font::PRIMARY, id++,
-                font::CENTER_JUSTIFIED, 0, 8));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, NULL,
+                    DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, 8));
         }
     }
 
@@ -313,10 +375,9 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     if (context == eContextNeither) {
         if (LastContext != eContextInvalid) {
             SetContext(LastContext);
-            TSpellSchool selectedSchool = LastSchool;
-            SetSchool(selectedSchool);
+            SetSchool(LastSchool);
             SchoolTabsWidget->SetIconFrame(
-                GetPositionFromSchool(selectedSchool));
+                GetPositionFromSchool(LastSchool));
             GotoPage(LastPage);
         } else {
             SetContext(eContextAdventure);
@@ -327,10 +388,9 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         }
     } else if (LastContext == context) {
         SetContext(context);
-        TSpellSchool selectedSchool = LastSchool;
-        SetSchool(selectedSchool);
+        SetSchool(LastSchool);
         SchoolTabsWidget->SetIconFrame(
-            GetPositionFromSchool(selectedSchool));
+            GetPositionFromSchool(LastSchool));
         GotoPage(LastPage);
     } else {
         SetContext(context);
@@ -397,23 +457,21 @@ void TSpellbookWindow::GotoPage(int page)
         DATA_COMPGEN(0x00684b50, spellLevelEarthSprite, "SPLEVE.def")
     };
 
+    // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
+    const int FIRST_SLOT_AFTER_HEADING = 2;
     if (page < 0)
         return;
 
-    // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
-    const int FIRST_SLOT_AFTER_HEADING = 2;
     std::vector<TSpellbookEntry> available_spells;
     available_spells.reserve(kNumSpells);
 
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (Hero.SpellIsAvailable(spell)
-            && (School & akSpellTraits[spell].m_school)
-            && (ContextMask & akSpellTraits[spell].m_flags)) {
+            && (akSpellTraits[spell].m_school & School)
+            && (akSpellTraits[spell].m_flags & ContextMask)) {
             TSpellSchool highestSchool =
                 Hero.GetHighestSchool(akSpellTraits[spell].m_school);
-            TSpellSchool school = School;
-            if (school == eSchoolAll)
-                school = highestSchool;
+            TSpellSchool school = School == eSchoolAll ? highestSchool : School;
             TSkillMastery mastery = Hero.get_spell_level(
                 SpellID(spell), m_magicTerrain);
             available_spells.push_back(TSpellbookEntry(SpellID(spell), school, mastery));
@@ -453,8 +511,9 @@ void TSpellbookWindow::GotoPage(int page)
         widgetIndex = 0;
     }
 
-    for (; widgetIndex < SPELLS_PER_PAGE && spellIndex < available_spells.size();
-         ++widgetIndex, ++spellIndex) {
+    while (widgetIndex < SPELLS_PER_PAGE) {
+        if (spellIndex >= available_spells.size())
+            break;
         const TSpellbookEntry& entry = available_spells[spellIndex];
         SpellID displaySpell = entry.Id;
         SpellLevelWidgets[widgetIndex]->status |=
@@ -496,9 +555,11 @@ void TSpellbookWindow::GotoPage(int page)
             SpellNameWidgets[widgetIndex]->status |= widget::WIDGET_DIMMED;
 
         SpellMap[widgetIndex] = displaySpell;
+        ++widgetIndex;
+        ++spellIndex;
     }
 
-    for (; widgetIndex < SPELLS_PER_PAGE; ++widgetIndex) {
+    while (widgetIndex < SPELLS_PER_PAGE) {
         SpellLevelWidgets[widgetIndex]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellIconWidgets[widgetIndex]->status &=
@@ -506,6 +567,7 @@ void TSpellbookWindow::GotoPage(int page)
         SpellNameWidgets[widgetIndex]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         SpellMap[widgetIndex] = eSpellNone;
+        ++widgetIndex;
     }
 
     Page = page;
@@ -546,25 +608,24 @@ MAC_ADDRESS(0x18ccec, 0xcc)
 DC_LOC(702, 42)
 int TSpellbookWindow::convertID2HelpID(int id) const
 {
-    // SoD 3.1 (/Od 0x6973b0) stores each case into a helpID local returned
-    // after a default arm; written so, WindowHandler, which expands this,
-    // drops to 98.77%.
     if (id < 0)
         return -1;
+    int helpID;
     switch (id) {
-    case PREVIOUS_PAGE_ID: return 0;
-    case NEXT_PAGE_ID: return 1;
-    case ADVENTURE_SPELLS_ID: return 2;
-    case COMBAT_SPELLS_ID: return 3;
-    case AIR_SCHOOL_ID: return 4;
-    case FIRE_SCHOOL_ID: return 5;
-    case WATER_SCHOOL_ID: return 6;
-    case EARTH_SCHOOL_ID: return 7;
-    case ALL_SCHOOL_ID: return 8;
-    case SPELL_POINTS_ID: return 9;
-    case DIALOG_RETURN_CANCEL: return 10;
+    case PREVIOUS_PAGE_ID: helpID = 0; break;
+    case NEXT_PAGE_ID: helpID = 1; break;
+    case ADVENTURE_SPELLS_ID: helpID = 2; break;
+    case COMBAT_SPELLS_ID: helpID = 3; break;
+    case AIR_SCHOOL_ID: helpID = 4; break;
+    case FIRE_SCHOOL_ID: helpID = 5; break;
+    case WATER_SCHOOL_ID: helpID = 6; break;
+    case EARTH_SCHOOL_ID: helpID = 7; break;
+    case ALL_SCHOOL_ID: helpID = 8; break;
+    case SPELL_POINTS_ID: helpID = 9; break;
+    case DIALOG_RETURN_CANCEL: helpID = 10; break;
+    default: helpID = -1;
     }
-    return -1;
+    return helpID;
 }
 
 // The widget dispatch (spells, schools, combat, adventure, previous, next,
@@ -583,24 +644,23 @@ int TSpellbookWindow::WindowHandler(message& msg)
 
     DATA(0x00641db8) static const int tab_id_offset_map[] = {0, 3, 1, 2, 4};
 
-    int exitFlag = 0;
     int handled = CAdvPopup::WindowHandler(msg);
     if (handled)
         return handled;
+    bool exitFlag = false;
 
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int id = msg.codeY;
-            if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
-                int spell = SpellMap[id - SPELL_0_ID];
+            if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
+                int spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             } else {
-                int helpId = convertID2HelpID(id);
+                int helpId = convertID2HelpID(msg.codeY);
                 if (helpId >= 0)
                     NormalDialog(gSpellbookHelp[helpId].RightClick,
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
@@ -630,8 +690,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
 
         case KEYCODE_KP_8: { // up
-            int schoolPosition = GetPositionFromSchool(School);
-            int tab = tab_map[schoolPosition] - 1;
+            int tab = tab_map[GetPositionFromSchool(GetSchool())] - 1;
             if (tab < 0)
                 tab = 4;
             DisplayNewSchool(tab_id_offset_map[tab]);
@@ -639,8 +698,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         }
 
         case KEYCODE_KP_2: { // down
-            int schoolPosition = GetPositionFromSchool(School);
-            int tab = tab_map[schoolPosition] + 1;
+            int tab = tab_map[GetPositionFromSchool(GetSchool())] + 1;
             if (tab >= 5)
                 tab = 0;
             DisplayNewSchool(tab_id_offset_map[tab]);
@@ -648,7 +706,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         }
 
         case KEYCODE_A: // adventure spells
-            if (ContextMask != eAdventureContextMask) {
+            if (GetContextMask() != eAdventureContextMask) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
@@ -659,7 +717,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
 
         case KEYCODE_C: // combat spells
-            if (ContextMask != eCombatContextMask) {
+            if (GetContextMask() != eCombatContextMask) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
@@ -672,11 +730,12 @@ int TSpellbookWindow::WindowHandler(message& msg)
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
             msg.codeY = DIALOG_RETURN_CANCEL;
-            exitFlag = 1;
+            exitFlag = true;
             break;
         }
     } else if (msg.id == MESSAGE_WIDGET) {
-        if (msg.codeX == widget::WIDGET_SELECT) {
+        switch (msg.codeX) {
+        case widget::WIDGET_SELECT:
             switch (msg.codeY) {
             case SPELL_0_ID:
             case SPELL_1_ID:
@@ -698,8 +757,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     int manaCost = Hero.GetManaCost(
                         spell, EnemyGroup, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
-                        exitFlag = 1;
                         msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
+                        exitFlag = true;
                     } else {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
@@ -762,7 +821,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                 break;
 
             case DIALOG_RETURN_CANCEL:
-                exitFlag = 1;
+                exitFlag = true;
                 break;
             }
         }
@@ -793,7 +852,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             rolloverWidget->SetText(rollover.c_str());
             DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(
-                x + rolloverWidget->x, y + rolloverWidget->y,
+                rolloverWidget->x + x, rolloverWidget->y + y,
                 rolloverWidget->width, rolloverWidget->height);
         }
     }
