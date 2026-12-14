@@ -1887,6 +1887,59 @@ The other breaks after the helper:
 | 0x5fdf20 | rmg_voronoi's `_Ufill` behind `_$E16` | retail emits `_Ufill` before the masks' initializers; SoD 3.1 also writes `allocate`, `construct`, `swap` and `copy` ahead of `_$E16` (0x727170..0x727260) where ours writes them behind. Where the initializers fall among template instances is the same open question as the four rmg masks ahead of `tryAddObject` |
 | 0x619f9c | LIBCMT `thread.obj` behind `access.obj` | new since P15's link; library member order |
 
+### The editors' links on 2026-12-14 (lane P19)
+
+The map editor's delink had failed in its last step ("unclaimed semantic
+compiler functions" for the two map destructors claimed at GameMap.cpp's
+0x424921 and 0x426cfb) because the worktree's editor objects predated the
+claims. Building them (`homm3 --image h3maped build --fast`, which then
+stops in its own normalize step against the old targets) and delinking
+again is all it needs; `placements --write` changes only two evidence
+strings.
+
+| `link-diff` | h3maped before | h3maped after | h3ccmped |
+| --- | ---: | ---: | ---: |
+| code-order | 360 | 323 | 69 |
+| data-order | 145 | 129 | 21 |
+| data-spacing | 174 | 170 | 30 |
+| placement-conflicts | 16 | 5 | 0 |
+| bss-misplaced | 844 | 844 | 10 |
+| section-sizes | 248 | 248 | 64 |
+| bss-size | 32 | 32 | 32 |
+| padding | 50 | 50 | 47 |
+| code-unplaced | 0 | 0 | 32 |
+| data-unplaced | 4 | 4 | 0 |
+| imports | 0 | 0 | 15 |
+
+All 6,274 and 1,610 functions are exact; code-absent and data are 0.
+"After" is the stream constructors declared first in GUIGameObject's two
+specialized-object templates (GUIGameObject's breaks 100 -> 55). What is
+left, by cause:
+
+- **Per-class closing batches.** Most of GUIGameObject's 55 are the
+  batches behind each class (`??_E`, `??_G`, the destructor, `clone`,
+  virtual-base thunks), whose class order follows the front end's heap
+  addresses ([emission order](../vc6/emission-order.md#mechanism)).
+  Quest.obj's 11, its visitor `accept` bodies, also stand behind their classes'
+  destructors and deleting destructors; not investigated further.
+- **Template rounds in the model sources.** GameMap (64), BlackBox and
+  BlackBoxPropsContentsPage (12 and 18) and EditQuestDlg (9) put bitset,
+  tree and vector members in other rounds than retail; each needs the
+  reference or declaration that writes them, unit by unit.
+- **`.bss`.** The 844 misplaced statics are in 18 objects, mostly the
+  terrain masks and function-local guards of objects that read
+  `stdafx.h` precompiled or not (walk against insertion order,
+  [editor link](editor-link.md#what-bss-says-about-the-precompiled-header-2026-12-06));
+  GameMap alone has 25 of its 27 away.
+- **The campaign editor's code-unplaced 32 and padding 47 (ceiling 38)**
+  are new since the 2026-12-14 bank. MemoryDC's copy of
+  `TGDIObjectSelector<CBitmap>::TError::TError()` is kept, at 0x429430,
+  for retail's body at 0x429420, which ScenarioPropsProloguePage claims as
+  a compiler-generated `TError` constructor, so `link-diff` does not pair
+  them; `link-diff` also warns that 91 objects are newer than the image's
+  address identities. Recheck after the image's targets are refreshed
+  before treating it as a code change.
+
 ### Which definitions share code in Complete
 
 The retail vtables identify shared addresses even where the bodies have
