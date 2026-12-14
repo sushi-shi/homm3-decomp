@@ -3639,7 +3639,7 @@ VA(0x005a61f0, 0x163)
 DC_ADDRESS(0x15547c, 0x1e8)
 MAC_ADDRESS(0x196fa0, 0x198)
 DC_LOC(4202, 44)
-int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
+int combatManager::GetNextChainLightningTarget(const army* lastTargetArmy,
                                                 int bUseSRandom)
 {
     int iCurX;

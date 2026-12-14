@@ -880,7 +880,7 @@ void advManager::Close()
             ResourceManager::Dispose(CachedGraphics[i]);
         CachedGraphics.clear();
         // SoD 0x42626b dispatches through slot 1 directly for this sprite.
-        monAttackSprites->dispose();
+        monAttackSprites->Dispose();
         monAttackSprites = NULL;
         for (i = 0; i < 3; i++) {
             ResourceManager::Dispose(boatIcons[i]);
@@ -3327,7 +3327,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     case SEER: {
         const TSeerHut& thisHut = map->SeerHutList[testCell->extraInfo];
-        strcpy(gText, thisHut.getRolloverText(iThisPlayer).c_str());
+        strcpy(gText, thisHut.get_rollover_text(iThisPlayer).c_str());
         break;
     }
     case SHRINE1:
@@ -6870,7 +6870,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             case SEER: {
                 const TSeerHut& thisHut = map->SeerHutList[testCell->extraInfo];
                 strcpy(gText,
-                       thisHut.getQuickInfoText(iPlayer).c_str());
+                       thisHut.get_right_click_text(iPlayer).c_str());
                 break;
             }
             case SHRINE1:

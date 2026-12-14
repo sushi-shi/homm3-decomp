@@ -4972,7 +4972,7 @@ VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
 bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 {
-    if (gpGame->getGameVersion() < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
+    if (gpGame->iGameType < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
         return false;
 
     long remaining = 1;

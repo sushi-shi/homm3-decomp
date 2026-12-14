@@ -1041,7 +1041,7 @@ public:
     void InitiateSpell(SpellID spellToCast, int creatureSpell);
     bool place_obstacle(int obstacle_id);
     void beginObstacleTraversal(army* stack);  // 0x46a520
-    bool checkObstacleAttacks(army* thisArmy, bool isWalking);
+    bool check_obstacle_attacks(army* thisArmy, bool isWalking);
 
     void Close();
     void InitializeArchers();
@@ -1345,7 +1345,7 @@ public:
     void ClearEffects();  // 0x5a66b0
     void CheckGetAIMove();
     bool AbleToSummonElemental(SpellID spell, long side);
-    int GetNextChainLightningTarget(army* lastTargetArmy,
+    int GetNextChainLightningTarget(const army* lastTargetArmy,
                                     int bUseSRandom);  // 0x5a61f0
     // Dreamcast declares EffectSpellCreateCreature here and never calls it; no native image has
     // a body.
@@ -1384,7 +1384,7 @@ private:
                                long our_group);  // 0x4227a0
 
 public:
-    bool is_computer_action(const army* currentArmy);
+    bool is_computer_action(const army* currentArmy) const;
     // DC publishes void(int,int,int); Complete's x86 body changes the result
     // to an unsigned-byte "pointer changed" flag. Its retail field/call graph
     // fixes the three arguments as mouse x, mouse y and combat hex.

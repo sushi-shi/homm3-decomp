@@ -31,6 +31,16 @@ class DequePushKeysTest(unittest.TestCase):
         ):
             self.assertNotEqual(source._demangle_key(symbol), "int@deque_push_back")
 
+    def test_enum_element_keys_by_its_name(self):
+        # The army's spell queue is deque<SpellID>.
+        code = "W4SpellID@@"
+        self.assertEqual(source._demangle_key(
+            f"?push_back@?$deque@{code}V?$allocator@{code}@std@@@std@@QAEXAB{code}@Z"),
+            "spellid@deque_push_back")
+        self.assertEqual(source._demangle_key(
+            f"?_Freefront@?$deque@{code}V?$allocator@{code}@std@@@std@@IAEXXZ"),
+            "spellid@deque_freefront")
+
 
 if __name__ == "__main__":
     unittest.main()

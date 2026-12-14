@@ -154,7 +154,7 @@ private:
     int Height;
 
 public:
-    virtual void dispose();
+    virtual void Dispose();
     virtual unsigned int getSize() const;  // slot 2
 
     // CSprite.h:148-151. The Dreamcast image carries out-of-line copies;

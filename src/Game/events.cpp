@@ -1124,7 +1124,7 @@ void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
 // Mac's separate border-gate visitor, called by DispatchEvent; this body
 // does not use point. The earlier Dreamcast build has no named body.
 MAC_ADDRESS(0x0abe24, 0x9c)
-void advManager::doEventBorderGate(type_point, NewmapCell* cell,
+void advManager::DoEventBorderGate(type_point, NewmapCell* cell,
                                    bool humanPlayer)
 {
     if (!(gpGame->GuardFlags[cell->objectIndex]
@@ -4241,7 +4241,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_dragon_city(current_hero, cell, point, human_player);
         break;
     case BORDER_GATE:
-        doEventBorderGate(point, cell, human_player);
+        DoEventBorderGate(point, cell, human_player);
         break;
     case FREELANCERS_GUILD:
         if (!human_player)

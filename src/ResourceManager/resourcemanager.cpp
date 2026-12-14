@@ -1364,7 +1364,9 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 }
 
 // Dreamcast's older GetFont body records a TFontSpec local and calls the
-// reference-taking font::SetPalette; *palette is passed directly.
+// reference-taking font::SetPalette; *palette is passed directly. The
+// palette goes through auto_ptr's operator->, which SoD 3.1 /Od calls
+// (0x6465b0, itself calling get at 0x647f70).
 VA(0x0055b750, 0x17A)
 MAC_ADDRESS(0x153560, 0x260)
 OD_ADDRESS(0x642430, 0x202)
@@ -1385,13 +1387,13 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
     TPalette16* palette = GetPalette("game.pal");
     if (palette) {
         try {
-            result.get()->SetPalette(*palette);
+            result->SetPalette(*palette);
         }
         catch (...) {
-            palette->dispose();
+            palette->Dispose();
             throw;
         }
-        palette->dispose();
+        palette->Dispose();
     }
 
     return result.release();
@@ -1989,7 +1991,7 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
     if (source) {
         source->Draw(0, 0, source->GetWidth(), source->GetHeight(),
                      destBmap, 0, 0, false);
-        source->dispose();
+        source->Dispose();
     } else {
         reportMissingTypedResource(
             DATA_COMPGEN(0x00683094, getBackdropErrorContext, "GetBackdrop"),
@@ -2128,7 +2130,7 @@ bool ResourceManager::Report(const char* filename)
 VA(0x0055d0f0, 0xA1)
 MAC_ADDRESS(0x1547c4, 0x78)  // resource vslot 1 + cache-key/lower-bound proof
 OD_ADDRESS(0x644740, 0x27a)
-void resource::dispose()
+void resource::Dispose()
 {
     if (!this)
         return;
@@ -2174,7 +2176,7 @@ void resource::dispose()
 VA(0x0055d1a0, 0x118)
 MAC_ADDRESS(0x15483c, 0x118)
 OD_ADDRESS(0x644aa0, 0xca)
-void CSprite::dispose()
+void CSprite::Dispose()
 {
     if (!this)
         return;
@@ -2187,11 +2189,11 @@ void CSprite::dispose()
                 for (int frame = 0; frame < frameCount; ++frame) {
                     CSpriteFrame* image = GetFrame(sequence, frame);
                     if (image)
-                        image->dispose();
+                        image->Dispose();
                 }
             }
         }
-        resource::dispose();
+        resource::Dispose();
     }
 }
 

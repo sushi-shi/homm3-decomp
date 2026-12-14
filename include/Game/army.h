@@ -172,7 +172,7 @@ extern const type_ballistics_traits (&const_ballistics_traits)[4];
 // rather than to a wrapper spanning the band.
 
 // Retail retains the handle destructor at 0x43cb10: a non-null resource
-// receives its virtual dispose() call. The ordinary army destructor at
+// receives its virtual Dispose() call. The ordinary army destructor at
 // 0x43d400 owns member cleanup in army.cpp. A TU instantiating these handle
 // constructors/destructors must see the complete resource types.
 template<class T>
@@ -188,14 +188,14 @@ public:
         if (m_resource)
             m_resource->AddRef();
     }
-    ~TResourceHandle() { if (m_resource) m_resource->dispose(); }
+    ~TResourceHandle() { if (m_resource) m_resource->Dispose(); }
 
     TResourceHandle& operator=(T* newResource)
     {
         // Mac army assignments (0x494e0..0x49b78) and tower assignments
         // (0x72f18..0x73080) inline the same release-and-replace operation.
         if (m_resource)
-            m_resource->dispose();
+            m_resource->Dispose();
         m_resource = newResource;
         return *this;
     }
@@ -590,12 +590,11 @@ public:
     // is bigger than STLport's - the same "retail's preceding STL
     // expansion shifts it" the armySample note records.
 
-    // Spelled `int` rather than Dreamcast's SpellID: the retail-label
-    // keys name deque COMDATs by a primitive element only, and the eight
-    // VA_COMPGEN claims of this deque (army.cpp, ai_tactical.cpp,
-    // combatcontrolsubwindow.cpp) would lose their keys. Same 4-byte
-    // element, same codegen.
-    typedef std::deque<int> TSpellQueue;
+    // The Chinese SoD 3.1 jump table names the same element: the deque
+    // members ai_tactical emits first (0x477670..0x4783a0) and their
+    // allocator<SpellID> deallocate/_Charalloc (0x477c50, 0x4784f0) fit
+    // their buckets only as deque<SpellID>.
+    typedef std::deque<SpellID> TSpellQueue;
     TSkillMastery spell_level[kNumSpellsAndCreatureEffects];          // +0x2dc .. +0x41f
     TSpellQueue SpellInfluenceQueue;  // +0x420 .. +0x44f
     float PaletteEffect;          // +0x450 (DC army@1068)

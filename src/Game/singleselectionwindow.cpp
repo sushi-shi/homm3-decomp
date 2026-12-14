@@ -4491,7 +4491,7 @@ void TSingleSelectionWindow::applyHeaderToGame(
                                  header->m_description);
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     gpGame->sSetup.difficulty = static_cast<signed char>(lastDiff);
-    m_descriptionWidget->setText(header->m_description);
+    m_descriptionWidget->set_text(header->m_description);
 }
 
 // Load mode re-resolves the selected row after the description's setText
@@ -5468,9 +5468,9 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                 break;
             }
             BroadcastMessage(msg);
-            m_descriptionWidget->setText(gpGame->sMapHeader.Description.c_str());
+            m_descriptionWidget->set_text(gpGame->sMapHeader.Description.c_str());
         } else {
-            m_descriptionWidget->setText("");
+            m_descriptionWidget->set_text("");
         }
     }
     if (IsHost()) {
