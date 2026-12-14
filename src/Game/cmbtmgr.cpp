@@ -816,6 +816,11 @@ void combatManager::FreeIcons()
 // NB11 places procedure-scope `side` before the outer loop, then records
 // const unsigned-char `grouped` and const-int `layout` in the side scope;
 // the occupied-slot scope records `hex` followed by an `army& thisArmy`.
+//
+// Evidence: SoD 3.1 /Od 0x4b3730 reuses one counter for the clearing and
+// the slot walks, declares thisArmy ahead of hex inside a positive slot
+// test, picks the ordinal with a conditional expression and places the
+// catapult and the arrow towers through Armies[side].
 VA(0x00463600, 0x3D8)
 DC_ADDRESS(0x05e09c, 0x33a)
 MAC_ADDRESS(0x06ec6c, 0x420)  // anchor-callee
@@ -854,11 +859,12 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
         { 0, 1, 2, 3, 4, 5, 6 }
     };
     int side;
+    int i;
     for (side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
-            Armies[side][slot].numTroops = 0;
-            Armies[side][slot].armyType = eCreatureNone;
-            Armies[side][slot].InitClean();
+        for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
+            Armies[side][i].numTroops = 0;
+            Armies[side][i].armyType = eCreatureNone;
+            Armies[side][i].InitClean();
         }
         numArmies[side] = 0;
         hero* combatHero = Heroes[side];
@@ -867,31 +873,28 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
             combatHero && (combatHero->formation & hero::GroupedFormation) && IsHuman[side];
         const int layout = group->GetNumArmies() - 1;
         int placed = 0;
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (ArmyGroups[side]->armies[i] == eCreatureNone)
-                continue;
-            int hex;
-            army& thisArmy = Armies[side][placed];
-            if (is_surrounded) {
-                hex = surrounded_positions[side][placed];
-            } else {
-                int ordinal;
-                if (grouped)
-                    ordinal = grouped_rows[layout][placed];
-                else
-                    ordinal = spread_rows[layout][placed];
-                hex = initial_positions[side][ordinal];
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            if (ArmyGroups[side]->armies[i] != eCreatureNone) {
+                army& thisArmy = Armies[side][placed];
+                int hex;
+                if (is_surrounded) {
+                    hex = surrounded_positions[side][placed];
+                } else {
+                    int ordinal = grouped ? grouped_rows[layout][placed]
+                                          : spread_rows[layout][placed];
+                    hex = initial_positions[side][ordinal];
+                }
+                thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
+                              side, placed, hex, i);
+                thisArmy.LoadResources();
+                placed++;
             }
-            thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
-                          side, placed, hex, i);
-            thisArmy.LoadResources();
-            placed++;
         }
         if (combatHero && !is_surrounded) {
             if (fortificationLevel > 0 && side == 0) {
-                Armies[0][placed].Init(eCreatureCatapult, 1, combatHero,
-                                       side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
-                Armies[0][placed].LoadResources();
+                Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
+                                          side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
+                Armies[side][placed].LoadResources();
                 placed++;
             }
             if (combatHero->IsWieldingArtifact(eArtifactBallista)) {
@@ -928,19 +931,19 @@ void combatManager::LoadArmies(unsigned char is_surrounded)
             int numArchers;
             int archerLevel;
             combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
-            Armies[1][placed].Init(eCreatureArrowTower, numArchers,
-                                   combatHero, side, placed,
-                                   MAIN_BUILDING_GRIDINDEX, -1);
+            Armies[side][placed].Init(eCreatureArrowTower, numArchers,
+                                      combatHero, side, placed,
+                                      MAIN_BUILDING_GRIDINDEX, -1);
             Archers[eArcherMainBuilding].m_armySlot = placed;
             placed++;
             if (fortificationLevel == eFortificationCastle) {
                 numArchers = (numArchers + 1) / 2;
-                Armies[1][placed].Init(eCreatureArrowTower, numArchers,
-                                       combatHero, side, placed,
-                                       UPPER_TOWER_GRIDINDEX, -1);
+                Armies[side][placed].Init(eCreatureArrowTower, numArchers,
+                                          combatHero, side, placed,
+                                          UPPER_TOWER_GRIDINDEX, -1);
                 Archers[eArcherUpperTower].m_armySlot = placed;
                 placed++;
-                Armies[1][placed].Init(eCreatureArrowTower, numArchers,
+                Armies[side][placed].Init(eCreatureArrowTower, numArchers,
                                        combatHero, side, placed,
                                        LOWER_TOWER_DRAW_GRIDINDEX, -1);
                 Archers[eArcherLowerTower].m_armySlot = placed;
