@@ -8024,6 +8024,11 @@ void game::PerWeek()
     SetSummoningGenerators();
 }
 
+// The body is the /Od SoD 3.1 one (0x54fd90), with Dreamcast's locals:
+// NUM_CREATURE_MONTH_CREATURES counts the twelve creatures the roll picks
+// from, i holds the month roll before it counts towns, the normal month
+// comes first in the roll chain and the growth test calls get_growth_rate
+// in place.
 VA(0x004c8f40, 0x378)
 DC_ADDRESS(0x0b47b8, 0x39e)
 MAC_ADDRESS(0x0dfb94, 0x340)
@@ -8038,41 +8043,38 @@ void game::PerMonth()
         eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
         eCreaturePegasus, eCreatureWolfRider, eCreatureWight
     };
-    const int NUM_CREATURE_MONTH_CREATURES = 14;
+    const int NUM_CREATURE_MONTH_CREATURES = 12;
+    int i;
+    int j;
     int growth;
+    town* currTown;
     int x;
     int y;
-    int i;
-    NewmapCell* tempCell;
     int z;
-    int j;
-    town* currTown;
+    NewmapCell* tempCell;
 
     ++month;
-    int monthRoll = Random(1, g_monthRollMax);
+    i = Random(1, g_monthRollMax);
     if (giWeekType == weekTypeInfernoGrail) {
         giMonthType = g_monthEffectCreature;
         giMonthTypeExtra = eCreatureImp;
-    } else if (monthRoll > g_monthNormalRollMax && !is_tutorial) {
-        if (monthRoll <= g_monthCreatureRollMax) {
-            giMonthType = g_monthEffectCreature;
-            giMonthTypeExtra = giMonType[Random(0, sizeof(giMonType) / sizeof(giMonType[0]) - 1)];
-        } else {
-            giMonthType = g_monthEffectPlague;
-        }
-    } else {
+    } else if (i <= g_monthNormalRollMax || is_tutorial) {
         giMonthType = g_monthEffectNormal;
         giMonthTypeExtra = Random(0, sizeof(gMonthNames) / sizeof(gMonthNames[0]) - 1);
+    } else if (i <= g_monthCreatureRollMax) {
+        giMonthType = g_monthEffectCreature;
+        giMonthTypeExtra = giMonType[Random(0, NUM_CREATURE_MONTH_CREATURES - 1)];
+    } else {
+        giMonthType = g_monthEffectPlague;
     }
 
     for (i = 0; i < townPool.size(); ++i) {
         // Quirk: `<=` runs j to 14, one past the fourteen dwelling slots;
         // get_growth_rate(14) asks for building id MAX_BUILDING_TYPE, which
         // is not a building, so that pass does nothing.
-        for (j = 0; j <= NUM_CREATURE_MONTH_CREATURES; ++j) {
+        for (j = 0; j <= 14; ++j) {
             currTown = GetTown(i);
-            growth = currTown->get_growth_rate(j);
-            if (growth > 0) {
+            if (currTown->get_growth_rate(j) > 0) {
                 if (giMonthType == g_monthEffectCreature
                     && giWeekType != weekTypeInfernoGrail
                     && gDwellingType[currTown->townType][j]
@@ -8085,7 +8087,7 @@ void game::PerMonth()
                     currTown->population[j] -= growth;
                     if (currTown->population[j] < 0)
                         currTown->population[j] = 0;
-                    currTown->population[j] >>= 1;
+                    currTown->population[j] = currTown->population[j] >> 1;
                 }
             }
         }
