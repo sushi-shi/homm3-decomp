@@ -4600,19 +4600,21 @@ void game::InitRandomArtifacts()
 // Pairs each underground gate with its nearest partner: equal z rejects a
 // pair, squared x/y distances decide, and both partner indices are stored.
 // E:\\gamedcs\\game.cpp:4950
+// The body is the /Od SoD 3.1 one (0x5454e0): i, j, the two gates, closest,
+// distance and best_distance declared in that order; x before y.
 VA(0x004c0b60, 0x160)
 DC_ADDRESS(0x0ac63c, 0x2d4)
 MAC_ADDRESS(0x0d7160, 0x180)  // dc-order + NewMap caller
 DC_LOC(4950, 48)
 void game::match_underground_gates()
 {
-    long distance;
-    type_point current_gate;
     long i;
     long j;
+    type_point current_gate;
     type_point exit_point;
-    long best_distance = 0;
     long closest;
+    long distance;
+    long best_distance = 0;
 
     for (i = 0; i + 1 < underground_gates.size(); ++i) {
         if (underground_gate_exits[i] >= 0)
@@ -4628,10 +4630,10 @@ void game::match_underground_gates()
             if (exit_point.z == current_gate.z)
                 continue;
             distance = static_cast<long>(sqrt(static_cast<double>(
-                (current_gate.y - exit_point.y)
-                    * (current_gate.y - exit_point.y)
-                + (current_gate.x - exit_point.x)
-                    * (current_gate.x - exit_point.x))));
+                (current_gate.x - exit_point.x)
+                    * (current_gate.x - exit_point.x)
+                + (current_gate.y - exit_point.y)
+                    * (current_gate.y - exit_point.y))));
             if (closest >= 0 && distance >= best_distance)
                 continue;
             closest = j;
