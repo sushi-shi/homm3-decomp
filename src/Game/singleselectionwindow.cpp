@@ -5399,53 +5399,16 @@ MAC_ADDRESS(0x17d418, 0x708)
 DC_LOC(4773, 225)
 void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 {
-    int i;
     if (map >= static_cast<int>(SelectionHeaders.size()))
         return;
     message msg;
-    msg.id = 0;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     mapChanged = currentMap != map || saveGameMode;
     currentMap = map;
-    if (map == -1 && !m_randomMapSelected) {
-        if (saveGameMode) {
-            UpdateGameVars();
-            msg.id = MESSAGE_WIDGET;
-            msg.codeY = 189;
-            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            switch (gpGame->sMapHeader.Size) {
-            case MAP_DIMENSION_SMALL:
-                msg.extra = 0;
-                break;
-            case MAP_DIMENSION_MEDIUM:
-                msg.extra = 1;
-                break;
-            case MAP_DIMENSION_LARGE:
-                msg.extra = 2;
-                break;
-            case MAP_DIMENSION_EXTRA_LARGE:
-                msg.extra = 3;
-                break;
-            default:
-                msg.extra = 4;
-                break;
-            }
-            BroadcastMessage(msg);
-            m_descriptionWidget->setText(gpGame->sMapHeader.Description.c_str());
-        } else {
-            m_descriptionWidget->setText("");
-        }
-    } else {
+    if (currentMap != -1 || m_randomMapSelected) {
         if (m_randomMapSelected)
             m_currentHeader = &m_localHeader;
         else
-            m_currentHeader = &SelectionHeaders[map];
+            m_currentHeader = &SelectionHeaders[currentMap];
         if (saveGameMode) {
             strcpy(g_newGameFileName,
                    m_currentHeader->m_setup.cFilename);
@@ -5464,7 +5427,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                    m_currentHeader->m_setup.cFilename);
         }
         UpdateGameVars();
-        for (i = 0; i < kNumPlayers; ++i) {
+        for (int i = 0; i < kNumPlayers; ++i) {
             netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
             netPlayerHandler.m_humanPlayers[i].m_townType = -1;
             netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
@@ -5503,6 +5466,34 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                 && !m_randomMapSelected) {
             CScrollMsg scrollMsg(currentMap, currentIndex);
             TransmitRemoteDataDPID(&scrollMsg, NET_BROADCAST_DPID, false, true);
+        }
+    } else {
+        if (saveGameMode) {
+            UpdateGameVars();
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = 189;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+            switch (gpGame->sMapHeader.Size) {
+            case MAP_DIMENSION_SMALL:
+                msg.extra = 0;
+                break;
+            case MAP_DIMENSION_MEDIUM:
+                msg.extra = 1;
+                break;
+            case MAP_DIMENSION_LARGE:
+                msg.extra = 2;
+                break;
+            case MAP_DIMENSION_EXTRA_LARGE:
+                msg.extra = 3;
+                break;
+            default:
+                msg.extra = 4;
+                break;
+            }
+            BroadcastMessage(msg);
+            m_descriptionWidget->setText(gpGame->sMapHeader.Description.c_str());
+        } else {
+            m_descriptionWidget->setText("");
         }
     }
     if (IsHost()) {
@@ -5546,7 +5537,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         this->Update();
     }
     if (loadMode) {
-        for (i = 0; i < kNumPlayers; ++i) {
+        for (int i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player =
                 netPlayerHandler.GetPlayerInPos(i);
             if (!player)
