@@ -1183,12 +1183,16 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     // Mac 0x191620 and 0x191814 retain SpellCastWorks in both mass-damage
     // arms; preserve the shared roll/chance helper instead of its expansion.
+    // SoD 3.1 /Od 0x69bcb0 passes the fallback ComputeSpellDamage straight
+    // to sprintf in both arms; storing it in damage first is what keeps
+    // Complete's register choice at MarkCreatureEffect (0x5a13d3) exact
+    // (99.99% without it, either arm; no handle shift helps).
     case eSpellDeathRipple: {
         ShowSpellMessage(0, eSpellDeathRipple, NULL);
         ClearEffects();
         bool bAnyEffects = false;
-        bool multiple_victims = false;
         int damage;
+        bool multiple_victims = false;
         for (int iGroup = 0; iGroup < 2; ++iGroup) {
             for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
@@ -1228,8 +1232,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         ShowSpellMessage(0, eSpellDestroyUndead, NULL);
         ClearEffects();
         bool bAnyEffects = false;
-        bool multiple_victims = false;
         int damage;
+        bool multiple_victims = false;
         for (int iGroup = 0; iGroup < 2; ++iGroup) {
             for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
                 army* targetArmy = &Armies[iGroup][iIndex];
