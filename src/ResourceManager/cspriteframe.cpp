@@ -37,9 +37,11 @@ typedef unsigned int TGeneralRLEOffset;
 typedef unsigned short TTilesetRLEOffset;
 typedef unsigned short TAdvObjRLEOffset;
 
-// Named by Loki h3maped's CSpriteFrame.cpp asserts; the pixel
-// width of an adventure-object cell. Its unsigned type also recovers the
-// logical cell-division shifts retained by the editor renderers.
+// The pixel width of an adventure-object cell. Its unsigned type gives the
+// renderers their logical shifts and masks for the cell index and base.
+//
+// Evidence: Loki h3maped's assert text `CroppedWidth % kCellWidth == 0`
+// (GetPixel, DrawAdvObjImpl).
 static const unsigned int kCellWidth = 32;
 
 DC_ADDRESS(0x074600, 0x64)
@@ -1416,7 +1418,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
         return;
 
     assert(CroppedWidth % kCellWidth == 0);
-    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
+    cellsPerLine = CroppedWidth / kCellWidth;
     cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
 
@@ -1429,11 +1431,10 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + cellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1498,11 +1499,10 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + cellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1605,7 +1605,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
         return;
 
     assert(CroppedWidth % kCellWidth == 0);
-    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
+    cellsPerLine = CroppedWidth / kCellWidth;
     cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
 
@@ -1618,11 +1618,10 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + cellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1691,11 +1690,10 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + cellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1779,11 +1777,10 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 // Loki's h3maped (GCC -O0) reads the row's cell source before its
 // skipped-pixel base and evaluates the three-quarter blend's div2mask term
 // first. The blend's word AND of div4mask follows the unit's .bss order, as
-// DrawTileShadow below records. The forward half blend reads the
-// destination through a widening `unsigned int color`; the reverse one must
-// not (a widening `out[-1]` local there cost nine flow-kind blocks and a
-// whole missing block, 98.58%). The row cursor is single: an extra
-// base/offset pair changes the surrounding lifetimes (94.33%).
+// DrawTileShadow below records. Both half blends read and write the
+// destination in place and the row cursor is single.
+//
+// Evidence: SoD 3.1 /Od 0x4deb60 has no colour local and one row pointer.
 VA(0x0047d930, 0x40F)
 DC_ADDRESS(0x076688, 0x2fe)
 MAC_ADDRESS(0x08cae4, 0x440)  // anchor-callee (CSprite::DrawAdvObjShadow/DrawHeroShadow) + DC source identity
@@ -1809,7 +1806,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
         return;
 
     assert(CroppedWidth % kCellWidth == 0);
-    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
+    cellsPerLine = CroppedWidth / kCellWidth;
     cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
 
@@ -1822,11 +1819,10 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + cellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1898,11 +1894,10 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + cellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -3105,11 +3100,10 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
     }
 }
 
-// The same Loki row/packet model with the positive tail tests the bytes
-// require. Residual (99.96%): two div4mask AND widths; native editor
-// storage is four-aligned, while the current local-static allocation places
-// the ushort at 2 mod 4.
-// Preserve the proven mask type and encoder statics (the game layout agrees).
+// The same Loki row/packet model with positive tail tests (Loki writes
+// `count != 0`). The three-quarter blends' AND width follows div4mask's
+// place in the unit's .bss (the note above DrawTileShadow): a dword in the
+// map editor, whose storage is four-aligned.
 DC_ADDRESS(0x077d58, 0x240)
 DC_LOC(4187, 140)
 void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
@@ -3803,10 +3797,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
     }
 }
 
-// Loki packet traversal with the positive count/remainder tests the bytes
-// require. Residual (99.96%): as in the half-size shadow pass, only two
-// div4mask AND widths differ because existing local-static storage is
-// ordered differently.
+// Loki's packet traversal with positive count/remainder tests (Loki writes
+// `!= 0`); the div4mask AND width is the half-size shadow pass's.
 DC_ADDRESS(0x07897c, 0x262)
 DC_LOC(5054, 144)
 void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
