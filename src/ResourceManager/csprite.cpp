@@ -162,12 +162,7 @@ OD_ADDRESS(0x4d7ce0, 0xa9)
 DC_LOC(220, 4)
 void CSprite::ResetPalette()
 {
-#ifdef __clang__
-    TPalette16 palette16(p24->Palette);
-    SetPalette(palette16);
-#else
     SetPalette(TPalette16(p24->Palette));
-#endif
 }
 
 // DC 228 returns the unsigned-short table, not the bootstrap palette view.

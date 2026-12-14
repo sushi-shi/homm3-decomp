@@ -1714,32 +1714,6 @@ sample* ResourceManager::GetSample(const char* name)
     return result;
 }
 
-// Complete moved DEF parsing from CSprite::SpriteDataReload into getSprite,
-// which inlines this body (deleting the old palette and constructing from
-// the new value); the inline keyword is a source-model inference.
-// Complete's palette copy interface takes a pointer, where DC takes a ref.
-// SoD 3.1 /Od GetSprite (0x643760) instead calls CSprite::SetPalette
-// (TPalette16&) and a 24-bit CSprite member of the same shape (0x645950);
-// any declaration of that member in csprite.h moves TCampaignBrief's
-// constructor in Complete (99.82%), so these helpers stay.
-DC_ADDRESS(0x073b64, 0x48)
-DC_LOC(978, 7)  // csprite.cpp
-inline void addPal16(CSprite* sprite, const TPalette16* pal)
-{
-    if (sprite->p)
-        delete sprite->p;
-    sprite->p = new TPalette16(pal);
-}
-
-DC_ADDRESS(0x073bac, 0x48)
-DC_LOC(986, 9)  // csprite.cpp
-inline void addPal24(CSprite* sprite, const TPalette24* pal)
-{
-    if (sprite->p24)
-        delete sprite->p24;
-    sprite->p24 = new TPalette24(pal);
-}
-
 // Dreamcast proves the cache calls, archive load and local name Sdef; its
 // frame decoder is platform-specific. The completed Linux loader supplies
 // typed 13-byte frame names, indexed sequence/frame traversal and the advancing
@@ -1983,8 +1957,8 @@ CSprite* ResourceManager::GetSprite(const char* name)
         GreenBits, GreenShift,
         BlueBits, BlueShift);
 
-    addPal16(sprite, &palette16);
-    addPal24(sprite, &palette24);
+    sprite->SetPalette(palette16);
+    sprite->SetPalette(palette24);
 
     delete[] fileData;
     AddToCache(sprite);

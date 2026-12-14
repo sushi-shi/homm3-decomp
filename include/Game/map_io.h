@@ -91,7 +91,7 @@ VA(0x00485d90, 0x1BB)
 MAC_ADDRESS(0x093f48, 0xe8)  // anchor-caller(ScenarioStruct::Read +0x2b), retail-only
 inline std::string readLengthPrefixedString(TAbstractFile* infile)
 {
-    unsigned int remaining = readLittleEndianValue<unsigned int>(infile);
+    unsigned int remaining = readValue<unsigned int>(infile);
     std::string text;
     text.resize(remaining);
     std::string::iterator dest = text.begin();

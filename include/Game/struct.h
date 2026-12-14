@@ -253,29 +253,22 @@ namespace GameTime {
     }
 
     // DC struct.h:438 - the frame-pacing step, a header inline expanded at
-    // every site. `this_frame` is read once and the clamp compares
-    // `interval` on the left. DC struct.h:439 calls ElapsedSince before the
-    // clamp/add at line442.
+    // every site: the next frame is due one interval on, or now if the
+    // last frame already took longer. `this_frame` is read once and the
+    // clamp compares `interval` on the left.
+    //
+    // Evidence: DC struct.h:439 calls ElapsedSince and line 442 holds both
+    // the clamp and the add, one statement. The /Od SoD 3.1 body (0x485290,
+    // `cmp; jle; tmp = interval; jmp; tmp = lag; return this_frame + tmp`)
+    // selects into a conditional-expression temporary and leaves lag as it
+    // was.
     DC_ADDRESS(0x04c994, 0x2c)
     DC_LOC(438, 5)
     inline unsigned long NextFrameTime(unsigned long this_frame,
                                        long interval)
     {
-        // The /Od SoD 3.1 body (0x485290, `cmp; jle; tmp = interval; jmp;
-        // tmp = lag; return this_frame + tmp`) selects the longer of the two
-        // into a second slot and leaves lag as it was. Both spellings of that
-        // are /Od-equal, and each breaks one exact caller (2026-12-11, lane
-        // OT2, with CampaignBriefHandler and army::Fly in their /Od forms):
-        // `this_frame + (interval > lag ? interval : lag)` prices this at
-        // 38, under the 41..61 CampaignBriefHandler's OK-arm map header needs
-        // (95.08%); a second local set by if / else prices it at 54 but adds
-        // this_frame into its own register in army::Fly (99.92%). The
-        // reassigning form (45) keeps both, so it stays until the missing
-        // fact is found.
         long lag = ElapsedSince(this_frame);
-        if (interval > lag)
-            lag = interval;
-        return this_frame + lag;
+        return this_frame + (interval > lag ? interval : lag);
     }
 } // namespace GameTime
 

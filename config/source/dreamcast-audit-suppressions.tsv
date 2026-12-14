@@ -1069,8 +1069,8 @@ army.obj	0x4c210	35bb35ebbea4	8	Represented by Complete's isCreatureSpellUsefulO
 army.obj	0x4c210	88de7f69204b	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
 army.obj	0x4c210	6a02dcecc1de	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
 army.obj	0x4c210	f2729342d712	8	Represented by Complete's isCreatureSpellUsefulOnTarget (0x447a80, Mac-paired), which holds these per-spell tests.
-army.obj	0x499e8	d92cc42d8472	5	Deferred: Complete's VC6 library has no std::max; spelling it needs homm3_minmax.h, which re-resolves army.cpp's unqualified min(long, long) (set_AI_expected_damage drops to 96.67%). cppMax keeps the same selector body.
-army.obj	0x4bc84	02251e4568ba	5	Deferred: Complete's VC6 library has no std::max; spelling it needs homm3_minmax.h, which re-resolves army.cpp's unqualified min(long, long) (set_AI_expected_damage drops to 96.67%). cppMax keeps the same selector body.
+army.obj	0x499e8	d92cc42d8472	5	Deferred: Complete's VC6 library has no std::max; the Windows call is includes.h's by-value max(double, double) (SoD 3.1 /Od 0x482f40), which calls the library's std::_cpp_max.
+army.obj	0x4bc84	02251e4568ba	5	Deferred: Complete's VC6 library has no std::max; the Windows call is includes.h's by-value max(double, double) (SoD 3.1 /Od 0x482f40), which calls the library's std::_cpp_max.
 spells.obj	0x14f51c	ea11b512a1b4	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
 spells.obj	0x14f51c	70950b2e4c5b	7	Complete's exact check_landmine tests visibility and side before the work chance; the older Dreamcast order differs.
 spells.obj	0x155f0c	b6ddc1e49a22	7	Complete's exact MirrorImage reports the no-room failure before creating the image; Dreamcast reports it at the end.
@@ -1131,12 +1131,12 @@ cursor.obj	0x7c6bc	2ee446ebc057	7	Represented by Complete's per-change handlers 
 command.obj	0x6de24	17fbd46aea68	10	Dreamcast's STLport set iterator is _Rb_tree_iterator<enum SpellID>; Complete's VC6 Dinkumware spells the same set<SpellID>::iterator as _Tree<SpellID, ...>::iterator. The element types agree.
 spellbookwindow.obj	0x14bcf4	e2fe64fb1128	9	Dreamcast types the spell SpellID; Complete keeps int (with TSpellbookWindow::SpellMap) because under the enum VC6 merges WindowHandler's rollover string-copy tails differently and that exact function drops to 98.9%.
 adventuremapwindow.obj	0x2fa0	56cf5a7c02d5	9	DC calls the by-value int min wrapper; retail's TCheatCode::encode is the reference selector's body (cppMin<int>): the by-value wrapper scores 83.42%.
-ai_player.obj	0x2f694	3e3d234df64b	8	DC's std::max<long> is the WinCE library's selector; VC6's XUTILITY has no std::max, so the long operands reach the by-value int wrapper. Routing this TU's long selectors through homm3_minmax.h drops make_gift and five artifact values from 100%.
-ai_player.obj	0x3687c	3e3d234df64b	9	DC's std::max<long> is the WinCE library's selector; VC6 has no std::max and the reference selector drops type_school_artifact::get_value from 100% to 96.58%.
+ai_player.obj	0x2f694	3e3d234df64b	8	DC's std::max<long> is the WinCE library's selector; VC6's XUTILITY has no std::max, so the long operands reach the by-value int wrapper.
+ai_player.obj	0x3687c	3e3d234df64b	9	DC's std::max<long> is the WinCE library's selector; VC6's XUTILITY has no std::max, so the long operands reach the by-value int wrapper.
 ai_player.obj	0x3687c	9141e5b24163	9	DC's std::min<long> is the WinCE library's selector; VC6 has no std::min and the reference selector drops type_school_artifact::get_value from 100% to 96.58%.
-ai_player.obj	0x36e28	3e3d234df64b	9	DC's std::max<long> is the WinCE library's selector; VC6 has no std::max and the reference selector drops type_tome_artifact::get_value from 100% to 95.85%.
-ai_player.obj	0x3704c	3e3d234df64b	9	DC's std::max<long> is the WinCE library's selector; VC6 has no std::max and the reference selector drops type_creature_growth_artifact::get_value from 100% to 99.43%.
+ai_player.obj	0x36e28	3e3d234df64b	9	DC's std::max<long> is the WinCE library's selector; VC6's XUTILITY has no std::max, so the long operands reach the by-value int wrapper.
+ai_player.obj	0x3704c	3e3d234df64b	9	DC's std::max<long> is the WinCE library's selector; VC6's XUTILITY has no std::max, so the long operands reach the by-value int wrapper.
 army.obj	0x484a0	9141e5b24163	6	DC's std::min<long> is the WinCE library's selector; VC6's XUTILITY has no std::min, so retail reaches the by-value int wrapper (the same substitution measured in ai_player drops every exact caller).
-army.obj	0x499e8	7e09d6ad6617	9	DC selects std::max<float>; retail compares in double (cppMax<double>): the float selector drops SetSpellInfluence from 100% to 98.81%.
-army.obj	0x4bc84	7e09d6ad6617	9	DC selects std::max<float>; retail compares in double (cppMax<double>): the float selector drops ResetRound from 100% to 91.95%.
+army.obj	0x499e8	7e09d6ad6617	9	DC selects std::max<float>; retail compares in double (includes.h max(double, double)): the float selector drops SetSpellInfluence from 100% to 98.81%.
+army.obj	0x4bc84	7e09d6ad6617	9	DC selects std::max<float>; retail compares in double (includes.h max(double, double)): the float selector drops ResetRound from 100% to 91.95%.
 events.obj	0x93464	345cf376f584	5	DC's std::max<signed char> follows its signed char get_secondary_skill; ours returns TSkillMastery, so the reference selector is instantiated for that enum. A return-type question for hero::get_secondary_skill, not a selector choice here.

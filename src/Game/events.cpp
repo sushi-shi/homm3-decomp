@@ -1772,9 +1772,9 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
 // DC calls min at lines 1913/1915 and appends spells with push_back.
 // DC 1900 uses signed-char std::max's operand-reference selector, unlike
 // the by-value includes.h min/max wrappers used at the later sites. Retail
-// 0x4a2969..0x4a298b selects between promoted four-byte copies; retain the
-// Complete mastery domain through the canonical cppMax selector instead of
-// adding wrapper-owned copies. This recovers 91.2712 -> 97.19% Windows.
+// 0x4a2969..0x4a298b selects between promoted four-byte copies: the
+// by-value int max over the two Scholar levels, which the SoD 3.1 debug
+// build calls (0x51ba17) with the SSLevel bytes read directly.
 // DC 1979-2019 builds the message with operator+=.
 // DC's local records retain enum SpellID vectors and loop variable, and
 // their comparator and sort instantiations take that enum.
@@ -1789,9 +1789,9 @@ MAC_ADDRESS(0x0ae320, 0x6dc)  // anchor-callee from do_event_hero + full retail 
 DC_LOC(1898, 124)
 static void exchange_spells(hero* first_hero, hero* second_hero)
 {
-    const int magic_scholar_level = cppMax(
-        first_hero->get_secondary_skill(eSecSkillMagicScholar),
-        second_hero->get_secondary_skill(eSecSkillMagicScholar));
+    const int magic_scholar_level = max(
+        first_hero->SSLevel[eSecSkillMagicScholar],
+        second_hero->SSLevel[eSecSkillMagicScholar]);
     std::vector<SpellID> spells_learned;
     std::vector<SpellID> spells_taught;
     SpellID spell;

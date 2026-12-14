@@ -1072,10 +1072,6 @@ SOURCE=..\..\include\Game\homm3_limit.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\homm3_minmax.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\homm3_quotient.h
 # End Source File
 # Begin Source File

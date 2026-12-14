@@ -1240,6 +1240,19 @@ exact at `/ZI` and holds Complete):
 - The 676 leads whose frame is larger in ours are the next class: a local
   the original did not have; `text`'s `Initialize*` tables, for one, use
   a second counter `j` where the /Od build has one `i`.
+- The guard record's SoD class name is probably `type_quest_guard`, like
+  `type_quest`: its constructor, `load` and a void `save` fit their tight
+  jump windows (buckets 3372, 1256 and 983 in 3371..3373, 1255..1257 and
+  979..985), where `TQuestGuard` misses all of them; no `read` spelling
+  tried fits 7054..7059. The rename touches the map and events units.
+- The scalar stream readers and writers (`readValue`/`writeValue`, one body
+  per type at 0x4ec750..0x56b490 and 0x4f49b0..0x528430) have other SoD
+  names: neither spelling fits any of their thirteen jumps, and no
+  combination of common read/write/value words fits more than two.
+- The object-type reader's scalar helper (0x5ce180) takes a second
+  argument, stores the value through it and returns zero; the editors'
+  `readValue(TRawIStream&)` takes one. No spelling tried fits its jump
+  (2730..2731).
 
 ## Asserts, release checks and traces
 
@@ -1435,3 +1448,14 @@ the function back its state. Lanes append rows.
 | `army::do_attack(army*, int)` | 99.96% | `TCheatCode::encode` calls `min` (8254bef0d) | Exact windows -4..+8, +11..+34, +36..+41, +43..+51 handles. |
 | `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
 | `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |
+| `advManager::DoCombat` (0x4ad470) | 99.62% | includes.h's wrappers call the library's `_cpp_max`/`_cpp_min`, `max(double)` moves from army.cpp to includes.h, `homm3_minmax.h` goes (lane P2, min/max commit) | The same commit gives `army::do_attack` and `game::TransmitSaveGame` back their 100%. |
+| `game::Load` (0x4bcda0) | 97.93% | `load_vector` reads its count and payload through `infile->read`, as SoD 0x562230 does (lane P2, abstractfile commit) | VC6 now expands the university reader into `game::Load`. |
+| `initialize_game_data` (0x4eb730) | 96.06% | abstractfile.h: one `readValue`/`writeValue` per type, `writeValue` returns bool (lane P2, abstractfile commit) | Its own source is unchanged. |
+| `AI_enter_town` (0x5253d0) | 99.97% | same commit | |
+| `combatManager::GetCommand` (0x476490) | 99.95% | same commit | |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | 99.87% | same commit | The same commit gives `advManager::DoCombat` and `type_random_map_generator::writeMapHeader` back their 100%. |
+| `TCampaignBrief::message_handler` | 95.08% | `GameTime::NextFrameTime` selects with a conditional expression (lane P2, df0033761) | The old note priced the expanded body at 38, under the 41..61 its OK arm's map header needs. |
+| `t_abstract_random_generator::scoreObjectPlacement` | 91.81% (map editor 80.79%) | `getMapItem(TRmgMapPosition)` in SoD's form (lane P2, 1b337bf68) | The other rows of that commit: `fillZoneArea` 97.53, `floodWaterZoneDistances` 94.22, `createRiverToJoin` 94.85, map editor `placeMineSite` 99.18; the getter's own two bodies stay exact. |
+| `type_random_map_generator::createShipyardConnection` | 97.61% | `isConnectionVisited` compares explicitly (lane P2, 1b337bf68) | The expanded getRmgGuardValue takes other registers; inline decisions unchanged. |
+| `CEnterNameEdit::OnKeyPress` | 99.89% | lane P2 header batch (getters, IsAsleep, SetPalette, facades, GetInfoFlag) | `type_random_map_generator::writeMapHeader` is back at 99.99 with the same batch; `TCampaignBrief::TCampaignBrief`, `advManager::DoCombat`, `AI_enter_town` and `combatManager::GetCommand` are exact again. |
+| campaign editor `TCampaign::_TImpl::importText`, `TScenarioPropsSheet::TScenarioPropsSheet` | 99.99%, 99.98% | same batch | |
