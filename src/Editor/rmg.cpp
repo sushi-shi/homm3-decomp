@@ -11776,44 +11776,52 @@ static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototy
 // not recover the receiver bias; no vector-layout access is introduced.
 // writeValue<int> for the three counts (Mac 0x24fd40/0x24fe5c byte-swap
 // them as typed scalar writes) and a signed bucket index are flat too.
+// Written as the /Od SoD 3.1 game has it (0x620990): the cells walked from
+// getMapItem(0, 0) through the size accessors, one type and one index for
+// all four loops, the object loops skipping with continue.
 VA(0x0054ABF0, 0x235)
 MAC_ADDRESS(0x24fd18, 0x350) // anchor-callee 0x54c05b + WriteMapHeader and map loops; retail-only
 bool type_random_map_generator::writeMap(TAbstractFile* outfile)
 {
-    TRmgMapPosition position;
     writeMapHeader(outfile);
     writeValue<int>(outfile, 0);
-    TRmgMapItem* item = m_map.m_mapItems;
-    for (position.m_z = 0; position.m_z < m_map.m_numberLevels; ++position.m_z)
-        for (position.m_y = 0; position.m_y < m_map.m_mapHeight; ++position.m_y)
-            for (position.m_x = 0; position.m_x < m_map.m_mapWidth; ++position.m_x) {
+    TRmgMapPosition position;
+    TRmgMapItem* item = m_map.getMapItem(0, 0);
+    for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z)
+        for (position.m_y = 0; position.m_y < m_map.getHeight(); ++position.m_y)
+            for (position.m_x = 0; position.m_x < m_map.getWidth(); ++position.m_x) {
                 item->write(outfile);
                 ++item;
             }
+    int type;
+    unsigned int index;
     int prototypeCount = 2;
-    for (int type = 0; type < ADVENTURE_OBJECT_TRAIT_COUNT; ++type)
-        for (unsigned int index = 0; index < m_objectPrototypes[type].size(); ++index) {
+    for (type = 0; type < ADVENTURE_OBJECT_TRAIT_COUNT; ++type)
+        for (index = 0; index < m_objectPrototypes[type].size(); ++index) {
             if (static_cast<int>(m_objectPrototypes[type][index]->m_refCount) > 0)
                 m_objectPrototypes[type][index]->m_prototypeIndex = prototypeCount++;
         }
     writeValue<int>(outfile, prototypeCount);
     writeRmgObjectPrototype(outfile, m_objectPrototypes[RANDOM_MONSTER][0]->m_prototype);
     writeRmgObjectPrototype(outfile, m_objectPrototypes[TERRAIN_HOLE][0]->m_prototype);
-    for (int objectType = 0; objectType < ADVENTURE_OBJECT_TRAIT_COUNT; ++objectType)
-        for (unsigned int prototype = 0; prototype < m_objectPrototypes[objectType].size(); ++prototype) {
-            if (static_cast<int>(m_objectPrototypes[objectType][prototype]->m_refCount) > 0)
-                writeRmgObjectPrototype(outfile, m_objectPrototypes[objectType][prototype]->m_prototype);
+    for (type = 0; type < ADVENTURE_OBJECT_TRAIT_COUNT; ++type)
+        for (index = 0; index < m_objectPrototypes[type].size(); ++index) {
+            if (static_cast<int>(m_objectPrototypes[type][index]->m_refCount) > 0)
+                writeRmgObjectPrototype(outfile, m_objectPrototypes[type][index]->m_prototype);
         }
     writeValue<int>(outfile, m_objects.size());
-    for (unsigned int first = 0; first < m_objects.size(); ++first) {
-        type_object* object = m_objects[first];
-        if (akAdvObjectTypeTraits[object->m_properties->m_prototype->getType()].m_isDecoration)
-            object->write(outfile, m_mapVersion);
+    int objectType;
+    for (type = 0; type < m_objects.size(); ++type) {
+        objectType = m_objects[type]->getProperties()->m_prototype->getType();
+        if (!akAdvObjectTypeTraits[objectType].m_isDecoration)
+            continue;
+        m_objects[type]->write(outfile, m_mapVersion);
     }
-    for (unsigned int second = 0; second < m_objects.size(); ++second) {
-        type_object* object = m_objects[second];
-        if (!akAdvObjectTypeTraits[object->m_properties->m_prototype->getType()].m_isDecoration)
-            object->write(outfile, m_mapVersion);
+    for (type = 0; type < m_objects.size(); ++type) {
+        objectType = m_objects[type]->getProperties()->m_prototype->getType();
+        if (akAdvObjectTypeTraits[objectType].m_isDecoration)
+            continue;
+        m_objects[type]->write(outfile, m_mapVersion);
     }
     if (m_progress)
         m_progress->advance(2000);
