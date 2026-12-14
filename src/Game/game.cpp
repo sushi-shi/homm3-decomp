@@ -7582,6 +7582,9 @@ void game::ResetAllPlayerVisibility()
 // Dreamcast game.cpp:8123 passes town.m_owner directly to is_human_ally;
 // lines 8124 and 8126 place the zero store before the decrement.
 // DC game.cpp:8094..8254 records hero/array references and a long town_id.
+// The body is the /Od SoD 3.1 one (0x54e9e0): the build test reads the
+// town's builtThisTurn directly, and one iMaxMana declared ahead of the
+// mana loop serves it and both town-hero refills.
 VA(0x004c7fe0, 0x462)
 DC_ADDRESS(0x0b3858, 0x532)
 MAC_ADDRESS(0x0de818, 0x6e4)
@@ -7608,7 +7611,7 @@ void game::PerDay()
     for (i = 0; i < townPool.size(); ++i) {
         if (gpGame->sSetup.difficulty >= 2
             || is_human_ally(townPool[i].playerOwner)
-            || !TownAlreadyBuiltOn(i)) {
+            || !townPool[i].builtThisTurn) {
             townPool[i].builtThisTurn = 0;
         } else {
             --townPool[i].builtThisTurn;
@@ -7656,9 +7659,10 @@ void game::PerDay()
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(0);
 
+    int iMaxMana;
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = heroPool[i];
-        int iMaxMana = currHero.GetMaxMana();
+        iMaxMana = currHero.GetMaxMana();
         if (currHero.IsWieldingArtifact(eArtifactWizardsWell)) {
             if (iMaxMana > currHero.mana)
                 currHero.mana = iMaxMana;
@@ -7677,13 +7681,13 @@ void game::PerDay()
         if (currTown->HasBuilding(MAGE_GUILD_ID, true)) {
             if (currTown->occupyingHero != -1) {
                 hero* currHero = GetHero(currTown->occupyingHero);
-                int iMaxMana = currHero->GetMaxMana();
+                iMaxMana = currHero->GetMaxMana();
                 if (iMaxMana > currHero->mana)
                     currHero->mana = static_cast<short>(iMaxMana);
             }
             if (currTown->garrisonHero != -1) {
                 hero* currHero = GetHero(currTown->garrisonHero);
-                int iMaxMana = currHero->GetMaxMana();
+                iMaxMana = currHero->GetMaxMana();
                 if (iMaxMana > currHero->mana)
                     currHero->mana = static_cast<short>(iMaxMana);
             }
