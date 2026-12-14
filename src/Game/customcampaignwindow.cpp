@@ -176,8 +176,14 @@ void t_custom_campaign_window::loadCampaignList()
     updateList();
 }
 
+// An inline member: VC6 emits an inline body behind the first function that
+// calls it out of line. Complete (/O2) expands the sort into
+// loadCampaignList, which calls the predicate, so its copy follows
+// loadCampaignList (0x483240); SoD 3.1 (/Od) expands nothing and first calls
+// it from std::_Unguarded_insert (0x4ebcf0 behind 0x4ebc80). An ordinary
+// member fitted Complete only.
 VA(0x00483240, 0xEA)
-bool CampaignHeaderPointerLess::operator()(
+inline bool CampaignHeaderPointerLess::operator()(
     TCampaignBrief::CampaignHeaderStruct* left,
     TCampaignBrief::CampaignHeaderStruct* right) const
 {
