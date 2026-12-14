@@ -5,37 +5,12 @@
 
 #include "va.h"
 
-struct TRmgVector {
-    int m_x;
-    int m_y;
-
-    TRmgVector() {}
-    TRmgVector(int newX, int newY) : m_x(newX), m_y(newY) {}
-
-    int length() const;
-    TRmgVector operator+(TRmgVector other) const;
-    // The /Od SoD 3.1 game's comparison (0x5fd9d0), the outline walks'
-    // closure test.
-    bool operator!=(const TRmgVector& other) const
-    {
-        return m_x != other.m_x || m_y != other.m_y;
-    }
-    TRmgVector operator*(int scale) const;
-    TRmgVector operator/(int divisor) const;
-    // The analogous Graphics Gems vector dot is a tiny header inline. Retail
-    // likewise expands both calls in buildVertices and retains no separate
-    // body; the by-value operand also recovers that caller's register homes.
-    // Mac multiplies the x components first in both circumcenter products
-    // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
-    // images once the perpendicular is getRmgPerpendicular's; with the
-    // constructed perpendicular, x first lowered the game's buildVertices
-    // 96.19 -> 90.92.
-    int dot(TRmgVector other) const
-    {
-        return m_x * other.m_x + m_y * other.m_y;
-    }
-};
-
+// Order: the point, the map position, then the vector. The unoptimized
+// SoD 3.1 generator object emits the point's and the position's default
+// constructors (0x5fd6a0, 0x5fd6c0) ahead of the vector's (0x5fd7f0), all
+// three out of the precompiled header and ahead of the ten terrain masks
+// (0x5fe4a0), so these types were defined in that order and before
+// terrain.h was read.
 // The random map generator's signed geometry point. Retail's RMG direction
 // table (cinit at 0x530da0) and the Voronoi code construct it by value,
 // which separates it from the TPoint<int> of the shared placement code
@@ -65,6 +40,53 @@ struct TRmgPoint {
     bool operator<(const TRmgPoint& other) const
     {
         return m_y < other.m_y || (m_y == other.m_y && m_x < other.m_x);
+    }
+};
+
+// The native distance callers pass the position's XY subobject as a TRmgPoint
+// value, without constructing another point. This shared base reproduces
+// that conversion; the retained Windows constructor keeps offsets 0/4/8
+// and the same twelve-byte position layout.
+struct TRmgMapPosition : TRmgPoint {
+    int m_z;
+
+    TRmgMapPosition() {}
+    TRmgMapPosition(int newX, int newY, int newZ);
+
+    // The planar part by reference, for a by-value TRmgPoint parameter:
+    // createMonolithConnection's four entrances (rmg.cpp has the evidence
+    // and the measured alternatives). Role-derived name.
+    const TRmgPoint& getPoint() const { return *this; }
+};
+
+struct TRmgVector {
+    int m_x;
+    int m_y;
+
+    TRmgVector() {}
+    TRmgVector(int newX, int newY) : m_x(newX), m_y(newY) {}
+
+    int length() const;
+    TRmgVector operator+(TRmgVector other) const;
+    // The /Od SoD 3.1 game's comparison (0x5fd9d0), the outline walks'
+    // closure test.
+    bool operator!=(const TRmgVector& other) const
+    {
+        return m_x != other.m_x || m_y != other.m_y;
+    }
+    TRmgVector operator*(int scale) const;
+    TRmgVector operator/(int divisor) const;
+    // The analogous Graphics Gems vector dot is a tiny header inline. Retail
+    // likewise expands both calls in buildVertices and retains no separate
+    // body; the by-value operand also recovers that caller's register homes.
+    // Mac multiplies the x components first in both circumcenter products
+    // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
+    // images once the perpendicular is getRmgPerpendicular's; with the
+    // constructed perpendicular, x first lowered the game's buildVertices
+    // 96.19 -> 90.92.
+    int dot(TRmgVector other) const
+    {
+        return m_x * other.m_x + m_y * other.m_y;
     }
 };
 
@@ -147,6 +169,24 @@ VA(0x005FDD40, 0x20)
 inline TRmgVector operator-(TRmgPoint left, TRmgPoint right)
 {
     return TRmgVector(left.m_x - right.m_x, left.m_y - right.m_y);
+}
+
+
+// Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
+// and coast (0x24ced0) callers copy both operands. SoD 3.1's free
+// operator (0x5fdc00) calls the three-coordinate constructor.
+inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset)
+{
+    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
+}
+
+// SoD 3.1 at 0x61dc30 takes the position by reference followed by
+// both components of the step, like the planar overload at 0x60b4f0.
+inline TRmgMapPosition& operator+=(TRmgMapPosition& position, TRmgVector offset)
+{
+    position.m_x += offset.m_x;
+    position.m_y += offset.m_y;
+    return position;
 }
 
 SIZE(TRmgPoint, 0x08);

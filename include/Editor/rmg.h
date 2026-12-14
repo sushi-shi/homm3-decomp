@@ -8,20 +8,25 @@
 #include <string>
 #include <vector>
 
-// The masks of terrain.h open this header's own declarations: every object
-// that reads rmg.h runs the ten mask initializers in all three retail images
-// (docs/reference/link-layout.md, "Sources compiled against a precompiled
-// header"). In rmg's precompiled stream the masks stand directly ahead
-// of objecttype.h's bodies. Terrain placement includes terrain.h itself.
+// Order of this block, from the unoptimized SoD 3.1 generator object
+// (docs/reference/header-boundaries.md, "The generator's precompiled
+// part"): its precompiled bodies come out in the order of their place in
+// the header stream, which puts the geometry types ahead of terrain.h's
+// ten masks, objecttype.h's members behind the masks, the terrain tile
+// ahead of the terrain map's destructor, and the map cell directly behind
+// that. Every object that reads rmg.h runs the ten mask initializers in
+// all three retail images. rmg_request.h ahead of the geometry is an
+// inferred choice: both builds fix how many bytes of bodies stood there,
+// not which headers supplied them.
+#include "rmg_request.h"
+#include "rmg_point.h"
 #include "terrain.h"
 #include "objecttype.h"
 #include "heroid.h"
 #include "terrain_type.h"
-#include "rmg_request.h"
 #include "Point.h"
-#include "terrainplacement.h"
 #include "rmg_terrain_tile.h"
-#include "rmg_point.h"
+#include "terrainplacement.h"
 #include "progress_bar.h"
 
 // Hero ids a map format knows: RoE maps stop before the expansion heroes;
@@ -407,39 +412,6 @@ SIZE(type_scholar_def, 0x14);
 SIZE(type_quest_creature_def, 0x1c);
 SIZE(type_quest_experience_def, 0x18);
 SIZE(type_quest_gold_def, 0x18);
-
-// The native distance callers pass the position's XY subobject as a TRmgPoint
-// value, without constructing another point. This shared base reproduces
-// that conversion; the retained Windows constructor keeps offsets 0/4/8
-// and the same twelve-byte position layout.
-struct TRmgMapPosition : TRmgPoint {
-    int m_z;
-
-    TRmgMapPosition() {}
-    TRmgMapPosition(int newX, int newY, int newZ);
-
-    // The planar part by reference, for a by-value TRmgPoint parameter:
-    // createMonolithConnection's four entrances (rmg.cpp has the evidence
-    // and the measured alternatives). Role-derived name.
-    const TRmgPoint& getPoint() const { return *this; }
-};
-
-// Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
-// and coast (0x24ced0) callers copy both operands. SoD 3.1's free
-// operator (0x5fdc00) calls the three-coordinate constructor.
-inline TRmgMapPosition operator+(TRmgMapPosition position, TRmgVector offset)
-{
-    return TRmgMapPosition(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
-}
-
-// SoD 3.1 at 0x61dc30 takes the position by reference followed by
-// both components of the step, like the planar overload at 0x60b4f0.
-inline TRmgMapPosition& operator+=(TRmgMapPosition& position, TRmgVector offset)
-{
-    position.m_x += offset.m_x;
-    position.m_y += offset.m_y;
-    return position;
-}
 
 struct TRmgZoneBounds {
     int m_minimumX;

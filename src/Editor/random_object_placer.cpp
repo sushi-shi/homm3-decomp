@@ -18,18 +18,6 @@
 #include "rmg.h"
 #include "Editor/random_object_placer.h"
 
-// Retail evaluates the map dimensions before setting up the base-constructor
-// arguments. Ordinary accessors recover those loads; their names are provisional.
-int t_random_object_map::getWidth() const
-{
-    return m_width;
-}
-
-int t_random_object_map::getHeight() const
-{
-    return m_height;
-}
-
 // Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
 // release build compiles the trace out, and nothing here calls it.
 // The placer's own copy of the debugger trace (debugTrace's body), which
