@@ -2072,9 +2072,12 @@ DC_LOC(2266, 91)
 static int HandleCastWallSpell(message& msg)
 {
     DATA(0x00688328) static int indexToCastOn = -1;
+    SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    // Dead in retail (never read; SoD 3.1 /Od 0x6a042e, unconfirmed in
+    // Complete): the spell's flag word, named as in ValidSpellTarget.
+    const unsigned int attributes = akSpellTraits[spell].m_flags;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
-    SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
@@ -2116,12 +2119,13 @@ static int HandleCastWallSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn == -1)
-            break;
-        gpCombatManager->giNextActionGridIndex = indexToCastOn;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
+        if (indexToCastOn != -1) {
+            gpCombatManager->giNextActionGridIndex = indexToCastOn;
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_END_DIALOG;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        break;
     case MESSAGE_KEY_DOWN:
         if (msg.codeX != KEYCODE_ESCAPE)
             break;
