@@ -4577,7 +4577,7 @@ void game::InitRandomArtifacts()
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
                 if (tempCell->type == ARTIFACT && tempCell->is_trigger)
-                    artifactAllocInfo[tempCell->objectIndex] = 1;
+                    artifactAllocInfo[tempCell->objectIndex] = true;
             }
         }
     }
@@ -5537,7 +5537,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
             artifact = 129;
         }
         for (; artifact < kNumArtifacts; ++artifact) {
-            reservedArtifactInfo[artifact] = 1;
+            reservedArtifactInfo[artifact] = true;
         }
     }
 
@@ -5560,7 +5560,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
         std::transform(reservedArtifactInfo, reservedArtifactInfo + kNumArtifacts,
                        bitset_begin(disabledArtifacts),
-                       reservedArtifactInfo, std::logical_or<unsigned char>());
+                       reservedArtifactInfo, std::logical_or<bool>());
     }
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
@@ -6483,7 +6483,7 @@ void game::applyMapHeaderAvailability()
     if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
         || sMapHeader.m_victoryCondition.Type
                == eVCTransportArtifact) {
-        reservedArtifactInfo[sMapHeader.m_victoryCondition.ArtifactNum] = 1;
+        reservedArtifactInfo[sMapHeader.m_victoryCondition.ArtifactNum] = true;
     }
 }
 
@@ -8222,7 +8222,7 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
                 ++curCount;
             }
         }
-        artifactAllocInfo[i] = 1;
+        artifactAllocInfo[i] = true;
         return TArtifact(i);
     } else {
         curCount = 0;
@@ -8274,7 +8274,7 @@ SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
                 ++curCount;
             }
         }
-        spellAllocInfo[i] = 1;
+        spellAllocInfo[i] = true;
         return SpellID(i);
     }
 
@@ -8283,7 +8283,7 @@ SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
         if (spellLevels[akSpellTraits[i].m_level - 1]
             && akSpellTraits[i].m_school != const_invalid_school
             && !m_spellDisabledInfo[i]) {
-            spellAllocInfo[i] = 0;
+            spellAllocInfo[i] = false;
             ++curCount;
         }
     }
@@ -10121,7 +10121,7 @@ void game::SetCannedRumour()
             // x that was just marked (SetMapRumour indexes with x). Row 0 is
             // never told, a roll of 256 reads one past the table, and the
             // used marks do not follow the rumours shown.
-            rumourAllocInfo[x] = 1;
+            rumourAllocInfo[x] = true;
             strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
             return;
         }
@@ -10544,6 +10544,14 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 // Member construction follows the shared class declaration order; SCampaign's
 // ordinary constructor remains out of line. cartographerFlags is cleared
 // before cartographerMask is assigned.
+// The SoD 3.1 /Od body (0x557c80) clears every table through std::fill_n
+// with the values above: the bool tables through the shared bool instance
+// (0x4ae6f0), the obelisks through the char/int one (0x562c30) and the pool
+// map with an unsigned count. It passes `~std::bitset<kNumPlayers>()`
+// straight to fill_n with no allPlayers local (temporaries at -0x60/-0x64,
+// 99.71% with the local). That form leaves bitset<8>::flip a call in
+// Complete (96.70%): `vc6 states --knob inline` needs root cost 1144..1333
+// where it gives 1139, a cost /Od cannot show; the local supplies it.
 VA(0x004cdf20, 0x585)
 DC_ADDRESS(0x0bb62c, 0x6fc)
 MAC_ADDRESS(0x0e5784, 0x97c)  // anchor-global
@@ -10561,10 +10569,10 @@ game::game()
     std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
 
     std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
-    std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), allPlayers);
-    std::fill_n(artifactAllocInfo, sizeof(artifactAllocInfo), static_cast<unsigned char>(0));
-    std::fill_n(reservedArtifactInfo, sizeof(reservedArtifactInfo), static_cast<unsigned char>(0));
-    std::fill_n(obeliskPool, sizeof(obeliskPool), static_cast<signed char>(0));
+    std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]), allPlayers);
+    std::fill_n(artifactAllocInfo, sizeof(artifactAllocInfo), false);
+    std::fill_n(reservedArtifactInfo, sizeof(reservedArtifactInfo), false);
+    std::fill_n(obeliskPool, sizeof(obeliskPool), 0);
     ultimateX = -1;
     ultimateY = -1;
     ultimateZ = -1;
@@ -10583,7 +10591,7 @@ game::game()
     cartographerMask[1] = 0xbf;
     cartographerMask[2] = 1 << eTerrainSubterranean;
     initialize_game_data();
-    std::fill_n(rumourAllocInfo, sizeof(rumourAllocInfo), static_cast<char>(0));
+    std::fill_n(rumourAllocInfo, sizeof(rumourAllocInfo), false);
     is_tutorial = false;
     bGrailAsked = false;
 }
