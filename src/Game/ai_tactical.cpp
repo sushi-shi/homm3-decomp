@@ -138,7 +138,7 @@ MAC_ADDRESS(0x03cfd8, 0x44)
 DC_LOC(200, 4)
 long AI_get_attack_damage(const army& current_army, long our_hits, const army& enemy, bool ranged, long distance)
 {
-    long troops = (current_army.sMonInfo.hitPoints + our_hits - 1)
+    long troops = (our_hits + current_army.sMonInfo.hitPoints - 1)
                   / current_army.sMonInfo.hitPoints;
     return current_army.get_average_damage(enemy, ranged, troops, true, distance);
 }
@@ -383,8 +383,8 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
     enemyHits -= AI_get_attack_damage(*attack_army, ourHits, *enemy_army, false, 0);
     if (enemyHits < 0)
         enemyHits = 0;
-    retaliation_strength = (enemy_army->sMonInfo.hitPoints + enemyHits - 1) / enemy_army->sMonInfo.hitPoints;
-    our_strength = (attack_army->sMonInfo.hitPoints + ourHits - 1) / attack_army->sMonInfo.hitPoints;
+    retaliation_strength = (enemyHits + enemy_army->sMonInfo.hitPoints - 1) / enemy_army->sMonInfo.hitPoints;
+    our_strength = (ourHits + attack_army->sMonInfo.hitPoints - 1) / attack_army->sMonInfo.hitPoints;
 }
 
 VA(0x00436180, 0x17A)
@@ -1694,8 +1694,11 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
             long endTime = attack_time + newTime;
             if (endTime > estimate.rounds_left + 1)
                 endTime = estimate.rounds_left + 1;
-            combat_value += total * (estimate.rounds_left - attack_time + 1) / estimate.rounds_left
-                     - total * (estimate.rounds_left - endTime + 1) / estimate.rounds_left;
+            long oldValue = total * (estimate.rounds_left - attack_time + 1)
+                / estimate.rounds_left;
+            long newValue = total * (estimate.rounds_left - endTime + 1)
+                / estimate.rounds_left;
+            combat_value += oldValue - newValue;
         }
     }
     if (caster.check_resistance) {
@@ -1760,8 +1763,11 @@ long type_AI_spellcaster::get_speed_value(const army* our_army, long increase, l
             oldTime = estimate.rounds_left + 1;
         long total = our_army->get_total_combat_value(estimate.lowest_attack,
                                                       estimate.lowest_defense);
-        value += total * (estimate.rounds_left - newTime + 1) / estimate.rounds_left
-                 - total * (estimate.rounds_left - oldTime + 1) / estimate.rounds_left;
+        long oldValue = total * (estimate.rounds_left - oldTime + 1)
+            / estimate.rounds_left;
+        long newValue = total * (estimate.rounds_left - newTime + 1)
+            / estimate.rounds_left;
+        value += newValue - oldValue;
     }
     return value;
 }
