@@ -123,8 +123,15 @@ const int g_saveVersionLossHeroCoordinates = 16;
 const int g_saveVersionCompleteHeroRoster = 25;
 const int g_saveVersionMaxHeroLevel = 27;
 const int g_saveVersionWideAlignments = 28;
+const int g_saveVersionDisabledSecondarySkills = 29;
 const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
+const int g_saveVersionAllMonolithPools = 32;
+const int g_saveVersionFullArtifactTables = 34;
+const int g_saveVersionOfferedCombinations = 37;
+const int g_saveVersionProductField = 40;
+const int g_saveVersionGrailFinder = 41;
+const int g_saveVersionCurrent = 42;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
@@ -1341,7 +1348,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     placement_help_enabled = uchar_buffer != 0;
 
-    if (saveVersion >= 37) {
+    if (saveVersion >= g_saveVersionOfferedCombinations) {
         m_offeredCombinations = readPackedBits<kNumCombinationArtifacts>(infile);
     }
     return 0;
@@ -2650,7 +2657,7 @@ SavedGameHeader::SavedGameHeader()
 {
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
-    version = 42;
+    version = g_saveVersionCurrent;
 }
 
 VA(0x004bc350, 0x271)
@@ -2665,7 +2672,7 @@ void SavedGameHeader::Reset()
     else
         strcpy(id, "H3SVG");
 
-    version = 42;
+    version = g_saveVersionCurrent;
     m_gameVersion = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
@@ -2765,10 +2772,10 @@ int SavedGameHeader::Load(TAbstractFile* infile)
         return -1;
 
     version = readValue<int>(infile);
-    if (version > 42)
+    if (version > g_saveVersionCurrent)
         return -1;
 
-    if (version >= 40) {
+    if (version >= g_saveVersionProductField) {
         m_gameVersion = readValue<int>(infile);
     } else {
         if (version < 25 && (version < 16 || version > 18))
@@ -2910,12 +2917,15 @@ void game::setup_shipyards()
 // SavedGameHeader::getVersion (0x5414a0) at all 16 tests, declares the six
 // staging scalars (Dreamcast's int_buffer among them) ahead of the snapshot,
 // gives the hero-mask loop its own index and declares i ahead of the pool
-// count. Two differences are left. It applies the snapshot through a member
-// (see applySavedGameHeader). It passes the reserved-hero fill value as a
-// four-byte temporary (0x540833): the enumerator itself or an int there
-// commutes one address in the generator pool loop of this function in
-// Complete (`lea ecx,[edi+eax]` for `[eax+edi]`, 99.99%), so the cast to
-// signed char stays.
+// count. It applies the snapshot through a member (see applySavedGameHeader)
+// and passes a four-byte reserved-hero fill value at 0x540833.
+//
+// Evidence: the three checked array reads follow the scalar reads' count
+// convention. With the versioned pool count selected by if/else, VC6 expands
+// ~SavedGameHeader on the final error path (0x4bdb73) and calls it only on
+// success (0x4bdc48). The array read spelling and pool branch are inferred.
+// With the named save versions above, the four-byte fill argument also
+// keeps TransmitSaveGame's loads in order.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
@@ -2938,13 +2948,13 @@ int game::Load(TAbstractFile* infile)
     // plane.
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.getVersion() >= 41) {
+    if (saved.getVersion() >= g_saveVersionGrailFinder) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.getVersion() >= 34) {
+    if (saved.getVersion() >= g_saveVersionFullArtifactTables) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
     } else if (saved.getVersion() >= 25) {
@@ -2952,7 +2962,7 @@ int game::Load(TAbstractFile* infile)
         infile->read(artifactAllocInfo, 0x81);
     }
 
-    if (saved.getVersion() >= 29)
+    if (saved.getVersion() >= g_saveVersionDisabledSecondarySkills)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
@@ -2992,31 +3002,31 @@ int game::Load(TAbstractFile* infile)
     if (LoadHeroPool(infile, saved.getVersion()) < 0)
         return -1;
 
-    if (saved.getVersion() < 31) {
+    if (saved.getVersion() < g_saveVersionCustomHeroAvailability) {
         // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
         unsigned char legacyTavernHeroes[8];
-        if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
-            < sizeof(legacyTavernHeroes))
+        count = infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes));
+        if (count < sizeof(legacyTavernHeroes))
             return -1;
     }
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.getVersion() >= 25) {
-        if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
-            < sizeof(heroAllocInfo))
+    if (saved.getVersion() >= g_saveVersionCompleteHeroRoster) {
+        count = infile->read(heroAllocInfo, sizeof(heroAllocInfo));
+        if (count < sizeof(heroAllocInfo))
             return -1;
     } else {
-        if (infile->read(heroAllocInfo,
-                         kNumRoEHeroes * sizeof(heroAllocInfo[0]))
-            < kNumRoEHeroes * sizeof(heroAllocInfo[0]))
+        count = infile->read(heroAllocInfo,
+                             kNumRoEHeroes * sizeof(heroAllocInfo[0]));
+        if (count < kNumRoEHeroes * sizeof(heroAllocInfo[0]))
             return -1;
         std::fill(heroAllocInfo + kNumRoEHeroes,
                   heroAllocInfo + kNumHeroes,
-                  static_cast<signed char>(hero::HERO_AVAILABILITY_RESERVED));
+                  hero::HERO_AVAILABILITY_RESERVED);
     }
 
-    if (saved.getVersion() >= 31) {
+    if (saved.getVersion() >= g_saveVersionCustomHeroAvailability) {
         for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
@@ -3060,7 +3070,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.getVersion() < 40)
+    if (saved.getVersion() < g_saveVersionProductField)
         iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3116,7 +3126,11 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     int i;
-    int poolCount = saved.getVersion() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount;
+    if (saved.getVersion() >= g_saveVersionAllMonolithPools)
+        poolCount = MONOLITH_POOL_COUNT;
+    else
+        poolCount = LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)

@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include "command.h"
+#include "global.h"
 
 #include "hero.h"
 #include "cmbtmgr.h"

@@ -1,10 +1,26 @@
-#include "prefs.h"
-#include "terrain.h"
-#include "text.h"
 #include "va.h"
 
 #include <stdio.h>
 #include <string.h>
+
+// Bitmap and sprite versions share a one-pixel frame. For two choices
+// the frames shift right by half the distance between adjacent slots.
+//
+// Evidence: the frame calls at 0x4581f5..0x458291 take x = 475, 543,
+// 611. The two-choice offsets at 0x458d88 and 0x458d91 are 509 and
+// 577. The names and placement before the game headers are inferred.
+// Putting these in campaignbrief.h changes two unrelated game callers.
+enum EBonusLayout {
+    BONUS_LEFT = 475,
+    BONUS_TOP = 454,
+    BONUS_STEP = 68,
+    BONUS_INSET = 1,
+    BONUS_WIDTH = 58,
+    BONUS_HEIGHT = 64
+};
+
+#include "terrain.h"
+#include "text.h"
 
 #include "message.h"
 #include "widget.h"
@@ -21,6 +37,7 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "palette.h"
+#include "prefs.h"
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
 #include "soundmgr.h"
@@ -279,9 +296,10 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 // locals, `int currentCampaign = gpGame->sCampaign.getCurrentCampaign()` and
 // `int selectedScenario = m_selectedScenario`, the counter declared by the
 // first loop (`for (int i = 0; ...)`) and the second loop reading
-// `THelpText& help = gSingleSelectionHelp[i + 7]`. That form, without the
-// checks, is exact at /ZI but 97.04% in retail (98.83% without the two
-// locals; with the checks added 97.04%), so the checks stay.
+// `THelpText& help = gSingleSelectionHelp[i + 7]`. The row reference
+// alone also matches Complete with the two checks and the shared bonus
+// dimensions. The unused locals and the loop declaration remain unproven
+// here.
 // FLAGGED FOR CLEANUP (accepted for 100%): two HOMM3_RELEASE_VERIFY
 // pointer checks, one at the top of each widget loop.
 VA(0x00458120, 0xC1C)
@@ -299,27 +317,39 @@ void TCampaignBrief::AddBonusIcons()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_startBonusBorders[0] = new coloredBorderFrame(
-        475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
+        BONUS_LEFT, BONUS_TOP,
+        BONUS_WIDTH + 2 * BONUS_INSET, BONUS_HEIGHT + 2 * BONUS_INSET,
+        FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
     m_startBonusBorders[1] = new coloredBorderFrame(
-        543, 454, 60, 66, SECOND_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
+        BONUS_LEFT + BONUS_STEP, BONUS_TOP,
+        BONUS_WIDTH + 2 * BONUS_INSET, BONUS_HEIGHT + 2 * BONUS_INSET,
+        SECOND_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
     m_startBonusBorders[2] = new coloredBorderFrame(
-        611, 454, 60, 66, LAST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
+        BONUS_LEFT + 2 * BONUS_STEP, BONUS_TOP,
+        BONUS_WIDTH + 2 * BONUS_INSET, BONUS_HEIGHT + 2 * BONUS_INSET,
+        LAST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
 
     m_bitmapBonusImages[0] = new bitmapBorder(
-        476, 455, 58, 64, CHOICE_1_ID, NULL, 0x800);
+        BONUS_LEFT + BONUS_INSET, BONUS_TOP + BONUS_INSET,
+        BONUS_WIDTH, BONUS_HEIGHT, CHOICE_1_ID, NULL, 0x800);
     m_bitmapBonusImages[1] = new bitmapBorder(
-        544, 455, 58, 64, CHOICE_2_ID, NULL, 0x800);
+        BONUS_LEFT + BONUS_STEP + BONUS_INSET, BONUS_TOP + BONUS_INSET,
+        BONUS_WIDTH, BONUS_HEIGHT, CHOICE_2_ID, NULL, 0x800);
     m_bitmapBonusImages[2] = new bitmapBorder(
-        612, 455, 58, 64, CHOICE_3_ID, NULL, 0x800);
+        BONUS_LEFT + 2 * BONUS_STEP + BONUS_INSET, BONUS_TOP + BONUS_INSET,
+        BONUS_WIDTH, BONUS_HEIGHT, CHOICE_3_ID, NULL, 0x800);
 
     m_spriteBonusImages[0] = new iconWidget(
-        476, 455, 58, 64, CHOICE_1_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
+        BONUS_LEFT + BONUS_INSET, BONUS_TOP + BONUS_INSET,
+        BONUS_WIDTH, BONUS_HEIGHT, CHOICE_1_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     m_spriteBonusImages[1] = new iconWidget(
-        544, 455, 58, 64, CHOICE_2_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
+        BONUS_LEFT + BONUS_STEP + BONUS_INSET, BONUS_TOP + BONUS_INSET,
+        BONUS_WIDTH, BONUS_HEIGHT, CHOICE_2_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     m_spriteBonusImages[2] = new iconWidget(
-        612, 455, 58, 64, CHOICE_3_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
+        BONUS_LEFT + 2 * BONUS_STEP + BONUS_INSET, BONUS_TOP + BONUS_INSET,
+        BONUS_WIDTH, BONUS_HEIGHT, CHOICE_3_HIGHLIGHT_ID, NULL, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
 
     for (i = 0; i < 3; ++i) {
@@ -355,9 +385,8 @@ void TCampaignBrief::AddBonusIcons()
 
     for (i = 0; i < 5; ++i) {
         HOMM3_RELEASE_VERIFY(m_difficultyButtons[i] != NULL);
-        m_difficultyButtons[i]->set_help_text(
-            gSingleSelectionHelp[i + 7].Rollover,
-            gSingleSelectionHelp[i + 7].RightClick, false);
+        THelpText& help = gSingleSelectionHelp[i + 7];
+        m_difficultyButtons[i]->set_help_text(help.Rollover, help.RightClick, false);
         m_difficultyButtons[i]->hide();
         Widgets.push_back(m_difficultyButtons[i]);
     }
@@ -413,15 +442,15 @@ void TCampaignBrief::UpdateBonusIcons()
     int i;
 
     if (scenario->getStartOptionCount() == t_scenario_start_options::CHOICE_COUNT_PAIR) {
-        m_startBonusBorders[0]->x = 509;
-        m_startBonusBorders[1]->x = 577;
+        m_startBonusBorders[0]->x = BONUS_LEFT + BONUS_STEP / 2;
+        m_startBonusBorders[1]->x = BONUS_LEFT + BONUS_STEP + BONUS_STEP / 2;
     } else {
-        m_startBonusBorders[0]->x = 475;
-        m_startBonusBorders[1]->x = 543;
+        m_startBonusBorders[0]->x = BONUS_LEFT;
+        m_startBonusBorders[1]->x = BONUS_LEFT + BONUS_STEP;
     }
     for (i = 0; i < 2; i++) {
-        m_bitmapBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
-        m_spriteBonusImages[i]->x = m_startBonusBorders[i]->x + 1;
+        m_bitmapBonusImages[i]->x = m_startBonusBorders[i]->x + BONUS_INSET;
+        m_spriteBonusImages[i]->x = m_startBonusBorders[i]->x + BONUS_INSET;
     }
 
     for (i = 0; i < scenario->getStartOptionCount(); i++) {
@@ -1013,15 +1042,12 @@ void TCampaignBrief::DoModal()
 // Dreamcast supplies the original statement groups, helper boundaries and
 // six-frame flash loop. Complete's retail body removes the old hero-popup
 // arm and replaces the launch sequence with its streamed campaign format.
-// 2026-12-11 (lane OT2): written as the /Od SoD 3.1 body (0x4a6a80) has it,
-// which it now equals: a bool exit flag declared first, the right-click ids
-// tested on msg.codeY, the zBuffer index as width * mouseY, every branch
-// falling to the one exit test, a switch on codeX holding the switch on
-// codeY, the OK arm first, the briefing choice and current map read and set
-// through SCampaign's accessors, the selected-map arm before the enabled-map
-// arm, and the start-bonus frames indexed directly (the fitted
-// getStartBonusBorder accessor is gone). Retail 100% as it stands. With
-// GameTime::NextFrameTime's /Od forms see struct.h.
+// SoD 3.1 /Od (0x4a6a80) shows the exit flag first, the nested widget
+// switches, and the briefing choice and map accessors. In Complete,
+// 0x45b676 tests the first highlighted ID. Both subtractions meet at one
+// store to the choice local at 0x45b689. A conditional initializer also
+// keeps the call to string::assign at 0x45b83e in the OK arm. Separate
+// assignments expand it after NextFrameTime's conditional step.
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
@@ -1252,11 +1278,9 @@ int TCampaignBrief::message_handler(message& msg)
             case TCampaignBrief::CHOICE_3_HIGHLIGHT_ID: {
                 if (g_campaignBriefViewFromGame)
                     break;
-                int choice;
-                if (msg.codeY < TCampaignBrief::CHOICE_1_HIGHLIGHT_ID)
-                    choice = msg.codeY - TCampaignBrief::CHOICE_1_ID;
-                else
-                    choice = msg.codeY - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
+                int choice = msg.codeY < TCampaignBrief::CHOICE_1_HIGHLIGHT_ID
+                    ? msg.codeY - TCampaignBrief::CHOICE_1_ID
+                    : msg.codeY - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
                 gpGame->sCampaign.setBriefingChoice(choice);
                 for (int i = 0; i < 3; ++i)
                     brief->m_startBonusBorders[i]->set_visible(i == choice);
