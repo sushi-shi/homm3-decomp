@@ -33,12 +33,6 @@
 // `char str[20]`; TBottomViewHero's record also names the std::string
 // `quantity_text` in the army loop. Other optimized locals can be absent.
 
-// THE INCLUDE SET IS NOT THE WALL IN THIS TU: file-scope declaration probes
-// (extern int, tags, structs, declarators; counts up to 256, before or after
-// the includes) and include-list mutations all reach the front end
-// (`homm3 vc6 il-diff`) but leave the constructors' object code unchanged.
-// See TBottomViewKingdom for what the wall actually is.
-
 // Dreamcast bottomviewsubwindow.cpp:39 precedes the destructor at line 47.
 // The base constructor, inlined in all seven derived constructors and
 // otherwise unreferenced: TSubWindow's default constructor, then this
@@ -322,49 +316,19 @@ VA_COMPGEN(0x00451a30, 0x78, IMPLICIT_DTOR, TBottomViewMessage)
 MAC_COMPGEN_ADDRESS(0x0627d8, 0x60, IMPLICIT_DTOR, TBottomViewMessage)
 
 // E:\gamedcs\bottomviewsubwindow.cpp:222
-// The hero banner. Everything below is read off the body:
-
-//   * 'AdStatHr.pcx' at the full 176x166 with style 0x800, then the
-//     acting player's current hero through game::GetHero - whose -1 arm
-//     is spelled, not open-coded, so the null falls straight through
-//     into the portrait load exactly as retail does;
-//   * the portrait is akHeroTraits[hero->portrait].largePortraitName -
-//     retail dereferences 0x67dce8 and indexes it 23 dwords per row,
-//     which is the reference-to-array spelling this header already
-//     carries - drawn at (3,2,58,64), and the hero's own name band at
-//     +0x23 goes to a 'smalfont.fnt' widget at (66,2,107,17);
-//   * the four primary skills are clamped in THREE arms, and the third
-//     one is the interesting one: a skill at or below zero displays as
-//     `i >= 2`, i.e. attack and defense floor at 0 while spell power and
-//     knowledge floor at 1. Retail strength-reduces that comparison onto
-//     the coordinate cursor (`cmp esi, &primary_loc[2]` / `setge`);
-//     that needs both the separate id counter and hero::GetPrimarySkill's
-//     branch-form floor (either alone leaves `i` live);
-//   * mana is a SHORT (`movsx eax, word [hero+0x18]`), morale and luck
-//     are icon frames at GetMorale/GetLuck + 3, and both accessors take
-//     the DC-attested three arguments;
-//   * the army block is gated on a seven-slot count that this body
-//     computes itself: DC 273..278 counts the slots with no GetNumArmies
-//     jsr, while the same module's TBottomViewTown does call
-//     armyGroup::GetNumArmies. Windows retail expands only this count
-//     (mov ecx,7 / dec ecx); Mac 0x60448..0x604c8 retains no call either.
-
-// The mana, morale and luck widget ids are literals, out of code order
-// (mana 0x7da before morale 0x7d8); 0x7d7 is never used. The stat row
-// and the army block each number their widgets from a running `id`
-// local: DC line 241 loads 0x7d3 into its own register before the
-// line-245 loop and line 252 increments it after the push, and Mac keeps
-// the same counter beside `i` (li r24,0x7d3 ... addi r24,r24,1). DC line
-// 290 reloads the same register with 0x7db for the army loop.
-
-// THE TWO STRING TEMPORARIES GET SEPARATE SLOTS. The >= 10000 arm and
-// the plain arm each build their own format_string temporary at its own
-// frame offset (-0x40 and -0x50) and tear it down inside the arm, so
-// they are two statements in two arms, not one hoisted call.
-
-// THE ACTING HERO COMES FROM game::GetCurrHero; dc line 229 calls it by
-// name. See the note on TBottomViewTown below for why that accessor is
-// not GetHero applied to gpCurrentPlayer->currHero.
+// The hero banner: the acting player's current hero with portrait, name,
+// the four primary skills, spell points, morale, luck and army stacks.
+//
+// Evidence: Dreamcast line 229 calls game::GetCurrHero. The stat row and
+// the army block number their widgets from a running `id`: line 241 loads
+// 0x7d3 ahead of the line-245 loop, line 252 increments it after the push
+// and line 290 reloads it with 0x7db for the army loop (Mac keeps the same
+// counter beside `i`). The mana, morale and luck ids are constants, out of
+// code order. Lines 273..278 count the occupied slots in place, with no
+// armyGroup::GetNumArmies call (Mac 0x60448..0x604c8 has none either), where
+// TBottomViewTown calls it. Each quantity arm builds and destroys its own
+// format_string temporary (frame slots -0x40 and -0x50). The locals follow
+// the SoD 3.1 /Od body (0x498ac0).
 VA(0x00451ab0, 0x68A)
 DC_ADDRESS(0x0558a8, 0x54c)
 MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomViewHero
@@ -478,144 +442,28 @@ VA_COMPGEN(0x00452170, 0x78, IMPLICIT_DTOR, TBottomViewHero)
 MAC_COMPGEN_ADDRESS(0x062778, 0x60, IMPLICIT_DTOR, TBottomViewHero)
 
 // E:\gamedcs\bottomviewsubwindow.cpp:352
-// The town banner, and the biggest of the seven. Read off the body:
-
-//   * 'AdStatCs.pcx' at the full extent, then the acting player's
-//     current town through game::GetTown - and retail compares the BYTE
-//     `currTownId` against 0xff before widening it, which is the
-//     accessor's own -1 arm applied to a char field;
-//   * 'itpt.def' at (3,2,58,64) framed by town::GetPortraitFrame(false),
-//     and the town's own cName beside it;
-//   * hall and fort levels are two three-arm ladders over the SAME
-//     `built` mask - hall against bitNumber[11..13] counting up from 0,
-//     fort against bitNumber[7..9] counting up from 0 with 3 as the
-//     no-fortification default. Each feeds an icon frame.
-
-// THE TOWN-SIZE NAME IS A DEAD LOCAL. Retail default-constructs a
-// std::string, assigns gTownSizeNames[hallLevel] into it through
-// Dinkumware's inlined _Grow + `rep movsd` assign, and then never reads
-// it - the only other reference is its destructor at the very end of
-// the body. It is transcribed because it is there: the assign is ~40
-// bytes of this function and the teardown is the last thing before the
-// epilogue.
-
-// The silo row's loop counter IS resource[0]. DC records only
-// EGameResource resource[3]: line 406 stores the counter at r14+44, the
-// array's own address, line 412 increments the count and 413 stores the
-// counter through r14+44+4*count; the icons read resource[1]/[2]. Retail
-// keeps the same frame shape - the counter homed at [ebp-0x2c] and
-// reloaded after each store, the cursor starting at &resource[0] and
-// pre-incrementing - exactly as TQuickTownWindow's sibling sweep. The
-// separate `int i` + `slots[found++]` spelling kept the counter in a
-// register and left the frame and reserve()'s nested _Ucopy inline
-// decision wrong (94.77; this form 98.72). Dreamcast line 373 also calls
-// HasBuilding(13, 0) directly, not IsCapitol; both emit the same bytes.
-// Remaining: the hall ladder's three mask tests and the fort ladder's
-// second pick the other commutative register form (retail copies the
-// cached mask and loads the bit into ecx/esi, the exact TQuickTownWindow
-// shape). Byte-flat probes: DC braces on both ladders, unbraced
-// HasBuilding, swapped mask operands, `hallLevel = 0` split from its
-// declaration, a const town receiver (labels only, 98.76); the sibling's
-// `else hallLevel = 0` ladder is worse (98.23).
-
-// PART OF IT IS THE SITE COUNT - see TBottomViewKingdom's note for the
-// mechanism. Padding this body with free inline candidates gives 94.43
-// at one site, 96.13 at three AND at five, and 91.66 at eight, so the
-// deficit is around three. At three sites the silo sweep and the
-// ostrstream str() region both come right - the block count goes 81 ->
-// 82 exact - while the three residuals named above (the zero CSE, the
-// GetTown arm order and the 8-byte frame) survive untouched, which is
-// what separates them into two independent classes. Nothing is landed:
-// the padding is a measurement, not a spelling.
-
-// THE EH CLEANUP TRANSCRIPT LOCATES THAT DEFICIT EXACTLY (2026-08-14,
-// docs/vc6/eh-cleanup.md). Retail's `[ebp-4]` states run
-// ...,0xd,0xe,0xf,0x10,0x11,... and ours ...,0xd,0xe,0x10,0x11,...: retail
-// opens ONE cleanup region we never open, and the funclet chain says where.
-// Between the state-0xe call and the state-0x10 call retail does
-//     lea ecx,[ebp-0xcc] / mov [ebp-4],0xf / mov [ebp-0x38],ecx
-//     lea ecx,[ebp-0xcc] / call <no stack args>
-// i.e. one more sub-object CONSTRUCTED on a frame local, with its address
-// parked in a second slot - which is also why retail's frame is 4 bytes
-// wider here (-0xd0/-0xcc against our -0xc8/-0xc4).
-
-// NAMED, 2026-08-14: it is NOT a missing statement. Reading the calls
-// either side of it, retail's state-0xe call is `basic_ostream(streambuf*,
-// bool, bool)` taken OUT OF LINE on the whole object (this=[ebp-0xd0],
-// args `&_Sb,0,1,0` - the trailing 0 is the virtual-base flag), state 0xf
-// is `basic_streambuf::basic_streambuf()` and state 0x10 is
-// `strstreambuf::_Init(0,0,0,0)`. That is retail INLINING
-// `strstreambuf::strstreambuf(streamsize)` - a two-line header inline whose
-// base-class ctor opens the extra region. We do the exact opposite: we
-// inline `basic_ostream`'s ctor (vftable store + an out-of-line
-// `basic_ios::init`) and CALL `??0strstreambuf@std@@QAE@H@Z`. Two swapped
-// depth-2 decisions in one statement, so the statement is right and the
-// nested budget is not: per docs/vc6/inliner.md the depth-2 budget is
-// `budget / sites-remaining`, and we need it in [cb(strstreambuf ctor),
-// cb(basic_ostream ctor)) where ours is above both. Two more free
-// candidate sites at or after the declaration put it there (95.63 -> 97.45,
-// flat at +3 and +4), and the proven-exact sibling
-// TQuickTownWindow::initialize_army_display shows retail's OTHER side of
-// the same knife-edge: there BOTH ctors are out of line, exactly as ours
-// is. So `str()`/`freeze(false)` are not the lever - the caller's statement
-// mass is. Open: which two candidate sites retail's body has after the
-// declaration that ours does not.
-
-// ALL SEVEN SITES ARE SOURCE-REAL: town::HasBuilding (restored
-// 2026-08-30). dc spells the hall ladder (lines
-// 369/371/373, `mov #11/#12/#13,r5 / mov #0,r6`), the fort ladder
-// (382/384/386, r5 = 7/8/9, r6 = 0) and the silo gate (line 402, r5 =
-// 15, r6 = 1) as calls where this body tested `built`/`active &
-// bitNumber[...]` by hand; retail's 0x4305a0 proves the arms
-// (check_included == 0 reads [ecx+0x150] = built, != 0 reads
-// [ecx+0x158] = active) and the inlined expansion is byte-identical to
-// the ladders, so once again only the site count moves.
-
-// The old source refused the silo site on measurement alone. The three
-// ladder subsets measured 97.3638 base / 96.8134 hall-only / 97.3638
-// fort-only / 97.1557 silo-only / 98.7476 hall+fort / 96.0953
-// hall+silo / 97.1960 fort+silo / 94.0054 all seven, so the DC's own
-// seventh call costs 4.74 points on top of the two ladders. Six sites
-// land on the +2 the probe wanted (98.7476 against the probe's 98.86);
-// seven overshoot it, exactly as the free-probe curve said (flat at +3).
-// That is compiler-state evidence, not a source contradiction: the retail
-// expansion and direct mask are identical at this site, while Dreamcast
-// positively proves the helper. Preserve 98.7476 as score history and keep
-// the seventh call while the surrounding post-Dreamcast quantity-text shape
-// is reconstructed. Keep the Dreamcast-attested helper despite this local
-// maximum; retail remains the final semantic/codegen check.
-
-// get_army() IS CALLED FRESH EVERY TIME, three times per army slot;
-// retail never caches the reference. The quantity text is the same
-// ostrstream idiom TQuickTownWindow::initialize_army_display already
-// matches exactly, including the freeze(false) after the widget, and
-// the coordinate cursor advances only for a NON-EMPTY slot.
-
-// town_size_name IS COPY-INITIALIZED, not default-constructed and then
-// assigned (94.31 -> 95.63, 2026-08-14). The EH transcript is what says
-// so: retail's `mov [ebp-4],5` sits AFTER the whole strlen/_Grow/copy
-// block, ours sat between _Tidy and it. One region that opens only when
-// the ctor has fully run is one constructor call, not a ctor plus an
-// operator=. The DC xref graph corroborates - this compiland reaches
-// basic_string's CONSTRUCTOR (plus an allocator<char> temporary) and no
-// assignment operator.
-// DC get_army reads select mutable dc 0x168bd0; Mac 0x61174/0x611a0/
-// 0x6127c/0x61294/0x612b4 all call mutable 0x1b6fdc, not const 0x1b7020.
-// The retail twins fold at 0x5c1460, so its const label cannot establish a
-// const receiver. Keep the native mutable GetCurrTown/getArmy path.
-// VC6 mutable path: 94.7651% versus 94.7987% for the artificial const view;
-// the five folded overload labels change, while CFG and instructions hold.
-// The DC three-resource array restores four bytes of the frame and raises
-// 94.8000 to 94.8201%; changing only its enum element type is byte-flat.
-// Address-arithmetic review (2026-09-10): indexing army_pos by the packed
-// display slot replaces its flattened int* walk and raises 94.0054 to 94.80%.
-// DC line 443 (get_army + GetNumArmies) has its own row before the line-447
-// `if` scope, so the army count is a separate numArmies local (byte-flat).
-// DC 369..374 and 382..389 leave every hall and fort arm unbraced
-// (byte-flat). Retail's hall tests copy, copy and then overwrite the cached
-// mask and its fort tests copy once: that is the sized `bitNumber[64]`
-// declaration of town.h (98.76 -> 100; "Which AND operand a HasBuilding
-// chain overwrites" in docs/vc6/regalloc.md).
+// The town banner: the acting player's current town with portrait, name,
+// hall and fort levels, garrison-hero marker, silo resources, gold income
+// and garrison stacks. The widget ids are the values of Dreamcast's
+// TQuickTownWindow::EWidgetIDs (2001..2009), and the silo sweep and the
+// quantity text are those of that window's town constructor.
+//
+// Evidence: Dreamcast records two locals. std::string town_size_name is
+// constructed from gTownSizeNames[level] and never read again. EGameResource
+// resource[3] holds the silo sweep's own counter in its first element: lines
+// 406..413 keep the counter at the array's address and store it through
+// resource[count], and the icons read resource[1] and resource[2]. Lines
+// 369/371/373, 382/384/386 and 402 call town::HasBuilding for the hall
+// ladder, the fort ladder and the silo gate (line 373 passes 13 itself, not
+// IsCapitol), every arm unbraced. Line 443 computes the army count on its own
+// row ahead of the line-447 test. Dreamcast and Mac call the mutable
+// town::get_army every time (Mac 0x61174, 0x611a0, 0x6127c, 0x61294 and
+// 0x612b4 call 0x1b6fdc, not the const 0x1b7020). The locals follow the
+// SoD 3.1 /Od body (0x4994c0).
+//
+// Which operand the hall and fort tests overwrite depends on town.h's sized
+// `bitNumber[64]` declaration ("Which AND operand a HasBuilding chain
+// overwrites" in docs/vc6/regalloc.md).
 VA(0x004521f0, 0x8D4)
 DC_ADDRESS(0x055df4, 0x5c4)
 MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomViewTown
@@ -644,9 +492,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     town* which = gpGame->GetCurrTown();
 
     Widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
-        which->GetPortraitFrame(false), 0, false, 0, 0x10));
+        which->GetPortraitFrame(false), 0, false, 0,
+        iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
-        "smalfont.fnt", font::WHITE, 0x7d2, 0, 0, 8));
+        "smalfont.fnt", font::WHITE, 0x7d2, font::LEFT_JUSTIFIED, 0, 8));
 
     int level = 0;
     if (which->HasBuilding(HALL_TOWN_ID, false))
@@ -659,7 +508,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     std::string town_size_name = gTownSizeNames[level];
 
     Widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
-        level, 0, false, 0, 0x10));
+        level, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     if (which->HasBuilding(CASTLE_FORT_ID, false))
         level = 0;
@@ -671,7 +520,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         level = 3;
 
     Widgets.push_back(new iconWidget(105, 31, 34, 34, 0x7d4, "itmcls.def",
-        level, 0, false, 0, 0x10));
+        level, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     if (which->garrisonHero != -1)
         Widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
@@ -679,7 +528,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     if (which->HasBuilding(MARKETPLACE_SILO_ID, true)) {
         int* income = which->get_silo_income();
-        EGameResource resource[BOTTOM_VIEW_SILO_TWO_RESOURCES + 1];
+        EGameResource resource[3];
         int found = 0;
         for (resource[0] = WOOD; resource[0] <= GOLD;
              resource[0] = static_cast<EGameResource>(resource[0] + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */) {
@@ -690,21 +539,24 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         }
         if (found == BOTTOM_VIEW_SILO_TWO_RESOURCES) {
             iconWidget* icon = new iconWidget(6, 75, 20, 18, 0x7d7,
-                "smalres.def", resource[1], 0, false, 0, 0x10);
+                "smalres.def", resource[1], 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN);
             Widgets.push_back(icon);
             icon = new iconWidget(6, 87, 20, 18, 0x7d7,
-                "smalres.def", resource[2], 0, false, 0, 0x10);
+                "smalres.def", resource[2], 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN);
             Widgets.push_back(icon);
         } else if (found == BOTTOM_VIEW_SILO_ONE_RESOURCE) {
             iconWidget* icon = new iconWidget(6, 81, 20, 18, 0x7d7,
-                "smalres.def", resource[1], 0, false, 0, 0x10);
+                "smalres.def", resource[1], 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN);
             Widgets.push_back(icon);
         }
     }
 
     sprintf(gText, "%d", which->get_gold_income(true));
     Widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
-        font::WHITE, 0x7d6, 1, 0, 8));
+        font::WHITE, 0x7d6, font::CENTER_JUSTIFIED, 0, 8));
 
     int numArmies = which->get_army().GetNumArmies();
     if (numArmies > 0) {
@@ -719,7 +571,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
             Widgets.push_back(new iconWidget(army_pos[displaySlot][0],
                 army_pos[displaySlot][1],
-                32, 32, id++, "cprsmall.def", creature + 2, 0, false, 0, 0x10));
+                32, 32, id++, "cprsmall.def", creature + 2, 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN));
 
             std::ostrstream quantityText;
             if (which->get_army().numTroops[i] < 10000)
@@ -731,7 +584,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             Widgets.push_back(new textWidget(army_pos[displaySlot][0],
                 army_pos[displaySlot][1] + 34, 32, 13,
                 quantityText.str(), "tiny.fnt",
-                font::WHITE, id++, 1, 0, 8));
+                font::WHITE, id++, font::CENTER_JUSTIFIED, 0, 8));
 
             quantityText.freeze(false);
             ++displaySlot;
