@@ -790,8 +790,11 @@ MAC_ADDRESS(0x1b3abc, 0x298)
 DC_LOC(1150, 51)
 void town::initialize_spells(const TownExtra* townSetup)
 {
-    std::bitset<kNumSpells> prohibited;
+    int level;
+    int slot;
+    int totalWeight;
     int spell;
+    std::bitset<kNumSpells> prohibited;
     for (spell = 0; spell < kNumSpells; ++spell) {
         // Complete builds this mask one bit at a time with set(position,bool).
         prohibited[spell] =
@@ -799,10 +802,10 @@ void town::initialize_spells(const TownExtra* townSetup)
     }
 
     // DC town.cpp:1192 names reference::operator= at the tail.
-    for (int level = 1; level <= 5; ++level) {
-        for (int slot = 0;
+    for (level = 1; level <= 5; ++level) {
+        for (slot = 0;
              slot < gSpellLimits[level - 1] + 1; ++slot) {
-            int totalWeight = 0;
+            totalWeight = 0;
             for (spell = 0; spell < kNumSpells; ++spell) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
@@ -823,12 +826,12 @@ void town::initialize_spells(const TownExtra* townSetup)
                 townSpells[level - 1][slot] = eSpellNone;
                 continue;
             }
-            int roll = Random(1, totalWeight);
+            totalWeight = Random(1, totalWeight);
             for (spell = 0; spell < kNumSpells; ++spell) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
-                    roll -= akSpellTraits[spell].m_townGetsItChance[townType];
-                    if (roll <= 0)
+                    totalWeight -= akSpellTraits[spell].m_townGetsItChance[townType];
+                    if (totalWeight <= 0)
                         break;
                 }
             }
@@ -838,12 +841,11 @@ void town::initialize_spells(const TownExtra* townSetup)
         }
     }
 
-    int guildLevel;
-    for (guildLevel = 5; guildLevel > 0; --guildLevel) {
-        if (HasBuilding(guildLevel - 1, false))
+    for (level = 5; level > 0; --level) {
+        if (HasBuilding(level - 1, false))
             break;
     }
-    mageLevel = static_cast<signed char>(guildLevel);
+    mageLevel = static_cast<signed char>(level);
     set_spells_available();
 }
 

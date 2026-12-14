@@ -1049,18 +1049,14 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     }
     if (new_damage <= old_damage)
         return 0;
-    // Chinese SoD 3.1 (/Od 0x470aa0) keeps the combat value in a long and
-    // folds the modifier into total before the square root:
-    //     long value = our_army->get_total_combat_value(...);
-    //     double total = value * modifier;
-    //     return static_cast<long>((sqrt(increase) - 1.0) * total);
-    // English SoD 3.0, 3.1 and 3.2 expand the helper as Complete does
-    // (English 3.1 0x437212); written the Chinese way, the valuers that
-    // expand it drop to 95-97%. See the version notes.
+    // Chinese SoD 3.1 (/Od 0x470aa0) folds the modifier into total before
+    // the square root. English SoD 3.0, 3.1 and 3.2 and Complete scale by
+    // sqrt(increase) - 1 first (English 3.1 0x437212). See the version notes.
     double modifier = get_duration(duration, our_army->Is(creatureDone));
-    double total = static_cast<double>(our_army->get_total_combat_value(
-        estimate.lowest_attack, estimate.lowest_defense));
-    return static_cast<long>((sqrt(increase) - 1.0) * total * modifier);
+    long value = our_army->get_total_combat_value(estimate.lowest_attack,
+                                                  estimate.lowest_defense);
+    double total = value * modifier;
+    return static_cast<long>((sqrt(increase) - 1.0) * total);
 }
 
 DC_ADDRESS(0x03e120, 0x5c)

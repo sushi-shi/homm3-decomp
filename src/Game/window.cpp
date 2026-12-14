@@ -336,6 +336,7 @@ DC_LOC(516, 51)
 void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
 {
     message drawMessage;
+    gpMouseManager->Disable();
     widget* current = headWidget;
     drawMessage.id = MESSAGE_WIDGET;
     drawMessage.codeX = widget::WIDGET_DRAW;
@@ -354,6 +355,7 @@ void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
         else
             gpWindowManager->UpdateScreen(x, y, width, height);
     }
+    gpMouseManager->Enable();
 }
 
 VA(0x005ff100, 0xBD)

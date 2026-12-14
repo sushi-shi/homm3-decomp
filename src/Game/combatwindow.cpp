@@ -113,9 +113,7 @@ inline void CCombatChatEdit::SendChat(const char* sChat, int toWho)
     // Chinese SoD 3.1 scans for cheat codes without the multiplayer test
     // (docs/versions/sod-3.1-chs.md, combat chat).
     std::string chatString(sChat);
-    if (!gpGame->IsMultiplayer()) {
-        CheckCombatCheatCode(chatString);
-    }
+    CheckCombatCheatCode(chatString);
 
     activated = false;
     ::SendChat(chatString.c_str(), toWho);

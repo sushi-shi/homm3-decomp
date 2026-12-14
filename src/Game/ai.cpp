@@ -35,11 +35,9 @@
 // Platform difference: Mac divides by the defender factor in both scans,
 // where Windows multiplies (DC ai.cpp:61/89 calls __muld).
 //
-// SoD 3.1 (replaced in Complete): both scans divide the ballista's damage
-// by the target's reduction factor, as the arrow towers' KeepAttack does
-//     hits = static_cast<long>(
-//         damage / currentArmy->ComputeDefenderDamageReduction(true));
-// so a protected stack looks more profitable to shoot; Complete multiplies.
+// Every SoD build divides the ballista's damage by the target's reduction
+// factor in both scans, as the arrow towers' KeepAttack does, so a
+// protected stack looks more profitable to shoot; Complete multiplies.
 //
 // Evidence: Chinese SoD 3.1 /Od 0x447ca9 and its second scan use fdivr, as
 // English SoD 3.0 (0x41e4b3, 0x41e5ef), 3.1 (0x41e203, 0x41e33f) and 3.2
@@ -57,7 +55,6 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
     long best_value = 0;
     long result = -1;
     type_AI_combat_parameters estimate(this, 1 - target_group);
-    double damage;
 
     find_AI_targets(target_group, NULL, false, estimate, NULL);
 
@@ -65,14 +62,8 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
         currentArmy = &Armies[target_group][i];
         if (currentArmy->Is(creatureDead))
             continue;
-#ifdef HOMM3_TARGET_MAC
         hits = static_cast<long>(
-            average_damage / currentArmy->ComputeDefenderDamageReduction(1));
-#else
-        damage = average_damage;
-        hits = static_cast<long>(
-            damage * currentArmy->ComputeDefenderDamageReduction(true));
-#endif
+            average_damage / currentArmy->ComputeDefenderDamageReduction(true));
         value = currentArmy->get_loss_combat_value(
             estimate.lowest_attack, estimate.lowest_defense, true, hits,
             estimate.kills_only);
@@ -94,14 +85,8 @@ int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int 
         currentArmy = &Armies[target_group][i];
         if (currentArmy->Is(creatureDead))
             continue;
-#ifdef HOMM3_TARGET_MAC
         hits = static_cast<long>(
-            average_damage / currentArmy->ComputeDefenderDamageReduction(1));
-#else
-        damage = average_damage;
-        hits = static_cast<long>(
-            damage * currentArmy->ComputeDefenderDamageReduction(true));
-#endif
+            average_damage / currentArmy->ComputeDefenderDamageReduction(true));
         value = currentArmy->get_loss_combat_value(
             estimate.lowest_attack, estimate.lowest_defense, true, hits, false);
         if (currentArmy->cannot_attack() || !currentArmy->get_AI_target()

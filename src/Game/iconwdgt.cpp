@@ -238,6 +238,9 @@ MAC_ADDRESS(0x10c874, 0x6ec)
 DC_LOC(280, 154)
 void iconWidget::Draw() const
 {
+    // Chinese: Complete draws without testing the frame.
+    if (Frame < 0)
+        return;
     int drawX = parentWindow->x + x;
     int drawY = parentWindow->y + y;
 

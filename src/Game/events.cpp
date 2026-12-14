@@ -1837,6 +1837,9 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     taughtIconCount = max(taughtIconCount, maxIcons - spells_learned.size());
 
     if (spells_learned.size() > 0) {
+        // Chinese: "from <hero>" leads the learned spells; Complete and the
+        // English builds append it after the list.
+        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         for (i = 0; i < spells_learned.size(); i++) {
             if (i < learnedIconCount) {
@@ -1852,7 +1855,6 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             }
             msg += akSpellTraits[spells_learned[i]].m_name;
         }
-        msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
     }
 
     if (spells_taught.size() > 0) {
@@ -3544,7 +3546,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
             // English SoD 3.0, 3.1 and 3.2 pass 2 as Complete does.
             sprintf(text,
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_MANY_FORMAT],
-                    numMons, GetArmyName(iMonType, 2), cost);
+                    numMons, GetArmyName(iMonType, numMons), cost);
             strcat(gText, text);
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost, -1, 0,

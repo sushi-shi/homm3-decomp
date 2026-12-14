@@ -2083,7 +2083,9 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 }
 
 // Complete adds the player lookup and preferredClass to the Dreamcast
-// interface.
+// interface. SoD 3.1 tests the pool mask with the player index directly;
+// English 3.2 and Complete accept every hero for player -1 first (version
+// notes, Hero selection).
 //
 // Evidence: Dreamcast game.cpp:2300-2301 assigns the hero's class to the
 // function-scope hero_class before counting it. Mac 0xce398 makes five
@@ -2119,7 +2121,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
 
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
         if (heroAllocInfo[hero_id] == -1
-            && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])) {
+            && m_heroPoolMap[hero_id][playerPos]) {
             total_count++;
             hero_class = heroPool[hero_id].hero_class;
             counts[hero_class]++;
@@ -2187,7 +2189,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     choice = Random(1, counts[hero_class]);
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
         if (heroAllocInfo[hero_id] == -1
-            && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])
+            && m_heroPoolMap[hero_id][playerPos]
             && heroPool[hero_id].hero_class == hero_class
             && --choice == 0) {
             return hero_id;

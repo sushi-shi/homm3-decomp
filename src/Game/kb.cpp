@@ -277,7 +277,7 @@ static void openCampaignVideo()
     // locals (0, 370); Complete opens the video at the top (retail
     // +0x484 pushes 0).
     const int x = 0;
-    const int y = 0;
+    const int y = 370;
     VideoOpen(33, x, y, 800, 600, 1, false, true);
 }
 
@@ -1631,13 +1631,10 @@ int oldmain()
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
-            if (VideoPlay(28, 0, 0, 800, 600)
-                && VideoPlay(29, 0, 0, 800, 600)) {
-                playFramedVideo(
-                    30,
-                    DATA_COMPGEN(0x0067f718, oldMainIntroFrame,
-                                 "introrim.pcx"));
-            }
+            // Complete plays the framed intro 30 (introrim.pcx) after
+            // both videos (version notes).
+            if (VideoPlay(28, 0, 0, 800, 600))
+                VideoPlay(29, 0, 0, 800, 600);
         }
 
         if (gbFirstTimeThrough) {
@@ -5239,8 +5236,9 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     dialog_info.dialog_text = cText;
     dialog_info.x = x;
     dialog_info.y = y;
-    dialog_info.width = 256;
-    dialog_info.height = 128;
+    // Chinese: Complete and the English builds start from 256 by 128.
+    dialog_info.width = 612;
+    dialog_info.height = 356;
     dialog_info.text_widget_x = 20;
     dialog_info.text_widget_y = 30;
     dialog_info.iMBType = iMBType;
@@ -5625,8 +5623,9 @@ void extended_dialog(const char* text,
         dialog_info.timeout = timeout;
         dialog_info.x = x;
         dialog_info.y = y;
-        dialog_info.width = 256;
-        dialog_info.height = 128;
+        // Chinese: Complete and the English builds start from 256 by 128.
+        dialog_info.width = 612;
+        dialog_info.height = 356;
         dialog_info.text_widget_x = 25;
         dialog_info.text_widget_y = 30;
         dialog_info.iMBType = NORMAL_DIALOG_DEFAULT;
