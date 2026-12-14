@@ -166,7 +166,7 @@ public:
     ~_TImpl();
 
     void finish();
-    s32 changeTerrain(s32 terrain, s32 strength);
+    void changeTerrain(s32 terrain, s32 strength);
     void paintRectangle(
         u32 x, u32 y,
         u32 rectangleWidth, u32 rectangleHeight);
@@ -1912,27 +1912,23 @@ void TTerrainPlacementOp::_TImpl::finish()
     _processTransitions();
 }
 
-// Returns the terrain that was being painted. The brush wrapper discards
-// it, and retail's brush body has no trace of the load, so the return is
-// provisional; what it does prove is this body's inline cost. At cost 43
-// (finish plus two stores) the wrapper gives finish 957 units and the
-// erase(key) body 234, so the tagged four-argument _Distance expands where
-// retail calls it. Any byte-neutral cost from 53 up (this form is
-// 54; copying both parameters into locals is 53; const-reference
-// parameters reach only 47) puts the erase body at 230 and the wrapper's
-// tagged callee at 44 < 45, which restores retail's call. finish itself
-// is rigid: size()/empty()/!= 0/> 0/this-> spellings all cost 169 and one
-// object, set aliases cost 171 and change bytes, direct-initialized or
+// SoD 3.1 0x6bccc0 and Mac 0x255ea4 finish the pending work, store both
+// values and return nothing.
+// Open (Complete state): at this body's cost 43 the brush wrapper
+// (0x5b7520) gives finish 957 units and the erase(key) body 234, so the
+// tagged four-argument _Distance expands where retail calls it (81.30%).
+// Any cost from 53 up restores the call (the provisional return of the old
+// terrain, which neither SoD nor Mac has, cost 54). finish itself is rigid:
+// size()/empty()/!= 0/> 0/this-> spellings all cost 169 and one object,
+// set aliases cost 171 and change bytes, direct-initialized or
 // iterator-local copies drop its body-saved flag, and moving
 // _processTransitions() into both callers lowers the brush destructor.
 MAC_ADDRESS(0x255ea4, 0x4c)
-s32 TTerrainPlacementOp::_TImpl::changeTerrain(s32 terrain, s32 strength)
+void TTerrainPlacementOp::_TImpl::changeTerrain(s32 terrain, s32 strength)
 {
-    s32 previous = m_paintTerrain;
     finish();
     m_paintTerrain = terrain;
     m_transitionStrength = strength;
-    return previous;
 }
 
 VA_AT(h3maped, 0x004bcfe5, 0x10)
