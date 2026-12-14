@@ -1659,3 +1659,4 @@ the function back its state. Lanes append rows.
 | `army::do_attack(army*, int)` (0x441610) | 99.96% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Handle oracle: exact at +2..+33 or +52..+63 handles before the top of the unit. |
 | `advManager::DoCombat` (0x4ad470) | 99.62% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Exact with the old handle class (same tree otherwise). |
 | `CEnterNameEdit::OnKeyPress` (singleselectionwindow) | 99.89% | campaign record names (lane P18) | Exact before in this tree; the same function dipped under lane P2's header batch. |
+| `army::do_attack(army*, int)` (0x441610) | 100% | exact again at the lane P18 tip (after the campaign and resource renames) | The 99.96% row above was transient. |
