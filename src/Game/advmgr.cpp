@@ -1982,14 +1982,19 @@ void advManager::ProcessRadarSelect(const message* msg)
 // last_map_hover after opaque calls. DC 2534..2557 scopes the current-hero
 // command and path handling as if/else; the later HERO/TOWN/SHIPYARD
 // dispatch is an if-chain in source order. DC line 2558 calls a second
-// dispatcher, ProcessMapSelect2, after DoAdvCommand. Complete returns
-// there. SoD and Mac both omit that second dispatcher.
+// dispatcher, ProcessMapSelect2, after DoAdvCommand. SoD and Mac both omit
+// that second dispatcher. The SoD 3.1 /Od body (0x429820) declares bVisible
+// first, ends each arm without a return (the right-button arm as an if/else
+// around the quick-view switch, the rest under `else if (bVisible)`), sets
+// the hero dispatch's temp before tempId, and declares the second pair of
+// dispatch locals ahead of localPlayer.
 VA(0x0040a5d0, 0x606)
 DC_ADDRESS(0x00a88c, 0x6ae)
 MAC_ADDRESS(0x00a7dc, 0x648)  // anchor-callee
 DC_LOC(2434, 187)
 void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point, NewmapCell*& peventCell)
 {
+    bool bVisible;
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
     playerData* player = gpGame->GetLocalPlayer();
 
@@ -2000,7 +2005,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     lastHoverX = last_map_hover.x - map_origin.x;
     lastHoverY = last_map_hover.y - map_origin.y;
 
-    bool bVisible;
     if (GetMapExtra(point) & playerBit)
         bVisible = true;
     else
@@ -2011,111 +2015,101 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (!bVisible) {
             QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
-            return;
-        }
-
-        int temp;
-        int tempId;
-        if (gpCurPlayer == player
-            && lastHoverX == HERO_VIEW_TILE_X
-            && lastHoverY == HERO_VIEW_TILE_Y
-            && gpGame->GetCurrHeroId() != -1 && bCurHeroMobile) {
-            tempId = gpGame->GetCurrHeroId();
-            temp = HERO;
         } else {
-            temp = currCell->type;
-            tempId = currCell->extraInfo;
+            int temp;
+            int tempId;
+            if (gpCurPlayer == player
+                && lastHoverX == HERO_VIEW_TILE_X
+                && lastHoverY == HERO_VIEW_TILE_Y
+                && gpGame->GetCurrHeroId() != -1 && bCurHeroMobile) {
+                temp = HERO;
+                tempId = gpGame->GetCurrHeroId();
+            } else {
+                temp = currCell->type;
+                tempId = currCell->extraInfo;
+            }
+
+            switch (temp) {
+            case HERO:
+                HeroQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
+                break;
+            case GARRISON:
+                garrison_quick_view(tempId, lastHoverX * 32, lastHoverY * 32);
+                break;
+            case TOWN:
+                TownQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
+                break;
+            case MONSTER:
+                MonsterQuickView(currCell, lastHoverX, lastHoverY);
+                break;
+            default:
+                QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
+                break;
+            }
         }
-
-        switch (temp) {
-        case HERO:
-            HeroQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
-            return;
-        case GARRISON:
-            garrison_quick_view(tempId, lastHoverX * 32, lastHoverY * 32);
-            return;
-        case TOWN:
-            TownQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
-            return;
-        case MONSTER:
-            MonsterQuickView(currCell, lastHoverX, lastHoverY);
-            return;
-        default:
-            QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
-            return;
+    } else if (bVisible) {
+        hero* curr = NULL;
+        int bIsMobile = 0;
+        playerData* thisPlayer = gpGame->GetLocalPlayer();
+        if (thisPlayer->currHero != -1) {
+            curr = gpGame->GetHero(thisPlayer->currHero);
+            bIsMobile = curr->IsMobile();
         }
-    }
-
-    if (!bVisible)
-        return;
-
-    hero* curr = NULL;
-    int bIsMobile = 0;
-    playerData* thisPlayer = gpGame->GetLocalPlayer();
-    if (thisPlayer->currHero != -1) {
-        curr = gpGame->GetHero(thisPlayer->currHero);
-        bIsMobile = curr->IsMobile();
-    }
-    if (curr && curr->mapZ == last_map_hover.z) {
-        if (curr->mapX == last_map_hover.x && curr->mapY == last_map_hover.y) {
-            advCommand = ADV_COMMAND_VIEW_HERO;
-            DoAdvCommand(trigger_point);
-        } else {
-            const pathCell* const pathAt =
-                gpSearchArray->get_cell(last_map_hover, false);
-            if (gpCurPlayer->IsLocalHuman() && pathAt && pathAt->visited) {
-                if (!bIsMobile
-                    || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
-                    || (gConfig.ShowRoute
-                        && (curr->targetX != last_map_hover.x
-                            || curr->targetY != last_map_hover.y))) {
+        if (curr && curr->mapZ == last_map_hover.z) {
+            if (curr->mapX == last_map_hover.x && curr->mapY == last_map_hover.y) {
+                advCommand = ADV_COMMAND_VIEW_HERO;
+                DoAdvCommand(trigger_point);
+            } else {
+                const pathCell* const pathAt =
+                    gpSearchArray->get_cell(last_map_hover, false);
+                if (gpCurPlayer->IsLocalHuman() && pathAt && pathAt->visited
+                    && (!bIsMobile
+                        || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
+                        || (gConfig.ShowRoute
+                            && (curr->targetX != last_map_hover.x
+                                || curr->targetY != last_map_hover.y)))) {
                     curr->targetX = last_map_hover.x;
                     curr->targetY = last_map_hover.y;
                     curr->targetZ = last_map_hover.z;
                     ShowRoute(1, 1, 1);
-                    return;
+                } else {
+                    peventCell = DoAdvCommand(trigger_point);
                 }
             }
-            peventCell = DoAdvCommand(trigger_point);
+        } else {
+            int temp;
+            int tempId;
+            int localPlayer = gpGame->GetLocalPlayerGamePos();
+            temp = currCell->type;
+            tempId = currCell->extraInfo;
+
+            if (temp == HERO) {
+                if (tempId == gpGame->GetLocalPlayer()->currHero) {
+                    advCommand = ADV_COMMAND_VIEW_HERO;
+                    DoAdvCommand(trigger_point);
+                } else if (localPlayer == gpGame->GetHero(tempId)->playerOwner) {
+                    bool waiting = !gpCurPlayer->IsLocalHuman();
+                    SetHeroContext(tempId, 0, waiting, true);
+                }
+            }
+
+            if (temp == TOWN) {
+                if (tempId == gpGame->GetLocalPlayer()->currTown) {
+                    advCommand = ADV_COMMAND_VIEW_TOWN;
+                    peventCell = DoAdvCommand(trigger_point);
+                } else if (tempId != -1) {
+                    town* current_town = gpGame->GetTown(tempId);
+                    bool waiting = !gpCurPlayer->IsLocalHuman();
+                    if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
+                        || DebugViewAll)
+                        SetTownContext(tempId, waiting, true);
+                }
+            }
+
+            if (temp == SHIPYARD)
+                peventCell = DoAdvCommand(trigger_point);
         }
-        return;
     }
-
-    int localPlayer = gpGame->GetLocalPlayerGamePos();
-    int temp = currCell->type;
-    int tempId = currCell->extraInfo;
-
-    if (temp == HERO) {
-        if (tempId == gpGame->GetLocalPlayer()->currHero) {
-            advCommand = ADV_COMMAND_VIEW_HERO;
-            DoAdvCommand(trigger_point);
-            return;
-        }
-        if (localPlayer != gpGame->GetHero(tempId)->playerOwner)
-            return;
-        bool waiting = !gpCurPlayer->IsLocalHuman();
-        SetHeroContext(tempId, 0, waiting, true);
-        return;
-    }
-
-    if (temp == TOWN) {
-        if (tempId == gpGame->GetLocalPlayer()->currTown) {
-            advCommand = ADV_COMMAND_VIEW_TOWN;
-            peventCell = DoAdvCommand(trigger_point);
-            return;
-        }
-        if (tempId == -1)
-            return;
-        town* current_town = gpGame->GetTown(tempId);
-        bool waiting = !gpCurPlayer->IsLocalHuman();
-        if (gpGame->OnSameTeam(giCurWatchPlayer, current_town->playerOwner)
-            || DebugViewAll)
-            SetTownContext(tempId, waiting, true);
-        return;
-    }
-
-    if (temp == SHIPYARD)
-        peventCell = DoAdvCommand(trigger_point);
 }
 
 // Dreamcast records set_town_help, set_hero_help and set_pyramid_help as
