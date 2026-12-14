@@ -141,7 +141,7 @@ type_quest::~type_quest()
 // each with other out-of-line empty bodies and never with an inline one
 // (LINK compares the COMDAT selection): retail's references land on
 // inputManager::Main's `xor eax,eax; ret 4` (0x4ec560) for slot 1,
-// t_start_bonus::setTown's `ret 4` (0x485d80, not the inline imbue's
+// t_start_bonus::update's `ret 4` (0x485d80, not the inline imbue's
 // 0x454270) for slot 3 and textWidget::zBufferDraw's `ret 8` (0x5bc7e0,
 // not the inline _Destroy's 0x404140) for slots 9 and 10. Docs:
 // link-layout.md, "Fold survivors as a link step".
@@ -254,11 +254,11 @@ void type_quest::load(TAbstractFile* file, int version)
 // window. Defined `inline` in hero.h, load and loadFromMap are both exact
 // and Mac stays exact. Not adopted: an ordinary function is saved only
 // below 175 and only in its own unit, so this needs a header `inline`, and
-// with the body visible everywhere its other callers move: SCampaign::load
+// with the body visible everywhere its other callers move: t_campaign_state::read
 // 99.02 -> 90.77 (its tail tolerates a charge of at most 40),
 // game::readMapHeroSetups 100 -> 92.49 (at most 154), NewSMapHeader::Read
 // 100 -> 94.46 (one more site divides its bitset copy's budget),
-// ScenarioStruct::read 95.83 -> 52.84, against CampaignHeaderStruct::load
+// t_scenario::read 95.83 -> 52.84, against t_campaign_header::open
 // 88.80 -> 93.15 and readMapPlayerSlot 96.59 -> 97.93 (whose call
 // differences close completely at a cost of 60..158 and 41..177). All 19
 // Mac sites call the one shared reader, and Windows passes it the result in

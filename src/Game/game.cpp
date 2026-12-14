@@ -2710,7 +2710,7 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
 
     writeValue<short>(outfile, m_campaignGame);
     if (m_campaignGame)
-        m_campaign.save(outfile);
+        m_campaign.write(outfile);
 
     strcpy(fileNameBuffer, m_fileName.c_str());
     outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
@@ -2791,7 +2791,7 @@ int SavedGameHeader::Load(TAbstractFile* infile)
 
     m_campaignGame = readValue<short>(infile) != 0;
     if (m_campaignGame)
-        m_campaign.load(infile, version);
+        m_campaign.read(infile, version);
 
     char fileNameBuffer[0x15f];
     infile->read(fileNameBuffer, sizeof(fileNameBuffer));
@@ -3135,8 +3135,8 @@ int game::Load(TAbstractFile* infile)
     return 0;
 }
 
-// Retained compiler-generated SCampaign memberwise assignment.
-VA_COMPGEN(0x004bdc70, 0x309, IMPLICIT_COPY_ASSIGN, SCampaign)
+// Retained compiler-generated t_campaign_state memberwise assignment.
+VA_COMPGEN(0x004bdc70, 0x309, IMPLICIT_COPY_ASSIGN, t_campaign_state)
 
 VA(0x004be140, 0x11E)
 DC_ADDRESS(0x0a8b48, 0x2a)
@@ -3789,7 +3789,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                 ++num_living_players;
         }
 
-        const int map = sCampaign.getCurrentMap();
+        const int map = sCampaign.get_scenario_id();
         const int campaign = sCampaign.getCurrentCampaign();
         if (num_living_players == 1) {
             sMapHeader.m_victoryCondition.AllowNormalVictory = false;
@@ -3911,7 +3911,7 @@ DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)
 DC_LOC(4236, 230)
 void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
-                  TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion)
+                  t_scenario* campaignContext, int gameVersion)
 {
     // Dreamcast's local static: the seven-resource tutorial row.
     DATA(0x006779c8) static int tutorial_resources[NUM_RESOURCES] =
@@ -3991,7 +3991,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (campaignHero->get_artifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
-        if (sCampaign.getCurrentMap() == GAME_SCENARIO_2)
+        if (sCampaign.get_scenario_id() == GAME_SCENARIO_2)
             campaignHero->GiveArtifact(eArtifactAngelicAlliance, 0, false);
     }
 
@@ -5449,7 +5449,7 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // DC's filename-based loader predates these packed artifact/spell/skill planes.
 // Retail decodes the legacy mask into a temporary, copies five dwords, then
 // traverses the copy through mutable bitset iterators. The value-returning
-// readPackedBits shared with ScenarioStruct::read explains that copy and the
+// readPackedBits shared with t_scenario::read explains that copy and the
 // spell/skill temporaries without redundant caller snapshots: 79.8650% versus
 // the unpinned decoder/transform model's 71.1435% (bare pin removal: 57.7665%).
 // Explicit result(0) gives 80.4993% but lowers the campaign reader; direct wide
@@ -5481,7 +5481,7 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // traits pointer local, an unsigned index, an own loop counter, the test
 // folded into the store, set(i, v) (93.90%) and set(i) under an if (98.35%).
 // 2026-12-10: the /Od SoD 3.1 body (0x547be0) reads the map index through
-// getCurrentMap() and stores the combo test without a local (both flat
+// get_scenario_id() and stores the combo test without a local (both flat
 // here). Its direct `disabledArtifacts = readPackedBits(...)` and its
 // begin/end iterator factories for the copies each give 97.85 (the trailing
 // clear() expansions move); the state oracle finds no compiler state for
@@ -5529,7 +5529,7 @@ MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequenc
 DC_LOC(5600, 84)
 bool game::LoadMap(TAbstractFile* mapFile)
 {
-    if (sMapHeader.Read(mapFile, sCampaign.getCurrentMap()) < 0) {
+    if (sMapHeader.Read(mapFile, sCampaign.get_scenario_id()) < 0) {
         return false;
     }
 
@@ -5688,7 +5688,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-11): every flag test
 // compares explicitly (`== 0`, `!= 0`: 3 tuples each over the plain truth
 // test, /Od-identical), which gives 636, inside retail's 621..842; the
-// same spelling as ScenarioStruct::read's text tests (customcampaign.cpp).
+// same spelling as t_scenario::read's text tests (customcampaign.cpp).
 // With the /Od readers the plain tests still give 92.49%.
 VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset walk
@@ -8362,7 +8362,7 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
     if (gbInCampaign
         && iHero == eHeroSolmyr
         && sCampaign.getCurrentCampaign() == CAMPAIGN_YOG
-        && sCampaign.getCurrentMap()) {
+        && sCampaign.get_scenario_id()) {
         traits = &akHeroTraits[eHeroYog];
     }
 
@@ -8709,10 +8709,10 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
 
             if (gbInCampaign
                 && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3)
+                && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_3)
                 heroPool[HeroID].GiveExperience(
                     hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
-                                        + SCampaign::MUTARE_START_LEVEL_BONUS),
+                                        + t_campaign_state::MUTARE_START_LEVEL_BONUS),
                     1, false);
         }
     }
@@ -10383,7 +10383,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         if (gbInCampaign) {
             if (get_current_turn() == g_campaignPopulationEventDay
                 && sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-                && sCampaign.getCurrentMap() == GAME_SCENARIO_0) {
+                && sCampaign.get_scenario_id() == GAME_SCENARIO_0) {
                 for (i = 0; i < gpCurPlayer->numTowns; ++i) {
                     town* currentTown = GetTown(gpCurPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {
@@ -10577,7 +10577,7 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
     return exit_point;
 }
 
-// Member construction follows the shared class declaration order; SCampaign's
+// Member construction follows the shared class declaration order; t_campaign_state's
 // ordinary constructor remains out of line. cartographerFlags is cleared
 // before cartographerMask is assigned.
 // The SoD 3.1 /Od body (0x557c80) clears every table through std::fill_n
@@ -10908,7 +10908,7 @@ VA_COMPGEN(0x004cf8d0, 0x1C, BITSET_COUNT, Bitset28)
 
 VA_COMPGEN(0x004cf8f0, 0x67, BITSET_REFERENCE_ASSIGN, Bitset28)
 
-// SCampaign::operator= reaches this capacity through vector<vector<hero>>.
+// t_campaign_state::operator= reaches this capacity through vector<vector<hero>>.
 VA_COMPGEN(0x004cfa40, 0x13, VECTOR_CAPACITY, hero_vector)
 
 VA_COMPGEN(0x004cfa60, 0x63, BITSET_SET, Bitset145)

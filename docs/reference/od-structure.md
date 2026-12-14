@@ -1553,6 +1553,21 @@ tower), `T* operator->()` (0x487780, 0x487860) and
 `const T* operator->() const` (0x4877a0). The earlier reading of two equal
 `operator CSprite*() const` bodies was the const pair.
 
+**The campaign records are `t_campaign_state`, `t_campaign_header`,
+`t_scenario`, `t_scenario_state` and `t_campaign_movie`** (era lane R2
+read them; lane P18 applied them). Each class name fits its constructor
+and destructor jumps, which carry nothing else, and the members then fit
+with their own names: the start bonuses' `bonus_is_bitmap`,
+`get_bonus_image_name`, `get_bonus_frame` and `get_right_click_text` fit
+all seven leaf jumps each, `give_bonus` and `update(TTownType)` the
+others; the options' `setup_map(t_scenario&)`, `update(NewSMapHeader&)`,
+`get_hero_pool_id(const t_scenario&, int)` and `get_start_hero` returning
+`THeroID`. The `void*` parameters that stood in for the campaign and its
+header are typed references. The jump bound is weak on a name's last few
+characters (a late one-byte change moves the hash by a few buckets), so
+both `const` and non-`const` fit for some getters; those keep the
+qualifier the callers need.
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
@@ -1591,3 +1606,4 @@ the function back its state. Lanes append rows.
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
 | `army::do_attack(army*, int)` (0x441610) | 99.96% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Handle oracle: exact at +2..+33 or +52..+63 handles before the top of the unit. |
 | `advManager::DoCombat` (0x4ad470) | 99.62% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Exact with the old handle class (same tree otherwise). |
+| `CEnterNameEdit::OnKeyPress` (singleselectionwindow) | 99.89% | campaign record names (lane P18) | Exact before in this tree; the same function dipped under lane P2's header batch. |

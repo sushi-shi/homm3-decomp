@@ -1339,9 +1339,9 @@ void hero::initialize_hero(const HeroExtra* setup)
         // another scenario's hero.
         if (gbInCampaign
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-            && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3) {
+            && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_3) {
             int level = gpGame->GetHero(eHeroMutare)->Level
-                       + SCampaign::MUTARE_START_LEVEL_BONUS;
+                       + t_campaign_state::MUTARE_START_LEVEL_BONUS;
             amount = GetExperience(level);
         }
         GiveExperience(amount, 1, false);
@@ -1972,7 +1972,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (gbInCampaign) {
-        SCampaign* campaign = &gpGame->sCampaign;
+        t_campaign_state* campaign = &gpGame->sCampaign;
         switch (campaign->getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
             if (portrait == DEALLOCATE_KEPT_PORTRAIT)

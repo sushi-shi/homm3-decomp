@@ -124,9 +124,9 @@ struct LegacyCampaignSave {
     signed char m_currentMap;                   // +0x0000
     // +0x0001 and +0x0576 are the CAMPAIGN ORDINAL and the BRIEFING CHOICE
     // in that order, not the reverse: retail's pre-v28 arm sign-extends the
-    // byte at +0x0001 into SCampaign+0x04 (0x48a377/0x48a396) and loads the
-    // dword at +0x0576 into SCampaign+0x10 (0x48a38a/0x48a393), and
-    // SCampaign+0x04 is the subscript the same arm shifts by 5 to index
+    // byte at +0x0001 into t_campaign_state+0x04 (0x48a377/0x48a396) and loads the
+    // dword at +0x0576 into t_campaign_state+0x10 (0x48a38a/0x48a393), and
+    // t_campaign_state+0x04 is the subscript the same arm shifts by 5 to index
     // scenarioDays/scenarioScores/legacyCampaignScenarioIndices at
     // 0x48a465 - i.e. it is currentCampaign.
     signed char m_currentCampaign;              // +0x0001
@@ -137,7 +137,7 @@ struct LegacyCampaignSave {
     char m_campaignFilename[61];                // +0x0009
     unsigned char m_scenarioChoosable[8];        // +0x0046
     unsigned char m_mapChoosable[32];            // +0x004e
-    // Retail SCampaign::Load copies this byte directly into the current
+    // Retail t_campaign_state::Load copies this byte directly into the current
     // record's bool. An unsigned-char source makes VC6 insert test/setne.
     bool m_scenarioCompleted[8][32];            // +0x006e
     short m_scenarioDays[8][32];                // +0x016e

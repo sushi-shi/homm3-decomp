@@ -31,7 +31,7 @@ retail	module	symbol	size	relocs
 0x454050	bottomviewsubwindow.obj	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	16	0
 0x454060	bottomviewsubwindow.obj	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	16	0
 0x45b140	campaignbrief.obj	??1?$map@HUtype_map_hero_info@CMapHeaderData@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@CMapHeaderData@@@4@@std@@QAE@XZ	112	9
-0x45bad0	campaignbrief.obj	?getRegionDescription@ScenarioStruct@TCampaignBrief@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	320	12
+0x45bad0	campaignbrief.obj	?getRegionDescription@t_scenario@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	320	12
 0x4601f0	campaignwindow.obj	??4?$vector@Utype_artifact@@V?$allocator@Utype_artifact@@@std@@@std@@QAEAAV01@ABV01@@Z	432	2
 0x46a650	cmbtmgr.obj	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	48	1
 0x46b1a0	cmbtmgr.obj	?_Ucopy@?$vector@UTObstacle@combatManager@@V?$allocator@UTObstacle@combatManager@@@std@@@std@@IAEPAUTObstacle@combatManager@@PBU34@0PAU34@@Z	64	0
@@ -41,15 +41,15 @@ retail	module	symbol	size	relocs
 0x473600	combatwindow.obj	?insert@?$vector@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXPAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@IABQAV32@@Z	528	2
 0x47a670	command.obj	?begin@?$_Tree@W4SpellID@@W41@U_Kfn@?$set@W4SpellID@@U?$less@W4SpellID@@@std@@V?$allocator@W4SpellID@@@3@@std@@U?$less@W4SpellID@@@4@V?$allocator@W4SpellID@@@4@@std@@QAE?AViterator@12@XZ	32	0
 0x47b7b0	creaturetype.obj	??1TAutoStrPtr@?%C:\Dev\Heroes 3 Exp 2\Game\CreatureType.cpp827721169@@QAE@XZ	16	1
-0x484620	customcampaign.obj	?usesBitmapIcon@t_start_building_bonus@@UBE_NXZ	16	0
-0x484d50	customcampaign.obj	?usesBitmapIcon@t_start_resource_bonus@@UBE_NXZ	16	0
+0x484620	customcampaign.obj	?bonus_is_bitmap@t_start_building_bonus@@UBE_NXZ	16	0
+0x484d50	customcampaign.obj	?bonus_is_bitmap@t_start_resource_bonus@@UBE_NXZ	16	0
 0x485340	customcampaign.obj	??_Gt_start_spell_bonus@@UAEPAXI@Z	48	2
 0x485370	customcampaign.obj	??1t_start_spell_bonus@@UAE@XZ	16	1
 0x485a30	customcampaign.obj	?usesBitmapIcon@t_start_hero_options@@UBE_NH@Z	16	0
 0x485d80	customcampaign.obj	?setTown@t_start_hero_options@@UAEXPAVCMapHeaderData@@@Z	16	0
 0x487e00	customcampaign.obj	??1TStreamBufFile@@UAE@XZ	16	1
-0x48b440	customcampaign.obj	?size@?$vector@UCampaignScenarioInfo@@V?$allocator@UCampaignScenarioInfo@@@std@@@std@@QBEIXZ	48	0
-0x48b4a0	customcampaign.obj	?clear@?$vector@PAUScenarioStruct@TCampaignBrief@@V?$allocator@PAUScenarioStruct@TCampaignBrief@@@std@@@std@@QAEXXZ	64	0
+0x48b440	customcampaign.obj	?size@?$vector@Ut_scenario_state@@V?$allocator@Ut_scenario_state@@@std@@@std@@QBEIXZ	48	0
+0x48b4a0	customcampaign.obj	?clear@?$vector@PAVt_scenario@@V?$allocator@PAVt_scenario@@@std@@@std@@QAEXXZ	64	0
 0x48d940	customcampaign.obj	?_Ufill@?$vector@W4THeroID@@V?$allocator@W4THeroID@@@std@@@std@@IAEXPAW4THeroID@@IABW43@@Z	48	0
 0x48dba0	customcampaign.obj	?_Ucopy@?$vector@UTCampaignCrossoverChoice@@V?$allocator@UTCampaignCrossoverChoice@@@std@@@std@@IAEPAUTCampaignCrossoverChoice@@PBU3@0PAU3@@Z	64	0
 0x48dbe0	customcampaign.obj	?_Ufill@?$vector@UTCampaignCrossoverChoice@@V?$allocator@UTCampaignCrossoverChoice@@@std@@@std@@IAEXPAUTCampaignCrossoverChoice@@IABU3@@Z	48	0

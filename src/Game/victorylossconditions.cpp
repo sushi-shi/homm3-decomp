@@ -24,7 +24,7 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
 }
 
 // The /Od SoD 3.1 body (0x717e00) reads the campaign and the map through
-// SCampaign's getters (four and three calls), discards erase's result, calls
+// t_campaign_state's getters (four and three calls), discards erase's result, calls
 // IsHumanTeam(GetTeam(giCurPlayer)) directly, names each hero, tests
 // `components[i]` with a constant-true loop condition and nests the combo
 // scan under `comboIdx != -1`. That body is exact at /Od, but its root cost
@@ -49,7 +49,7 @@ MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.21
 DC_LOC(31, 26)
 bool VictoryConditionStruct::CheckForArtifactWin()
 {
-    SCampaign& campaign = gpGame->sCampaign;
+    t_campaign_state& campaign = gpGame->sCampaign;
     if ((campaign.iCurrentCampaign == CAMPAIGN_AB
             && campaign.iCurMap == GAME_SCENARIO_1)
         || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
@@ -530,17 +530,17 @@ DC_LOC(463, 29)
 bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
 {
     if (gbInCampaign) {
-        const SCampaign& campaign = gpGame->sCampaign;
+        const t_campaign_state& campaign = gpGame->sCampaign;
         switch (campaign.getCurrentCampaign()) {
         case CAMPAIGN_GOOD3:
-            if (campaign.getCurrentMap() == GAME_SCENARIO_2
+            if (campaign.get_scenario_id() == GAME_SCENARIO_2
                 && (loser->id == eHeroLordHaart
                     || loser->portrait == eHeroCatherine))
                 return true;
             break;
         case CAMPAIGN_AB:
-            if ((campaign.getCurrentMap() == GAME_SCENARIO_6
-                 || campaign.getCurrentMap() == GAME_SCENARIO_7)
+            if ((campaign.get_scenario_id() == GAME_SCENARIO_6
+                 || campaign.get_scenario_id() == GAME_SCENARIO_7)
                 && (loser->id == eHeroGelu || loser->id == eHeroRoland
                     || loser->id == eHeroCatherine))
                 return true;
@@ -548,8 +548,8 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_FESTIVAL:
             if (loser->id == eHeroKilgor)
                 return true;
-            if ((campaign.getCurrentMap() == GAME_SCENARIO_1
-                 || campaign.getCurrentMap() == GAME_SCENARIO_2)
+            if ((campaign.get_scenario_id() == GAME_SCENARIO_1
+                 || campaign.get_scenario_id() == GAME_SCENARIO_2)
                 && (loser->id == eHeroGird || loser->id == eHeroGurnisson
                     || loser->id == eHeroWystan))
                 return true;
@@ -565,7 +565,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
         case CAMPAIGN_YOG: {
             if (loser->id == eHeroSolmyr)
                 return true;
-            int map = campaign.getCurrentMap();
+            int map = campaign.get_scenario_id();
             if (map == GAME_SCENARIO_2) {
                 if (loser->HasArtifact(eArtifactOrbOfTheFirmament)
                     || loser->HasArtifact(eArtifactOrbOfDrivingRain)
@@ -589,7 +589,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             break;
         }
         case CAMPAIGN_GEM: {
-            int map = campaign.getCurrentMap();
+            int map = campaign.get_scenario_id();
             if (map == GAME_SCENARIO_1 && loser->id == eHeroClancy)
                 return true;
             if (map == GAME_SCENARIO_2
@@ -603,13 +603,13 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             break;
         }
         case CAMPAIGN_SANDRO:
-            if ((campaign.getCurrentMap() == GAME_SCENARIO_2
-                 || campaign.getCurrentMap() == GAME_SCENARIO_3)
+            if ((campaign.get_scenario_id() == GAME_SCENARIO_2
+                 || campaign.get_scenario_id() == GAME_SCENARIO_3)
                 && (loser->id == eHeroSandro || loser->id == eHeroThant))
                 return true;
             break;
         case CAMPAIGN_FINAL: {
-            int map = campaign.getCurrentMap();
+            int map = campaign.get_scenario_id();
             if (map == GAME_SCENARIO_4) {
                 if (loser->id == eHeroYog)
                     return true;
@@ -631,8 +631,8 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
             break;
         }
         case CAMPAIGN_SECRET:
-            if ((campaign.getCurrentMap() == GAME_SCENARIO_0
-                 || campaign.getCurrentMap() == GAME_SCENARIO_2)
+            if ((campaign.get_scenario_id() == GAME_SCENARIO_0
+                 || campaign.get_scenario_id() == GAME_SCENARIO_2)
                 && loser->id == eHeroSandro)
                 return true;
             break;

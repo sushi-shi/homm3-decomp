@@ -687,8 +687,8 @@ struct SavedGameHeader {
     bool m_campaignGame;
     // +0x4e1..+0x4e3 is natural alignment, not a source member. Naming it
     // makes VC6's implicit operator= copy three bytes retail deliberately
-    // skips before the aligned SCampaign member.
-    SCampaign m_campaign;
+    // skips before the aligned t_campaign_state member.
+    t_campaign_state m_campaign;
     std::string m_fileName;
     int m_difficultyRating;
     int m_numDeadPlayers;
@@ -1000,7 +1000,7 @@ public:
     // lands exactly on difficultyRating.
     HeroExtra heroExtraPool[kNumHeroes];
     short difficultyRating;
-    SCampaign sCampaign;  // +0x1f458
+    t_campaign_state sCampaign;  // +0x1f458
     // Dreamcast bNewCampaignStarted: signed char.
     signed char bNewCampaignStarted;
     // +0x1f4d5. game::SaveGame (0x4beea0)
@@ -1371,7 +1371,7 @@ public:
     void GiveTroopsToNeutralTowns();
     void SetupOrigData();
     void NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
-                TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
+                t_scenario* campaignContext, int gameVersion);
     bool NewMap(const char* mapPath, const char* mapName,
                 THeroID* playerHeroFaces, int gameVersion);
     void SetupFirstPlayer();

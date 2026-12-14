@@ -17,24 +17,30 @@ class iconWidget;
 class type_func_button;
 class type_text_scroller;
 
+class t_scenario;
+class t_campaign_header;
+
+// A scenario's prologue or epilogue: the video, its sound and the subtitle
+// text.
+//
+// Evidence: the SoD 3.1 jumps to its constructor, destructor, read and
+// play (0x4f28f0, 0x4efb20, 0x4ef5e0, 0x4f3d50) fit t_campaign_movie as a
+// global class; it was not nested in TCampaignBrief.
+struct t_campaign_movie {
+    int m_video;
+    int m_audio;
+    std::string m_subtitles;
+
+    // Retail 0x488fb0, the thiscall t_campaign_state::playScenarioPrologue
+    // makes on a scenario's prologue record.
+    void play();
+    void read(TAbstractFile* infile);
+};
+
 // Retail Complete diverges from the Dreamcast class after heroWindow, but
 // fixes every field used by the campaign constructor and destructor.
 class TCampaignBrief : public heroWindow {
 public:
-    struct ScenarioStruct;
-    struct CampaignHeaderStruct;
-
-    struct MapTextStruct {
-        int m_video;
-        int m_audio;
-        std::string m_subtitles;
-
-        // Retail 0x488fb0, the thiscall SCampaign::playScenarioPrologue
-        // makes on a scenario's prologue record (name provisional).
-        void play();
-        void read(TAbstractFile* infile);
-    };
-
     // Dreamcast's EOtherWidgetIDs still identifies the widgets through
     // CHOICE_3_HIGHLIGHT_ID (231). Complete uses 229..231 for the sprite
     // versions of the three bonus pictures. AddBonusIcons assigns 232..234
@@ -197,7 +203,7 @@ public:
     unsigned short* zBuffer;
     int oldVolume;
     std::vector<CampaignScenarioPreview> m_scenarios;
-    CampaignHeaderStruct* m_campaign;
+    t_campaign_header* m_campaign;
     int m_field68;
     int m_selectedScenario;
     coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
@@ -227,10 +233,10 @@ private:
     void update_difficulty();
 
     // Dreamcast also declared ShowTerritorySmacker here. Windows uses
-    // SCampaign::playScenarioPrologue and playScenarioEpilogue instead.
+    // t_campaign_state::playScenarioPrologue and playScenarioEpilogue instead.
     int convertID2HelpID(int id) const;
 };
-SIZE(TCampaignBrief::MapTextStruct, 0x18);
+SIZE(t_campaign_movie, 0x18);
 SIZE(TCampaignBrief, 0xb4);
 
 #endif  /* HOMM3_CAMPAIGNBRIEF_H */

@@ -5,7 +5,7 @@
 // Everything between - the "Select a Campaign" window constructor
 // (0x4827b0, "CamCust.pcx"), its Maps\*.h3c scanner, the campaign-name
 // sort predicate, the list refresh and the std::sort COMDATs the scanner
-// instantiates - is this unit. Its calls into CampaignHeaderStruct's
+// instantiates - is this unit. Its calls into t_campaign_header's
 // members are cross-TU, which is why retail keeps every one of them out of
 // line where a single-TU spelling let /Ob2 expand them. The compiland's
 // real name is unknown (alphabetically it sits between cursor and
@@ -133,7 +133,7 @@ void t_custom_campaign_window::loadCampaignList()
     _finddata_t fileInfo;
     char currentDirectory[100];
     long findHandle;
-    TCampaignBrief::CampaignHeaderStruct* header;
+    t_campaign_header* header;
 
     // _getcwd, not the OLDNAMES alias getcwd: retail's LIBCMT pulls
     // getcwd.obj directly behind findfile.obj, where this object names it;
@@ -150,15 +150,15 @@ void t_custom_campaign_window::loadCampaignList()
         return;
 
     do {
-        header = new TCampaignBrief::CampaignHeaderStruct(fileInfo.name);
+        header = new t_campaign_header(fileInfo.name);
         _getcwd(currentDirectory, sizeof(currentDirectory));
-        if (!header->load()) {
+        if (!header->open()) {
             delete header;
-        } else if (header->getNumMaps() == 0) {
-            header->freeData();
+        } else if (header->get_valid_scenario_count() == 0) {
+            header->close();
             delete header;
         } else {
-            header->freeData();
+            header->close();
             m_campaignHeaders.push_back(header);
         }
         _getcwd(currentDirectory, sizeof(currentDirectory));
@@ -178,8 +178,8 @@ void t_custom_campaign_window::loadCampaignList()
 
 VA(0x00483240, 0xEA)
 bool CampaignHeaderPointerLess::operator()(
-    TCampaignBrief::CampaignHeaderStruct* left,
-    TCampaignBrief::CampaignHeaderStruct* right) const
+    t_campaign_header* left,
+    t_campaign_header* right) const
 {
     return left->getCampaignName().compare(right->getCampaignName()) < 0;
 }
@@ -194,7 +194,7 @@ OD_ADDRESS(0x4eaa80, 0x2d7)
 void t_custom_campaign_window::updateList()
 {
     int i;
-    TCampaignBrief::CampaignHeaderStruct* header;
+    t_campaign_header* header;
 
     for (i = 0; i < CAMPAIGN_LIST_ROWS
                 && i < m_firstVisible + m_campaignHeaders.size(); i++) {
@@ -203,7 +203,7 @@ void t_custom_campaign_window::updateList()
         m_countWidgets[i]->SetText(
             format_string(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
                                        "%i"),
-                          header->getNumMaps()).c_str());
+                          header->get_valid_scenario_count()).c_str());
         if (i == m_selectedRow) {
             m_nameWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
             m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
@@ -277,7 +277,7 @@ bool t_custom_campaign_window::acceptSelection()
 VA(0x00483740, 0x134)
 MAC_ADDRESS(0x21fc08, 0x24)
 OD_ADDRESS(0x4eb030, 0x37)
-std::string TCampaignBrief::CampaignHeaderStruct::getFileName() const
+std::string t_campaign_header::getFileName() const
 {
     return m_fileName;
 }
@@ -336,5 +336,5 @@ void t_custom_campaign_window::slider_change(int state, heroWindow* window)
 VA_COMPGEN(0x00483AA0, 0xA0, INSERTION_SORT_1,
            CampaignHeaderPointerLess)
 
-// COMDAT pairing: std::_Sort<CampaignHeaderStruct*, CampaignHeaderPointerLess>.
-VA_COMPGEN(0x00483940, 0x151, STD_SORT, campaignheaderstruct_ptr)
+// COMDAT pairing: std::_Sort<t_campaign_header*, CampaignHeaderPointerLess>.
+VA_COMPGEN(0x00483940, 0x151, STD_SORT, t_campaign_header_ptr)

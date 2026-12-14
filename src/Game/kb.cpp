@@ -1077,7 +1077,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // (`predict-inline --cost`), but the saved budget then expands the second
 // ShowProgressBar's GetMap, which retail calls; no byte-identical heavier
 // DrawProgressCount spelling is known. DC 240..247 shows only the guard,
-// the loop and the Draw row. The existing SCampaign::getCurrentScenario()
+// the loop and the Draw row. The existing t_campaign_state::getCurrentScenario()
 // at the runGame map-score test is 89.13 -> 89.07%, so that site stays a
 // direct read (placeCrossoverHeroes takes the helper, byte-flat).
 // 2026-12-03 solver window: the eleven free sites must fall after the
@@ -1093,8 +1093,8 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // 2026-12-07 state oracle: real C2 at root cost 2408 gives 96.10, 2432
 // 94.07, 2457 92.40; 2821..2965 all 89.18 (this body 2941).
 // 2026-12-10 (/Od SoD 3.1 build, 0x58c710): the campaign paths read
-// SCampaign through getCurrentMap/getCurrentCampaign/getBriefingChoice/
-// getMapScore, the restart arm asks the header for the start option's
+// t_campaign_state through get_scenario_id/getCurrentCampaign/get_bonus_choice/
+// get_scenario, the restart arm asks the header for the start option's
 // player in one call, the map-score test declares both indices (the
 // campaign's unused) and the quick-combat message is a call temporary:
 // 89.18 -> 91.36%, with one more DrawProgressCount call kept as in
@@ -1171,7 +1171,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // 95.88, phase flat; the constant-to-register caching decision is not
 // hooked (docs/vc6/decision-forcing.md). Not retail there: SoD's arm order
 // (restart first) 89.43, `gbInCampaign = gbGameOver = 0` 95.85.
-// 2026-12-11 lane OM, round 2: with SCampaign::getCampaignFileName a
+// 2026-12-11 lane OM, round 2: with t_campaign_state::getCampaignFileName a
 // header inline as in SoD 3.1 (its body is charged at both call sites
 // though retail still calls it), 92.60 -> 93.22 and every inline decision
 // gives retail's call counts; only the restart arm is off by one site
@@ -1765,7 +1765,7 @@ int oldmain()
 
             if (gbInCampaign)
                 gpGame->ResetGame(gpGame->sSetup.difficulty,
-                                  gpGame->sCampaign.getCurrentMap(),
+                                  gpGame->sCampaign.get_scenario_id(),
                                   &gpGame->sMapHeader);
             else
                 gpGame->ResetGame(gpGame->sSetup.difficulty, 0, NULL);
@@ -1779,12 +1779,12 @@ int oldmain()
                 // intentionally keeps its temporary through construction.
                 const char* campaignFilename =
                     gpGame->sCampaign.getCampaignFileName().c_str();
-                TCampaignBrief::CampaignHeaderStruct campaignBrief(
+                t_campaign_header campaignBrief(
                     campaignFilename);
-                int briefingChoice = gpGame->sCampaign.getBriefingChoice();
-                int currentMap = gpGame->sCampaign.getCurrentMap();
-                campaignBrief.load();
-                gpGame->sCampaign.applyBriefingChoice(briefingChoice);
+                int briefingChoice = gpGame->sCampaign.get_bonus_choice();
+                int currentMap = gpGame->sCampaign.get_scenario_id();
+                campaignBrief.open();
+                gpGame->sCampaign.start_scenario(briefingChoice);
                 // Mac +0x980 retains the scenario vector's storage call, as
                 // CampaignBriefHandler's getScenario does at Mac 0x67fa4;
                 // the /Od SoD 3.1 build asks the header in one call
@@ -1796,7 +1796,7 @@ int oldmain()
                 giThisGamePos = playerPos;
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
-                campaignBrief.startScenario(currentMap, briefingChoice);
+                campaignBrief.start_scenario(currentMap, briefingChoice);
             } else {
                 for (int j = 0; j < kNumPlayers; ++j) {
                     if (gpGame->sMapHeader.PlayerSlotAttributes[j]
@@ -1867,8 +1867,8 @@ int oldmain()
                 // The /Od SoD 3.1 build reads both indices through their
                 // accessors here and never uses the campaign's.
                 int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
-                int currentMap = gpGame->sCampaign.getCurrentMap();
-                if (gpGame->sCampaign.getMapScore(currentMap).m_completed) {
+                int currentMap = gpGame->sCampaign.get_scenario_id();
+                if (gpGame->sCampaign.get_scenario(currentMap).m_completed) {
                     progressCount = 20;
                     ShowProgressBar();
                     giEndSequence = g_gameResultCampaignMapScored;
@@ -1928,12 +1928,12 @@ int oldmain()
             if (!giEndSequence) {
                 LostGame();
             } else if (gbInCampaign) {
-                SCampaign& campaign = gpGame->sCampaign;
+                t_campaign_state& campaign = gpGame->sCampaign;
 
                 if (giEndSequence != g_gameResultCampaignMapScored) {
-                    TCampaignBrief::CampaignHeaderStruct campaignBrief(
+                    t_campaign_header campaignBrief(
                         campaign.getCampaignFileName().c_str());
-                    campaignBrief.load();
+                    campaignBrief.open();
                     // Complete reloads gpGame here (+0x1572), after the
                     // header load; the following epilogue keeps cached ESI.
                     gpGame->sCampaign.completeCurrentMap(&campaignBrief);
@@ -3123,15 +3123,15 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
             if (gbInCampaign
                 && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
-                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_1) {
+                && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_1) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE]);
             } else if (gbInCampaign
                 && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_FINAL
-                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_8) {
+                && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_8) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED]);
             } else if (gbInCampaign
                 && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_FINAL
-                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_9) {
+                && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_9) {
                 strcpy(gText, (*GameText)[GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED]);
             } else {
                 if (bGameWon) {
@@ -4316,7 +4316,7 @@ static bool LoadGameData()
 }
 
 // SoD 3.1 /Od 0x594cf0 form: each cheat sets gpGame's cheater byte in place
-// and the campaign's through SCampaign::setCheater (the chat handlers and
+// and the campaign's through t_campaign_state::setCheater (the chat handlers and
 // cheatKillSide do the same; SoD has no free marking helper); one int
 // counter serves the resource and spell loops, and the army cheat takes
 // GetCurrHero()'s army (DC kb.cpp:4665 too).

@@ -2891,7 +2891,7 @@ CNetMsgHandler::~CNetMsgHandler()
 // retail (0x557900), SoD 3.1's /Od object (0x63c4a0) and Mac (0x2155ec)
 // all have it; Dreamcast's older remote.h defined it in the class (line
 // 629). Retail's body is its own fold group with the out-of-line
-// t_start_spell_bonus/t_start_artifact_bonus::getIconIndex: an in-class
+// t_start_spell_bonus/t_start_artifact_bonus::get_bonus_frame: an in-class
 // definition would fold into the inline vector<widget*>::end (0x4e64f0),
 // as LINK never folds an out-of-line COMDAT with an inline one.
 VA(0x00557900, 0x4)

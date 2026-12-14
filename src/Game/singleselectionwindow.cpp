@@ -9110,9 +9110,9 @@ VA_COMPGEN(0x0058f480, 0x2C3, STD_CONSTRUCT, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x005904f0, 0x31B, IMPLICIT_COPY_CTOR, GameSelectionHeadersStruct)
 
-VA_COMPGEN(0x0058fc10, 0x222, IMPLICIT_COPY_CTOR, SCampaign)
+VA_COMPGEN(0x0058fc10, 0x222, IMPLICIT_COPY_CTOR, t_campaign_state)
 
-VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, CampaignScenarioInfo)
+VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, t_scenario_state)
 
 VA_COMPGEN(0x00593f50, 0x259, IMPLICIT_COPY_CTOR, SavedGameHeader)
 
@@ -9169,7 +9169,7 @@ VA_COMPGEN(0x00593730, 0x2BB, STD_UNGUARDED_INSERT,
 
 VA_COMPGEN(0x005939f0, 0x551, STD_MEDIAN,
            gameselectionheadersstruct_tsortmapsbyname)  // 1st call in _Sort
-VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, CampaignScenarioInfo)
+VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, t_scenario_state)
 
 VA_COMPGEN(0x00594320, 0x3B8, STD_UNGUARDED_PARTITION,
            gameselectionheadersstruct_tsortmapsbyname)  // 2nd call in _Sort
