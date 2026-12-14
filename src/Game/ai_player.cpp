@@ -244,6 +244,25 @@ long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
 // Name chosen for its .bss bucket; no native spelling.
 DATA(0x0069294c) static int g_aiPlayerUnreadValue;
 
+VA(0x00428410, 0x160)
+DC_ADDRESS(0x02dc00, 0x140)
+MAC_ADDRESS(0x02abe0, 0x238)
+OD_ADDRESS(0x456fd0, 0x11b)
+DC_LOC(69, 14)
+static bool can_take_town(const hero* attacking_hero, const town* defending_town)
+{
+    armyGroup local_army = attacking_hero->heroArmy;
+    armyGroup local_defender = defending_town->get_army();
+    NewmapCell* cell = gpGame->get_cell(defending_town->get_location());
+    type_AI_combat_data attacker(attacking_hero, &local_army, 1.25, NULL,
+                                 defending_town, cell);
+    type_AI_combat_data defender(NULL, &local_defender, 0.75, attacking_hero, NULL,
+                                 cell);
+    attacker.simulate_combat(defender);
+    // Dreamcast ai_player.cpp:82 calls the canonical combat-value accessor.
+    return attacker.get_total() > 0;
+}
+
 // Retail and Dreamcast both make this an 8-byte strategy object: a
 // three-slot vptr followed by the current player id. start_turn inlines
 // both constructors and calls check_towns on one base and one derived
@@ -336,25 +355,6 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
         enemy_hero->bounty = 5000000 / player.numTowns;
         mark_town(ourTown);
     }
-}
-
-VA(0x00428410, 0x160)
-DC_ADDRESS(0x02dc00, 0x140)
-MAC_ADDRESS(0x02abe0, 0x238)
-OD_ADDRESS(0x456fd0, 0x11b)
-DC_LOC(69, 14)
-static bool can_take_town(const hero* attacking_hero, const town* defending_town)
-{
-    armyGroup local_army = attacking_hero->heroArmy;
-    armyGroup local_defender = defending_town->get_army();
-    NewmapCell* cell = gpGame->get_cell(defending_town->get_location());
-    type_AI_combat_data attacker(attacking_hero, &local_army, 1.25, NULL,
-                                 defending_town, cell);
-    type_AI_combat_data defender(NULL, &local_defender, 0.75, attacking_hero, NULL,
-                                 cell);
-    attacker.simulate_combat(defender);
-    // Dreamcast ai_player.cpp:82 calls the canonical combat-value accessor.
-    return attacker.get_total() > 0;
 }
 
 // DC returns false at source180 (retail shares a folded false body).
@@ -817,6 +817,28 @@ void type_AI_player::make_gift(long player_id)
     }
 }
 
+VA(0x00429910, 0x195)
+DC_ADDRESS(0x02efc8, 0x17e)
+MAC_ADDRESS(0x02c62c, 0x1c4)
+DC_LOC(664, 24)
+static long find_magus_hut_value(long player_id, bool explore_mode)
+{
+    type_point point;
+    long value = 0;
+    for (point.z = 0; point.z < gpGame->GetNumMapLevels(); point.z++) {
+        for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
+            for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
+                NewmapCell* cell = gpGame->get_cell(point);
+                if (cell->type == EYE_OF_MAGI && cell->is_trigger)
+                    value += AI_value_of_observatory(point, player_id, 10);
+            }
+        }
+    }
+    if (explore_mode && value > 0)
+        return 1000000;
+    return value;
+}
+
 VA(0x004297c0, 0x149)
 DC_ADDRESS(0x02f148, 0x11e)
 MAC_ADDRESS(0x02c7f0, 0x1b0)
@@ -855,28 +877,6 @@ void type_AI_player::start_turn()
     calculate_reserve();
     calculate_demand();
     player->guess_grail_location(team);
-}
-
-VA(0x00429910, 0x195)
-DC_ADDRESS(0x02efc8, 0x17e)
-MAC_ADDRESS(0x02c62c, 0x1c4)
-DC_LOC(664, 24)
-static long find_magus_hut_value(long player_id, bool explore_mode)
-{
-    type_point point;
-    long value = 0;
-    for (point.z = 0; point.z < gpGame->GetNumMapLevels(); point.z++) {
-        for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
-            for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
-                NewmapCell* cell = gpGame->get_cell(point);
-                if (cell->type == EYE_OF_MAGI && cell->is_trigger)
-                    value += AI_value_of_observatory(point, player_id, 10);
-            }
-        }
-    }
-    if (explore_mode && value > 0)
-        return 1000000;
-    return value;
 }
 
 VA(0x00429ab0, 0x12)
@@ -951,6 +951,49 @@ void type_AI_player::calculate_reserve()
                 reserved_funds[resource] = total_cost[resource];
         }
     }
+}
+
+VA(0x0042b520, 0x8b)
+DC_ADDRESS(0x02f4b0, 0x96)
+MAC_ADDRESS(0x02cc84, 0x138)
+DC_LOC(834, 24)
+static long value_of_dwelling(town* current_town, short dwelling, bool* prohibited, int* extra_cost)
+{
+    TCreatureType creature = gDwellingType[current_town->townType][dwelling];
+    if (prohibited[creature])
+        return -1;
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
+    long growth = traits.growthRate;
+    if (gpGame->day >= 5) {
+        growth *= 2;
+        growth += current_town->get_castle_growth_bonus(creature);
+    }
+    for (int i = 0; i < NUM_RESOURCES; i++)
+        extra_cost[i] += growth * traits.cost[i];
+    return traits.AI_value * growth;
+}
+
+VA(0x0042b5b0, 0xbe)
+DC_ADDRESS(0x02f548, 0xb4)
+MAC_ADDRESS(0x02cdbc, 0x190)
+DC_LOC(865, 24)
+static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* extra_cost)
+{
+    short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
+    TCreatureType creature = gDwellingType[current_town->townType][baseDwelling];
+    TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
+    long value;
+    int i;
+    long amount = current_town->population[baseDwelling];
+    if (gpGame->day >= 5)
+        amount += current_town->get_growth_rate(baseDwelling);
+    const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
+    const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
+    for (i = 0; i < NUM_RESOURCES; i++)
+        extra_cost[i] += amount * (upgradedTraits.cost[i]
+                                   - baseTraits.cost[i]);
+    value = upgradedTraits.AI_value - baseTraits.AI_value;
+    return value * amount;
 }
 
 // DC ai_player.cpp:895..919 proves this ordinary adjacent helper and its
@@ -1053,6 +1096,301 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
     }
 }
 
+VA(0x0042b670, 0x111)
+DC_ADDRESS(0x02f8a0, 0xf8)
+MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.5676): original gDwellingType and akCreatureTypeTraits tables replace the flattened dwelling index; masked shape rises from 51 to 72 of 111 instructions.
+DC_LOC(1006, 33)
+static int value_of_castle_upgrade(town* current_town, int* extra_cost)
+{
+    short dwelling;
+    long value = 0;
+    int i;
+    const VictoryConditionStruct& victory =
+        gpGame->sMapHeader.m_victoryCondition;
+    int creature;
+    const TCreatureTypeTraits* traits;
+
+    if (victory.Type == eVCUpgradeTown
+        && victory.TownX == current_town->mapX
+        && victory.TownY == current_town->mapY
+        && victory.TownZ == current_town->mapZ
+        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel,
+                                      true))
+        value += 5000000;
+    if (gpGame->day < 5)
+        return value;
+    for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
+        if (current_town->get_growth_rate(dwelling) > 0) {
+            creature = gDwellingType[current_town->townType][dwelling];
+            traits = akCreatureTypeTraits + creature;
+            for (i = 0; i < NUM_RESOURCES; ++i)
+                extra_cost[i] += traits->cost[i];
+            value += akCreatureTypeTraits[creature].AI_value;
+        }
+    }
+    return value;
+}
+
+// Single-call-site static: /Ob2 folds it into value_of_building below,
+// which is itself folded into purchase_building - no retail body.
+DC_ADDRESS(0x02f998, 0x24)
+MAC_ADDRESS(0x02d634, 0x40)
+DC_LOC(1045, 4)
+static long value_of_silo(town* current_town, playerData* player)
+{
+    int* income = current_town->get_silo_income();
+    return 7 * AI_resource_cost(player, income);
+}
+
+VA(0x0042b790, 0x62)
+DC_ADDRESS(0x02f9bc, 0xcc)
+MAC_ADDRESS(0x02d674, 0x124)
+DC_LOC(1056, 17)
+static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
+{
+    type_horde_effect* horde = current_town->get_horde_effect(building);
+    // The SoD 3.1 /Od body (0x45aea0) tests the pointer below zero, an
+    // unsigned compare that never holds.
+    if (horde < 0)
+        return -1;
+    if (prohibited[horde->creature])
+        return -1;
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
+    for (int i = 0; i < NUM_RESOURCES; i++)
+        extra_cost[i] += horde->bonus * traits.cost[i];
+    return horde->bonus * traits.AI_value;
+}
+
+VA(0x0042b800, 0xa2)
+DC_ADDRESS(0x02fa88, 0xa2)
+MAC_ADDRESS(0x02d798, 0x17c)
+DC_LOC(1082, 21)
+static long value_of_horde_upgrade(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
+{
+    type_horde_effect* horde = current_town->get_horde_effect(building);
+    if (!horde)
+        return -1;
+    if (current_town->HasBuilding(building - 1, false))
+        return -1;
+    if (prohibited[horde->creature])
+        return -1;
+    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
+    for (int i = 0; i < NUM_RESOURCES; i++)
+        extra_cost[i] += traits.cost[i] * horde->bonus;
+    return horde->bonus * traits.AI_value;
+}
+
+VA(0x0042b8b0, 0x130)
+DC_ADDRESS(0x02fb2c, 0x280)
+MAC_ADDRESS(0x02d914, 0x1b8)
+DC_LOC(1109, 30)
+static long value_of_hall(town* current_town, type_building_id building)
+{
+    long value = 0;
+    if (current_town->threatening_heroes > 0)
+        return -1;
+    const VictoryConditionStruct& victory =
+        gpGame->sMapHeader.m_victoryCondition;
+    if (victory.Type == eVCUpgradeTown
+        && victory.TownX == current_town->mapX
+        && victory.TownY == current_town->mapY
+        && victory.TownZ == current_town->mapZ
+        && building >= victory.HallLevel + HALL_TOWN_ID)
+        value += 5000000;
+    playerData* player = &gpGame->player[current_town->playerOwner];
+    switch (building) {
+    case HALL_VILLAGE_ID:
+        return static_cast<long>(
+            value + 3500.0 * player->ai.resource_value[GOLD]);
+    case HALL_TOWN_ID:
+        return static_cast<long>(
+            value + 3500.0 * player->ai.resource_value[GOLD]);
+    case HALL_CITY_ID:
+        return static_cast<long>(
+            value + 7000.0 * player->ai.resource_value[GOLD]);
+    case HALL_CAPITOL_ID:
+        return static_cast<long>(
+            value + 14000.0 * player->ai.resource_value[GOLD]);
+    default:
+        return value;
+    }
+}
+
+// Prices one candidate building for the town, seeding extra_cost with the
+// creature costs the dwelling/horde helpers accumulate. -1 refuses
+// illegal, built, and Grail slots and every threatened growth building.
+// The faction switch keeps retail's source order (Stronghold's arm sits
+// between Tower's and Necropolis'). Single call site - no retail body.
+DC_ADDRESS(0x02fdac, 0x29c)
+MAC_ADDRESS(0x02dacc, 0x290)
+DC_LOC(1147, 126)
+static long value_of_building(town* current_town, type_building_id building,
+                            bool* prohibited_creatures,
+                            int* extra_cost)
+{
+    // One result variable, as the /Od SoD 3.1 body has it (0x45a620): every
+    // arm above the default stores into it and breaks, the Necropolis tally
+    // reuses it, and only the default's own returns leave early.
+    long value = 0;
+    playerData* player = &gpGame->player[current_town->playerOwner];
+    switch (building) {
+    case CASTLE_CITADEL_ID:
+    case CASTLE_CASTLE_ID:
+        value = value_of_castle_upgrade(current_town, extra_cost);
+        break;
+    case HALL_VILLAGE_ID:
+    case HALL_TOWN_ID:
+    case HALL_CITY_ID:
+    case HALL_CAPITOL_ID:
+        value = value_of_hall(current_town, building);
+        break;
+    case MARKETPLACE_SILO_ID:
+        if (current_town->threatening_heroes)
+            value = -1;
+        else
+            value = value_of_silo(current_town, player);
+        break;
+    case HORDE_ID:
+    case HORDE_2_ID:
+        if (current_town->threatening_heroes)
+            value = -1;
+        else
+            value = value_of_horde(current_town, building,
+                                   prohibited_creatures, extra_cost);
+        break;
+    case HORDE_UPG_ID:
+    case HORDE_2_UPG_ID:
+        if (current_town->threatening_heroes)
+            value = -1;
+        else
+            value = value_of_horde_upgrade(current_town, building,
+                                           prohibited_creatures, extra_cost);
+        break;
+    case DWELLING_0_ID:
+    case DWELLING_1_ID:
+    case DWELLING_2_ID:
+    case DWELLING_3_ID:
+    case DWELLING_4_ID:
+    case DWELLING_5_ID:
+    case DWELLING_6_ID:
+        if (current_town->threatening_heroes)
+            value = -1;
+        else
+            value = value_of_dwelling(current_town, building - DWELLING_0_ID,
+                                      prohibited_creatures, extra_cost);
+        break;
+    case DWELLING_0_UPG_ID:
+    case DWELLING_1_UPG_ID:
+    case DWELLING_2_UPG_ID:
+    case DWELLING_3_UPG_ID:
+    case DWELLING_4_UPG_ID:
+    case DWELLING_5_UPG_ID:
+    case DWELLING_6_UPG_ID:
+        if (current_town->threatening_heroes)
+            value = -1;
+        else
+            value = value_of_dwelling_upgrade(current_town,
+                                              building - DWELLING_0_ID,
+                                              extra_cost);
+        break;
+    default:
+        switch (current_town->townType) {
+        case eTownRampart:
+            if (building == EXTRA_1_ID) {
+                // DC line 1227 and Mac 0x2dc04 keep this early return 0.
+                if (gpGame->day != DAY_OF_WEEK_SUNDAY)
+                    return 0;
+                return static_cast<long>(
+                    player->resources[GOLD]
+                    * player->ai.resource_value[GOLD] / 10.0);
+            } else if (building == SPECIAL_BUILDING_ID) {
+                return 2 * player->ai.average_resource_value;
+            }
+            break;
+        case eTownTower:
+            if (building == EXTRA_0_ID)
+                return 100;
+            break;
+        case eTownStronghold:
+            if (building == SPECIAL_BUILDING_ID
+                && current_town->threatening_heroes
+                && current_town->garrisonHero >= 0)
+                return 5000;
+            break;
+        case eTownNecropolis:
+            if (building == EXTRA_0_ID) {
+                value = 0;
+                for (int i = 0; i < player->numHeroes; ++i) {
+                    if (gpGame->GetHero(player->heroes[i])->hero_class
+                        == eClassNecromancer)
+                        value += 1000;
+                }
+                return value;
+            } else if (building == SPECIAL_BUILDING_ID) {
+                return 10;
+            }
+            break;
+        case eTownFortress:
+            if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
+                && current_town->threatening_heroes)
+                // Mac value_of_building calls the mutable getArmy at 0x1b6fdc;
+                // Windows folds both overload bodies at 0x5c1460.
+                return current_town->get_army().get_AI_value() / 20;
+            break;
+        }
+        return 0;
+    }
+    return value;
+}
+
+// DC CodeView names the working set `prerequisites` and the returned
+// chain `requirements`, and records no separate scan index: DC r6 and Mac r4
+// keep the `building` parameter itself as the scan, reset at line 1300 and
+// stepped at 1303. Scanning the parameter instead of a `k = building` copy
+// lets VC6 keep the chain's low word in ECX through get_full_cost as retail
+// does (purchase_building 94.13 -> 97.93). The scan must start at `building`:
+// a scan reset to 0 before the loop drops the while's top test.
+DC_ADDRESS(0x030048, 0x106)
+MAC_ADDRESS(0x02dd5c, 0x10c)
+DC_LOC(1279, 27)
+static __int64 get_requirements(const town* current_town,
+                               type_building_id building)
+{
+    __int64 prerequisites = bitNumber[building];
+    __int64 requirements = 0;
+    while (building < MAX_BUILDING_TYPE) {
+        if (prerequisites & bitNumber[building]) {
+            if (!current_town->is_legal_building(H3_ENUM_DECODE(type_building_id, building)))
+                return 0;
+            requirements |= bitNumber[building];
+            prerequisites |= gHierarchyMask[current_town->townType][building];
+            prerequisites &= ~current_town->get_building_mask();
+            prerequisites &= ~requirements;
+            building = H3_ENUM_DECODE(type_building_id, 0);
+        } else {
+            building = H3_ENUM_DECODE(type_building_id, building + 1);
+        }
+    }
+    return requirements;
+}
+
+// Single call site - no retail body.
+DC_ADDRESS(0x030150, 0x74)
+MAC_ADDRESS(0x02de68, 0xf4)
+DC_LOC(1313, 15)
+static void get_full_cost(const town* current_town, int* result,
+                        __int64 requirements)
+{
+    for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
+        if (requirements & bitNumber[k]) {
+            int* costs = current_town->get_build_cost_array(
+                H3_ENUM_DECODE(type_building_id, k));
+            for (int i = 0; i < NUM_RESOURCES; ++i)
+                result[i] += costs[i];
+        }
+    }
+}
+
 // Original DC public ?get_total_value@type_AI_player@@IAAJJQAH@Z comes
 // from the header's int* const; DC's CodeView parameter is plain int*.
 VA(0x0042a150, 0x157)
@@ -1081,6 +1419,21 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
     }
 
     return basic_value * 1000 / get_resource_value(cost);
+}
+
+// Single call site - no retail body. `k` is a SIGNED int: retail's
+// strength-reduced back edge is `cmp <ptr>, <end> / jl`, and an unsigned
+// counter can only ever emit `jb` (97.32 -> 97.42, branches clean).
+DC_ADDRESS(0x0302e0, 0x54)
+MAC_ADDRESS(0x02e098, 0x11c)
+DC_LOC(1367, 8)
+static void mark_values(long* full_value, long total_value,
+                       __int64 requirements)
+{
+    for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
+        if (requirements & bitNumber[k])
+            full_value[k] += total_value;
+    }
 }
 
 // Exact: the reserve clamp is a ternary on the reserved-funds load, and the
@@ -1352,213 +1705,12 @@ static long value_of_horde_upgrade(town* current_town, type_building_id building
                                 bool* prohibited, int* extra_cost);
 static long value_of_hall(town* current_town, type_building_id building);
 
-// Single-call-site static: /Ob2 folds it into value_of_building below,
-// which is itself folded into purchase_building - no retail body.
-DC_ADDRESS(0x02f998, 0x24)
-MAC_ADDRESS(0x02d634, 0x40)
-DC_LOC(1045, 4)
-static long value_of_silo(town* current_town, playerData* player)
-{
-    int* income = current_town->get_silo_income();
-    return 7 * AI_resource_cost(player, income);
-}
-
-// Prices one candidate building for the town, seeding extra_cost with the
-// creature costs the dwelling/horde helpers accumulate. -1 refuses
-// illegal, built, and Grail slots and every threatened growth building.
-// The faction switch keeps retail's source order (Stronghold's arm sits
-// between Tower's and Necropolis'). Single call site - no retail body.
-DC_ADDRESS(0x02fdac, 0x29c)
-MAC_ADDRESS(0x02dacc, 0x290)
-DC_LOC(1147, 126)
-static long value_of_building(town* current_town, type_building_id building,
-                            bool* prohibited_creatures,
-                            int* extra_cost)
-{
-    // One result variable, as the /Od SoD 3.1 body has it (0x45a620): every
-    // arm above the default stores into it and breaks, the Necropolis tally
-    // reuses it, and only the default's own returns leave early.
-    long value = 0;
-    playerData* player = &gpGame->player[current_town->playerOwner];
-    switch (building) {
-    case CASTLE_CITADEL_ID:
-    case CASTLE_CASTLE_ID:
-        value = value_of_castle_upgrade(current_town, extra_cost);
-        break;
-    case HALL_VILLAGE_ID:
-    case HALL_TOWN_ID:
-    case HALL_CITY_ID:
-    case HALL_CAPITOL_ID:
-        value = value_of_hall(current_town, building);
-        break;
-    case MARKETPLACE_SILO_ID:
-        if (current_town->threatening_heroes)
-            value = -1;
-        else
-            value = value_of_silo(current_town, player);
-        break;
-    case HORDE_ID:
-    case HORDE_2_ID:
-        if (current_town->threatening_heroes)
-            value = -1;
-        else
-            value = value_of_horde(current_town, building,
-                                   prohibited_creatures, extra_cost);
-        break;
-    case HORDE_UPG_ID:
-    case HORDE_2_UPG_ID:
-        if (current_town->threatening_heroes)
-            value = -1;
-        else
-            value = value_of_horde_upgrade(current_town, building,
-                                           prohibited_creatures, extra_cost);
-        break;
-    case DWELLING_0_ID:
-    case DWELLING_1_ID:
-    case DWELLING_2_ID:
-    case DWELLING_3_ID:
-    case DWELLING_4_ID:
-    case DWELLING_5_ID:
-    case DWELLING_6_ID:
-        if (current_town->threatening_heroes)
-            value = -1;
-        else
-            value = value_of_dwelling(current_town, building - DWELLING_0_ID,
-                                      prohibited_creatures, extra_cost);
-        break;
-    case DWELLING_0_UPG_ID:
-    case DWELLING_1_UPG_ID:
-    case DWELLING_2_UPG_ID:
-    case DWELLING_3_UPG_ID:
-    case DWELLING_4_UPG_ID:
-    case DWELLING_5_UPG_ID:
-    case DWELLING_6_UPG_ID:
-        if (current_town->threatening_heroes)
-            value = -1;
-        else
-            value = value_of_dwelling_upgrade(current_town,
-                                              building - DWELLING_0_ID,
-                                              extra_cost);
-        break;
-    default:
-        switch (current_town->townType) {
-        case eTownRampart:
-            if (building == EXTRA_1_ID) {
-                // DC line 1227 and Mac 0x2dc04 keep this early return 0.
-                if (gpGame->day != DAY_OF_WEEK_SUNDAY)
-                    return 0;
-                return static_cast<long>(
-                    player->resources[GOLD]
-                    * player->ai.resource_value[GOLD] / 10.0);
-            } else if (building == SPECIAL_BUILDING_ID) {
-                return 2 * player->ai.average_resource_value;
-            }
-            break;
-        case eTownTower:
-            if (building == EXTRA_0_ID)
-                return 100;
-            break;
-        case eTownStronghold:
-            if (building == SPECIAL_BUILDING_ID
-                && current_town->threatening_heroes
-                && current_town->garrisonHero >= 0)
-                return 5000;
-            break;
-        case eTownNecropolis:
-            if (building == EXTRA_0_ID) {
-                value = 0;
-                for (int i = 0; i < player->numHeroes; ++i) {
-                    if (gpGame->GetHero(player->heroes[i])->hero_class
-                        == eClassNecromancer)
-                        value += 1000;
-                }
-                return value;
-            } else if (building == SPECIAL_BUILDING_ID) {
-                return 10;
-            }
-            break;
-        case eTownFortress:
-            if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
-                && current_town->threatening_heroes)
-                // Mac value_of_building calls the mutable getArmy at 0x1b6fdc;
-                // Windows folds both overload bodies at 0x5c1460.
-                return current_town->get_army().get_AI_value() / 20;
-            break;
-        }
-        return 0;
-    }
-    return value;
-}
-
 // E:\gamedcs\ai_player.cpp:1279
 // Chases the requirement chain: starting from the building's own bit,
 // every unmet requirement pulls its faction row from gHierarchyMask,
 // drops what the town already built or the chain already holds, and
 // rescans from zero. Returns the chain, or 0 when a link is not legal
 // here. Single call site - no retail body.
-
-// DC CodeView names the working set `prerequisites` and the returned
-// chain `requirements`, and records no separate scan index: DC r6 and Mac r4
-// keep the `building` parameter itself as the scan, reset at line 1300 and
-// stepped at 1303. Scanning the parameter instead of a `k = building` copy
-// lets VC6 keep the chain's low word in ECX through get_full_cost as retail
-// does (purchase_building 94.13 -> 97.93). The scan must start at `building`:
-// a scan reset to 0 before the loop drops the while's top test.
-DC_ADDRESS(0x030048, 0x106)
-MAC_ADDRESS(0x02dd5c, 0x10c)
-DC_LOC(1279, 27)
-static __int64 get_requirements(const town* current_town,
-                               type_building_id building)
-{
-    __int64 prerequisites = bitNumber[building];
-    __int64 requirements = 0;
-    while (building < MAX_BUILDING_TYPE) {
-        if (prerequisites & bitNumber[building]) {
-            if (!current_town->is_legal_building(H3_ENUM_DECODE(type_building_id, building)))
-                return 0;
-            requirements |= bitNumber[building];
-            prerequisites |= gHierarchyMask[current_town->townType][building];
-            prerequisites &= ~current_town->get_building_mask();
-            prerequisites &= ~requirements;
-            building = H3_ENUM_DECODE(type_building_id, 0);
-        } else {
-            building = H3_ENUM_DECODE(type_building_id, building + 1);
-        }
-    }
-    return requirements;
-}
-
-// Single call site - no retail body.
-DC_ADDRESS(0x030150, 0x74)
-MAC_ADDRESS(0x02de68, 0xf4)
-DC_LOC(1313, 15)
-static void get_full_cost(const town* current_town, int* result,
-                        __int64 requirements)
-{
-    for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
-        if (requirements & bitNumber[k]) {
-            int* costs = current_town->get_build_cost_array(
-                H3_ENUM_DECODE(type_building_id, k));
-            for (int i = 0; i < NUM_RESOURCES; ++i)
-                result[i] += costs[i];
-        }
-    }
-}
-
-// Single call site - no retail body. `k` is a SIGNED int: retail's
-// strength-reduced back edge is `cmp <ptr>, <end> / jl`, and an unsigned
-// counter can only ever emit `jb` (97.32 -> 97.42, branches clean).
-DC_ADDRESS(0x0302e0, 0x54)
-MAC_ADDRESS(0x02e098, 0x11c)
-DC_LOC(1367, 8)
-static void mark_values(long* full_value, long total_value,
-                       __int64 requirements)
-{
-    for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
-        if (requirements & bitNumber[k])
-            full_value[k] += total_value;
-    }
-}
 
 // E:\gamedcs\ai_player.cpp:1686
 // Prices every candidate building in every town: value_of_building seeds
@@ -1701,158 +1853,6 @@ bool type_AI_player::purchase_building(
         return false;
     calculate_demand();
     return true;
-}
-
-VA(0x0042b520, 0x8b)
-DC_ADDRESS(0x02f4b0, 0x96)
-MAC_ADDRESS(0x02cc84, 0x138)
-DC_LOC(834, 24)
-static long value_of_dwelling(town* current_town, short dwelling, bool* prohibited, int* extra_cost)
-{
-    TCreatureType creature = gDwellingType[current_town->townType][dwelling];
-    if (prohibited[creature])
-        return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
-    long growth = traits.growthRate;
-    if (gpGame->day >= 5) {
-        growth *= 2;
-        growth += current_town->get_castle_growth_bonus(creature);
-    }
-    for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += growth * traits.cost[i];
-    return traits.AI_value * growth;
-}
-
-VA(0x0042b5b0, 0xbe)
-DC_ADDRESS(0x02f548, 0xb4)
-MAC_ADDRESS(0x02cdbc, 0x190)
-DC_LOC(865, 24)
-static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* extra_cost)
-{
-    short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
-    TCreatureType creature = gDwellingType[current_town->townType][baseDwelling];
-    TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
-    long value;
-    int i;
-    long amount = current_town->population[baseDwelling];
-    if (gpGame->day >= 5)
-        amount += current_town->get_growth_rate(baseDwelling);
-    const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
-    const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
-    for (i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += amount * (upgradedTraits.cost[i]
-                                   - baseTraits.cost[i]);
-    value = upgradedTraits.AI_value - baseTraits.AI_value;
-    return value * amount;
-}
-
-VA(0x0042b670, 0x111)
-DC_ADDRESS(0x02f8a0, 0xf8)
-MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.5676): original gDwellingType and akCreatureTypeTraits tables replace the flattened dwelling index; masked shape rises from 51 to 72 of 111 instructions.
-DC_LOC(1006, 33)
-static int value_of_castle_upgrade(town* current_town, int* extra_cost)
-{
-    short dwelling;
-    long value = 0;
-    int i;
-    const VictoryConditionStruct& victory =
-        gpGame->sMapHeader.m_victoryCondition;
-    int creature;
-    const TCreatureTypeTraits* traits;
-
-    if (victory.Type == eVCUpgradeTown
-        && victory.TownX == current_town->mapX
-        && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ
-        && !current_town->HasBuilding(CASTLE_FORT_ID + victory.CastleLevel,
-                                      true))
-        value += 5000000;
-    if (gpGame->day < 5)
-        return value;
-    for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-        if (current_town->get_growth_rate(dwelling) > 0) {
-            creature = gDwellingType[current_town->townType][dwelling];
-            traits = akCreatureTypeTraits + creature;
-            for (i = 0; i < NUM_RESOURCES; ++i)
-                extra_cost[i] += traits->cost[i];
-            value += akCreatureTypeTraits[creature].AI_value;
-        }
-    }
-    return value;
-}
-
-VA(0x0042b790, 0x62)
-DC_ADDRESS(0x02f9bc, 0xcc)
-MAC_ADDRESS(0x02d674, 0x124)
-DC_LOC(1056, 17)
-static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
-{
-    type_horde_effect* horde = current_town->get_horde_effect(building);
-    // The SoD 3.1 /Od body (0x45aea0) tests the pointer below zero, an
-    // unsigned compare that never holds.
-    if (horde < 0)
-        return -1;
-    if (prohibited[horde->creature])
-        return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
-    for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += horde->bonus * traits.cost[i];
-    return horde->bonus * traits.AI_value;
-}
-
-VA(0x0042b800, 0xa2)
-DC_ADDRESS(0x02fa88, 0xa2)
-MAC_ADDRESS(0x02d798, 0x17c)
-DC_LOC(1082, 21)
-static long value_of_horde_upgrade(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
-{
-    type_horde_effect* horde = current_town->get_horde_effect(building);
-    if (!horde)
-        return -1;
-    if (current_town->HasBuilding(building - 1, false))
-        return -1;
-    if (prohibited[horde->creature])
-        return -1;
-    const TCreatureTypeTraits& traits = akCreatureTypeTraits[horde->creature];
-    for (int i = 0; i < NUM_RESOURCES; i++)
-        extra_cost[i] += traits.cost[i] * horde->bonus;
-    return horde->bonus * traits.AI_value;
-}
-
-VA(0x0042b8b0, 0x130)
-DC_ADDRESS(0x02fb2c, 0x280)
-MAC_ADDRESS(0x02d914, 0x1b8)
-DC_LOC(1109, 30)
-static long value_of_hall(town* current_town, type_building_id building)
-{
-    long value = 0;
-    if (current_town->threatening_heroes > 0)
-        return -1;
-    const VictoryConditionStruct& victory =
-        gpGame->sMapHeader.m_victoryCondition;
-    if (victory.Type == eVCUpgradeTown
-        && victory.TownX == current_town->mapX
-        && victory.TownY == current_town->mapY
-        && victory.TownZ == current_town->mapZ
-        && building >= victory.HallLevel + HALL_TOWN_ID)
-        value += 5000000;
-    playerData* player = &gpGame->player[current_town->playerOwner];
-    switch (building) {
-    case HALL_VILLAGE_ID:
-        return static_cast<long>(
-            value + 3500.0 * player->ai.resource_value[GOLD]);
-    case HALL_TOWN_ID:
-        return static_cast<long>(
-            value + 3500.0 * player->ai.resource_value[GOLD]);
-    case HALL_CITY_ID:
-        return static_cast<long>(
-            value + 7000.0 * player->ai.resource_value[GOLD]);
-    case HALL_CAPITOL_ID:
-        return static_cast<long>(
-            value + 14000.0 * player->ai.resource_value[GOLD]);
-    default:
-        return value;
-    }
 }
 
 // (DC 0x31030..0x31092): the static
@@ -2856,6 +2856,44 @@ void AI_arrange_army(armyGroup& current_army)
 static long split_army(armyGroup& current_army, short index, short limit,
                       short open_slots);
 
+VA(0x0042dd70, 0xdc)
+DC_ADDRESS(0x0325bc, 0xb4)
+MAC_ADDRESS(0x031150, 0xf8)
+DC_LOC(2778, 32)
+static long split_army(armyGroup& current_army, short index, short limit,
+                      short open_slots)
+{
+    int slot;
+    long per;
+    long value;
+    int remaining;
+    int pieces;
+    TCreatureType army_type;
+
+    army_type = current_army.armies[index];
+    value = akCreatureTypeTraits[army_type].AI_value
+        * current_army.numTroops[index];
+    pieces = value / limit;
+    if (pieces > open_slots + 1)
+        pieces = open_slots + 1;
+    if (pieces > current_army.numTroops[index])
+        pieces = current_army.numTroops[index];
+    if (pieces <= 1)
+        return 0;
+    remaining = pieces;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        if (current_army.armies[slot] == eCreatureNone) {
+            per = current_army.numTroops[index] / remaining;
+            current_army.Add(army_type, per, slot);
+            current_army.numTroops[index] -= per;
+            --remaining;
+            if (remaining <= 1)
+                return pieces - 1;
+        }
+    }
+    return pieces - 1;
+}
+
 // This static ordinary helper owns only splitting and its early returns.
 // DC2820 binds current_army;2823 counts free slots;2880/2939 return when
 // the split loops exhaust those slots. Consolidation and final arrangement
@@ -2978,44 +3016,6 @@ void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
     AI_consolidate_army(current_hero->heroArmy);
     split_armies(current_hero, enemy_hero, enemy);
     AI_arrange_army(current_hero->heroArmy);
-}
-
-VA(0x0042dd70, 0xdc)
-DC_ADDRESS(0x0325bc, 0xb4)
-MAC_ADDRESS(0x031150, 0xf8)
-DC_LOC(2778, 32)
-static long split_army(armyGroup& current_army, short index, short limit,
-                      short open_slots)
-{
-    int slot;
-    long per;
-    long value;
-    int remaining;
-    int pieces;
-    TCreatureType army_type;
-
-    army_type = current_army.armies[index];
-    value = akCreatureTypeTraits[army_type].AI_value
-        * current_army.numTroops[index];
-    pieces = value / limit;
-    if (pieces > open_slots + 1)
-        pieces = open_slots + 1;
-    if (pieces > current_army.numTroops[index])
-        pieces = current_army.numTroops[index];
-    if (pieces <= 1)
-        return 0;
-    remaining = pieces;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (current_army.armies[slot] == eCreatureNone) {
-            per = current_army.numTroops[index] / remaining;
-            current_army.Add(army_type, per, slot);
-            current_army.numTroops[index] -= per;
-            --remaining;
-            if (remaining <= 1)
-                return pieces - 1;
-        }
-    }
-    return pieces - 1;
 }
 
 // CodeView makes mark_danger_zones a static three-argument helper and names
@@ -4025,7 +4025,6 @@ static bool check_move_spell(hero* current_hero,
     return true;
 }
 
-
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.
 // Keep the recorded DC local spellings. The SoD 3.1 /Od body (0x4620b0)
@@ -4374,6 +4373,153 @@ static bool attempt_teleport(hero* currentHero,
                                      std::vector<pathCell>& path,
                                      long step);
 
+// value_of_hiring (1094 B static) grew to retail's 1611 B.
+// Double anchor: consider_hiring calls it at 0x432bce with (town ECX,
+// candidate EDX, &searchArray stacked) - the DC three-argument signature -
+// and its own body calls AI_arrange_army at 0x431d9d (inside the expanded
+// do_swap). Simulates hiring the candidate at this town: army and funds are
+// staged on copies, the candidate is teleported onto the town square, and
+// find_all_destinations prices what the new hero could reach - shared
+// against every own hero whose cell the search touched.
+// Raw NB11 places all thirteen named DC locals in the procedure scope and
+// names the mutable town::get_army overload in the older Dreamcast build.
+// Mac 0:0x35070 calls the retained mutable overload at 0:0x1b6fdc. Complete's
+// normalized Windows target labels the shared ICF-folded body as const.
+// Historical residual (99.95219%): all 56 blocks and 481 instructions agree; two
+// stack-color classes differ. Retail uses {player_id,-0x14; i,-0x1c} where
+// our CL swaps them (their later best-value/touched partners follow), and
+// {-0x28 point temp; -0x20 monster_cell} where ours uses {-0x24;-0x28}.
+// The guided why-reg sweep tried all 17 applicable mutations without a gain.
+// Also rejected: declaration/initializer splits and hoists (byte-flat),
+// separate and for-scoped destination indices (byte-flat), swapping the
+// two hero-counter initializers (99.70), unifying all three indices (98.20),
+// and block-scoping cell/monster_cell per loop (94.40).
+// DC's local-procedure record proves static ownership and searchArray&;
+// the sole Complete caller supplies its live search-array object. Keep the
+// reference boundary; only find_all_destinations still requires its address.
+// With the type_point-base HeroDestination (98.19%), the first loop's inline
+// getCell(destination, 0) slices through an extra temporary that reshapes
+// the hero loop's point store; a base-reference cast restores 99.95% but is
+// codegen-only. DC line 4422 constructs the other hero's type_point
+// directly (no get_location call, unlike AI_choose_destination); byte-flat.
+// The cast on either getCell call alone gives the same 99.95. DC line 4373
+// reads destination.value between the two cell lookups; a `long value`
+// local there is byte-flat (98.19) and cancels the cast's gain. A named
+// `type_point point = destination` or `const type_point& point` passed to
+// both lookups also gives 99.95 and is cancelled the same way; Mac
+// 0x35300/0x35370 reads both arguments from destination's own storage, so
+// neither local is adopted.
+// 2026-12-06 byte-flat (98.19): a separate, for-scoped or int destination
+// counter, destination / monster_cell / i declared first, a named hero point,
+// a long or short hero counter, either hero-counter order, and the player
+// indexed by player_id or declared before it.
+VA(0x00431bd0, 0x64b)
+DC_ADDRESS(0x034fb8, 0x446)
+MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_arrange_army 0x431d9d)
+OD_ADDRESS(0x4633d0, 0x67a)
+DC_LOC(4320, 131)
+static long value_of_hiring(town* current_town, hero* candidate,
+                          searchArray& search_array)
+{
+    // Declarations and statements in the /Od SoD 3.1 body's order
+    // (0x4633d0): the two saved arrays ahead of the purchaser; i, mapCell,
+    // cell and monster_cell declared ahead of destination; one value local
+    // for both loops; the best hero's value added to the total.
+    short player_id = current_town->playerOwner;
+    playerData* player = &gpGame->player[current_town->playerOwner];
+    armyGroup hero_army = candidate->heroArmy;
+    armyGroup town_army = current_town->get_army();
+    int resources[NUM_RESOURCES];
+    short population[TOWN_DWELLING_SLOTS];
+    type_AI_creature_purchaser purchaser(player_id, current_town);
+
+    candidate->playerOwner = static_cast<char>(player_id);
+    candidate->turnExperienceToRVRatio = 0;
+    memcpy(resources, player->resources, sizeof(resources));
+    memcpy(population, current_town->population, sizeof(population));
+    player->resources[GOLD] -= gHeroGoldCost;
+
+    unsigned char hasAlliance =
+        candidate->IsWieldingArtifact(eArtifactAngelicAlliance)
+        || player->hasGivenArtifact(eArtifactAngelicAlliance);
+    purchaser.do_swap(candidate, &town_army, NULL, hasAlliance);
+    purchaser.do_purchase(&candidate->heroArmy, candidate->GetMorale(NULL, false, true),
+                          &town_army, player->resources, false, hasAlliance);
+
+    std::vector<HeroDestination> destinations;
+    candidate->mapX = current_town->mapX;
+    candidate->mapY = current_town->mapY;
+    candidate->mapZ = current_town->mapZ;
+    find_all_destinations(candidate, &search_array, destinations, 0x7fff,
+                          true, false, false);
+
+    std::vector<pathCell*> monsters;
+    int i;
+    NewmapCell* mapCell;
+    pathCell* cell;
+    pathCell* monster_cell;
+    HeroDestination destination;
+    long value;
+    long totalValue = 0;
+    for (i = 0; i < destinations.size(); ++i) {
+        destination = destinations[i];
+        cell = search_array.get_cell(destination, false);
+        value = destination.value;
+        mapCell = gpAdvManager->GetCell(destination);
+        if (mapCell->type == HERO && mapCell->is_trigger
+            && gpGame->GetHero(mapCell->extraInfo)->playerOwner == player_id) {
+            cell->barrier_value = value;
+            continue;
+        }
+        if (cell->barrier_value < 0
+            && cell->monster.x < NO_MONSTER_COORDINATE) {
+            monster_cell = search_array.get_cell(cell->monster, false);
+            if (monster_cell->visited) {
+                monsters.push_back(monster_cell);
+                monster_cell->visited = 0;
+            }
+            monster_cell->barrier_value += value;
+        } else {
+            totalValue += value;
+        }
+    }
+    for (i = 0; i < monsters.size(); ++i) {
+        monster_cell = monsters[i];
+        if (monster_cell->barrier_value > 0)
+            totalValue += monster_cell->barrier_value;
+    }
+
+    long heroes_touched = 1;
+    hero* other = NULL;
+    long best_hero_value = 0;
+    for (i = 0; i < player->numHeroes; ++i) {
+        other = gpGame->GetHero(player->heroes[i]);
+        if (other->mapZ != candidate->mapZ)
+            continue;
+        cell = search_array.get_cell(
+            type_point(other->mapX, other->mapY, other->mapZ), false);
+
+        if (cell->visited) {
+            ++heroes_touched;
+            value = cell->barrier_value;
+            if (cell->monster.x < NO_MONSTER_COORDINATE) {
+                monster_cell = search_array.get_cell(cell->monster, false);
+                if (monster_cell->barrier_value < 0)
+                    value += monster_cell->barrier_value;
+            }
+            if (value > best_hero_value)
+                best_hero_value = value;
+        }
+    }
+    totalValue += best_hero_value;
+
+    candidate->playerOwner = -1;
+    candidate->heroArmy = hero_army;
+    memcpy(player->resources, resources, sizeof(resources));
+    memcpy(current_town->population, population, sizeof(population));
+    return totalValue / heroes_touched;
+}
+
 // Dreamcast proves two lexical artifact
 // loops, with construction and valuation grouped in each statement, and the
 // source helper remains real even though Complete inlines both calls below.
@@ -4405,6 +4551,85 @@ static long total_artifact_value(hero* candidate, long player_id)
         total += AI_get_value_of_artifact(equippedArtifact, player_id);
     }
     return total;
+}
+
+// The body is the /Od SoD 3.1 one (od 0x462fc0, byte-equal at /ZI): the
+// scalars declared ahead of the player reference, one index for the slot
+// and town loops, the troop count multiplied in place (Mac 0x35980 converts
+// it in every unrolled iteration, so there is no double local), the town id
+// and the tavern cost row named. With town.h's sized bitNumber declaration
+// it is exact only in this form together with total_artifact_value's two
+// indices; the earlier `double troops` local fitted the unsized state.
+VA(0x00431800, 0x3c2)
+DC_ADDRESS(0x0354bc, 0x32e)
+MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+OD_ADDRESS(0x462fc0, 0x33d)
+DC_LOC(4476, 83)
+static bool consider_hiring(long player_id, hero* candidate)
+{
+    long total;
+    long i;
+    long j;
+    long townId;
+    town* currentTown;
+    const int* creature_cost;
+    TCreatureType type;
+    playerData& player = gpGame->player[player_id];
+    long base_value;
+    long bestValue;
+    town* bestTown;
+    int* cost;
+
+    total = total_artifact_value(candidate, player_id);
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        type = candidate->heroArmy.armies[i];
+        if (type != eCreatureNone) {
+            creature_cost = akCreatureTypeTraits[type].cost;
+            for (j = 0; j < NUM_RESOURCES; ++j)
+                total += player.ai.resource_value[j] * creature_cost[j]
+                    * candidate->heroArmy.numTroops[i];
+        }
+    }
+
+    bestTown = NULL;
+    searchArray search_array;
+    bestValue = player.ai.resource_value[GOLD] * gHeroGoldCost
+        * player.numHeroes;
+    if (bestValue > total
+        && player.resources[GOLD] < gHeroGoldCost * player.numHeroes)
+        return false;
+
+    for (i = 0; i < player.numTowns; ++i) {
+        townId = player.towns[i];
+        currentTown = gpGame->GetTown(townId);
+        if (currentTown->occupyingHero >= 0)
+            continue;
+        base_value = total;
+        if (!currentTown->HasBuilding(TAVERN_ID, true)) {
+            if (!currentTown->can_build(TAVERN_ID))
+                continue;
+            if (!CanBuy(currentTown, TAVERN_ID))
+                continue;
+            cost = currentTown->get_build_cost_array(TAVERN_ID);
+            base_value -= AI_resource_cost(player_id, cost);
+        }
+        base_value += value_of_hiring(currentTown, candidate, search_array);
+        if (base_value > bestValue) {
+            bestValue = base_value;
+            bestTown = currentTown;
+        }
+    }
+    if (bestTown == NULL)
+        return false;
+
+    if (!bestTown->HasBuilding(TAVERN_ID, true)) {
+        if (!bestTown->buy_building(TAVERN_ID))
+            return false;
+        if (player.resources[GOLD] < gHeroGoldCost)
+            return false;
+    }
+    bestTown->hire(candidate, player_id);
+    return true;
 }
 
 // The Dreamcast roster marks both coordinate lookups static, and its
@@ -4561,232 +4786,6 @@ bool type_AI_player::hire_heroes()
 static long value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array);
 
-// The body is the /Od SoD 3.1 one (od 0x462fc0, byte-equal at /ZI): the
-// scalars declared ahead of the player reference, one index for the slot
-// and town loops, the troop count multiplied in place (Mac 0x35980 converts
-// it in every unrolled iteration, so there is no double local), the town id
-// and the tavern cost row named. With town.h's sized bitNumber declaration
-// it is exact only in this form together with total_artifact_value's two
-// indices; the earlier `double troops` local fitted the unsized state.
-VA(0x00431800, 0x3c2)
-DC_ADDRESS(0x0354bc, 0x32e)
-MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-OD_ADDRESS(0x462fc0, 0x33d)
-DC_LOC(4476, 83)
-static bool consider_hiring(long player_id, hero* candidate)
-{
-    long total;
-    long i;
-    long j;
-    long townId;
-    town* currentTown;
-    const int* creature_cost;
-    TCreatureType type;
-    playerData& player = gpGame->player[player_id];
-    long base_value;
-    long bestValue;
-    town* bestTown;
-    int* cost;
-
-    total = total_artifact_value(candidate, player_id);
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        type = candidate->heroArmy.armies[i];
-        if (type != eCreatureNone) {
-            creature_cost = akCreatureTypeTraits[type].cost;
-            for (j = 0; j < NUM_RESOURCES; ++j)
-                total += player.ai.resource_value[j] * creature_cost[j]
-                    * candidate->heroArmy.numTroops[i];
-        }
-    }
-
-    bestTown = NULL;
-    searchArray search_array;
-    bestValue = player.ai.resource_value[GOLD] * gHeroGoldCost
-        * player.numHeroes;
-    if (bestValue > total
-        && player.resources[GOLD] < gHeroGoldCost * player.numHeroes)
-        return false;
-
-    for (i = 0; i < player.numTowns; ++i) {
-        townId = player.towns[i];
-        currentTown = gpGame->GetTown(townId);
-        if (currentTown->occupyingHero >= 0)
-            continue;
-        base_value = total;
-        if (!currentTown->HasBuilding(TAVERN_ID, true)) {
-            if (!currentTown->can_build(TAVERN_ID))
-                continue;
-            if (!CanBuy(currentTown, TAVERN_ID))
-                continue;
-            cost = currentTown->get_build_cost_array(TAVERN_ID);
-            base_value -= AI_resource_cost(player_id, cost);
-        }
-        base_value += value_of_hiring(currentTown, candidate, search_array);
-        if (base_value > bestValue) {
-            bestValue = base_value;
-            bestTown = currentTown;
-        }
-    }
-    if (bestTown == NULL)
-        return false;
-
-    if (!bestTown->HasBuilding(TAVERN_ID, true)) {
-        if (!bestTown->buy_building(TAVERN_ID))
-            return false;
-        if (player.resources[GOLD] < gHeroGoldCost)
-            return false;
-    }
-    bestTown->hire(candidate, player_id);
-    return true;
-}
-
-// value_of_hiring (1094 B static) grew to retail's 1611 B.
-// Double anchor: consider_hiring calls it at 0x432bce with (town ECX,
-// candidate EDX, &searchArray stacked) - the DC three-argument signature -
-// and its own body calls AI_arrange_army at 0x431d9d (inside the expanded
-// do_swap). Simulates hiring the candidate at this town: army and funds are
-// staged on copies, the candidate is teleported onto the town square, and
-// find_all_destinations prices what the new hero could reach - shared
-// against every own hero whose cell the search touched.
-// Raw NB11 places all thirteen named DC locals in the procedure scope and
-// names the mutable town::get_army overload in the older Dreamcast build.
-// Mac 0:0x35070 calls the retained mutable overload at 0:0x1b6fdc. Complete's
-// normalized Windows target labels the shared ICF-folded body as const.
-// Historical residual (99.95219%): all 56 blocks and 481 instructions agree; two
-// stack-color classes differ. Retail uses {player_id,-0x14; i,-0x1c} where
-// our CL swaps them (their later best-value/touched partners follow), and
-// {-0x28 point temp; -0x20 monster_cell} where ours uses {-0x24;-0x28}.
-// The guided why-reg sweep tried all 17 applicable mutations without a gain.
-// Also rejected: declaration/initializer splits and hoists (byte-flat),
-// separate and for-scoped destination indices (byte-flat), swapping the
-// two hero-counter initializers (99.70), unifying all three indices (98.20),
-// and block-scoping cell/monster_cell per loop (94.40).
-// DC's local-procedure record proves static ownership and searchArray&;
-// the sole Complete caller supplies its live search-array object. Keep the
-// reference boundary; only find_all_destinations still requires its address.
-// With the type_point-base HeroDestination (98.19%), the first loop's inline
-// getCell(destination, 0) slices through an extra temporary that reshapes
-// the hero loop's point store; a base-reference cast restores 99.95% but is
-// codegen-only. DC line 4422 constructs the other hero's type_point
-// directly (no get_location call, unlike AI_choose_destination); byte-flat.
-// The cast on either getCell call alone gives the same 99.95. DC line 4373
-// reads destination.value between the two cell lookups; a `long value`
-// local there is byte-flat (98.19) and cancels the cast's gain. A named
-// `type_point point = destination` or `const type_point& point` passed to
-// both lookups also gives 99.95 and is cancelled the same way; Mac
-// 0x35300/0x35370 reads both arguments from destination's own storage, so
-// neither local is adopted.
-// 2026-12-06 byte-flat (98.19): a separate, for-scoped or int destination
-// counter, destination / monster_cell / i declared first, a named hero point,
-// a long or short hero counter, either hero-counter order, and the player
-// indexed by player_id or declared before it.
-VA(0x00431bd0, 0x64b)
-DC_ADDRESS(0x034fb8, 0x446)
-MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_arrange_army 0x431d9d)
-OD_ADDRESS(0x4633d0, 0x67a)
-DC_LOC(4320, 131)
-static long value_of_hiring(town* current_town, hero* candidate,
-                          searchArray& search_array)
-{
-    // Declarations and statements in the /Od SoD 3.1 body's order
-    // (0x4633d0): the two saved arrays ahead of the purchaser; i, mapCell,
-    // cell and monster_cell declared ahead of destination; one value local
-    // for both loops; the best hero's value added to the total.
-    short player_id = current_town->playerOwner;
-    playerData* player = &gpGame->player[current_town->playerOwner];
-    armyGroup hero_army = candidate->heroArmy;
-    armyGroup town_army = current_town->get_army();
-    int resources[NUM_RESOURCES];
-    short population[TOWN_DWELLING_SLOTS];
-    type_AI_creature_purchaser purchaser(player_id, current_town);
-
-    candidate->playerOwner = static_cast<char>(player_id);
-    candidate->turnExperienceToRVRatio = 0;
-    memcpy(resources, player->resources, sizeof(resources));
-    memcpy(population, current_town->population, sizeof(population));
-    player->resources[GOLD] -= gHeroGoldCost;
-
-    unsigned char hasAlliance =
-        candidate->IsWieldingArtifact(eArtifactAngelicAlliance)
-        || player->hasGivenArtifact(eArtifactAngelicAlliance);
-    purchaser.do_swap(candidate, &town_army, NULL, hasAlliance);
-    purchaser.do_purchase(&candidate->heroArmy, candidate->GetMorale(NULL, false, true),
-                          &town_army, player->resources, false, hasAlliance);
-
-    std::vector<HeroDestination> destinations;
-    candidate->mapX = current_town->mapX;
-    candidate->mapY = current_town->mapY;
-    candidate->mapZ = current_town->mapZ;
-    find_all_destinations(candidate, &search_array, destinations, 0x7fff,
-                          true, false, false);
-
-    std::vector<pathCell*> monsters;
-    int i;
-    NewmapCell* mapCell;
-    pathCell* cell;
-    pathCell* monster_cell;
-    HeroDestination destination;
-    long value;
-    long totalValue = 0;
-    for (i = 0; i < destinations.size(); ++i) {
-        destination = destinations[i];
-        cell = search_array.get_cell(destination, false);
-        value = destination.value;
-        mapCell = gpAdvManager->GetCell(destination);
-        if (mapCell->type == HERO && mapCell->is_trigger
-            && gpGame->GetHero(mapCell->extraInfo)->playerOwner == player_id) {
-            cell->barrier_value = value;
-            continue;
-        }
-        if (cell->barrier_value < 0
-            && cell->monster.x < NO_MONSTER_COORDINATE) {
-            monster_cell = search_array.get_cell(cell->monster, false);
-            if (monster_cell->visited) {
-                monsters.push_back(monster_cell);
-                monster_cell->visited = 0;
-            }
-            monster_cell->barrier_value += value;
-        } else {
-            totalValue += value;
-        }
-    }
-    for (i = 0; i < monsters.size(); ++i) {
-        monster_cell = monsters[i];
-        if (monster_cell->barrier_value > 0)
-            totalValue += monster_cell->barrier_value;
-    }
-
-    long heroes_touched = 1;
-    hero* other = NULL;
-    long best_hero_value = 0;
-    for (i = 0; i < player->numHeroes; ++i) {
-        other = gpGame->GetHero(player->heroes[i]);
-        if (other->mapZ != candidate->mapZ)
-            continue;
-        cell = search_array.get_cell(
-            type_point(other->mapX, other->mapY, other->mapZ), false);
-
-        if (cell->visited) {
-            ++heroes_touched;
-            value = cell->barrier_value;
-            if (cell->monster.x < NO_MONSTER_COORDINATE) {
-                monster_cell = search_array.get_cell(cell->monster, false);
-                if (monster_cell->barrier_value < 0)
-                    value += monster_cell->barrier_value;
-            }
-            if (value > best_hero_value)
-                best_hero_value = value;
-        }
-    }
-    totalValue += best_hero_value;
-
-    candidate->playerOwner = -1;
-    candidate->heroArmy = hero_army;
-    memcpy(player->resources, resources, sizeof(resources));
-    memcpy(current_town->population, population, sizeof(population));
-    return totalValue / heroes_touched;
-}
-
 VA(0x00432220, 0x233)
 DC_ADDRESS(0x035c40, 0x210)
 MAC_ADDRESS(0x036434, 0x314)
@@ -4839,6 +4838,142 @@ std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
 VA_COMPGEN(0x004324b0, 0x18, DEFAULT_CTOR_CLOSURE, type_artifact_effect)
 
 VA_COMPGEN(0x004324d0, 0x23, SCALAR_DELETING_DTOR, type_artifact_effect)
+
+// Retail .rdata 0x63ac7c is a sentinel-delimited stream: artifact id,
+// effect-kind/arguments..., -1, repeated, and a final -1. The switch and
+// every argument-consumption site are directly visible in the separately
+// framed 0x434100 body. DC names the same helper and places a
+// vector::clear before the inner loop. Flattening the helper into
+// AI_initialize is the boundary negative control (it fit only an old retail
+// inventory that coalesced both functions).
+// Retail never folds the two stream reads of a two-argument arm into one
+// pointer bump: the SCHOOL, INCOME and CREATURE_GROWTH arms read the first
+// datum before `operator new` and keep it in a callee-saved register
+// (0x434dd1..0x434df6 for CREATURE_GROWTH), so the source binds it to a
+// named local ahead of the new-expression; a single
+// `new T(*definition++, *definition++)` merges both bumps into `add esi,8`.
+// Constructor-body assignments reproduce retail's vtable-before-member
+// stores, and the no-data type_base_necromancy_artifact base (named by the
+// recovered Complete type inventory) gives both necromancy paths retail's
+// type_combat_artifact call. A combat-artifact member initializer moves the
+// bonus store before the derived vptr (constructor 100 -> 96.12); in-class
+// and ordinary constructor definitions and an explicit base initializer
+// with the body assignment are byte-flat.
+// DC gives the artifact read (4938) and the clear (4941) separate rows with
+// no reference line between them, and push_back (5031) reuses the CSE'd
+// vector address: a TArtifact id local indexing the table at clear and
+// push_back reproduces retail (the table base folds into the first _Last
+// load). Its typed cast also gives the Angelic Alliance arm the nested
+// inline budget its combat base needs, while the undead-cloak arm keeps
+// retail's decision. An int id swaps that decision to the cloak arm; the
+// TArtifact id plus a vector reference regresses the first block. Six
+// vector-reference/pointer and effect-local lifetime combinations emit
+// identical objects. No force-inline or pragma is retained
+// (inline_depth(255) is flat).
+VA(0x00434100, 0x490)
+DC_ADDRESS(0x035f08, 0x2be)
+MAC_ADDRESS(0x036748, 0x4b4)  // tail target/fresh frame + DC helper
+OD_ADDRESS(0x467c00, 0xb77)
+DC_LOC(4930, 106)
+static void initialize_artifact_effects()
+{
+    const int* definition = g_aiArtifactEffectDefinitions;
+    while (*definition >= 0) {
+        TArtifact artifact = (TArtifact)*definition++;
+        const_artifact_effects[artifact].clear();
+        while (*definition >= 0) {
+            EArtifactEffectKind kind = (EArtifactEffectKind)*definition++;
+            type_artifact_effect* effect;
+            switch (kind) {
+                case ARTIFACT_EFFECT_MIGHT:
+                    effect = new type_might_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_POWER:
+                    effect = new type_power_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_KNOWLEDGE:
+                    effect = new type_knowledge_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_MORALE:
+                    effect = new type_morale_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_LUCK:
+                    effect = new type_luck_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_SCOUTING:
+                    effect = new type_scouting_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_NECROMANCY:
+                    effect = new type_necromancy_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_COMBAT:
+                    effect = new type_combat_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_MOVEMENT:
+                    effect = new type_movement_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_SPELLCASTER:
+                    effect = new type_spellcaster_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_DURATION:
+                    effect = new type_duration_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_SCHOOL: {
+                    TSpellSchool school = (TSpellSchool)*definition++;
+                    effect = new type_school_artifact(
+                        school, *definition++);
+                    break;
+                }
+                case ARTIFACT_EFFECT_ANTIMAGIC:
+                    effect = new type_antimagic_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_ANTIMORALE:
+                    effect = new type_antimorale_artifact;
+                    break;
+                case ARTIFACT_EFFECT_ANTILUCK:
+                    effect = new type_antiluck_artifact;
+                    break;
+                case ARTIFACT_EFFECT_TOME:
+                    effect = new type_tome_artifact(
+                        (TSpellSchool)*definition++);
+                    break;
+                case ARTIFACT_EFFECT_INCOME: {
+                    long amount = *definition++;
+                    effect = new type_income_artifact(
+                        amount, (EGameResource)*definition++);
+                    break;
+                }
+                case ARTIFACT_EFFECT_CREATURE_GROWTH: {
+                    long level = *definition++;
+                    effect = new type_creature_growth_artifact(
+                        level, *definition++);
+                    break;
+                }
+                case ARTIFACT_EFFECT_SPELL:
+                    effect = new type_spell_artifact(
+                        (SpellID)*definition++);
+                    break;
+                case ARTIFACT_EFFECT_SHOOTER_BONUS:
+                    effect = new type_shooter_bonus_artifact(*definition++);
+                    break;
+                case ARTIFACT_EFFECT_ANGELIC_ALLIANCE:
+                    effect = new type_angelic_alliance_artifact;
+                    break;
+                case ARTIFACT_EFFECT_UNDEAD_KING_CLOAK:
+                    effect = new type_undead_king_cloak_artifact;
+                    break;
+                case ARTIFACT_EFFECT_ELIXIR_OF_LIFE:
+                    effect = new type_elixir_of_life_artifact;
+                    break;
+                case ARTIFACT_EFFECT_STATUE_OF_LEGION:
+                    effect = new type_statue_of_legion_artifact;
+                    break;
+            }
+            const_artifact_effects[artifact].push_back(effect);
+        }
+        ++definition;
+    }
+}
 
 // Native ai_player.cpp:5043 precedes the combat-derived constructor at
 // 5073; Mac 0x36bfc likewise precedes 0x36cc0. Keep the ordinary base body
@@ -5873,61 +6008,6 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
                                  long source_slot, long* source_value,
                                  long best_change);
 
-VA(0x00433b40, 0x6d)
-DC_ADDRESS(0x037a58, 0x74)
-MAC_ADDRESS(0x039344, 0xb8)
-OD_ADDRESS(0x467160, 0x9e)
-DC_LOC(5940, 21)
-void AI_equip_artifacts(hero* our_hero)
-{
-    long base_value = remove_negative_artifacts(our_hero);
-    type_artifact artifact;
-    int backpackSlot = our_hero->get_last_backpack_index() + 1;
-    while (backpackSlot-- > 0) {
-        artifact = our_hero->get_backpack(backpackSlot);
-        if (artifact.type == eArtifactNone)
-            continue;
-        if (add_artifact(our_hero, artifact, base_value, NULL, 19, NULL, 0))
-            our_hero->remove_backpack_artifact(backpackSlot);
-    }
-}
-
-// DC 0x377f0, 0x37898 and 0x37acc call the TArtifact(-1) constructor for
-// these artifact locals.
-VA(0x00433bb0, 0xad)
-DC_ADDRESS(0x0377f0, 0xa8)
-MAC_ADDRESS(0x038ffc, 0x100)
-DC_LOC(5792, 33)
-static long remove_negative_artifacts(hero* our_hero)
-{
-    int slot;
-    type_artifact artifact(eArtifactNone);
-    long value;
-    long bestValue = get_full_value(our_hero);
-    if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
-        return bestValue;
-
-    // Quirk: this scan, add_artifact's and AI_swap_artifacts' stop at the
-    // spellbook, so Complete's fifth misc slot (after it) is never considered.
-    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
-        artifact = our_hero->get_artifact(TArtifactSlot(slot));
-        if (artifact.type == eArtifactNone)
-            continue;
-        our_hero->remove_artifact(TArtifactSlot(slot));
-        value = get_full_value(our_hero);
-        if (value <= bestValue) {
-            our_hero->equip_artifact(artifact, slot);
-        } else {
-            our_hero->add_to_backpack(artifact, -1);
-            bestValue = value;
-            if (our_hero->get_number_in_backpack(true)
-                >= HERO_BACKPACK_CAPACITY)
-                return bestValue;
-        }
-    }
-    return bestValue;
-}
-
 VA(0x00433c60, 0x1b3)
 DC_ADDRESS(0x037588, 0x266)
 MAC_ADDRESS(0x038db8, 0x244)
@@ -5979,6 +6059,42 @@ static long get_full_value(const hero* our_hero)
             value += AI_get_value_of_artifact(artifact, our_hero, true, true);
     }
     return value;
+}
+
+// DC 0x377f0, 0x37898 and 0x37acc call the TArtifact(-1) constructor for
+// these artifact locals.
+VA(0x00433bb0, 0xad)
+DC_ADDRESS(0x0377f0, 0xa8)
+MAC_ADDRESS(0x038ffc, 0x100)
+DC_LOC(5792, 33)
+static long remove_negative_artifacts(hero* our_hero)
+{
+    int slot;
+    type_artifact artifact(eArtifactNone);
+    long value;
+    long bestValue = get_full_value(our_hero);
+    if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
+        return bestValue;
+
+    // Quirk: this scan, add_artifact's and AI_swap_artifacts' stop at the
+    // spellbook, so Complete's fifth misc slot (after it) is never considered.
+    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
+        artifact = our_hero->get_artifact(TArtifactSlot(slot));
+        if (artifact.type == eArtifactNone)
+            continue;
+        our_hero->remove_artifact(TArtifactSlot(slot));
+        value = get_full_value(our_hero);
+        if (value <= bestValue) {
+            our_hero->equip_artifact(artifact, slot);
+        } else {
+            our_hero->add_to_backpack(artifact, -1);
+            bestValue = value;
+            if (our_hero->get_number_in_backpack(true)
+                >= HERO_BACKPACK_CAPACITY)
+                return bestValue;
+        }
+    }
+    return bestValue;
 }
 
 VA(0x00433e20, 0x1bf)
@@ -6063,6 +6179,25 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
     our_hero->equip_artifact(artifact, bestSlot);
     base_value = best_value;
     return true;
+}
+
+VA(0x00433b40, 0x6d)
+DC_ADDRESS(0x037a58, 0x74)
+MAC_ADDRESS(0x039344, 0xb8)
+OD_ADDRESS(0x467160, 0x9e)
+DC_LOC(5940, 21)
+void AI_equip_artifacts(hero* our_hero)
+{
+    long base_value = remove_negative_artifacts(our_hero);
+    type_artifact artifact;
+    int backpackSlot = our_hero->get_last_backpack_index() + 1;
+    while (backpackSlot-- > 0) {
+        artifact = our_hero->get_backpack(backpackSlot);
+        if (artifact.type == eArtifactNone)
+            continue;
+        if (add_artifact(our_hero, artifact, base_value, NULL, 19, NULL, 0))
+            our_hero->remove_backpack_artifact(backpackSlot);
+    }
 }
 
 VA(0x00433fe0, 0xf5)
@@ -6175,142 +6310,6 @@ void AI_initialize()
     for (short i = 0; i < kNumPlayers; ++i)
         AI_player[i].init(i);
     initialize_artifact_effects();
-}
-
-// Retail .rdata 0x63ac7c is a sentinel-delimited stream: artifact id,
-// effect-kind/arguments..., -1, repeated, and a final -1. The switch and
-// every argument-consumption site are directly visible in the separately
-// framed 0x434100 body. DC names the same helper and places a
-// vector::clear before the inner loop. Flattening the helper into
-// AI_initialize is the boundary negative control (it fit only an old retail
-// inventory that coalesced both functions).
-// Retail never folds the two stream reads of a two-argument arm into one
-// pointer bump: the SCHOOL, INCOME and CREATURE_GROWTH arms read the first
-// datum before `operator new` and keep it in a callee-saved register
-// (0x434dd1..0x434df6 for CREATURE_GROWTH), so the source binds it to a
-// named local ahead of the new-expression; a single
-// `new T(*definition++, *definition++)` merges both bumps into `add esi,8`.
-// Constructor-body assignments reproduce retail's vtable-before-member
-// stores, and the no-data type_base_necromancy_artifact base (named by the
-// recovered Complete type inventory) gives both necromancy paths retail's
-// type_combat_artifact call. A combat-artifact member initializer moves the
-// bonus store before the derived vptr (constructor 100 -> 96.12); in-class
-// and ordinary constructor definitions and an explicit base initializer
-// with the body assignment are byte-flat.
-// DC gives the artifact read (4938) and the clear (4941) separate rows with
-// no reference line between them, and push_back (5031) reuses the CSE'd
-// vector address: a TArtifact id local indexing the table at clear and
-// push_back reproduces retail (the table base folds into the first _Last
-// load). Its typed cast also gives the Angelic Alliance arm the nested
-// inline budget its combat base needs, while the undead-cloak arm keeps
-// retail's decision. An int id swaps that decision to the cloak arm; the
-// TArtifact id plus a vector reference regresses the first block. Six
-// vector-reference/pointer and effect-local lifetime combinations emit
-// identical objects. No force-inline or pragma is retained
-// (inline_depth(255) is flat).
-VA(0x00434100, 0x490)
-DC_ADDRESS(0x035f08, 0x2be)
-MAC_ADDRESS(0x036748, 0x4b4)  // tail target/fresh frame + DC helper
-OD_ADDRESS(0x467c00, 0xb77)
-DC_LOC(4930, 106)
-static void initialize_artifact_effects()
-{
-    const int* definition = g_aiArtifactEffectDefinitions;
-    while (*definition >= 0) {
-        TArtifact artifact = (TArtifact)*definition++;
-        const_artifact_effects[artifact].clear();
-        while (*definition >= 0) {
-            EArtifactEffectKind kind = (EArtifactEffectKind)*definition++;
-            type_artifact_effect* effect;
-            switch (kind) {
-                case ARTIFACT_EFFECT_MIGHT:
-                    effect = new type_might_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_POWER:
-                    effect = new type_power_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_KNOWLEDGE:
-                    effect = new type_knowledge_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_MORALE:
-                    effect = new type_morale_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_LUCK:
-                    effect = new type_luck_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_SCOUTING:
-                    effect = new type_scouting_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_NECROMANCY:
-                    effect = new type_necromancy_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_COMBAT:
-                    effect = new type_combat_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_MOVEMENT:
-                    effect = new type_movement_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_SPELLCASTER:
-                    effect = new type_spellcaster_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_DURATION:
-                    effect = new type_duration_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_SCHOOL: {
-                    TSpellSchool school = (TSpellSchool)*definition++;
-                    effect = new type_school_artifact(
-                        school, *definition++);
-                    break;
-                }
-                case ARTIFACT_EFFECT_ANTIMAGIC:
-                    effect = new type_antimagic_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_ANTIMORALE:
-                    effect = new type_antimorale_artifact;
-                    break;
-                case ARTIFACT_EFFECT_ANTILUCK:
-                    effect = new type_antiluck_artifact;
-                    break;
-                case ARTIFACT_EFFECT_TOME:
-                    effect = new type_tome_artifact(
-                        (TSpellSchool)*definition++);
-                    break;
-                case ARTIFACT_EFFECT_INCOME: {
-                    long amount = *definition++;
-                    effect = new type_income_artifact(
-                        amount, (EGameResource)*definition++);
-                    break;
-                }
-                case ARTIFACT_EFFECT_CREATURE_GROWTH: {
-                    long level = *definition++;
-                    effect = new type_creature_growth_artifact(
-                        level, *definition++);
-                    break;
-                }
-                case ARTIFACT_EFFECT_SPELL:
-                    effect = new type_spell_artifact(
-                        (SpellID)*definition++);
-                    break;
-                case ARTIFACT_EFFECT_SHOOTER_BONUS:
-                    effect = new type_shooter_bonus_artifact(*definition++);
-                    break;
-                case ARTIFACT_EFFECT_ANGELIC_ALLIANCE:
-                    effect = new type_angelic_alliance_artifact;
-                    break;
-                case ARTIFACT_EFFECT_UNDEAD_KING_CLOAK:
-                    effect = new type_undead_king_cloak_artifact;
-                    break;
-                case ARTIFACT_EFFECT_ELIXIR_OF_LIFE:
-                    effect = new type_elixir_of_life_artifact;
-                    break;
-                case ARTIFACT_EFFECT_STATUE_OF_LEGION:
-                    effect = new type_statue_of_legion_artifact;
-                    break;
-            }
-            const_artifact_effects[artifact].push_back(effect);
-        }
-        ++definition;
-    }
 }
 
 VA(0x00434590, 0x62)
