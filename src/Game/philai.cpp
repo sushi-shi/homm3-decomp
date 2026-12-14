@@ -1520,7 +1520,7 @@ int hero::getSeerSkillRewardValue(int skill, int level)
             return 0;
     }
     return get_skill_value(
-        this, TSecondarySkill(skill), static_cast<unsigned char>(1));
+        this, TSecondarySkill(skill), true);
 }
 
 // Map factors AI_examine_map fills and get_skill_value reads: per Pathfinding
@@ -2351,7 +2351,7 @@ long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery m
         creature = our_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
-        effect = get_spell_work_chance(SpellID(spell), creature, our_hero, NULL);
+        effect = get_spell_work_chance(spell, creature, our_hero, NULL);
         immune_value += (1.0 - effect)
             * akCreatureTypeTraits[creature].AI_value
             * our_hero->heroArmy.numTroops[i];
@@ -2397,7 +2397,7 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     total = 0;
     for (i = 0; i < list.size() && i < casts; i++) {
         if (traits.m_karma > 0
-            && get_spell_work_chance(SpellID(spell), list[i].type, our_hero, NULL) == 0.0)
+            && get_spell_work_chance(spell, list[i].type, our_hero, NULL) == 0.0)
             continue;
         total += traits.m_AI_value[mastery] * list[i].value
             * totalDuration;
@@ -3054,9 +3054,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         purchaseValue = 0;
     value += purchaseValue;
 
-    if (static_cast<unsigned char>(
-            gpGame->sMapHeader.m_victoryCondition.applies_to_player(
-                giCurPlayer))
+    if (gpGame->sMapHeader.m_victoryCondition.applies_to_player(giCurPlayer)
         && gpGame->sMapHeader.m_victoryCondition.Type
                == eVCFlagAllCreatureGenerators
         && !gpGame->OnSameTeam(current_generator.get_owner(),
@@ -3360,7 +3358,8 @@ static int ValueOfRallyFlag(const hero* current_hero, long& move_cost)
         return 0;
 
     return static_cast<int>(
-        value_of_move_source(current_hero, 0x10000, 200, move_cost)
+        value_of_move_source(current_hero, hero::HERO_FLAG_VISITED_RALLY_FLAG,
+                             200, move_cost)
         + AI_value_of_luck(
             current_hero->GetLuck(NULL, false, true), 1)
         + AI_value_of_morale(
@@ -3572,8 +3571,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     }
 
     if (victory.Type == eVCTransportArtifact
-        && static_cast<unsigned char>(
-               victory.applies_to_player(giCurPlayer))
+        && victory.applies_to_player(giCurPlayer)
         && victory.TownX == currentTown->mapX
         && victory.TownY == currentTown->mapY
         && victory.TownZ == currentTown->mapZ
@@ -4062,7 +4060,8 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 current_hero->GetLuck(NULL, false, true), 1));
         case FOUNTAIN_OF_YOUTH:
             return value_of_move_source(
-                current_hero, 0x4000, 200, move_cost);
+                current_hero, hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH, 200,
+                move_cost);
 
         case GARDEN_OF_REVELATION:
             return ValueOfGarden(current_hero, cell);
@@ -4116,7 +4115,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
 
         case OASIS:
             return value_of_move_source(
-                current_hero, 0x80, 400, move_cost);
+                current_hero, hero::HERO_FLAG_VISITED_OASIS, 400, move_cost);
         case OBELISK:
             return value_of_obelisk(cell, current_hero->playerOwner);
         // Windows maps objects 58 and 60 to one arm at 0x529134. Mac's
@@ -4217,7 +4216,8 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 1000.0 * player->ai.resource_value[GOLD]);
         case WATERING_HOLE:
             return value_of_move_source(
-                current_hero, 0x40, 200, move_cost);
+                current_hero, hero::HERO_FLAG_VISITED_WATERING_HOLE, 200,
+                move_cost);
         case WINDMILL:
             if (cell->PlayerKnowsCell(giCurPlayer)
                 && cell->get_windmill_amount() == 0)
