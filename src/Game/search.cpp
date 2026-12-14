@@ -506,31 +506,33 @@ void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
                                     long maxMobility)
 {
-    if (!current_hero->SpellIsAvailable(eSpellTownPortal))
-        return;
-    if (current_hero->mana < current_hero->GetManaCost(eSpellTownPortal) + 20)
+    if (!current_hero->SpellIsAvailable(eSpellTownPortal)
+        || current_hero->mana < current_hero->GetManaCost(eSpellTownPortal) + 20)
         return;
     if (start_cell.in_boat)
         return;
     std::vector<type_point> destinations;
-    playerData* player = current_hero->get_player();
     int i;
+    playerData* player = current_hero->get_player();
+    town* currentTown;
     if (current_hero->get_spell_level(eSpellTownPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
-            town* currentTown = gpGame->GetTown(player->towns[i]);
+            currentTown = gpGame->GetTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
                 destinations.push_back(currentTown->get_location());
         }
     } else {
         town* closestTown = NULL;
+        int distance;
         long closest = 0;
         for (i = 0; i < player->numTowns; i++) {
-            town* currentTown = gpGame->GetTown(player->towns[i]);
+            currentTown = gpGame->GetTown(player->towns[i]);
             if (currentTown->mapZ != start_cell.z)
                 continue;
-            int deltaY = currentTown->mapY - start_cell.y;
-            int deltaX = currentTown->mapX - start_cell.x;
-            int distance = deltaX * deltaX + deltaY * deltaY;
+            distance = (currentTown->mapX - start_cell.x)
+                    * (currentTown->mapX - start_cell.x)
+                + (currentTown->mapY - start_cell.y)
+                    * (currentTown->mapY - start_cell.y);
             if (!closestTown || distance < closest) {
                 closestTown = currentTown;
                 closest = distance;
@@ -543,20 +545,21 @@ void searchArray::check_town_portal(const hero* current_hero,
         destinations.push_back(closestTown->get_location());
     }
     pathCell new_cell;
-    int cost = current_hero->get_spell_level(eSpellTownPortal) == eMasteryExpert
-        ? 200 : 300;
-    for (unsigned int destinationIndex = 0;
-         destinationIndex < destinations.size(); destinationIndex++) {
+    int cost;
+    if (current_hero->get_spell_level(eSpellTownPortal) == eMasteryExpert)
+        cost = 200;
+    else
+        cost = 300;
+    for (i = 0; i < destinations.size(); i++) {
         new_cell = start_cell;
-        new_cell.x = destinations[destinationIndex].x;
-        new_cell.y = destinations[destinationIndex].y;
-        new_cell.z = destinations[destinationIndex].z;
+        new_cell.x = destinations[i].x;
+        new_cell.y = destinations[i].y;
+        new_cell.z = destinations[i].z;
         new_cell.town_portal = 1;
-        int distance = abs(new_cell.z - start_cell.z)
-                * (MAP_WIDTH + MAP_HEIGHT) / 2
-            + abs(new_cell.x - start_cell.x)
-            + abs(new_cell.y - start_cell.y);
-        new_cell.adjusted_cost += (distance + 4) * 50;
+        int distance = abs(new_cell.x - start_cell.x)
+            + abs(new_cell.y - start_cell.y)
+            + abs(new_cell.z - start_cell.z) * (MAP_WIDTH + MAP_HEIGHT) / 2;
+        new_cell.adjusted_cost += distance * 50 + 200;
         PushPoint(start_cell, new_cell, 0, cost, maxMobility, 0,
                   start_cell.monster, 0);
     }
