@@ -3634,9 +3634,9 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 // path returns without calling the window's ProcessHover. The off-map tail
 // uses OR between both frame bounds and !MouseInScrollZone.
 //
-// The path block keeps turns, iMouseOffset and the cursor enum ahead of its
-// visited guard. Turn scaling follows advCommand=1; the unvisited branch sets
-// the arrow explicitly. Preserve BOAT/ANCHOR/MONSTER/HERO/GARRISON/TOWN source
+// The path block keeps iMouseOffset, the cursor enum and turns ahead of its
+// visited guard. advCommand=1 follows the turn scaling; the unvisited branch
+// sets the arrow explicitly. Preserve BOAT/ANCHOR/MONSTER/HERO/GARRISON/TOWN source
 // arm order and the canonical get_normal_cursor/get_garrison_cursor calls.
 // The two SHIPYARD arms own distinct ExtraInfoUnion cellExtra locals
 // (DC 0xf752/0xf8c4; Mac 0xe948/0xebbc), with the signed owner read after
@@ -3652,13 +3652,18 @@ type_adventure_cursor advManager::get_normal_cursor(NewmapCell* currCell)
 // DC 4618 tests HERO and the hero's owner in one condition. DC has a single
 // town local (cTown) for the no-hero, visible-cell and TOWN cursor arms. The boat
 // event cursor's turn offset is stored in iMouseOffset before SetPointer.
-// path_cell and new_cursor are the DC local spellings.
+// path_cell and new_cursor are the DC local spellings. The SoD 3.1 /Od body
+// (0x42f3d0) declares currCell and cTown at the top, compares
+// last_map_hover with the hero's location (in that order), reads the
+// hovered hero's owner in place and adds the offset to the cursor.
 VA(0x0040e360, 0x918)
 DC_ADDRESS(0x00f3a8, 0x9c4)
 MAC_ADDRESS(0x00e5e8, 0xa94)  // anchor-callee
 DC_LOC(4556, 273)
 int advManager::ProcessHover(int mouseX, int mouseY)
 {
+    NewmapCell* currCell;
+    town* cTown;
     if (!gpCurPlayer->IsLocalHuman())
         return ProcessWaitingHover(mouseX, mouseY);
 
@@ -3679,7 +3684,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 return 1;
             }
 
-            NewmapCell* currCell = GetCell(last_map_hover);
+            currCell = GetCell(last_map_hover);
             SetRolloverText(currCell, rx, ry);
 
             if (gpCurPlayer->currHero != -1
@@ -3689,7 +3694,6 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 return 1;
             }
 
-            town* cTown;
             if (gpCurPlayer->currHero == -1) {
                 if (currCell->type == TOWN) {
                     cTown = gpGame->GetTown(
@@ -3726,7 +3730,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 return 1;
             } else {
                 hero* currHero = gpGame->GetCurrHero();
-                if (currHero->get_location() == last_map_hover) {
+                if (last_map_hover == currHero->get_location()) {
                     gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
@@ -3782,9 +3786,9 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 // DC locals path_cell/new_cursor retain const cell access and the
                 // cursor enum. Apply turn offsets only when selecting the frame.
                 const pathCell* path_cell = gpSearchArray->get_cell(last_map_hover, false);
-                int iTurns;
                 int iMouseOffset = 0;
                 type_adventure_cursor new_cursor;
+                int iTurns;
                 if (path_cell->visited) {
                     if (path_cell->cost <= currHero->currMobility) {
                         iTurns = 0;
@@ -3795,8 +3799,8 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                             iTurns = 3;
                     }
 
-                    advCommand = ADV_COMMAND_MOVE_HERO;
                     iMouseOffset = iTurns * 6;
+                    advCommand = ADV_COMMAND_MOVE_HERO;
                     switch (currCell->type) {
                     case BOAT:
                         if (cursorType != BOAT) {
@@ -3816,16 +3820,15 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                     case MONSTER:
                         new_cursor = ADV_SWORD_POINTER;
                         break;
-                    case HERO: {
-                        hero* mapHero = gpGame->GetHero(currCell->extraInfo);
-                        if (!gpGame->OnSameTeam(mapHero->playerOwner, giCurPlayer)) {
+                    case HERO:
+                        if (!gpGame->OnSameTeam(gpGame->GetHero(currCell->extraInfo)->playerOwner,
+                                                giCurPlayer)) {
                             new_cursor = ADV_SWORD_POINTER;
                         } else {
                             new_cursor = ADV_EXCHANGE_POINTER;
                             advCommand = ADV_COMMAND_MOVE_HERO;
                         }
                         break;
-                    }
                     case GARRISON:
                         new_cursor = get_garrison_cursor(currCell);
                         break;
@@ -3850,7 +3853,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                 if (cursorType == BOAT
                     && new_cursor == ADV_BOAT_EVENT_POINTER)
                     iMouseOffset = iTurns;
-                gpMouseManager->SetPointer(iMouseOffset + new_cursor,
+                gpMouseManager->SetPointer(new_cursor + iMouseOffset,
                                            mouseManager::ADVENTURE_SET);
                 return 1;
             }
