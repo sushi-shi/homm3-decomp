@@ -44,6 +44,8 @@ user before more of them are expanded.
 | `game::getHeroReference` | singleselectionwindow | 83fefaca4 | No SoD body; SoD indexes `heroPool` directly at both sites | direct indexing | |
 | `zlibBytes` | gzinflatebuf | 7081078e2 (lane P12, not yet merged) | No SoD body; SoD's deflate constructor casts and calls the three-argument `setp` (0x568270) | cast in place | |
 | `ddBlitOpaque` (Windows copy) | wingraph | 474a1476f (lane P12, not yet merged) | A Mac-only helper; SoD's RobAppBlit calls `DDBlit` directly (0x72bdc0) | `DDBlit` calls | |
+| `advManager::cacheGraphic` | advmgr | 826055a35 | No SoD body; `advManager::Open` (0x425732, 0x425768) converts each sprite or bitmap pointer to a temporary `resource*` and calls `push_back` itself, which also removes one excess jump (od-structure.md) | `push_back` at each site | |
+| `TSeerReward::TSeerReward` (in-class `m_rewardType(0)`) | seerhut | f96ecadcb | No SoD body; the hut initializes the reward type word itself | store in the hut's constructor | |
 | `game::getGameVersion` (most callers) | hero, sacrifice_window | 617218d19, c5cc8984b | No SoD body; SoD reads `iGameType` | direct reads; the accessor stays for the TQuickHeroWindow constructor as a flagged lever | |
 
 ## Helper families replaced by the original's helpers
