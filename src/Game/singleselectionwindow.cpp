@@ -8894,49 +8894,49 @@ MAC_ADDRESS(0x1860c0, 0x164)
 DC_LOC(8775, 61)
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
-    CNetMsg* pMsg;
     switch (pNetMsg->m_subType) {
     case RS_REQUEST_HERO_FACE:
         g_scenarioSelectionWindow->OnRequestHeroFaceMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_TOWN_UPDATE:
         g_scenarioSelectionWindow->OnTownUpdateMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_SETAGR:
         g_scenarioSelectionWindow->OnSetAGRMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_REQUEST_HERO_FACE_REPLY:
         g_scenarioSelectionWindow->OnRequestHeroFaceReplyMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
-    case RS_CHAT_MSG:
-        g_scenarioSelectionWindow->ReceiveChat(
-            pNetMsg->m_dpidFrom, static_cast<CChatMsg*>(pNetMsg)->m_sMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
+    case RS_CHAT_MSG: {
+        CChatMsg* pMsg = static_cast<CChatMsg*>(pNetMsg);
+        g_scenarioSelectionWindow->ReceiveChat(pMsg->m_dpidFrom, pMsg->m_sMsg, true);
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
+    }
     case RS_SETUP_PING:
         g_scenarioSelectionWindow->OnPingMsg(pNetMsg);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_SETUP_PING_RESPONSE:
         g_scenarioSelectionWindow->OnPingResponseMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     default:
         if (m_wasCompressed)
             DestroyMsg(pNetMsg);
-        return NULL;
     }
+    return NULL;
 }
 
 VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // dc 0x1495e4
