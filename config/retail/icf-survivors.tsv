@@ -23,8 +23,8 @@ retail	module	symbol	size	relocs
 0x4347a0	ai_player.obj	?insert@?$vector@Utype_creature_source@@V?$allocator@Utype_creature_source@@@std@@@std@@QAEXPAUtype_creature_source@@IABU3@@Z	816	2
 0x434ba0	ai_player.obj	?_Ucopy@?$vector@Utype_creature_source@@V?$allocator@Utype_creature_source@@@std@@@std@@IAEPAUtype_creature_source@@PBU3@0PAU3@@Z	80	0
 0x434c70	ai_player.obj	?_Ucopy@?$vector@UHeroDestination@@V?$allocator@UHeroDestination@@@std@@@std@@IAEPAUHeroDestination@@PBU3@0PAU3@@Z	80	0
-0x43cb10	ai_tactical.obj	??1?$TResourceHandle@VCSprite@@@@QAE@XZ	16	0
-0x448d20	army.obj	??0?$TResourceHandle@Vsample@@@@QAE@XZ	16	0
+0x43cb10	ai_tactical.obj	??1?$t_resource_ptr@VCSprite@@@@QAE@XZ	16	0
+0x448d20	army.obj	??0?$t_resource_ptr@Vsample@@@@QAE@XZ	16	0
 0x448d30	army.obj	?erase@?$vector@PAVarmy@@V?$allocator@PAVarmy@@@std@@@std@@QAEPAPAVarmy@@PAPAV3@@Z	64	0
 0x4504a0	border.obj	?GetRealWidth@bitmapBorder@@UBEHXZ	16	0
 0x4504b0	border.obj	?GetRealHeight@bitmapBorder@@UBEHXZ	16	0

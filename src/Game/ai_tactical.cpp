@@ -3245,7 +3245,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
     return false;
 }
 
-VA_COMPGEN(0x0043cb10, 0xC, IMPLICIT_DTOR, TResourceHandle)
+VA_COMPGEN(0x0043cb10, 0xC, IMPLICIT_DTOR, t_resource_ptr)
 
 VA_COMPGEN(0x0043CB20, 0x2CF, DEQUE_PUSH_BACK, SpellID)
 

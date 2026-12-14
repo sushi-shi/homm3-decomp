@@ -524,8 +524,8 @@ public:
     // +4/+8 and 0x462930 releases them in reverse order with EH cleanup.
     struct TArcher {
         TCreatureType type;           // +0x0; original TArcher::type
-        TResourceHandle<CSprite> Sprite;          // +0x4
-        TResourceHandle<CSprite> Missile;    // +0x8
+        t_resource_ptr<CSprite> Sprite;          // +0x4
+        t_resource_ptr<CSprite> Missile;    // +0x8
         int X;                        // +0xc
         int Y;                        // +0x10
         int Facing;                 // +0x14

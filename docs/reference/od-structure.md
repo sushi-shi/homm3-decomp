@@ -1532,13 +1532,6 @@ report.
 
 Open:
 
-- The refcounted handle (`TResourceHandle`, army.h) misses the bounds of
-  all its members. No template or plain class name among 5.2 million
-  generated combinations of handle, resource and pointer words fits its
-  three CSprite accessors together. SoD also has two equal
-  `operator CSprite*() const` bodies, at 0x487760 (army's callers) and
-  0x509ad0 (the tower archer's in `DrawWallAt`), so the tower's handle is
-  another type or member.
 - The game's string writer (0x5cb900) calls `size()` twice and hands the
   first result to a cdecl helper (0x5ce2e0) that copies it into a long,
   writes it and returns zero, the writer twin of the object-type reader's
@@ -1546,6 +1539,19 @@ Open:
 - `combatManager::AICheckRetreat` keeps the `quotient` template (no SoD
   body): with `checked_quotient` its fight-value multiply needs phase 0
   (99.56%).
+
+## Jump-table names, lane P18 (2026-12-14)
+
+**The refcounted resource pointer is `t_resource_ptr<T>`.** Its constructor,
+copy constructor and destructor carry only the class name, so they test it
+without guessing members: among 360 million generated class names only
+`t_resource_ptr` fits both destructors and both copy constructors (CSprite
+and sample), and then every other jump of the class fits too. The accessors
+come in const pairs: `operator T*()` (0x487760, 0x487840) and
+`operator const T*() const` (0x509ad0, emitted in drawing.obj for the
+tower), `T* operator->()` (0x487780, 0x487860) and
+`const T* operator->() const` (0x4877a0). The earlier reading of two equal
+`operator CSprite*() const` bodies was the const pair.
 
 ## Complete state dips from SoD forms
 
@@ -1583,3 +1589,4 @@ the function back its state. Lanes append rows.
 | `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
 | `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4) | Register assignment (esi/edi) in the rollover arms. |
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
+| `army::do_attack(army*, int)` (0x441610) | 99.96% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Handle oracle: exact at +2..+33 or +52..+63 handles before the top of the unit. |

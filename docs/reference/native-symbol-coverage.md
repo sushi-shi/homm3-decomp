@@ -302,7 +302,7 @@ answer by kind:
 - **Procedures** (128): every one already had a reviewed row in
   `config/source/dc_only.tsv`, with its retail reason: platform code (the
   controller menus, VMU, `ds_engine`, the translated 640x480 viewport) or an
-  interface Complete replaced (`army::FreeResources` became TResourceHandle
+  interface Complete replaced (`army::FreeResources` became t_resource_ptr
   members, the seer dialogs became the quest vtable, `ReadFromSpriteResource`
   went with the global sprite file). The census now reads those rows as
   `recorded`.

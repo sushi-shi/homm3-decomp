@@ -153,8 +153,8 @@ extern const type_ballistics_traits (&const_ballistics_traits)[4];
 // byte at army+0xf0 (manager+0x55bc); the dc-attested IsWinner walk
 // tests the int at army+0x84 against -1.
 
-// TResourceHandle<T> - PROVISIONAL NAME, and a PROVISIONAL TYPE: no roster
-// names it. It is Complete-era, and the Dreamcast build does not have it -
+// t_resource_ptr<T>: a Complete-era refcounted resource pointer. The Dreamcast
+// build does not have it -
 // DC type 0x1A63 is a plain LF_POINTER to 0x17D3 and 0x1FE5 a plain LF_ARRAY
 // of 32 bytes of those pointers. The retail x86 bytes are the whole
 // evidence, and they are unambiguous: army's compiler-generated copy
@@ -171,26 +171,36 @@ extern const type_ballistics_traits (&const_ballistics_traits)[4];
 // run, which proves the refcount belongs to the pointer members themselves
 // rather than to a wrapper spanning the band.
 
+// Evidence for the names: SoD 3.1's incremental jumps to all fourteen /Od
+// bodies fit these spellings with the CSprite and sample instances
+// (constructor 0x487730/0x487810, copy 0x477510/0x4775e0, destructor
+// 0x4775a0/0x477630, assignment 0x4877c0/0x487880, operator T*()
+// 0x487760/0x487840, operator-> 0x487780/0x487860, and for CSprite only
+// operator const T*() const 0x509ad0 (the tower's, drawing.obj) and
+// operator->() const 0x4877a0), each inside a one- to six-bucket window.
+// A search over 360 million class names fitting the two destructors and
+// two copy constructors together found this name alone.
+
 // Retail retains the handle destructor at 0x43cb10: a non-null resource
 // receives its virtual Dispose() call. The ordinary army destructor at
 // 0x43d400 owns member cleanup in army.cpp. A TU instantiating these handle
 // constructors/destructors must see the complete resource types.
 template<class T>
-class TResourceHandle {
+class t_resource_ptr {
 public:
     T* m_resource;
 
 public:
-    TResourceHandle() { m_resource = NULL; }
-    TResourceHandle(const TResourceHandle& that)
+    t_resource_ptr() { m_resource = NULL; }
+    t_resource_ptr(const t_resource_ptr& that)
     {
         m_resource = that.m_resource;
         if (m_resource)
             m_resource->AddRef();
     }
-    ~TResourceHandle() { if (m_resource) m_resource->Dispose(); }
+    ~t_resource_ptr() { if (m_resource) m_resource->Dispose(); }
 
-    TResourceHandle& operator=(T* newResource)
+    t_resource_ptr& operator=(T* newResource)
     {
         // Mac army assignments (0x494e0..0x49b78) and tower assignments
         // (0x72f18..0x73080) inline the same release-and-replace operation.
@@ -199,12 +209,10 @@ public:
         m_resource = newResource;
         return *this;
     }
-    operator T*() const { return m_resource; }
-    // Evidence: SoD 3.1 /Od emits three CSprite handle accessors
-    // (0x487760, 0x487780, 0x4877a0): army's non-const members call
-    // 0x487780, its const extent getters (LeftX, RightX, FrontX) 0x4877a0.
+    operator T*() { return m_resource; }
+    operator const T*() const { return m_resource; }
     T* operator->() { return m_resource; }
-    T* operator->() const { return m_resource; }
+    const T* operator->() const { return m_resource; }
 };
 
 // Dreamcast's typedef for a list of combat stacks (S_UDT army_array in
@@ -519,12 +527,12 @@ public:
     // is what fixes the type: the retail expansion is that inline's
     // exact three-part shape (numSequences at +0x28, validSeqMask at
     // +0x2c, s at +0x1c) against the CSprite layout csprite.h proves.
-    // NOT A RAW POINTER - see the TResourceHandle note above the class.
+    // NOT A RAW POINTER - see the t_resource_ptr note above the class.
     // Retail's compiler-generated copy constructor (0x437a00) shows the
     // whole refcount run - stdIcon, missileIcon, image_height's plain dword
     // in the middle of it, and the eight-iteration armySample loop
     // (fn+0x192..fn+0x202).
-    TResourceHandle<CSprite> stdIcon;    // +0x164
+    t_resource_ptr<CSprite> stdIcon;    // +0x164
     // DC army.missileIcon (members.csv army@340, right between stdIcon
     // @336 = +0x164 and image_height @344 = +0x16c). attack_wall
     // (0x445fd0) hands it to ShootBallisticMissile as the CSprite*
@@ -533,11 +541,11 @@ public:
     // from the hexcell's own y, and LoadResources (0x43dd62) writes it
     // as `0x10b - <stdIcon frame metric>` - the stack's own vertical
     // span on the combat field. InitClean zeroes it.
-    TResourceHandle<CSprite> missileIcon;  // +0x168
+    t_resource_ptr<CSprite> missileIcon;  // +0x168
     int image_height;             // +0x16c
     // DC army::armySample is sample*[8] at +0x15c; retail's preceding STL
     // expansion shifts it to +0x170, independently confirmed by play_sample.
-    TResourceHandle<sample> armySample[MAX_SAMPLES];  // +0x170
+    t_resource_ptr<sample> armySample[MAX_SAMPLES];  // +0x170
     // The AI's predicted move order: find_move_order keys each stack with
     // get_move_order, sorts, alternates the sides and rewrites it as
     // size - position, so a larger value moves sooner. should_attack_now

@@ -4900,8 +4900,8 @@ int army::GetSpeed() const
     return speed;
 }
 
-// army.obj's retained TResourceHandle<sample> default-constructor COMDAT.
-VA_COMPGEN(0x00448d20, 0x9, CLASS_CTOR, TResourceHandle)
+// army.obj's retained t_resource_ptr<sample> default-constructor COMDAT.
+VA_COMPGEN(0x00448d20, 0x9, CLASS_CTOR, t_resource_ptr)
 
 VA_COMPGEN(0x004490b0, 0x73, DEQUE_FREEFRONT, SpellID)
 
