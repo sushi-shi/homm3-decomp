@@ -10167,6 +10167,13 @@ void game::SetMapRumour()
 
 // DC 11388 returns after the category chain (DC uses the older text
 // operator[]).
+// When no category separates the leaders the standings arm runs out into
+// the grail rumour through a jump back into the else arm: the SoD 3.1 /Od
+// body (0x556920) ends the standings arm with a jump over the else arm
+// (0x556aa2) to a jump back to its start (0x556dfe -> 0x556aa7), and the
+// grail arm returns explicitly (0x556dfc). Dreamcast keeps a dead branch
+// to the end at 11391 between the two arms. value, index and iRetries are
+// declared in that order (-0x28, -0x30, -0x34).
 VA(0x004cd170, 0x59B)
 DC_ADDRESS(0x0ba040, 0xbc4)
 MAC_ADDRESS(0x0e483c, 0x4fc)
@@ -10178,8 +10185,8 @@ void game::SetSpecialRumour()
     int iRoll = Random(1, 100);
     if (iRoll < g_specialRumourChance && get_current_turn() > 1) {
         long value[8];
-        int iRetries;
         signed char index[8];
+        int iRetries;
 
         iRetries = 0;
         while (iRetries++ < g_specialRumourAttempts) {
@@ -10213,76 +10220,79 @@ void game::SetSpecialRumour()
                 return;
             }
         }
-    }
+    } else {
+    grailRumour:
+        if (!ultimateValid) {
+            SetCannedRumour();
+            return;
+        }
 
-    if (!ultimateValid) {
-        SetCannedRumour();
+        int iRoll2 = Random(1, 100);
+        if (iRoll2 <= g_specialRumourLocationChance) {
+            int iLoc;
+
+            // Retail bug: every test reads ultimateX; the y
+            // coordinate is never consulted (type_monster_quest's direction
+            // chain in seerhut.cpp is the intended shape). Only three arms can
+            // be taken: 7 (north-west) for the western third, 3 (south-east)
+            // for the eastern third, 8 (centre) otherwise.
+            if (static_cast<double>(ultimateX)
+                        < static_cast<double>(sMapHeader.Size) * 0.33
+                && static_cast<double>(ultimateX)
+                       < static_cast<double>(sMapHeader.Size) * 0.33)
+                iLoc = 7;
+            else if (static_cast<double>(ultimateX)
+                             < static_cast<double>(sMapHeader.Size) * 0.33
+                         && static_cast<double>(ultimateX)
+                                > static_cast<double>(sMapHeader.Size) * 0.66)
+                iLoc = 5;
+            else if (static_cast<double>(ultimateX)
+                     < static_cast<double>(sMapHeader.Size) * 0.33)
+                iLoc = 6;
+            else if (static_cast<double>(ultimateX)
+                             > static_cast<double>(sMapHeader.Size) * 0.66
+                         && static_cast<double>(ultimateX)
+                                < static_cast<double>(sMapHeader.Size) * 0.33)
+                iLoc = 1;
+            else if (static_cast<double>(ultimateX)
+                             > static_cast<double>(sMapHeader.Size) * 0.66
+                         && static_cast<double>(ultimateX)
+                                > static_cast<double>(sMapHeader.Size) * 0.66)
+                iLoc = 3;
+            else if (static_cast<double>(ultimateX)
+                     > static_cast<double>(sMapHeader.Size) * 0.66)
+                iLoc = 2;
+            else if (static_cast<double>(ultimateX)
+                     < static_cast<double>(sMapHeader.Size) * 0.33)
+                iLoc = 0;
+            else if (static_cast<double>(ultimateX)
+                     > static_cast<double>(sMapHeader.Size) * 0.66)
+                iLoc = 4;
+            else
+                iLoc = 8;
+
+            if (!ultimateZ) {
+                sprintf(cCurRumour,
+                        (*GameText)[
+                            GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT],
+                        cDirections[iLoc]);
+            } else {
+                sprintf(cCurRumour,
+                        (*GameText)[
+                            GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT],
+                        cDirections[iLoc]);
+            }
+        } else {
+            type_point point(ultimateX, ultimateY,
+                                        ultimateZ);
+            const NewmapCell* cell = gpAdvManager->GetCell(point);
+            sprintf(cCurRumour,
+                    (*GameText)[GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT],
+                    cRumourTerrainDescriptions[cell->GroundSet]);
+        }
         return;
     }
-
-    int iRoll2 = Random(1, 100);
-    if (iRoll2 <= g_specialRumourLocationChance) {
-        int iLoc;
-
-        // Retail bug: every test reads ultimateX; the y
-        // coordinate is never consulted (type_monster_quest's direction
-        // chain in seerhut.cpp is the intended shape). Only three arms can
-        // be taken: 7 (north-west) for the western third, 3 (south-east)
-        // for the eastern third, 8 (centre) otherwise.
-        if (static_cast<double>(ultimateX)
-                    < static_cast<double>(sMapHeader.Size) * 0.33
-            && static_cast<double>(ultimateX)
-                   < static_cast<double>(sMapHeader.Size) * 0.33)
-            iLoc = 7;
-        else if (static_cast<double>(ultimateX)
-                         < static_cast<double>(sMapHeader.Size) * 0.33
-                     && static_cast<double>(ultimateX)
-                            > static_cast<double>(sMapHeader.Size) * 0.66)
-            iLoc = 5;
-        else if (static_cast<double>(ultimateX)
-                 < static_cast<double>(sMapHeader.Size) * 0.33)
-            iLoc = 6;
-        else if (static_cast<double>(ultimateX)
-                         > static_cast<double>(sMapHeader.Size) * 0.66
-                     && static_cast<double>(ultimateX)
-                            < static_cast<double>(sMapHeader.Size) * 0.33)
-            iLoc = 1;
-        else if (static_cast<double>(ultimateX)
-                         > static_cast<double>(sMapHeader.Size) * 0.66
-                     && static_cast<double>(ultimateX)
-                            > static_cast<double>(sMapHeader.Size) * 0.66)
-            iLoc = 3;
-        else if (static_cast<double>(ultimateX)
-                 > static_cast<double>(sMapHeader.Size) * 0.66)
-            iLoc = 2;
-        else if (static_cast<double>(ultimateX)
-                 < static_cast<double>(sMapHeader.Size) * 0.33)
-            iLoc = 0;
-        else if (static_cast<double>(ultimateX)
-                 > static_cast<double>(sMapHeader.Size) * 0.66)
-            iLoc = 4;
-        else
-            iLoc = 8;
-
-        if (!ultimateZ) {
-            sprintf(cCurRumour,
-                    (*GameText)[
-                        GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT],
-                    cDirections[iLoc]);
-        } else {
-            sprintf(cCurRumour,
-                    (*GameText)[
-                        GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT],
-                    cDirections[iLoc]);
-        }
-    } else {
-        type_point point(ultimateX, ultimateY,
-                                    ultimateZ);
-        const NewmapCell* cell = gpAdvManager->GetCell(point);
-        sprintf(cCurRumour,
-                (*GameText)[GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT],
-                cRumourTerrainDescriptions[cell->GroundSet]);
-    }
+    goto grailRumour;
 }
 
 DC_ADDRESS(0x0bac04, 0xa0)
@@ -10338,8 +10348,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         extended_dialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {
-            short currentTurn = get_current_turn();
-            if (currentTurn == g_campaignPopulationEventDay
+            if (get_current_turn() == g_campaignPopulationEventDay
                 && sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
                 && sCampaign.getCurrentMap() == GAME_SCENARIO_0) {
                 for (i = 0; i < gpCurPlayer->numTowns; ++i) {
