@@ -7,7 +7,6 @@
 #include "bitmap816.h"
 #include "csprite.h"
 #include "message.h"
-#include "recruit.h"
 #include "resourcemanager.h"
 #include "window.h"
 #include "winmgr.h"
