@@ -8557,7 +8557,10 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
 // HasRandomHero/HasNonRandomHero, and 8603/8631 name
 // IsHost/IsHuman/IsMultiPlayer. Complete's GetDisplayTown keeps -1 for an
 // uncommitted multi-town seat. The resource-bonus arm selects by townType and
-// breaks rather than falling through into the random case.
+// breaks rather than falling through into the random case. SoD 3.1 /Od
+// (0x685680) names the flag widget, declares sprite before agr, tests the
+// no-hero case once before the face branch and puts the random-hero arm
+// first; Complete's bytes are the same.
 VA(0x0058d510, 0xA40)
 DC_ADDRESS(0x143a7c, 0x158a)
 MAC_ADDRESS(0x184ff0, 0xccc)  // anchor-callee both CEnterNameEdit overrides call it (pos, 1, -1) after the name commit, matching DC OnNameChange->DrawHeroAdvancedOption; also called from WindowHandler per DC edge; size 0.48x
@@ -8568,7 +8571,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 {
     if (position == -1)
         position = CalcPosition(playerPos);
-    GetWidget(playerPos + 263)->Draw();
+    widget* flag = GetWidget(playerPos + 263);
+    flag->Draw();
     Panels[playerPos]->Draw(0, 0, Panels[0]->GetWidth(),
                                  Panels[0]->GetHeight(),
                                  gpWindowManager->screenBitmap, 57,
@@ -8601,8 +8605,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         }
-        int agr = gpGame->sSetup.startingBonus[playerPos];
         int sprite;
+        int agr = gpGame->sSetup.startingBonus[playerPos];
         switch (agr) {
         case NEW_MAP_BONUS_ARTIFACT:
             sprite = 9;
@@ -8611,7 +8615,10 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            sprite = townType == eTownConflux ? 3 : townType;
+            if (townType == eTownConflux)
+                sprite = 3;
+            else
+                sprite = townType;
             break;
         case NEW_MAP_BONUS_RANDOM:
             sprite = 10;
@@ -8678,23 +8685,23 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
         bool bNoHero = false;
+        if (face == -1 && !HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
+            bNoHero = true;
         if (face == -1) {
-            if (!HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
-                bNoHero = true;
-            if (canChooseHero == 0 && (townType != -1 || bNoHero != 0)
-                    && !HasRandomHero(playerPos)) {
-                noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
-                    gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
-                tinyFont->DrawBoundedString(
-                    (*GameText)[GENERAL_TEXT_SETUP_NONE],
-                    gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
-                    16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-            } else {
+            if (canChooseHero || (townType == -1 && !bNoHero)
+                    || HasRandomHero(playerPos)) {
                 randomHero->Draw(0, 0, randomHero->GetWidth(),
                     randomHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
                     (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
+                    gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
+                    16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            } else {
+                noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
+                    gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
+                tinyFont->DrawBoundedString(
+                    (*GameText)[GENERAL_TEXT_SETUP_NONE],
                     gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
@@ -8709,8 +8716,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         }
         left = GetWidget(playerPos + 247);
         rite = GetWidget(playerPos + 255);
-        int agr = pPlayer->m_startBonusIndex;
         int sprite;
+        int agr = pPlayer->m_startBonusIndex;
         switch (agr) {
         case NEW_MAP_BONUS_ARTIFACT:
             sprite = 9;
@@ -8719,16 +8726,18 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            if (townType == eTownConflux)
+            if (townType == eTownConflux) {
                 sprite = 3;
-            else if (townType != -1)
+                break;
+            } else if (townType != -1) {
                 sprite = townType;
-            else {
+                break;
+            } else {
                 pPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
                 agr = NEW_MAP_BONUS_RANDOM;
                 sprite = 10;
+                break;
             }
-            break;
         case NEW_MAP_BONUS_RANDOM:
             sprite = 10;
             break;
