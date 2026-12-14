@@ -9,7 +9,7 @@
 
 #include <algorithm>
 #include "global.h"
-#include "homm3_minmax.h"
+#include "includes.h"
 #include <bitset>
 #include <direct.h>
 #include <io.h>
@@ -3195,7 +3195,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
 }
 
 // Complete-only model: the computer-player bound selects an operand
-// reference (std::min); the two team bounds use value wrappers.
+// reference (the library's _cpp_min); the two team bounds use value wrappers.
 VA(0x0057ef70, 0x3B9)
 MAC_ADDRESS(0x17730c, 0x480)
 void TSingleSelectionWindow::updateRandomMapOptionWidgets()
@@ -3256,7 +3256,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
-    int maxComputerPlayerCount = std::min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
+    int maxComputerPlayerCount = _cpp_min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
     if (computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);

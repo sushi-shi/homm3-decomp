@@ -215,7 +215,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     bIsGrouped = char_buffer;
 
     if (saveVersion >= g_saveVersionTownNameString) {
-        unsigned short nameLength = readLittleEndianValue<unsigned short>(infile);
+        unsigned short nameLength = readValue<unsigned short>(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
         cName = gText;

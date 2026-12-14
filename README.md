@@ -15,12 +15,12 @@ executables.
 
 **Windows `HEROES3.EXE`: 100.00% matched (MAX)**
 
-- Functions exact: 4,785 / 4,785 (100.0%)
-- Linked executable: 16.72% of the file identical to retail at the same offsets (456,704 / 2,732,032 bytes; file size equal, sizes differ: .text, .data), linked 2026-12-12; per segment in the details
+- Functions exact: 4,784 / 4,785 (100.0%); 1 non-exact proven equivalent
+- Linked executable: not identical to retail yet. Left to fix: 105 breaks in code order; 33 bytes of retail code not emitted; 5 differing bytes in placed code; 4 differing bytes in placed data; 211 uninitialized statics at the wrong address; section sizes 1,248 bytes off in total; `.bss` 96 bytes off. Last linked 2026-12-12; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4,785 exact (100.00%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,781 exact (100.00%), HIST 4,785 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
@@ -36,10 +36,10 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
-| `game`       |   124 | 4008 / 4008 (100.0%) |   100.00% |
-| `rmg`        |     6 |   370 / 370 (100.0%) |   100.00% |
+| `game`       |   123 | 3997 / 3997 (100.0%) |   100.00% |
+| `rmg`        |     6 |    369 / 370 (99.7%) |   100.00% |
 | `network`    |     4 |   280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3` |    13 |     58 / 58 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    14 |     69 / 69 (100.0%) |   100.00% |
 | `codec`      |     4 |     43 / 43 (100.0%) |   100.00% |
 | `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
@@ -75,7 +75,7 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 **GOG Complete map editor `h3maped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 6,161 / 6,161 (100.0%)
-- Linked executable: 36.27% of the file identical to retail at the same offsets (774,094 / 2,134,016 bytes; file size equal, sizes differ: .text, .rdata, .data), linked 2026-12-12; per segment in the details
+- Linked executable: not identical to retail yet. Left to fix: 438 breaks in code order; 113 differing bytes in placed code; 4 bytes of data with no retail counterpart; 898 uninitialized statics at the wrong address; 2 address fields pointing at unplaced targets; 73 differing padding bytes; section sizes 344 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-12; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
@@ -121,7 +121,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
-- Linked executable: 61.51% of the file identical to retail at the same offsets (745,720 / 1,212,416 bytes; file size equal, sizes differ: .text), linked 2026-12-12; per segment in the details
+- Linked executable: not identical to retail yet. Left to fix: 65 breaks in code order; 24 differing bytes in placed code; 21 uninitialized statics at the wrong address; 15 differing padding bytes; section sizes 16 bytes off in total. Last linked 2026-12-12; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
@@ -168,15 +168,17 @@ lists them; `homm3 status last-exact NAME --diff` shows what changed since).
 ## Branches
 
 ```text
-decomp-complete-4.0 ----> decomp-loki-1.0
-    |--------------------> decomp-sod-chs-3.1
-    |---- homm3 clean ----> source-complete-4.0
-    `---- Rust port ------> rust-hota-rmg
+decomp-complete-4.0 (you are here) ---> decomp-loki-1.0
+    |
+    +-----------------------+-----------------------+
+    |                       |                       |
+    v                       v                       v
+decomp-sod-chs-3.1      source-complete-4.0     rust-hota-rmg
 ```
 
 - [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
 - [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
-- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`. The [reconstruction](docs/reference/od-structure.md) targets every function and the full incrementally linked executable.
+- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`, targeting every function and the full incrementally linked executable
 - [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
 - [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
 
@@ -197,9 +199,10 @@ provide source evidence. Supply your own copies. Sizes and SHA-256 hashes are pi
 - `h3ccmped.exe`: English Complete 4.0 campaign editor (MSVC 6.0 SP3, MFC 4.2, Sep 2000)
 - `H3.EXE`: Dreamcast port, SH-4 with CodeView symbols (Aug 2000)
 - `Heroes_III_raw.pef`: Classic Mac OS port, PowerPC CodeWarrior (Dec 2000)
+- `Heroes3.exe`: Simplified Chinese Shadow of Death 3.1 (MSVC 6.0 `/Od /ZI`, incremental link, Jul 2000)
 
-For Chinese SoD, set `HOMM3_OD_BUILD_DIR` to the directory containing the
-18 July 2000 `Heroes3.exe`. [The comparison tool](scripts/homm3/analysis/od_build.py)
+For Chinese SoD, set `HOMM3_OD_BUILD_DIR` to the directory containing
+`Heroes3.exe`. [The comparison tool](scripts/homm3/analysis/od_build.py)
 checks its size (4,521,984 bytes) and SHA-256 before use.
 
 ## Quickstart
