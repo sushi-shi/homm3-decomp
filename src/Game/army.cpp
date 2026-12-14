@@ -2290,15 +2290,15 @@ MAC_ADDRESS(0x04e6f4, 0xdc)
 DC_LOC(2756, 14)
 long army::get_average_damage(const army& enemy, bool ranged_attack, long amount, bool limit_damage, long distance) const
 {
-    double average = get_average_damage();
-    long damage = adjust_damage(const_cast<army*>(&enemy),
-                                static_cast<long>(amount * average),
-                                ranged_attack, true, distance, NULL);
+    long baseDamage = static_cast<long>(amount * get_average_damage());
+    army* target = const_cast<army*>(&enemy);
+    long damage = adjust_damage(target, baseDamage, ranged_attack, true,
+                                distance, NULL);
     long totalLife = enemy.get_total_hit_points(false);
     if (damage < 1)
         damage = 1;
     if (ranged_attack && Is(creatureTwoAttacks))
-        damage += damage;
+        damage *= 2;
     if (limit_damage && damage > totalLife)
         damage = totalLife;
     return damage;
