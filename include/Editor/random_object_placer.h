@@ -20,8 +20,11 @@ class t_random_object_map {
 public:
     t_random_object_map(int width, int height) : m_width(width), m_height(height) {}
 
-    int getWidth() const;
-    int getHeight() const;
+    // Inline here, height first: SoD 3.1 emits the two bodies behind the
+    // placer object's locale guard (0x630150, 0x630170), where only a
+    // precompiled header's bodies beyond the source's own stream come out.
+    int getHeight() const { return m_height; }
+    int getWidth() const { return m_width; }
 
     virtual bool getFirstObject(unsigned int* pObjID) = 0;
     virtual bool getNextObject(unsigned int* pObjID) = 0;
