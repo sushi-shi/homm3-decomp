@@ -2914,6 +2914,10 @@ void game::setup_shipyards()
 // count, and passes the reserved-hero fill value as the enumerator (a
 // four-byte temporary, 0x540833), and applies the snapshot through a
 // member (SavedGameHeader::applyToGame).
+// Probe (PR #285, 2026-12-14): staging the legacy tavern and hero
+// allocation reads through count and choosing the pool count with if/else
+// gives Complete 99.99, but the /Od body compares those three read results
+// directly and keeps the conditional expression's temporary.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
