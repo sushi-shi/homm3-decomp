@@ -3222,97 +3222,92 @@ int TTradeResourceWindow::WindowHandler(message& msg)
         return r;
 
     int exit = 0;
+    int updateFlag = 0;
+    int slot;
 
-    if (msg.id != MESSAGE_MOUSE_MOVE) {
-        if (msg.id != MESSAGE_WIDGET)
-            return 1;
-
-    switch (msg.codeX) {
-    case widget::WIDGET_DESELECT:
-        switch (msg.codeY) {
-        case MARKET_DEAL_ID:
-            if (g_selectedUnits == 0)
-                return 1;
-            if (g_dealLeftDenom) {
-                gpCurPlayer->resources[g_wantedSelection] +=
-                    g_priceRatio * g_selectedUnits;
-                gpCurPlayer->resources[g_offeredSelection] -= g_selectedUnits;
-            } else {
-                gpCurPlayer->resources[g_offeredSelection] -=
-                    g_priceRatio * g_selectedUnits;
-                gpCurPlayer->resources[g_wantedSelection] += g_selectedUnits;
+    switch (msg.id) {
+    case MESSAGE_WIDGET:
+        switch (msg.codeX) {
+        case widget::WIDGET_SELECT:
+            switch (msg.codeY) {
+            case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
+            case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
+            case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
+            case MARKET_SELL_GOLD_ID:
+                slot = msg.codeY - MARKET_SELL_WOOD_ID;
+                if (slot != g_offeredSelection) {
+                    g_offeredSelection = slot;
+                    updateFlag = 1;
+                    if (g_wantedSelection != -1)
+                        SetupNewTrade();
+                }
+                break;
+            case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
+            case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
+            case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
+            case MARKET_BUY_GOLD_ID:
+                slot = msg.codeY - MARKET_BUY_WOOD_ID;
+                if (slot != g_wantedSelection) {
+                    g_wantedSelection = slot;
+                    updateFlag = 1;
+                    if (g_offeredSelection != -1)
+                        SetupNewTrade();
+                }
+                break;
             }
-            g_dealCompleted = 1;
-            g_wantedSelection = -1;
-            g_offeredSelection = -1;
             break;
-        case MARKET_MAX_ID:
-            g_selectedUnits = g_maxDealAmount;
-            m_resourceSlider->SetState(g_maxDealAmount);
+
+        case widget::WIDGET_DESELECT:
+            switch (msg.codeY) {
+            case MARKET_DEAL_ID:
+                if (g_selectedUnits == 0)
+                    break;
+                if (g_dealLeftDenom) {
+                    gpCurPlayer->resources[g_wantedSelection] +=
+                        g_selectedUnits * g_priceRatio;
+                    gpCurPlayer->resources[g_offeredSelection] -= g_selectedUnits;
+                } else {
+                    gpCurPlayer->resources[g_offeredSelection] -=
+                        g_selectedUnits * g_priceRatio;
+                    gpCurPlayer->resources[g_wantedSelection] += g_selectedUnits;
+                }
+                g_dealCompleted = 1;
+                g_offeredSelection = g_wantedSelection = -1;
+                updateFlag = 1;
+                break;
+            case MARKET_MAX_ID:
+                g_selectedUnits = g_maxDealAmount;
+                m_resourceSlider->SetState(g_selectedUnits);
+                updateFlag = 1;
+                break;
+            case MARKET_TAB_GIVE_ID:
+            case MARKET_TAB_BUY_ARTIFACT_ID:
+            case MARKET_TAB_SELL_CREATURE_ID:
+                gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
+                g_offeredSelection = g_wantedSelection = -1;
+                updateFlag = 1;
+                g_dealCompleted = 0;
+                exit = 1;
+                break;
+            }
             break;
-        case MARKET_TAB_GIVE_ID:
-        case MARKET_TAB_BUY_ARTIFACT_ID:
-        case MARKET_TAB_SELL_CREATURE_ID:
-            gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
-            exit = 1;
-            g_wantedSelection = -1;
-            g_offeredSelection = -1;
-            g_dealCompleted = 0;
-            break;
-        default:
-            return 1;
         }
         break;
-    case widget::WIDGET_SELECT:
-        switch (msg.codeY) {
-        case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
-        case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
-        case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
-        case MARKET_SELL_GOLD_ID: {
-            int sellRes = msg.codeY - MARKET_SELL_WOOD_ID;
-            if (sellRes == g_offeredSelection)
-                return 1;
-            int buyRes = g_wantedSelection;
-            g_offeredSelection = sellRes;
-            if (buyRes != -1) {
-                SetupNewTrade();
-            }
-            break;
+
+    case MESSAGE_MOUSE_MOVE:
+        gpWindowManager->ConvertToHover(msg);
+        if (msg.codeY != m_lastHoverId) {
+            m_lastHoverId = msg.codeY;
+            SetRolloverText(msg.codeY);
         }
-        case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
-        case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
-        case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
-        case MARKET_BUY_GOLD_ID: {
-            int buyRes = msg.codeY - MARKET_BUY_WOOD_ID;
-            if (buyRes == g_wantedSelection)
-                return 1;
-            int sellRes = g_offeredSelection;
-            g_wantedSelection = buyRes;
-            if (sellRes != -1) {
-                SetupNewTrade();
-            }
-            break;
-        }
-        default:
-            return 1;
-        }
-        break;
-    default:
         return 1;
     }
 
-    Update(true);
+    if (updateFlag)
+        Update(true);
     if (exit) {
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return 2;
-    }
-    return 1;
-    }
-
-    gpWindowManager->ConvertToHover(msg);
-    if (msg.codeY != m_lastHoverId) {
-        m_lastHoverId = msg.codeY;
-        SetRolloverText(msg.codeY);
     }
     return 1;
 }
