@@ -1838,7 +1838,7 @@ void type_belong_to_player_quest::setDefaultText()
 VA(0x00572b50, 0xD)
 MAC_ADDRESS(0x1691b8, 0x10)
 OD_ADDRESS(0x663010, 0x26)
-TQuestGuard::TQuestGuard()
+type_quest_guard::type_quest_guard()
 {
     m_quest = NULL;
     playerInfo = 0;
@@ -1848,7 +1848,7 @@ TQuestGuard::TQuestGuard()
 // the predicate is used directly.
 VA(0x00572b60, 0x1FE)
 MAC_ADDRESS(0x1691c8, 0x250)
-void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
+void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
                           NewmapCell* eventCell, type_point point)
 {
     if (!m_quest)
@@ -1893,7 +1893,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
 VA(0x00572d60, 0xE0)
 MAC_ADDRESS(0x16943c, 0xc8)
 OD_ADDRESS(0x663300, 0x9f)
-std::string TQuestGuard::getQuestLogText()
+std::string type_quest_guard::get_log_text() const
 {
     return format_string(
         m_quest->questTexts().m_questLogFormat.c_str(),
@@ -1902,12 +1902,12 @@ std::string TQuestGuard::getQuestLogText()
 
 VA(0x00572e40, 0x1FF)
 MAC_ADDRESS(0x169504, 0x110)
-std::string TQuestGuard::getQuickInfoText(int player)
+std::string type_quest_guard::get_right_click_text(int player) const
 {
     std::string text;
     text = gQuickViewText[QUEST_GUARD];
 
-    if (QuestActiveforPlayer(player)) {
+    if (has_quest(player)) {
         text += DATA_COMPGEN(0x006603b0, questGuardQuickInfoSeparator, "\n\n");
         text += m_quest->getQuestDescription();
     }
@@ -1917,12 +1917,12 @@ std::string TQuestGuard::getQuickInfoText(int player)
 
 VA(0x00573040, 0x1FF)
 MAC_ADDRESS(0x169614, 0x110)
-std::string TQuestGuard::getRolloverText(int player)
+std::string type_quest_guard::get_rollover_text(int player) const
 {
     std::string text;
     text = gQuickViewText[QUEST_GUARD];
 
-    if (QuestActiveforPlayer(player)) {
+    if (has_quest(player)) {
         text += DATA_COMPGEN(0x00660330, questGuardRolloverSeparator, " ");
         text += m_quest->getQuestDescription();
     }
@@ -1967,7 +1967,7 @@ type_quest* createQuest(int questType, bool seerHut)
 // count at 0x5734cf only because nothing follows the call.
 VA(0x00573480, 0x52)
 MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
-void TQuestGuard::load(TAbstractFile* infile, int saveVersion)
+void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
 {
     int questType = readValue<unsigned char>(infile);
     m_quest = createQuest(questType, false);
@@ -1983,7 +1983,7 @@ void TQuestGuard::load(TAbstractFile* infile, int saveVersion)
 // it out of the vtable at +0x34 right after writing the type byte.
 VA(0x005734e0, 0x3B)
 MAC_ADDRESS(0x16996c, 0x80)
-void TQuestGuard::read(TAbstractFile* infile)
+void type_quest_guard::read(TAbstractFile* infile)
 {
     int questType = readValue<unsigned char>(infile);
     m_quest = createQuest(questType, false);
@@ -1994,7 +1994,7 @@ void TQuestGuard::read(TAbstractFile* infile)
 VA(0x00573520, 0x5E)
 MAC_ADDRESS(0x1699ec, 0xd8)
 OD_ADDRESS(0x663ab0, 0x6f)
-void TQuestGuard::save(TAbstractFile* outfile)
+void type_quest_guard::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
         writeValue<unsigned char>(outfile, 0);
@@ -2008,7 +2008,7 @@ void TQuestGuard::save(TAbstractFile* outfile)
 
 // Dreamcast defines this constructor in seerhut.h (line 108). Complete
 // defines it here: Windows links its body at 0x573580 and Mac at 0x169ac4,
-// each directly between TQuestGuard::save (0x573520, Mac 0x1699ec..0x169ac4)
+// each directly between type_quest_guard::save (0x573520, Mac 0x1699ec..0x169ac4)
 // and TSeerHut::getValue (0x5735a0, Mac 0x169b0c). Both retail references
 // are calls from mapcell.cpp's readers (0x4fde5d, 0x50315a).
 // SoD 3.1 0x663b4f..0x663b78 and Mac 0x169ad8..0x169af4 write the
@@ -2045,7 +2045,7 @@ int TSeerHut::getValue(hero* currentHero)
 
 // Dreamcast preserves the public member name and `(hero*, bool)` signature.
 // Retail's much larger Complete-era body independently proves the split
-// quest/reward model: it drives the same quest slots as TQuestGuard::DoEvent,
+// quest/reward model: it drives the same quest slots as type_quest_guard::do_event,
 // prices the reward for the AI, and consumes the quest only after payment and
 // reward application. A hut with no quest records the visit and shows one of
 // three randomized empty-hut lines to a human player.
@@ -2401,7 +2401,7 @@ std::string TSeerHut::getSeerLogText()
         GetName());
 }
 
-// The TQuestGuard pair's TSeerHut twin: this one takes " " and is
+// The type_quest_guard pair's TSeerHut twin: this one takes " " and is
 // SetRolloverText's; the next takes "\n\n" and is QuickInfo's.
 VA(0x005741b0, 0x22C)
 MAC_ADDRESS(0x16a7cc, 0x150)
@@ -2443,7 +2443,7 @@ std::string TSeerHut::getQuickInfoText(int player) const
     return text;
 }
 
-// The SeerHutList twin of TQuestGuard::read, reached from readObject's SEER
+// The SeerHutList twin of type_quest_guard::read, reached from readObject's SEER
 // arm on the temporary hut it has just default-constructed. Three parts.
 //
 // The quest. Restoration of Erathia's map format has no quest record at all:
@@ -2452,7 +2452,7 @@ std::string TSeerHut::getQuickInfoText(int player) const
 // ordinal, whose m_textVariant column is picked at random out of three, and
 // whose artifact is struck off the map's own pool. Every later format reads
 // the quest type byte and hands the record to the factory, exactly as the
-// guard's reader does; the only difference from TQuestGuard::read is the
+// guard's reader does; the only difference from type_quest_guard::read is the
 // seerHut argument, which is 1 here and 0 there.
 //
 // The reward uses typed scalar readers: unsigned bytes for the reward kind

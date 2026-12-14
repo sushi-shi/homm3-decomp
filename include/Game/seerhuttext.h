@@ -21,7 +21,7 @@ class TSpreadsheetResource;
 // roles follow type_quest's QUEST_TEXT_* slots: every setDefaultText fills
 // the proposal, progress and completion texts from the first three, the
 // getQuestDescription bodies read the fourth, and the quest-log builders
-// (and hasQuestLogText) the fifth.
+// (and has_log_text) the fifth.
 struct TSeerHutQuestText {
     std::string m_proposalFormat;
     std::string m_progressFormat;
@@ -37,7 +37,7 @@ SIZE(TSeerHutQuestText, 0x50);
 // entries are quest types 1..9; the two trailing strings are the row-1 and
 // row-47 cells, which the loader writes before and after the block.
 // Row 1 is what a hut or guard says with no live quest (DoEmptyDialog,
-// and TQuestGuard::doEvent once the deadline passed); row 47 formats the
+// and type_quest_guard::do_event once the deadline passed); row 47 formats the
 // deadline suffix (getTimeLimitText).
 struct TSeerHutTextColumn {
     TSeerHutQuestText m_quest[10];  // +0x000, quest[0] never written

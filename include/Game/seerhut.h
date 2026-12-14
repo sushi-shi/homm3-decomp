@@ -27,9 +27,17 @@ extern std::vector<std::string>& g_seerHutNameList;
 
 // Retail's constructor family and NewfullMap vector walks prove the packed
 // five-byte guard record: a quest pointer followed by the visited-player mask.
+//
+// Evidence for the names: SoD 3.1's incremental jump table puts the
+// constructor, load, save, do_event, get_quest, get_log_text,
+// get_rollover_text, get_right_click_text, has_log_text, has_quest and
+// PlayerHasInfo of type_quest_guard each inside its jump's bucket bounds
+// (3372, 1256, 983, 3530, 4856, 3011, 3256, 4279, 638, 3698, 2185), where
+// the TQuestGuard spellings miss all but PlayerHasInfo. Dreamcast's older
+// TSeerHut spells has_quest QuestActiveforPlayer.
 class TAbstractFile;
 
-class TQuestGuard {
+class type_quest_guard {
 protected:
     type_quest* m_quest;
 
@@ -40,23 +48,23 @@ public:
     // readObject (0x502e00) retains constructor 0x572b50 on its quest-guard
     // local. This Complete-only class has no DC inline declaration; keep
     // one ordinary constructor definition in seerhut.cpp.
-    TQuestGuard();
-    // SoD 3.1's two map readers test getQuest() and call it again
+    type_quest_guard();
+    // SoD 3.1's two map readers test get_quest() and call it again
     // for push_back (0x5aad85/91, 0x5aae25/31). All four calls reach
     // 0x5a3f30, also used by the savegame loaders and enter_trigger.
-    type_quest* getQuest() const { return m_quest; }
-    void doEvent(hero* currentHero, bool humanPlayer,
+    type_quest* get_quest() const { return m_quest; }
+    void do_event(hero* currentHero, bool humanPlayer,
                  NewmapCell* eventCell, type_point point);
     void read(TAbstractFile* infile);
-    std::string getQuickInfoText(int player);
-    std::string getRolloverText(int player);
-    std::string getQuestLogText();
+    std::string get_right_click_text(int player) const;
+    std::string get_rollover_text(int player) const;
+    std::string get_log_text() const;
     void save(TAbstractFile* outfile);
     // Both loops in UpdateQuestLogButton and DoQuestLog call the same
     // pair in SoD 3.1. The first (0x41f3c0) tests the log format with
     // string::empty. The second (0x41f4c0) rechecks the pointer after
     // PlayerHasInfo (0x41f520), just as the Mac code does at 0x3714.
-    bool hasQuestLogText() const
+    bool has_log_text() const
     {
         return m_quest && !m_quest->questTexts().m_questLogFormat.empty();
     }
@@ -66,7 +74,7 @@ public:
     // the index when calling PlayerHasInfo, before the shift (Mac 0x169558).
     DC_ADDRESS(0x003250, 0x22)
     DC_LOC(112, 2)
-    bool QuestActiveforPlayer(const int playerNum) const
+    bool has_quest(const int playerNum) const
     {
         return PlayerHasInfo(playerNum) && m_quest;
     }
@@ -80,7 +88,7 @@ public:
 
     void load(TAbstractFile* infile, int saveVersion);
 };
-SIZE(TQuestGuard, 0x5);
+SIZE(type_quest_guard, 0x5);
 
 // Bytes +5..+0x10 of TSeerHut. The hut initializes the common type
 // word; the remaining eight bytes are the selected reward's payload.
@@ -127,10 +135,10 @@ public:
 SIZE(TSeerReward, 0xc);
 
 // Complete replaces Dreamcast's private TSeerData base. Both SoD 3.1
-// (0x663b4f) and Mac (0x169ad8) call the TQuestGuard constructor on this,
+// (0x663b4f) and Mac (0x169ad8) call the type_quest_guard constructor on this,
 // then initialize the reward at +5. Both classes use the same getter,
 // visit mask and quest-log predicates.
-class TSeerHut : public TQuestGuard {
+class TSeerHut : public type_quest_guard {
     friend class NewfullMap;  // load and save
 
     TSeerReward m_reward;

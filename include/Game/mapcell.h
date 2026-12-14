@@ -1079,7 +1079,7 @@ class CSprite;
 class TreasureData;
 class MonsterData;
 class TSeerHut;
-class TQuestGuard;
+class type_quest_guard;
 class TTimedEvent;
 class TTownEvent;
 struct HeroPlaceholderData;
@@ -1106,7 +1106,7 @@ public:
     std::vector<MonsterData> CustomMonsterList;
     std::vector<BlackBoxData> BlackBoxList;  // +0x50, first at +0x54
     std::vector<TSeerHut> SeerHutList;  // +0x60
-    std::vector<TQuestGuard> m_questGuardList;  // +0x70
+    std::vector<type_quest_guard> m_questGuardList;  // +0x70
     std::vector<TTimedEvent> TimedEventList;  // +0x80
     std::vector<TTownEvent> TownEventList;  // +0x90
     // +0xa0 and +0xc0, proven by readObject: it appends a sixteen-byte
