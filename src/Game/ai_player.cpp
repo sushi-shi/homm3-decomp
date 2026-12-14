@@ -1,6 +1,4 @@
 #include "va.h"
-#include "objnames.h"
-#include "text.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -23,10 +21,12 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
+#include "objnames.h"
 #include "recruit.h"
 #include "remote.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "text.h"
 #include "town.h"
 #include "tradpost.h"
 
