@@ -189,9 +189,9 @@ public:
     void load(TAbstractFile* infile, int saveVersion);
     void save(TAbstractFile* outfile);
 
-    std::string getRolloverText(int player) const;
-    std::string getQuickInfoText(int player) const;
-    std::string getSeerLogText();
+    std::string get_rollover_text(int player) const;
+    std::string get_right_click_text(int player) const;
+    std::string get_log_text() const;
 
     // The signed NameIndex load, 16-byte vector
     // stride and c_str() fallback.
