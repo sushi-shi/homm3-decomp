@@ -940,7 +940,7 @@ public:
     TTextResource();
     TTextResource(const char* name, int size, const char* data);
     virtual ~TTextResource();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
 
     // Loki h3maped TTextResource::GetNumberOfStrings; the map editor's
     // direction names search ArrayTxt.txt with it.
@@ -986,7 +986,7 @@ public:
     TSpreadsheetResource();
     TSpreadsheetResource(const char* name, int size, const char* data);
     virtual ~TSpreadsheetResource();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
 
     DC_ADDRESS(0x05088c, 0x18)
     DC_LOC(108, 2)

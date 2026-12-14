@@ -2494,7 +2494,7 @@ VA_COMPGEN(0x00423130, 0x209, VECTOR_INSERT, army)
 // COMDAT pairing: std::_Sort<army*, func_moves_before>. The label key
 // omits the predicate: retail_labels' algorithm key reads only a `struct`
 // (U) functor as the predicate, and func_moves_before is a class (as
-// CampaignHeaderPointerLess, keyed campaignheaderstruct_ptr).
+// CampaignHeaderPointerLess, keyed t_campaign_header_ptr).
 VA_COMPGEN(0x00423630, 0x186, STD_SORT, army_ptr)
 
 // COMDAT pairing: std::_Sort_0<army*, func_moves_before>.

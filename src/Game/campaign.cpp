@@ -242,7 +242,7 @@ int t_campaign_type_window::select_restoration(message& msg)
 VA(0x004574a0, 0x2C)
 MAC_ADDRESS(0x21e9d0, 0x58)
 OD_ADDRESS(0x4a1950, 0x3d)
-void t_campaign_type_window::doModal()
+void t_campaign_type_window::DoModal()
 {
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, true);

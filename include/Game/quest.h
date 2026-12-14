@@ -190,8 +190,12 @@ public:
     virtual void save(TAbstractFile* file);
     // Slot 14: every leaf back-fills the three
     // strings above from columns 0/1/2 of its own text group, and only
-    // where the string is still empty. NAME provisional.
-    virtual void setDefaultText() = 0;
+    // where the string is still empty.
+    //
+    // Evidence: the SoD 3.1 jumps to all nine leaf bodies fit update()
+    // (0x65dc50 2154..2157 through 0x662750 3726..3726); set_default_text,
+    // update_text, initialize, setup and reset fit none.
+    virtual void update() = 0;
 
     // The one way into the two text tables above, and the shape of every
     // read: the column is the only thing that varies between the two
@@ -282,7 +286,7 @@ public:
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 // Quest type 2. The payload is four bytes read as one block by both
@@ -309,14 +313,14 @@ public:
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 class type_defeat_hero_quest : public type_quest {
 public:
     int m_mapHero;         // +0x40, the h3m identity slot 12 fills
 
-    // The hero to defeat (-1 until setDefaultText finds the hero whose
+    // The hero to defeat (-1 until update finds the hero whose
     // m_mapIdentifier matches m_mapHero); who defeated it is m_satisfiedMask.
     int m_targetHero;    // +0x44
 
@@ -335,7 +339,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 class type_monster_quest : public type_quest {
@@ -360,7 +364,7 @@ public:
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 // Quest type 5: the artifacts the hero must hand over. The vector at +0x40
@@ -385,7 +389,7 @@ public:
     virtual std::string getRequirementText();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual void setDefaultText();
+    virtual void update();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     void showArtifactRequirementsDialog(const char* text,
@@ -411,7 +415,7 @@ public:
     virtual std::string getRequirementText();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual void setDefaultText();
+    virtual void update();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
 };
@@ -435,7 +439,7 @@ public:
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 class type_be_hero_quest : public type_quest {
@@ -454,7 +458,7 @@ public:
     virtual void do_proposal_dialog();
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 class type_belong_to_player_quest : public type_quest {
@@ -473,7 +477,7 @@ public:
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
-    virtual void setDefaultText();
+    virtual void update();
 };
 
 #endif  // HOMM3_QUEST_H

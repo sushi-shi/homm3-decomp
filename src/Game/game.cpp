@@ -2608,7 +2608,7 @@ DC_ADDRESS(0x0bceb4, 0x4c)
 MAC_ADDRESS(0x0cf490, 0x260)
 OD_ADDRESS(0x53f330, 0xab)
 DC_LOC(1301, 9)  // Game.h
-SavedGameHeader::SavedGameHeader()
+t_save_game_header::t_save_game_header()
 {
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
@@ -2620,7 +2620,7 @@ DC_ADDRESS(0x0bcf00, 0x6c)
 MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
 OD_ADDRESS(0x53f410, 0x177)
 DC_LOC(1312, 11)  // Game.h
-void SavedGameHeader::Reset()
+void t_save_game_header::reset()
 {
     if (gbInCampaign)
         strcpy(id, "H3SVC");
@@ -2651,7 +2651,7 @@ VA(0x004bc5d0, 0x17A)
 DC_ADDRESS(0x0bcf6c, 0x78)
 MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
 DC_LOC(1325, 17)  // Game.h
-int SavedGameHeader::Save(TAbstractFile* outfile)
+int t_save_game_header::save(TAbstractFile* outfile)
 {
     int count;
     char compatibilityBuffer[32];
@@ -2675,7 +2675,7 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
 
     writeValue<short>(outfile, m_campaignGame);
     if (m_campaignGame)
-        m_campaign.save(outfile);
+        m_campaign.write(outfile);
 
     strcpy(fileNameBuffer, m_fileName.c_str());
     outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
@@ -2696,7 +2696,7 @@ DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
 OD_ADDRESS(0x53f7e0, 0x52e)
 DC_LOC(1344, 22)  // Game.h
-int SavedGameHeader::Load(TAbstractFile* infile)
+int t_save_game_header::load(TAbstractFile* infile)
 {
     std::string openedName;
     bool inputWasProvided = infile != NULL;
@@ -2753,7 +2753,7 @@ int SavedGameHeader::Load(TAbstractFile* infile)
 
     m_campaignGame = readValue<short>(infile) != 0;
     if (m_campaignGame)
-        m_campaign.load(infile, version);
+        m_campaign.read(infile, version);
 
     char fileNameBuffer[0x15f];
     infile->read(fileNameBuffer, sizeof(fileNameBuffer));
@@ -2770,17 +2770,17 @@ int SavedGameHeader::Load(TAbstractFile* infile)
     return 0;
 }
 
-// Complete reading belongs to SavedGameHeader::Load. The caller tests
+// Complete reading belongs to t_save_game_header::load. The caller tests
 // its result before restoring any game state and retains the snapshot for
 // later version tests. This ordinary application phase owns the stores
 // below. Its name is ours.
 //
 // Evidence: SoD 3.1 /Od 0x53fe60 takes the snapshot in ECX and no stack
-// argument, right behind SavedGameHeader::Load in the object, so it is a
+// argument, right behind t_save_game_header::load in the object, so it is a
 // member of the snapshot; its jump lies in ILT bucket 3726, which no
 // natural spelling tried fits uniquely. Mac (0x0cffd8) keeps the boundary.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
-void SavedGameHeader::applyToGame() const
+void t_save_game_header::applyToGame() const
 {
     gpGame->iGameType = m_gameVersion;
     gpGame->sMapHeader = m_mapHeader;
@@ -2852,17 +2852,17 @@ void game::setup_shipyards()
 }
 
 // Complete loads a
-// SavedGameHeader value and restores the acting-player and human-player state
+// t_save_game_header value and restores the acting-player and human-player state
 // before the map pools. DC's gzread interface became TAbstractFile::read.
 // Its scalar reads and final map-extra read stage their results through
 // count.
 // The /Od SoD 3.1 body (0x540290) reads the version through
-// SavedGameHeader::getVersion (0x5414a0) at all 16 tests, declares the six
+// t_save_game_header::get_version (0x5414a0) at all 16 tests, declares the six
 // staging scalars (Dreamcast's int_buffer among them) ahead of the snapshot,
 // gives the hero-mask loop its own index and declares i ahead of the pool
 // count, and passes the reserved-hero fill value as the enumerator (a
 // four-byte temporary, 0x540833), and applies the snapshot through a
-// member (SavedGameHeader::applyToGame).
+// member (t_save_game_header::applyToGame).
 // Probe (PR #285, 2026-12-14): staging the legacy tavern and hero
 // allocation reads through count and choosing the pool count with if/else
 // gives Complete 99.99, but the /Od body compares those three read results
@@ -2879,8 +2879,8 @@ int game::Load(TAbstractFile* infile)
     unsigned short ushort_buffer;
     int int_buffer;
     int count;
-    SavedGameHeader saved;
-    if (saved.Load(infile))
+    t_save_game_header saved;
+    if (saved.load(infile))
         return -1;
     saved.applyToGame();
 
@@ -2889,21 +2889,21 @@ int game::Load(TAbstractFile* infile)
     // plane.
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.getVersion() >= g_saveVersionGrailFinder) {
+    if (saved.get_version() >= g_saveVersionGrailFinder) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.getVersion() >= g_saveVersionFullArtifactTables) {
+    if (saved.get_version() >= g_saveVersionFullArtifactTables) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
-    } else if (saved.getVersion() >= 25) {
+    } else if (saved.get_version() >= 25) {
         infile->read(reservedArtifactInfo, kNumABArtifacts);
         infile->read(artifactAllocInfo, kNumABArtifacts);
     }
 
-    if (saved.getVersion() >= g_saveVersionDisabledSecondarySkills)
+    if (saved.get_version() >= g_saveVersionDisabledSecondarySkills)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
@@ -2915,17 +2915,17 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
-                      saved.getVersion()) < 0)
+                      saved.get_version()) < 0)
         return -1;
     if (LoadSignPool(infile) < 0)
         return -1;
-    if (LoadMinePool(infile, saved.getVersion()) < 0)
+    if (LoadMinePool(infile, saved.get_version()) < 0)
         return -1;
 
     if (!load_object_vector(infile, generatorPool))
         return -1;
 
-    if (LoadGarrisonPool(infile, saved.getVersion()) < 0)
+    if (LoadGarrisonPool(infile, saved.get_version()) < 0)
         return -1;
     if (LoadBoatPool(infile) < 0)
         return -1;
@@ -2934,16 +2934,16 @@ int game::Load(TAbstractFile* infile)
     if (LoadObeliskPool(infile) < 0)
         return -1;
 
-    if (LoadPlayerData(infile, saved.getVersion()) < 0)
+    if (LoadPlayerData(infile, saved.get_version()) < 0)
         return -1;
 
-    if (LoadTownPool(infile, saved.getVersion()) < 0)
+    if (LoadTownPool(infile, saved.get_version()) < 0)
         return -1;
 
-    if (LoadHeroPool(infile, saved.getVersion()) < 0)
+    if (LoadHeroPool(infile, saved.get_version()) < 0)
         return -1;
 
-    if (saved.getVersion() < g_saveVersionCustomHeroAvailability) {
+    if (saved.get_version() < g_saveVersionCustomHeroAvailability) {
         // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
         unsigned char legacyTavernHeroes[8];
         if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
@@ -2953,7 +2953,7 @@ int game::Load(TAbstractFile* infile)
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.getVersion() >= g_saveVersionCompleteHeroRoster) {
+    if (saved.get_version() >= g_saveVersionCompleteHeroRoster) {
         if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
             < sizeof(heroAllocInfo))
             return -1;
@@ -2967,7 +2967,7 @@ int game::Load(TAbstractFile* infile)
                   hero::HERO_AVAILABILITY_RESERVED);
     }
 
-    if (saved.getVersion() >= g_saveVersionCustomHeroAvailability) {
+    if (saved.get_version() >= g_saveVersionCustomHeroAvailability) {
         for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
@@ -3011,7 +3011,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.getVersion() < g_saveVersionProductField)
+    if (saved.get_version() < g_saveVersionProductField)
         iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3068,7 +3068,7 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     int i;
-    int poolCount = saved.getVersion() >= g_saveVersionAllMonolithPools ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount = saved.get_version() >= g_saveVersionAllMonolithPools ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -3079,7 +3079,7 @@ int game::Load(TAbstractFile* infile)
     load_vector(infile, university_pool);
     load_object_vector(infile, creature_banks);
 
-    if (!load_recorded_events(infile, saved.getVersion()))
+    if (!load_recorded_events(infile, saved.get_version()))
         return -1;
 
     gpAdvManager->bCurHeroMobile = false;
@@ -3096,8 +3096,8 @@ int game::Load(TAbstractFile* infile)
     return 0;
 }
 
-// Retained compiler-generated SCampaign memberwise assignment.
-VA_COMPGEN(0x004bdc70, 0x309, IMPLICIT_COPY_ASSIGN, SCampaign)
+// Retained compiler-generated t_campaign_state memberwise assignment.
+VA_COMPGEN(0x004bdc70, 0x309, IMPLICIT_COPY_ASSIGN, t_campaign_state)
 
 VA(0x004be140, 0x11E)
 DC_ADDRESS(0x0a8b48, 0x2a)
@@ -3166,7 +3166,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// Complete moves the older campaign/header prefix into SavedGameHeader.
+// Complete moves the older campaign/header prefix into t_save_game_header.
 //
 // Evidence: the body is the /Od SoD 3.1 one (0x541900): the four narrow
 // staging locals, the zero dword and count at function scope, the
@@ -3183,7 +3183,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // (91.77% without them).
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
-MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
+MAC_ADDRESS(0x0d2954, 0x1ba8)  // t_save_game_header + write/pool callee sequence
 DC_LOC(3311, 349)
 int game::Save(TAbstractFile* outfile)
 {
@@ -3193,10 +3193,10 @@ int game::Save(TAbstractFile* outfile)
     unsigned short ushort_buffer;
     int int_buffer;
     int count;
-    SavedGameHeader saved;
+    t_save_game_header saved;
     HOMM3_RELEASE_VERIFY(outfile != NULL);
-    saved.Reset();
-    if (saved.Save(outfile) < 0)
+    saved.reset();
+    if (saved.save(outfile) < 0)
         return -1;
 
     writeValue<char>(outfile, iWhichPlayerFoundGrail);
@@ -3689,7 +3689,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
                 ++num_living_players;
         }
 
-        const int map = sCampaign.getCurrentMap();
+        const int map = sCampaign.get_scenario_id();
         const int campaign = sCampaign.getCurrentCampaign();
         if (num_living_players == 1) {
             sMapHeader.m_victoryCondition.AllowNormalVictory = false;
@@ -3811,7 +3811,7 @@ DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)
 DC_LOC(4236, 230)
 void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
-                  TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion)
+                  t_scenario* campaignContext, int gameVersion)
 {
     // Dreamcast's local static: the seven-resource tutorial row.
     DATA(0x006779c8) static int tutorial_resources[NUM_RESOURCES] =
@@ -3875,7 +3875,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     CreateTownHeroes(playerHeroFaces);
 
     for (i = 0; i < worldMap.m_mapObjectData.size(); ++i)
-        worldMap.m_mapObjectData[i]->setDefaultText();
+        worldMap.m_mapObjectData[i]->update();
 
     std::fill_n(playerDead, sizeof(playerDead), false);
     for (i = 0; i < kNumPlayers; ++i)
@@ -3891,7 +3891,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (campaignHero->get_artifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
-        if (sCampaign.getCurrentMap() == GAME_SCENARIO_2)
+        if (sCampaign.get_scenario_id() == GAME_SCENARIO_2)
             campaignHero->GiveArtifact(eArtifactAngelicAlliance, 0, false);
     }
 
@@ -5155,7 +5155,7 @@ MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequenc
 DC_LOC(5600, 84)
 bool game::LoadMap(TAbstractFile* mapFile)
 {
-    if (sMapHeader.Read(mapFile, sCampaign.getCurrentMap()) < 0) {
+    if (sMapHeader.Read(mapFile, sCampaign.get_scenario_id()) < 0) {
         return false;
     }
 
@@ -5317,7 +5317,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // reader (0x4ef830). SoD has one reader body per type.
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-11: every flag test
 // compares explicitly (`== 0`, `!= 0`), the same spelling as
-// ScenarioStruct::read's text tests (customcampaign.cpp). It is
+// t_scenario::read's text tests (customcampaign.cpp). It is
 // /Od-identical to the plain truth test and has no native support; it holds
 // Complete's inline decisions in this body (92.49% with plain tests).
 VA(0x004c2ce0, 0x3A8)
@@ -5813,7 +5813,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // independent index against it.
 // Mac 0xdaa94 constructs a string at r1+0xa8 before the resize call, passes
 // it nowhere, and destroys it after the loop (0xdab14); r1+0xa4 below it is
-// an untouched word, so the unused local is a whole type_map_hero_identity
+// an untouched word, so the unused local is a whole t_hero_identity
 // (Mac's 8-byte element). Windows agrees: retail's frame is sub esp,0x3c,
 // four bytes above a bare string local, with the dead word at ebp-0x48 under
 // the string at ebp-0x44. The feature index is GAME_VERSION_AB, as the Loki
@@ -5885,7 +5885,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
         m_numPlaceholders = readValue<unsigned char>(infile);
         count = readValue<unsigned int>(infile);
         int heroIndex;
-        type_map_hero_identity identity;
+        t_hero_identity identity;
         m_heroes.resize(count);
         for (heroIndex = 0; heroIndex < count; ++heroIndex) {
             m_heroes[heroIndex].m_heroId = readHeroId(infile, mapVersion);
@@ -6754,7 +6754,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
                 && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
-                UpgradeToType = upgradedCreatureType(armyType);
+                UpgradeToType = get_upgraded_creature_type(armyType);
                 break;
             }
         }
@@ -6765,9 +6765,9 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             akHeroSpecificAbilities[this_hero->id];
         if (ability.m_type == eHeroAbilityCreatureUpgrade) {
             if (armyType == ability.m_creature
-                || armyType == upgradedCreatureType(ability.m_creature)
+                || armyType == get_upgraded_creature_type(ability.m_creature)
                 || armyType == ability.m_upgradeAlternateSubject
-                || armyType == upgradedCreatureType(ability.m_upgradeAlternateSubject))
+                || armyType == get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
                 UpgradeToType = ability.m_upgradeResult;
         }
     }
@@ -7991,7 +7991,7 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
     if (gbInCampaign
         && iHero == eHeroSolmyr
         && sCampaign.getCurrentCampaign() == CAMPAIGN_YOG
-        && sCampaign.getCurrentMap()) {
+        && sCampaign.get_scenario_id()) {
         traits = &akHeroTraits[eHeroYog];
     }
 
@@ -8315,10 +8315,10 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
 
             if (gbInCampaign
                 && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-                && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3)
+                && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_3)
                 heroPool[HeroID].GiveExperience(
                     hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
-                                        + SCampaign::MUTARE_START_LEVEL_BONUS),
+                                        + t_campaign_state::MUTARE_START_LEVEL_BONUS),
                     1, false);
         }
     }
@@ -9929,7 +9929,7 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
         if (gbInCampaign) {
             if (get_current_turn() == g_campaignPopulationEventDay
                 && sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-                && sCampaign.getCurrentMap() == GAME_SCENARIO_0) {
+                && sCampaign.get_scenario_id() == GAME_SCENARIO_0) {
                 for (i = 0; i < gpCurPlayer->numTowns; ++i) {
                     town* currentTown = GetTown(gpCurPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {
@@ -10123,7 +10123,7 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
     return exit_point;
 }
 
-// Member construction follows the shared class declaration order; SCampaign's
+// Member construction follows the shared class declaration order; t_campaign_state's
 // ordinary constructor remains out of line. cartographerFlags is cleared
 // before cartographerMask is assigned.
 // The SoD 3.1 /Od body (0x557c80) clears every table through std::fill_n
@@ -10402,8 +10402,8 @@ type_point game::getMonsterLocationByIdentifier(int identifier)
     return type_point(-1, -1, -1);
 }
 
-VA_COMPGEN(0x004bdf80, 0x1B1, IMPLICIT_DTOR, SavedGameHeader)
-MAC_COMPGEN_ADDRESS(0x0d23c8, 0x140, IMPLICIT_DTOR, SavedGameHeader)
+VA_COMPGEN(0x004bdf80, 0x1B1, IMPLICIT_DTOR, t_save_game_header)
+MAC_COMPGEN_ADDRESS(0x0d23c8, 0x140, IMPLICIT_DTOR, t_save_game_header)
 
 // Sign's one-string destructor is emitted out of line and is the callee used
 // by the vector helpers below.
@@ -10460,7 +10460,7 @@ VA_COMPGEN(0x004cf8d0, 0x1C, BITSET_COUNT, Bitset28)
 
 VA_COMPGEN(0x004cf8f0, 0x67, BITSET_REFERENCE_ASSIGN, Bitset28)
 
-// SCampaign::operator= reaches this capacity through vector<vector<hero>>.
+// t_campaign_state::operator= reaches this capacity through vector<vector<hero>>.
 VA_COMPGEN(0x004cfa40, 0x13, VECTOR_CAPACITY, hero_vector)
 
 VA_COMPGEN(0x004cfa60, 0x63, BITSET_SET, Bitset145)
@@ -10468,7 +10468,7 @@ VA_COMPGEN(0x004cfa60, 0x63, BITSET_SET, Bitset145)
 VA_COMPGEN(0x004cfad0, 0x37, BITSET_TEST, Bitset145)
 
 // readMapPlayerSlot's expanded resize reaches this three-argument insert.
-VA_COMPGEN(0x004cfb10, 0x31C, VECTOR_INSERT, type_map_hero_identity)
+VA_COMPGEN(0x004cfb10, 0x31C, VECTOR_INSERT, t_hero_identity)
 
 VA_COMPGEN(0x004cfef0, 0x34, BITSET_TEST, Bitset8)
 
@@ -10669,9 +10669,9 @@ VA_COMPGEN(0x004d1830, 0x17, BITSET_TIDY, Bitset28)
 
 VA_COMPGEN(0x004cf040, 0x6A, BITSET_REFERENCE_ASSIGN, Bitset156)
 
-VA_COMPGEN(0x004cfe30, 0x8F, VECTOR_ERASE, type_map_hero_identity)
+VA_COMPGEN(0x004cfe30, 0x8F, VECTOR_ERASE, t_hero_identity)
 
-VA_COMPGEN(0x004cfec0, 0x23, VECTOR_DESTROY, type_map_hero_identity)
+VA_COMPGEN(0x004cfec0, 0x23, VECTOR_DESTROY, t_hero_identity)
 
 VA_COMPGEN(0x004d2050, 0x32, TREE_MIN, type_map_hero_info)
 
@@ -10681,8 +10681,8 @@ VA_COMPGEN(0x004d1d50, 0x2F9, TREE_NODE_INSERT, type_map_hero_info)
 
 VA_COMPGEN(0x004d27b0, 0xB3, TREE_CONST_ITERATOR_DEC, type_map_hero_info)
 
-// COMDAT pairing: std::copy<type_map_hero_identity>.
-VA_COMPGEN(0x004d2e50, 0x18C, STD_COPY, type_map_hero_identity)
+// COMDAT pairing: std::copy<t_hero_identity>.
+VA_COMPGEN(0x004d2e50, 0x18C, STD_COPY, t_hero_identity)
 
 // COMDAT pairing: std::copy_backward<town>.
 VA_COMPGEN(0x004d32e0, 0x344, STD_COPY_BACKWARD, town)

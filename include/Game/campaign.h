@@ -32,7 +32,7 @@ public:
     t_campaign_type_window();
     virtual ~t_campaign_type_window();
     virtual int handle_message(message& msg);
-    void doModal();
+    void DoModal();
 
     // DoCampaignWindow's only instance occupies 0x50 bytes of its frame
     // ([ebp-0x60..-0x11]); no retail instruction reads or writes the last

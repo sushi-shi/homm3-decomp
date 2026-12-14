@@ -1344,9 +1344,9 @@ void hero::initialize_hero(const HeroExtra* setup)
         // another scenario's hero.
         if (gbInCampaign
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
-            && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3) {
+            && gpGame->sCampaign.get_scenario_id() == GAME_SCENARIO_3) {
             amount = GetExperience(gpGame->GetHero(eHeroMutare)->Level
-                                   + SCampaign::MUTARE_START_LEVEL_BONUS);
+                                   + t_campaign_state::MUTARE_START_LEVEL_BONUS);
         }
         GiveExperience(amount, 1, false);
         CheckLevel();
@@ -1973,7 +1973,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (gbInCampaign) {
-        SCampaign* campaign = &gpGame->sCampaign;
+        t_campaign_state* campaign = &gpGame->sCampaign;
         switch (campaign->getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
             if (portrait == DEALLOCATE_KEPT_PORTRAIT)
@@ -5992,7 +5992,7 @@ int hero::GetMobility(bool sea_movement) const
                         akHeroSpecificAbilities[id].m_creature;
                     if (creature == specialty
                         || (specialty != eCreatureBallista
-                            && creature == gpGame->upgradedCreatureType(specialty)))
+                            && creature == gpGame->get_upgraded_creature_type(specialty)))
                         speed++;
                 }
                 if (speed < slowest)
@@ -6604,7 +6604,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
         TCreatureType specialty = ability.m_creature;
         if (creatureType == specialty
             || (specialty != eCreatureBallista
-                && creatureType == gpGame->upgradedCreatureType(specialty))) {
+                && creatureType == gpGame->get_upgraded_creature_type(specialty))) {
             if (ability.m_type == eHeroAbilityCreature) {
                 double scale = Level / (traits->level + 1) * 0.05;
                 traits->attackSkill = static_cast<int>(

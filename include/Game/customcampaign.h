@@ -14,28 +14,28 @@
 
 class CMapHeaderData;
 class NewSMapHeader;
-struct HeroPlaceholderData;
+struct t_hero_placeholder;
 class TAbstractFile;
 
-// The two 0x10-byte sub-objects SCampaign carries at +0x3c and +0x4c.
+// The two 0x10-byte sub-objects t_campaign_state carries at +0x3c and +0x4c.
 // TCampaignWindow's constructor is the proof: `gpGame->campaign =
-// SCampaign()` is a compiler-generated memberwise assignment there, and it
+// t_campaign_state()` is a compiler-generated memberwise assignment there, and it
 // calls a distinct out-of-line operator= for each slot (0x45f5e0, 0x45f810)
 // with the mirror destructors in the temporary's teardown (0x45f560,
 // 0x45f7b0). Both destructors walk an outer array of 0x10-byte vectors and
 // free each one, i.e. both members are std::vector<std::vector<T> >:
 // 0x45f560's leaves are destroyed one at a time with a 0x492 stride - the
 // byte-for-byte size of `hero`, which with the Dreamcast's
-// SCampaign::clear_carryover_pool(TCarryOverPoolNumber) identifies the
+// t_campaign_state::clear_carryover_pool(TCarryOverPoolNumber) identifies the
 // +0x3c slot as the campaign's carry-over hero pools - while 0x45f7b0's
-// inner elements are the artifacts read by SCampaign::load.
+// inner elements are the artifacts read by t_campaign_state::read.
 
 // Complete's per-scenario campaign progress record. The name and return type
 // survive in the independently located HD GetCurrentScenario signature;
 // retail fixes the 0x14 stride and the completed/days/score head. The two
 // four-byte tail fields complete the same cross-build record instead of
 // leaving source-visible state as anonymous padding.
-struct CampaignScenarioInfo {
+struct t_scenario_state {
 public:
     bool m_completed;
     int m_days;
@@ -43,29 +43,29 @@ public:
     int m_index;
     int m_completeOrder;
 
-    CampaignScenarioInfo();
+    t_scenario_state();
     void read(TAbstractFile* infile);
-    void write(TAbstractFile* outfile) const;
+    void write(TAbstractFile* outfile);
 };
-SIZE(CampaignScenarioInfo, 0x14);
+SIZE(t_scenario_state, 0x14);
 
 // The DC campaign backend stored map_traits[8][32] at SCampaign+1408,
 // each 36-byte TCustomCampaignTraits owning two 8-byte TArtifactRequirement
 // records. Its init/set/constructor helpers and InitCampaignMapTraits populated
 // that fixed table (dc 0x7cc8c/0x7cccc/0x7cd4c, 0xbcd20..0xbcd90).
-// Complete's 0x7c-byte SCampaign instead owns dynamic hero/artifact pools and
-// CampaignScenarioInfo progress records; ScenarioStruct::read (0x487e40) loads
+// Complete's 0x7c-byte t_campaign_state instead owns dynamic hero/artifact pools and
+// t_scenario_state progress records; t_scenario::read (0x487e40) loads
 // per-scenario retention flags and crossover artifact masks from the campaign
 // file. The fixed-table helpers have no storage-compatible desktop owner.
 // DC GetExpCap (CustomCampaign.h:225, dc 0xd5944) indexed that table; retail
 // hero::GiveExperience (0x4e33b0) reads NewSMapHeader::m_maxHeroLevel and converts
 // the level through getExperience. DC game::mark_campaign_map_won (0xbc384)
-// wrote three fixed progress arrays. Complete's SCampaign::completeCurrentMap
+// wrote three fixed progress arrays. Complete's t_campaign_state::completeCurrentMap
 // (0x489820) owns the dynamic scenario record, completion order and crossover
 // pools, and is called directly by oldmain. These retired interfaces are
 // recorded individually in config/source/dc_only.tsv.
 
-// The campaign ordinal, SCampaign::iCurrentCampaign. TCampaignWindow
+// The campaign ordinal, t_campaign_state::iCurrentCampaign. TCampaignWindow
 // selects a built-in campaign by its index into campaignwindow.cpp's
 // campaignMapNames (retail .data 0x66cadc), and the members are named
 // after those files: Restoration of Erathia's seven (0..6), Armageddon's
@@ -73,7 +73,7 @@ SIZE(CampaignScenarioInfo, 0x14);
 // TCampaignWindow's pages and the save list's version icons follow.
 // t_custom_campaign_window::acceptSelection selects a campaign file of the
 // player's as CAMPAIGN_CUSTOM (saves before version 36 stored it as 13,
-// which SCampaign::load moves), and the constructor's CAMPAIGN_NONE is no
+// which t_campaign_state::read moves), and the constructor's CAMPAIGN_NONE is no
 // campaign. Invented names: no source spelling of this enum survives.
 enum ECampaignOrdinal {
     CAMPAIGN_GOOD1 = 0,
@@ -100,10 +100,11 @@ enum ECampaignOrdinal {
     CAMPAIGN_NONE = 21
 };
 
-// SCampaign uses TCampaignBrief's two nested file records.
+// t_campaign_state uses TCampaignBrief's two nested file records.
 #include "campaignbrief.h"
 
-struct SCampaign {
+class t_campaign_state {
+public:
     enum {
         // A custom campaign's ordinal in saves before version 36, which
         // load moves to CAMPAIGN_CUSTOM.
@@ -119,9 +120,6 @@ struct SCampaign {
         // Both starting-hero paths in Dragon's Blood add five to Mutare's level.
         MUTARE_START_LEVEL_BONUS = 5
     };
-    // Compatibility spelling for the already reconstructed vector helpers;
-    // as a typedef it still gives VC6 the authoritative global element type.
-    typedef CampaignScenarioInfo MapScore;
     unsigned char bIsCheater;
     unsigned char bSecretActive;
     // Dreamcast types it char; Complete's DoCampaignWindow is exact only with
@@ -145,13 +143,14 @@ struct SCampaign {
     // A header inline: the /Od SoD 3.1 build emits it as a COMDAT in the
     // run of header getters after TCampaignBrief's constructor (0x4a5df0),
     // and retail's out-of-line copy sits among campaignbrief.obj's COMDATs.
+    // Its jump (bucket 4289 of 4289..4289) fits get_file_name.
     VA(0x0045a3e0, 0x134)
     MAC_ADDRESS(0x06774c, 0x24)
-    std::string getCampaignFileName() const { return CampaignFilename; }
+    std::string get_file_name() const { return CampaignFilename; }
     bool bCampaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
     // this class, needs its thirteen tests to be inline candidates for
-    // retail's ~vector<MapScore> call. Inferred accessor; name unproven.
+    // retail's ~vector<t_scenario_state> call. Inferred accessor; name unproven.
     unsigned char isCampaignCompleted(int campaign) const
     {
         return bCampaignCompleted[campaign];
@@ -167,17 +166,17 @@ public:
     // The /Od SoD 3.1 game reads the two through these (0x4a29b0,
     // `movsx eax, byte ptr [ecx + 2]`, from 13 functions; 0x4a3920,
     // `mov eax, [ecx + 4]`, from 25); names inferred.
-    int getCurrentMap() const { return iCurMap; }
+    int get_scenario_id() const { return iCurMap; }
     // The /Od SoD 3.1 campaign brief sets the map through this (0x4a74f0,
     // `mov [ecx + 2], byte arg` from an int argument); name inferred.
-    void setCurrentMap(int map) { iCurMap = map; }
+    void set_scenario(int map) { iCurMap = map; }
     int getCurrentCampaign() const { return iCurrentCampaign; }
     // The /Od SoD 3.1 game also reads and sets the briefing choice
     // (0x4a2b70 from oldmain, the campaign brief window and
-    // t_bonus_options::apply, 0x4a5e70 from the brief's constructor)
+    // t_bonus_options::setup_map, 0x4a5e70 from the brief's constructor)
     // through accessors. Names inferred.
-    int getBriefingChoice() const { return briefing_choice; }
-    void setBriefingChoice(int choice) { briefing_choice = choice; }
+    int get_bonus_choice() const { return briefing_choice; }
+    void set_bonus_choice(int choice) { briefing_choice = choice; }
     // Scenario code can change carried heroes. It takes a copy of
     // the artifacts from a read-only pool. SoD 3.1 calls 0x4f1920
     // from placement and transfer, and 0x4f1bd0 only from transfer.
@@ -217,9 +216,9 @@ public:
         return carryover_pool.size() - 1;
     }
     // SoD 3.1 0x4a5e40 reads the mutable score.
-    MapScore& getMapScore(int map) { return m_mapScores[map]; }
-    const MapScore& getMapScore(int map) const { return m_mapScores[map]; }
-    int getCrossoverArrayIndex() const;
+    t_scenario_state& get_scenario(int map) { return m_mapScores[map]; }
+    const t_scenario_state& get_scenario(int map) const { return m_mapScores[map]; }
+    int get_last_hero_pool_id() const;
     // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
     // cheatKillSide and twelve menu cheats); name inferred.
@@ -229,7 +228,7 @@ public:
     // highScoreManager::AddScoreToHighScore); name inferred.
     unsigned char isCheater() const { return bIsCheater; }
 
-    std::vector<MapScore> m_mapScores;
+    std::vector<t_scenario_state> m_mapScores;
 
 public:
     // The hero IDs already assigned to placeholders in the current map.
@@ -238,29 +237,29 @@ public:
     // calls allocator<THeroID>::construct at 0x4a8960.
     std::vector<THeroID> assigned_carryover;
 
-    // SoD 3.1 passes the ID by value (0x4f0bee). The receiver is SCampaign,
+    // SoD 3.1 passes the ID by value (0x4f0bee). The receiver is t_campaign_state,
     // and 0x4f0fc0 passes the address of that parameter to the vector at
     // +0x6c. Mac 0x9510c also copies the ID before its call. Name inferred.
-    void assignCrossoverHero(THeroID heroId)
+    void use_hero(THeroID heroId)
     {
         assigned_carryover.push_back(heroId);
     }
-    SCampaign();
+    t_campaign_state();
     void selectCampaign(int campaignIndex, const char* filename);
     // Both native callers and playback operations use the decoded header.
-    void playScenarioPrologue(TCampaignBrief::CampaignHeaderStruct* header);
+    void playScenarioPrologue(t_campaign_header* header);
     // Retail 0x48a2a0, the prologue player's twin on the scenario's
     // epilogue record; oldmain's end-of-campaign arm calls the two
     // Complete-only members below on gpGame->campaign, 0x489820 before
     // SaveGame(1) and this one after it. 0x489e20 is 0x489820's own tail
     // call. All three names are role-based and provisional: the Dreamcast
     // customcampaign.obj roster stops before them.
-    void completeCurrentMap(const TCampaignBrief::CampaignHeaderStruct* header);
+    void completeCurrentMap(const t_campaign_header* header);
     // Completion and pruning only query the supplied campaign header.
-    void pruneCrossoverHeroes(const TCampaignBrief::CampaignHeaderStruct* header);
+    void pruneCrossoverHeroes(const t_campaign_header* header);
     int findLatestCrossoverScenario(int slot) const;
-    void playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header);
-    void applyBriefingChoice(int option);
+    void playScenarioEpilogue(t_campaign_header* header);
+    void start_scenario(int option);
     void DoPreLoadCustomization() const;
     // E:\gamedcs\CustomCampaign.h:212, dc 0xe6ef8
     // DC's older fixed-array body also marks campaignCompleted. Retail's
@@ -273,19 +272,19 @@ public:
     int get_total_time() const;
     // Provisional name; PlaceCrossoverHeroes retains this lookup's nested
     // vector::size calls while expanding the ordinary member itself.
-    hero* findCrossoverHero(int heroId);
-    void save(TAbstractFile* outfile);
-    // Retail-only load surface at 0x48a310; SavedGameHeader::Load passes the
+    hero* find_hero(THeroID heroId);
+    void write(TAbstractFile* outfile);
+    // Retail-only load surface at 0x48a310; t_save_game_header::load passes the
     // stream and save version and the callee reads both.
-    void load(TAbstractFile* infile, int saveVersion);
+    void read(TAbstractFile* infile, int saveVersion);
 
     VA(0x0057C780, 0x0E)  // hd-crossbuild masked identity + sole retail caller
-    CampaignScenarioInfo* getCurrentScenario()
+    t_scenario_state* getCurrentScenario()
     {
         return &m_mapScores[iCurMap];
     }
 };
-SIZE(SCampaign, 0x7c);
+SIZE(t_campaign_state, 0x7c);
 
 // SoD 3.1 emits the three option vectors at 0x4f79f0..0x4f7d40
 // before the scenario mask and the header's scenario pointers
@@ -315,15 +314,15 @@ public:
     // Out of line at 0x485370, seven bytes of vftable restore; its
     // scalar deleting destructor is 0x484020.
     virtual ~t_start_bonus();
-    virtual bool usesBitmapIcon() const = 0;
-    virtual const char* getIconResourceName() const = 0;
-    virtual int getIconIndex() const = 0;
-    virtual std::string getText() const = 0;
-    virtual void apply(int whichPlayer) const = 0;
+    virtual bool bonus_is_bitmap() const = 0;
+    virtual const char* get_bonus_image_name() const = 0;
+    virtual int get_bonus_frame() const = 0;
+    virtual std::string get_right_click_text() const = 0;
+    virtual void give_bonus(int whichPlayer) = 0;
     virtual void read(TAbstractFile* file) = 0;
     // 0x485d80, `ret 4`. Only the building bonus overrides it (0x4847e0),
     // where the town remaps the building index.
-    virtual void setTown(int town);
+    virtual void update(TTownType town);
 };
 
 // Spell: the hero id it is granted to and the spell. Read takes a SIGNED
@@ -331,11 +330,11 @@ public:
 // Mac RTTI names this class t_start_spell_bonus (type_info of vtable data+0x412ec); formerly TCampaignSpellBonus.
 class t_start_spell_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
 
     int m_hero;
@@ -350,8 +349,8 @@ public:
 // Mac RTTI names this class t_start_spell_scroll_bonus (type_info of vtable data+0x412c4); formerly TCampaignSpellScrollBonus.
 class t_start_spell_scroll_bonus : public t_start_spell_bonus {
 public:
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
 };
 
 // Creature: hero, creature type and count, all three read as words
@@ -359,11 +358,11 @@ public:
 // Mac RTTI names this class t_start_creature_bonus (type_info of vtable data+0x4123c); formerly TCampaignCreatureBonus.
 class t_start_creature_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
 
     int m_hero;
@@ -380,13 +379,13 @@ public:
 // Mac RTTI names this class t_start_building_bonus (type_info of vtable data+0x411e8); formerly TCampaignBuildingBonus.
 class t_start_building_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
-    virtual void setTown(int town);
+    virtual void update(TTownType town);
 
     int m_town;
     int m_building;
@@ -396,11 +395,11 @@ public:
 // Mac RTTI names this class t_start_artifact_bonus (type_info of vtable data+0x41194); formerly TCampaignArtifactBonus.
 class t_start_artifact_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
 
     int m_hero;
@@ -415,11 +414,11 @@ public:
 // Mac RTTI names this class t_start_primary_skill_bonus (type_info of vtable data+0x41140); formerly TCampaignPrimarySkillBonus.
 class t_start_primary_skill_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
 
     int m_hero;
@@ -433,11 +432,11 @@ public:
 // Mac RTTI names this class t_start_secondary_skill_bonus (type_info of vtable data+0x410e8); formerly TCampaignSecondarySkillBonus.
 class t_start_secondary_skill_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
 
     int m_hero;
@@ -452,11 +451,11 @@ public:
 // Mac RTTI names this class t_start_resource_bonus (type_info of vtable data+0x4108c); formerly TCampaignResourceBonus.
 class t_start_resource_bonus : public t_start_bonus {
 public:
-    virtual bool usesBitmapIcon() const;
-    virtual const char* getIconResourceName() const;
-    virtual int getIconIndex() const;
-    virtual std::string getText() const;
-    virtual void apply(int whichPlayer) const;
+    virtual bool bonus_is_bitmap() const;
+    virtual const char* get_bonus_image_name() const;
+    virtual int get_bonus_frame() const;
+    virtual std::string get_right_click_text() const;
+    virtual void give_bonus(int whichPlayer);
     virtual void read(TAbstractFile* file);
 
     int m_resource;
@@ -504,32 +503,32 @@ public:
     // 0x484f50, the root's `??_G`, then inlines it, as does every derived
     // destructor.
     virtual ~t_scenario_start_options();
-    virtual bool usesBitmapIcon(int which) const = 0;
-    virtual int getCount() const = 0;
+    virtual bool bonus_is_bitmap(int which) const = 0;
+    virtual int get_bonus_count() const = 0;
     // The briefing passes the campaign being played (gpGame->sCampaign, an
-    // SCampaign) here; only the crossover option reads it.
-    virtual const char* getIconResourceName(void* activeCampaign, int which) const = 0;
-    virtual int getIconIndex(int which) const = 0;
+    // t_campaign_state) here; only the crossover option reads it.
+    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const = 0;
+    virtual int get_bonus_frame(int which) const = 0;
     // 0x484f80, inherited by the bonus and the third option: sums the
     // 5-dword bit block through the nibble table at 0x67729c and answers
     // the campaign's crossover index.
     // These queries only read the scenario in every concrete override.
     // Scenario ownership and constness are inferred from those bodies.
-    virtual int getCrossoverPoolIndex(const TCampaignBrief::ScenarioStruct* scenario, int which) const;
+    virtual int get_hero_pool_id(const t_scenario& scenario, int which) const;
     // The briefing passes the campaign file's header (a
-    // CampaignHeaderStruct) here; the crossover option reopens its map.
-    virtual std::string getText(void* campaignHeader, int which) const = 0;
-    virtual int getStartingHeroId(int which) const;
-    virtual int getPlayer(int which) const = 0;
+    // t_campaign_header) here; the crossover option reopens its map.
+    virtual std::string get_right_click_text(t_campaign_header& campaign, int which) const = 0;
+    virtual THeroID get_start_hero(int which) const;
+    virtual int get_start_position(int which) const = 0;
     virtual void read(TAbstractFile* file) = 0;
     // `ret 4`: the slot takes one argument this option never reads, and
     // both sibling options answer it with the shared do-nothing at
     // 0x485d80.
-    virtual void apply(void* scenario) = 0;
-    virtual void setTown(CMapHeaderData* header) = 0;
+    virtual void setup_map(t_scenario& scenario) = 0;
+    virtual void update(NewSMapHeader& header) = 0;
     // 0x485000: every prerequisite scenario the record marks must already
     // be completed in gpGame->campaign.mapScores.
-    virtual bool canUseCrossoverPool(const TCampaignBrief::ScenarioStruct* scenario, int value) const;
+    virtual bool uses_hero_pool(const t_scenario& scenario, int value) const;
 };
 
 // Vftable 0x63d98c, 0x18 bytes: the player at +4 and the bonus list at +8.
@@ -537,15 +536,15 @@ public:
 class t_bonus_options : public t_scenario_start_options {
 public:
     virtual ~t_bonus_options();
-    virtual bool usesBitmapIcon(int which) const;
-    virtual int getCount() const;
-    virtual const char* getIconResourceName(void* activeCampaign, int which) const;
-    virtual int getIconIndex(int which) const;
-    virtual std::string getText(void* campaignHeader, int which) const;
-    virtual int getPlayer(int which) const;
+    virtual bool bonus_is_bitmap(int which) const;
+    virtual int get_bonus_count() const;
+    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const;
+    virtual int get_bonus_frame(int which) const;
+    virtual std::string get_right_click_text(t_campaign_header& campaign, int which) const;
+    virtual int get_start_position(int which) const;
     virtual void read(TAbstractFile* file);
-    virtual void apply(void* scenario);
-    virtual void setTown(CMapHeaderData* header);
+    virtual void setup_map(t_scenario& scenario);
+    virtual void update(NewSMapHeader& header);
 
     int m_player;
     std::vector<t_start_bonus*> m_bonuses;
@@ -554,7 +553,7 @@ SIZE(t_bonus_options, 0x18);
 
 // The scenario's OTHER two starting-options records, both 0x14 bytes and
 // both one std::vector at +4 behind the shared 13-slot base. The type byte
-// ScenarioStruct::Read switches on picks between the three: 1 is the bonus
+// t_scenario::Read switches on picks between the three: 1 is the bonus
 // list above, 2 the crossover-hero choices and 3 the starting-hero choices.
 // Names are role inventions. Dreamcast's older customcampaign.obj has no
 // counterpart of either starting-option class; their roles are proven by
@@ -569,42 +568,48 @@ SIZE(t_bonus_options, 0x18);
 // One crossover choice: the player position the carry-over pool is handed
 // to, and the scenario whose mapScores row names that pool. Both are one
 // byte in the file and every consumer sign-extends them (`movsx`).
-struct TCampaignCrossoverChoice {
+//
+// Evidence: the SoD 3.1 jumps to the 22 vector and allocator members over
+// this record fit t_crossover_option (struct).
+struct t_crossover_option {
     signed char m_player;
     signed char m_scenario;
 };
 
-// Vftable 0x63dad8. Its implicit constructor is inlined at ScenarioStruct::
+// Vftable 0x63dad8. Its implicit constructor is inlined at t_scenario::
 // Read's `new` site, so no declarator is needed here.
 // Mac RTTI names this class t_crossover_options (type_info of vtable data+0x40f70); formerly TCampaignStartCrossoverOption.
 class t_crossover_options : public t_scenario_start_options {
 public:
-    const hero* getFirstCrossoverHero(const SCampaign* campaign, int which) const;
-    virtual bool usesBitmapIcon(int which) const;
-    virtual int getCount() const;
-    virtual const char* getIconResourceName(void* activeCampaign, int which) const;
-    virtual int getIconIndex(int which) const;
-    virtual int getCrossoverPoolIndex(const TCampaignBrief::ScenarioStruct* scenario, int which) const;
-    virtual std::string getText(void* campaignHeader, int which) const;
-    virtual int getPlayer(int which) const;
+    const hero* getFirstCrossoverHero(const t_campaign_state* campaign, int which) const;
+    virtual bool bonus_is_bitmap(int which) const;
+    virtual int get_bonus_count() const;
+    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const;
+    virtual int get_bonus_frame(int which) const;
+    virtual int get_hero_pool_id(const t_scenario& scenario, int which) const;
+    virtual std::string get_right_click_text(t_campaign_header& campaign, int which) const;
+    virtual int get_start_position(int which) const;
     virtual void read(TAbstractFile* file);
-    virtual void apply(void* scenario);
-    virtual void setTown(CMapHeaderData* header);
-    virtual bool canUseCrossoverPool(const TCampaignBrief::ScenarioStruct* scenario, int value) const;
+    virtual void setup_map(t_scenario& scenario);
+    virtual void update(NewSMapHeader& header);
+    virtual bool uses_hero_pool(const t_scenario& scenario, int value) const;
 
-    std::vector<TCampaignCrossoverChoice> m_choices;
+    std::vector<t_crossover_option> m_choices;
 };
 SIZE(t_crossover_options, 0x14);
 
 // One starting-hero choice: the player position and the hero id, both read
 // as a signed byte and a signed word but held as ints - GetPlayer reads the
 // element at stride 8 and slot 7 the dword behind it.
-struct TCampaignHeroChoice {
+//
+// Evidence: the SoD 3.1 jumps to the 25 vector and allocator members over
+// this record fit t_start_hero_option (struct).
+struct t_start_hero_option {
     int m_player;
     int m_hero;
 };
 
-// Vftable 0x63db0c. ScenarioStruct::Read calls the retained default
+// Vftable 0x63db0c. t_scenario::Read calls the retained default
 // implicit constructor at 0x4883d0. Mac 0x96734..0x96760 expands its
 // base and derived vptr stores and calls the vector constructor, in the
 // same pattern as the bonus and crossover arms.
@@ -612,34 +617,35 @@ struct TCampaignHeroChoice {
 // Mac RTTI names this class t_start_hero_options (type_info of vtable data+0x40f0c); formerly TCampaignStartHeroOption.
 class t_start_hero_options : public t_scenario_start_options {
 public:
-    virtual bool usesBitmapIcon(int which) const;
-    virtual int getCount() const;
-    virtual const char* getIconResourceName(void* activeCampaign, int which) const;
-    virtual int getIconIndex(int which) const;
-    virtual std::string getText(void* campaignHeader, int which) const;
-    virtual int getStartingHeroId(int which) const;
-    virtual int getPlayer(int which) const;
+    virtual bool bonus_is_bitmap(int which) const;
+    virtual int get_bonus_count() const;
+    virtual const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const;
+    virtual int get_bonus_frame(int which) const;
+    virtual std::string get_right_click_text(t_campaign_header& campaign, int which) const;
+    virtual THeroID get_start_hero(int which) const;
+    virtual int get_start_position(int which) const;
     virtual void read(TAbstractFile* file);
-    virtual void apply(void* scenario);
-    virtual void setTown(CMapHeaderData* header);
+    virtual void setup_map(t_scenario& scenario);
+    virtual void update(NewSMapHeader& header);
 
-    std::vector<TCampaignHeroChoice> m_choices;
+    std::vector<t_start_hero_option> m_choices;
 };
 SIZE(t_start_hero_options, 0x14);
 
-// The starting-options type byte ScenarioStruct::Read switches on, in its
+// The starting-options type byte t_scenario::Read switches on, in its
 // own `dec/je` chain order, is campaignmap.h's TScenarioOptionsType. Zero
 // (and anything past three) leaves the scenario without a record at all.
 
 // TCampaignBrief's two campaign-file records are defined here, behind
-// SCampaign: the /Od SoD 3.1 game emits SCampaign's getters, then the
+// t_campaign_state: the /Od SoD 3.1 game emits t_campaign_state's getters, then the
 // scenario's (0x4a5ea0..0x4a5ee0) and the header's (0x4a5f10..0x4a5fa0)
 // behind the briefing constructor, and retail's run there is
-// getCampaignFileName, getCampaignName, getCampaignDescription (0x45a3e0..);
+// get_file_name, get_name, get_description (0x45a3e0..);
 // Dreamcast still defined the header record in campaignbrief.cpp.
 //
 // StartScenario passes this exact nested record to game::NewMap.
-struct TCampaignBrief::ScenarioStruct {
+class t_scenario {
+public:
     std::string m_name;
     int m_offset;
 
@@ -647,7 +653,7 @@ private:
     // Stored map-data span, not inflated output size: Mac 0x97310 adds
     // this field to the underlying stream offset before loadMapHeader
     // opens the next inflater. Retail tests it with signed jle.
-    // ScenarioStruct::read owns its only write; callers query the span
+    // t_scenario::read owns its only write; callers query the span
     // or hasMap. The original name is unknown.
     int m_mapDataSize;
 
@@ -667,8 +673,8 @@ public:
     signed char m_difficulty;
     // The loader reads regionColor/difficulty as bytes at +0x38/39;
     // prologue starts at +0x3c.
-    MapTextStruct* m_prologue;
-    MapTextStruct* m_epilogue;
+    t_campaign_movie* m_prologue;
+    t_campaign_movie* m_epilogue;
     bool m_retainXp;
     bool m_retainPskills;
     bool m_retainSskills;
@@ -678,7 +684,7 @@ public:
     // m_crossoverHeroCounts starts at +0x4c.
 
 private:
-    // Per-player crossover hero counts: applyMapHeader copies
+    // Per-player crossover hero counts: update copies
     // each player slot's m_numPlaceholders here. External
     // initialization uses the setter; scenario queries own the reads.
     int m_crossoverHeroCounts[kNumPlayers];
@@ -691,23 +697,23 @@ public:
     std::bitset<kNumArtifacts> m_crossoverArtifacts;
 
     // Owned by this scenario: read constructs it and the destructor
-    // deletes it. The /Od SoD 3.1 callers (getBonusText 0x4a3dd0) read
+    // deletes it. The /Od SoD 3.1 callers (get_right_click_text 0x4a3dd0) read
     // the field directly; no accessor exists. Name inferred.
     t_scenario_start_options* m_options;
 
-    int getStartOptionCount() const;
+    int get_bonus_count() const;
     // The /Od SoD 3.1 bonus-icon refresh asks the scenario, which asks
     // its option record (0x4a3d00, 0x4a3d40, 0x4a3d80); names follow
     // the option's own virtuals.
-    bool usesBitmapIcon(int which) const;
-    int getIconIndex(int which) const;
-    const char* getIconResourceName(void* activeCampaign, int which) const;
-    // Forwards to the owned option record like getStartOptionCount and
-    // getBonusText. UpdateAllyEnemyFlags' evaluation order needs the
+    bool bonus_is_bitmap(int which) const;
+    int get_bonus_frame(int which) const;
+    const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const;
+    // Forwards to the owned option record like get_bonus_count and
+    // get_right_click_text. UpdateAllyEnemyFlags' evaluation order needs the
     // choice as this query's argument; the name is inferred.
     int getStartOptionPlayer(int choice) const;
 
-    ScenarioStruct();
+    t_scenario();
     // Retail 0x487e40 (`ret 0xc`): reads one scenario record out of
     // the campaign stream. The second argument is the region's own
     // scenario count (the prerequisite bitmap's width) and the third
@@ -717,10 +723,10 @@ public:
               int campaignVersion);
     // Complete's campaign-map loader calls this on the selected
     // scenario record for each matching map hero placeholder.  The
-    // receiver offsets prove this is ScenarioStruct itself; both
+    // receiver offsets prove this is t_scenario itself; both
     // arguments are fixed by the 0x10-byte placeholder stride and the
     // 0x492-byte carry-over hero vector stride.
-    void initializeCrossoverHero(HeroPlaceholderData* placeholder,
+    void initializeCrossoverHero(t_hero_placeholder* placeholder,
                                  hero* sourceHero);
     // Retail 0x487020, the placeholder half of the same pass: a map
     // hero placeholder with no carried hero behind it becomes a live
@@ -729,7 +735,7 @@ public:
     // registered with its player, the availability table and the
     // fog. `this` is dead in the body - the receiver is fixed by the
     // call site, not by the code. Name provisional.
-    void placeStartingHero(HeroPlaceholderData* placeholder);
+    void placeStartingHero(t_hero_placeholder* placeholder);
     // Retail 0x487290, game::NewMap's second campaign callee: the map's
     // hero placeholders are sorted by power rating and handed the
     // scenario's carried heroes, strongest first. Name provisional.
@@ -742,10 +748,10 @@ public:
     // Complete-only retained wrapper at 0x4884c0.  The campaign-header
     // wrapper below is its sole direct caller.
     void startScenario(std::streambuf* stream, int option);
-    void playText(bool epilogue);
-    bool prerequisitesMet() const;
-    std::string getBonusText(CampaignHeaderStruct* campaign, int option);
-    ~ScenarioStruct();
+    void show_movie(bool epilogue);
+    bool available() const;
+    std::string get_right_click_text(t_campaign_header& campaign, int option) const;
+    ~t_scenario();
     void loadMapHeader(std::streambuf* stream, NewSMapHeader* mapHeader,
                        int which);
     // This output plane is only cleared, set and tested for membership.
@@ -753,13 +759,13 @@ public:
     // Const: SoD 3.1 /Od 0x4f1fc0 indexes the placeholders through the
     // const vector subscript (0x4f76a0).
     void markCrossoverHeroes(bool* wanted) const;
-    bool hasCrossover(int player) const;
+    bool has_carryover(int player) const;
     // The loader needs the scalar span to advance its stream offset.
-    int getMapDataSize() const { return m_mapDataSize; }
-    signed char getDifficulty() const { return m_difficulty; }
+    int get_size() const { return m_mapDataSize; }
+    char get_difficulty() const { return m_difficulty; }
     // Inferred helper; no native record. The briefing constructor's
     // region loop reads the colour through it (retail's call set).
-    signed char getRegionColor() const { return m_regionColor; }
+    signed char get_color() const { return m_regionColor; }
     // Mac places this string copy just after CampaignBriefHandler and
     // the quest completion text copy after type_quest_guard::do_event. Each
     // follows its first use in SoD 3.1 too. On Windows they share the
@@ -767,18 +773,19 @@ public:
     VA(0x0045bad0, 0x134)
     MAC_ADDRESS(0x068228, 0x24)
     std::string getRegionDescription() const { return m_regionDesc; }
-    void setOffset(int offset) { m_offset = offset; }
+    void set_start(int offset) { m_offset = offset; }
     // Mac repeats this positive-size scenario predicate in the map
     // count, pool query and pruning path. Name/boundary are inferred.
-    // SoD 3.1 /Od 0x4a5ee0 reads the field, not getMapDataSize().
-    bool hasMap() const { return m_mapDataSize > 0; }
+    // SoD 3.1 /Od 0x4a5ee0 reads the field, not get_size().
+    bool valid() const { return m_mapDataSize > 0; }
     int getMaxCrossoverHeroes() const;
-    void applyMapHeader(NewSMapHeader* mapHeader);
+    void update(NewSMapHeader& mapHeader);
     bool usesCrossoverPool(int pool) const;
 };
-SIZE(TCampaignBrief::ScenarioStruct, 0xa8);
+SIZE(t_scenario, 0xa8);
 
-struct TCampaignBrief::CampaignHeaderStruct {
+class t_campaign_header {
+public:
     // Complete's Load body sets OPEN_FAILED when its reader factory
     // returns null and VERSION_UNSUPPORTED when campaign_version < 4.
     enum EFileError {
@@ -800,12 +807,12 @@ public:
 
     std::string m_campaignName;
     std::string m_campaignDesc;
-    std::vector<ScenarioStruct*> m_scenarios;
+    std::vector<t_scenario*> m_scenarios;
 
 public:
     unsigned char* m_data;
     // FreeData (0x4887e0) destroys it through vtable slot 0 with the
-    // deleting flag, and the two loaders hand it to ScenarioStruct.
+    // deleting flag, and the two loaders hand it to t_scenario.
     // A std::streambuf (a filebuf or a strstreambuf by Load's vftable
     // stores): the loaders seek it through slot 8 with seekoff's
     // hidden-return-plus-three ABI and wrap it in a TGzInflateBuf.
@@ -815,40 +822,42 @@ public:
     // campaignMusic as an int at +0x58.
     int m_campaignMusic;
 
-    CampaignHeaderStruct(const char* filename);
-    ~CampaignHeaderStruct();
+    t_campaign_header(const char* filename);
+    ~t_campaign_header();
     // SoD 3.1 /Od 0x4a3fb0: the briefing's difficulty arrows read the
-    // flag through this getter; name ours.
-    bool hasVariableDifficulty() const { return m_variableDifficulty; }
-    bool load();
+    // flag through this getter.
+    bool can_change_difficulty() const { return m_variableDifficulty; }
+    bool open();
     bool loadScenario(int which, NewSMapHeader* mapHeader);
     // Header inlines: the /Od SoD 3.1 build emits both as COMDATs in the
     // getter run after TCampaignBrief's constructor (0x4a5f50, 0x4a5fa0).
+    // Their jumps fit get_name (2281..2287) and get_description
+    // (1890..1891), as get_file_name's (0x4eb030, 2557..2561) does.
     VA(0x0045a520, 0x134)
     MAC_ADDRESS(0x067098, 0x24)
-    std::string getCampaignName() const { return m_campaignName; }
+    std::string get_name() const { return m_campaignName; }
     VA(0x0045a660, 0x134)
     MAC_ADDRESS(0x067074, 0x24)
-    std::string getCampaignDescription() const { return m_campaignDesc; }
-    std::string getFileName() const;
+    std::string get_description() const { return m_campaignDesc; }
+    std::string get_file_name() const;
     void startMusic();
     void getAvailableScenarios(unsigned char* available) const;
-    void startScenario(int which, int option);
-    void playScenarioText(int which, bool epilogue);
-    void freeData();
-    int getNumMaps() const;
+    void start_scenario(int which, int option);
+    void show_movie(int which, bool epilogue);
+    void close();
+    int get_valid_scenario_count() const;
     void markRequiredCampaignHeroes(bool* wanted) const;
     // Signed count boundary shared by briefing selection and pool pruning.
     // Windows retains the nested vector query in both expansions; the
     // original helper name and class ownership remain inferred.
-    int getScenarioCount() const { return m_scenarios.size(); }
+    int get_region_count() const { return m_scenarios.size(); }
     int getRegionMap() const { return m_regionMap; }
     // Mac 0x645b8 (UpdateAllyEnemyFlags) retains the vector storage call
     // one accessor level around operator[] leaves. Name inferred.
-    ScenarioStruct* getScenario(int which) { return m_scenarios[which]; }
+    t_scenario* get_scenario(int which) { return m_scenarios[which]; }
     // SoD 3.1 /Od 0x4f57f0 calls the vector's const subscript in the
     // scenario scan in pruneCrossoverHeroes.
-    const ScenarioStruct* getScenario(int which) const { return m_scenarios[which]; }
+    const t_scenario* get_scenario(int which) const { return m_scenarios[which]; }
     // The player slot a scenario's start option hands the briefing choice
     // to. CampaignBriefHandler's OK arm asks the header in one call:
     // retail keeps the campaign, storage and scenario pointers in EAX
@@ -861,26 +870,26 @@ public:
         return m_scenarios[which]->getStartOptionPlayer(choice);
     }
 
-    void clearScenarios();
+    void clear();
 };
-SIZE(TCampaignBrief::CampaignHeaderStruct, 0x5c);
+SIZE(t_campaign_header, 0x5c);
 
 // SoD 3.1 /Od 0x4edf30 sign-extends the campaign's byte at +0xc.
-inline int SCampaign::getCrossoverArrayIndex() const
+inline int t_campaign_state::get_last_hero_pool_id() const
 {
     return m_crossoverArrayIndex;
 }
 
 // Defined after the class: inside it, the extra in-class body moves
-// t_crossover_options::getText (customcampaign) off its exact form.
-inline void SCampaign::setCheater(bool cheater)
+// t_crossover_options::get_right_click_text (customcampaign) off its exact form.
+inline void t_campaign_state::setCheater(bool cheater)
 {
     bIsCheater = cheater;
 }
 
 // SoD 3.1 /Od 0x4edf50 tests the two collections before reading the
 // player's placeholder quota. Mac expands these tests at 0x93168.
-inline bool TCampaignBrief::ScenarioStruct::hasCrossover(int player) const
+inline bool t_scenario::has_carryover(int player) const
 {
     return m_crossoverArtifacts.count() > 0
         || m_heroPlaceholders.size() > 0
@@ -894,30 +903,30 @@ inline bool TCampaignBrief::ScenarioStruct::hasCrossover(int player) const
 // register along (regalloc.md 3a-1) in Select (retail EAX),
 // UpdateAllyEnemyFlags (retail ECX) and pruneCrossoverHeroes, all three
 // exact with the direct member.
-inline int TCampaignBrief::ScenarioStruct::getStartOptionCount() const
+inline int t_scenario::get_bonus_count() const
 {
-    return m_options->getCount();
+    return m_options->get_bonus_count();
 }
 
-inline bool TCampaignBrief::ScenarioStruct::usesBitmapIcon(int which) const
+inline bool t_scenario::bonus_is_bitmap(int which) const
 {
-    return m_options->usesBitmapIcon(which);
+    return m_options->bonus_is_bitmap(which);
 }
 
-inline int TCampaignBrief::ScenarioStruct::getIconIndex(int which) const
+inline int t_scenario::get_bonus_frame(int which) const
 {
-    return m_options->getIconIndex(which);
+    return m_options->get_bonus_frame(which);
 }
 
-inline const char* TCampaignBrief::ScenarioStruct::getIconResourceName(
-    void* activeCampaign, int which) const
+inline const char* t_scenario::get_bonus_image_name(
+    const t_campaign_state& campaign, int which) const
 {
-    return m_options->getIconResourceName(activeCampaign, which);
+    return m_options->get_bonus_image_name(campaign, which);
 }
 
-inline int TCampaignBrief::ScenarioStruct::getStartOptionPlayer(int choice) const
+inline int t_scenario::getStartOptionPlayer(int choice) const
 {
-    return m_options->getPlayer(choice);
+    return m_options->get_start_position(choice);
 }
 
 // The building bonus's two per-town tables, both indexed with the town

@@ -404,7 +404,7 @@ DATA(0x0069fda0) unsigned char notifyNoSaved = 0;
 // The eight-seat table SetHumanSlot consults in network load mode before
 // the plain unassigned fill.
 // DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
-// game::Load also restores this table from SavedGameHeader::m_humanPlayer;
+// game::Load also restores this table from t_save_game_header::m_humanPlayer;
 // its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
 DATA(0x0069fda4) int g_wasHuman[kNumPlayers] = {0};
 // Temporary game snapshot made by the retail campaign-brief constructor;
@@ -542,7 +542,7 @@ bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
     infile->read(&m_title, sizeof(m_title));
     infile->read(&m_description, sizeof(m_description));
     infile->read(&m_fileTime, sizeof(m_fileTime));
-    return !m_saved.Load(infile);
+    return !m_saved.load(infile);
 }
 
 MAC_ADDRESS(0x16e520, 0xfc)
@@ -555,7 +555,7 @@ bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
     outfile->write(&m_title, sizeof(m_title));
     outfile->write(&m_description, sizeof(m_description));
     outfile->write(&m_fileTime, sizeof(m_fileTime));
-    return !m_saved.Save(outfile);
+    return !m_saved.save(outfile);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:429
@@ -1774,7 +1774,7 @@ void t_map_list_update::Tick()
     m_lastSendTime = GameTime::Get();
 }
 
-VA_COMPGEN(0x00578290, 0x1AB, IMPLICIT_DTOR, GameSelectionHeadersStruct)  // anchor-callee _Destroy 0x58f080 + ~vector 0x58ea70 loop over it per element; EH-framed teardown of the +0x700 SavedGameHeader-shaped tail, dc-none (compiler-generated)
+VA_COMPGEN(0x00578290, 0x1AB, IMPLICIT_DTOR, GameSelectionHeadersStruct)  // anchor-callee _Destroy 0x58f080 + ~vector 0x58ea70 loop over it per element; EH-framed teardown of the +0x700 t_save_game_header-shaped tail, dc-none (compiler-generated)
 
 VA_COMPGEN(0x00578440, 0x312, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)
 MAC_COMPGEN_ADDRESS(0x16f8b8, 0x2c0, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)  // anchor-callee SortMaps' erase move-loop calls it per element (thiscall, one stack arg); memberwise head copies the version/isPlayable/difficulty/numPlayers run, dc-none (compiler-generated)
@@ -1858,8 +1858,8 @@ void CNewPlayerUpdateProc::Tick()
     m_lastSendTime = GameTime::Get();
 }
 
-VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
-MAC_COMPGEN_ADDRESS(0x17064c, 0x2c8, IMPLICIT_COPY_ASSIGN, SavedGameHeader)
+VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, t_save_game_header)
+MAC_COMPGEN_ADDRESS(0x17064c, 0x2c8, IMPLICIT_COPY_ASSIGN, t_save_game_header)
 
 // DC and Mac show no accessor calls in either body. SendSetupInfo copies
 // the flag and the eight random-map options into the message one field at
@@ -4370,7 +4370,7 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
         gpGame->SetupOrigData();
 
     if (loadMode || saveGameMode) {
-        if (pHeader->m_saved.Load(NULL))
+        if (pHeader->m_saved.load(NULL))
             return 1;
         pHeader->m_header = pHeader->m_saved.getMapHeader();
         pHeader->m_setup = pHeader->m_saved.getMapSetup();
@@ -4412,9 +4412,9 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
         chdir("..");
 
     if (loadMode || saveGameMode) {
-        if (pHeader->m_saved.getVersion() < 25
-            && (pHeader->m_saved.getVersion() < 16
-                || pHeader->m_saved.getVersion() > 18)) {
+        if (pHeader->m_saved.get_version() < 25
+            && (pHeader->m_saved.get_version() < 16
+                || pHeader->m_saved.get_version() > 18)) {
             strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
         }
@@ -4469,9 +4469,9 @@ void TSingleSelectionWindow::applyHeaderToGame(
     m_descriptionWidget->set_text(header->m_description);
 }
 
-// Load mode re-resolves the selected row after the description's setText
+// Load mode re-resolves the selected row after the description's set_text
 // has run widget code and copies the saved header's dead and human player
-// tables through SavedGameHeader's two getters, as the unoptimized SoD 3.1
+// tables through t_save_game_header's two getters, as the unoptimized SoD 3.1
 // body (0x678d20) calls them (0x678ef0, 0x678f20, emitted behind this, their
 // first caller). Their two inline sites are the root candidates the
 // selected arm's residual needs (a release check of the row's bound once
@@ -7296,7 +7296,7 @@ DC_LOC(6937, 29)
 bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 {
     CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
-    removePlayer(pNetMsg->m_dpidFrom);
+    remove_player(pNetMsg->m_dpidFrom);
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
     if (pPlayer)
         chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
@@ -9015,7 +9015,7 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
 
 // Mac retains this helper; its OnPlayerDroppedMsg calls it.
 MAC_ADDRESS(0x18640c, 0x3c)
-void TSingleSelectionWindow::removePlayer(unsigned long dpid)
+void TSingleSelectionWindow::remove_player(unsigned long dpid)
 {
     netPlayerHandler.DeletePlayer(dpid);
     m_commonGameContext = getCommonGameContext();
@@ -9065,11 +9065,11 @@ VA_COMPGEN(0x0058f480, 0x2C3, STD_CONSTRUCT, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x005904f0, 0x31B, IMPLICIT_COPY_CTOR, GameSelectionHeadersStruct)
 
-VA_COMPGEN(0x0058fc10, 0x222, IMPLICIT_COPY_CTOR, SCampaign)
+VA_COMPGEN(0x0058fc10, 0x222, IMPLICIT_COPY_CTOR, t_campaign_state)
 
-VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, CampaignScenarioInfo)
+VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, t_scenario_state)
 
-VA_COMPGEN(0x00593f50, 0x259, IMPLICIT_COPY_CTOR, SavedGameHeader)
+VA_COMPGEN(0x00593f50, 0x259, IMPLICIT_COPY_CTOR, t_save_game_header)
 
 // The _Tree copy ctor NewSMapHeader's own copy calls for heroPlayerSetups.
 VA_COMPGEN(0x0058ff80, 0x31, TREE_CTOR, type_map_hero_info)
@@ -9124,7 +9124,7 @@ VA_COMPGEN(0x00593730, 0x2BB, STD_UNGUARDED_INSERT,
 
 VA_COMPGEN(0x005939f0, 0x551, STD_MEDIAN,
            gameselectionheadersstruct_tsortmapsbyname)  // 1st call in _Sort
-VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, CampaignScenarioInfo)
+VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, t_scenario_state)
 
 VA_COMPGEN(0x00594320, 0x3B8, STD_UNGUARDED_PARTITION,
            gameselectionheadersstruct_tsortmapsbyname)  // 2nd call in _Sort

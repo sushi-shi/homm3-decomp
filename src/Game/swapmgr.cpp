@@ -1415,7 +1415,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         if (gbInCampaign
             && old_artifact.type == eArtifactArmageddonsBlade
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
-            && gpGame->sCampaign.getCurrentMap() == ARMAGEDDONS_BLADE_MAP
+            && gpGame->sCampaign.get_scenario_id() == ARMAGEDDONS_BLADE_MAP
             && ourHero->id != eHeroGelu) {
             NormalDialog(
                 (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],

@@ -15,13 +15,13 @@ public:
     virtual ~TGenericResource();
 
     // Loki h3maped 0x081b4308 and 0x081b4324 supply these accessors.
-    // SoD 3.1 retains only the virtual getSize after the destructor.
+    // SoD 3.1 retains only the virtual get_memory_usage after the destructor.
     // @dc-declaration-only: 0x4dae
     int get_Size() const { return Size; }
 
-    // Complete's resource declares getSize pure (slot 2); a concrete
+    // Complete's resource declares get_memory_usage pure (slot 2); a concrete
     // resource needs it on Windows. Dreamcast and Loki predate the virtual.
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     // @dc-declaration-only: 0x4daf
     const void* get_Data() const { return Data; }
 

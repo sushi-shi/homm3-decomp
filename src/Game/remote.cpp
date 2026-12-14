@@ -2701,7 +2701,7 @@ DC_LOC(2741, 4)
 void CGameTransferSmack::Start()
 {
     m_started = true;
-    openSmackerVideo(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
+    SmackManager::OpenSmacker(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
                      false);
 }
 
@@ -2717,7 +2717,7 @@ void CGameTransferSmack::SetPercentage(float pct)
 {
     int frame = static_cast<int>(20.0f * pct);
     m_lastFrame = frame;
-    SmackManager::gotoSmackerFrame(frame);
+    SmackManager::SetSmackFrame(frame);
     DrawCurrentFrame();
 
     char cText[256];
@@ -2747,7 +2747,7 @@ MAC_ADDRESS(0x2152b8, 0x24)
 DC_LOC(2784, 3)  // DC stub
 inline void CGameTransferSmack::DrawCurrentFrame()
 {
-    SmackManager::drawSmackerFrame();
+    SmackManager::DrawCurrentSmackFrame();
 }
 
 VA(0x005575e0, 0x15)
@@ -2873,7 +2873,7 @@ CNetMsgHandler::~CNetMsgHandler()
 // retail (0x557900), SoD 3.1's /Od object (0x63c4a0) and Mac (0x2155ec)
 // all have it; Dreamcast's older remote.h defined it in the class (line
 // 629). Retail's body is its own fold group with the out-of-line
-// t_start_spell_bonus/t_start_artifact_bonus::getIconIndex: an in-class
+// t_start_spell_bonus/t_start_artifact_bonus::get_bonus_frame: an in-class
 // definition would fold into the inline vector<widget*>::end (0x4e64f0),
 // as LINK never folds an out-of-line COMDAT with an inline one.
 VA(0x00557900, 0x4)

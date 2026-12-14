@@ -56,7 +56,7 @@ font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
         d = g_cachedData;
         dsize = g_cachedDataSize;
     }
-    // Retail bug: getSize reads m_dataSize, but this constructor leaves
+    // Retail bug: get_memory_usage reads m_dataSize, but this constructor leaves
     // it uninitialized. Complete sets it to dsize.
     Data = new unsigned char[dsize];
     if (Data)
@@ -196,7 +196,7 @@ void font::DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
 VA(0x004b5250, 0xC)
 MAC_ADDRESS(0x0c8f84, 0xc)
 OD_ADDRESS(0x5326a0, 0x21)
-unsigned int font::getSize() const
+int font::get_memory_usage() const
 {
     return m_dataSize + sizeof(font);
 }

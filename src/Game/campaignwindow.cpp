@@ -93,10 +93,10 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // int newCampaign is the reset flag, not the added campaign-set selector.
 // EH frame with twelve unwind states and `sub esp, 0x8c`.
 
-// Retail's SCampaign copy assignment and destructor are compiler-generated;
+// Retail's t_campaign_state copy assignment and destructor are compiler-generated;
 // this constructor expands them for the newCampaign (reset) arm, while game::Load calls
 // the same COMDATs (0x4bdc70, 0x45f110) out of line. DC 93 calls
-// SCampaign::clear(); an inline `clear() { *this = SCampaign(); }` call site
+// t_campaign_state::clear(); an inline `clear() { *this = t_campaign_state(); }` call site
 // measured 94.12% (87.06% later), so the direct assignment stays.
 // Mac clears campaignAvailable as a counted, unguarded byte loop that
 // reloads its value from a constant each store: std::fill_n's const-ref
@@ -104,16 +104,16 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // guard). VC6 folds the loop into the same 21-byte store run.
 // The row loop reads its preview through one row pointer, as openPreview
 // and the hover handler do.
-// Retail calls ~vector<MapScore> under the temporary's ~SCampaign where the
+// Retail calls ~vector<t_scenario_state> under the temporary's ~t_campaign_state where the
 // direct member reads expanded it: the inline replay fits retail only with
 // two or more free (cb <= 40) root candidates between the temporary and the
 // reserve. The statements between them are the fill and the thirteen
 // completed-campaign tests of the switch, so those tests go through
-// SCampaign's accessor. The accessor is inferred from that count (this
-// constructor is the only reader outside SCampaign); its name is not proven.
-// Failed probes: named SCampaign local (94.42%), std::fill (93.82%), `last`
+// t_campaign_state's accessor. The accessor is inferred from that count (this
+// constructor is the only reader outside t_campaign_state); its name is not proven.
+// Failed probes: named t_campaign_state local (94.42%), std::fill (93.82%), `last`
 // default (96.53%), caption local (96.43%), two invented derived-vector
-// shadow types cast onto SCampaign (retired: they suppressed ~SCampaign);
+// shadow types cast onto t_campaign_state (retired: they suppressed ~t_campaign_state);
 // braces on the reset arm, help-row pointer, id operand order,
 // reference/const preview: flat.
 VA(0x0045ea40, 0x692)
@@ -128,7 +128,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     currentCampVideo = -1;
 
     if (newCampaign)
-        gpGame->sCampaign = SCampaign();
+        gpGame->sCampaign = t_campaign_state();
 
     std::fill_n(m_campaignAvailable, sizeof(m_campaignAvailable), false);
 
@@ -255,10 +255,10 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
 
 VA_COMPGEN(0x0045f0e0, 0x21, SCALAR_DELETING_DTOR, TCampaignWindow)
 
-VA_COMPGEN(0x0045f110, 0x100, IMPLICIT_DTOR, SCampaign)
-MAC_COMPGEN_ADDRESS(0x06aaf4, 0xc8, IMPLICIT_DTOR, SCampaign)
+VA_COMPGEN(0x0045f110, 0x100, IMPLICIT_DTOR, t_campaign_state)
+MAC_COMPGEN_ADDRESS(0x06aaf4, 0xc8, IMPLICIT_DTOR, t_campaign_state)
 
-VA_COMPGEN(0x0045f9e0, 0x265, VECTOR_COPY_ASSIGN, CampaignScenarioInfo)
+VA_COMPGEN(0x0045f9e0, 0x265, VECTOR_COPY_ASSIGN, t_scenario_state)
 
 VA(0x0045f210, 0xAE)
 DC_ADDRESS(0x05bd00, 0x68)

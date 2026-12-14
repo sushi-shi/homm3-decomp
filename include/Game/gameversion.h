@@ -4,7 +4,7 @@
 #ifndef HOMM3_GAMEVERSION_H
 #define HOMM3_GAMEVERSION_H
 
-// Product generation recorded in SavedGameHeader::gameVersion.  The save
+// Product generation recorded in t_save_game_header::gameVersion.  The save
 // loader derives the same three rungs from the on-disk format version when an
 // older header does not carry the field explicitly.
 enum EGameVersion {

@@ -3042,7 +3042,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // The hero id is resolved in three steps: the stream byte through readHeroId
 // (0x4ba1c0), then the per-player reservation playerHeroFaces
 // (0x69fb24; CONSUMED on use - the slot is stored -1 again), then
-// getStartingHeroId as the fallback. Whichever answer wins is also latched
+// get_start_hero as the fallback. Whichever answer wins is also latched
 // into the setup screen's startingHero slot if that is still -1.
 
 // The two spell formats are exclusive and THE PRIMARY SKILLS RIDE WITH THE
@@ -3402,7 +3402,7 @@ MAC_ADDRESS(0x125830, 0x134)
 void NewfullMap::readRandomDwellingData(TAbstractFile* infile,
                                          CObject* object)
 {
-    RandomDwellingData dwelling;
+    type_random_generator dwelling;
 
     dwelling.m_owner = readValue<char>(infile);
 
@@ -3424,7 +3424,7 @@ MAC_ADDRESS(0x125964, 0x110)
 void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
                                               CObject* object)
 {
-    RandomDwellingData dwelling;
+    type_random_generator dwelling;
 
     dwelling.m_owner = readValue<char>(infile);
 
@@ -3450,7 +3450,7 @@ MAC_ADDRESS(0x125a74, 0x104)
 void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
                                                 CObject* object)
 {
-    RandomDwellingData dwelling;
+    type_random_generator dwelling;
 
     dwelling.m_owner = readValue<char>(infile);
 
@@ -3483,7 +3483,7 @@ void NewfullMap::resolveRandomDwellings()
     TCreatureType creature;
     int level;
     int alignment;
-    RandomDwellingData* dwelling;
+    type_random_generator* dwelling;
     CObjectType* objectType;
 
     for (i = 0; i < m_randomDwellings.size(); ++i) {
@@ -3544,7 +3544,7 @@ void NewfullMap::resolveRandomDwellings()
 MAC_ADDRESS(0x125df8, 0xc4)
 void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObject)
 {
-    HeroPlaceholderData placeholder;
+    t_hero_placeholder placeholder;
     placeholder.m_object = tempObject;
 
     placeholder.m_owner = readValue<unsigned char>(infile);
@@ -3552,7 +3552,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
     // Mac 0x125e58 and Windows 0x502fe1 widen the serialized ID unsigned.
     placeholder.m_heroId = readValue<unsigned char>(infile);
     if (placeholder.m_heroId
-            == HeroPlaceholderData::HERO_ID_BY_POWER_RATING) {
+            == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
         placeholder.m_heroId = -1;
         placeholder.m_powerRating = readValue<unsigned char>(infile);
     }
@@ -4983,7 +4983,7 @@ VA_COMPGEN(0x005085a0, 0xF3, VECTOR_ERASE, TTownEvent)
 
 VA_COMPGEN(0x005086a0, 0x23, VECTOR_DESTROY, TTownEvent)
 
-VA_COMPGEN(0x005086d0, 0x53, VECTOR_ERASE, HeroPlaceholderData)
+VA_COMPGEN(0x005086d0, 0x53, VECTOR_ERASE, t_hero_placeholder)
 
 VA_COMPGEN(0x00508730, 0x12E, VECTOR_ERASE, TownExtra)
 
@@ -4997,9 +4997,9 @@ VA_COMPGEN(0x00508960, 0x3E, VECTOR_UCOPY, type_quest_guard)
 
 VA_COMPGEN(0x005089a0, 0x34, VECTOR_UFILL, type_quest_guard)
 
-// RandomDwellingData's instantiation precedes the byte-identical
-// HeroPlaceholderData instantiation and owns the folded body.
-VA_COMPGEN(0x005089e0, 0x30A, VECTOR_INSERT, RandomDwellingData)
+// type_random_generator's instantiation precedes the byte-identical
+// t_hero_placeholder instantiation and owns the folded body.
+VA_COMPGEN(0x005089e0, 0x30A, VECTOR_INSERT, type_random_generator)
 
 VA_COMPGEN(0x005090b0, 0x30C, VECTOR_INSERT, generator)
 

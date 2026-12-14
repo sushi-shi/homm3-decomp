@@ -2765,7 +2765,7 @@ static long value_of_hill_fort(const hero* current_hero,
         if (creature == eCreatureNone)
             continue;
 
-        upgrade = gpGame->upgradedCreatureType(creature);
+        upgrade = gpGame->get_upgraded_creature_type(creature);
         if (upgrade == eCreatureNone)
             continue;
 
@@ -2811,7 +2811,7 @@ void AI_visit_hill_fort(hero* current_hero)
         creature = current_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
-        upgrade = gpGame->upgradedCreatureType(creature);
+        upgrade = gpGame->get_upgraded_creature_type(creature);
         if (upgrade == eCreatureNone)
             continue;
 

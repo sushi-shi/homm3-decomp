@@ -122,7 +122,7 @@ public:
     font(const char* name, const TFontSpec& fontspec, int dsize,
          unsigned char* d);  // retail 0x4b5070
     virtual ~font();
-    virtual unsigned int getSize() const;
+    virtual int get_memory_usage() const;
     void SetPalette(const TPalette16& new_palette);
     void DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp, int x, int y, int color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
