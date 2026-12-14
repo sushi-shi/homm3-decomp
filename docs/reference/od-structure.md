@@ -1441,3 +1441,8 @@ the function back its state. Lanes append rows.
 | `AI_enter_town` (0x5253d0) | 99.97% | same commit | |
 | `combatManager::GetCommand` (0x476490) | 99.95% | same commit | |
 | `CEnterNameEdit::OnKillFocus` (0x57cee0) | 99.87% | same commit | The same commit gives `advManager::DoCombat` and `type_random_map_generator::writeMapHeader` back their 100%. |
+| `TCampaignBrief::message_handler` | 95.08% | `GameTime::NextFrameTime` selects with a conditional expression (lane P2, df0033761) | The old note priced the expanded body at 38, under the 41..61 its OK arm's map header needs. |
+| `t_abstract_random_generator::scoreObjectPlacement` | 91.81% (map editor 80.79%) | `getMapItem(TRmgMapPosition)` in SoD's form (lane P2, 1b337bf68) | The other rows of that commit: `fillZoneArea` 97.53, `floodWaterZoneDistances` 94.22, `createRiverToJoin` 94.85, map editor `placeMineSite` 99.18; the getter's own two bodies stay exact. |
+| `type_random_map_generator::createShipyardConnection` | 97.61% | `isConnectionVisited` compares explicitly (lane P2, 1b337bf68) | The expanded getRmgGuardValue takes other registers; inline decisions unchanged. |
+| `CEnterNameEdit::OnKeyPress` | 99.89% | lane P2 header batch (getters, IsAsleep, SetPalette, facades, GetInfoFlag) | `type_random_map_generator::writeMapHeader` is back at 99.99 with the same batch; `TCampaignBrief::TCampaignBrief`, `advManager::DoCombat`, `AI_enter_town` and `combatManager::GetCommand` are exact again. |
+| campaign editor `TCampaign::_TImpl::importText`, `TScenarioPropsSheet::TScenarioPropsSheet` | 99.99%, 99.98% | same batch | |
