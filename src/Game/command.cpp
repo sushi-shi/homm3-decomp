@@ -810,8 +810,12 @@ MAC_ADDRESS(0x0831ac, 0xc64)  // exhaustive command order-map + callers + litera
 DC_LOC(1001, 517)
 int combatManager::ProcessCombatMsg(message& msg)
 {
+    int gridIndex;
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;
+    // Dead in retail (never read; SoD 3.1 /Od 0x4cde51, unconfirmed in
+    // Complete): a result cleared at the top; every path returns 1.
+    int result = 0;
     // Dreamcast places this sole named local in the function frame before
     // the dispatch switch. Retail's PeekEvent path retains the same
     // whole-function lifetime even though the default construction folds out.
@@ -822,17 +826,23 @@ int combatManager::ProcessCombatMsg(message& msg)
         if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
             if (msg.codeX == widget::WIDGET_SELECT
                     || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-                if (msg.codeY == 0 || msg.codeY == 1)
+                if (msg.codeY == TCombatWindow::COMBAT_FIELD_ID
+                        || msg.codeY == TCombatWindow::COMBAT_LOG_ID)
                     RightClick(lastCellIndex);
                 else
                     mainWindow->ProcessRightSelect(msg);
             }
-            return MESSAGE_DISPATCH_CONSUME;
+            break;
         }
 
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            if (gbThisNetHasControl && msg.codeY >= 0 && msg.codeY <= 1) {
+            if (!gbThisNetHasControl)
+                break;
+
+            switch (msg.codeY) {
+            case TCombatWindow::COMBAT_FIELD_ID:
+            case TCombatWindow::COMBAT_LOG_ID:
                 mainWindow->m_heroSubWindows[0]->UnShow();
                 mainWindow->m_heroSubWindows[1]->UnShow();
                 mainWindow->m_creatureSubWindows[0]->UnShow();
@@ -841,6 +851,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 mainWindow->m_creatureSubWindows[3]->UnShow();
                 DrawFrame(true, false, false, 0, true, false);
                 DoCommand(combatCommand);
+                break;
             }
             break;
 
@@ -863,6 +874,11 @@ int combatManager::ProcessCombatMsg(message& msg)
                 giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
                 break;
 
+            case TCombatWindow::COMBAT_WAIT_ID:
+            case TCombatWindow::COMBAT_PLACEMENT_NEXT_ID:
+                giNextAction = COMBAT_ACTION_ARMY_WAIT;
+                break;
+
             case TCombatWindow::COMBAT_OPTIONS_ID:
                 CombatSystemOptions();
                 break;
@@ -873,11 +889,11 @@ int combatManager::ProcessCombatMsg(message& msg)
                         (*GameText)[GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL],
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
-                } else {
-                    InitiateSpell(ViewSpells(), 0);
-                    ResetMouse();
+                    break;
                 }
-                return MESSAGE_DISPATCH_CONSUME;
+                InitiateSpell(ViewSpells(), 0);
+                ResetMouse();
+                break;
 
             case TCombatWindow::COMBAT_RETREAT_ID:
                 NormalDialog(
@@ -886,10 +902,10 @@ int combatManager::ProcessCombatMsg(message& msg)
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     giNextAction = COMBAT_ACTION_RETREAT;
                 ResetMouse();
-                return MESSAGE_DISPATCH_CONSUME;
+                break;
 
             case TCombatWindow::COMBAT_SURRENDER_ID:
-                if (DoSurrender()) {
+                if (DoSurrender() == 1) {
                     if (gpGame->player[iPlayer[currControl]].resources[GOLD]
                             < g_surrenderCost) {
                         NormalDialog(
@@ -902,11 +918,6 @@ int combatManager::ProcessCombatMsg(message& msg)
                     }
                 }
                 ResetMouse();
-                break;
-
-            case TCombatWindow::COMBAT_WAIT_ID:
-            case TCombatWindow::COMBAT_PLACEMENT_NEXT_ID:
-                giNextAction = COMBAT_ACTION_ARMY_WAIT;
                 break;
 
             case TCombatWindow::COMBAT_END_PLACEMENT_ID:
@@ -937,7 +948,7 @@ int combatManager::ProcessCombatMsg(message& msg)
         if (msgTemp.id == MESSAGE_MOUSE_MOVE)
             break;
 
-        int gridIndex = GetGridIndex(mouseX, mouseY);
+        gridIndex = GetGridIndex(mouseX, mouseY);
         UpdateMouseGrid(gridIndex, 0);
 
         if (!InCombatArea(mouseX, mouseY)) {
@@ -960,11 +971,7 @@ int combatManager::ProcessCombatMsg(message& msg)
         // an unchanged real cell from the unchanged -1 sentinel. The
         // sentinel still refreshes command state; only information-window
         // updates require a changed cell.
-        if (gridIndex == lastCellIndex && gridIndex != INVALID_HEX_INDEX) {
-            if (combatCommand == SELECT_ATTACK)
-                pointerChanged = CheckSetMouseDirection(mouseX, mouseY,
-                                                        gridIndex);
-        } else {
+        if (gridIndex != lastCellIndex || gridIndex == INVALID_HEX_INDEX) {
             if (gridIndex != lastCellIndex) {
                 mainWindow->m_heroSubWindows[0]->UnShow();
                 mainWindow->m_heroSubWindows[1]->UnShow();
@@ -994,8 +1001,6 @@ int combatManager::ProcessCombatMsg(message& msg)
                         army* stack = cell[gridIndex].get_army();
                         hero* owner = stack->get_owner();
                         switch (gConfig.iCombatViewArmy) {
-                        case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
-                            break;
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
                             if (stack->get_owning_side() == 0) {
                                 mainWindow->m_creatureSubWindows[0]->Update(*stack,
@@ -1054,6 +1059,10 @@ int combatManager::ProcessCombatMsg(message& msg)
                     GetPointer(combatCommand, gridIndex),
                     mouseManager::COMBAT_SET);
             }
+        } else {
+            if (combatCommand == SELECT_ATTACK)
+                pointerChanged = CheckSetMouseDirection(mouseX, mouseY,
+                                                        gridIndex);
         }
 
         if (combatCommand != lastCommand
@@ -1097,22 +1106,21 @@ int combatManager::ProcessCombatMsg(message& msg)
             mainWindow->scroll_rollover(1);
             break;
 
-        case KEYCODE_F:
+        case KEYCODE_F: {
             if (InPlacementPhase)
                 break;
             if ((autoCombatOn || gbGoSolo)
                     && is_computer_action())
                 break;
-            {
-                army* currentArmy = get_current_army();
-                if (currentArmy->armyType == eCreatureFaerieDragon
-                        && currentArmy->sMonInfo.m_numSpells) {
-                    InitiateSpell(currentArmy->getFaerieDragonSpell(), 1);
-                    if (giNextAction == COMBAT_ACTION_CAST_SPELL)
-                        giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
-                }
-            }
+            army* currentArmy = get_current_army();
+            if (currentArmy->armyType != eCreatureFaerieDragon
+                    || !currentArmy->sMonInfo.m_numSpells)
+                break;
+            InitiateSpell(currentArmy->getFaerieDragonSpell(), 1);
+            if (giNextAction == COMBAT_ACTION_CAST_SPELL)
+                giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
             break;
+        }
 
         case KEYCODE_T:
             if (InPlacementPhase)
@@ -1128,7 +1136,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             ResetMouse();
             break;
         }
-        return MESSAGE_DISPATCH_CONSUME;
+        break;
     }
 
     return MESSAGE_DISPATCH_CONSUME;
