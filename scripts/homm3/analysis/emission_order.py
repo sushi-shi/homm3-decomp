@@ -956,7 +956,11 @@ def verdict(r: Placement, accepted: bool) -> str:
     fits = "differs" not in r.hypothesis
     if r.dc_fit == "out of order":
         return "restore" if accepted and fits else "disagreement"
-    if r.dc_fit == "in order" or r.mac_fit == "in order" or r.kind == "external":
+    # CodeWarrior keeps ordinary and file-static bodies in definition order
+    # (Mac offsets rise with our order for 3,727 of 3,748 ordinary and 270
+    # of 285 file-static definitions) but not inline ones (42 of 93)
+    mac_pins = r.mac_fit == "in order" and r.kind != "inline"
+    if r.dc_fit == "in order" or mac_pins or r.kind == "external":
         return "proven" if fits else "disagreement"
     return "unknown"
 

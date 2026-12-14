@@ -82,7 +82,7 @@ committed.
 
 ## Summary
 
-76 disagreement, 475 proven, 4 restore, 1 restored, 106 unknown rows.
+76 disagreement, 474 proven, 3 restore, 1 restored, 108 unknown rows.
 
 ### Disagreements
 
@@ -102,16 +102,16 @@ committed.
 | src/Game/customcampaign.cpp | t_crossover_options::usesBitmapIcon | ordinary | 1057 | - | `0x938c4` | `0x4eef00` after t_crossover_options::t_crossover_options | `0x485a30` after TCampaignBrief::ScenarioStruct::read | SoD fits, Complete differs | **disagreement** |
 | src/Game/army.cpp | army::WaitSample | inline | 147 | 109 | `0x48f98` | `0x478f30` after army::range_attack | - | SoD differs | **disagreement** |
 | src/Game/army.cpp | army::ComputeDefenderDamageBonuses | inline | 2698 | 3230 | `0x4fab8` | `0x4811f0` after army::getEstimatedDamage | - | SoD differs | **disagreement** |
-| src/Game/philai.cpp | get_school_value | file-static | 1075 | 3444 (out of order) | `0x13e09c` (out of order) | `0x5e47e0` after get_skill_value | `0x524d20` after get_skill_value | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | get_skill_value | file-static | 1133 | 3469 (out of order) | `0x13e158` (out of order) | `0x5e4050` after hero::getSeerSkillRewardValue | `0x524690` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | wants_skill | file-static | 1284 | 3645 (out of order) | `0x13e904` (out of order) | `0x5e48f0` after hero::getSeerSkillRewardValue | `0x524dd0` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | AI_visit_university | ordinary | 1328 | 3744 (out of order) | `0x13ec3c` (out of order) | `0x5e4b60` after AI_enter_town | `0x524ed0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | AI_visit_war_factory | ordinary | 1372 | 583 (out of order) | `0x13f36c` (out of order) | `0x5e4cf0` | `0x524fc0` | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | consider_garrisoning | ordinary | 1383 | 687 (out of order) | `0x13f784` (out of order) | `0x5e4f70` after AI_enter_town | `0x525200` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | AI_enter_town | ordinary | 1427 | 732 (out of order) | `0x13f8dc` (out of order) | `0x5e5260` after check_for_town | `0x5253d0` after MoveHero | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | value_of_university | file-static | 1536 | 3708 (out of order) | `0x13ebfc` (out of order) | `0x5ea010` after AI_value_of_event | - | SoD differs | **disagreement** |
-| src/Game/philai.cpp | buy_siege_engine | file-static | 1546 | 594 (out of order) | `0x13f3b4` (out of order) | `0x5e5ea0` after AI_enter_town | `0x525ca0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
-| src/Game/philai.cpp | AI_friendly_hero_meeting | ordinary | 1583 | 811 (out of order) | `0x13fc44` (out of order) | `0x5e6080` | `0x525dc0` | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | get_school_value | file-static | 1082 | 3444 (out of order) | `0x13e09c` (out of order) | `0x5e47e0` after get_skill_value | `0x524d20` after get_skill_value | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | get_skill_value | file-static | 1140 | 3469 (out of order) | `0x13e158` (out of order) | `0x5e4050` after hero::getSeerSkillRewardValue | `0x524690` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | wants_skill | file-static | 1291 | 3645 (out of order) | `0x13e904` (out of order) | `0x5e48f0` after hero::getSeerSkillRewardValue | `0x524dd0` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | AI_visit_university | ordinary | 1335 | 3744 (out of order) | `0x13ec3c` (out of order) | `0x5e4b60` after AI_enter_town | `0x524ed0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | AI_visit_war_factory | ordinary | 1379 | 583 (out of order) | `0x13f36c` (out of order) | `0x5e4cf0` | `0x524fc0` | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | consider_garrisoning | ordinary | 1390 | 687 (out of order) | `0x13f784` (out of order) | `0x5e4f70` after AI_enter_town | `0x525200` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | AI_enter_town | ordinary | 1434 | 732 (out of order) | `0x13f8dc` (out of order) | `0x5e5260` after check_for_town | `0x5253d0` after MoveHero | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | value_of_university | file-static | 1543 | 3708 (out of order) | `0x13ebfc` (out of order) | `0x5ea010` after AI_value_of_event | - | SoD differs | **disagreement** |
+| src/Game/philai.cpp | buy_siege_engine | file-static | 1553 | 594 (out of order) | `0x13f3b4` (out of order) | `0x5e5ea0` after AI_enter_town | `0x525ca0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
+| src/Game/philai.cpp | AI_friendly_hero_meeting | ordinary | 1590 | 811 (out of order) | `0x13fc44` (out of order) | `0x5e6080` | `0x525dc0` | SoD differs, Complete differs | **disagreement** |
 | src/Game/kb.cpp | openCampaignVideo | file-static | 275 | - | `0x10e810` | `0x58ae70` after oldmain | - | SoD differs | **disagreement** |
 | src/Game/kb.cpp | WaitHandler | file-static | 5571 | 2279 (out of order) | `0x111ba0` (out of order) | `0x599520` after DoNormalDialog | `0x4f7620` after DoNormalDialog | SoD fits, Complete fits | **disagreement**: Dreamcast 2279 puts it ahead of the file-static gbFunctionComplete it writes, which the source defines at line 5294 for retail's .bss order; C++ cannot declare a file-static variable ahead of its definition, so the Dreamcast place needs the variable moved too |
 | src/Game/recruit.cpp | recruitUnit::SetRolloverText | inline | 706 | 666 | `0x14fa38` | `0x6330e0` after recruitUnit::Main | - | SoD differs | **disagreement** |
@@ -139,12 +139,12 @@ committed.
 | src/Game/seerhuttext.cpp | InitializeSeerHutText | ordinary | 85 | - | `0x2545ec` | `0x65c860` | `0x56c3e0` | SoD fits, Complete differs | **disagreement** |
 | src/Game/remote.cpp | UpdateCurrentPlayers | ordinary | 2163 | 2187 | `0x213d7c` | `0x63a670` after HandlePlayerDrop | `0x5562e0` after HandlePlayerDrop | SoD differs, Complete fits | **disagreement** |
 | src/Game/event_record.cpp | type_record_show_boat::type_record_show_boat | inline | 574 | 449 | `0xc0148` | `0x511430` after game::record_show_boat | - | SoD differs | **disagreement** |
-| src/Game/event_record.cpp | type_record_hide_hero::type_record_hide_hero | inline | 783 | - | `0xc09ec` | `0x511f20` after game::record_hide_hero | - | SoD differs | **disagreement** |
 | src/Game/event_record.cpp | type_record_show_hero::type_record_show_hero | inline | 904 | 725 | `0xc0e4c` | `0x512470` after game::record_show_hero | - | SoD differs | **disagreement** |
 | src/Game/singleselectionpopups.cpp | CSpriteWidget::Main | inline | 83 | 61 | `0x16d20c` (out of order) | `0x666ed0` after CSpriteWidget::CSpriteWidget | `0x575a10` after CBonusDlg::CreateWin | SoD fits, Complete differs | **disagreement** |
 | src/Game/hillfortwindow.cpp | THillFortWindow::Recalculate | ordinary | 245 | 203 | `0x109408` | `0x5828e0` after THillFortWindow::DoModal | `0x4e7eb0` after THillFortWindow::DoModal | SoD differs, Complete fits | **disagreement** |
 | src/Game/swapmgr.cpp | CSwapMgrNetMsgHandler::HandleNetMsg | ordinary | 968 | 518 (out of order) | `0x1a9e84` (out of order) | `0x6b37c0` after CSwapMgrNetMsgHandler::CSwapMgrNetMsgHandler | `0x5aeb00` after swapManager::Open | SoD differs, Complete differs | **disagreement** |
 | src/Game/swapmgr.cpp | swapManager::UpdateSlot | ordinary | 1149 | 940 | `0x1a6aa0` | `0x6b3ee0` after swapManager::update_all_slots | `0x5aef00` after swapManager::update_all_slots | SoD differs, Complete fits | **disagreement** |
+| src/Game/swapmgr.cpp | swapManager::ExitSwapManager | inline | 1533 | 1660 (out of order) | `0x1a8714` (out of order) | `0x6b5e80` after swapManager::Main | - | SoD fits, Complete differs (expanded at every call, so defined ahead of them) | **disagreement** |
 | src/Game/seerhut.cpp | type_experience_quest::loadFromMap | ordinary | 414 | - | `0x164a1c` | `0x65dbc0` after type_experience_quest::type_experience_quest | `0x56edf0` after type_experience_quest::type_experience_quest | SoD fits, Complete differs | **disagreement** |
 | src/Game/seerhut.cpp | TSeerHut::read | ordinary | 2487 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
 | src/Editor/rmg.cpp | type_random_map::~type_random_map | ordinary | 866 | - | `0x22d450` | `0x5f6fc0` after type_random_map::'scalar deleting dtor' | `0x5310b0` after type_random_map::'scalar deleting dtor' | SoD differs, Complete fits | **disagreement** |
@@ -184,9 +184,10 @@ committed.
 | src/Game/customcampaign.cpp | HeroPlaceholderStronger::operator() | inline | 1761 | - | - | `0x4ff2d0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
 | src/Game/wingraph.cpp | ddBlitOpaque | file-static | 175 | - | `0x20ca9c` (out of order) | - | - | no Windows address | **unknown** |
 | src/Game/wingraph.cpp | DDInitGraphics | file-static | 1462 | - | - | `0x72e6f0` after InitGraphics | `0x6014f0` after InitGraphics | SoD fits, Complete fits | **unknown** |
-| src/Game/philai.cpp | valueOfUniversity | file-static | 1505 | - | `0x13eb18` (out of order) | `0x5e5d80` after buy_special_building | `0x525bf0` after AI_enter_town | SoD fits, Complete fits | **unknown** |
-| src/Game/ai_player.cpp | type_elixir_of_life_artifact::type_elixir_of_life_artifact | inline | 6243 | - | - | `0x468a60` after initialize_artifact_effects | - | SoD fits | **unknown** |
-| src/Game/ai_player.cpp | type_statue_of_legion_artifact::type_statue_of_legion_artifact | inline | 6247 | - | - | `0x468a90` after initialize_artifact_effects | - | SoD fits | **unknown** |
+| src/Game/philai.cpp | valueOfUniversity | file-static | 1512 | - | `0x13eb18` (out of order) | `0x5e5d80` after buy_special_building | `0x525bf0` after AI_enter_town | SoD fits, Complete fits | **unknown** |
+| src/Game/command.cpp | combatManager::automateTower | inline | 2032 | - | `0x8627c` | `0x4d1c10` after combatManager::Main | - | SoD fits | **unknown** |
+| src/Game/ai_player.cpp | type_elixir_of_life_artifact::type_elixir_of_life_artifact | inline | 6227 | - | - | `0x468a60` after initialize_artifact_effects | - | SoD fits | **unknown** |
+| src/Game/ai_player.cpp | type_statue_of_legion_artifact::type_statue_of_legion_artifact | inline | 6231 | - | - | `0x468a90` after initialize_artifact_effects | - | SoD fits | **unknown** |
 | src/Game/multiplayerwindow.cpp | CHotSeatEdit::CHotSeatEdit | inline | 297 | - | - | `0x5c3840` after CHotSeatDlg::CHotSeatDlg | - | SoD fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | CHostWaitDlg::CHostWaitDlg | inline | 570 | - | - | `0x6803f0` after TSingleSelectionWindow::HandleNetMsg | - | SoD fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | CHostWaitDlg::Wait | inline | 587 | - | - | `0x680440` after TSingleSelectionWindow::HandleNetMsg | - | SoD fits | **unknown** |
@@ -220,6 +221,7 @@ committed.
 | src/Game/scenarioinfo.cpp | CAdvancedOption::zBufferDraw | inline | 215 | - | - | `0x6589f0` after CAdvancedOption::CAdvancedOption | - | SoD fits | **unknown** |
 | src/Game/scenarioinfo.cpp | CAdvancedOption::~CAdvancedOption | inline | 221 | - | `0x160d6c` (out of order) | `0x658a60` after CAdvancedOption::'scalar deleting dtor' | `0x569770` after CAdvancedOption::'scalar deleting dtor' | SoD fits, Complete fits | **unknown** |
 | src/Game/remote.cpp | CWaitForReadyPlayersDlg::CWaitForReadyPlayersDlg | inline | 1638 | - | - | `0x639060` after WaitForReadyToPlayMsg | - | SoD fits | **unknown** |
+| src/Game/event_record.cpp | type_record_hide_hero::type_record_hide_hero | inline | 783 | - | `0xc09ec` | `0x511f20` after game::record_hide_hero | - | SoD differs | **unknown** |
 | src/Game/singleselectionpopups.cpp | CSpriteWidget::CSpriteWidget | inline | 67 | - | - | `0x666de0` after CBonusDlg::CreateWin | - | SoD fits | **unknown** |
 | src/Game/singleselectionpopups.cpp | CBitmapWidget::CBitmapWidget | inline | 113 | - | - | `0x6672d0` after CBonusDlg::CreateWin | - | SoD fits | **unknown** |
 | src/Editor/rmg.cpp | TRmgMapPosition::TRmgMapPosition | inline | 62 | - | - | `0x5fd6f0` after type_random_map::floodConnectionCosts | `0x5355c0` after TRmgTreasureGroup::addGuard | SoD differs, Complete fits | **unknown** |
@@ -517,8 +519,8 @@ committed.
 | function | kind | line | Dreamcast line | Mac offset | SoD 3.1 (first user) | Complete VA (first user) | model at the pinned place | verdict |
 |---|---|---:|---:|---:|---|---|---|---|
 | get_creature_spell_message | file-static | 54 | 47 | `0xa3678` | `0x504080` after combatManager::CombatMessage | - | SoD fits | **proven** |
-| format_rounded | file-static | 127 | 122 | - | `0x504850` after get_estimated_damage | `0x493650` after get_estimated_damage | SoD fits, Complete fits | **proven** |
-| get_estimated_damage | file-static | 160 | 145 | - | `0x504570` after combatManager::CombatMessage | `0x4933d0` after combatManager::CombatMessage | SoD fits, Complete fits | **proven** |
+| format_rounded | file-static | 130 | 122 | `0xa3c9c` | `0x504850` after get_estimated_damage | `0x493650` after get_estimated_damage | SoD fits, Complete fits | **proven** |
+| get_estimated_damage | file-static | 168 | 145 | `0xa3d7c` | `0x504570` after combatManager::CombatMessage | `0x4933d0` after combatManager::CombatMessage | SoD fits, Complete fits | **proven** |
 
 ### src/Game/wingraph.cpp
 
@@ -587,85 +589,85 @@ committed.
 | check_for_town | file-static | 194 | 165 | `0x13d788` | `0x5e6920` after MoveHero | - | SoD fits | **proven** |
 | upgrade_creatures | file-static | 236 | 207 | `0x13d8d8` | `0x5e5610` after AI_enter_town | - | SoD fits | **proven** |
 | get_artifact_purchase_price | file-static | 291 | 263 | `0x13daa8` | `0x5e3dd0` after buy_artifacts | `0x524550` after buy_artifacts | SoD fits, Complete fits | **proven** |
-| get_artifact_purchase_value | file-static | 326 | 298 | - | `0x5e3ef0` after buy_artifacts | `0x529750` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| buy_artifacts | file-static | 354 | 326 | `0x13dce4` | `0x5e3c60` after AI_visit_black_market | `0x524400` after AI_visit_black_market | SoD fits, Complete fits | **proven** |
-| value_of_black_market | file-static | 408 | 370 | `0x13ddec` | `0x5e9f60` after AI_value_of_event | - | SoD fits | **proven** |
-| buy_artifacts | file-static | 436 | 397 | `0x13debc` | `0x5e5810` after AI_enter_town | `0x5259e0` after AI_enter_town | SoD fits, Complete fits | **proven** |
-| buy_special_building | file-static | 484 | 445 | `0x13ed50` | `0x5e5a30` after AI_enter_town | - | SoD fits | **proven** |
-| value_of_war_factory | file-static | 567 | 519 | `0x13f074` | `0x5e4e20` after visit_war_factory | `0x525120` after AI_visit_war_factory | SoD fits, Complete fits | **proven** |
-| value_of_war_factory | file-static | 596 | 551 | `0x13f1d4` | `0x5ea040` after AI_value_of_event | `0x5297d0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| visit_war_factory | file-static | 607 | 561 | `0x13f254` | `0x5e4d40` after AI_visit_war_factory | - | SoD fits | **proven** |
-| get_best_hero | file-static | 623 | 636 | `0x13f628` | `0x5e51a0` after should_garrison_town | - | SoD fits | **proven** |
-| should_garrison_town | file-static | 646 | 662 | `0x13f6d8` | `0x5e50f0` after consider_garrisoning | - | SoD fits | **proven** |
-| mark_shipyards | file-static | 670 | 833 | `0x13fd54` | `0x5e69a0` after MoveHero | - | SoD fits | **proven** |
-| clear_shipyards | file-static | 726 | 896 | `0x140040` | `0x5e6c60` after MoveHero | - | SoD fits | **proven** |
-| move_hero | file-static | 772 | 934 | - | `0x5e6e40` after MoveHero | `0x5267b0` after MoveHero | SoD fits, Complete fits | **proven** |
-| MoveHero | file-static | 878 | 1056 | `0x14057c` | `0x5e64a0` after move_all_heroes | `0x5261f0` after philAI::DoAI | SoD fits, Complete fits | **proven** |
-| DetermineHeroToMove | file-static | 957 | 1156 | - | `0x5e7280` after move_all_heroes | `0x526a90` after philAI::DoAI | SoD fits, Complete fits | **proven** |
-| move_all_heroes | file-static | 1026 | 1239 | `0x140b60` | `0x5e63f0` after philAI::DoAI | - | SoD fits | **proven** |
-| get_school_value | file-static | 1075 | 3444 (out of order) | `0x13e09c` (out of order) | `0x5e47e0` after get_skill_value | `0x524d20` after get_skill_value | SoD differs, Complete differs | **disagreement** |
-| get_skill_value | file-static | 1133 | 3469 (out of order) | `0x13e158` (out of order) | `0x5e4050` after hero::getSeerSkillRewardValue | `0x524690` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
-| wants_skill | file-static | 1284 | 3645 (out of order) | `0x13e904` (out of order) | `0x5e48f0` after hero::getSeerSkillRewardValue | `0x524dd0` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
-| AI_visit_university | ordinary | 1328 | 3744 (out of order) | `0x13ec3c` (out of order) | `0x5e4b60` after AI_enter_town | `0x524ed0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
-| AI_visit_war_factory | ordinary | 1372 | 583 (out of order) | `0x13f36c` (out of order) | `0x5e4cf0` | `0x524fc0` | SoD differs, Complete differs | **disagreement** |
-| consider_garrisoning | ordinary | 1383 | 687 (out of order) | `0x13f784` (out of order) | `0x5e4f70` after AI_enter_town | `0x525200` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
-| AI_enter_town | ordinary | 1427 | 732 (out of order) | `0x13f8dc` (out of order) | `0x5e5260` after check_for_town | `0x5253d0` after MoveHero | SoD differs, Complete differs | **disagreement** |
-| valueOfUniversity | file-static | 1505 | - | `0x13eb18` (out of order) | `0x5e5d80` after buy_special_building | `0x525bf0` after AI_enter_town | SoD fits, Complete fits | **unknown** |
-| value_of_university | file-static | 1536 | 3708 (out of order) | `0x13ebfc` (out of order) | `0x5ea010` after AI_value_of_event | - | SoD differs | **disagreement** |
-| buy_siege_engine | file-static | 1546 | 594 (out of order) | `0x13f3b4` (out of order) | `0x5e5ea0` after AI_enter_town | `0x525ca0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
-| AI_friendly_hero_meeting | ordinary | 1583 | 811 (out of order) | `0x13fc44` (out of order) | `0x5e6080` | `0x525dc0` | SoD differs, Complete differs | **disagreement** |
-| NetValueOfArtifact | file-static | 2174 | 1815 | `0x141d98` | `0x5ea340` after ValueOfMapArtifact | `0x529810` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ComputeUpgradeValue | file-static | 2192 | 1833 | `0x141e50` | `0x5ecb40` after ValueOfStables | - | SoD fits | **proven** |
-| ValueOfArena | file-static | 2216 | 1854 | `0x141f14` | `0x5ea0a0` after AI_value_of_event | - | SoD fits | **proven** |
-| value_of_custom_item | file-static | 2231 | 1867 | `0x141f90` | `0x5ea3e0` after ValueOfMapArtifact | `0x529890` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfMapArtifact | file-static | 2251 | 1883 | `0x142010` | `0x5ea100` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfSpell | file-static | 2304 | 1945 | `0x1421e8` | `0x5e8950` after value_of_learning | - | SoD fits | **proven** |
-| value_of_learning | file-static | 2317 | 1959 | `0x142254` | `0x5e88f0` after hero::valueOfSpell | `0x5298d0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfBlackBox | file-static | 2345 | 1972 | `0x1422c4` | `0x5ea450` after AI_value_of_event | - | SoD fits | **proven** |
-| value_of_bank | file-static | 2422 | 2054 | `0x14259c` | `0x5ea7c0` after AI_value_of_event | `0x529920` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfCampfire | file-static | 2452 | 2115 | `0x1426c8` | `0x5ea8f0` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfGenerator | file-static | 2464 | 2128 | `0x142734` | `0x5ea970` after AI_value_of_event | `0x529a30` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfDefenseTower | file-static | 2540 | 2194 | `0x142b14` | `0x5eacd0` after AI_value_of_event | - | SoD fits | **proven** |
-| value_of_recruiting | file-static | 2555 | 2208 | `0x142b98` | `0x5ec500` after ValueOfRefugeeCamp | `0x52a710` after ValueOfRefugeeCamp | SoD fits, Complete fits | **proven** |
-| value_of_garrison | file-static | 2589 | 2220 | `0x142c74` | `0x5ead30` after AI_value_of_event | - | SoD fits | **proven** |
-| value_of_idol | file-static | 2627 | 2250 | `0x142dd8` | `0x5eae70` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfFlotsam | file-static | 2661 | 2274 | `0x142f5c` | `0x5eb020` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfGarden | file-static | 2674 | 2283 | `0x142f84` | `0x5eb070` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfLeanTo | file-static | 2688 | 2294 | `0x142fac` | `0x5eb0c0` after AI_value_of_event | - | SoD fits | **proven** |
-| value_of_enemy_town | file-static | 2699 | 2306 | `0x142fe0` | `0x5eb440` after value_of_hero_event | `0x529cb0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_hero_event | file-static | 2781 | 2392 | `0x1432e8` | `0x5eb120` after AI_value_of_event | - | SoD fits | **proven** |
-| value_of_hill_fort | file-static | 2852 | 2465 | `0x1435d0` | `0x5eb7a0` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfLibrary | file-static | 2945 | 2550 | `0x143aa4` | `0x5eb9a0` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfLighthouse | file-static | 2965 | 2567 | `0x143b54` | `0x5eba40` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfMagicSchool | file-static | 2991 | 2593 | `0x143bf4` | `0x5ebab0` after AI_value_of_event | `0x529f90` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfMercenaryCamp | file-static | 3014 | 2615 | `0x143cb8` | `0x5ebb60` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfMine | file-static | 3028 | 2626 | `0x143d3c` | `0x5ebbc0` after AI_value_of_event | `0x52a010` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_monsters | file-static | 3062 | 2668 | `0x143ec0` | `0x5ebda0` after AI_value_of_event | `0x52a140` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_move_source | file-static | 3107 | 2711 | `0x1440a0` | `0x5ebec0` after AI_value_of_event | `0x52a1e0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_obelisk | file-static | 3146 | 2752 | `0x1441e0` | `0x5ebf40` after AI_value_of_event | `0x52a2b0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_magus_hut | file-static | 3173 | 2775 | `0x1442e4` | `0x5ec090` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfPowerSchool | file-static | 3183 | 2784 | `0x1442f8` | `0x5ec0e0` after AI_value_of_event | `0x52a380` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfPrison | file-static | 3194 | 2794 | `0x144320` | `0x5ec130` after AI_value_of_event | `0x52a3a0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_pyramid | file-static | 3215 | 2811 | `0x1443c0` | `0x5ec1c0` after AI_value_of_event | `0x52a410` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| get_value_of_well | file-static | 3247 | 2845 | `0x144504` | `0x5ec320` after AI_value_of_event | `0x52a510` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfRallyFlag | file-static | 3267 | 2865 | `0x144644` | `0x5ec400` after AI_value_of_event | `0x52a5f0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfRefugeeCamp | file-static | 3287 | 2879 | `0x144718` | `0x5ec4b0` after AI_value_of_event | `0x52a700` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfResource | file-static | 3317 | 2903 | `0x144818` | `0x5ec600` after AI_value_of_event | `0x52a7c0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfSeaChest | file-static | 3342 | 2931 | `0x144914` | `0x5ec700` after AI_value_of_event | `0x52a870` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfSkeleton | file-static | 3360 | 2948 | `0x1449a0` | `0x5ec780` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfScroll | file-static | 3378 | 2964 | `0x144a54` | `0x5ec820` after AI_value_of_event | `0x52a8c0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfShrine | file-static | 3408 | 2997 | `0x144b3c` | `0x5ec950` after AI_value_of_event | - | SoD fits | **proven** |
-| ValueOfSirens | file-static | 3445 | 3044 | `0x144c58` | `0x5ec990` after AI_value_of_event | `0x52a960` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfStables | file-static | 3470 | 3069 | `0x144dc8` | `0x5eca80` after AI_value_of_event | `0x52aac0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_reinforcing | file-static | 3493 | 3096 | `0x144e60` | `0x5ed190` after value_of_town | `0x52b090` after value_of_town | SoD fits, Complete fits | **proven** |
-| valueOfTownVisitBonuses | file-static | 3538 | - | `0x145000` | `0x5ed370` after value_of_town | `0x52b1e0` after value_of_town | SoD fits, Complete fits | **proven** |
-| value_of_town | file-static | 3603 | 3131 | `0x145390` | `0x5ecbe0` after AI_value_of_event | `0x52ab80` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfTreasure | file-static | 3751 | 3307 | `0x145a1c` | `0x5ed6d0` after AI_value_of_event | `0x52b4e0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| ValueOfTree | file-static | 3794 | 3339 | `0x145b40` | `0x5ed830` after AI_value_of_event | `0x52b5a0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_wagon | file-static | 3833 | 3383 | `0x145d4c` | `0x5ed9e0` after AI_value_of_event | `0x52b710` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_war_school | file-static | 3847 | 3402 | `0x145e0c` | `0x5eda80` after AI_value_of_event | `0x52b790` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| get_value_of_spring | file-static | 3866 | 3424 | `0x145ec4` | `0x5edb20` after AI_value_of_event | `0x52b810` after AI_value_of_event | SoD fits, Complete fits | **proven** |
-| value_of_witch_hut | file-static | 3887 | 3796 | `0x146004` | `0x5edc00` after AI_value_of_event | `0x52b900` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| get_artifact_purchase_value | file-static | 328 | 298 | `0x13dbe8` | `0x5e3ef0` after buy_artifacts | `0x529750` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| buy_artifacts | file-static | 356 | 326 | `0x13dce4` | `0x5e3c60` after AI_visit_black_market | `0x524400` after AI_visit_black_market | SoD fits, Complete fits | **proven** |
+| value_of_black_market | file-static | 410 | 370 | `0x13ddec` | `0x5e9f60` after AI_value_of_event | - | SoD fits | **proven** |
+| buy_artifacts | file-static | 438 | 397 | `0x13debc` | `0x5e5810` after AI_enter_town | `0x5259e0` after AI_enter_town | SoD fits, Complete fits | **proven** |
+| buy_special_building | file-static | 486 | 445 | `0x13ed50` | `0x5e5a30` after AI_enter_town | - | SoD fits | **proven** |
+| value_of_war_factory | file-static | 569 | 519 | `0x13f074` | `0x5e4e20` after visit_war_factory | `0x525120` after AI_visit_war_factory | SoD fits, Complete fits | **proven** |
+| value_of_war_factory | file-static | 598 | 551 | `0x13f1d4` | `0x5ea040` after AI_value_of_event | `0x5297d0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| visit_war_factory | file-static | 609 | 561 | `0x13f254` | `0x5e4d40` after AI_visit_war_factory | - | SoD fits | **proven** |
+| get_best_hero | file-static | 625 | 636 | `0x13f628` | `0x5e51a0` after should_garrison_town | - | SoD fits | **proven** |
+| should_garrison_town | file-static | 648 | 662 | `0x13f6d8` | `0x5e50f0` after consider_garrisoning | - | SoD fits | **proven** |
+| mark_shipyards | file-static | 672 | 833 | `0x13fd54` | `0x5e69a0` after MoveHero | - | SoD fits | **proven** |
+| clear_shipyards | file-static | 728 | 896 | `0x140040` | `0x5e6c60` after MoveHero | - | SoD fits | **proven** |
+| move_hero | file-static | 777 | 934 | `0x1401d8` | `0x5e6e40` after MoveHero | `0x5267b0` after MoveHero | SoD fits, Complete fits | **proven** |
+| MoveHero | file-static | 883 | 1056 | `0x14057c` | `0x5e64a0` after move_all_heroes | `0x5261f0` after philAI::DoAI | SoD fits, Complete fits | **proven** |
+| DetermineHeroToMove | file-static | 964 | 1156 | `0x1408f0` | `0x5e7280` after move_all_heroes | `0x526a90` after philAI::DoAI | SoD fits, Complete fits | **proven** |
+| move_all_heroes | file-static | 1033 | 1239 | `0x140b60` | `0x5e63f0` after philAI::DoAI | - | SoD fits | **proven** |
+| get_school_value | file-static | 1082 | 3444 (out of order) | `0x13e09c` (out of order) | `0x5e47e0` after get_skill_value | `0x524d20` after get_skill_value | SoD differs, Complete differs | **disagreement** |
+| get_skill_value | file-static | 1140 | 3469 (out of order) | `0x13e158` (out of order) | `0x5e4050` after hero::getSeerSkillRewardValue | `0x524690` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
+| wants_skill | file-static | 1291 | 3645 (out of order) | `0x13e904` (out of order) | `0x5e48f0` after hero::getSeerSkillRewardValue | `0x524dd0` after hero::getSeerSkillRewardValue | SoD differs, Complete differs | **disagreement** |
+| AI_visit_university | ordinary | 1335 | 3744 (out of order) | `0x13ec3c` (out of order) | `0x5e4b60` after AI_enter_town | `0x524ed0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
+| AI_visit_war_factory | ordinary | 1379 | 583 (out of order) | `0x13f36c` (out of order) | `0x5e4cf0` | `0x524fc0` | SoD differs, Complete differs | **disagreement** |
+| consider_garrisoning | ordinary | 1390 | 687 (out of order) | `0x13f784` (out of order) | `0x5e4f70` after AI_enter_town | `0x525200` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
+| AI_enter_town | ordinary | 1434 | 732 (out of order) | `0x13f8dc` (out of order) | `0x5e5260` after check_for_town | `0x5253d0` after MoveHero | SoD differs, Complete differs | **disagreement** |
+| valueOfUniversity | file-static | 1512 | - | `0x13eb18` (out of order) | `0x5e5d80` after buy_special_building | `0x525bf0` after AI_enter_town | SoD fits, Complete fits | **unknown** |
+| value_of_university | file-static | 1543 | 3708 (out of order) | `0x13ebfc` (out of order) | `0x5ea010` after AI_value_of_event | - | SoD differs | **disagreement** |
+| buy_siege_engine | file-static | 1553 | 594 (out of order) | `0x13f3b4` (out of order) | `0x5e5ea0` after AI_enter_town | `0x525ca0` after AI_enter_town | SoD differs, Complete differs | **disagreement** |
+| AI_friendly_hero_meeting | ordinary | 1590 | 811 (out of order) | `0x13fc44` (out of order) | `0x5e6080` | `0x525dc0` | SoD differs, Complete differs | **disagreement** |
+| NetValueOfArtifact | file-static | 2162 | 1815 | `0x141d98` | `0x5ea340` after ValueOfMapArtifact | `0x529810` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ComputeUpgradeValue | file-static | 2180 | 1833 | `0x141e50` | `0x5ecb40` after ValueOfStables | - | SoD fits | **proven** |
+| ValueOfArena | file-static | 2204 | 1854 | `0x141f14` | `0x5ea0a0` after AI_value_of_event | - | SoD fits | **proven** |
+| value_of_custom_item | file-static | 2219 | 1867 | `0x141f90` | `0x5ea3e0` after ValueOfMapArtifact | `0x529890` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfMapArtifact | file-static | 2239 | 1883 | `0x142010` | `0x5ea100` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfSpell | file-static | 2292 | 1945 | `0x1421e8` | `0x5e8950` after value_of_learning | - | SoD fits | **proven** |
+| value_of_learning | file-static | 2305 | 1959 | `0x142254` | `0x5e88f0` after hero::valueOfSpell | `0x5298d0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfBlackBox | file-static | 2333 | 1972 | `0x1422c4` | `0x5ea450` after AI_value_of_event | - | SoD fits | **proven** |
+| value_of_bank | file-static | 2410 | 2054 | `0x14259c` | `0x5ea7c0` after AI_value_of_event | `0x529920` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfCampfire | file-static | 2440 | 2115 | `0x1426c8` | `0x5ea8f0` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfGenerator | file-static | 2452 | 2128 | `0x142734` | `0x5ea970` after AI_value_of_event | `0x529a30` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfDefenseTower | file-static | 2528 | 2194 | `0x142b14` | `0x5eacd0` after AI_value_of_event | - | SoD fits | **proven** |
+| value_of_recruiting | file-static | 2543 | 2208 | `0x142b98` | `0x5ec500` after ValueOfRefugeeCamp | `0x52a710` after ValueOfRefugeeCamp | SoD fits, Complete fits | **proven** |
+| value_of_garrison | file-static | 2577 | 2220 | `0x142c74` | `0x5ead30` after AI_value_of_event | - | SoD fits | **proven** |
+| value_of_idol | file-static | 2615 | 2250 | `0x142dd8` | `0x5eae70` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfFlotsam | file-static | 2649 | 2274 | `0x142f5c` | `0x5eb020` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfGarden | file-static | 2662 | 2283 | `0x142f84` | `0x5eb070` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfLeanTo | file-static | 2676 | 2294 | `0x142fac` | `0x5eb0c0` after AI_value_of_event | - | SoD fits | **proven** |
+| value_of_enemy_town | file-static | 2687 | 2306 | `0x142fe0` | `0x5eb440` after value_of_hero_event | `0x529cb0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_hero_event | file-static | 2769 | 2392 | `0x1432e8` | `0x5eb120` after AI_value_of_event | - | SoD fits | **proven** |
+| value_of_hill_fort | file-static | 2840 | 2465 | `0x1435d0` | `0x5eb7a0` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfLibrary | file-static | 2933 | 2550 | `0x143aa4` | `0x5eb9a0` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfLighthouse | file-static | 2953 | 2567 | `0x143b54` | `0x5eba40` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfMagicSchool | file-static | 2979 | 2593 | `0x143bf4` | `0x5ebab0` after AI_value_of_event | `0x529f90` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfMercenaryCamp | file-static | 3002 | 2615 | `0x143cb8` | `0x5ebb60` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfMine | file-static | 3016 | 2626 | `0x143d3c` | `0x5ebbc0` after AI_value_of_event | `0x52a010` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_monsters | file-static | 3050 | 2668 | `0x143ec0` | `0x5ebda0` after AI_value_of_event | `0x52a140` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_move_source | file-static | 3095 | 2711 | `0x1440a0` | `0x5ebec0` after AI_value_of_event | `0x52a1e0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_obelisk | file-static | 3134 | 2752 | `0x1441e0` | `0x5ebf40` after AI_value_of_event | `0x52a2b0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_magus_hut | file-static | 3161 | 2775 | `0x1442e4` | `0x5ec090` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfPowerSchool | file-static | 3171 | 2784 | `0x1442f8` | `0x5ec0e0` after AI_value_of_event | `0x52a380` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfPrison | file-static | 3182 | 2794 | `0x144320` | `0x5ec130` after AI_value_of_event | `0x52a3a0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_pyramid | file-static | 3203 | 2811 | `0x1443c0` | `0x5ec1c0` after AI_value_of_event | `0x52a410` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| get_value_of_well | file-static | 3235 | 2845 | `0x144504` | `0x5ec320` after AI_value_of_event | `0x52a510` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfRallyFlag | file-static | 3255 | 2865 | `0x144644` | `0x5ec400` after AI_value_of_event | `0x52a5f0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfRefugeeCamp | file-static | 3275 | 2879 | `0x144718` | `0x5ec4b0` after AI_value_of_event | `0x52a700` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfResource | file-static | 3305 | 2903 | `0x144818` | `0x5ec600` after AI_value_of_event | `0x52a7c0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfSeaChest | file-static | 3330 | 2931 | `0x144914` | `0x5ec700` after AI_value_of_event | `0x52a870` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfSkeleton | file-static | 3348 | 2948 | `0x1449a0` | `0x5ec780` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfScroll | file-static | 3366 | 2964 | `0x144a54` | `0x5ec820` after AI_value_of_event | `0x52a8c0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfShrine | file-static | 3396 | 2997 | `0x144b3c` | `0x5ec950` after AI_value_of_event | - | SoD fits | **proven** |
+| ValueOfSirens | file-static | 3433 | 3044 | `0x144c58` | `0x5ec990` after AI_value_of_event | `0x52a960` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfStables | file-static | 3458 | 3069 | `0x144dc8` | `0x5eca80` after AI_value_of_event | `0x52aac0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_reinforcing | file-static | 3481 | 3096 | `0x144e60` | `0x5ed190` after value_of_town | `0x52b090` after value_of_town | SoD fits, Complete fits | **proven** |
+| valueOfTownVisitBonuses | file-static | 3526 | - | `0x145000` | `0x5ed370` after value_of_town | `0x52b1e0` after value_of_town | SoD fits, Complete fits | **proven** |
+| value_of_town | file-static | 3591 | 3131 | `0x145390` | `0x5ecbe0` after AI_value_of_event | `0x52ab80` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfTreasure | file-static | 3739 | 3307 | `0x145a1c` | `0x5ed6d0` after AI_value_of_event | `0x52b4e0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| ValueOfTree | file-static | 3782 | 3339 | `0x145b40` | `0x5ed830` after AI_value_of_event | `0x52b5a0` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_wagon | file-static | 3821 | 3383 | `0x145d4c` | `0x5ed9e0` after AI_value_of_event | `0x52b710` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_war_school | file-static | 3835 | 3402 | `0x145e0c` | `0x5eda80` after AI_value_of_event | `0x52b790` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| get_value_of_spring | file-static | 3854 | 3424 | `0x145ec4` | `0x5edb20` after AI_value_of_event | `0x52b810` after AI_value_of_event | SoD fits, Complete fits | **proven** |
+| value_of_witch_hut | file-static | 3875 | 3796 | `0x146004` | `0x5edc00` after AI_value_of_event | `0x52b900` after AI_value_of_event | SoD fits, Complete fits | **proven** |
 
 ### src/ResourceManager/cspriteframe.cpp
 
@@ -775,7 +777,7 @@ committed.
 | function | kind | line | Dreamcast line | Mac offset | SoD 3.1 (first user) | Complete VA (first user) | model at the pinned place | verdict |
 |---|---|---:|---:|---:|---|---|---|---|
 | combatManager::DoSurrender | inline | 1906 | 2800 | `0x85c98` | `0x4d1660` after combatManager::ProcessCombatMsg | - | SoD fits | **proven** |
-| combatManager::automateTower | inline | 2032 | - | `0x8627c` | `0x4d1c10` after combatManager::Main | - | SoD fits | **proven** |
+| combatManager::automateTower | inline | 2032 | - | `0x8627c` | `0x4d1c10` after combatManager::Main | - | SoD fits | **unknown** |
 
 ### src/Game/advmgr.cpp
 
@@ -854,21 +856,21 @@ committed.
 | net_value_of_location | file-static | 3528 | 3498 | `0x32a90` | `0x460850` after AI_choose_destination | `0x42f980` after AI_choose_destination | SoD fits, Complete fits | **proven** |
 | unblock_lith | file-static | 3591 | 3573 | `0x32ee4` | `0x460c90` after AI_choose_destination | - | SoD fits | **proven** |
 | ConsiderHidingMouse | file-static | 3879 | 3813 | `0x33a78` | `0x4614a0` after attempt_step | - | SoD fits | **proven** |
-| build_path | file-static | 3963 | 3910 | - | `0x461d00` after AI_AttemptMove | `0x430610` after AI_AttemptMove | SoD fits, Complete fits | **proven** |
-| check_move_spell | file-static | 3997 | 3951 | - | `0x461f70` after AI_AttemptMove | `0x4309a0` after AI_AttemptMove | SoD fits, Complete fits | **proven** |
-| attempt_teleport | file-static | 4040 | 4000 | - | `0x4620b0` after AI_AttemptMove | `0x430ab0` after AI_AttemptMove | SoD fits, Complete fits | **proven** |
-| check_gate_purchase | file-static | 4167 | 4155 | `0x34618` | `0x462720` after AI_AttemptMove | - | SoD fits | **proven** |
-| value_of_hiring | file-static | 4423 | 4320 | `0x35070` | `0x4633d0` after consider_hiring | `0x431bd0` after consider_hiring | SoD fits, Complete fits | **proven** |
-| total_artifact_value | file-static | 4539 | 4457 | `0x35864` | `0x462ee0` after type_AI_player::hire_heroes | - | SoD fits | **proven** |
-| consider_hiring | file-static | 4569 | 4476 | `0x3590c` | `0x462fc0` after type_AI_player::hire_heroes | `0x431800` after type_AI_player::hire_heroes | SoD fits, Complete fits | **proven** |
-| get_shipyard_town | file-static | 4643 | 4565 | `0x35e34` | `0x462950` after AI_build_ship | - | SoD fits | **proven** |
-| get_map_shipyard | file-static | 4659 | 4583 | `0x35eb8` | `0x4629f0` after AI_build_ship | - | SoD fits | **proven** |
-| initialize_artifact_effects | file-static | 4879 | 4930 | `0x36748` | `0x467c00` after AI_initialize | `0x434100` after AI_initialize | SoD fits, Complete fits | **proven** |
-| get_full_value | file-static | 6016 | 5708 | `0x38db8` | `0x467350` after remove_negative_artifacts | `0x433c60` after remove_negative_artifacts | SoD fits, Complete fits | **proven** |
-| remove_negative_artifacts | file-static | 6071 | 5792 | `0x38ffc` | `0x467230` after AI_equip_artifacts | `0x433bb0` after AI_equip_artifacts | SoD fits, Complete fits | **proven** |
-| add_artifact | file-static | 6108 | 5835 | `0x390fc` | `0x467610` after AI_equip_artifacts | `0x433e20` after AI_equip_artifacts | SoD fits, Complete fits | **proven** |
-| type_elixir_of_life_artifact::type_elixir_of_life_artifact | inline | 6243 | - | - | `0x468a60` after initialize_artifact_effects | - | SoD fits | **unknown** |
-| type_statue_of_legion_artifact::type_statue_of_legion_artifact | inline | 6247 | - | - | `0x468a90` after initialize_artifact_effects | - | SoD fits | **unknown** |
+| build_path | file-static | 3966 | 3910 | `0x33df8` | `0x461d00` after AI_AttemptMove | `0x430610` after AI_AttemptMove | SoD fits, Complete fits | **proven** |
+| check_move_spell | file-static | 4002 | 3951 | `0x33fa0` | `0x461f70` after AI_AttemptMove | `0x4309a0` after AI_AttemptMove | SoD fits, Complete fits | **proven** |
+| attempt_teleport | file-static | 4047 | 4000 | `0x340a4` | `0x4620b0` after AI_AttemptMove | `0x430ab0` after AI_AttemptMove | SoD fits, Complete fits | **proven** |
+| check_gate_purchase | file-static | 4174 | 4155 | `0x34618` | `0x462720` after AI_AttemptMove | - | SoD fits | **proven** |
+| value_of_hiring | file-static | 4407 | 4320 | `0x35070` | `0x4633d0` after consider_hiring | `0x431bd0` after consider_hiring | SoD fits, Complete fits | **proven** |
+| total_artifact_value | file-static | 4523 | 4457 | `0x35864` | `0x462ee0` after type_AI_player::hire_heroes | - | SoD fits | **proven** |
+| consider_hiring | file-static | 4553 | 4476 | `0x3590c` | `0x462fc0` after type_AI_player::hire_heroes | `0x431800` after type_AI_player::hire_heroes | SoD fits, Complete fits | **proven** |
+| get_shipyard_town | file-static | 4627 | 4565 | `0x35e34` | `0x462950` after AI_build_ship | - | SoD fits | **proven** |
+| get_map_shipyard | file-static | 4643 | 4583 | `0x35eb8` | `0x4629f0` after AI_build_ship | - | SoD fits | **proven** |
+| initialize_artifact_effects | file-static | 4863 | 4930 | `0x36748` | `0x467c00` after AI_initialize | `0x434100` after AI_initialize | SoD fits, Complete fits | **proven** |
+| get_full_value | file-static | 6000 | 5708 | `0x38db8` | `0x467350` after remove_negative_artifacts | `0x433c60` after remove_negative_artifacts | SoD fits, Complete fits | **proven** |
+| remove_negative_artifacts | file-static | 6055 | 5792 | `0x38ffc` | `0x467230` after AI_equip_artifacts | `0x433bb0` after AI_equip_artifacts | SoD fits, Complete fits | **proven** |
+| add_artifact | file-static | 6092 | 5835 | `0x390fc` | `0x467610` after AI_equip_artifacts | `0x433e20` after AI_equip_artifacts | SoD fits, Complete fits | **proven** |
+| type_elixir_of_life_artifact::type_elixir_of_life_artifact | inline | 6227 | - | - | `0x468a60` after initialize_artifact_effects | - | SoD fits | **unknown** |
+| type_statue_of_legion_artifact::type_statue_of_legion_artifact | inline | 6231 | - | - | `0x468a90` after initialize_artifact_effects | - | SoD fits | **unknown** |
 
 ### src/Game/viewwrld.cpp
 
@@ -1122,7 +1124,7 @@ committed.
 |---|---|---:|---:|---:|---|---|---|---|
 | set_player | file-static | 84 | 65 | `0xbf050` | `0x510450` after type_record_move_hero::replay | - | SoD fits | **proven** |
 | type_record_show_boat::type_record_show_boat | inline | 574 | 449 | `0xc0148` | `0x511430` after game::record_show_boat | - | SoD differs | **disagreement** |
-| type_record_hide_hero::type_record_hide_hero | inline | 783 | - | `0xc09ec` | `0x511f20` after game::record_hide_hero | - | SoD differs | **disagreement** |
+| type_record_hide_hero::type_record_hide_hero | inline | 783 | - | `0xc09ec` | `0x511f20` after game::record_hide_hero | - | SoD differs | **unknown** |
 | type_record_show_hero::type_record_show_hero | inline | 904 | 725 | `0xc0e4c` | `0x512470` after game::record_show_hero | - | SoD differs | **disagreement** |
 
 ### src/Game/singleselectionpopups.cpp
@@ -1196,7 +1198,7 @@ committed.
 | CSwapMgrNetMsgHandler::HandleNetMsg | ordinary | 968 | 518 (out of order) | `0x1a9e84` (out of order) | `0x6b37c0` after CSwapMgrNetMsgHandler::CSwapMgrNetMsgHandler | `0x5aeb00` after swapManager::Open | SoD differs, Complete differs | **disagreement** |
 | swapManager::update_artifact_widget | inline | 1124 | 914 | `0x1a69dc` | `0x6b3e40` after swapManager::UpdateSlot | - | SoD fits | **proven** |
 | swapManager::UpdateSlot | ordinary | 1149 | 940 | `0x1a6aa0` | `0x6b3ee0` after swapManager::update_all_slots | `0x5aef00` after swapManager::update_all_slots | SoD differs, Complete fits | **disagreement** |
-| swapManager::ExitSwapManager | inline | 1533 | 1660 (out of order) | `0x1a8714` (out of order) | `0x6b5e80` after swapManager::Main | - | SoD fits, Complete differs (expanded at every call, so defined ahead of them) | **restore**: SoD fits the Dreamcast place (1660), Complete expands it; lane P8 owns the file |
+| swapManager::ExitSwapManager | inline | 1533 | 1660 (out of order) | `0x1a8714` (out of order) | `0x6b5e80` after swapManager::Main | - | SoD fits, Complete differs (expanded at every call, so defined ahead of them) | **disagreement** |
 | swapManager::OnChatUpdate | inline | 2378 | 2140 | `0x1a91c4` | `0x6b6b90` after swapManager::Main | - | SoD fits | **proven** |
 | swapManager::IsLeftHero | inline | 2483 | 2231 | `0x1a9bcc` | `0x6b6f60` after TSwapWindow::UpdateArrows | `0x5b1380` after swapManager::OnWidgetDeselect | SoD fits, Complete fits | **proven** |
 | swapManager::IsRightHero | inline | 2494 | 2241 | `0x1a9c18` | `0x6b6fa0` after swapManager::Main | - | SoD fits | **proven** |
