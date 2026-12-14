@@ -1656,7 +1656,7 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
             artifact = g_dealHero->get_backpack(i - 18);
         else
             artifact = g_dealHero->get_backpack(
-                ((g_tradeBackpackScroll & 0xff) + i - 18) % numInBackpack);
+                (i + g_tradeBackpackScroll - 18) % numInBackpack);
     }
 
     if (artifact.type == eArtifactNone) {
@@ -1677,8 +1677,8 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
         msg.codeX = widget::WIDGET_SET_STATUS;
     else
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
+    msg.codeY = i + MARKET_ARTIFACT_SLOT_00_ID;
     msg.extra = widget::WIDGET_DRAWN;
-    msg.codeY = MARKET_ARTIFACT_SLOT_00_ID + i;
 }
 
 // DC SetWidgetOff also clears widget::focusable after GetWidget (e.g.
@@ -3129,8 +3129,10 @@ void TBuyArtifactWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_offeredSelection, g_wantedSelection,
         &g_priceRatio, &g_dealLeftDenom, &g_maxDealAmount);
-    g_selectedUnits = gpCurPlayer->resources[g_offeredSelection]
-        >= g_priceRatio;
+    if (gpCurPlayer->resources[g_offeredSelection] >= g_priceRatio)
+        g_selectedUnits = 1;
+    else
+        g_selectedUnits = 0;
 }
 
 DC_ADDRESS(0x18b3a8, 0x2a)
@@ -3171,7 +3173,7 @@ void TSellArtifactWindow::UpdateMarketBackpack()
     while (k < 5 && k < numInBackpack) {
         msg.codeY = k + 0x66;
         msg.extra = g_dealHero->get_backpack(
-            ((g_tradeBackpackScroll & 0xff) + k) % numInBackpack).type;
+            (g_tradeBackpackScroll + k) % numInBackpack).type;
         BroadcastMessage(msg);
         k++;
     }
@@ -3322,11 +3324,6 @@ DC_LOC(2507, 57)
 void TTradeResourceWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, gResourceWindowHelp[0].Rollover); break;
-    case MARKET_MAX_ID: strcpy(gText, gResourceWindowHelp[1].Rollover); break;
-    case MARKET_TAB_GIVE_ID: strcpy(gText, gResourceWindowHelp[2].Rollover); break;
-    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, gResourceWindowHelp[3].Rollover); break;
-    case MARKET_TAB_SELL_CREATURE_ID: strcpy(gText, gResourceWindowHelp[4].Rollover); break;
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
     case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
     case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
@@ -3339,13 +3336,16 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     case MARKET_BUY_GOLD_ID:
         strcpy(gText, gResourceNames[codeY - MARKET_BUY_WOOD_ID]);
         break;
+    case MARKET_DEAL_ID: strcpy(gText, gResourceWindowHelp[0].Rollover); break;
+    case MARKET_MAX_ID: strcpy(gText, gResourceWindowHelp[1].Rollover); break;
+    case MARKET_TAB_GIVE_ID: strcpy(gText, gResourceWindowHelp[2].Rollover); break;
+    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, gResourceWindowHelp[3].Rollover); break;
+    case MARKET_TAB_SELL_CREATURE_ID: strcpy(gText, gResourceWindowHelp[4].Rollover); break;
     case MARKET_COMMAND_ID: strcpy(gText, gResourceWindowHelp[5].Rollover); break;
     default: strcpy(gText, ""); break;
     }
-    message update;
-    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
-                     update.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
@@ -3480,10 +3480,6 @@ DC_LOC(2688, 53)
 void TGiveResourceWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, gGiveResourceWindowHelp[0].Rollover); break;
-    case MARKET_MAX_ID: strcpy(gText, gGiveResourceWindowHelp[1].Rollover); break;
-    case MARKET_TAB_TRADE_ID: strcpy(gText, gGiveResourceWindowHelp[2].Rollover); break;
-    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, gGiveResourceWindowHelp[3].Rollover); break;
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
     case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
     case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
@@ -3497,13 +3493,15 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_FORMAT],
                 gColors[m_slotPlayerColor[codeY - GIVE_RECIPIENT_SLOT_0_ID]]);
         break;
+    case MARKET_DEAL_ID: strcpy(gText, gGiveResourceWindowHelp[0].Rollover); break;
+    case MARKET_MAX_ID: strcpy(gText, gGiveResourceWindowHelp[1].Rollover); break;
+    case MARKET_TAB_TRADE_ID: strcpy(gText, gGiveResourceWindowHelp[2].Rollover); break;
+    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, gGiveResourceWindowHelp[3].Rollover); break;
     case MARKET_COMMAND_ID: strcpy(gText, gGiveResourceWindowHelp[4].Rollover); break;
     default: strcpy(gText, ""); break;
     }
-    message update;
-    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
-                     update.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
@@ -3640,10 +3638,6 @@ DC_LOC(2871, 59)
 void TBuyArtifactWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, gBuyArtifactWindowHelp[0].Rollover); break;
-    case MARKET_TAB_TRADE_ID: strcpy(gText, gBuyArtifactWindowHelp[1].Rollover); break;
-    case MARKET_TAB_GIVE_ID: strcpy(gText, gBuyArtifactWindowHelp[2].Rollover); break;
-    case MARKET_TAB_SELL_ARTIFACT_ID: strcpy(gText, gBuyArtifactWindowHelp[3].Rollover); break;
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
     case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
     case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
@@ -3662,13 +3656,15 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
             strcpy(gText, akArtifactTraits[art].m_name);
         break;
     }
+    case MARKET_DEAL_ID: strcpy(gText, gBuyArtifactWindowHelp[0].Rollover); break;
+    case MARKET_TAB_TRADE_ID: strcpy(gText, gBuyArtifactWindowHelp[1].Rollover); break;
+    case MARKET_TAB_GIVE_ID: strcpy(gText, gBuyArtifactWindowHelp[2].Rollover); break;
+    case MARKET_TAB_SELL_ARTIFACT_ID: strcpy(gText, gBuyArtifactWindowHelp[3].Rollover); break;
     case MARKET_COMMAND_ID: strcpy(gText, gBuyArtifactWindowHelp[4].Rollover); break;
     default: strcpy(gText, ""); break;
     }
-    message update;
-    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
-                     update.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
@@ -3861,12 +3857,9 @@ MAC_ADDRESS(0x1f9ce8, 0x210)
 DC_LOC(3109, 78)
 void TSellArtifactWindow::SetRolloverText(int codeY)
 {
+    long slot;
+    type_artifact artifact;
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, gSellArtifactWindowHelp[0].Rollover); break;
-    case MARKET_TAB_TRADE_ID: strcpy(gText, gSellArtifactWindowHelp[1].Rollover); break;
-    case MARKET_TAB_GIVE_ID: strcpy(gText, gSellArtifactWindowHelp[2].Rollover); break;
-    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, gSellArtifactWindowHelp[3].Rollover); break;
-    case MARKET_COMMAND_ID: strcpy(gText, gSellArtifactWindowHelp[4].Rollover); break;
     case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
     case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
     case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
@@ -3884,25 +3877,25 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     case MARKET_ARTIFACT_SLOT_16_ID: case MARKET_ARTIFACT_SLOT_17_ID:
     case MARKET_ARTIFACT_SLOT_18_ID: case MARKET_ARTIFACT_SLOT_19_ID:
     case MARKET_ARTIFACT_SLOT_20_ID: case MARKET_ARTIFACT_SLOT_21_ID:
-    case MARKET_ARTIFACT_SLOT_22_ID: {
-        long slot = codeY - MARKET_ARTIFACT_SLOT_00_ID;
-        type_artifact artifact;
-        if (slot < kNumArtifactSlots) {
+    case MARKET_ARTIFACT_SLOT_22_ID:
+        slot = codeY - MARKET_ARTIFACT_SLOT_00_ID;
+        if (slot < kNumArtifactSlots)
             artifact = g_dealHero->get_artifact(TArtifactSlot(slot));
-        } else {
-            long backpackIndex = ((g_tradeBackpackScroll & 0xff) + slot - kNumArtifactSlots)
-                                 % g_dealHero->get_number_in_backpack(true);
-            artifact = g_dealHero->get_backpack(backpackIndex);
-        }
+        else
+            artifact = g_dealHero->get_backpack(
+                (slot + g_tradeBackpackScroll - kNumArtifactSlots)
+                % g_dealHero->get_number_in_backpack(true));
         strcpy(gText, akArtifactTraits[artifact.type].m_name);
         break;
-    }
+    case MARKET_DEAL_ID: strcpy(gText, gSellArtifactWindowHelp[0].Rollover); break;
+    case MARKET_TAB_TRADE_ID: strcpy(gText, gSellArtifactWindowHelp[1].Rollover); break;
+    case MARKET_TAB_GIVE_ID: strcpy(gText, gSellArtifactWindowHelp[2].Rollover); break;
+    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, gSellArtifactWindowHelp[3].Rollover); break;
+    case MARKET_COMMAND_ID: strcpy(gText, gSellArtifactWindowHelp[4].Rollover); break;
     default: strcpy(gText, ""); break;
     }
-    message update;
-    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
-                     update.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
@@ -4045,6 +4038,20 @@ DC_LOC(3324, 56)
 void TSellCreatureWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
+    case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
+    case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
+    case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
+    case MARKET_BUY_GOLD_ID:
+        strcpy(gText, gResourceNames[codeY - MARKET_BUY_WOOD_ID]);
+        break;
+    case MARKET_CREATURE_SLOT_0_ID: case MARKET_CREATURE_SLOT_1_ID:
+    case MARKET_CREATURE_SLOT_2_ID: case MARKET_CREATURE_SLOT_3_ID:
+    case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
+    case MARKET_CREATURE_SLOT_6_ID: {
+        int slot = codeY - MARKET_CREATURE_SLOT_0_ID;
+        sprintf(gText, GetArmyName(g_dealHero->heroArmy.armies[slot], 2));
+        break;
+    }
     case MARKET_DEAL_ID:
         strcpy(gText, gSellCreatureWindowHelp[0].Rollover);
         break;
@@ -4060,29 +4067,12 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     case MARKET_COMMAND_ID:
         strcpy(gText, gSellCreatureWindowHelp[4].Rollover);
         break;
-    case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
-    case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
-    case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
-    case MARKET_BUY_GOLD_ID:
-        strcpy(gText, gResourceNames[codeY - MARKET_BUY_WOOD_ID]);
-        break;
-    case MARKET_CREATURE_SLOT_0_ID: case MARKET_CREATURE_SLOT_1_ID:
-    case MARKET_CREATURE_SLOT_2_ID: case MARKET_CREATURE_SLOT_3_ID:
-    case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
-    case MARKET_CREATURE_SLOT_6_ID: {
-        int creatureType =
-            g_dealHero->heroArmy.armies[codeY - MARKET_CREATURE_SLOT_0_ID];
-        sprintf(gText, GetArmyName(creatureType, 2));
-        break;
-    }
     default:
         strcpy(gText, "");
         break;
     }
-    message update;
-    update.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x93,
-                     update.extra);
+                     reinterpret_cast<int>(gText));
     DrawWindow(false, 0x92, 0x93);
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
