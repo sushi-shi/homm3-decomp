@@ -664,6 +664,10 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
     ClearMemSample(sample2);
 }
 
+// The thread entry launch_sample hands to _beginthread (retail 0x59a6b0,
+// reached by the address-take at 0x59a68e); the name is provisional.
+static void __cdecl waitEndSampleThread(void* arglist);
+
 VA(0x0059a590, 0x112)
 DC_ADDRESS(0x14b780, 0x5e)
 MAC_ADDRESS(0x219150, 0x118)
@@ -704,12 +708,11 @@ void launch_sample(const char* sample_name, int max_time, int channel)
 // entry and register reuse: all 275 bytes match. The earlier separate entry
 // guard/body-end break scored 91.95%; moving timer initialization inside the
 // eligibility guard in a counted for-loop scored 87.32%.
-// SoD 3.1 links this /Od body (0x693540) without an incremental-link jump,
-// so it was file-local there. Dropping the soundmgr.h declaration moves
-// Complete's TCampaignBrief constructor to 99.82%, so the declaration stays.
+// It is file-local: SoD 3.1 links this /Od body (0x693540) without an
+// incremental-link jump.
 VA(0x0059a6b0, 0x113)  // address-taken + packet layout, retail-only
 OD_ADDRESS(0x693540, 0xac)
-void __cdecl waitEndSampleThread(void* arglist)
+static void __cdecl waitEndSampleThread(void* arglist)
 {
     ++g_sampleWorkerCount;
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
