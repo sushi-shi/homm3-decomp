@@ -274,7 +274,8 @@ MAC_ADDRESS(0x10e810, 0x40)
 static void openCampaignVideo()
 {
     // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
-    // locals; Complete opens the video at the top (version notes).
+    // locals (0, 370); Complete opens the video at the top (retail
+    // +0x484 pushes 0).
     const int x = 0;
     const int y = 370;
     VideoOpen(33, x, y, 800, 600, 1, false, true);

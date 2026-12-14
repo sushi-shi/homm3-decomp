@@ -775,8 +775,9 @@ void town::SwapHeroes()
 // Chinese SoD 3.1 (0x6d0440) declares level, slot, totalWeight and spell
 // ahead of the bitset, draws the roll into totalWeight and walks the guild
 // levels on level. English SoD 3.1 (0x5bf280), 3.2 (0x5bea00) and Complete
-// declare the level and slot in their loops, a roll and a guild level
-// (version notes, Town mage-guild spells).
+// expand bitset::_Tidy, which needs the root inline cost the loop-scoped
+// level and slot declarations add (cb 576; each `for (int ...)` costs 3, the
+// /Od form gives 570); recorded in config/od_exceptions.tsv.
 // The array access and the DC-attested bitset reference assignment.
 // One function-scope spell index serves both the prohibition pass and the
 // weighted draw: it is born ahead of the draw's akSpellTraits load, so the
