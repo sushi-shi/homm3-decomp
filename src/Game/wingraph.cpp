@@ -496,31 +496,33 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
 VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
 DC_LOC(719, 74)
+#line 335
 static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 {
+    HRESULT result;
     if (gConfig.wc.bFullScreen) {
-        HRESULT result = lpDD->SetCooperativeLevel(
-            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+        result = lpDD->SetCooperativeLevel(hwndApp,
+            DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x157);
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15b);
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
         result = lpFrontBuffer->Restore();
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15f);
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
         return;
     }
 
     bool desktopIsHighColor = GetDesktopInfo();
 
-    HRESULT result = lpFrontBuffer->SetClipper(NULL);
+    result = lpFrontBuffer->SetClipper(NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x168);
+                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
     lpFrontBuffer->Release();
     lpFrontBuffer = NULL;
 
@@ -530,30 +532,33 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         origin.y = 0;
         ScreenToClient(hwndApp, &origin);
         OffsetRect(&dst_rect, origin.x, origin.y);
+
         g_ddClipper->Release();
         g_ddClipper = NULL;
+
         gConfig.wc.bFullScreen = 1;
         SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
         KBChangeMenu(NULL);
-        result = lpDD->SetCooperativeLevel(
-            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+        result = lpDD->SetCooperativeLevel(hwndApp,
+            DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x17e);
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x182);
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
     }
 
     lpFrontBuffer = DDCreateSurface(800, 600, 1);
 
+    // Still windowed: the clipper goes back on; a switch is saved.
     if (!gConfig.wc.bFullScreen) {
         result = lpFrontBuffer->SetClipper(g_ddClipper);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x18c);
+                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
     } else {
         WritePrefs();
     }
