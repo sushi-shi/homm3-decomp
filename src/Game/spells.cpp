@@ -3510,12 +3510,11 @@ void combatManager::DoBolt(int bHandleResets, int iSourceX, int iSourceY,
 
             GameTime::DelayTil(iDelayTil);
             iDelayTil = GameTime::NextFrameTime(iDelayTil, iDelay);
-            // DC 0x154ed8/0x154eec retain these facades.
-            if (!gpCombatManager->ScrollTo(updTLX, updTLY,
-                    updBRX - updTLX + 1, iUpdBRY - updTLY + 1,
-                    true, true, true))
-                gpCombatManager->UpdateCombatArea(updTLX, updTLY,
-                    updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
+            // DC 0x154ed8/0x154eec scroll and present through the combat
+            // manager; the game calls the window manager directly (SoD 3.1
+            // /Od 0x6a3cd0).
+            gpWindowManager->UpdateScreen(updTLX, updTLY,
+                updBRX - updTLX + 1, iUpdBRY - updTLY + 1);
 
             for (i = 0; i < iMaxBolt; i++)
                 if (!bolts[i].m_atDestination)
@@ -4606,10 +4605,10 @@ void combatManager::Earthquake(int level)
                             gpWindowManager->screenBitmap,
                             destX - blast->GetWidth() / 2, destY - blast->GetHeight() / 2,
                             false, true);
-                // DC spells.cpp:5292/5293 passes the extent by value through
-                // the global combat manager.
-                if (!gpCombatManager->ScrollTo(Extent, true, true, true))
-                    gpCombatManager->UpdateCombatArea(Extent);
+                // DC spells.cpp:5292/5293 scrolls and presents the extent
+                // through the global combat manager; the game calls the
+                // window manager directly (SoD 3.1 /Od 0x6a6ff0).
+                gpWindowManager->UpdateScreen(Extent);
             }
             GameTime::DelayTil(iDelayTil);
         }

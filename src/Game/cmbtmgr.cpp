@@ -2829,12 +2829,14 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
 // THE THREE MISSILE ANIMATORS. All three retain the shared bitmap, sprite
 // and rectangle helpers; their dirty extents start from
 // heroWindowManager::NullLimits and are clipped to
-// combatManager::CombatAreaLimits before UpdateCombatArea. The ballistic
-// path computes a parabola, restores its saved bitmap inside the loop, and
-// uses a 100ms speed factor; the other two use 33ms, and only the animated
-// variant owns its sprite and cycles its frames. DC 0x61926, 0x61d5c and
-// 0x6223a pass inclusive right/bottom endpoints to ScrollTo's width/height
-// parameters.
+// combatManager::CombatAreaLimits before the window manager presents them.
+// The ballistic path computes a parabola, restores its saved bitmap inside
+// the loop, and uses a 100ms speed factor; the other two use 33ms, and only
+// the animated variant owns its sprite and cycles its frames. Each names
+// the pixels a frame covers (ARROW_TRAVEL_DIST: 20, 31 and 40). DC 0x61926,
+// 0x61d5c and 0x6223a also scroll to the missile, passing inclusive
+// right/bottom endpoints to ScrollTo's width/height parameters; the SoD 3.1
+// debug bodies (0x4b9b70, 0x4b9fb0, 0x4ba5a0) have no scroll.
 
 // E:\gamedcs\cmbtmgr.cpp:3640
 // The parabolic member of the trio. DC local names again (ARROW_TRAVEL_DIST,
@@ -2844,14 +2846,20 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
 // which agrees: a ballistic missile is never mirrored, and it needs no
 // angle search or DrawFrame at all - the trajectory is arithmetic.
 
-// DC records ARROW_TRAVEL_DIST, named before deriving the flight-frame
-// count.
+// DC records ARROW_TRAVEL_DIST, the 20 pixels a frame covers, first and
+// shares its slot with nframes.
 
 // DC 3697 multiplies deltaX by step; 3698 computes nframes - step.
 
-// DC cmbtmgr.cpp:3721 retains UpdateCombatArea(SLimitData); DC
-// 3703/3707/3725 name the bitmap Grab/Draw and const sprite Draw forwarding
-// overloads.
+// DC cmbtmgr.cpp:3717/3721 scrolls to the missile and presents through
+// UpdateCombatArea(SLimitData); the game calls the window manager directly.
+// DC 3703/3707/3725 name the bitmap Grab/Draw and const sprite Draw
+// forwarding overloads.
+//
+// Evidence: SoD 3.1 /Od 0x4b9b70 stores the 20-pixel step first (EBP -
+// 0x14), keeps the straight-line distance in its own local, divides the
+// arc by the integer frame count (`fidiv`), copies NullLimits into the
+// extent and calls heroWindowManager::UpdateScreen (0x4b9e41).
 VA(0x00467a00, 0x3AF)
 DC_ADDRESS(0x0614f0, 0x4b8)
 MAC_ADDRESS(0x073c44, 0x488)  // anchor-global
@@ -2862,16 +2870,16 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
     if (IsQuickCombat())
         return;
 
+    const int ARROW_TRAVEL_DIST = 20;
     const int deltaX = destX - startX;
     const int deltaY = destY - startY;
-    const int ARROW_TRAVEL_DIST = static_cast<int>(sqrt(static_cast<double>(
-        deltaY * deltaY + deltaX * deltaX)));
-    const int nframes = (ARROW_TRAVEL_DIST + 10) / 20;
+    const int distance = static_cast<int>(sqrt(static_cast<double>(
+        deltaX * deltaX + deltaY * deltaY)));
+    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
     // The arc: half the horizontal span, spread over the flight. The
     // trajectory below subtracts flatness*(nframes - step) from deltaY,
     // so the peak deviation is nframes/4 * flatness = abs(deltaX)/2.
-    const double flatness =
-        2.0 * abs(deltaX) / static_cast<double>(nframes);
+    const double flatness = 2.0 * abs(deltaX) / nframes;
 
     int width = missile->GetWidth();
     int height = missile->GetHeight();
@@ -2881,10 +2889,9 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
     int y = startY;
 
     Bitmap16Bit saved(width, height);
-    SLimitData update_area;
-    update_area = heroWindowManager::NullLimits;
+    SLimitData update_area = heroWindowManager::NullLimits;
     const int MISSILE_PERIOD = static_cast<int>(
-        combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
+        100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -2892,19 +2899,17 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
         if (step != 0) {
             update_area = SLimitData(
                 x, y, x + width - 1, y + height - 1);
-            x = startX + deltaX * step / nframes;
+            x = startX + step * deltaX / nframes;
             y = static_cast<int>(
-                (deltaY - flatness * (nframes - step)) * step
-                / static_cast<double>(nframes) + startY);
+                startY + step * (deltaY - (nframes - step) * flatness)
+                / nframes);
         }
         saved.Grab(gpWindowManager->screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
                       gpWindowManager->screenBitmap, x, y, false, true);
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
-        ScrollTo(x, y, x + width - 1, y + height - 1,
-                 true, true, true);  // DC 3717
         update_area.Clip(combatManager::CombatAreaLimits);
-        UpdateCombatArea(update_area);
+        gpWindowManager->UpdateScreen(update_area);
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
@@ -2917,6 +2922,11 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
 // DC cmbtmgr.cpp:3846 adds the current x/y to width/height and subtracts one
 // before constructing the old bounds. DC 3794/3796 separate the count guard
 // from the inner angle break; unordered angles continue that loop.
+//
+// Evidence: SoD 3.1 /Od 0x4b9fb0 stores the 31-pixel step after the
+// distance, selects the vertical sprite and the angle with conditional
+// expressions over a float multiplier local and presents through
+// heroWindowManager::UpdateScreen (0x4ba3b5).
 VA(0x00467db0, 0x46A)
 DC_ADDRESS(0x0619a8, 0x4b8)
 MAC_ADDRESS(0x0740cc, 0x588)  // MAC_ABSTRACTION_FROM(tokens1:4dc9747a4bbe,49.0113): Windows recovery of the SLimitData/CombatAreaLimits identities and the DC sprite-angle loop; CW reallocates the body (masked 160 -> 109 of 354).
@@ -2934,8 +2944,9 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     // DC records flipped as a lowered byte; it is CSprite's bool parameter.
     bool flipped = deltaX < 0;
     const int distance = static_cast<int>(sqrt(static_cast<double>(
-        deltaY * deltaY + deltaX * deltaX)));
-    const int nframes = (distance + 15) / 31;
+        deltaX * deltaX + deltaY * deltaY)));
+    const int ARROW_TRAVEL_DIST = 31;
+    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
     int addX;
     int addY;
     if (nframes > 0) {
@@ -2948,23 +2959,16 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
 
     int spriteIndex;
     if (deltaX == 0) {
-        if (deltaY > 0)
-            spriteIndex = nsprites - 1;
-        else
-            spriteIndex = 0;
+        spriteIndex = deltaY > 0 ? nsprites - 1 : 0;
     } else {
-        float angle;
-        double degrees;
-        if (flipped)
-            degrees = atan(static_cast<double>(deltaY) / deltaX)
-                      * 57.2957763671875;
-        else
-            degrees = atan(static_cast<double>(deltaY) / -deltaX)
-                      * 57.2957763671875;
-        angle = static_cast<float>(degrees);
+        const float RADIANS_TO_DEGREES = DATA_COMPGEN(
+            0x0063b8f0, missileRadiansToDegrees, 57.2957763671875f);
+        float angle = flipped
+            ? atan(static_cast<double>(deltaY) / deltaX) * RADIANS_TO_DEGREES
+            : atan(static_cast<double>(deltaY) / -deltaX) * RADIANS_TO_DEGREES;
         int index;
         for (index = 1; index < nsprites; ++index) {
-            if ((angles[index - 1] + angles[index]) / 2.0f < angle)
+            if ((angles[index] + angles[index - 1]) / 2.0f < angle)
                 break;
         }
         if (index < nsprites)
@@ -2983,7 +2987,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     SLimitData update_area = heroWindowManager::NullLimits;
     DrawFrame(false, false, false, 0, true, false);
     const int ARROW_DELAY = static_cast<int>(
-        combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
+        33.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -2999,12 +3003,10 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
         saved.Grab(gpWindowManager->screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
                       gpWindowManager->screenBitmap, x, y, flipped, true);
-        ScrollTo(x, y, x + width - 1, y + height - 1,
-                 true, true, true);  // DC 3865
         update_area.Include(SLimitData(
             x, y, x + width - 1, y + height - 1));
         update_area.Clip(combatManager::CombatAreaLimits);
-        UpdateCombatArea(update_area);  // DC 3874
+        gpWindowManager->UpdateScreen(update_area);
         ++frame;
         if (frame >= missile->GetNumFrames(0))
             frame = 0;
@@ -3013,7 +3015,7 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
 
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
-    UpdateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:3890
+    gpWindowManager->UpdateScreen(x, y, width, height);
     ResourceManager::Dispose(missile);
 }
 
@@ -3053,8 +3055,8 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
     bool flipped = deltaX < 0;
     int distance = static_cast<int>(sqrt(static_cast<double>(
                        deltaX * deltaX + deltaY * deltaY)));
-    const int STEP_DISTANCE = 40;
-    const int nframes = (distance + STEP_DISTANCE / 2) / STEP_DISTANCE;
+    const int ARROW_TRAVEL_DIST = 40;
+    const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
     int addX;
     int addY;
     if (nframes > 0) {
@@ -3224,54 +3226,66 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 // DC4277 keeps the first two max calls together; DC4292/4293 retain the
 // marking condition and MarkCreatureEffect helper (Complete adds the
 // arrow-tower case inside it); DC4321/4337 enclose advancement in the
-// positive next-frame/readiness guards; DC4389 retains UpdateCombatArea;
+// positive next-frame/readiness guards; DC4389 presents through
+// UpdateCombatArea, where the game calls the window manager directly;
 // DC4410/4411 finish with a while loop whose progress flag is set in each
 // advancing branch (DC4425/4433).
+//
+// Evidence: SoD 3.1 /Od 0x4bb010 declares the slot and side counters, one
+// stack pointer shared by the later walks and the unused flag ahead of
+// the quick-combat test; the first walk and the marking walk keep their own
+// stack, the effect search its own side counter. The frame budget takes
+// three separate max statements and the readiness test computes the
+// remaining frames inline (DC's wince_start_offset local is gone).
 VA(0x00468990, 0xA08)
 DC_ADDRESS(0x062560, 0x856)
 MAC_ADDRESS(0x074eec, 0xb30)  // anchor-global
 DC_LOC(4158, 332)
 void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature)
 {
-    int side;
     int slot;
+    int side;
+    army* stack;
+    // Dead in retail (never read; SoD 3.1 /Od 0x4bb01c, unconfirmed in
+    // Complete): a flag set on entry and never tested.
+    int bFirstFrame = 1;
 
     if (!IsQuickCombat()) {
         for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
-                army& stack = Armies[side][slot];
-                if (stack.currFrameType == cs_range_ur
-                    || stack.currFrameType == cs_range_r
-                    || stack.currFrameType == cs_range_dr)
-                    stack.bShowRangeFrames = true;
+                army& current = Armies[side][slot];
+                if (current.currFrameType == cs_range_ur
+                    || current.currFrameType == cs_range_r
+                    || current.currFrameType == cs_range_dr)
+                    current.bShowRangeFrames = true;
                 else
-                    stack.bShowRangeFrames = false;
-                stack.iNextFrameType = -1;
-                if (stack.bSomeUnitsDamaged || stack.bShowAttackFrames) {
-                    if (stack.bShowAttackFrames)
-                        stack.iNextFrameType = stack.iShowAttackFrameType;
-                    else if (stack.bAllUnitsKilled)
-                        stack.iNextFrameType = cs_death;
-                    else if (stack.Is(creatureDefending))
-                        stack.iNextFrameType = cs_defend;
+                    current.bShowRangeFrames = false;
+                current.iNextFrameType = -1;
+                if (current.bSomeUnitsDamaged || current.bShowAttackFrames) {
+                    if (current.bShowAttackFrames)
+                        current.iNextFrameType = current.iShowAttackFrameType;
+                    else if (current.bAllUnitsKilled)
+                        current.iNextFrameType = cs_death;
+                    else if (current.Is(creatureDefending))
+                        current.iNextFrameType = cs_defend;
                     else
-                        stack.iNextFrameType = cs_wince;
-                    stack.iRemainingFramesToPlay = static_cast<signed char>(
-                        stack.stdIcon->GetNumFrames(stack.iNextFrameType));
-                    if (stack.iNextFrameType == stack.currFrameType)
-                        stack.iRemainingFramesToPlay--;
-                    if (stack.iDrawPriority < DP_WINCING)
-                        stack.iDrawPriority = DP_WINCING;
+                        current.iNextFrameType = cs_wince;
+                    current.iRemainingFramesToPlay = static_cast<signed char>(
+                        current.stdIcon->GetNumFrames(current.iNextFrameType));
+                    if (current.iNextFrameType == current.currFrameType)
+                        current.iRemainingFramesToPlay--;
+                    if (current.iDrawPriority < DP_WINCING)
+                        current.iDrawPriority = DP_WINCING;
                 }
-                stack.bPowSequenceComplete = 0;
+                current.bPowSequenceComplete = 0;
             }
         }
 
         bool bShowSomePowEffect = false;
         if (spellEffect != eSpellEffectNone) {
-            for (side = 0; side < NUM_SIDES; side++) {
-                for (slot = 0; slot < numArmies[side]; slot++) {
-                    if (Armies[side][slot].bShowPowEffect) {
+            for (int i = 0; i < NUM_SIDES; i++) {
+                for (slot = 0; slot < numArmies[i]; slot++) {
+                    if (Armies[i][slot].bShowPowEffect) {
                         bShowSomePowEffect = true;
                         break;
                     }
@@ -3291,31 +3305,32 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         int wince_frames = 0;
         for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
-                army& stack = Armies[side][slot];
-                if (stack.bShowAttackFrames)
+                stack = &Armies[side][slot];
+                if (stack->bShowAttackFrames)
                     attack_frames = max(attack_frames,
-                        stack.stdIcon->GetNumFrames(
-                            stack.iShowAttackFrameType));
-                else if (stack.bAllUnitsKilled)
+                        stack->stdIcon->GetNumFrames(
+                            stack->iShowAttackFrameType));
+                else if (stack->bAllUnitsKilled)
                     wince_frames = max(wince_frames,
-                        stack.stdIcon->GetNumFrames(cs_death));
-                else if (stack.bSomeUnitsDamaged)
+                        stack->stdIcon->GetNumFrames(cs_death));
+                else if (stack->bSomeUnitsDamaged)
                     wince_frames = max(wince_frames,
-                        stack.stdIcon->GetNumFrames(cs_wince));
+                        stack->stdIcon->GetNumFrames(cs_wince));
             }
         }
-        numFrames = max(max(numFrames, wince_frames), attack_frames);
-        numFrames = max(numFrames, wince_frames + attack_frames - 1);
+        numFrames = max(numFrames, wince_frames);
+        numFrames = max(numFrames, attack_frames);
+        numFrames = max(numFrames, attack_frames + wince_frames - 1);
 
         if (bResetLimitCreature)
             this->ResetLimitCreature();
 
         for (side = 0; side < NUM_SIDES; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
-                army& stack = Armies[side][slot];
-                if (!stack.Is(creatureDead)
-                        && (stack.bSomeUnitsDamaged || stack.bShowAttackFrames
-                            || stack.bShowRangeFrames))
+                army& marked = Armies[side][slot];
+                if (!marked.Is(creatureDead)
+                        && (marked.bSomeUnitsDamaged || marked.bShowAttackFrames
+                            || marked.bShowRangeFrames))
                     MarkCreatureEffect(side, slot);
             }
         }
@@ -3325,55 +3340,54 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             force_feedback::start_effect(akSpellEffectTraits[spellEffect].m_immName, 1);
 
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
-            const int wince_start_offset = numFrames - frameCount - 1;
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
-                    army& stack = Armies[side][slot];
+                    stack = &Armies[side][slot];
 
-                    if (stack.bShowRangeFrames
-                            && stack.currFrameType != cs_wait) {
-                        if (stack.currFrameIndex
-                                < stack.stdIcon->GetNumFrames(
-                                    stack.currFrameType) - 1) {
-                            stack.currFrameIndex++;
+                    if (stack->bShowRangeFrames
+                            && stack->currFrameType != cs_wait) {
+                        if (stack->currFrameIndex
+                                < stack->stdIcon->GetNumFrames(
+                                    stack->currFrameType) - 1) {
+                            stack->currFrameIndex++;
                         } else {
-                            stack.currFrameType = cs_wait;
-                            stack.currFrameIndex = 0;
+                            stack->currFrameType = cs_wait;
+                            stack->currFrameIndex = 0;
                         }
                     }
-                    if (stack.iNextFrameType != -1) {
-                        if (!stack.bPowSequenceComplete
-                                && (stack.bShowAttackFrames
-                                || wince_start_offset <= stack.iRemainingFramesToPlay
+                    if (stack->iNextFrameType != -1
+                            && !stack->bPowSequenceComplete
+                            && (stack->bShowAttackFrames
+                                || numFrames - frameCount - 1
+                                    <= stack->iRemainingFramesToPlay
                                 || (attack_frames && frameCount >= attack_frames - 1)
                                 || (!attack_frames
-                                    && (stack.currFrameType != cs_wince
-                                        || stack.currFrameIndex
-                                            < stack.stdIcon->GetNumFrames(
-                                                stack.currFrameType) - 1)))) {
-                            if (stack.currFrameType != stack.iNextFrameType) {
-                                if (!IsQuickCombat()) {
-                                    if (stack.bShowAttackFrames)
-                                        stack.play_sample(army::ATTACK_SAMPLE);
-                                    else if (stack.iNextFrameType == cs_wince)
-                                        stack.play_sample(army::WINCE_SAMPLE);
-                                    else if (stack.iNextFrameType == cs_death)
-                                        stack.play_sample(army::DIE_SAMPLE);
-                                    else if (stack.iNextFrameType == cs_defend)
-                                        stack.play_sample(army::DEFEND_SAMPLE);
-                                }
-                                stack.currFrameType = stack.iNextFrameType;
-                                stack.currFrameIndex = 0;
-                            } else if (stack.currFrameIndex
-                                    < stack.stdIcon->GetNumFrames(
-                                        stack.currFrameType) - 1) {
-                                stack.currFrameIndex++;
-                            } else if (stack.currFrameType != cs_wait
-                                    && stack.currFrameType != cs_death) {
-                                stack.currFrameType = cs_wait;
-                                stack.currFrameIndex = 0;
-                                stack.bPowSequenceComplete = 1;
+                                    && (stack->currFrameType != cs_wince
+                                        || stack->currFrameIndex
+                                            < stack->stdIcon->GetNumFrames(
+                                                stack->currFrameType) - 1)))) {
+                        if (stack->currFrameType != stack->iNextFrameType) {
+                            if (!IsQuickCombat()) {
+                                if (stack->bShowAttackFrames)
+                                    stack->play_sample(army::ATTACK_SAMPLE);
+                                else if (stack->iNextFrameType == cs_wince)
+                                    stack->play_sample(army::WINCE_SAMPLE);
+                                else if (stack->iNextFrameType == cs_death)
+                                    stack->play_sample(army::DIE_SAMPLE);
+                                else if (stack->iNextFrameType == cs_defend)
+                                    stack->play_sample(army::DEFEND_SAMPLE);
                             }
+                            stack->currFrameType = stack->iNextFrameType;
+                            stack->currFrameIndex = 0;
+                        } else if (stack->currFrameIndex
+                                < stack->stdIcon->GetNumFrames(
+                                    stack->currFrameType) - 1) {
+                            stack->currFrameIndex++;
+                        } else if (stack->currFrameType != cs_wait
+                                && stack->currFrameType != cs_death) {
+                            stack->currFrameType = cs_wait;
+                            stack->currFrameIndex = 0;
+                            stack->bPowSequenceComplete = 1;
                         }
                     }
                 }
@@ -3384,19 +3398,18 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 gCurSpellEffectFrame = frameCount;
 
             DrawFrame(false, true, false, 100, true, true);
-            // DC cmbtmgr.cpp:4389 retains this rectangle helper.
-            UpdateCombatArea(Extent);
+            gpWindowManager->UpdateScreen(Extent);
         }
     }
 
     for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
-            army& stack = Armies[side][slot];
-            if (stack.iPostPowSpellToCast != eSpellNone) {
-                if (stack.numTroops > 0)
-                    CastSpell(stack.iPostPowSpellToCast, stack.gridIndex,
+            stack = &Armies[side][slot];
+            if (stack->iPostPowSpellToCast != eSpellNone) {
+                if (stack->numTroops > 0)
+                    CastSpell(stack->iPostPowSpellToCast, stack->gridIndex,
                               1, -1, eMasteryNone, 3);
-                stack.iPostPowSpellToCast = eSpellNone;
+                stack->iPostPowSpellToCast = eSpellNone;
             }
         }
     }
@@ -3407,16 +3420,16 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             bFramesChanged = 0;
             for (side = 0; side < NUM_SIDES; side++) {
                 for (slot = 0; slot < numArmies[side]; slot++) {
-                    army& stack = Armies[side][slot];
-                    if (stack.currFrameType != cs_wait) {
-                        if (stack.currFrameIndex
-                                < stack.stdIcon->GetNumFrames(
-                                    stack.currFrameType) - 1) {
-                            stack.currFrameIndex++;
+                    stack = &Armies[side][slot];
+                    if (stack->currFrameType != cs_wait) {
+                        if (stack->currFrameIndex
+                                < stack->stdIcon->GetNumFrames(
+                                    stack->currFrameType) - 1) {
+                            stack->currFrameIndex++;
                             bFramesChanged = 1;
-                        } else if (stack.currFrameType != cs_death) {
-                            stack.currFrameType = cs_wait;
-                            stack.currFrameIndex = 0;
+                        } else if (stack->currFrameType != cs_death) {
+                            stack->currFrameType = cs_wait;
+                            stack->currFrameIndex = 0;
                             bFramesChanged = 1;
                         }
                     }
@@ -3433,12 +3446,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     bSomeCreaturesVanish = false;
     for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
-            army& stack = Armies[side][slot];
-            if (stack.bAllUnitsKilled) {
-                stack.ProcessDeath(0);
-                if (stack.Is(creatureSiegeWeapon))
+            stack = &Armies[side][slot];
+            if (stack->bAllUnitsKilled) {
+                stack->ProcessDeath(0);
+                if (stack->Is(creatureSiegeWeapon))
                     Heroes[side]->DestroySiegeWeaponArtifact(
-                        stack.armyType);
+                        stack->armyType);
             }
         }
     }
@@ -3447,12 +3460,12 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
     for (side = 0; side < NUM_SIDES; side++) {
         for (slot = 0; slot < numArmies[side]; slot++) {
-            army& stack = Armies[side][slot];
-            stack.bShowPowEffect = false;
-            stack.bSomeUnitsDamaged = false;
-            stack.iDrawPriority = DP_NORMAL;
-            stack.bShowAttackFrames = false;
-            stack.numTroopsToShowOverride = -1;
+            stack = &Armies[side][slot];
+            stack->bShowPowEffect = false;
+            stack->bSomeUnitsDamaged = false;
+            stack->iDrawPriority = DP_NORMAL;
+            stack->bShowAttackFrames = false;
+            stack->numTroopsToShowOverride = -1;
         }
     }
     DrawFrame(true, false, false, 0, true, false);
