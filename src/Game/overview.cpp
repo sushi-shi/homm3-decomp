@@ -1385,6 +1385,11 @@ static void show_artifact(hero* currHero,
 // widened four-row id bands, the two hero-army presentations, backpack and
 // equipped-artifact rules, the added experience/mana/specialty cases, the
 // split visiting/garrison town cases, and the summoning-portal recruit pair.
+// The SoD 3.1 /Od body (0x5d9210) declares iSlot, the hero, the town and
+// one index shared by the army, skill, stat and recruit arms at the top,
+// recomputes giOverviewTop[giOverviewType] + iSlot where it needs the row
+// (the artifact and backpack arms name it heroNumber), tests the visiting
+// and garrison heroes positively, and lists the second help band first.
 VA(0x0051ee50, 0xBD0)
 DC_ADDRESS(0x107a90, 0xa10)
 MAC_ADDRESS(0x1370fc, 0xd90)  // exhaustive body/caller identity
@@ -1392,7 +1397,9 @@ DC_LOC(1663, 344)
 int game::ProcessIconSelect(int codeY, bool bRightMouse)
 {
     int iSlot;
-    int selectedIndex;
+    hero* currHero;
+    town* currTown;
+    int index;
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= 999) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
@@ -1401,15 +1408,12 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
         // in that row.
         if (giOverviewTop[giOverviewType] + iSlot > giOverviewItems[giOverviewType])
             return 0;
-        codeY = (codeY - OVERVIEW_ROW_FIRST_ID) % OVERVIEW_ROW_STRIDE;
-        selectedIndex = giOverviewTop[giOverviewType] + iSlot;
+        codeY -= OVERVIEW_ROW_FIRST_ID;
+        codeY %= OVERVIEW_ROW_STRIDE;
 
         if (giOverviewType == 0) {
-            // Complete preserves the combined hero index separately from
-            // Dreamcast's quotient iSlot.  Negative control: mutating iSlot
-            // in this arm reaches 96.76% but emits four retail-absent
-            // NormalDialog calls and a 119th CFG block.
-            hero* currHero = GetHero(g_overviewHeroesIds[selectedIndex]);
+            currHero = GetHero(
+                g_overviewHeroesIds[giOverviewTop[giOverviewType] + iSlot]);
 
             switch (codeY) {
             case OVERVIEW_HERO_EQUIPPED_PAGE_ID:
@@ -1433,7 +1437,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
-                HeroView(g_overviewHeroesIds[selectedIndex], 1, 1, false);
+                HeroView(g_overviewHeroesIds[giOverviewTop[giOverviewType] + iSlot],
+                         1, 1, false);
                 SetupDynamicStuff(0, 1);
                 overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
@@ -1454,16 +1459,15 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 3:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 4:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 5:
-            case OVERVIEW_HERO_ARMY_FIRST_ID + 6: {
-                int armySlot = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
-                gpGame->ViewArmy(currHero->heroArmy, armySlot, currHero, NULL,
+            case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
+                index = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
+                gpGame->ViewArmy(currHero->heroArmy, index, currHero, NULL,
                                  119, 20,
                                  currHero->heroArmy.GetNumArmies() > 1,
                                  bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
                 break;
-            }
 
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 1:
@@ -1472,20 +1476,18 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 4:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 5:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 6:
-            case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7: {
-                int skill = currHero->GetNthSS(
+            case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 7:
+                index = currHero->GetNthSS(
                     codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID);
-                int frame = skill * 3
-                    + currHero->get_secondary_skill(TSecondarySkill(skill)) + 2;
                 NormalDialog(
-                    akSSkillTraits[skill].m_levelDescriptions[
-                        currHero->get_secondary_skill(TSecondarySkill(skill)) - 1],
+                    akSSkillTraits[index].m_levelDescriptions[
+                        currHero->SSLevel[index] - 1],
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
-                    -1, -1, RES_SECONDARY_SKILL, frame,
+                    -1, -1, RES_SECONDARY_SKILL,
+                    index * 3 + currHero->SSLevel[index] + 2,
                     -1, 0, -1, 0, -1, 0);
                 break;
-            }
 
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 1:
@@ -1496,10 +1498,12 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 6:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 7:
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8: {
-                int pagedSlot = codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID
-                    + kNumArtifactSlots / 2
-                        * g_kingdomOverviewHeroArtifactPages[selectedIndex];
-                int artifactSlot = pagedSlot % kNumArtifactSlots;
+                int heroNumber = giOverviewTop[giOverviewType] + iSlot;
+                int artifactSlot =
+                    (g_kingdomOverviewHeroArtifactPages[heroNumber]
+                         * (kNumArtifactSlots / 2)
+                     + codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID)
+                    % kNumArtifactSlots;
                 show_artifact(currHero,
                              currHero->get_artifact(TArtifactSlot(artifactSlot)),
                              bRightMouse);
@@ -1514,17 +1518,15 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 5:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
-                int backpackCount =
-                    get_last_backpack_index(selectedIndex) + 1;
+                int heroNumber = giOverviewTop[giOverviewType] + iSlot;
+                int backpackCount = get_last_backpack_index(heroNumber) + 1;
                 if (!backpackCount)
                     break;
-                show_artifact(
-                    currHero,
-                    currHero->get_backpack(
-                        (g_overviewBackpackStarts[selectedIndex]
-                         + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
-                        % backpackCount),
-                    bRightMouse);
+                int backpackSlot = (g_overviewBackpackStarts[heroNumber]
+                                    + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
+                                   % backpackCount;
+                show_artifact(currHero, currHero->get_backpack(backpackSlot),
+                              bRightMouse);
                 break;
             }
 
@@ -1532,8 +1534,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 1:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 2:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 3:
+                index = codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID;
                 NormalDialog(
-                    gStatDesc[codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID],
+                    gStatDesc[index],
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1589,7 +1592,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
         }
 
         if (giOverviewType == 1) {
-            town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
+            currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + iSlot]);
 
             switch (codeY) {
@@ -1601,41 +1604,39 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 return 1;
 
             case OVERVIEW_TOWN_VISITING_HERO_ID:
-            case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID: {
-                if (currTown->occupyingHero == -1)
-                    break;
-                giOverviewReturnActionExtra = currTown->occupyingHero;
-                // Complete passes the occupied-town pointer bits through
-                // HeroView's full-width no-dismiss slot. Keeping PtrToLong
-                // inside the argument is load-bearing: VC6 pushes the two
-                // trailing arguments before expanding GetOccupiedTown.
-                HeroView(
-                    giOverviewReturnActionExtra,
-                    PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
-                                  ->GetOccupiedTown()),
-                    1, false);
-                SetupDynamicStuff(0, 1);
-                overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                      heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->UpdateScreen();
+            case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID:
+                if (currTown->occupyingHero != -1) {
+                    giOverviewReturnActionExtra = currTown->occupyingHero;
+                    // Complete passes the occupied-town pointer bits through
+                    // HeroView's full-width no-dismiss slot. Keeping PtrToLong
+                    // inside the argument is load-bearing: VC6 pushes the two
+                    // trailing arguments before expanding GetOccupiedTown.
+                    HeroView(
+                        giOverviewReturnActionExtra,
+                        PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
+                                      ->GetOccupiedTown()),
+                        1, false);
+                    SetupDynamicStuff(0, 1);
+                    overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                          heroWindow::MAX_WIDGET_ID);
+                    gpWindowManager->UpdateScreen();
+                }
                 break;
-            }
 
-            case OVERVIEW_TOWN_GARRISON_HERO_ID: {
-                if (currTown->garrisonHero == -1)
-                    break;
-                giOverviewReturnActionExtra = currTown->garrisonHero;
-                HeroView(
-                    giOverviewReturnActionExtra,
-                    PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
-                                  ->GetOccupiedTown()),
-                    1, false);
-                SetupDynamicStuff(0, 1);
-                overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                      heroWindow::MAX_WIDGET_ID);
-                gpWindowManager->UpdateScreen();
+            case OVERVIEW_TOWN_GARRISON_HERO_ID:
+                if (currTown->garrisonHero != -1) {
+                    giOverviewReturnActionExtra = currTown->garrisonHero;
+                    HeroView(
+                        giOverviewReturnActionExtra,
+                        PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
+                                      ->GetOccupiedTown()),
+                        1, false);
+                    SetupDynamicStuff(0, 1);
+                    overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
+                                          heroWindow::MAX_WIDGET_ID);
+                    gpWindowManager->UpdateScreen();
+                }
                 break;
-            }
 
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 1:
@@ -1653,11 +1654,13 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6: {
                 // Mac 0x137a28 and retail compute this before the hero query.
-                int armySlot = codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID;
-                hero* garrison = gpGame->GetHero(currTown->garrisonHero);
+                hero* garrison = NULL;
+                index = codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID;
+                if (currTown->garrisonHero != -1)
+                    garrison = gpGame->GetHero(currTown->garrisonHero);
                 gpGame->ViewArmy(
                     currTown->get_army(),
-                    armySlot, NULL, currTown, 119, 20,
+                    index, NULL, currTown, 119, 20,
                     !garrison || garrison->heroArmy.GetNumArmies() > 1,
                     bRightMouse);
                 if (!bRightMouse)
@@ -1679,16 +1682,15 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 3:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 4:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 5:
-            case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 6: {
+            case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 6:
                 // Mac 0x137acc likewise computes the slot before GetHero.
-                int armySlot = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
+                index = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
                 gpGame->ViewArmy(
                     gpGame->GetHero(currTown->occupyingHero)->heroArmy,
-                    armySlot, NULL, currTown, 119, 20, true, bRightMouse);
+                    index, NULL, currTown, 119, 20, true, bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
                 break;
-            }
 
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 1:
@@ -1718,13 +1720,13 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 10:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 11:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 12:
-            case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13: {
-                int dwelling = codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID;
+            case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13:
+                index = codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID;
                 if (bRightMouse) {
-                    QuickViewRecruit(currTown, dwelling);
+                    QuickViewRecruit(currTown, index);
                 } else {
                     recruitUnit* recruit =
-                        new recruitUnit(currTown, dwelling, 0);
+                        new recruitUnit(currTown, index, 0);
                     if (!recruit)
                         MemError();
                     gpExec->DoDialog(recruit);
@@ -1733,7 +1735,6 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     SetupDynamicStuff(1, 1);
                 }
                 break;
-            }
 
             case OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID:
@@ -1772,25 +1773,6 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                              -1, 0, -1, 0, -1, 0);
             break;
 
-        case OVERVIEW_HELP_FIRST_ID:
-        case OVERVIEW_HELP_FIRST_ID + 1:
-        case OVERVIEW_HELP_FIRST_ID + 2:
-        case OVERVIEW_HELP_FIRST_ID + 3:
-        case OVERVIEW_HELP_FIRST_ID + 4:
-        case OVERVIEW_HELP_FIRST_ID + 5:
-        case OVERVIEW_HELP_FIRST_ID + 6:
-        case OVERVIEW_HELP_FIRST_ID + 7:
-            strcpy(gText,
-                   gAdventureWindowHelp[
-                       g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].RightClick);
-            if (bRightMouse)
-                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            else
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
-            break;
-
         case OVERVIEW_HELP_SECOND_BAND_FIRST_ID:
         case OVERVIEW_HELP_SECOND_BAND_FIRST_ID + 1:
         case OVERVIEW_HELP_SECOND_BAND_FIRST_ID + 2:
@@ -1809,18 +1791,28 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
+
+        case OVERVIEW_HELP_FIRST_ID:
+        case OVERVIEW_HELP_FIRST_ID + 1:
+        case OVERVIEW_HELP_FIRST_ID + 2:
+        case OVERVIEW_HELP_FIRST_ID + 3:
+        case OVERVIEW_HELP_FIRST_ID + 4:
+        case OVERVIEW_HELP_FIRST_ID + 5:
+        case OVERVIEW_HELP_FIRST_ID + 6:
+        case OVERVIEW_HELP_FIRST_ID + 7:
+            strcpy(gText,
+                   gAdventureWindowHelp[
+                       g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].RightClick);
+            if (bRightMouse)
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
+                             -1, 0, -1, 0, -1, 0);
+            else
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                             -1, 0, -1, 0, -1, 0);
+            break;
         }
     }
 
-    // Native early town-army slot ownership raises 94.70% to 94.81%;
-    // retain the direct dismissal predicate. A bool carrier introduces a
-    // byte stack home and a different join (93.17%), unlike retail EAX 0/1.
-    // The hero-army slot, paged artifact slot, skill frame and recruit dwelling
-    // locals each settle one arm's C2 global-register choice: without them
-    // codeY takes EDI and displaces the hero id, the recruit argument crosses
-    // operator new, the skill level loses ECX, and the hero dispatch reloads
-    // codeY into EAX instead of ECX. Mutating iSlot instead adds a
-    // retail-absent block and four NormalDialog calls.
     return 0;
 }
 
