@@ -4579,14 +4579,10 @@ void THeroScreenWindow::SetupHeroView()
         noDismiss = 1;
 
     playerData* thisPlayer = gpGame->GetLocalPlayer();
-
+    int i;
+    int skill;
     message msg;
     msg.id = MESSAGE_WIDGET;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->GetLocalPlayerGamePos();
@@ -4613,19 +4609,19 @@ void THeroScreenWindow::SetupHeroView()
 
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.extra = widget::WIDGET_DRAWN;
-    for (int slotIcon = 0; slotIcon < armyGroup::ARMY_GROUP_SLOT_COUNT; slotIcon++) {
-        msg.codeY = slotIcon + ARMY_SLOT_0_ID;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        msg.codeY = i + ARMY_SLOT_0_ID;
         BroadcastMessage(msg);
     }
 
-    if (!noDismiss && !castleOpen &&
-        (thisPlayer->numTowns || thisPlayer->numHeroes != 1)) {
+    if (noDismiss || castleOpen ||
+        (!thisPlayer->numTowns && thisPlayer->numHeroes == 1)) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
-                         widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     } else {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
+                         widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     }
 
@@ -4695,17 +4691,15 @@ void THeroScreenWindow::SetupHeroView()
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x8d;
-    if (g_currentHero->playerOwner == -1)
-        msg.extra = 8;
-    else
-        msg.extra = g_currentHero->playerOwner;
+    msg.extra = g_currentHero->playerOwner == -1
+        ? 8 : g_currentHero->playerOwner;
     BroadcastMessage(msg);
 
     g_currentHero->UpdateArmies();
 
-    for (int i = 0; i < kNumSecSkillsPerHero; i++) {
+    for (i = 0; i < kNumSecSkillsPerHero; i++) {
         if (i < g_currentHero->numSSs) {
-            int skill = g_currentHero->GetNthSS(i);
+            skill = g_currentHero->GetNthSS(i);
 
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
