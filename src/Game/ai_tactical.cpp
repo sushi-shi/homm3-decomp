@@ -1552,8 +1552,7 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
             || enemy->get_AI_target_time() > 1)
         return 0;
     long change = akSpellTraits[eSpellWeakness].m_mastery_bonus[caster.mastery];
-    change = min(static_cast<int>(change),
-                 static_cast<int>(enemy->sMonInfo.attackSkill));
+    change = min(change, enemy->sMonInfo.attackSkill);
     return get_attack_skill_value(enemy, target, caster.duration, change);
 }
 
