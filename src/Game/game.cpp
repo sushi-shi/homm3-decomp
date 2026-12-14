@@ -5457,7 +5457,8 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // idiom-converts those loops to the same rep stosd retail shows (lea edi
 // first). Mac 0xd8b08 compares the skill index with cmpwi and retail latches
 // it with jl, so it is int. Retail tests the artifact byte directly in the
-// transform's logical_or, so the functor takes unsigned char. Together these
+// transform's logical_or: table and functor are bool (SoD 3.1 shares the
+// functor with hero's spell transform, 0x565b70). Together these
 // restore retail's caller cost (test<28> expands, two _Destroy stay calls):
 // 95.24 -> 99.99%. Residual: the combo-trait compare addresses
 // [eax + esi + 0x14] where this CL emits [esi + eax + 0x14]; inlining the
