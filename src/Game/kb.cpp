@@ -5017,7 +5017,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         }
     }
 
-    dialog_info.width = 40;
+    // Chinese: the box keeps NormalDialog's 612-pixel start width here;
+    // Complete and the English builds restart from 40.
     if (numIcons > 0) {
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
         // Mac retail reloads the initialized width for this maximum.
@@ -5028,11 +5029,14 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     }
 
     font* currentFont = medFont;
-    int boxHeight = 60;
+    // Chinese: no 60-pixel frame allowance (Complete and English: 60).
+    int boxHeight = 0;
     int lines;
     dialog_info.m_textExpansion = false;
+    // Chinese: the text column and the box are at least 612 pixels wide
+    // (Complete and English: 256).
     dialog_info.text_widget_width = max(
-        256, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
+        612, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
     int maximum_width =
         currentFont->LongestLineWidth(dialog_info.dialog_text.c_str());
     // DC 5282 clears this byte; 5300 sets it after growth and 5308 tests it.
@@ -5071,8 +5075,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         && dialog_info.width < 128)
         dialog_info.width = 128;
     else if (dialog_info.iMBType != NORMAL_DIALOG_POPUP
-        && dialog_info.width < 256)
-        dialog_info.width = 256;
+        && dialog_info.width < 612)
+        dialog_info.width = 612;
     dialog_info.text_widget_width = dialog_info.width - 50;
 
     boxHeight += dialog_info.text_widget_height;
@@ -5085,7 +5089,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
     dialog_info.height = (boxHeight + 63) & ~63;
-    dialog_info.height = max(dialog_info.height, 128);
+    // Chinese: at least 356 pixels high (Complete and English: 128).
+    dialog_info.height = max(dialog_info.height, 356);
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Quirk: the off-screen tests use the last pixel, so a box that ends
     // one pixel short of the edge is re-centred too.

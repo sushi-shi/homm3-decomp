@@ -2615,16 +2615,24 @@ void TOverviewWindow::DoRollover(int codeY)
 // artifact_mode_click(int, int, int): on the kingdom overview it sets the
 // row's page from the button id and tail-calls game::SetupNewOverviewType.
 MAC_ADDRESS(0x13ac30, 0x74)
-void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
+void TOverviewWindow::artifact_mode_click(int row, int slot, int pageId)
 {
     if (giOverviewType == 0) {
-        if (pageId == OVERVIEW_HERO_EQUIPPED_PAGE_ID)
+        // Retail bug (SoD 3.1): both page buttons select the equipped page;
+        // only the button highlight follows the one pressed.
+        if (g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row]
+                == OVERVIEW_HERO_BACKPACK_PAGE) {
             g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row] =
                 OVERVIEW_HERO_EQUIPPED_PAGE;
-        else
+            gpGame->SetupNewOverviewType(0, true);
+        } else {
             g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row] =
-                OVERVIEW_HERO_MISCELLANEOUS_PAGE;
-        gpGame->SetupNewOverviewType(0, true);
+                OVERVIEW_HERO_EQUIPPED_PAGE;
+            UpdateArtifacts(row);
+            ClearButtons(slot);
+            BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
+                             pageId + slot, widget::WIDGET_HIGHLIGHTED);
+        }
     }
 }
 
