@@ -1,181 +1,68 @@
-# homm3-decomp
+# Heroes of Might and Magic III — random map generator in Rust
 
-Binary-matching decompilation of **Heroes of Might and Magic III Complete**
-(New World Computing, 2000). The goal is C++ source that compiles with the
-original MSVC 6.0 to the same machine code as the retail `HEROES3.EXE`, and
-that reads like the original developers wrote it.
+A native Rust port of the game's random map generator, with the changes Horn
+of the Abyss made to it. It reads a Complete installation's `Data` directory
+and writes `.h3m` maps for Restoration of Erathia, Armageddon's Blade and
+Shadow of Death. Generation and replay run without the game, Wine or VC6.
 
-This repository does **not** contain the game's executables or resources.
-Supply your own copies of the three [pinned executables](#pinned-executables)
-and the pinned CodeWarrior tools.
+The behavior reference is the C++ generator recovered on
+[`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches);
+the retail executable is authoritative for retail behavior. The known
+whole-map output and RNG differences are resolved; full corpus parity and
+in-game playability are not yet established.
 
-<!-- match-score:start -->
+## Branches
 
-**Windows `HEROES3.EXE`: 98.45% matched (MAX)** — 4,457 / 4,785 functions exact (93.1%), weighted by size over 1,999,585 bytes of code.
-
-| Score | Functions exact | Weighted | Meaning                                        |
-| :---- | --------------: | -------: | :--------------------------------------------- |
-| CUR   |           4,434 |   98.35% | this build                                     |
-| MAX   |           4,457 |   98.45% | best result for each function's current source |
-| HIST  |           4,506 |   98.81% | all-time peak across source revisions          |
-
-MAX by module:
-
-| Module       | Units | Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3756 / 3997 (94.0%) |    98.72% |
-| `rmg`        |     3 |   307 / 369 (83.2%) |    95.19% |
-| `network`    |     4 |   275 / 281 (97.9%) |    99.40% |
-| `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
-| `codec`      |     4 |     36 / 43 (83.7%) |    96.18% |
-| `victor`     |     4 |     14 / 26 (53.8%) |    86.18% |
-
-Excluded from the scores (generated or library code):
-
-| Category              | Functions | Code (B) | Why excluded                                                       |
-| :-------------------- | --------: | -------: | :----------------------------------------------------------------- |
-| `EH unwind funclets`  |     5,125 |   53,151 | compiler EH unwind funclets; match with their parent function      |
-| `CRT/C++ runtime`     |       912 |  110,461 | CRT/C++ runtime, named not matched (config/retail/runtime-map.tsv) |
-| `init/cleanup thunks` |     1,173 |   95,322 | compiler-generated CRT initializer/cleanup bodies                  |
-| `import thunks`       |        27 |      162 | FF 25 jumps through the IAT                                        |
-
-<!-- match-score:end -->
-
-<!-- mac-match-score:start -->
-
-**Mac reference `Heroes_III_raw.pef`: 58.50% matched** — 588 / 1,510 paired functions exact, over 443,528 compared bytes (last `homm3 mac build` checkpoint).
-
-<!-- mac-match-score:end -->
-
-Scores always satisfy CUR ≤ MAX ≤ HIST. Editing a function resets its MAX to
-its new CUR; other CUR dips leave MAX alone. HIST above MAX marks a lost peak
-worth recovering. `homm3 status check` reports score changes, and
-`homm3 status merge-baseline` resolves a conflicted score ledger.
-
-See the [documentation](docs/README.md) and the
-[reconstruction debt checklist](docs/todos/reconstruction_debt.md).
-
-## Pinned executables
-
-The Windows executable is the matching target. The Dreamcast and Mac builds
-are references used to recover source structure; they are not matched as games.
-
-```
-role        matching target
-file        HEROES3.EXE
-size        2,732,032 bytes
-sha256      057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274
-format      PE32, x86, MSVC 6.0
-built       2000-09-08
-source      English GOG Heroes III Complete 4.0 (engine 3.2)
+```text
+decomp-complete-4.0 -----------------> decomp-loki-1.0
+    |
+    +-----------------------+-----------------------+
+    |                       |                       |
+    v                       v                       v
+decomp-sod-chs-3.1      source-complete-4.0     rust-hota-rmg
+                                                (you are here)
 ```
 
-```
-role        reference: debug symbols and source line tables
-file        H3.EXE
-size        8,425,752 bytes
-sha256      cdbc7e75bd7d057171fa12b728aaaee01c1db133fff350b034950dd21dd07736
-format      PE32, SH-4 (Windows CE), CodeView debug information
-built       2000-08-11
-source      Dreamcast port
-```
+- [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
+- [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
+- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`, targeting every function and the full incrementally linked executable
+- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
+- [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
 
-```
-role        reference: lightly optimized helper and call structure
-file        Heroes_III_raw.pef
-size        3,418,835 bytes
-sha256      650be8880cfda81ffa7704ce3bcdb9c5a6528f67afdf77c0c0c63e8259250d86
-format      PEF, PowerPC, CodeWarrior
-built       2000-12-08
-source      Classic Mac OS port
-```
-
-## Quickstart
-
-You need Nix with flakes enabled, the three executables above, and the pinned
-CodeWarrior tools. From the repository root:
+## Build
 
 ```sh
-nix develop .#build
-gh auth login        # needed for the toolchain download
-HOMM3_EXE=/absolute/path/to/HEROES3.EXE \
-HOMM3_DREAMCAST_EXE=/absolute/path/to/H3.EXE \
-HOMM3_MAC_EXE=/absolute/path/to/Heroes_III_raw.pef \
-HOMM3_MAC_TOOLCHAIN=/absolute/path/to/CodeWarrior/tools \
-  homm3 init
-
-homm3 build          # compile and compare every Windows module, run the checks
+nix develop
+cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
 ```
 
-`homm3 init` verifies the executables and both compilers and sets up Wine.
-The build compiles and compares the reconstructed code; it does not yet produce
-a playable game.
+The generator's tables are not copied by hand: at build time `homm3-rmg-data`
+extracts them from the recovered C++ definitions in this tree (`src/rmg.cpp`,
+`src/rmg_terrain.cpp`, `src/game.cpp` and the headers under `include/`) with
+Python and Clang, and a host C++ compiler evaluates the initializers.
+`HOMM3_PYTHON` selects the Python that has the Clang bindings.
 
-### IDE setup
+## Generate a map
 
-Launch your editor from the development shell and open the repository root
-with clangd enabled. The shell provides clangd and keeps
-`compile_commands.json` up to date. Run `homm3 init` first so the compiler
-headers are available for code navigation.
+```sh
+homm3-rmg generate --data /games/HoMM3/Data --output /tmp/example.h3m \
+  --mode hotfix --seed 42 --size 72 --levels 2 --format sod \
+  --humans 2 --human-seats 0 --water normal
+```
 
-## Improve a function
+Each run also writes a `.rmg-replay` report that `homm3-rmg replay` repeats
+exactly. Options, modes and the replay format are described in the
+[CLI guide](tools/homm3-rmg-cli/README.md).
 
-The example uses `0x00524dd0` from `src/philai.cpp`; substitute your target.
+## Documentation
 
-1. Pick a function whose MAX is below 100%:
-
-   ```sh
-   homm3 status functions
-   ```
-
-2. Read the evidence before editing: the retail assembly, then the Dreamcast
-   dossier and its source-line blocks.
-
-   ```sh
-   homm3 sema disasm 0x00524dd0
-   homm3 dreamcast show 0x00524dd0
-   homm3 dreamcast asm 0x00524dd0 --blocks
-   ```
-
-3. Edit the C++, rebuild its unit, and inspect what still differs:
-
-   ```sh
-   homm3 build --fast philai
-   homm3 sema diff 0x00524dd0 --summary
-   ```
-
-4. Repeat until the function matches, then bank the scores, regenerate this
-   README, and commit:
-
-   ```sh
-   homm3 status update --write-readme
-   ```
-
-If the function has a Mac counterpart, `homm3 mac show 0x00524dd0`,
-`homm3 mac diff 0x00524dd0` and `homm3 mac calls 0x00524dd0` show its
-CodeWarrior body, byte differences and call targets. `homm3 mac build philai`
-scores the unit's Mac pairs; run it occasionally, not on every edit. See the
-[Mac tooling guide](docs/tooling/mac-matching-roadmap.md).
-
-The [matching guide](AGENTS.md) covers the full evidence pass and the
-reconstruction rules.
-
-## Data matching
-
-`homm3 compare` compares existing objects without rebuilding.
-`homm3 build --data` adds byte accounting: unclaimed bytes, overlapping ranges
-and initializer differences. See [data matching](docs/tooling/data-matching.md).
+- [Architecture and compatibility](docs/reconstruction/rust-rmg.md)
+- [HotA integration](docs/reconstruction/rust-rmg-hota.md)
+- [Complete hotfix coverage](docs/reconstruction/rust-rmg-hotfix-coverage.md)
+- [Reference corpus](docs/tooling/rmg-reference-corpus.md)
+- [The Rust workspace and its crates](tools/README.md)
 
 ## License
 
-Project-authored reconstruction source and tooling are dedicated to the public
-domain under [CC0 1.0](LICENSE), to the extent the contributors can do so.
-Files carrying separate copyright or license notices — notably everything under
-`vendor/` — retain those terms. No binary game assets are stored in this
-repository.
-
-## Thanks
-
-Thanks to [NH3API](https://github.com/void2012/NH3API) for documenting game
-structures and their layouts, and for naming references that supplement
-the Dreamcast debug symbols.
+[CC0 1.0](LICENSE) for the project's own code and documentation. Game binaries,
+assets and compilers are not included.
