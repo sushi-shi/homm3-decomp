@@ -1063,22 +1063,21 @@ void TOverviewWindow::DoFlaggableButtons(int which)
 // codeY 20..26 are the seven mine-count texts (one per resource, filled
 // from the mine pool scan) and codeY 27 is the daily-income text; neither
 // symbol stream names them.
-// Residual (99.98): the mine walk's owner load addresses [esi + edi] where
-// retail has [edi + esi] (same registers, begin in edi). Byte-flat: an int
-// index; worse: the call on the comparison's left (99.95). Mac and Dreamcast
-// read every field through a fresh subscript, as here.
-// 2026-12-05 flat: the mine index declared at function scope, or with a
-// zero initializer before or after `res`.
-// 2026-12-06 (99.98%): one SIB operand order ([esi+edi] for retail's
-// [edi+esi]) in the hero row's owner test. Static linkage for overWin or
-// overviewBank makes it exact, but Dreamcast's Overview names both as
-// externals, so that is symbol-table state and they stay external.
+// Mac and Dreamcast read every mine field through a fresh subscript, as
+// here. Dreamcast's Overview names overWin and overviewBank as externals.
+// The SoD 3.1 /Od body (0x5d85a0) declares row and item first and runs
+// every loop on them (the title clear, the hero ids, the per-hero page and
+// backpack resets, the mine walk, the resource texts and the teardown), and
+// deletes each dynamic widget behind its own null test.
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)
 DC_LOC(1314, 212)
 void game::Overview()
 {
+    int row;
+    int item;
+
     giOverviewReturnAction = -1;
     giOverviewReturnActionExtra = -1;
 
@@ -1089,8 +1088,7 @@ void game::Overview()
     gpAdvManager->DemobilizeCurrHero(false, true);
     gpWindowManager->FadeScreen(1, 4, true);
 
-    int titleSlot;
-    MEMSET(textWidgetTitle, 0, sizeof(textWidgetTitle), titleSlot);
+    MEMSET(textWidgetTitle, 0, sizeof(textWidgetTitle), item);
 
     textWidgetDynamic = new textWidget*[40 * 70];
     iconWidgetDynamic = new iconWidget*[40 * 70];
@@ -1098,36 +1096,32 @@ void game::Overview()
     buttonDynamic = new button*[40 * 2];
     textButtonDynamic = new textButton*[40 * 3];
 
-    int row;
-    int item;
     for (row = 0; row < 4; row++) {
         for (item = 0; item < 70; item++) {
-            int slot = row * 70 + item;
-            textWidgetDynamic[slot] = NULL;
-            iconWidgetDynamic[slot] = NULL;
-            bitmapBorderDynamic[slot] = NULL;
+            (textWidgetDynamic + row * 70)[item] = NULL;
+            (iconWidgetDynamic + row * 70)[item] = NULL;
+            (bitmapBorderDynamic + row * 70)[item] = NULL;
         }
         for (item = 0; item < 2; item++)
-            buttonDynamic[row * 2 + item] = NULL;
+            (buttonDynamic + row * 2)[item] = NULL;
         for (item = 0; item < 3; item++)
-            textButtonDynamic[row * 3 + item] = NULL;
+            (textButtonDynamic + row * 3)[item] = NULL;
     }
 
     iLastDynamicType = -1;
     iLastDynamicTop = -1;
 
     giOverviewItems[0] = 0;
-    for (int heroSlot = 0;
-         heroSlot < gpGame->GetLocalPlayer()->numHeroes; heroSlot++) {
+    for (item = 0; item < gpGame->GetLocalPlayer()->numHeroes; item++) {
         g_overviewHeroesIds[giOverviewItems[0]] =
-            gpGame->GetLocalPlayer()->heroes[heroSlot];
+            gpGame->GetLocalPlayer()->heroes[item];
         giOverviewItems[0]++;
     }
     giOverviewItems[1] = gpGame->GetLocalPlayer()->numTowns;
 
-    if (giOverviewItems[0] > 0) {
-        memset(g_overviewBackpackStarts, 0, giOverviewItems[0]);
-        memset(g_kingdomOverviewHeroArtifactPages, 0, giOverviewItems[0]);
+    for (item = 0; item < giOverviewItems[0]; item++) {
+        g_kingdomOverviewHeroArtifactPages[item] = 0;
+        g_overviewBackpackStarts[item] = 0;
     }
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
@@ -1152,20 +1146,20 @@ void game::Overview()
     signed char res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
 
-    for (unsigned mineIndex = 0; mineIndex < minePool.size(); mineIndex++) {
-        if (minePool[mineIndex].playerOwner == gpGame->GetLocalPlayerGamePos()
-                && !minePool[mineIndex].is_abandoned
-                && minePool[mineIndex].type >= 0
-                && minePool[mineIndex].type <= GOLD)
-            res[minePool[mineIndex].type]++;
+    for (item = 0; item < minePool.size(); item++) {
+        if (minePool[item].playerOwner == gpGame->GetLocalPlayerGamePos()
+                && !minePool[item].is_abandoned
+                && minePool[item].type >= 0
+                && minePool[item].type <= GOLD)
+            res[minePool[item].type]++;
     }
 
-    for (int resource = 0; resource < NUM_RESOURCES; resource++) {
+    for (item = 0; item < NUM_RESOURCES; item++) {
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.extra = reinterpret_cast<int>(gText);
         sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                res[resource]);
-        msg.codeY = resource + 20;
+                res[item]);
+        msg.codeY = item + 20;
         overWin->BroadcastMessage(msg);
     }
 
@@ -1185,21 +1179,27 @@ void game::Overview()
 
     for (row = 0; row < 4; row++) {
         for (item = 0; item < 70; item++) {
-            int slot = row * 70 + item;
-            delete textWidgetDynamic[slot];
-            delete iconWidgetDynamic[slot];
-            delete bitmapBorderDynamic[slot];
+            if ((textWidgetDynamic + row * 70)[item])
+                delete (textWidgetDynamic + row * 70)[item];
+            if ((iconWidgetDynamic + row * 70)[item])
+                delete (iconWidgetDynamic + row * 70)[item];
+            if ((bitmapBorderDynamic + row * 70)[item])
+                delete (bitmapBorderDynamic + row * 70)[item];
         }
-        for (item = 0; item < 2; item++)
-            delete buttonDynamic[row * 2 + item];
-        for (item = 0; item < 3; item++)
-            delete textButtonDynamic[row * 3 + item];
+        for (item = 0; item < 2; item++) {
+            if ((buttonDynamic + row * 2)[item])
+                delete (buttonDynamic + row * 2)[item];
+        }
+        for (item = 0; item < 3; item++) {
+            if ((textButtonDynamic + row * 3)[item])
+                delete (textButtonDynamic + row * 3)[item];
+        }
     }
 
-    for (int title = 0; title < 3; title++) {
-        if (textWidgetTitle[title]) {
-            delete textWidgetTitle[title];
-            textWidgetTitle[title] = NULL;
+    for (item = 0; item < 3; item++) {
+        if (textWidgetTitle[item]) {
+            delete textWidgetTitle[item];
+            textWidgetTitle[item] = NULL;
         }
     }
 
