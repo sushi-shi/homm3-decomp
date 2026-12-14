@@ -3237,17 +3237,10 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (spell != -2) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
-                // SoD 3.1 (replaced in Complete):
-                //     hero_data->m_spells[spell] = true;
-                // with no test for -1 (Chinese 0x5aa685..0x5aa6a8, English
-                // 3.1 0x50319c).
-                //
-                // Evidence: English SoD 3.1's optimized body keeps the
-                // assign call in the mask loop's range error (0x50335f);
-                // Complete expands it (0x5028d4), which the guarded
-                // subscript does not reproduce and set() does.
-                if (spell != -1)
-                    hero_data->m_spells.set(spell);
+                // SoD 3.1 stores every value but -2, so -1 (no spell)
+                // reaches the range error; English 3.2 and Complete skip -1
+                // and call set() (version notes, Map hero records).
+                hero_data->m_spells[spell] = true;
             }
         } else {
             if (readValue<char>(infile)) {
