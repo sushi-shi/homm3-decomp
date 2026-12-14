@@ -177,6 +177,8 @@ static const int g_confluxBuildingInclusions[] = {
     -100,
 };
 
+// SoD 3.1 /Od 0x5882f0 advances the list as it reads each included
+// building, before both mask updates (create_requirement_masks' shape).
 VA(0x004ebb10, 0x5A)
 DC_ADDRESS(0x0dc368, 0x64)
 MAC_ADDRESS(0x10d630, 0x88)
@@ -186,14 +188,19 @@ static void add_to_included_mask(const int* include_list, __int64* included_buil
     do {
         int building = *include_list++;
         while (*include_list >= 0) {
-            int included = *include_list;
+            int included = *include_list++;
             included_buildings[building] |= bitNumber[included];
-            ++include_list;
             included_buildings[building] |= included_buildings[included];
         }
     } while (*++include_list >= 0);
 }
 
+// SoD 3.1 /Od 0x588270 clears the table with a plain counted loop (its one
+// local, -4) and passes g_commonBuildingInclusions straight to
+// add_to_included_mask, with no commonList local; this body is then exact
+// in Complete too, but initialize_game_data expands a fifth row of it and
+// keeps two add_to_included_mask calls (58.91%): the local's cost is what
+// leaves retail's four inline rows. Kept until that cost is accounted for.
 VA(0x004ebb70, 0xD8)
 DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
