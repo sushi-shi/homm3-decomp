@@ -704,6 +704,30 @@ public:
         std::fill_n(in_spellbook, sizeof(in_spellbook), false);
         std::fill_n(available_spells, sizeof(available_spells), false);
     }
+    // Campaign carry-over copies the sex and the custom biography through
+    // these four accessors (setBiography's call there waits on Complete's
+    // inline budget; see initializeCrossoverHero). Names provisional (the
+    // jump table fits none of the obvious spellings).
+    // Evidence: SoD 3.1 /Od emits them behind clearSpells in
+    // customcampaign.obj (getSex 0x4f0f60, setSex 0x4f0f90,
+    // hasCustomBiography 0x4f0ef0, setBiography 0x4f0f20: flag, then text).
+    int getSex() const
+    {
+        return m_sex;
+    }
+    void setSex(int sex)
+    {
+        m_sex = sex;
+    }
+    unsigned char hasCustomBiography() const
+    {
+        return m_hasCustomBiography;
+    }
+    void setBiography(const char* biography)
+    {
+        m_hasCustomBiography = true;
+        m_biography = biography;
+    }
     // 0x4d9070 / 0x4d90c0, the two artifact tallies.
     long get_equipped_artifacts(bool countWarMachines) const;
     long get_number_in_backpack(bool countWarMachines) const;
