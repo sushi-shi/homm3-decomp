@@ -847,3 +847,4 @@ src/Game/profile.cpp	compare_profile_markers::operator()	bool (const type_profil
 include/Game/profile.h	type_profile_marker::get_label	const char *() __attribute__((thiscall)) const	No Dreamcast profiler compiland. SoD 3.1 0x5ee630. Reads the string at +0. The inferred name agrees with the jump table.
 include/Game/profile.h	type_profile_marker::get_hits	long () __attribute__((thiscall)) const	No Dreamcast profiler compiland. SoD 3.1 0x5ee660. Reads the counter at +0x10. The inferred name agrees with the jump table.
 include/Game/profile.h	type_profile_marker::get_elapsed	long () __attribute__((thiscall)) const	No Dreamcast profiler compiland. SoD 3.1 0x5ee680. Reads the elapsed milliseconds at +0x14. Name inferred.
+src/zlib/../../vendor/zlib-1.1.3/gzio.c	gzprintf	int (gzFile, const char *, ...)	zlib 1.1.3 library function (vendor, pristine); the Dreamcast image links no gzprintf.
