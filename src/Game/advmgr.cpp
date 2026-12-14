@@ -5526,7 +5526,12 @@ NewmapCell* advManager::GetCell(type_point point)
 // advance uses the LIVE screenBitmap->Pitch while the writes inside a
 // pixel block use a hardcoded 0x640-byte stride.
 // DC 0x15edc and Mac 0x14534..0x14564 retain the bitmap DrawInterface
-// boundary at the final marker blit.
+// boundary at the final marker blit. The SoD 3.1 /Od body (0x435c20)
+// declares the loop counters, the two-thirds phases, the bounds, color, the
+// drawing pointers, the cell and the offset at the top (Dreamcast lines
+// 7038..7044 leave room for that block), chains the phase reset, sets
+// visibility for towns like mines and heroes, names each arm's owner and
+// the generator record, and declares the multiplier before the skip flag.
 VA(0x00412c40, 0xB41)
 DC_ADDRESS(0x014bec, 0x1390)
 MAC_ADDRESS(0x01382c, 0xd74)  // linkorder
@@ -5535,7 +5540,14 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                              bool bPartialUpdate, bool view_mines,
                              bool view_heros, bool view_towns)
 {
+    int x, y;
+    int xTwoThirds, yTwoThirds;
+    int ulX, ulY, brX, brY;
     unsigned short color = 0;
+    unsigned short* radarRowStart;
+    unsigned short* curRadar;
+    NewmapCell* currCell;
+    int xOffset;
     int radar_x = advWindow->RadarWidget->x;
     int radar_y = advWindow->RadarWidget->y;
     int radar_w = advWindow->RadarWidget->width;
@@ -5548,10 +5560,10 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
             return;
     }
 
-    int ulX = 0;
-    int ulY = 0;
-    int brX = MAP_WIDTH - 1;
-    int brY = MAP_HEIGHT - 1;
+    ulX = 0;
+    ulY = 0;
+    brX = MAP_WIDTH - 1;
+    brY = MAP_HEIGHT - 1;
     playerData* player = gpGame->GetLocalPlayer();
 
     if (!gpCurPlayer->IsHuman() && bHeroLogoShowing == 0
@@ -5579,20 +5591,12 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
         current_hero_y = current_hero->mapY;
     }
 
-    // The /Od SoD 3.1 frame (0x435c20) and Dreamcast's local roster both
-    // declare yTwoThirds ahead of xTwoThirds.
-    int yTwoThirds = 0;
-    int xTwoThirds = 0;
-    unsigned short* radarRowStart;
-    unsigned short* curRadar;
     // DC7059..7062 bounds the full map; 7097..7117 derives the pixel
     // origin, horizontal offset and large-map phases from those bounds.
     // Mac 13a5c..13b20 folds the zero upper-left bounds but retains the
     // offset into each row. DC keeps both drawing pointers and the cell at
     // function scope, with z and visibility local to each row.
-    int xOffset;
-    NewmapCell* currCell;
-    int x;
+    xTwoThirds = yTwoThirds = 0;
     switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
         radarRowStart = gpWindowManager->screenBitmap->GetMap(
@@ -5619,25 +5623,10 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     }
 
     // Dreamcast records `int playerBit` (sp+0xe8, initialized at line 7120
-    // after the origin switch). Retail zero-extends the byte global into EBX,
-    // homes it as a dword at [ebp-0x44] and tests it against the masked
-    // GetMapExtra word (`and eax,0xffff / test ecx,eax`). An unsigned char
-    // local scores higher (98.96 against 97.62) but keeps a byte home at
-    // [ebp-1] and a byte test, and shifts every other frame slot by four.
-    // With the int local the frame agrees slot for slot; what remains is one
-    // scratch choice at the hero's z compare (ours DX, evicting the cached
-    // zero that retail keeps in EDX for the two-thirds stores, retail CX).
-    // Flat or worse: the two-thirds declarations in either order, on one
-    // line, chained, or ahead of the hero lookup (96.22..97.13), and the z
-    // compare's operand order.
-    // 2026-12-06: the byte global is defined in game.cpp; defined here, VC6
-    // widened it as `mov ecx,[g]; and ecx,0xff` (behavior-catalog D28),
-    // 97.62 -> 99.62. Left: both `-fMultiplier * origin` products negate
-    // after the multiply where retail negates the multiplier first (`fld;
-    // fchs; fmul`, as Mac's fneg/fmuls); `origin.x * -fMultiplier`,
-// `-(fMultiplier * origin.x)` and `-(origin.x * fMultiplier)` are flat.
+    // after the origin switch); the game zero-extends the byte global and
+    // tests it against the masked GetMapExtra word.
     int playerBit = giCurWatchPlayerBit;
-    for (int y = ulY; y <= brY; y++) {
+    for (y = ulY; y <= brY; y++) {
         curRadar = radarRowStart + xOffset;
         // DC's row pointer is unsigned short*, advanced by the byte pitch
         // (Bitmap16.h:151); convert to bytes for that stride.
@@ -5678,14 +5667,16 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 
             visible =
                 !gbAllBlack
-                && (playerBit & GetMapExtra(x, y, z)) && x >= 0
+                && (GetMapExtra(x, y, z) & playerBit) && x >= 0
                 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
             if (view_mines && currCell->type == MINE)
                 visible = true;
             if (view_heros && currCell->type == HERO)
                 visible = true;
+            if (view_towns && currCell->type == TOWN)
+                visible = true;
 
-            if (!(view_towns && currCell->type == TOWN) && !visible) {
+            if (!visible) {
                 color = 0;
             } else {
                 color = groundTileset[currCell->GroundSet]->GetPaletteColor(8);
@@ -5693,8 +5684,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                     color = gGamePalette->Palette[64 + current_hero->playerOwner];
                 } else if (currCell->type == HERO
                            && currCell->is_trigger) {
-                    color = gGamePalette->Palette[64 +
-                        gpGame->heroAllocInfo[currCell->extraInfo]];
+                    int owner = gpGame->heroAllocInfo[currCell->extraInfo];
+                    color = gGamePalette->Palette[64 + owner];
                 } else {
                     switch (currCell->get_map_object()) {
                     case TERRAIN_CACTUS:
@@ -5748,8 +5739,10 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                         if (!currCell->Passable || currCell->is_trigger) {
                             NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
-                                int owner = gpGame->generatorPool[
-                                    trigger_cell->get_map_extraInfo()].get_owner();
+                                long generator_id = trigger_cell->get_map_extraInfo();
+                                generator* this_generator =
+                                    &gpGame->generatorPool[generator_id];
+                                int owner = this_generator->get_owner();
                                 color = gGamePalette->Palette[64 + owner];
                             }
                         }
@@ -5851,8 +5844,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // view-world arm a large map selects frame 10 at both the full and the
     // far scale, and no arm selects frame 8.
     int frame = -1;
-    int bSkipMarkerDraw = 0;
     float fMultiplier;
+    int bSkipMarkerDraw = 0;
     if (gbInViewWorld) {
         switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
@@ -5915,30 +5908,30 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // result after its arms join, including the zero source-offset arm.
     // The negated multiplier is parenthesized: retail negates it before the
     // multiply (fld/fchs/fmul); without the parentheses VC6 negates the
-    // product (measured for `-m * x`, `x * -m`, `-(m * x)` and inline helpers).
-    int spr_x = origin.x < 0 ? (-fMultiplier) * origin.x : 0;
-    int spr_y = origin.y < 0 ? (-fMultiplier) * origin.y : 0;
+    // product. SoD 0x435c20 loads the coordinate first, then the negated
+    // multiplier, and reads radarIcons for each size query.
+    int spr_x = origin.x < 0 ? origin.x * (-fMultiplier) : 0;
+    int spr_y = origin.y < 0 ? origin.y * (-fMultiplier) : 0;
 
-    CSprite* icons = radarIcons;
-    int spr_w = icons->GetWidth() - spr_x;
-    int spr_h = icons->GetHeight() - spr_y;
+    int spr_w = radarIcons->GetWidth() - spr_x;
+    int spr_h = radarIcons->GetHeight() - spr_y;
 
-    int scr_x = origin.x < 0 ? radar_x : radar_x + origin.x * fMultiplier;
-    int scr_y = origin.y < 0 ? radar_y : radar_y + origin.y * fMultiplier;
+    int scr_x = origin.x < 0 ? radar_x : origin.x * fMultiplier + radar_x;
+    int scr_y = origin.y < 0 ? radar_y : origin.y * fMultiplier + radar_y;
 
-    if (icons->GetWidth() + scr_x > radar_x + radar_w)
-        spr_w += radar_w - icons->GetWidth() - scr_x + radar_x;
-    if (icons->GetHeight() + scr_y > radar_y + radar_h)
-        spr_h += radar_h - icons->GetHeight() - scr_y + radar_y;
+    if (scr_x + radarIcons->GetWidth() > radar_x + radar_w)
+        spr_w -= scr_x + radarIcons->GetWidth() - (radar_x + radar_w);
+    if (scr_y + radarIcons->GetHeight() > radar_y + radar_h)
+        spr_h -= scr_y + radarIcons->GetHeight() - (radar_y + radar_h);
     if (spr_w < 0)
         spr_w = 0;
     if (spr_h < 0)
         spr_h = 0;
 
     if (!bSkipMarkerDraw)
-        icons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
-                             gpWindowManager->screenBitmap, scr_x, scr_y,
-                             false);
+        radarIcons->DrawInterface(frame, spr_x, spr_y, spr_w, spr_h,
+                                  gpWindowManager->screenBitmap, scr_x, scr_y,
+                                  false);
 
     if (updateFlag)
         gpWindowManager->UpdateScreen(radar_x, radar_y, radar_w, radar_h);
