@@ -838,6 +838,34 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
     }
 }
 
+// DC update_offering (static, line 821) takes const type_artifact_offering&
+// and passes it straight to update_artifact_widget at line 822.
+VA(0x00562c70, 0x124)
+DC_ADDRESS(0x125aac, 0x90)
+MAC_ADDRESS(0x159150, 0xf8)
+OD_ADDRESS(0x64f350, 0xe8)
+DC_LOC(821, 15)
+static void update_offering(iconWidget* artifact_widget,
+                           textWidget* value_widget,
+                           const type_artifact_offering& offering)
+{
+    update_artifact_widget(artifact_widget, offering);
+
+    if (offering.type == eArtifactNone) {
+        artifact_widget->set_help_text(
+            gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_ARTIFACT_OFFERING].Rollover,
+            NULL, true);
+        value_widget->set_visible(false);
+        value_widget->set_help_text(NULL, NULL, true);
+    } else {
+        value_widget->SetText(convert_with_commas(offering.value).c_str());
+        value_widget->set_visible(true);
+        value_widget->set_help_text(
+            gSacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].Rollover,
+            NULL, true);
+    }
+}
+
 VA(0x00562840, 0x166)
 DC_ADDRESS(0x125b3c, 0xf6)
 MAC_ADDRESS(0x159248, 0x144)
@@ -915,34 +943,6 @@ void type_sacrifice_window::set_artifact_mode()
         || current_hero->get_equipped_artifacts(true) > 0);
     creatures_button->enable(can_sacrifice_creatures);
     update_experience();
-}
-
-// DC update_offering (static, line 821) takes const type_artifact_offering&
-// and passes it straight to update_artifact_widget at line 822.
-VA(0x00562c70, 0x124)
-DC_ADDRESS(0x125aac, 0x90)
-MAC_ADDRESS(0x159150, 0xf8)
-OD_ADDRESS(0x64f350, 0xe8)
-DC_LOC(821, 15)
-static void update_offering(iconWidget* artifact_widget,
-                           textWidget* value_widget,
-                           const type_artifact_offering& offering)
-{
-    update_artifact_widget(artifact_widget, offering);
-
-    if (offering.type == eArtifactNone) {
-        artifact_widget->set_help_text(
-            gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_ARTIFACT_OFFERING].Rollover,
-            NULL, true);
-        value_widget->set_visible(false);
-        value_widget->set_help_text(NULL, NULL, true);
-    } else {
-        value_widget->SetText(convert_with_commas(offering.value).c_str());
-        value_widget->set_visible(true);
-        value_widget->set_help_text(
-            gSacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].Rollover,
-            NULL, true);
-    }
 }
 
 // Inlined at both callers: the AI value at +0x40, divided by forty, times
