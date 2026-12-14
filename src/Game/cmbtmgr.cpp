@@ -1462,30 +1462,32 @@ int combatManager::GetGridIndex(int x, int y) const
     if (combatManager::UpperTowerLimits.Contains(x, y))
         return 255;
 
-    int px = x - 14;
     int py = y - 86;
+    int px = x - 14;
     int row = py / 42;
     if (!RowIsOdd(row))
         px -= 22;
     int col = px / 44;
-    if (px < 0 || px >= 748 || py < 0 || py >= 472)
-        return INVALID_HEX_INDEX;
-    int depth = py % 42;
-    if (depth < 10) {
-        int across = px % 44;
-        if (depth < abs(across - 22) / 2) {
-            row--;
-            if (across < 22) {
-                if (!RowIsOdd(row))
-                    col--;
-            } else if (RowIsOdd(row)) {
-                col++;
+    if (px >= 0 && px < 748 && py >= 0 && py < 472) {
+        int depth = py % 42;
+        if (depth < 10) {
+            int across = px % 44;
+            int slope = abs(across - 22) / 2;
+            if (depth < slope) {
+                row--;
+                if (across < 22) {
+                    if (!RowIsOdd(row))
+                        col--;
+                } else if (RowIsOdd(row)) {
+                    col++;
+                }
             }
         }
+        if (row >= 0 && row < COMBAT_GRID_ROW_COUNT && col >= 0
+            && col < COMBAT_GRID_ROW_STRIDE)
+            return GetHexIndex(col, row);
     }
-    if (row < 0 || row >= COMBAT_GRID_ROW_COUNT || col < 0 || col >= COMBAT_GRID_ROW_STRIDE)
-        return INVALID_HEX_INDEX;
-    return GetHexIndex(col, row);
+    return INVALID_HEX_INDEX;
 }
 
 // First merge matching creature stacks, then move the remaining stacks into
