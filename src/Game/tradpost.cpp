@@ -3700,6 +3700,7 @@ int TSellArtifactWindow::WindowHandler(message& msg)
 
     int exitFlag = 0;
     int updateFlag = 0;
+    int dest;
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -3708,16 +3709,15 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
             case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
             case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
-            case MARKET_BUY_GOLD_ID: {
-                int destination = msg.codeY - MARKET_BUY_WOOD_ID;
-                if (destination != g_wantedSelection) {
-                    g_wantedSelection = destination;
+            case MARKET_BUY_GOLD_ID:
+                dest = msg.codeY - MARKET_BUY_WOOD_ID;
+                if (dest != g_wantedSelection) {
+                    g_wantedSelection = dest;
                     updateFlag = 1;
                     if (g_offeredSelection != -1)
                         SetupNewTrade();
                 }
                 break;
-            }
 
             case MARKET_ARTIFACT_SLOT_00_ID: case MARKET_ARTIFACT_SLOT_01_ID:
             case MARKET_ARTIFACT_SLOT_02_ID: case MARKET_ARTIFACT_SLOT_03_ID:
@@ -3727,16 +3727,15 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_10_ID: case MARKET_ARTIFACT_SLOT_11_ID:
             case MARKET_ARTIFACT_SLOT_12_ID: case MARKET_ARTIFACT_SLOT_18_ID:
             case MARKET_ARTIFACT_SLOT_19_ID: case MARKET_ARTIFACT_SLOT_20_ID:
-            case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID: {
-                int artifactSlot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
-                if (artifactSlot != g_offeredSelection) {
-                    g_offeredSelection = artifactSlot;
+            case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID:
+                dest = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
+                if (dest != g_offeredSelection) {
+                    g_offeredSelection = dest;
                     updateFlag = 1;
                     if (g_wantedSelection != -1)
                         SetupNewTrade();
                 }
                 break;
-            }
 
             case MARKET_ARTIFACT_SLOT_13_ID: case MARKET_ARTIFACT_SLOT_14_ID:
             case MARKET_ARTIFACT_SLOT_15_ID: case MARKET_ARTIFACT_SLOT_16_ID:
@@ -3764,13 +3763,13 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_16_ID: case MARKET_ARTIFACT_SLOT_18_ID:
             case MARKET_ARTIFACT_SLOT_19_ID: case MARKET_ARTIFACT_SLOT_20_ID:
             case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID: {
-                int artifactSlot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
+                dest = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
                 type_artifact artifact;
-                if (artifactSlot < kNumArtifactSlots)
-                    artifact = g_dealHero->get_artifact(TArtifactSlot(artifactSlot));
+                if (dest < kNumArtifactSlots)
+                    artifact = g_dealHero->get_artifact(TArtifactSlot(dest));
                 else
                     artifact = g_dealHero->get_backpack(
-                        ((g_tradeBackpackScroll & 0xff) + artifactSlot - kNumArtifactSlots)
+                        (dest + g_tradeBackpackScroll - kNumArtifactSlots)
                         % g_dealHero->get_number_in_backpack(true));
                 g_dealHero->ViewArtifact(artifact, 1);
                 break;
@@ -3785,17 +3784,16 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                     break;
                 if (g_dealLeftDenom) {
                     gpCurPlayer->resources[g_wantedSelection] +=
-                        g_priceRatio * g_selectedUnits;
+                        g_selectedUnits * g_priceRatio;
                     if (g_offeredSelection < kNumArtifactSlots)
                         g_dealHero->remove_artifact(TArtifactSlot(g_offeredSelection));
                     else
                         g_dealHero->remove_backpack_artifact(
-                            ((g_tradeBackpackScroll & 0xff) + g_offeredSelection - kNumArtifactSlots)
+                            (g_tradeBackpackScroll + g_offeredSelection - kNumArtifactSlots)
                             % g_dealHero->get_number_in_backpack(true));
                 }
                 g_dealCompleted = 1;
-                g_wantedSelection = -1;
-                g_offeredSelection = -1;
+                g_offeredSelection = g_wantedSelection = -1;
                 updateFlag = 1;
                 break;
 
@@ -3816,11 +3814,10 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_TAB_BUY_ARTIFACT_ID:
                 gpWindowManager->dialogReturn =
                     msg.codeY - MARKET_TAB_TRADE_ID;
-                exitFlag = 1;
-                g_wantedSelection = -1;
-                g_offeredSelection = -1;
-                g_dealCompleted = 0;
+                g_offeredSelection = g_wantedSelection = -1;
                 updateFlag = 1;
+                g_dealCompleted = 0;
+                exitFlag = 1;
                 break;
 
             default:
