@@ -5700,7 +5700,7 @@ resourcemanager	?GetPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z	100.0000	100
 resourcemanager	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0xdccc0	tokens1:9be9e97410c9
 resourcemanager	?GetSprite@ResourceManager@@YAPAVCSprite@@PBD@Z	100.0000	100.0000	100.0000	0xdcd20	tokens1:1f9e0128767d
 resourcemanager	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0xdca60	tokens1:3f159946322f
-resourcemanager	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0xdbe40	tokens1:3f4d02bb41fe
+resourcemanager	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0xdbe40	tokens1:7009a3dbdc03
 resourcemanager	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdd310	tokens1:e8991de2bd90
 resourcemanager	?ReadFromBitmapResource@ResourceManager@@YAHPAVLODFile@@PAXH@Z	100.0000	100.0000	100.0000	0xdd320	tokens1:0b60c4b4accd
 resourcemanager	?SetPath@ResourceManager@@YAXPBD@Z	100.0000	100.0000	100.0000	0xdc090	tokens1:bafbf62ed5d2
@@ -5719,8 +5719,8 @@ resourcemanager	?do_decimal_point@?$numpunct@D@std@@MBEDXZ	100.0000	100.0000	100
 resourcemanager	?do_thousands_sep@?$numpunct@D@std@@MBEDXZ	100.0000	100.0000	100.0000	0x37227	-
 resourcemanager	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@0@Z	100.0000	100.0000	100.0000	0xddd40	-
 resourcemanager	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@@Z	100.0000	100.0000	100.0000	0xdd820	-
-resourcemanager	?findBitmapResource@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdb2a0	tokens1:615525ab1c7f
-resourcemanager	?findSpriteResource@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdb220	tokens1:ed0bc940ca49
+resourcemanager	?findBitmapResource@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdb2a0	tokens1:2bc08c79b561
+resourcemanager	?findSpriteResource@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0xdb220	tokens1:b6f7e4720b86
 resourcemanager	?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEXABVlocale@2@@Z	100.0000	100.0000	100.0000	0x11916	-
 resourcemanager	?insert@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@_N@2@ABU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@@Z	100.0000	100.0000	100.0000	0xdd6e0	-
 resourcemanager	?loadPalette@ResourceManager@@YAPAVTPalette16@@PBD@Z	100.0000	100.0000	100.0000	0xdc6d0	tokens1:15adb980ad21
