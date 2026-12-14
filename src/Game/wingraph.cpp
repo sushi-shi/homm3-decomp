@@ -1417,6 +1417,93 @@ void ResizeWindow(int windowX, int windowY)
     }
 }
 
+// the mode change itself, one linear
+// sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
+// re-query the desktop, restyle the window, bring DirectDraw back up, remap
+// and blit the scratch back, then reset the pointer and re-place the window
+// (ResizeWindow acts only in windowed mode).
+//
+// GetDesktopInfo is inlined here (as in DDRestoreFrontBuffer), and the
+// colour-mask triple is saved BEFORE the teardown and compared AFTER the
+// rebuild, so the remap only runs when DirectDraw came back in a different
+// pixel format. GetDesktopInfo's result is a named local.
+VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
+DC_ADDRESS(0x19a234, 0x1ac)
+OD_ADDRESS(0x72f0f0, 0x2af)
+DC_LOC(1712, 97)
+static bool DDSetFullScreenStatus(int iNewStatus)
+{
+    Bitmap16Bit saved_bitmap(800, 600);
+
+    if (gConfig.wc.bFullScreen == iNewStatus)
+        return true;
+    if (g_switchingDisplayMode)
+        return false;
+
+    bool result = true;
+    g_switchingDisplayMode = 1;
+    if (MP3stream)
+        AIL_pause_stream(MP3stream, 1);
+    VideoPause();
+    Sleep(100);
+
+    unsigned long savedRed = 0;
+    unsigned long savedGreen = 0;
+    unsigned long savedBlue = 0;
+    if (!gbClosingApp) {
+        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
+        savedRed = Bitmap16Bit::red_mask;
+        savedGreen = Bitmap16Bit::green_mask;
+        savedBlue = Bitmap16Bit::blue_mask;
+    }
+
+    DDCleanUpWinGraphics();
+    g_switchingDisplayMode = 0;
+
+    bool desktopOk = GetDesktopInfo();
+    if (iNewStatus == 0 && !desktopOk) {
+        iNewStatus = 1;
+        result = false;
+    }
+    gConfig.wc.bFullScreen = iNewStatus;
+
+    if (gConfig.wc.bFullScreen) {
+        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+    } else {
+        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
+        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
+    }
+
+    DDInitGraphics();
+    g_switchingDisplayMode = 1;
+
+    if (!gbClosingApp) {
+        if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
+            || savedBlue != Bitmap16Bit::blue_mask) {
+            saved_bitmap.Remap(savedGreen == GREEN_MASK_565
+                                  ? BITMAP_GREEN_BITS_565
+                                  : BITMAP_GREEN_BITS_1555);
+            ResourceManager::RemapGraphics();
+        }
+        saved_bitmap.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
+    }
+
+    gpMouseManager->Reset();
+    gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
+
+    ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
+
+    KBChangeMenu(NULL);
+    VideoRealignBuffers();
+    if (MP3stream)
+        AIL_pause_stream(MP3stream, 0);
+    VideoResume();
+    Sleep(100);
+    g_switchingDisplayMode = 0;
+    return result;
+}
+
 VA(0x00601460, 0x52)
 DC_ADDRESS(0x19a418, 0x4)
 OD_ADDRESS(0x72e600, 0x70)
@@ -1520,91 +1607,4 @@ bool SetFullScreenStatus(int bFullScreenOn)
         gpMouseManager->Update(true);
     WritePrefs();
     return changed;
-}
-
-// the mode change itself, one linear
-// sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
-// re-query the desktop, restyle the window, bring DirectDraw back up, remap
-// and blit the scratch back, then reset the pointer and re-place the window
-// (ResizeWindow acts only in windowed mode).
-//
-// GetDesktopInfo is inlined here (as in DDRestoreFrontBuffer), and the
-// colour-mask triple is saved BEFORE the teardown and compared AFTER the
-// rebuild, so the remap only runs when DirectDraw came back in a different
-// pixel format. GetDesktopInfo's result is a named local.
-VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
-DC_ADDRESS(0x19a234, 0x1ac)
-OD_ADDRESS(0x72f0f0, 0x2af)
-DC_LOC(1712, 97)
-static bool DDSetFullScreenStatus(int iNewStatus)
-{
-    Bitmap16Bit saved_bitmap(800, 600);
-
-    if (gConfig.wc.bFullScreen == iNewStatus)
-        return true;
-    if (g_switchingDisplayMode)
-        return false;
-
-    bool result = true;
-    g_switchingDisplayMode = 1;
-    if (MP3stream)
-        AIL_pause_stream(MP3stream, 1);
-    VideoPause();
-    Sleep(100);
-
-    unsigned long savedRed = 0;
-    unsigned long savedGreen = 0;
-    unsigned long savedBlue = 0;
-    if (!gbClosingApp) {
-        saved_bitmap.Grab(gpWindowManager->screenBitmap, 0, 0);
-        savedRed = Bitmap16Bit::red_mask;
-        savedGreen = Bitmap16Bit::green_mask;
-        savedBlue = Bitmap16Bit::blue_mask;
-    }
-
-    DDCleanUpWinGraphics();
-    g_switchingDisplayMode = 0;
-
-    bool desktopOk = GetDesktopInfo();
-    if (iNewStatus == 0 && !desktopOk) {
-        iNewStatus = 1;
-        result = false;
-    }
-    gConfig.wc.bFullScreen = iNewStatus;
-
-    if (gConfig.wc.bFullScreen) {
-        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
-    } else {
-        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
-        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
-    }
-
-    DDInitGraphics();
-    g_switchingDisplayMode = 1;
-
-    if (!gbClosingApp) {
-        if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
-            || savedBlue != Bitmap16Bit::blue_mask) {
-            saved_bitmap.Remap(savedGreen == GREEN_MASK_565
-                                  ? BITMAP_GREEN_BITS_565
-                                  : BITMAP_GREEN_BITS_1555);
-            ResourceManager::RemapGraphics();
-        }
-        saved_bitmap.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
-    }
-
-    gpMouseManager->Reset();
-    gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
-
-    ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
-
-    KBChangeMenu(NULL);
-    VideoRealignBuffers();
-    if (MP3stream)
-        AIL_pause_stream(MP3stream, 0);
-    VideoResume();
-    Sleep(100);
-    g_switchingDisplayMode = 0;
-    return result;
 }
