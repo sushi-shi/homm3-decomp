@@ -336,7 +336,7 @@ void SetGameDefaults()
     GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
-    getcwd(gcRegAppPath, sizeof(gcRegAppPath));
+    _getcwd(gcRegAppPath, sizeof(gcRegAppPath));
     strcat(gcRegAppPath,
         DATA_COMPGEN(0x00677dac, prefsPathSeparator, "\\"));
 
@@ -562,7 +562,7 @@ static void ReadPrefsFromRegistry()
                 &gConfig.wc.bFullScreen)), &cbData);
 
         cbData = 350;
-        getcwd(appPath, sizeof(appPath));
+        _getcwd(appPath, sizeof(appPath));
         strcat(appPath, "\\");
         if (RegQueryValueExA(key, g_prefAppPath, NULL, &type,
                 static_cast<BYTE*>(static_cast<void*>(gcRegAppPath)),
