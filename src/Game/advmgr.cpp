@@ -1239,7 +1239,11 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 }
 
 // DC advmgr.cpp:1568/1575/1625/1629 names ElapsedSince, get_map_center,
-// IsPast and UpdateScreen in this order.
+// IsPast and UpdateScreen in this order. The SoD 3.1 /Od body (0x4276f0)
+// tests the music stamp and the animation timer in place (no locals),
+// initializes the four dispatch locals at their declarations and orders the
+// cases widget, mouse move, key down (the widget cases deselect, select,
+// right select), without default arms.
 VA(0x004087b0, 0x487)
 DC_ADDRESS(0x008644, 0x52a)
 MAC_ADDRESS(0x008c9c, 0x4a8)
@@ -1292,45 +1296,31 @@ int advManager::Main(message& msg)
     if (gbForegroundApp)
         CheckScreenScroll();
 
-    if (!gbNoSound && gConfig.musicOn) {
-        unsigned long ambientStamp = giForceSwitchMusic;
-        if (ambientStamp && GameTime::ElapsedSince(ambientStamp) > 6000) {
-            giForceSwitchMusic = 0;
-            gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+    if (!gbNoSound && gConfig.musicOn && giForceSwitchMusic
+        && GameTime::ElapsedSince(giForceSwitchMusic) > 6000) {
+        giForceSwitchMusic = 0;
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
-            SetEnvironmentOrigin(get_map_center(), 1);
-        }
+        SetEnvironmentOrigin(get_map_center(), 1);
     }
 
-    bool exitFlag;
-    int iReturn;
-    NewmapCell* eventCell;
+    int iReturn = MESSAGE_DISPATCH_CONSUME;
+    bool exitFlag = false;
+    NewmapCell* eventCell = NULL;
     type_point trigger_point;
-    iReturn = MESSAGE_DISPATCH_CONSUME;
-    exitFlag = false;
-    eventCell = NULL;
 
     if (msg.id != MESSAGE_NONE) {
         switch (msg.id) {
-        case MESSAGE_KEY_DOWN:
-            iReturn = ProcessKeyPress(msg, exitFlag, trigger_point,
-                                     eventCell);
-            break;
-
-        case MESSAGE_MOUSE_MOVE:
-            iReturn = ProcessHover(msg.mouseX, msg.mouseY);
-            break;
-
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
-            case widget::WIDGET_SELECT:
-                iReturn = ProcessSelect(msg, trigger_point, eventCell);
-                break;
-
             case widget::WIDGET_DESELECT:
                 if (!(msg.qualifier & MESSAGE_MODIFIER_RIGHT))
                     iReturn = ProcessDeSelect(msg, exitFlag, trigger_point,
                                              eventCell);
+                break;
+
+            case widget::WIDGET_SELECT:
+                iReturn = ProcessSelect(msg, trigger_point, eventCell);
                 break;
 
             case widget::WIDGET_RIGHT_SELECT:
@@ -1340,19 +1330,20 @@ int advManager::Main(message& msg)
                                                eventCell);
                 }
                 break;
-
-            default:
-                break;
             }
             break;
 
-        default:
+        case MESSAGE_MOUSE_MOVE:
+            iReturn = ProcessHover(msg.mouseX, msg.mouseY);
+            break;
+
+        case MESSAGE_KEY_DOWN:
+            iReturn = ProcessKeyPress(msg, exitFlag, trigger_point,
+                                     eventCell);
             break;
         }
     } else {
-        unsigned long nextFrameTime =
-            glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        if (GameTime::IsPast(nextFrameTime)) {
+        if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
             cursorFrameCount = 0;
             CompleteDraw(false);
             UpdateScreen(1, 0);
