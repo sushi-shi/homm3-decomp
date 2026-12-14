@@ -3369,6 +3369,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
 
     int exitFlag = 0;
     int updateFlag = 0;
+    int slot;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -3378,31 +3379,27 @@ int TGiveResourceWindow::WindowHandler(message& msg)
             case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
             case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
             case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
-            case MARKET_SELL_GOLD_ID: {
-                int res = msg.codeY - MARKET_SELL_WOOD_ID;
-                if (res == g_offeredSelection)
-                    break;
-                updateFlag = 1;
-                g_offeredSelection = res;
-                if (g_wantedSelection != -1) {
-                    SetupNewTrade();
+            case MARKET_SELL_GOLD_ID:
+                slot = msg.codeY - MARKET_SELL_WOOD_ID;
+                if (slot != g_offeredSelection) {
+                    g_offeredSelection = slot;
+                    updateFlag = 1;
+                    if (g_wantedSelection != -1)
+                        SetupNewTrade();
                 }
                 break;
-            }
             case GIVE_RECIPIENT_SLOT_0_ID: case GIVE_RECIPIENT_SLOT_1_ID:
             case GIVE_RECIPIENT_SLOT_2_ID: case GIVE_RECIPIENT_SLOT_3_ID:
             case GIVE_RECIPIENT_SLOT_4_ID: case GIVE_RECIPIENT_SLOT_5_ID:
-            case GIVE_RECIPIENT_SLOT_6_ID: {
-                int recip = msg.codeY - GIVE_RECIPIENT_SLOT_0_ID;
-                if (recip == g_wantedSelection)
-                    break;
-                updateFlag = 1;
-                g_wantedSelection = recip;
-                if (g_offeredSelection != -1) {
-                    SetupNewTrade();
+            case GIVE_RECIPIENT_SLOT_6_ID:
+                slot = msg.codeY - GIVE_RECIPIENT_SLOT_0_ID;
+                if (slot != g_wantedSelection) {
+                    g_wantedSelection = slot;
+                    updateFlag = 1;
+                    if (g_offeredSelection != -1)
+                        SetupNewTrade();
                 }
                 break;
-            }
             default:
                 break;
             }
@@ -3410,36 +3407,33 @@ int TGiveResourceWindow::WindowHandler(message& msg)
 
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
-            case MARKET_DEAL_ID: {
-                if (g_selectedUnits == 0)
-                    break;
-                gpCurPlayer->resources[g_offeredSelection] -= g_selectedUnits;
-                int dest = m_slotPlayerColor[g_wantedSelection];
-                gpGame->player[dest].resources[g_offeredSelection] += g_selectedUnits;
-                if (gbRemoteOn && gpGame->player[dest].IsHuman()) {
-                    CGiftMsg msg(gpGame->GetLocalPlayerGamePos(),
-                               g_offeredSelection, g_selectedUnits);
-                    TransmitRemoteData(&msg, dest, false, true);
+            case MARKET_DEAL_ID:
+                if (g_selectedUnits != 0) {
+                    gpCurPlayer->resources[g_offeredSelection] -= g_selectedUnits;
+                    int dest = m_slotPlayerColor[g_wantedSelection];
+                    gpGame->player[dest].resources[g_offeredSelection] += g_selectedUnits;
+                    if (gbRemoteOn && gpGame->player[dest].IsHuman()) {
+                        CGiftMsg msg(gpGame->GetLocalPlayerGamePos(),
+                                   g_offeredSelection, g_selectedUnits);
+                        TransmitRemoteData(&msg, dest, false, true);
+                    }
+                    g_dealCompleted = 1;
+                    g_offeredSelection = g_wantedSelection = -1;
+                    updateFlag = 1;
                 }
-                updateFlag = 1;
-                g_dealCompleted = 1;
-                g_wantedSelection = -1;
-                g_offeredSelection = -1;
                 break;
-            }
             case MARKET_MAX_ID:
-                updateFlag = 1;
                 g_selectedUnits = g_maxDealAmount;
-                m_resourceSlider->SetState(g_maxDealAmount);
+                m_resourceSlider->SetState(g_selectedUnits);
+                updateFlag = 1;
                 break;
             case MARKET_TAB_TRADE_ID:
             case MARKET_TAB_BUY_ARTIFACT_ID:
-                updateFlag = 1;
-                exitFlag = 1;
                 gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
-                g_wantedSelection = -1;
-                g_offeredSelection = -1;
+                g_offeredSelection = g_wantedSelection = -1;
+                updateFlag = 1;
                 g_dealCompleted = 0;
+                exitFlag = 1;
                 break;
             default:
                 break;
