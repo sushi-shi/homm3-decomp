@@ -564,9 +564,11 @@ had a copy. Four findings go beyond one function.
   rename needs Complete's target refreshed with `homm3 delink`.
 
 `SCampaign::load` copies the seven legacy completion flags in a loop at
-0x4f5ab0 where Complete has a seven-byte `memcpy`, and
-`MapTextStruct::play` calls the raw-surface `Bitmap16Bit::Draw` where
-Complete calls the bitmap overload. Both stay as Complete has them.
+0x4f5ab0 where Complete has a seven-byte `memcpy`; that is a recorded
+Chinese difference (`config/od_exceptions.tsv`). `MapTextStruct::play`
+calls the raw-surface `Bitmap16Bit::Draw` with the screen bitmap's getters
+written out (0x4f418f, 0x4f41f8, 0x4f4278); Complete compiles that same
+source exactly, so the body is the SoD one.
 
 ### Generator writers, key tents and open rmg differences
 
