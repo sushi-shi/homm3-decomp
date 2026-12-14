@@ -731,31 +731,15 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
     switch (iDDErr) {
     case DD_OK:
         return;
-    case DDERR_OUTOFMEMORY:
-        strcpy(cTemp, DATA_COMPGEN(0x0068D248, ddsd_DDERR_OUTOFMEMORY,
-                                   "DDERR_OUTOFMEMORY"));
-        break;
-    case DDERR_GENERIC:
-        strcpy(cTemp, DATA_COMPGEN(0x0068D238, ddsd_DDERR_GENERIC,
-                                   "DDERR_GENERIC"));
-        break;
-    case DDERR_UNSUPPORTED:
-        strcpy(cTemp, DATA_COMPGEN(0x0068D224, ddsd_DDERR_UNSUPPORTED,
-                                   "DDERR_UNSUPPORTED"));
-        break;
-    case DDERR_INVALIDPARAMS:
-        strcpy(cTemp, DATA_COMPGEN(0x0068D210, ddsd_DDERR_INVALIDPARAMS,
-                                   "DDERR_INVALIDPARAMS"));
+    case DDERR_ALREADYINITIALIZED:
+        strcpy(cTemp, DATA_COMPGEN(0x0068D1D8,
+                                   ddsd_DDERR_ALREADYINITIALIZED,
+                                   "DDERR_ALREADYINITIALIZED"));
         break;
     case DDERR_CANNOTATTACHSURFACE:
         strcpy(cTemp, DATA_COMPGEN(0x0068D1F4,
                                    ddsd_DDERR_CANNOTATTACHSURFACE,
                                    "DDERR_CANNOTATTACHSURFACE"));
-        break;
-    case DDERR_ALREADYINITIALIZED:
-        strcpy(cTemp, DATA_COMPGEN(0x0068D1D8,
-                                   ddsd_DDERR_ALREADYINITIALIZED,
-                                   "DDERR_ALREADYINITIALIZED"));
         break;
     case DDERR_CANNOTDETACHSURFACE:
         strcpy(cTemp, DATA_COMPGEN(0x0068D1BC,
@@ -770,6 +754,10 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
     case DDERR_EXCEPTION:
         strcpy(cTemp, DATA_COMPGEN(0x0068D194, ddsd_DDERR_EXCEPTION,
                                    "DDERR_EXCEPTION"));
+        break;
+    case DDERR_GENERIC:
+        strcpy(cTemp, DATA_COMPGEN(0x0068D238, ddsd_DDERR_GENERIC,
+                                   "DDERR_GENERIC"));
         break;
     case DDERR_HEIGHTALIGN:
         strcpy(cTemp, DATA_COMPGEN(0x0068D180, ddsd_DDERR_HEIGHTALIGN,
@@ -797,6 +785,10 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
         strcpy(cTemp, DATA_COMPGEN(0x0068D110,
                                    ddsd_DDERR_INVALIDOBJECT,
                                    "DDERR_INVALIDOBJECT"));
+        break;
+    case DDERR_INVALIDPARAMS:
+        strcpy(cTemp, DATA_COMPGEN(0x0068D210, ddsd_DDERR_INVALIDPARAMS,
+                                   "DDERR_INVALIDPARAMS"));
         break;
     case DDERR_INVALIDPIXELFORMAT:
         strcpy(cTemp, DATA_COMPGEN(0x0068D0F4,
@@ -931,6 +923,10 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
         strcpy(cTemp, DATA_COMPGEN(0x0068CEC8, ddsd_DDERR_OUTOFCAPS,
                                    "DDERR_OUTOFCAPS"));
         break;
+    case DDERR_OUTOFMEMORY:
+        strcpy(cTemp, DATA_COMPGEN(0x0068D248, ddsd_DDERR_OUTOFMEMORY,
+                                   "DDERR_OUTOFMEMORY"));
+        break;
     case DDERR_OUTOFVIDEOMEMORY:
         strcpy(cTemp, DATA_COMPGEN(0x0068CEB0,
                                    ddsd_DDERR_OUTOFVIDEOMEMORY,
@@ -1001,6 +997,10 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
         strcpy(cTemp, DATA_COMPGEN(0x0068CD58,
                                    ddsd_DDERR_TOOBIGWIDTH,
                                    "DDERR_TOOBIGWIDTH"));
+        break;
+    case DDERR_UNSUPPORTED:
+        strcpy(cTemp, DATA_COMPGEN(0x0068D224, ddsd_DDERR_UNSUPPORTED,
+                                   "DDERR_UNSUPPORTED"));
         break;
     case DDERR_UNSUPPORTEDFORMAT:
         strcpy(cTemp, DATA_COMPGEN(0x0068CD40,
@@ -1232,15 +1232,15 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
         strcpy(cTemp, DATA_COMPGEN(0x0068C928, ddsd_DDERR_EXPIRED,
                                    "DDERR_EXPIRED"));
         break;
-    case DDERR_DEVICEDOESNTOWNSURFACE:
-        strcpy(cTemp, DATA_COMPGEN(0x0068C8F4,
-                                   ddsd_DDERR_DEVICEDOESNTOWNSURFACE,
-                                   "DDERR_DEVICEDOESNTOWNSURFACE"));
-        break;
     case DDERR_VIDEONOTACTIVE:
         strcpy(cTemp, DATA_COMPGEN(0x0068C8DC,
                                    ddsd_DDERR_VIDEONOTACTIVE,
                                    "DDERR_VIDEONOTACTIVE"));
+        break;
+    case DDERR_DEVICEDOESNTOWNSURFACE:
+        strcpy(cTemp, DATA_COMPGEN(0x0068C8F4,
+                                   ddsd_DDERR_DEVICEDOESNTOWNSURFACE,
+                                   "DDERR_DEVICEDOESNTOWNSURFACE"));
         break;
     default:
         strcpy(cTemp, DATA_COMPGEN(0x0068C914, ddsdUnknownError,
