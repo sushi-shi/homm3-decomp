@@ -265,8 +265,8 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
                             long barrier_value, type_point monster,
                             int isTrigger)
 {
-    long cost = old_cell.cost + move_cost;
-    long adjusted_cost = point.adjusted_cost - point.cost + cost;
+    long cost = move_cost + old_cell.cost;
+    long adjusted_cost = cost + point.adjusted_cost - point.cost;
 
     if (!point.is_valid())
         return;
@@ -285,9 +285,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
         long deltaX = point.x - point.last_point.x;
         long deltaY = point.y - point.last_point.y;
-        if (abs(deltaX) > 9)
-            return;
-        if (abs(deltaY) > 8)
+        if (abs(deltaX) > 9 || abs(deltaY) > 8)
             return;
         point.delta_x = deltaX;
         point.delta_y = deltaY;
@@ -315,7 +313,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     long key = barrier_value;
     long comparisonKey;
     if (cost > this_turns_movement)
-        key = danger + barrier_value;
+        key += danger;
 
     if (pCell->visited) {
         comparisonKey = pCell->barrier_value;
@@ -352,8 +350,11 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
 
     int upper = queue.size();
     int lower = 0;
-    int middle = (upper + lower) >> 1;
-    while (upper > lower) {
+    int middle;
+    for (;;) {
+        middle = (upper + lower) >> 1;
+        if (upper <= lower)
+            break;
         comparisonKey = queue[middle].barrier_value;
         if (queue[middle].cost > this_turns_movement)
             comparisonKey += queue[middle].danger_value;
@@ -365,7 +366,6 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
             lower = middle + 1;
         else
             upper = middle;
-        middle = (upper + lower) >> 1;
     }
 
     point.direction = direction;
