@@ -1873,33 +1873,25 @@ DC_LOC(2465, 52)
 bool combatManager::IsWinner(int this_side) const
 {
     const int other_side = 1 - this_side;
-    int other;
+    int slot;
     bool noStacks = true;
-    for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+    for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
         const army& a = Armies[this_side][slot];
-        if (a.armyType == eCreatureNone)
-            continue;
-        if (a.Is(creatureSummoned))
-            continue;
-        if (a.Is(creatureSiegeWeapon))
-            continue;
-        if (!a.Is(creatureDead)) {
+        if (a.armyType != eCreatureNone && !a.Is(creatureSummoned)
+            && !a.Is(creatureSiegeWeapon) && !a.Is(creatureDead)) {
             noStacks = false;
             break;
         }
     }
     if (noStacks)
         return false;
-    if (!SideSurrendered[other_side] && !SideRetreated[other_side]) {
-        for (other = 0; other < MAX_COMBAT_ARMIES; other++) {
-            const army& a = Armies[other_side][other];
-            if (a.armyType == eCreatureNone)
-                continue;
-            if (a.Is(creatureDead))
-                continue;
-            if (!a.Is(creatureSiegeWeapon))
-                return false;
-        }
+    if (SideSurrendered[other_side] || SideRetreated[other_side])
+        return true;
+    for (slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        const army& a = Armies[other_side][slot];
+        if (a.armyType != eCreatureNone && !a.Is(creatureDead)
+            && !a.Is(creatureSiegeWeapon))
+            return false;
     }
     return true;
 }
@@ -2439,15 +2431,17 @@ void combatManager::PlaceAllObstacles()
         terrainMask = 1 << combatTerrain;
 
     TPickANumber obstacle_picker(0, 90);
-    for (;;) {
+    while (1) {
         int obstacleId;
-        do {
+        for (;;) {
             obstacleId = obstacle_picker.Pick();
             if (obstacleId < 0)
                 break;
-        } while (!(ObstacleInfo[obstacleId].m_terrainMask & terrainMask)
-                 && !(ObstacleInfo[obstacleId].m_specialTerrainMask
-                      & specialTerrainMask));
+            if ((ObstacleInfo[obstacleId].m_terrainMask & terrainMask)
+                || (ObstacleInfo[obstacleId].m_specialTerrainMask
+                    & specialTerrainMask))
+                break;
+        }
         if (obstacleId < 0)
             break;
         place_obstacle(obstacleId);
@@ -3173,9 +3167,8 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
     cell[hex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
         cell[hex].partOfDouble = a.facing == 0 ? 1 : 0;
-        signed char owningSide = static_cast<signed char>(a.group);
         int front_cell = hex + a.OffsetToFront(-1);
-        cell[front_cell].armyGroup = owningSide;
+        cell[front_cell].armyGroup = static_cast<signed char>(a.group);
         cell[front_cell].armyIndex = static_cast<signed char>(a.index);
         cell[front_cell].partOfDouble = a.facing != 0 ? 1 : 0;
     }
@@ -3755,9 +3748,9 @@ bool combatManager::IsInMoat(int hex, int* index)
 {
     if (bMoatOn) {
         for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
-            if (moatCell[row] == hex
-                    && (iDoorStatus == DOOR_UP
-                        || hex != COMBAT_HEX_GATE_MOAT)) {
+            if (moatCell[row] == hex) {
+                if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_GATE_MOAT)
+                    continue;
                 if (index)
                     *index = row;
                 return true;
@@ -3765,9 +3758,9 @@ bool combatManager::IsInMoat(int hex, int* index)
         }
         if (combatTown->townType == eTownFortress) {
             for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
-                if (moat2Cell[row] == hex
-                        && (iDoorStatus == DOOR_UP
-                            || hex != COMBAT_HEX_OUTER_MOAT)) {
+                if (moat2Cell[row] == hex) {
+                    if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_OUTER_MOAT)
+                        continue;
                     if (index)
                         *index = row;
                     return true;
