@@ -550,10 +550,11 @@ public:
     bool load(TAbstractFile* infile);
     // update_bonus's negative twin. Retail has no retained row between
     // generator::save and update_bonus; its known callers expand the body.
-    // That does not establish the original inline spelling.
-    inline void remove_bonus();
+    // Ordinary, as is set_owner: SoD 3.1 /Od emits both in source order
+    // (0x539430, 0x539610) where an inline declaration defers them.
+    void remove_bonus();
     bool save(TAbstractFile* outfile);
-    inline void set_owner(long owner);
+    void set_owner(long owner);
     void update_bonus();
 
 protected:
