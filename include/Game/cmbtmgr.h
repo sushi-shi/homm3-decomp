@@ -1635,7 +1635,7 @@ public:
                           army* targetArmy);  // 0x5a8950
 
     army* find_resurrection_target(SpellID spell, long group, long hex,
-                                   bool creature_spell);
+                                   long creature_spell);
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
     // Dreamcast spells.cpp:5041 emits this inline helper separately;
@@ -1748,11 +1748,13 @@ inline bool combatManager::ValidHex(int iHex)
 }
 
 // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-// Complete's three-argument leaf retains its wider creature-spell domain.
+// Complete's three-argument leaf retains its wider creature-spell domain,
+// and so does this forwarder: the SoD 3.1 /Od body (0x475200) passes its
+// creature-spell argument on unconverted, where Dreamcast's took a byte.
 DC_ADDRESS(0x042a3c, 0x38)
 DC_LOC(1466, 3)
 inline army* combatManager::find_resurrection_target(SpellID spell, long group, long hex,
-                               bool creature_spell)
+                               long creature_spell)
 {
     if (spell == eSpellAnimateDead)
         return find_animate_dead_target(group, hex);
