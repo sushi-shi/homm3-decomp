@@ -273,10 +273,7 @@ static bool can_take_town(const hero* attacking_hero, const town* defending_town
 // marking pass and the three virtuals protected.
 class type_town_threat_checker {
 public:
-    DC_ADDRESS(0x02dd40, 0x22)
-    MAC_ADDRESS(0x02ae18, 0x10)
-    DC_LOC(89, 3)
-    type_town_threat_checker(long newPlayer) { current_player_id = newPlayer; }
+    type_town_threat_checker(long newPlayer);
     void check_towns();
 
 protected:
@@ -287,6 +284,19 @@ protected:
     virtual bool is_marked(const town* our_town) const;
     virtual void mark_town(town* our_town) const;
 };
+
+// An ordinary constructor: Complete expands both calls in start_turn and
+// its /OPT:REF link drops the body.
+//
+// Evidence: Dreamcast (ai_player.cpp:89), Mac (0x02ae18) and SoD 3.1 /Od
+// (0x456c40) keep it out of line ahead of check_towns.
+DC_ADDRESS(0x02dd40, 0x22)
+MAC_ADDRESS(0x02ae18, 0x10)
+DC_LOC(89, 3)
+type_town_threat_checker::type_town_threat_checker(long newPlayer)
+{
+    current_player_id = newPlayer;
+}
 
 VA(0x004280e0, 0x171)
 DC_ADDRESS(0x02dd64, 0x104)
@@ -377,18 +387,23 @@ void type_town_threat_checker::mark_town(town* our_town) const
 
 class type_garrison_purchaser : public type_town_threat_checker {
 public:
-
-    DC_ADDRESS(0x02dfb8, 0x32)
-    MAC_ADDRESS(0x02b200, 0x38)
-    DC_LOC(195, 2)
-    type_garrison_purchaser(long newPlayer)
-        : type_town_threat_checker(newPlayer) {}
+    type_garrison_purchaser(long newPlayer);
 
 protected:
     virtual void clear_marks() const;
     virtual bool is_marked(const town* our_town) const;
     virtual void mark_town(town* our_town) const;
 };
+
+// Ordinary, like the base constructor: Dreamcast (ai_player.cpp:195), Mac
+// (0x02b200) and SoD 3.1 /Od (0x457190) keep it out of line.
+DC_ADDRESS(0x02dfb8, 0x32)
+MAC_ADDRESS(0x02b200, 0x38)
+DC_LOC(195, 2)
+type_garrison_purchaser::type_garrison_purchaser(long newPlayer)
+    : type_town_threat_checker(newPlayer)
+{
+}
 
 // The retail slot is the shared empty return.
 DC_ADDRESS(0x02dfec, 0x4)
