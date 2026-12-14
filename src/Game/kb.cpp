@@ -1171,7 +1171,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // 95.88, phase flat; the constant-to-register caching decision is not
 // hooked (docs/vc6/decision-forcing.md). Not retail there: SoD's arm order
 // (restart first) 89.43, `gbInCampaign = gbGameOver = 0` 95.85.
-// 2026-12-11 lane OM, round 2: with t_campaign_state::getCampaignFileName a
+// 2026-12-11 lane OM, round 2: with t_campaign_state::get_file_name a
 // header inline as in SoD 3.1 (its body is charged at both call sites
 // though retail still calls it), 92.60 -> 93.22 and every inline decision
 // gives retail's call counts; only the restart arm is off by one site
@@ -1206,7 +1206,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // (`cmp; jne; jmp`) cannot tell it from `!progDots`, so it is not applied
 // until it completes the function. Not reaching: `0, 0` or `FALSE` for
 // the Draw's bools (folded, 99), a braced guard (100, and /Od's
-// early-return jumps rule it out), getCampaignFileName spelled through a
+// early-return jumps rule it out), get_file_name spelled through a
 // temporary (57) or a named copy (77; 97 needed).
 // `gbInCampaign = gbGameOver = 0` is not SoD's statement either: the /Od
 // build reads the int back as a byte (`mov cl, byte ptr [gbGameOver]`),
@@ -1778,7 +1778,7 @@ int oldmain()
                 // Preserve that source lifetime; the later scoring path
                 // intentionally keeps its temporary through construction.
                 const char* campaignFilename =
-                    gpGame->sCampaign.getCampaignFileName().c_str();
+                    gpGame->sCampaign.get_file_name().c_str();
                 t_campaign_header campaignBrief(
                     campaignFilename);
                 int briefingChoice = gpGame->sCampaign.get_bonus_choice();
@@ -1932,7 +1932,7 @@ int oldmain()
 
                 if (giEndSequence != g_gameResultCampaignMapScored) {
                     t_campaign_header campaignBrief(
-                        campaign.getCampaignFileName().c_str());
+                        campaign.get_file_name().c_str());
                     campaignBrief.open();
                     // Complete reloads gpGame here (+0x1572), after the
                     // header load; the following epilogue keeps cached ESI.

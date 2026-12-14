@@ -143,9 +143,10 @@ public:
     // A header inline: the /Od SoD 3.1 build emits it as a COMDAT in the
     // run of header getters after TCampaignBrief's constructor (0x4a5df0),
     // and retail's out-of-line copy sits among campaignbrief.obj's COMDATs.
+    // Its jump (bucket 4289 of 4289..4289) fits get_file_name.
     VA(0x0045a3e0, 0x134)
     MAC_ADDRESS(0x06774c, 0x24)
-    std::string getCampaignFileName() const { return CampaignFilename; }
+    std::string get_file_name() const { return CampaignFilename; }
     bool bCampaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
     // this class, needs its thirteen tests to be inline candidates for
@@ -618,7 +619,7 @@ SIZE(t_start_hero_options, 0x14);
 // t_campaign_state: the /Od SoD 3.1 game emits t_campaign_state's getters, then the
 // scenario's (0x4a5ea0..0x4a5ee0) and the header's (0x4a5f10..0x4a5fa0)
 // behind the briefing constructor, and retail's run there is
-// getCampaignFileName, getCampaignName, getCampaignDescription (0x45a3e0..);
+// get_file_name, get_name, get_description (0x45a3e0..);
 // Dreamcast still defined the header record in campaignbrief.cpp.
 //
 // StartScenario passes this exact nested record to game::NewMap.
@@ -803,19 +804,21 @@ public:
     t_campaign_header(const char* filename);
     ~t_campaign_header();
     // SoD 3.1 /Od 0x4a3fb0: the briefing's difficulty arrows read the
-    // flag through this getter; name ours.
+    // flag through this getter.
     bool can_change_difficulty() const { return m_variableDifficulty; }
     bool open();
     bool loadScenario(int which, NewSMapHeader* mapHeader);
     // Header inlines: the /Od SoD 3.1 build emits both as COMDATs in the
     // getter run after TCampaignBrief's constructor (0x4a5f50, 0x4a5fa0).
+    // Their jumps fit get_name (2281..2287) and get_description
+    // (1890..1891), as get_file_name's (0x4eb030, 2557..2561) does.
     VA(0x0045a520, 0x134)
     MAC_ADDRESS(0x067098, 0x24)
-    std::string getCampaignName() const { return m_campaignName; }
+    std::string get_name() const { return m_campaignName; }
     VA(0x0045a660, 0x134)
     MAC_ADDRESS(0x067074, 0x24)
-    std::string getCampaignDescription() const { return m_campaignDesc; }
-    std::string getFileName() const;
+    std::string get_description() const { return m_campaignDesc; }
+    std::string get_file_name() const;
     void startMusic();
     void getAvailableScenarios(unsigned char* available) const;
     void start_scenario(int which, int option);

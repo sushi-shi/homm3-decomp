@@ -605,7 +605,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     Widgets.reserve(NWIDGETS);
 
     const char* campaignFilename =
-        gpGame->sCampaign.getCampaignFileName().c_str();
+        gpGame->sCampaign.get_file_name().c_str();
     m_campaign = new t_campaign_header(campaignFilename);
     if (!m_campaign->open()) {
         // Retail's dec/je/dec/jne dispatch proves a sparse switch rather
@@ -735,9 +735,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                  "CBCANCB.DEF"),
                     0, 1, false, KEYCODE_ESCAPE, 2));
 
-    if (m_campaign->getCampaignName().length() > 0) {
+    if (m_campaign->get_name().length() > 0) {
         Widgets.push_back(new textWidget(
-                        481, 22, 246, 32, m_campaign->getCampaignName().c_str(),
+                        481, 22, 246, 32, m_campaign->get_name().c_str(),
                         DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
                         font::HEADING_HIGHLIGHT, CAMPAIGN_NAME_ID,
                         font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -747,10 +747,10 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
                     font::LEFT_JUSTIFIED, 0, 8));
-    if (m_campaign->getCampaignDescription().length() > 0) {
+    if (m_campaign->get_description().length() > 0) {
         Widgets.push_back(new textWidget(
                         481, 86, 277, 120,
-                        m_campaign->getCampaignDescription().c_str(),
+                        m_campaign->get_description().c_str(),
                         DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont,
                                      "smalfont.fnt"),
                         font::WHITE, CAMPAIGN_DESCRIPTION_ID,
@@ -882,8 +882,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     bSetupFlash = true;
 }
 
-// Complete retains t_campaign_state::getCampaignFileName (customcampaign.h) and
-// the header's getCampaignName and getCampaignDescription (campaignbrief.h)
+// Complete retains t_campaign_state::get_file_name (customcampaign.h) and
+// the header's get_name and get_description (campaignbrief.h)
 // out of line here, adjacent to the campaign constructor.
 
 // Canonical body and VA: include/Game/game.h.
@@ -1289,12 +1289,12 @@ OD_ADDRESS(0x4a7570, 0xd9)
 DC_LOC(1401, 5)
 std::string get_campaign_name()
 {
-    const char* fileName = gpGame->sCampaign.getCampaignFileName().c_str();
+    const char* fileName = gpGame->sCampaign.get_file_name().c_str();
     t_campaign_header* header =
         new t_campaign_header(fileName);
 
     header->open();
-    return header->getCampaignName();
+    return header->get_name();
 }
 
 // COMDAT pairing: std::_Construct<type_map_hero_identity>.

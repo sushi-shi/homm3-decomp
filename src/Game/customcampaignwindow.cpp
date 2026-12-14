@@ -181,7 +181,7 @@ bool CampaignHeaderPointerLess::operator()(
     t_campaign_header* left,
     t_campaign_header* right) const
 {
-    return left->getCampaignName().compare(right->getCampaignName()) < 0;
+    return left->get_name().compare(right->get_name()) < 0;
 }
 
 // Refreshes the eighteen visible rows from the scroll
@@ -199,7 +199,7 @@ void t_custom_campaign_window::updateList()
     for (i = 0; i < CAMPAIGN_LIST_ROWS
                 && i < m_firstVisible + m_campaignHeaders.size(); i++) {
         header = m_campaignHeaders[i + m_firstVisible];
-        m_nameWidgets[i]->SetText(header->getCampaignName().c_str());
+        m_nameWidgets[i]->SetText(header->get_name().c_str());
         m_countWidgets[i]->SetText(
             format_string(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
                                        "%i"),
@@ -226,8 +226,8 @@ void t_custom_campaign_window::updateList()
         m_description->set_text("");
     } else {
         header = m_campaignHeaders[index];
-        m_selectedName->SetText(header->getCampaignName().c_str());
-        m_description->set_text(header->getCampaignDescription().c_str());
+        m_selectedName->SetText(header->get_name().c_str());
+        m_description->set_text(header->get_description().c_str());
     }
 }
 
@@ -270,14 +270,14 @@ bool t_custom_campaign_window::acceptSelection()
     if (index >= m_campaignHeaders.size())
         return false;
     gpGame->sCampaign.selectCampaign(
-        20, m_campaignHeaders[index]->getFileName().c_str());
+        20, m_campaignHeaders[index]->get_file_name().c_str());
     return true;
 }
 
 VA(0x00483740, 0x134)
 MAC_ADDRESS(0x21fc08, 0x24)
 OD_ADDRESS(0x4eb030, 0x37)
-std::string t_campaign_header::getFileName() const
+std::string t_campaign_header::get_file_name() const
 {
     return m_fileName;
 }
