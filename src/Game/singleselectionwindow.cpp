@@ -4092,7 +4092,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             int displayFace = GetDisplayFace(nbr);
             const char* faceName = GetHeroName(nbr);
             if (displayFace != -1) {
-                hero* theHero = &gpGame->getHeroReference(heroId);
+                hero* theHero = &gpGame->heroPool[heroId];
                 CHeroDlg dlg(!saveGameMode && !loadMode);
                 dlg.CreateWin(HeroPix[displayFace], faceName,
                               heroSpecificAbility, heroId,
@@ -4126,7 +4126,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             } else {
                 int heroNbr = GetHeroInPos(id - FACE_ID_1);
                 if (heroNbr != -1) {
-                    hero* theHero = &gpGame->getHeroReference(heroNbr);
+                    hero* theHero = &gpGame->heroPool[heroNbr];
                     CHeroDlg dlg(!saveGameMode && !loadMode);
                     dlg.CreateWin(HeroPix[displayFace],
                                   GetHeroName(id - FACE_ID_1),
@@ -4220,7 +4220,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             break;
         case NEW_MAP_BONUS_RESOURCE:
             sprite = townType;
-            if (sprite == eTownConflux)
+            if (townType == eTownConflux)
                 sprite = eTownInferno;
             header = (*GameText)[GENERAL_TEXT_RESOURCE_BONUS];
             bonusEx = GetResourceBonusCaption(townType);
@@ -4257,11 +4257,11 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
     }
 
     default:
-        if (!CHeroWindowEx::ProcessRightSelect(id))
-            break;
-        DisplayChat();
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        this->Update();
+        if (CHeroWindowEx::ProcessRightSelect(id)) {
+            DisplayChat();
+            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            this->Update();
+        }
         break;
     }
 
