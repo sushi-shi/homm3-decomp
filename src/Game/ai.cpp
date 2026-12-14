@@ -254,8 +254,10 @@ bool combatManager::failed_siege()
 // whole SoD body exact (with the iSideFV spelling above), but Complete then
 // falls to 99.56%: the fight-value multiply keeps numTroops in ECX
 // (`imul eax, ecx`) where the game reuses EAX (`imul eax, [edi+0x64]`).
-// The state oracle (rotate, color, priority) finds no state that restores
-// it, so the quotient helper stays until the operand-rank cause is found.
+// The state oracle (rotate, color, priority, handles, bins) finds one state
+// that restores it: phase 0 (docs/vc6/phase-flag.md), which a function
+// compiled after ChooseBallistaTarget and failed_siege does not receive.
+// The quotient helper stays until the natural source for that is found.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege

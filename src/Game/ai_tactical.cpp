@@ -51,9 +51,11 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
 
 
 // Mac retains this terrain/school test; inlined in all three creature-spell
-// valuers.
+// valuers. An ordinary external function: the SoD 3.1 /Od build emits it
+// in source order at 0x46dd80 with an incremental-link jump, which a file
+// static would not get.
 MAC_ADDRESS(0x03ca2c, 0xd8)
-static bool spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
+bool spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
 {
     switch (terrain) {
     case MAGIC_TERRAIN_MAGIC_PLAINS:
@@ -1078,9 +1080,14 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     }
     if (new_damage <= old_damage)
         return 0;
-    // SoD 3.1 (/Od 0x470aa0) keeps the combat value in a long and folds the
-    // modifier into total before the square root; written so, the six
-    // valuers that expand this drop to 95-97%.
+    // Chinese SoD 3.1 (/Od 0x470aa0) keeps the combat value in a long and
+    // folds the modifier into total before the square root:
+    //     long value = our_army->get_total_combat_value(...);
+    //     double total = value * modifier;
+    //     return static_cast<long>((sqrt(increase) - 1.0) * total);
+    // English SoD 3.0, 3.1 and 3.2 expand the helper as Complete does
+    // (English 3.1 0x437212); written the Chinese way, the valuers that
+    // expand it drop to 95-97%. See the version notes.
     double modifier = get_duration(duration, our_army->Is(creatureDone));
     double total = static_cast<double>(our_army->get_total_combat_value(
         estimate.lowest_attack, estimate.lowest_defense));
