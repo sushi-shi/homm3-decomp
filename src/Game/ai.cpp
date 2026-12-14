@@ -650,7 +650,7 @@ static long get_move_order(const army* current_army)
             || current_army->get_spell_time(eSpellStone) > 1)
         return -10000;
     if (current_army->Is(creatureDone)
-            || const_cast<army*>(current_army)->IsIncapacitated())
+            || current_army->IsIncapacitated())
         return current_army->GetSpeed() - 1000;
     if (current_army->Is(creatureWaiting) || gpCombatManager->is_in_second_phase())
         return -current_army->GetSpeed();
@@ -826,7 +826,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     committed = false;
     limit = (pathIndex / moveLeft) * moveLeft;
     while (pathIndex >= 0 && moveLeft > 0) {
-        hex = const_cast<army*>(current_army)->GetAdjacentCellIndex(
+        hex = current_army->GetAdjacentCellIndex(
                 hex, gpSearchArray->get_step(pathIndex));
         if (!ValidHex(hex))
             break;
@@ -1488,15 +1488,15 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
         int archers;
         int skill;
         combatTown->CalcNumLevelArchers(&archers, &skill);
-        if (wallLevel[14] > 0)
+        if (wallLevel[eWallSectionMainBuilding] > 0)
             shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
                                 * archers;
         if (fortificationLevel == eFortificationCastle) {
-            if (wallLevel[13] > 0)
+            if (wallLevel[eWallSectionLowerTower] > 0)
                 shooterValue[1] +=
                     akCreatureTypeTraits[eCreatureArcher].AI_value
                     * (archers + 1) / 2;
-            if (wallLevel[5] > 0)
+            if (wallLevel[eWallSectionUpperTower] > 0)
                 shooterValue[1] +=
                     akCreatureTypeTraits[eCreatureArcher].AI_value
                     * (archers + 1) / 2;
