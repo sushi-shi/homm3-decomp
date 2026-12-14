@@ -7640,7 +7640,7 @@ void game::PerDay()
         currHero.disguiseLevel = eMasteryInvalid;
         currHero.flightLevel = eMasteryInvalid;
         currHero.waterWalkLevel = eMasteryInvalid;
-        currHero.identifyLevel = eMasteryInvalid;
+        currHero.set_identify_level(eMasteryInvalid);
         currHero.dWalkSpellsCast = 0;
     }
 

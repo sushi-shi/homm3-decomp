@@ -1244,7 +1244,8 @@ void hero::initialize(short index)
 // hero member. The expanded HeroExtra adds primary skills, spells, custom
 // name and sex; fixed DC campaign-trait carryover is handled by Complete's
 // campaign owner. DC records one function-scope long i. The start-level
-// campaign test is SCampaign::isCurrentScenario.
+// campaign test reads the campaign and the map through their getters (SoD
+// 3.1 /Od 0x56c9e0 calls both).
 VA(0x004d8b30, 0x434)
 DC_ADDRESS(0x0b6c84, 0x57e)
 MAC_ADDRESS(0x0f454c, 0x528)  // Complete member interface, ret 4
@@ -1337,7 +1338,8 @@ void hero::initialize_hero(const HeroExtra* setup)
         // The one campaign that starts its hero at a level derived from
         // another scenario's hero.
         if (gbInCampaign
-            && gpGame->sCampaign.isCurrentScenario(CAMPAIGN_BLOOD, GAME_SCENARIO_3)) {
+            && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
+            && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3) {
             int level = gpGame->GetHero(eHeroMutare)->Level
                        + SCampaign::MUTARE_START_LEVEL_BONUS;
             amount = GetExperience(level);
@@ -2133,9 +2135,7 @@ TSecondarySkill get_skill_award(const hero* current_hero,
 // Mac retains this predicate and calls it from both level-up selection
 // paths; its original source spelling is unknown. SoD 3.1 /Od 0x56fb30 is
 // a file-local function taking the hero (cdecl, no incremental jump),
-// emitted behind CheckLevel. hero.h still declares the old member, which
-// is why CheckLevel qualifies its call: removing that declaration alone
-// moves TCampaignBrief's constructor to CUR 99.82% in Complete (2026-12-13).
+// emitted behind CheckLevel.
 MAC_ADDRESS(0x0f66a0, 0x50)
 static bool isLevelUpCampaignOverride(const hero* current_hero)
 {
@@ -2186,7 +2186,7 @@ void hero::CheckLevel()
             chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance;
         else
             chances = akHeroClassTraits[hero_class].m_gainPrimarySkillChance10P;
-        if (::isLevelUpCampaignOverride(this)) {
+        if (isLevelUpCampaignOverride(this)) {
             if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
                 chances = akHeroClassTraits[eClassBarbarian]
                               .m_gainPrimarySkillChance;
@@ -2315,7 +2315,7 @@ void hero::CheckLevel()
 // The general draw returns its loop counter as a TSecondarySkill through a
 // union overlay rather than a cast into the enum domain.
 
-// The campaign gate is the ordinary hero::isLevelUpCampaignOverride member
+// The campaign gate is the file's isLevelUpCampaignOverride predicate
 // (Mac retains it); DC does not name this predicate.
 VA(0x004dad00, 0x283)
 DC_ADDRESS(0x0ccf78, 0x204)
@@ -2475,11 +2475,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = TArtifact(g_currentHero->get_artifact(slot).type);
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        // SoD 3.1 /Od 0x570180 reads this count through a hero member
-        // (0x570310, also called by swapManager::UpdateSlot). Adding that
-        // inline member to hero.h moves TCampaignBrief's constructor to
-        // CUR 99.82% in Complete (2026-12-13), so the field is read here.
-        unsigned int remaining = g_currentHero->m_lockedSlotCounts[slotType];
+        unsigned int remaining = g_currentHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
             const std::bitset<kNumArtifactSlots + 1>& slots =
                 aArtifactSlotMasks[slotType];
