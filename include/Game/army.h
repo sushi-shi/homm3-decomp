@@ -172,7 +172,7 @@ extern const type_ballistics_traits (&const_ballistics_traits)[4];
 // rather than to a wrapper spanning the band.
 
 // Retail retains the handle destructor at 0x43cb10: a non-null resource
-// receives its virtual dispose() call. The ordinary army destructor at
+// receives its virtual Dispose() call. The ordinary army destructor at
 // 0x43d400 owns member cleanup in army.cpp. A TU instantiating these handle
 // constructors/destructors must see the complete resource types.
 template<class T>
@@ -188,14 +188,14 @@ public:
         if (m_resource)
             m_resource->AddRef();
     }
-    ~TResourceHandle() { if (m_resource) m_resource->dispose(); }
+    ~TResourceHandle() { if (m_resource) m_resource->Dispose(); }
 
     TResourceHandle& operator=(T* newResource)
     {
         // Mac army assignments (0x494e0..0x49b78) and tower assignments
         // (0x72f18..0x73080) inline the same release-and-replace operation.
         if (m_resource)
-            m_resource->dispose();
+            m_resource->Dispose();
         m_resource = newResource;
         return *this;
     }

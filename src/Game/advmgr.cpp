@@ -880,7 +880,7 @@ void advManager::Close()
             ResourceManager::Dispose(CachedGraphics[i]);
         CachedGraphics.clear();
         // SoD 0x42626b dispatches through slot 1 directly for this sprite.
-        monAttackSprites->dispose();
+        monAttackSprites->Dispose();
         monAttackSprites = NULL;
         for (i = 0; i < 3; i++) {
             ResourceManager::Dispose(boatIcons[i]);

@@ -2559,8 +2559,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000dd310	0xe	func	?PointToSpriteResource@ResourceManager@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at +0x103
 0x000dd320	0x14	func	?ReadFromBitmapResource@ResourceManager@@YAHPAVLODFile@@PAXH@Z	resourcemanager	external	masked body (20 bytes, 1 relocations) unique at a census start
 0x000dd340	0x4c	func	?Expunge@ResourceManager@@YAXXZ	resourcemanager	external	masked body (76 bytes, 5 relocations) unique at a census start
-0x000dd390	0xab	func	?dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
-0x000dd440	0x7f	func	?dispose@CSprite@@UAEXXZ	resourcemanager	external	masked body (127 bytes, 2 relocations) unique at a census start
+0x000dd390	0xab	func	?Dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
+0x000dd440	0x7f	func	?Dispose@CSprite@@UAEXXZ	resourcemanager	external	masked body (127 bytes, 2 relocations) unique at a census start
 0x000dd4d0	0xc2	func	??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@ABU?$less@VTCacheMapKey@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z	resourcemanager	external	masked body (194 bytes, 14 relocations) unique at a census start
 0x000dd5a0	0xca	func	??1?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	resourcemanager	external	masked body (202 bytes, 11 relocations) unique at a census start
 0x000dd670	0x1e	func	?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	resourcemanager	external	masked body (30 bytes, 1 relocations) unique at a census start

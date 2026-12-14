@@ -100,7 +100,7 @@ private:
     int ReferenceCount;
 
 public:
-    virtual void dispose();  // slot 1, base body 0x55d0f0
+    virtual void Dispose();  // slot 1, base body 0x55d0f0
     virtual unsigned int getSize() const = 0;  // slot 2, pure at the base
 };
 SIZE(resource, 28);

@@ -680,7 +680,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00045d60	0x25	func	?setf@ios_base@std@@QAEHHH@Z	resourcemanager	external	masked body (37 bytes, 0 relocations) unique at a census start
 0x00045d90	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x22
 0x00045dc0	0x4c	func	?Expunge@ResourceManager@@YAXXZ	resourcemanager	external	masked body (76 bytes, 5 relocations) unique at a census start
-0x00045e10	0xab	func	?dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
+0x00045e10	0xab	func	?Dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
 0x00045ed0	0x240	func	??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x315
 0x00046110	0xc2	func	??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@ABU?$less@VTCacheMapKey@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z	resourcemanager	external	masked body (194 bytes, 14 relocations) unique at a census start
 0x000461e0	0xca	func	??1?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	resourcemanager	external	masked body (202 bytes, 11 relocations) unique at a census start

@@ -4279,7 +4279,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        oldSprites[x]->dispose();
+        oldSprites[x]->Dispose();
     oldSprites.clear();
 
     IncProgressBar(true);
@@ -4404,7 +4404,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
-        oldSprites[x]->dispose();
+        oldSprites[x]->Dispose();
     oldSprites.clear();
 
     IncProgressBar(true);

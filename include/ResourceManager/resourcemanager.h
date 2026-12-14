@@ -73,7 +73,7 @@ resource* GetFromCache(const char* name);
 // sound caches. Windows callers guard optional samples themselves.
 DC_ADDRESS(0x122530, 0x90)
 DC_LOC(2141, 52)  // resourcemanager.cpp
-inline void Dispose(resource* kill) { kill->dispose(); }
+inline void Dispose(resource* kill) { kill->Dispose(); }
 
 // Older DC resourcemanager.cpp:2280 had the cache sweep.
 // Complete has no cache-sweep work in the selection teardown; the original

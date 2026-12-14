@@ -1504,7 +1504,12 @@ the seer hut's texts are `get_rollover_text`, `get_right_click_text` and
 one- to three-bucket windows: `check_obstacle_attacks`,
 `is_computer_action(const army*) const`, `GetNextChainLightningTarget(const
 army*, int)`, `IsShown`, `DoEventBorderGate`, `SmackManager::PlaySmacker`,
-`set_text`, `SaveSeerList`/`LoadSeerList`. A single fit among some fifty
+`set_text`, `SaveSeerList`/`LoadSeerList`; and the resource virtual
+`Dispose` (resource and CSprite both fit, beside the free
+`Dispose(resource*)`). The quest types' other virtuals (questType,
+isSatisfied, the requirement and description texts, load, loadFromMap,
+setDefaultText) fit none of nine million one- to four-word snake_case
+names across five classes at once. A single fit among some fifty
 variants in a wide window can be chance (about one in fifty for fifty
 variants against a three-bucket window); the remaining leads are in the lane
 report.
