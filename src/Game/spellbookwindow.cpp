@@ -457,23 +457,21 @@ void TSpellbookWindow::GotoPage(int page)
         DATA_COMPGEN(0x00684b50, spellLevelEarthSprite, "SPLEVE.def")
     };
 
+    // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
+    const int FIRST_SLOT_AFTER_HEADING = 2;
     if (page < 0)
         return;
 
-    // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
-    const int FIRST_SLOT_AFTER_HEADING = 2;
     std::vector<TSpellbookEntry> available_spells;
     available_spells.reserve(kNumSpells);
 
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (Hero.SpellIsAvailable(spell)
-            && (School & akSpellTraits[spell].m_school)
-            && (ContextMask & akSpellTraits[spell].m_flags)) {
+            && (akSpellTraits[spell].m_school & School)
+            && (akSpellTraits[spell].m_flags & ContextMask)) {
             TSpellSchool highestSchool =
                 Hero.GetHighestSchool(akSpellTraits[spell].m_school);
-            TSpellSchool school = School;
-            if (school == eSchoolAll)
-                school = highestSchool;
+            TSpellSchool school = School == eSchoolAll ? highestSchool : School;
             TSkillMastery mastery = Hero.get_spell_level(
                 SpellID(spell), m_magicTerrain);
             available_spells.push_back(TSpellbookEntry(SpellID(spell), school, mastery));
@@ -513,8 +511,9 @@ void TSpellbookWindow::GotoPage(int page)
         widgetIndex = 0;
     }
 
-    for (; widgetIndex < SPELLS_PER_PAGE && spellIndex < available_spells.size();
-         ++widgetIndex, ++spellIndex) {
+    while (widgetIndex < SPELLS_PER_PAGE) {
+        if (spellIndex >= available_spells.size())
+            break;
         const TSpellbookEntry& entry = available_spells[spellIndex];
         SpellID displaySpell = entry.Id;
         SpellLevelWidgets[widgetIndex]->status |=
@@ -556,9 +555,11 @@ void TSpellbookWindow::GotoPage(int page)
             SpellNameWidgets[widgetIndex]->status |= widget::WIDGET_DIMMED;
 
         SpellMap[widgetIndex] = displaySpell;
+        ++widgetIndex;
+        ++spellIndex;
     }
 
-    for (; widgetIndex < SPELLS_PER_PAGE; ++widgetIndex) {
+    while (widgetIndex < SPELLS_PER_PAGE) {
         SpellLevelWidgets[widgetIndex]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellIconWidgets[widgetIndex]->status &=
@@ -566,6 +567,7 @@ void TSpellbookWindow::GotoPage(int page)
         SpellNameWidgets[widgetIndex]->SetText(
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, ""));
         SpellMap[widgetIndex] = eSpellNone;
+        ++widgetIndex;
     }
 
     Page = page;
@@ -642,24 +644,23 @@ int TSpellbookWindow::WindowHandler(message& msg)
 
     DATA(0x00641db8) static const int tab_id_offset_map[] = {0, 3, 1, 2, 4};
 
-    int exitFlag = 0;
     int handled = CAdvPopup::WindowHandler(msg);
     if (handled)
         return handled;
+    bool exitFlag = false;
 
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int id = msg.codeY;
-            if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
-                int spell = SpellMap[id - SPELL_0_ID];
+            if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
+                int spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             } else {
-                int helpId = convertID2HelpID(id);
+                int helpId = convertID2HelpID(msg.codeY);
                 if (helpId >= 0)
                     NormalDialog(gSpellbookHelp[helpId].RightClick,
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
@@ -689,8 +690,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
 
         case KEYCODE_KP_8: { // up
-            int schoolPosition = GetPositionFromSchool(School);
-            int tab = tab_map[schoolPosition] - 1;
+            int tab = tab_map[GetPositionFromSchool(GetSchool())] - 1;
             if (tab < 0)
                 tab = 4;
             DisplayNewSchool(tab_id_offset_map[tab]);
@@ -698,8 +698,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         }
 
         case KEYCODE_KP_2: { // down
-            int schoolPosition = GetPositionFromSchool(School);
-            int tab = tab_map[schoolPosition] + 1;
+            int tab = tab_map[GetPositionFromSchool(GetSchool())] + 1;
             if (tab >= 5)
                 tab = 0;
             DisplayNewSchool(tab_id_offset_map[tab]);
@@ -707,7 +706,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         }
 
         case KEYCODE_A: // adventure spells
-            if (ContextMask != eAdventureContextMask) {
+            if (GetContextMask() != eAdventureContextMask) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
@@ -718,7 +717,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
 
         case KEYCODE_C: // combat spells
-            if (ContextMask != eCombatContextMask) {
+            if (GetContextMask() != eCombatContextMask) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
@@ -731,10 +730,13 @@ int TSpellbookWindow::WindowHandler(message& msg)
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
             msg.codeY = DIALOG_RETURN_CANCEL;
-            exitFlag = 1;
+            exitFlag = true;
             break;
         }
     } else if (msg.id == MESSAGE_WIDGET) {
+        // SoD 3.1 (replaced in Complete): the /Od body (0x6978bd) dispatches
+        // msg.codeX through a one-case switch; written so, Complete's
+        // rollover arms tail-merge differently (98.91%).
         if (msg.codeX == widget::WIDGET_SELECT) {
             switch (msg.codeY) {
             case SPELL_0_ID:
@@ -757,8 +759,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     int manaCost = Hero.GetManaCost(
                         spell, EnemyGroup, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
-                        exitFlag = 1;
                         msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
+                        exitFlag = true;
                     } else {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
@@ -821,7 +823,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                 break;
 
             case DIALOG_RETURN_CANCEL:
-                exitFlag = 1;
+                exitFlag = true;
                 break;
             }
         }
