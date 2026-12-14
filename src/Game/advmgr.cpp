@@ -4865,9 +4865,10 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // partLow/partHigh bounds of the final hero/boat part loop.
 // Dead in retail (never read; SoD 3.1 /Od 0x433b10, unconfirmed in Complete):
 // the scan flags' false before their assignment. The C-style declarations,
-// clip arithmetic, the loop body under one `mask && !underlay` test and the
-// puzzle arm's inline frame are /Od's form; the puzzle switch's draw placement
-// still differs.
+// clip arithmetic, the loop body under one `mask && !underlay` test, the
+// puzzle arm's draw inside its case list, the monster-attack sprite through
+// SprPtr, the inline frames, sequential cursor tests and partLow, partHigh,
+// part are /Od's form.
 VA(0x00411590, 0x5E4)
 DC_ADDRESS(0x012fcc, 0x8c4)
 MAC_ADDRESS(0x011fa0, 0x680)  // anchor-callee
@@ -4967,33 +4968,30 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                 case TERRAIN_WILLOW_TREE:
                 case TERRAIN_YUCCA_TREE:
                 case TERRAIN_REEF:
+                    SprPtr->DrawAdvObjShadow(
+                        (map->Objects[ObjCell->ObjectIndex].frameOffset
+                         + animCtr)
+                            % SprPtr->GetNumFrames(0),
+                        tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
+                        tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
+                        tilew, tileh, gpWindowManager->screenBitmap,
+                        baseX, baseY + 8, false);
                     break;
-                default:
-                    continue;
                 }
-                SprPtr->DrawAdvObjShadow(
-                    (animCtr
-                     + map->Objects[ObjCell->ObjectIndex].frameOffset)
-                        % SprPtr->GetNumFrames(0),
-                    tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
-                    tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
-                    tilew, tileh, gpWindowManager->screenBitmap,
-                    baseX, baseY + 8, false);
             } else {
                 if (ObjCell->ObjectIndex == monAttackObjIndex) {
-                    monAttackSprites->DrawAdvObjShadow(
+                    SprPtr = monAttackSprites;
+                    SprPtr->DrawAdvObjShadow(
                         monAttackSpriteIndex * 2 + monAttackFlip,
                         tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
                         tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
                         tilew, tileh, gpWindowManager->screenBitmap,
                         baseX, baseY + 8, false);
                 } else {
-                    int frame = (animCtr
-                                 + map->Objects[ObjCell->ObjectIndex]
-                                       .frameOffset)
-                                % SprPtr->GetNumFrames(0);
                     SprPtr->DrawAdvObjShadow(
-                        frame,
+                        (map->Objects[ObjCell->ObjectIndex].frameOffset
+                         + animCtr)
+                            % SprPtr->GetNumFrames(0),
                         tilex + (ObjType->Width - ObjCell->CellX - 1) * 32,
                         tiley + (ObjType->Height - ObjCell->CellY - 1) * 32,
                         tilew, tileh, gpWindowManager->screenBitmap,
@@ -5003,30 +5001,27 @@ void advManager::DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
         }
     }
 
-    if (destY == CURSOR_DEST_Y0) {
-        if (cursorVisible && !gbDrawingPuzzle) {
-            if (destX == CURSOR_DEST_X0)
-                DrawCursorShadow(0, 0);
-            else if (destX == CURSOR_DEST_X1)
-                DrawCursorShadow(1, 0);
-            else if (destX == CURSOR_DEST_X2)
-                DrawCursorShadow(2, 0);
-        }
-    } else if (destY == CURSOR_DEST_Y1) {
-        if (cursorVisible && !gbDrawingPuzzle) {
-            if (destX == CURSOR_DEST_X0)
-                DrawCursorShadow(0, 1);
-            else if (destX == CURSOR_DEST_X1)
-                DrawCursorShadow(1, 1);
-            else if (destX == CURSOR_DEST_X2)
-                DrawCursorShadow(2, 1);
-        }
+    if (destY == CURSOR_DEST_Y0 && cursorVisible && !gbDrawingPuzzle) {
+        if (destX == CURSOR_DEST_X0)
+            DrawCursorShadow(0, 0);
+        if (destX == CURSOR_DEST_X1)
+            DrawCursorShadow(1, 0);
+        if (destX == CURSOR_DEST_X2)
+            DrawCursorShadow(2, 0);
+    }
+    if (destY == CURSOR_DEST_Y1 && cursorVisible && !gbDrawingPuzzle) {
+        if (destX == CURSOR_DEST_X0)
+            DrawCursorShadow(0, 1);
+        if (destX == CURSOR_DEST_X1)
+            DrawCursorShadow(1, 1);
+        if (destX == CURSOR_DEST_X2)
+            DrawCursorShadow(2, 1);
     }
 
     if (foundHero || foundBoat) {
-        int part;
         int partLow = 0;
         int partHigh = 5;
+        int part;
         for (part = partLow; part <= partHigh; ++part) {
             if (heroParts[part].IsValid)
                 DrawHeroPartShadow(part, heroParts[part], baseX, baseY,
