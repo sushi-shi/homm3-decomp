@@ -6095,12 +6095,14 @@ MAC_ADDRESS(0x0da3e0, 0x138)
 DC_LOC(6390, 56)
 int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
 {
+    int count;
     short short_buffer;
+
     switch (type) {
     case eLCLoseTown:
-        writeValue<char>(outfile, m_lossCondition.TownX);
-        writeValue<char>(outfile, m_lossCondition.TownY);
-        writeValue<char>(outfile, m_lossCondition.TownZ);
+        writeValue<unsigned char>(outfile, m_lossCondition.TownX);
+        writeValue<unsigned char>(outfile, m_lossCondition.TownY);
+        writeValue<unsigned char>(outfile, m_lossCondition.TownZ);
         break;
 
     case eLCLoseHero:
@@ -6110,8 +6112,8 @@ int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
     case eLCTimeExpires:
         short_buffer = m_lossCondition.NumDays;
         DECODE_LITTLE_ENDIAN_SHORT(short_buffer);
-        if (outfile->write(&short_buffer, sizeof(short_buffer))
-            < sizeof(short_buffer))
+        count = outfile->write(&short_buffer, sizeof(short_buffer));
+        if (count < sizeof(short_buffer))
             return -1;
         break;
     }
