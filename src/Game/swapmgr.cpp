@@ -2200,18 +2200,19 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverLeftArtifact12: case kSwapRolloverLeftArtifact13:
     case kSwapRolloverLeftArtifact14: case kSwapRolloverLeftArtifact15:
     case kSwapRolloverLeftArtifact16: case kSwapRolloverLeftArtifact17:
-    case kSwapRolloverLeftArtifact18:
-        m_heroes[0]
-            ->get_artifact(static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
-            .get_rollover_text(gText);
+    case kSwapRolloverLeftArtifact18: {
+        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_heroes[0]->get_artifact(slot).get_rollover_text(gText);
         break;
+    }
 
     case kSwapRolloverLeftBackpack0: case kSwapRolloverLeftBackpack1:
     case kSwapRolloverLeftBackpack2: case kSwapRolloverLeftBackpack3:
-    case kSwapRolloverLeftBackpack4:
-        m_heroes[0]->get_backpack(codeY - kSwapRolloverLeftBackpack0)
-            .get_rollover_text(gText);
+    case kSwapRolloverLeftBackpack4: {
+        long slot = codeY - kSwapRolloverLeftBackpack0;
+        m_heroes[0]->get_backpack(slot).get_rollover_text(gText);
         break;
+    }
 
     case kSwapRolloverRightArtifact0: case kSwapRolloverRightArtifact1:
     case kSwapRolloverRightArtifact2: case kSwapRolloverRightArtifact3:
@@ -2222,18 +2223,19 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverRightArtifact12: case kSwapRolloverRightArtifact13:
     case kSwapRolloverRightArtifact14: case kSwapRolloverRightArtifact15:
     case kSwapRolloverRightArtifact16: case kSwapRolloverRightArtifact17:
-    case kSwapRolloverRightArtifact18:
-        m_heroes[1]
-            ->get_artifact(static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
-            .get_rollover_text(gText);
+    case kSwapRolloverRightArtifact18: {
+        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_heroes[1]->get_artifact(slot).get_rollover_text(gText);
         break;
+    }
 
     case kSwapRolloverRightBackpack0: case kSwapRolloverRightBackpack1:
     case kSwapRolloverRightBackpack2: case kSwapRolloverRightBackpack3:
-    case kSwapRolloverRightBackpack4:
-        m_heroes[1]->get_backpack(codeY - kSwapRolloverRightBackpack0)
-            .get_rollover_text(gText);
+    case kSwapRolloverRightBackpack4: {
+        long slot = codeY - kSwapRolloverRightBackpack0;
+        m_heroes[1]->get_backpack(slot).get_rollover_text(gText);
         break;
+    }
 
     default:
         strcpy(gText, "");
