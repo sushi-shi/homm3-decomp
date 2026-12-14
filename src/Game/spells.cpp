@@ -2771,7 +2771,7 @@ void combatManager::mark_area_effect(SpellID spell, long hex, TSkillMastery mast
         mark_berserk_area_effect(hex, mastery, targets);
         return;
     }
-    long radius = (spell == eSpellInferno) + 1;
+    long radius = spell == eSpellInferno ? 2 : 1;
     bool includeCenter = spell != eSpellFrostRing;
     mark_area_effect(hex, radius, includeCenter, targets);
 }
@@ -4197,20 +4197,20 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
 
     long raised = caster->get_resurrection_size(target);
     long origPosition = target->origPos;
-    army* demons = AddArmy(caster->get_controlling_side(),
-                           eCreatureDemon, raised,
-                           target->gridIndex, 0, 1);
-    demons->origPos = origPosition;
+    target = AddArmy(caster->get_controlling_side(),
+                     eCreatureDemon, raised,
+                     target->gridIndex, 0, 1);
+    target->origPos = origPosition;
     ResetLimitCreature();
     if (!IsQuickCombat()) {
         UpdateGrid(0, 1);
         DrawFrame(true, false, false, 0, true, false);
         if (raised != 1)
             sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_MANY_FORMAT], raised,
-                    demons->GetName(raised));
+                    target->GetName(raised));
         else
             sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
-                    demons->GetName(raised));
+                    target->GetName(raised));
         mainWindow->combat_message(gText, true, false);
         WaitEndSample(sound, -1);
     }
@@ -4247,8 +4247,8 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
 {
     long hex = target_army->gridIndex;
     long oldCount = target_army->numTroops;
-    long total = hit_points_resurrected
-                 + (oldCount == 0 ? 0 : target_army->get_total_hit_points(false));
+    long total = (oldCount == 0 ? 0 : target_army->get_total_hit_points(false))
+                 + hit_points_resurrected;
     target_army->numTroops =
         (target_army->sMonInfo.hitPoints + total - 1) / target_army->sMonInfo.hitPoints;
     target_army->residualDamage =
@@ -4308,8 +4308,8 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
         }
     }
 
-    target_army->sMonInfo.attributes &= ~creatureDead;
     target_army->bShowPowEffect = false;
+    target_army->sMonInfo.attributes &= ~creatureDead;
     DrawFrame(true, false, false, 0, true, false);
 }
 
@@ -4324,16 +4324,16 @@ inline void combatManager::Resurrect(SpellID spell, int target_hex,
 {
     army* targetArmy =
         find_resurrection_target(spell, currControl, target_hex, false);
-    if (targetArmy) {
-        long hitPointsResurrected =
-            akSpellTraits[spell].m_mastery_bonus[mastery]
-            + akSpellTraits[spell].m_power_factor * power;
-        hitPointsResurrected += casting_hero->GetHeroSpellBonus(
-            spell, targetArmy->sMonInfo.level, hitPointsResurrected);
-        bool temporary =
-            spell == eSpellResurrection && mastery < eMasteryAdvanced;
-        Resurrect(targetArmy, hitPointsResurrected, temporary);
-    }
+    if (!targetArmy)
+        return;
+    long hitPointsResurrected =
+        akSpellTraits[spell].m_power_factor * power
+        + akSpellTraits[spell].m_mastery_bonus[mastery];
+    hitPointsResurrected += casting_hero->GetHeroSpellBonus(
+        spell, targetArmy->sMonInfo.level, hitPointsResurrected);
+    bool temporary =
+        spell == eSpellResurrection && mastery < eMasteryAdvanced;
+    Resurrect(targetArmy, hitPointsResurrected, temporary);
 }
 
 // Dreamcast emits this inline helper separately and CastSpell calls it at
