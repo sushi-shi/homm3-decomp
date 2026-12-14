@@ -148,10 +148,10 @@ TGzDeflateBuf::~TGzDeflateBuf()
 
 void TGzDeflateBuf::_putLong(unsigned long x)
 {
-    _m_pDestBuf->sputc(static_cast<char>(x));
-    _m_pDestBuf->sputc(static_cast<char>(x >> 8));
-    _m_pDestBuf->sputc(static_cast<char>(x >> 16));
-    _m_pDestBuf->sputc(static_cast<char>(x >> 24));
+    _m_pDestBuf->sputc(static_cast<char>(x & 0xff));
+    _m_pDestBuf->sputc(static_cast<char>((x >> 8) & 0xff));
+    _m_pDestBuf->sputc(static_cast<char>((x >> 16) & 0xff));
+    _m_pDestBuf->sputc(static_cast<char>((x >> 24) & 0xff));
 }
 
 int TGzDeflateBuf::sync()
@@ -218,7 +218,9 @@ int TGzDeflateBuf::overflow(int c)
 }
 
 // Refill from the source streambuf and return the next byte, as Loki's
-// `Bytef c = *next_in++; int result = c;` capture.
+// `Bytef c = *next_in++; int result = c;` capture. SoD 3.1 /Od 0x568a40
+// converts through traits_type::to_int_type on a char temporary; spelled so
+// here, Complete's constructor (which inlines this) drops to 96.84%.
 VA(0x004d5fd0, 0x74)
 MAC_ADDRESS(0x220a18, 0xb0)
 int TGzInflateBuf::_getC()

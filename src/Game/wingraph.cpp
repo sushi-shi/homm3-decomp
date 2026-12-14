@@ -105,10 +105,16 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 }
 
 // DC DDSD and DDCleanUpWinGraphics are (static) procedures of this file;
-// their callers precede the bodies. mousemgr.h declares the static
+// their callers precede the bodies. SoD 3.1 /Od calls DDCreateSurface
+// (0x72cbb0) and DDInitGraphics (0x72e6f0) without incremental-link jumps,
+// so they are file-local as well. mousemgr.h declares the static
 // DDSetFullScreenStatus its mouseManager friendship names.
 static void DDSD(int iDDErr, char* cFile, int iLine);
 static void DDCleanUpWinGraphics();
+static IDirectDrawSurface* DDCreateSurface(unsigned long width,
+                                           unsigned long height,
+                                           int bPrimary);
+static void DDInitGraphics();
 
 // DDCreatePrimary and DDSetupClipper are ordinary source-static helpers.
 // DC DDInitGraphics calls them at 231/247, on opposite sides of the pixel
@@ -496,10 +502,12 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 VA(0x006005f0, 0xE4)
 DC_ADDRESS(0x1992b0, 0x1e0)
 DC_LOC(1013, 91)
-IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
-                                    int bPrimary)
+static IDirectDrawSurface* DDCreateSurface(unsigned long width,
+                                           unsigned long height,
+                                           int bPrimary)
 {
     DDSURFACEDESC surfaceDesc;
+    HRESULT result;
     IDirectDrawSurface* surface;
 
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
@@ -515,7 +523,7 @@ IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
         surfaceDesc.dwWidth = width;
     }
 
-    HRESULT result = lpDD->CreateSurface(&surfaceDesc, &surface, NULL);
+    result = lpDD->CreateSurface(&surfaceDesc, &surface, NULL);
     if (result != DD_OK)
         DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -553,8 +561,8 @@ DC_ADDRESS(0x199598, 0x134)
 DC_LOC(1238, 49)
 static void DDCreateMouseSurfaces()
 {
-    HRESULT result;
     DDSURFACEDESC surfaceDesc;
+    HRESULT result;
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
     surfaceDesc.dwSize = sizeof(surfaceDesc);
     surfaceDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
@@ -612,20 +620,24 @@ static void DDCreateMouseSurfaces()
              0x2aa);
 }
 
+// Dead in retail (never read; SoD 3.1 /Od 0x72efb0, unconfirmed in
+// Complete): each Release result kept in result.
 DC_ADDRESS(0x1996cc, 0x58)
 DC_LOC(1289, 21)
 static void DDReleaseMouseSurfaces()
 {
+    HRESULT result;
+
     if (MouseSurface) {
-        MouseSurface->Release();
+        result = MouseSurface->Release();
         MouseSurface = NULL;
     }
     if (SaveMouseSurface) {
-        SaveMouseSurface->Release();
+        result = SaveMouseSurface->Release();
         SaveMouseSurface = NULL;
     }
     if (MouseWorkSurface) {
-        MouseWorkSurface->Release();
+        result = MouseWorkSurface->Release();
         MouseWorkSurface = NULL;
     }
 }
@@ -1191,37 +1203,55 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
     __inside__ = false;
 }
 
+// Dead in retail (debug build only; SoD 3.1 /Od 0x72e370, unconfirmed in
+// Complete): the trace naming each lost surface before it is restored.
 VA(0x006013a0, 0xC0)
 DC_ADDRESS(0x19a114, 0xf6)
+OD_ADDRESS(0x72e370, 0x192)
 DC_LOC(1627, 54)
 long DDRestoreSurfaces()
 {
     long result;
 
     if (lpFrontBuffer && lpFrontBuffer->IsLost() == DDERR_SURFACELOST) {
+#ifdef _DEBUG
+        OutputDebugString("DDRestoreSurfaces: lpFrontBuffer\n");
+#endif
         result = lpFrontBuffer->Restore();
         if (result)
             return result;
     }
     if (lpBackBuffer && lpBackBuffer->IsLost() == DDERR_SURFACELOST) {
+#ifdef _DEBUG
+        OutputDebugString("DDRestoreSurfaces: lpBackBuffer\n");
+#endif
         result = lpBackBuffer->Restore();
         if (result)
             return result;
     }
     if (MouseSurface
         && MouseSurface->IsLost() == DDERR_SURFACELOST) {
+#ifdef _DEBUG
+        OutputDebugString("DDRestoreSurfaces: MouseSurface\n");
+#endif
         result = MouseSurface->Restore();
         if (result)
             return result;
     }
     if (SaveMouseSurface
         && SaveMouseSurface->IsLost() == DDERR_SURFACELOST) {
+#ifdef _DEBUG
+        OutputDebugString("DDRestoreSurfaces: SaveMouseSurface\n");
+#endif
         result = SaveMouseSurface->Restore();
         if (result)
             return result;
     }
     if (MouseWorkSurface
         && MouseWorkSurface->IsLost() == DDERR_SURFACELOST) {
+#ifdef _DEBUG
+        OutputDebugString("DDRestoreSurfaces: MouseWorkSurface\n");
+#endif
         result = MouseWorkSurface->Restore();
         if (result)
             return result;
@@ -1272,6 +1302,7 @@ bool GetDesktopInfo()
 
 VA(0x006014c0, 0x6)
 DC_ADDRESS(0x19a41c, 0x6)
+OD_ADDRESS(0x72e690, 0x15)
 DC_LOC(1857, 2)
 int GetDesktopWidth()
 {
@@ -1280,6 +1311,7 @@ int GetDesktopWidth()
 
 VA(0x006014d0, 0x6)
 DC_ADDRESS(0x19a424, 0x6)
+OD_ADDRESS(0x72e6b0, 0x15)
 DC_LOC(1870, 2)
 int GetDesktopHeight()
 {
@@ -1295,7 +1327,7 @@ void InitGraphics()
 }
 
 VA(0x006014f0, 0x32F)  // wrapper tail-jump + DirectDrawCreate lifecycle
-void DDInitGraphics()
+static void DDInitGraphics()
 {
     if (g_switchingDisplayMode)
         return;
@@ -1393,40 +1425,41 @@ DC_ADDRESS(0x19a09c, 0x76)
 DC_LOC(1476, 59)
 static void DDCleanUpWinGraphics()
 {
+    HRESULT result;
+
     if (lpDD) {
-        lpDD->RestoreDisplayMode();
+        result = lpDD->RestoreDisplayMode();
 
         if (g_ddClipper) {
             if (lpFrontBuffer) {
-                HRESULT result = lpFrontBuffer->SetClipper(NULL);
+                result = lpFrontBuffer->SetClipper(NULL);
                 if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
                     DDSD(result,
                          DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                       "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                          0x378);
             }
-            g_ddClipper->Release();
+            result = g_ddClipper->Release();
             g_ddClipper = NULL;
         }
 
         if (lpFrontBuffer) {
-            lpFrontBuffer->Release();
+            result = lpFrontBuffer->Release();
             lpFrontBuffer = NULL;
         }
         if (lpBackBuffer) {
-            lpBackBuffer->Release();
+            result = lpBackBuffer->Release();
             lpBackBuffer = NULL;
         }
         DDReleaseMouseSurfaces();
 
-        HRESULT result = lpDD->SetCooperativeLevel(
-            hwndApp, DDSCL_NORMAL);
+        result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
             DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x396);
-        lpDD->Release();
+        result = lpDD->Release();
         lpDD = NULL;
     }
 }
@@ -1462,10 +1495,10 @@ bool SetFullScreenStatus(int bFullScreenOn)
 // pixel format. GetDesktopInfo's result is a named local.
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
+OD_ADDRESS(0x72f0f0, 0x2af)
 DC_LOC(1712, 97)
 static bool DDSetFullScreenStatus(int iNewStatus)
 {
-    int status = iNewStatus;
     Bitmap16Bit saved_bitmap(800, 600);
 
     if (gConfig.wc.bFullScreen == iNewStatus)
@@ -1494,11 +1527,11 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     g_switchingDisplayMode = 0;
 
     bool desktopOk = GetDesktopInfo();
-    if (status == 0 && !desktopOk) {
-        status = 1;
+    if (iNewStatus == 0 && !desktopOk) {
+        iNewStatus = 1;
         result = false;
     }
-    gConfig.wc.bFullScreen = status;
+    gConfig.wc.bFullScreen = iNewStatus;
 
     if (gConfig.wc.bFullScreen) {
         SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);

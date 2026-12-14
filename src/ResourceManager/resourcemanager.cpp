@@ -396,28 +396,17 @@ bool openArchiveResource(int archiveIndex)
     return opened;
 }
 
-// Steps an archive-list walk to its next LOD index; false after the last
-// one. Every walker advances the index pointer and then counts down, and
-// GetBitmapResourceSize steps without testing the result: its discarded
-// countdown is what leaves retail's unused context-row address at 0x55d086
-// (96.77% without the count, 100% with this call). The name is inferred; no
-// native build keeps the body. ResourceManager::Open writes the same step out:
-// two more inline sites change its vector::reserve expansion (84.69%).
-inline bool nextArchive(const int*& archive, int& remaining)
-{
-    ++archive;
-    return --remaining != 0;
-}
-
 // Mac retains the archive searches; resource loaders reuse them, and the
 // public pointTo* wrappers near the end of this file stay separate. Both
 // bind the selected context row.
-// The sprite search is the /Od SoD 3.1 body (od 0x63f740, byte-equal at
-// /ZI): an unsigned count, the archive's file named inside one do-while and
-// returned from it, the step written out. GetSprite expands it twice and is
-// exact only with it (the nextArchive form left two value-numbered
-// expressions more ahead of the frame-name address, 97.98%); the editors'
-// retained copies (h3maped 0x4db220) stay exact.
+// Both searches are the /Od SoD 3.1 bodies (od 0x63f740 and 0x63f7e0): an
+// unsigned count, the archive's file named inside one do-while and
+// returned from it, the step (advance the index, count down) written out
+// as in every archive walk of this file. GetSprite expands the sprite
+// search twice and is exact only with it (a step helper returning the
+// count left two value-numbered expressions more ahead of the frame-name
+// address, 97.98%); the editors' retained copies (h3maped 0x4db220) stay
+// exact.
 MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
@@ -441,17 +430,17 @@ LODFile* findBitmapResource(const char* name)
 {
     TResourceArchiveContext& context =
         ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context.m_bitmaps.m_count;
+    unsigned int remaining = context.m_bitmaps.m_count;
     const int* archive = context.m_bitmaps.m_indices;
-    LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+    do {
+        LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+        if (file->pointAt(name))
+            return file;
+        ++archive;
+        --remaining;
+    } while (remaining > 0);
 
-    while (!file->pointAt(name)) {
-        if (!nextArchive(archive, remaining))
-            return NULL;
-        file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
-    }
-
-    return file;
+    return NULL;
 }
 
 // The ostringstream used by both missing-resource reporters makes VC6 retain
@@ -885,6 +874,7 @@ void ResourceManager::SetPath(const char* path)
 VA(0x0055a6b0, 0xEF)
 DC_ADDRESS(0x1218c4, 0x168)
 MAC_ADDRESS(0x152c38, 0x16c)
+OD_ADDRESS(0x6409c0, 0x176)
 DC_LOC(374, 54)
 void ResourceManager::SetPixelFormat(unsigned long red_mask,
                                      unsigned long green_mask,
@@ -899,8 +889,8 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 
     RedShift = 0;
     while (!(red_mask & 1) && red_mask) {
-        red_mask >>= 1;
         ++RedShift;
+        red_mask >>= 1;
     }
     RedBits = 0;
     while (red_mask) {
@@ -910,8 +900,8 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 
     GreenShift = 0;
     while (!(green_mask & 1) && green_mask) {
-        green_mask >>= 1;
         ++GreenShift;
+        green_mask >>= 1;
     }
     GreenBits = 0;
     while (green_mask) {
@@ -921,8 +911,8 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 
     BlueShift = 0;
     while (!(blue_mask & 1) && blue_mask) {
-        blue_mask >>= 1;
         ++BlueShift;
+        blue_mask >>= 1;
     }
     BlueBits = 0;
     while (blue_mask) {
@@ -959,34 +949,32 @@ TGenericResource* ResourceManager::loadGenericResource(const char* name)
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        TGenericResource* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
-            TGenericResource* result;
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            result = loadGenericResourceData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadGenericResourceData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
 
-    if (!lodFile)
-        return NULL;
-
-    int fileSize = lodFile->getItemIndex(name)->size;
-    t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadGenericResourceData(name, streamInterface, fileSize);
+    if (lodFile) {
+        LODEntry* entry = lodFile->getItemIndex(name);
+        int fileSize = entry->size;
+        t_lod_file_adapter stream(lodFile);
+        return loadGenericResourceData(name, &stream, fileSize);
+    }
+    return NULL;
 }
 
 DC_ADDRESS(0x121a2c, 0x9c)
@@ -1012,25 +1000,22 @@ VA_COMPGEN(0x0055a7d0, 0x21, SCALAR_DELETING_DTOR,
 
 // The findBitmapResource helper serves name and default.pcx (both calls
 // inlined here). Dreamcast names the anonymous bmpHeader local; it is
-// function-scoped.
+// function-scoped, declared after the archive (SoD 3.1 /Od 0x6410b0 holds
+// result, file, lodFile, bmpHeader in that order), and the loaded pixels
+// and palettes are released before the cache insert. Complete's frame
+// (0x590) needs bmpHeader outside their block.
 VA(0x0055a800, 0x41F)
 DC_ADDRESS(0x121ac8, 0x194)
 MAC_ADDRESS(0x152df8, 0x1d0)  // bitmapBorder::SetImage loader;
+OD_ADDRESS(0x6410b0, 0x36e)
 DC_LOC(729, 77)
 Bitmap816* ResourceManager::GetBitmap816(const char* name)
 {
-    Bitmap816* cached = static_cast<Bitmap816*>(GetFromCache(name));
-    if (cached)
-        return cached;
+    Bitmap816* result = static_cast<Bitmap816*>(GetFromCache(name));
+    if (result)
+        return result;
 
     FILE* file = fopen((LODPath + name).c_str(), "rb");
-
-    struct {
-        int DataSize;
-        int Width;
-        int Height;
-    } bmpHeader;
-    Bitmap816* result;
     if (file) {
         fclose(file);
         result = new Bitmap816(
@@ -1065,8 +1050,14 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
         }
     }
 
+    struct {
+        int DataSize;
+        int Width;
+        int Height;
+    } bmpHeader;
+    lodFile->read(&bmpHeader, sizeof(bmpHeader));
+
     {
-        lodFile->read(&bmpHeader, sizeof(bmpHeader));
         TAutoArrayPtr<unsigned char> data(
             new unsigned char[bmpHeader.DataSize]);
         lodFile->read(data.get(), bmpHeader.DataSize);
@@ -1108,6 +1099,9 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
     if (file) {
         fclose(file);
         result = new Bitmap24Bit(name, LODPath.c_str());
+        if (result)
+            AddToCache(result);
+        return result;
     } else {
         LODFile* lodFile = findBitmapResource(name);
         if (!lodFile) {
@@ -1115,8 +1109,9 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
             DATA(0x00641098) static const char fallbackName[] = "dfault24.pcx";
             lodFile = findBitmapResource(fallbackName);
             if (!lodFile) {
-                // Both failure reports in Loki name the requested resource.
-                reportMissingTypedResource("GetBitmap24", RType_bitmap24, name);
+                // As in GetBitmap816 and SoD 3.1 /Od (0x641500); Loki's
+                // second report names the requested resource instead.
+                reportMissingTypedResource("GetBitmap24", RType_bitmap24, fallbackName);
                 return NULL;
             }
         }
@@ -1135,9 +1130,10 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 
 VA(0x0055ac40, 0x388)
 MAC_ADDRESS(0x152fc8, 0x1b4)
+OD_ADDRESS(0x6417c0, 0x3e5)
 Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
 {
-    Bitmap16Bit* result = NULL;
+    Bitmap16Bit* result;
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
@@ -1236,23 +1232,23 @@ TPalette16* ResourceManager::loadPaletteData(const char* name,
 
 VA(0x0055b060, 0x377)
 MAC_ADDRESS(0x15335c, 0x84)  // public GetPalette callee + retail conversion tuple
+OD_ADDRESS(0x641eb0, 0x188)
 TPalette16* ResourceManager::loadPalette(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        TPalette16* result;
         try {
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            TPalette16* result = loadPaletteData(name, streamInterface);
-
-            fclose(file);
-            return result;
+            result = loadPaletteData(name, &stream);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1276,8 +1272,7 @@ TPalette16* ResourceManager::loadPalette(const char* name)
     }
 
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadPaletteData(name, streamInterface);
+    return loadPaletteData(name, &stream);
 }
 
 // Like GetBitmap16, Complete always consults the cache and removes the
@@ -1330,18 +1325,17 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
     if (file) {
+        TPalette24* result;
         try {
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            TPalette24* result = loadPalette24Data(name, streamInterface);
-
-            fclose(file);
-            return result;
+            result = loadPalette24Data(name, &stream);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1366,8 +1360,7 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
     // Complete routes Dreamcast's two direct LODFile::read calls through the
     // t_lod_file_adapter::Read receiver.
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadPalette24Data(name, streamInterface);
+    return loadPalette24Data(name, &stream);
 }
 
 // Dreamcast's older GetFont body records a TFontSpec local and calls the
@@ -1409,27 +1402,27 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
 // FILE resources. Both findBitmapResource calls are inlined here.
 VA(0x0055b8d0, 0x229)
 MAC_ADDRESS(0x1538a8, 0x9c)
+OD_ADDRESS(0x6426c0, 0x1db)
 font* ResourceManager::loadFont(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        font* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            font* result = loadFontData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadFontData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1450,10 +1443,10 @@ font* ResourceManager::loadFont(const char* name)
         }
     }
 
-    int fileSize = lodFile->getItemIndex(name)->size;
+    LODEntry* entry = lodFile->getItemIndex(name);
+    int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadFontData(name, streamInterface, fileSize);
+    return loadFontData(name, &stream, fileSize);
 }
 
 VA(0x0055bb00, 0x8A)
@@ -1487,6 +1480,7 @@ TTextResource* ResourceManager::loadTextData(const char* name,
 
 VA(0x0055bb90, 0x240)
 MAC_ADDRESS(0x153a4c, 0x8c)
+OD_ADDRESS(0x642a90, 0x1b1)
 TTextResource* ResourceManager::loadText(const char* name)
 {
     FILE* file = fopen(
@@ -1494,23 +1488,21 @@ TTextResource* ResourceManager::loadText(const char* name)
         DATA_COMPGEN(0x00677d6c, resourceReadMode, "rb"));
 
     if (file) {
+        TTextResource* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
-            TTextResource* result;
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            result = loadTextData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadTextData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1522,10 +1514,10 @@ TTextResource* ResourceManager::loadText(const char* name)
         return NULL;
     }
 
-    int fileSize = lodFile->getItemIndex(name)->size;
+    LODEntry* entry = lodFile->getItemIndex(name);
+    int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadTextData(name, streamInterface, fileSize);
+    return loadTextData(name, &stream, fileSize);
 }
 
 VA(0x0055bdd0, 0x8A)
@@ -1557,28 +1549,27 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheetData(
 
 VA(0x0055be60, 0x240)
 MAC_ADDRESS(0x153be0, 0x8c)
+OD_ADDRESS(0x642e20, 0x1b1)
 TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
     if (file) {
+        TSpreadsheetResource* result;
         try {
             fseek(file, 0, SEEK_END);
             int fileSize = ftell(file);
             fseek(file, 0, SEEK_SET);
 
-            TSpreadsheetResource* result;
             t_stdio_file_adapter stream(file);
-            TAbstractFile* streamInterface = &stream;
-            result = loadSpreadsheetData(name, streamInterface, fileSize);
-
-            fclose(file);
-            return result;
+            result = loadSpreadsheetData(name, &stream, fileSize);
         }
         catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
     LODFile* lodFile = findBitmapResource(name);
@@ -1591,10 +1582,10 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
         return NULL;
     }
 
-    int fileSize = lodFile->getItemIndex(name)->size;
+    LODEntry* entry = lodFile->getItemIndex(name);
+    int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    TAbstractFile* streamInterface = &stream;
-    return loadSpreadsheetData(name, streamInterface, fileSize);
+    return loadSpreadsheetData(name, &stream, fileSize);
 }
 
 VA(0x0055c0a0, 0x8A)
@@ -1615,44 +1606,47 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 }
 
 // The direct Win32 file read replaces Dreamcast's separate data/header
-// outputs.
+// outputs. The buffer is a TAutoArrayPtr<char> and the walk names the
+// archive index before its descriptor, as SoD 3.1 /Od (0x6430b0) has them.
 VA(0x0055c130, 0x28F)
 DC_ADDRESS(0x1221fc, 0xe4)
 MAC_ADDRESS(0x153cc0, 0x144)  // dc GetSoundFile + caller/record layout
 DC_LOC(1566, 37)
 bool ResourceManager::GetSoundFile(const char* localName,
-                                   std::auto_ptr<char>& data,
+                                   TAutoArrayPtr<char>& data,
                                    int* size)
 {
-    DWORD bytesRead;
     std::string soundName = localName;
     std::string::size_type extension = soundName.find('.');
     if (extension != std::string::npos)
         soundName.erase(extension);
 
-    TResourceArchiveContext* context =
-        &g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context->m_sounds.m_count;
-    const int* archive = context->m_sounds.m_indices;
-    int x;
+    TResourceArchiveContext& context =
+        g_resourceArchiveProfiles[g_installedGameContext];
+    unsigned int remaining = context.m_sounds.m_count;
+    const int* archive = context.m_sounds.m_indices;
 
     do {
-        x = 0;
+        int archiveIndex = *archive;
         TSoundHeaderDescriptor& descriptor =
-            g_soundHeaderDescriptors[*archive];
-        for (; x < *descriptor.m_count; ++x) {
+            g_soundHeaderDescriptors[archiveIndex];
+        for (int x = 0; x < *descriptor.m_count; ++x) {
             if (stricmp((*descriptor.m_sounds)[x].filename,
-                         soundName.c_str()) == 0) {
-                SoundHeaderStruct& header = (*descriptor.m_sounds)[x];
-                *size = header.size;
-                data = std::auto_ptr<char>(new char[*size]);
-                SetFilePointer(*descriptor.m_file, header.offset, NULL,
-                               FILE_BEGIN);
-                ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
-                return true;
-            }
+                        soundName.c_str()))
+                continue;
+
+            SoundHeaderStruct& header = (*descriptor.m_sounds)[x];
+            *size = header.size;
+            data = TAutoArrayPtr<char>(new char[*size]);
+            SetFilePointer(*descriptor.m_file, header.offset, NULL,
+                           FILE_BEGIN);
+            DWORD bytesRead;
+            ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
+            return true;
         }
-    } while (nextArchive(archive, remaining));
+        ++archive;
+        --remaining;
+    } while (remaining > 0);
 
     return false;
 }
@@ -1662,16 +1656,17 @@ sample* loadSample(const char* name);
 }
 
 // loadSample's two reports go through the shared diagnostic. Do not paste
-// that helper's body back here or add an inline-depth control.
-static void reportMissingSample(const char* name)
+// that helper's body back here or add an inline-depth control. The caller
+// names its context (SoD 3.1 /Od 0x643630 takes it as the first argument).
+void reportMissingSample(const char* context, const char* name)
 {
     reportMissingResource(
-        DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
-        DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
+        context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
 }
 
 VA(0x0055c3c0, 0x356)
 MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
+OD_ADDRESS(0x643300, 0x28d)
 sample* ResourceManager::loadSample(const char* name)
 {
     FILE* file = fopen(
@@ -1681,29 +1676,32 @@ sample* ResourceManager::loadSample(const char* name)
     if (file) {
         sample* result;
         try {
-            {
-                fseek(file, 0, SEEK_END);
-                int size = ftell(file);
-                fseek(file, 0, SEEK_SET);
-                std::auto_ptr<char> data(new char[size]);
-                fread(data.get(), size, 1, file);
-                result = new sample(name, data.get(), size, 0, 127, 1);
-            }
-            fclose(file);
-            return result;
-        } catch (...) {
+            fseek(file, 0, SEEK_END);
+            int size = ftell(file);
+            fseek(file, 0, SEEK_SET);
+            TAutoArrayPtr<char> data(new char[size]);
+            fread(data.get(), size, 1, file);
+            result = new sample(name, data.get(), size, 0, 127, 1);
+        }
+        catch (...) {
             fclose(file);
             throw;
         }
+        fclose(file);
+        return result;
     }
 
-    std::auto_ptr<char> data;
+    TAutoArrayPtr<char> data;
     int size;
     if (!GetSoundFile(name, data, &size)) {
-        reportMissingSample(name);
+        reportMissingSample(
+            DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
+            name);
         DATA(0x006410dc) static const char fallbackName[] = "default.wav";
         if (!GetSoundFile(fallbackName, data, &size)) {
-            reportMissingSample(fallbackName);
+            reportMissingSample(
+                DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
+                fallbackName);
             return NULL;
         }
     }
@@ -1732,6 +1730,10 @@ sample* ResourceManager::GetSample(const char* name)
 // which inlines this body (deleting the old palette and constructing from
 // the new value); the inline keyword is a source-model inference.
 // Complete's palette copy interface takes a pointer, where DC takes a ref.
+// SoD 3.1 /Od GetSprite (0x643760) instead calls CSprite::SetPalette
+// (TPalette16&) and a 24-bit CSprite member of the same shape (0x645950);
+// any declaration of that member in csprite.h moves TCampaignBrief's
+// constructor in Complete (99.82%), so these helpers stay.
 DC_ADDRESS(0x073b64, 0x48)
 DC_LOC(978, 7)  // csprite.cpp
 inline void addPal16(CSprite* sprite, const TPalette16* pal)
@@ -1800,6 +1802,7 @@ VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
 MAC_ADDRESS(0x153fcc, 0x618)  // anchor-caller/body records; wall
+OD_ADDRESS(0x643760, 0x931)
 DC_LOC(1888, 182)
 CSprite* ResourceManager::GetSprite(const char* name)
 {
@@ -2042,6 +2045,7 @@ void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
 VA(0x0055cf50, 0x83)
 DC_ADDRESS(0x122484, 0x16)
 MAC_ADDRESS(0x154660, 0x20)
+OD_ADDRESS(0x644400, 0x1c)
 DC_LOC(2110, 2)
 LODFile* ResourceManager::PointToSpriteResource(const char* name)
 {
@@ -2059,12 +2063,14 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
 }
 
 // Complete walks the context's bitmap archive indices until it finds the
-// entry. Mac 0x1546a0 loads that index list. The walk never tests the
-// count nextArchive returns; the bound context row is retail's unused
-// address calculation.
+// entry. Mac 0x1546a0 loads that index list. The walk counts down without
+// testing the count (SoD 3.1 /Od 0x644460); that discarded countdown is
+// what leaves retail's unused context-row address at 0x55d086 (96.77%
+// without it).
 VA(0x0055d070, 0x5C)
 DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration
+OD_ADDRESS(0x644460, 0x7a)
 DC_LOC(2130, 2)
 int ResourceManager::GetBitmapResourceSize(const char* name)
 {
@@ -2074,10 +2080,12 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
     const int* archive = context.m_bitmaps.m_indices;
 
     for (;;) {
-        LODEntry* entry = g_resourceLodArchives[*archive].m_file.getItemIndex(name);
+        LODFile* file = &g_resourceLodArchives[*archive].m_file;
+        LODEntry* entry = file->getItemIndex(name);
         if (entry)
             return entry->size;
-        nextArchive(archive, remaining);
+        ++archive;
+        --remaining;
     }
 }
 
@@ -2100,13 +2108,9 @@ MAC_ADDRESS(0x154748, 0x7c)
 DC_LOC(2359, 10)
 void ResourceManager::Expunge()
 {
-    TCacheMap::iterator position = g_resourceCacheMap.begin();
-    while (position != g_resourceCacheMap.end()) {
-        resource* value = position->second;
-        if (value)
-            delete value;
-        ++position;
-    }
+    for (TCacheMap::iterator position = g_resourceCacheMap.begin();
+         position != g_resourceCacheMap.end(); ++position)
+        delete position->second;
 
     g_resourceCacheMap.clear();
 }
@@ -2149,47 +2153,71 @@ bool ResourceManager::Report(const char* filename)
 
 VA(0x0055d0f0, 0xA1)
 MAC_ADDRESS(0x1547c4, 0x78)  // resource vslot 1 + cache-key/lower-bound proof
+OD_ADDRESS(0x644740, 0x27a)
 void resource::dispose()
 {
-    if (this) {
-        Release();
-        if (GetReferenceCount() == 0) {
-            ResourceManager::TCacheMap::iterator found =
-                ResourceManager::g_resourceCacheMap.find(get_Name());
-            if (found != ResourceManager::g_resourceCacheMap.end()) {
-                ResourceManager::g_resourceCacheMap.erase(found);
-                delete this;
-            }
+    if (!this)
+        return;
+    int referenceCount = Release();
+    if (referenceCount == 0) {
+        ResourceManager::TCacheMap::iterator found =
+            ResourceManager::g_resourceCacheMap.find(get_Name());
+        if (found != ResourceManager::g_resourceCacheMap.end()) {
+            ResourceManager::g_resourceCacheMap.erase(found);
+            delete this;
         }
+        // Dead in retail (debug build only; SoD 3.1 /Od 0x644740,
+        // unconfirmed in Complete): the report of a resource missing from
+        // the cache.
+#ifdef _DEBUG
+        else {
+            std::ostringstream message;
+            message << "ResourceManager::Dispose tried to find '" << get_Name()
+                    << "' in the cache and failed.";
+            MessageBoxA(GetForegroundWindow(), message.str().c_str(),
+                        "ResourceManager", MB_OK);
+        }
+#endif
     }
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x644740, unconfirmed
+    // in Complete): the report of a resource the manager does not own.
+#ifdef _DEBUG
+    else if (referenceCount < 0) {
+        std::ostringstream message;
+        message << "ResourceManager::Dispose tried to dispose '" << get_Name()
+                << "' but this object is not maintained by ResourceManager.";
+        MessageBoxA(GetForegroundWindow(), message.str().c_str(),
+                    "ResourceManager", MB_OK);
+    }
+#endif
 }
 
 // CSprite's retail vtable fixes this Complete-only override as slot 1; DC's
 // CSprite has no Dispose virtual. GetNumSeqs consumes resType, and every
-// live frame is released before the base cache-removal path.
+// live frame is released before the base cache-removal path, through its
+// own virtual: SoD 3.1 /Od (0x644aa0) calls it directly, where DC 0x122652's
+// older free sprite-disposal function goes through the resource facade.
 VA(0x0055d1a0, 0x118)
 MAC_ADDRESS(0x15483c, 0x118)
+OD_ADDRESS(0x644aa0, 0xca)
 void CSprite::dispose()
 {
-    if (this) {
-        Release();
-        if (GetReferenceCount() == 0) {
-            int sequenceCount = GetNumSeqs(get_resType());
-            for (int sequence = 0; sequence < sequenceCount; ++sequence) {
-                if (IsValidSeq(sequence)) {
-                    int frameCount = GetNumFrames(sequence);
-                    for (int frame = 0; frame < frameCount; ++frame) {
-                        CSpriteFrame* image = GetFrame(sequence, frame);
-                        if (image)
-                            // DC 0x122652 uses the resource facade in the
-                            // older free sprite-disposal function; Complete
-                            // moves this loop into the virtual override.
-                            ResourceManager::Dispose(image);
-                    }
+    if (!this)
+        return;
+    int referenceCount = Release();
+    if (referenceCount == 0) {
+        int sequenceCount = GetNumSeqs(get_resType());
+        for (int sequence = 0; sequence < sequenceCount; ++sequence) {
+            if (IsValidSeq(sequence)) {
+                int frameCount = GetNumFrames(sequence);
+                for (int frame = 0; frame < frameCount; ++frame) {
+                    CSpriteFrame* image = GetFrame(sequence, frame);
+                    if (image)
+                        image->dispose();
                 }
             }
-            resource::dispose();
         }
+        resource::dispose();
     }
 }
 

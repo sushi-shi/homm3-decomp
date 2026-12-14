@@ -39,7 +39,6 @@ bool SetFullScreenStatus(int bFullScreenOn);    // 0x6019a0
 void CleanUpWinGraphics();                               // 0x601890
 int AppPaint(void* hwnd, void* hdc);                     // 0x601820
 void InitGraphics();
-void DDInitGraphics();
 int GetDesktopWidth();                                   // 0x6014c0
 int GetDesktopHeight();                                  // 0x6014d0
 // GetDesktopInfo's verdict: the engine's 16-bit surfaces need a desktop
@@ -74,9 +73,6 @@ extern int gbInSmackMgr;             // .bss 0x6989d4
 
 struct IDirectDrawSurface;
 struct tagRECT;
-IDirectDrawSurface* DDCreateSurface(unsigned long width,
-                                   unsigned long height,
-                                   int bPrimary);         // 0x6005f0
 void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
             IDirectDrawSurface* src_surface, const tagRECT& srcRect,
             unsigned long flags);

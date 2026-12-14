@@ -641,11 +641,17 @@ public:
     // DC MoveHero's 0x7b526..0x7b572 line run constructs CMapChange and
     // stores heroId, dir, standEnd and point in this declared overload.
     // @dc-inline-origin: 0x2d2e 0x7b526
+    // SoD 3.1 /Od 0x4e8990 default-constructs the point and stores the four
+    // fields in the body.
     CMCMoveHero(signed char heroId, signed char direction,
                 signed char standEnd, type_point point)
-        : CMapChange(RS_MOVE_HERO, 0x1c),
-          m_heroId(heroId), m_dir(direction), m_standEnd(standEnd),
-          m_point(point) {}
+        : CMapChange(RS_MOVE_HERO, 0x1c)
+    {
+        m_heroId = heroId;
+        m_dir = direction;
+        m_standEnd = standEnd;
+        m_point = point;
+    }
 };
 #pragma pack(pop)
 SIZE(CMCMoveHero, 0x1b);

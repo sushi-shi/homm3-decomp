@@ -163,14 +163,14 @@ int mouseManager::Open(int newPriority)
 VA(0x0050cc40, 0x38)
 DC_ADDRESS(0x0feab4, 0x46)
 MAC_ADDRESS(0x216f14, 0x7c)
+OD_ADDRESS(0x5bc6d0, 0x65)
 DC_LOC(386, 24)
 void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    bool systemPointerWasOn = SystemPointerIsOn;
     status = 0;
-    if (!systemPointerWasOn) {
+    if (!SystemPointerIsOn) {
         ShowCursor(1);
         SystemPointerIsOn = true;
     }
@@ -602,6 +602,7 @@ void mouseManager::CheckUpdate()
 VA(0x0050d8b0, 0x16B)
 DC_ADDRESS(0x0ff610, 0xf6)
 MAC_ADDRESS(0x217c68, 0x150)
+OD_ADDRESS(0x5bdbd0, 0x18d)
 DC_LOC(1026, 36)
 void mouseManager::LoadFrame(int new_frame)
 {
@@ -616,18 +617,17 @@ void mouseManager::LoadFrame(int new_frame)
     DDSURFACEDESC surfaceDesc;
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
     surfaceDesc.dwSize = sizeof(surfaceDesc);
-    if (MouseSurface->Lock(NULL,
-            &surfaceDesc,
-            DDLOCK_WAIT, NULL) == DD_OK) {
-        Bitmap16Bit mouse_bitmap(0, 0);
-        mouse_bitmap.reference(surfaceDesc.dwWidth, surfaceDesc.dwHeight,
-            surfaceDesc.lPitch,
-            static_cast<unsigned short*>(surfaceDesc.lpSurface));
-        CSprite* sprite = Sprite;
-        sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
-        MouseSurface->Unlock(NULL);
-        Frame = new_frame;
-    }
+    HRESULT result = MouseSurface->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
+    if (result != DD_OK)
+        return;
+
+    Bitmap16Bit mouse_bitmap(0, 0);
+    mouse_bitmap.reference(surfaceDesc.dwWidth, surfaceDesc.dwHeight,
+        surfaceDesc.lPitch,
+        static_cast<unsigned short*>(surfaceDesc.lpSurface));
+    Sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
+    MouseSurface->Unlock(NULL);
+    Frame = new_frame;
 }
 
 // DC1123/1124 and 1128/1129 keep the separate helper calls.

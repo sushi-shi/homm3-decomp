@@ -47,7 +47,7 @@ namespace BinkManager {
     extern int SurfaceType;
     extern bool updateScreen;
     extern bool needsUpdate;
-    extern bool PlayingBink;
+    extern unsigned char PlayingBink;
 
     // Raw DC GetBinkFilePtr public uses PAD (char*), matching its typed argument.
     HBINK GetBinkFilePtr(char* filename, int binkOptions);
