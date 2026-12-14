@@ -202,8 +202,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
 
     PollSound();
 
-    unsigned long deadline = giDialogTimeout;
-    if (deadline && GameTime::IsPast(deadline)) {
+    if (giDialogTimeout && GameTime::IsPast(giDialogTimeout)) {
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.codeY = widget::WIDGET_END_DIALOG;
@@ -214,38 +213,30 @@ int TLevelUpWindow::WindowHandler(message& msg)
 
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
-        case KEYCODE_2: {
-            if (g_levelUpDlg->right_skill == -1)
-                break;
-            widget* leftBorder = g_levelUpDlg->GetWidget(SKILLBORDER_1_ID);
-            leftBorder->set_visible(false);
-            widget* rightBorder = g_levelUpDlg->GetWidget(SKILLBORDER_2_ID);
-            rightBorder->set_visible(true);
-            g_levelUpDlg->Selected = SKILLICON_2_ID;
-            widget* accept = g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID);
-            accept->enable(true);
-            g_levelUpDlg->DrawWindow(true,
-                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            return MESSAGE_DISPATCH_CONSUME;
-        }
-
-        case KEYCODE_1: {
-            if (g_levelUpDlg->left_skill == -1)
-                break;
-            widget* leftBorder = g_levelUpDlg->GetWidget(SKILLBORDER_1_ID);
-            leftBorder->set_visible(true);
-            if (g_levelUpDlg->right_skill != -1) {
-                widget* rightBorder =
-                    g_levelUpDlg->GetWidget(SKILLBORDER_2_ID);
-                rightBorder->set_visible(false);
+        case KEYCODE_1:
+            if (g_levelUpDlg->left_skill != -1) {
+                g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(true);
+                if (g_levelUpDlg->right_skill != -1)
+                    g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(false);
+                g_levelUpDlg->Selected = SKILLICON_1_ID;
+                g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                g_levelUpDlg->DrawWindow(true,
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                return MESSAGE_DISPATCH_CONSUME;
             }
-            g_levelUpDlg->Selected = SKILLICON_1_ID;
-            widget* accept = g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID);
-            accept->enable(true);
-            g_levelUpDlg->DrawWindow(true,
-                heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            return MESSAGE_DISPATCH_CONSUME;
-        }
+            break;
+
+        case KEYCODE_2:
+            if (g_levelUpDlg->right_skill != -1) {
+                g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
+                g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
+                g_levelUpDlg->Selected = SKILLICON_2_ID;
+                g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                g_levelUpDlg->DrawWindow(true,
+                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                return MESSAGE_DISPATCH_CONSUME;
+            }
+            break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         DATA(0x0067fa34) static int lastIMHoverID = -1;
@@ -276,53 +267,41 @@ int TLevelUpWindow::WindowHandler(message& msg)
             }
             // The right-click arm shares the selection tail below.
         case widget::WIDGET_DESELECT:
-            if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
-                break;
+            if (!(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
+                switch (msg.codeY) {
+                case LEVELUP_ACCEPT_ID:
+                    msg.id = MESSAGE_WIDGET;
+                    gpWindowManager->dialogReturn = g_levelUpDlg->Selected;
+                    msg.codeY = widget::WIDGET_END_DIALOG;
+                    msg.codeX = widget::WIDGET_END_DIALOG;
+                    return MESSAGE_DISPATCH_FORWARD;
 
-            switch (msg.codeY) {
-            case SKILLICON_1_ID:
-            case SKILLBORDER_1_ID: {
-                widget* rightBorder =
-                    g_levelUpDlg->GetWidget(SKILLBORDER_2_ID);
-                widget* leftBorder =
-                    g_levelUpDlg->GetWidget(SKILLBORDER_1_ID);
-                leftBorder->set_visible(true);
-                if (rightBorder)
-                    rightBorder->set_visible(false);
-                g_levelUpDlg->Selected = SKILLICON_1_ID;
-                widget* accept =
-                    g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID);
-                accept->enable(true);
-                g_levelUpDlg->DrawWindow(true,
-                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-                return MESSAGE_DISPATCH_CONSUME;
-            }
+                case SKILLICON_1_ID:
+                case SKILLBORDER_1_ID: {
+                    widget* rightBorder =
+                        g_levelUpDlg->GetWidget(SKILLBORDER_2_ID);
+                    g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(true);
+                    if (rightBorder)
+                        rightBorder->set_visible(false);
+                    g_levelUpDlg->Selected = SKILLICON_1_ID;
+                    g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                    g_levelUpDlg->DrawWindow(true,
+                        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    return MESSAGE_DISPATCH_CONSUME;
+                }
 
-            case SKILLICON_2_ID:
-            case SKILLBORDER_2_ID: {
-                widget* leftBorder =
-                    g_levelUpDlg->GetWidget(SKILLBORDER_1_ID);
-                leftBorder->set_visible(false);
-                widget* rightBorder =
-                    g_levelUpDlg->GetWidget(SKILLBORDER_2_ID);
-                rightBorder->set_visible(true);
-                g_levelUpDlg->Selected = SKILLICON_2_ID;
-                widget* accept =
-                    g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID);
-                accept->enable(true);
-                g_levelUpDlg->DrawWindow(true,
-                    heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-                return MESSAGE_DISPATCH_CONSUME;
+                case SKILLICON_2_ID:
+                case SKILLBORDER_2_ID:
+                    g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
+                    g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
+                    g_levelUpDlg->Selected = SKILLICON_2_ID;
+                    g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                    g_levelUpDlg->DrawWindow(true,
+                        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    return MESSAGE_DISPATCH_CONSUME;
+                }
             }
-
-            case LEVELUP_ACCEPT_ID:
-                msg.id = MESSAGE_WIDGET;
-                gpWindowManager->dialogReturn = g_levelUpDlg->Selected;
-                msg.codeY = widget::WIDGET_END_DIALOG;
-                msg.codeX = widget::WIDGET_END_DIALOG;
-                return MESSAGE_DISPATCH_FORWARD;
-            }
-            return 0;
+            break;
         }
     }
 
