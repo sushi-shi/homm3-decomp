@@ -1607,18 +1607,19 @@ its anonymous names fit their jumps. The other units (random_object_placer
 31, rmg_terrain 31, objecttype 13, resourcemanager 10, creaturetype,
 herodefs, spelldefs and rmg_support 4 each) need their SoD path and second;
 lane P18's notes (anon.c) search all 2^31 generator seeds for
-one path against a unit's jumps. The /Od build still compiles every unit
+one path against a unit's jumps; from forcefeedback's six jumps alone it
+returns exactly 3179019771 (about ten minutes per path). The /Od build still compiles every unit
 with Complete's scope, so the linked SoD image needs these per-unit scopes.
 
-Open jump misses after lane P18 (1,945 of 10,162), by blocker: map
-generator names with no native record (738: rmg 628, rmg_terrain 49,
-rmg_voronoi 46); STL and records over a type whose name is still open
+Open jump misses after lane P18 (1,906 of 10,162, from 2,428 at its
+start), by blocker: map generator names with no native record (738: rmg
+628, rmg_terrain 49, rmg_voronoi 46); STL and records over a type whose name is still open
 (332: `CMapHeaderData::type_map_hero_info` maps and the resource cache map
 key, `game::MonsterIdentifier`, `CampaignScenarioPreview`,
-`overview_item_record`); campaign members (128, e.g. the crossover hero
-helpers and the brief's map preview); anonymous namespaces (108); quest
-virtuals other than the dialogs and `update` (98); other units (541, game
-73, singleselectionwindow 46, hero 45).
+`overview_item_record`); campaign members (102, e.g. the crossover hero
+helpers); anonymous namespaces (108); quest
+virtuals other than the dialogs and `update` (98); other units (528, game
+61, singleselectionwindow 46, hero 45).
 
 ## Complete state dips from SoD forms
 
