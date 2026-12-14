@@ -1091,8 +1091,7 @@ void combatManager::InitNonVisualVars()
             switch (combatTown->townType) {
             case eTownTower:
                 if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
-                    Heroes[1]->mana = static_cast<short>(
-                        Heroes[1]->mana + 150);
+                    Heroes[1]->mana += 150;
                 break;
             case eTownInferno:
                 if (combatTown->HasBuilding(EXTRA_0_ID, true))
@@ -1144,6 +1143,10 @@ void combatManager::InitNonVisualVars()
     SummonedElemental[0] = eCreatureNone;
     SummonedElemental[1] = eCreatureNone;
     lastCellIndex = INVALID_HEX_INDEX;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x4b473b, unconfirmed in
+    // Complete): cleared again below; Dreamcast line 1466 resets its
+    // selectorIndex here.
+    m_selectorArmy = NULL;
     lastCommand = -99;
     currControl = 1;
     currArmyGroup = 1;
