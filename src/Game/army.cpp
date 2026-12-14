@@ -4342,6 +4342,10 @@ bool army::can_cast_resurrect(long hex) const
     if (!can_cast_resurrect())
         return false;
     long side = get_controlling_side();
+    // Dead in retail (redundant; SoD 3.1 /Od 0x485c8f, unconfirmed in
+    // Complete): can_cast_resurrect() has already required a cast left.
+    if (!sMonInfo.m_numSpells)
+        return false;
     if (!gpCombatManager->can_cast_spells(side, false))
         return false;
     army* target;
