@@ -182,82 +182,29 @@ bool combatManager::failed_siege()
 // price plus 2500, and finally compares our side's share of the total
 // fight value against a difficulty- and experience-adjusted threshold.
 
-// The whole body is DC's chain of early returns, every one sharing
-// retail's single return-0 epilogue: the guards (ai.cpp:164..186), the
-// RoE town tests (192..203, here the tavern census), failed_siege (208),
-// the poor-hero test (239/240), the stack walk (256/259) and the gold
-// test (264). Retail agrees (54/54 branches, 4/4 rets). Mac's census loop
-// has no numTowns guard either: its entry test falls into the count
-// test. Flattening the census tests gave retail's shared EBX zero for
-// count/besiegedTownOnly/i (95.85 -> 97.04), dropping the numTowns > 0
-// wrapper its loop guard `cmp eax, ebx; jle` (-> 98.49); flattening the
-// value tests is byte-flat. An older thirteen-early-return body with
-// seventeen epilogues scored 60.44.
-// DC's combat_value (sp+0x18, shared with surrender_cost) is the per-side
-// fight-value accumulator zeroed at line 275 and stored to iSideFV at 290;
-// the artifact sum is an unnamed register local (r10), named here
-// artifactsValue. The rename is byte-flat.
-
-// DC calls IsActive (line 280) and Is (253) out of line here, but its Done
-// test (line 285) reads the attribute word directly, with no Is call; that
-// direct test gives retail's `test ecx, 0x4000000` (94.45 -> 95.24).
-// Keep the artifact-value result ahead of the by-value max so its argument
-// copy dies in that arm (folding the call into max, or DC's
-// `value = max(call, cost / 2)`, measures 88.44).
-// DC records iSideFV as int[2], not long[2]. Restoring that array is
-// byte-flat.
-// DC line 248 is the whole stack walk header: it computes the army
-// pointer before the count and has no row for the pointer increment, so
-// the walk is a for loop whose initializers start with currentArmy. That
-// order gives retail's lea before the numArmies load (95.24 -> 95.77);
-// with remaining first the for loop is byte-flat with the old while.
-// Residual (98.49%): the fight-value multiply keeps numTroops in ECX
-// (`imul eax, ecx`) where retail reuses EAX from the inlined isActive
-// test (`imul eax,[edi+0x64]`); and the final quotient homes its
-// numerator float in a separate slot, reloading it after the denominator,
-// where retail reloads it at once and shares one slot. DC line 324 is one
-// statement, so the split `ratio = ...; ratio /= ...` (98.92) is not
-// adopted. Byte-flat: swapped multiply or sum operands, an int value, an
-// implicit numerator or denominator conversion, `*= 1.1`, positive
-// isActive/artifact arms instead of continue, `armies[side] + i`;
-// `threshold > ratio` 98.33. Earlier measurements: HasBuilding nesting
-// get_building_mask() (not in DC) or a named __int64 per arm matched the
-// multiply (96.01; DC lines 326/327 are single statements), a bool
-// besiegedTownOnly, block-local surrender_cost/combat_value/fightValues,
-// raw isActive fields, a named attribute word, `== 0` spelling and a
-// braceless HasBuilding were byte-flat.
-// 2026-11-28 ratio spellings (compile-m: one assembly over all 64 handle
-// offsets, so TU state does not reach either residual): the quotient tested
-// inline 97.99, `return ratio < threshold` 79.02, a double ratio 98.74, a
-// long or float denominator local 98.49/98.25, a named float numerator
-// 98.93 (two statements, unlike DC 324).
-// 2026-12-06 (lane OA): an inline float fraction(num, den) helper for the
-// ratio is byte-flat (98.99); the two-statement ratio with implicit
-// conversions is 98.98.
-// 2026-12-10: the body follows the /Od build (od 0x448300), whose frame
-// declares owner, player, count, i, besiegedTownOnly, currentTown,
-// artifactsValue, slot, artifact, value, surrender_cost, currentArmy,
-// side, iSideFV, threshold, ratio, combat_value (in the side loop) and
-// experienceBonus in that order: one `i` serves the town census, the
-// backpack, the stack walk's count and the army loop; one `value` and one
-// `currentArmy` serve every loop; the town tests read currControl itself.
-// The town bonus scales iSideFV[side] itself, as the /Od body does
-// (0x448300); Complete compiles that to its accumulator multiply, so the
-// spelling is shared.
-// Byte-flat in retail (98.99).
-// 2026-12-11: the ratio goes through the quotient helper the other x87
-// division sites use (docs/vc6/regalloc.md, "x87 rounding temporaries"):
-// the dividend is loaded before the divisor is rounded into the shared
-// slot, 98.99 -> 100%.
-// 2026-12-14: the /Od body divides through checked operands (no quotient
-// call or body: `fild; fild; fdivp`), and checked_quotient here makes the
-// whole SoD body exact (with the iSideFV spelling above), but Complete then
-// falls to 99.56%: the fight-value multiply keeps numTroops in ECX
-// (`imul eax, ecx`) where the game reuses EAX (`imul eax, [edi+0x64]`).
-// The state oracle (rotate, color, priority, handles, bins) finds one state
-// that restores it: phase 0 (docs/vc6/phase-flag.md), which a function
-// compiled after ChooseBallistaTarget and failed_siege does not receive.
-// The quotient helper stays until the natural source for that is found.
+// Evidence: Dreamcast has the chain of early returns sharing one return-0
+// exit (ai.cpp:164..264), the locals surrender_cost, combat_value, artifact
+// and iSideFV (an int[2]), the stack walk's pointer-before-count header on
+// line 248, Is and IsActive calls at 253 and 280 beside a direct read of the
+// attribute word for the Done test at 285, and the ratio as one statement at
+// 324. The body follows the SoD 3.1 /Od frame (0x448300): owner, player,
+// count, i, besiegedTownHasTavern, currentTown, artifactsValue, slot,
+// artifact, value, surrender_cost, currentArmy, side, iSideFV, threshold,
+// ratio, combat_value (in the side loop) and experienceBonus, with one i and
+// one value serving every loop and the town bonus scaling iSideFV[side]
+// itself. Mac's census loop has no numTowns guard either.
+//
+// Open (SoD 95.49%): the /Od body divides the two converted sums with no
+// call (`fild; fild; fdivp`), the form checked_quotient gives. With it the
+// SoD body is exact and Complete falls to 99.56%: the fight-value multiply
+// keeps numTroops in ECX (`imul eax, ecx`) where the game reuses EAX
+// (`imul eax, [edi+0x64]`). The state oracle (rotate, color, priority,
+// handles, bins) restores that only with phase 0 (docs/vc6/phase-flag.md),
+// which a unit's third function does not receive. Until the source for that
+// is found the ratio goes through the quotient template, which no SoD body
+// has. Measured for the ratio in Complete: tested inline 97.99, `return
+// ratio < threshold` 79.02, a double ratio 98.74, a named float numerator
+// 98.93, `ratio = ...; ratio /= ...` 98.92 (Dreamcast 324 is one statement).
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
@@ -769,10 +716,13 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
     return committed + bestOther;
 }
 
-// ECombatAction's move rung (cmbtmgr.h), which only move_toward's debug
-// trace reads here. Like command.cpp's rungs it stays a file-local constant:
-// as an enumerator of the header enum it moves game::TransmitSaveGame
-// (game) off its exact form by one declaration.
+// ECombatAction's move code (cmbtmgr.h), which only move_toward's debug
+// trace reads here.
+// FLAGGED FOR CLEANUP (accepted for 100%): like command.cpp's seven codes it
+// is a file-local constant only because the full enum in the header moves
+// game::TransmitSaveGame and combatManager::GetCommand by declaration count;
+// the period form is one enum in cmbtmgr.h (docs/cleanup/levers.md, era
+// review).
 static const int COMBAT_ACTION_ARMY_MOVE = 2;
 
 // DC calls get_spell_time but reads the side without a call.
