@@ -1038,406 +1038,6 @@ static void move_all_heroes(long player_id, long* danger_zones)
     gpAdvManager->DemobilizeCurrHero(false, true);
 }
 
-// DC records the Arena, MapArtifact, BlackBox and Bank appraisals as static
-// philai.cpp procedures. Mac retains their bodies in that order at code0+
-// 0x141f14, 0x142010, 0x1422c4 and 0x14259c, called by its event dispatcher.
-// E:\\gamedcs\\philai.cpp:1854. Dreamcast preserves this source-real helper
-// boundary and its two calls; Complete keeps the same four-block body but
-// expands it into AI_value_of_event's ARENA arm. The retail arm calls
-// VisitedArena, returns zero on the visited edge, then doubles the level
-// increment before applying turnExperienceToRVRatio. VC6 expands this ordinary
-// helper with the same event bytes and call sequence as the inline probe.
-DC_ADDRESS(0x110390, 0x34)
-MAC_ADDRESS(0x141f14, 0x7c)
-DC_LOC(1854, 6)
-static int ValueOfArena(const hero* current_hero, NewmapCell* cell)
-{
-    if (current_hero->VisitedArena(cell))
-        return 0;
-    int experienceValue =
-        2 * current_hero->GetExperienceIncrement();
-    return static_cast<int>(
-        experienceValue * current_hero->turnExperienceToRVRatio);
-}
-
-// E:\\gamedcs\\philai.cpp:1883. Dreamcast preserves the complete helper:
-// backpack capacity, artifact appraisal and minimum-value clamp, customized
-// and defended early returns, then the six MapArtifactInfo price cases.
-// Complete expands this helper into AI_value_of_event's ARTIFACT arm and
-// retains the same statement/branch shape, using its later artifact-player
-// valuation entry point. Dreamcast's AI_value_of_event calls it out of
-// line, as it calls every appraisal helper, so it was not declared inline.
-DC_ADDRESS(0x110408, 0x16a)
-MAC_ADDRESS(0x142010, 0x1d8)
-DC_LOC(1883, 56)
-static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
-{
-    if (current_hero->get_number_in_backpack(true)
-            >= HERO_BACKPACK_CAPACITY)
-        return 0;
-
-    TArtifact artifactId = cell->GetArtifactIndex();
-    int value = AI_get_value_of_artifact(artifactId, current_hero->playerOwner);
-    if (value < 10)
-        value = 10;
-
-    if (cell->IsCustomized())
-        return value_of_custom_item(current_hero, cell, value);
-
-    if (cell->IsDefendedArtifact()) {
-        TCreatureType defender = cell->GetArtifactDefender();
-        short quantity = cell->artifact_info.guard_qty;
-        int combatValue = 0;
-        armyGroup monsters(defender, quantity);
-        combatValue = value
-            + AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
-        return combatValue;
-    }
-
-    switch (cell->GetArtifactPrice()) {
-    case const_free_artifact:
-        return value;
-    case const_artifact_requires_wisdom:
-        if (current_hero->SSLevel[eSecSkillWisdom] > 0)
-            return value;
-        return 0;
-    case const_artifact_requires_leadership:
-        if (current_hero->SSLevel[eSecSkillLeadership] > 0)
-            return value;
-        return 0;
-    case const_artifact_costs_2000:
-        return NetValueOfArtifact(current_hero, value, 2000, 0, WOOD);
-    case const_artifact_costs_2500:
-        return NetValueOfArtifact(current_hero, value, 2500, 3,
-                                  cell->GetArtifactResourceCost());
-    case const_artifact_costs_3000:
-        return NetValueOfArtifact(current_hero, value, 3000, 5,
-                                  cell->GetArtifactResourceCost());
-    }
-    return 0;
-}
-
-// E:\\gamedcs\\philai.cpp:1972. The Dreamcast line table recovers this
-// entire appraisal in source order, and Complete's BLACK_BOX arm preserves
-// the same field walks and control flow after inlining: guardians,
-// experience/resources, primary and secondary skills, artifacts, spells,
-// then joinable creatures.
-// SecondarySkills loop: the two tests read the hero's level through
-// separate getSecondarySkill calls, as retail's redundant second
-// `test dl,dl` shows. VC6 merges the repeated loads after branch threading, so
-// the skill-count failure falls into the else-if test and the first arm's
-// `value +=` cross-jumps onto the second arm's `imul/add` tail (`jl` into
-// it). A single current-level local lets VC6 thread that edge to the loop
-// increment and duplicate the tail instead (`jge`, one block short, 98.89%).
-// Dreamcast 2006 holds both vector reads; 2012..2017 keep the
-// if / else / nested-if bodies. The spell loop passes the element directly
-// (DC 2028 is one statement); a named SpellID local shifts the rotating
-// scratch-register cursor for every later arm (99.43 -> 99.56%).
-// Not inline: Dreamcast's AI_value_of_event calls it out of line.
-DC_ADDRESS(0x1105d8, 0x230)
-MAC_ADDRESS(0x1422c4, 0x2d8)
-DC_LOC(1972, 76)
-static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
-{
-    // Both native builds initialize value before the retained data accessor.
-    int i;
-    int value = 0;
-    BlackBoxData* blackBox = cell->get_black_box();
-    int primarySkillValue;
-    TSecondarySkill skill;
-    int level;
-    TCreatureType creature;
-
-    if (blackBox->HasCustomGuardians) {
-        value = AI_value_of_combat(
-            current_hero, NULL, blackBox->Guardians, NULL, cell);
-    }
-
-    if (blackBox->ExperienceBonus > 0) {
-        value += blackBox->ExperienceBonus
-            * current_hero->turnExperienceToRVRatio;
-    }
-
-    // Mac 0:0x142378 retains the player-id wrapper.
-    value += AI_resource_cost(current_hero->playerOwner, blackBox->ResQty);
-
-    primarySkillValue = static_cast<int>(
-        current_hero->GetExperienceIncrement()
-        * current_hero->turnExperienceToRVRatio);
-    for (i = 0; i < kNumPrimarySkills; ++i) {
-        if (blackBox->PrimarySkillBonus[i] > 0)
-            value += blackBox->PrimarySkillBonus[i]
-                * primarySkillValue;
-    }
-
-    for (i = 0; i < blackBox->SecondarySkills.size(); ++i) {
-        skill = blackBox->SecondarySkills[i].type;
-        level = blackBox->SecondarySkills[i].level;
-        if (current_hero->SSLevel[skill] == eMasteryNone
-            && current_hero->numSSs < kNumSecSkillsPerHero)
-            value += level * primarySkillValue;
-        else if (current_hero->SSLevel[skill] > 0
-                 && current_hero->SSLevel[skill] < level)
-            value += (level - current_hero->SSLevel[skill])
-                * primarySkillValue;
-    }
-
-    value += blackBox->Artifacts.size()
-        * gpCurPlayer->ai.turnValueOfAvgArtifact;
-
-    if (current_hero->IsWieldingArtifact(
-            eArtifactSpellbook)) {
-        for (i = 0; i < blackBox->Spells.size(); ++i) {
-            value += value_of_learning(current_hero, blackBox->Spells[i]);
-        }
-    }
-
-    // DC 2038..2039 skip an empty slot with its own if (dc 0x1107be) before
-    // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        creature = blackBox->Creatures.armies[i];
-        if (creature == eCreatureNone)
-            continue;
-        if (current_hero->heroArmy.CanJoin(creature)) {
-            value += akCreatureTypeTraits[creature].AI_value
-                * blackBox->Creatures.numTroops[i];
-        }
-    }
-    return value;
-}
-
-// E:\\gamedcs\\philai.cpp:2115. Dreamcast gives one size statement and
-// one value statement, with the size reused in the gold and special-resource
-// terms. Complete expands the two cell accessors and this helper into
-// AI_value_of_event's CAMPFIRE arm; retail proves the 100-gold unit and the
-// same left-to-right double expression. The size keeps the accessor's
-// short type; an int local costs the CAMPFIRE arm's scratch registers.
-DC_ADDRESS(0x1108e0, 0xd6)
-MAC_ADDRESS(0x1426c8, 0x6c)
-DC_LOC(2115, 5)
-static int ValueOfCampfire(playerData* player, NewmapCell* cell)
-{
-    short size = cell->GetCampfireSize();
-    return static_cast<int>(
-        size * 100 * player->ai.resource_value[GOLD]
-        + size * player->ai.resource_value[cell->GetCampfireResource()]);
-}
-
-// E:\\gamedcs\\philai.cpp:2194. The recovered helper rejects a Defense
-// Tower already visited by this hero, then prices one experience increment
-// through the hero's turn ratio. Complete expands the helper and the no-arg
-// experience accessor into the DEFENSE_TOWER arm.
-DC_ADDRESS(0x110c58, 0x36)
-MAC_ADDRESS(0x142b14, 0x84)
-DC_LOC(2194, 7)
-static int ValueOfDefenseTower(const hero* current_hero, NewmapCell* cell)
-{
-    if (current_hero->DefenseTowerFlags & (1UL << cell->extraInfo))
-        return 0;
-    return static_cast<int>(
-        current_hero->GetExperienceIncrement()
-        * current_hero->turnExperienceToRVRatio);
-}
-
-// E:\\gamedcs\\philai.cpp:2220. Dreamcast recovers the GetGarrison helper,
-// the local creature swapper, the same-owner and same-team arms, and the
-// combat fallback. Complete adds the removable-troops and early-campaign
-// gates plus the Angelic Alliance input used by its widened swapper method.
-//
-// SoD 3.1 (replaced in Complete): the owner's own garrison first returns 0
-// in an early campaign, then returns 0 when its troops are not removable
-//     if (currentGarrison->playerOwner == current_hero->playerOwner) {
-//         if (gbInCampaign && ...getCurrentCampaign() < CAMPAIGN_AB)
-//             return 0;
-//         if (!currentGarrison->m_removableTroops)
-//             return 0;
-// Complete tests the removable troops with the owner, so a fixed garrison
-// falls through to the same-team test, which also returns 0.
-//
-// Evidence: Chinese SoD 3.1 /Od 0x5ead62..0x5ead9d and English SoD 3.1
-// 0x529827..0x529843 test the campaign before the troops; Complete
-// 0x528a83 (in AI_value_of_event) tests the troops first.
-DC_ADDRESS(0x110cf8, 0xbc)
-MAC_ADDRESS(0x142c74, 0x164)
-DC_LOC(2220, 23)
-static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
-{
-    garrison* currentGarrison = gpGame->GetGarrison(cell->extraInfo);
-    if (currentGarrison->playerOwner == current_hero->playerOwner
-        && currentGarrison->m_removableTroops) {
-        if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
-            return 0;
-
-        unsigned char hasAngelicAlliance =
-            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
-                eArtifactAngelicAlliance);
-        type_AI_creature_swapper swapper;
-        return swapper.get_swap_value(
-            current_hero, &currentGarrison->garrisonArmy, NULL,
-            hasAngelicAlliance);
-    }
-
-    if (gpGame->OnSameTeam(currentGarrison->playerOwner,
-                           current_hero->playerOwner))
-        return 0;
-    return AI_value_of_combat(
-        current_hero, NULL, currentGarrison->garrisonArmy, NULL, cell);
-}
-
-// Windows 0x528b3c/0x528b93 and Mac 0x142e38/0x142e94 select the
-// non-Sunday benefit from the day low bit. The day tests sit in a braced
-// `moveCost <= movePoints` block that the earlier guard makes always true:
-// Dreamcast 2257..2267 (coincident scopes at dc 0x110df4, unbraced day
-// returns) and Mac 0x142e28 both keep its else path, morale plus half the
-// luck value (DC __divd by the literal 2.0 at dc 0x1110fc, Mac fmadd by
-// 0.5 at 0x142f34). VC6 folds the dead test, but its second moveCost use
-// is why retail loads moveCost once into EDI (0x528b13) for the guard at
-// 0x528b2e; without it the IDOL arm reloads it there. The path's front-end
-// cost is also part of what makes AI_value_of_event retain its school and
-// spring calls.
-DC_ADDRESS(0x110db4, 0x1d4)
-MAC_ADDRESS(0x142dd8, 0x184)
-DC_LOC(2250, 18)
-static long value_of_idol(const hero* current_hero, long move_cost)
-{
-    if (current_hero->flags & hero::HERO_FLAG_IDOL_LUCK)
-        return 0;
-    if (current_hero->flags & hero::HERO_FLAG_IDOL_MORALE)
-        return 0;
-    if (move_cost > current_hero->currMobility)
-        return 0;
-
-    if (move_cost <= current_hero->currMobility) {
-        if (gpGame->day == DAY_OF_WEEK_SUNDAY)
-            return static_cast<long>(
-                AI_value_of_morale(
-                    current_hero->GetMorale(NULL, false, true), 1)
-                + AI_value_of_luck(
-                    current_hero->GetLuck(NULL, false, true), 1));
-        if (gpGame->day & 1)
-            return static_cast<long>(AI_value_of_luck(
-                current_hero->GetLuck(NULL, false, true), 1));
-        return static_cast<long>(AI_value_of_morale(
-            current_hero->GetMorale(NULL, false, true), 1));
-    }
-    return static_cast<long>(
-        AI_value_of_morale(current_hero->GetMorale(NULL, false, true), 1)
-        + AI_value_of_luck(current_hero->GetLuck(NULL, false, true), 1) / 2);
-}
-
-// E:\\gamedcs\\philai.cpp:2274. Dreamcast recovers this as one expression
-// with two resource-value products and one sum. Complete expands it into the
-// FLOTSAM arm; retail's literal pool fixes the expected haul at 175 gold and
-// five wood.
-DC_ADDRESS(0x110f88, 0x7c)
-MAC_ADDRESS(0x142f5c, 0x28)
-DC_LOC(2274, 3)
-static int ValueOfFlotsam(playerData* player)
-{
-    return static_cast<int>(
-        175.0 * player->ai.resource_value[GOLD]
-        + 5.0 * player->ai.resource_value[WOOD]);
-}
-
-// E:\\gamedcs\\philai.cpp:2283. A visited Garden of Revelation is worth
-// nothing; otherwise its one knowledge point is worth the hero's cached
-// knowledge value. Complete expands both the helper and accessor.
-DC_ADDRESS(0x111004, 0x24)
-MAC_ADDRESS(0x142f84, 0x28)
-DC_LOC(2283, 3)
-static int ValueOfGarden(const hero* current_hero, NewmapCell* cell)
-{
-    if (current_hero->GardenOfRevelationFlags & (1UL << cell->extraInfo))
-        return 0;
-    return current_hero->get_value_of_knowledge();
-}
-
-// E:\\gamedcs\\philai.cpp:2294. The recovered helper tests the item's
-// visit bit in the player's Lean-To flags and prices an unvisited cache as
-// three average resource units. Complete expands the helper and GetItemId
-// into the event arm without changing that shape.
-DC_ADDRESS(0x111028, 0x32)
-MAC_ADDRESS(0x142fac, 0x34)
-DC_LOC(2294, 3)
-static int ValueOfLeanTo(NewmapCell* cell, playerData* player)
-{
-    if (player->LeanToFlags & (1UL << cell->GetItemId()))
-        return 0;
-    return 3 * player->ai.average_resource_value;
-}
-
-// E:\\gamedcs\\philai.cpp:2392. Dreamcast recovers the complete meeting
-// helper, including its two locals and the split between enemy and friendly
-// heroes. Complete expands it into AI_value_of_event and adds the Angelic
-// Alliance input to both creature-swap appraisals. Retail also confirms the
-// enemy hero's bounty term, the stranded-player combat floor, and the same
-// movement-cost guard around the friendly-army increase check.
-DC_ADDRESS(0x111328, 0x1cc)
-MAC_ADDRESS(0x1432e8, 0x2e8)
-DC_LOC(2392, 65)
-static long value_of_hero_event(const hero* current_hero,
-                                       NewmapCell* cell, short x, short y,
-                                       short z, short move_cost)
-{
-    short currentSkill;
-    short secondSkill;
-    long value;
-    hero* second_hero = gpGame->GetHero(cell->extraInfo);
-    if (second_hero->playerOwner != current_hero->playerOwner) {
-        if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
-            return 0;
-
-        short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
-        long fightValue = AI_value_of_combat(
-            current_hero, second_hero, second_hero->heroArmy, NULL, cell);
-        if (move_cost <= current_hero->currMobility)
-            fightValue = static_cast<long>(
-                static_cast<float>(fightValue)
-                + static_cast<float>(second_hero->bounty + 10000)
-                    * type_AI_player::get_attack_bonus(second_hero->playerOwner));
-
-        if (townId < 0)
-            return fightValue;
-        town* currentTown = gpGame->GetTown(townId);
-        if (fightValue <= -500000000) {
-            if (current_hero->get_player()->numTowns > 0)
-                return fightValue;
-            fightValue = -1250000;
-        }
-        return fightValue + value_of_enemy_town(
-            current_hero, currentTown, move_cost, cell);
-    }
-
-    if (!gpGame->sSetup.difficulty)
-        return 0;
-
-    type_AI_creature_swapper swapper;
-    currentSkill = current_hero->get_primary_skill_total();
-    secondSkill = second_hero->get_primary_skill_total();
-    if (currentSkill > secondSkill) {
-        unsigned char hasAngelicAlliance =
-            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
-                eArtifactAngelicAlliance);
-        value = swapper.get_swap_value(
-            current_hero, &second_hero->heroArmy, second_hero,
-            hasAngelicAlliance) / 2;
-        if (move_cost >= current_hero->maxMobility
-            && swapper.get_army_increase()
-                   < current_hero->heroArmy.get_AI_value())
-            return 0;
-        return value;
-    }
-    if (secondSkill > currentSkill) {
-        unsigned char hasAngelicAlliance =
-            gpGame->player[second_hero->playerOwner].hasGivenArtifact(
-                eArtifactAngelicAlliance);
-        return swapper.get_swap_value(
-            second_hero, &current_hero->heroArmy, current_hero,
-            hasAngelicAlliance);
-    }
-    return 0;
-}
-
 VA(0x00524630, 0x60)
 MAC_ADDRESS(0x13ea7c, 0x9c)
 int hero::getSeerSkillRewardValue(int skill, int level)
@@ -2609,37 +2209,6 @@ void AI_visit_hill_fort(hero* current_hero)
     }
 }
 
-VA(0x00527cd0, 0x1b)
-DC_ADDRESS(0x111808, 0x2a)
-MAC_ADDRESS(0x143bd4, 0x20)
-DC_LOC(2579, 7)
-TPrimarySkill AI_ChooseMagicSkill(hero* current_hero)
-{
-    long power = current_hero->get_value_of_power();
-    long knowledge = current_hero->get_value_of_knowledge();
-    if (power >= knowledge)
-        return ePriSkillPower;
-    return ePriSkillKnowledge;
-}
-
-// Original: MoraleIncreaseValue.
-// DC MoraleIncreaseValue(const hero*, int), philai.cpp:2692, becomes this
-// hero member.
-VA(0x00527cf0, 0x89)
-DC_ADDRESS(0x111b7c, 0xc6)
-MAC_ADDRESS(0x143fc8, 0xd8)
-DC_LOC(2692, 11)
-int hero::MoraleIncreaseValue(int value)
-{
-    if (heroArmy.HasAllUndead())
-        return 0;
-
-    double value_added = AI_value_of_morale(GetMorale(NULL, false, true), value);
-    value_added *= heroArmy.get_AI_value()
-                   * (get_primary_skill_total() + 40) / 40;
-    return static_cast<int>(value_added);
-}
-
 // Keep the address claim in retail order; the definition follows DC source order.
 VA(0x00528040, 0x1648)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
@@ -2687,6 +2256,28 @@ static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestTyp
     return value;
 }
 
+// DC records the Arena, MapArtifact, BlackBox and Bank appraisals as static
+// philai.cpp procedures. Mac retains their bodies in that order at code0+
+// 0x141f14, 0x142010, 0x1422c4 and 0x14259c, called by its event dispatcher.
+// E:\\gamedcs\\philai.cpp:1854. Dreamcast preserves this source-real helper
+// boundary and its two calls; Complete keeps the same four-block body but
+// expands it into AI_value_of_event's ARENA arm. The retail arm calls
+// VisitedArena, returns zero on the visited edge, then doubles the level
+// increment before applying turnExperienceToRVRatio. VC6 expands this ordinary
+// helper with the same event bytes and call sequence as the inline probe.
+DC_ADDRESS(0x110390, 0x34)
+MAC_ADDRESS(0x141f14, 0x7c)
+DC_LOC(1854, 6)
+static int ValueOfArena(const hero* current_hero, NewmapCell* cell)
+{
+    if (current_hero->VisitedArena(cell))
+        return 0;
+    int experienceValue =
+        2 * current_hero->GetExperienceIncrement();
+    return static_cast<int>(
+        experienceValue * current_hero->turnExperienceToRVRatio);
+}
+
 VA(0x00529890, 0x40)
 DC_ADDRESS(0x1103c4, 0x42)
 MAC_ADDRESS(0x141f90, 0x80)
@@ -2700,6 +2291,63 @@ static long value_of_custom_item(const hero* current_hero, NewmapCell* cell, lon
             + AI_value_of_combat(current_hero, NULL, treasure->Guardians,
                                  NULL, cell);
     return item_value;
+}
+
+// E:\\gamedcs\\philai.cpp:1883. Dreamcast preserves the complete helper:
+// backpack capacity, artifact appraisal and minimum-value clamp, customized
+// and defended early returns, then the six MapArtifactInfo price cases.
+// Complete expands this helper into AI_value_of_event's ARTIFACT arm and
+// retains the same statement/branch shape, using its later artifact-player
+// valuation entry point. Dreamcast's AI_value_of_event calls it out of
+// line, as it calls every appraisal helper, so it was not declared inline.
+DC_ADDRESS(0x110408, 0x16a)
+MAC_ADDRESS(0x142010, 0x1d8)
+DC_LOC(1883, 56)
+static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
+{
+    if (current_hero->get_number_in_backpack(true)
+            >= HERO_BACKPACK_CAPACITY)
+        return 0;
+
+    TArtifact artifactId = cell->GetArtifactIndex();
+    int value = AI_get_value_of_artifact(artifactId, current_hero->playerOwner);
+    if (value < 10)
+        value = 10;
+
+    if (cell->IsCustomized())
+        return value_of_custom_item(current_hero, cell, value);
+
+    if (cell->IsDefendedArtifact()) {
+        TCreatureType defender = cell->GetArtifactDefender();
+        short quantity = cell->artifact_info.guard_qty;
+        int combatValue = 0;
+        armyGroup monsters(defender, quantity);
+        combatValue = value
+            + AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
+        return combatValue;
+    }
+
+    switch (cell->GetArtifactPrice()) {
+    case const_free_artifact:
+        return value;
+    case const_artifact_requires_wisdom:
+        if (current_hero->SSLevel[eSecSkillWisdom] > 0)
+            return value;
+        return 0;
+    case const_artifact_requires_leadership:
+        if (current_hero->SSLevel[eSecSkillLeadership] > 0)
+            return value;
+        return 0;
+    case const_artifact_costs_2000:
+        return NetValueOfArtifact(current_hero, value, 2000, 0, WOOD);
+    case const_artifact_costs_2500:
+        return NetValueOfArtifact(current_hero, value, 2500, 3,
+                                  cell->GetArtifactResourceCost());
+    case const_artifact_costs_3000:
+        return NetValueOfArtifact(current_hero, value, 3000, 5,
+                                  cell->GetArtifactResourceCost());
+    }
+    return 0;
 }
 
 // DC ValueOfSpell is file-static at philai.cpp:1945; Complete inlines its
@@ -2729,6 +2377,95 @@ static long value_of_learning(const hero* current_hero, SpellID spell)
     return ValueOfSpell(current_hero, spell);
 }
 
+// E:\\gamedcs\\philai.cpp:1972. The Dreamcast line table recovers this
+// entire appraisal in source order, and Complete's BLACK_BOX arm preserves
+// the same field walks and control flow after inlining: guardians,
+// experience/resources, primary and secondary skills, artifacts, spells,
+// then joinable creatures.
+// SecondarySkills loop: the two tests read the hero's level through
+// separate getSecondarySkill calls, as retail's redundant second
+// `test dl,dl` shows. VC6 merges the repeated loads after branch threading, so
+// the skill-count failure falls into the else-if test and the first arm's
+// `value +=` cross-jumps onto the second arm's `imul/add` tail (`jl` into
+// it). A single current-level local lets VC6 thread that edge to the loop
+// increment and duplicate the tail instead (`jge`, one block short, 98.89%).
+// Dreamcast 2006 holds both vector reads; 2012..2017 keep the
+// if / else / nested-if bodies. The spell loop passes the element directly
+// (DC 2028 is one statement); a named SpellID local shifts the rotating
+// scratch-register cursor for every later arm (99.43 -> 99.56%).
+// Not inline: Dreamcast's AI_value_of_event calls it out of line.
+DC_ADDRESS(0x1105d8, 0x230)
+MAC_ADDRESS(0x1422c4, 0x2d8)
+DC_LOC(1972, 76)
+static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
+{
+    // Both native builds initialize value before the retained data accessor.
+    int i;
+    int value = 0;
+    BlackBoxData* blackBox = cell->get_black_box();
+    int primarySkillValue;
+    TSecondarySkill skill;
+    int level;
+    TCreatureType creature;
+
+    if (blackBox->HasCustomGuardians) {
+        value = AI_value_of_combat(
+            current_hero, NULL, blackBox->Guardians, NULL, cell);
+    }
+
+    if (blackBox->ExperienceBonus > 0) {
+        value += blackBox->ExperienceBonus
+            * current_hero->turnExperienceToRVRatio;
+    }
+
+    // Mac 0:0x142378 retains the player-id wrapper.
+    value += AI_resource_cost(current_hero->playerOwner, blackBox->ResQty);
+
+    primarySkillValue = static_cast<int>(
+        current_hero->GetExperienceIncrement()
+        * current_hero->turnExperienceToRVRatio);
+    for (i = 0; i < kNumPrimarySkills; ++i) {
+        if (blackBox->PrimarySkillBonus[i] > 0)
+            value += blackBox->PrimarySkillBonus[i]
+                * primarySkillValue;
+    }
+
+    for (i = 0; i < blackBox->SecondarySkills.size(); ++i) {
+        skill = blackBox->SecondarySkills[i].type;
+        level = blackBox->SecondarySkills[i].level;
+        if (current_hero->SSLevel[skill] == eMasteryNone
+            && current_hero->numSSs < kNumSecSkillsPerHero)
+            value += level * primarySkillValue;
+        else if (current_hero->SSLevel[skill] > 0
+                 && current_hero->SSLevel[skill] < level)
+            value += (level - current_hero->SSLevel[skill])
+                * primarySkillValue;
+    }
+
+    value += blackBox->Artifacts.size()
+        * gpCurPlayer->ai.turnValueOfAvgArtifact;
+
+    if (current_hero->IsWieldingArtifact(
+            eArtifactSpellbook)) {
+        for (i = 0; i < blackBox->Spells.size(); ++i) {
+            value += value_of_learning(current_hero, blackBox->Spells[i]);
+        }
+    }
+
+    // DC 2038..2039 skip an empty slot with its own if (dc 0x1107be) before
+    // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        creature = blackBox->Creatures.armies[i];
+        if (creature == eCreatureNone)
+            continue;
+        if (current_hero->heroArmy.CanJoin(creature)) {
+            value += akCreatureTypeTraits[creature].AI_value
+                * blackBox->Creatures.numTroops[i];
+        }
+    }
+    return value;
+}
+
 // The ordinary static body is still VC6 byte-exact at 0x529920; Mac retains
 // three calls to its body from the event dispatcher. Defined here, not at its
 // Dreamcast line: the /Od SoD 3.1 game has it between NetValueOfArtifact and
@@ -2756,6 +2493,23 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
 
     value += bank.artifacts.size() * gpCurPlayer->ai.turnValueOfAvgArtifact;
     return value;
+}
+
+// E:\\gamedcs\\philai.cpp:2115. Dreamcast gives one size statement and
+// one value statement, with the size reused in the gold and special-resource
+// terms. Complete expands the two cell accessors and this helper into
+// AI_value_of_event's CAMPFIRE arm; retail proves the 100-gold unit and the
+// same left-to-right double expression. The size keeps the accessor's
+// short type; an int local costs the CAMPFIRE arm's scratch registers.
+DC_ADDRESS(0x1108e0, 0xd6)
+MAC_ADDRESS(0x1426c8, 0x6c)
+DC_LOC(2115, 5)
+static int ValueOfCampfire(playerData* player, NewmapCell* cell)
+{
+    short size = cell->GetCampfireSize();
+    return static_cast<int>(
+        size * 100 * player->ai.resource_value[GOLD]
+        + size * player->ai.resource_value[cell->GetCampfireResource()]);
 }
 
 VA(0x00529a30, 0x27f)
@@ -2813,6 +2567,22 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     return value;
 }
 
+// E:\\gamedcs\\philai.cpp:2194. The recovered helper rejects a Defense
+// Tower already visited by this hero, then prices one experience increment
+// through the hero's turn ratio. Complete expands the helper and the no-arg
+// experience accessor into the DEFENSE_TOWER arm.
+DC_ADDRESS(0x110c58, 0x36)
+MAC_ADDRESS(0x142b14, 0x84)
+DC_LOC(2194, 7)
+static int ValueOfDefenseTower(const hero* current_hero, NewmapCell* cell)
+{
+    if (current_hero->DefenseTowerFlags & (1UL << cell->extraInfo))
+        return 0;
+    return static_cast<int>(
+        current_hero->GetExperienceIncrement()
+        * current_hero->turnExperienceToRVRatio);
+}
+
 VA(0x0052a710, 0xad)
 DC_ADDRESS(0x110c90, 0x66)
 MAC_ADDRESS(0x142b98, 0xdc)
@@ -2830,6 +2600,133 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
         &current_hero->heroArmy,
         current_hero->GetMorale(NULL, false, true), NULL,
         gpCurPlayer->resources, hasAngelicAlliance);
+}
+
+// E:\\gamedcs\\philai.cpp:2220. Dreamcast recovers the GetGarrison helper,
+// the local creature swapper, the same-owner and same-team arms, and the
+// combat fallback. Complete adds the removable-troops and early-campaign
+// gates plus the Angelic Alliance input used by its widened swapper method.
+//
+// SoD 3.1 (replaced in Complete): the owner's own garrison first returns 0
+// in an early campaign, then returns 0 when its troops are not removable
+//     if (currentGarrison->playerOwner == current_hero->playerOwner) {
+//         if (gbInCampaign && ...getCurrentCampaign() < CAMPAIGN_AB)
+//             return 0;
+//         if (!currentGarrison->m_removableTroops)
+//             return 0;
+// Complete tests the removable troops with the owner, so a fixed garrison
+// falls through to the same-team test, which also returns 0.
+//
+// Evidence: Chinese SoD 3.1 /Od 0x5ead62..0x5ead9d and English SoD 3.1
+// 0x529827..0x529843 test the campaign before the troops; Complete
+// 0x528a83 (in AI_value_of_event) tests the troops first.
+DC_ADDRESS(0x110cf8, 0xbc)
+MAC_ADDRESS(0x142c74, 0x164)
+DC_LOC(2220, 23)
+static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
+{
+    garrison* currentGarrison = gpGame->GetGarrison(cell->extraInfo);
+    if (currentGarrison->playerOwner == current_hero->playerOwner
+        && currentGarrison->m_removableTroops) {
+        if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
+            return 0;
+
+        unsigned char hasAngelicAlliance =
+            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
+                eArtifactAngelicAlliance);
+        type_AI_creature_swapper swapper;
+        return swapper.get_swap_value(
+            current_hero, &currentGarrison->garrisonArmy, NULL,
+            hasAngelicAlliance);
+    }
+
+    if (gpGame->OnSameTeam(currentGarrison->playerOwner,
+                           current_hero->playerOwner))
+        return 0;
+    return AI_value_of_combat(
+        current_hero, NULL, currentGarrison->garrisonArmy, NULL, cell);
+}
+
+// Windows 0x528b3c/0x528b93 and Mac 0x142e38/0x142e94 select the
+// non-Sunday benefit from the day low bit. The day tests sit in a braced
+// `moveCost <= movePoints` block that the earlier guard makes always true:
+// Dreamcast 2257..2267 (coincident scopes at dc 0x110df4, unbraced day
+// returns) and Mac 0x142e28 both keep its else path, morale plus half the
+// luck value (DC __divd by the literal 2.0 at dc 0x1110fc, Mac fmadd by
+// 0.5 at 0x142f34). VC6 folds the dead test, but its second moveCost use
+// is why retail loads moveCost once into EDI (0x528b13) for the guard at
+// 0x528b2e; without it the IDOL arm reloads it there. The path's front-end
+// cost is also part of what makes AI_value_of_event retain its school and
+// spring calls.
+DC_ADDRESS(0x110db4, 0x1d4)
+MAC_ADDRESS(0x142dd8, 0x184)
+DC_LOC(2250, 18)
+static long value_of_idol(const hero* current_hero, long move_cost)
+{
+    if (current_hero->flags & hero::HERO_FLAG_IDOL_LUCK)
+        return 0;
+    if (current_hero->flags & hero::HERO_FLAG_IDOL_MORALE)
+        return 0;
+    if (move_cost > current_hero->currMobility)
+        return 0;
+
+    if (move_cost <= current_hero->currMobility) {
+        if (gpGame->day == DAY_OF_WEEK_SUNDAY)
+            return static_cast<long>(
+                AI_value_of_morale(
+                    current_hero->GetMorale(NULL, false, true), 1)
+                + AI_value_of_luck(
+                    current_hero->GetLuck(NULL, false, true), 1));
+        if (gpGame->day & 1)
+            return static_cast<long>(AI_value_of_luck(
+                current_hero->GetLuck(NULL, false, true), 1));
+        return static_cast<long>(AI_value_of_morale(
+            current_hero->GetMorale(NULL, false, true), 1));
+    }
+    return static_cast<long>(
+        AI_value_of_morale(current_hero->GetMorale(NULL, false, true), 1)
+        + AI_value_of_luck(current_hero->GetLuck(NULL, false, true), 1) / 2);
+}
+
+// E:\\gamedcs\\philai.cpp:2274. Dreamcast recovers this as one expression
+// with two resource-value products and one sum. Complete expands it into the
+// FLOTSAM arm; retail's literal pool fixes the expected haul at 175 gold and
+// five wood.
+DC_ADDRESS(0x110f88, 0x7c)
+MAC_ADDRESS(0x142f5c, 0x28)
+DC_LOC(2274, 3)
+static int ValueOfFlotsam(playerData* player)
+{
+    return static_cast<int>(
+        175.0 * player->ai.resource_value[GOLD]
+        + 5.0 * player->ai.resource_value[WOOD]);
+}
+
+// E:\\gamedcs\\philai.cpp:2283. A visited Garden of Revelation is worth
+// nothing; otherwise its one knowledge point is worth the hero's cached
+// knowledge value. Complete expands both the helper and accessor.
+DC_ADDRESS(0x111004, 0x24)
+MAC_ADDRESS(0x142f84, 0x28)
+DC_LOC(2283, 3)
+static int ValueOfGarden(const hero* current_hero, NewmapCell* cell)
+{
+    if (current_hero->GardenOfRevelationFlags & (1UL << cell->extraInfo))
+        return 0;
+    return current_hero->get_value_of_knowledge();
+}
+
+// E:\\gamedcs\\philai.cpp:2294. The recovered helper tests the item's
+// visit bit in the player's Lean-To flags and prices an unvisited cache as
+// three average resource units. Complete expands the helper and GetItemId
+// into the event arm without changing that shape.
+DC_ADDRESS(0x111028, 0x32)
+MAC_ADDRESS(0x142fac, 0x34)
+DC_LOC(2294, 3)
+static int ValueOfLeanTo(NewmapCell* cell, playerData* player)
+{
+    if (player->LeanToFlags & (1UL << cell->GetItemId()))
+        return 0;
+    return 3 * player->ai.average_resource_value;
 }
 
 VA(0x00529cb0, 0x2d9)
@@ -2905,6 +2802,78 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
 
     townValue += combatValue;
     return townValue;
+}
+
+// E:\\gamedcs\\philai.cpp:2392. Dreamcast recovers the complete meeting
+// helper, including its two locals and the split between enemy and friendly
+// heroes. Complete expands it into AI_value_of_event and adds the Angelic
+// Alliance input to both creature-swap appraisals. Retail also confirms the
+// enemy hero's bounty term, the stranded-player combat floor, and the same
+// movement-cost guard around the friendly-army increase check.
+DC_ADDRESS(0x111328, 0x1cc)
+MAC_ADDRESS(0x1432e8, 0x2e8)
+DC_LOC(2392, 65)
+static long value_of_hero_event(const hero* current_hero,
+                                       NewmapCell* cell, short x, short y,
+                                       short z, short move_cost)
+{
+    short currentSkill;
+    short secondSkill;
+    long value;
+    hero* second_hero = gpGame->GetHero(cell->extraInfo);
+    if (second_hero->playerOwner != current_hero->playerOwner) {
+        if (gpGame->OnSameTeam(second_hero->playerOwner, current_hero->playerOwner))
+            return 0;
+
+        short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
+        long fightValue = AI_value_of_combat(
+            current_hero, second_hero, second_hero->heroArmy, NULL, cell);
+        if (move_cost <= current_hero->currMobility)
+            fightValue = static_cast<long>(
+                static_cast<float>(fightValue)
+                + static_cast<float>(second_hero->bounty + 10000)
+                    * type_AI_player::get_attack_bonus(second_hero->playerOwner));
+
+        if (townId < 0)
+            return fightValue;
+        town* currentTown = gpGame->GetTown(townId);
+        if (fightValue <= -500000000) {
+            if (current_hero->get_player()->numTowns > 0)
+                return fightValue;
+            fightValue = -1250000;
+        }
+        return fightValue + value_of_enemy_town(
+            current_hero, currentTown, move_cost, cell);
+    }
+
+    if (!gpGame->sSetup.difficulty)
+        return 0;
+
+    type_AI_creature_swapper swapper;
+    currentSkill = current_hero->get_primary_skill_total();
+    secondSkill = second_hero->get_primary_skill_total();
+    if (currentSkill > secondSkill) {
+        unsigned char hasAngelicAlliance =
+            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
+                eArtifactAngelicAlliance);
+        value = swapper.get_swap_value(
+            current_hero, &second_hero->heroArmy, second_hero,
+            hasAngelicAlliance) / 2;
+        if (move_cost >= current_hero->maxMobility
+            && swapper.get_army_increase()
+                   < current_hero->heroArmy.get_AI_value())
+            return 0;
+        return value;
+    }
+    if (secondSkill > currentSkill) {
+        unsigned char hasAngelicAlliance =
+            gpGame->player[second_hero->playerOwner].hasGivenArtifact(
+                eArtifactAngelicAlliance);
+        return swapper.get_swap_value(
+            second_hero, &current_hero->heroArmy, current_hero,
+            hasAngelicAlliance);
+    }
+    return 0;
 }
 
 // E:\\gamedcs\\philai.cpp:2465. Dreamcast proves the two seven-resource
@@ -3001,6 +2970,19 @@ static int ValueOfLighthouse(NewmapCell* cell)
     return 1000;
 }
 
+VA(0x00527cd0, 0x1b)
+DC_ADDRESS(0x111808, 0x2a)
+MAC_ADDRESS(0x143bd4, 0x20)
+DC_LOC(2579, 7)
+TPrimarySkill AI_ChooseMagicSkill(hero* current_hero)
+{
+    long power = current_hero->get_value_of_power();
+    long knowledge = current_hero->get_value_of_knowledge();
+    if (power >= knowledge)
+        return ePriSkillPower;
+    return ePriSkillKnowledge;
+}
+
 VA(0x00529f90, 0x72)
 DC_ADDRESS(0x111834, 0xc4)
 MAC_ADDRESS(0x143bf4, 0xc4)
@@ -3092,6 +3074,24 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
         && gpGame->sMapHeader.m_victoryCondition.MonsterZ == point.z)
         value += 5000000;
     return value;
+}
+
+// Original: MoraleIncreaseValue.
+// DC MoraleIncreaseValue(const hero*, int), philai.cpp:2692, becomes this
+// hero member.
+VA(0x00527cf0, 0x89)
+DC_ADDRESS(0x111b7c, 0xc6)
+MAC_ADDRESS(0x143fc8, 0xd8)
+DC_LOC(2692, 11)
+int hero::MoraleIncreaseValue(int value)
+{
+    if (heroArmy.HasAllUndead())
+        return 0;
+
+    double value_added = AI_value_of_morale(GetMorale(NULL, false, true), value);
+    value_added *= heroArmy.get_AI_value()
+                   * (get_primary_skill_total() + 40) / 40;
+    return static_cast<int>(value_added);
 }
 
 // Mac retains this ordinary helper at 0:0x1440a0 at all three event sites;
