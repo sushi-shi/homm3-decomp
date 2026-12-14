@@ -232,7 +232,7 @@ public:
     // wrappers DrawHeroAlpha precedes; Dreamcast's class record declares it
     // (type 0x1794) between DrawHeroAlpha and DrawSpellEffect and emits no
     // body, and neither does SoD 3.1 /Od.
-    // @dc-unemitted-body: 0x1794 loki:0x081a4c0c DrawCombatHero__C12CSpriteFrameiiiiPUsiiiiiR10TPalette16b
+    // @dc-declaration-only: 0x1794
     void DrawCombatHero(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
                         TPalette16& pal, bool hflip) const
