@@ -6467,6 +6467,9 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 // live availability bytes, explicit per-player hero masks override the
 // all-player default, and artifact victory conditions reserve their target
 // before random artifact placement starts.
+// The body is the /Od SoD 3.1 one (0x54abd0): a const_iterator walk with
+// the record bound to a reference, the all-players mask built in the test
+// and the victory type switched on.
 VA(0x004c4e30, 0xD3)
 MAC_ADDRESS(0x0db6b0, 0x154)  // sole new-map caller + map-header/member layout
 void game::applyMapHeaderAvailability()
@@ -6478,18 +6481,19 @@ void game::applyMapHeaderAvailability()
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     }
 
-    for (std::map<int, CMapHeaderData::type_map_hero_info>::iterator it =
+    for (std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it =
              sMapHeader.m_heroPlayerSetups.begin();
          it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
-        std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
-        if (it->second.m_players != allPlayers)
-            m_heroPoolMap[it->first] = it->second.m_players;
+        const CMapHeaderData::type_map_hero_info& info = it->second;
+        if (info.m_players != ~std::bitset<kNumPlayers>())
+            m_heroPoolMap[it->first] = info.m_players;
     }
 
-    if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
-        || sMapHeader.m_victoryCondition.Type
-               == eVCTransportArtifact) {
+    switch (sMapHeader.m_victoryCondition.Type) {
+    case eVCAquireArtifact:
+    case eVCTransportArtifact:
         reservedArtifactInfo[sMapHeader.m_victoryCondition.ArtifactNum] = true;
+        break;
     }
 }
 
