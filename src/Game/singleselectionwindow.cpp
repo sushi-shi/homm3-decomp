@@ -3026,6 +3026,16 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_randomMapOptions.m_waterContent = RMG_WATER_RANDOM;
     m_randomMapOptions.m_monsterStrength = -1;
 
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x671440, unconfirmed
+    // in Complete): a button that generates a map from the options at once
+    // (OnWidgetDeselect's SSW_GENERATE_RANDOM_MAP arm). No English SoD or
+    // Complete image has its adopb2b.def; the Chinese build labels it
+    // "\xc9\xfa\xb3\xc9" ("generate").
+#ifdef _DEBUG
+    Widgets.push_back(new textButton(
+        58, 46, 50, 24, SSW_GENERATE_RANDOM_MAP, "adopb2b.def", "Generate",
+        "tiny.fnt", 0, 1, false, 0, 2, font::WHITE));
+#endif
     Widgets.push_back(new textWidget(
         58, 82, 99, 31, (*GameText)[GENERAL_TEXT_MAP_SIZE], "smalfont.fnt",
         font::PRIMARY, SSW_RANDOM_MAP_SIZE_LABEL,
@@ -3063,7 +3073,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_humanPlayerButtons[8] = new button(
         326, 153, 55, 32, SSW_RANDOM_MAP_HUMANS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     int i;
-    for (i = 0; i <= SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1; ++i) {
         m_humanPlayerButtons[i]->setHighlightFrame(2);
         m_humanPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanPlayerButtons[i]);
@@ -3090,7 +3100,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         294, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_LAST, "RanNum7.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[8] = new button(
         326, 219, 55, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1; ++i) {
         m_humanTeamButtons[i]->setHighlightFrame(2);
         m_humanTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanTeamButtons[i]);
@@ -3117,7 +3127,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         294, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_LAST, "RanNum7.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[8] = new button(
         326, 285, 55, 32, SSW_RANDOM_MAP_COMPUTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1; ++i) {
         m_computerPlayerButtons[i]->setHighlightFrame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerPlayerButtons[i]);
@@ -3142,7 +3152,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         262, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST, "RanNum6.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[7] = new button(
         326, 351, 55, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1; ++i) {
         m_computerTeamButtons[i]->setHighlightFrame(2);
         m_computerTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerTeamButtons[i]);
@@ -3159,7 +3169,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         240, 419, 83, 32, SSW_RANDOM_MAP_WATER_ISLANDS, "RanIsld.def", 0, 1, false, 0, 2);
     m_waterContentButtons[3] = new button(
         326, 419, 55, 32, SSW_RANDOM_MAP_WATER_LAST, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1; ++i) {
         m_waterContentButtons[i]->setHighlightFrame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_waterContentButtons[i]);
@@ -3176,7 +3186,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         240, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_LAST, "RanStrg.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[3] = new button(
         326, 485, 55, 32, SSW_RANDOM_MAP_MONSTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1; ++i) {
         m_monsterStrengthButtons[i]->setHighlightFrame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_monsterStrengthButtons[i]);
@@ -3186,8 +3196,6 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         57, 535, 337, 40, SSW_SHOW_RANDOM_MAPS, "RanShow.def", 0, 1, false, 0, 2));
 }
 
-// Complete-only model: the computer-player bound selects an operand
-// reference (std::min); the two team bounds use value wrappers.
 VA(0x0057ef70, 0x3B9)
 MAC_ADDRESS(0x17730c, 0x480)
 void TSingleSelectionWindow::updateRandomMapOptionWidgets()
@@ -3234,11 +3242,10 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
-    if (humanTeamCount == -1)
+    if (m_randomMapOptions.m_humanTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
-        int selectedFilter = min(maxHumanPlayerCount, humanTeamCount);
+        int selectedFilter = min(maxHumanPlayerCount, m_randomMapOptions.m_humanTeamCount);
         WidgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = 0x133; i <= 0x13b; ++i)
@@ -3247,9 +3254,9 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
-    int maxComputerPlayerCount = std::min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
-    if (computerPlayerCount == -1) {
+    int maxComputerPlayerCount = min(kNumPlayers - minHumanPlayerCount,
+                                     m_randomMapOptions.m_computerPlayerCount);
+    if (m_randomMapOptions.m_computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     } else {
@@ -3261,12 +3268,13 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
-    if (computerTeamCount == -1)
+    if (m_randomMapOptions.m_computerTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
-    else
-        WidgetSetStatus(min(maxComputerPlayerCount, computerTeamCount) + 0x13d,
-                        widget::WIDGET_HIGHLIGHTED);
+    else {
+        int computerTeams = min(maxComputerPlayerCount,
+                                m_randomMapOptions.m_computerTeamCount);
+        WidgetSetStatus(computerTeams + 0x13d, widget::WIDGET_HIGHLIGHTED);
+    }
     for (i = SSW_RANDOM_MAP_WATER_FIRST; i <= SSW_RANDOM_MAP_WATER_LAST; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
@@ -3458,6 +3466,11 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
     TurnOffAdvancedOptions();
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->show();
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x674e40, unconfirmed
+    // in Complete): the generate button createRandomMapOptionWidgets makes.
+#ifdef _DEBUG
+    GetWidget(SSW_GENERATE_RANDOM_MAP)->show();
+#endif
     GetWidget(SSW_RANDOM_MAP_SIZE_LABEL)->show();
     GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->show();
     GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->show();
@@ -3541,13 +3554,14 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 // separate function-scope i and j do too, a second loop reusing a
 // for-scoped i does not). Mac 0x178800..0x178834 stores the version in
 // three arms, but an if / else if / else here is 90.63%: retail needs the
-// 21/14 ternary.
+// 21/14 ternary, as English SoD 3.0, 3.1 and 3.2 have (0x580b89, 0x580ca9,
+// 0x580869).
+// SoD 3.1 (replaced in Complete): the Chinese /Od body (0x6754a0) stores
+// the version in three if/else arms.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 {
-    int i;
-
     gpGame->SetupOrigData();
 
     NewSMapHeader header;
@@ -3573,6 +3587,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
         header.numPlayers =
             static_cast<unsigned char>(m_randomMapOptions.m_humanPlayerCount + m_randomMapOptions.m_computerPlayerCount);
 
+    int i;
     for (i = 0; i < kNumPlayers; ++i) {
         header.teamInfo[i] = static_cast<char>(i);
         header.PlayerSlotAttributes[i].legal_alignments = 0x1ff;
@@ -4008,6 +4023,11 @@ void TSingleSelectionWindow::hideRandomMapOptions()
         return;
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->hide();
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x676e20, unconfirmed
+    // in Complete): the generate button.
+#ifdef _DEBUG
+    GetWidget(SSW_GENERATE_RANDOM_MAP)->hide();
+#endif
     GetWidget(SSW_RANDOM_MAP_SIZE_LABEL)->hide();
     GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->hide();
     GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->hide();
