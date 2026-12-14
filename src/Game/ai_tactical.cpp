@@ -38,18 +38,6 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
                            long troop_count, const army* enemy, long enemy_hex,
                            const type_AI_combat_parameters& estimate);
 
-// The min/max calls below are includes.h's by-value wrappers (DC
-// includes.h:97/114/117), not <xutility>'s `const _Ty&` templates directly.
-// Retail proves the by-value copies: it copies BOTH operands into fresh
-// slots even when both are lvalues:
-//   - get_fastest_speed 0x4249a1 (ai_combat) homes the enregistered
-//     accumulator AND `monsters[i].speed`, whose address is already in
-//     eax, before the compare;
-//   - get_breath_bonus 0x436760 stores `damage` into a dead parameter
-//     slot INSIDE the `simulated` branch, at the call - a temporary,
-//     not a home.
-
-
 // Mac retains this terrain/school test; inlined in all three creature-spell
 // valuers. An ordinary external function: the SoD 3.1 /Od build emits it
 // in source order at 0x46dd80 with an incremental-link jump, which a file
@@ -715,16 +703,10 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
     win_likely = false;
 }
 
-// E:\gamedcs\ai_tactical.cpp:793
-// The body is the public caster's whole setup: the two heroes off
-// combat->m_heroes[], the combat manager's own move order and simulation
-// pass, this side's decided-fight check, both groups' AI targets, the
-// enemy census, and finally enemy_caster - a second caster for the other
-// side, owned by this one (owns_enemy_caster = 1), whose constructor is
-// inlined here in full.
-
-// `1 - side` is a local, not a re-read of the member. The creature byte is
-// stored immediately after constructing estimate, before the enemy local.
+// The public caster's whole setup: both heroes, the combat manager's move
+// order and simulation pass, this side's decided-fight check, both groups'
+// AI targets, the enemy census, and a second caster for the other side that
+// this one owns.
 VA(0x004369c0, 0x22B)
 DC_ADDRESS(0x03d604, 0xec)
 MAC_ADDRESS(0x03e330, 0xec)  // anchor-callee
@@ -1122,30 +1104,22 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
     return get_attack_boost_value(our_army, enemy, caster.duration, increase);
 }
 
-// E:\gamedcs\ai_tactical.cpp:1218
-// Frenzy is the only member of the boost family that SIMULATES: it
-// prices the stack's swing before the exchange, runs one
-// simulate_attack to find out how much of the stack survives to swing
-// again, and adds the second (halved for a shooter that already strikes
-// twice) swing to the first. The ratio of the two-swing total to the
-// one-swing total is then the same `factor` get_bless_value builds, and
-// the tail is the shared `(sqrt(factor) - 1) * total * scale` ladder.
-// `caster` reaches the body only through its duration.
-// No traits row at all - the mastery bonus never enters the price.
-
-// Retail reuses a single x87 rounding bin for the quotient. Both
-// int->double conversions of `combined / old_damage` round through
-// [ebp-0x2c]: the dividend is stored, loaded, the divisor is rounded into
-// the same slot, then fdiv reads it. An ordinary cast (static_cast or
-// C-style), a named double quotient, compound division and a separate
-// numerator local all keep a second divisor scratch at [ebp-0x24].
-// The offset quotient helper (like the assignment expression used before)
-// loads the numerator before the divisor is converted, so the divisor's
-// rounding temporary reuses the numerator bin; it is the same x87 reload
-// order documented for CombatMonsterEvent's ratio. DC CodeView's four local
-// records (enemy, our_hits, enemy_hits, increase) are a lower bound and do
-// not list old/new damage locals either.
-// Mac 0x3f554 is a plain fdiv with no helper around it.
+// Frenzy is the only member of the boost family that simulates: it prices
+// the stack's swing before the exchange, runs one simulate_attack to find
+// how much of the stack survives to swing again, and adds the second swing
+// (halved for a shooter that already strikes twice) to the first. The ratio
+// of the two-swing total to the one-swing total is the factor
+// get_attack_boost_value prices. `caster` reaches the body only through its
+// duration; the mastery bonus never enters the price.
+//
+// Evidence: Dreamcast CodeView records the locals enemy, our_hits,
+// enemy_hits and increase (a lower bound). The dividend goes through
+// homm3_quotient.h's checked operand; Complete 0x4375d0 loads it before the
+// divisor is converted.
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-14: the compiled-out
+// check on the dividend (HOMM3_CHECKED_OPERAND) has no native evidence; SoD
+// 3.1 /Od 0x470d94 divides plainly (fild; fidiv) and Mac 0x3f554 divides
+// with no helper. It holds Complete's dividend-first x87 order.
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
@@ -1631,29 +1605,18 @@ long type_AI_spellcaster::get_move_order_change_value(const army* our_army) cons
     return ourValue - enemyValue;
 }
 
-// E:\gamedcs\ai_tactical.cpp:1788
-// Muck and mire is priced as a SLOW: it reads the Slow mastery row
-// (54*136 + 0x34) for the speed it takes away and pushes the literal
-// 0x36 into SpellCastWorkChance at the end, which is what pins both to
-// eSpellSlow. The body is get_speed_value's shape run the other way
-// round - the enemy is the one being slowed - and it prices two
-// separate things, summing them into one running `value`:
-
-//   - if the enemy is about to strike THIS turn (time == 1), the best
-//     exchange any of our stacks that is targeting it could get instead
-//     (the get_exchange_effect pair, exactly as in get_speed_value);
+// Muck and mire is priced as a Slow: it reads the Slow mastery row for the
+// speed it takes away and asks SpellCastWorkChance about eSpellSlow at the
+// end. The body is get_speed_value's shape run the other way round - the
+// enemy is the one being slowed - and it prices two separate things, summing
+// them into one running value:
+//   - if the enemy is about to strike this turn (attack time 1), the best
+//     move-order change any of our stacks that is targeting it could get
+//     instead;
 //   - if the enemy is a walker, the turns of approach the slow buys us,
-//     priced through the same `(odds - t + 1) * total / odds` ladder
-//     get_speed_value closes with.
-
-// The delay uses this TU's overwrite-the-variable shape twice over:
-// `new_time` is turned into a DELTA against `time`, capped at the
-// spell's remaining turns, then turned back into an absolute time by
-// adding `time` again before the odds cap.
-
-// The null-target test is inverted so the zero arm comes first, and the army
-// pointer is hoisted out of the loop with `j++, our_army++` in the
-// increment, as in set_melee_enemies.
+//     priced through the same `(rounds - t + 1) * total / rounds` ladder
+//     get_speed_value closes with. The delay is capped at the spell's
+//     remaining turns and the delayed arrival at one past the rounds left.
 VA(0x00439270, 0x28B)
 DC_ADDRESS(0x03fa24, 0x1fa)
 MAC_ADDRESS(0x04164c, 0x330)  // anchor-vtable
@@ -2036,19 +1999,18 @@ long type_AI_spellcaster::get_backlash_value(const army* our_army, type_enchant_
     return value;
 }
 
-// The griffins are the special cases, and they are what pin their two
-// enumerators: the Griffin already retaliates twice, so each bought
-// retaliation is worth double (`mult = 2`), while the Royal Griffin
-// retaliates without limit and the spell is worth nothing to it. The
+// The griffins are the special cases: the Griffin already retaliates twice,
+// so each bought retaliation is worth double (`mult = 2`), while the Royal
+// Griffin retaliates without limit and the spell is worth nothing to it. The
 // census's `count` (how many attackers are queued against this stack)
 // minus what it already retaliates for is the cap on how many of the
 // mastery row's retaliations can actually be used.
-
-// DC ai_tactical.cpp:2292/2306 call AI_get_attack_damage and
-// get_attack_boost_value, inlined here. The second creatureId test is bit
-// 15 (attacks twice) crossed with bit 2 (shoots) clear: a melee
-// double-attacker gets one more swing out of the deal than a shooter does.
-// DC names the melee count enemies.
+// A melee double-attacker gets one more swing out of the deal than a shooter
+// does.
+//
+// Evidence: DC ai_tactical.cpp:2292/2306 call AI_get_attack_damage and
+// get_attack_boost_value, inlined here. Dreamcast's locals are increase,
+// enemy_hits and limit.
 VA(0x00439e80, 0x290)
 DC_ADDRESS(0x040628, 0x1be)
 MAC_ADDRESS(0x0437bc, 0x20c)
@@ -2264,12 +2226,11 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
 }
 
 // The per-stack value goes through get_enchantment_function's
-// pointer-to-member, so `*choice` is SLICED by value onto the stack
-// exactly as in get_caliph_value: the family's second parameter is a
-// type_enchant_data, and a type_spell_choice derives from it.
-
-// DC ai_tactical.cpp:2532/2533 calls CannotAttack and GetSpellTime. The
-// +0x198 row is read here by spell id.
+// pointer-to-member, so choice is sliced by value onto the stack exactly as
+// in get_caliph_value: the family's second parameter is a type_enchant_data,
+// and a type_spell_choice derives from it.
+//
+// Evidence: DC ai_tactical.cpp:2532/2533 calls CannotAttack and GetSpellTime.
 // Dead in retail (never read; SoD 3.1 /Od 0x474a40, unconfirmed in Complete):
 // the unread spell flags word. The early declarations and the continue are
 // /Od's form.
@@ -2899,9 +2860,11 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
     }
 }
 
-// Both retail builds ask the first army for target time: this census reuses
-// that same first army across iterations, and neither increments its
-// pointer.
+// Retail bug: our_army is never advanced, so every stack's melee_enemies
+// entry is filled from the first stack's target, target time and shooting
+// test; only the slot index moves.
+//
+// Evidence: Complete 0x43bf20 and SoD 3.1 /Od 0x4764b0 both keep the pointer.
 VA(0x0043bf20, 0x119)
 DC_ADDRESS(0x0420ac, 0xc4)
 MAC_ADDRESS(0x045c80, 0x190)  // anchor-global // MAC_ABSTRACTION_FROM(tokens1:153aae567bb6,36.0000): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45cc4 expands spell slots 62/70/74.
@@ -2954,16 +2917,16 @@ void type_AI_spellcaster::add_enemy(type_AI_enemy_data& sum, const army* our_arm
     enemy_can_attack |= 1 << enemy->index;
 }
 
-// E:\gamedcs\ai_tactical.cpp:3254
-// The full two-sided census: set_melee_enemies fills enemies[] with the
-// stack each of ours is already committed to, then this body walks
-// every live enemy against every one of ours and sorts it into the
-// RANGED census (attacks[]) or, if it can reach us on foot and is not
-// the one already recorded, back into enemies[]. worst_enemies[] is
-// then the per-stack maximum of the two.
-
-// Complete inlines add_enemy at both census sites and set_worst_enemies at the
-// tail. DC ai_tactical.cpp:3284 also names CannotAttack and GetSpellTime.
+// The full two-sided census: set_melee_enemies fills melee_enemies[] with
+// the stack each of ours is already committed to, then this body walks
+// every live enemy against every one of ours and sorts it into the ranged
+// census (ranged_enemies[]) or, if it can reach us on foot and is not the
+// one already recorded, back into melee_enemies[]. worst_enemies[] is then
+// the per-stack maximum of the two.
+//
+// Evidence: Complete inlines add_enemy at both census sites and
+// set_worst_enemies at the tail. DC ai_tactical.cpp:3284 also names
+// CannotAttack and GetSpellTime.
 VA(0x0043c040, 0x2E6)
 DC_ADDRESS(0x04227c, 0x178)
 MAC_ADDRESS(0x045f34, 0x244)  // anchor-global
@@ -3161,10 +3124,10 @@ bool type_AI_spellcaster::spells_not_required() const
 
 // Four refusals before the pricing. Cursed Ground
 // (MAGIC_TERRAIN_CURSED_GROUND) refuses every spell above traits level 1,
-// its published rule. Either hero
-// wearing Recanter's Cloak refuses every spell above level 2. The other
-// two are the spell's own traits bits: bit 0 gates it at all, and bit 9 (0x200, the damage spells get_protection_value also
-// selects) is all a RETREATING caster considers.
+// its published rule. Either hero wearing Recanter's Cloak refuses every
+// spell above level 2. The other two are the spell's own traits bits: bit 0
+// gates it at all, and SPELL_FLAG_DAMAGE (the damage spells
+// get_protection_value also selects) is all a retreating caster considers.
 VA(0x0043c800, 0x308)
 DC_ADDRESS(0x0426b0, 0x2e4)
 MAC_ADDRESS(0x046664, 0x350)
