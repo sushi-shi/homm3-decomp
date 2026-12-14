@@ -1510,15 +1510,14 @@ MAC_ADDRESS(0x1a779c, 0x144)
 DC_LOC(1208, 12)
 void swapManager::SendHeroUpdate()
 {
-    if (gbRemoteOn && m_humanPlayerTrade && m_givingToAlly) {
-        int otherPlayer = GetOtherHero()->playerOwner;
-        if (!m_netMsgHandler->GetAbortPopupMsg()) {
-            hero* leftHero = m_heroes[0];
-            hero* rightHero = m_heroes[1];
-            CHeroUpdateMsg msg(leftHero, rightHero);
-            TransmitRemoteData(&msg, otherPlayer, true, true);
-        }
-    }
+    if (!gbRemoteOn || !m_humanPlayerTrade)
+        return;
+    if (!m_givingToAlly)
+        return;
+
+    int otherPlayer = GetOtherHero()->playerOwner;
+    if (!m_netMsgHandler->GetAbortPopupMsg())
+        TransmitRemoteData(&CHeroUpdateMsg(m_heroes[0], m_heroes[1]), otherPlayer, true, true);
 }
 
 // Dreamcast keeps this one-statement helper;
