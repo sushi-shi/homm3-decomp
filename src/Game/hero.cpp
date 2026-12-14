@@ -1282,8 +1282,8 @@ void hero::initialize_hero(const HeroExtra* setup)
         portrait = setup->PortraitNumber;
 
     if (setup->m_customPrimarySkills) {
-        for (i = 0; i < kNumPrimarySkills; i++)
-            SetPrimarySkill(i, setup->m_primarySkills[i]);
+        for (int skill = 0; skill < kNumPrimarySkills; skill++)
+            SetPrimarySkill(skill, setup->m_primarySkills[skill]);
     }
 
     if (setup->bCustomSecondarySkills) {
@@ -1305,21 +1305,22 @@ void hero::initialize_hero(const HeroExtra* setup)
     }
 
     if (setup->m_customSpells) {
-        clearSpells();
-        for (i = 0; i < kNumSpells; i++) {
-            if (setup->m_spells.test(i))
-                AddSpell(i);
+        std::fill_n(in_spellbook, sizeof(in_spellbook), false);
+        std::fill_n(available_spells, sizeof(available_spells), false);
+        for (int spell = 0; spell < kNumSpells; spell++) {
+            if (setup->m_spells[spell])
+                AddSpell(spell);
         }
     }
 
     if (setup->bCustomArtifacts) {
-        for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (equipped[i].type != eArtifactNone)
-                remove_artifact(TArtifactSlot(i));
+        for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+            if (equipped[slot].type != eArtifactNone)
+                remove_artifact(TArtifactSlot(slot));
         }
-        for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (setup->artifacts[i].type != eArtifactNone)
-                equip_artifact(setup->artifacts[i], i);
+        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+            if (setup->artifacts[slot].type != eArtifactNone)
+                equip_artifact(setup->artifacts[slot], slot);
         }
         std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
         for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {
@@ -1344,9 +1345,8 @@ void hero::initialize_hero(const HeroExtra* setup)
         if (gbInCampaign
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_BLOOD
             && gpGame->sCampaign.getCurrentMap() == GAME_SCENARIO_3) {
-            int level = gpGame->GetHero(eHeroMutare)->Level
-                       + SCampaign::MUTARE_START_LEVEL_BONUS;
-            amount = GetExperience(level);
+            amount = GetExperience(gpGame->GetHero(eHeroMutare)->Level
+                                   + SCampaign::MUTARE_START_LEVEL_BONUS);
         }
         GiveExperience(amount, 1, false);
         CheckLevel();
