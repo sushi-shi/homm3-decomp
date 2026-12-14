@@ -1467,6 +1467,51 @@ Shapes the /Od bodies of `events`, `victorylossconditions`, `findpath`,
   messages 3896 and 6733); the header accessor at 0x52a0c0 fits
   `get_header() const` (6616).
 
+## Inventions audit against the jump table (lane P12, 2026-12-14)
+
+`homm3 odbuild ilt --fit [UNIT ...]` checks every paired body's current
+decorated name against the bounds of its incremental jumps (after
+`odbuild layout`). On the audit tip 7,677 names fit and 2,485 miss. A miss
+marks a spelling to review: the class or member name, a parameter or the
+return type. File-local bodies have no jump and are not checked. The misses
+concentrate in rmg (740), customcampaign (290), singleselectionwindow
+(151), campaignbrief (133), resourcemanager (129), game (124) and seerhut
+(117); most are STL instances over a provisional type.
+
+The bounds also decide types that `/Od` code cannot show. The jump to the
+first `AI_value_of_event` overload (0x5e90e0) fits only a `long` result,
+as Dreamcast types it. The army's spell queue is `deque<SpellID>`: its 22
+deque members in ai_tactical (0x477670..0x4783a0) and the allocator's
+deallocate and `_Charalloc` (0x477c50, 0x4784f0) fit only with the enum
+element. The three overrides of the complex net message's `write` are
+non-const virtuals.
+
+An object body the SoD image does not have is usually an invented helper.
+`zlibBytes` (gzinflatebuf) and `game::getGameVersion` have no SoD body;
+the callers cast or read the field themselves. A misplaced pairing of such
+a body can take another object's body: `zlibBytes` paired by order onto
+one of global's startup bodies (0x568200), which unpaired global's 13
+registrations and dpnetwin's locale guard. A Mac-only helper can look
+the same: the opaque blit (Mac 0x20ca9c) has no Windows body, and SoD's
+`RobAppBlit` calls `DDBlit` itself.
+
+Open:
+
+- The refcounted handle (`TResourceHandle`, army.h) misses the bounds of
+  all its members. No template or plain class name among 5.2 million
+  generated combinations of handle, resource and pointer words fits its
+  three CSprite accessors together. SoD also has two equal
+  `operator CSprite*() const` bodies, at 0x487760 (army's callers) and
+  0x509ad0 (the tower archer's in `DrawWallAt`), so the tower's handle is
+  another type or member.
+- The game's string writer (0x5cb900) calls `size()` twice and hands the
+  first result to a cdecl helper (0x5ce2e0) that copies it into a long,
+  writes it and returns zero, the writer twin of the object-type reader's
+  scalar helper (0x5ce180).
+- `combatManager::AICheckRetreat` keeps the `quotient` template (no SoD
+  body): with `checked_quotient` its fight-value multiply needs phase 0
+  (99.56%).
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a

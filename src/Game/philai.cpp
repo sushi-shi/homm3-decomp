@@ -3958,9 +3958,12 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // `knows || full` in the tomb) measure 98.44 without the hut and 98.27
 // with it; Complete's shared appraisal stays.
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-10: the `int` return type
-// is fitted. Dreamcast's CodeView types this overload `long` (RoE era); the
-// SoD /Od build and retail cannot tell int from long, and the decorated name
-// is ours. With `int`, the ~25 int-valued arms need no int->long conversion
+// is fitted. Dreamcast's CodeView types this overload `long` (RoE era), and
+// the SoD 3.1 jump to it (0x5e90e0) fits only the long spelling
+// ?AI_value_of_event@@YAJPBVhero@@Utype_point@@AAJ@Z (bucket 1137 in
+// 1135..1137; the int one hashes to 1386). Measured again 2026-12-14 with
+// `long`: this body 98.27% and ValueOfMagicSchool no longer emitted, so the
+// lever stays until the missing conversion tuples are found. With `int`, the ~25 int-valued arms need no int->long conversion
 // tuple, which puts the root cost at 1858, inside the 1850..1870 window the
 // inline oracle gives for retail's call set (Holista). Keeping `long` needs
 // the same ~25 tuples found elsewhere (casts to long, long-returning
