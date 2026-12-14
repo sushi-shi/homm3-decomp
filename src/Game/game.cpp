@@ -113,9 +113,6 @@ const int g_savedMapCoordinateNone = 0xff;
 // portrait row - not a hero id. The retail bytes prove the remap, not the
 // second hero's identity.
 const int g_savedHeroNone = 0xff;
-// The byte a map or save stores for no victory or loss condition
-// (eVCNone, eLCNone).
-const int g_savedConditionNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
 const int g_heroPre25SecondRemap = 0x9c;
@@ -6676,43 +6673,40 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
 // versioned migrations: max hero level, widened alignment masks, custom hero
 // records, and per-player availability masks.  The two old campaign hero ids
 // use the same pre-25 remap as the other saved-game readers.
-// Complete's availability loop has no DC spelling record. The direct
-// bitset::set spelling used by the scenario reader lowers this saved-header
-// reader from 90.8783% to 90.13% (84 to 83 exact CFG blocks); retail's
-// retained bitset<8>::_Xran call still does not appear. Keep the proxy form.
-// DC 6983/6984 .. 7147/7148 store every checked read (and both loadString
-// results) in the shared count before testing it. That restores C1XX cost
-// 1436 -> 1531, inside the 1508..1666 window for retail's call set
-// (94.62 -> 99.06%).
-// DC 7026 is the player loop's own counter store, and every player field
-// statement (7032, 7038, ...) indexes the slot array by i again; DC records
-// no slot-pointer local. A walking slot pointer scored higher (99.83% with
-// the counter hoisted before it, 99.67% inside the for header) but has no
-// native support.
+// The body is the /Od SoD 3.1 one (0x54b500): count, bool_buffer, a char x,
+// uchar_buffer and enum_buffer declared in that order, every checked read
+// (and both loadString results) stored in count before its test as DC
+// 6983/6984 .. 7147/7148 also record, the player fields indexed by the loop
+// counter, the conditions tested against -1 in the char, a counter of its
+// own for the team fill, the max hero level read unsigned and the setup
+// records read inside the version test.
 VA(0x004c5630, 0x7CD)
 DC_ADDRESS(0x0b0754, 0x752)
 MAC_ADDRESS(0x0dbef4, 0x8b8)  // DC Load + saved-header callers + helper edges
 DC_LOC(6974, 209)
 int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 {
-    char enum_buffer;
     int count;
-    int i;
-    unsigned char uchar_buffer;
     char bool_buffer;
-    int x;
+    char x;
+    unsigned char uchar_buffer;
+    char enum_buffer;
 
-    if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
+    count = infile->read(&iVersion, sizeof(iVersion));
+    if (count < sizeof(iVersion))
         return -1;
 
-    if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+    count = infile->read(&bool_buffer, sizeof(bool_buffer));
+    if (count < sizeof(bool_buffer))
         return -1;
     IsPlayable = bool_buffer != 0;
 
-    if (infile->read(&Size, sizeof(Size)) < sizeof(Size))
+    count = infile->read(&Size, sizeof(Size));
+    if (count < sizeof(Size))
         return -1;
 
-    if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+    count = infile->read(&bool_buffer, sizeof(bool_buffer));
+    if (count < sizeof(bool_buffer))
         return -1;
     HasTwoLayers = bool_buffer != 0;
 
@@ -6723,28 +6717,32 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     if (count < 0)
         return -1;
 
-    if (infile->read(&enum_buffer, sizeof(enum_buffer)) < sizeof(enum_buffer))
+    count = infile->read(&enum_buffer, sizeof(enum_buffer));
+    if (count < sizeof(enum_buffer))
         return -1;
     iDifficulty = enum_buffer;
 
     if (saveVersion >= g_saveVersionMaxHeroLevel) {
-        m_maxHeroLevel = readValue<char>(infile);
+        m_maxHeroLevel = readValue<unsigned char>(infile);
     } else {
         m_maxHeroLevel = 0;
     }
 
     numPlayers = minNumHumanPlayers = maxNumHumanPlayers = 0;
 
-    for (i = 0; i < kNumPlayers; ++i) {
-        if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+    for (int i = 0; i < kNumPlayers; ++i) {
+        count = infile->read(&bool_buffer, sizeof(bool_buffer));
+        if (count < sizeof(bool_buffer))
             return -1;
         PlayerSlotAttributes[i].CanBeHuman = bool_buffer != 0;
 
-        if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+        count = infile->read(&bool_buffer, sizeof(bool_buffer));
+        if (count < sizeof(bool_buffer))
             return -1;
         PlayerSlotAttributes[i].CanBeComputer = bool_buffer != 0;
 
-        if (infile->read(&enum_buffer, sizeof(enum_buffer)) < sizeof(enum_buffer))
+        count = infile->read(&enum_buffer, sizeof(enum_buffer));
+        if (count < sizeof(enum_buffer))
             return -1;
         PlayerSlotAttributes[i].AIStrategy = enum_buffer;
 
@@ -6765,25 +6763,27 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
                 readValue<unsigned short>(infile);
         }
 
-        if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+        count = infile->read(&bool_buffer, sizeof(bool_buffer));
+        if (count < sizeof(bool_buffer))
             return -1;
         PlayerSlotAttributes[i].HasRandomAlignment = bool_buffer != 0;
 
-        if (infile->read(&bool_buffer, sizeof(bool_buffer)) < sizeof(bool_buffer))
+        count = infile->read(&bool_buffer, sizeof(bool_buffer));
+        if (count < sizeof(bool_buffer))
             return -1;
         PlayerSlotAttributes[i].GenerateHero = bool_buffer != 0;
 
         if (PlayerSlotAttributes[i].GenerateHero) {
-            if (infile->read(&uchar_buffer, sizeof(uchar_buffer))
-                < sizeof(uchar_buffer))
+            count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+            if (count < sizeof(uchar_buffer))
                 return -1;
             PlayerSlotAttributes[i].CastleLoc.x = uchar_buffer;
-            if (infile->read(&uchar_buffer, sizeof(uchar_buffer))
-                < sizeof(uchar_buffer))
+            count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+            if (count < sizeof(uchar_buffer))
                 return -1;
             PlayerSlotAttributes[i].CastleLoc.y = uchar_buffer;
-            if (infile->read(&uchar_buffer, sizeof(uchar_buffer))
-                < sizeof(uchar_buffer))
+            count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+            if (count < sizeof(uchar_buffer))
                 return -1;
             PlayerSlotAttributes[i].CastleLoc.z = uchar_buffer;
         }
@@ -6807,58 +6807,60 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     if (!minNumHumanPlayers)
         minNumHumanPlayers = 1;
 
-    if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
+    count = infile->read(&x, sizeof(x));
+    if (count < sizeof(x))
         return -1;
     m_victoryCondition.Type = x;
     m_victoryCondition.GameWon = false;
     m_victoryCondition.playerWinner = -1;
-    if (static_cast<unsigned char>(x) != g_savedConditionNone)
+    if (x != -1)
         loadVictoryCondition(x, infile, saveVersion);
 
-    if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
+    count = infile->read(&x, sizeof(x));
+    if (count < sizeof(x))
         return -1;
     m_lossCondition.Type = x;
     m_lossCondition.GameLost = false;
     m_lossCondition.playerLoser = -1;
-    if (static_cast<unsigned char>(x) != g_savedConditionNone)
+    if (x != -1)
         loadLossCondition(x, infile, saveVersion);
 
-    if (infile->read(&x, sizeof(unsigned char)) < sizeof(unsigned char))
+    count = infile->read(&x, sizeof(x));
+    if (count < sizeof(x))
         return -1;
     numTeams = x;
     if (numTeams) {
-        if (infile->read(teamInfo, sizeof(teamInfo))
-            < sizeof(teamInfo))
+        count = infile->read(teamInfo, sizeof(teamInfo));
+        if (count < sizeof(teamInfo))
             return -1;
     } else {
-        for (i = 0; i < kNumPlayers; ++i)
+        for (int i = 0; i < kNumPlayers; ++i)
             teamInfo[i] = i;
     }
 
     m_heroPlayerSetups.clear();
-    if (saveVersion < g_saveVersionCustomHeroSetups)
-        return 0;
+    if (saveVersion >= g_saveVersionCustomHeroSetups) {
+        unsigned int setupCount = readValue<unsigned char>(infile);
+        while (setupCount > 0) {
+            int heroKey = readValue<unsigned char>(infile);
 
-    unsigned int setupCount = readValue<unsigned char>(infile);
-    while (setupCount > 0) {
-        int heroKey = readValue<unsigned char>(infile);
+            // Mac dc60c..dc61c and Windows test the portrait byte against the
+            // sentinel in place, as in read(); the >=30 admission has no remap.
+            int portrait = readValue<unsigned char>(infile);
+            if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
+                portrait = -1;
 
-        // Mac dc60c..dc61c and Windows test the portrait byte against the
-        // sentinel in place, as in read(); the >=30 admission has no remap.
-        int portrait = readValue<unsigned char>(infile);
-        if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
-            portrait = -1;
+            std::string strTemp = readLengthPrefixedString(infile);
+            std::bitset<kNumPlayers> availability =
+                saveVersion >= g_saveVersionCustomHeroAvailability
+                    ? readPackedBits<kNumPlayers>(infile)
+                    : ~std::bitset<kNumPlayers>();
 
-        std::string strTemp = readLengthPrefixedString(infile);
-        std::bitset<kNumPlayers> availability =
-            saveVersion >= g_saveVersionCustomHeroAvailability
-                ? readPackedBits<kNumPlayers>(infile)
-                : ~std::bitset<kNumPlayers>();
-
-        m_heroPlayerSetups.insert(
-            std::pair<const int, type_map_hero_info>(
-                heroKey, type_map_hero_info(portrait, strTemp, availability)));
-        --setupCount;
+            m_heroPlayerSetups.insert(
+                std::pair<const int, type_map_hero_info>(
+                    heroKey, type_map_hero_info(portrait, strTemp, availability)));
+            --setupCount;
+        }
     }
 
     return 0;
