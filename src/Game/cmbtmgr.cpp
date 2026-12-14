@@ -2719,11 +2719,12 @@ unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIn
                                                int destIndex) const
 {
     int side = shooter->get_controlling_side();
-    if (shooter->armyType == eCreatureMage
-            || shooter->armyType == eCreatureArchMage
-            || shooter->armyType == eCreatureEnchanter
-            || shooter->armyType == eCreatureSharpshooter
-            || shooter->armyType == eCreatureArrowTower)
+    TCreatureType shooterType = shooter->armyType;
+    if (shooterType == eCreatureMage
+            || shooterType == eCreatureArchMage
+            || shooterType == eCreatureEnchanter
+            || shooterType == eCreatureSharpshooter
+            || shooterType == eCreatureArrowTower)
         return 0;
     if (InCastle(sourceIndex) || !InCastle(destIndex))
         return 0;
@@ -3564,11 +3565,7 @@ void combatManager::UpdateArmyLuckAndMorale()
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army& stack = Armies[side][slot];
             int controllingSide = stack.get_controlling_side();
-            town* this_town;
-            if (!controllingSide)
-                this_town = NULL;
-            else
-                this_town = combatTown;
+            town* this_town = !controllingSide ? NULL : combatTown;
             stack.SetLuck(Heroes[controllingSide], ArmyGroups[controllingSide],
                           this_town, Heroes[1 - controllingSide],
                           ArmyGroups[1 - controllingSide], m_magicTerrain);
@@ -3971,15 +3968,15 @@ bool combatManager::checkObstacleAttacks(army* thisArmy, bool isWalking)
     }
 
     if (thisArmy->Is(creatureDoubleWide)) {
-        hex = thisArmy->get_second_grid_index();
-        if (!m_obstacleAttackVisited[hex]) {
-            m_obstacleAttackVisited[hex] = 1;
-            if (check_fire_wall(hex, thisArmy, isWalking))
+        int secondHex = thisArmy->get_second_grid_index();
+        if (!m_obstacleAttackVisited[secondHex]) {
+            m_obstacleAttackVisited[secondHex] = 1;
+            if (check_fire_wall(secondHex, thisArmy, isWalking))
                 attacked = true;
-            if (check_landmine(hex, thisArmy, isWalking))
+            if (check_landmine(secondHex, thisArmy, isWalking))
                 attacked = true;
             if (!moatAttacked
-                    && applyMoatDamage(hex, thisArmy, isWalking))
+                    && applyMoatDamage(secondHex, thisArmy, isWalking))
                 attacked = true;
         }
     }
