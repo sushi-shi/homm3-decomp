@@ -4150,7 +4150,8 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
 // stack is done after the first; a two-hex stack must also fit its
 // trailing hex, and when that fails and shifting is allowed it retries
 // one hex the OTHER way and reports the shifted anchor through
-// iNewDestIndex.
+// iNewDestIndex. SoD 3.1 /Od 0x4852e0 keeps one cell pointer and one
+// neighbour index for all three tests and folds each into one condition.
 VA(0x00446c40, 0x1E1)
 DC_ADDRESS(0x04b8c4, 0x1c4)
 MAC_ADDRESS(0x053028, 0x374)  // DC and Mac 0x5310c/0x5322c load the owning side directly.
@@ -4160,54 +4161,41 @@ int army::CanFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
     if (iNewDestIndex)
         *iNewDestIndex = destIndex;
 
-    if (!combatManager::ValidHex(destIndex))
+    if (!combatManager::ValidHex(destIndex)
+            || combatManager::InInvisibleColumn(destIndex))
         return 0;
-    if (combatManager::InInvisibleColumn(destIndex))
-        return 0;
-
     const hexcell* cell = &gpCombatManager->cell[destIndex];
-    if (gpCombatManager->HexIsBlocked(destIndex))
+    if (gpCombatManager->HexIsBlocked(destIndex)
+            || (cell->HasArmy()
+                && (cell->armyGroup != group || cell->armyIndex != index)))
         return 0;
-    if (cell->HasArmy()) {
-        if (cell->armyGroup != group)
-            return 0;
-        if (cell->armyIndex != index)
-            return 0;
-    }
 
     if (!Is(creatureDoubleWide))
         return 1;
 
     int otherIndex = GetAdjacentCellIndex(destIndex, facing ? 1 : 4);
-    if (!combatManager::ValidHex(otherIndex))
+    if (!combatManager::ValidHex(otherIndex)
+            || combatManager::InInvisibleColumn(otherIndex))
         return 0;
-    if (combatManager::InInvisibleColumn(otherIndex))
-        return 0;
-    hexcell* otherCell = &gpCombatManager->cell[otherIndex];
-    if (!gpCombatManager->HexIsBlocked(otherIndex)) {
-        if (!otherCell->HasArmy()
-                || (otherCell->armyGroup == group
-                    && otherCell->armyIndex == index))
-            return 1;
-    }
+    cell = &gpCombatManager->cell[otherIndex];
+    if (!gpCombatManager->HexIsBlocked(otherIndex)
+            && (!cell->HasArmy()
+                || (cell->armyGroup == group && cell->armyIndex == index)))
+        return 1;
 
-    if (bAllowShifting) {
-        int shiftedIndex = GetAdjacentCellIndex(destIndex, facing ? 4 : 1);
-        if (!combatManager::ValidHex(shiftedIndex))
-            return 0;
-        if (combatManager::InInvisibleColumn(shiftedIndex))
-            return 0;
-        hexcell* shiftedCell = &gpCombatManager->cell[shiftedIndex];
-        if (gpCombatManager->HexIsBlocked(shiftedIndex))
-            return 0;
-        if (shiftedCell->HasArmy()) {
-            if (shiftedCell->armyGroup != gpCombatManager->currArmyGroup)
-                return 0;
-            if (shiftedCell->armyIndex != gpCombatManager->currArmyIndex)
-                return 0;
-        }
+    if (!bAllowShifting)
+        return 0;
+    otherIndex = GetAdjacentCellIndex(destIndex, facing ? 4 : 1);
+    if (!combatManager::ValidHex(otherIndex)
+            || combatManager::InInvisibleColumn(otherIndex))
+        return 0;
+    cell = &gpCombatManager->cell[otherIndex];
+    if (!gpCombatManager->HexIsBlocked(otherIndex)
+            && (!cell->HasArmy()
+                || (cell->armyGroup == gpCombatManager->currArmyGroup
+                    && cell->armyIndex == gpCombatManager->currArmyIndex))) {
         if (iNewDestIndex)
-            *iNewDestIndex = shiftedIndex;
+            *iNewDestIndex = otherIndex;
         return 1;
     }
     return 0;
