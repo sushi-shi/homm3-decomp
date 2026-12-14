@@ -996,10 +996,10 @@ The /Od build links the debug CRT (`_CrtDbgReport`, `dbgheap.c`), so
 `_DEBUG` code is present: `widget`'s report, the `ostringstream` diagnostic
 in `resource::dispose`, `OutputDebugStringA` in `DDBlit` and
 `DDRestoreSurfaces`, the `DEBUG_TRACE` lines. `homm3 odbuild compile`
-therefore defines `_DEBUG` (`OD_FLAGS`); over ai, game and kb that raised
-LoadGame 79.64 -> 93.81, choose_shooter_action 41.49 -> 51.02 and four
-more, and lowered only TransmitSaveGame (55.29 -> 47.82, a trace line of
-ours that SoD 3.1 does not have there).
+therefore defines `_DEBUG`, now through `/MTd` (`DEBUG_RUNTIME`); over
+ai, game and kb that raised LoadGame 79.64 -> 93.81, choose_shooter_action
+41.49 -> 51.02 and four more, and lowered only TransmitSaveGame
+(55.29 -> 47.82, a trace line of ours that SoD 3.1 does not have there).
 
 ### First numbers
 
