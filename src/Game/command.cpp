@@ -193,6 +193,10 @@ bool combatManager::automate_first_aid_tent()
 
     int bestIndex = -1;
     int bestDamage = 0;
+    // Retail bug: bestType is never updated, so a Wight or Wraith (which
+    // regenerate) is never passed over for a living stack; the tent simply
+    // treats the most damaged stack.
+    TCreatureType bestType = eCreatureNone;
     for (int i = 0; i < numArmies[side]; ++i) {
         army* target = &Armies[side][i];
         if (target->Is(creatureSiegeWeapon | creatureDead))
@@ -202,9 +206,13 @@ bool combatManager::automate_first_aid_tent()
 
         if (target->armyType == eCreatureWight
                 || target->armyType == eCreatureWraith) {
+            if (bestType != eCreatureWight && bestType != eCreatureWraith
+                    && bestType != eCreatureNone)
+                continue;
             if (target->residualDamage < bestDamage)
                 continue;
-        } else if (target->residualDamage < bestDamage)
+        } else if (bestType != eCreatureWight && bestType != eCreatureWraith
+                   && target->residualDamage < bestDamage)
             continue;
 
         bestIndex = i;
