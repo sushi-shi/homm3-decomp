@@ -1145,13 +1145,17 @@ void army::animate_missile(army* armyToAttack)
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
             // DC army.cpp:1335-1336 tests ScrollTo directly. The SoD
-            // debug build calls UpdateScreen here (0x47baa0).
+            // debug build calls UpdateScreen here (0x47baa0), as it does
+            // for the final presentation below. Calling it here too moves
+            // do_attack's handles out of their window (99.96%; it needs
+            // 1..12 or 15..46 more handles before the goodluck.82m
+            // literal), so the loop keeps the facade.
             if (!gpCombatManager->ScrollTo(update_area, true, true, true))
                 gpCombatManager->UpdateCombatArea(update_area);
             GameTime::DelayTil(next_frame_time);
         }
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
-        gpCombatManager->UpdateCombatArea(x, y, width, height);  // DC army.cpp:1348
+        gpWindowManager->UpdateScreen(x, y, width, height);  // DC army.cpp:1348
     }
 }
 
@@ -1167,8 +1171,8 @@ void army::animate_missile(army* armyToAttack)
 // The splash loops are the /Od SoD 3.1 body's (0x47c4a0): the hex is one
 // conditional expression (its /Od temporary), and each hex is handled
 // inside nested tests rather than behind continues; the shooter's tail
-// waits on its sample unless the combat is quick. The Magog's ScrollTo is
-// Complete's.
+// waits on its sample unless the combat is quick. The Magog's fireball
+// does not scroll (DC army.cpp centres the view on it first).
 VA(0x0043f900, 0x7F9)
 DC_ADDRESS(0x0458a0, 0x5d0)
 MAC_ADDRESS(0x04b62c, 0x6e4)  // dc-bracket forced
@@ -1190,9 +1194,6 @@ void army::range_attack(army* armyToAttack)
                                                .m_name);
             long x = armyToAttack->MidX() - spr->GetWidth() / 2;
             long y = armyToAttack->MidY() - spr->GetHeight() / 2;
-            gpCombatManager->ScrollTo(
-                x + spr->GetWidth() / 2,
-                y + spr->GetHeight() / 2, true, true, true);
             for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
                 gpCombatManager->DrawFrame(false, false, false,
                     combatManager::BASE_COMBAT_ANIMATION_PERIOD, true, true);
@@ -1622,11 +1623,11 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
                 target->GetName(target->numTroops + iKilled);
             if (numTroops - dead_vampires == 1)
                 text = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT],
-                                     GetName(numTroops - dead_vampires),
+                                     GetName(1),
                                      damage_recovered, target_name);
             else
                 text = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT],
-                                     GetName(numTroops - dead_vampires),
+                                     GetName(2),
                                      damage_recovered, target_name);
             if (dead_vampires > 0) {
                 if (dead_vampires == 1)
@@ -3836,11 +3837,9 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
                         gpWindowManager->screenBitmap,
                         destX - explosion->GetWidth() / 2,
                         destY - explosion->GetHeight() / 2, false, true);
-        // DC army.cpp:4719/4720: the fixed-viewport scroll and area update.
-        if (!gpCombatManager->ScrollTo(gpCombatManager->Extent,
-                                       true, true, true))
-            gpCombatManager->UpdateCombatArea(
-                gpCombatManager->Extent);
+        // DC army.cpp:4719/4720 scrolls and presents through
+        // UpdateCombatArea; the game calls the window manager directly.
+        gpWindowManager->UpdateScreen(gpCombatManager->Extent);
     }
     ResourceManager::Dispose(explosion);
     gpCombatManager->DrawFrame(true, false, false, 0, true, false);
@@ -4320,15 +4319,18 @@ MAC_ADDRESS(0x0537f8, 0x100)
 DC_LOC(5300, 18)
 long army::get_resurrection_size(const army* target) const
 {
+    long power = numTroops * 50;
     if (armyType == eCreatureArchangel) {
-        int missing = target->origNumTroops - target->numTroops;
-        int raised = numTroops * 100 / target->sMonInfo.hitPoints;
-        return min(raised, missing);
+        power = numTroops * 100;
+        power /= target->sMonInfo.hitPoints;
+        power = min(power, target->origNumTroops - target->numTroops);
+        return power;
     }
-    int totalLife = target->sMonInfo.hitPoints * target->origNumTroops;
-    int raised = min(totalLife, numTroops * 50)
-        / akCreatureTypeTraits[eCreatureDemon].hitPoints;
-    return min(raised, target->origNumTroops);
+    long max_hits = target->origNumTroops * target->sMonInfo.hitPoints;
+    power = min(max_hits, power);
+    power /= akCreatureTypeTraits[eCreatureDemon].hitPoints;
+    power = min(power, target->origNumTroops);
+    return power;
 }
 
 VA(0x004473d0, 0x13D)
@@ -4841,16 +4843,10 @@ MAC_ADDRESS(0x054de4, 0x5c)
 int army::getMagicMirrorChance() const
 {
     int effect = 0;
-    if (get_spell_time(eSpellMagicMirror) > 0)
+    if (spellInfluence[eSpellMagicMirror] > 0)
         effect = backlash_chance;
-    if (armyType == eCreatureFaerieDragon) {
-        const TSpellTraits* mirrorTraits =
-            &akSpellTraits[eSpellMagicMirror];
-        int current = effect;
-        int innate = mirrorTraits->m_mastery_bonus[0];
-        const int& selected = current < innate ? innate : current;
-        return selected;
-    }
+    if (armyType == eCreatureFaerieDragon)
+        effect = max(effect, akSpellTraits[eSpellMagicMirror].m_mastery_bonus[0]);
     return effect;
 }
 
