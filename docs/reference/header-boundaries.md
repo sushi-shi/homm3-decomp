@@ -123,8 +123,8 @@ What follows from it, and what was done:
   block needs (`<vector>`, `<bitset>` with `<string>` and `<istream>`)
   are 65.9 K of bodies. SoD has the point at 71.7 to 72.4 K: 5.8 to 6.5 K
   of other bodies ahead of it. Complete's four-and-six split puts the
-  first mask at 80,718 to 80,904 of its stream, 4.8 to 5.7 K more than
-  SoD. `<math.h>` is 5.0 K, `platform.h`'s `windows.h` 3.6 K,
+  first mask at 80,718 to 80,904 of its stream, which leaves 11.3 to
+  11.5 K ahead of the geometry: 4.8 to 5.7 K more than SoD had. `<math.h>` is 5.0 K, `platform.h`'s `windows.h` 3.6 K,
   `includes.h`'s own helpers 1.5 K, `rmg_request.h` 1.0 K,
   `exceptions.h` 1.1 K (and one counter number), `abstractfile.h` 0.3 K,
   `map_io.h` 0.7 K (`cum.py`). The two builds therefore did not read the
@@ -319,6 +319,42 @@ the defining files (`philai.cpp`, `ai_player.cpp`, `game.cpp`) and that
 `ai_player.h` and `game.h` exist; the declarations belong in the header
 paired with the defining source by convention. Moving them is free of
 byte risk only where the reader already includes that header.
+
+## First users
+
+An external inline or template body lives in the first object of the link
+that emits it, so its SoD object names its first user among the sources.
+`homm3 odbuild structure` finds four bodies whose SoD copy lies in
+another object than the tree's first user; each is a call our source
+lacks or invents, not an include question:
+
+| Body | SoD copy in | Tree's first user |
+| --- | --- | --- |
+| `TResourceHandle<CSprite>::operator CSprite*` (0x509ad0) | `drawing` | `army` (an invented use ahead of it) |
+| `bitset<19>::operator[] const` (0x48e670) | `artifact` | `hero` (a call `artifact` lacks) |
+| `bitset<70>::operator[] const` (0x57fbb0) | `hero` | `rmg` (a call `hero` lacks) |
+| `combatManager::get_current_army` (0x4cdb00) | `command` | `spells` (a call `command` lacks) |
+
+## Measured
+
+Per unit, with the units each change touches built in the game, the map
+editor and as `/Od` (no whole-image build or link in this lane; the
+link figures are the coordinator's to measure at integration):
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Complete, `rmg` functions below 100 | 6 | 5 (`type_quest_creature_def::generate` exact again) |
+| Complete, every other function of the touched units (`rmg_voronoi`, `rmg_terrain`, `rmg_river`, `rmg_road`, `rmg_support`, `objecttype`, `forcefeedback`, `townmgr`; map editor `rmg`, `rmg_voronoi`, `rmg_terrain`, `rmg_river`, `rmg_road`, `rmg_support`, `objecttype`, `random_object_placer`, `MapDoc`) | | unchanged |
+| Generator's masks around `tryAddObject` (retail four and six) | eight and two | four and six |
+| `forcefeedback`'s guard (retail first in the object's `.bss`) | behind the namespace | first |
+| SoD successors agreeing, all units | 12,156 of 12,852 | 12,170 |
+| SoD spans and jump counts agreeing | 12,682 and 12,815 | the same |
+| SoD end of the game's code | 0x731140 (-5,088) | the same |
+
+Expected in the game's link from these objects, not measured here:
+`code-unplaced` 384 to 0 (the four masks), `bss-misplaced` 1 to 0
+(the guard), `code-order` 14 to 13 (the masks; the terrain map's
+destructor and `getMapItem` stay).
 
 ## Tools
 
