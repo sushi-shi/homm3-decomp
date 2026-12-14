@@ -2719,7 +2719,7 @@ DC_LOC(2741, 4)
 void CGameTransferSmack::Start()
 {
     m_started = true;
-    openSmackerVideo(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
+    SmackManager::OpenSmacker(VIDEO_ID_PROGRESS_BAR, m_x, m_y, 160, 160, 0, false,
                      false);
 }
 
@@ -2735,7 +2735,7 @@ void CGameTransferSmack::SetPercentage(float pct)
 {
     int frame = static_cast<int>(20.0f * pct);
     m_lastFrame = frame;
-    SmackManager::gotoSmackerFrame(frame);
+    SmackManager::SetSmackFrame(frame);
     DrawCurrentFrame();
 
     char cText[256];
@@ -2765,7 +2765,7 @@ MAC_ADDRESS(0x2152b8, 0x24)
 DC_LOC(2784, 3)  // DC stub
 inline void CGameTransferSmack::DrawCurrentFrame()
 {
-    SmackManager::drawSmackerFrame();
+    SmackManager::DrawCurrentSmackFrame();
 }
 
 VA(0x005575e0, 0x15)
