@@ -2153,62 +2153,6 @@ int hero::valueOfSpell(SpellID spell) const
     return value_of_learning(this, spell);
 }
 
-VA(0x00527b00, 0xa4)
-DC_ADDRESS(0x110c04, 0x52)
-MAC_ADDRESS(0x142a4c, 0xc8)
-OD_ADDRESS(0x5e89b0, 0xb9)
-DC_LOC(2183, 6)
-void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
-{
-    type_AI_creature_purchaser purchaser(current_hero->playerOwner,
-                                         current_generator);
-    unsigned char hasAngelicAlliance =
-        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
-            eArtifactAngelicAlliance);
-    purchaser.do_purchase(&current_hero->heroArmy,
-                          current_hero->GetMorale(NULL, false, true), NULL,
-                          gpCurPlayer->resources, true,
-                          hasAngelicAlliance);
-}
-
-VA(0x00527bb0, 0x11D)
-DC_ADDRESS(0x111630, 0x10a)
-MAC_ADDRESS(0x143868, 0x23c)
-DC_LOC(2513, 31)
-void AI_visit_hill_fort(hero* current_hero)
-{
-    long i;
-    int resource;
-    TCreatureType creature;
-    TCreatureType upgrade;
-    long cost[NUM_RESOURCES];
-
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        creature = current_hero->heroArmy.armies[i];
-        if (creature == eCreatureNone)
-            continue;
-        upgrade = gpGame->upgradedCreatureType(creature);
-        if (upgrade == eCreatureNone)
-            continue;
-
-        get_upgrade_cost(creature, upgrade,
-                         current_hero->heroArmy.numTroops[i], cost);
-        cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
-
-        for (resource = 0; resource <= GOLD; resource++) {
-            if (cost[resource] > gpCurPlayer->resources[resource])
-                break;
-        }
-        if (resource <= GOLD)
-            continue;
-
-        for (resource = 0; resource <= GOLD; resource++)
-            gpCurPlayer->resources[resource] -= cost[resource];
-        current_hero->heroArmy.armies[i] = upgrade;
-    }
-}
-
 // Keep the address claim in retail order; the definition follows DC source order.
 VA(0x00528040, 0x1648)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
@@ -2565,6 +2509,24 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         value += 5000000 / gpGame->generatorPool.size();
     }
     return value;
+}
+
+VA(0x00527b00, 0xa4)
+DC_ADDRESS(0x110c04, 0x52)
+MAC_ADDRESS(0x142a4c, 0xc8)
+OD_ADDRESS(0x5e89b0, 0xb9)
+DC_LOC(2183, 6)
+void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
+{
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner,
+                                         current_generator);
+    unsigned char hasAngelicAlliance =
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
+            eArtifactAngelicAlliance);
+    purchaser.do_purchase(&current_hero->heroArmy,
+                          current_hero->GetMorale(NULL, false, true), NULL,
+                          gpCurPlayer->resources, true,
+                          hasAngelicAlliance);
 }
 
 // E:\\gamedcs\\philai.cpp:2194. The recovered helper rejects a Defense
@@ -2931,6 +2893,44 @@ static long value_of_hill_fort(const hero* current_hero,
         && 3 * value < current_hero->heroArmy.get_AI_value())
         return 0;
     return value;
+}
+
+VA(0x00527bb0, 0x11D)
+DC_ADDRESS(0x111630, 0x10a)
+MAC_ADDRESS(0x143868, 0x23c)
+DC_LOC(2513, 31)
+void AI_visit_hill_fort(hero* current_hero)
+{
+    long i;
+    int resource;
+    TCreatureType creature;
+    TCreatureType upgrade;
+    long cost[NUM_RESOURCES];
+
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        creature = current_hero->heroArmy.armies[i];
+        if (creature == eCreatureNone)
+            continue;
+        upgrade = gpGame->upgradedCreatureType(creature);
+        if (upgrade == eCreatureNone)
+            continue;
+
+        get_upgrade_cost(creature, upgrade,
+                         current_hero->heroArmy.numTroops[i], cost);
+        cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
+            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+
+        for (resource = 0; resource <= GOLD; resource++) {
+            if (cost[resource] > gpCurPlayer->resources[resource])
+                break;
+        }
+        if (resource <= GOLD)
+            continue;
+
+        for (resource = 0; resource <= GOLD; resource++)
+            gpCurPlayer->resources[resource] -= cost[resource];
+        current_hero->heroArmy.armies[i] = upgrade;
+    }
 }
 
 // E:\\gamedcs\\philai.cpp:2550. Dreamcast recovers both early returns and
