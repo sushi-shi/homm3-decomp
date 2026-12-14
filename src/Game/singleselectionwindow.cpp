@@ -5808,7 +5808,11 @@ void TSingleSelectionWindow::toggleGeneratedMapList()
 
 // The arms are in source order, not numeric selector order (Dreamcast's
 // line table); msg->codeY is read directly because Dreamcast has no
-// cached-id local.
+// cached-id local. SoD 3.1 /Od (0x67d100) declares the clicked row index
+// (Dreamcast's r) ahead of everything else, stores each town arm's pick in
+// the player record and steps the bonus with ++/-- where a value is
+// skipped; the host test alone gates the click arms (IsHost is true off
+// the network).
 
 // The first switch also broadcasts the computer-row label (306).
 VA(0x005865b0, 0x13EA)
@@ -5819,6 +5823,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                                               bool* bExitFlag,
                                               bool remoteClick)
 {
+    int r;
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg->codeY) {
         case EASY_ID:
@@ -5931,9 +5936,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
             if (!m_commonGameContext)
                 legal &= ~0x100;
-            townType = pick_prev_alignment(legal, townType);
-            pThisPlayer->m_townType = townType;
-            CTownUpdateMsg netMsg(i, townType);
+            pThisPlayer->m_townType = pick_prev_alignment(legal, townType);
+            CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
                        static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
@@ -5960,9 +5964,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
             if (!m_commonGameContext)
                 legal &= ~0x100;
-            townType = pick_next_alignment(legal, townType);
-            pThisPlayer->m_townType = townType;
-            CTownUpdateMsg netMsg(i, townType);
+            pThisPlayer->m_townType = pick_next_alignment(legal, townType);
+            CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
                        static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
@@ -6184,7 +6187,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case HANDICAP6_ID:
     case HANDICAP7_ID:
     case HANDICAP8_ID: {
-        if (!gbRemoteOn || IsHost() || remoteClick) {
+        if (IsHost() || remoteClick) {
             int pos = msg->codeY - HANDICAP1_ID;
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
             if (!player)
@@ -6266,20 +6269,20 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SCENARIO_NAME_16_ID:
     case SCENARIO_NAME_17_ID:
     case SCENARIO_NAME_18_ID: {
-        unsigned int map = msg->codeY - SCENARIO_NAME_1_ID + currentIndex;
+        r = currentIndex + (msg->codeY - SCENARIO_NAME_1_ID);
         if (saveGameMode) {
             textIndex = msg->codeY - SCENARIO_NAME_1_ID;
             SetCurrentMap(textIndex + currentIndex, true);
-        } else if (map < SelectionHeaders.size()) {
-            unsigned long lastClick = clickTime;
-            if (GameTime::ElapsedSince(lastClick) < 400) {
+        } else {
+            if (r >= SelectionHeaders.size())
+                break;
+            if (GameTime::ElapsedSince(clickTime) < 400) {
                 *bExitFlag = OnBeginGame();
-            } else {
-                clickTime = GameTime::Get();
-                if (SelectionHeaders.size() > map
-                        && (!gbRemoteOn || IsHost()))
-                    SetCurrentMap(map, true);
+                break;
             }
+            clickTime = GameTime::Get();
+            if (SelectionHeaders.size() > r && IsHost())
+                SetCurrentMap(r, true);
         }
         break;
     }
@@ -6307,7 +6310,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (GetDisplayTown(i) == eTownNeutral
                     && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
-                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
+                --pThisPlayer->m_startBonusIndex;
             if (gbRemoteOn) {
                 CSetAGRMsg msg(i, pThisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -6336,10 +6339,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             pThisPlayer->m_startBonusIndex =
                 (pThisPlayer->m_startBonusIndex + 1) % 4;
             if (pThisPlayer->m_startBonusIndex == 0 && noHero)
-                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
+                ++pThisPlayer->m_startBonusIndex;
             if (GetDisplayTown(i) == eTownNeutral
                     && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
-                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
+                ++pThisPlayer->m_startBonusIndex;
             if (gbRemoteOn) {
                 CSetAGRMsg msg(i, pThisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
