@@ -2371,24 +2371,26 @@ int combatManager::PlaceLargeObstacle(unsigned terrain_mask,
                                       unsigned magicTerrainMask)
 {
     TPickANumber picker(0, 0x21);
+    int obstacleId;
     for (;;) {
-        int obstacleId = picker.Pick();
+        obstacleId = picker.Pick();
         if (obstacleId < 0)
             return 0;
-        if ((terrain_mask & sElevationOverlay[obstacleId].terrainMask)
-                || (magicTerrainMask
-                    & sElevationOverlay[obstacleId].m_specialTerrainMask)) {
-            int count = 0;
-            int i = 0;
-            const short* hex = sElevationOverlay[obstacleId].blockedSquares;
-            for (; i < 25 && *hex != -1; ++i, ++hex) {
-                cell[*hex].attributes |= hexcell::IS_BLOCKED;
-                ++count;
-            }
-            iElevationOverlay = obstacleId;
-            return count;
-        }
+        if ((sElevationOverlay[obstacleId].terrainMask & terrain_mask)
+                || (sElevationOverlay[obstacleId].m_specialTerrainMask
+                    & magicTerrainMask))
+            break;
     }
+    int count = 0;
+    for (int i = 0; i < 25; i++) {
+        if (sElevationOverlay[obstacleId].blockedSquares[i] == -1)
+            break;
+        cell[sElevationOverlay[obstacleId].blockedSquares[i]].attributes |=
+            hexcell::IS_BLOCKED;
+        count++;
+    }
+    iElevationOverlay = obstacleId;
+    return count;
 }
 
 VA(0x004669b0, 0xBF)
@@ -2400,7 +2402,7 @@ void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int 
     const TObstacleInfo* const info = obstacle.info;
     bool oddRow = RowIsOdd(GridY(hex));
     for (int i = 0; i < info->numSquares; i++) {
-        int cellIndex = info->sOffsets[i] + hex;
+        int cellIndex = hex + info->sOffsets[i];
         if (oddRow && !RowIsOdd(GridY(cellIndex)))
             cellIndex--;
         hexcell& tcell = cell[cellIndex];
@@ -2536,19 +2538,18 @@ MAC_ADDRESS(0x0730bc, 0x26c)  // anchor-global
 DC_LOC(3299, 47)
 void combatManager::MakeCreaturesVanish()
 {
+    int side;
+    int index;
     int x;
     int y;
     int width;
     int height;
-    int side;
-    int index;
     if (!IsQuickCombat()) {
         ResetLimitCreature();
         for (side = 0; side < NUM_SIDES; side++) {
             for (index = 0; index < numArmies[side]; index++) {
-                if (!bCreatureVanish[side][index])
-                    continue;
-                MarkCreatureEffect(side, index);
+                if (bCreatureVanish[side][index])
+                    MarkCreatureEffect(side, index);
             }
         }
         ComputeMaxExtent();
@@ -2560,14 +2561,14 @@ void combatManager::MakeCreaturesVanish()
 
     for (side = 0; side < NUM_SIDES; side++) {
         for (index = 0; index < numArmies[side]; index++) {
-            if (!bCreatureVanish[side][index])
-                continue;
-            const army& stack = Armies[side][index];
-            cell[stack.gridIndex].armyGroup = -1;
-            cell[stack.gridIndex].armyIndex = -1;
-            if (stack.sMonInfo.attributes & creatureDoubleWide) {
-                cell[stack.gridIndex + stack.OffsetToFront(-1)].armyGroup = -1;
-                cell[stack.gridIndex + stack.OffsetToFront(-1)].armyIndex = -1;
+            if (bCreatureVanish[side][index]) {
+                const army& stack = Armies[side][index];
+                cell[stack.gridIndex].armyGroup = -1;
+                cell[stack.gridIndex].armyIndex = -1;
+                if (stack.sMonInfo.attributes & creatureDoubleWide) {
+                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyGroup = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyIndex = -1;
+                }
             }
         }
     }
@@ -2578,7 +2579,7 @@ void combatManager::MakeCreaturesVanish()
         gpWindowManager->FizzleForwardX(
             x, y, width, height,
             static_cast<int>(
-                combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
+                150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
 }
 
