@@ -82,7 +82,7 @@ committed.
 
 ## Summary
 
-76 disagreement, 474 proven, 3 restore, 1 restored, 108 unknown rows.
+73 disagreement, 477 proven, 3 restore, 1 restored, 108 unknown rows.
 
 ### Disagreements
 
@@ -95,11 +95,9 @@ committed.
 | src/ResourceManager/resourcemanager.cpp | reportMissingSample | ordinary | 1662 | - | - | `0x643630` after ResourceManager::loadSample | - | SoD differs | **disagreement** |
 | src/ResourceManager/resourcemanager.cpp | ResourceManager::GetBitmapResourceSize | ordinary | 2050 | 2130 (out of order) | `0x1546a0` | `0x644460` | `0x55d070` | SoD fits, Complete fits | **disagreement** |
 | src/Game/spells.cpp | mark_area_highlights | file-static | 176 | 2061 (out of order) | `0x18f2b0` | `0x69b4f0` after updateSpellTarget | `0x59f8a0` after updateSpellTarget | SoD differs, Complete differs | **disagreement** |
-| src/Game/combatcontrolsubwindow.cpp | type_combat_sub_window::DisableAllButtons | ordinary | 166 | 148 | `0x77fc4` | `0x4c0e10` after type_combat_sub_window::type_combat_sub_window | `0x46bf90` after type_combat_sub_window::type_combat_sub_window | SoD fits, Complete differs | **disagreement** |
 | src/Game/townmgr.cpp | CTownNetMsgHandler::HandleGiftMsg | ordinary | 1774 | 1844 (out of order) | `0x1e3208` (out of order) | `0x6db460` after CTownNetMsgHandler::CTownNetMsgHandler | `0x5c66b0` after townManager::Open | SoD differs, Complete differs | **disagreement** |
 | src/Game/townmgr.cpp | GetBuildingInfo | file-static | 4638 | 5789 (out of order) | `0x1cf8f0` | `0x6ec6e0` after townManager::showBuildingInfo | `0x5d2a40` after townManager::showBuildingInfo | SoD differs, Complete differs | **disagreement** |
 | src/Game/campaignbrief.cpp | TCampaignBrief::AddBonusIcons | ordinary | 285 | 584 (out of order) | `0x64720` | `0x4a2c10` after TCampaignBrief::TCampaignBrief | `0x458120` after TCampaignBrief::TCampaignBrief | SoD differs, Complete differs | **disagreement** |
-| src/Game/customcampaign.cpp | t_crossover_options::usesBitmapIcon | ordinary | 1057 | - | `0x938c4` | `0x4eef00` after t_crossover_options::t_crossover_options | `0x485a30` after TCampaignBrief::ScenarioStruct::read | SoD fits, Complete differs | **disagreement** |
 | src/Game/army.cpp | army::WaitSample | inline | 147 | 109 | `0x48f98` | `0x478f30` after army::range_attack | - | SoD differs | **disagreement** |
 | src/Game/army.cpp | army::ComputeDefenderDamageBonuses | inline | 2698 | 3230 | `0x4fab8` | `0x4811f0` after army::getEstimatedDamage | - | SoD differs | **disagreement** |
 | src/Game/philai.cpp | get_school_value | file-static | 1082 | 3444 (out of order) | `0x13e09c` (out of order) | `0x5e47e0` after get_skill_value | `0x524d20` after get_skill_value | SoD differs, Complete differs | **disagreement** |
@@ -145,7 +143,6 @@ committed.
 | src/Game/swapmgr.cpp | CSwapMgrNetMsgHandler::HandleNetMsg | ordinary | 968 | 518 (out of order) | `0x1a9e84` (out of order) | `0x6b37c0` after CSwapMgrNetMsgHandler::CSwapMgrNetMsgHandler | `0x5aeb00` after swapManager::Open | SoD differs, Complete differs | **disagreement** |
 | src/Game/swapmgr.cpp | swapManager::UpdateSlot | ordinary | 1149 | 940 | `0x1a6aa0` | `0x6b3ee0` after swapManager::update_all_slots | `0x5aef00` after swapManager::update_all_slots | SoD differs, Complete fits | **disagreement** |
 | src/Game/swapmgr.cpp | swapManager::ExitSwapManager | inline | 1533 | 1660 (out of order) | `0x1a8714` (out of order) | `0x6b5e80` after swapManager::Main | - | SoD fits, Complete differs (expanded at every call, so defined ahead of them) | **disagreement** |
-| src/Game/seerhut.cpp | type_experience_quest::loadFromMap | ordinary | 414 | - | `0x164a1c` | `0x65dbc0` after type_experience_quest::type_experience_quest | `0x56edf0` after type_experience_quest::type_experience_quest | SoD fits, Complete differs | **disagreement** |
 | src/Game/seerhut.cpp | TSeerHut::read | ordinary | 2487 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
 | src/Editor/rmg.cpp | type_random_map::~type_random_map | ordinary | 866 | - | `0x22d450` | `0x5f6fc0` after type_random_map::'scalar deleting dtor' | `0x5310b0` after type_random_map::'scalar deleting dtor' | SoD differs, Complete fits | **disagreement** |
 | src/Editor/rmg.cpp | TRmgObjectPropertiesRef::TRmgObjectPropertiesRef | ordinary | 3595 | - | - | `0x6011f0` after t_abstract_random_generator::loadObjectPrototypes | - | SoD differs | **disagreement** |
@@ -440,7 +437,7 @@ committed.
 
 | function | kind | line | Dreamcast line | Mac offset | SoD 3.1 (first user) | Complete VA (first user) | model at the pinned place | verdict |
 |---|---|---:|---:|---:|---|---|---|---|
-| type_combat_sub_window::DisableAllButtons | ordinary | 166 | 148 | `0x77fc4` | `0x4c0e10` after type_combat_sub_window::type_combat_sub_window | `0x46bf90` after type_combat_sub_window::type_combat_sub_window | SoD fits, Complete differs | **disagreement** |
+| type_combat_sub_window::DisableAllButtons | ordinary | 166 | 148 | `0x77fc4` | `0x4c0e10` after type_combat_sub_window::type_combat_sub_window | `0x46bf90` after type_combat_sub_window::type_combat_sub_window | SoD fits, Complete differs | **proven**: Dreamcast 148 and Mac 0x77fc4 agree with the source; Complete's address is the /OPT:ICF survivor of the base and derived DisableAllButtons, after set_rollover (config/source/va-order-placements.tsv) |
 
 ### src/Game/binkmanager.cpp
 
@@ -490,7 +487,7 @@ committed.
 |---|---|---:|---:|---:|---|---|---|---|
 | TStreamBufFile::TStreamBufFile | inline | 178 | - | - | `0x4f1e50` after TCampaignBrief::ScenarioStruct::loadMapHeader | - | SoD fits | **unknown** |
 | getCampaignBonusHero | file-static | 261 | - | `0x91e3c` | `0x4ec870` after t_start_spell_bonus::apply | `0x4840d0` after t_start_spell_bonus::apply | SoD fits, Complete fits | **proven**: Mac 0x91e3c at its source place; both builds emit it behind its first caller t_start_spell_bonus::apply (SoD 0x4ec870, Complete 0x4840d0), the old ORDER finding customcampaign.cpp:264 |
-| t_crossover_options::usesBitmapIcon | ordinary | 1057 | - | `0x938c4` | `0x4eef00` after t_crossover_options::t_crossover_options | `0x485a30` after TCampaignBrief::ScenarioStruct::read | SoD fits, Complete differs | **disagreement** |
+| t_crossover_options::usesBitmapIcon | ordinary | 1057 | - | `0x938c4` | `0x4eef00` after t_crossover_options::t_crossover_options | `0x485a30` after TCampaignBrief::ScenarioStruct::read | SoD fits, Complete differs | **proven**: Mac 0x938c4 and SoD 0x4eef00 agree with the source; Complete's address is the /OPT:ICF survivor of the two usesBitmapIcon bodies, after canUseCrossoverPool (config/source/va-order-placements.tsv) |
 | offerArtifactToPlayerHeroes | file-static | 1681 | - | `0x951b0` | `0x4f1c00` after TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts | - | SoD fits | **proven** |
 | HeroPlaceholderStronger::operator() | inline | 1761 | - | - | `0x4ff2d0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
 | collectCrossoverArtifacts | file-static | 1880 | - | `0x95a78` | `0x4f1ca0` after TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts | - | SoD fits | **proven** |
@@ -1218,7 +1215,7 @@ committed.
 
 | function | kind | line | Dreamcast line | Mac offset | SoD 3.1 (first user) | Complete VA (first user) | model at the pinned place | verdict |
 |---|---|---:|---:|---:|---|---|---|---|
-| type_experience_quest::loadFromMap | ordinary | 414 | - | `0x164a1c` | `0x65dbc0` after type_experience_quest::type_experience_quest | `0x56edf0` after type_experience_quest::type_experience_quest | SoD fits, Complete differs | **disagreement** |
+| type_experience_quest::loadFromMap | ordinary | 414 | - | `0x164a1c` | `0x65dbc0` after type_experience_quest::type_experience_quest | `0x56edf0` after type_experience_quest::type_experience_quest | SoD fits, Complete differs | **proven**: Mac 0x1649a0 and SoD 0x65dbc0 agree with the source; three quest vtables point at the monster quest's /OPT:ICF survivor (config/source/va-order-placements.tsv) |
 | readQuestFromMap | file-static | 2475 | - | `0x16aa6c` | `0x664e60` after TSeerHut::read | - | SoD fits | **proven** |
 | TSeerHut::read | ordinary | 2487 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
 
