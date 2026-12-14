@@ -3441,8 +3441,7 @@ void TSingleSelectionWindow::UpdateMainWindow()
 {
     ShowWidget(SCENARIO_OPTIONS_ID);
     ShowWidget(ADVANCED_OPTIONS_ID);
-    if (static_cast<const std::bitset<4>&>(
-            g_gameContextFeatures[g_installedGameContext])[1])
+    if (g_gameContextFeatures[g_installedGameContext][1])
         ShowWidget(SSW_RANDOM_MAP_OPTIONS);
     ShowWidget(EASY_ID);
     ShowWidget(NORMAL_ID);
@@ -3767,8 +3766,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         if (loadMode) {
             int gameVersionClass =
                 savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-            if (!static_cast<const std::bitset<4>&>(
-                    g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
+            if (!g_gameContextFeatures[m_commonGameContext][gameVersionClass]) {
                 if (IsHost()) {
                     NormalDialog(
                         format_string(
@@ -7968,8 +7966,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         int gameVersionClass =
             savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
 
-        if (!static_cast<const std::bitset<4>&>(
-                g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
+        if (!g_gameContextFeatures[m_commonGameContext][gameVersionClass]) {
             NormalDialog(
                 format_string(
                     (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
@@ -8989,14 +8986,12 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
             if (loadMode) {
                 int savedGameVersion =
                     savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-                if (!static_cast<const std::bitset<4>&>(
-                        g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
+                if (!g_gameContextFeatures[m_commonGameContext][savedGameVersion])
                     TurnOffAdvancedOptions();
             } else {
                 if (!m_randomMapSelected) {
                     int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
-                    if (!static_cast<const std::bitset<4>&>(
-                            g_gameContextFeatures[m_commonGameContext])[mapVersion])
+                    if (!g_gameContextFeatures[m_commonGameContext][mapVersion])
                         TurnOffAdvancedOptions();
                 }
                 if (inAdvancedOptions && m_commonGameContext == 0) {
