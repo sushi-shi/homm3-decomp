@@ -2847,19 +2847,6 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
 
     gpGame->SetInfoFlag(type, giCurPlayer);
     cell->SetCellVisited(current_hero->playerOwner);
-    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the SoD 3.1 /Od
-    // body (0x51f0d0) has no statement here and reads SSLevel[eSecSkillWisdom]
-    // directly below (exact at /Od). The game keeps SetInfoFlag's GetTeam
-    // call out of line (0x4a56b9); this discarded c_str() and the
-    // get_secondary_skill call add the two free inline candidate sites that
-    // needs (state oracle: 2..12 free sites after SetInfoFlag, or GetTeam
-    // cost +4..+48). Either alone is not enough (94.10). English SoD 3.1
-    // (0x4a5899) also calls GetTeam out of line, so the missing state is not
-    // this function's source. Dreamcast's scope depths give GetTeam an
-    // if/else body (game.h:866-872); that form makes this function exact
-    // without the lever but drops type_AI_player::buy_creatures to 93.10,
-    // philai's MoveHero to 95.92 and CheckForArtifactWin to 99.75.
-    result.c_str();
 
     if (current_hero->is_in_spellbook(spell)) {
         if (!human_player)
@@ -2880,7 +2867,7 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
     }
 
     if (akSpellTraits[spell].m_level
-        > current_hero->get_secondary_skill(eSecSkillWisdom) + 2) {
+        > current_hero->SSLevel[eSecSkillWisdom] + 2) {
         if (human_player) {
             result += (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE_NO_WISDOM_SUFFIX];
             NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,

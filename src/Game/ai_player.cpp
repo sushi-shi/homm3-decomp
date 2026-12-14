@@ -1868,9 +1868,8 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero > -1) {
+    if (current_town->garrisonHero > -1)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
-    }
 
     unsigned char alliance = gpGame->player[current_hero->playerOwner]
         .hasGivenArtifact(eArtifactAngelicAlliance);
@@ -1883,19 +1882,16 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
                           &current_town->get_army(), player->resources,
                           true, alliance);
 
-    // FLAGGED FOR CLEANUP (accepted for 100%): the braces round the garrison
-    // assignment and the two early returns. They change nothing at /Od and
-    // have no native support; which single statements the original braced
-    // is unknown. Without them Complete keeps the purchaser's vector
-    // _Destroy a call (92.69%; re-measured 2026-12-14 with bool is_free,
-    // 92.69% still).
-    if (gpGame->TownAlreadyBuiltOn(current_town->id)) {
+    // Open in Complete (92.69%): the purchaser's vector _Destroy stays a call
+    // since game::GetTeam, which is_human_ally expands, took its Dreamcast
+    // if/else form (docs/reference/od-structure.md, state dips). The braces
+    // that used to stand round these single statements no longer change
+    // that and are gone.
+    if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
-    }
     if (!gpGame->sSetup.difficulty
-        && !gpGame->is_human_ally(giCurPlayer)) {
+        && !gpGame->is_human_ally(giCurPlayer))
         return;
-    }
     __int64 build_mask;
     long value;
     long bestValue = 0;

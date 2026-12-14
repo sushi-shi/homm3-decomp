@@ -999,3 +999,14 @@ the thirteen action codes and command.cpp and ai.cpp define the others as
 file-local `static const int`, by their own comments because the full enum
 moves `combatManager::GetCommand` (99.95%) and `game::TransmitSaveGame` by
 declaration count. The period form is the one enum in the header.
+
+Later the same day (coordinator's instruction, lane R2's finding):
+`game::GetTeam` takes the braced if/else Dreamcast records (game.h:865-873;
+one /Od body either way), and `advManager::DoEventShrine` loses its lever (the
+discarded `result.c_str()` and the `get_secondary_skill` call; the Lane P3
+entry above): it is exact in both builds as SoD 0x51f0d0 has it. The cost is
+state: `type_AI_player::buy_creatures` 92.69% and
+`VictoryConditionStruct::CheckForArtifactWin` 99.75%
+(docs/reference/od-structure.md). `buy_creatures`' flagged braces stopped
+mattering with that (92.69% with and without) and are removed, so that lever
+is gone as well.

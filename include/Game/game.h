@@ -1514,14 +1514,20 @@ public:
         return !IsHumanTeam(teamNum);
     }
 
+    // Evidence: Dreamcast records lines 866, 868 and 872 with both returns
+    // one scope deeper than the test (game.h:865-873): a braced if/else.
+    // Both forms are the same SoD 3.1 /Od body (0x45b9d0) and the same
+    // retained Complete body; they differ in what Complete expands.
     VA(0x004a5960, 0x16)  // exact selected events.obj COMDAT
     DC_ADDRESS(0x037fbc, 0x1c)
     DC_LOC(865, 8)
     int GetTeam(int playerNum) const
     {
-        if (playerNum < 0)
+        if (playerNum < 0) {
             return playerNum;
-        return sMapHeader.teamInfo[playerNum];
+        } else {
+            return sMapHeader.teamInfo[playerNum];
+        }
     }
 
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
