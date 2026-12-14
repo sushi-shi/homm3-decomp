@@ -5404,6 +5404,8 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, -1)) {
         placed = true;
+        // SoD 3.1 (replaced in Complete): no version test; any game looked
+        // for a combination here (English SoD 3.2 added the guard).
         if (gpGame->iGameType >= 2) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
