@@ -1364,7 +1364,9 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
 }
 
 // Dreamcast's older GetFont body records a TFontSpec local and calls the
-// reference-taking font::SetPalette; *palette is passed directly.
+// reference-taking font::SetPalette; *palette is passed directly. The
+// palette goes through auto_ptr's operator->, which SoD 3.1 /Od calls
+// (0x6465b0, itself calling get at 0x647f70).
 VA(0x0055b750, 0x17A)
 MAC_ADDRESS(0x153560, 0x260)
 OD_ADDRESS(0x642430, 0x202)
@@ -1385,7 +1387,7 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
     TPalette16* palette = GetPalette("game.pal");
     if (palette) {
         try {
-            result.get()->SetPalette(*palette);
+            result->SetPalette(*palette);
         }
         catch (...) {
             palette->dispose();
