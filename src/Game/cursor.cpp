@@ -90,159 +90,163 @@ void advManager::StopCursor(bool standEnd)
 VA(0x0047f860, 0x2D9)
 DC_ADDRESS(0x079b0c, 0x39c)
 MAC_ADDRESS(0x08e638, 0x37c)
+OD_ADDRESS(0x4e62c0, 0x2a8)
 DC_LOC(110, 85)
 void advManager::DrawCursor(int CellX, int CellY)
 {
-    if (!bShowIt)
-        return;
-    if (bSpecialHideCursor)
+    if (!bShowIt || bSpecialHideCursor)
         return;
 
     int refX = (CellX + 8) * 32;
-    int refY = CellY * 32 + 232;
+    int refY = (CellY + 8) * 32 - 24;
 
     hero* curr = gpGame->GetCurrHero();
-    if (curr) {
-        if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-            boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
+    if (!curr)
+        return;
+    if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
+        boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
 
-            if (!GetCell(curr->get_location())->IsBeachBorder) {
-                boatFrothIcons[currBoat->type]->DrawHero(
-                    cursorSequence, cursorFrameCount,
-                    CellX * 32, CellY * 32, 32, 32,
-                    gpWindowManager->screenBitmap,
-                    refX, refY, curr->GetHflip());
-            }
-            boatFlagIcons[currBoat->type][currBoat->playerOwner]
-                ->DrawHero(
-                    cursorSequence,
-                    (animCtr + cursorFrameCount) % 8,
-                    CellX * 32, CellY * 32, 32, 32,
-                    gpWindowManager->screenBitmap,
-                    refX, refY, curr->GetHflip());
-            boatIcons[currBoat->type]->DrawHero(
-                cursorSequence, cursorFrameCount,
-                CellX * 32, CellY * 32, 32, 32,
-                gpWindowManager->screenBitmap,
-                refX, refY, curr->GetHflip());
-        } else {
-            flagIcons[curr->playerOwner]->DrawHero(
-                cursorSequence, (animCtr + cursorFrameCount) % 8,
-                CellX * 32, CellY * 32, 32, 32,
-                gpWindowManager->screenBitmap,
-                refX, refY, curr->GetHflip());
-            cursorIcons[curr->hero_class]->DrawHero(
+        if (!GetCell(curr->get_location())->IsBeachBorder) {
+            boatFrothIcons[currBoat->type]->DrawHero(
                 cursorSequence, cursorFrameCount,
                 CellX * 32, CellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
                 refX, refY, curr->GetHflip());
         }
+        boatFlagIcons[currBoat->type][currBoat->playerOwner]
+            ->DrawHero(
+                cursorSequence,
+                (cursorFrameCount + animCtr) % 8,
+                CellX * 32, CellY * 32, 32, 32,
+                gpWindowManager->screenBitmap,
+                refX, refY, curr->GetHflip());
+        boatIcons[currBoat->type]->DrawHero(
+            cursorSequence, cursorFrameCount,
+            CellX * 32, CellY * 32, 32, 32,
+            gpWindowManager->screenBitmap,
+            refX, refY, curr->GetHflip());
+    } else {
+        flagIcons[curr->playerOwner]->DrawHero(
+            cursorSequence, (cursorFrameCount + animCtr) % 8,
+            CellX * 32, CellY * 32, 32, 32,
+            gpWindowManager->screenBitmap,
+            refX, refY, curr->GetHflip());
+        cursorIcons[curr->hero_class]->DrawHero(
+            cursorSequence, cursorFrameCount,
+            CellX * 32, CellY * 32, 32, 32,
+            gpWindowManager->screenBitmap,
+            refX, refY, curr->GetHflip());
     }
 }
 
 VA(0x0047fb40, 0x140)
 DC_ADDRESS(0x079ea8, 0x17c)
 MAC_ADDRESS(0x08e9b4, 0x198)
+OD_ADDRESS(0x4e6620, 0x137)
 DC_LOC(199, 46)
 void advManager::DrawCursorShadow(int CellX, int CellY)
 {
-    if (!bShowIt)
-        return;
-    if (bSpecialHideCursor)
+    if (!bShowIt || bSpecialHideCursor)
         return;
 
     int refX = (CellX + 8) * 32;
-    int refY = CellY * 32 + 232;
+    int refY = (CellY + 8) * 32 - 24;
 
     hero* curr = gpGame->GetCurrHero();
-    if (curr) {
-        if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-            boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
-            boatIcons[currBoat->type]->DrawHeroShadow(
-                cursorSequence, cursorFrameCount,
-                CellX * 32, CellY * 32, 32, 32,
-                gpWindowManager->screenBitmap,
-                refX, refY, curr->GetHflip());
-        } else {
-            cursorIcons[curr->hero_class]->DrawHeroShadow(
-                cursorSequence, cursorFrameCount,
-                CellX * 32, CellY * 32, 32, 32,
-                gpWindowManager->screenBitmap,
-                refX, refY, curr->GetHflip());
-        }
+    if (!curr)
+        return;
+    if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
+        boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
+        boatIcons[currBoat->type]->DrawHeroShadow(
+            cursorSequence, cursorFrameCount,
+            CellX * 32, CellY * 32, 32, 32,
+            gpWindowManager->screenBitmap,
+            refX, refY, curr->GetHflip());
+    } else {
+        cursorIcons[curr->hero_class]->DrawHeroShadow(
+            cursorSequence, cursorFrameCount,
+            CellX * 32, CellY * 32, 32, 32,
+            gpWindowManager->screenBitmap,
+            refX, refY, curr->GetHflip());
     }
 }
 
 VA(0x0047fc80, 0x35A)
 DC_ADDRESS(0x07a024, 0x402)
 MAC_ADDRESS(0x08eb4c, 0x404)
+OD_ADDRESS(0x4e67b0, 0x466)
 DC_LOC(247, 131)
 void advManager::DrawCursorAlpha()
 {
-    if (bShowIt) {
-        if (!bSpecialHideCursor) {
-            int refX = 256;
-            int refY = 232;
-            int clipx = 0;
-            int clipy = 0;
-            int rightClip = 0;
-            int bottomClip = 0;
+    if (!bShowIt || bSpecialHideCursor)
+        return;
 
-            if (map_origin.x + 8 < 0) {
-                clipx = abs((map_origin.x + 8) * 32) + scrollX;
-                refX += clipx;
-            }
-            if (map_origin.x + 11 >= MAP_WIDTH)
-                rightClip = abs((MAP_WIDTH - map_origin.x - 11) * 32);
+    int refX = 256;
+    int refY = 232;
+    int clipx = 0;
+    int clipy = 0;
+    int rightClip = 0;
+    int bottomClip = 0;
 
-            if (map_origin.y + 7 < 0) {
-                clipy = abs((map_origin.y + 7) * 32) + scrollY;
-                refY += clipy;
-            }
-            if (map_origin.y + 9 >= MAP_HEIGHT)
-                bottomClip = abs((MAP_HEIGHT - map_origin.y - 9) * 32);
+    if (map_origin.x + 8 < 0) {
+        int shiftX = abs((map_origin.x + 8) * 32) + scrollX;
+        clipx += shiftX;
+        refX += shiftX;
+    }
+    if (map_origin.x + 11 >= MAP_WIDTH)
+        rightClip += abs((MAP_WIDTH - (map_origin.x + 11)) * 32);
 
-            hero* curr = gpGame->GetCurrHero();
+    if (map_origin.y + 7 < 0) {
+        int shiftY = abs((map_origin.y + 7) * 32) + scrollY;
+        clipy += shiftY;
+        refY += shiftY;
+    }
+    if (map_origin.y + 9 >= MAP_HEIGHT)
+        bottomClip += abs((MAP_HEIGHT - (map_origin.y + 9)) * 32);
 
-            if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-                boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
-                boatFlagIcons[currBoat->type][curr->playerOwner]->DrawHeroAlpha(
-                    cursorSequence, (animCtr + cursorFrameCount) % 8,
-                    clipx, clipy, 96 - rightClip - clipx,
-                    64 - bottomClip - clipy,
-                    gpWindowManager->screenBitmap, refX, refY,
-                    curr->GetHflip());
-                boatIcons[currBoat->type]->DrawHeroAlpha(
-                    cursorSequence, cursorFrameCount, clipx, clipy,
-                    96 - rightClip - clipx, 64 - bottomClip - clipy,
-                    gpWindowManager->screenBitmap, refX, refY,
-                    curr->GetHflip());
-            } else {
-                flagIcons[curr->playerOwner]->DrawHeroAlpha(
-                    cursorSequence, (animCtr + cursorFrameCount) % 8,
-                    clipx, clipy, 96 - rightClip - clipx,
-                    64 - bottomClip - clipy,
-                    gpWindowManager->screenBitmap, refX, refY,
-                    curr->GetHflip());
-                cursorIcons[curr->hero_class]->DrawHeroAlpha(
-                    cursorSequence, cursorFrameCount, clipx, clipy,
-                    96 - rightClip - clipx, 64 - bottomClip - clipy,
-                    gpWindowManager->screenBitmap, refX, refY,
-                    curr->GetHflip());
-            }
+    // Dead in retail (never read; SoD 3.1 /Od 0x4e67b0, unconfirmed in
+    // Complete): the cursor sequence copied ahead of the draws.
+    int sequence = cursorSequence;
+    hero* curr = gpGame->GetCurrHero();
 
-            if (bHeroMoving) {
-                cursorFrameCount = (cursorFrameCount + 1) % 8;
-                if (!cursorFrameCount && newWalkSample) {
-                    gpSoundManager->StopSample(hWalkSample);
-                    hWalkSample =
-                        gpSoundManager->MemorySample(newWalkSample);
-                    newWalkSample = NULL;
-                }
-            } else {
-                cursorFrameCount = 0;
-            }
+    if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
+        boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
+        boatFlagIcons[currBoat->type][curr->playerOwner]->DrawHeroAlpha(
+            cursorSequence, (cursorFrameCount + animCtr) % 8,
+            clipx, clipy, 96 - clipx - rightClip,
+            64 - clipy - bottomClip,
+            gpWindowManager->screenBitmap, refX, refY,
+            curr->GetHflip());
+        boatIcons[currBoat->type]->DrawHeroAlpha(
+            cursorSequence, cursorFrameCount, clipx, clipy,
+            96 - clipx - rightClip, 64 - clipy - bottomClip,
+            gpWindowManager->screenBitmap, refX, refY,
+            curr->GetHflip());
+    } else {
+        flagIcons[curr->playerOwner]->DrawHeroAlpha(
+            cursorSequence, (cursorFrameCount + animCtr) % 8,
+            clipx, clipy, 96 - clipx - rightClip,
+            64 - clipy - bottomClip,
+            gpWindowManager->screenBitmap, refX, refY,
+            curr->GetHflip());
+        cursorIcons[curr->hero_class]->DrawHeroAlpha(
+            cursorSequence, cursorFrameCount, clipx, clipy,
+            96 - clipx - rightClip, 64 - clipy - bottomClip,
+            gpWindowManager->screenBitmap, refX, refY,
+            curr->GetHflip());
+    }
+
+    if (bHeroMoving) {
+        cursorFrameCount++;
+        cursorFrameCount %= 8;
+        if (!cursorFrameCount && newWalkSample) {
+            gpSoundManager->StopSample(hWalkSample);
+            hWalkSample =
+                gpSoundManager->MemorySample(newWalkSample);
+            newWalkSample = NULL;
         }
+    } else {
+        cursorFrameCount = 0;
     }
 }
 
