@@ -26,7 +26,9 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-// Retail scalar state; startup initial values come from the pinned image.
+// The drive letter of the install disc: the install scan in misc.cpp writes
+// each candidate here and opens what getDriveArchivePath returns. It starts
+// as 'd'.
 DATA(0x006839b8) char g_archiveDriveLetter = 'd';
 // Initial contents recovered from the pinned Complete image.
 // Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
@@ -174,16 +176,6 @@ DATA(0x006839c0) SVideoDescriptor g_videoDescriptors[141] = {
     { "H3x2_SPd", "", 0, 0, 0, 0, { 0 } },
     { "H3x2_SPe", "", 0, 0, 0, 0, { 0 } }
 };
-// The drive letter the misc.obj install scan settled on. It is WRITTEN at
-// 0x50c278 inside that scan (still unclaimed) and READ only there and by
-// GetDriveArchivePath below. This definition currently lives with the
-// recovered archive consumers; its original owner remains unresolved.
-// 0x6839b8's .data neighbours are singleselectionwindow's and
-// spellbookwindow's blocks, not smackmgr's. Retail initialises it to 'd'.
-
-
-// The Smack/Bink handle views and import declarations come from the SDK
-// headers included by smackmgr.h / binkmanager.h.
 
 // smackmgr.obj .bss cluster 0x69fdf5..0x69fe5c. Raw DC file-static
 // records prove Red/Green/BlueBits/Shift, bSmackSound, insideNextFrame and
@@ -353,7 +345,6 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
         openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
 }
 
-// The canonical helper chain:
 VA(0x005975f0, 0xE1)
 DC_ADDRESS(0x14ac40, 0x4)
 MAC_ADDRESS(0x25e660, 0x50)
@@ -958,8 +949,8 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
     SmackManager::g_playingSmackState.m_id = id;
     SmackManager::g_playingSmackState.m_smack2 = NULL;
 
-    // Original quirk: compares the stem's address with ""'s, which holds
-    // only because the compiler pools the table's empty literals.
+    // Retail bug: compares the stem's address with ""'s, which holds only
+    // because the compiler pools the table's empty literals.
     if (g_videoDescriptors[id].m_loopStem != "") {
         SmackManager::g_playingSmackState.m_smack2 = openSmackerTrack(g_videoDescriptors[id].m_loopStem,
             trackMask, SMACKPRELOADALL);

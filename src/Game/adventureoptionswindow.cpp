@@ -1,5 +1,4 @@
 #include "va.h"
-#include "text.h"
 
 #include "adventureoptionswindow.h"
 
@@ -11,6 +10,7 @@
 #include "mousemgr.h"
 #include "soundmgr.h"
 #include "terrain.h"
+#include "text.h"
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"

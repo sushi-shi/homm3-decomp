@@ -734,10 +734,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_WIDGET) {
-        // SoD 3.1 (replaced in Complete): the /Od body (0x6978bd) dispatches
-        // msg.codeX through a one-case switch; written so, Complete's
-        // rollover arms tail-merge differently (98.91%).
-        if (msg.codeX == widget::WIDGET_SELECT) {
+        switch (msg.codeX) {
+        case widget::WIDGET_SELECT:
             switch (msg.codeY) {
             case SPELL_0_ID:
             case SPELL_1_ID:
@@ -854,7 +852,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             rolloverWidget->SetText(rollover.c_str());
             DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
             gpWindowManager->UpdateScreen(
-                x + rolloverWidget->x, y + rolloverWidget->y,
+                rolloverWidget->x + x, rolloverWidget->y + y,
                 rolloverWidget->width, rolloverWidget->height);
         }
     }

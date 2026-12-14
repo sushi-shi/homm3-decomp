@@ -1,6 +1,9 @@
 #include "va.h"
 
-#include <bitset>
+// Evidence for <string>: SoD 3.1's border object ends in the guarded
+// initializer pair the library's stream headers leave (0x4973a0, 0x4973c0);
+// ours has it only with a header that includes them.
+#include <string>
 #include <string.h>
 
 #include "border.h"

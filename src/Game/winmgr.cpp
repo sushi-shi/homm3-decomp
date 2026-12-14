@@ -774,6 +774,9 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
 // Evidence: the SoD body fixes the per-pixel component and result locals,
 // the row pointers declared destination first, the const shift and the
 // negated clip adjustments; Dreamcast's older body blends inline.
+// Red is read and stored with red_mask and blue with blue_mask: the SoD body
+// loads 0x8217e4, 0x8217dc, 0x8217e0 in that order, as FizzleForwardX's
+// (0x730f73) does for its red, green and blue.
 DC_ADDRESS(0x19be28, 0x394)
 OD_ADDRESS(0x731670, 0x5b7)
 DC_LOC(1545, 154)
@@ -817,19 +820,19 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                 for (int x = 0; x < sw; ++x) {
                     if (*s) {
                         unsigned short color = spal[*s];
-                        int oldRed = *od & Bitmap16Bit::blue_mask;
-                        int red = color & Bitmap16Bit::blue_mask;
+                        int oldRed = *od & Bitmap16Bit::red_mask;
+                        int red = color & Bitmap16Bit::red_mask;
                         int oldGreen = *od & Bitmap16Bit::green_mask;
                         int green = color & Bitmap16Bit::green_mask;
-                        int oldBlue = *od & Bitmap16Bit::red_mask;
-                        int blue = color & Bitmap16Bit::red_mask;
+                        int oldBlue = *od & Bitmap16Bit::blue_mask;
+                        int blue = color & Bitmap16Bit::blue_mask;
                         int newRed = ((red - oldRed) * factor >> shift) + oldRed;
                         int newGreen = ((green - oldGreen) * factor >> shift) + oldGreen;
                         int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
                         *d = static_cast<unsigned short>(
-                            (newRed & Bitmap16Bit::blue_mask)
+                            (newRed & Bitmap16Bit::red_mask)
                             | (newGreen & Bitmap16Bit::green_mask)
-                            | (newBlue & Bitmap16Bit::red_mask));
+                            | (newBlue & Bitmap16Bit::blue_mask));
                     }
                     ++d;
                     ++s;
@@ -848,19 +851,19 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                 const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     unsigned short color = spal[*s];
-                    int oldRed = *od & Bitmap16Bit::blue_mask;
-                    int red = color & Bitmap16Bit::blue_mask;
+                    int oldRed = *od & Bitmap16Bit::red_mask;
+                    int red = color & Bitmap16Bit::red_mask;
                     int oldGreen = *od & Bitmap16Bit::green_mask;
                     int green = color & Bitmap16Bit::green_mask;
-                    int oldBlue = *od & Bitmap16Bit::red_mask;
-                    int blue = color & Bitmap16Bit::red_mask;
+                    int oldBlue = *od & Bitmap16Bit::blue_mask;
+                    int blue = color & Bitmap16Bit::blue_mask;
                     int newRed = ((red - oldRed) * factor >> shift) + oldRed;
                     int newGreen = ((green - oldGreen) * factor >> shift) + oldGreen;
                     int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
                     *d = static_cast<unsigned short>(
-                        (newRed & Bitmap16Bit::blue_mask)
+                        (newRed & Bitmap16Bit::red_mask)
                         | (newGreen & Bitmap16Bit::green_mask)
-                        | (newBlue & Bitmap16Bit::red_mask));
+                        | (newBlue & Bitmap16Bit::blue_mask));
                     ++d;
                     ++s;
                     ++od;

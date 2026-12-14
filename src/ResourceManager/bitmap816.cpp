@@ -66,7 +66,7 @@ Bitmap816::Bitmap816(const char* name, const char* path,
     : resource(name, RType_bitmap),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[264];
+    char fileName[261];
 
     strcpy(fileName, path);
     strcat(fileName, name);
@@ -213,7 +213,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
-    const unsigned short* palette = Palette.Palette;
+    const unsigned short* p16 = Palette.Palette;
     for (int y = 0; y < sh; ++y) {
         unsigned short* out = dst;
         const unsigned char* in = src;
@@ -262,7 +262,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
-    const unsigned short* palette = Palette.Palette;
+    const unsigned short* p16 = Palette.Palette;
     if (tblit) {
         for (int y = 0; y < sh; ++y) {
             unsigned short* out = dst;
@@ -270,7 +270,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
             for (int x = 0; x < sw; ++x) {
                 unsigned char pixel = *in++;
                 if (pixel)
-                    *out = palette[pixel];
+                    *out = p16[pixel];
                 ++out;
             }
             dst = static_cast<unsigned short*>(static_cast<void*>(
@@ -283,7 +283,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
             unsigned short* out = dst;
             const unsigned char* in = src;
             for (int x = 0; x < sw; ++x) {
-                *out++ = palette[*in++];
+                *out++ = p16[*in++];
             }
             dst = static_cast<unsigned short*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(dst))
