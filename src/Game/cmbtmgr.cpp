@@ -1170,9 +1170,8 @@ void combatManager::CheckNativeTerrain()
 {
     for (int side = 0; side < NUM_SIDES; side++) {
         OnNativeTerrain[side] = 0;
-        army* stack = &Armies[side][0];
-        for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->OnNativeTerrain) {
+        for (int slot = 0; slot < numArmies[side]; slot++) {
+            if (Armies[side][slot].OnNativeTerrain) {
                 OnNativeTerrain[side] = 1;
                 break;
             }
@@ -2117,19 +2116,21 @@ VA(0x00465f20, 0xB2)
 MAC_ADDRESS(0x071d90, 0xc0)
 void combatManager::chooseArrowTowerAction()
 {
-    int numArchers;
     int archerLevel;
+    int numArchers;
     combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
-    if (get_current_army()->gridIndex != MAIN_BUILDING_GRIDINDEX)
+    army* tower = get_current_army();
+    if (tower->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 
     int target = ChooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
     if (target < 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
-        return;
+    } else {
+        army* targetArmy = &Armies[0][target];
+        giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
+        giNextActionGridIndex = targetArmy->gridIndex;
     }
-    giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
-    giNextActionGridIndex = Armies[0][target].gridIndex;
 }
 
 // Dreamcast cmbtmgr.cpp:2738..2752; inlined into CalculateGainedExperience.
@@ -2718,11 +2719,11 @@ MAC_ADDRESS(0x07367c, 0xfc)
 DC_LOC(3489, 9)
 bool combatManager::is_adjacent(int first, int second) const
 {
-    if (ValidHex(first) && ValidHex(second)) {
-        for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
-            if (gAdjacentIndex[first].adjacent[i] == second)
-                return true;
-        }
+    if (!ValidHex(first) || !ValidHex(second))
+        return false;
+    for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
+        if (gAdjacentIndex[first].adjacent[i] == second)
+            return true;
     }
     return false;
 }
@@ -3566,8 +3567,8 @@ long combatManager::get_distance(long start, long stop)
     int sy = GridY(start);
     int tx = GridX(stop);
     int ty = GridY(stop);
-    long a = (sy + 1) / 2 - (ty + 1) / 2 - sx + tx;
-    long b = ty / 2 - sy / 2 - sx + tx;
+    long a = (tx - (ty + 1) / 2) - (sx - (sy + 1) / 2);
+    long b = (tx + ty / 2) - (sx + sy / 2);
     if ((a < 0) == (b < 0))
         return max(abs(a), abs(b));  // DC 0x62ed8: includes.h wrapper.
     return abs(a) + abs(b);
@@ -3925,7 +3926,8 @@ VA(0x0046a460, 0x39)
 MAC_ADDRESS(0x076b70, 0x58)
 void combatManager::markTowerForEffect(const army* tower)
 {
-    switch (tower->gridIndex) {
+    int hex = tower->gridIndex;
+    switch (hex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
         bArcherEffect[eArcherLowerTower] = 1;
         break;
@@ -3964,9 +3966,12 @@ MAC_ADDRESS(0x076c74, 0x7c)
 void combatManager::beginObstacleTraversal(army* stack)
 {
     memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-    m_obstacleAttackVisited[stack->gridIndex] = 1;
-    if (stack->Is(creatureDoubleWide))
-        m_obstacleAttackVisited[stack->get_second_grid_index()] = 1;
+    int hex = stack->gridIndex;
+    m_obstacleAttackVisited[hex] = 1;
+    if (!stack->Is(creatureDoubleWide))
+        return;
+    hex = stack->get_second_grid_index();
+    m_obstacleAttackVisited[hex] = 1;
 }
 
 // Complete manager interface is inferred: the original bool army wrapper
