@@ -449,25 +449,21 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
-    case UPGRADE_STATE_AFFORDABLE:
-        if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0) {
-            TCreatureType creatureType = slot[which].m_type;
-            if (gpGame->isBaseCreature(creatureType)) {
-                TCreatureType upgraded;
-                TCreatureType baseType = slot[which].m_type;
-                upgraded = gpGame->upgradedCreatureType(baseType);
-
-                gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
-                for (int i = 0; i < NUM_RESOURCES; i++)
-                    gpCurPlayer->resources[i] -= slot[which].m_cost[i];
-            }
-        }
-        break;
-
     case UPGRADE_STATE_TOO_EXPENSIVE:
         if (show_message)
             NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        break;
+
+    case UPGRADE_STATE_AFFORDABLE:
+        if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0
+            && gpGame->isBaseCreature(slot[which].m_type)) {
+            TCreatureType upgraded =
+                gpGame->upgradedCreatureType(slot[which].m_type);
+            gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
+            for (int i = 0; i < NUM_RESOURCES; i++)
+                gpCurPlayer->resources[i] -= slot[which].m_cost[i];
+        }
         break;
     }
 }
