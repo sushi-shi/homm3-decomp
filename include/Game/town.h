@@ -552,9 +552,8 @@ public:
     // first arm has no braces; it reads the masks itself, with no
     // GetBuildingMask call. SoD 3.1 /Od 0x43c090 is byte-identical to this
     // body (test, early return, fall-through return; no else, no conditional
-    // expression). In Complete this form lowers two callers' inline
-    // decisions (type_AI_player::end_turn 77.00%, town::BuildBuilding
-    // 97.55%), recorded in od-structure.md as state dips.
+    // expression). In Complete this form lowers type_AI_player::end_turn's
+    // inline decisions (77.00%), recorded in od-structure.md as a state dip.
     VA(0x004305a0, 0x66)  // hd-crossbuild + exact body/callers x18
     DC_ADDRESS(0x01fe14, 0x98)
     DC_LOC(324, 5)
