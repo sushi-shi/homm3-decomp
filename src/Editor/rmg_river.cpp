@@ -69,12 +69,10 @@ void TRiverOp::_setCellType(const TTilePoint& point, u32 value)
 // Roads and rivers cannot be painted over water or rock terrain.
 VA(0x0055ee00, 0x28)
 MAC_ADDRESS(0x253b64, 0x44)  // vtables 0x641174/0x641190/0x6411f0/0x64120c
-s32 TRiverOp::_isCellBlocked(const TTilePoint& point) const
+bool TRiverOp::_isCellBlocked(const TTilePoint& point) const
 {
     s32 terrain = m_adapter->getTerrain(point);
-    if (terrain == eTerrainWater || terrain == eTerrainRock)
-        return 1;
-    return 0;
+    return terrain == eTerrainWater || terrain == eTerrainRock;
 }
 
 MAC_ADDRESS(0x253ba8, 0x88)
@@ -89,7 +87,7 @@ void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* 
 
 VA(0x0055ee30, 0x13)
 MAC_ADDRESS(0x253c30, 0x30)
-s32 TRiverOp::_getCellType(const TTilePoint& point) const
+u32 TRiverOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getLineType(point);
 }

@@ -427,13 +427,13 @@ bool InitializeArtifactTraitsTable()
                 traits.m_class = ArtifactClassSpecial;
             traits.m_comboType = -1;
             traits.m_targetCombo = -1;
-            traits.m_disabled = 0;
+            traits.m_disabled = false;
             traits.m_givesSpells = false;
         }
     }
 
     for (unsigned disabled = 0; disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++disabled)
-        aArtifactTraitsImp[g_disabledArtifacts[disabled]].m_disabled = 1;
+        aArtifactTraitsImp[g_disabledArtifacts[disabled]].m_disabled = true;
     for (unsigned spellGiving = 0; spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++spellGiving)
         aArtifactTraitsImp[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
 

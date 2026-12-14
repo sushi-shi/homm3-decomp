@@ -56,6 +56,21 @@ TGameContextFeatures g_gameContextFeatures[4] = {
 // exist, stores 3 into the context default, which that build initializes
 // to 2. So the hook is the installed-game detection, which Complete
 // compiles empty; the name here has not been changed for it.
+//
+// SoD 3.1 (replaced in Complete): the context default starts at 2 and this
+// function detects an installed Armageddon's Blade. A scoped object
+// unscrambles the five file names (stored XOR-scrambled in .data, with a
+// const table of the five pointers) and scrambles them again on exit. For
+// each name it copies the path into a std::string, appends a backslash when
+// the path does not end in one, appends the name and returns at the first
+// GetFileAttributesA failure; when all five exist it stores 3 into the
+// context default. Complete starts the default at 3 and has no names, no
+// table and no toggle. See docs/versions/sod-3.1-chs.md, "Installed-game
+// detection".
+//
+// Evidence: Chinese SoD 3.1 toggle 0x589ff0, probe 0x58a6e0, scope object
+// 0x58a830/0x58a860, table 0x7c69f4, names 0x80ece0, default 0x80ecdc = 2;
+// the SoD hunk compiles all fifteen gamecontext bodies exact at /ZI.
 MAC_ADDRESS(0x221ee0, 0x4)
 void initLogFile(const char* path)
 {

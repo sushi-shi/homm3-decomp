@@ -61,12 +61,10 @@ void TRoadOp::_setCellType(const TTilePoint& point, u32 value)
 }
 
 MAC_ADDRESS(0x25404c, 0x44)
-s32 TRoadOp::_isCellBlocked(const TTilePoint& point) const
+bool TRoadOp::_isCellBlocked(const TTilePoint& point) const
 {
     s32 terrain = m_adapter->getTerrain(point);
-    if (terrain == eTerrainWater || terrain == eTerrainRock)
-        return 1;
-    return 0;
+    return terrain == eTerrainWater || terrain == eTerrainRock;
 }
 
 VA(0x0055f350, 0x34)
@@ -84,7 +82,7 @@ void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* t
 // adapter getLineType forwarding shape in slot 5.
 VA(0x0055f390, 0x13)
 MAC_ADDRESS(0x254118, 0x30)  // Complete-only road painter
-s32 TRoadOp::_getCellType(const TTilePoint& point) const
+u32 TRoadOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getLineType(point);
 }

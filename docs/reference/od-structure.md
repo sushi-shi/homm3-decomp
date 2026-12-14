@@ -579,9 +579,8 @@ writers as `hero::save`: char at 0x4f49b0, a second one-byte type at
 instantiation has these bytes, so `writeLittleEndianCopy` is not a
 separate Windows helper, and the `long` and `signed char` writers used
 elsewhere have no SoD body. Each SoD writer returns
-`write(...) == sizeof(value)` as a byte. Ours returns the count (90.48%).
-`writeMap` (0x620990) tests that result and stays open until the shared
-header changes.
+`write(...) == sizeof(value)` as a byte, as the shared writer now does;
+`writeMap` (0x620990) matches both builds.
 
 The generator's key-tent vector is a `vector<bool>`. Its constructor
 calls the campaign code's body at 0x4f6f00. The three boundary drawers
@@ -591,22 +590,37 @@ member at 0x617a50 counts obstacle-fill cells and discards the total.
 The dead four-argument body at 0x6015c0 and the 19-byte body at
 0x5fdc50 are still unidentified.
 
-Four SoD shapes cost Complete bytes and are not applied.
+The jump table settles the line painters' interface. Every override of
+`TRiverOp` and `TRoadOp` (0x649a00..0x649bb0, 0x64a500..0x64a6b0) fits
+only its private virtual spelling: `getTilesetTraits` as
+`EBEABVTLineTilesetTraits@@I@Z` (buckets 2248..2251 and 5479..5481, the
+struct spelling misses both), `_isCellBlocked` returning `bool`
+(`EBE_N`, 4465..4467 and 5436..5441) and `_getCellType` returning
+`unsigned int`. With them both painters' bodies match both builds;
+Complete's `mov eax, 1` at 0x55ee00 is the bool return.
+
+Three SoD shapes still cost Complete bytes or SoD order and are not
+applied.
 
 - `bitset_iterator::operator+` (0x62ba60, 0x563260) takes the iterator
   by reference, copies it and calls a member `operator+=` (0x62dc20).
-  That form drops `game::GetRandomMonster` to 95.93% and
-  `writeMapHeader` to 99.85%: one `bitset::operator[]` stops expanding.
-- `TRmgHalfEdge::splice` (0x725800) reads `m_next` directly. Complete's
-  `TRmgVoronoi` constructor then expands a `createEdge` call (83.35%).
-- `TRiverOp::_isCellBlocked` and `TRoadOp::_isCellBlocked` (0x649ad0,
-  0x64a5d0) return a byte in SoD (`mov al, [tmp]`). Complete 0x55ee00
-  returns `mov eax, 1`. The return type changed between the builds, or
-  the SoD interface differs. Unclassified.
+  Written as a friend with a member `operator+=`, SoD's bodies and
+  `writeMapHeader` match, but both come out ahead of where SoD emits them
+  (SoD has them in the template batch: 0x62dc20 between the
+  `bitset<129>` and `bitset<28>` subscripts), so rmg and game lose one
+  successor each; Complete's `game::GetRandomMonster` drops to 95.93%.
+  None of the jump-table spellings tried (friend or function template,
+  reference or value, cdecl) fits the bucket bounds 617..618 and
+  4057..4058, so the operator's original declaration is still unknown.
+- `traceZoneBoundary` (0x60b970), `initializeObjectGenerators`
+  (0x604c70) and `tryPlaceAdditionalTown` (0x618390): the SoD forms (no
+  roughness locals and a `min` clamp; no named tents reference;
+  `getNextObjectId()`) cost those Complete bodies (97.10; 96.41 and map
+  editor 88.32; 96.55). Notes beside each.
 - The placer's constructor (0x62deb0) passes the tile point's fields to
   the map interface and calls the two-coordinate `getMapItem`. The map
   editor (0x4af463) calls `x()` and `y()` and the three-coordinate
-  lookup.
+  lookup. Recorded as an unclassified difference in the version notes.
 
 `writeMapHeader` in Complete is sensitive to the unit's handle count.
 `homm3 vc6 states 0x00549cb0 --knob handles` gives exact windows at +6
@@ -1494,3 +1508,10 @@ the function back its state. Lanes append rows.
 | `CEnterNameEdit::OnKeyPress` | 99.89% | lane P2 header batch (getters, IsAsleep, SetPalette, facades, GetInfoFlag) | `type_random_map_generator::writeMapHeader` is back at 99.99 with the same batch; `TCampaignBrief::TCampaignBrief`, `advManager::DoCombat`, `AI_enter_town` and `combatManager::GetCommand` are exact again. |
 | campaign editor `TCampaign::_TImpl::importText`, `TScenarioPropsSheet::TScenarioPropsSheet` | 99.99%, 99.98% | same batch | |
 | `SCampaign::load` (0x48a310) | 99.02% | `convertLegacyCampaignHero`, which VC6 expands into it, reuses one index for its backpack, spell and primary-skill loops as SoD 0x4f63e0 does (lane P5) | `vc6 states --knob inline,rotate,color,priority`: every inline decision retail's; no single rotation, colouring or priority state reproduces retail. |
+| `initialize_game_data` (0x4eb730) | 58.91% | `create_included_mask` in SoD 0x588270's form: plain counted clear, the common list passed straight, no `commonList` local (lane P6) | `vc6 states --knob inline`: no probed root cost fits; retail needs `create_included_mask` priced +7..+24 over the SoD form's 67 (the dropped local gave +8), so VC6 now expands a fifth row and keeps two `add_to_included_mask` calls. `create_included_mask` itself stays exact. |
+| `game::GetRandomMonster` (0x4c92c0) | 95.93% | `bitset_iterator`'s `operator+` in SoD 0x563260's form: the iterator by const reference, copied and advanced through a member `operator+=` (0x565e70) (lane P6) | `vc6 states --knob inline`: root cost 623..642 where the body gives 609, or an `operator+` of cost 40 or less where this one costs 53; one `bitset::operator[]` stays a call. `type_random_map_generator::writeMapHeader` goes from 99.99 to 99.85 with it. |
+| `TTerrainPlacementOp::_TImpl::getTransitions` (0x5b68a0) | 87.59% | `getTransType` tests both rules in place, as SoD 0x6bbda0 and Loki do (lane P7) | Inline budget: getTransType costs 74, so all eight calls expand; retail calls the eighth, which needs 84..100. getTransitions' own SoD form is byte-neutral. |
+| `TTerrainPlacementOp::changeTerrain` (0x5b7520) | 81.30% | `_TImpl::changeTerrain` returns nothing, as SoD 0x6bccc0 and Mac 0x255ea4 show (lane P7) | Inline budget: the body costs 43, so finish gets 957 units and the set's tagged `_Distance` expands where retail calls it; 53 and up restores the call. The removed return of the old terrain (cost 54) had no native support. |
+| `type_quest_creature_def::generate` (game) | 99.73% | rmg.h loses the unused `TRmgMapPosition::operator-=` (no SoD or Mac body; only the hotfix build's `getEntrance` used it) (lane P7) | The same edit gives `writeMapHeader` back its 100%. |
+| `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
+| `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |

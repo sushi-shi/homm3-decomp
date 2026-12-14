@@ -422,12 +422,6 @@ struct TRmgMapPosition : TRmgPoint {
     // createMonolithConnection's four entrances (rmg.cpp has the evidence
     // and the measured alternatives). Role-derived name.
     const TRmgPoint& getPoint() const { return *this; }
-    TRmgMapPosition& operator-=(const TRmgPoint& offset)
-    {
-        m_x -= offset.m_x;
-        m_y -= offset.m_y;
-        return *this;
-    }
 };
 
 // Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
@@ -2083,7 +2077,7 @@ public:
     type_object* createGuard(int value, TRmgZone* zone);
     bool placeObjectInZone(type_object* object, TRmgZone* zone);
     void placeGuard(int value, TRmgMapPosition position);
-    int getZoneGuardValue(const TRmgZone* zone, int value) const;
+    int getZoneGuardValue(TRmgZone* zone, int value) const;
     // Complete-only prototype/subtype/terrain filter at retail 0x546040.
     TRmgObjectPropertiesRef* selectObjectPrototype(
         int terrain, int objectType, int subtype);

@@ -2607,6 +2607,17 @@ at 0x4a3244 and 0x4a8bfc. The game also emits four terrain initializers
 before `tryAddObject` at 0x535970, six after it and the destructor at
 0x5361a0. This supports the grouping without establishing a unique file.
 
+**Open (2026-12-14).** The masks live in the `/YX` header (`rmg.h` reads
+`terrain.h`), so they merge with the source's bodies by IL offset. The
+object kept four masks ahead of `tryAddObject` up to 05d02db62; a bisect
+over the Complete object puts the first change at 7f10bb0ba (seven, the
+round-2 SoD shapes of the generator), and the current tree emits eight. The
+link gate reports the four that move ahead (Swamp, Rough, Subterranean
+and Lava, 4 x 96 bytes) as 384 unplaced bytes: no initializer was added.
+The source bodies ahead of `tryAddObject` now carry more IL than
+retail's, about four masks' worth; which of the native forms is not yet
+the original one is unknown.
+
 Two differences in unoptimized emission remain. With the cell methods
 in `rmg_support.cpp` in Loki weak symbol order, local VC6 emits width
 and height before `getCell` and the constructor pair before

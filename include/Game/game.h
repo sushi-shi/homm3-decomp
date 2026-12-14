@@ -550,10 +550,11 @@ public:
     bool load(TAbstractFile* infile);
     // update_bonus's negative twin. Retail has no retained row between
     // generator::save and update_bonus; its known callers expand the body.
-    // That does not establish the original inline spelling.
-    inline void remove_bonus();
+    // Ordinary, as is set_owner: SoD 3.1 /Od emits both in source order
+    // (0x539430, 0x539610) where an inline declaration defers them.
+    void remove_bonus();
     bool save(TAbstractFile* outfile);
-    inline void set_owner(long owner);
+    void set_owner(long owner);
     void update_bonus();
 
 protected:
@@ -704,6 +705,7 @@ struct SavedGameHeader {
     void Reset();
     int Save(TAbstractFile* outfile);
     int Load(TAbstractFile* infile);
+    void applyToGame() const;
 };
 SIZE(SavedGameHeader, 0x5a4);
 
@@ -977,8 +979,12 @@ public:
     // used by game::GetRandomSpell; mapcell.obj's readScholarData rolls a
     // random scholar reward by collecting every spell whose prohibition
     // byte is clear and picking one.
-    unsigned char spellAllocInfo[kNumSpells];
-    unsigned char m_spellDisabledInfo[kNumSpells];
+    // bool, like the artifact and rumour tables below: the /Od SoD 3.1 game
+    // clears all of them, m_ssDisabled and hero's spell tables through one
+    // fill_n instance (0x4ae6f0, a byte store of a byte value) and reads
+    // them zero-extended (Dreamcast's unsigned char is the lowered bool).
+    bool spellAllocInfo[kNumSpells];
+    bool m_spellDisabledInfo[kNumSpells];
     // Dreamcast bGrailAsked follows spellAllocInfo at +0x4a; Complete
     // adds spellDisabled[70], placing the same shown-once latch at +0x90.
     // It latches the "the Grail cannot be built in this town" message:
@@ -1034,7 +1040,7 @@ public:
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
     // Complete product generation at +0x1f698 (0 RoE, 1 AB, 2 SoD): init
-    // assigns gameVersion; applySavedGameHeader restores
+    // assigns gameVersion; SavedGameHeader::applyToGame restores
     // SavedGameHeader::m_gameVersion here. Dreamcast's game::iGameType holds
     // this slot (game::Load reads the same byte into it, after
     // ultimateValid); Complete widens it to an int.
@@ -1075,8 +1081,13 @@ public:
     // handed out; the second every artifact withheld from random rolls:
     // trait-disabled and map-banned ones, the victory artifact and seer-hut
     // quest artifacts (GetRandomArtifactId refills the first from it).
-    signed char artifactAllocInfo[kNumArtifacts];
-    signed char reservedArtifactInfo[kNumArtifacts];
+    // Complete's are bool: SoD 3.1 (/Od) reads them zero-extended
+    // (GetRandomArtifactId, 0x550675), clears them through the bool fill_n
+    // (0x4ae6f0) and passes reservedArtifactInfo's elements straight to the
+    // logical_or<bool> that hero's available_spells transform shares
+    // (0x565b70, called from 0x562d6e and 0x57fe8e).
+    bool artifactAllocInfo[kNumArtifacts];
+    bool reservedArtifactInfo[kNumArtifacts];
 
 private:
     unsigned char InfoFlags[MaxInfoFlags];
@@ -1115,7 +1126,7 @@ public:
     // entries.
     char obeliskPool[0x30];
     char cCurRumour[0x12d];  // +0x4e419
-    unsigned char rumourAllocInfo[0x100];  // +0x4e546
+    bool rumourAllocInfo[0x100];  // +0x4e546
     std::vector<TRumour> MapRumours;  // +0x4e648
     // bool: the /Od SoD 3.1 game zero-extends every read of it.
     bool m_ssDisabled[kNumSecSkills];

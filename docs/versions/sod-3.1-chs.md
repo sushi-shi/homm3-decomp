@@ -214,6 +214,33 @@ budget. A guarded `m_spells.set(spell)` reproduces Complete; the guarded
 subscript does not. The shared source keeps Complete's statement, so the
 Chinese body differs there by the test and the direct `set` call.
 
+## Installed-game detection
+
+**[Complete] Looking for Armageddon's Blade.** At startup `EarlySetup`
+hands the game directory to a probe in the game-context unit. Every SoD
+build starts the installed-game context at 2 and lets the probe raise it
+to 3: it unscrambles five XOR-scrambled file names for the duration of
+the call (h3blade.exe, data\h3ab_bmp.lod, data\h3ab_spr.lod,
+data\h3ab_ahd.snd, data\h3ab_ahd.vid), appends each to the directory,
+returns at the first name `GetFileAttributesA` cannot find and stores 3
+when all five exist. Complete starts the context at 3 (0x67f554) and
+calls an empty function (0x5bc690): it has no scrambled names, no name
+table and no toggle.
+
+| Image | Toggle | Name table reference | Store of 3 | Initial value |
+| --- | --- | --- | --- | --- |
+| English SoD 3.0 | 0x4ec9a0 | 0x4ece92 | 0x4ed014 | 2 at 0x680554 |
+| English SoD 3.1 | 0x4ed1e0 | 0x4ed6d2 | 0x4ed854 | 2 at 0x680554 |
+| English SoD 3.2 | 0x4ecdc0 | 0x4ed2b2 | 0x4ed434 | 2 at 0x67f554 |
+| Chinese SoD 3.1 | 0x589ff0 | 0x58a769 (probe 0x58a6e0) | 0x58a7b8 | 2 at 0x80ecdc |
+| English Complete 4.0 | none | none | none | 3 at 0x67f554 |
+
+The Chinese probe's scope object is 0x58a830 (constructor) and 0x58a860
+(destructor); both call the toggle. The SoD hunk (toggle, names, table,
+scope class and probe body, with the default at 2) compiles all fifteen
+gamecontext bodies exact at /ZI; the shared source keeps Complete's empty
+function.
+
 ## Adventure screen menus [Unclassified]
 
 In the Chinese debug game, `InitVars` selects the two menu handles at
@@ -278,6 +305,7 @@ mean that the corresponding source has already been recovered.
 | **[Chinese]** Scholar spell exchange message | `exchange_spells` at 0x51b9e0 appends the "from <hero>" fragment (general text 143) at 0x51bd69, ahead of the "learns" fragment (141) at 0x51bdbd and the learned spell names. | 0x4a2940 appends "learns" at 0x4a2c9c, the names, then "from <hero>" at 0x4a2d90, as English SoD 3.0 (0x4a275c, 0x4a2850), 3.1 (0x4a2e7c, 0x4a2f70) and 3.2 (0x4a290c, 0x4a2a00) do. With the fragment moved, the shared source matches the Chinese body exactly. |
 | **[Chinese]** Legacy campaign flags | `SCampaign::load` copies the seven completion flags of a pre-28 save one by one in a loop at 0x4f5ab0. | 0x48a406 copies them as one seven-byte block (dword, word, byte), as English SoD 3.1 (0x48a366) and 3.2 (0x489f46) do. The shared source keeps the copy; the loop is noted at the function. |
 | **[Chinese]** Town mage-guild spells | `town::initialize_spells` at 0x6d0440 declares its guild level, slot, weight and spell counters at the top of the function (frame -8..-0x14, ahead of the bitset), draws the roll into the weight and walks the guild levels on the level counter. | 0x5be600 expands the bitset's `_Tidy`, as English SoD 3.1 (0x5bf280) and 3.2 (0x5bea00) do. That needs the root inline cost of loop-scoped level and slot declarations (cb 576 against 570 for the /Od form; each `for (int ...)` adds 3), so the shared source keeps them. No behaviour changes; the /Od form is noted at the function. |
+| **[Unclassified]** Random object placer | The placer's constructor (0x62deb0) reads each cell through the two-coordinate `getMapItem(x, y)` and passes the tile point's fields to the map interface. Nothing in the game calls it. | The map editor's (0x4af463) reads the point through `x()`/`y()` and calls the three-coordinate lookup with level 0. The cells initialized are the same; the English SoD games keep no copy to compare (unreferenced). The shared source keeps the editor's form. |
 | **[Unclassified]** Bit-set reader | `readBitset` at 0x5cef10 and 0x5cefb0 (the object type's terrain and land masks) assigns each bit through the bitset's subscript proxy, as Loki's RoE map editor does. | The map editor expands `bitset::set` (its `TObjectType` stream reader 0x490a11 matches only with it); the game's bytes are the same either way. The bits read are the same. |
 
 ## Investigated and kept shared
