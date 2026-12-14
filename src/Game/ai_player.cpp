@@ -1911,8 +1911,9 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero > -1)
+    if (current_town->garrisonHero > -1) {
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
+    }
 
     unsigned char alliance = gpGame->player[current_hero->playerOwner]
         .hasGivenArtifact(eArtifactAngelicAlliance);
@@ -1946,23 +1947,24 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     // neither probe is retained.
     // The SoD 3.1 /Od body (0x45bb20) declares build_mask, value, bestValue,
     // building, best_building, creature, cost, affordable, resource, amount,
-    // funds, morale and traits C-style in that order; the declarations
-    // below follow it. It also tests build_mask directly (no maskPtr) and
-    // reuses the short resource counter for the purchase loop, which is
-    // exact at /Od (this form: 82.66%) but 99.59% in Complete: the mask
-    // test then loads bitNumber's dwords ahead of the mask's, where the
-    // game loads the mask first. Probes that leave Complete at 99.59%
-    // (2026-12-13): maskPtr alone with the shared counter, the int counter
-    // alone with the direct test, either operand order, an unsigned mask,
-    // an explicit != 0, and every handle shift of the state oracle. The
-    // direct form is also five intermediate bytes short for the inliner
-    // (cb 698, needs 703..710; 92.69%) unless three single-statement
-    // bodies are braced.
-    if (gpGame->TownAlreadyBuiltOn(current_town->id))
+    // funds, morale and traits C-style in that order, tests build_mask
+    // directly and reuses the short resource counter for the purchase loop;
+    // with do_swap and set(town*) in their /Od forms the game's mask-operand
+    // order follows (the old `__int64* maskPtr` and separate int counter only
+    // stood in for them).
+    // FLAGGED FOR CLEANUP (accepted for 100%): the braces round the garrison
+    // assignment and the two early returns. They change nothing at /Od, but
+    // without them the root is five intermediate bytes short for the
+    // inliner (cb 698, needs 703..712) and the purchaser's vector _Destroy
+    // stays a call (92.69%). Which single statements the original braced is
+    // unknown.
+    if (gpGame->TownAlreadyBuiltOn(current_town->id)) {
         return;
+    }
     if (!gpGame->sSetup.difficulty
-        && !gpGame->is_human_ally(giCurPlayer))
+        && !gpGame->is_human_ally(giCurPlayer)) {
         return;
+    }
     __int64 build_mask;
     long value;
     long bestValue = 0;
@@ -1978,10 +1980,9 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     const TCreatureTypeTraits* traits;
     build_mask = current_town->get_buildable_mask();
     morale = current_hero->GetMorale(NULL, false, true);
-    __int64* maskPtr = &build_mask;
     for (building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
-        if (*maskPtr & bitNumber[building]) {
+        if (build_mask & bitNumber[building]) {
             creature = gDwellingType[current_town->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
             cost = current_town->get_build_cost_array(
@@ -2012,8 +2013,8 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
         cost =
             current_town->get_build_cost_array(best_building);
         current_town->BuildBuilding(best_building, true, true);
-        for (int r = 0; r < NUM_RESOURCES; ++r)
-            player->resources[r] -= cost[r];
+        for (resource = 0; resource < NUM_RESOURCES; ++resource)
+            player->resources[resource] -= cost[resource];
         purchaser.set(current_town);
         purchaser.do_purchase(&current_hero->heroArmy, morale,
                               &current_town->get_army(), player->resources,
@@ -2283,12 +2284,12 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     improvement = calculate_improvement(current_hero, second_hero);
     AI_consolidate_army(*army);
     dump_extra_creature();
-    // Swaps until none improves the army.
-    // FLAGGED FOR CLEANUP (accepted for 100%): the plain while loop scores
-    // 89.66%. SoD 3.1 /Od 0x45c8d0 tests a named result as do_purchase does.
-    // That form matches here but drops the inlining caller buy_creatures to 99.59%.
+    // Swaps until none improves the army: SoD 3.1 /Od 0x45c8d0 tests a
+    // named result, as do_purchase does.
+    long swap;
     do {
-    } while (do_best_swap(adjacent_army->GetNumArmies() > 1) > 0);
+        swap = do_best_swap(adjacent_army->GetNumArmies() > 1);
+    } while (swap > 0);
     AI_arrange_army(*army);
 }
 
@@ -2592,10 +2593,8 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     creatures.push_back(type_creature_source(type, amount, is_free));
 }
 
-// Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45d690) loops a short
-// dwelling over population[dwelling] without the walking pointer. That form
-// is exact at /Od and keeps this body exact, but buy_creatures, which
-// expands it, drops to 99.59% (its build-mask test reloads through maskPtr).
+// The SoD 3.1 /Od body (0x45d690) loops a short dwelling over
+// population[dwelling] without a walking pointer.
 VA(0x0042d1b0, 0x268)
 DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
@@ -2603,15 +2602,11 @@ DC_LOC(2506, 12)
 void type_AI_creature_purchaser::set(town* current_town)
 {
     creatures.clear();
-    int dwelling = 0;
-    int remaining = TOWN_DWELLING_SLOTS;
-    short* population = current_town->population;
-    for (; remaining; ++dwelling, ++population, --remaining) {
+    for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         TCreatureType type = gDwellingType[current_town->townType][dwelling];
-        short amount = *population;
-        if (amount > 0) {
-            creatures.push_back(type_creature_source(type, population, false));
-        }
+        if (current_town->population[dwelling] > 0)
+            creatures.push_back(type_creature_source(
+                type, &current_town->population[dwelling], false));
     }
 }
 

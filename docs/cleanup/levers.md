@@ -786,10 +786,16 @@ SoD 3.1 build (see the recheck below): `advManager::DrawShroud`'s
 `do { } while (0)` is gone (the SoD body, /Od-exact and retail 100%), and
 `Process1WindowsMessage`'s if-plus-do-while is SoD's own code.
 
-- `type_AI_creature_swapper::do_swap`: an empty `do { } while
-  (do_best_swap(...) > 0)`. `while (...) ;` measured 89.66%; naming the
-  result as `do_purchase` does keeps `do_swap` exact but takes its inlining
-  caller `buy_creatures` to 99.59%.
+- `type_AI_creature_swapper::do_swap`: settled 2026-12-14 (lane P1). The
+  /Od form (`do { swap = do_best_swap(...); } while (swap > 0)`) landed
+  together with `set(town*)`'s and `buy_creatures`' /Od bodies; with all
+  three, buy_creatures' mask-operand order is the game's. Its remaining
+  inliner shortfall is the brace lever below.
+- `type_AI_player::buy_creatures` (ai_player.cpp): braces round the
+  garrison assignment and the two early returns (+6 intermediate bytes,
+  invisible at /Od). Without them the root is cb 698 against the 703..712
+  the game's purchaser `_Destroy` expansion needs (92.69%). The SoD 3.1
+  statements are otherwise exact at /Od.
 
 ## CAutoArray::Destroy's chained count reset (lane CL-CHAIN, 2026-12-13)
 
