@@ -2163,17 +2163,15 @@ bool combatManager::place_obstacle(int obstacle_id)
         hex = hex_picker.Pick();
         if (hex < 0x12)
             return false;
-        int row = GridY(hex);
-        if (shape->height > row)
+        if (shape->height > GridY(hex))
             continue;
-        if (GridX(hex) == 0 || shape->width + GridX(hex) > 15)
+        if (GridX(hex) == 0 || GridX(hex) + shape->width > 15
+                || (cell[hex].attributes & hexcell::IS_OBSTACLIZED))
             continue;
-        if (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
-            continue;
-        const bool base_row_is_odd = RowIsOdd(row);
         bool bOverlap = false;
+        const bool base_row_is_odd = RowIsOdd(GridY(hex));
         for (int i = 0; i < shape->numSquares; i++) {
-            int cellIndex = shape->sOffsets[i] + hex;
+            int cellIndex = hex + shape->sOffsets[i];
             if (base_row_is_odd && !RowIsOdd(GridY(cellIndex)))
                 cellIndex--;
             int cellColumn = GridX(cellIndex);
@@ -2186,29 +2184,30 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (bOverlap)
             continue;
 
-        if (gpGame->iGameType < 2 && fortificationLevel >= eFortificationCitadel
+        if (gpGame->iGameType < 2
+                && fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownStronghold) {
-            int wallColumn = wallCell[row];
+            int wallColumn = wallCell[GridY(hex)];
             if (wallColumn == DOOR_GRIDINDEX)
-                wallColumn = 0x5d;
-            if (shape->width + hex >= wallColumn - 2)
+                wallColumn -= 3;
+            if (hex + shape->width >= wallColumn - 2)
                 continue;
         }
-
-        TObstacle new_obstacle;
-        new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
-        new_obstacle.info = shape;
-        new_obstacle.grid_index = static_cast<unsigned char>(hex);
-        new_obstacle.owner = -1;
-        new_obstacle.is_visible = 1;
-        new_obstacle.damage = 0;
-        new_obstacle.duration = 0;
-        new_obstacle.dispel_effect = eSpellEffectNone;
-        Obstacles.push_back(new_obstacle);
-        int obstacleSlot = Obstacles.size() - 1;
-        PlaceObstacle(new_obstacle, obstacleSlot, hex, hexcell::IS_BLOCKED);
-        return true;
+        break;
     }
+
+    TObstacle new_obstacle;
+    new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
+    new_obstacle.info = shape;
+    new_obstacle.grid_index = static_cast<unsigned char>(hex);
+    new_obstacle.owner = -1;
+    new_obstacle.is_visible = 1;
+    new_obstacle.damage = 0;
+    new_obstacle.duration = 0;
+    new_obstacle.dispel_effect = eSpellEffectNone;
+    Obstacles.push_back(new_obstacle);
+    PlaceObstacle(new_obstacle, Obstacles.size() - 1, hex, hexcell::IS_BLOCKED);
+    return true;
 }
 
 VA_COMPGEN(0x00466260, 0x26, IMPLICIT_DTOR, TPickANumber)  // dc 0x63a18
