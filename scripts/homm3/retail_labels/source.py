@@ -222,6 +222,17 @@ DEQUE_PRIMITIVE_ELEMENT = {"C": "signed_char", "D": "char",
                            # vector and scalar-construct matchers below
                            # read it.
                            "_N": "bool"}
+
+#: A deque element code in a mangled name: a builtin's single letter or an
+#: enum (`W4SpellID@@`, the army's spell queue).
+DEQUE_ELEMENT_CODE = r"([CDEFGHIJK]|W4[A-Za-z_]\w*@@)"
+
+
+def _deque_element(code: str):
+    """The claim owner spelling for a DEQUE_ELEMENT_CODE match."""
+    if code.startswith("W4"):
+        return code[2:-2].lower()
+    return DEQUE_PRIMITIVE_ELEMENT.get(code)
 #: Class templates over ONE type argument whose destructor VC6 emits as a
 #: COMDAT, and whose `??1` mangling therefore keys to the shared
 #: `<template>_<template>@dtor` group for every instantiation at once (the
@@ -1583,16 +1594,16 @@ def _demangle_key(mangled: str):
         member = deque_pointer.group(1).lstrip("_").lower()
         return f"{deque_pointer.group(2).lower()}_ptr@deque_{member}"
     deque_primitive_push = re.match(
-        r"^\?push_back@\?\$deque@([CDEFGHIJK])V\?\$allocator@\1"
+        r"^\?push_back@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@\1"
         r"@std@@@std@@QAEXAB\1@Z$", mangled)
     if deque_primitive_push:
-        owner = DEQUE_PRIMITIVE_ELEMENT[deque_primitive_push.group(1)]
+        owner = _deque_element(deque_primitive_push.group(1))
         return f"{owner}@deque_push_back"
     deque_primitive_grow = re.match(
-        r"^\?_Growmap@\?\$deque@([CDEFGHIJK])V\?\$allocator@\1"
+        r"^\?_Growmap@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@\1"
         r"@std@@@std@@IAEPAPA\1I@Z$", mangled)
     if deque_primitive_grow:
-        owner = DEQUE_PRIMITIVE_ELEMENT[deque_primitive_grow.group(1)]
+        owner = _deque_element(deque_primitive_grow.group(1))
         return f"{owner}@deque_growmap"
     # deque's nested `const_iterator`'s default constructor, over the same
     # POINTER element the two members above key on. The generic `??0` arm
@@ -1612,10 +1623,10 @@ def _demangle_key(mangled: str):
                   else "deque_const_iterator_ctor_node")
         return f"{deque_const_iterator.group(1).lower()}_ptr@{member}"
     deque_primitive = re.match(
-        r"^\?(_Free(?:front|back))@\?\$deque@([CDEFGHIJK])V\?\$allocator@",
+        r"^\?(_Free(?:front|back))@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@",
         mangled)
     if deque_primitive:
-        element = DEQUE_PRIMITIVE_ELEMENT.get(deque_primitive.group(2))
+        element = _deque_element(deque_primitive.group(2))
         if element:
             member = deque_primitive.group(1).lstrip("_").lower()
             return f"{element}@deque_{member}"
@@ -1623,21 +1634,21 @@ def _demangle_key(mangled: str):
     # 0x4491c0 is this body, not the enclosing public operator+=; both use
     # identical arithmetic but have different return-value obligations.
     deque_const_add = re.match(
-        r"^\?_Add@const_iterator@\?\$deque@([CDEFGHIJK])V\?\$allocator@\1"
+        r"^\?_Add@const_iterator@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@\1"
         r"@std@@@std@@IAEXH@Z$", mangled)
     if deque_const_add:
-        element = DEQUE_PRIMITIVE_ELEMENT[deque_const_add.group(1)]
+        element = _deque_element(deque_const_add.group(1))
         return f"{element}@deque_const_iterator_add"
     deque_iterator = re.match(
-        r"^\?\?Yiterator@\?\$deque@([CDEFGHIJK])V\?\$allocator@", mangled)
+        r"^\?\?Yiterator@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@", mangled)
     if deque_iterator:
-        element = DEQUE_PRIMITIVE_ELEMENT.get(deque_iterator.group(1))
+        element = _deque_element(deque_iterator.group(1))
         if element:
             return f"{element}@deque_iterator_add_assign"
     deque_erase = re.match(
-        r"^\?erase@\?\$deque@([CDEFGHIJK])V\?\$allocator@", mangled)
+        r"^\?erase@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@", mangled)
     if deque_erase:
-        element = DEQUE_PRIMITIVE_ELEMENT.get(deque_erase.group(1))
+        element = _deque_element(deque_erase.group(1))
         if element:
             return f"{element}@deque_erase"
     # ...and the block-BUYING half, whose deque element here is an
@@ -1715,10 +1726,10 @@ def _demangle_key(mangled: str):
             "AAV?$bitset@"):
         return f"bitset{bitset_width}@istream_extract_bitset"
     deque_iterator = re.match(
-        r"^\?\?([EF])iterator@\?\$deque@([CDEFGHIJK])V\?\$allocator@",
+        r"^\?\?([EF])iterator@\?\$deque@" + DEQUE_ELEMENT_CODE + r"V\?\$allocator@",
         mangled)
     if deque_iterator:
-        element = DEQUE_PRIMITIVE_ELEMENT[deque_iterator.group(2)]
+        element = _deque_element(deque_iterator.group(2))
         member = "inc" if deque_iterator.group(1) == "E" else "dec"
         return f"{element}@deque_iterator_{member}"
     iterator_width = _template_width(mangled, "bitset_iterator")

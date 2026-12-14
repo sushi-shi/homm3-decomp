@@ -4903,18 +4903,18 @@ int army::GetSpeed() const
 // army.obj's retained TResourceHandle<sample> default-constructor COMDAT.
 VA_COMPGEN(0x00448d20, 0x9, CLASS_CTOR, TResourceHandle)
 
-VA_COMPGEN(0x004490b0, 0x73, DEQUE_FREEFRONT, int)
+VA_COMPGEN(0x004490b0, 0x73, DEQUE_FREEFRONT, SpellID)
 
-VA_COMPGEN(0x00449130, 0x8E, DEQUE_FREEBACK, int)
+VA_COMPGEN(0x00449130, 0x8E, DEQUE_FREEBACK, SpellID)
 
-// COMDAT pairing: deque<int>::erase(first, last).
-VA_COMPGEN(0x00448db0, 0x2FE, DEQUE_ERASE, int)
+// COMDAT pairing: deque<SpellID>::erase(first, last).
+VA_COMPGEN(0x00448db0, 0x2FE, DEQUE_ERASE, SpellID)
 
 // COMDAT pairing: vector<army*>::clear.
 VA_COMPGEN(0x00448d70, 0x3D, VECTOR_CLEAR, army)
 
-// COMDAT pairing: deque<int>::iterator::operator++ (0x449230, +4) and
+// COMDAT pairing: deque<SpellID>::iterator::operator++ (0x449230, +4) and
 // ::operator-- (0x449270, -4).
-VA_COMPGEN(0x00449230, 0x33, DEQUE_ITERATOR_INC, int)
+VA_COMPGEN(0x00449230, 0x33, DEQUE_ITERATOR_INC, SpellID)
 
-VA_COMPGEN(0x00449270, 0x33, DEQUE_ITERATOR_DEC, int)
+VA_COMPGEN(0x00449270, 0x33, DEQUE_ITERATOR_DEC, SpellID)
