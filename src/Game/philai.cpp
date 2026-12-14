@@ -1461,25 +1461,30 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
     EGameResource& best_resource)
 {
     long price = akArtifactTraits[artifact].m_cost;
+    int i;
+    long bestPrice;
+    long bestValue;
+    long value;
+    long amount;
     best_resource = GOLD;
     price = static_cast<long>(static_cast<float>(price)
         / fArtifactEfficency[market_count]);
-    long bestPrice = price;
-    long bestValue = static_cast<long>(static_cast<double>(price)
+    bestPrice = price;
+    bestValue = static_cast<long>(static_cast<double>(bestPrice)
         * gpCurPlayer->ai.resource_value[GOLD]);
 
-    for (int i = WOOD; i < GOLD; i++) {
-        EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
-        long amount = price * 2 / get_market_value(resource);
-        if (amount <= gpCurPlayer->resources[i]) {
-            long value = static_cast<long>(static_cast<double>(amount)
-                * gpCurPlayer->ai.resource_value[i]);
-            if (value <= bestValue) {
-                bestValue = value;
-                bestPrice = amount;
-                best_resource = resource;
-            }
-        }
+    for (i = WOOD; i < GOLD; i++) {
+        amount = price * 2
+            / get_market_value(H3_ENUM_DECODE(EGameResource, i));
+        if (amount > gpCurPlayer->resources[i])
+            continue;
+        value = static_cast<long>(static_cast<double>(amount)
+            * gpCurPlayer->ai.resource_value[i]);
+        if (value > bestValue)
+            continue;
+        bestPrice = amount;
+        bestValue = value;
+        best_resource = H3_ENUM_DECODE(EGameResource, i);
     }
     return bestPrice;
 }
@@ -2282,24 +2287,30 @@ DC_LOC(1393, 37)
 long type_spellvalue::get_damage_spell_value(SpellID spell, TSkillMastery mastery,
     long times_castable, long combat_value) const
 {
-    long damage = akSpellTraits[spell].m_AI_value[mastery]
+    double damage_ratio;
+    long damage;
+    long row;
+    double power_limit;
+    double knowledge_limit;
+    damage = akSpellTraits[spell].m_AI_value[mastery]
         * (power + mastery);
     if (spell == eSpellTitansLightningBolt)
         damage = akSpellTraits[eSpellTitansLightningBolt].m_mastery_bonus[0];
     damage = const_cast<hero*>(our_hero)->modify_spell_damage(spell, damage, NULL);
 
-    double damage_ratio = static_cast<double>(damage * 10);
+    damage_ratio = static_cast<double>(damage * 10);
     damage_ratio /= static_cast<double>(combat_value);
     if (times_castable >= 14)
         times_castable = 13;
 
-    long row = 0;
-    while (row < 13 && damage_ratio < g_spellValueCurve[row].m_threshold)
-        row++;
+    for (row = 0; row < 13; row++) {
+        if (damage_ratio >= g_spellValueCurve[row].m_threshold)
+            break;
+    }
 
-    double power_limit = damage_ratio * g_spellValueCurve[row].m_slope
+    power_limit = damage_ratio * g_spellValueCurve[row].m_slope
         + g_spellValueCurve[row].m_intercept;
-    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
+    knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
     if (power_limit > knowledge_limit)
         return static_cast<long>(static_cast<double>(combat_value) * knowledge_limit);
     return static_cast<long>(static_cast<double>(combat_value) * power_limit);
@@ -2313,23 +2324,27 @@ long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery m
     long times_castable) const
 {
     long immune_value = 0;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TCreatureType creature = our_hero->heroArmy.armies[i];
-        if (creature != eCreatureNone) {
-            double effect = get_spell_work_chance(SpellID(spell), creature, our_hero, NULL);
-            immune_value = static_cast<long>(
-                static_cast<double>(akCreatureTypeTraits[creature].AI_value)
-                * static_cast<double>(our_hero->heroArmy.numTroops[i])
-                * (1.0 - effect)
-                + static_cast<double>(immune_value));
-        }
+    int i;
+    TCreatureType creature;
+    double effect;
+    long value;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        creature = our_hero->heroArmy.armies[i];
+        if (creature == eCreatureNone)
+            continue;
+        effect = get_spell_work_chance(SpellID(spell), creature, our_hero, NULL);
+        immune_value += (1.0 - effect)
+            * akCreatureTypeTraits[creature].AI_value
+            * our_hero->heroArmy.numTroops[i];
     }
     if (immune_value == 0)
         return 0;
 
-    long value = immune_value - stack_value;
+    value = immune_value - stack_value;
     value += get_damage_spell_value(spell, mastery, times_castable, immune_value);
-    return value < 0 ? 0 : value;
+    if (value < 0)
+        return 0;
+    return value;
 }
 
 VA(0x00527290, 0x134)
@@ -2340,23 +2355,28 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     long times_castable) const
 {
     const TSpellTraits& traits = akSpellTraits[spell];
-    bool coversWholeArmy = !SpellTargetsASingleArmy(spell, mastery);
-    long totalDuration = duration * times_castable;
+    bool coversWholeArmy = false;
+    long casts;
+    long totalDuration;
+    long i;
+    long total;
+    coversWholeArmy = !SpellTargetsASingleArmy(spell, mastery);
+    totalDuration = times_castable * duration;
     if (coversWholeArmy) {
-        times_castable = list.size();
+        casts = list.size();
         if (totalDuration > 7)
             totalDuration = 7;
     } else if (totalDuration < 7) {
-        times_castable = 1;
+        casts = 1;
     } else {
-        times_castable = totalDuration / 7;
-        if (times_castable > duration)
-            times_castable = duration;
+        casts = totalDuration / 7;
+        if (casts > duration)
+            casts = duration;
         totalDuration = 7;
     }
 
-    long total = 0;
-    for (long i = 0; i < list.size() && i < times_castable; i++) {
+    total = 0;
+    for (i = 0; i < list.size() && i < casts; i++) {
         if (traits.m_karma > 0
             && get_spell_work_chance(SpellID(spell), list[i].type, our_hero, NULL) == 0.0)
             continue;
@@ -2392,13 +2412,13 @@ DC_LOC(1561, 43)
 long type_spellvalue::get_raw_spell_value(SpellID spell) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
-    hero* caster = const_cast<hero*>(our_hero);
-    int mastery = caster->get_spell_level(spell);
-    int cost = const_cast<hero*>(our_hero)->GetManaCost(spell, NULL, -1);
+    int mastery = our_hero->get_spell_level(spell);
+    long timesCastable;
+    int cost = our_hero->GetManaCost(spell, NULL, -1);
     if (cost > mana)
         return 0;
 
-    long timesCastable = cost > 0 ? mana / cost : 1000;
+    timesCastable = cost > 0 ? mana / cost : 1000;
     switch (traits->m_flags & SPELL_FLAG_AI_CLASS_MASK) {
     case SPELL_FLAG_AI_DAMAGE:
         return get_damage_spell_value(spell, TSkillMastery(mastery), timesCastable,
@@ -2412,15 +2432,12 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     case SPELL_FLAG_AI_ENCHANTMENT:
         return get_enchantment_value(spell, TSkillMastery(mastery),
                                    timesCastable);
-    case SPELL_FLAG_AI_SUMMONING: {
-        long damage = traits->m_AI_value[mastery] * (power + mastery);
-        return get_summoning_value(damage, timesCastable);
-    }
+    case SPELL_FLAG_AI_SUMMONING:
+        return get_summoning_value(
+            (power + mastery) * traits->m_AI_value[mastery], timesCastable);
     case SPELL_FLAG_AI_SPECIAL:
-        return static_cast<long>(
-            (sqrt(static_cast<double>(timesCastable)) * 0.001 + 0.009)
-            * static_cast<double>(traits->m_AI_value[mastery]
-                                  * stack_value));
+        return static_cast<long>(stack_value * traits->m_AI_value[mastery]
+            * (sqrt(static_cast<double>(timesCastable)) * 0.001 + 0.009));
     }
     return 1;
 }
