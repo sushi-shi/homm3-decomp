@@ -7219,6 +7219,9 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// SoD 3.1 (replaced in Complete): the 1.4/3.2/4.0 group is later; the
+// Chinese /Od body (0x6813a0) and English SoD 3.1 (strings 3.1, 1.3, 1.0
+// only) accept just 1.3 with 3.1.
 VA(0x00589D30, 0x265)
 DC_ADDRESS(0x1409d4, 0xa0)
 MAC_ADDRESS(0x18154c, 0x148)
@@ -7229,7 +7232,8 @@ bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
                  DATA_COMPGEN(0x00683900, defaultRemoteVersion, "1.0"))
             < 0)
         return true;
-    if (stricmp(gameVersion, otherVersion) == 0)
+    int compare = stricmp(gameVersion, otherVersion);
+    if (compare == 0)
         return true;
     if (strcmp(gameVersion,
                DATA_COMPGEN(0x006838fc, versionComplete14, "1.4")) == 0
