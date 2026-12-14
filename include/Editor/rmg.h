@@ -422,12 +422,6 @@ struct TRmgMapPosition : TRmgPoint {
     // createMonolithConnection's four entrances (rmg.cpp has the evidence
     // and the measured alternatives). Role-derived name.
     const TRmgPoint& getPoint() const { return *this; }
-    TRmgMapPosition& operator-=(const TRmgPoint& offset)
-    {
-        m_x -= offset.m_x;
-        m_y -= offset.m_y;
-        return *this;
-    }
 };
 
 // Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)

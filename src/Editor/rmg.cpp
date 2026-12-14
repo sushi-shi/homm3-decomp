@@ -1971,7 +1971,8 @@ TRmgMapPosition type_object::getEntrance() const
 {
     const TTilePoint& trigger = m_properties->m_prototype->getTriggerLoc();
     TRmgMapPosition position = getPosition();
-    position -= TRmgPoint(trigger.m_x, trigger.m_y);
+    position.m_x -= trigger.m_x;
+    position.m_y -= trigger.m_y;
     return position;
 }
 #endif
