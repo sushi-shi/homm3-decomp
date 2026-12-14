@@ -28,7 +28,6 @@ class CSprite;
 
 class CHeroSessions : public CAutoArray<CDPlaySession> {
 public:
-    CHeroSessions();
     enum eSessionStatus {
         closed,
         open,

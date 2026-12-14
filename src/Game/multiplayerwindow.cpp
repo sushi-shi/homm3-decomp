@@ -870,20 +870,14 @@ VA_COMPGEN(0x00558350, 0x54, IMPLICIT_DTOR, CHeroSessions)
 
 VA_COMPGEN(0x0050edb0, 0x21, SCALAR_DELETING_DTOR, TMultiPlayerWindow)
 
-// multiplayerwindow.cpp:1000, behind the window's constructor and ahead of
-// SliderGames (Dreamcast's lines). Construction initializes its CAutoArray
-// base; there are no additional members. Inlined at the constructor's
-// `new CHeroSessions`: retail emits no body of its own, its vtable store is
-// at 0x50ec80, and the class's deleting destructor stands in the window's
-// closing batch (0x50ede0, ahead of SliderGames) with the CAutoArray vtable
-// behind the window's in .rdata (0x6400d8). An ordinary definition ahead
-// of the window's constructor (this tree's earlier form) emitted its own
-// body there, and with it that batch and the base vtable.
-DC_ADDRESS(0x102fcc, 0x3c)
-DC_LOC(1000, 1)
-inline CHeroSessions::CHeroSessions()
-{
-}
+// CHeroSessions declares no constructor; the compiler's own initializes the
+// CAutoArray base for the window constructor's `new CHeroSessions`.
+//
+// Evidence: Dreamcast attributes CHeroSessions::CHeroSessions (dc 0x102fcc)
+// to multiplayerwindow.cpp:1000, the closing line of the window's
+// constructor (889..1000), as it does every implicit member. SoD 3.1 /Od
+// emits it (0x5bf830) behind the window's deleting destructor, ahead of
+// SliderGames.
 
 // The slider's callback. Both builds use the global window, store its
 // index, redraw, then call update; the parent is unused.
