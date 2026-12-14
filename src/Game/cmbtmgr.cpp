@@ -1587,14 +1587,15 @@ bool combatManager::applyAzureDragonFear(army* selected)
     if (selected->armyType == eCreatureAzureDragon)
         return false;
 
-    int actualSide = selected->get_controlling_side();
-    int opposingSide = 1 - actualSide;
-
+    int opposingSide = 1 - selected->get_controlling_side();
+    int count;
     int azureDragons = 0;
     army* stack = Armies[opposingSide];
-    for (int count = numArmies[opposingSide]; count--; stack++) {
+    count = numArmies[opposingSide];
+    while (count--) {
         if (stack->armyType == eCreatureAzureDragon)
             azureDragons += stack->numTroops;
+        stack++;
     }
     if (!azureDragons)
         return false;
@@ -3489,20 +3490,29 @@ VA(0x00469440, 0x1B2)
 MAC_ADDRESS(0x075adc, 0x160)
 void combatManager::checkRebirth()
 {
-    for (int side = 0; side < NUM_SIDES; side++) {
-        army* stack = &Armies[side][0];
-        for (int slot = 0; slot < numArmies[side]; slot++, stack++) {
-            if (stack->armyType != eCreaturePhoenix
-                    || !stack->Is(creatureDead)
-                    || stack->sMonInfo.m_numSpells <= 0
-                    || stack->Is(creatureClone))
+    army* stack;
+    int side;
+    int slot;
+    int rolls;
+    int resurrected = 0;
+    for (side = 0; side < NUM_SIDES; side++) {
+        stack = &Armies[side][0];
+        for (slot = 0; slot < numArmies[side]; slot++, stack++) {
+            if (stack->armyType != eCreaturePhoenix)
+                continue;
+            if (!stack->Is(creatureDead))
+                continue;
+            if (stack->sMonInfo.m_numSpells <= 0)
+                continue;
+            if (stack->Is(creatureClone))
                 continue;
 
             stack->sMonInfo.m_numSpells--;
             stack->numTroops = 0;
             stack->residualDamage = 0;
-            int resurrected = stack->origNumTroops / 5;
-            int rolls = stack->origNumTroops % 5;
+            rolls = stack->origNumTroops;
+            resurrected = rolls / 5;
+            rolls %= 5;
             while (rolls--) {
                 if (rand() % 5 == 0)
                     resurrected++;
@@ -3514,7 +3524,7 @@ void combatManager::checkRebirth()
             if (!IsQuickCombat())
                 launch_sample(akSpellTraits[eSpellResurrection].m_sample,
                               -1, 3);
-            Resurrect(stack, stack->sMonInfo.hitPoints * resurrected, false);
+            Resurrect(stack, resurrected * stack->sMonInfo.hitPoints, false);
         }
     }
 }
