@@ -2192,23 +2192,19 @@ void combatManager::GetControl()
 
     CheckChangeSelector();
 
-    // The repeated integer zero is spelled once.
-    int zero = 0;
-
-    if (gbRemoteOn != zero
-            && iPlayer[0] != -1
-            && iPlayer[1] != -1
-            && gpGame->IsHuman(iPlayer[1])
-            && (gpGame->IsHuman(iPlayer[0]) || iPlayer[1] != zero)
-            && iPlayer[currControl] >= zero
-            && gpGame->IsHuman(iPlayer[currControl])
-            && !gpGame->IsLocalHuman(iPlayer[currControl]))
-        gbThisNetHasControl = zero;
+    if (!gbRemoteOn || iPlayer[0] == -1 || iPlayer[1] == -1
+            || !gpGame->IsHuman(iPlayer[1])
+            || (!gpGame->IsHuman(iPlayer[0]) && iPlayer[1] == 0))
+        gbThisNetHasControl = 1;
+    else if (iPlayer[currControl] >= 0
+             && gpGame->IsHuman(iPlayer[currControl])
+             && !gpGame->IsLocalHuman(iPlayer[currControl]))
+        gbThisNetHasControl = 0;
     else
         gbThisNetHasControl = 1;
 
     if (mainWindow && mainWindow->m_controlSubWindow) {
-        if ((autoCombatOn != zero || gbGoSolo)
+        if ((autoCombatOn || gbGoSolo)
                 && is_computer_action()) {
             static_cast<type_combat_sub_window*>(
                 mainWindow->m_controlSubWindow)->DisableAllButtons();
@@ -2218,7 +2214,7 @@ void combatManager::GetControl()
                 mainWindow->WidgetSetStatus(
                     0x7d4, 0x10);
             }
-        } else if (iPlayer[currControl] >= zero
+        } else if (iPlayer[currControl] >= 0
                 && gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->BroadcastMessage(
                 MESSAGE_WIDGET, 0x0d,
@@ -2266,14 +2262,14 @@ void combatManager::GetControl()
                 mainWindow->WidgetClearStatus(
                     0x7d7, 0x1000);
 
-                if ((!bSpellsCast[currControl] || DebugNoSpellLimit)
-                        && Heroes[currControl]
-                        && Heroes[currControl]->IsWieldingArtifact(zero)
-                        && !InPlacementPhase)
-                    mainWindow->WidgetClearStatus(
+                if ((bSpellsCast[currControl] && !DebugNoSpellLimit)
+                        || !Heroes[currControl]
+                        || !Heroes[currControl]->IsWieldingArtifact(eArtifactSpellbook)
+                        || InPlacementPhase)
+                    mainWindow->WidgetSetStatus(
                         0x7d8, 0x1000);
                 else
-                    mainWindow->WidgetSetStatus(
+                    mainWindow->WidgetClearStatus(
                         0x7d8, 0x1000);
 
                 if (is_in_second_phase() || InPlacementPhase)
@@ -2292,8 +2288,8 @@ void combatManager::GetControl()
             }
 
             mainWindow->DrawWindow(
-                zero, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            gpWindowManager->UpdateScreen(zero, 556, 800, 44);
+                false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            gpWindowManager->UpdateScreen(0, 556, 800, 44);
         } else {
             static_cast<type_combat_sub_window*>(
                 mainWindow->m_controlSubWindow)->DisableAllButtons();
@@ -2301,7 +2297,7 @@ void combatManager::GetControl()
     }
 
     ResetMouse();
-    giNextAction = zero;
+    giNextAction = 0;
     DoSpellAI();
 }
 
