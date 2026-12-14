@@ -309,10 +309,13 @@ public:
     TNormalTerrainTypeTraits(bool blendsWithOtherTerrain,
         bool allowsSeparatedNeighbours, u32 specialFrameChance,
         u32 entryCount, const TTileProps* entries);
+    // Declared: SoD 3.1's destructor (0x6ba8f0) stores this class's vtable
+    // before calling the base's, which an implicit one does not. In
+    // Complete it expands into the deleting wrapper both concrete rule
+    // vtables share (0x5b3a50), behind the base's retained body (0x5b3850).
+    virtual ~TNormalTerrainTypeTraits() {}
 
-    // Implicit destruction shares the base's retained cleanup at 0x5b3850;
-    // both concrete rule vtables use the deleting wrapper at 0x5b3a50.
-    // SoD 3.1 emits this test at 0x6ba830 ahead of the implicit destructor
+    // SoD 3.1 emits this test at 0x6ba830 ahead of the destructor
     // (0x6ba8f0). Mac retains it in the inline tail at 0x259dac.
     // The constructor builds the special base-frame range at +0x1c/+0x20.
     VA(0x005b3840, 0x0c)
@@ -368,6 +371,9 @@ public:
     };
 
     TRockTraits();
+    // Declared, as TNormalTerrainTypeTraits's: SoD 3.1 0x6badd0 stores the
+    // vtable first.
+    virtual ~TRockTraits() {}
     // In-class: retail's body (0x5b3a40) stays apart from the out-of-line
     // `return 0` group at 0x484d50, and LINK folds inline bodies only with
     // inline ones.
@@ -428,16 +434,18 @@ TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
     : TTerrainTypeTraits(blendsWithOtherTerrain, allowsSeparatedNeighbours),
       _m_specialPercent(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
 {
+    u32 index = 0;
     TGroundShape groundShape = _m_akTileProps[0].m_groundShape;
     bool special = _m_akTileProps[0].m_special;
-    ++m_ranges[groundShape][special].m_numTiles;
-    for (u32 index = 1; index < _m_numTiles; ++index) {
+    for (;;) {
+        ++m_ranges[groundShape][special].m_numTiles;
+        if (++index >= _m_numTiles)
+            break;
         if (_m_akTileProps[index].m_groundShape != groundShape || _m_akTileProps[index].m_special != special) {
             groundShape = _m_akTileProps[index].m_groundShape;
             special = _m_akTileProps[index].m_special;
             m_ranges[groundShape][special].m_firstFrame = index;
         }
-        ++m_ranges[groundShape][special].m_numTiles;
     }
 }
 
@@ -473,6 +481,7 @@ VA(0x005b3890, 0x58)
 MAC_ADDRESS(0x254d08, 0xc8)
 u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTileNum) const
 {
+    u32 tileNum;
     if (requestedTileNum == (std::numeric_limits<u32>::max)()
         || _getGroundShape(requestedTileNum) != SHAPE_FILL) {
         const _TGroundShapeProps* pShapeProps;
@@ -486,9 +495,10 @@ u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTi
         } else {
             pShapeProps = &m_ranges[SHAPE_FILL][0];
         }
-        requestedTileNum = rand() % pShapeProps->m_numTiles + pShapeProps->m_firstFrame;
-    }
-    return requestedTileNum;
+        tileNum = pShapeProps->m_firstFrame + rand() % pShapeProps->m_numTiles;
+    } else
+        tileNum = requestedTileNum;
+    return tileNum;
 }
 
 // Transition ranges are stored as two first/count pairs per transition
@@ -507,7 +517,7 @@ u32 TNormalTerrainTypeTraits::pickTransitionTile(
     if (requestedTileNum == (std::numeric_limits<u32>::max)()
         || _getGroundShape(requestedTileNum) != groundShape) {
         const _TGroundShapeProps& shapeProps = m_ranges[groundShape][0];
-        frame = rand() % shapeProps.m_numTiles + shapeProps.m_firstFrame;
+        frame = shapeProps.m_firstFrame + rand() % shapeProps.m_numTiles;
     } else
         frame = requestedTileNum;
     *pActualFlippedState = requestedFlip;
@@ -518,22 +528,21 @@ VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
 TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
 {
+    u32 index = 0;
     TGroundShape groundShape = _s_akTileProps[0].m_groundShape;
     b8 flipX = _s_akTileProps[0].m_flipX;
     b8 flipY = _s_akTileProps[0].m_flipY;
-    _TTileSubsetProps* range =
-        &m_ranges[groundShape][flipX][flipY];
-    ++range->m_numTiles;
-    for (u32 index = 1; index < RMG_FIXED_TRANSITION_FRAME_COUNT; ++index) {
+    for (;;) {
+        ++m_ranges[groundShape][flipX][flipY].m_numTiles;
+        if (++index >= RMG_FIXED_TRANSITION_FRAME_COUNT)
+            break;
         if (_s_akTileProps[index].m_groundShape != groundShape || _s_akTileProps[index].m_flipX != flipX
             || _s_akTileProps[index].m_flipY != flipY) {
             groundShape = _s_akTileProps[index].m_groundShape;
             flipX = _s_akTileProps[index].m_flipX;
             flipY = _s_akTileProps[index].m_flipY;
-            range = &m_ranges[groundShape][flipX][flipY];
-            range->m_firstFrame = index;
+            m_ranges[groundShape][flipX][flipY].m_firstFrame = index;
         }
-        ++range->m_numTiles;
     }
 }
 
@@ -566,13 +575,15 @@ VA(0x005b3aa0, 0x31)
 MAC_ADDRESS(0x254f84, 0x94)  // vtable 0x642cb0 slot 4; Complete-only table rule
 u32 TRockTraits::pickFullTile(u32, u32 requestedTileNum) const
 {
+    u32 tileNum;
     if (requestedTileNum == (std::numeric_limits<u32>::max)()
         || _s_akTileProps[requestedTileNum].m_groundShape != SHAPE_FILL) {
         const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(SHAPE_FILL, TFlippedState(false, false));
-        requestedTileNum = rand() % subsetProps.m_numTiles + subsetProps.m_firstFrame;
-    }
-    return requestedTileNum;
+        tileNum = subsetProps.m_firstFrame + rand() % subsetProps.m_numTiles;
+    } else
+        tileNum = requestedTileNum;
+    return tileNum;
 }
 
 VA(0x005b3ae0, 0x74)
@@ -581,16 +592,18 @@ u32 TRockTraits::pickTransitionTile(
     TGroundShape groundShape, TFlippedState requestedFlip,
     TFlippedState* pActualFlippedState, u32 requestedTileNum) const
 {
+    u32 tileNum;
     if (requestedTileNum == (std::numeric_limits<u32>::max)()
         || _s_akTileProps[requestedTileNum].m_groundShape != groundShape
         || _s_akTileProps[requestedTileNum].m_flipX != requestedFlip.m_flipX
         || _s_akTileProps[requestedTileNum].m_flipY != requestedFlip.m_flipY) {
         const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(groundShape, requestedFlip);
-        requestedTileNum = rand() % subsetProps.m_numTiles + subsetProps.m_firstFrame;
-    }
+        tileNum = subsetProps.m_firstFrame + rand() % subsetProps.m_numTiles;
+    } else
+        tileNum = requestedTileNum;
     *pActualFlippedState = TFlippedState(false, false);
-    return requestedTileNum;
+    return tileNum;
 }
 
 // The frame tables and rules are defined here: retail runs the ten rule
@@ -1168,7 +1181,7 @@ void TTerrainPlacementOp::_TImpl::setTile(
     const TTilePoint& point, const TRmgTerrainTile& tile)
 {
     m_adapter->setTile(point, tile);
-    TRmgPackedTerrainCell& packed = m_packedCells[point.m_y * m_size.m_x + point.m_x];
+    TRmgPackedTerrainCell& packed = m_packedCells[point.y() * m_size.x() + point.x()];
     packed.m_initialized = 1;
     packed.m_terrain = tile.m_terrain;
     packed.m_frame = tile.m_frame;
@@ -1195,8 +1208,7 @@ void TTerrainPlacementOp::_TImpl::paintRectangle(
             if (m_paintTerrain != getTerrain(point)) {
                 _placeTile(point);
             } else {
-                s32 frame = _pickFullTile(point, m_paintTerrain);
-                setTile(point, TRmgTerrainTile(m_paintTerrain, frame));
+                setTile(point, TRmgTerrainTile(m_paintTerrain, _pickFullTile(point, m_paintTerrain)));
             }
         }
     }
@@ -1447,8 +1459,10 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
             for (direction = gaps[smallest].m_start;
                  direction != ((gaps[smallest].m_start + gaps[smallest].m_length) & 7);
                  direction = (direction + 1) & 7) {
-                if (neighbourExists[direction])
-                    _placeTile(TPoint<int>(point) + akAdjOffset[direction]);
+                if (neighbourExists[direction]) {
+                    TTilePoint neighbour = TPoint<int>(point) + akAdjOffset[direction];
+                    _placeTile(neighbour);
+                }
             }
             --gapCount;
             while (smallest < gapCount) {
@@ -1474,10 +1488,11 @@ MAC_ADDRESS(0x257214, 0xd54)
 void TTerrainPlacementOp::_TImpl::_processTransitions()
 {
     std::vector<b8> edgeCounts(m_size.x() * m_size.y());
+    s32 terrain;
     TTilePoint point;
 
     for (point.y(0); point.y() < m_size.y() - 1; point.y(point.y() + 1)) {
-        s32 terrain = getTerrain(TTilePoint(0, point.y()));
+        terrain = getTerrain(TTilePoint(0, point.y()));
 
         if (getTerrain(TTilePoint(1, point.y())) != terrain) {
             ++edgeCounts[point.y() * m_size.x()];
@@ -1525,7 +1540,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
     }
 
     for (point.x(0); point.x() < m_size.x() - 1; point.x(point.x() + 1)) {
-        s32 terrain = getTerrain(point);
+        terrain = getTerrain(point);
         if (getTerrain(TTilePoint(point.x() + 1, point.y())) != terrain) {
             ++edgeCounts[point.y() * m_size.x() + point.x()];
             ++edgeCounts[point.y() * m_size.x() + point.x() + 1];
@@ -1538,9 +1553,8 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
                 TTransType neighbours[TILE_DIR_COUNT];
                 getTransitions(point, neighbours);
 
-                TGroundShape groundShape;
                 TFlippedState flip;
-                groundShape = _computeGroundShape(neighbours, &flip);
+                TGroundShape groundShape = _computeGroundShape(neighbours, &flip);
                 if (groundShape == SHAPE_N_W_BLEND) {
                     if (_isOutsideDiag(point, flip))
                         groundShape = SHAPE_N_W_DIAG_BLEND;
@@ -1568,9 +1582,9 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
 
                 if (tile.m_frame != newFrame || tile.m_flipX != flip.m_flipX
                     || tile.m_flipY != flip.m_flipY) {
+                    tile.m_frame = newFrame;
                     tile.m_flipX = flip.m_flipX;
                     tile.m_flipY = flip.m_flipY;
-                    tile.m_frame = newFrame;
                     setTile(point, tile);
                 }
             } else {
@@ -1608,7 +1622,7 @@ MAC_ADDRESS(0x25803c, 0x160)
 bool TTerrainPlacementOp::_TImpl::wouldBeInvalidHoriz(
     const TTilePoint& point, s32 terrain)
 {
-    return point.m_x > 0 && point.m_x < m_size.x() - 1
+    return point.x() > 0 && point.x() < m_size.x() - 1
         && getTerrain(TTilePoint(point.x() - 1, point.y())) != terrain
         && getTerrain(TTilePoint(point.x() + 1, point.y())) != terrain;
 }
@@ -1618,7 +1632,7 @@ MAC_ADDRESS(0x25819c, 0x160)
 bool TTerrainPlacementOp::_TImpl::wouldBeInvalidVert(
     const TTilePoint& point, s32 terrain)
 {
-    return point.m_y > 0 && point.m_y < m_size.y() - 1
+    return point.y() > 0 && point.y() < m_size.y() - 1
         && getTerrain(TTilePoint(point.x(), point.y() - 1)) != terrain
         && getTerrain(TTilePoint(point.x(), point.y() + 1)) != terrain;
 }
@@ -1632,6 +1646,8 @@ bool TTerrainPlacementOp::_TImpl::wouldBeInvalidVert(
 // (0x204, 0x1f8, 0x1ec, ...). The editor is exact in this form.
 // The game is exact too since the cell lookup reads the point through its
 // accessors: its east query then keeps retail's retained lookup call.
+// SoD 3.1 0x6bf810 (and getTransitions, 0x6bfde0) read the point and the
+// size through x() and y() as well.
 // (Two corner points feeding the diagonals and one reused cardinal point
 // moved through its setters had reproduced all 714 bytes, but that shape
 // was chosen for its inline-budget and stack-home effects, and Mac's
@@ -1642,14 +1658,14 @@ void TTerrainPlacementOp::_TImpl::computeAdjacentSimilar(
     const TTilePoint& point, b8* matches)
 {
     s32 terrain = getTerrain(point);
-    u32 north = point.m_y > 0 ? point.m_y - 1 : point.m_y;
-    u32 south = point.m_y < m_size.m_y - 1 ? point.m_y + 1 : point.m_y;
-    u32 west = point.m_x > 0 ? point.m_x - 1 : point.m_x;
-    u32 east = point.m_x < m_size.m_x - 1 ? point.m_x + 1 : point.m_x;
-    matches[TILE_DIR_NORTH] = getTerrain(TTilePoint(point.m_x, north)) == terrain;
-    matches[TILE_DIR_SOUTH] = getTerrain(TTilePoint(point.m_x, south)) == terrain;
-    matches[TILE_DIR_WEST] = getTerrain(TTilePoint(west, point.m_y)) == terrain;
-    matches[TILE_DIR_EAST] = getTerrain(TTilePoint(east, point.m_y)) == terrain;
+    u32 north = point.y() > 0 ? point.y() - 1 : point.y();
+    u32 south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
+    u32 west = point.x() > 0 ? point.x() - 1 : point.x();
+    u32 east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
+    matches[TILE_DIR_NORTH] = getTerrain(TTilePoint(point.x(), north)) == terrain;
+    matches[TILE_DIR_SOUTH] = getTerrain(TTilePoint(point.x(), south)) == terrain;
+    matches[TILE_DIR_WEST] = getTerrain(TTilePoint(west, point.y())) == terrain;
+    matches[TILE_DIR_EAST] = getTerrain(TTilePoint(east, point.y())) == terrain;
     matches[TILE_DIR_NORTHWEST] =
         (matches[TILE_DIR_NORTH] || matches[TILE_DIR_WEST])
         && getTerrain(TTilePoint(west, north)) == terrain;
@@ -1711,19 +1727,19 @@ void TTerrainPlacementOp::_TImpl::getTransitions(
     const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT])
 {
     s32 terrain = getTerrain(point);
-    u32 north = point.m_y > 0 ? point.m_y - 1 : point.m_y;
-    u32 south = point.m_y < m_size.m_y - 1 ? point.m_y + 1 : point.m_y;
-    u32 west = point.m_x > 0 ? point.m_x - 1 : point.m_x;
-    u32 east = point.m_x < m_size.m_x - 1 ? point.m_x + 1 : point.m_x;
+    u32 north = point.y() > 0 ? point.y() - 1 : point.y();
+    u32 south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
+    u32 west = point.x() > 0 ? point.x() - 1 : point.x();
+    u32 east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
 
     neighbours[TILE_DIR_NORTH] = getTransType(
-        terrain, getTerrain(TTilePoint(point.m_x, north)));
+        terrain, getTerrain(TTilePoint(point.x(), north)));
     neighbours[TILE_DIR_SOUTH] = getTransType(
-        terrain, getTerrain(TTilePoint(point.m_x, south)));
+        terrain, getTerrain(TTilePoint(point.x(), south)));
     neighbours[TILE_DIR_WEST] = getTransType(
-        terrain, getTerrain(TTilePoint(west, point.m_y)));
+        terrain, getTerrain(TTilePoint(west, point.y())));
     neighbours[TILE_DIR_EAST] = getTransType(
-        terrain, getTerrain(TTilePoint(east, point.m_y)));
+        terrain, getTerrain(TTilePoint(east, point.y())));
     neighbours[TILE_DIR_NORTHWEST] = getTransType(
         terrain, getTerrain(TTilePoint(west, north)));
     neighbours[TILE_DIR_NORTHEAST] = getTransType(
@@ -1802,16 +1818,15 @@ bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
         TPoint<int>(2, 2), TPoint<int>(-2, 2), TPoint<int>(2, -2), TPoint<int>(-2, -2)
     };
     s32 terrain = getTerrain(point);
-    const TPoint<int>& offset = akDiagOffset[(flip.m_flipY << 1) | flip.m_flipX];
+    s32 index = (flip.m_flipY << 1) | flip.m_flipX;
+    const TPoint<int>& offset = akDiagOffset[index];
     TTilePoint nearby(
         clampToRange(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(m_size.x()) - 1), point.y());
     if (getTerrain(nearby) != terrain)
         return true;
     nearby.x(point.x());
-    s32 maximum = static_cast<s32>(m_size.y()) - 1;
-    s32 y = static_cast<s32>(point.y()) + offset.y();
-    nearby.y(clampToRange(0, y, maximum));
-    return getPackedCell(nearby)->m_terrain != terrain;
+    nearby.y(clampToRange(0, static_cast<s32>(point.y()) + offset.y(), static_cast<s32>(m_size.y()) - 1));
+    return getTerrain(nearby) != terrain;
 }
 
 // Loki's _computeEffectiveFrequency reads each neighbour as
@@ -1969,7 +1984,7 @@ void TTerrainPlacementOp::operator()(
     u32 x, u32 y,
     u32 rectangleWidth, u32 rectangleHeight)
 {
-    m_painter->paintRectangle(x, y, rectangleWidth, rectangleHeight);
+    (*m_painter).paintRectangle(x, y, rectangleWidth, rectangleHeight);
 }
 
 // The brush constructor's allocation-failure unwind reaches the retained
