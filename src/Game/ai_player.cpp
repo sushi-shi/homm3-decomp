@@ -2196,53 +2196,56 @@ MAC_ADDRESS(0x02fbb0, 0x190)
 DC_LOC(2096, 68)
 long type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
+    short source;
+    short slot;
+    short reducedSlot;
     long best_value = 0;
     short best_slot = -1;
     short best_source_slot = -1;
     short bestAmount = 0;
+    long value;
+    long reducedValue;
+    TCreatureType type;
+    short count;
     update_alignments();
 
-    for (short source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
-        TCreatureType type = adjacent_army->armies[source];
-        if (type == eCreatureNone)
-            continue;
-        short count = adjacent_army->numTroops[source];
-        short slot;
-        long value;
-        if (can_take_all) {
-            value = value_of_adding_army(type, count, slot, false);
-        } else {
-            value = value_of_adding_army(type, count, slot, true);
-            if (count > 1) {
-                short reducedSlot;
-                long reducedValue = value_of_adding_army(
-                    type, count - 1, reducedSlot, false);
-                if (reducedValue > value) {
-                    count = count - 1;
-                    value = reducedValue;
-                    slot = reducedSlot;
+    for (source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
+        if (adjacent_army->armies[source] != eCreatureNone) {
+            type = adjacent_army->armies[source];
+            count = adjacent_army->numTroops[source];
+            if (can_take_all) {
+                value = value_of_adding_army(type, count, slot, false);
+            } else {
+                value = value_of_adding_army(type, count, slot, true);
+                if (count > 1) {
+                    reducedValue = value_of_adding_army(
+                        type, count - 1, reducedSlot, false);
+                    if (reducedValue > value) {
+                        count--;
+                        value = reducedValue;
+                        slot = reducedSlot;
+                    }
                 }
             }
-        }
-        long weighted = improvement * value / 40;
-        if (weighted > best_value) {
-            best_value = weighted;
-            best_slot = slot;
-            best_source_slot = source;
-            bestAmount = count;
+            value = value * improvement / 40;
+            if (value > best_value) {
+                best_value = value;
+                best_slot = slot;
+                best_source_slot = source;
+                bestAmount = count;
+            }
         }
     }
 
-    if (best_value <= 0)
-        return best_value;
-
-    TCreatureType swapType = adjacent_army->armies[best_source_slot];
-    if (static_cast<short>(adjacent_army->numTroops[best_source_slot])
-        == bestAmount)
-        adjacent_army->Dismiss(best_source_slot);
-    else
-        adjacent_army->numTroops[best_source_slot] -= bestAmount;
-    add_creatures(swapType, bestAmount, best_slot);
+    if (best_value > 0) {
+        type = adjacent_army->armies[best_source_slot];
+        count = adjacent_army->numTroops[best_source_slot];
+        if (count == bestAmount)
+            adjacent_army->Dismiss(best_source_slot);
+        else
+            adjacent_army->numTroops[best_source_slot] -= bestAmount;
+        add_creatures(type, bestAmount, best_slot);
+    }
     return best_value;
 }
 
@@ -2450,40 +2453,44 @@ long type_AI_creature_swapper::value_of_adding_army(
     bool must_replace_creature)
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[type];
-    long value = traits->AI_value * count;
+    long value = count * traits->AI_value;
     bool badMorale = false;
     long moraleArmyValue = 0;
+    int index;
+    int newMorale;
+    int minimumMorale;
+    int slowestSpeed;
+    long old_move;
+    long newMove;
+    long armyValue;
 
-    int alignment = gpGame->getAlignment(type);
-    alignment = normalizeAlignment(alignment);
-
-    if (alignments[alignment + 1] == 0 && army->GetNumArmies() > 0) {
+    if (alignments[normalizeAlignment(gpGame->getAlignment(type)) + 1] == 0
+        && army->GetNumArmies() > 0) {
         // getAlignment carries Complete's version-0 elemental exception;
         // only a Necropolis stack needs the higher morale threshold. The Mac
         // body (0x30354..0x30390) has no game-version arm and re-expands
         // getCreatureAlignment instead, a platform/edition difference.
-        int minimumMorale;
         if (gpGame->getAlignment(type) == eTownNecropolis)
             minimumMorale = 2;
         else
             minimumMorale = 1;
 
-        if (army->GetMorale(NULL, NULL, NULL, NULL, false,
-                           m_hasAngelicAlliance, false)
-                + morale < minimumMorale) {
-            int index;
+        newMorale = army->GetMorale(NULL, NULL, NULL, NULL, false,
+                                    m_hasAngelicAlliance, false)
+                    + morale;
+        if (newMorale < minimumMorale) {
             for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT;
                  ++index) {
-                TCreatureType current = army->armies[index];
-                if (current != eCreatureNone
-                    && !(akCreatureTypeTraits[current].attributes
-                         & creatureNoMorale)
-                    && current != eCreatureMinotaur
-                    && current != eCreatureMinotaurKing) {
-                    moraleArmyValue +=
-                        akCreatureTypeTraits[current].AI_value
-                        * army->numTroops[index];
-                }
+                if (army->armies[index] == eCreatureNone)
+                    continue;
+                if (akCreatureTypeTraits[army->armies[index]].attributes
+                    & creatureNoMorale)
+                    continue;
+                if (army->armies[index] == eCreatureMinotaur
+                    || army->armies[index] == eCreatureMinotaurKing)
+                    continue;
+                moraleArmyValue += army->numTroops[index]
+                    * akCreatureTypeTraits[army->armies[index]].AI_value;
             }
             if (!(traits->attributes & creatureNoMorale)
                 && type != eCreatureMinotaur
@@ -2494,23 +2501,20 @@ long type_AI_creature_swapper::value_of_adding_army(
         }
     }
 
-    int slowestSpeed = 20;
-    int index;
+    slowestSpeed = 20;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        TCreatureType current = army->armies[index];
-        if (current != eCreatureNone) {
+        if (army->armies[index] != eCreatureNone) {
             slowestSpeed = min(
-                slowestSpeed, akCreatureTypeTraits[current].speed);
+                slowestSpeed, akCreatureTypeTraits[army->armies[index]].speed);
         }
     }
     if (slowestSpeed > traits->speed) {
-        long old_move = move_constants.m_land[slowestSpeed];
-        long newMove = move_constants.m_land[traits->speed];
-        long armyValue = army->get_AI_value() + 500;
-        value += static_cast<long>(
-            static_cast<double>(newMove) * armyValue
-            / static_cast<double>(old_move)
-            - static_cast<double>(armyValue));
+        old_move = move_constants.m_land[slowestSpeed];
+        newMove = move_constants.m_land[traits->speed];
+        armyValue = army->get_AI_value() + 500;
+        armyValue = static_cast<long>(
+            static_cast<double>(armyValue) * newMove / old_move - armyValue);
+        value += armyValue;
     }
 
     slot = -1;
@@ -2636,64 +2640,67 @@ DC_LOC(2535, 80)
 long type_AI_creature_purchaser::do_best_purchase(
     bool trade_allowed)
 {
-    short slot;
-    int resource_cost[NUM_RESOURCES];
     short sourceIndex;
-    int best_value = 0;
+    long number;
+    long best_value = 0;
     short bestNumber = 0;
     short bestSource = -1;
     short best_slot = -1;
+    short slot;
+    long value;
+    TCreatureType type;
+    int resource_cost[NUM_RESOURCES];
+    long costValue;
 
+    bestSource = -1;
+    best_slot = -1;
     update_alignments();
     for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {
-        TCreatureType type = creatures[sourceIndex].type;
-        short available = creatures[sourceIndex].number;
-        if (available > 0) {
-            long number;
-            if (creatures[sourceIndex].is_free) {
-                number = available;
-            } else {
-                GetMonsterCost(type, resource_cost);
-                if (trade_allowed)
-                    AI_player[player_id].trade_resources(
-                        resource_cost, creatures[sourceIndex].number);
-                number = MaxBuyableCreatures(
-                    funds, type, creatures[sourceIndex].number);
-            }
+        type = creatures[sourceIndex].type;
+        if (creatures[sourceIndex].number <= 0)
+            continue;
+        if (creatures[sourceIndex].is_free) {
+            number = creatures[sourceIndex].number;
+        } else {
+            GetMonsterCost(type, resource_cost);
+            if (trade_allowed)
+                AI_player[player_id].trade_resources(
+                    resource_cost, creatures[sourceIndex].number);
+            number = MaxBuyableCreatures(
+                funds, type, creatures[sourceIndex].number);
+        }
 
-            if (number > 0) {
-                long value = value_of_adding_army(
-                    type, number, slot, false);
-                if (value > 0) {
-                    if (subtract_cost_mode
-                        && !creatures[sourceIndex].is_free) {
-                        long costValue = AI_resource_cost(
-                            player_id, resource_cost) * number;
-                        if (costValue > value * 3 / 4)
-                            costValue = value * 3 / 4;
-                        value -= costValue;
-                    }
+        if (number > 0) {
+            value = value_of_adding_army(type, number, slot, false);
+            if (value > 0) {
+                if (subtract_cost_mode
+                    && !creatures[sourceIndex].is_free) {
+                    costValue = number
+                        * AI_resource_cost(player_id, resource_cost);
+                    if (costValue > value * 3 / 4)
+                        costValue = value * 3 / 4;
+                    value -= costValue;
+                }
 
-                    if (value > best_value) {
-                        bestSource = sourceIndex;
-                        best_value = value;
-                        best_slot = slot;
-                        bestNumber = number;
-                    }
+                if (value > best_value) {
+                    bestSource = sourceIndex;
+                    best_value = value;
+                    best_slot = slot;
+                    bestNumber = number;
                 }
             }
         }
     }
 
     if (best_value > 0) {
-        TCreatureType type = creatures[bestSource].type;
+        type = creatures[bestSource].type;
         add_creatures(type, bestNumber, best_slot);
         if (!creatures[bestSource].is_free) {
             GetMonsterCost(type, resource_cost);
             bestNumber = MaxBuyableCreatures(
                 funds, type, creatures[bestSource].number);
-            for (short resource = 0; resource < NUM_RESOURCES; ++resource)
-                funds[resource] -= resource_cost[resource] * bestNumber;
+            for (sourceIndex = 0; sourceIndex < NUM_RESOURCES; ++sourceIndex)
+                funds[sourceIndex] -= resource_cost[sourceIndex] * bestNumber;
         }
         creatures[bestSource].number -= bestNumber;
     }
@@ -5699,10 +5706,12 @@ MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
 DC_LOC(5557, 80)
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equipped, bool exact)
 {
+    int i;
+    long value;
     if (artifact.type == eArtifactNone)
         return 0;
 
-    long value = 0;
+    value = 0;
     switch (artifact.type) {
     case eArtifactSpellScroll: {
         if (owner->is_in_spellbook(SpellID(artifact.spell)))
@@ -5723,31 +5732,33 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
             * 500.0);
         value += value * owner->get_secondary_skill(
             eSecSkillBattlefieldBallistics) / 2;
-        long armyValue =
-            owner->heroArmy.get_AI_value()
+        // The /Od body (0x466a40) keeps the army value in the loop counter.
+        i = owner->heroArmy.get_AI_value()
             * (owner->get_primary_skill_total() + 40)
             / 40;
-        return armyValue * value / (armyValue + value);
+        return value * i / (i + value);
     }
 
     case eArtifactAmmoCart: {
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creature = owner->heroArmy.armies[i];
-            if (creature != eCreatureNone
-                && (akCreatureTypeTraits[creature].attributes
-                    & creatureShootingArmy)) {
-                value += akCreatureTypeTraits[creature].AI_value
-                         * owner->heroArmy.numTroops[i] / 40;
+            if (creature != eCreatureNone) {
+                const TCreatureTypeTraits& traits =
+                    akCreatureTypeTraits[creature];
+                if (traits.attributes & creatureShootingArmy)
+                    value += traits.AI_value
+                             * owner->heroArmy.numTroops[i] / 40;
             }
         }
         return value;
     }
 
     case eArtifactFirstAidTent: {
+        TCreatureType creature;
         int firstAid = static_cast<int>(
             owner->GetFirstAidFactor() * 25.0f);
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            TCreatureType creature = owner->heroArmy.armies[i];
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            creature = owner->heroArmy.armies[i];
             if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits =
                     akCreatureTypeTraits[creature];
@@ -5763,16 +5774,14 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
 
     const std::vector<type_artifact_effect*>& effects =
         const_artifact_effects[artifact.type];
-    signed char victoryType = gpGame->sMapHeader.m_victoryCondition.Type;
-    if ((victoryType == eVCAquireArtifact
-         || victoryType == eVCTransportArtifact)
+    if ((gpGame->sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
+         || gpGame->sMapHeader.m_victoryCondition.Type == eVCTransportArtifact)
         && gpGame->sMapHeader.m_victoryCondition.ArtifactNum
                == artifact.type) {
-        value = 5000000;
+        value += 5000000;
     }
 
-    for (unsigned int i = 0;
-         i < effects.size(); ++i) {
+    for (i = 0; i < effects.size(); ++i) {
         value += effects[i]->get_value(
             owner, equipped, exact);
     }
@@ -5782,14 +5791,14 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[combination].m_components;
         for (int component = 0; component < kNumArtifacts; ++component) {
-            if (components[component]) {
-                std::vector<type_artifact_effect*>::iterator effect =
-                    const_artifact_effects[component].begin();
-                while (effect != const_artifact_effects[component].end()) {
-                    value += (*effect)->get_value(owner, equipped, exact);
-                    ++effect;
-                }
-            }
+            if (!components[component])
+                continue;
+            const std::vector<type_artifact_effect*>& componentEffects =
+                const_artifact_effects[component];
+            std::vector<type_artifact_effect*>::const_iterator effect;
+            for (effect = componentEffects.begin();
+                 effect != componentEffects.end(); effect++)
+                value += (*effect)->get_value(owner, equipped, exact);
         }
     }
     return value;
@@ -5803,6 +5812,9 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
                      bool exact)
 {
     int slot;
+    long value;
+    long replacedValue;
+    bool first;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         if (const_cast<hero*>(our_hero)->canEquipArtifactInEmptySlot(
                 artifact.type, slot)) {
@@ -5810,20 +5822,24 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
         }
     }
 
-    long value = max(
-        AI_get_value_of_artifact(artifact, our_hero, false, exact), 0);
-    if (slot >= kNumArtifactSlots + 1) {
-        long replacedValue = 0;
-        for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1;
-             ++equippedSlot) {
-            if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
-                    artifact.type, equippedSlot)) {
-                replacedValue = AI_get_value_of_artifact(
-                    our_hero->get_artifact(TArtifactSlot(equippedSlot)), our_hero, true, exact);
-            }
+    value = AI_get_value_of_artifact(artifact, our_hero, false, exact);
+    value = max(value, 0);
+    if (slot < kNumArtifactSlots + 1)
+        return value;
+    replacedValue = 0;
+    // Retail bug: first is never cleared, so the last replaceable slot's
+    // artifact is the one priced, not the cheapest.
+    first = true;
+    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+        if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
+                artifact.type, slot)) {
+            long slotValue = AI_get_value_of_artifact(
+                our_hero->get_artifact(TArtifactSlot(slot)), our_hero, true, exact);
+            if (first || slotValue < replacedValue)
+                replacedValue = slotValue;
         }
-        value = max(0, value - replacedValue);
     }
+    value = max(0, value - replacedValue);
     return value;
 }
 
