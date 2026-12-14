@@ -4197,7 +4197,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 break;
             }
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                gpCurPlayer->resources[GOLD] += -1000;
+                gpCurPlayer->resources[GOLD] -= 1000;
                 gpGame->MakeTerrainVisible(
                     giCurPlayer,
                     gpGame->cartographerMask[cell->objectIndex]);

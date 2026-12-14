@@ -2172,7 +2172,7 @@ int TSeerReward::getValue(const hero* currentHero)
             m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_level);
 
     case eRewardArtifact: {
-        if (const_cast<hero*>(currentHero)->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
+        if (currentHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
         return AI_get_value_of_artifact(
             type_artifact(static_cast<TArtifact>(m_value.m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
@@ -2504,48 +2504,41 @@ void TSeerHut::read(TAbstractFile* infile)
     m_reward.m_rewardType = readValue<unsigned char>(infile);
 
     switch (m_reward.m_rewardType) {
-    case eRewardExperience: {
+    case eRewardExperience:
         m_reward.m_value.m_experience = readValue<int>(infile);
         break;
-    }
 
-    case eRewardMana: {
+    case eRewardMana:
         m_reward.m_value.m_mana = readValue<int>(infile);
         break;
-    }
 
-    case eRewardMorale: {
+    case eRewardMorale:
         m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
         break;
-    }
 
-    case eRewardLuck: {
+    case eRewardLuck:
         m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
         break;
-    }
 
-    case eRewardResource: {
+    case eRewardResource:
         m_reward.m_value.m_resource.m_resourceType =
             readValue<char>(infile);
         m_reward.m_value.m_resource.m_quantity =
             readValue<int>(infile);
         break;
-    }
 
-    case eRewardPrimarySkill: {
+    case eRewardPrimarySkill:
         m_reward.m_value.m_primarySkill.m_skillType =
             readValue<char>(infile);
         m_reward.m_value.m_primarySkill.m_bonus = readValue<char>(infile);
         break;
-    }
 
-    case eRewardSecondarySkill: {
+    case eRewardSecondarySkill:
         m_reward.m_value.m_secondarySkill.m_skillType =
             readValue<char>(infile);
         m_reward.m_value.m_secondarySkill.m_level =
             readValue<char>(infile);
         break;
-    }
 
     case eRewardArtifact:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2555,12 +2548,11 @@ void TSeerHut::read(TAbstractFile* infile)
         }
         break;
 
-    case eRewardSpell: {
+    case eRewardSpell:
         m_reward.m_value.m_spell = readValue<unsigned char>(infile);
         break;
-    }
 
-    case eRewardCreature: {
+    case eRewardCreature:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_creature.m_creatureType =
                 readValue<unsigned char>(infile);
@@ -2571,7 +2563,6 @@ void TSeerHut::read(TAbstractFile* infile)
         m_reward.m_value.m_creature.m_count =
             readValue<unsigned short>(infile);
         break;
-    }
     }
 
     readValue<short>(infile);  // reserved bytes
