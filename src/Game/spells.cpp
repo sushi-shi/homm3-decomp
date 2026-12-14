@@ -3137,18 +3137,17 @@ MAC_ADDRESS(0x196068, 0x51c)
 DC_LOC(3702, 140)
 void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 {
-    int iUseThicknessStopOffset;
-    int remaining;
     int k;
-    int x;
     int i;
+    int x;
     int y;
-    unsigned short color;
-    int spanFirst;
     int iLastX;
     int iLastY;
-    int spanLast;
+    int remaining;
     int fromEdge;
+    int spanFirst;
+    int spanLast;
+    int iUseThicknessStopOffset;
 
     iLastX = static_cast<long>(psBolt->m_x);
     iLastY = static_cast<long>(psBolt->m_y);
@@ -3157,10 +3156,8 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
     iUseThicknessStopOffset = Random(7, 12);
 
     for (i = 0; i < iDrawLength; i++) {
-        psBolt->m_x = static_cast<float>(
-            sin(static_cast<double>(psBolt->m_angle)) + psBolt->m_x);
-        psBolt->m_y = static_cast<float>(
-            cos(static_cast<double>(psBolt->m_angle)) + psBolt->m_y);
+        psBolt->m_x += sin(psBolt->m_angle);
+        psBolt->m_y += cos(psBolt->m_angle);
         psBolt->m_pixelX = static_cast<long>(psBolt->m_x);
         psBolt->m_pixelY = static_cast<long>(psBolt->m_y);
         if (psBolt->m_pixelX < 0) {
@@ -3196,7 +3193,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             if (!InCombatArea(x, y))
                 continue;
             if (k < 0)
-                fromEdge = k - spanFirst;
+                fromEdge = -(spanFirst - k);
             else
                 fromEdge = spanLast - k;
 
@@ -3229,7 +3226,8 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
-            case BOLT_COLOR_CHAIN_LIGHTNING:
+            case BOLT_COLOR_CHAIN_LIGHTNING: {
+                unsigned short color;
                 if (fromEdge == BOLT_SPAN_DEPTH_0)
                     color = RGBto16(255, 255, 255);
                 else if (fromEdge == BOLT_SPAN_DEPTH_1)
@@ -3244,6 +3242,7 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
                     color = RGBto16(192, 192, 255);
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] = color;
                 break;
+            }
             default:
                 // Anything outside the six special values is a raw
                 // 16-bit pixel, written straight through.
@@ -3253,8 +3252,8 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
             }
         }
 
-        remaining = abs(psBolt->m_destY - psBolt->m_pixelY)
-            + abs(psBolt->m_destX - psBolt->m_pixelX);
+        remaining = abs(psBolt->m_destX - psBolt->m_pixelX)
+            + abs(psBolt->m_destY - psBolt->m_pixelY);
         if (psBolt->m_nearDestination) {
             if (remaining > psBolt->m_closestDistance + 1 || remaining <= 2) {
                 psBolt->m_atDestination = 1;
