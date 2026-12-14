@@ -1598,6 +1598,28 @@ slot 14 is `update()`; Smacker's helpers are `SmackManager::OpenSmacker`,
 `DrawCurrentSmackFrame`, `RestartSmack`, `SetSmackFrame(int)` and the
 global `GetSmackFilePtr`.
 
+**Anonymous namespaces carry SoD's own scope.** The 108 jump misses whose
+names hold `?%` are not wrong source: SoD compiled from
+`D:\Source_Code\Game\` at its own seconds, so its scope strings differ
+from Complete's. Forcefeedback's scope is known from SoD's RTTI
+(`?%D:\Source_Code\Game\ForceFeedback.cpp3179019771`); with it all six of
+its anonymous names fit their jumps. The other units (random_object_placer
+31, rmg_terrain 31, objecttype 13, resourcemanager 10, creaturetype,
+herodefs, spelldefs and rmg_support 4 each) need their SoD path and second;
+lane P18's notes (anon.c) search all 2^31 generator seeds for
+one path against a unit's jumps. The /Od build still compiles every unit
+with Complete's scope, so the linked SoD image needs these per-unit scopes.
+
+Open jump misses after lane P18 (1,945 of 10,162), by blocker: map
+generator names with no native record (738: rmg 628, rmg_terrain 49,
+rmg_voronoi 46); STL and records over a type whose name is still open
+(332: `CMapHeaderData::type_map_hero_info` maps and the resource cache map
+key, `game::MonsterIdentifier`, `CampaignScenarioPreview`,
+`overview_item_record`); campaign members (128, e.g. the crossover hero
+helpers and the brief's map preview); anonymous namespaces (108); quest
+virtuals other than the dialogs and `update` (98); other units (541, game
+73, singleselectionwindow 46, hero 45).
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
