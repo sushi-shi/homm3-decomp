@@ -938,3 +938,45 @@ forms; od-structure.md lists the dips they leave.
   3.1 /Od body (0x526fd0) divides plainly (`fild; fidiv`); a checked
   dividend (`HOMM3_CHECKED_OPERAND`) keeps that and gives the game's load
   order, exact in both builds with the /Od locals and statements.
+
+## Era review, lane R2 (2026-12-14)
+
+Map, town and campaign files, every function read. Two fitted forms that
+carried no flag are now flagged:
+
+- **`TTavernWindow::WindowHandler` (townmgr.cpp)**: the backpack count is
+  read through `g_tavernRecruit` where SoD 3.1 /Od (0x6f3a60) reads it
+  through `current_hero`, like the equipped count beside it. The SoD form
+  gives 99.19% in Complete with a const or a plain receiver (a
+  register-colouring tie on ECX; every inline decision already retail's).
+- **`town::HasBuilding` (town.h)**: the braces around the first return.
+  Dreamcast's scope depths are those of an unbraced arm and /Od cannot see
+  braces. Unbraced, over the 21 units that call it:
+  `type_AI_player::end_turn` 100 -> 77.00% and `town::BuildBuilding`
+  100 -> 97.55% (inline cost 60 against the 62 Complete needs). The old
+  note named `hero::GetLuck`, which no longer moves.
+
+Fitted forms removed (the function stays exact in both builds):
+
+- `TCampaignBrief`'s widget ids were split into a second enum to move the
+  constructor's reload of `this`; one enum now.
+- `game::SetupNewOverviewType` wrote eight message fields in Complete's
+  store order; it constructs the message and sets four, as SoD 0x5d7cd0.
+- `advManager::DispatchEvent`'s `resources[GOLD] += -1000`.
+- mapcell.h's unused `struct tagRECT;`.
+
+Fitted forms found and left, each with its measured cost beside the code;
+none of them carries a `FLAGGED FOR CLEANUP` comment yet:
+
+| Form | Where | Native form | Cost of the native form |
+| --- | --- | --- | --- |
+| `int resource` | town.h `type_dialog_resource` | Dreamcast `EGameResource` | `GiveBlackBoxReward`'s inline window moves (99.52%) |
+| braces around each checked `return -1` | mapcell.cpp `readTownData` | unbraced, as `readTreasureData` | 91.47% (inline budget) |
+| every single statement braced | customcampaign.cpp `completeCurrentMap` | unbraced, as its neighbours | two inline decisions |
+| loop-scoped `level`, `slot`, extra locals | town.cpp `town::initialize_spells` | SoD 0x6d0d20's four function-scope locals | `bitset::_Tidy` no longer expanded; filed in od_exceptions.tsv as a version difference without a native basis |
+| `cell` local in the garrison pass | overview.cpp `TOverviewWindow` constructor | SoD tests the map cell directly | 98.99% |
+| locals named for register choice | overview.cpp `game::ProcessIconSelect`, `TOverviewWindow::DoRollover` | SoD 0x5d9210, 0x5dc260 (one shared index local, no `top`) | not measured as a whole |
+| `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `rebuildObjectTypeIndex` | SoD 0x5acc80 | 99.89% |
+| nested `OppositeDirection` call | findpath.cpp `build_combat_path` | SoD 0x52fe6d keeps it in a local | the copy expanded in `FindCombatPath` 76.40% |
+| Complete-shaped body | findpath.cpp `TestPossibleDirections`, victorylossconditions.cpp `CheckForArtifactWin`, scenarioinfo.cpp `CScenarioInfoDlg` constructor and `setPlayerInfo` | their SoD bodies | 99.75% for `CheckForArtifactWin`; the others not measured as a whole |
+| in-class body moved behind the class | customcampaign.h `SCampaign::setCheater` | in-class beside `isCheater` | `t_crossover_options::getText` moves |
