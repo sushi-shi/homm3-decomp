@@ -718,7 +718,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return true;
         if (owner == NULL)
             return true;
-        if (owner->get_secondary_skill(eSecSkillBattlefieldBallistics) == eMasteryNone)
+        if (owner->SSLevel[eSecSkillBattlefieldBallistics] == eMasteryNone)
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;
@@ -728,7 +728,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return false;
         if (autoCombatOn && gConfig.AutoCatapult)
             return true;
-        if (owner->get_secondary_skill(eSecSkillSiegeBallistics) == eMasteryNone)
+        if (owner->SSLevel[eSecSkillSiegeBallistics] == eMasteryNone)
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;
@@ -738,7 +738,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return false;
         if (autoCombatOn && gConfig.AutoFirstAidTent)
             return true;
-        if (owner->get_secondary_skill(eSecSkillFirstAid) == eMasteryNone)
+        if (owner->SSLevel[eSecSkillFirstAid] == eMasteryNone)
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;
@@ -752,8 +752,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
     }
 
     int side = currentArmy->get_controlling_side();
-    int player = iPlayer[side];
-    return player == -1 || !gpGame->IsHuman(player);
+    return iPlayer[side] == -1 || !gpGame->IsHuman(iPlayer[side]);
 }
 
 // The retail identity is closed by the
