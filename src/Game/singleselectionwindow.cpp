@@ -6529,11 +6529,13 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 OnDeleteFile();
                 break;
             case KEYCODE_KP_8:
-                if (inScenarioOptions && currentMap != 0 && !saveGameMode) {
+                if (!inScenarioOptions)
+                    break;
+                if (currentMap != 0 && !saveGameMode) {
                     int newMap = currentMap - 1;
                     if (newMap < currentIndex) {
                         currentIndex = newMap;
-                        fileSlider->SetState(newMap);
+                        fileSlider->SetState(currentIndex);
                     }
                     DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
@@ -6541,8 +6543,9 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 }
                 break;
             case KEYCODE_KP_2:
-                if (inScenarioOptions
-                        && currentMap < SelectionHeaders.size() - 1
+                if (!inScenarioOptions)
+                    break;
+                if (currentMap < SelectionHeaders.size() - 1
                         && !saveGameMode) {
                     int newMap = currentMap + 1;
                     if (newMap > currentIndex + g_scenarioListVisibleRows - 1) {
@@ -6561,11 +6564,11 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
             case KEYCODE_KP_9:
                 if (inScenarioOptions) {
                     int offset = currentMap - currentIndex;
-                    int newTop = currentIndex - g_scenarioListVisibleRows + 1;
+                    int newTop = currentIndex - (g_scenarioListVisibleRows - 1);
                     if (newTop < 0)
                         newTop = 0;
                     currentIndex = newTop;
-                    fileSlider->SetState(newTop);
+                    fileSlider->SetState(currentIndex);
                     DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
                     SetCurrentMap(currentIndex + offset, true);
@@ -6575,15 +6578,15 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 if (inScenarioOptions) {
                     int offset = currentMap - currentIndex;
                     int newTop = currentIndex + g_scenarioListVisibleRows - 1;
-                    if (SelectionHeaders.size() > static_cast<unsigned int>(g_scenarioListVisibleRows)) {
-                        if (newTop > SelectionHeaders.size() - g_scenarioListVisibleRows)
-                            newTop = SelectionHeaders.size() - g_scenarioListVisibleRows;
-                        currentIndex = newTop;
-                        fileSlider->SetState(newTop);
-                        DrawWindow(false, heroWindow::MIN_WIDGET_ID,
-                                   heroWindow::MAX_WIDGET_ID);
-                        SetCurrentMap(currentIndex + offset, true);
-                    }
+                    if (SelectionHeaders.size() <= static_cast<unsigned int>(g_scenarioListVisibleRows))
+                        break;
+                    if (newTop > SelectionHeaders.size() - g_scenarioListVisibleRows)
+                        newTop = SelectionHeaders.size() - g_scenarioListVisibleRows;
+                    currentIndex = newTop;
+                    fileSlider->SetState(currentIndex);
+                    DrawWindow(false, heroWindow::MIN_WIDGET_ID,
+                               heroWindow::MAX_WIDGET_ID);
+                    SetCurrentMap(currentIndex + offset, true);
                 }
                 break;
             case KEYCODE_ENTER:
@@ -6592,33 +6595,47 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             }
         } else if (msg.id == MESSAGE_WIDGET) {
-            if (msg.codeX == widget::WIDGET_DESELECT)
+            switch (msg.codeX) {
+            case widget::WIDGET_DESELECT:
                 OnWidgetDeselect(&msg, &bExitFlag, false);
+            }
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             DATA(0x00683470) static int lastIMHoverID = -1;
             int iHoverID = findWidget(msg.mouseX, msg.mouseY);
+            widget* w;
             if (iHoverID != lastIMHoverID) {
-                if (iHoverID >= HERO_POSITION_1_ID && iHoverID <= HERO_POSITION_8_ID) {
+                switch (iHoverID) {
+                case HERO_POSITION_1_ID:
+                case HERO_POSITION_2_ID:
+                case HERO_POSITION_3_ID:
+                case HERO_POSITION_4_ID:
+                case HERO_POSITION_5_ID:
+                case HERO_POSITION_6_ID:
+                case HERO_POSITION_7_ID:
+                case HERO_POSITION_8_ID:
                     if (lastIMHoverID != -1) {
-                        widget* previous = GetWidget(lastIMHoverID);
-                        previous->send_message(
+                        w = GetWidget(lastIMHoverID);
+                        w->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(
                             lastIMHoverID - HERO_POSITION_1_ID, true, -1);
                     }
                     if (IsHost()) {
-                        widget* hovered = GetWidget(iHoverID);
-                        hovered->send_message(
+                        w = GetWidget(iHoverID);
+                        w->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(iHoverID - HERO_POSITION_1_ID, true, -1);
                     }
                     lastIMHoverID = iHoverID;
-                } else if (lastIMHoverID != -1) {
-                    widget* previous = GetWidget(lastIMHoverID);
-                    previous->send_message(
-                        widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-                    DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, true, -1);
-                    lastIMHoverID = -1;
+                    break;
+                default:
+                    if (lastIMHoverID != -1) {
+                        w = GetWidget(lastIMHoverID);
+                        w->send_message(
+                            widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
+                        DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, true, -1);
+                        lastIMHoverID = -1;
+                    }
                 }
             }
         }
