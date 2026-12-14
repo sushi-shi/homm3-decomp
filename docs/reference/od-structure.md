@@ -20,6 +20,10 @@ functions with its bodies. Three commands use that pairing.
 - `homm3 odbuild layout` predicts game code addresses from saved objects
   and compares the accumulated addresses, local spans and jump counts.
 
+`homm3 odbuild link` and `homm3 odbuild exe-diff` link the whole
+executable from the objects and compare it with the original
+([Linking the executable](#linking-the-executable)).
+
 The [SoD branch](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1)
 targets both the functions and the entire executable. Where the versions
 agree, keep one C++ implementation that matches with both compiler profiles.
@@ -304,6 +308,151 @@ pairing itself uses the initializer table. The independent prediction
 of the absolute pointer values gets 12 right before the change and
 zero afterward. A locally recovered run can expose excess code
 elsewhere in the global layout.
+
+## Linking the executable
+
+```sh
+homm3 odbuild compile            # /Od /ZI /MTd, the RTM passes when installed
+homm3 odbuild link               # build/od-build/exe/Heroes3.candidate.exe + .map
+homm3 odbuild exe-diff [--write-state]
+```
+
+`homm3 odbuild link` (od_link.py) links the 146 game objects with the
+original's LINK.EXE and line; `homm3 odbuild exe-diff` (od_exe_diff.py)
+compares the candidate with the original segment by segment and writes
+every detail row to `build/od-build/exe/exe-diff.txt`. `--write-state`
+records the figures in `config/od_link_state.tsv`, which the README block
+of `homm3 odbuild score --write-readme` renders. Nothing in the link comes
+from the original's addresses: no `/ORDER` file and no edited object.
+
+### What the image proves about the link
+
+| Input | Evidence in the original | The link |
+| --- | --- | --- |
+| VC6 RTM LINK 6.00.8168 | MajorLinkerVersion 6.0; Rich Linker600 8168 ×4; its jump-table and padding rules reproduce every native span | the msvc6-rtm `LINK.EXE` (`08d3a4c9…`), under the pinned native MSVCRT |
+| `/INCREMENTAL:YES`, no `/DEBUG` | 10,468 jumps from 0x401005; `.idata` and `.reloc` kept (Characteristics 0x10E); empty debug directory, no CodeView record or PDB path in the file | the same options; the candidate's section table, flags and header characteristics agree |
+| Windows 4.0 GUI, base 0x400000, 1 MB/4 KB stack and heap | header fields | LINK's defaults |
+| TimeDateStamp 0x3973F34F | 2000-07-18 06:03:59 UTC | LINK's clock frozen there |
+| Debug multithreaded runtime | `HeapValidate`, "Microsoft Visual C++ Debug Library", `TlsAlloc`/`CreateThread`/`ExitThread`; no MSVCRTD.DLL | objects compiled `/MTd` ask for LIBCMTD and LIBCPMTD; the candidate's 123 KERNEL32 names and hints are the original's |
+| `/NODEFAULTLIB:LIBC` | `_strrev` and `_strupr` behind the runtime's KERNEL32 thunks are LIBCMTD's debug bodies | without the option the release LIBC supplies both (LNK4098) |
+| RTM compiler | Rich: 172 C++ objects Utc12_CPP 8168 and none 8447 (146 game + 26 runtime) | `odbuild compile` uses the msvc6-rtm C1/C2: same `/Od` code as SP3 (textntry: equal sections), the original's @comp.id |
+| Import libraries | descriptors VERSION, WINMM, mss32, smackw32, DDRAW, WSOCK32, KERNEL32, USER32, GDI32, ADVAPI32, SHELL32, ole32, binkw32, IFC21 | Complete's line with `ifc21.lib`; the four vendor libraries rebuilt from the original's import table |
+| Victor | 69 objects without @comp.id as in Complete; Complete's 0x603590 body at 0x732640; code before VERSION's first thunk, its KERNEL32 and GDI32 names in those DLLs' first hint runs | Complete's VC5 objects as `victor.lib`, searched before `version.lib` |
+| zlib | Complete's 0x604830 body at 0x743080, behind the last IFC21 thunk | Complete's `/O2 /Gr` objects as `zlib.lib`, after `ifc21.lib` |
+| Resources | 12 payloads in Complete's order; Rich Cvtres 5.00.1720 | `src/Game/heroes3.rc` compiled by RC 5.00.1641, its icon staged from the original |
+
+Without `/OPT:REF` every loaded import member keeps its `jmp [IAT]`
+thunk, so the image holds a thunk for each import: VERSION through IFC21
+at 0x742aa0..0x74307c, between Victor and zlib, and the runtime's own
+KERNEL32 names at 0x780090. A ~72.8 KB run of INT3 follows the last
+runtime function and a ~9.2 KB run closes `.text`; the candidate has both
+(72,833 and 9,219 bytes against 72,721 and 9,212).
+
+**Inferred.** The object order is the VC6 file view's: by file name,
+case aside, with the original name where the build knows it
+(config/retail/compile-paths.tsv: `random_map.cpp`, `TerrainPlacement.cpp`,
+`AdvObjectTypeTraits.cpp`). Victor's place ahead of `version.lib` and
+zlib's behind `ifc21.lib` are read from the image's layout; whether the
+project named them on its library line or as dependencies is not known.
+Both are archives: the candidate pulls the same 21 Victor members as the
+original holds (`tablemod` and `usertab` stay out) and no Victor code is
+left over on either side beyond the bodies that differ. The
+LINK that wrote the original sorted each DLL's thunks with its own
+MSVCRT's qsort; the link uses the pinned 6.00.8397, as Complete's does.
+
+**Version-specific inputs.** English SoD 3.0, 3.1 and 3.2 import IFC20.dll;
+only the Chinese link imports IFC21.dll. It also imports
+`CImmEnclosure::buffer_ifr_data` and `CImmEffect::get_ffe_data`, protected
+virtuals that vendor/ifc-2.0.3 does not declare. The original's mss32
+hints differ from Complete's manifest in all 31 names (another Miles
+import library); smackw32's and binkw32's agree. Of the resources, the
+icons, the about box 103 ("The Shadow of Death", "Version 3.1"), the two
+Chinese menus 110 and 112 (without Complete's Help and On Line Manual
+items) and the 3.1 version resource differ from `heroes3.rc`. The Chinese
+image has neither `WinHelpA` nor `HEROES3.HLP`, which all three English
+SoD images have (kbwin.cpp's help command).
+
+### First measurement
+
+The first candidate (2026-12-14) is 4,526,080 bytes against 4,521,984.
+Its section table matches the original's in names, order, flags and raw
+sizes except `.rsrc` (one page more for Complete's resources), which moves
+`.reloc` by a page.
+
+| Segment | Identical at the same offset | Virtual size (original / candidate) |
+| --- | ---: | ---: |
+| headers | 3,757 / 4,096 | |
+| `.text` | 500,170 / 3,854,336 | 3,852,319 / 3,850,982 |
+| `.rdata` | 147,988 / 307,200 | 305,869 / 305,941 |
+| `.data` | 122,975 / 151,552 | 283,692 / 283,532 |
+| `.idata` | 5,015 / 12,288 | 11,890 / 11,786 |
+| `.rsrc` | 30,942 / 40,960 | 40,841 / 41,052 |
+| `.reloc` | 28,041 / 151,552 | 149,365 / 149,185 |
+
+The jump table holds 10,475 jumps and the first game body follows at
+0x41a940, as `homm3 odbuild layout` predicts from the objects (+7 jumps
+and +80 bytes against the original's 10,468 and 0x41a8f0); Victor's entry
+point lands at 0x731de0, the layout's predicted end (−1,856 bytes). The
+jumps keep 7,905 of the original's 10,468 in order. Behind the game code
+the candidate repeats the original's structure: Victor, the first-pass
+thunks, zlib, LIBCPMTD and LIBCMTD, the runtime's KERNEL32 thunks, the
+INT3 reserve and the exception funclets. Of its 24,964 code contributions
+23,902 have an original identity. The comparison finds 290 breaks in code
+order (24 behind the game code), 62,610 bytes of original code no
+contribution covers and 62,302 bytes of candidate code without a
+counterpart, 237,144 differing bytes inside paired bodies and 13,199
+address fields reaching other targets. The import tables agree in DLL
+order and, but for three names, in names and hints; `.rsrc` differs in the
+four payloads listed above.
+
+**Left to fix** (`homm3 odbuild exe-diff`, every row in
+`build/od-build/exe/exe-diff.txt`):
+
+- Seven extra jumps and 2,563 jumps out of the original's order: the
+  objects define 44 unpaired external functions where the original has 37
+  (singleselectionwindow 11, game 9, forcefeedback 6, rmg_terrain 3), and
+  any name difference moves the hash order.
+- Object order: eight files whose original names sort elsewhere than ours.
+  The original places `customcampaign.cpp` between
+  `customcampaignwindow.cpp` and `dialogbox.cpp`, `gamecontext.cpp`
+  between `inputmgr.cpp` and `kb.cpp`, `gzfile.cpp` between
+  `gzinflatebuf.cpp` and `hero.cpp`, `rmg_support.cpp` between
+  `levelupwindow.cpp` and `lodfile.cpp`, `rmg_voronoi.cpp` between
+  `viewwrld.cpp` and `widget.cpp`, `seerhut.cpp` between `seerhuttext.cpp`
+  and `singleselectionpopups.cpp`, `textscroller.cpp` between `text.cpp`
+  and `textntry.cpp` and `unnamed_59b2c0.cpp` between `soundmgr.cpp` and
+  `spellbookwindow.cpp`. Recording the original names in
+  config/retail/compile-paths.tsv orders them.
+- Emission order inside objects: 266 game-code breaks, most in rmg (57),
+  game, customcampaign (19 each), campaignbrief (15), rmg_terrain and
+  mapcell (12 each), the successor differences of `odbuild layout`.
+- Game bodies: about 12.8 KB of original game code is unpaired, led by
+  0x6348a0 (1,932 B, next to our unpaired `QuickViewRecruit(TCreatureType,
+  short*)`), 0x4cf7f0 (1,490 B, beside `combatManager::GetCommand`),
+  0x731670 (1,463 B, beside `heroWindowManager::FadeBlit`), 0x72c510
+  (three bodies after `DDBlit`) and 0x6754a0 (beside
+  `rebuildRandomMapPlayerSetup`); 237,144 bytes differ in the non-exact
+  paired bodies.
+- Victor: 40.4 KB of the original's Victor code has no counterpart: the
+  members Complete's `/OPT:REF` discarded (`savetifpage` has a 0x350-byte
+  frame in the original and 0x354 in ours; `loadtifpage`, `savejpg`,
+  `loadjpgfrombuffer`, the TGA, BMP, PCX and print functions). The
+  original holds them whole at 0x732520..0x742aa0.
+- Exception funclets: 7.1 KB each way, those of differing game bodies.
+- Data: placed globals and vtables differ in 1,513 bytes and 1,808
+  address fields; the string literals, RTTI names and runtime data have no
+  anchor yet. The original's `__FILE__` strings and anonymous-namespace
+  names spell `D:\Source_Code\Game\` (Remote.cpp, WINGRAPH.CPP,
+  ForceFeedback.cpp3179019771); our objects carry Complete's
+  `C:\Dev\Heroes 3 Exp 2\` paths and compile seconds.
+- Imports: `WinHelpA` and the IFC 2.1 protected virtuals; the IAT order
+  within KERNEL32, USER32 and IFC21 follows once the load sequence agrees.
+- Resources and Rich header: the SoD script and Cvtres 5.00.1720 (our
+  toolchains carry 5.00.1736, @comp.id 6/1735). When measured, 114 game
+  objects still came from the SP3 passes (Utc12_CPP 8447, one more Rich
+  entry, so `e_lfanew` 0xf8 against 0xf0); the 32 recompiled with the RTM
+  passes count under 8168 and score exactly as before in `odbuild score`.
+  A full `homm3 odbuild compile` gives the original's 172.
 
 ## Shared forms in preferences, sound and map generation
 
