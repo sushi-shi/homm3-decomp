@@ -91,16 +91,16 @@ bool InitializeSeerHutText()
     if (sheet->GetNumberOfRows() < 60)
         return false;
 
-    for (int c = 0; c < 3; ++c) {
-        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[c], c + 1);
-        loadSeerHutTextColumn(sheet, &g_questGuardColumns[c], c + 4);
+    int i;
+    for (i = 0; i < 3; i++) {
+        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[i], i + 1);
+        loadSeerHutTextColumn(sheet, &g_questGuardColumns[i], i + 4);
     }
 
-    for (int row = 50; row < sheet->GetNumberOfRows(); ++row) {
-        const char* name = sheet->GetRow(row)[0];
-        if (!name[0] || name[0] == ' ')
-            continue;
-        g_seerHutNames.push_back(name);
+    for (i = 50; i < sheet->GetNumberOfRows(); i++) {
+        const char* name = sheet->GetRow(i)[0];
+        if (name[0] && name[0] != ' ')
+            g_seerHutNames.push_back(std::string(name));
     }
 
     ResourceManager::Dispose(sheet);
