@@ -91,72 +91,66 @@ bool combatManager::automate_catapult()
         return true;
     }
 
-    long count;
-    hero* controller = currentArmy->get_controller();
-    TSkillMastery skill = controller->get_secondary_skill(
+    TSkillMastery skill = currentArmy->get_controller()->get_secondary_skill(
         eSecSkillSiegeBallistics);
-    if (!is_computer_action()) {
-        if (skill > 0)
-            return false;
-    }
+    if (!is_computer_action() && skill > 0)
+        return false;
     if (skill > 0 && valid_wall_target(eTargetGate)) {
         target = eTargetGate;
-        goto issueCatapultOrder;
-    }
-
-    long index;
-    count = 0;
-    for (index = 0; index < 4; index++) {
-        if (get_wall_strength(walls[index]) > 0)
-            count++;
-    }
-
-    if (count > 0 && (skill == 0 || count == static_cast<long>(sizeof(walls) / sizeof(walls[0])))) {
-        long weakest = 100;
-        count = 0;
-        for (index = 0; index < 4; index++) {
-            long strength = get_wall_strength(walls[index]);
-            if (strength <= 0 || strength > weakest)
-                continue;
-            if (strength < weakest)
-                count = 0;
-            count++;
-            weakest = strength;
-        }
-
-        // Dreamcast and Mac call SRandom here.
-        long choice = SRandom(1, count);
-        index = 0;
-        for (; index < 4; index++) {
-            long strength = get_wall_strength(walls[index]);
-            if (strength == weakest) {
-                --choice;
-                if (choice == 0)
-                    break;
-            }
-        }
-        target = walls[index];
     } else {
-        DATA(0x00670198) static TWallTargetId towers[4] = {
-            eTargetGate, eTargetMainBuilding, eTargetUpperTower, eTargetLowerTower
-        };
-
+        long count = 0;
+        long index;
         for (index = 0; index < 4; index++) {
-            if (valid_wall_target(towers[index]))
-                break;
+            if (get_wall_strength(walls[index]) > 0)
+                count++;
         }
-        if (index < 4) {
-            target = towers[index];
+
+        if (count > 0 && (skill == 0 || count == static_cast<long>(sizeof(walls) / sizeof(walls[0])))) {
+            long weakest = 100;
+            long strength;
+            count = 0;
+            for (index = 0; index < 4; index++) {
+                strength = get_wall_strength(walls[index]);
+                if (strength > 0 && strength <= weakest) {
+                    if (strength < weakest)
+                        count = 0;
+                    count++;
+                    weakest = strength;
+                }
+            }
+
+            // Dreamcast and Mac call SRandom here; the draw reuses count.
+            count = SRandom(1, count);
+            for (index = 0; index < 4; index++) {
+                strength = get_wall_strength(walls[index]);
+                if (strength == weakest) {
+                    --count;
+                    if (count == 0)
+                        break;
+                }
+            }
+            target = walls[index];
         } else {
-            for (target = eTargetUpperTower; target < kNumWallTargets;
-                    target = TWallTargetId(target + 1)) {
-                if (valid_wall_target(target))
+            DATA(0x00670198) static TWallTargetId towers[4] = {
+                eTargetGate, eTargetMainBuilding, eTargetUpperTower, eTargetLowerTower
+            };
+
+            for (index = 0; index < 4; index++) {
+                if (valid_wall_target(towers[index]))
                     break;
+            }
+            if (index < 4) {
+                target = towers[index];
+            } else {
+                for (target = eTargetUpperTower; target < kNumWallTargets;
+                        target = TWallTargetId(target + 1)) {
+                    if (valid_wall_target(target))
+                        break;
+                }
             }
         }
     }
 
-issueCatapultOrder:
     giNextAction = COMBAT_ACTION_CATAPULT_SHOOT;
     giNextActionGridIndex = wallTargets[target].target_hex;
     giNextActionExtra = -1;
