@@ -14,7 +14,7 @@
 
 class CMapHeaderData;
 class NewSMapHeader;
-struct HeroPlaceholderData;
+struct t_hero_placeholder;
 class TAbstractFile;
 
 // The two 0x10-byte sub-objects t_campaign_state carries at +0x3c and +0x4c.
@@ -698,7 +698,7 @@ public:
     // receiver offsets prove this is t_scenario itself; both
     // arguments are fixed by the 0x10-byte placeholder stride and the
     // 0x492-byte carry-over hero vector stride.
-    void initializeCrossoverHero(HeroPlaceholderData* placeholder,
+    void initializeCrossoverHero(t_hero_placeholder* placeholder,
                                  hero* sourceHero);
     // Retail 0x487020, the placeholder half of the same pass: a map
     // hero placeholder with no carried hero behind it becomes a live
@@ -707,7 +707,7 @@ public:
     // registered with its player, the availability table and the
     // fog. `this` is dead in the body - the receiver is fixed by the
     // call site, not by the code. Name provisional.
-    void placeStartingHero(HeroPlaceholderData* placeholder);
+    void placeStartingHero(t_hero_placeholder* placeholder);
     // Retail 0x487290, game::NewMap's second campaign callee: the map's
     // hero placeholders are sorted by power rating and handed the
     // scenario's carried heroes, strongest first. Name provisional.

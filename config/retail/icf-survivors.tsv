@@ -95,8 +95,8 @@ retail	module	symbol	size	relocs
 0x4eab30	iconwdgt.obj	?GetRealHeight@iconWidget@@UBEHXZ	16	0
 0x4ec560	inputmgr.obj	?Main@inputManager@@UAEHAAUmessage@@@Z	16	0
 0x4fca60	mapcell.obj	??1TTownEvent@@QAE@XZ	64	1
-0x5086d0	mapcell.obj	?erase@?$vector@UHeroPlaceholderData@@V?$allocator@UHeroPlaceholderData@@@std@@@std@@QAEPAUHeroPlaceholderData@@PAU3@0@Z	96	0
-0x5089e0	mapcell.obj	?insert@?$vector@UHeroPlaceholderData@@V?$allocator@UHeroPlaceholderData@@@std@@@std@@QAEXPAUHeroPlaceholderData@@IABU3@@Z	784	2
+0x5086d0	mapcell.obj	?erase@?$vector@Ut_hero_placeholder@@V?$allocator@Ut_hero_placeholder@@@std@@@std@@QAEPAUt_hero_placeholder@@PAU3@0@Z	96	0
+0x5089e0	mapcell.obj	?insert@?$vector@Ut_hero_placeholder@@V?$allocator@Ut_hero_placeholder@@@std@@@std@@QAEXPAUt_hero_placeholder@@IABU3@@Z	784	2
 0x5093c0	mapcell.obj	?copy@std@@YIPAW4TArtifact@@PAW42@00@Z	48	0
 0x50ac00	mapcell.obj	??4?$vector@W4SpellID@@V?$allocator@W4SpellID@@@std@@@std@@QAEAAV01@ABV01@@Z	400	2
 0x50b230	misc.obj	?Random@@YIHHH@Z	48	1

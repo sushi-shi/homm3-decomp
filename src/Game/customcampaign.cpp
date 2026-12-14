@@ -1453,7 +1453,7 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from t_scenario's 0x487290 map setup
 void t_scenario::initializeCrossoverHero(
-    HeroPlaceholderData* placeholder, hero* sourceHero)
+    t_hero_placeholder* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
     int index;
@@ -1698,7 +1698,7 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
 VA(0x00487020, 0x263)
 MAC_ADDRESS(0x095254, 0x300)  // anchor-caller(0x487290's two placeholder loops), retail-only
 void t_scenario::placeStartingHero(
-    HeroPlaceholderData* placeholder)
+    t_hero_placeholder* placeholder)
 {
     int owner = static_cast<signed char>(placeholder->m_owner);
     int heroId = placeholder->m_heroId;
@@ -1754,8 +1754,8 @@ void t_scenario::placeStartingHero(
 // after _Unguarded_insert at 0x4ff230. The hero predicate above has
 // its own ordinary definition at 0x4ec5a0.
 struct HeroPlaceholderStronger {
-    bool operator()(const HeroPlaceholderData& left,
-                    const HeroPlaceholderData& right) const
+    bool operator()(const t_hero_placeholder& left,
+                    const t_hero_placeholder& right) const
     {
         return static_cast<signed char>(left.m_powerRating)
             > static_cast<signed char>(right.m_powerRating);
@@ -1792,11 +1792,11 @@ void t_scenario::placeCrossoverHeroes()
     campaign->getCurrentScenario()->m_index = slot;
 
     std::vector<hero> heroes;
-    std::vector<HeroPlaceholderData> placeholders =
+    std::vector<t_hero_placeholder> placeholders =
         gpGame->worldMap.m_heroPlaceholders;
     unsigned int placeholderIndex;
     int carried;
-    HeroPlaceholderData* placeholder;
+    t_hero_placeholder* placeholder;
     hero* carriedHero;
     CObject* object;
     int triggerX;
@@ -3424,9 +3424,9 @@ VA_COMPGEN(0x0048C500, 0xA3, VECTOR_ERASE, hero_vector)
 
 // COMDAT pairing: std::_Sort<hero, CrossoverHeroStronger>. The map hero
 // placeholders' own sort, instantiated by t_scenario::PlaceCrossoverHeroes.
-VA_COMPGEN(0x0048eec0, 0x3ED, STD_SORT_0, HeroPlaceholderData_HeroPlaceholderStronger)
+VA_COMPGEN(0x0048eec0, 0x3ED, STD_SORT_0, t_hero_placeholder_HeroPlaceholderStronger)
 
-VA_COMPGEN(0x0048f630, 0x1AE, STD_SORT, HeroPlaceholderData_HeroPlaceholderStronger)
+VA_COMPGEN(0x0048f630, 0x1AE, STD_SORT, t_hero_placeholder_HeroPlaceholderStronger)
 
 VA_COMPGEN(0x0048f7e0, 0x159, STD_SORT, hero_crossoverherostronger)
 

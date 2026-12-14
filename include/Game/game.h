@@ -67,7 +67,11 @@ class MonsterData;
 // pointer is stored FIRST, before the first stream read; the hero id widens
 // an 0xff sentinel to -1 and only that case reads a power rating, which is
 // why the rating byte can be left uninitialised.
-struct HeroPlaceholderData {
+//
+// Evidence: the SoD 3.1 jumps to the 30 vector and allocator members over
+// this record fit t_hero_placeholder (struct); the 8 sort helpers also name
+// the placeholder sort's predicate, whose spelling is still open.
+struct t_hero_placeholder {
 public:
     // The stream's "no fixed hero" sentinel. readObject widens it to -1 in
     // the record and only that case goes on to read the power-rating byte,
@@ -80,14 +84,18 @@ public:
     int m_heroId;
     unsigned char m_powerRating;
 };
-SIZE(HeroPlaceholderData, 0x10);
+SIZE(t_hero_placeholder, 0x10);
 
 // The random-dwelling record, shared by readObject's three id-216/217/218
 // arms: 216 takes both levels off the stream, 217 forces both to the object
 // type's own `extra` byte, and 218 zeroes the linked town and sets the
 // faction mask to `1 << extra`. The retail-only resolution pass at 0x502b60
 // walks the same vector with this stride.
-struct RandomDwellingData {
+//
+// Evidence: the SoD 3.1 jumps to all 24 vector and allocator members over
+// this record fit type_random_generator (struct), the editor's
+// TRandomGenerator role.
+struct type_random_generator {
 public:
     // The linked town's map object identifier (TownExtra::m_objRef), 0 for
     // none; resolveRandomDwellings searches townExtraPool for it. Not a
@@ -103,7 +111,7 @@ public:
     // pointer begins at +0x0c.
     CObject* m_object;
 };
-SIZE(RandomDwellingData, 0x10);
+SIZE(type_random_generator, 0x10);
 
 
 
