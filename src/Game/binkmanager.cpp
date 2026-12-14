@@ -161,6 +161,8 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     playingBINK.paused = 0;
     playingBINK.id = id;
 
+    // Retail bug: compares the stem's address with ""'s, which holds only
+    // because the compiler pools the table's empty literals.
     if (g_videoDescriptors[id].m_loopStem != "") {
         playingBINK.bink2 = BinkManager::GetBinkFilePtr(
             g_videoDescriptors[id].m_loopStem, BINKNOSKIP);
@@ -289,7 +291,6 @@ void BinkManager::NextBinkFrame()
     }
 }
 
-// () - namespace-qualified entry
 // SoD 3.1 /Od 0x48fcc0 form: both handles cleared in one chained
 // assignment.
 VA(0x0044dcc0, 0x60)
@@ -313,11 +314,13 @@ void BinkManager::CloseBink()
     needsUpdate = false;
 }
 
-// E:\gamedcs\binkmanager.cpp:376 is a platform stub.
-// Retail matches with the canonical playingBINK aggregate and ushort screen
-// pointer. Enable sound before capturing dimensions, then publish centered
-// coordinates before saving the redraw position. The aggregate and getMap
-// call give the final coordinate registers.
+// Plays one clip to its end or to the player's key or click.
+//
+// Evidence: E:\gamedcs\binkmanager.cpp:376 is a platform stub. The SoD 3.1
+// /Od body (0x48fd70) sets the sound flag, calls a file-local function for the
+// modal loop (0x48fde0, no incremental jump) and clears the paused word and
+// PlayingBink in one chained assignment. Mac keeps the same two bodies
+// (0x25dcbc, 0x25dd0c). The loop's name is ours.
 namespace BinkManager {
 static unsigned char playBinkCore(int id, int x, int y, int w, int h);
 }
@@ -335,7 +338,6 @@ int BinkManager::PlayBink(int id, int x, int y, int w, int h)
     return result;
 }
 
-// Mac 0:0x25dd0c retains the modal loop separately from PlayBink's state wrapper.
 namespace BinkManager {
 
 MAC_ADDRESS(0x25dd0c, 0x240)
