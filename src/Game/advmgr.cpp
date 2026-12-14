@@ -304,12 +304,12 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         }
         CGameTransmitInitMsg* pMsg =
             static_cast<CGameTransmitInitMsg*>(pNetMsg);
-        if (gpGame->ReceiveSaveGame(pMsg->m_fileSize, pMsg->m_fullGameCRC,
-                                    pMsg->m_from, true, pMsg->m_isDiff)) {
-            if (pMsg->m_thisPlayerDead)
-                HandleRemoteDeadPlayerExit(pMsg->m_from, true);
-            gpAdvManager->LoadRemote(pMsg->m_makeOrig);
-        }
+        if (!gpGame->ReceiveSaveGame(pMsg->m_fileSize, pMsg->m_fullGameCRC,
+                                     pMsg->m_from, true, pMsg->m_isDiff))
+            break;
+        if (pMsg->m_thisPlayerDead)
+            HandleRemoteDeadPlayerExit(pMsg->m_from, true);
+        gpAdvManager->LoadRemote(pMsg->m_makeOrig);
         break;
     }
     case RS_CHAT_MSG: {
@@ -326,10 +326,9 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         break;
     case RS_TURN_UPDATE: {
         CTurnUpdateMsg* pMsg = static_cast<CTurnUpdateMsg*>(pNetMsg);
-        int playerPos = pMsg->m_gamePos;
-        giCurPlayer = playerPos;
-        gpCurPlayer = &gpGame->player[playerPos];
-        giCurPlayerBit = 1 << playerPos;
+        giCurPlayer = pMsg->m_gamePos;
+        gpCurPlayer = &gpGame->player[giCurPlayer];
+        giCurPlayerBit = 1 << giCurPlayer;
         if (!m_inPopup) {
             gpAdvManager->CurrentBottomView = advManager::BVTYPE_NONE;
             gpAdvManager->UpdBottomView(true, true, true);
@@ -344,10 +343,12 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     }
     case RS_PLAYER_DROPPED: {
         CPlayerDroppedMsg* pMsg = static_cast<CPlayerDroppedMsg*>(pNetMsg);
-        if (m_inPopup
-            && gpGame->GetGamePosFromDPID(pMsg->m_dpidFrom) == g_playerTurn) {
-            m_pAbortPopupMsg = pNetMsg;
-            return NULL;
+        if (m_inPopup) {
+            int playerPos = gpGame->GetGamePosFromDPID(pMsg->m_dpidFrom);
+            if (playerPos == g_playerTurn) {
+                m_pAbortPopupMsg = pNetMsg;
+                return NULL;
+            }
         }
         HandlePlayerDrop(pMsg->m_gamePos);
         break;
