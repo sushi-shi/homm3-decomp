@@ -546,25 +546,24 @@ MAC_ADDRESS(0x18ccec, 0xcc)
 DC_LOC(702, 42)
 int TSpellbookWindow::convertID2HelpID(int id) const
 {
-    // SoD 3.1 (/Od 0x6973b0) stores each case into a helpID local returned
-    // after a default arm; written so, WindowHandler, which expands this,
-    // drops to 98.77%.
     if (id < 0)
         return -1;
+    int helpID;
     switch (id) {
-    case PREVIOUS_PAGE_ID: return 0;
-    case NEXT_PAGE_ID: return 1;
-    case ADVENTURE_SPELLS_ID: return 2;
-    case COMBAT_SPELLS_ID: return 3;
-    case AIR_SCHOOL_ID: return 4;
-    case FIRE_SCHOOL_ID: return 5;
-    case WATER_SCHOOL_ID: return 6;
-    case EARTH_SCHOOL_ID: return 7;
-    case ALL_SCHOOL_ID: return 8;
-    case SPELL_POINTS_ID: return 9;
-    case DIALOG_RETURN_CANCEL: return 10;
+    case PREVIOUS_PAGE_ID: helpID = 0; break;
+    case NEXT_PAGE_ID: helpID = 1; break;
+    case ADVENTURE_SPELLS_ID: helpID = 2; break;
+    case COMBAT_SPELLS_ID: helpID = 3; break;
+    case AIR_SCHOOL_ID: helpID = 4; break;
+    case FIRE_SCHOOL_ID: helpID = 5; break;
+    case WATER_SCHOOL_ID: helpID = 6; break;
+    case EARTH_SCHOOL_ID: helpID = 7; break;
+    case ALL_SCHOOL_ID: helpID = 8; break;
+    case SPELL_POINTS_ID: helpID = 9; break;
+    case DIALOG_RETURN_CANCEL: helpID = 10; break;
+    default: helpID = -1;
     }
-    return -1;
+    return helpID;
 }
 
 // The widget dispatch (spells, schools, combat, adventure, previous, next,
