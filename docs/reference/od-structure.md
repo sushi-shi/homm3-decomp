@@ -577,9 +577,8 @@ writers as `hero::save`: char at 0x4f49b0, a second one-byte type at
 instantiation has these bytes, so `writeLittleEndianCopy` is not a
 separate Windows helper, and the `long` and `signed char` writers used
 elsewhere have no SoD body. Each SoD writer returns
-`write(...) == sizeof(value)` as a byte. Ours returns the count (90.48%).
-`writeMap` (0x620990) tests that result and stays open until the shared
-header changes.
+`write(...) == sizeof(value)` as a byte, as the shared writer now does;
+`writeMap` (0x620990) matches both builds.
 
 The generator's key-tent vector is a `vector<bool>`. Its constructor
 calls the campaign code's body at 0x4f6f00. The three boundary drawers
@@ -589,22 +588,37 @@ member at 0x617a50 counts obstacle-fill cells and discards the total.
 The dead four-argument body at 0x6015c0 and the 19-byte body at
 0x5fdc50 are still unidentified.
 
-Four SoD shapes cost Complete bytes and are not applied.
+The jump table settles the line painters' interface. Every override of
+`TRiverOp` and `TRoadOp` (0x649a00..0x649bb0, 0x64a500..0x64a6b0) fits
+only its private virtual spelling: `getTilesetTraits` as
+`EBEABVTLineTilesetTraits@@I@Z` (buckets 2248..2251 and 5479..5481, the
+struct spelling misses both), `_isCellBlocked` returning `bool`
+(`EBE_N`, 4465..4467 and 5436..5441) and `_getCellType` returning
+`unsigned int`. With them both painters' bodies match both builds;
+Complete's `mov eax, 1` at 0x55ee00 is the bool return.
+
+Three SoD shapes still cost Complete bytes or SoD order and are not
+applied.
 
 - `bitset_iterator::operator+` (0x62ba60, 0x563260) takes the iterator
   by reference, copies it and calls a member `operator+=` (0x62dc20).
-  That form drops `game::GetRandomMonster` to 95.93% and
-  `writeMapHeader` to 99.85%: one `bitset::operator[]` stops expanding.
-- `TRmgHalfEdge::splice` (0x725800) reads `m_next` directly. Complete's
-  `TRmgVoronoi` constructor then expands a `createEdge` call (83.35%).
-- `TRiverOp::_isCellBlocked` and `TRoadOp::_isCellBlocked` (0x649ad0,
-  0x64a5d0) return a byte in SoD (`mov al, [tmp]`). Complete 0x55ee00
-  returns `mov eax, 1`. The return type changed between the builds, or
-  the SoD interface differs. Unclassified.
+  Written as a friend with a member `operator+=`, SoD's bodies and
+  `writeMapHeader` match, but both come out ahead of where SoD emits them
+  (SoD has them in the template batch: 0x62dc20 between the
+  `bitset<129>` and `bitset<28>` subscripts), so rmg and game lose one
+  successor each; Complete's `game::GetRandomMonster` drops to 95.93%.
+  None of the jump-table spellings tried (friend or function template,
+  reference or value, cdecl) fits the bucket bounds 617..618 and
+  4057..4058, so the operator's original declaration is still unknown.
+- `traceZoneBoundary` (0x60b970), `initializeObjectGenerators`
+  (0x604c70) and `tryPlaceAdditionalTown` (0x618390): the SoD forms (no
+  roughness locals and a `min` clamp; no named tents reference;
+  `getNextObjectId()`) cost those Complete bodies (97.10; 96.41 and map
+  editor 88.32; 96.55). Notes beside each.
 - The placer's constructor (0x62deb0) passes the tile point's fields to
   the map interface and calls the two-coordinate `getMapItem`. The map
   editor (0x4af463) calls `x()` and `y()` and the three-coordinate
-  lookup.
+  lookup. Recorded as an unclassified difference in the version notes.
 
 `writeMapHeader` in Complete is sensitive to the unit's handle count.
 `homm3 vc6 states 0x00549cb0 --knob handles` gives exact windows at +6
