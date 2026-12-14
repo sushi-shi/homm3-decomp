@@ -4255,10 +4255,14 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
 {
     long hex = target_army->gridIndex;
     long oldCount = target_army->numTroops;
-    long total = (oldCount == 0 ? 0 : target_army->get_total_hit_points(false))
-                 + hit_points_resurrected;
+    long oldHitPoints;
+    if (oldCount == 0)
+        oldHitPoints = 0;
+    else
+        oldHitPoints = target_army->get_total_hit_points(false);
+    long total = oldHitPoints + hit_points_resurrected;
     target_army->numTroops =
-        (target_army->sMonInfo.hitPoints + total - 1) / target_army->sMonInfo.hitPoints;
+        (total + target_army->sMonInfo.hitPoints - 1) / target_army->sMonInfo.hitPoints;
     target_army->residualDamage =
         target_army->numTroops * target_army->sMonInfo.hitPoints - total;
     if (target_army->numTroops > target_army->origNumTroops) {
