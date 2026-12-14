@@ -15,12 +15,12 @@ executables.
 
 **Windows `HEROES3.EXE`: 99.96% matched (MAX)**
 
-- Functions exact: 4,773 / 4,785 (99.7%); 2 non-exact proven equivalent
+- Functions exact: 4,774 / 4,785 (99.8%); 2 non-exact proven equivalent
 - Linked executable: not identical to retail yet. Left to fix: 14 breaks in code order; 1,238 bytes of retail code not emitted; 384 bytes of code with no retail counterpart; 429 bytes of retail data not emitted; 1 uninitialized statics at the wrong address; section sizes 160 bytes off in total. Last linked 2026-12-14; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,751 exact (99.83%), HIST 4,785 exact (100.00%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,749 exact (99.83%), HIST 4,785 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-14): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
@@ -36,7 +36,7 @@ Weighted by size over 2,000,564 bytes of code. CUR 4,751 exact (99.83%), HIST 4,
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3987 / 3997 (99.7%) |    99.96% |
+| `game`       |   123 | 3988 / 3997 (99.8%) |    99.96% |
 | `rmg`        |     6 |   368 / 370 (99.5%) |    99.93% |
 | `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |

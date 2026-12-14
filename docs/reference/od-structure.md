@@ -1877,3 +1877,4 @@ the function back its state. Lanes append rows.
 | `TCampaignBrief::ScenarioStruct::placeCrossoverHeroes` (0x487290) | 98.52% | `SCampaign::addCrossoverHeroPool` instantiates `vector<hero>` at the end of `SCampaign` (lane P19) | Its expanded `vector<hero>::operator=` calls `size` and `capacity` in the other order and compares the other way round. The same edit gives `game::TransmitSaveGame`, `advManager::monsters_sell_out` and `searchArray::FindCombatPath` back their 100%. |
 | `CEnterNameEdit::OnKillFocus` (0x57cee0) | 99.87% | same | Two saved registers swap frame slots. |
 | `army::do_attack(army*, int)` | 99.96% | same | One argument load moves. |
+| `hero::GiveArtifact` | 99.91% | merge of lanes P13 and P19 (2026-12-14; header declarations removed and `SCampaign::addCrossoverHeroPool` restored) | Exact in each lane alone; the combined headers move its state. |

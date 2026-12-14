@@ -56,7 +56,7 @@ adventuremapwindow	?convertID2HelpID@TAdventureMapWindow@@ABEHH@Z	100.0000	100.0
 adventuremapwindow	?draw_bottom_view@TAdventureMapWindow@@QAEX_N@Z	100.0000	100.0000	100.0000	0x2bc0	tokens1:8ce4edea2959
 adventuremapwindow	?encode@TCheatCode@@AAEXPBD@Z	100.0000	100.0000	100.0000	0x2a30	tokens1:7e5dcf27751d
 adventuremapwindow	?set_bottom_view@TAdventureMapWindow@@QAEXPAVtype_bottom_view_window@@@Z	100.0000	100.0000	100.0000	0x2c10	tokens1:4d9386ff2f42
-adventureoptionswindow	??0TAdventureOptionsWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x51d0	tokens1:a93223fcf470
+adventureoptionswindow	??0TAdventureOptionsWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x51d0	tokens1:ed3f3e36dbd4
 adventureoptionswindow	??1TAdventureOptionsWindow@@UAE@XZ	100.0000	100.0000	100.0000	0x56c0	tokens1:f4b0c3a2c3a0
 adventureoptionswindow	??_GTAdventureOptionsWindow@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x5690	-
 adventureoptionswindow	?WindowHandler@TAdventureOptionsWindow@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x5730	tokens1:0c1cadb5b353
@@ -1080,7 +1080,7 @@ command	?CheckSetMouseDirection@combatManager@@QAE_NHHH@Z	100.0000	100.0000	100.
 command	?CheckWin@combatManager@@QAEHPAUmessage@@@Z	100.0000	100.0000	100.0000	0x762f0	tokens1:0f67d75b02d7
 command	?DoCommand@combatManager@@QAEXH@Z	100.0000	100.0000	100.0000	0x76bd0	tokens1:aada7b2743db
 command	?DoVictory@combatManager@@QAEXH@Z	100.0000	100.0000	100.0000	0x77470	tokens1:be4b0d4c25d6
-command	?GetCommand@combatManager@@QAEHH@Z	99.9464	99.9464	100.0000	0x76490	tokens1:9a999ee7350b
+command	?GetCommand@combatManager@@QAEHH@Z	100.0000	100.0000	100.0000	0x76490	tokens1:9a999ee7350b
 command	?GetControl@combatManager@@QAEXXZ	100.0000	100.0000	100.0000	0x782d0	tokens1:5f47c656da59
 command	?HandleCombatPlayerDrop@combatManager@@QAE_NKAAUmessage@@@Z	100.0000	100.0000	100.0000	0x7a500	tokens1:9a32abfc18b9
 command	?Main@combatManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x740d0	tokens1:b2574e4a557a
@@ -1351,7 +1351,7 @@ customcampaign	?loadScenario@CampaignHeaderStruct@TCampaignBrief@@QAE_NHPAVNewSM
 customcampaign	?markCrossoverHeroes@ScenarioStruct@TCampaignBrief@@QBEXPA_N@Z	100.0000	100.0000	100.0000	0x87e10	tokens1:decb8bd791e8
 customcampaign	?overflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x8b4e0	-
 customcampaign	?pbackfail@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x8b6d0	-
-customcampaign	?placeCrossoverHeroes@ScenarioStruct@TCampaignBrief@@QAEXXZ	100.0000	100.0000	100.0000	0x87290	tokens1:bf48ae2235d4
+customcampaign	?placeCrossoverHeroes@ScenarioStruct@TCampaignBrief@@QAEXXZ	98.5215	100.0000	100.0000	0x87290	tokens1:bf48ae2235d4
 customcampaign	?placeStartingHero@ScenarioStruct@TCampaignBrief@@QAEXPAUHeroPlaceholderData@@@Z	100.0000	100.0000	100.0000	0x87020	tokens1:f8ea316bfcf3
 customcampaign	?play@MapTextStruct@TCampaignBrief@@QAEXXZ	100.0000	100.0000	100.0000	0x88fb0	tokens1:971e74efc640
 customcampaign	?playScenarioEpilogue@SCampaign@@QAEXPAUCampaignHeaderStruct@TCampaignBrief@@@Z	100.0000	100.0000	100.0000	0x8a2a0	tokens1:fd5ac8f36b8a
@@ -2231,7 +2231,7 @@ hero	?GetStandSequence@boat@@QAE?AW4hero_seqid@@XZ	100.0000	100.0000	100.0000	0x
 hero	?GetStandSequence@hero@@QAE?AW4hero_seqid@@XZ	100.0000	100.0000	100.0000	0xd9110	tokens1:ffef644a4893
 hero	?GetSurrenderCostFactor@hero@@QBEMXZ	100.0000	100.0000	100.0000	0xe4580	tokens1:5c9efe71d996
 hero	?GetVisibility@hero@@QBEHXZ	100.0000	100.0000	100.0000	0xe4070	tokens1:e3ac531a1a5e
-hero	?GiveArtifact@hero@@QAEEABUtype_artifact@@E_N@Z	100.0000	100.0000	100.0000	0xe3070	tokens1:0dd587e156b2
+hero	?GiveArtifact@hero@@QAEEABUtype_artifact@@E_N@Z	99.9109	100.0000	100.0000	0xe3070	tokens1:0dd587e156b2
 hero	?GiveExperience@hero@@QAEHHH_N@Z	100.0000	100.0000	100.0000	0xe33b0	tokens1:3510fecc8ce4
 hero	?GiveResource@hero@@QAEXHH@Z	100.0000	100.0000	100.0000	0xe3600	tokens1:0addd678ff34
 hero	?GiveSS@hero@@QAEHHH@Z	100.0000	100.0000	100.0000	0xe22d0	tokens1:58c23f3c8760
@@ -2715,7 +2715,7 @@ multiplayerwindow	?OnJoin@TMultiPlayerWindow@@QAE_NXZ	100.0000	100.0000	100.0000
 multiplayerwindow	?OnKeyPress@CHotSeatEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x10df60	tokens1:f1fbbf1d060c
 multiplayerwindow	?OnKeyPress@CMPEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1107d0	tokens1:ed9907a7305b
 multiplayerwindow	?OnKeyPress@CMPInputEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x10de50	tokens1:933fc107a098
-multiplayerwindow	?OnKeyPress@CMultiPlayerWindowEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x10ed60	tokens1:5ba095e4cdc6
+multiplayerwindow	?OnKeyPress@CMultiPlayerWindowEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x10ed60	tokens1:e0e9a2f42df8
 multiplayerwindow	?OnKillFocus@CHotSeatEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x10dee0	tokens1:bf009d85cbac
 multiplayerwindow	?OnModemJoin@TMultiPlayerWindow@@QAE_NXZ	100.0000	100.0000	100.0000	0x110a10	tokens1:c977c85ec98b
 multiplayerwindow	?OnNextEdit@CMPEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x110850	tokens1:f5e70646101d
@@ -4024,7 +4024,7 @@ singleselectionwindow	?OnDeleteFile@TSingleSelectionWindow@@QAEXXZ	100.0000	100.
 singleselectionwindow	?OnGameHeaderInfoInitMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x18a440	tokens1:26dc2a3dfcfc
 singleselectionwindow	?OnGameHeaderInfoMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x18aa40	tokens1:0b93f4dedf3b
 singleselectionwindow	?OnGameTransmitInitMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x189b20	tokens1:db9011158b2c
-singleselectionwindow	?OnKeyPress@CEnterNameEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x17cdc0	tokens1:ac947c911025
+singleselectionwindow	?OnKeyPress@CEnterNameEdit@@UAEHAAUmessage@@@Z	99.8868	100.0000	100.0000	0x17cdc0	tokens1:ac947c911025
 singleselectionwindow	?OnKeyPress@CSaveGameEdit@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x17d0b0	tokens1:bfee1cccaae3
 singleselectionwindow	?OnKillFocus@CEnterNameEdit@@UAEXXZ	100.0000	100.0000	100.0000	0x17cee0	tokens1:e58dd1ea00b7
 singleselectionwindow	?OnMapFileNameMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x189710	tokens1:be184cb9321a
@@ -4234,11 +4234,11 @@ spellbookwindow	?Close@TSpellbookWindow@@UAEX_N@Z	100.0000	100.0000	100.0000	0x1
 spellbookwindow	?GotoPage@TSpellbookWindow@@QAEXH@Z	100.0000	100.0000	100.0000	0x19c9a0	tokens1:430afe259985
 spellbookwindow	?Open@TSpellbookWindow@@UAEHH_N@Z	100.0000	100.0000	100.0000	0x19c970	tokens1:b5b6d102d6d3
 spellbookwindow	?Reset@TSpellbookWindow@@SIXXZ	100.0000	100.0000	100.0000	0x19ba80	tokens1:26be9e31b3f0
-spellbookwindow	?WindowHandler@TSpellbookWindow@@UAEHAAUmessage@@@Z	98.7745	98.7745	100.0000	0x19d040	tokens1:fe15d2525701
+spellbookwindow	?WindowHandler@TSpellbookWindow@@UAEHAAUmessage@@@Z	98.7745	98.7745	100.0000	0x19d040	tokens1:dca05e63ec06
 spellbookwindow	?_Insertion_sort_1@std@@YIXPAVTSpellbookEntry@TSpellbookWindow@@00@Z	100.0000	100.0000	100.0000	0x19def0	-
 spellbookwindow	?_Sort@std@@YIXPAVTSpellbookEntry@TSpellbookWindow@@00@Z	100.0000	100.0000	100.0000	0x19dc90	-
 spellbookwindow	?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z	100.0000	100.0000	100.0000	0x1bdb0	-
-spellbookwindow	?get_spell_description@TSpellbookWindow@@AAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HPBVhero@@_N@Z	100.0000	100.0000	100.0000	0x19baa0	tokens1:d5a9ccc7806d
+spellbookwindow	?get_spell_description@TSpellbookWindow@@AAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4SpellID@@PBVhero@@_N@Z	100.0000	100.0000	100.0000	0x19baa0	tokens1:a9e5084cca6a
 spelldefs	?InitializeSpellTraits@@YIXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	100.0000	100.0000	100.0000	0x19e150	tokens1:a43361211fdd
 spelldefs	?InitializeSpellTraitsTable@@YI_NXZ	100.0000	100.0000	100.0000	0x19e090	tokens1:d7882dd596e2
 spelldefs	?SpellTargetsASingleArmy@@YI_NHH@Z	100.0000	100.0000	100.0000	0x19e060	tokens1:0b6a71f3458d
@@ -4540,7 +4540,7 @@ townmgr	?DoTownTavern@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1d82b0	to
 townmgr	?Draw@townObject@@QAEXH_N@Z	100.0000	100.0000	100.0000	0x1c2ff0	tokens1:6a21af8df0f9
 townmgr	?GetBuildingInfo@@YIPADPBVtown@@H_N1@Z	100.0000	100.0000	100.0000	0x1d2a40	tokens1:7e464af1c704
 townmgr	?GetCategoryStats@@YIXHPAJPAC@Z	100.0000	100.0000	100.0000	0x1dee70	tokens1:863ec0af9c8f
-townmgr	?HandleGiftMsg@CTownNetMsgHandler@@MAEXPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x1c66b0	tokens1:4142031a427a
+townmgr	?HandleGiftMsg@CTownNetMsgHandler@@MAEXPAVCNetMsg@@@Z	100.0000	100.0000	100.0000	0x1c66b0	tokens1:eeeb08f20b81
 townmgr	?Main@townManager@@UAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1d3240	tokens1:49382de27eee
 townmgr	?MoveHeroFromGarrison@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1d5220	tokens1:6da9e93aad3a
 townmgr	?MoveHeroToGarrison@townManager@@QAEXXZ	100.0000	100.0000	100.0000	0x1d5150	tokens1:b37afcdc67a6
@@ -4765,7 +4765,7 @@ window	??_GCHeroWindowEx@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x1ff6b0	-
 window	??_GheroWindow@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x1fea50	-
 window	?AddWidget@heroWindow@@QAEXPAVwidget@@H@Z	100.0000	100.0000	100.0000	0x1fecb0	tokens1:2dd48c31b66b
 window	?AddWidgetsToMessageStream@heroWindow@@MAEXXZ	100.0000	100.0000	100.0000	0x1ff570	tokens1:6ad758fde10a
-window	?BroadcastMessage@heroWindow@@QAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1fede0	tokens1:5e41ca162c57
+window	?BroadcastMessage@heroWindow@@QAEHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1fede0	tokens1:973cedbd884c
 window	?BroadcastMessage@heroWindow@@QAEHHHHH@Z	100.0000	100.0000	100.0000	0x1fee40	tokens1:a55cc32e6cf2
 window	?CenterWindow@heroWindow@@QAEXHH@Z	100.0000	100.0000	100.0000	0x1ff240	tokens1:70f848469e03
 window	?Close@heroWindow@@UAEX_N@Z	100.0000	100.0000	100.0000	0x1fec60	tokens1:1f25d4252d1b
