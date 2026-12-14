@@ -1509,7 +1509,7 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
 
 VA(0x00524630, 0x60)
 MAC_ADDRESS(0x13ea7c, 0x9c)
-int hero::getSeerSkillRewardValue(int skill, int level)
+int hero::getSeerSkillRewardValue(int skill, int level) const
 {
     if (SSLevel[skill] >= level)
         return 0;
@@ -2788,7 +2788,7 @@ VA(0x00527cf0, 0x89)
 DC_ADDRESS(0x111b7c, 0xc6)
 MAC_ADDRESS(0x143fc8, 0xd8)
 DC_LOC(2692, 11)
-int hero::MoraleIncreaseValue(int value)
+int hero::MoraleIncreaseValue(int value) const
 {
     if (heroArmy.HasAllUndead())
         return 0;
@@ -2806,7 +2806,7 @@ VA(0x00527d80, 0x90)
 DC_ADDRESS(0x111c78, 0xf0)
 MAC_ADDRESS(0x144104, 0xdc)
 DC_LOC(2728, 18)
-int hero::LuckIncreaseValue(int value)
+int hero::LuckIncreaseValue(int value) const
 {
     int luck = GetLuck(NULL, false, true);
     if (value + luck > 3) {
@@ -3237,7 +3237,7 @@ static int value_of_move_source(const hero* current_hero, long flag,
         move_cost = 0;
         return 10000;
     }
-    return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
+    return current_hero->MoraleIncreaseValue(1);
 }
 
 VA(0x0052a2b0, 0xc5)
@@ -4009,7 +4009,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
-            return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
+            return current_hero->MoraleIncreaseValue(1);
         case CAMPFIRE:
             return ValueOfCampfire(player, cell);
         case CLOVER_FIELD:
@@ -4020,7 +4020,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost + 200 < current_hero->currMobility)
                 return 0;
             move_cost = max(move_cost, current_hero->currMobility);
-            return const_cast<hero*>(current_hero)->LuckIncreaseValue(2);
+            return current_hero->LuckIncreaseValue(2);
         case CREATURE_BANK:
             return value_of_bank(current_hero, cell);
         case CREATURE_GENERATOR_1:
@@ -4039,7 +4039,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
-            return const_cast<hero*>(current_hero)->LuckIncreaseValue(1);
+            return current_hero->LuckIncreaseValue(1);
         case FLOTSAM:
             return ValueOfFlotsam(player);
 
@@ -4100,7 +4100,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost > current_hero->currMobility)
                 return 0;
             return
-                const_cast<hero*>(current_hero)->LuckIncreaseValue(1);
+                current_hero->LuckIncreaseValue(1);
         case MINE:
             return ValueOfMine(current_hero, cell);
         case MONSTER:
@@ -4180,7 +4180,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost > current_hero->currMobility)
                 return 0;
             return
-                const_cast<hero*>(current_hero)->MoraleIncreaseValue(2);
+                current_hero->MoraleIncreaseValue(2);
         case TOWN:
             return value_of_town(
                 current_hero, point.x, point.y, point.z,

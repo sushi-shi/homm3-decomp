@@ -933,9 +933,9 @@ public:
                 bool apply_limits) const;
     int GetMorale(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const;
-    int MoraleIncreaseValue(int value);
-    int LuckIncreaseValue(int value);
-    int getSeerSkillRewardValue(int skill, int level);
+    int MoraleIncreaseValue(int value) const;
+    int LuckIncreaseValue(int value) const;
+    int getSeerSkillRewardValue(int skill, int level) const;
     void reset_artifacts();
     int GiveRandomArtifact();
     int GetSpellDurationBonus() const;
