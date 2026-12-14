@@ -356,10 +356,13 @@ def runtime_intact() -> bool:
     return target.is_file() and filecmp.cmp(target, linker_runtime(), shallow=False)
 
 
-def native_crt_linker(link: Path, icf_survivors: bool = False) -> Path:
+def native_crt_linker(link: Path, icf_survivors: bool = False, name: str | None = None,
+                      folder: Path | None = None) -> Path:
     """A copy of LINK.EXE that loads the pinned native MSVCRT.DLL; with
     `icf_survivors`, LINK.EXE's bytes with the ICF tie-break of
-    `homm3.build.icf_order` (a copy of its own name).
+    `homm3.build.icf_order` (a copy of its own name). `name` and `folder`
+    give the copy of another LINK.EXE its own place, beside its own
+    companion DLLs (the Chinese SoD link's RTM LINK, homm3.analysis.od_link).
 
     MSVCRT is a KnownDLL, so wine loads it from the prefix's 32-bit system
     directory: the native file goes there and a Wine AppDefaults override
@@ -370,14 +373,14 @@ def native_crt_linker(link: Path, icf_survivors: bool = False) -> Path:
     import filecmp
     runtime = linker_runtime()
     prefix = Path(os.environ.get("WINEPREFIX") or HOMM3_DIR / "build/wineprefix")
-    folder = HOMM3_DIR / "build/exe/native-crt"
+    folder = folder or HOMM3_DIR / "build/exe/native-crt"
     folder.mkdir(parents=True, exist_ok=True)
     for path in link.parent.iterdir():
         if path.name.lower() in ("mspdb60.dll", "msobj10.dll", "msdis110.dll", "cvtres.exe"):
             copy = folder / path.name
             if not (copy.is_file() and filecmp.cmp(copy, path, shallow=False)):
                 shutil.copyfile(path, copy)
-    name = ICF_LINKER if icf_survivors else NATIVE_CRT_LINKER
+    name = name or (ICF_LINKER if icf_survivors else NATIVE_CRT_LINKER)
     body = link.read_bytes()
     if icf_survivors:
         from homm3.build.icf_order import patch_linker
