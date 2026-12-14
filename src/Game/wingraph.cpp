@@ -226,87 +226,89 @@ static void DDInitGraphics()
     DDCreateMouseSurfaces();
 }
 
-// Mac retains this opaque-only blit for the cursor save/restore copies;
-// Windows inlines DDBlit with transparency disabled and uses DDBLT_WAIT. The
-// original helper name is unknown.
-MAC_ADDRESS(0x20ca9c, 0xf0)
-static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
-                        IDirectDrawSurface* srcSurface, const tagRECT& srcRect)
-{
-    DDBlit(dstSurface, dstRect, srcSurface, srcRect, DDBLT_WAIT);
-}
-
 // The screen blit: unlock the back buffer, put the damaged rectangle up on
 // the primary, and lock the back buffer again with both Bitmap16Bit views
 // re-referenced to wherever it landed. When the damaged rectangle overlaps
 // the saved mouse rectangle the pointer has to be composited into the back
 // buffer first and lifted out again afterwards, which is the whole middle of
-// the body; the empty spin on the mouse manager's busy word is retail's.
+// the body; the empty spin on the mouse manager's busy test is the game's.
+//
+// Evidence: SoD 3.1 /Od 0x72bdc0 declares result, the screen rectangle, the
+// origin, the pointer and source rectangles (frame -4..-0x3c) ahead of the
+// two surface descriptions, tests the no-overlap case first, waits on the
+// private mouseManager::isBusy and copies the pointer area with DDBlit and
+// DDBLT_WAIT. The Mac port has its own opaque blit for those two copies
+// (0x20ca9c); Windows calls DDBlit.
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
 DC_LOC(260, 107)
+#line 203
 void RobAppBlit(tagRECT* comb_rect)
 {
+    HRESULT result;
+    RECT screenRect;
+    POINT window_origin;
+    RECT pointerRect;
+    RECT sourceRect;
+
     if (IsIconic(hwndApp))
         return;
+
     if (!lpDD)
         return;
-    if (comb_rect->right <= comb_rect->left)
-        return;
-    if (comb_rect->bottom <= comb_rect->top)
+    if (comb_rect->right <= comb_rect->left
+        || comb_rect->bottom <= comb_rect->top)
         return;
 
-    HRESULT result = lpBackBuffer->Unlock(NULL);
+    result = lpBackBuffer->Unlock(NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0xdf);
+                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
 
-    POINT window_origin;
+    screenRect = *comb_rect;
     window_origin.x = 0;
     window_origin.y = 0;
-    RECT screenRect = *comb_rect;
     ClientToScreen(hwndApp, &window_origin);
     OffsetRect(&screenRect, window_origin.x, window_origin.y);
 
-    if (gpMouseManager->LastDraw.right > comb_rect->left
-        && comb_rect->right > gpMouseManager->LastDraw.left
-        && gpMouseManager->LastDraw.bottom > comb_rect->top
-        && comb_rect->bottom > gpMouseManager->LastDraw.top) {
-        RECT pointerRect;
-        RECT sourceRect;
+    if (gpMouseManager->LastDraw.right <= comb_rect->left
+        || comb_rect->right <= gpMouseManager->LastDraw.left
+        || gpMouseManager->LastDraw.bottom <= comb_rect->top
+        || comb_rect->bottom <= gpMouseManager->LastDraw.top) {
+        DDBlit(lpFrontBuffer, screenRect, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+    } else {
         if (gpMouseManager) {
-            while (gpMouseManager->Busy)
+            while (gpMouseManager->isBusy())
                 ;
             IntersectRect(&pointerRect, comb_rect,
                           &gpMouseManager->LastDraw);
             sourceRect = pointerRect;
             OffsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
                        -gpMouseManager->LastDraw.top);
-            ddBlitOpaque(SaveMouseSurface, sourceRect, lpBackBuffer,
-                         pointerRect);
+            DDBlit(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect,
+                   DDBLT_WAIT);
             if (gpMouseManager->IsVis() && gpMouseManager->Sprite
                 && gpMouseManager->GetFrame() >= 0) {
                 DDSURFACEDESC surfaceDesc;
                 memset(&surfaceDesc, 0, sizeof(surfaceDesc));
                 surfaceDesc.dwSize = sizeof(surfaceDesc);
+#line 278
                 result = lpBackBuffer->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x119);
+                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
                 gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
-                    pointerRect.right - pointerRect.left,
-                    pointerRect.bottom - pointerRect.top,
+                    pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
                     static_cast<unsigned short*>(surfaceDesc.lpSurface),
-                    pointerRect.left, pointerRect.top,
-                    surfaceDesc.dwWidth, surfaceDesc.dwHeight,
-                    surfaceDesc.lPitch, false, true);
+                    pointerRect.left, pointerRect.top, surfaceDesc.dwWidth,
+                    surfaceDesc.dwHeight, surfaceDesc.lPitch, false, true);
                 result = lpBackBuffer->Unlock(NULL);
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x124);
+                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
             }
         }
 
@@ -314,20 +316,19 @@ void RobAppBlit(tagRECT* comb_rect)
 
         if (gpMouseManager && gpMouseManager->IsVis()
             && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
-            ddBlitOpaque(lpBackBuffer, pointerRect, SaveMouseSurface,
-                         sourceRect);
+            DDBlit(lpBackBuffer, pointerRect, SaveMouseSurface, sourceRect,
+                   DDBLT_WAIT);
         }
-    } else {
-        DDBlit(lpFrontBuffer, screenRect, lpBackBuffer, *comb_rect, DDBLT_WAIT);
     }
 
     DDSURFACEDESC surfaceDesc;
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
     surfaceDesc.dwSize = sizeof(surfaceDesc);
+#line 315
     result = lpBackBuffer->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x13e);
+                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
 
     if (gpWindowManager->screenBitmap) {
         gpWindowManager->screenBitmap->reference(
@@ -337,10 +338,9 @@ void RobAppBlit(tagRECT* comb_rect)
     InitWin.reference(
         surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
         static_cast<unsigned short*>(surfaceDesc.lpSurface));
-
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x14a);
+                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
 }
 
 // The DDERR_WRONGMODE recovery DDBlit's two primary-surface loops call when
