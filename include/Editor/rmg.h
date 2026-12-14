@@ -15,10 +15,9 @@
 // ten masks, objecttype.h's members behind the masks, the terrain tile
 // ahead of the terrain map's destructor, and the map cell directly behind
 // that. Every object that reads rmg.h runs the ten mask initializers in
-// all three retail images. exceptions.h and rmg_request.h ahead of the
-// geometry are an inferred choice: both builds fix how many bytes of
-// bodies stood there, not which headers supplied them.
-#include "exceptions.h"
+// all three retail images. rmg_request.h ahead of the geometry is an
+// inferred choice: both builds fix how many bytes of bodies stood there,
+// not which headers supplied them.
 #include "rmg_request.h"
 #include "rmg_point.h"
 #include "terrain.h"

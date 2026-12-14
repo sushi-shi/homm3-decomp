@@ -19,8 +19,12 @@
 
 // VC6 merges precompiled and source bodies by offset. Retail has four
 // terrain masks before tryAddObject and six after it, which fixes the
-// bytes of bodies read ahead of rmg.h's masks; includes.h supplies them
-// here (docs/reference/header-boundaries.md).
+// bytes of bodies read ahead of rmg.h's masks to a window of 186. The
+// file and map writers ahead of rmg.h give that split; which of the
+// source's headers stood there is not decided by any byte
+// (docs/reference/header-boundaries.md).
+#include "abstractfile.h"
+#include "map_io.h"
 #include "rmg.h"
 
 #include <algorithm>
@@ -37,9 +41,7 @@
 #include <time.h>
 
 #include "bitset_iterator.h"
-#include "map_io.h"
 
-#include "abstractfile.h"
 #include "advmgr_objects.h"
 #include "armygrp.h"
 #include "artifact.h"
