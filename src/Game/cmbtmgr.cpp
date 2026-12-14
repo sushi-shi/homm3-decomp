@@ -553,14 +553,13 @@ MAC_ADDRESS(0x06e220, 0x5c4)
 DC_LOC(594, 237)
 int combatManager::Open(int newPriority)
 {
-    SAMPLE2 sample2;
-
     gpMouseManager->bNoChangePointer = 1;
     int iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(1);
 
+    SAMPLE2 sample2;
     if (!IsQuickCombat()) {
         char name[20];
         sprintf(name,
@@ -588,10 +587,12 @@ int combatManager::Open(int newPriority)
     gCurLoadedSpellIcon = NULL;
     gCurLoadedSpellEffect = -1;
 
+    // SoD 3.1 /Od 0x4b282c and 0x4b2863 read the skill byte itself;
+    // neither Dreamcast nor Mac calls get_secondary_skill here.
     int leftTactics = Heroes[0]
-        ? Heroes[0]->get_secondary_skill(eSecSkillBattleTactics) : 0;
+        ? Heroes[0]->SSLevel[eSecSkillBattleTactics] : 0;
     int rightTactics = Heroes[1]
-        ? Heroes[1]->get_secondary_skill(eSecSkillBattleTactics) : 0;
+        ? Heroes[1]->SSLevel[eSecSkillBattleTactics] : 0;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
@@ -659,8 +660,8 @@ int combatManager::Open(int newPriority)
     ResetMouse();
 
     combatCommand = 0;
-    priority = newPriority;
     id = 0x200;
+    priority = newPriority;
     status = STATUS_ACTIVE;
     strcpy(cMgrName,
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
