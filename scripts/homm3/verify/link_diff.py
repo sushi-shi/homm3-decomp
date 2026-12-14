@@ -2003,6 +2003,33 @@ def _select_any(c: Contribution) -> bool:
     return False
 
 
+def _initializer_targets(c: Contribution, rva: int, contribs: dict,
+                         identities: Identities, expected: Pe, candidate: Pe) -> bool:
+    """Check a reordered initializer against its linked bytes and already
+    known targets. Never infer a placement from the fields being checked."""
+    fields = list(_fields(c))
+    start = c.candidate - candidate.base
+    if (c.mates or not fields or not _holds(c, candidate, c.candidate)
+            or len(expected.read_at(rva, c.size) or b"") != c.size
+            or len(fields) != sum(r.section == c.section.index for r in c.obj.relocations)):
+        return False
+    for reloc in fields:
+        symbol = c.obj.symbols[reloc.symbol_index]
+        known = identities.lookup(unit_of(c.tag), symbol.name, symbol.storage_class == 3)
+        if not known and symbol.storage_class == 3:
+            # A local static can be unnamed in the retail inventory. Require
+            # its original offset in an independently placed section.
+            other = contribs.get((c.tag, symbol.section))
+            if (other is None or other.retail is None or symbol.value >= other.size
+                    or other.candidate != candidate.base + other.retail):
+                return False
+            known = {other.retail + symbol.value}
+        target = _target(c, reloc, expected, rva)
+        if known != {target - _addend(c, reloc)} or _target(c, reloc, candidate, start) != target:
+            return False
+    return True
+
+
 def pair_initializers(contribs: dict[tuple[str, int], Contribution],
                       symbols: list[MapSymbol], identities: Identities,
                       expected: Pe, candidate: Pe) -> tuple[int, list[str]]:
@@ -2012,8 +2039,8 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     VC6 numbers these functions per compiland and a header's statics yield
     one in every including unit, so no claim names them. Both links list them
     in `__xc_a`..`__xc_z` in object order, each object's own in source order,
-    and an object's code keeps its section order in the image. An unplaced
-    initializer may therefore only be the retail table entry that lies
+    and an object's code normally keeps its section order in the image.
+    An unplaced initializer is sought at the retail table entry that lies
     between the retail addresses of its nearest placed neighbours in its own
     object (the previous object's code when it leads its object, the next
     one's when it trails), and whose bytes agree outside the relocated
@@ -2021,6 +2048,10 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     What stays unpaired is tried again with the header-inline and template
     bodies (`_select_any`) left out of the neighbours: `/YX` moves them, and
     the copy retail kept may be another object's.
+    LINK /ORDER can move an ordinary function across initializers, e.g.
+    tryAddObject between the snow and swamp masks in rmg.obj. Retry in
+    linked order only at the same unique CRT ordinal, checking every
+    relocation against an already known target as well as both bodies.
     A folded body never bounds a window: rmg.obj emits _$E60 directly
     after completePlacement, but retail kept that body with its ICF mates
     at 0x49baf5, beyond the initializer at 0x499dae.
@@ -2038,6 +2069,7 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     placed = {c.retail for c in contribs.values() if c.retail is not None}
     free = [rva for rva in want if rva not in placed]
     run = {rva: position for position, rva in enumerate(got)}
+    unique = len(got) == len(want) == len(run) == len(set(want))
 
     # Each object's code sections in emission order, and the retail range its
     # own code mostly occupies: a header COMDAT kept by an earlier object has
@@ -2080,17 +2112,21 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
             at = linked.index(tag)
             before = next((main[t][1] for t in reversed(linked[:at]) if t in main), 0)
             after = next((main[t][0] for t in linked[at + 1:] if t in main), 1 << 32)
-        # First between every placed neighbour; then, for what is left, past
-        # the header-inline bodies (the pairs of the first round bound it).
-        for inline_bounds in (True, False):
+        # Try all neighbours, then omit header-inline bodies, then use
+        # LINK's section order with the stronger CRT and relocation checks.
+        for bounds in ("object", "own", "linked"):
             mine = [c for c in mine if c.retail is None]
             if not mine:
                 break
+            if bounds == "linked":
+                if not unique or tag not in main:
+                    break
+                sections = sorted(sections, key=lambda c: c.candidate)
             anchored = [None] * len(sections)
             if tag in main:
                 low, high = main[tag]
                 anchored = [c.retail if _ordered_text(c, names_at) and low <= c.retail <= high
-                            and (inline_bounds or not _select_any(c)) else None
+                            and (bounds != "own" or not _select_any(c)) else None
                             for c in sections]
             windows = []
             for c in mine:
@@ -2105,6 +2141,10 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
             pool = [rva for rva in free if before < rva < after and rva not in taken]
             same = [[windows[a][0] < rva < windows[a][1]
                      and _same_initializer(c, expected, rva, sizes.get(rva, 0))
+                     and (bounds != "linked" or
+                          (want[run[c.candidate - candidate.base]] == rva
+                           and _initializer_targets(c, rva, contribs, identities,
+                                                    expected, candidate)))
                      for rva in pool] for a, c in enumerate(mine)]
             _align(mine, pool, same, taken)
     place_siblings(contribs, expected, candidate, libraries)

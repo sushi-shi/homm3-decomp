@@ -945,6 +945,60 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual((r_guard.retail, r_mask.retail), (0x2100, 0x2200))
         self.assertEqual(unpaired, 0)
 
+    def test_initializer_moved_across_a_function_by_link_order(self):
+        # Like rmg's swamp mask: the object emits the initializer before
+        # tryAddObject, but LINK places it after that function. The images
+        # differ in layout, so the two REL32 displacements differ, too.
+        obj = _Obj()
+        tag = "rmg.obj"
+        lead = obj.contribution(tag, obj.section(b"L"), candidate=0x501000, retail=0x2000)
+        code = obj.section(b"\xe8" + bytes(4) + b"\xa3" + bytes(4) + b"\xc3\xcc")
+        init = obj.contribution(tag, code, candidate=0x501020, name="_$E27")
+        moved = obj.contribution(tag, obj.section(b"M"), candidate=0x501010, retail=0x2100)
+        tail = obj.contribution(tag, obj.section(b"T"), candidate=0x501030, retail=0x2300)
+        bss = obj.contribution(tag, obj.section(b"", ".bss", _BSS, size=16),
+                               candidate=0x404000, retail=0x4000)
+        obj.reloc(code, 1, obj.symbol("_check"), link_diff._REL_REL32)
+        obj.reloc(code, 6, obj.symbol("_mask", bss.section.index, 4, storage=3))
+        contribs = {(tag, c.section.index): c for c in (lead, init, moved, tail, bss)}
+        symbols = [link_diff.MapSymbol(0x500000, "___xc_a", "crt.obj", False),
+                   link_diff.MapSymbol(0x50000c, "___xc_z", "crt.obj", False)]
+        ids = link_diff.Identities.__new__(link_diff.Identities)
+        ids.by_unit = {}
+        ids.by_name = {"___xc_a": {0x200}, "___xc_z": {0x20c}, "_check": {0x1800}}
+
+        def body(at, call=0x1800, store=0x404004, op=0xa3):
+            return struct.pack("<BiBIBB", 0xe8, call - at - 5, op, store, 0xc3, 0xcc)
+
+        def pair(*, entries=(0x402200, 0x402800), got=None, want=None):
+            init.retail = None
+            candidate = _Memory({0x100000: struct.pack("<3I", 0, init.candidate, 0x501800),
+                                 0x101020: got or body(0x101020)})
+            retail = _Memory({0x200: struct.pack("<3I", 0, *entries),
+                              0x2200: want or body(0x2200), 0x2800: b"other"})
+            with mock.patch.object(link_diff, "retail_code", return_value=[(0x2200, 11)]):
+                link_diff.pair_initializers(contribs, symbols, ids, retail, candidate)
+            return init.retail
+
+        self.assertEqual(pair(), 0x2200)
+        self.assertIsNone(pair(entries=(0x402800, 0x402200)))  # different CRT ordinal
+        self.assertIsNone(pair(entries=(0x402200, 0x402200)))  # repeated entry
+        self.assertIsNone(pair(got=body(0x101020, op=0xa1)))
+        self.assertIsNone(pair(want=body(0x2200, op=0xa1)))
+        self.assertIsNone(pair(got=body(0x101020, store=0x404008)))
+        # Agreement between both images cannot overrule independent targets.
+        self.assertIsNone(pair(got=body(0x101020, call=0x1804), want=body(0x2200, call=0x1804)))
+        self.assertIsNone(pair(got=body(0x101020, store=0x404008),
+                               want=body(0x2200, store=0x404008)))
+        init.mates = ("_folded",)
+        self.assertIsNone(pair())
+        init.mates = ()
+        bss.retail = None
+        self.assertIsNone(pair())
+        bss.retail = 0x4000
+        obj.reloc(code, 1, obj.symbol("_unsupported"), typ=1)
+        self.assertIsNone(pair())
+
     def test_icf_copy_does_not_bound_an_initializer(self):
         # rmg.obj emits _$E60 directly after completePlacement. Its ICF
         # survivor lies inside rmg's retail range, beyond the initializer.
