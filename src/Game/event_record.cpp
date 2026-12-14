@@ -567,8 +567,8 @@ void type_record_hide_boat::undo()
 DC_ADDRESS(0x08cfa8, 0x9a)
 MAC_ADDRESS(0x0c0148, 0x94)
 DC_LOC(449, 4)
-inline type_record_show_boat::type_record_show_boat(boat* _current_boat,
-                                                    type_point _location)
+type_record_show_boat::type_record_show_boat(boat* _current_boat,
+                                             type_point _location)
     : type_record_hide_boat(_current_boat, 0,
                             _current_boat->occupying_hero)
 {
@@ -778,8 +778,8 @@ void type_record_erase::undo()
 MAC_COMPGEN_ADDRESS(0x0c0f04, 0x60, IMPLICIT_DTOR, type_record_hide_hero)
 
 MAC_ADDRESS(0x0c09ec, 0x70)
-inline type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
-                                                    bool townGarrison)
+type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
+                                             bool townGarrison)
 {
     // DC preserves this helper boundary; the two retail inline expansions
     // prove the snapshot is written before the requested replacement owner.
@@ -897,9 +897,9 @@ void type_record_hide_hero::undo()
 DC_ADDRESS(0x08d708, 0xb6)
 MAC_ADDRESS(0x0c0e4c, 0xb8)
 DC_LOC(725, 6)
-inline type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
-                                                    type_point _location,
-                                                    bool _is_boat)
+type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
+                                             type_point _location,
+                                             bool _is_boat)
     : type_record_hide_hero(_hero, _owner, false)
 {
     m_previousBoat = (_hero->flags & 0x40000) != 0;
