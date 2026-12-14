@@ -568,9 +568,6 @@ void recruitUnit::Update(bool new_monster, long slot)
         slot = selectedPosition;
 
     UpdateCost();
-    int& resourceCost = resourcesPerTroop;
-    long& goldCost = goldPerTroop;
-    int& quantity = numberToBuy;
 
     sprintf(gText, "%s %s",
         (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
@@ -630,7 +627,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    totalGold = goldCost * quantity;
+    totalGold = numberToBuy * goldPerTroop;
     sprintf(gText, "%d", totalGold);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -647,7 +644,7 @@ void recruitUnit::Update(bool new_monster, long slot)
 
     if (altResource == -1)
         resourcesPerTroop = 0;
-    totalResources = resourceCost * quantity;
+    totalResources = numberToBuy * resourcesPerTroop;
     sprintf(gText, "%d", totalResources);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
