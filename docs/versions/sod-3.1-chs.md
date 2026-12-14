@@ -303,7 +303,6 @@ mean that the corresponding source has already been recovered.
 | **[Chinese]** AI attack boost spells | `type_AI_spellcaster::get_attack_boost_value` at 0x470aa0 multiplies the target's combat value by the duration modifier and then scales that product by `sqrt(increase) - 1`. | The eight expansions in Complete (0x4375a2, 0x4377cc, 0x4379b8, 0x43863d, 0x438771, 0x4388ed, 0x43a0f3 and 0x43a30a) scale by `sqrt(increase) - 1`, then multiply by the combat value and the modifier, as English SoD 3.0 (0x437732), 3.1 (0x437212) and 3.2 (0x4371f2) do. The only difference is the floating-point rounding of the product. |
 | **[Chinese]** Scholar spell exchange message | `exchange_spells` at 0x51b9e0 appends the "from <hero>" fragment (general text 143) at 0x51bd69, ahead of the "learns" fragment (141) at 0x51bdbd and the learned spell names. | 0x4a2940 appends "learns" at 0x4a2c9c, the names, then "from <hero>" at 0x4a2d90, as English SoD 3.0 (0x4a275c, 0x4a2850), 3.1 (0x4a2e7c, 0x4a2f70) and 3.2 (0x4a290c, 0x4a2a00) do. With the fragment moved, the shared source matches the Chinese body exactly. |
 | **[Chinese]** Legacy campaign flags | `SCampaign::load` copies the seven completion flags of a pre-28 save one by one in a loop at 0x4f5ab0. | 0x48a406 copies them as one seven-byte block (dword, word, byte), as English SoD 3.1 (0x48a366) and 3.2 (0x489f46) do. The shared source keeps the copy; the loop is noted at the function. |
-| **[Chinese]** Town mage-guild spells | `town::initialize_spells` at 0x6d0440 declares its guild level, slot, weight and spell counters at the top of the function (frame -8..-0x14, ahead of the bitset), draws the roll into the weight and walks the guild levels on the level counter. | 0x5be600 expands the bitset's `_Tidy`, as English SoD 3.1 (0x5bf280) and 3.2 (0x5bea00) do. That needs the root inline cost of loop-scoped level and slot declarations (cb 576 against 570 for the /Od form; each `for (int ...)` adds 3), so the shared source keeps them. No behaviour changes; the /Od form is noted at the function. |
 | **[Unclassified]** Random object placer | The placer's constructor (0x62deb0) reads each cell through the two-coordinate `getMapItem(x, y)` and passes the tile point's fields to the map interface. Nothing in the game calls it. | The map editor's (0x4af463) reads the point through `x()`/`y()` and calls the three-coordinate lookup with level 0. The cells initialized are the same; the English SoD games keep no copy to compare (unreferenced). The shared source keeps the editor's form. |
 | **[3.1]** Lobby version check | `IsVersionCompatible` at 0x6813a0 accepts an equal version, any version below 1.0, or 1.3 with 3.1. English SoD 3.1 has only the 3.1, 1.3 and 1.0 strings. | 0x589d30 also accepts any mix of 1.4, 3.2 and 4.0, as English SoD 3.2 does (its strings 4.0 and 3.2 beside 3.1 and 1.3). |
 | **[3.1]** Saved campaign icon | In the save and load lists `TSingleSelectionWindow::Update` at 0x67a060 draws each row's version icon from the map format. English SoD 3.0 and 3.1 (0x584d08, 0x584e28) go from the format test straight to the player count. | 0x584718 gives a saved campaign game its campaign's icon (RoE, AB or SoD by campaign), as English SoD 3.2 does at 0x5849e8. |
@@ -312,6 +311,14 @@ mean that the corresponding source has already been recovered.
 
 ## Investigated and kept shared
 
+- `town::initialize_spells` at 0x6d0440 declares its guild level, slot,
+  weight and spell counters at the top of the function; ours keeps
+  loop-scoped `level` and `slot` because Complete's 0x5be600 expands
+  `bitset::_Tidy` only with their root inline cost. That is a state lever
+  for Complete's inline budget, not a version difference: nothing shows
+  the Chinese source differed (the English SoD builds are /O2 and say
+  nothing about declaration places). It is flagged at the function and in
+  docs/cleanup/levers.md.
 - `EnumLobbyConnections` at 0x50e680 chooses NULL for `GUID_NULL` and
   the GUID address otherwise (0x50e6c2), stores the choice in a local and
   then passes the address anyway (0x50e6e5). Complete's 0x499900 and
