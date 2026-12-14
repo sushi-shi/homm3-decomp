@@ -1435,3 +1435,6 @@ the function back its state. Lanes append rows.
 | `army::do_attack(army*, int)` | 99.96% | `TCheatCode::encode` calls `min` (8254bef0d) | Exact windows -4..+8, +11..+34, +36..+41, +43..+51 handles. |
 | `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
 | `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |
+| `TSingleSelectionWindow::HandleNetMsg` | 98.85% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer` (lane P4) | Inline budget: root cost 1056..1080 gives 100 (now 1040; `vc6 states --knob inline`). |
+| `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
+| `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4) | Register assignment (esi/edi) in the rollover arms. |
