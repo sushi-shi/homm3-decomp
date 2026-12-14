@@ -526,15 +526,16 @@ bool combatManager::LoadWallTraitsTable()
         return false;
     }
 
-    int row = 1;
+    int row = 0;
+    row++;
     for (int townType = 0; townType < kNumTownTypes; townType++) {
         row += 2;
         for (int wall = 0; wall < kNumWallSections; wall++) {
             const TSpreadsheetResource::TStringVector& values =
                 sheet->GetRow(row);
-            akWallTraits[townType][wall].name = values[0];
-            akWallTraits[townType][wall].hitpoints =
-                static_cast<short>(atoi(values[1]));
+            TWallTraits& traits = akWallTraits[townType][wall];
+            traits.name = values[0];
+            traits.hitpoints = static_cast<short>(atoi(values[1]));
             row++;
         }
     }
@@ -1417,29 +1418,21 @@ const char* combatManager::GetBackgroundName()
     const char* background;
     if (fortificationLevel > 0) {
         background = SiegeBkgNames[combatTown->townType];
+    } else if (m_magicTerrain != -1 && m_magicTerrain != 0) {
+        background = magicTerrainBkgNames[m_magicTerrain];
+    } else if (Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
+               && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
+        background = DATA_COMPGEN(
+            0x0066ff5c, boatCombatBackground, "CmBkBoat.pcx");
+    } else if (OnBoats) {
+        background = DATA_COMPGEN(
+            0x0066ff4c, deckCombatBackground, "CmBkDeck.pcx");
+    } else if (m_magicTerrain == 0) {
+        background = DATA_COMPGEN(
+            0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
     } else {
-        int magicTerrain = m_magicTerrain;
-        if (magicTerrain != -1 && magicTerrain != 0) {
-            background = magicTerrainBkgNames[magicTerrain];
-        } else {
-            unsigned int boatFlag = hero::HERO_FLAG_IN_BOAT;
-            if (Heroes[0] && (Heroes[0]->flags & boatFlag)
-                && Heroes[1] && (Heroes[1]->flags & boatFlag)) {
-                background = DATA_COMPGEN(
-                    0x0066ff5c, boatCombatBackground, "CmBkBoat.pcx");
-            } else if (OnBoats) {
-                background = DATA_COMPGEN(
-                    0x0066ff4c, deckCombatBackground, "CmBkDeck.pcx");
-            } else if (magicTerrain == 0) {
-                background = DATA_COMPGEN(
-                    0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
-            } else {
-                int sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
-                int terrainType = combatTerrain;
-                background = CombatBkgNames[terrainType]
-                    [sceneryVariant];
-            }
-        }
+        int sceneryVariant = gpAdvManager->MoreTreesNear(map_point);
+        background = CombatBkgNames[combatTerrain][sceneryVariant];
     }
 
     iCombatCycleType = 1;
