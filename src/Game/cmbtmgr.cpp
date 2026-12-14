@@ -2225,13 +2225,17 @@ VA_COMPGEN(0x00466260, 0x26, IMPLICIT_DTOR, TPickANumber)  // dc 0x63a18
 // guard is the De Morgan form
 // `(fort < 2 || type != STRONGHOLD) && Random(1, 100) <= 40`; the placement
 // loop is `while (placed < budget)` with `placed` pre-set to 0.
+// SoD 3.1 /Od 0x4b7eb0 shares one counter among the three wall loops, names
+// the land mine shape and the large obstacle's blocked count, and leaves the
+// fortified branch through one combined test.
 VA(0x00466290, 0x607)
 DC_ADDRESS(0x060538, 0x3e2)
 MAC_ADDRESS(0x0722b8, 0x818)  // anchor-callee
 DC_LOC(2859, 196)
 void combatManager::SetupAndLoadObstacles()
 {
-    // Dreamcast's local static, walked as a pointer to its end (0x63d3e8).
+    // Dreamcast's local static, walked as a pointer to its end (0x63d3e8);
+    // SoD 3.1 /Od 0x4b8295 indexes it against its element count (unsigned).
     DATA(0x0063d368) static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
@@ -2239,14 +2243,13 @@ void combatManager::SetupAndLoadObstacles()
         return;
 
     if (fortificationLevel > eFortificationNone) {
-        for (int wall = 0; wall < kNumWallSections; wall++)
-            wallLevel[wall] =
-                akWallTraits[combatTown->townType][wall].hitpoints;
+        int i;
+        for (i = 0; i < kNumWallSections; i++)
+            wallLevel[i] = akWallTraits[combatTown->townType][i].hitpoints;
         wallLevel[17] = 1;
         wallLevel[16] = 1;
         wallLevel[15] = 1;
-        int copy;
-        MEMCPY(wall_frame, wallLevel, sizeof(wall_frame), copy);
+        MEMCPY(wall_frame, wallLevel, sizeof(wall_frame), i);
 
         if (fortificationLevel == eFortificationCastle) {
             wallLevel[6]++;
@@ -2255,8 +2258,8 @@ void combatManager::SetupAndLoadObstacles()
             wallLevel[12]++;
         }
 
-        for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++)
-            cell[wallCell[row]].attributes |= hexcell::IS_BLOCKED;
+        for (i = 0; i < COMBAT_GRID_ROW_COUNT; i++)
+            cell[wallCell[i]].attributes |= hexcell::IS_BLOCKED;
 
         // A Tower's moat is a minefield. Row 5 is the gate hex and is
         // skipped; every other row gets one obstacle whose damage is the
@@ -2292,10 +2295,11 @@ void combatManager::SetupAndLoadObstacles()
                                                 NULL, NULL, NULL, false);
                 }
 
+                const TObstacleInfo* shape = &LandMineInfo[0];
                 TObstacle new_landmine;
                 new_landmine.sprite =
-                    ResourceManager::GetSprite(LandMineInfo[0].FileName);
-                new_landmine.info = &LandMineInfo[0];
+                    ResourceManager::GetSprite(shape->FileName);
+                new_landmine.info = shape;
                 new_landmine.grid_index = static_cast<unsigned char>(hex);
                 new_landmine.owner = 1;
                 new_landmine.is_visible = 0;
@@ -2308,11 +2312,9 @@ void combatManager::SetupAndLoadObstacles()
             }
         }
 
-        if (gpGame->iGameType >= 2)
-            return;
-        if (combatTown->townType != eTownStronghold)
-            return;
-        if (fortificationLevel < eFortificationCitadel)
+        if (gpGame->iGameType >= 2
+                || combatTown->townType != eTownStronghold
+                || fortificationLevel < eFortificationCitadel)
             return;
     }
 
@@ -2321,9 +2323,9 @@ void combatManager::SetupAndLoadObstacles()
     if (combatTerrain == eTerrainWater
             && Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
             && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
-        for (const int* hex = blocked_hexes;
-                hex < blocked_hexes + 32; hex++)
-            cell[*hex].attributes |= hexcell::IS_BLOCKED;
+        for (int i = 0; i < sizeof(blocked_hexes) / sizeof(blocked_hexes[0]);
+                i++)
+            cell[blocked_hexes[i]].attributes |= hexcell::IS_BLOCKED;
         return;
     }
 
@@ -2343,8 +2345,10 @@ void combatManager::SetupAndLoadObstacles()
 
     if ((fortificationLevel < eFortificationCitadel
                 || combatTown->townType != eTownStronghold)
-            && SRandom(1, 100) <= 40)
-        budget -= PlaceLargeObstacle(terrainMask, specialTerrainMask) / 2;
+            && SRandom(1, 100) <= 40) {
+        int blocked = PlaceLargeObstacle(terrainMask, specialTerrainMask);
+        budget -= blocked / 2;
+    }
 
     int placed = 0;
     TPickANumber obstacle_picker(0, 90);
