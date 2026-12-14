@@ -1915,7 +1915,9 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
         return;
 
     int strength;
-    strength = get_wall_strength(target_wall) - damage;
+    int wallId;
+    strength = get_wall_strength(target_wall);
+    strength -= damage;
     if (strength < 0)
         strength = 0;
 
@@ -1924,39 +1926,35 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
         case eTargetUpperWall:
         case eTargetMidUpperWall:
         case eTargetMidLowerWall:
-        case eTargetLowerWall: {
-            int blockedHex = wallTargets[target_wall].get_blocked_hex();
-            cell[blockedHex].attributes &= ~hexcell::IS_BLOCKED;
+        case eTargetLowerWall:
+            cell[wallTargets[target_wall].get_blocked_hex()].attributes &=
+                ~hexcell::IS_BLOCKED;
             break;
-        }
         case eTargetGate:
             iDoorStatus = DOOR_BROKEN;
             break;
-        case eTargetUpperTower: {
-            int slot = Archers[eArcherUpperTower].m_armySlot;
+        case eTargetUpperTower:
             wallLevel[17] = 0;
             wall_frame[17] = 0;
-            Armies[1][slot].sMonInfo.attributes |= creatureDead;
+            Armies[1][Archers[eArcherUpperTower].m_armySlot]
+                .sMonInfo.attributes |= creatureDead;
             break;
-        }
-        case eTargetLowerTower: {
-            int slot = Archers[eArcherLowerTower].m_armySlot;
+        case eTargetLowerTower:
             wallLevel[16] = 0;
             wall_frame[16] = 0;
-            Armies[1][slot].sMonInfo.attributes |= creatureDead;
+            Armies[1][Archers[eArcherLowerTower].m_armySlot]
+                .sMonInfo.attributes |= creatureDead;
             break;
-        }
-        case eTargetMainBuilding: {
-            int slot = Archers[eArcherMainBuilding].m_armySlot;
+        case eTargetMainBuilding:
             wallLevel[15] = 0;
             wall_frame[15] = 0;
-            Armies[1][slot].sMonInfo.attributes |= creatureDead;
+            Armies[1][Archers[eArcherMainBuilding].m_armySlot]
+                .sMonInfo.attributes |= creatureDead;
             break;
-        }
         }
     }
 
-    int wallId = wallTargets[target_wall].wall;
+    wallId = wallTargets[target_wall].wall;
     wallLevel[wallId] = strength;
     if (strength == 0)
         wall_frame[wallId] = 0;
