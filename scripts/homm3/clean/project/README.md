@@ -147,10 +147,13 @@ object code.
 ## Branches
 
 ```text
-decomp-complete-4.0 ----> decomp-loki-1.0
-    |--------------------> decomp-sod-chs-3.1
-    |---- homm3 clean ----> source-complete-4.0 (you are here)
-    `---- Rust port ------> rust-hota-rmg
+decomp-complete-4.0 -----------------> decomp-loki-1.0
+    |
+    +-----------------------+-----------------------+
+    |                       |                       |
+    v                       v                       v
+decomp-sod-chs-3.1      source-complete-4.0     rust-hota-rmg
+                        (you are here)
 ```
 
 - [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3

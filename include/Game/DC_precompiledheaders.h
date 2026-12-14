@@ -5,25 +5,40 @@
 
 #include "platform.h"
 
+// The two reference selectors behind includes.h's min and max. Visual C++
+// 6's library defines them in <xutility> as std::_cpp_max and
+// std::_cpp_min, and the Windows game calls those; the Dreamcast port's
+// library has neither, so its precompiled header supplies them under the
+// same names. Only the other compilers need these copies.
+//
+// Evidence: the Chinese SoD 3.1 debug build's incremental jump table puts
+// the four selector bodies where the linker's name hash places the library
+// names (?_cpp_min@std@@YAABHABH0@Z 0x421f90, ?_cpp_max@std@@YAABHABH0@Z
+// 0x443c60, ?_cpp_min@std@@YAABNABN0@Z 0x488350, ?_cpp_max@std@@YAABNABN0@Z
+// 0x488300; `homm3 odbuild ilt --at ADDR --symbol NAME`); a global name
+// misses every one of them. Dreamcast names them _cpp_max and _cpp_min with
+// the library's _X and _Y parameters.
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+
 // E:\gamedcs\DC_precompiledheaders.h:33
 template<class T>
 DC_ADDRESS(0x020d04, 0x28)
 DC_LOC(33, 1)
-inline const T& cppMax(const T& left, const T& right)
+inline const T& _cpp_max(const T& _X, const T& _Y)
 {
-    return left < right ? right : left;
+    return _X < _Y ? _Y : _X;
 }
 
-// The selectors return operand references; includes.h provides the by-value
-// integer wrappers used by callers that need copies.
 // E:\gamedcs\DC_precompiledheaders.h:41
 template<class T>
 DC_ADDRESS(0x003b88, 0xe)
 DC_ADDRESS(0x04d044, 0x38)
 DC_LOC(41, 1)
-inline const T& cppMin(const T& left, const T& right)
+inline const T& _cpp_min(const T& _X, const T& _Y)
 {
-    return right < left ? right : left;
+    return _Y < _X ? _Y : _X;
 }
+
+#endif
 
 #endif  /* HOMM3_DC_PRECOMPILEDHEADERS_H */

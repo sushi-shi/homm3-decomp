@@ -1151,7 +1151,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = m_heroes[iHero]->m_lockedSlotCounts[type];
+        unsigned int remaining = m_heroes[iHero]->getLockedSlotCount(type);
         if (remaining > 0)
         {
             const std::bitset<kNumArtifactSlots + 1>& slots = aArtifactSlotMasks[type];
@@ -1436,8 +1436,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 
     if (gbInCampaign
         && old_artifact.type == eArtifactArmageddonsBlade
-        && gpGame->sCampaign.isCurrentScenario(CAMPAIGN_AB,
-                                                ARMAGEDDONS_BLADE_MAP)
+        && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
+        && gpGame->sCampaign.getCurrentMap() == ARMAGEDDONS_BLADE_MAP
         && ourHero->id != eHeroGelu) {
         NormalDialog(
             (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
