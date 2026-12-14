@@ -144,38 +144,8 @@ philAI::philAI()
 {
 }
 
-VA(0x00524370, 0x73)
-DC_ADDRESS(0x10d640, 0x42)
-MAC_ADDRESS(0x13d804, 0xd4)
-DC_LOC(182, 20)
-void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
-{
-    if (current_hero->playerOwner != our_garrison->playerOwner
-        || !our_garrison->m_removableTroops)
-        return;
-    if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
-        return;
-
-    unsigned char hasAngelicAlliance =
-        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
-            eArtifactAngelicAlliance);
-    type_AI_creature_swapper swapper;
-    swapper.do_swap(current_hero, &our_garrison->garrisonArmy, NULL,
-                    hasAngelicAlliance);
-}
-
 static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
                           long market_count);
-
-VA(0x005243f0, 0x8)
-DC_ADDRESS(0x10db64, 0x10)
-MAC_ADDRESS(0x13de98, 0x24)
-OD_ADDRESS(0x5e3c30, 0x22)
-DC_LOC(389, 3)
-void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
-{
-    buy_artifacts(current_hero, black_market->artifacts, 5);
-}
 
 // Inlined at both known calls; DC marks IncrementHourGlass static.
 DC_ADDRESS(0x10d518, 0x62)
@@ -228,6 +198,26 @@ static void check_for_town(hero* current_hero)
         return;
     town* currentTown = gpGame->GetTown(townId);
     AI_enter_town(current_hero, currentTown);
+}
+
+VA(0x00524370, 0x73)
+DC_ADDRESS(0x10d640, 0x42)
+MAC_ADDRESS(0x13d804, 0xd4)
+DC_LOC(182, 20)
+void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
+{
+    if (current_hero->playerOwner != our_garrison->playerOwner
+        || !our_garrison->m_removableTroops)
+        return;
+    if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
+        return;
+
+    unsigned char hasAngelicAlliance =
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
+            eArtifactAngelicAlliance);
+    type_AI_creature_swapper swapper;
+    swapper.do_swap(current_hero, &our_garrison->garrisonArmy, NULL,
+                    hasAngelicAlliance);
 }
 
 // Inlined into AI_enter_town. Dreamcast proves
@@ -289,6 +279,43 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
             current_hero->heroArmy.armies[slot] = upgrade;
         }
     }
+}
+
+// The gold price is one reused local.
+VA(0x00524550, 0xD2)
+DC_ADDRESS(0x10d7b8, 0x164)
+MAC_ADDRESS(0x13daa8, 0x140)
+DC_LOC(263, 28)
+static long get_artifact_purchase_price(TArtifact artifact, long market_count,
+    EGameResource& best_resource)
+{
+    long price = akArtifactTraits[artifact].m_cost;
+    int i;
+    long bestPrice;
+    long bestValue;
+    long value;
+    long amount;
+    best_resource = GOLD;
+    price = static_cast<long>(static_cast<float>(price)
+        / fArtifactEfficency[market_count]);
+    bestPrice = price;
+    bestValue = static_cast<long>(static_cast<double>(bestPrice)
+        * gpCurPlayer->ai.resource_value[GOLD]);
+
+    for (i = WOOD; i < GOLD; i++) {
+        amount = price * 2
+            / get_market_value(H3_ENUM_DECODE(EGameResource, i));
+        if (amount > gpCurPlayer->resources[i])
+            continue;
+        value = static_cast<long>(static_cast<double>(amount)
+            * gpCurPlayer->ai.resource_value[i]);
+        if (value > bestValue)
+            continue;
+        bestPrice = amount;
+        bestValue = value;
+        best_resource = H3_ENUM_DECODE(EGameResource, i);
+    }
+    return bestPrice;
 }
 
 // CodeView records internal linkage.
@@ -391,6 +418,63 @@ static long value_of_black_market(const hero* current_hero,
     return value;
 }
 
+VA(0x005243f0, 0x8)
+DC_ADDRESS(0x10db64, 0x10)
+MAC_ADDRESS(0x13de98, 0x24)
+OD_ADDRESS(0x5e3c30, 0x22)
+DC_LOC(389, 3)
+void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market)
+{
+    buy_artifacts(current_hero, black_market->artifacts, 5);
+}
+
+VA(0x005259e0, 0x205)
+DC_ADDRESS(0x10db74, 0x150)
+MAC_ADDRESS(0x13debc, 0x1e0)  // MAC_ABSTRACTION_FROM(tokens1:7356389b5c96,99.7917): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+DC_LOC(397, 43)
+static void buy_artifacts(hero* current_hero, town* current_town)
+{
+    if (current_town->townType != eTownTower
+        && current_town->townType != eTownDungeon)
+        return;
+
+    long market_count = 0;
+    long i;
+    for (i = 0; i < gpCurPlayer->numTowns; ++i) {
+        if (gpGame->GetTown(gpCurPlayer->towns[i])->HasBuilding(
+                MARKETPLACE_ID, true))
+            ++market_count;
+    }
+    if (market_count > 10)
+        market_count = 10;
+
+    if (!current_town->HasBuilding(SPECIAL_BUILDING_ID, true)) {
+        if (!current_town->can_build(SPECIAL_BUILDING_ID))
+            return;
+
+        long artifactValue = 0;
+        long funds[NUM_RESOURCES];
+        int* costs =
+            current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
+        for (i = 0; i < NUM_RESOURCES; ++i) {
+            funds[i] = gpCurPlayer->resources[i] - costs[i];
+            if (funds[i] < 0)
+                return;
+        }
+
+        for (i = 0; i < 7; ++i) {
+            artifactValue += get_artifact_purchase_value(
+                gpGame->marketArtifacts[i], market_count, funds);
+        }
+
+        if (artifactValue < AI_resource_cost(giCurPlayer, costs))
+            return;
+        current_town->buy_building(SPECIAL_BUILDING_ID);
+    }
+
+    buy_artifacts(current_hero, gpGame->marketArtifacts, market_count);
+}
+
 // Inlined into AI_enter_town; Dreamcast records the helper call immediately
 // before buy_artifacts at lines 778/779.
 DC_ADDRESS(0x10dcc4, 0x1e2)
@@ -459,6 +543,62 @@ static void buy_special_building(const hero* current_hero, town* current_town)
 
 static long value_of_war_factory(const hero* current_hero,
                                  TArtifact engine, long move_cost);
+
+// Retail keeps this helper out of all three expansions of visit_war_factory.
+// The whole-TU control reproduces that decision without auto_inline(off).
+// DC 521/522 refuses before the remaining body, 525/526 forms the creature
+// cost row before the value accumulator at 530, and 541/542 refuses excess
+// cost. Preserve those boundaries and the canonical type_artifact constructor.
+// Indexed costs score 96.5185%; walking the cost row raises this to 99.4198%.
+// Mac indexed loads do not prove indexed C++: the shared pointer walk
+// supplies the same costs and resource values on both targets.
+// An explicit sum or index declaration move is neutral; 78 traversal states
+// (14 objects) leave the funds/value increment ordering unresolved. A further
+// six distinct source states restore the early refusal and cost-row order;
+// three reproduced objects retain 99.4198% with no sibling changes.
+// Naming the dereferenced cost before the funds check is emitted-byte flat.
+VA(0x00525120, 0xE0)
+DC_ADDRESS(0x10dea8, 0x17e)
+MAC_ADDRESS(0x13f074, 0x160)
+OD_ADDRESS(0x5e4e20, 0x10c)
+DC_LOC(519, 24)
+static long value_of_war_factory(const hero* current_hero,
+                                 TArtifact engine, long move_cost)
+{
+    if (current_hero->HasArtifact(engine) || !gpGame->sSetup.difficulty)
+        return 0;
+
+    long artifactValue = AI_get_value_of_artifact(
+        type_artifact(engine), current_hero, false, true);
+    TCreatureType creature = siege_artifact_to_creature(engine);
+    const int* costs = akCreatureTypeTraits[creature].cost;
+    long resourceCost = 0;
+    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+        if (gpCurPlayer->resources[resource] < costs[resource])
+            return 0;
+        resourceCost += gpCurPlayer->ai.resource_value[resource]
+            * costs[resource];
+    }
+
+    if (move_cost <= 500)
+        resourceCost = 0;
+    if (resourceCost > artifactValue)
+        return 0;
+    return artifactValue - resourceCost;
+}
+
+VA(0x005297d0, 0x36)
+DC_ADDRESS(0x10e028, 0x3c)
+MAC_ADDRESS(0x13f1d4, 0x80)
+OD_ADDRESS(0x5ea040, 0x4c)
+DC_LOC(551, 4)
+static long value_of_war_factory(const hero* current_hero, long move_cost)
+{
+    return value_of_war_factory(current_hero, eArtifactBallista, move_cost)
+        + value_of_war_factory(current_hero, eArtifactFirstAidTent,
+                               move_cost)
+        + value_of_war_factory(current_hero, eArtifactAmmoCart, move_cost);
+}
 
 DC_ADDRESS(0x10e064, 0x94)
 MAC_ADDRESS(0x13f254, 0x118)
@@ -898,23 +1038,6 @@ static void move_all_heroes(long player_id, long* danger_zones)
     gpAdvManager->DemobilizeCurrHero(false, true);
 }
 
-// Inlined into ValueOfStables with the Cavalier/Champion pair; an existing
-// destination stack scales the award by 1.2.
-DC_ADDRESS(0x1102e4, 0xac)
-MAC_ADDRESS(0x141e50, 0xc4)
-DC_LOC(1833, 15)
-static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestType)
-{
-    int number = current_hero->CreatureTypeCount(iSourceType);
-    if (number == 0)
-        return 0;
-    int value = number * (akCreatureTypeTraits[iDestType].AI_value
-                          - akCreatureTypeTraits[iSourceType].AI_value);
-    if (current_hero->CreatureTypeCount(iDestType) != 0)
-        value = static_cast<int>(value * 1.2);
-    return value;
-}
-
 // DC records the Arena, MapArtifact, BlackBox and Bank appraisals as static
 // philai.cpp procedures. Mac retains their bodies in that order at code0+
 // 0x141f14, 0x142010, 0x1422c4 and 0x14259c, called by its event dispatcher.
@@ -1315,198 +1438,6 @@ static long value_of_hero_event(const hero* current_hero,
     return 0;
 }
 
-// E:\\gamedcs\\philai.cpp:2465. Dreamcast proves the two seven-resource
-// locals, the seven army-slot walk, upgrade lookup/cost calls, affordability
-// test, provisional-funds debit, and final movement/army-strength gate.
-// Complete expands the helper into AI_value_of_event and routes the upgrade
-// lookup through game::UpgradedCreatureType, whose real inline body carries
-// Complete's elemental-upgrade restriction.
-DC_ADDRESS(0x1114f4, 0x13a)
-MAC_ADDRESS(0x1435d0, 0x298)
-DC_LOC(2465, 41)
-static long value_of_hill_fort(const hero* current_hero,
-                                      long move_cost)
-{
-    int funds[NUM_RESOURCES];
-    int slot;
-    int resource;
-    long value;
-    TCreatureType creature;
-    TCreatureType upgrade;
-    long cost[NUM_RESOURCES];
-
-    memcpy(funds, gpCurPlayer->resources, sizeof(funds));
-    value = 0;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        creature = current_hero->heroArmy.armies[slot];
-        if (creature == eCreatureNone)
-            continue;
-
-        upgrade = gpGame->upgradedCreatureType(creature);
-        if (upgrade == eCreatureNone)
-            continue;
-
-        get_upgrade_cost(creature, upgrade,
-                         current_hero->heroArmy.numTroops[slot], cost);
-        cost[GOLD] = static_cast<int>(
-            static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
-
-        for (resource = 0; resource <= GOLD; ++resource) {
-            if (cost[resource] > funds[resource])
-                break;
-        }
-        if (resource <= GOLD)
-            continue;
-
-        value += (akCreatureTypeTraits[upgrade].AI_value
-                  - akCreatureTypeTraits[creature].AI_value)
-            * current_hero->heroArmy.numTroops[slot];
-        for (resource = 0; resource <= GOLD; ++resource)
-            funds[resource] -= cost[resource];
-    }
-
-    if (move_cost > 500
-        && 3 * value < current_hero->heroArmy.get_AI_value())
-        return 0;
-    return value;
-}
-
-// E:\\gamedcs\\philai.cpp:2550. Dreamcast recovers both early returns and
-// the exact value ingredients. Complete expands the helper and its two hero
-// value accessors into the event arm: a qualifying unvisited hero receives
-// two power values, two knowledge values, and one tenth of the army value,
-// summed army first with no locals as the SoD 3.1 /Od body has it.
-DC_ADDRESS(0x11173c, 0x94)
-MAC_ADDRESS(0x143aa4, 0xb0)
-DC_LOC(2550, 11)
-static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
-{
-    if (current_hero->LibraryFlags & (1UL << cell->extraInfo))
-        return 0;
-    if (current_hero->Level
-            + 2 * current_hero->SSLevel[eSecSkillDiplomacy]
-        < 10)
-        return 0;
-    return current_hero->heroArmy.get_AI_value() * 4 / 40
-        + current_hero->get_value_of_power() * 2
-        + current_hero->get_value_of_knowledge() * 2;
-}
-
-// E:\\gamedcs\\philai.cpp:2567. The source helper indexes the lighthouse's
-// mine record, tests its owner through OnSameTeam, and returns 1,000 only
-// for an enemy lighthouse. Complete expands the vector access but retains
-// the same OnSameTeam boundary.
-DC_ADDRESS(0x1117d0, 0x36)
-MAC_ADDRESS(0x143b54, 0x80)
-DC_LOC(2567, 4)
-static int ValueOfLighthouse(NewmapCell* cell)
-{
-    if (gpGame->OnSameTeam(
-            gpGame->minePool[cell->extraInfo].playerOwner,
-            giCurPlayer))
-        return 0;
-    return 1000;
-}
-
-// E:\\gamedcs\\philai.cpp:2615. An already visited Mercenary Camp is
-// worthless; otherwise it grants one level increment, converted through the
-// hero's current experience-to-resource ratio. Complete expands the helper
-// and retains the static experience accessor call.
-DC_ADDRESS(0x1118f8, 0x78)
-MAC_ADDRESS(0x143cb8, 0x84)
-DC_LOC(2615, 5)
-static int ValueOfMercenaryCamp(const hero* current_hero,
-                                       NewmapCell* cell)
-{
-    if (current_hero->MercCampFlags & (1UL << cell->extraInfo))
-        return 0;
-    return static_cast<int>(
-        current_hero->GetExperienceIncrement()
-        * current_hero->turnExperienceToRVRatio);
-}
-
-// E:\\gamedcs\\philai.cpp:2775. Dreamcast preserves this one-statement
-// helper and the tiny type_AI_player accessor beneath it. Complete expands
-// both boundaries into AI_value_of_event's HUT_OF_MAGI arm.
-DC_ADDRESS(0x111e18, 0x1c)
-MAC_ADDRESS(0x1442e4, 0x14)
-DC_LOC(2775, 2)
-static long value_of_magus_hut(long player_id)
-{
-    return AI_player[player_id].get_magus_hut_value();
-}
-
-// E:\\gamedcs\\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
-// owner-player lookup, backpack-capacity branch, and the two value sources.
-// Complete expands the helper into AI_value_of_event's DEAD_GUY arm; retail
-// fixes the later constants as one fifth of an average artifact, or 200 gold
-// when the backpack is full.
-DC_ADDRESS(0x112488, 0x88)
-MAC_ADDRESS(0x1449a0, 0xb4)
-DC_LOC(2948, 12)
-static int ValueOfSkeleton(const hero* current_hero, NewmapCell* cell)
-{
-    unsigned long visited = 1UL << cell->GetItemId();
-    if (gpCurPlayer->DeadGuyFlags & visited)
-        return 0;
-
-    playerData* player = current_hero->get_player();
-    if (current_hero->get_number_in_backpack(true)
-            < HERO_BACKPACK_CAPACITY)
-        return static_cast<int>(player->ai.turnValueOfAvgArtifact / 5.0f);
-    return static_cast<int>(200.0 * player->ai.resource_value[GOLD]);
-}
-
-// E:\\gamedcs\\philai.cpp:2997. The helper reads the shrine spell through
-// its named packed-cell accessor and prices learning it. Complete expands
-// the helper/accessor but retains value_of_learning as a real call.
-DC_ADDRESS(0x1125ec, 0x1e)
-MAC_ADDRESS(0x144b3c, 0x2c)
-DC_LOC(2997, 4)
-static int ValueOfShrine(const hero* current_hero, NewmapCell* cell)
-{
-    SpellID spell = cell->GetShrineSpell();
-    return value_of_learning(current_hero, spell);
-}
-
-// The gold price is one reused local.
-VA(0x00524550, 0xD2)
-DC_ADDRESS(0x10d7b8, 0x164)
-MAC_ADDRESS(0x13daa8, 0x140)
-DC_LOC(263, 28)
-static long get_artifact_purchase_price(TArtifact artifact, long market_count,
-    EGameResource& best_resource)
-{
-    long price = akArtifactTraits[artifact].m_cost;
-    int i;
-    long bestPrice;
-    long bestValue;
-    long value;
-    long amount;
-    best_resource = GOLD;
-    price = static_cast<long>(static_cast<float>(price)
-        / fArtifactEfficency[market_count]);
-    bestPrice = price;
-    bestValue = static_cast<long>(static_cast<double>(bestPrice)
-        * gpCurPlayer->ai.resource_value[GOLD]);
-
-    for (i = WOOD; i < GOLD; i++) {
-        amount = price * 2
-            / get_market_value(H3_ENUM_DECODE(EGameResource, i));
-        if (amount > gpCurPlayer->resources[i])
-            continue;
-        value = static_cast<long>(static_cast<double>(amount)
-            * gpCurPlayer->ai.resource_value[i]);
-        if (value > bestValue)
-            continue;
-        bestPrice = amount;
-        bestValue = value;
-        best_resource = H3_ENUM_DECODE(EGameResource, i);
-    }
-    return bestPrice;
-}
-
 VA(0x00524630, 0x60)
 MAC_ADDRESS(0x13ea7c, 0x9c)
 int hero::getSeerSkillRewardValue(int skill, int level)
@@ -1844,49 +1775,6 @@ void AI_visit_war_factory(hero* current_hero)
     visit_war_factory(current_hero, eArtifactAmmoCart);
 }
 
-// Retail keeps this helper out of all three expansions of visit_war_factory.
-// The whole-TU control reproduces that decision without auto_inline(off).
-// DC 521/522 refuses before the remaining body, 525/526 forms the creature
-// cost row before the value accumulator at 530, and 541/542 refuses excess
-// cost. Preserve those boundaries and the canonical type_artifact constructor.
-// Indexed costs score 96.5185%; walking the cost row raises this to 99.4198%.
-// Mac indexed loads do not prove indexed C++: the shared pointer walk
-// supplies the same costs and resource values on both targets.
-// An explicit sum or index declaration move is neutral; 78 traversal states
-// (14 objects) leave the funds/value increment ordering unresolved. A further
-// six distinct source states restore the early refusal and cost-row order;
-// three reproduced objects retain 99.4198% with no sibling changes.
-// Naming the dereferenced cost before the funds check is emitted-byte flat.
-VA(0x00525120, 0xE0)
-DC_ADDRESS(0x10dea8, 0x17e)
-MAC_ADDRESS(0x13f074, 0x160)
-OD_ADDRESS(0x5e4e20, 0x10c)
-DC_LOC(519, 24)
-static long value_of_war_factory(const hero* current_hero,
-                                 TArtifact engine, long move_cost)
-{
-    if (current_hero->HasArtifact(engine) || !gpGame->sSetup.difficulty)
-        return 0;
-
-    long artifactValue = AI_get_value_of_artifact(
-        type_artifact(engine), current_hero, false, true);
-    TCreatureType creature = siege_artifact_to_creature(engine);
-    const int* costs = akCreatureTypeTraits[creature].cost;
-    long resourceCost = 0;
-    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
-        if (gpCurPlayer->resources[resource] < costs[resource])
-            return 0;
-        resourceCost += gpCurPlayer->ai.resource_value[resource]
-            * costs[resource];
-    }
-
-    if (move_cost <= 500)
-        resourceCost = 0;
-    if (resourceCost > artifactValue)
-        return 0;
-    return artifactValue - resourceCost;
-}
-
 VA(0x00525200, 0x1d0)
 DC_ADDRESS(0x10e334, 0xc2)
 MAC_ADDRESS(0x13f784, 0x158)
@@ -2006,53 +1894,6 @@ void AI_enter_town(hero* current_hero, town* current_town)
         current_town->ApplySpecialBuildingEffect(
             gpGame->GetHero(current_town->occupyingHero));
     }
-}
-
-VA(0x005259e0, 0x205)
-DC_ADDRESS(0x10db74, 0x150)
-MAC_ADDRESS(0x13debc, 0x1e0)  // MAC_ABSTRACTION_FROM(tokens1:7356389b5c96,99.7917): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-DC_LOC(397, 43)
-static void buy_artifacts(hero* current_hero, town* current_town)
-{
-    if (current_town->townType != eTownTower
-        && current_town->townType != eTownDungeon)
-        return;
-
-    long market_count = 0;
-    long i;
-    for (i = 0; i < gpCurPlayer->numTowns; ++i) {
-        if (gpGame->GetTown(gpCurPlayer->towns[i])->HasBuilding(
-                MARKETPLACE_ID, true))
-            ++market_count;
-    }
-    if (market_count > 10)
-        market_count = 10;
-
-    if (!current_town->HasBuilding(SPECIAL_BUILDING_ID, true)) {
-        if (!current_town->can_build(SPECIAL_BUILDING_ID))
-            return;
-
-        long artifactValue = 0;
-        long funds[NUM_RESOURCES];
-        int* costs =
-            current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
-        for (i = 0; i < NUM_RESOURCES; ++i) {
-            funds[i] = gpCurPlayer->resources[i] - costs[i];
-            if (funds[i] < 0)
-                return;
-        }
-
-        for (i = 0; i < 7; ++i) {
-            artifactValue += get_artifact_purchase_value(
-                gpGame->marketArtifacts[i], market_count, funds);
-        }
-
-        if (artifactValue < AI_resource_cost(giCurPlayer, costs))
-            return;
-        current_town->buy_building(SPECIAL_BUILDING_ID);
-    }
-
-    buy_artifacts(current_hero, gpGame->marketArtifacts, market_count);
 }
 
 VA(0x00525bf0, 0xac)
@@ -2799,105 +2640,6 @@ int hero::MoraleIncreaseValue(int value)
     return static_cast<int>(value_added);
 }
 
-// Original: LuckIncreaseValue.
-// DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
-// member.
-VA(0x00527d80, 0x90)
-DC_ADDRESS(0x111c78, 0xf0)
-MAC_ADDRESS(0x144104, 0xdc)
-DC_LOC(2728, 18)
-int hero::LuckIncreaseValue(int value)
-{
-    int luck = GetLuck(NULL, false, true);
-    if (value + luck > 3) {
-        luck = 3 - luck;
-        if (value <= 0)
-            return 0;
-    }
-
-    double value_added = AI_value_of_luck(luck, value);
-    value_added *= heroArmy.get_AI_value()
-                   * (get_primary_skill_total() + 40) / 40;
-    return static_cast<int>(value_added);
-}
-
-VA(0x00527e10, 0xab)
-DC_ADDRESS(0x112208, 0x58)
-MAC_ADDRESS(0x144744, 0xd4)
-OD_ADDRESS(0x5e8df0, 0xbd)
-DC_LOC(2891, 6)
-void AI_RecruitRefugees(hero* current_hero, TCreatureType type, short& number)
-{
-    type_AI_creature_purchaser purchaser(current_hero->playerOwner, type, &number,
-                                         false);
-    unsigned char hasAngelicAlliance =
-        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
-            eArtifactAngelicAlliance);
-    purchaser.do_purchase(&current_hero->heroArmy,
-                          current_hero->GetMorale(NULL, false, true), NULL,
-                          gpCurPlayer->resources, true,
-                          hasAngelicAlliance);
-}
-
-VA(0x00527ec0, 0x93)
-DC_ADDRESS(0x11260c, 0xc4)
-MAC_ADDRESS(0x144b68, 0xf0)
-DC_LOC(3007, 31)
-int AI_VisitSirens(const hero* current_hero, armyGroup& army)
-{
-    short i;
-    TCreatureType creature;
-    int troops;
-    long total = 0;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        creature = army.armies[i];
-        if (creature != eCreatureNone) {
-            troops = army.numTroops[i];
-            if (troops > 1) {
-                army.numTroops[i] = static_cast<short>(
-                    static_cast<float>(troops) * 0.7);
-                total += akCreatureTypeTraits[creature].hitPoints
-                    * (troops - army.numTroops[i]);
-            }
-        }
-    }
-    total = static_cast<long>(total
-        * const_cast<hero*>(current_hero)->GetExperienceBonusFactor());
-    return total;
-}
-
-VA(0x00527f60, 0x73)
-DC_ADDRESS(0x112dd4, 0x10c)
-MAC_ADDRESS(0x145890, 0xe0)
-OD_ADDRESS(0x5e8fd0, 0x7b)
-DC_LOC(3277, 12)
-bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
-    TCreatureType type, short amount, long gold_cost)
-{
-    long fightWorth;
-    long bribeWorth;
-    armyGroup monsters(type, amount);
-    playerData* player = current_hero->get_player();
-    bribeWorth = static_cast<long>(monsters.get_AI_value()
-        - gold_cost * player->ai.resource_value[GOLD]);
-    fightWorth = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
-    return bribeWorth > fightWorth;
-}
-
-VA(0x00527fe0, 0x51)
-DC_ADDRESS(0x112ee0, 0x8a)
-MAC_ADDRESS(0x145970, 0xac)
-DC_LOC(3297, 4)
-bool AI_choose_resource_or_experience(const hero* current_hero,
-    EGameResource resource, int amount, int experience)
-{
-    experience = static_cast<int>(
-        experience * current_hero->turnExperienceToRVRatio);
-    amount = static_cast<int>(
-        amount * current_hero->get_player()->ai.resource_value[resource]);
-    return amount > experience;
-}
-
 // Keep the address claim in retail order; the definition follows DC source order.
 VA(0x00528040, 0x1648)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
@@ -2909,19 +2651,6 @@ VA(0x00529750, 0x78)
 MAC_ADDRESS(0x13dbe8, 0xfc)
 static long get_artifact_purchase_value(
     TArtifact artifact, long market_count, long* funds);
-
-VA(0x005297d0, 0x36)
-DC_ADDRESS(0x10e028, 0x3c)
-MAC_ADDRESS(0x13f1d4, 0x80)
-OD_ADDRESS(0x5ea040, 0x4c)
-DC_LOC(551, 4)
-static long value_of_war_factory(const hero* current_hero, long move_cost)
-{
-    return value_of_war_factory(current_hero, eArtifactBallista, move_cost)
-        + value_of_war_factory(current_hero, eArtifactFirstAidTent,
-                               move_cost)
-        + value_of_war_factory(current_hero, eArtifactAmmoCart, move_cost);
-}
 
 VA(0x00529810, 0x7c)
 DC_ADDRESS(0x110174, 0x170)
@@ -2939,6 +2668,23 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
         - static_cast<double>(gold_cost) * player->ai.resource_value[GOLD]
         - static_cast<double>(resource_cost)
             * player->ai.resource_value[resource_type]);
+}
+
+// Inlined into ValueOfStables with the Cavalier/Champion pair; an existing
+// destination stack scales the award by 1.2.
+DC_ADDRESS(0x1102e4, 0xac)
+MAC_ADDRESS(0x141e50, 0xc4)
+DC_LOC(1833, 15)
+static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestType)
+{
+    int number = current_hero->CreatureTypeCount(iSourceType);
+    if (number == 0)
+        return 0;
+    int value = number * (akCreatureTypeTraits[iDestType].AI_value
+                          - akCreatureTypeTraits[iSourceType].AI_value);
+    if (current_hero->CreatureTypeCount(iDestType) != 0)
+        value = static_cast<int>(value * 1.2);
+    return value;
 }
 
 VA(0x00529890, 0x40)
@@ -3067,6 +2813,25 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     return value;
 }
 
+VA(0x0052a710, 0xad)
+DC_ADDRESS(0x110c90, 0x66)
+MAC_ADDRESS(0x142b98, 0xdc)
+OD_ADDRESS(0x5ec500, 0xc1)
+DC_LOC(2208, 6)
+static long value_of_recruiting(const hero* current_hero, TCreatureType creature,
+                                short amount)
+{
+    type_AI_creature_purchaser purchaser(
+        current_hero->playerOwner, creature, &amount, false);
+    unsigned char hasAngelicAlliance =
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
+            eArtifactAngelicAlliance);
+    return purchaser.get_purchase_value(
+        &current_hero->heroArmy,
+        current_hero->GetMorale(NULL, false, true), NULL,
+        gpCurPlayer->resources, hasAngelicAlliance);
+}
+
 VA(0x00529cb0, 0x2d9)
 DC_ADDRESS(0x11105c, 0x2cc)
 MAC_ADDRESS(0x142fe0, 0x308)
@@ -3142,6 +2907,100 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     return townValue;
 }
 
+// E:\\gamedcs\\philai.cpp:2465. Dreamcast proves the two seven-resource
+// locals, the seven army-slot walk, upgrade lookup/cost calls, affordability
+// test, provisional-funds debit, and final movement/army-strength gate.
+// Complete expands the helper into AI_value_of_event and routes the upgrade
+// lookup through game::UpgradedCreatureType, whose real inline body carries
+// Complete's elemental-upgrade restriction.
+DC_ADDRESS(0x1114f4, 0x13a)
+MAC_ADDRESS(0x1435d0, 0x298)
+DC_LOC(2465, 41)
+static long value_of_hill_fort(const hero* current_hero,
+                                      long move_cost)
+{
+    int funds[NUM_RESOURCES];
+    int slot;
+    int resource;
+    long value;
+    TCreatureType creature;
+    TCreatureType upgrade;
+    long cost[NUM_RESOURCES];
+
+    memcpy(funds, gpCurPlayer->resources, sizeof(funds));
+    value = 0;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        creature = current_hero->heroArmy.armies[slot];
+        if (creature == eCreatureNone)
+            continue;
+
+        upgrade = gpGame->upgradedCreatureType(creature);
+        if (upgrade == eCreatureNone)
+            continue;
+
+        get_upgrade_cost(creature, upgrade,
+                         current_hero->heroArmy.numTroops[slot], cost);
+        cost[GOLD] = static_cast<int>(
+            static_cast<float>(cost[GOLD])
+            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+
+        for (resource = 0; resource <= GOLD; ++resource) {
+            if (cost[resource] > funds[resource])
+                break;
+        }
+        if (resource <= GOLD)
+            continue;
+
+        value += (akCreatureTypeTraits[upgrade].AI_value
+                  - akCreatureTypeTraits[creature].AI_value)
+            * current_hero->heroArmy.numTroops[slot];
+        for (resource = 0; resource <= GOLD; ++resource)
+            funds[resource] -= cost[resource];
+    }
+
+    if (move_cost > 500
+        && 3 * value < current_hero->heroArmy.get_AI_value())
+        return 0;
+    return value;
+}
+
+// E:\\gamedcs\\philai.cpp:2550. Dreamcast recovers both early returns and
+// the exact value ingredients. Complete expands the helper and its two hero
+// value accessors into the event arm: a qualifying unvisited hero receives
+// two power values, two knowledge values, and one tenth of the army value,
+// summed army first with no locals as the SoD 3.1 /Od body has it.
+DC_ADDRESS(0x11173c, 0x94)
+MAC_ADDRESS(0x143aa4, 0xb0)
+DC_LOC(2550, 11)
+static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
+{
+    if (current_hero->LibraryFlags & (1UL << cell->extraInfo))
+        return 0;
+    if (current_hero->Level
+            + 2 * current_hero->SSLevel[eSecSkillDiplomacy]
+        < 10)
+        return 0;
+    return current_hero->heroArmy.get_AI_value() * 4 / 40
+        + current_hero->get_value_of_power() * 2
+        + current_hero->get_value_of_knowledge() * 2;
+}
+
+// E:\\gamedcs\\philai.cpp:2567. The source helper indexes the lighthouse's
+// mine record, tests its owner through OnSameTeam, and returns 1,000 only
+// for an enemy lighthouse. Complete expands the vector access but retains
+// the same OnSameTeam boundary.
+DC_ADDRESS(0x1117d0, 0x36)
+MAC_ADDRESS(0x143b54, 0x80)
+DC_LOC(2567, 4)
+static int ValueOfLighthouse(NewmapCell* cell)
+{
+    if (gpGame->OnSameTeam(
+            gpGame->minePool[cell->extraInfo].playerOwner,
+            giCurPlayer))
+        return 0;
+    return 1000;
+}
+
 VA(0x00529f90, 0x72)
 DC_ADDRESS(0x111834, 0xc4)
 MAC_ADDRESS(0x143bf4, 0xc4)
@@ -3159,6 +3018,23 @@ static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
     long knowledgeValue = current_hero->get_value_of_knowledge();
     return static_cast<int>(max(powerValue, knowledgeValue)
         - 1000.0 * player->ai.resource_value[GOLD]);
+}
+
+// E:\\gamedcs\\philai.cpp:2615. An already visited Mercenary Camp is
+// worthless; otherwise it grants one level increment, converted through the
+// hero's current experience-to-resource ratio. Complete expands the helper
+// and retains the static experience accessor call.
+DC_ADDRESS(0x1118f8, 0x78)
+MAC_ADDRESS(0x143cb8, 0x84)
+DC_LOC(2615, 5)
+static int ValueOfMercenaryCamp(const hero* current_hero,
+                                       NewmapCell* cell)
+{
+    if (current_hero->MercCampFlags & (1UL << cell->extraInfo))
+        return 0;
+    return static_cast<int>(
+        current_hero->GetExperienceIncrement()
+        * current_hero->turnExperienceToRVRatio);
 }
 
 VA(0x0052a010, 0x12a)
@@ -3240,6 +3116,28 @@ static int value_of_move_source(const hero* current_hero, long flag,
     return const_cast<hero*>(current_hero)->MoraleIncreaseValue(1);
 }
 
+// Original: LuckIncreaseValue.
+// DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
+// member.
+VA(0x00527d80, 0x90)
+DC_ADDRESS(0x111c78, 0xf0)
+MAC_ADDRESS(0x144104, 0xdc)
+DC_LOC(2728, 18)
+int hero::LuckIncreaseValue(int value)
+{
+    int luck = GetLuck(NULL, false, true);
+    if (value + luck > 3) {
+        luck = 3 - luck;
+        if (value <= 0)
+            return 0;
+    }
+
+    double value_added = AI_value_of_luck(luck, value);
+    value_added *= heroArmy.get_AI_value()
+                   * (get_primary_skill_total() + 40) / 40;
+    return static_cast<int>(value_added);
+}
+
 VA(0x0052a2b0, 0xc5)
 DC_ADDRESS(0x111d68, 0xae)
 MAC_ADDRESS(0x1441e0, 0x104)
@@ -3263,6 +3161,17 @@ static int value_of_obelisk(NewmapCell* cell, long player_id)
     type_artifact grailArtifact(eArtifactHolyGrail);
     value = AI_get_value_of_artifact(grailArtifact, player_id);
     return value / gpGame->numObelisks;
+}
+
+// E:\\gamedcs\\philai.cpp:2775. Dreamcast preserves this one-statement
+// helper and the tiny type_AI_player accessor beneath it. Complete expands
+// both boundaries into AI_value_of_event's HUT_OF_MAGI arm.
+DC_ADDRESS(0x111e18, 0x1c)
+MAC_ADDRESS(0x1442e4, 0x14)
+DC_LOC(2775, 2)
+static long value_of_magus_hut(long player_id)
+{
+    return AI_player[player_id].get_magus_hut_value();
 }
 
 VA(0x0052a380, 0x1c)
@@ -3381,23 +3290,22 @@ static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
     return value_of_recruiting(current_hero, creature, amount);
 }
 
-VA(0x0052a710, 0xad)
-DC_ADDRESS(0x110c90, 0x66)
-MAC_ADDRESS(0x142b98, 0xdc)
-OD_ADDRESS(0x5ec500, 0xc1)
-DC_LOC(2208, 6)
-static long value_of_recruiting(const hero* current_hero, TCreatureType creature,
-                                short amount)
+VA(0x00527e10, 0xab)
+DC_ADDRESS(0x112208, 0x58)
+MAC_ADDRESS(0x144744, 0xd4)
+OD_ADDRESS(0x5e8df0, 0xbd)
+DC_LOC(2891, 6)
+void AI_RecruitRefugees(hero* current_hero, TCreatureType type, short& number)
 {
-    type_AI_creature_purchaser purchaser(
-        current_hero->playerOwner, creature, &amount, false);
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner, type, &number,
+                                         false);
     unsigned char hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
-    return purchaser.get_purchase_value(
-        &current_hero->heroArmy,
-        current_hero->GetMorale(NULL, false, true), NULL,
-        gpCurPlayer->resources, hasAngelicAlliance);
+    purchaser.do_purchase(&current_hero->heroArmy,
+                          current_hero->GetMorale(NULL, false, true), NULL,
+                          gpCurPlayer->resources, true,
+                          hasAngelicAlliance);
 }
 
 VA(0x0052a7c0, 0xa8)
@@ -3440,6 +3348,27 @@ static int ValueOfSeaChest(const hero* current_hero, NewmapCell* cell)
     return static_cast<int>(1200.0 * player->ai.resource_value[GOLD]);
 }
 
+// E:\\gamedcs\\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
+// owner-player lookup, backpack-capacity branch, and the two value sources.
+// Complete expands the helper into AI_value_of_event's DEAD_GUY arm; retail
+// fixes the later constants as one fifth of an average artifact, or 200 gold
+// when the backpack is full.
+DC_ADDRESS(0x112488, 0x88)
+MAC_ADDRESS(0x1449a0, 0xb4)
+DC_LOC(2948, 12)
+static int ValueOfSkeleton(const hero* current_hero, NewmapCell* cell)
+{
+    unsigned long visited = 1UL << cell->GetItemId();
+    if (gpCurPlayer->DeadGuyFlags & visited)
+        return 0;
+
+    playerData* player = current_hero->get_player();
+    if (current_hero->get_number_in_backpack(true)
+            < HERO_BACKPACK_CAPACITY)
+        return static_cast<int>(player->ai.turnValueOfAvgArtifact / 5.0f);
+    return static_cast<int>(200.0 * player->ai.resource_value[GOLD]);
+}
+
 VA(0x0052a8c0, 0x9a)
 DC_ADDRESS(0x112510, 0xdc)
 MAC_ADDRESS(0x144a54, 0xe8)
@@ -3467,6 +3396,45 @@ static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
     if (!current_hero->SpellIsAvailable(spell))
         value += AI_get_value_of_artifact(artifact, current_hero, false, false);
     return value;
+}
+
+// E:\\gamedcs\\philai.cpp:2997. The helper reads the shrine spell through
+// its named packed-cell accessor and prices learning it. Complete expands
+// the helper/accessor but retains value_of_learning as a real call.
+DC_ADDRESS(0x1125ec, 0x1e)
+MAC_ADDRESS(0x144b3c, 0x2c)
+DC_LOC(2997, 4)
+static int ValueOfShrine(const hero* current_hero, NewmapCell* cell)
+{
+    SpellID spell = cell->GetShrineSpell();
+    return value_of_learning(current_hero, spell);
+}
+
+VA(0x00527ec0, 0x93)
+DC_ADDRESS(0x11260c, 0xc4)
+MAC_ADDRESS(0x144b68, 0xf0)
+DC_LOC(3007, 31)
+int AI_VisitSirens(const hero* current_hero, armyGroup& army)
+{
+    short i;
+    TCreatureType creature;
+    int troops;
+    long total = 0;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        creature = army.armies[i];
+        if (creature != eCreatureNone) {
+            troops = army.numTroops[i];
+            if (troops > 1) {
+                army.numTroops[i] = static_cast<short>(
+                    static_cast<float>(troops) * 0.7);
+                total += akCreatureTypeTraits[creature].hitPoints
+                    * (troops - army.numTroops[i]);
+            }
+        }
+    }
+    total = static_cast<long>(total
+        * const_cast<hero*>(current_hero)->GetExperienceBonusFactor());
+    return total;
 }
 
 VA(0x0052a960, 0x158)
@@ -3515,6 +3483,115 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
 
     return value + ComputeUpgradeValue(const_cast<hero*>(current_hero),
                                        eCreatureCavalier, eCreatureChampion);
+}
+
+VA(0x0052b090, 0x14e)
+DC_ADDRESS(0x112830, 0xe4)
+MAC_ADDRESS(0x144e60, 0x1a0)
+DC_LOC(3096, 27)
+static long value_of_reinforcing(const hero* current_hero, town* current_town, short move_cost)
+{
+    long swapValue;
+    long purchaseValue;
+    playerData* player = &gpGame->player[current_hero->playerOwner];
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner,
+                                         current_town);
+
+    hero* garrisonHero = NULL;
+    if (current_town->garrisonHero >= 0)
+        garrisonHero = gpGame->GetHero(current_town->garrisonHero);
+
+    unsigned char hasAngelicAlliance =
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
+            eArtifactAngelicAlliance);
+    swapValue = purchaser.get_swap_value(
+        current_hero,
+        &current_town->get_army(), garrisonHero,
+        hasAngelicAlliance);
+    purchaseValue = purchaser.get_purchase_value(
+        &current_hero->heroArmy, current_hero->GetMorale(NULL, false, true),
+        &current_town->get_army(), player->resources,
+        hasAngelicAlliance);
+
+    if (move_cost >= 400) {
+        if (purchaser.get_army_increase()
+            < current_hero->heroArmy.get_AI_value() / 3)
+            return 0;
+    }
+
+    return swapValue / 2 + purchaseValue;
+}
+
+// Complete keeps this separate building appraisal; value_of_town calls it
+// for allied and owned towns (DC's value_of_town owns the special-building
+// arms itself at source 3235..3263).
+// The new helper also prices the Conflux university and unlearned guild
+// spells, then checks the per-hero town bonus mask before the stat arms.
+// Its role name is provisional; keep the retained body in this module.
+// File-static: retail emits it lazily behind value_of_reinforcing, as it
+// emits the other static event helpers (0x52b1e0); an external definition
+// came out at its place ahead of AI_value_of_event.
+VA(0x0052b1e0, 0x2f4)
+MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
+OD_ADDRESS(0x5ed370, 0x2ad)
+static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
+{
+    long value = 0;
+    if (currentTown->townType == eTownConflux
+        && currentTown->HasBuilding(EXTRA_0_ID, true)) {
+        type_university university;
+        university.initializeMagicSkills();
+        value += valueOfUniversity(currentHero, &university, true);
+    }
+
+    if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
+        if (!currentHero->IsWieldingArtifact(
+                eArtifactSpellbook)) {
+            if (gpCurPlayer->resources[GOLD] >= 500)
+                value += 1000;
+        } else {
+            for (int level = 0;
+                 level < currentHero->SSLevel[eSecSkillWisdom] + 2
+                 && level <= currentTown->mageLevel;
+                 level++) {
+                for (int slot = 0;
+                     slot < currentTown->maxTownSpellAvailable[level];
+                     slot++) {
+                    int spell = currentTown->townSpells[level][slot];
+                    if (!currentHero->is_in_spellbook(SpellID(spell)))
+                        value += AI_get_spell_value(currentHero, SpellID(spell));
+                }
+            }
+        }
+    }
+
+    if (!currentHero->TownSpecialGrantedMask[currentTown->id]) {
+        switch (currentTown->townType) {
+        case eTownTower:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->get_value_of_knowledge();
+            break;
+        case eTownInferno:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->get_value_of_power();
+            break;
+        case eTownDungeon:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->turnExperienceToRVRatio * 1000.0f;
+            break;
+        case eTownStronghold:
+            if (currentTown->HasBuilding(EXTRA_2_ID, true))
+                value += currentHero->GetExperienceIncrement()
+                    * currentHero->turnExperienceToRVRatio;
+            break;
+        case eTownFortress:
+            if (currentTown->HasBuilding(SPECIAL_BUILDING_ID, true))
+                value += currentHero->GetExperienceIncrement()
+                    * currentHero->turnExperienceToRVRatio;
+            break;
+        }
+    }
+    return value;
 }
 
 VA(0x0052ab80, 0x505)
@@ -3634,113 +3711,36 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     return value;
 }
 
-VA(0x0052b090, 0x14e)
-DC_ADDRESS(0x112830, 0xe4)
-MAC_ADDRESS(0x144e60, 0x1a0)
-DC_LOC(3096, 27)
-static long value_of_reinforcing(const hero* current_hero, town* current_town, short move_cost)
+VA(0x00527f60, 0x73)
+DC_ADDRESS(0x112dd4, 0x10c)
+MAC_ADDRESS(0x145890, 0xe0)
+OD_ADDRESS(0x5e8fd0, 0x7b)
+DC_LOC(3277, 12)
+bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
+    TCreatureType type, short amount, long gold_cost)
 {
-    long swapValue;
-    long purchaseValue;
-    playerData* player = &gpGame->player[current_hero->playerOwner];
-    type_AI_creature_purchaser purchaser(current_hero->playerOwner,
-                                         current_town);
-
-    hero* garrisonHero = NULL;
-    if (current_town->garrisonHero >= 0)
-        garrisonHero = gpGame->GetHero(current_town->garrisonHero);
-
-    unsigned char hasAngelicAlliance =
-        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
-            eArtifactAngelicAlliance);
-    swapValue = purchaser.get_swap_value(
-        current_hero,
-        &current_town->get_army(), garrisonHero,
-        hasAngelicAlliance);
-    purchaseValue = purchaser.get_purchase_value(
-        &current_hero->heroArmy, current_hero->GetMorale(NULL, false, true),
-        &current_town->get_army(), player->resources,
-        hasAngelicAlliance);
-
-    if (move_cost >= 400) {
-        if (purchaser.get_army_increase()
-            < current_hero->heroArmy.get_AI_value() / 3)
-            return 0;
-    }
-
-    return swapValue / 2 + purchaseValue;
+    long fightWorth;
+    long bribeWorth;
+    armyGroup monsters(type, amount);
+    playerData* player = current_hero->get_player();
+    bribeWorth = static_cast<long>(monsters.get_AI_value()
+        - gold_cost * player->ai.resource_value[GOLD]);
+    fightWorth = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
+    return bribeWorth > fightWorth;
 }
 
-// Complete keeps this separate building appraisal; value_of_town calls it
-// for allied and owned towns (DC's value_of_town owns the special-building
-// arms itself at source 3235..3263).
-// The new helper also prices the Conflux university and unlearned guild
-// spells, then checks the per-hero town bonus mask before the stat arms.
-// Its role name is provisional; keep the retained body in this module.
-// File-static: retail emits it lazily behind value_of_reinforcing, as it
-// emits the other static event helpers (0x52b1e0); an external definition
-// came out at its place ahead of AI_value_of_event.
-VA(0x0052b1e0, 0x2f4)
-MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
-OD_ADDRESS(0x5ed370, 0x2ad)
-static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
+VA(0x00527fe0, 0x51)
+DC_ADDRESS(0x112ee0, 0x8a)
+MAC_ADDRESS(0x145970, 0xac)
+DC_LOC(3297, 4)
+bool AI_choose_resource_or_experience(const hero* current_hero,
+    EGameResource resource, int amount, int experience)
 {
-    long value = 0;
-    if (currentTown->townType == eTownConflux
-        && currentTown->HasBuilding(EXTRA_0_ID, true)) {
-        type_university university;
-        university.initializeMagicSkills();
-        value += valueOfUniversity(currentHero, &university, true);
-    }
-
-    if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
-        if (!currentHero->IsWieldingArtifact(
-                eArtifactSpellbook)) {
-            if (gpCurPlayer->resources[GOLD] >= 500)
-                value += 1000;
-        } else {
-            for (int level = 0;
-                 level < currentHero->SSLevel[eSecSkillWisdom] + 2
-                 && level <= currentTown->mageLevel;
-                 level++) {
-                for (int slot = 0;
-                     slot < currentTown->maxTownSpellAvailable[level];
-                     slot++) {
-                    int spell = currentTown->townSpells[level][slot];
-                    if (!currentHero->is_in_spellbook(SpellID(spell)))
-                        value += AI_get_spell_value(currentHero, SpellID(spell));
-                }
-            }
-        }
-    }
-
-    if (!currentHero->TownSpecialGrantedMask[currentTown->id]) {
-        switch (currentTown->townType) {
-        case eTownTower:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
-                value += currentHero->get_value_of_knowledge();
-            break;
-        case eTownInferno:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
-                value += currentHero->get_value_of_power();
-            break;
-        case eTownDungeon:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
-                value += currentHero->turnExperienceToRVRatio * 1000.0f;
-            break;
-        case eTownStronghold:
-            if (currentTown->HasBuilding(EXTRA_2_ID, true))
-                value += currentHero->GetExperienceIncrement()
-                    * currentHero->turnExperienceToRVRatio;
-            break;
-        case eTownFortress:
-            if (currentTown->HasBuilding(SPECIAL_BUILDING_ID, true))
-                value += currentHero->GetExperienceIncrement()
-                    * currentHero->turnExperienceToRVRatio;
-            break;
-        }
-    }
-    return value;
+    experience = static_cast<int>(
+        experience * current_hero->turnExperienceToRVRatio);
+    amount = static_cast<int>(
+        amount * current_hero->get_player()->ai.resource_value[resource]);
+    return amount > experience;
 }
 
 VA(0x0052b4e0, 0xbf)
