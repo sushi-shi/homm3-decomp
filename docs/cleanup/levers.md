@@ -949,3 +949,16 @@ forms; od-structure.md lists the dips they leave.
   accessor: with the direct read VC6 expands `basic_string::_Tidy` there
   (97.17%), so it is kept as a flagged lever until that constructor's SoD
   shape (46% at /Od) is recovered.
+
+## Lane P16 (2026-12-14)
+
+- **`forcefeedback` on the forced-header profile** (`config/units.toml`):
+  `/FIstring /FIiostream.h` stands for ten compiler numbers ahead of the
+  source, so the guard of `force_feedback::initialize`'s local static is
+  `$S33` and walks ahead of the anonymous namespace as retail has it
+  (0x696d58, the game's last misplaced `.bss` cell). No function byte
+  moves. The same profile already carries the eleven ResourceManager
+  sources and `herodefs`; the header that gave the ten numbers is not
+  known ([header boundaries](../reference/header-boundaries.md), "The
+  forced-header stand-in"). Remove with the stand-in once the real header
+  is found.

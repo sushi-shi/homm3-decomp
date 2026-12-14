@@ -440,6 +440,16 @@ arithmetic.
   7.5 KB, `objecttype.h` 4.0 KB). And headers read AFTER the precompiled
   region push the source's own functions to higher offsets, which is why the
   same headers gave two different positions in the earlier probes.
+- Measured again with marker functions (lane P16, 2026-12-14, `cum.py`;
+  `/O2`, `/Od /ZI` within one percent): `<vector>` 31.5 KB when it is the
+  first standard header and 35.9 KB behind `windows.h`, `<bitset>` (with
+  `<string>` and `<istream>`) 31.2 KB behind it, `windows.h` 3.6 KB,
+  `<math.h>` 5.0 KB, `includes.h`'s own bodies 1.5 KB, `exceptions.h`
+  1.1 KB, `rmg_request.h` 1.0 KB, `map_io.h` 0.7 KB, `abstractfile.h`
+  0.3 KB, `rmg_point.h` 3.1 KB, `objecttype.h` 4.3 KB, `lineplacement.h`
+  4.6 KB, `mapcell.h` 20.5 KB, the rest of `rmg.h` 21 KB. A precompiled
+  header body's place can be read from SoD 3.1's emission order
+  ([header boundaries](../reference/header-boundaries.md)).
 - **What `/YX` precompiles.** The region is the source's leading run of
   preprocessor lines and ends at its first declaration: `using namespace`,
   a forward `class X;`, an `extern`, a `typedef` or a `const` between two

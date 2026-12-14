@@ -1547,6 +1547,30 @@ Open:
   body): with `checked_quotient` its fight-value multiply needs phase 0
   (99.56%).
 
+## Precompiled bodies as a ruler (lane P16, 2026-12-14)
+
+A unit compiled against a precompiled header emits each header body that
+was already needed when the source's own stream reaches the body's
+offset. In SoD's `/Od` objects every used inline body exists, so each
+such body stands between two source functions and bounds its own place
+in the header stream from both sides; bodies released in one gap come out
+in definition order. `tomo.py` (lane notes, `p16-pch`) prints the bounds
+from our object's offsets. [Header boundaries](header-boundaries.md)
+has the generator's result: the header order, the definition order of
+`TRmgMapItem`'s members (getters, then setters, each run in what reads as
+alphabetical order of the original names; height ahead of width in both
+map classes) and the bytes each build read ahead of `rmg.h`.
+
+Applied from it: `lineplacement.h` first in the river and road sources
+(successors 36 to 39 of 44, 37 to 40 of 43), the placer on `/YX` with its
+map accessors inline in the header (74 to 76 of 79), the geometry and
+tile order of `rmg.h` (`rmg_voronoi` 59 to 62 of 72, `rmg` 842 to 845 of
+991). Leads it leaves: `TRiverOp`'s and `TRoadOp`'s constructors are
+ordinary definitions at the top of their sources in SoD (0x649970,
+0x64a470); `rmg.h` reads `mapcell.h` in its middle where SoD has no room
+for it; `TRmgObjectPropertiesRef`'s constructor comes out behind
+`readObjectPlacementRules` (0x6011f0), as an inline one does.
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
@@ -1577,6 +1601,7 @@ the function back its state. Lanes append rows.
 | `TTerrainPlacementOp::_TImpl::getTransitions` (0x5b68a0) | 87.59% | `getTransType` tests both rules in place, as SoD 0x6bbda0 and Loki do (lane P7) | Inline budget: getTransType costs 74, so all eight calls expand; retail calls the eighth, which needs 84..100. getTransitions' own SoD form is byte-neutral. |
 | `TTerrainPlacementOp::changeTerrain` (0x5b7520) | 81.30% | `_TImpl::changeTerrain` returns nothing, as SoD 0x6bccc0 and Mac 0x255ea4 show (lane P7) | Inline budget: the body costs 43, so finish gets 957 units and the set's tagged `_Distance` expands where retail calls it; 53 and up restores the call. The removed return of the old terrain (cost 54) had no native support. |
 | `type_quest_creature_def::generate` (game) | 99.73% | rmg.h loses the unused `TRmgMapPosition::operator-=` (no SoD or Mac body; only the hotfix build's `getEntrance` used it) (lane P7) | The same edit gives `writeMapHeader` back its 100%. |
+| `type_quest_creature_def::generate` (game) | 100% again | the generator's geometry ahead of `terrain.h` (lane P16, 4fa9ec79b) | `writeMapHeader` stays at 99.86. |
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
 | `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. |

@@ -158,8 +158,8 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
-| `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
+| `rmg.cpp` | first mask at 80,718 to 80,904 of the precompiled stream (four masks, `tryAddObject`, six) | `includes.h`, `abstractfile.h` and `map_io.h` precede `rmg.h`, which reads `rmg_request.h` and the geometry ahead of `terrain.h` | The geometry's place is SoD 3.1's ([header boundaries](header-boundaries.md#the-generators-precompiled-part)); the headers ahead of it are a choice that gives the window. |
+| `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | `lineplacement.h` first, then `terrain.h` for the masks and `terrain_type.h` for water and rock | SoD 3.1 emits the line placement header's bodies among the functions, ahead of the guard: the header stood low in the stream. |
 | `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the point constructor, both destructors and the masks now land in order. The tile type aliases are provisional. |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | the five operators come from the geometry header. The two file-local predicates belong to the Voronoi source |
 
@@ -1377,6 +1377,9 @@ name a bucket can choose:
   keys 142 and the local 997, and both `$S23` (573) and `$S33` (585) put
   the guard between them, where SoD has it (0x823e68, behind the map at
   0x823e50 and the origin, ahead of the local at 0x823e69).
+  **Applied (lane P16, 2026-12-14).** The unit compiles on the
+  forced-header profile, flagged: the guard is `$S33` and first. What
+  supplied the ten numbers is open ([header boundaries](header-boundaries.md#the-forced-header-stand-in)).
 - **cspriteframe**: guard and static scope numbers (lane OV4's sweep).
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)
@@ -2666,6 +2669,15 @@ and Lava, 4 x 96 bytes) as 384 unplaced bytes: no initializer was added.
 The source bodies ahead of `tryAddObject` now carry more IL than
 retail's, about four masks' worth; which of the native forms is not yet
 the original one is unknown.
+
+**Resolved in part (lane P16, 2026-12-14).** SoD's emission order gives
+the place of every precompiled body of the generator, and with it the
+header order: the geometry types ahead of `terrain.h`, the tile ahead of
+`terrainplacement.h` ([header boundaries](header-boundaries.md#the-generators-precompiled-part)).
+With that order and `abstractfile.h` and `map_io.h` ahead of `rmg.h` the
+object emits four masks, `tryAddObject`, six, as retail does. The terrain
+map's destructor and `getMapItem` still stand early (909 to 970 and 5,303
+to 5,761 bytes); the two builds' headers differed between them.
 
 **Measured (lane P15, 2026-12-14, at 59c57af3a).** The captured IL
 ([method](../vc6/runtime-link.md#the-back-end-merges-two-streams-by-offset))
