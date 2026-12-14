@@ -19,6 +19,7 @@
 #include <string>
 #include <IFC.h>
 
+#include "autoarrayptr.h"
 #include "forcefeedback.h"
 #include "resourcemanager.h"
 
@@ -94,6 +95,9 @@ public:
         // wrapper. VC6 then includes the imported CImmMouse destructor
         // name in the wrapper checksum. With an implicit destructor the
         // wrapper folds with the other exception types at 0x41bed0.
+        // Open lead: SoD 3.1 /Od 0x5347a0 is the implicit destructor's
+        // body (no vtable store before the base call), which contradicts
+        // this explicit one.
         virtual ~t_initialize_failure() {}
     };
 
@@ -122,37 +126,41 @@ public:
 // the thrown failure type.
 VA_COMPGEN(0x0041bed0, 0x21, SCALAR_DELETING_DTOR, t_create_failure)
 
-// unnamed namespace, restored above with its nested failure type.
+// unnamed namespace, restored above with its nested failure type. The
+// project buffer is a TAutoArrayPtr<char> and the file is named by literal
+// at each use, as SoD 3.1 /Od 0x5340f0 shows.
 VA(0x004b6260, 0x462)
 t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
 {
     g_immWindow = hwnd;
     g_immWindowOrigin.x = 0;
     g_immWindowOrigin.y = 0;
-    ClientToScreen(hwnd, &g_immWindowOrigin);
+    ClientToScreen(g_immWindow, &g_immWindowOrigin);
     CIFCErrors::SetErrorHandling(1);
 
     std::auto_ptr<CImmMouse> mouse(new CImmMouse);
     if (!mouse->Initialize(instance, hwnd, 4))
         throw t_initialize_failure();
 
-    DATA(0x0063e600) static const char shadowProjectName[] = "H3Shad.ifr";
-    std::auto_ptr<char> project;
+    TAutoArrayPtr<char> project;
     try {
         std::filebuf file;
-        if (file.open((std::string("data\\") + shadowProjectName).c_str(),
+        if (file.open((std::string("data\\")
+                       + DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr")).c_str(),
                       std::ios_base::in | std::ios_base::binary) == NULL)
             throw t_initialize_failure();
         int size = file.pubseekoff(0, std::ios_base::end);
         file.pubseekoff(0, std::ios_base::beg);
-        project = std::auto_ptr<char>(new char[size]);
+        project = TAutoArrayPtr<char>(new char[size]);
         file.sgetn(project.get(), size);
     } catch (const t_initialize_failure&) {
-        LODFile* resource = ResourceManager::PointToBitmapResource(shadowProjectName);
+        LODFile* resource = ResourceManager::PointToBitmapResource(
+            DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr"));
         if (resource == NULL)
             throw t_initialize_failure();
-        int size = ResourceManager::GetBitmapResourceSize(shadowProjectName);
-        project = std::auto_ptr<char>(new char[size]);
+        int size = ResourceManager::GetBitmapResourceSize(
+            DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr"));
+        project = TAutoArrayPtr<char>(new char[size]);
         ResourceManager::ReadFromBitmapResource(resource, project.get(), size);
     }
 
@@ -182,10 +190,10 @@ bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
         DATA_COMPGEN_GUARD(0x00696d58, immMouseGuard, initializer)
         DATA(0x00696d78)
         static t_initializer initializer(instance, hwnd);
-        return true;
     } catch (const t_initializer::t_initialize_failure&) {
         return false;
     }
+    return true;
 }
 
 // The compiler inlines ~t_initializer in the registered teardown.
@@ -394,10 +402,10 @@ VA_COMPGEN(0x004b6f60, 0xBE, CLASS_CTOR, map)
 
 VA_COMPGEN(0x004b7020, 0x13, IMPLICIT_DTOR, CImmEnclosure_auto_ptr)
 
-// ...and the other two auto_ptr destructors: the char instantiation (no
-// element destructor) and the CImmProject one, which calls the dllimported
+// ...then the project buffer's TAutoArrayPtr<char> destructor (no element
+// destructor) and the CImmProject auto_ptr one, which calls the dllimported
 // `??1CImmProject` before freeing.
-VA_COMPGEN(0x004b7040, 0x10, IMPLICIT_DTOR, char_auto_ptr)
+VA_COMPGEN(0x004b7040, 0x10, IMPLICIT_DTOR, TAutoArrayPtr)
 
 VA_COMPGEN(0x004b7050, 0x21, IMPLICIT_DTOR, CImmProject_auto_ptr)
 

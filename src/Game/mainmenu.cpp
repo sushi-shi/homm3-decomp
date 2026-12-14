@@ -169,7 +169,9 @@ void TMainMenu::DoModal()
 // FLAGGED FOR CLEANUP (accepted for 100%): the hoverRef reference bound to
 // hoverID, the later address-taken local described above (93.48% without);
 // the /Od SoD 3.1 body (0x5a1120) has no such local (frame 4 bytes smaller,
-// hoverID compared directly), so the missing local is Complete's.
+// hoverID compared directly). English SoD 3.0 (0x4fb980), 3.1 (0x4fc1c0)
+// and 3.2 (0x4fbda0) have Complete's frame and instructions, so the plain
+// source built the shared slot and nothing was added in Complete.
 // Evidence: the /Od body stores dialogReturn before setting done in both the
 // low-disk and the button arms.
 VA(0x004fb710, 0x484)

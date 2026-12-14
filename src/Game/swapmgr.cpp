@@ -706,10 +706,8 @@ MAC_ADDRESS(0x1a5b9c, 0xb0)
 DC_LOC(457, 5)
 TSwapWindow::~TSwapWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x005ae430, 0xCB)
@@ -864,6 +862,8 @@ MAC_ADDRESS(0x1a61d8, 0x478)  // full retail body +  dossier
 DC_LOC(665, 120)
 int swapManager::Open(int newPriority)
 {
+    int skillIndex;
+    int hero;
     holding_artifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
     if (!m_parent)
@@ -885,7 +885,7 @@ int swapManager::Open(int newPriority)
     msg.codeY = kSwapSplitRight;
     m_parent->BroadcastMessage(msg);
 
-    for (int hero = 0; hero < 2; hero++) {
+    for (hero = 0; hero < 2; hero++) {
         // DC line 698 is one portrait-update statement; the portrait pointer
         // goes directly to the four-argument overload.
         m_parent->BroadcastMessage(
@@ -917,7 +917,7 @@ int swapManager::Open(int newPriority)
         msg.extra = m_heroes[hero]->id;
         m_parent->BroadcastMessage(msg);
 
-        for (int skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
+        for (skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
             if (skillIndex < m_heroes[hero]->numSSs) {
                 int skill = m_heroes[hero]->GetNthSS(skillIndex);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -995,10 +995,11 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         m_exitRequested = true;
         break;
 
-    case RS_CHAT_MSG:
-        ReceiveChat(static_cast<CChatMsg*>(pNetMsg)->m_sMsg,
-                    pNetMsg->m_from);
+    case RS_CHAT_MSG: {
+        CChatMsg* chatMsg = static_cast<CChatMsg*>(pNetMsg);
+        ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
         break;
+    }
 
     case RS_GIVE_ME_STUFF:
         g_swapManager->OnGiveMeStuffMsg();
@@ -1036,7 +1037,8 @@ void swapManager::Close()
     status = 0;
     if (pDPlay)
         pDPlay->SetNetMsgHandler(m_previousNetMsgHandler);
-    delete m_netMsgHandler;
+    if (m_netMsgHandler)
+        delete m_netMsgHandler;
     gpAdvManager->SetStatus(STATUS_ACTIVE);
     gpAdvManager->EnableButtons();
     gpAdvManager->Reseed(0, 0);
@@ -1158,7 +1160,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
             for (int i = kNumArtifactSlots + 1; ; )
             {
                 --i;
-                if (!slots.test(i))
+                if (!slots[i])
                     continue;
                 if (i == slot)
                 {
@@ -1176,26 +1178,21 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
         && m_heroes[iHero]->canReplaceArtifactInSlot(
                holding_artifact.type, slot))
     {
-        int converted;
-        converted = artifact;
         update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(converted));
-        converted = 0x90;
+            TArtifact(artifact));
         update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(converted));
+            TArtifact(0x90));
     }
     else
     {
         update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
             eArtifactNone);
-        int converted;
-        converted = artifact;
         update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(converted));
+            TArtifact(artifact));
     }
 }
 
@@ -1204,7 +1201,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 DC_ADDRESS(0x15cdbc, 0x64)
 MAC_ADDRESS(0x1a6c1c, 0x70)
 DC_LOC(962, 10)
-void swapManager::update_all_slots()
+void swapManager::updateAllSlots()
 {
     int slot;
     int hero;
@@ -1324,7 +1321,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 
     m_destinationHeroIndex = iHero;
     m_destinationArmySlot = iMonster;
-    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
+    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == m_destinationArmySlot)
         ViewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
     {
@@ -1348,8 +1345,9 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 // Dreamcast proves the two source locals and the get/view/remove/equip/
 // Update/SetPointer/Reset helper order. Complete retains that shared shape
 // and adds combination-artifact handling plus the campaign scenario guard.
-// The spellbook warning has an explicit else for the remaining right-click
-// actions, followed by the shared right-click return. DC lines 1118/1124 use
+// Every outcome is an arm of one nested if/else chain with no early return,
+// and the combination test reads the combo type and target into locals,
+// as SoD 3.1 /Od 0x6b4640 shows. DC lines 1118/1124 use
 // TTextResource::operator[] for the two trade warnings.
 VA(0x005af590, 0x3F7)
 DC_ADDRESS(0x15d150, 0x190)
@@ -1363,20 +1361,18 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     type_artifact old_artifact = ourHero->get_artifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
-        if (old_artifact.type == eArtifactNone)
-            return;
-
-        if (right_click) {
-            if (old_artifact.type == eArtifactSpellbook) {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                    NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
-            } else {
-                if (gpGame->iGameType >= GAME_VERSION_SOD) {
+        if (old_artifact.type != eArtifactNone) {
+            if (right_click) {
+                if (old_artifact.type == eArtifactSpellbook) {
+                    NormalDialog(
+                        (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                        NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
+                } else if (gpGame->iGameType >= GAME_VERSION_SOD) {
+                    int comboType =
+                        akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
                         akArtifactTraits[old_artifact.type].m_targetCombo;
-                    if (akArtifactTraits[old_artifact.type].m_comboType
-                        != -1) {
+                    if (comboType != -1) {
                         if (ourHero->showDisassembleArtifactDialog(
                                 old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
@@ -1384,11 +1380,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                             this->Update();
                             DrawSwapWin();
                         }
-                        return;
-                    }
-
-                    if (targetCombo != -1
-                        && ourHero->hasCombinationArtifactComponents(targetCombo)) {
+                    } else if (targetCombo != -1
+                               && ourHero->hasCombinationArtifactComponents(targetCombo)) {
                         if (ourHero->showAssembleArtifactDialog(
                                 old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
@@ -1396,74 +1389,57 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                             this->Update();
                             DrawSwapWin();
                         }
-                        return;
+                    } else {
+                        ourHero->ViewArtifact(old_artifact, right_click);
                     }
-
+                } else {
                     ourHero->ViewArtifact(old_artifact, right_click);
-                    return;
                 }
-
-                ourHero->ViewArtifact(old_artifact, right_click);
+            } else if (slot == eArtifactSlotSpellbook
+                       || slot == eArtifactSlotWarMachine4) {
+                NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                             -1, 0);
+            } else if (CanModHero(side)) {
+                holding_artifact = old_artifact;
+                ourHero->remove_artifact(slot);
+                this->Update();
+                gpMouseManager->SetPointer(
+                    holding_artifact.type,
+                    mouseManager::ARTIFACT_SET);
+                Reset();
             }
-            return;
         }
-
-        if (slot == eArtifactSlotSpellbook
-            || slot == eArtifactSlotWarMachine4) {
-            NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
-            return;
-        }
-
-        if (CanModHero(side)) {
-            holding_artifact = old_artifact;
+    } else if (!right_click
+               && ourHero->canReplaceArtifactInSlot(holding_artifact.type, slot)) {
+        if (gbInCampaign
+            && old_artifact.type == eArtifactArmageddonsBlade
+            && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
+            && gpGame->sCampaign.getCurrentMap() == ARMAGEDDONS_BLADE_MAP
+            && ourHero->id != eHeroGelu) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        } else if (old_artifact.type == eArtifactNone) {
+            ourHero->equip_artifact(holding_artifact, slot);
+            if (gpGame->iGameType >= GAME_VERSION_SOD)
+                ourHero->offerCombinationArtifactAssembly(slot);
+            holding_artifact.type = eArtifactNone;
+            this->Update();
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            Reset();
+        } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
+            ourHero->equip_artifact(holding_artifact, slot);
+            if (gpGame->iGameType >= GAME_VERSION_SOD)
+                ourHero->offerCombinationArtifactAssembly(slot);
+            holding_artifact = old_artifact;
             this->Update();
             gpMouseManager->SetPointer(
                 holding_artifact.type,
                 mouseManager::ARTIFACT_SET);
             Reset();
         }
-        return;
-    }
-
-    if (right_click)
-        return;
-    if (!ourHero->canReplaceArtifactInSlot(
-            holding_artifact.type, slot))
-        return;
-
-    if (gbInCampaign
-        && old_artifact.type == eArtifactArmageddonsBlade
-        && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
-        && gpGame->sCampaign.getCurrentMap() == ARMAGEDDONS_BLADE_MAP
-        && ourHero->id != eHeroGelu) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return;
-    }
-
-    if (old_artifact.type == eArtifactNone) {
-        ourHero->equip_artifact(holding_artifact, slot);
-        if (gpGame->iGameType >= GAME_VERSION_SOD)
-            ourHero->offerCombinationArtifactAssembly(slot);
-        holding_artifact.type = eArtifactNone;
-        this->Update();
-        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-        Reset();
-    } else if (CanModHero(side)) {
-        ourHero->remove_artifact(slot);
-        ourHero->equip_artifact(holding_artifact, slot);
-        if (gpGame->iGameType >= GAME_VERSION_SOD)
-            ourHero->offerCombinationArtifactAssembly(slot);
-        holding_artifact = old_artifact;
-        this->Update();
-        gpMouseManager->SetPointer(
-            holding_artifact.type,
-            mouseManager::ARTIFACT_SET);
-        Reset();
     }
 }
 
@@ -1477,19 +1453,19 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
     type_artifact old_artifact = our_hero->get_backpack(id);
 
     if (holding_artifact.type == eArtifactNone) {
-        if (old_artifact.type != eArtifactNone && CanModHero(side)) {
-            if (right_click) {
-                our_hero->ViewArtifact(old_artifact, right_click);
-                return;
-            }
-            holding_artifact = old_artifact;
-            our_hero->remove_backpack_artifact(id);
-            UpdateBackpack(side);
-            update_all_slots();
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+        if (old_artifact.type == eArtifactNone || !CanModHero(side))
+            return;
+        if (right_click) {
+            our_hero->ViewArtifact(old_artifact, right_click);
+            return;
         }
+        holding_artifact = old_artifact;
+        our_hero->remove_backpack_artifact(id);
+        UpdateBackpack(side);
+        updateAllSlots();
+        gpMouseManager->SetPointer(
+            holding_artifact.type,
+            mouseManager::ARTIFACT_SET);
     } else if (!right_click) {
         if (!our_hero->add_to_backpack(holding_artifact, id)) {
             NormalDialog(
@@ -1502,7 +1478,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         }
         holding_artifact.type = eArtifactNone;
         UpdateBackpack(side);
-        update_all_slots();
+        updateAllSlots();
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 }
@@ -1513,15 +1489,14 @@ MAC_ADDRESS(0x1a779c, 0x144)
 DC_LOC(1208, 12)
 void swapManager::SendHeroUpdate()
 {
-    if (gbRemoteOn && m_humanPlayerTrade && m_givingToAlly) {
-        int otherPlayer = GetOtherHero()->playerOwner;
-        if (!m_netMsgHandler->GetAbortPopupMsg()) {
-            hero* leftHero = m_heroes[0];
-            hero* rightHero = m_heroes[1];
-            CHeroUpdateMsg msg(leftHero, rightHero);
-            TransmitRemoteData(&msg, otherPlayer, true, true);
-        }
-    }
+    if (!gbRemoteOn || !m_humanPlayerTrade)
+        return;
+    if (!m_givingToAlly)
+        return;
+
+    int otherPlayer = GetOtherHero()->playerOwner;
+    if (!m_netMsgHandler->GetAbortPopupMsg())
+        TransmitRemoteData(&CHeroUpdateMsg(m_heroes[0], m_heroes[1]), otherPlayer, true, true);
 }
 
 // Dreamcast keeps this one-statement helper;
@@ -2204,18 +2179,19 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverLeftArtifact12: case kSwapRolloverLeftArtifact13:
     case kSwapRolloverLeftArtifact14: case kSwapRolloverLeftArtifact15:
     case kSwapRolloverLeftArtifact16: case kSwapRolloverLeftArtifact17:
-    case kSwapRolloverLeftArtifact18:
-        m_heroes[0]
-            ->get_artifact(static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
-            .get_rollover_text(gText);
+    case kSwapRolloverLeftArtifact18: {
+        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_heroes[0]->get_artifact(slot).get_rollover_text(gText);
         break;
+    }
 
     case kSwapRolloverLeftBackpack0: case kSwapRolloverLeftBackpack1:
     case kSwapRolloverLeftBackpack2: case kSwapRolloverLeftBackpack3:
-    case kSwapRolloverLeftBackpack4:
-        m_heroes[0]->get_backpack(codeY - kSwapRolloverLeftBackpack0)
-            .get_rollover_text(gText);
+    case kSwapRolloverLeftBackpack4: {
+        long slot = codeY - kSwapRolloverLeftBackpack0;
+        m_heroes[0]->get_backpack(slot).get_rollover_text(gText);
         break;
+    }
 
     case kSwapRolloverRightArtifact0: case kSwapRolloverRightArtifact1:
     case kSwapRolloverRightArtifact2: case kSwapRolloverRightArtifact3:
@@ -2226,18 +2202,19 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverRightArtifact12: case kSwapRolloverRightArtifact13:
     case kSwapRolloverRightArtifact14: case kSwapRolloverRightArtifact15:
     case kSwapRolloverRightArtifact16: case kSwapRolloverRightArtifact17:
-    case kSwapRolloverRightArtifact18:
-        m_heroes[1]
-            ->get_artifact(static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
-            .get_rollover_text(gText);
+    case kSwapRolloverRightArtifact18: {
+        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_heroes[1]->get_artifact(slot).get_rollover_text(gText);
         break;
+    }
 
     case kSwapRolloverRightBackpack0: case kSwapRolloverRightBackpack1:
     case kSwapRolloverRightBackpack2: case kSwapRolloverRightBackpack3:
-    case kSwapRolloverRightBackpack4:
-        m_heroes[1]->get_backpack(codeY - kSwapRolloverRightBackpack0)
-            .get_rollover_text(gText);
+    case kSwapRolloverRightBackpack4: {
+        long slot = codeY - kSwapRolloverRightBackpack0;
+        m_heroes[1]->get_backpack(slot).get_rollover_text(gText);
         break;
+    }
 
     default:
         strcpy(gText, "");
@@ -2366,7 +2343,7 @@ void swapManager::Update()
         }
     }
 
-    update_all_slots();
+    updateAllSlots();
 }
 
 // The older build retains this refresh
@@ -2418,16 +2395,16 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
         SendHeroUpdate();
         break;
 
-    case kSwapRightBackpackLeft:
-        m_heroes[1]->rotate_backpack_left();
-        UpdateBackpack(1);
+    case kSwapLeftBackpackRight:
+        m_heroes[0]->rotate_backpack_right();
+        UpdateBackpack(0);
         DrawSwapWin();
         SendHeroUpdate();
         break;
 
-    case kSwapLeftBackpackRight:
-        m_heroes[0]->rotate_backpack_right();
-        UpdateBackpack(0);
+    case kSwapRightBackpackLeft:
+        m_heroes[1]->rotate_backpack_left();
+        UpdateBackpack(1);
         DrawSwapWin();
         SendHeroUpdate();
         break;

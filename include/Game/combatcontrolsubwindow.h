@@ -165,7 +165,7 @@ public:
     void Show();
 
     void UnShow();
-    bool isShown() const { return m_shown; }
+    bool IsShown() const { return m_shown; }
 };
 SIZE(TCombatCreatureSubWindow, 0x70);
 

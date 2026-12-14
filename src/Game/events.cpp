@@ -1124,7 +1124,7 @@ void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
 // Mac's separate border-gate visitor, called by DispatchEvent; this body
 // does not use point. The earlier Dreamcast build has no named body.
 MAC_ADDRESS(0x0abe24, 0x9c)
-void advManager::doEventBorderGate(type_point, NewmapCell* cell,
+void advManager::DoEventBorderGate(type_point, NewmapCell* cell,
                                    bool humanPlayer)
 {
     if (!(gpGame->GuardFlags[cell->objectIndex]
@@ -1740,43 +1740,6 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* otherHero);
 // game::GetHero is inlined at the top - its `-1` arm gives the null hero
 // the cell can carry - and so is game::OnSameTeam.
 
-// The town test passes the point's three coordinates separately to
-// GetTownId.
-VA(0x004a2800, 0x13F)
-DC_ADDRESS(0x0939bc, 0x15a)
-MAC_ADDRESS(0x0aeab8, 0x1c0)
-OD_ADDRESS(0x51b820, 0x167)
-DC_LOC(2029, 34)
-void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
-                             type_point point, bool human_player)
-{
-    DemobilizeCurrHero(false, true);
-
-    hero* target_hero = gpGame->GetHero(cell->extraInfo);
-    if (human_player || target_hero->belongs_to_human()) {
-        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        gpMouseManager->ShowPointer(true);
-    }
-
-    if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
-        exchange_spells(current_hero, target_hero);
-        if (human_player)
-            HeroSwap(current_hero, target_hero);
-        else
-            AI_friendly_hero_meeting(current_hero, target_hero);
-        return;
-    }
-
-    int townId = gpGame->GetTownId(point.x, point.y, point.z);
-    if (townId >= 0) {
-        TownEvent(cell, point, human_player);
-        return;
-    }
-
-    DoCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
-             target_hero, &target_hero->heroArmy, -1, true, false);
-}
-
 // Allied heroes exchange every spell the other
 // can learn through Scholar. Dreamcast supplies the original helper, local
 // inventory and scope order; retail proves the Complete limits, dialog rows
@@ -1917,6 +1880,43 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
 
     msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
     extended_dialog(msg.c_str(), spells_exchanged, -1, -1, 0);
+}
+
+// The town test passes the point's three coordinates separately to
+// GetTownId.
+VA(0x004a2800, 0x13F)
+DC_ADDRESS(0x0939bc, 0x15a)
+MAC_ADDRESS(0x0aeab8, 0x1c0)
+OD_ADDRESS(0x51b820, 0x167)
+DC_LOC(2029, 34)
+void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
+                             type_point point, bool human_player)
+{
+    DemobilizeCurrHero(false, true);
+
+    hero* target_hero = gpGame->GetHero(cell->extraInfo);
+    if (human_player || target_hero->belongs_to_human()) {
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(true);
+    }
+
+    if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
+        exchange_spells(current_hero, target_hero);
+        if (human_player)
+            HeroSwap(current_hero, target_hero);
+        else
+            AI_friendly_hero_meeting(current_hero, target_hero);
+        return;
+    }
+
+    int townId = gpGame->GetTownId(point.x, point.y, point.z);
+    if (townId >= 0) {
+        TownEvent(cell, point, human_player);
+        return;
+    }
+
+    DoCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
+             target_hero, &target_hero->heroArmy, -1, true, false);
 }
 
 VA(0x004a31a0, 0xDF)
@@ -2796,7 +2796,7 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
 {
     if (cell->SkeletonHasTreasure()) {
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
-            type_artifact artifact(TArtifact(cell->GetSkeletonArtifact()));
+            type_artifact artifact(cell->GetSkeletonArtifact());
             if (human_player) {
                 sprintf(gText,
                         DATA_COMPGEN(0x00660344, twoWordFormat, "%s %s"),
@@ -2819,7 +2819,7 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
             }
             current_hero->GiveResource(GOLD, 1000);
         }
-        cell->SetSkeleton(cell->GetItemId(), false, -1);
+        cell->SetSkeleton(cell->GetItemId(), false, eArtifactNone);
     } else {
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SKELETON_EMPTY],
@@ -2847,19 +2847,6 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
 
     gpGame->SetInfoFlag(type, giCurPlayer);
     cell->SetCellVisited(current_hero->playerOwner);
-    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the SoD 3.1 /Od
-    // body (0x51f0d0) has no statement here and reads SSLevel[eSecSkillWisdom]
-    // directly below (exact at /Od). The game keeps SetInfoFlag's GetTeam
-    // call out of line (0x4a56b9); this discarded c_str() and the
-    // get_secondary_skill call add the two free inline candidate sites that
-    // needs (state oracle: 2..12 free sites after SetInfoFlag, or GetTeam
-    // cost +4..+48). Either alone is not enough (94.10). English SoD 3.1
-    // (0x4a5899) also calls GetTeam out of line, so the missing state is not
-    // this function's source. Dreamcast's scope depths give GetTeam an
-    // if/else body (game.h:866-872); that form makes this function exact
-    // without the lever but drops type_AI_player::buy_creatures to 93.10,
-    // philai's MoveHero to 95.92 and CheckForArtifactWin to 99.75.
-    result.c_str();
 
     if (current_hero->is_in_spellbook(spell)) {
         if (!human_player)
@@ -2880,7 +2867,7 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
     }
 
     if (akSpellTraits[spell].m_level
-        > current_hero->get_secondary_skill(eSecSkillWisdom) + 2) {
+        > current_hero->SSLevel[eSecSkillWisdom] + 2) {
         if (human_player) {
             result += (*AdventureEventText)[ADV_EVENT_TEXT_SHRINE_NO_WISDOM_SUFFIX];
             NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -3459,7 +3446,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
+    gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
             current_hero, point))
@@ -3499,7 +3486,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
         }
     }
 
-    gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
+    gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     if (!current_hero->heroArmy.Add(iMonType, numMons, -1)) {
         if (human_player)
             do_monster_join_dialog(current_hero, iMonType, numMons);
@@ -3571,7 +3558,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
         }
     }
 
-    gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
+    gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
     gpGame->player[current_hero->playerOwner].resources[GOLD] -= cost;
     if (!current_hero->heroArmy.Add(iMonType, numMons, -1)) {
         if (human_player)
@@ -4197,7 +4184,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 break;
             }
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                gpCurPlayer->resources[GOLD] += -1000;
+                gpCurPlayer->resources[GOLD] -= 1000;
                 gpGame->MakeTerrainVisible(
                     giCurPlayer,
                     gpGame->cartographerMask[cell->objectIndex]);
@@ -4241,12 +4228,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_dragon_city(current_hero, cell, point, human_player);
         break;
     case BORDER_GATE:
-        doEventBorderGate(point, cell, human_player);
+        DoEventBorderGate(point, cell, human_player);
         break;
     case FREELANCERS_GUILD:
         if (!human_player)
             break;
-        doFreelancersGuild(current_hero);
+        DoFreelancersGuild(current_hero);
         break;
     case QUEST_GUARD: {
         type_quest_guard& questGuard = map->m_questGuardList[cell->extraInfo];
@@ -6078,18 +6065,17 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         }
     }
 
-
 combatFinished:
     hero* loser;
     int winning_player;  // DC winning_player
     int iWinner = gpCombatManager->winner;
     if (iWinner != 0)
-        gpGame->worldMap.notifyHeroDefeated(leftHero->id, iRightPlayer);
+        gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != 1) {
         if (rightHero)
-            gpGame->worldMap.notifyHeroDefeated(rightHero->id, iLeftPlayer);
+            gpGame->worldMap.hero_defeated(rightHero->id, iLeftPlayer);
         else
-            gpGame->worldMap.notifyMonsterDefeated(point, iLeftPlayer);
+            gpGame->worldMap.monster_defeated(point, iLeftPlayer);
     }
     if (iWinner == -1) {
         if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(

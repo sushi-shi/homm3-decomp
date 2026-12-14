@@ -52,8 +52,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         {45, 84}, {81, 84}, {117, 84}, {27, 132},
         {63, 132}, {99, 132}, {135, 132}
     };
-    std::vector<widget*>& widgets = Widgets;
-    widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "heroqvbk.pcx", 0x800);
@@ -62,13 +61,13 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         backgroundBorder->SetPlayerPaletteColors(thisHero->playerOwner);
     else
         backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
-    widgets.push_back(backgroundBorder);
+    Widgets.push_back(backgroundBorder);
 
-    widgets.push_back(new bitmapBorder(
+    Widgets.push_back(new bitmapBorder(
         12, 13, 58, 64, PORTRAIT_ID,
         akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
 
-    widgets.push_back(new textWidget(
+    Widgets.push_back(new textWidget(
         75, 13, 107, 17, thisHero->name, "smalfont.fnt", font::WHITE,
         NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
@@ -76,7 +75,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         int widgetId = ATTACK_ID;
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
             sprintf(gText, "%d", thisHero->GetPrimarySkill(stat));
-            widgets.push_back(new textWidget(
+            Widgets.push_back(new textWidget(
                 skill_loc[stat].x,
                 skill_loc[stat].y,
                 23, 16, gText, "smalfont.fnt", font::WHITE,
@@ -84,109 +83,104 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
             ++widgetId;
         }
 
-        widgets.push_back(new textWidget(
+        Widgets.push_back(new textWidget(
             154, 104, 27, 13,
             format_string("%d", thisHero->mana).c_str(), "tiny.fnt",
             font::WHITE, SPELL_POINTS_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         int morale = limit(
             -3, thisHero->GetMorale(NULL, false, true), 3);
-        widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             14, 86, 22, 12, MORALE_ID, "imrl22.def", morale + 3,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         int luck = limit(
             -3, thisHero->GetLuck(NULL, false, true), 3);
-        widgets.push_back(new iconWidget(
+        Widgets.push_back(new iconWidget(
             14, 103, 22, 12, LUCK_ID, "ilck22.def", luck + 3,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    if (view_level >= ViewSome && thisHero->heroArmy.GetNumArmies() > 0) {
-        TCreatureType disguiseCreature = eCreatureNone;
-        if (thisHero->disguiseLevel != eMasteryInvalid &&
-            thisHero->disguiseLevel <= eMasteryAdvanced) {
-            // Native armyGroup record 0x1a9d owns TCreatureType[7]
-            // (array 0x1bf7); both disguise and display scans read that view.
-            const TCreatureType* currentArmy = thisHero->heroArmy.armies;
-            for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT;
-                 ++slot, ++currentArmy) {
-                TCreatureType creature = *currentArmy;
-                // Retail compares the slot ordinal, not the creature loaded just
-                // above.  Preserve that byte-proven source-level wart.
-                if (slot != eCreatureNone &&
-                    (disguiseCreature == eCreatureNone ||
-                     akCreatureTypeTraits[creature].AI_value >
-                         akCreatureTypeTraits[disguiseCreature].AI_value))
-                    disguiseCreature = creature;
-            }
-        } else if (thisHero->disguiseLevel == eMasteryExpert) {
-            int creature = gpGame->getGameVersion() ? kNumCreatureTypes : kNumRoECreatureTypes;
-            while (creature--) {
-                int owner = thisHero->playerOwner;
-                int townType = gpGame->getAlignment(creature);
-
-                int alignment = owner >= 0
-                    ? gpGame->sSetup.alignment[owner]
-                    : -1;
-                if (townType == alignment &&
-                    (disguiseCreature == eCreatureNone ||
-                     akCreatureTypeTraits[creature].AI_value >
-                         akCreatureTypeTraits[disguiseCreature].AI_value))
-                    disguiseCreature = static_cast<TCreatureType>(creature); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-            }
-        }
-
-        int widgetId = ARMY_1_SPRITE_ID;
-        // DC lines 144/159/163 index the army and its packed army_pos
-        // display separately. Do not recover armies by indexing backwards
-        // out of the neighboring numTroops member.
-        int displaySlot = 0;
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            TCreatureType creature = thisHero->heroArmy.armies[slot];
-            if (creature == eCreatureNone)
-                continue;
-            if (disguiseCreature != eCreatureNone)
-                creature = disguiseCreature;
-
-            widgets.push_back(new iconWidget(
-                army_pos[displaySlot][0],
-                army_pos[displaySlot][1], 32, 32, widgetId++,
-                "cprsmall.def", creature + 2, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
-
-            int count;
-            if (thisHero->disguiseLevel >= eMasteryAdvanced)
-                count = 0;
-            else
-                count = thisHero->heroArmy.numTroops[slot];
-            std::ostrstream quantity_text;
-            if (view_level >= ViewAll) {
-                if (count < 10000)
-                    quantity_text << count << std::ends;
+    if (view_level >= ViewSome) {
+        int numArmies = thisHero->heroArmy.GetNumArmies();
+        if (numArmies > 0) {
+            TCreatureType disguiseCreature = eCreatureNone;
+            if (thisHero->disguiseLevel != eMasteryInvalid &&
+                thisHero->disguiseLevel <= eMasteryAdvanced) {
+                for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+                    TCreatureType creature = thisHero->heroArmy.armies[slot];
+                    // Retail compares the slot ordinal, not the creature loaded just
+                    // above.  Preserve that byte-proven source-level wart.
+                    if (slot != eCreatureNone &&
+                        (disguiseCreature == eCreatureNone ||
+                         akCreatureTypeTraits[creature].AI_value >
+                             akCreatureTypeTraits[disguiseCreature].AI_value))
+                        disguiseCreature = creature;
+                }
+            } else if (thisHero->disguiseLevel == eMasteryExpert) {
+                int creature;
+                if (gpGame->iGameType == 0)
+                    creature = kNumRoECreatureTypes;
                 else
-                    quantity_text << count / 1000 << "k" << std::ends;
-
-                widgets.push_back(new textWidget(
-                    army_pos[displaySlot][0],
-                    army_pos[displaySlot][1] + 34, 32, 11,
-                    quantity_text.str(), "tiny.fnt", font::WHITE,
-                    widgetId++, font::CENTER_JUSTIFIED, 0, 8));
-            } else {
-                quantity_text << armyGroup::GetArmySizeName(count, 0)
-                              << std::ends;
-                widgets.push_back(new textWidget(
-                    army_pos[displaySlot][0],
-                    army_pos[displaySlot][1] + 34, 32, 11,
-                    quantity_text.str(), "tiny.fnt", font::WHITE,
-                    widgetId++, font::CENTER_JUSTIFIED, 0, 8));
+                    creature = kNumCreatureTypes;
+                while (creature--) {
+                    if (gpGame->getAlignment(creature) ==
+                            gpGame->get_alignment(thisHero->playerOwner) &&
+                        (disguiseCreature == eCreatureNone ||
+                         akCreatureTypeTraits[creature].AI_value >
+                             akCreatureTypeTraits[disguiseCreature].AI_value))
+                        disguiseCreature = static_cast<TCreatureType>(creature); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                }
             }
-            quantity_text.freeze(false);
-            ++displaySlot;
+
+            // DC lines 144/159/163 index the army and its packed army_pos
+            // display separately. Do not recover armies by indexing backwards
+            // out of the neighboring numTroops member.
+            int displaySlot = 0;
+            int widgetId = ARMY_1_SPRITE_ID;
+            for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+                TCreatureType creature = thisHero->heroArmy.armies[slot];
+                if (creature == eCreatureNone)
+                    continue;
+                if (disguiseCreature != eCreatureNone)
+                    creature = disguiseCreature;
+
+                Widgets.push_back(new iconWidget(
+                    army_pos[displaySlot][0],
+                    army_pos[displaySlot][1], 32, 32, widgetId++,
+                    "cprsmall.def", creature + 2, 0, false, 0,
+                    iconWidget::ICON_STYLE_PLAIN));
+
+                int count = thisHero->disguiseLevel >= eMasteryAdvanced
+                    ? 0 : thisHero->heroArmy.numTroops[slot];
+                std::ostrstream quantity_text;
+                if (view_level >= ViewAll) {
+                    if (count < 10000)
+                        quantity_text << count << std::ends;
+                    else
+                        quantity_text << count / 1000 << "k" << std::ends;
+
+                    Widgets.push_back(new textWidget(
+                        army_pos[displaySlot][0],
+                        army_pos[displaySlot][1] + 34, 32, 11,
+                        quantity_text.str(), "tiny.fnt", font::WHITE,
+                        widgetId++, font::CENTER_JUSTIFIED, 0, 8));
+                } else {
+                    quantity_text << armyGroup::GetArmySizeName(count, 0)
+                                  << std::ends;
+                    Widgets.push_back(new textWidget(
+                        army_pos[displaySlot][0],
+                        army_pos[displaySlot][1] + 34, 32, 11,
+                        quantity_text.str(), "tiny.fnt", font::WHITE,
+                        widgetId++, font::CENTER_JUSTIFIED, 0, 8));
+                }
+                quantity_text.freeze(false);
+                ++displaySlot;
+            }
         }
     }
 
-    for (widget** it = widgets.begin(); it != widgets.end(); ++it) {
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, -1);
     }
@@ -200,10 +194,8 @@ MAC_ADDRESS(0x14b424, 0xac)
 DC_LOC(214, 3)
 TQuickHeroWindow::~TQuickHeroWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA_COMPGEN(0x0052f440, 0x47, BASIC_IOS_INIT, char)

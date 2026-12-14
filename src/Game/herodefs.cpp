@@ -212,34 +212,6 @@ DATA(0x0067dce8) const THeroTraits (&akHeroTraits)[kNumHeroPortraits] = g_heroTr
 DATA(0x0067dcec) const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses] = g_heroClassTraits;
 DATA(0x0067dcf0) const TSSkillTraits (&akSSkillTraits)[kNumSecSkills] = aSecSkillTable;
 
-namespace {
-
-// CodeView field pStr; each loader owns its own private string class.
-class TAutoStrPtr {
-public:
-
-    DC_ADDRESS(0x0d60d4, 0x8)
-    DC_LOC(391, 3)
-    TAutoStrPtr() : m_string(NULL) {}
-
-    DC_ADDRESS(0x0d60dc, 0x18)
-    DC_LOC(394, 1)
-    ~TAutoStrPtr() { delete[] m_string; }
-
-    DC_ADDRESS(0x0d60f4, 0x4)
-    DC_LOC(396, 1)  // DC stub
-    void set(char* pStr) { m_string = pStr; }
-
-    DC_ADDRESS(0x0d60f8, 0x4)
-    DC_LOC(398, 1)  // DC stub
-    char* get() const { return m_string; }
-
-private:
-    char* m_string;
-};
-
-}
-
 static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& resource);
 static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& resource);
 static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& resource);
@@ -405,6 +377,34 @@ bool InitializeSSkillTraitsTable()
 
     ResourceManager::Dispose(resource);
     return true;
+}
+
+namespace {
+
+// CodeView field pStr; each loader owns its own private string class.
+class TAutoStrPtr {
+public:
+
+    DC_ADDRESS(0x0d60d4, 0x8)
+    DC_LOC(391, 3)
+    TAutoStrPtr() : m_string(NULL) {}
+
+    DC_ADDRESS(0x0d60dc, 0x18)
+    DC_LOC(394, 1)
+    ~TAutoStrPtr() { delete[] m_string; }
+
+    DC_ADDRESS(0x0d60f4, 0x4)
+    DC_LOC(396, 1)  // DC stub
+    void set(char* pStr) { m_string = pStr; }
+
+    DC_ADDRESS(0x0d60f8, 0x4)
+    DC_LOC(398, 1)  // DC stub
+    char* get() const { return m_string; }
+
+private:
+    char* m_string;
+};
+
 }
 
 // The DC table loaders call these ordinary static functions. Complete's

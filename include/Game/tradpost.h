@@ -276,7 +276,7 @@ long get_market_value(EGameResource resource);
 void DoTradingPost();
 void DoMarketplace();
 void DoArtifactMerchants();
-void doFreelancersGuild(hero* inHero);
+void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(town* currentTown);
 void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 

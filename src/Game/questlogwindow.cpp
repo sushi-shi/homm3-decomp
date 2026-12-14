@@ -154,7 +154,7 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
             strcpy(gText, guard.get_log_text().c_str());
         } else {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[quest];
-            strcpy(gText, hut.getSeerLogText().c_str());
+            strcpy(gText, hut.get_log_text().c_str());
         }
 
         msg.codeX = widget::WIDGET_SET_TEXT;

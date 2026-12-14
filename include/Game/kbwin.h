@@ -9,8 +9,6 @@ void AppExit();                         // 0x4f7fa0
 void Process1WindowsMessage();          // 0x4f7fb0
 void KBChangeMenu(HMENU newMenu);       // 0x4f8180, fastcall under /Gr
 void SetNoDialogMenus(int bEnabled);     // 0x4f81e0, fastcall under /Gr
-BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
-    LPARAM messageData);                // 0x4f8140
 LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam,
     LPARAM lParam);                     // 0x4f8060, fastcall under /Gr
 

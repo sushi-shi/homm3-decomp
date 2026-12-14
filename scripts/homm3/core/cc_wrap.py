@@ -180,15 +180,24 @@ def compiler_dir(compiler, root=HOMM3_DIR):
     if entry is None:
         die(f"unknown compiler {compiler!r}: add it to config/project.toml "
             "[toolchain.compilers]")
-    candidates = []
-    if os.environ.get(entry.get("env", "")):
-        candidates.append(Path(os.environ[entry["env"]]))
-    candidates.extend(Path(root) / path for path in entry.get("locations", []))
-    found = next((path for path in candidates if find_ci(path / "bin", "cl.exe")), None)
+    found = find_compiler_dir(compiler, root)
     if found is None:
         die(f"{compiler} toolchain not found; set {entry.get('env')} "
             "(run inside `nix develop .#build`)")
     return found
+
+
+def find_compiler_dir(compiler, root=HOMM3_DIR):
+    """compiler_dir's msvc/ root, or None when it is not installed."""
+    from homm3.core.project import Project
+    entry = Project(root).specification.get("toolchain", {}).get("compilers", {}).get(compiler)
+    if entry is None:
+        return None
+    candidates = []
+    if os.environ.get(entry.get("env", "")):
+        candidates.append(Path(os.environ[entry["env"]]))
+    candidates.extend(Path(root) / path for path in entry.get("locations", []))
+    return next((path for path in candidates if find_ci(path / "bin", "cl.exe")), None)
 
 
 def source_msvc_dir(src, root=HOMM3_DIR):

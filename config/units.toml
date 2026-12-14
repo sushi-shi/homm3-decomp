@@ -903,10 +903,15 @@ module = "rmg"
 source = "src/Editor/rmg.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
+# SoD 3.1 emits this object's ten masks behind its functions and inside
+# its template tail (0x62f800, between allocator<t_map_object>::destroy and
+# vector<TObjectType*>::_Ucopy): the header block was precompiled, as in
+# the generator's other sources. Complete keeps no function of the object,
+# so its image cannot show the order.
 [[unit]]
 unit = "random_object_placer"
 source = "src/Editor/random_object_placer.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 compare = false
 
 [[unit]]
@@ -949,10 +954,18 @@ unit = "objnames"
 source = "src/Game/objnames.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
+# FLAGGED FOR CLEANUP (accepted for 100%): the forced headers stand for
+# ten compiler numbers ahead of this source. Retail holds the guard of
+# force_feedback::initialize's local static ahead of the anonymous
+# namespace's map (0x696d58, 0x696d60); the source's own headers number it
+# $S23 (walk key 902, behind the namespace's 337), and only +2, +3, +4, +8,
+# +9 or +10 put it first. +10 is what the sprite and hero table sources
+# need from the same profile; no function byte changes. Which header gave
+# the ten is not known (docs/reference/header-boundaries.md).
 [[unit]]
 unit = "forcefeedback"
 source = "src/Game/forcefeedback.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "objecttype"

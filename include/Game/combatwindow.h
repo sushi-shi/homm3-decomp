@@ -28,6 +28,11 @@ public:
     // The control bar's ids. combatManager's WIDGET_DESELECT arms give the
     // command buttons their roles; Dreamcast names none of them.
     enum EWidgetIds {
+        // The battlefield border and the combat log text drawn over it
+        // (the constructor's ids 0 and 1): a click on either is a click on
+        // the battlefield.
+        COMBAT_FIELD_ID = 0,
+        COMBAT_LOG_ID = 1,
         COMBAT_SURRENDER_ID = 0x7d1,
         COMBAT_RETREAT_ID = 0x7d2,
         COMBAT_OPTIONS_ID = 0x7d3,

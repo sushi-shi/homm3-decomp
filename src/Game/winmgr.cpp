@@ -765,23 +765,33 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
     ReleaseFizzleSource();
 }
 
-// DC records separate transparent/opaque loops, palette lookup and three
-// component interpolation; no standalone address is claimed for this older
-// entry point.
+// Dead in retail (never called; SoD 3.1 /Od 0x731670, unconfirmed in
+// Complete): nothing calls this cross-fade, so the linker drops its body.
+// It clips the source rectangle to the screen, keeps a copy of the
+// destination and blends each frame's palette colour into it, component by
+// component, skipping index 0 when tblit asks for a transparent blit.
+//
+// Evidence: the SoD body fixes the per-pixel component and result locals,
+// the row pointers declared destination first, the const shift and the
+// negated clip adjustments; Dreamcast's older body blends inline.
+// Red is read and stored with red_mask and blue with blue_mask: the SoD body
+// loads 0x8217e4, 0x8217dc, 0x8217e0 in that order, as FizzleForwardX's
+// (0x730f73) does for its red, green and blue.
 DC_ADDRESS(0x19be28, 0x394)
+OD_ADDRESS(0x731670, 0x5b7)
 DC_LOC(1545, 154)
 void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                                  const Bitmap816* src_bmp, int dx, int dy,
                                  bool tblit, int nframes, int period)
 {
     if (dx < 0) {
-        sx -= dx;
-        sw += dx;
+        sx += -dx;
+        sw -= -dx;
         dx = 0;
     }
     if (dy < 0) {
-        sy -= dy;
-        sh += dy;
+        sy += -dy;
+        sh -= -dy;
         dy = 0;
     }
     if (dx + sw > screenBitmap->GetWidth())
@@ -797,28 +807,32 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
     const unsigned short* spal = src_bmp->GetPalette().Palette;
     for (int frame = 1; frame <= nframes; ++frame) {
         unsigned long next_frame_time = GameTime::Get() + period;
-        const int factor = (frame << 16) / nframes;
+        const int shift = 16;
+        const int factor = (frame << shift) / nframes;
         const unsigned char* src = src_bmp->GetMap(sx, sy);
         unsigned short* dst = screenBitmap->GetMap(dx, dy);
         const unsigned short* odst = saved_dest.GetMap(0, 0);
         if (tblit) {
             for (int y = 0; y < sh; ++y) {
-                const unsigned char* s = src;
                 unsigned short* d = dst;
+                const unsigned char* s = src;
                 const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     if (*s) {
                         unsigned short color = spal[*s];
-                        const int oldRed = *od & Bitmap16Bit::blue_mask;
-                        const int red = color & Bitmap16Bit::blue_mask;
-                        const int oldGreen = *od & Bitmap16Bit::green_mask;
-                        const int green = color & Bitmap16Bit::green_mask;
-                        const int oldBlue = *od & Bitmap16Bit::red_mask;
-                        const int blue = color & Bitmap16Bit::red_mask;
+                        int oldRed = *od & Bitmap16Bit::red_mask;
+                        int red = color & Bitmap16Bit::red_mask;
+                        int oldGreen = *od & Bitmap16Bit::green_mask;
+                        int green = color & Bitmap16Bit::green_mask;
+                        int oldBlue = *od & Bitmap16Bit::blue_mask;
+                        int blue = color & Bitmap16Bit::blue_mask;
+                        int newRed = ((red - oldRed) * factor >> shift) + oldRed;
+                        int newGreen = ((green - oldGreen) * factor >> shift) + oldGreen;
+                        int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
                         *d = static_cast<unsigned short>(
-                            ((((red - oldRed) * factor >> 16) + oldRed) & Bitmap16Bit::blue_mask)
-                            | ((((green - oldGreen) * factor >> 16) + oldGreen) & Bitmap16Bit::green_mask)
-                            | ((((blue - oldBlue) * factor >> 16) + oldBlue) & Bitmap16Bit::red_mask));
+                            (newRed & Bitmap16Bit::red_mask)
+                            | (newGreen & Bitmap16Bit::green_mask)
+                            | (newBlue & Bitmap16Bit::blue_mask));
                     }
                     ++d;
                     ++s;
@@ -832,21 +846,24 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
             }
         } else {
             for (int y = 0; y < sh; ++y) {
-                const unsigned char* s = src;
                 unsigned short* d = dst;
+                const unsigned char* s = src;
                 const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     unsigned short color = spal[*s];
-                    const int oldRed = *od & Bitmap16Bit::blue_mask;
-                    const int red = color & Bitmap16Bit::blue_mask;
-                    const int oldGreen = *od & Bitmap16Bit::green_mask;
-                    const int green = color & Bitmap16Bit::green_mask;
-                    const int oldBlue = *od & Bitmap16Bit::red_mask;
-                    const int blue = color & Bitmap16Bit::red_mask;
+                    int oldRed = *od & Bitmap16Bit::red_mask;
+                    int red = color & Bitmap16Bit::red_mask;
+                    int oldGreen = *od & Bitmap16Bit::green_mask;
+                    int green = color & Bitmap16Bit::green_mask;
+                    int oldBlue = *od & Bitmap16Bit::blue_mask;
+                    int blue = color & Bitmap16Bit::blue_mask;
+                    int newRed = ((red - oldRed) * factor >> shift) + oldRed;
+                    int newGreen = ((green - oldGreen) * factor >> shift) + oldGreen;
+                    int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
                     *d = static_cast<unsigned short>(
-                        ((((red - oldRed) * factor >> 16) + oldRed) & Bitmap16Bit::blue_mask)
-                        | ((((green - oldGreen) * factor >> 16) + oldGreen) & Bitmap16Bit::green_mask)
-                        | ((((blue - oldBlue) * factor >> 16) + oldBlue) & Bitmap16Bit::red_mask));
+                        (newRed & Bitmap16Bit::red_mask)
+                        | (newGreen & Bitmap16Bit::green_mask)
+                        | (newBlue & Bitmap16Bit::blue_mask));
                     ++d;
                     ++s;
                     ++od;

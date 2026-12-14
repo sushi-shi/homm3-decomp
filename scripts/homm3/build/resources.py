@@ -132,14 +132,26 @@ def compare(ours: list[dict], retail: list[dict]) -> list[str]:
 
 def compile_resources(script: Path = SCRIPT, out: Path = OUT) -> Path:
     """Compile and gate the script; returns the .res path."""
+    from homm3.core.post_link import link_view, read_edits
+    retail, _findings = link_view(bytes(common.load_image()[0].data), read_edits())
+    leaves = retail_resources(retail)
+    out = compile_script(script, out, leaves)
+    problems = compare(read_res(out.read_bytes()), leaves)
+    if problems:
+        out.unlink(missing_ok=True)
+        raise ValueError(f"{script.name} differs from the retail resources:\n  "
+                         + "\n  ".join(problems))
+    return out
+
+
+def compile_script(script: Path, out: Path, leaves: list[dict]) -> Path:
+    """Compile the script with RC.EXE, its ICON, CURSOR and BITMAP files
+    rebuilt from `leaves` (an image's `retail_resources`); no gate."""
     from homm3.build.link import run_wine
     from homm3.core.cc_wrap import ensure_wineserver, find_ci, msvc_dir, winepath_w
-    from homm3.core.post_link import link_view, read_edits
     rc = find_ci(msvc_dir() / "bin", "rc.exe")
     if rc is None:
         raise ValueError(f"no RC.EXE under {msvc_dir()}/bin")
-    retail, _findings = link_view(bytes(common.load_image()[0].data), read_edits())
-    leaves = retail_resources(retail)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
@@ -159,11 +171,6 @@ def compile_resources(script: Path = SCRIPT, out: Path = OUT) -> Path:
     if code or not out.is_file():
         tail = "\n".join(output.strip().splitlines()[-12:])
         raise ValueError(f"RC.EXE produced no .res (exit {code}):\n{tail}")
-    problems = compare(read_res(out.read_bytes()), leaves)
-    if problems:
-        out.unlink(missing_ok=True)
-        raise ValueError(f"{script.name} differs from the retail resources:\n  "
-                         + "\n  ".join(problems))
     return out
 
 

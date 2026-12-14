@@ -158,8 +158,8 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg.cpp` | first mask 564 to 752 bytes of bodies ahead of `tryAddObject` | `includes.h` and `<math.h>` precede `rmg.h`, the implementation's container headers follow it | Both the prefix and every source body up to `tryAddObject` affect the merge. The original include list is unknown. |
-| `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | both read `terrain.h` for the masks and `terrain_type.h` for water and rock | the two headers represent one terrain domain. The position relative to `lineplacement.h` is inferred. |
+| `rmg.cpp` | first mask at 80,718 to 80,904 of the precompiled stream (four masks, `tryAddObject`, six) | `includes.h`, `abstractfile.h` and `map_io.h` precede `rmg.h`, which reads `rmg_request.h` and the geometry ahead of `terrain.h` | The geometry's place is SoD 3.1's ([header boundaries](header-boundaries.md#the-generators-precompiled-part)); the headers ahead of it are a choice that gives the window. |
+| `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | `lineplacement.h` first, then `terrain.h` for the masks and `terrain_type.h` for water and rock | SoD 3.1 emits the line placement header's bodies among the functions, ahead of the guard: the header stood low in the stream. |
 | `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the point constructor, both destructors and the masks now land in order. The tile type aliases are provisional. |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | the five operators come from the geometry header. The two file-local predicates belong to the Voronoi source |
 
@@ -1364,6 +1364,22 @@ name a bucket can choose:
   the map and origin and before the four explicit zeros. Calling the
   local `initializer` gives 972. The name is provisional. The object at
   0x696d78 takes one byte and leaves three before the window handle.
+  **Open (lane P15, 2026-12-14).** Those keys were the ones of
+  `initImmMouse`. Under `force_feedback::initialize(HINSTANCE, HWND)`
+  the guard `$S23` keys 902 and the local 624, so the guard follows the
+  namespace (337) and `bss-misplaced` counts it (retail 0x696d58, ahead of
+  the map at 0x696d60). The game profile's forced headers number every
+  compiler name of the unit ten higher (`$S33`, key 210), the same ten the
+  sprite and hero tables need (runtime-link), and put the guard first; no
+  code section moves. SoD 3.1 does not separate the two: with its own
+  namespace (`?%D:\Source_Code\Game\ForceFeedback.cpp3179019771`, from
+  its `t_initialize_failure` descriptor) and cdecl names the namespace
+  keys 142 and the local 997, and both `$S23` (573) and `$S33` (585) put
+  the guard between them, where SoD has it (0x823e68, behind the map at
+  0x823e50 and the origin, ahead of the local at 0x823e69).
+  **Applied (lane P16, 2026-12-14).** The unit compiles on the
+  forced-header profile, flagged: the guard is `$S33` and first. What
+  supplied the ten numbers is open ([header boundaries](header-boundaries.md#the-forced-header-stand-in)).
 - **cspriteframe**: guard and static scope numbers (lane OV4's sweep).
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)
@@ -1784,6 +1800,42 @@ The two directions matter even where a changed fold increases the net gap.
   copy. Retail keeps the one in singleselectionpopups at 0x575a10.
   [The section checksums](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)
   explain why the two ordinary definitions previously stayed separate.
+
+### What the link left on 2026-12-14 (lane P15)
+
+At 59c57af3a the candidate first did not link: the survivor table still
+named the road painter's `_getCellInfo` with its public spelling. With
+the private one (`EBEX`) `link-diff` gives code-absent 1,389 and
+data-absent 437, and every byte of both belongs to a function below 100
+or to the generator's mask split:
+
+| Bytes | Retail | Cause |
+| ---: | --- | --- |
+| 380 | 0x535bb0..0x535d2f | four `rmg` masks emitted ahead of `tryAddObject` ([measured below](#shared-resource-and-generator-definitions)); the candidate's copies are the 384 unplaced bytes |
+| 858 code, 429 data | 0x62b8d0..0x62bc2a, 0x64d1a8, 0x64d1d4 | `game::Load` (97.93%): its 78 unwind funclets, FuncInfo and 612-byte unwind map |
+| 55 code, 8 data | 0x6382d0..0x638306, 0x659cb8 | `TRmgVoronoi::TRmgVoronoi` (83.35%): five funclets and its FuncInfo |
+| 56 | 0x5b3e40 | `getTransType`, which `getTransitions` (87.59%) now expands at all eight calls |
+| 40 | 0x5b8cd0 | the tree set's `_Distance`, which `changeTerrain` (81.30%) now expands |
+
+The handler stubs (0x62bc2a, 0x638307) are pushed by 0x4bcda5 and
+0x5fd015. `link-diff` places the funclets of a function whose bytes
+differ through its exception structure; these two no longer have
+retail's number of funclets. The same dips account for code-exact 1,024
+(`GetRandomMonster`, `TransmitSaveGame`, the quest creature generator,
+`getTransitions`, `changeTerrain`, the Voronoi constructor), the two
+data-spacing rows of the game and Voronoi FuncInfo runs and the
+section sizes (+240 in `.text`). They close with the state work recorded
+in [od-structure](od-structure.md#complete-state-dips-from-sod-forms).
+
+Of the 14 code-order breaks, three are the generator's masks and the
+two later precompiled bodies, seven are `vector<hero>` members and the
+hero destructors in campaignwindow (3), customcampaign (3) and
+singleselectionwindow (1), and four are template members: `events`'
+vector erase (0x54c6f0) behind `rmg`'s packed vector erase (0x54cfd0),
+the byte vector destructor whose retail copy is 0x46a650 behind the
+terrain painter's destructor, and two Voronoi half-edge vector members
+(`_Ucopy`, retail copy 0x574ce0, behind `insert`; `_Ufill` behind the
+unit's initializer at 0x5fdf50).
 
 ### Which definitions share code in Complete
 
@@ -2617,6 +2669,58 @@ and Lava, 4 x 96 bytes) as 384 unplaced bytes: no initializer was added.
 The source bodies ahead of `tryAddObject` now carry more IL than
 retail's, about four masks' worth; which of the native forms is not yet
 the original one is unknown.
+
+**Resolved in part (lane P16, 2026-12-14).** SoD's emission order gives
+the place of every precompiled body of the generator, and with it the
+header order: the geometry types ahead of `terrain.h`, the tile ahead of
+`terrainplacement.h` ([header boundaries](header-boundaries.md#the-generators-precompiled-part)).
+With that order and `abstractfile.h` and `map_io.h` ahead of `rmg.h` the
+object emits four masks, `tryAddObject`, six, as retail does. The terrain
+map's destructor and `getMapItem` still stand early (909 to 970 and 5,303
+to 5,761 bytes); the two builds' headers differed between them.
+
+**Measured (lane P15, 2026-12-14, at 59c57af3a).** The captured IL
+([method](../vc6/runtime-link.md#the-back-end-merges-two-streams-by-offset))
+puts the ten masks at precompiled offsets 80,008 to 81,700, 188 bytes
+apart, and `tryAddObject` at 81,469 of the source's own stream, so eight
+masks come first. Retail's four needs the source's offset there between
+the fourth and fifth masks' (80,572 and 80,760): 709 to 897 bytes less
+source ahead of `tryAddObject`, or that much more precompiled code ahead
+of `terrain.h`. Two more retail orders in the object follow the same
+arithmetic and fail now. `TTerrainPlacementOp::TAbstractMap`'s destructor
+pair (precompiled 87,327 and 87,437) must follow the generator's deleting
+destructor (source 88,349; retail 0x536170, 0x5361a0, 0x5361b0): 1,023 to
+1,094 bytes. `getMapItem(TRmgMapPosition)` (precompiled 102,043) must
+follow `decorateMapCell` (source 103,385) and the two map adapters' deleting
+destructors must precede `decorateMap` (0x5378e0..0x537970): 1,343 to
+1,801 bytes. The shortfall grows along the file, so no single move fixes
+all three.
+
+At 88a4b028b all three held. Since then the source ahead of
+`tryAddObject` grew 947 bytes: 479 for `getRmgGuardValue`, now defined
+with `getRmgDistance` at the top of the file as Mac emits both first
+(0x22ce7c, 0x22cef0), and 468 in SoD-exact bodies (`floodConnectionCosts`
++207, `isPlacementBlocked` +75, `generate` of the spell scroll +70,
+`markCoastalTiles` +62, and smaller ones). Up to the generator's deleting
+destructor another 375 (`tryAddObject` +229, `updateBounds` +84,
+`traceOutline` +55). The precompiled part grew 133 ahead of the masks (the
+`min` and `max` wrappers of `includes.h`) and lost 606 between
+`terrainplacement.h` and `getMapItem` (the SoD forms of `rmg.h`'s cell
+accessors). Every body involved is exact in both builds, and the earlier
+fit relied on placements recorded as inferred (the zone accessors after
+`~TRmgZone`). The original therefore read more precompiled code ahead of
+`terrain.h` and between it and `getMapItem`, or defined bodies elsewhere
+than this source does; no native evidence yet says which.
+
+SoD 3.1 gives no help with the split. Its ten masks (0x5fe4a0..0x5fe85f)
+stand ahead of `canFitObject` (0x5fe860), behind `addGuard` and its two
+point helpers, and its `TAbstractMap` destructor pair between
+`objectsAllowEntrances` and `addObject` (0x5ff160, 0x5ff200). Our `/Od`
+object would need 2,300 to 3,500 bytes more source IL relative to the
+precompiled part there, the opposite direction, and the difference keeps
+growing to about 4,500 at the `getMapItem` overloads (0x601330..0x601540).
+The two builds' precompiled parts differed; VC6 RTM and SP3 write the same
+IL for this source.
 
 Two differences in unoptimized emission remain. With the cell methods
 in `rmg_support.cpp` in Loki weak symbol order, local VC6 emits width

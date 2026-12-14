@@ -239,9 +239,9 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
 {
     const unsigned int red_norm =
         std::numeric_limits<int>::max() / 255;
-    const unsigned int greenNorm =
+    const unsigned int green_norm =
         std::numeric_limits<int>::max() / 255;
-    const unsigned int blueNorm =
+    const unsigned int blue_norm =
         std::numeric_limits<int>::max() / 255;
 
     unsigned char* src = m_data + y * GetPitch() + x * 3;
@@ -249,8 +249,8 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
         unsigned char* pixel = src;
         for (int column = 0; column < w; ++column) {
             unsigned int r = pixel[2] * red_norm;
-            unsigned int g = pixel[1] * greenNorm;
-            unsigned int b = pixel[0] * blueNorm;
+            unsigned int g = pixel[1] * green_norm;
+            unsigned int b = pixel[0] * blue_norm;
 
             float h;
             float s;
@@ -292,8 +292,8 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
             HSVToRGB(h, s, v, &r, &g, &b);
 
             pixel[2] = static_cast<unsigned char>(r / red_norm);
-            pixel[1] = static_cast<unsigned char>(g / greenNorm);
-            pixel[0] = static_cast<unsigned char>(b / blueNorm);
+            pixel[1] = static_cast<unsigned char>(g / green_norm);
+            pixel[0] = static_cast<unsigned char>(b / blue_norm);
             pixel += 3;
         }
 

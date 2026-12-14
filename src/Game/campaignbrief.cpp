@@ -42,13 +42,10 @@ DATA(0x00694de0) bool bSetupFlash;
 // WHICHMAP target before its SET_ICON_FRAME action. DC keeps the whole
 // available-scenario path inside its 0x587e8..0x5892a lexical scope; the
 // positive guard is byte-flat to the former early return in VC6.
-// 2026-12-05 (flat 97.87): getScenario(which)->getStartOptionCount(), its
-// m_options->getCount() form, and a named ScenarioStruct* local.
-// 2026-12-06 (flat 97.87): isAvailable() at the guard, a header-level count
-// query, a (const) preview reference bound at the top, in every
-// combination. Copying the map header before the setup 92.14; a preview
-// reference at the copies 93.61. The count query reading m_options itself
-// (customcampaign.h) gives retail's registers here: 97.87 -> 100.
+//
+// Evidence: the body equals the /Od SoD 3.1 one (0x4a1f00): the direct
+// m_available read at the guard and getScenario(which)->
+// getStartOptionCount() for the OK button.
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor)
@@ -159,7 +156,7 @@ void TCampaignBrief::ResetMapAndDescription(int which)
     msg.codeY = MAP_NAME_ID;
     msg.extra = reinterpret_cast<int>(m_scenarios[which].Name.c_str());
     BroadcastMessage(msg);
-    m_scroller->setText(m_scenarios[which].Description.c_str());
+    m_scroller->set_text(m_scenarios[which].Description.c_str());
 }
 
 // Inlined in Select, as is
@@ -190,8 +187,6 @@ void TCampaignBrief::SetupCurrentTerritory()
         for (int selectedIndex = 0;
              selectedIndex < m_campaign->getScenarioCount();
              ++selectedIndex) {
-            // Read directly: the constructor expands this helper, and the
-            // isAvailable() site here gives the constructor 97.61%.
             if (m_scenarios[selectedIndex].m_available) {
                 m_selectedScenario = selectedIndex;
                 gpGame->sSetup = m_scenarios[selectedIndex].m_gameSetup;
@@ -214,24 +209,13 @@ int playerSlot;
 // (ENEMY_FLAG1_ID..) of the local player's slot, hiding every flag first and skipping
 // the positions the scenario leaves empty.
 
-// The player-slot query is one expression: the header's scenario accessor,
-// then the scenario's forwarding player query with the briefing choice as its
-// argument. Mac 0x645b8 retains the vector storage call that one accessor
-// level leaves behind (direct m_scenarios[] expands it: Mac 20.63%), and
-// 0x6468c/0x646c8 compute each widget ID once (r25) before the two GetWidget
-// calls, which the two branch locals reproduce. Mac 24.03 -> 99.27% (the
-// rest is the frame size); Windows 99.7917 -> 99.8958 because the forwarding
-// query evaluates the briefing choice before the scenario lookup and keeps
-// the scenario pointer in ECX. The Mac loop keeps separate zero-based enemy
-// and ally counters in that declaration order.
-// 2026-12-06: the forwarding query reads the scenario's option pointer
-// itself (customcampaign.h); through getStartOptions() the extra inline
-// level rotated the scenario pointer into EDX where retail keeps ECX
-// (regalloc.md 3a-1). 99.8958 -> 100.
-// 2026-12-11 (lane OT2): written as the /Od SoD 3.1 body (0x4a29d0) has it:
-// the choice through getBriefingChoice, an empty position skipped with
-// `continue`, and each flag id computed at both GetWidget calls (no id local;
-// Mac's single r25 is CodeWarrior's common subexpression). Retail stays 100.
+// Evidence: the body equals the /Od SoD 3.1 one (0x4a29d0): the player
+// slot through the header's forwarding getStartOptionPlayer with the choice
+// from getBriefingChoice, an empty position skipped with `continue`, and
+// each flag id computed at both GetWidget calls (no id local; Mac's single
+// r25 at 0x6468c/0x646c8 is CodeWarrior's common subexpression). The Mac
+// loop keeps separate zero-based enemy and ally counters in that
+// declaration order.
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
@@ -489,95 +473,28 @@ void TCampaignBrief::update_difficulty()
         m_difficultyIncrButton->hide();
 }
 
-// Dreamcast supplies the original helper, local, scope, and statement order;
-// Complete independently fixes the PC-only campaign preview layout, widget
-// constructors, campaign-header ABI, and every branch below. DC's unused
-// numPreReqs local is gone by SoD 3.1: the /Od frame has no slot for it.
-// Older insert(end(), value) experiments changed VC6's inline depth, but
-// did not establish original source spelling. Keep ordinary push_back
-// appends, as in the DC widget-construction sequence.
-// Loop-counter signedness follows each retail compare: the preview append,
-// territory scan, flag and button loops test with jge/jl, and only the
-// availability copy against m_scenarios.size() is unsigned. Mac's expanded
-// SetupCurrentTerritory bounds its scan by the campaign's signed scenario
-// count, as ClearSelected does. Retail copies the availability byte without
-// a bool normalization and sign-extends the region colour. Together these
-// raise the constructor from 90.39% to 92.71%.
-// Region loop: retail (0x459f20..) and Mac (0x65cb0..) both read the
-// region's x/y offsets before the hasMap test, read the region colour once
-// after it, and re-index m_scenarios for each access rather than holding a
-// scenario pointer; the source follows that form (94.32% -> 93.90%).
-// The widgets are appended to Widgets directly; DC lists no reference
-// alias (its only widget local is `w`), and the former alias kept EBX on the
-// vector where retail has `this`. Mac computes the map-name width as
-// 281 - (bViewFromGame ? 64 : 0) (subfic 0x119), the shape retail's and/sub
-// emits. 93.90% -> 95.02%.
-// The flag loop keeps its own widget pointer. Retail gives that pointer no
-// home of its own: it shares [ebp-0x20] with the push_back temporaries,
-// while a function-scope `w` costs a separate slot. Mac agrees: the flag
-// pointer lives at 0x2a4(r1), touched only by this loop, while the later
-// GetWidget results stay in registers, so CodeWarrior sees two variables
-// (DC's older body reuses `w`). The availability mask is 32 bytes, one per
-// MAP_*_1_ID..MAP_*_32_ID region (DC's RoE record has 8): retail places
-// it between the map header (ebp-0x38c) and the file-name temporary
-// (ebp-0x68), which completes retail's 0xa24-byte frame. Together with
-// the two accessor reads below: 97.85 -> 99.82%. Residual: the z-buffer
-// size multiplies m_width by m_height in the opposite operand order (the
-// source order of the factors is byte-flat), and `this` is reloaded at the
-// region-loop head rather than in its two predecessors.
-// 2026-11-28: the one call difference is NewSMapHeader's second string
-// constructor, which retail leaves out of line: the replay prices it at
-// budget 49 against cost 44, and its best fit is 5..12 more free inline
-// sites between `NewSMapHeader mapHeader;` and the campaign-description
-// test. Those three accessors alone give 95.15% (budget 45); adding a
-// completed-map accessor on SCampaign 97.02% with the call still expanded,
-// and a scenario accessor on the header nothing further. Not adopted.
-// 2026-11-28 (after the scenario/difficulty/region-map accessors): a
-// getRegionColor() read is byte-flat and leaves two free sites wanted
-// anywhere after the map header; reading both m_available tests through a
-// TU-local accessor makes all 149 calls agree with retail but scores
-// 97.21%; the allocation difference was the frame above. The region loop
-// reads the colour through ScenarioStruct::getRegionColor() and both
-// availability tests through CampaignScenarioPreview::isAvailable(), the
-// two free sites the replay asks for (each alone: 99.57%). The other
-// availability reads stay direct: the accessor is byte-neutral in select,
-// ClearSelected and the handler on Windows, but lowers Mac select
-// (16.45 -> 14.94%), so CodeWarrior's body reads the field there.
-// Measured and rejected: offsets/colour with a scenario local (94.28),
-// offsets only (93.85), colour only (93.55), no colour local (87.85),
-// scenario before offsets (94.24), const or signed-char locals; pointer
-// rather than reference forms of mapTraits/region and swapped id operands
-// (no change); `!bViewFromGame ? 281 : 217` and reading the global flag (no
-// gain).
-// 2026-12-06: the zBuffer product's operand order is TU state, not
-// spelling. Here VC6 loads width (+0x20) first for `width * height` and for
-// `height * width`; retail loads height. In townmgr the same two spellings
-// both give TTownScreenWindow retail's height-first order.
-// 2026-12-10: written as the /Od SoD 3.1 body (0x4a3fd0) has it - one
-// function-scope i for every index loop but the bonus buttons, the
+// Dreamcast supplies the original helper, local, scope and statement order;
+// Complete has its own campaign preview layout, widget constructors and
+// campaign-header interface. Dreamcast's unused numPreReqs local is gone by
+// SoD 3.1. The availability mask is 32 bytes, one per MAP_*_1_ID..
+// MAP_*_32_ID region (Dreamcast's RoE record has 8).
+//
+// Evidence: the body is the /Od SoD 3.1 one (0x4a3fd0), which it equals:
+// one function-scope i for every index loop but the bonus buttons, the
 // campaign read through getCurrentMap/setBriefingChoice/getBriefingChoice/
 // getMapScore and the load error through getFileError, a dead current-map
 // read after the load, the region map in a local, the availability flags
-// and widget sizes stored directly, bitMask declared at its fill - the
-// zBuffer product takes retail's order; the score holds at 99.82 with
-// `this` still loaded ahead of the region loop where retail reloads it at
-// the loop head.
-// 2026-12-11 (lane FA): three more /Od facts, all flat here (99.82): the
-// briefing choice is read into a local inside the border test, and
-// numPreReqs and w are declared after bitMask (the /Od frame; only w's own
-// slot still differs). The residue is not an /Od-shape difference: the
-// constructor is /Od-equal but for that slot.
-// The /Od frame has a widget* w in each of the bonus-border and scenario
-// loops. Restoring those locals and hasMap's field read recovered that
-// frame but left two reloads of this ahead of the region loop (99.82%).
-// Dreamcast attributes header code to terrain.h, widget.h and game.h in
-// that order, followed by SingleSelectionPopups.h. Complete reuses the
-// last four Dreamcast widget IDs. Grouping the three selection frames
-// with their pictures and keeping the difficulty control separate gives
-// the loop-head reload with the map header preceding the campaign types.
-// On the shared SoD headers that reload also depends on keeping the
-// credits indices local to InitializeCreditsText and using the selection
-// window's header for saveHeader and BackupGameHeaders.
+// read and stored directly, bitMask declared at its fill, the briefing
+// choice read into a local inside the border test, and a widget* w in each
+// of the bonus-border and scenario loops. Mac computes the map-name width
+// as 281 - (bViewFromGame ? 64 : 0) (subfic 0x119). Dreamcast attributes
+// header code to terrain.h, widget.h and game.h in that order, followed by
+// SingleSelectionPopups.h.
+//
+// Complete: 99.82%. Retail reloads `this` at the region-loop head; this
+// body loads it in the loop's two predecessors. The difference is compiler
+// state from the declarations ahead of the function, not this source
+// (docs/reference/od-structure.md, "Complete state dips from SoD forms").
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
@@ -1019,6 +936,10 @@ void TCampaignBrief::DoModal()
 // arm, and the start-bonus frames indexed directly (the fitted
 // getStartBonusBorder accessor is gone). Retail 100% as it stands. With
 // GameTime::NextFrameTime's /Od forms see struct.h.
+// Probe (PR #285, 2026-12-14): the choice as a conditional initializer
+// gives Complete 100 but SoD 94.23. The /Od body stores each difference
+// straight into choice, with no conditional temporary, so the if/else
+// stays.
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
@@ -1169,74 +1090,74 @@ int TCampaignBrief::message_handler(message& msg)
                 gpSoundManager->StopAllSamples(1);
                 break;
 
-        case TCampaignBrief::MAP_SELECTED_1_ID + 0:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 1:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 2:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 3:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 4:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 5:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 6:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 7:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 8:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 9:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 10:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 11:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 12:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 13:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 14:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 15:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 16:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 17:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 18:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 19:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 20:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 21:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 22:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 23:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 24:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 25:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 26:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 27:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 28:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 29:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 30:
-        case TCampaignBrief::MAP_SELECTED_1_ID + 31:
+            case TCampaignBrief::MAP_SELECTED_1_ID:
+            case TCampaignBrief::MAP_SELECTED_2_ID:
+            case TCampaignBrief::MAP_SELECTED_3_ID:
+            case TCampaignBrief::MAP_SELECTED_4_ID:
+            case TCampaignBrief::MAP_SELECTED_5_ID:
+            case TCampaignBrief::MAP_SELECTED_6_ID:
+            case TCampaignBrief::MAP_SELECTED_7_ID:
+            case TCampaignBrief::MAP_SELECTED_8_ID:
+            case TCampaignBrief::MAP_SELECTED_9_ID:
+            case TCampaignBrief::MAP_SELECTED_10_ID:
+            case TCampaignBrief::MAP_SELECTED_11_ID:
+            case TCampaignBrief::MAP_SELECTED_12_ID:
+            case TCampaignBrief::MAP_SELECTED_13_ID:
+            case TCampaignBrief::MAP_SELECTED_14_ID:
+            case TCampaignBrief::MAP_SELECTED_15_ID:
+            case TCampaignBrief::MAP_SELECTED_16_ID:
+            case TCampaignBrief::MAP_SELECTED_17_ID:
+            case TCampaignBrief::MAP_SELECTED_18_ID:
+            case TCampaignBrief::MAP_SELECTED_19_ID:
+            case TCampaignBrief::MAP_SELECTED_20_ID:
+            case TCampaignBrief::MAP_SELECTED_21_ID:
+            case TCampaignBrief::MAP_SELECTED_22_ID:
+            case TCampaignBrief::MAP_SELECTED_23_ID:
+            case TCampaignBrief::MAP_SELECTED_24_ID:
+            case TCampaignBrief::MAP_SELECTED_25_ID:
+            case TCampaignBrief::MAP_SELECTED_26_ID:
+            case TCampaignBrief::MAP_SELECTED_27_ID:
+            case TCampaignBrief::MAP_SELECTED_28_ID:
+            case TCampaignBrief::MAP_SELECTED_29_ID:
+            case TCampaignBrief::MAP_SELECTED_30_ID:
+            case TCampaignBrief::MAP_SELECTED_31_ID:
+            case TCampaignBrief::MAP_SELECTED_32_ID:
                 if (!g_campaignBriefViewFromGame)
                     brief->Select(msg.codeY - TCampaignBrief::MAP_SELECTED_1_ID);
                 break;
 
-        case TCampaignBrief::MAP_ENABLED_1_ID + 0:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 1:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 2:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 3:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 4:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 5:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 6:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 7:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 8:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 9:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 10:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 11:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 12:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 13:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 14:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 15:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 16:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 17:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 18:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 19:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 20:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 21:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 22:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 23:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 24:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 25:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 26:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 27:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 28:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 29:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 30:
-        case TCampaignBrief::MAP_ENABLED_1_ID + 31:
+            case TCampaignBrief::MAP_ENABLED_1_ID:
+            case TCampaignBrief::MAP_ENABLED_2_ID:
+            case TCampaignBrief::MAP_ENABLED_3_ID:
+            case TCampaignBrief::MAP_ENABLED_4_ID:
+            case TCampaignBrief::MAP_ENABLED_5_ID:
+            case TCampaignBrief::MAP_ENABLED_6_ID:
+            case TCampaignBrief::MAP_ENABLED_7_ID:
+            case TCampaignBrief::MAP_ENABLED_8_ID:
+            case TCampaignBrief::MAP_ENABLED_9_ID:
+            case TCampaignBrief::MAP_ENABLED_10_ID:
+            case TCampaignBrief::MAP_ENABLED_11_ID:
+            case TCampaignBrief::MAP_ENABLED_12_ID:
+            case TCampaignBrief::MAP_ENABLED_13_ID:
+            case TCampaignBrief::MAP_ENABLED_14_ID:
+            case TCampaignBrief::MAP_ENABLED_15_ID:
+            case TCampaignBrief::MAP_ENABLED_16_ID:
+            case TCampaignBrief::MAP_ENABLED_17_ID:
+            case TCampaignBrief::MAP_ENABLED_18_ID:
+            case TCampaignBrief::MAP_ENABLED_19_ID:
+            case TCampaignBrief::MAP_ENABLED_20_ID:
+            case TCampaignBrief::MAP_ENABLED_21_ID:
+            case TCampaignBrief::MAP_ENABLED_22_ID:
+            case TCampaignBrief::MAP_ENABLED_23_ID:
+            case TCampaignBrief::MAP_ENABLED_24_ID:
+            case TCampaignBrief::MAP_ENABLED_25_ID:
+            case TCampaignBrief::MAP_ENABLED_26_ID:
+            case TCampaignBrief::MAP_ENABLED_27_ID:
+            case TCampaignBrief::MAP_ENABLED_28_ID:
+            case TCampaignBrief::MAP_ENABLED_29_ID:
+            case TCampaignBrief::MAP_ENABLED_30_ID:
+            case TCampaignBrief::MAP_ENABLED_31_ID:
+            case TCampaignBrief::MAP_ENABLED_32_ID:
                 if (!g_campaignBriefViewFromGame)
                     brief->Select(msg.codeY - TCampaignBrief::MAP_ENABLED_1_ID);
                 break;

@@ -11,7 +11,6 @@
 #include "va.h"
 #include "includes.h"
 
-#include <math.h>
 #if defined(HOMM3_RMG_HOTFIX)
 #include <memory>
 #include "keycolor.h"
@@ -19,8 +18,13 @@
 #endif
 
 // VC6 merges precompiled and source bodies by offset. Retail has four
-// terrain masks before tryAddObject and six after it. The generator's
-// original includes remain uncertain (docs/reference/link-layout.md).
+// terrain masks before tryAddObject and six after it, which fixes the
+// bytes of bodies read ahead of rmg.h's masks to a window of 186. The
+// file and map writers ahead of rmg.h give that split; which of the
+// source's headers stood there is not decided by any byte
+// (docs/reference/header-boundaries.md).
+#include "abstractfile.h"
+#include "map_io.h"
 #include "rmg.h"
 
 #include <algorithm>
@@ -28,6 +32,7 @@
 #include <ctype.h>
 #include <functional>
 #include <list>
+#include <math.h>
 #include <set>
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,9 +41,7 @@
 #include <time.h>
 
 #include "bitset_iterator.h"
-#include "map_io.h"
 
-#include "abstractfile.h"
 #include "advmgr_objects.h"
 #include "armygrp.h"
 #include "artifact.h"
@@ -1734,9 +1737,11 @@ TRmgZone::~TRmgZone()
 }
 
 // Only the generator uses these zone methods. SoD emits each pair or
-// overload after its first caller. Keeping the inline definitions with
-// the zone implementation also reproduces the four terrain initializers
-// between canFitObject and tryAddObject in the game. Placement inferred.
+// overload after its first caller, which any place ahead of those callers
+// gives. Placement inferred: the four terrain initializers between
+// canFitObject and tryAddObject that this place once reproduced need less
+// IL ahead of tryAddObject than the SoD bodies now carry
+// (docs/reference/link-layout.md, "Measured (lane P15, 2026-12-14)").
 inline int TRmgZone::getObjectCount(TAdventureObjectType objectType) const
 {
     return m_objectCountByType[objectType];
@@ -2877,6 +2882,9 @@ bool type_quest_creature_def::requiresLinkedPlacement() { return true; }
 // The hut's creature reward goes through its setter, as the /Od SoD 3.1
 // game has it (0x5fcf30 calls 0x602710; byte-equal at /Od), in place of a
 // count local and two field stores.
+// Probe (PR #285, 2026-12-14): including <time.h> ahead of includes.h
+// gives the game's copy 100 (from 99.73) with no other rmg change. No
+// evidence places that header first, so it stays a compiler-state lead.
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
 OD_ADDRESS(0x5fcf30, 0xf4)

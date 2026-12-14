@@ -1,0 +1,14 @@
+# MANUALLY MANAGED - reviewed bytes of the pinned Chinese SoD 3.1 /Od
+# Heroes3.exe that no LINK run produces: the localizer's no-CD edits, made
+# in the linked image. `homm3 odbuild` reverts each row to its `link`
+# bytes after checking that the image holds `retail` there, so the edited
+# functions score against the bytes their /Od compile produced, as
+# config/retail/post-link-edits.tsv does for Complete's GOG image.
+#
+# `offset` is a file offset, `size` bytes long; `retail` and `link` are
+# the bytes in hex. Each `link` value is the instruction our /Od compile of
+# the shared source emits at that place; the rest of each body matches.
+kind	offset	size	retail	link	what	evidence
+bytes	0x18b549	6	e9b300000090	0f85b2000000	EarlySetup: CD error jne made jmp, nop	no-CD edit at 0x58b549; the video-archive scan behind it never runs
+bytes	0x1bb373	2	9090	746f	SetupCDDrive: je after IsCDDrive removed	no-CD edit at 0x5bb373 (registered drive accepted without a CD drive)
+bytes	0x1bb3cf	2	9090	7413	SetupCDDrive: je after file != -1 removed	no-CD edit at 0x5bb3cf (registered drive accepted without the video archive)

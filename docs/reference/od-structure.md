@@ -20,6 +20,10 @@ functions with its bodies. Three commands use that pairing.
 - `homm3 odbuild layout` predicts game code addresses from saved objects
   and compares the accumulated addresses, local spans and jump counts.
 
+`homm3 odbuild link` and `homm3 odbuild exe-diff` link the whole
+executable from the objects and compare it with the original
+([Linking the executable](#linking-the-executable)).
+
 The [SoD branch](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1)
 targets both the functions and the entire executable. Where the versions
 agree, keep one C++ implementation that matches with both compiler profiles.
@@ -304,6 +308,151 @@ pairing itself uses the initializer table. The independent prediction
 of the absolute pointer values gets 12 right before the change and
 zero afterward. A locally recovered run can expose excess code
 elsewhere in the global layout.
+
+## Linking the executable
+
+```sh
+homm3 odbuild compile            # /Od /ZI /MTd, the RTM passes when installed
+homm3 odbuild link               # build/od-build/exe/Heroes3.candidate.exe + .map
+homm3 odbuild exe-diff [--write-state]
+```
+
+`homm3 odbuild link` (od_link.py) links the 146 game objects with the
+original's LINK.EXE and line; `homm3 odbuild exe-diff` (od_exe_diff.py)
+compares the candidate with the original segment by segment and writes
+every detail row to `build/od-build/exe/exe-diff.txt`. `--write-state`
+records the figures in `config/od_link_state.tsv`, which the README block
+of `homm3 odbuild score --write-readme` renders. Nothing in the link comes
+from the original's addresses: no `/ORDER` file and no edited object.
+
+### What the image proves about the link
+
+| Input | Evidence in the original | The link |
+| --- | --- | --- |
+| VC6 RTM LINK 6.00.8168 | MajorLinkerVersion 6.0; Rich Linker600 8168 ×4; its jump-table and padding rules reproduce every native span | the msvc6-rtm `LINK.EXE` (`08d3a4c9…`), under the pinned native MSVCRT |
+| `/INCREMENTAL:YES`, no `/DEBUG` | 10,468 jumps from 0x401005; `.idata` and `.reloc` kept (Characteristics 0x10E); empty debug directory, no CodeView record or PDB path in the file | the same options; the candidate's section table, flags and header characteristics agree |
+| Windows 4.0 GUI, base 0x400000, 1 MB/4 KB stack and heap | header fields | LINK's defaults |
+| TimeDateStamp 0x3973F34F | 2000-07-18 06:03:59 UTC | LINK's clock frozen there |
+| Debug multithreaded runtime | `HeapValidate`, "Microsoft Visual C++ Debug Library", `TlsAlloc`/`CreateThread`/`ExitThread`; no MSVCRTD.DLL | objects compiled `/MTd` ask for LIBCMTD and LIBCPMTD; the candidate's 123 KERNEL32 names and hints are the original's |
+| `/NODEFAULTLIB:LIBC` | `_strrev` and `_strupr` behind the runtime's KERNEL32 thunks are LIBCMTD's debug bodies | without the option the release LIBC supplies both (LNK4098) |
+| RTM compiler | Rich: 172 C++ objects Utc12_CPP 8168 and none 8447 (146 game + 26 runtime) | `odbuild compile` uses the msvc6-rtm C1/C2: same `/Od` code as SP3 (textntry: equal sections), the original's @comp.id |
+| Import libraries | descriptors VERSION, WINMM, mss32, smackw32, DDRAW, WSOCK32, KERNEL32, USER32, GDI32, ADVAPI32, SHELL32, ole32, binkw32, IFC21 | Complete's line with `ifc21.lib`; the four vendor libraries rebuilt from the original's import table |
+| Victor | 69 objects without @comp.id as in Complete; Complete's 0x603590 body at 0x732640; code before VERSION's first thunk, its KERNEL32 and GDI32 names in those DLLs' first hint runs | Complete's VC5 objects as `victor.lib`, searched before `version.lib` |
+| zlib | Complete's 0x604830 body at 0x743080, behind the last IFC21 thunk | Complete's `/O2 /Gr` objects as `zlib.lib`, after `ifc21.lib` |
+| Resources | 12 payloads in Complete's order; Rich Cvtres 5.00.1720 | `src/Game/heroes3.rc` compiled by RC 5.00.1641, its icon staged from the original |
+
+Without `/OPT:REF` every loaded import member keeps its `jmp [IAT]`
+thunk, so the image holds a thunk for each import: VERSION through IFC21
+at 0x742aa0..0x74307c, between Victor and zlib, and the runtime's own
+KERNEL32 names at 0x780090. A ~72.8 KB run of INT3 follows the last
+runtime function and a ~9.2 KB run closes `.text`; the candidate has both
+(72,833 and 9,219 bytes against 72,721 and 9,212).
+
+**Inferred.** The object order is the VC6 file view's: by file name,
+case aside, with the original name where the build knows it
+(config/retail/compile-paths.tsv: `random_map.cpp`, `TerrainPlacement.cpp`,
+`AdvObjectTypeTraits.cpp`). Victor's place ahead of `version.lib` and
+zlib's behind `ifc21.lib` are read from the image's layout; whether the
+project named them on its library line or as dependencies is not known.
+Both are archives: the candidate pulls the same 21 Victor members as the
+original holds (`tablemod` and `usertab` stay out) and no Victor code is
+left over on either side beyond the bodies that differ. The
+LINK that wrote the original sorted each DLL's thunks with its own
+MSVCRT's qsort; the link uses the pinned 6.00.8397, as Complete's does.
+
+**Version-specific inputs.** English SoD 3.0, 3.1 and 3.2 import IFC20.dll;
+only the Chinese link imports IFC21.dll. It also imports
+`CImmEnclosure::buffer_ifr_data` and `CImmEffect::get_ffe_data`, protected
+virtuals that vendor/ifc-2.0.3 does not declare. The original's mss32
+hints differ from Complete's manifest in all 31 names (another Miles
+import library); smackw32's and binkw32's agree. Of the resources, the
+icons, the about box 103 ("The Shadow of Death", "Version 3.1"), the two
+Chinese menus 110 and 112 (without Complete's Help and On Line Manual
+items) and the 3.1 version resource differ from `heroes3.rc`. The Chinese
+image has neither `WinHelpA` nor `HEROES3.HLP`, which all three English
+SoD images have (kbwin.cpp's help command).
+
+### First measurement
+
+The first candidate (2026-12-14) is 4,526,080 bytes against 4,521,984.
+Its section table matches the original's in names, order, flags and raw
+sizes except `.rsrc` (one page more for Complete's resources), which moves
+`.reloc` by a page.
+
+| Segment | Identical at the same offset | Virtual size (original / candidate) |
+| --- | ---: | ---: |
+| headers | 3,757 / 4,096 | |
+| `.text` | 500,170 / 3,854,336 | 3,852,319 / 3,850,982 |
+| `.rdata` | 147,988 / 307,200 | 305,869 / 305,941 |
+| `.data` | 122,975 / 151,552 | 283,692 / 283,532 |
+| `.idata` | 5,015 / 12,288 | 11,890 / 11,786 |
+| `.rsrc` | 30,942 / 40,960 | 40,841 / 41,052 |
+| `.reloc` | 28,041 / 151,552 | 149,365 / 149,185 |
+
+The jump table holds 10,475 jumps and the first game body follows at
+0x41a940, as `homm3 odbuild layout` predicts from the objects (+7 jumps
+and +80 bytes against the original's 10,468 and 0x41a8f0); Victor's entry
+point lands at 0x731de0, the layout's predicted end (−1,856 bytes). The
+jumps keep 7,905 of the original's 10,468 in order. Behind the game code
+the candidate repeats the original's structure: Victor, the first-pass
+thunks, zlib, LIBCPMTD and LIBCMTD, the runtime's KERNEL32 thunks, the
+INT3 reserve and the exception funclets. Of its 24,964 code contributions
+23,902 have an original identity. The comparison finds 290 breaks in code
+order (24 behind the game code), 62,610 bytes of original code no
+contribution covers and 62,302 bytes of candidate code without a
+counterpart, 237,144 differing bytes inside paired bodies and 13,199
+address fields reaching other targets. The import tables agree in DLL
+order and, but for three names, in names and hints; `.rsrc` differs in the
+four payloads listed above.
+
+**Left to fix** (`homm3 odbuild exe-diff`, every row in
+`build/od-build/exe/exe-diff.txt`):
+
+- Seven extra jumps and 2,563 jumps out of the original's order: the
+  objects define 44 unpaired external functions where the original has 37
+  (singleselectionwindow 11, game 9, forcefeedback 6, rmg_terrain 3), and
+  any name difference moves the hash order.
+- Object order: eight files whose original names sort elsewhere than ours.
+  The original places `customcampaign.cpp` between
+  `customcampaignwindow.cpp` and `dialogbox.cpp`, `gamecontext.cpp`
+  between `inputmgr.cpp` and `kb.cpp`, `gzfile.cpp` between
+  `gzinflatebuf.cpp` and `hero.cpp`, `rmg_support.cpp` between
+  `levelupwindow.cpp` and `lodfile.cpp`, `rmg_voronoi.cpp` between
+  `viewwrld.cpp` and `widget.cpp`, `seerhut.cpp` between `seerhuttext.cpp`
+  and `singleselectionpopups.cpp`, `textscroller.cpp` between `text.cpp`
+  and `textntry.cpp` and `unnamed_59b2c0.cpp` between `soundmgr.cpp` and
+  `spellbookwindow.cpp`. Recording the original names in
+  config/retail/compile-paths.tsv orders them.
+- Emission order inside objects: 266 game-code breaks, most in rmg (57),
+  game, customcampaign (19 each), campaignbrief (15), rmg_terrain and
+  mapcell (12 each), the successor differences of `odbuild layout`.
+- Game bodies: about 12.8 KB of original game code is unpaired, led by
+  0x6348a0 (1,932 B, next to our unpaired `QuickViewRecruit(TCreatureType,
+  short*)`), 0x4cf7f0 (1,490 B, beside `combatManager::GetCommand`),
+  0x731670 (1,463 B, beside `heroWindowManager::FadeBlit`), 0x72c510
+  (three bodies after `DDBlit`) and 0x6754a0 (beside
+  `rebuildRandomMapPlayerSetup`); 237,144 bytes differ in the non-exact
+  paired bodies.
+- Victor: 40.4 KB of the original's Victor code has no counterpart: the
+  members Complete's `/OPT:REF` discarded (`savetifpage` has a 0x350-byte
+  frame in the original and 0x354 in ours; `loadtifpage`, `savejpg`,
+  `loadjpgfrombuffer`, the TGA, BMP, PCX and print functions). The
+  original holds them whole at 0x732520..0x742aa0.
+- Exception funclets: 7.1 KB each way, those of differing game bodies.
+- Data: placed globals and vtables differ in 1,513 bytes and 1,808
+  address fields; the string literals, RTTI names and runtime data have no
+  anchor yet. The original's `__FILE__` strings and anonymous-namespace
+  names spell `D:\Source_Code\Game\` (Remote.cpp, WINGRAPH.CPP,
+  ForceFeedback.cpp3179019771); our objects carry Complete's
+  `C:\Dev\Heroes 3 Exp 2\` paths and compile seconds.
+- Imports: `WinHelpA` and the IFC 2.1 protected virtuals; the IAT order
+  within KERNEL32, USER32 and IFC21 follows once the load sequence agrees.
+- Resources and Rich header: the SoD script and Cvtres 5.00.1720 (our
+  toolchains carry 5.00.1736, @comp.id 6/1735). When measured, 114 game
+  objects still came from the SP3 passes (Utc12_CPP 8447, one more Rich
+  entry, so `e_lfanew` 0xf8 against 0xf0); the 32 recompiled with the RTM
+  passes count under 8168 and score exactly as before in `odbuild score`.
+  A full `homm3 odbuild compile` gives the original's 172.
 
 ## Shared forms in preferences, sound and map generation
 
@@ -952,8 +1101,8 @@ the code and close their line loops on `--linesToGo > 0`.
 
 `CSpriteFrame::DrawCombatHero` has no SoD body between 0x4e0980 and
 0x4e1730. An in-class body removes ours, but moves Complete's
-`TCampaignBrief` constructor to 99.82%. The definition stays in
-`cspriteframe.cpp` for now, one body and one jump over the SoD layout.
+`TCampaignBrief` constructor to 99.82%. The member is a header wrapper now
+(a3b959ddd); no object emits it.
 
 ## The ledger
 
@@ -996,10 +1145,10 @@ The /Od build links the debug CRT (`_CrtDbgReport`, `dbgheap.c`), so
 `_DEBUG` code is present: `widget`'s report, the `ostringstream` diagnostic
 in `resource::dispose`, `OutputDebugStringA` in `DDBlit` and
 `DDRestoreSurfaces`, the `DEBUG_TRACE` lines. `homm3 odbuild compile`
-therefore defines `_DEBUG` (`OD_FLAGS`); over ai, game and kb that raised
-LoadGame 79.64 -> 93.81, choose_shooter_action 41.49 -> 51.02 and four
-more, and lowered only TransmitSaveGame (55.29 -> 47.82, a trace line of
-ours that SoD 3.1 does not have there).
+therefore defines `_DEBUG`, now through `/MTd` (`DEBUG_RUNTIME`); over
+ai, game and kb that raised LoadGame 79.64 -> 93.81, choose_shooter_action
+41.49 -> 51.02 and four more, and lowered only TransmitSaveGame
+(55.29 -> 47.82, a trace line of ours that SoD 3.1 does not have there).
 
 ### First numbers
 
@@ -1202,7 +1351,12 @@ exact at `/ZI` and holds Complete):
   the function's `return`, in reverse order. VC6 `/Od` emits one such
   stub per `goto` to a label not yet seen; `break` jumps straight to the
   end of the switch. The arms are `goto setPosition;` with the label
-  inside the last arm.
+  inside the last arm. In a function with an exception frame the same
+  `goto` jumps straight to its label with no stub (the hero screen's
+  `WindowHandler` 0x5726d0 and `UpdateHeroScreenStatusBar` 0x570740 share
+  one skill-range dispatch: two arms `goto showSkill`, the label inside the
+  third range's block; only the handler, which has the frame, jumps
+  directly).
 - **A contiguous case range** compiles to two compares and a spare `jmp`
   (`cmp 0; jle out; cmp 5; jle body; jmp out`); `x > 0 && x <= 5` has no
   spare jump and reloads the operand.
@@ -1214,6 +1368,11 @@ exact at `/ZI` and holds Complete):
   `a = (a + 1) % n` does not (`inputManager::GetEvent` 0x5892e0).
 - **`p = q = r = 0`** reads each stored value back into the next
   (`localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0`).
+- **An implicit conversion to a class argument** is constructed before
+  any argument is pushed; an explicit `T(x)` temporary is built in
+  argument order, after the arguments to its right
+  (`equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook)` at
+  0x57b820 through `type_artifact`'s converting constructor).
 - **A conditional expression argument** is evaluated into a temporary
   ahead of the pushes; an `if`/`else` assigning a named local gives the
   same instructions, and only the slot order tells them apart.
@@ -1230,6 +1389,22 @@ exact at `/ZI` and holds Complete):
   (`combatManager::place_obstacle`, 0x4b7cc8–0x4b7d31). Written as
   `if (!A || !B) break; ... if (!x) break;`, each final test keeps a
   `jcc skip; jmp exit` pair.
+
+- **`__LINE__` under `/ZI`** is a per-function static (`movsx reg, word ptr
+  [__LINE__Var]; add reg, N`) whose value is the line of the function's
+  opening brace; N is the token's distance from it. Complete's `/O2`
+  literals are the same sums, so `#line` before a definition (with the
+  body's spacing, or a further `#line` where the body is shorter than the
+  original) reproduces both builds (wingraph's DD* functions,
+  `InitConnection`).
+- **An enum tested for truth on the left of `&&`** (`attack_cursor[j] &&
+  distance < closest`) makes VC6 `/Od` materialise the right-hand comparison
+  with `setl` and test the byte; `attack_cursor[j] != SELECT_NULL && ...`
+  gives the ordinary `cmp; jge` chain the SoD body has
+  (`SetCombatDirections`).
+- **`switch` case bodies follow source order at `/Od`** but not at `/O2`:
+  DDSD's error names are in ddraw.h's order in SoD and either order is
+  exact in Complete.
 
 ## Open leads
 
@@ -1324,6 +1499,21 @@ What the /Od build can say about statements release code drops:
   (`GetVictoryConditionText`, 0x5c5a8a), and the address of a temporary
   (`SendMapChange(&CMCBuildBoat(...))`) pushes the constructor's result
   (`CreateBoat`, 0x53d9e1).
+- **A value stored before the outer call's first push, one slot per
+  site,** is a named local, not an argument temporary. In
+  `swapManager::SetRolloverText` (0x6b5ec0) each artifact and backpack case
+  stores its slot difference before pushing `gText` for
+  `get_artifact(slot).get_rollover_text(gText)`; four case-scoped locals
+  take four slots after the earlier cases' locals. Written inline, the
+  difference is computed after the push. Repeated layout constants are the
+  same: `THillFortWindow`'s constructor (0x5818d0) stores x, y, width,
+  height and the step into named locals before each widget loop.
+- **A test that jumps to a return's `jmp`** is the left operand of an `||`
+  whose last operand guards that return: `if (!gbRemoteOn ||
+  !m_humanPlayerTrade) return;` gives `je` to the `jmp` behind the second
+  test's `jne` (`swapManager::SendHeroUpdate`, 0x6b4d10). A body with no
+  `jne next; jmp end` pairs at all is an if/else-if chain without early
+  returns (`swapManager::handle_artifact_click`, 0x6b4640).
 
 ### The 24 release checks in src/Game
 
@@ -1333,7 +1523,7 @@ What the /Od build can say about statements release code drops:
 | `TSingleSelectionWindow::UpdateGameVars` (0x678d20) | `begin() + currentMap < end()` | contradicted: no `begin`/`end` call | replaced by `SavedGameHeader`'s two getters, which the /Od body calls; exact at /ZI and in retail |
 | `TThievesGuildWindow::SetupThievesGuild` (0x6fe080) | 11 index and pointer checks | not testable (comparisons) | kept; the /Od body differs broadly (45%) |
 | `DisplayLCWinLoss` (0x592210) | `localPos != playerLoser` (2) | not testable; they sit in the empty else arms Dreamcast's zero-length scopes show | kept (retail 81.85% without); the body is now exact at /ZI |
-| `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | kept |
+| `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | removed: the entry guard spelled `background == NULL` keeps `heroWindow::Close`'s call without it |
 | `TCampaignBrief::AddBonusIcons` (0x4a2c10) | `m_startBonusBorders[i]`, `m_difficultyButtons[i]` | not testable | kept; the /Od form (two unused locals, a help-row reference) is exact at /ZI but 97.04% in retail |
 | `game::saveString` (0x53ea20) | `outfile != NULL` | not testable | kept (callers expand without it); exact at /ZI now |
 | `game::Save` (0x541900) | `outfile`, `gpGame == this`, `MapExtraSize > 0`, `mapExtra` | not testable | kept; the /Od statement shapes tried (direct compare of the hero table write, `MAP_HEIGHT * MAP_WIDTH * levels`) reach 92.77% with the checks, 91.77% without |
@@ -1483,6 +1673,154 @@ Shapes the /Od bodies of `events`, `victorylossconditions`, `findpath`,
   messages 3896 and 6733); the header accessor at 0x52a0c0 fits
   `get_header() const` (6616).
 
+## Inventions audit against the jump table (lane P12, 2026-12-14)
+
+`homm3 odbuild ilt --fit [UNIT ...]` checks every paired body's current
+decorated name against the bounds of its incremental jumps (after
+`odbuild layout`). On the audit tip 7,677 names fit and 2,485 miss; after the respellings
+below 7,708 and 2,454. A miss
+marks a spelling to review: the class or member name, a parameter or the
+return type. File-local bodies have no jump and are not checked. The misses
+concentrate in rmg (740), customcampaign (290), singleselectionwindow
+(151), campaignbrief (133), resourcemanager (129), game (124) and seerhut
+(117); most are STL instances over a provisional type.
+
+The bounds also decide types that `/Od` code cannot show. The jump to the
+first `AI_value_of_event` overload (0x5e90e0) fits only a `long` result,
+as Dreamcast types it. The army's spell queue is `deque<SpellID>`: its 22
+deque members in ai_tactical (0x477670..0x4783a0) and the allocator's
+deallocate and `_Charalloc` (0x477c50, 0x4784f0) fit only with the enum
+element. The three overrides of the complex net message's `write` are
+non-const virtuals.
+
+An object body the SoD image does not have is usually an invented helper.
+`zlibBytes` (gzinflatebuf) and `game::getGameVersion` have no SoD body;
+the callers cast or read the field themselves. A misplaced pairing of such
+a body can take another object's body: `zlibBytes` paired by order onto
+one of global's startup bodies (0x568200), which unpaired global's 13
+registrations and dpnetwin's locale guard. A Mac-only helper can look
+the same: the opaque blit (Mac 0x20ca9c) has no Windows body, and SoD's
+`RobAppBlit` calls `DDBlit` itself.
+
+Respelling a miss mechanically (member name style, `get` prefix, member
+and pointer constness) finds names that fit narrow windows. Nine quest
+types agree on `do_progress_dialog(const hero*)` and `do_proposal_dialog`;
+the seer hut's texts are `get_rollover_text`, `get_right_click_text` and
+`get_log_text() const`, the quest guard's spellings. Single members with
+one- to three-bucket windows: `check_obstacle_attacks`,
+`is_computer_action(const army*) const`, `GetNextChainLightningTarget(const
+army*, int)`, `IsShown`, `DoEventBorderGate`, `SmackManager::PlaySmacker`,
+`set_text`, `SaveSeerList`/`LoadSeerList`; and the resource virtual
+`Dispose` (resource and CSprite both fit, beside the free
+`Dispose(resource*)`). The quest types' other virtuals (questType,
+isSatisfied, the requirement and description texts, load, loadFromMap,
+setDefaultText) fit none of nine million one- to four-word snake_case
+names across five classes at once. A single fit among some fifty
+variants in a wide window can be chance (about one in fifty for fifty
+variants against a three-bucket window); the remaining leads are in the lane
+report.
+
+Open:
+
+- The refcounted handle (`TResourceHandle`, army.h) misses the bounds of
+  all its members. No template or plain class name among 5.2 million
+  generated combinations of handle, resource and pointer words fits its
+  three CSprite accessors together. SoD also has two equal
+  `operator CSprite*() const` bodies, at 0x487760 (army's callers) and
+  0x509ad0 (the tower archer's in `DrawWallAt`), so the tower's handle is
+  another type or member.
+- The game's string writer (0x5cb900) calls `size()` twice and hands the
+  first result to a cdecl helper (0x5ce2e0) that copies it into a long,
+  writes it and returns zero, the writer twin of the object-type reader's
+  scalar helper (0x5ce180).
+- `combatManager::AICheckRetreat` keeps the `quotient` template (no SoD
+  body): with `checked_quotient` its fight-value multiply needs phase 0
+  (99.56%).
+
+## The widget library, UI windows and resource code (era review R3, 2026-12-14)
+
+The era review read every function of the widget and window units, the UI
+dialogs and the sprite, bitmap, font and resource code. Where a body was
+exact in Complete and not at `/Od`, the `/Od` form was written and
+Complete kept its bytes, so the old form had been shaped to the optimizer:
+
+- `slider::Main` (0x68d6b0): one named local (`isDisabled`), the widget
+  arm first, the key arm with its own active/drawn/dimmed tests, a `while`
+  over the two button-up messages, the 40-pixel snap tests spelled out
+  twice, and a forward `goto` from the left-button-up arm to the
+  `widget::Main` call (the stub at 0x68ddab behind the return). The old
+  body had a timer local, a `handled` flag, `for (;;)` with two breaks and
+  two `distance` locals.
+- `TDialogBox::Setup` (0x500230) declares two counters first and reuses
+  them in all five loops; the strips are guarded by `moreWidth > 0` and
+  `moreHeight > 0` alone. `CTextDialog::CalcDimensions` (0x501130) forms
+  the height as one product and adds 40 to the rounded width in its own
+  statement. `TSubWindow::RestoreBackground` (0x6aae80) returns early.
+- `heroWindowManager::FadeBlit` (0x731670) has `FizzleForwardX`'s form.
+  Its red channel uses `red_mask` (0x8217e4) and its blue `blue_mask`
+  (0x8217e0): the scores mask data relocations, so the swapped names of
+  the Dreamcast-derived body scored 100.
+- `font`'s measuring and drawing functions declare their locals where
+  they are first used; `DrawBoundedString`'s loop head carries all three
+  conditions. The remaining `/Od` differences in font.cpp are the Chinese
+  double-byte hunks.
+- A `break` that ends the last case of a switch emits no jump when the
+  switch's end follows it, so `/Od` cannot tell it from a missing one
+  (`slider::Main`'s two inner switches: both spellings are identical).
+- An include can be the only source of a body: `border.obj` and
+  `subwindow.obj` end in the guarded initializer pair of the library's
+  stream headers (0x4973a0, 0x4973c0). With no such include our objects
+  lose both bodies; `<string>` restores them (border.cpp had `<bitset>`).
+- `heroWindow::RestoreBackground`'s release check is gone: the entry guard
+  spelled `background == NULL` keeps `heroWindow::Close`'s call.
+- `heroWindowManager::UpdateScreen()` is the default arguments of the
+  four-argument body: every SoD caller pushes 600, 800, 0, 0 itself
+  (0x41e6b7) and no forwarding body exists.
+
+Names the incremental jump table fits (not yet applied; patches in
+lane-notes/r3-era): the resource size virtual is `virtual int
+get_memory_usage() const` (all twelve overrides fit only
+`?get_memory_usage@<class>@@UBEHXZ`: Bitmap16Bit 597 in 597..599 ...
+TTextResource 3922 in 3920..3922); `CSprite::CSprite()` and
+`CSpriteFrame::CSpriteFrame()` are private (1869 in 1869..1873, 6555 in
+6553..6557); Bitmap816's data constructor and `import` take `const
+TPalette16&` and `SetPalette` takes `const TPalette24&` (2736 in
+2736..2737, 2069 in 2064..2070, 6246 in 6246..6247; Loki mangles the
+same); SmackManager's helpers follow BinkManager's Dreamcast names
+(`OpenSmacker` 0x691020, `PlaySmacker` 0x691740, `DrawCurrentSmackFrame`
+0x6913c0, `RestartSmack` 0x691410, `SetSmackFrame(int)` 0x6917b0, the
+global `GetSmackFilePtr` 0x690b60). In resourcemanager the Dreamcast
+names `TCacheMapKey`, `AddToCache`, `GetFromCache` and
+`ReadFromBitmapResource` miss their jumps (`ReadFromResource` fits
+0x644500); the game's anonymous-namespace scope for ResourceManager.cpp
+is not recovered.
+
+Open layout rows: cspriteframe's three `next == other` rows are one fact,
+`std::numeric_limits<unsigned char>::max()` at 0x4deb40 between
+`DrawAdvObjWithFlagAlpha` and `DrawAdvObjShadowImpl` although its only
+callers are the two initializers at the head of the object.
+
+## Precompiled bodies as a ruler (lane P16, 2026-12-14)
+A unit compiled against a precompiled header emits each header body that
+was already needed when the source's own stream reaches the body's
+offset. In SoD's `/Od` objects every used inline body exists, so each
+such body stands between two source functions and bounds its own place
+in the header stream from both sides; bodies released in one gap come out
+in definition order. `tomo.py` (lane notes, `p16-pch`) prints the bounds
+from our object's offsets. [Header boundaries](header-boundaries.md)
+has the generator's result: the header order, the definition order of
+`TRmgMapItem`'s members (getters, then setters, each run in what reads as
+alphabetical order of the original names; height ahead of width in both
+map classes) and the bytes each build read ahead of `rmg.h`.
+Applied from it: `lineplacement.h` first in the river and road sources
+(successors 36 to 39 of 44, 37 to 40 of 43), the placer on `/YX` with its
+map accessors inline in the header (74 to 76 of 79), the geometry and
+tile order of `rmg.h` (`rmg_voronoi` 59 to 62 of 72, `rmg` 842 to 845 of
+991). Leads it leaves: `TRiverOp`'s and `TRoadOp`'s constructors are
+ordinary definitions at the top of their sources in SoD (0x649970,
+0x64a470); `rmg.h` reads `mapcell.h` in its middle where SoD has no room
+for it; `TRmgObjectPropertiesRef`'s constructor comes out behind
+`readObjectPlacementRules` (0x6011f0), as an inline one does.
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a
@@ -1513,5 +1851,26 @@ the function back its state. Lanes append rows.
 | `TTerrainPlacementOp::_TImpl::getTransitions` (0x5b68a0) | 87.59% | `getTransType` tests both rules in place, as SoD 0x6bbda0 and Loki do (lane P7) | Inline budget: getTransType costs 74, so all eight calls expand; retail calls the eighth, which needs 84..100. getTransitions' own SoD form is byte-neutral. |
 | `TTerrainPlacementOp::changeTerrain` (0x5b7520) | 81.30% | `_TImpl::changeTerrain` returns nothing, as SoD 0x6bccc0 and Mac 0x255ea4 show (lane P7) | Inline budget: the body costs 43, so finish gets 957 units and the set's tagged `_Distance` expands where retail calls it; 53 and up restores the call. The removed return of the old terrain (cost 54) had no native support. |
 | `type_quest_creature_def::generate` (game) | 99.73% | rmg.h loses the unused `TRmgMapPosition::operator-=` (no SoD or Mac body; only the hotfix build's `getEntrance` used it) (lane P7) | The same edit gives `writeMapHeader` back its 100%. |
+| `type_quest_creature_def::generate` (game) | 100% again | the generator's geometry ahead of `terrain.h` (lane P16, 4fa9ec79b) | `writeMapHeader` stays at 99.86. |
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
+| `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `removePlayer`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. Probe (era lane R3): declaring one of the three message-cast locals and assigning it afterwards does not move the root cost (still 98.48). |
+| `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
+| `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4); the handler itself is in SoD's full form (one-case switch, widget coordinate first; era lane R3) | English SoD 3.2's handler (0x59d340) has Complete's instructions, so this is not a version difference. `vc6 states`: handles +0..+63 and phase 0/1 give one assembly; inline decisions are retail's; the best single colouring (k=3 to esi) reaches 99.44, four together 99.36. Residue: the two `rollover = ""` assigns cross-jump one pair earlier in retail and the rollover widget sits in ESI. |
+| `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
+| `army::do_attack(army*, int)` | 99.96%, then 100% again | `CampaignScenarioPreview::isAvailable()`, a dead inferred accessor, leaves game.h (lane R1, e2f30f15d): one declaration fewer in every unit | Exact again once `game::GetTeam` takes its Dreamcast form (next row). `game::TransmitSaveGame` is exact again with the same game.h batch (keywords dropped, `GiveTimeEventReward` by reference). |
+| `type_AI_player::buy_creatures` (0x42ba60) | 92.69% | `game::GetTeam` in Dreamcast's braced if/else form (game.h:865-873; both forms are one /Od body), which lets `advManager::DoEventShrine` be written as SoD 0x51f0d0 has it (lane R1) | The purchaser's vector `_Destroy` stays a call. The flagged braces in `buy_creatures` no longer change it (92.69% with and without) and are removed. philai's `MoveHero` stays exact. |
+| `VictoryConditionStruct::CheckForArtifactWin` | 99.75% | same commit | |
+| `type_random_map_generator::writeMapHeader` | 99.86% | not this lane's: measured the same with the base game.h (b6dfd80e9) | The rows above give 99.99 and 100; the merged tree has 99.86. |
+| `type_AI_player::end_turn` | 77.00% | `town::HasBuilding` written unbraced as Dreamcast's line table shows (d351873ec, the user's decision 2026-12-14) | The braces only kept end_turn's inline decisions; SoD /Od is identical either way. `town::BuildBuilding`, 97.55% when measured alone, is exact on the merged tree. |
+| `combatManager::ValidSpellTarget` (0x5a39c0) | 72.65% | `find_spell_target` declares its result without `= NULL`, as SoD 0x6a0e50 does; the flagged initializer goes (lane P9) | `vc6 states --knob inline`: find_spell_target costs 173 and is now expanded; retail needs 175 or more (+2..+48) at every site. English SoD 3.1 (0x5a4620) calls it out of line too, so the original body costs more for another reason. |
+| `combatManager::InitiateSpell` (0x59ec76) | 96.49% | same | expands find_spell_target |
+| `combatManager::CastSpell` | 97.59% | same; and the Death Ripple / Destroy Undead messages pass ComputeSpellDamage straight to sprintf as SoD does (lane P9) | expands find_spell_target. With find_spell_target out of line the old lane measured the straight call at 99.99% (register choice at MarkCreatureEffect, 0x5a13d3; no handle shift helped), so the stored `damage` was a fitted form. |
+| `soundManager::SetMusicVolume` (0x5994b0) | 0.00% | `ConvertVolume` reads `gConfig.musicOn`/`soundOn` in place and multiplies `iVolumeValue * (setting + 1)`, as SoD 0x692040 does; the const-reference locals go (lane P9) | `vc6 states --knob inline`: ConvertVolume costs 170 and is now expanded; retail calls it, which needs 175 or more (+5..+48) at every site. find_spell_target's wall is the same (173 against 175): both native bodies are a few units cheaper than the original's. |
+| `soundManager::ModifySample` | 57.31% | same | expands ConvertVolume |
+| `soundManager::MemorySample` | 81.09% | same | expands ConvertVolume |
+| `ProcessStopAndPlayMP3` (0x59a840) | 83.84% | same | expands ConvertVolume |
+| `advManager::VWDrawRiver` (0x5f9220) | 97.92% | `VWClipScaleToScreenBuffer` keeps every edge sum in one scratch int and adds the row offset to GetMap in one expression, as SoD 0x7201c0 does (lane P9) | its expansion of the clip-scale helper; lane h-gfx measured the two forms separately (scratch int: VWDrawAdvObjShadow 86.41% at the time; single expression: VWDrawRiver 98.08%, VWDrawRoad 99.54%). |
+| `advManager::VWDrawRoad` (0x5f95b0) | 97.99% | same, and VWDrawRoad reads giViewWorldScale for each coordinate as SoD 0x720da0 does (the fitted const reference goes) | with the old helper the reference was what kept the row product's registers (99.54% without it). |
+| `type_sacrifice_window::backpack_click` (0x5636c0) | 89.03% | `update_all_slots` declares `slot` ahead of `slotCount` as SoD 3.1 /Od 0x64f090 (and Dreamcast's line table) show (lane P8, 5f5f4ee0b) | Inline trace: the cheaper callee (cb 65) now fits the 69 left for `put_down_artifact`'s nested call, so both `update_all_slots` sites expand where retail keeps the second call; retail's callee or the earlier expansions cost at least 5 more. `backpack_click`'s own SoD form (returns after the empty check and after `ViewArtifact`) is exact in Complete with the old callee. |
+| `hero::GetLuck` (0x4e36c0), `hero::get_morale_description` (0x4dc320) | 94.23%, 92.02% | `hero::IsWieldingArtifact` reads `equipped[]` as SoD 3.1 /Od 0x56d4e0 does (lane P8) | The cheaper callee changes both callers' inline expansions; IsWieldingArtifact itself stays exact. |

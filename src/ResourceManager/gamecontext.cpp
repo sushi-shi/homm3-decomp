@@ -30,7 +30,7 @@ int& g_installedGameContext = g_defaultGameContext;
 // Mac's table is built by a different compiland's initializer.
 VA_COMPGEN(0x004ecd00, 0xd4, STATIC_CTOR, g_gameContextFeatures)
 DATA(0x00699240)
-TGameContextFeatures g_gameContextFeatures[4] = {
+const TGameContextFeatures g_gameContextFeatures[4] = {
     std::bitset<4>(1ul),
     std::bitset<4>(3ul),
     std::bitset<4>(5ul),

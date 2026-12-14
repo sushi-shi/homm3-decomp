@@ -143,8 +143,10 @@ struct LegacyCampaignSave {
     short m_scenarioDays[8][32];                // +0x016e
     short m_scenarioScores[8][32];              // +0x036e
     // Dreamcast bCampaignCompleted has eight slots (the last at +0x0575).
-    // Retail promotion copies only the seven built-in campaign flags.
-    unsigned char m_campaignCompleted[8];       // +0x056e
+    // Retail promotion copies only the seven built-in campaign flags. The
+    // Chinese SoD 3.1 loop (0x4f5ab0) copies each byte into the current
+    // record's bool without a test, so these are bools as well.
+    bool m_campaignCompleted[8];                // +0x056e
     int m_briefingChoice;                       // +0x0576
     LegacyCampaignMapTraits m_mapTraits[8][32]; // +0x057a
     LegacyCampaignArtifactRequirement m_carryoverArtifact; // +0x207a

@@ -98,6 +98,17 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual((s["exceptions"], s["both"], s["leads"], s["retail"]), (1, 1, 1, 2))
         self.assertIn("2 / 3 paired functions exact", od_score.summary_line(s))
 
+    def test_an_exact_exception_counts_as_exact(self):
+        rows = {
+            ("font", "hunk"): od_score.Banked("font", "hunk", 100.0, 100.0, 100.0, "-", "paired", None),
+            ("font", "glyph"): od_score.Banked("font", "glyph", 10.0, 10.0, 10.0, "-", "paired", None),
+        }
+        s = od_score.summary(rows, {"unit:font": "Chinese glyphs"}, {})
+        self.assertEqual((s["exceptions"], s["exceptions_matched"], s["scored"], s["exact"]),
+                         (1, 1, 1, 1))
+        self.assertIn("reviewed SoD changes 1 (and 1 matched by version hunks)",
+                      od_score.summary_line(s))
+
     def test_file_local_and_struct_names_find_their_retail_row(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "b.tsv"

@@ -8,6 +8,7 @@
     homm3 odbuild ilt --twins
     homm3 odbuild ilt --destructors
     homm3 odbuild ilt --vectors
+    homm3 odbuild ilt --fit seerhut
 
 The jumps are in LINK's external symbol table order, independent of body
 order. A hit is corroboration of a proposed original decorated name. A miss
@@ -470,6 +471,37 @@ def shared_order(table, ledger, unit):
             print(f"    {owner} {count}/{tested[owner]}")
 
 
+def fit_names(table, units):
+    """List paired bodies whose decorated name misses every bound of its jumps.
+
+    A miss marks a spelling to review (class, member, parameter or return
+    type); a file-local body has no jump and is not checked.
+    """
+    import csv
+    path = od_build.OUT / "layout.tsv"
+    totals = Counter()
+    with path.open() as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            unit, native = row["unit"], row["native"]
+            if native in ("-", "") or (units and unit not in units) or row["name"].startswith("_$E"):
+                continue
+            va = int(native, 16)
+            if not table.indices.get(va):
+                continue
+            name = debug_name(row["name"].removesuffix("@" + unit))
+            if table.supports(va, name):
+                totals[unit, "fit"] += 1
+                continue
+            totals[unit, "miss"] += 1
+            bounds_text = " ".join(f"{lo}..{hi}" for i in table.indices[va]
+                                   for lo, hi in sorted({table.bounds(i, size) for size in SIZES}))
+            print(f"  miss {unit} {native} {name} bounds {bounds_text}")
+    for unit in sorted({u for u, _ in totals}):
+        print(f"  {unit}: {totals[unit, 'fit']} fit, {totals[unit, 'miss']} miss")
+    print(f"[ilt] {sum(v for (u, k), v in totals.items() if k == 'fit'):,} names fit,"
+          f" {sum(v for (u, k), v in totals.items() if k == 'miss'):,} miss")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="homm3 odbuild ilt", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -485,6 +517,9 @@ def main(argv=None):
     ap.add_argument("--sweep", action="store_true", help="score all sizes in the 4096..8192 split round")
     ap.add_argument("--shared", nargs="?", const="", metavar="UNIT",
                     help="check jump order for exact shared bodies, optionally holding out one unit")
+    ap.add_argument("--fit", nargs="*", metavar="UNIT",
+                    help="check every paired body's current decorated name (build/od-build/"
+                         "layout.tsv) against its jump bounds; all units when none are named")
     args = ap.parse_args(argv)
     pe = od_build.Pe.parse(od_build.read_od_image())
     ledger = od_score.load_ledger(args.od_ledger)
@@ -505,6 +540,8 @@ def main(argv=None):
         table.destructors(image, report=True)
     if args.vectors:
         table.vector_insertions(image, report=True)
+    if args.fit is not None:
+        fit_names(table, args.fit)
     names = args.symbol
     try:
         names.extend(dc_name(off) for off in args.dc)

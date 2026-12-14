@@ -90,7 +90,7 @@ OUT = ROOT / "build/od-build"
 RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
-CACHE_VERSION = 10
+CACHE_VERSION = 11
 OURS_VERSION = (CACHE_VERSION, 4)  # Object pairing changes independently of image decoding.
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
@@ -115,7 +115,30 @@ def locate(root: Path | None = None) -> Path | None:
     return None
 
 
-def read_od_image(root: Path | None = None) -> bytes:
+POST_LINK_EDITS = "config/od_post_link_edits.tsv"
+
+
+def post_link_edits(root: Path | None = None) -> list[tuple[int, bytes, bytes]]:
+    """(file offset, retail bytes, link bytes) of the reviewed edits made in
+    the linked Chinese image (config/od_post_link_edits.tsv)."""
+    path = Path(root or ROOT) / POST_LINK_EDITS
+    if not path.is_file():
+        return []
+    out = []
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#") or line.startswith("kind\t"):
+            continue
+        kind, offset, size, retail, link = line.split("\t")[:5]
+        retail, link = bytes.fromhex(retail), bytes.fromhex(link)
+        if kind != "bytes" or not len(retail) == len(link) == int(size, 0):
+            raise SystemExit(f"[odbuild] {path.name}:{number}: `bytes` row of equal sizes expected")
+        out.append((int(offset, 0), retail, link))
+    return out
+
+
+def read_od_image(root: Path | None = None, *, as_linked: bool = True) -> bytes:
+    """The pinned Chinese image; with as_linked, the reviewed post-link
+    edits are reverted to LINK's bytes."""
     folder = locate(root)
     name, size, digest = PIN
     if folder is None or not (folder / name).is_file():
@@ -124,7 +147,15 @@ def read_od_image(root: Path | None = None) -> bytes:
     data = (folder / name).read_bytes()
     if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
         raise SystemExit(f"[odbuild] {folder / name}: not the pinned SoD 3.1 /Od Heroes3.exe")
-    return data
+    if not as_linked:
+        return data
+    image = bytearray(data)
+    for offset, retail, link in post_link_edits(root):
+        if image[offset:offset + len(retail)] != retail:
+            raise SystemExit(f"[odbuild] {POST_LINK_EDITS}: the image does not hold "
+                             f"{retail.hex()} at {offset:#x}")
+        image[offset:offset + len(link)] = link
+    return bytes(image)
 
 
 # --------------------------------------------------------------------------
@@ -415,6 +446,13 @@ def _incremental_boundaries(text: bytes, lo: int, starts: list[int]):
 def od_image(root: Path | None = None) -> Image:
     pe = Pe.parse(read_od_image(root))
     thunks = od_ilt(pe)
+    return Image(pe, function_starts(pe, thunks), thunks)
+
+
+def function_starts(pe: Pe, thunks: dict[int, int]) -> list[tuple[int, int]]:
+    """(start, end less the incremental INT3 fill) of every function found in
+    an incrementally linked image: jump targets, frame prologues behind INT3,
+    direct call targets and archive members behind a /ZI epilogue."""
     lo, hi = pe.text()
     # functions no relocation names have no thunk: find them after the
     # incremental-link int3 padding by their frame prologue
@@ -445,7 +483,7 @@ def od_image(root: Path | None = None) -> Image:
         while cut and body[cut - 1] == 0xCC:   # incremental-link padding
             cut -= 1
         starts.append((va, va + cut))
-    return Image(pe, starts, thunks)
+    return starts
 
 
 def retail_functions(root: Path) -> list[tuple[int, int]]:
@@ -1140,11 +1178,17 @@ def od_masked(image: Image, relocs: set[int], va: int) -> bytes:
     return bytes(code)
 
 
-#: /ZI's frame and register saves, and _DEBUG: the /Od build links the debug
-#: CRT, and its bodies keep the debug build's statements (debugTrace calls,
-#: the text-resource checks, DDBlit's OutputDebugString), which our source
-#: spells under `#ifdef _DEBUG`. NDEBUG stays defined, as in that project.
-OD_FLAGS = ["/Od", "/ZI", "/D_DEBUG"]
+#: /ZI's frame and register saves. The runtime option becomes its debug
+#: form (DEBUG_RUNTIME): the /Od build links the debug multithreaded CRT
+#: (LIBCMTD: `_CrtDbgReport`, `HeapValidate`, the TLS imports), and its bodies
+#: keep the debug build's statements (debugTrace calls, the text-resource
+#: checks, DDBlit's OutputDebugString), which our source spells under
+#: `#ifdef _DEBUG`. /MTd defines `_DEBUG` and `_MT`; against `/MT /D_DEBUG`
+#: it changes only the object's default library (LIBCMTD, which the link of
+#: `homm3 odbuild link` needs) and its debug records. NDEBUG stays defined,
+#: as in that project.
+OD_FLAGS = ["/Od", "/ZI"]
+DEBUG_RUNTIME = {"/MT": "/MTd", "/ML": "/MLd", "/MD": "/MDd"}
 #: /Op goes too: the /Od build's int-to-float conversions stay on the x87
 #: stack (`fild` then `fmul`), where /Op stores and reloads each one; without
 #: it 26 more functions are exact (9,076 -> 9,102).
@@ -1172,7 +1216,7 @@ def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, 
             continue
         flags = re.search(r"^  flags = (.*)$", body, re.M).group(1).split()
         retail = re.search(r"^  retail = (.*)$", body, re.M)
-        flags = [f for f in flags if f not in DROP_FLAGS]
+        flags = [DEBUG_RUNTIME.get(f, f) for f in flags if f not in DROP_FLAGS]
         flags[2:2] = OD_FLAGS
         jobs.append((unit, source, shlex.split(retail.group(1)) if retail else [], flags))
     return jobs
@@ -1223,6 +1267,17 @@ def convention_names(cdecl: list[str], gr: list[str]) -> dict[str, str]:
     return out
 
 
+def rtm_compiler(root: Path) -> Path | None:
+    """The msvc6-rtm toolchain (config/project.toml): the SP3 tree with the
+    RTM C1/C2 passes. The /Od build's objects are VC6 RTM output: its Rich
+    header counts 172 C++ objects under Utc12_CPP 8168 and none under 8447,
+    and the RTM C2 emits the same /Od code as SP3's (textntry: equal
+    sections but the debug records), so the RTM passes give the linked
+    objects the original's @comp.id."""
+    from homm3.core.cc_wrap import find_compiler_dir
+    return find_compiler_dir("msvc6-rtm", root)
+
+
 def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: int = 8) -> list[str]:
     """Compile our units /Od /ZI and __cdecl, as the /Od build's were,
     into out/<unit>.obj; returns the units that failed. Each unit is also
@@ -1233,6 +1288,13 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
     side = out.parent / "gr"
     side.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "PYTHONPATH": str(root / "scripts"), "PYTHONDONTWRITEBYTECODE": "1"}
+    rtm = rtm_compiler(root)
+    if rtm is not None:
+        env["MSVC_DIR"] = str(rtm)
+    else:
+        print("[odbuild] the msvc6-rtm compiler was not found (HOMM3_MSVC6_RTM_DIR): "
+              "compiling with the default VC6 SP3 passes, whose /Od code is the same "
+              "but whose objects carry @comp.id 8447 instead of the original's 8168")
 
     def cl(folder, unit, source, retail, flags):
         obj = folder / f"{unit}.obj"

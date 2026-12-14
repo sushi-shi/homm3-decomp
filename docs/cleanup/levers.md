@@ -83,13 +83,24 @@ measured each removal separately against the current source.
   constructor that retail expands. The alternative byte and bool
   spellings of `bShowedEndMessage` give the same result. The surviving
   source lines do not identify the wording of either check.
+- `TSingleSelectionWindow::~TSingleSelectionWindow`
+  (singleselectionwindow.cpp, flagged 2026-12-14 by the era review; the
+  statement is older): `if (!saveGameMode) ;` at the end of the destructor,
+  where Dreamcast line 4069 has `if (!saveGameMode) del_Spr_from_Cache();`.
+  No Windows build has the sweep or a call (the /Od SoD body 0x679280 ends
+  at the saveHeader block), and an empty statement compiles to nothing at
+  /Od, but without it Complete does not expand the member destructors
+  (96.94%). One candidate is the same call through a macro or inline that
+  is empty on Windows (`ResourceManager::del_Spr_from_Cache` is such an
+  empty inline in resourcemanager.h with no caller); it would show as a
+  call at /Od unless Complete added it after SoD. Not measured.
 - `heroWindow::RestoreBackground` (window.cpp, adopted 2026-12-05 for
-  100%): `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete, in
-  Dreamcast's unrecorded lines 689..691. It raises the body from 174 to
-  184 IL tuples, above the save limit, so `heroWindow::Close` keeps
-  retail's call (0 -> 100%); RestoreBackground stays exact and both Mac
-  pairs stay 100%. The gap is equally explained by a console `#if` update
-  arm and the check repeats the entry guard: flagged for cleanup.
+  100%, removed 2026-12-14 by the era review):
+  `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete raised the
+  body from 174 to 184 IL tuples so that `heroWindow::Close` kept retail's
+  call. The entry guard written `if (background == NULL)` costs 176 and
+  keeps the call without any added statement: Close and RestoreBackground
+  are exact, the /Od body is unchanged. No lever remains.
 - Map editor hero `initializeTraitsTable` (src/Editor/Hero.cpp, adopted
   2026-12-05 for 100%): `std::bitset<3> gameVersions;` default-constructed
   instead of `gameVersions(0)` (no native record of the initializer; the
@@ -230,10 +241,17 @@ measured each removal separately against the current source.
   100%): `const int& hoverRef = hoverID` is bound before the hover test.
   It makes hoverID the function's last address-taken local, which lets
   the two `format_string` temporaries of the CD arms share one slot as
-  retail's do (frame 0x14, no zero cached in ESI). No native build shows
-  which later local had its address taken; an inline with a reference
-  parameter would do the same. The direct compare measures 93.48%.
-  Flagged for cleanup.
+  retail's do (frame 0x14, no zero cached in ESI). The direct compare
+  measures 93.48%. English SoD 3.0 (0x4fb980), 3.1 (0x4fc1c0) and 3.2
+  (0x4fbda0) already have the handler with frame 0x14 and Complete's 349
+  instructions, while the Chinese SoD 3.1 /Od body of the same source
+  has no such local: the plain source produced the shared slot, and
+  nothing was added in Complete. The helpers the handler expands behind
+  the two temporaries (`TTextResource::operator[]`,
+  `GameTime::ElapsedSince`) take values and have no locals at /Od;
+  `vc6 states --knob bins,handles,inline` finds no state. The lever
+  stands in for an unidentified difference of the build, not for missing
+  source (era review, 2026-12-14). Flagged for cleanup.
 
 - `TThievesGuildWindow::SetupThievesGuild` (townmgr.cpp, adopted
   2026-12-06 for 100%, reduced 2026-12-14): three `HOMM3_RELEASE_VERIFY`
@@ -727,7 +745,8 @@ move handles are invisible there.
 
 - **Contradicted by SoD, kept for 100%**: `MainMenuHandler`'s `hoverRef`
   (the /Od frame is 4 bytes smaller and compares the hover id directly; it
-  also sets the dialog return ahead of `done`); `NewSMapHeader::Save`'s
+  also sets the dialog return ahead of `done`; the English SoD builds
+  have Complete's frame, so the local is not a later addition); `NewSMapHeader::Save`'s
   thirteen stores (SoD stores every result in `count`, the two
   `saveString` results included: nine more than ours); `game::
   SetupDynamicStuff`'s `row = 0` and shared lookup; `TRmgMapItem::
@@ -885,10 +904,15 @@ exact retail function; the retail form stays, flagged at the site.
   /Od body reads `equipped[slot].type` (GetLuck 94.23%,
   get_morale_description 94.99% in retail with it). The spellbook test
   takes the /Od `== whichArtifact` form without loss.
-- `combatManager::find_spell_target` initializes `target` to NULL; the
+- `combatManager::find_spell_target` initialized `target` to NULL; the
+  Landed (lane P8, 2026-12-14, the user's native-forms decision): both
+  tests read `equipped[]`; the dips (GetLuck 94.23%,
+  get_morale_description 92.02%) are in od-structure.md's state-dip table.
   /Od body declares it without a value (every switch arm assigns it).
-  Without the NULL, ValidSpellTarget drops to 72.65%, InitiateSpell to
-  96.49% and CastSpell to 97.61% (CUR, their own sources unchanged).
+  Resolved (lane P9, 2026-12-14): the native declaration landed under the
+  land-what-the-developers-wrote policy; ValidSpellTarget (72.65%),
+  InitiateSpell (96.49%) and CastSpell (97.59%) are state dips recorded
+  in docs/reference/od-structure.md.
 
 ## Lane OD-G2 (2026-12-13)
 
@@ -938,3 +962,129 @@ forms; od-structure.md lists the dips they leave.
   3.1 /Od body (0x526fd0) divides plainly (`fild; fidiv`); a checked
   dividend (`HOMM3_CHECKED_OPERAND`) keeps that and gives the game's load
   order, exact in both builds with the /Od locals and statements.
+
+## Inventions audit against the SoD 3.1 jump table (lane P12, 2026-12-14)
+
+- **`game::getGameVersion`** (game.h): no SoD 3.1 /Od body; the hero,
+  quick hero window and sacrifice window callers read `iGameType`
+  directly (0x5f3640, 0x64f090; SoD's `canEquipArtifactInEmptySlot` at
+  0x57b200 has no version test at all). The hero and sacrifice callers
+  read the field again. The quick hero window constructor keeps the
+  accessor: with the direct read VC6 expands `basic_string::_Tidy` there
+  (97.17%), so it is kept as a flagged lever until that constructor's SoD
+  shape (46% at /Od) is recovered.
+## Era review, lane R2 (2026-12-14)
+Map, town and campaign files, every function read. Two fitted forms that
+carried no flag are now flagged:
+- **`TTavernWindow::WindowHandler` (townmgr.cpp)**: the backpack count is
+  read through `g_tavernRecruit` where SoD 3.1 /Od (0x6f3a60) reads it
+  through `current_hero`, like the equipped count beside it. The SoD form
+  gives 99.19% in Complete with a const or a plain receiver (a
+  register-colouring tie on ECX; every inline decision already retail's).
+Fitted forms removed (the function stays exact in both builds):
+- `town::HasBuilding`'s braces around the first return (Dreamcast's line
+  table shows an unbraced arm; SoD /Od is identical either way). Removed
+  2026-12-14 on the user's rule; two callers dip in Complete (state work).
+- `TCampaignBrief`'s widget ids were split into a second enum to move the
+  constructor's reload of `this`; one enum now.
+- `game::SetupNewOverviewType` wrote eight message fields in Complete's
+  store order; it constructs the message and sets four, as SoD 0x5d7cd0.
+- `advManager::DispatchEvent`'s `resources[GOLD] += -1000`.
+- mapcell.h's unused `struct tagRECT;`.
+Fitted forms found and left, each with its measured cost beside the code;
+none of them carries a `FLAGGED FOR CLEANUP` comment yet:
+| Form | Where | Native form | Cost of the native form |
+| --- | --- | --- | --- |
+| `int resource` | town.h `type_dialog_resource` | Dreamcast `EGameResource` | `GiveBlackBoxReward`'s inline window moves (99.52%) |
+| braces around each checked `return -1` | mapcell.cpp `readTownData` | unbraced, as `readTreasureData` | 91.47% (inline budget) |
+| every single statement braced | customcampaign.cpp `completeCurrentMap` | unbraced, as its neighbours | two inline decisions |
+| loop-scoped `level`, `slot`, extra locals | town.cpp `town::initialize_spells` | SoD 0x6d0440's four function-scope locals | `bitset::_Tidy` no longer expanded; filed in od_exceptions.tsv as a version difference without a native basis |
+| `cell` local in the garrison pass | overview.cpp `TOverviewWindow` constructor | SoD tests the map cell directly | 98.99% |
+| locals named for register choice | overview.cpp `game::ProcessIconSelect`, `TOverviewWindow::DoRollover` | SoD 0x5d9210, 0x5dc260 (one shared index local, no `top`) | not measured as a whole |
+| `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `rebuildObjectTypeIndex` | SoD 0x5acc80 | 99.89% |
+| nested `OppositeDirection` call | findpath.cpp `build_combat_path` | SoD 0x52fe6d keeps it in a local | the copy expanded in `FindCombatPath` 76.40% |
+| Complete-shaped body | findpath.cpp `TestPossibleDirections`, victorylossconditions.cpp `CheckForArtifactWin`, scenarioinfo.cpp `CScenarioInfoDlg` constructor and `setPlayerInfo` | their SoD bodies | 99.75% for `CheckForArtifactWin`; the others not measured as a whole |
+| in-class body moved behind the class | customcampaign.h `SCampaign::setCheater` | in-class beside `isCheater` | `t_crossover_options::getText` moves |
+
+## Era review, lane R1 (2026-12-14)
+
+Read of ai, ai_player, ai_tactical, ai_combat, philai, game, initialize,
+newgame, exec, global and gamecontext as a period programmer. Forms that
+neither build's native evidence supports and that Complete's bytes still
+need are flagged where they stand; forms that turned out not to carry any
+bytes were removed.
+
+Newly flagged (each was in the source without the marker):
+
+- **`philAI::GetTurnAIVars` (philai.cpp)** and
+  **`type_AI_spellcaster::get_frenzy_value` (ai_tactical.cpp)** wrap only the
+  dividend in `HOMM3_CHECKED_OPERAND`. SoD 3.1 /Od divides plainly at both
+  (0x5e87a1 and 0x470d94, `fild; fidiv`) and a wrapper round the dividend
+  leaves no code at /Od, so only Complete's dividend-first x87 order asks
+  for it (GetTurnAIVars 97.87% with the plain division). The same holds for
+  `advManager::CombatMonsterEvent` in events.cpp (entry above, not this
+  lane's file). At the seven `checked_quotient` sites SoD loads both
+  operands separately (`fild; fild; fdivp`), which is evidence of something
+  round the divisor there; what the original macro was is unknown.
+- **`game::saveString`'s `HOMM3_RELEASE_VERIFY(outfile != NULL)`** (listed
+  under "Release VERIFYs" above) now carries the marker.
+- **`game::game()`'s `allPlayers` local**: SoD 0x557c80 passes
+  `~std::bitset<kNumPlayers>()` straight to `fill_n`; the named copy is the
+  whole difference from the /Od body (75.33%) and holds Complete's inline
+  budget (96.70% without it).
+- **`game::LoadMap`**: the named `serializedArtifacts` copy (SoD assigns
+  `readPackedBits<kNumArtifacts>`'s result directly) and the counted loop
+  that clears `m_ssDisabled` (SoD calls `std::fill_n(m_ssDisabled, 28,
+  false)`). With SoD's forms the /Od body is exact and Complete falls to
+  95.83%.
+
+Still open, not a lever in the flagged sense: `combatManager::AICheckRetreat`
+(ai.cpp) calls the `quotient` template that SoD 0x448300 contradicts
+(`checked_quotient` there is SoD-exact and 99.56% in Complete; the state
+oracle names phase 0).
+
+Re-measured and kept: `type_AI_player::buy_creatures`' braces (92.69%
+without them, also with `bool is_free`); `calculate_demand`'s
+`resourceTotal = resourceTotal + x` (95.70% with `+=`; both spellings are
+the same /Od body, so Complete decides between two natural forms);
+`RandomizeEvents`' `(extraInfo & 0xfff) == 0` monster test (99.54% as
+`monster_info.qty == 0`, same /Od body).
+
+Removed because they carried nothing (both builds unchanged): the `register`
+keyword on `cast_spell`'s `spell_power`; `static_cast<unsigned char>` round
+bool results in `AI_value_of_combat`, `ValueOfGenerator`, `value_of_town` and
+`NextPlayer`; `type_creature_source::is_free` as a byte ("as bool,
+buy_creatures stops inlining this constructor" no longer holds); the braces
+round five lone returns in `split_armies` and four town arms in `NewMap`;
+`SaveHeroPool`'s unsigned index; the explicit `__fastcall`/`__cdecl`
+keywords in game.h, game.cpp and philai.cpp; `__cdecl` on
+`MaxBuyableCreatures`; include lines hoisted ahead of va.h in newgame,
+philai and ai_player (object symbol tables unchanged).
+
+Cross-lane, not changed here: `ECombatAction` (cmbtmgr.h) holds five of
+the thirteen action codes and command.cpp and ai.cpp define the others as
+file-local `static const int`, by their own comments because the full enum
+moves `combatManager::GetCommand` (99.95%) and `game::TransmitSaveGame` by
+declaration count. The period form is the one enum in the header.
+
+Later the same day (coordinator's instruction, lane R2's finding):
+`game::GetTeam` takes the braced if/else Dreamcast records (game.h:865-873;
+one /Od body either way), and `advManager::DoEventShrine` loses its lever (the
+discarded `result.c_str()` and the `get_secondary_skill` call; the Lane P3
+entry above): it is exact in both builds as SoD 0x51f0d0 has it. The cost is
+state: `type_AI_player::buy_creatures` 92.69% and
+`VictoryConditionStruct::CheckForArtifactWin` 99.75%
+(docs/reference/od-structure.md). `buy_creatures`' flagged braces stopped
+mattering with that (92.69% with and without) and are removed, so that lever
+is gone as well.
+## Lane P16 (2026-12-14)
+- **`forcefeedback` on the forced-header profile** (`config/units.toml`):
+  `/FIstring /FIiostream.h` stands for ten compiler numbers ahead of the
+  source, so the guard of `force_feedback::initialize`'s local static is
+  `$S33` and walks ahead of the anonymous namespace as retail has it
+  (0x696d58, the game's last misplaced `.bss` cell). No function byte
+  moves. The same profile already carries the eleven ResourceManager
+  sources and `herodefs`; the header that gave the ten numbers is not
+  known ([header boundaries](../reference/header-boundaries.md), "The
+  forced-header stand-in"). Remove with the stand-in once the real header
+  is found.

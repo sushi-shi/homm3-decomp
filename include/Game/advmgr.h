@@ -1030,7 +1030,7 @@ private:
     void DoEventBoat(class hero* current_hero, NewmapCell* cell);
     void DoEventBorderGuard(type_point point, NewmapCell* cell,
                             bool human_player);
-    void doEventBorderGate(type_point point, NewmapCell* cell,
+    void DoEventBorderGate(type_point point, NewmapCell* cell,
                            bool humanPlayer);
     void DoEventBorderTent(NewmapCell* cell, bool human_player);
     void DoEventBouy(class hero* current_hero, NewmapCell* cell,

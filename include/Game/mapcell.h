@@ -19,7 +19,6 @@
 class BlackBoxData;
 struct type_creature_bank;
 struct type_university;
-struct tagRECT;
 
 class CObject;
 
@@ -619,11 +618,12 @@ public:
     TArtifact GetSeaChestArtifact() const;
     SpellID GetShrineSpell() const;
     bool SkeletonHasTreasure() const;
-    // Dreamcast types the artifact return and the id parameter short; short
-    // moves DoEventSkeleton (94.46%) and game::RandomizeEvents: Complete
-    // passes ints.
-    int GetSkeletonArtifact() const;
-    void SetSkeleton(int id, bool has_treasure, int artifact);
+    // Evidence: the SoD jump table places these two as
+    // ?GetSkeletonArtifact@ExtraInfoUnion@@QBE?AW4TArtifact@@XZ (bucket
+    // 3989 of 3988..3989) and ?SetSkeleton@ExtraInfoUnion@@QAEXH_NW4TArtifact@@@Z
+    // (3834 of 3831..3834). Dreamcast's older pair is typed short.
+    TArtifact GetSkeletonArtifact() const;
+    void SetSkeleton(int id, bool has_treasure, TArtifact artifact);
     TArtifact GetTreasureArtifact() const;
     short GetTreasureSize() const;
     bool TreasureIsArtifact() const;
@@ -740,7 +740,6 @@ public:
     int Read(TAbstractFile* infile, int mapVersion);
     int Save(TAbstractFile* outfile);
     int Load(TAbstractFile* infile, int saveVersion);
-
 };
 SIZE(TTimedEvent, 0x34);
 
@@ -1147,7 +1146,7 @@ private:
 public:
     int Load(TAbstractFile* infile, int size, bool two_layers,
              int saveVersion);
-    int Save(TAbstractFile* outfile, int size, unsigned char two_layers);
+    int Save(TAbstractFile* outfile, int size, bool two_layers);
     // `ret 0x10`: FOUR arguments, one more than Save's three. The fourth is
     // the map version, and Read forwards it verbatim to readMapObjects and
     // readTimedEventList and reads it nowhere else.
@@ -1194,9 +1193,9 @@ private:
 
 public:
     int readTreasureData(TAbstractFile* infile, TreasureData* treasure);
-    int saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox);
-    int saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreasure);
-    int saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster);
+    int saveBlackBox(TAbstractFile* outfile, BlackBoxData& thisBox);
+    int saveTreasureData(TAbstractFile* outfile, TreasureData& thisTreasure);
+    int saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster);
 
 private:
     int saveMapLayer(TAbstractFile* outfile, int size, int layer);
@@ -1206,8 +1205,8 @@ public:
     int loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                      int saveVersion);
     int loadMonsterList(TAbstractFile* infile);
-    int loadSeerList(TAbstractFile* infile, int saveVersion);
-    int saveSeerList(TAbstractFile* outfile);
+    int LoadSeerList(TAbstractFile* infile, int saveVersion);
+    int SaveSeerList(TAbstractFile* outfile);
     void saveQuestGuardList(TAbstractFile* outfile);
     // `ret 8`: NewfullMap::Read's map format version rides along to
     // TTimedEvent::Read.
@@ -1279,8 +1278,8 @@ public:
     // and winning player at 0x4ae45a/0x4ae483; monster removal broadcasts
     // the defeated/joined/fled stack's location. Quest slots +0x24/+0x28
     // implement the same notifications (hero_defeated/monster_defeated).
-    void notifyHeroDefeated(int heroId, int player);
-    void notifyMonsterDefeated(type_point point, int player);
+    void hero_defeated(THeroID heroId, int player);
+    void monster_defeated(type_point point, int player);
     void loadObjectTypeTemplates();
     // Its behavior selects or appends the matching object-type/sprite pair
     // and writes the resulting type index.
@@ -1300,7 +1299,7 @@ public:
     NewfullMap();
     ~NewfullMap();
     void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objectCell);
-    void GenerateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
+    void GenerateHeightMap(const CObject& obj, char (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
     int placeObjects();
     int PlaceObject(int ObjectIndex, bool setExtraInfo);
 };
@@ -1584,22 +1583,19 @@ inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primar
 
 // The corpse's four MapCell.h accessors, named by the Dreamcast line table
 // over DoEventSkeleton (dc 0x95650) - MapCell.h:1104.
-// GetSkeletonArtifact is spelled `int` where the Dreamcast's is short: the
-// sign-extended ten-bit field goes straight into the artifact record.
-// SetSkeleton's id parameter is int-wide where the Dreamcast's is short:
-// short getter, int setter parameter (the merge order of the three folded
-// stores needs it).
+// The artifact travels as TArtifact and the id as int (the SoD jump table;
+// see the declarations), where Dreamcast's older pair is typed short.
 DC_ADDRESS(0x09c8c8, 0xe)
 DC_LOC(1092, 2)
 inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return skeleton_info.has_treasure; }
 
 DC_ADDRESS(0x09c8d8, 0xc)
 DC_LOC(1097, 2)
-inline int ExtraInfoUnion::GetSkeletonArtifact() const { return skeleton_info.artifact; }
+inline TArtifact ExtraInfoUnion::GetSkeletonArtifact() const { return TArtifact(skeleton_info.artifact); }
 
 DC_ADDRESS(0x09c8e4, 0x32)
 DC_LOC(1104, 4)
-inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, int artifact)
+inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, TArtifact artifact)
 {
     skeleton_info.id = id;
     skeleton_info.has_treasure = has_treasure;

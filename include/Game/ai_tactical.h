@@ -27,15 +27,6 @@ public:
     long total_damage;  // +0x0c
 };
 
-// The 0..3 rungs of that index. Byte-proven as a domain by
-// ai_combat's get_enchantment_value (0x425510), which gates the
-// two-sided Dispel pass on `mastery >= 2` and its fallback-slot
-// rewrite on `mastery == 2`, and by cast_enchantment (0x425b35),
-// which splits at `mastery >= 3`. These are uses of the canonical
-// TSkillMastery ladder from herospec.h, not a second AI-only domain.
-// TSpellSchool - get_protection_value (0x4396e0) takes it - is defined in
-// spellschool.h; the mastery domain likewise comes from herospec.h above.
-
 // PROVEN layout: get_mastery_value (0x436930) reads spell
 // at +0, mastery at +4; get_damage_spell_value (0x436f60) reads power
 // at +8; get_haste_value (0x4396b0) reads duration at +0xc. The
@@ -127,22 +118,14 @@ public:
     // The lowered DC member byte types alone do not distinguish bool/uchar.
     bool kills_only;  // +0x08
     bool simulated;  // +0x09
-    // Original Dreamcast type_AI_combat_parameters::friendly_combat_value; retail field role agrees.
     long friendly_combat_value;  // +0x0c  get_total_combat_value(side, .., 1)
-    // Original Dreamcast type_AI_combat_parameters::enemy_combat_value; retail field role agrees.
     long enemy_combat_value;  // +0x10  ... (enemy_side, .., 1)
-    // Original Dreamcast type_AI_combat_parameters::awake_friendly_value; retail field role agrees.
     long awake_friendly_value;  // +0x14  ... (side, .., 0)
-    // Original Dreamcast type_AI_combat_parameters::awake_enemy_value; retail field role agrees.
     long awake_enemy_value;  // +0x18  ... (enemy_side, .., 0)
-    // Original Dreamcast type_AI_combat_parameters::rounds_left; retail field role agrees.
     long rounds_left;  // +0x1c  1..7, from the 0x63b798 ladder
 
 protected:
-    // Original Dreamcast type_AI_combat_parameters::our_group; retail field role agrees.
-
     long our_group;  // +0x20
-    // Original Dreamcast type_AI_combat_parameters::enemy_group; retail field role agrees.
     long enemy_group;  // +0x24
 };
 SIZE(type_AI_combat_parameters, 0x28);
@@ -214,9 +197,9 @@ public:
                         bool creature_spell);
     // dc 0x3d6f0. The DEPUTY's constructor - the one the public ctor
     // reaches through `new` for the other side's caster, with `parent`
-    // landing in the deputy's own +0x48 and its owns_deputy byte left
+    // landing in the deputy's own +0x48 and its owns_enemy_caster byte left
     // clear. Complete expands this ordinary constructor into the public
-    // constructor; its definition is visible before that caller in the TU.
+    // constructor.
     type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
                         long side, bool creature_spell);
     // CodeWarrior places the vptr at the first virtual declaration. Mac's
@@ -225,9 +208,8 @@ public:
     virtual ~type_AI_spellcaster();
     long get_caliph_value(const army* target) const;
     // 0x43c330 / 0x43c4a0. choose_creature_spell dispatches to them on
-    // creatureType - 0x5b (Dragon Fly) to the first, 0x25 (Master Genie)
-    // to the second - which is the pairing that settled the 0x420d20 /
-    // 0x420f00 twin question in the first place.
+    // the creature type: the Ogre Mage (0x5b) to get_ogre_mage_value, the
+    // Master Genie (0x25) to get_caliph_value.
     long get_ogre_mage_value(const army* target) const;
 
 protected:
@@ -257,13 +239,9 @@ protected:
     long enemy_can_attack;  // +0x14
     long can_be_attacked;  // +0x18
     bool win_likely;  // +0x1c
-    // Original Dreamcast type_AI_spellcaster::is_creature_spell; retail field role agrees.
     bool is_creature_spell;  // +0x1d
-    // Original Dreamcast type_AI_spellcaster::estimate; retail field role agrees.
     type_AI_combat_parameters estimate;  // +0x20
-    // Original Dreamcast type_AI_spellcaster::enemy_caster; retail field role agrees.
     type_AI_spellcaster* enemy_caster;  // +0x48
-    // Original Dreamcast type_AI_spellcaster::owns_enemy_caster; retail field role agrees.
     bool owns_enemy_caster;  // +0x4c
     // Two parallel 20-record censuses, both indexed by army::index, in
     // the original Dreamcast spellings: set_melee_enemies (0x43bf20) fills

@@ -413,13 +413,14 @@ TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& 
     _m_triggerMask = mask & ~_m_passableMask;
     _m_bHasTrigger = _m_triggerMask.any();
     if (_m_bHasTrigger) {
-        for (int y = 0;; ++y) {
+        for (unsigned y = 0;; ++y) {
             assert(y < kMaxObjHeight);
             for (unsigned x = 0; x < kMaxObjWidth; ++x) {
                 if (_m_triggerMask[_getBitPos(x, y)]) {
                     _m_triggerLoc = TTilePoint(x, y);
-                    // A direct return is game-exact but lowers the map editor
-                    // from 100% to 98.72%; retain the shared search exit.
+                    // Evidence: SoD 3.1 /Od 0x5c7c70 leaves both loops with
+                    // one jump to the end of this arm, and passes x and y
+                    // to the point's constructor by reference (both unsigned).
                     goto found;
                 }
             }

@@ -306,8 +306,75 @@ def _system_runtime(prefix: Path) -> Path:
     return system / "msvcrt.dll"
 
 
+_DARWIN_WINESERVER = r"wineserver(32|64)?"
+
+
+def _darwin_server_env(data: bytes) -> dict[str, str]:
+    """Read only the prefix and zone from a Darwin KERN_PROCARGS2 result."""
+    # argc, executable path, NUL padding, argc arguments, environment.
+    # An argument can itself look like an environment assignment.
+    if len(data) < 4:
+        raise ValueError("short wineserver process record")
+    argc, = struct.unpack_from("=i", data)
+    executable, end, rest = data[4:].partition(b"\0")
+    if not end or not 0 < argc <= len(rest):
+        raise ValueError("invalid wineserver process record")
+    if not re.fullmatch(_DARWIN_WINESERVER, os.fsdecode(os.path.basename(executable))):
+        return {}  # PID reused between discovery and the sysctl.
+    fields = rest.lstrip(b"\0").split(b"\0", argc)
+    if len(fields) != argc + 1:
+        raise ValueError("truncated wineserver arguments")
+    env = {}
+    for entry in fields[-1].split(b"\0"):
+        if not entry:
+            break
+        key, sep, value = entry.partition(b"=")
+        if sep and key in (b"WINEPREFIX", b"TZ"):
+            env[key.decode("ascii")] = os.fsdecode(value)
+    return env
+
+
+def _darwin_server_pids() -> list[int]:
+    # Ask for PIDs only. macOS ps cannot delimit environment values with spaces.
+    found = subprocess.run(["/usr/bin/pgrep", "-u", str(os.geteuid()), "-x",
+                            _DARWIN_WINESERVER], stdout=subprocess.PIPE)
+    if found.returncode == 1:  # no matching process
+        return []
+    found.check_returncode()
+    return [int(pid) for pid in found.stdout.split()]
+
+
+def _darwin_server_zones(prefix: Path) -> list[str | None]:
+    import ctypes
+    import errno
+
+    pids = _darwin_server_pids()
+    if not pids:
+        return []
+    libc = ctypes.CDLL(None, use_errno=True)
+    buf = ctypes.create_string_buffer(os.sysconf("SC_ARG_MAX"))
+    selected = prefix.resolve()
+    zones = []
+    for pid in pids:
+        mib = (ctypes.c_int * 3)(1, 49, pid)  # CTL_KERN, KERN_PROCARGS2
+        size = ctypes.c_size_t(len(buf))
+        if libc.sysctl(mib, 3, buf, ctypes.byref(size), None, 0):
+            error = ctypes.get_errno()
+            # Darwin can also return EPERM for a PID that just exited.
+            if error == errno.ESRCH or pid not in _darwin_server_pids():
+                continue
+            raise OSError(error, "cannot inspect wineserver time zone")
+        env = _darwin_server_env(buf[:size.value])
+        if env.get("WINEPREFIX") and Path(env["WINEPREFIX"]).resolve() == selected:
+            zones.append(env.get("TZ"))
+    return zones
+
+
 def _server_zones(prefix: Path) -> list[str | None]:
     """The TZ of every running wineserver of `prefix`."""
+    if sys.platform == "darwin":
+        return _darwin_server_zones(prefix)
+
     zones = []
     for proc in Path("/proc").iterdir():
         if not proc.name.isdigit():
@@ -356,10 +423,13 @@ def runtime_intact() -> bool:
     return target.is_file() and filecmp.cmp(target, linker_runtime(), shallow=False)
 
 
-def native_crt_linker(link: Path, icf_survivors: bool = False) -> Path:
+def native_crt_linker(link: Path, icf_survivors: bool = False, name: str | None = None,
+                      folder: Path | None = None) -> Path:
     """A copy of LINK.EXE that loads the pinned native MSVCRT.DLL; with
     `icf_survivors`, LINK.EXE's bytes with the ICF tie-break of
-    `homm3.build.icf_order` (a copy of its own name).
+    `homm3.build.icf_order` (a copy of its own name). `name` and `folder`
+    give the copy of another LINK.EXE its own place, beside its own
+    companion DLLs (the Chinese SoD link's RTM LINK, homm3.analysis.od_link).
 
     MSVCRT is a KnownDLL, so wine loads it from the prefix's 32-bit system
     directory: the native file goes there and a Wine AppDefaults override
@@ -370,14 +440,14 @@ def native_crt_linker(link: Path, icf_survivors: bool = False) -> Path:
     import filecmp
     runtime = linker_runtime()
     prefix = Path(os.environ.get("WINEPREFIX") or HOMM3_DIR / "build/wineprefix")
-    folder = HOMM3_DIR / "build/exe/native-crt"
+    folder = folder or HOMM3_DIR / "build/exe/native-crt"
     folder.mkdir(parents=True, exist_ok=True)
     for path in link.parent.iterdir():
         if path.name.lower() in ("mspdb60.dll", "msobj10.dll", "msdis110.dll", "cvtres.exe"):
             copy = folder / path.name
             if not (copy.is_file() and filecmp.cmp(copy, path, shallow=False)):
                 shutil.copyfile(path, copy)
-    name = ICF_LINKER if icf_survivors else NATIVE_CRT_LINKER
+    name = name or (ICF_LINKER if icf_survivors else NATIVE_CRT_LINKER)
     body = link.read_bytes()
     if icf_survivors:
         from homm3.build.icf_order import patch_linker

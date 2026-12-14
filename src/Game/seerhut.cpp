@@ -179,12 +179,12 @@ void type_quest::takePayment(hero* currentHero)
 }
 
 MAC_ADDRESS(0x164170, 0x4)
-void type_quest::notifyHeroDefeated(int heroId, int player)
+void type_quest::hero_defeated(THeroID heroId, int player)
 {
 }
 
 MAC_ADDRESS(0x164174, 0x4)
-void type_quest::notifyMonsterDefeated(TQuestPosition where, int player)
+void type_quest::monster_defeated(TQuestPosition where, int player)
 {
 }
 
@@ -380,7 +380,7 @@ bool type_experience_quest::isSatisfied(hero* currentHero)
 VA(0x0056d4b0, 0x9F)
 MAC_ADDRESS(0x1648a0, 0x80)
 OD_ADDRESS(0x65da10, 0x8b)
-void type_experience_quest::doProgressDialog(hero* currentHero)
+void type_experience_quest::do_progress_dialog(const hero* currentHero)
 {
     NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
@@ -390,7 +390,7 @@ void type_experience_quest::doProgressDialog(hero* currentHero)
 VA(0x0056d550, 0x9B)
 MAC_ADDRESS(0x164920, 0x80)
 OD_ADDRESS(0x65dac0, 0x89)
-void type_experience_quest::doProposalDialog()
+void type_experience_quest::do_proposal_dialog()
 {
     NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
@@ -542,7 +542,7 @@ void type_skill_quest::showSkillRequirementsDialog(
 // insert(end(), resource) (94.95%; Mac retains push_back).
 VA(0x0056dad0, 0x28C)
 MAC_ADDRESS(0x164f04, 0x250)  // anchor-vtable 0x6417c4 slot 4 + exact HD structural twin
-void type_skill_quest::doProgressDialog(hero* currentHero)
+void type_skill_quest::do_progress_dialog(const hero* currentHero)
 {
     int i;
     signed char missing[kNumPrimarySkills];
@@ -574,7 +574,7 @@ void type_skill_quest::doProgressDialog(hero* currentHero)
 // E:\gamedcs\seerhut.cpp
 VA(0x0056dd60, 0xF5)
 MAC_ADDRESS(0x165154, 0x54)  // anchor-vtable 0x6417c4 slot 5 + dialog picture rows, retail-only
-void type_skill_quest::doProposalDialog()
+void type_skill_quest::do_proposal_dialog()
 {
     showSkillRequirementsDialog(
         getProposalDialogText().c_str(), m_requiredSkills);
@@ -612,7 +612,7 @@ void type_skill_quest::save(TAbstractFile* file)
 // IL tuples and nothing else: with them this body measures 176, one over
 // C1's limit for saving an ordinary function's body (cost below 175), and
 // without them 174. Its own bytes are the same either way; its two callers
-// below decide. Retail's setDefaultText (0x56e0d0) and doProgressDialog
+// below decide. Retail's setDefaultText (0x56e0d0) and do_progress_dialog
 // (0x56dad0) both need each call of this function budget-tested and charged
 // (see their notes), which C2 does only for a saved body. This brace state
 // is decided by those callers' retail decisions, not by a native scope
@@ -716,7 +716,7 @@ bool type_defeat_hero_quest::isSatisfied(hero* currentHero)
 
 VA(0x0056e410, 0x99)
 MAC_ADDRESS(0x16567c, 0x74)
-void type_defeat_hero_quest::doProgressDialog(hero* currentHero)
+void type_defeat_hero_quest::do_progress_dialog(const hero* currentHero)
 {
     NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
@@ -725,7 +725,7 @@ void type_defeat_hero_quest::doProgressDialog(hero* currentHero)
 
 VA(0x0056e4b0, 0x95)
 MAC_ADDRESS(0x1656f0, 0x74)
-void type_defeat_hero_quest::doProposalDialog()
+void type_defeat_hero_quest::do_proposal_dialog()
 {
     NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
@@ -734,7 +734,7 @@ void type_defeat_hero_quest::doProposalDialog()
 
 VA(0x0056e550, 0x26)
 MAC_ADDRESS(0x165764, 0x30)
-void type_defeat_hero_quest::notifyHeroDefeated(int heroId, int player)
+void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
 {
     if (player < 0 || heroId != m_targetHero)
         return;
@@ -855,7 +855,7 @@ bool type_monster_quest::isSatisfied(hero* currentHero)
 VA(0x0056ec00, 0x9F)
 MAC_ADDRESS(0x165cc8, 0x80)
 OD_ADDRESS(0x65f130, 0x8b)
-void type_monster_quest::doProgressDialog(hero* currentHero)
+void type_monster_quest::do_progress_dialog(const hero* currentHero)
 {
     NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
@@ -865,7 +865,7 @@ void type_monster_quest::doProgressDialog(hero* currentHero)
 VA(0x0056eca0, 0x9B)
 MAC_ADDRESS(0x165d48, 0x80)
 OD_ADDRESS(0x65f1e0, 0x89)
-void type_monster_quest::doProposalDialog()
+void type_monster_quest::do_proposal_dialog()
 {
     NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
@@ -874,8 +874,7 @@ void type_monster_quest::doProposalDialog()
 
 VA(0x0056ed40, 0x45)
 MAC_ADDRESS(0x165dc8, 0xb0)
-void type_monster_quest::notifyMonsterDefeated(TQuestPosition where,
-                                                int player)
+void type_monster_quest::monster_defeated(TQuestPosition where, int player)
 {
     if (m_defeatedBy >= 0)
         return;
@@ -1085,7 +1084,7 @@ void type_artifact_quest::takePayment(hero* currentHero)
 // E:\gamedcs\seerhut.cpp
 VA(0x0056f8a0, 0x313)
 MAC_ADDRESS(0x1668fc, 0x1e8)  // anchor-vtable 0x641878 slot 4 + artifact picture class, retail-only
-void type_artifact_quest::doProgressDialog(hero* currentHero)
+void type_artifact_quest::do_progress_dialog(const hero* currentHero)
 {
     std::vector<TArtifact> missingArtifacts;
     std::vector<std::string> requirements;
@@ -1115,7 +1114,7 @@ void type_artifact_quest::doProgressDialog(hero* currentHero)
 // E:\gamedcs\seerhut.cpp
 VA(0x0056fbc0, 0xE6)
 MAC_ADDRESS(0x166ae4, 0x54)  // anchor-vtable 0x641878 slot 5 + artifact picture class, retail-only
-void type_artifact_quest::doProposalDialog()
+void type_artifact_quest::do_proposal_dialog()
 {
     showArtifactRequirementsDialog(getProposalDialogText().c_str(), m_artifacts);
 }
@@ -1285,7 +1284,7 @@ void type_creature_quest::takePayment(hero* currentHero)
 // both in the localized text fragment and in the packed creature picture.
 VA(0x00570880, 0x2F8)
 MAC_ADDRESS(0x167438, 0x28c)
-void type_creature_quest::doProgressDialog(hero* currentHero)
+void type_creature_quest::do_progress_dialog(const hero* currentHero)
 {
     std::string text;
     std::vector<std::string> requirements;
@@ -1330,7 +1329,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
 VA(0x00570b80, 0x2D5)
 MAC_ADDRESS(0x1676c4, 0x2b8)  // anchor-vtable 0x6418b4 slot 5 + creature picture class, retail-only
 OD_ADDRESS(0x661010, 0x2fc)
-void type_creature_quest::doProposalDialog()
+void type_creature_quest::do_proposal_dialog()
 {
     std::string text;
     std::vector<std::string> requirements;
@@ -1509,7 +1508,7 @@ void type_resource_quest::takePayment(hero* currentHero)
 
 VA(0x00571840, 0x29D)
 MAC_ADDRESS(0x168188, 0x234)
-void type_resource_quest::doProgressDialog(hero* currentHero)
+void type_resource_quest::do_progress_dialog(const hero* currentHero)
 {
     std::vector<std::string> requirements;
     std::string text;
@@ -1545,7 +1544,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
 
 VA(0x00571ae0, 0x9A)
 MAC_ADDRESS(0x1683bc, 0xb4)  // anchor-vtable
-void type_resource_quest::doProposalDialog()
+void type_resource_quest::do_proposal_dialog()
 {
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
@@ -1636,7 +1635,7 @@ MAC_COMPGEN_ADDRESS(0x16b2f8, 0x60, IMPLICIT_DTOR, type_be_hero_quest)
 
 VA(0x00571f20, 0x99)
 MAC_ADDRESS(0x168818, 0x74)
-void type_be_hero_quest::doProgressDialog(hero* currentHero)
+void type_be_hero_quest::do_progress_dialog(const hero* currentHero)
 {
     NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
@@ -1645,7 +1644,7 @@ void type_be_hero_quest::doProgressDialog(hero* currentHero)
 
 VA(0x00571fc0, 0x95)
 MAC_ADDRESS(0x16888c, 0x74)
-void type_be_hero_quest::doProposalDialog()
+void type_be_hero_quest::do_proposal_dialog()
 {
     NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
@@ -1742,7 +1741,7 @@ MAC_COMPGEN_ADDRESS(0x16b298, 0x60, IMPLICIT_DTOR, type_belong_to_player_quest)
 
 VA(0x00572510, 0x99)
 MAC_ADDRESS(0x168d4c, 0x74)
-void type_belong_to_player_quest::doProgressDialog(hero* currentHero)
+void type_belong_to_player_quest::do_progress_dialog(const hero* currentHero)
 {
     NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
@@ -1751,7 +1750,7 @@ void type_belong_to_player_quest::doProgressDialog(hero* currentHero)
 
 VA(0x005725b0, 0x95)
 MAC_ADDRESS(0x168dc0, 0x74)
-void type_belong_to_player_quest::doProposalDialog()
+void type_belong_to_player_quest::do_proposal_dialog()
 {
     NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
@@ -1864,15 +1863,15 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
 
     if (humanPlayer) {
         if (!PlayerHasInfo(currentHero->playerOwner))
-            m_quest->doProposalDialog();
+            m_quest->do_proposal_dialog();
         else if (!m_quest->isSatisfied(currentHero))
-            m_quest->doProgressDialog(currentHero);
+            m_quest->do_progress_dialog(currentHero);
     }
 
     playerInfo |= 1 << giCurPlayer;
     if (m_quest->isSatisfied(currentHero)) {
         if (humanPlayer) {
-            NormalDialog(m_quest->getCompletionText().c_str(),
+            NormalDialog(m_quest->get_completion_text().c_str(),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                 && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
@@ -1886,7 +1885,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
 }
 
 // The quest log's line for this guard, one of the two builders that read
-// the quest-log string (TSeerHut::getSeerLogText is the other): the
+// the quest-log string (TSeerHut::get_log_text is the other): the
 // quest's own requirement line formatted into it. Nullary where the quick-info and rollover
 // pair above take a player, which is what TQuestLogWindow's call site
 // pushes.
@@ -2095,15 +2094,15 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
     } else {
         if (human_player) {
             if (!PlayerHasInfo(giCurPlayer))
-                m_quest->doProposalDialog();
+                m_quest->do_proposal_dialog();
             else if (!m_quest->isSatisfied(current_hero))
-                m_quest->doProgressDialog(current_hero);
+                m_quest->do_progress_dialog(current_hero);
         }
 
         playerInfo |= 1 << giCurPlayer;
         if (m_quest->isSatisfied(current_hero)) {
             if (human_player) {
-                NormalDialog(m_quest->getCompletionText().c_str(),
+                NormalDialog(m_quest->get_completion_text().c_str(),
                              NORMAL_DIALOG_YESNO, -1, -1,
                              m_reward.getRewardType(),
                              m_reward.getRewardExtra(current_hero),
@@ -2138,13 +2137,13 @@ int TSeerReward::getValue(const hero* currentHero)
         return currentHero->get_value_of_knowledge() * m_value.m_mana / 20;
 
     case eRewardMorale:
-        return const_cast<hero*>(currentHero)->MoraleIncreaseValue(
+        return currentHero->MoraleIncreaseValue(
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardLuck:
         // Retail bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
-        const_cast<hero*>(currentHero)->LuckIncreaseValue(
+        currentHero->LuckIncreaseValue(
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardResource:
@@ -2169,11 +2168,11 @@ int TSeerReward::getValue(const hero* currentHero)
         break;
 
     case eRewardSecondarySkill:
-        return const_cast<hero*>(currentHero)->getSeerSkillRewardValue(
+        return currentHero->getSeerSkillRewardValue(
             m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_level);
 
     case eRewardArtifact: {
-        if (const_cast<hero*>(currentHero)->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
+        if (currentHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
         return AI_get_value_of_artifact(
             type_artifact(static_cast<TArtifact>(m_value.m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
@@ -2391,7 +2390,7 @@ void TSeerHut::save(TAbstractFile* outfile)
 VA(0x00574070, 0x138)
 MAC_ADDRESS(0x16a6c4, 0x108)  // UpdateQuestLocator caller; HD twin 0x574440
 OD_ADDRESS(0x664a20, 0xc2)
-std::string TSeerHut::getSeerLogText()
+std::string TSeerHut::get_log_text() const
 {
     std::string logFormat =
         m_quest->questTexts().m_questLogFormat;
@@ -2405,7 +2404,7 @@ std::string TSeerHut::getSeerLogText()
 // SetRolloverText's; the next takes "\n\n" and is QuickInfo's.
 VA(0x005741b0, 0x22C)
 MAC_ADDRESS(0x16a7cc, 0x150)
-std::string TSeerHut::getRolloverText(int player) const
+std::string TSeerHut::get_rollover_text(int player) const
 {
     if (!PlayerHasInfo(static_cast<unsigned char>(player)))
         return gQuickViewText[SEER];
@@ -2425,7 +2424,7 @@ std::string TSeerHut::getRolloverText(int player) const
 
 VA(0x005743e0, 0x22C)
 MAC_ADDRESS(0x16a91c, 0x150)
-std::string TSeerHut::getQuickInfoText(int player) const
+std::string TSeerHut::get_right_click_text(int player) const
 {
     if (!PlayerHasInfo(static_cast<unsigned char>(player)))
         return gQuickViewText[SEER];
@@ -2505,48 +2504,41 @@ void TSeerHut::read(TAbstractFile* infile)
     m_reward.m_rewardType = readValue<unsigned char>(infile);
 
     switch (m_reward.m_rewardType) {
-    case eRewardExperience: {
+    case eRewardExperience:
         m_reward.m_value.m_experience = readValue<int>(infile);
         break;
-    }
 
-    case eRewardMana: {
+    case eRewardMana:
         m_reward.m_value.m_mana = readValue<int>(infile);
         break;
-    }
 
-    case eRewardMorale: {
+    case eRewardMorale:
         m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
         break;
-    }
 
-    case eRewardLuck: {
+    case eRewardLuck:
         m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
         break;
-    }
 
-    case eRewardResource: {
+    case eRewardResource:
         m_reward.m_value.m_resource.m_resourceType =
             readValue<char>(infile);
         m_reward.m_value.m_resource.m_quantity =
             readValue<int>(infile);
         break;
-    }
 
-    case eRewardPrimarySkill: {
+    case eRewardPrimarySkill:
         m_reward.m_value.m_primarySkill.m_skillType =
             readValue<char>(infile);
         m_reward.m_value.m_primarySkill.m_bonus = readValue<char>(infile);
         break;
-    }
 
-    case eRewardSecondarySkill: {
+    case eRewardSecondarySkill:
         m_reward.m_value.m_secondarySkill.m_skillType =
             readValue<char>(infile);
         m_reward.m_value.m_secondarySkill.m_level =
             readValue<char>(infile);
         break;
-    }
 
     case eRewardArtifact:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2556,12 +2548,11 @@ void TSeerHut::read(TAbstractFile* infile)
         }
         break;
 
-    case eRewardSpell: {
+    case eRewardSpell:
         m_reward.m_value.m_spell = readValue<unsigned char>(infile);
         break;
-    }
 
-    case eRewardCreature: {
+    case eRewardCreature:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_creature.m_creatureType =
                 readValue<unsigned char>(infile);
@@ -2572,7 +2563,6 @@ void TSeerHut::read(TAbstractFile* infile)
         m_reward.m_value.m_creature.m_count =
             readValue<unsigned short>(infile);
         break;
-    }
     }
 
     readValue<short>(infile);  // reserved bytes

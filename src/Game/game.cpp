@@ -96,13 +96,6 @@ DATA(0x00697284) static int g_gameUnreadValue;
 // image reads the slot.
 DATA(0x00697294) const TTextResource* RandomTavernText;
 
-// Hero-setup maps use the native Dinkumware <utility>/<xtree> definitions.
-// Retail retains the pair cleanup at 0x4c4df0 and the tree minimum, insert
-// and iterator decrement at 0x4d2050/0x4cff50/0x4d27b0. Their VA_COMPGEN
-// claims below name those library instances; project-written replacements
-// do not own them. The per-TU /MT profile supplies the external _Lockit
-// calls used by the native tree scopes (0x60b598/0x60b634).
-
 const int g_savedCreatureNone = 0xff;
 const int g_savedMapCoordinateNone = 0xff;
 // The on-disk hero-id domain playerData::load reads. 0xff is the "no
@@ -120,8 +113,15 @@ const int g_saveVersionLossHeroCoordinates = 16;
 const int g_saveVersionCompleteHeroRoster = 25;
 const int g_saveVersionMaxHeroLevel = 27;
 const int g_saveVersionWideAlignments = 28;
+const int g_saveVersionDisabledSecondarySkills = 29;
 const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
+const int g_saveVersionAllMonolithPools = 32;
+const int g_saveVersionFullArtifactTables = 34;
+const int g_saveVersionOfferedCombinations = 37;
+const int g_saveVersionProductField = 40;
+const int g_saveVersionGrailFinder = 41;
+const int g_saveVersionCurrent = 42;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
@@ -191,18 +191,16 @@ const int g_gameDifficultyImpossible = 4;
 // its callers' trace lines are compiled out of the release build, so nothing
 // calls it.
 // The debugger trace: formats into a 4 KB buffer and hands it, then a line
-// break, to OutputDebugString. No retail body: its callers' trace lines are
-// compiled out of the release build (their format strings are absent), so
-// nothing calls it and `/OPT:REF` drops it, while game.obj still names
-// OutputDebugStringA, the KERNEL32 import retail's table drops between
-// dxplay and mousemgr (docs/reference/link-layout.md, "KERNEL32, pass 1").
-// The unoptimized Simplified Chinese SoD 3.1 game (versions/sod-chs-2000,
-// a debug link that keeps every body) has it at 0x538e10 as game.cpp's
-// first function, called by SaveGame, LoadGame, TransmitSaveGame and
-// ReceiveSaveGame ("Loading game: [%s]", "Received block #%d size=%d"),
-// the combat AI ("%s moving to hex %d"), GoBerserk and
+// break, to OutputDebugString. The name is ours.
+//
+// Evidence: Complete has none of the callers' format strings, while game.obj
+// still names OutputDebugStringA, the KERNEL32 import the linked table drops
+// between dxplay and mousemgr (docs/reference/link-layout.md, "KERNEL32,
+// pass 1"). The unoptimized Simplified Chinese SoD 3.1 game has the body at
+// 0x538e10 as game.cpp's first function, called by SaveGame, LoadGame,
+// TransmitSaveGame and ReceiveSaveGame ("Loading game: [%s]", "Received
+// block #%d size=%d"), the combat AI ("%s moving to hex %d"), GoBerserk and
 // soundManager::Close ("Waiting %d msec for threads to close...").
-// The name is ours.
 void debugTrace(const char* format, ...)
 {
     va_list args;
@@ -336,11 +334,10 @@ bool generator::save(TAbstractFile* outfile)
     return true;
 }
 
-// E:\gamedcs\game.cpp:503
-// update_bonus's negative twin; inlined in every retail caller.
-
-// Dreamcast records the alignment local as TTownType and get_alignment's
-// header declaration returns that same enum.
+// update_bonus's negative twin; inlined in every caller.
+//
+// Evidence: Dreamcast types the alignment local TTownType; Complete reads it
+// through getAlignment(creature), which returns int.
 DC_ADDRESS(0x0a30c4, 0xb2)
 MAC_ADDRESS(0x0ca52c, 0xf8)
 DC_LOC(503, 22)
@@ -472,15 +469,8 @@ static long get_day_bonus(EGameResource resource, long week_bonus, long day)
     return result;
 }
 
-// The two Rampart tests read the building mask
-// longhand; reversing their commutative operands or naming the loaded mask
-// is byte-flat here and for the retained HasBuilding helper (the named-mask
-// probe reproduces across game, town and townmgr). The call-stream
-// diagnostic's getArmy difference is the mutable/const overload label at
-// the same folded Windows entry, not an absent helper. Mac
-// 0:0xca978..0xcb1f0 has the same seven artifact-count calls followed by
-// daily gold; its remaining zeroing, stack and register differences are
-// open.
+// Evidence: Mac 0xca978..0xcb1f0 makes the same seven artifact-count calls
+// before the daily gold.
 VA(0x004b8af0, 0x573)
 DC_ADDRESS(0x0a3474, 0x7f2)
 MAC_ADDRESS(0x0ca978, 0x878)  // mine/town/player production consumers
@@ -522,8 +512,7 @@ void game::calculate_production()
         town& current_town = townPool[town_id];
         if (current_town.playerOwner >= 0) {
             playerData& current_player = player[current_town.playerOwner];
-            long (&production)[NUM_RESOURCES] =
-                current_player.ai.turnProductionResource;
+            long* production = current_player.ai.turnProductionResource;
             if (current_town.HasBuilding(MARKETPLACE_SILO_ID, false)) {
                 silo_income = current_town.get_silo_income();
                 for (i = 0; i < NUM_RESOURCES; ++i)
@@ -1003,7 +992,6 @@ int game::SaveBoatPool(TAbstractFile* outfile)
     return 0;
 }
 
-// original LoadObeliskPool.
 // Inlined in game::Load.
 DC_ADDRESS(0x0a4c08, 0x5e)
 MAC_ADDRESS(0x0cc168, 0x9c)
@@ -1021,7 +1009,6 @@ int game::LoadObeliskPool(TAbstractFile* infile)
     return 0;
 }
 
-// original SaveObeliskPool.
 // The ordinary writer mirrors the reader; inlined in game::Save.
 DC_ADDRESS(0x0a4c68, 0x5e)
 MAC_ADDRESS(0x0cc204, 0x9c)
@@ -1076,7 +1063,8 @@ void playerData::Init()
 
     memset(&ai, 0, sizeof(ai));
     int hc;
-    MEMSET(heroes, eHeroNone, sizeof(heroes), hc);
+    for (hc = 0; hc < HERO_SLOT_COUNT; ++hc)
+        heroes[hc] = eHeroNone;
     memset(towns, -1, sizeof(towns));
     isLocal = false;
     isHuman = false;
@@ -1167,6 +1155,8 @@ void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
     isHuman = true;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53bc40, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0a5138, 0x2e)
 DC_LOC(1395, 4)
 void playerData::GetNetInfo(CNetPlayerInfo* pNetPlayerInfo)
@@ -1191,7 +1181,7 @@ void playerData::ClearNetInfo()
 VA(0x004ba1c0, 0x50)
 MAC_ADDRESS(0x0cc788, 0x78)
 OD_ADDRESS(0x53bd00, 0x5b)
-int __fastcall readHeroId(TAbstractFile* infile, int mapVersion)
+int readHeroId(TAbstractFile* infile, int mapVersion)
 {
     int heroId = readValue<unsigned char>(infile);
     if (heroId == g_savedHeroNone)
@@ -1208,7 +1198,7 @@ int __fastcall readHeroId(TAbstractFile* infile, int mapVersion)
 VA(0x004ba210, 0x50)
 MAC_ADDRESS(0x0cc800, 0x78)
 OD_ADDRESS(0x53bd80, 0x5b)
-int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion)
+int loadHeroId(TAbstractFile* infile, int saveVersion)
 {
     int heroId = readValue<unsigned char>(infile);
     if (heroId == g_savedHeroNone)
@@ -1226,7 +1216,7 @@ int __fastcall loadHeroId(TAbstractFile* infile, int saveVersion)
 // SoD 0x53be00 has its own incremental-link jump. Complete expands it
 // into NewSMapHeader::loadLossCondition.
 MAC_ADDRESS(0x0cc878, 0x74)
-int __fastcall loadHeroIdShort(TAbstractFile* infile, int saveVersion)
+int loadHeroIdShort(TAbstractFile* infile, int saveVersion)
 {
     int heroId = readValue<short>(infile);
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
@@ -1245,7 +1235,7 @@ OD_ADDRESS(0x53be60, 0x3ad)
 DC_LOC(1409, 136)
 int playerData::load(TAbstractFile* infile, int saveVersion)
 {
-    int i;
+    int x;
     char char_buffer;
     unsigned char uchar_buffer;
     int int_buffer;
@@ -1263,12 +1253,12 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 
     currHero = loadHeroId(infile, saveVersion);
 
-    for (i = 0; i < playerData::HERO_SLOT_COUNT; i++) {
-        heroes[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+    for (x = 0; x < playerData::HERO_SLOT_COUNT; x++) {
+        heroes[x] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
-    for (i = 0; i < 2; i++) {
-        recruits[i] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+    for (x = 0; x < 2; x++) {
+        recruits[x] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
     }
 
     count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
@@ -1302,18 +1292,18 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     currTown = char_buffer;
 
-    for (i = 0; i < 0x48; i++) {
+    for (x = 0; x < 0x48; x++) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
-        towns[i] = char_buffer;
+        towns[x] = char_buffer;
     }
 
-    for (i = 0; i < NUM_RESOURCES; i++) {
+    for (x = 0; x < NUM_RESOURCES; x++) {
         count = infile->read(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
-        resources[i] = int_buffer;
+        resources[x] = int_buffer;
     }
 
     count = infile->read(&uint_buffer, sizeof(uint_buffer));
@@ -1338,7 +1328,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     placement_help_enabled = uchar_buffer != 0;
 
-    if (saveVersion >= 37) {
+    if (saveVersion >= g_saveVersionOfferedCombinations) {
         m_offeredCombinations = readPackedBits<kNumCombinationArtifacts>(infile);
     }
     return 0;
@@ -1348,20 +1338,11 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 // emits the current format. The tavern pair is written longhand here
 // where load loops over it, and the trailing combination-artifact word
 // is unconditional.
-// DC records four scalar staging buffers besides count/x; Mac separates
-// unsigned-long/int slots +0x40/+0x44 and unsigned/signed bytes +0x48/+0x49.
-// The combination mask goes out through writePackedBits (map_io.h),
-// which Mac expands here: 0xcd1f0..0xcd208 loads the const zero value twice
-// into its packed byte output (std::fill_n reproduces those loads; memset
-// retains an absent CRT call), and 0xcd220..0xcd234 compounds the integer
-// shift directly (an explicit byte cast adds a mask before the OR). The bit
-// counter is declared in its loop after the fill: VC6 then retains the
-// native bitset bounds check and reproduces the scalar-buffer homes. A
-// direct member.test(bit) changes the packed-bit update from retail's eight
-// instructions to eleven (98.21%).
-// Evidence: the SoD 3.1 /Od body (0x53c300) declares x, the four buffers and
-// count in this order, writes puzzle_guess without count and calls
-// writePackedBits out of line.
+//
+// Evidence: Dreamcast records four scalar staging buffers besides count and
+// x. The SoD 3.1 /Od body (0x53c300) declares x, the four buffers and count
+// in this order, writes puzzle_guess without count and calls writePackedBits
+// (map_io.h) out of line.
 VA(0x004ba670, 0x36A)
 DC_ADDRESS(0x0a55a8, 0x3f0)
 MAC_ADDRESS(0x0ccd7c, 0x4fc)  // anchor-global
@@ -1472,7 +1453,6 @@ int playerData::save(TAbstractFile* outfile)
     if (count < sizeof(unsigned char))
         return -1;
 
-    // Mac passes the bitset and index directly to test; no mutable proxy.
     writePackedBits(outfile, m_offeredCombinations);
     return 0;
 }
@@ -1553,10 +1533,10 @@ MAC_ADDRESS(0x0cd4d4, 0x70)
 DC_LOC(1745, 12)
 int game::SaveHeroPool(TAbstractFile* outfile)
 {
-    // Complete's 156-entry loop uses an unsigned bound (`jb`) in its
-    // expansion inside game::Save; the older Dreamcast roster had 128 heroes.
-    // Dreamcast types x int; Complete's Save bytes need it unsigned.
-    for (unsigned int x = 0; x < kNumHeroes; ++x) {
+    // The bound is unsigned: Dreamcast's int x is compared with cmp/hi
+    // (dc 0xa5b9c) and Complete's expansion in game::Save ends in jb. The
+    // older Dreamcast roster had 128 heroes.
+    for (int x = 0; x < sizeof(heroPool) / sizeof(heroPool[0]); ++x) {
         int err = heroPool[x].save(outfile);
         if (err < 0)
             return err;
@@ -1644,7 +1624,7 @@ OD_ADDRESS(0x53ce20, 0x92)
 DC_LOC(1830, 19)
 int playerData::NextTown()
 {
-    // Retail quirk: game::GetCurrTownId reads gpCurPlayer's selected
+    // Retail bug: game::GetCurrTownId reads gpCurPlayer's selected
     // town, not this player's.
     if (numTowns <= 0)
         return -1;
@@ -1843,35 +1823,25 @@ void ComputeUALoc(int whichPlayer)
     gpGame->player[whichPlayer].guess_grail_location(whichPlayer);
 }
 
-// E:\gamedcs\game.cpp:1999
 // One puzzle piece per obelisk visited, plus a share of the
 // 48 - numObelisks pieces that no obelisk pays for, awarded on the
 // quadratic curve ((p + 1) * p) / 2 in p, the fraction of obelisks found.
 // countOnly stops at the count; otherwise the shared bitset is re-rolled
 // from a seed derived from whichPlayer alone, so a player always uncovers
 // the same pieces in the same order.
-
-// GetNumObelisks is expanded THREE times by /Ob2 - three 48-iteration
-// scans of obeliskPool - because retail calls it three times in source,
-// not because a CSE failed. The Dreamcast dump names every local here:
-// iPiecesRemoved, iExtraPieces, piece, i, j and the two
-// floats. `47 - i` is an induction expression, not a variable, which is
-// why VC6 carries it as a second down-counter. The fild/fstp/fld
-// round-trips on each int->float conversion are /Op rounding, not extra
-// source variables.
-// Mac's fmadds and Dreamcast's multiply/add show the original fraction as
-// (fPercentObelisksFound * fPercentObelisksFound + fPercentObelisksFound) / 2.
-// The division's residual was a stack-bin difference, not a spelling one:
-// retail shares the divisor's rounding temporary with the dividend's bin,
-// so the dividend must be loaded before the divisor is rounded. A plain
-// named numerator, a helper, compound division, and the direct expression
-// all stay at 98.9637%; a volatile dividend temporary or the offset
-// quotient helper reproduces retail's fild/fstp; fld; fild/fstp; fdiv order
-// exactly (100%). Mac and Dreamcast divide plainly (see homm3_quotient.h).
+//
+// Evidence: Dreamcast names every local (iPiecesRemoved, iExtraPieces,
+// piece, i, j and the two floats) and calls GetNumObelisks three times.
+// Mac's fmadds and Dreamcast's multiply/add give the fraction as
+// (fPercentObelisksFound * fPercentObelisksFound + fPercentObelisksFound)
+// / 2. The SoD 3.1 /Od piece search is a for loop that breaks on a free
+// piece.
+//
+// The division goes through checked_quotient (homm3_quotient.h). What stood
+// around its operands is inferred from both builds' load order, not known:
 // SoD 3.1 /Od 0x53d5fc loads both conversions and divides (fild; fild;
-// fdivp) with no call: the operands sit behind compiled-out checks
-// (checked_quotient), which gives both builds' bytes. Its piece search is a
-// for loop that breaks on a free piece.
+// fdivp) with no call, and Complete loads the dividend before it converts
+// the divisor. Mac and Dreamcast divide plainly.
 VA(0x004baf00, 0x25A)
 DC_ADDRESS(0x0a6350, 0x272)
 MAC_ADDRESS(0x0cdda0, 0x220)  // linkorder
@@ -2001,6 +1971,8 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     return id;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53db30, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0a67bc, 0x94)
 DC_LOC(2158, 9)
 int game::Scan(signed char* whichList, int start, int length)
@@ -2012,6 +1984,8 @@ int game::Scan(signed char* whichList, int start, int length)
     return -1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53db90, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0a6850, 0x86)
 DC_LOC(2173, 13)
 int game::RandomScan(signed char* whichList, int start, int length,
@@ -2028,11 +2002,15 @@ int game::RandomScan(signed char* whichList, int start, int length,
 // The original GetStartingHeroId public returns THeroID and accepts
 // TTownType; its local heroArray is an array of the same hero-ID domain.
 // SoD 3.1 /Od 0x53dc60 declares the classes, top, heroArray and a loop
-// index for each loop. Its instructions equal ours (60.76%: every scratch
-// register from the first loop's increment on is two rotation steps ahead),
-// which is what dead code between the switch and the loop leaves at /Od
-// (docs/reference/od-structure.md, "Dead code moves the scratch
-// registers"). Byte-flat: the index declared ahead of the loop.
+// index for each loop. Its instructions equal ours, but every scratch
+// register from the first loop's increment on is two rotation steps ahead
+// (60.76%), which is what dead code between the switch and the loop leaves
+// at /Od (docs/reference/od-structure.md, "Dead code moves the scratch
+// registers"). Lead: Dreamcast's body (dc 0xa68d8, 0x3fc bytes) has three
+// more locals, THeroID hero_id, const TCustomCampaignTraits& traits and
+// const int num_to_carry, a campaign carry-over pick ahead of the class
+// filter; SoD's frame has no slots for them. Measured alternative: the
+// index declared ahead of the loop compiles the same.
 VA(0x004bb400, 0x1DC)
 DC_ADDRESS(0x0a68d8, 0x3fc)
 MAC_ADDRESS(0x0ce1c8, 0x1d0)
@@ -2104,23 +2082,16 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
     return heroArray[Random(1, top) - 1];
 }
 
-// Mac counterpart 0:0xce398 has five ordered zero-fill/bitset/random calls;
-// the 18-class and 156-hero loops identify its full 1932-byte span. Its
-// zero-fill is the two-argument bzero ABI. ZeroMemory preserves the ordinary
-// Windows SDK zeroing operation and selects only this Mac zero-fill routine;
-// nonzero memset fills are untouched. std::fill_n emits stores and
-// aggregate initialization copies a static 72-byte array instead.
-// DC's THeroClass induction local is the function-scope local that B11
-// names for the hero's class before incrementing counts[hero_class]
-// (game.cpp:2300-2301). Mac's bitset<8>::reference layout stages the pool
-// pointer and index before test, so both pool tests use operator[].
-// Mac 0xce654..0xce6b8 directly loads the product version, then tests the
-// installed-game context, alignment and the two Conflux counts in this
-// order. A named version snapshot and a separately nested version guard are
-// VC6-flat. CodeWarrior O2 and O4 and swapping the array declarations do
-// not improve the Mac comparison (27.90% at O3).
 // Complete adds the player lookup and preferredClass to the Dreamcast
 // interface.
+//
+// Evidence: Dreamcast game.cpp:2300-2301 assigns the hero's class to the
+// function-scope hero_class before counting it. Mac 0xce398 makes five
+// zero-fill, bitset and random calls in this order; 0xce654..0xce6b8 loads
+// the product version, then tests the installed-game context, the alignment
+// and the two Conflux counts. The zero fill is spelled ZeroMemory, the SDK
+// macro for memset(p, 0, n), which pairs with Mac's two-argument zero-fill
+// routine.
 VA(0x004bb5e0, 0x282)
 DC_ADDRESS(0x0a6cd4, 0x2fe)
 MAC_ADDRESS(0x0ce398, 0x78c)  // anchor-global
@@ -2239,6 +2210,8 @@ int game::GetTownId(int x, int y, int z)
     return -1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53e510, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0a707c, 0x90)
 DC_LOC(2390, 12)
 int game::GetHeroId(type_point hero_location)
@@ -2250,8 +2223,8 @@ int game::GetHeroId(type_point hero_location)
     return -1;
 }
 
-// Original GetMineId, game.cpp:2405. The ordinary helper
-// scans x/y/z in that order and returns -1 after exhausting the mine pool.
+// The ordinary helper scans x/y/z in that order and returns -1 after
+// exhausting the mine pool.
 // Inlined in RandomizeEvents's LIGHTHOUSE and MINE arms.
 DC_ADDRESS(0x0a710c, 0xa6)
 MAC_ADDRESS(0x0ceb80, 0x5c)
@@ -2282,6 +2255,8 @@ int game::GetGeneratorId(int x, int y, int z)
     return -1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x53e720, unconfirmed in
+// Complete): nothing calls it, so the linker drops its body.
 DC_ADDRESS(0x0a7278, 0xa6)
 DC_LOC(2433, 12)
 int game::GetGarrisonId(int x, int y, int z)
@@ -2336,7 +2311,7 @@ DC_ADDRESS(0x0a7414, 0xf8)
 MAC_ADDRESS(0x0cec38, 0x104)
 OD_ADDRESS(0x53e920, 0xc3)
 DC_LOC(2492, 36)
-int __fastcall game::loadString(TAbstractFile* infile, std::string& s)
+int game::loadString(TAbstractFile* infile, std::string& s)
 {
     int count;
     short size;
@@ -2365,21 +2340,18 @@ DC_ADDRESS(0x0a750c, 0xc2)
 MAC_ADDRESS(0x0ced3c, 0xf0)
 OD_ADDRESS(0x53ea20, 0xc5)
 DC_LOC(2531, 31)
-int __fastcall game::saveString(TAbstractFile* outfile, std::string& s)
+int game::saveString(TAbstractFile* outfile, std::string& s)
 {
-    // DC game.cpp:2532 is unrecorded before the first write. Removing
-    // this stream precondition expands saveString at the retained retail
-    // calls in SaveSignPool (0x4b9301) and SaveRumours (0x4bbca1, 0x4bbd88).
+    // FLAGGED FOR CLEANUP (accepted for 100%): the stream check is an
+    // inline-budget lever with no native support. It emits nothing at /Od,
+    // so SoD cannot confirm it; Dreamcast's line 2532 is merely unrecorded
+    // before the first write. Removing it expands saveString at six calls
+    // the game keeps: SaveSignPool (0x4b9301), SaveRumours (0x4bbca1,
+    // 0x4bbd88) and the map header (0x4c4fe7, 0x4c500e, 0x4c5237).
     HOMM3_RELEASE_VERIFY(outfile != NULL);
     int count;
     short size = s.size();
-    // Platform difference: Mac byte-swaps the length; Windows writes it
-    // directly.
-#if defined(__POWERPC__)
     count = outfile->write(&size, sizeof(size));
-#else
-    count = outfile->write(&size, sizeof(size));
-#endif
     if (count < sizeof(size))
         return -1;
 
@@ -2441,10 +2413,9 @@ DC_LOC(2607, 44)
 int game::LoadRumours(TAbstractFile* infile)
 {
     int count;
-    char char_buffer;
-    int int_buffer;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        current_rumour;
+    char bool_buffer;
+    int rumour_list_size;
+    std::string current_rumour;
 
     count = loadString(infile, current_rumour);
     if (count < 0)
@@ -2455,19 +2426,19 @@ int game::LoadRumours(TAbstractFile* infile)
     if (count < sizeof(int))
         return -1;
 
-    count = infile->read(&int_buffer, sizeof(int_buffer));
-    if (count < sizeof(int_buffer))
+    count = infile->read(&rumour_list_size, sizeof(rumour_list_size));
+    if (count < sizeof(rumour_list_size))
         return -1;
 
-    MapRumours.resize(int_buffer);
-    for (TRumour* it = MapRumours.begin(); it != MapRumours.end(); ++it) {
-        count = loadString(infile, it->RumourText);
+    MapRumours.resize(rumour_list_size);
+    for (TRumour* rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
+        count = loadString(infile, rit->RumourText);
         if (count < 0)
             return -1;
-        count = infile->read(&char_buffer, sizeof(char_buffer));
-        if (count < sizeof(char_buffer))
+        count = infile->read(&bool_buffer, sizeof(bool_buffer));
+        if (count < sizeof(bool_buffer))
             return -1;
-        it->Unavailable = char_buffer != 0;
+        rit->Unavailable = bool_buffer != 0;
     }
     return 1;
 }
@@ -2510,22 +2481,17 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
     return 0;
 }
 
-// E:\gamedcs\game.cpp:2698; original load_vector / dest_vector.
-// The point, long and university instances share this source template.
-// DC gives these template emissions one source boundary, a short count,
-// resize(count), subscript(0), and two guarded reads. Complete uses
-// TAbstractFile.
-// Retail Load's gate-pair arm zeroes its fill before resize:
-// that is the native long default, not the old point-vector pointer union.
-// Both reads go straight through the stream, each tested against its byte
-// count. The point and long calls expand in game::Load. Direct
-// payload-result returns change the retained creature-bank reader, so keep
-// the two DC guards. The generic university fill stays an aggregate; its
-// elemental-school initializer belongs only to the Conflux consumers (see
-// type_university).
+// The point, long, artifact and university vectors share this template: a
+// short count, resize, then one read of the whole payload, each read tested
+// against its byte count. The generic university fill stays an aggregate;
+// its elemental-school initializer belongs only to the Conflux consumers
+// (see type_university).
 //
-// Evidence: the SoD 3.1 /Od bodies (0x562230, 0x5624f0, 0x562580,
-// 0x562610) make both virtual read calls themselves.
+// Evidence: Dreamcast load_vector / dest_vector has one source boundary for
+// the four instances, the short count, resize(count), subscript(0) and two
+// guarded reads. The SoD 3.1 /Od bodies (0x562230, 0x5624f0, 0x562580,
+// 0x562610) make both virtual read calls themselves. Complete reads through
+// TAbstractFile.
 template <class T>
 DC_ADDRESS(0x0c184c, 0x80)
 DC_ADDRESS(0x0c19e8, 0x80)
@@ -2543,11 +2509,8 @@ bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
     return true;
 }
 
-// E:\gamedcs\game.cpp:2716; original save_vector / src_vector.
-// DC's count local and Mac's staged value are signed short. The guarded
-// return gives retail's SETAE; direct boolean returns use SBB/INC. The
-// point/long writer, resize, size, _Ucopy and _Ufill instances emit identical
-// raw code, so retail's folded calls need no type adapter.
+// Evidence: Dreamcast save_vector / src_vector; its count local and Mac's
+// staged value are signed short.
 template <class T>
 DC_ADDRESS(0x0c18cc, 0x84)
 DC_ADDRESS(0x0c1dd4, 0x84)
@@ -2647,7 +2610,7 @@ SavedGameHeader::SavedGameHeader()
 {
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
-    version = 42;
+    version = g_saveVersionCurrent;
 }
 
 VA(0x004bc350, 0x271)
@@ -2662,7 +2625,7 @@ void SavedGameHeader::Reset()
     else
         strcpy(id, "H3SVG");
 
-    version = 42;
+    version = g_saveVersionCurrent;
     m_gameVersion = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
@@ -2697,7 +2660,7 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
     writeValue<int>(outfile, version);
     writeValue<int>(outfile, m_gameVersion);
 
-    // Retail quirk: the 32 reserved bytes are written uninitialised, and so
+    // Retail bug: the 32 reserved bytes are written uninitialised, and so
     // is the file-name buffer's tail below.
     count = outfile->write(compatibilityBuffer, sizeof(compatibilityBuffer));
     if (count < sizeof(compatibilityBuffer))
@@ -2726,9 +2689,6 @@ int SavedGameHeader::Save(TAbstractFile* outfile)
 
 // Complete reads versioned nested records through the abstract stream;
 // Dreamcast uses gzread directly and records the checked ID-read count.
-// The cleanup at 0x62b8bb addresses the temporary owner at ebp-0x1ac.
-// Assigning the raw pointer first gives the same main body but puts
-// the temporary at ebp-0x1b4. A named owner instead gives ebp-0x1a8.
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
@@ -2762,10 +2722,10 @@ int SavedGameHeader::Load(TAbstractFile* infile)
         return -1;
 
     version = readValue<int>(infile);
-    if (version > 42)
+    if (version > g_saveVersionCurrent)
         return -1;
 
-    if (version >= 40) {
+    if (version >= g_saveVersionProductField) {
         m_gameVersion = readValue<int>(infile);
     } else {
         if (version < 25 && (version < 16 || version > 18))
@@ -2820,12 +2780,6 @@ int SavedGameHeader::Load(TAbstractFile* infile)
 MAC_ADDRESS(0x0cffd8, 0x2d0)
 void SavedGameHeader::applyToGame() const
 {
-    // Every store in this block goes through gpGame, RELOADED from the
-    // global for each one, not through the implicit `this` retail
-    // already has in a register: `mov ecx,[gpGame] / mov [ecx+0x1f698],
-    // edx`, then `mov ecx,[gpGame]` again for mapHeader, again for
-    // setup, again for campaign, again for the filename. Do not cache
-    // what retail reloads.
     gpGame->iGameType = m_gameVersion;
     gpGame->sMapHeader = m_mapHeader;
     gpGame->sSetup = m_mapSetup;
@@ -2907,6 +2861,10 @@ void game::setup_shipyards()
 // count, and passes the reserved-hero fill value as the enumerator (a
 // four-byte temporary, 0x540833), and applies the snapshot through a
 // member (SavedGameHeader::applyToGame).
+// Probe (PR #285, 2026-12-14): staging the legacy tavern and hero
+// allocation reads through count and choosing the pool count with if/else
+// gives Complete 99.99, but the /Od body compares those three read results
+// directly and keeps the conditional expression's temporary.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
@@ -2929,21 +2887,21 @@ int game::Load(TAbstractFile* infile)
     // plane.
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.getVersion() >= 41) {
+    if (saved.getVersion() >= g_saveVersionGrailFinder) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.getVersion() >= 34) {
+    if (saved.getVersion() >= g_saveVersionFullArtifactTables) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
     } else if (saved.getVersion() >= 25) {
-        infile->read(reservedArtifactInfo, 0x81);
-        infile->read(artifactAllocInfo, 0x81);
+        infile->read(reservedArtifactInfo, kNumABArtifacts);
+        infile->read(artifactAllocInfo, kNumABArtifacts);
     }
 
-    if (saved.getVersion() >= 29)
+    if (saved.getVersion() >= g_saveVersionDisabledSecondarySkills)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
@@ -2983,7 +2941,7 @@ int game::Load(TAbstractFile* infile)
     if (LoadHeroPool(infile, saved.getVersion()) < 0)
         return -1;
 
-    if (saved.getVersion() < 31) {
+    if (saved.getVersion() < g_saveVersionCustomHeroAvailability) {
         // Dreamcast's game::tavern_heroes (THeroID[2] at +0xe188), dropped.
         unsigned char legacyTavernHeroes[8];
         if (infile->read(legacyTavernHeroes, sizeof(legacyTavernHeroes))
@@ -2993,7 +2951,7 @@ int game::Load(TAbstractFile* infile)
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.getVersion() >= 25) {
+    if (saved.getVersion() >= g_saveVersionCompleteHeroRoster) {
         if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
             < sizeof(heroAllocInfo))
             return -1;
@@ -3007,7 +2965,7 @@ int game::Load(TAbstractFile* infile)
                   hero::HERO_AVAILABILITY_RESERVED);
     }
 
-    if (saved.getVersion() >= 31) {
+    if (saved.getVersion() >= g_saveVersionCustomHeroAvailability) {
         for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
     }
@@ -3051,7 +3009,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.getVersion() < 40)
+    if (saved.getVersion() < g_saveVersionProductField)
         iGameType = char_buffer;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3072,7 +3030,8 @@ int game::Load(TAbstractFile* infile)
         return -1;
     month = ushort_buffer;
 
-    // Retail asks for all 32 bytes but accepts an eight-byte return here.
+    // Retail bug: asks for all 32 bytes and accepts an eight-byte return, as
+    // game::Save does.
     count = infile->read(cUniqueSystemID, sizeof(cUniqueSystemID));
     if (count < 8U)
         return -1;
@@ -3107,7 +3066,7 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     int i;
-    int poolCount = saved.getVersion() >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount = saved.getVersion() >= g_saveVersionAllMonolithPools ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -3144,9 +3103,10 @@ MAC_ADDRESS(0x0d2508, 0x228)
 DC_LOC(3257, 6)
 int SGameSetupOptions::save(TAbstractFile* outfile)
 {
-    // Retail bug: the second write sends m_color again (retail pushes
-    // `this` and 8 twice, 0x4be14c..0x4be15d), so the handicaps are never
-    // saved; load mirrors it and leaves m_handicap as constructed.
+    // Retail bug: the second write sends color again, so the handicaps are
+    // never saved; load mirrors it and leaves handicap as constructed.
+    //
+    // Evidence: the game pushes `this` and 8 twice (0x4be14c..0x4be15d).
     outfile->write(color, sizeof(color));
     outfile->write(color, sizeof(handicap));
     outfile->write(alignment, sizeof(alignment));
@@ -3176,8 +3136,8 @@ VA(0x004be260, 0x188)
 MAC_ADDRESS(0x0d2730, 0x224)
 int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 {
-    // Retail bug, as in save: the colours are read twice and m_handicap
-    // is not read.
+    // Retail bug, as in save: the colours are read twice and handicap is
+    // not read.
     infile->read(color, sizeof(color));
     infile->read(color, sizeof(handicap));
     infile->read(alignment, sizeof(alignment));
@@ -3195,7 +3155,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     initializationNumHumans = readValue<char>(infile);
     turnDuration = readValue<char>(infile);
 
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < kNumPlayers; ++i)
         startingHero[i] = loadHeroId(infile, saveVersion);
 
     if (infile->read(startingBonus, sizeof(startingBonus))
@@ -3204,51 +3164,21 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// DC game.cpp:3311 records a distinct int count at sp+0x20 for
-// scalar-write results. Helper-return guards use their own temporary, so keep
-// their canonical calls separate from this status local. Complete moves the
-// older campaign/header prefix into SavedGameHeader.
-// Retail's four narrow scalar staging locals plus zero live at function scope;
-// narrowing their lifetimes changes the frame. The hero-pool membership byte
-// is an indexed one-byte array, local to the hero loop.
-// The scalar write groups own no locals; removing their artificial scopes and
-// testing save_vector directly preserves the natural lifetime of saved.
-// The hero-pool masks go through the canonical packed-bit writer: retail's
-// loop (0x4be6f1..0x4be73b) is its body - packed[0] cleared in the dead
-// argument slot, bitset<8>::test called, `packed[index >> 3] |= 1 << (index
-// & 7)` over an unsigned index, an unchecked one-byte write. As a charged
-// root candidate (cb 107) it leaves the two lith-pool loops' save_vector calls
-// and the following destructor copies retail's budget (92.81 -> 98.43%; a
-// pasted loop expanded both save_vector calls).
-// Dreamcast 3637/3638 computes MapExtraSize in its own statement and scales
-// it at the write and at the test; retail forms levels*width*height in EAX
-// and `lea edi,[eax+eax]` (98.43 -> 98.97%).
-// Retail expands the writer's fill_n, which needs the root at cb 1709..1721
-// (1690 unbraced; the same window keeps every other decision). The grail
-// byte is homed in the dead outfile slot [ebp+0xb] that the inlined byte
-// temporaries share, which writeValue's by-value parameter gives (a
-// function-scope staging char takes a frame slot). The loop's own index is
-// three units inside that; reusing i falls below the window's floor for the
-// first lith-loop destructor (91.22%). Twenty braced error returns overshoot
-// (cb 1730, 89.67%).
-// The eighteen scalar and array short-write guards follow Dreamcast's
-// unbraced returns. They leave the enclosing Windows inline budget open.
-// Four release checks close it (cb 1681 -> 1711, 91.77 -> 100%): the stream
-// before the header write, `gpGame == this` before the level count (the
-// count is read through the global while this game's plane is written),
-// a positive plane size and a live plane before its write. Each is an
-// invariant the function relies on; none emits code. Two checks give 1695
-// and three 1702..1704 (92.77%); `gpGame != NULL` in place of `== this`
-// reaches 1709, the window's edge. Evidence: only the `outfile` check sits
-// in a Dreamcast gap (3312..3318, as saveString's); the other three share
-// the single unrecorded line 3636 before MapExtraSize (3637), and their
-// number comes from retail's window alone.
+// Complete moves the older campaign/header prefix into SavedGameHeader.
+//
+// Evidence: the body is the /Od SoD 3.1 one (0x541900): the four narrow
+// staging locals, the zero dword and count at function scope, the
+// heroAllocInfo write tested in place and i declared for the lith loops
+// after MapExtraSize. Dreamcast (game.cpp:3311) names char_buffer,
+// uchar_buffer, short_buffer, ushort_buffer, int_buffer, count,
+// MapExtraSize and i, computes MapExtraSize in its own statement (3637) and
+// leaves the eighteen short-write returns unbraced.
 // FLAGGED FOR CLEANUP (accepted for 100%): four HOMM3_RELEASE_VERIFY checks
-// (outfile, gpGame == this, MapExtraSize > 0, mapExtra). /Od cannot show
-// them. The body is otherwise the /Od SoD 3.1 one (0x541900): the
-// heroAllocInfo write tested in place (no count store) and i declared for
-// the lith loops after MapExtraSize; with those the checks still decide
-// Complete (91.77% without them).
+// (outfile, gpGame == this, MapExtraSize > 0, mapExtra). They emit no code,
+// so /Od cannot show them, and only the outfile check sits in a Dreamcast
+// line gap (3312..3318); the other three share the single unrecorded line
+// 3636 and their number comes from Complete's inlining in this body alone
+// (91.77% without them).
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
@@ -3256,10 +3186,10 @@ DC_LOC(3311, 349)
 int game::Save(TAbstractFile* outfile)
 {
     char char_buffer;
-    unsigned char extraByteValue;
+    unsigned char uchar_buffer;
     short short_buffer;
     unsigned short ushort_buffer;
-    int zero;
+    int int_buffer;
     int count;
     SavedGameHeader saved;
     HOMM3_RELEASE_VERIFY(outfile != NULL);
@@ -3280,11 +3210,7 @@ int game::Save(TAbstractFile* outfile)
 
     if (worldMap.Save(outfile, sMapHeader.Size, sMapHeader.HasTwoLayers) < 0)
         return -1;
-    // DC game.cpp:3515 names SaveSignPool; retail retains the call.
-    // Restoring that helper's int result/index and separate char buffer
-    // makes the old condition pin byte-inert: 59.5944% with or without it.
-    // Control with the previous helper and no pin gives 50.1717%; both
-    // retained helper bodies are exact. Keep the source facts, not the pin.
+    // DC game.cpp:3515 names SaveSignPool.
     if (SaveSignPool(outfile) < 0)
         return -1;
     if (SaveMinePool(outfile) < 0)
@@ -3314,22 +3240,13 @@ int game::Save(TAbstractFile* outfile)
         < sizeof(heroAllocInfo))
         return -1;
 
-    // Complete's packed hero-player masks have no DC loop counterpart.
-    // Retail retains bitset<8>::test. Reading through const operator[]
-    // preserves that boundary without a pin (59.5944% for the whole save);
-    // direct test(), including on a const reference, expands it (57.4921%).
+    // Complete's packed hero-player masks; Dreamcast has no such loop.
     for (int heroId = 0; heroId < kNumHeroes; ++heroId)
         writePackedBits(outfile, m_heroPoolMap[heroId]);
 
-    // The twelve guarded scalar writes. Retail carries FOUR temps for
-    // them, not one: a char reused across writes 1-2 and 7-9, an unsigned
-    // char for 5-6, a short for 3-4 and an unsigned short for 10-12. Those
-    // four plus the literal-zero dword below are exactly the five slots
-    // that take `sub esp` from our 0x5ac to retail's 0x5c0.
-    // The word buffers must stay narrow, not `int`: retail loads 16 bits
-    // (`mov dx, word ptr`) and stores 32 (`mov dword ptr [ebp-N], edx`),
-    // which is VC6's narrow-local/widened-store idiom - an int local
-    // would sign- or zero-extend on the load instead.
+    // The twelve guarded scalar writes, staged through the four narrow
+    // buffers: the char for writes 1-2 and 7-9, the unsigned char for 5-6,
+    // the short for 3-4 and the unsigned short for 10-12.
     char_buffer = bNewCampaignStarted;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3348,13 +3265,13 @@ int game::Save(TAbstractFile* outfile)
     if (count < sizeof(short_buffer))
         return -1;
 
-    extraByteValue = ultimateZ;
-    count = outfile->write(&extraByteValue, sizeof(extraByteValue));
-    if (count < sizeof(extraByteValue))
+    uchar_buffer = ultimateZ;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    extraByteValue = ultimateRadius;
-    count = outfile->write(&extraByteValue, sizeof(extraByteValue));
-    if (count < sizeof(extraByteValue))
+    uchar_buffer = ultimateRadius;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
 
     char_buffer = ultimateValid;
@@ -3384,12 +3301,14 @@ int game::Save(TAbstractFile* outfile)
     if (count < sizeof(ushort_buffer))
         return -1;
 
-    // Six array writes. The first is retail's own inconsistency: it ASKS
-    // for sizeof(cUniqueSystemID) == 0x20 and accepts 8. The compare is
-    // unsigned (`jae`), so the bound has to be an unsigned expression;
-    // sizeof(GuardFlags) is the one in scope that equals 8.
-    // The original expression is not recoverable from the bytes - only
-    // its value and its unsignedness are.
+    // Six array writes.
+    // Retail bug: the first asks for all 32 bytes of cUniqueSystemID and
+    // accepts 8. The bound's spelling is inferred: only its value and its
+    // unsignedness are known, and sizeof(GuardFlags) is the one in scope
+    // that equals 8.
+    //
+    // Evidence: the compare is unsigned (jae); Dreamcast game.cpp:3608-3609
+    // also writes 32 bytes and guards with an unsigned 8.
     count = outfile->write(cUniqueSystemID, sizeof(cUniqueSystemID));
     if (count < sizeof(GuardFlags))
         return -1;
@@ -3409,15 +3328,14 @@ int game::Save(TAbstractFile* outfile)
     if (count < sizeof(cartographerFlags))
         return -1;
 
-    zero = 0;
-    count = outfile->write(&zero, sizeof(zero));
-    if (count < sizeof(zero))
+    int_buffer = 0;
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
-    // The map-extra plane. HasTwoLevels is read through the GLOBAL gpGame,
-    // not through this->worldMap, and the *2 is applied LAST - retail's
-    // `lea edi,[eax+eax]` follows both imuls. The count is computed once
-    // into one local because a virtual call sits between its two uses.
+    // The map-extra plane. The level count is read through the global
+    // gpGame, not this->worldMap.
+    //
     // Evidence: the SoD 3.1 /Od body (0x541900) multiplies height by width
     // before calling GetNumMapLevels.
     HOMM3_RELEASE_VERIFY(gpGame == this);
@@ -3446,8 +3364,6 @@ int game::Save(TAbstractFile* outfile)
     save_vector(outfile, university_pool);
     save_object_vector(outfile, creature_banks);
 
-    // Retail calls ~SavedGameHeader out of line at both final exits. The
-    // recovered caller mass now selects that cleanup naturally.
     if (!save_recorded_events(outfile))
         return -1;
 
@@ -3739,39 +3655,21 @@ void game::GiveTroopsToNeutralTowns()
     }
 }
 
-// Mac 0xd5290..0xd53bc tests each campaign/scenario pair in order and
-// joins them at one disabled-normal-victory store (0xd53c8). Preserve that
-// disjunction rather than a nested per-campaign assignment chain. VC6
-// factors the comparisons and raises 91.1630% to 93.9000%. Direct named
-// coordinate arguments to the canonical point constructor reach 94.8833%.
-// DC game.cpp:4225 evaluates the three town-loss failures in one statement;
-// Mac 0xd5a18..0xd5a84 retains the same short-circuit expression. Keep its
-// signed team loop and direct owner reads. An artificial one-iteration loop
-// with saved owner/team values lost that structure (94.8833 vs 95.4407%).
-// DC records one shared int i for the player and hero scans; moving that
-// declaration changes no function score.
-// DC 4116..4124 and 4189..4197 join each hero result at a common break;
-// 4140..4148 handles the invalid monster before the successful assignment.
-// Keep those native arms and read the condition fields directly, including
-// the victory type after the player queries. Removing its cached value and
-// the provisional aggregate aliases raises the full body to 95.5519%.
-// The defeat-hero test intentionally passes the owner directly to IsHumanTeam:
-// DC4116 and Mac d5534..d5594 compare that owner with teamInfo[player]. Retail
-// +0x1eb..+0x246 does the same; inserting GetTeam changes the native behavior.
-// DC constructs each pool hero's point with type_point(short,short,short)
-// from its coordinates (no get_location call): 96.28 -> 98.16%.
-// DC 4156..4160 tests the captured town as IsHumanTeam(GetTeam(owner))
-// with no team local, and names the campaign local `campaign`; both
-// compile byte-identically. Residual: the lose-hero arm swaps the
-// lchero/poolhero stack slots (retail -8/-0x10, like the defeat-hero arm)
-// and the defeat-hero arm swaps esi/edi for i and the owner. Flat probes:
-// either comparison's operand order, heroId=-1 before either point, an
-// owner local, the pool point outside its loop, lchero at function scope,
-// and 1..60 declarations at the top of the TU (no handle-period class).
-// Hoisting the human-team count out of the hero loop drops to 88.29%.
-// Also flat: `int team;` declared before numHumanTeams in either arm.
-// 2026-12-06: one function-scope condition point for both arms, or one
-// function-scope pool point, is byte-flat; both together are lower.
+// Evidence: the body is the /Od SoD 3.1 one (0x5437a0). Dreamcast names i
+// (one int for the player and hero scans), num_living_players, the const
+// campaign and map, vchero_loc, lchero_loc, both poolhero_loc points,
+// thisCell, this_town and the two team/numHumanTeams pairs. Mac
+// 0xd5290..0xd53bc tests each campaign/scenario pair in order and joins
+// them at one disabled-normal-victory store (0xd53c8). Dreamcast 4116..4124
+// and 4189..4197 join each hero result at a common break, 4140..4148 handles
+// the invalid monster before the successful assignment, 4156..4160 tests
+// the captured town as IsHumanTeam(GetTeam(owner)), and line 4225 tests the
+// three town-loss failures in one statement (Mac 0xd5a18..0xd5a84). Each
+// pool hero's point is built with type_point(short, short, short) from its
+// coordinates, with no get_location call.
+// Retail bug: the defeat-hero test passes the hero's owner, a player, to
+// IsHumanTeam where the capture-town test passes GetTeam(owner) (Dreamcast
+// 4116 and Mac 0xd5534..0xd5594 do the same).
 VA(0x004bf780, 0x6E2)
 DC_ADDRESS(0x0aa7e0, 0x5c4)
 MAC_ADDRESS(0x0d513c, 0x960)  // order-map + whole-function identity
@@ -4047,12 +3945,11 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 case NEW_MAP_BONUS_RESOURCE: {
                     int extraRes = Random(3, 6);
                     switch (sSetup.alignment[i]) {
-                    case eTownCastle: {
+                    case eTownCastle:
                         extraRes = Random(5, 10);
                         player[i].resources[WOOD] += extraRes;
                         player[i].resources[ORE] += extraRes;
                         break;
-                    }
                     case eTownRampart:
                         player[i].resources[CRYSTAL] += extraRes;
                         break;
@@ -4063,27 +3960,24 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                     case eTownConflux:
                         player[i].resources[MERCURY] += extraRes;
                         break;
-                    case eTownNecropolis: {
+                    case eTownNecropolis:
                         extraRes = Random(5, 10);
                         player[i].resources[WOOD] += extraRes;
                         player[i].resources[ORE] += extraRes;
                         break;
-                    }
                     case eTownDungeon:
                         player[i].resources[SULFUR] += extraRes;
                         break;
-                    case eTownStronghold: {
+                    case eTownStronghold:
                         extraRes = Random(5, 10);
                         player[i].resources[WOOD] += extraRes;
                         player[i].resources[ORE] += extraRes;
                         break;
-                    }
-                    case eTownFortress: {
+                    case eTownFortress:
                         extraRes = Random(5, 10);
                         player[i].resources[WOOD] += extraRes;
                         player[i].resources[ORE] += extraRes;
                         break;
-                    }
                     }
                     break;
                 }
@@ -4144,8 +4038,8 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     return true;
 }
 
-// Original: SetupFirstPlayer.
-// Complete makes this a game member.
+// Dreamcast has a free SetupFirstPlayer(); the Windows source (SoD 3.1 /Od
+// 0x544d30) makes it a game member.
 VA(0x004c0630, 0xB1)
 DC_ADDRESS(0x0ab8d0, 0x9a)
 MAC_ADDRESS(0x0d6410, 0xbc)
@@ -4551,8 +4445,8 @@ void game::RandomizeHolyGrail()
         ultimateZ = 1 - ultimateZ;
     }
 
-    // Quirk: with no diggable cell in range this rolls random(0, -1), and on
-    // a one-level map the level has been flipped to 1 by then.
+    // Retail bug: with no diggable cell in range this rolls random(0, -1),
+    // and on a one-level map the level has been flipped to 1 by then.
     i = Random(0, numValidCells - 1);
     numValidCells = 0;
     for (x = ultimateXLow; x <= ultimateXHigh; ++x) {
@@ -4597,7 +4491,6 @@ void game::InitRandomArtifacts()
 
 // Pairs each underground gate with its nearest partner: equal z rejects a
 // pair, squared x/y distances decide, and both partner indices are stored.
-// E:\\gamedcs\\game.cpp:4950
 // The body is the /Od SoD 3.1 one (0x5454e0): i, j, the two gates, closest,
 // distance and best_distance declared in that order; x before y.
 VA(0x004c0b60, 0x160)
@@ -4645,209 +4538,18 @@ void game::match_underground_gates()
     }
 }
 
-// Assign every stateful adventure-map object its new-game payload.  The
-// Dreamcast line table supplies the source identity and local roster; the PC
-// switch domain, every call, every constant and every packed-field write are
-// recovered from retail 0x4c0cc0.  Five creature-bank cases deliberately own
-// separate block locals: retail carries five EH states and five independent
-// vector<TArtifact> teardown paths for exactly those records.
+// Assigns every stateful adventure-map object its new-game payload.
 //
-// Historical probes below predate the recovered helper calls and removal of
-// all inline-depth controls; their scores describe that older source model.
-// 86.92752% wall, 2026-08-22. The semantic skeleton is closed at 213 blocks
-// on both sides (88 candidate branches against retail's 87), and the frame is
-// within one dword (`0x334` against `0x330`). The remaining deltas are bounded
-// compiler-layout classes: retail places BLACK_BOX's ANY and RELIC arms in the
-// hot run while this CL places only ANY there; each bank cleanup expands the
-// record destructor by exactly one layer in retail; MAGIC_SPRING recomputes
-// its left-cell expression where our equivalent local reuses it; and retail
-// inlines bitset-reference conversion while leaving its nested test as a call.
-// Moving RELIC in source order, `inline_depth(1)` on the bank cleanups,
-// repeating the MAGIC_SPRING expression, and hoisting either Witch reference
-// conversion were each measured separately and rejected by the ratchet.
-// RE-MEASURED 2026-09-05, and the RELIC verdict now has a mechanism worth
-// recording. Retail emits FIVE BLACK_BOX arms but SIX artifact-class call
-// sites: ANY (0xe) and RELIC (0x10) sit adjacent in the hot run at
-// retail+0x351/+0x361 while TREASURE/MINOR/MAJOR are cross-jumped onto
-// SHIPWRECK_SURVIVOR's threshold chain, whose OWN relic arm survives
-// separately at retail+0xf7d. Writing RELIC second in the source (ANY,
-// RELIC, TREASURE, MINOR, MAJOR) reproduces the hot pair exactly and takes
-// the block skeleton from 9 exact / 131 flow-kind to 54 exact / 68 - by
-// far the largest structural move available here - but the cross-jumper
-// then merges SHIPWRECK's relic arm BACKWARDS into the new hot copy
-// instead of keeping both, so one site is still missing and fuzzy reads
-// 86.7325 against 86.9275. The residual is which of two identical blocks
-// the cross-jumper elects as canonical, not a source fact; re-take this
-// pairing if a later change gives the two blocks different predecessors.
-// That model's two remaining real call divergences were over-expansions:
-// retail CALLS ExtraInfoUnion::SetWagon(EGameResource,
-// short) at randomize_wagon's first store and ExtraInfoUnion::set_pyramid
-// at randomize_pyramid's, and this CL expands both.
-// 2026-09-06, polish lane 48. READ predict-inline's census HERE BEFORE
-// trusting it: most of its reported divergence is COMDAT NAME FOLDING, not
-// an inline decision. VC6 emits one body for every POD-pointer vector and
-// one for every bitset whose _Nw agrees, so `~type_creature_bank` x5 +
-// `~vector<long>` x1 IS retail's `~vector<widget*>` x6; `bitset<5>::
-// operator[]` x3 + `bitset<28>::operator[]` x3 IS retail's `bitset<145>::
-// operator[]` x6; `vector<type_point>::insert` x4 + `vector<long>::insert`
-// x1 IS retail's `vector<widget*>::insert` x5; and the two one-argument
-// inserts pair off likewise. All four net to zero.
-// The REAL frontier deltas, after that reduction, are four: (1) four bitset
-// constructor sites where retail expands the ctor and calls `_Tidy`
-// (bitset<5> x3, bitset<28> x1) while the depth-0 pins here emit a ctor
-// call instead - the same midpoint LoadMap's note describes, and the same
-// candidate fix; (2) two `reference::operator bool` sites where retail
-// expands the conversion and calls `test`; (3) SetWagon(EGameResource,
-// short) and set_pyramid, both already recorded above; (4) the RELIC arm.
-// GetRandomArtifactId's 17-vs-18 call census IS that RELIC arm and NOT a
-// missing statement - verified by disassembly: retail's jump table at
-// +0x14a dispatches BLACK_BOX's five arms, keeps ANY (`push 0xe`, +0x155)
-// and RELIC (`push 0x10`, +0x165) as its own hot pair and cross-jumps
-// TREASURE/MINOR/MAJOR away, then runs the seven-call BLACK_MARKET record
-// (+0x175..+0x1cf) into vector<TBlackMarket>::insert - nine calls there
-// against our eight, with the other nine sites in each object agreeing
-// exactly. Do not go looking for an eighteenth source call site.
-// DC records int new_owner; Mac 0xd7f08..0xd7f50 widens the saved byte
-// before passing it to ClaimShipyard. Keep that procedure local and the
-// point constructors as call-argument temporaries at the recorded push_back
-// and claim sites; all canonical helper calls remain intact. Mac 0xd7dfc
-// calls randomizeRefugeeCamp, so the refugee-camp arm uses that shared helper
-// (80.00%; 84.79% with its body written in place).
-// DC 5349 calls cell(x-1,y,z) separately for the type and trigger tests,
-// then 5351 calls it again for extraInfo. Retail 0x4c17d0..0x4c1846
-// repeats the address calculation; a cached left pointer erases those
-// source calls. Restore the compound guard and its else setter/increment:
-// 80.0034 -> 87.8205 in two reproduced source-family states, with no
-// sibling MAX loss. Mac 0xd7c10..0xd7c78 combines the three calculations.
-// DC 5121..5123 and Mac 0xd75b4..0xd75d4 keep bank visits, index and
-// empty as three field operations. The RESOURCE arm likewise dispatches
-// type before its two quantity guards (DC 5439..5455, Mac 0xd7e04..0xd7e78).
-// Restoring those typed operations together reaches 89.2299%; the five
-// distinct bank lifetimes and all canonical helper calls remain intact.
-// DC 5008..5027 proves counter initialization order through the named
-// stack homes (Mac d730c..d739c retains the live counters). The CodeView
-// local listing does not establish declaration order. ExtraInfoUnion is
-// NewmapCell's canonical base: use its inherited setters directly, as in
-// DC ad278..ad280, including within scholar/shrine/tomb/witch helpers.
-// DC 5127 passes the bank type field directly without a conversion scope.
-// These combined recoveries reach 89.6121% from 89.2441% in reproduced
-// source families, preserving every canonical body/call and sibling MAX.
-// Inline replay (2026-10-25): this caller at cb 2701..2725 (ours 2868)
-// reproduces every retail call difference once folded labels are read:
-// randomize_wagon keeps SetWagon(resource, amount) (0x4c2360) and the witch
-// hut keeps bitset<28>(unsigned long) (0x4cf870), operator[] x2 (labelled
-// bitset<145>) and reference::operator= instead of _Tidy and two set calls.
-// The same budget results from ~300 more units expanded before the wagon.
-// Mac's 93-call stream and DC's direct initialize_creature_bank,
-// GetRandomArtifactId and push_back calls rule out an extracted bank or
-// black-market helper; the missing source fact is not yet identified.
-// 2026-11-23: DC 5190 advances numDeadGuy once after both SetSkeleton arms
-// (retail duplicates that increment into each arm); DC 5283/5284 read the
-// garrison index from the cell without id; DC 5309 stores GetMineId through
-// a fresh cell lookup; randomize_pyramid stores its draw back into i as Mac
-// 0xd6af8 does; the witch-hut scan ends at --choice <= 0 (Mac addic./ble).
-// Together 90.8205 -> 93.69%. Neutral DC shapes kept: obelisk 5410/5411
-// as two statements and SHIPWRECK_SURVIVOR's draw in i (DC sp+0x68).
-// Declaring x/y/z adjacently changes nothing. Residual: retail caches z in
-// edx across the loop nest (pushing it directly in both generator messages)
-// and x/y take swapped frame slots; the caller still has more inline budget
-// than retail (predict-inline cb 2884, no single-cb window), so SetWagon and
-// the witch-hut bitset ctor/operator[] still expand here. The wagon needs a
-// nested budget under 87 (now (1142-112)/11 = 93) and the witch hut one in
-// 42..82 (now 278): about 300 more spent before the wagon fixes both.
-// DC 5121/5204/5217/5230/5243 clear the bank visit bits without the
-// clear_visited_bits call DC makes at 5271/5559/5583, so the bank arms write
-// creature_bank_info.m_visitedBits (byte-flat). Failed probes: the DC form
-// without a lith pool pointer (93.50%), monster_info.m_qty for the 0xfff
-// test (93.20%).
-// 2026-12-04: DC 5212/5225/5238/5251 carry each special bank's destructor
-// call and its branch to the loop tail on one row inside the block (scope
-// depth 9), where CREATURE_BANK's destructor (5129) and break (5130, depth 8)
-// are two rows: the four special arms end in `break;` before their closing
-// brace (root cost +2 per arm, same bytes).
-// Dreamcast also braces 41 case and arm bodies this source leaves bare and
-// leaves UNDERGROUND_GATE and WATER_WHEEL bare (5044 ARENA at depth 9 against
-// 5050 ARTIFACT at 8, and so on for every one-statement arm; the black-box
-// and RESOURCE inner cases, the fountain arms and the survivor chain too).
-// Written that way the root costs 2996 and retail's seven decisions need
-// 2742..2761 (or one free trailing site with 2777..2803, two with 2823..2844,
-// three with 2870..2880): the witch hut then expands bitset::count as well
-// (92.62%, and count loses its body), so the braces are not adopted until
-// the 235..254 tuples are found (build/match-gm5/re-dc-braces.patch).
-// What the replay rules out as their source: type_creature_bank's
-// constructor at +94..101 or its destructor at 94..101 fit this root, but
-// load_object_vector<type_creature_bank> (exact) allows at most +25 before
-// its nested resize loses the first size(); the statement rows equal
-// Dreamcast's one for one (242 against 241); all 92 conversions together are
-// worth 92.
-// 2026-12-05 (lane LB): randomize_witch_hut is the root's last candidate
-// (budget 598, nothing after it, cost 274: nested 324). Its own decisions
-// alone would follow from a cost of 516..556 or three to six free sites after
-// it; with the wagon's (nested under 71 so that both SetWagon overloads stay
-// calls) only five or more trailing sites fit, which breaks other decisions.
-// The bitset<28>(unsigned long) constructor is the pinned SP3 <bitset> body.
-// 2026-11-28 budget census (`predict-inline --tu game --root RandomizeEvents`
-// with --cb, --add, --cost, --solve; docs/vc6/inliner.md, "A shared inline's
-// cost is a constraint from every TU"). Retail keeps five calls we expand:
-// SetWagon(resource, amount) and, in the witch hut, the bitset<28> ctor,
-// operator[] x2 and reference::operator=. They are seven traced decisions;
-// the other ~250 agree. Retail's witch hut nested budget is 42..82 (ours 302)
-// and the wagon's under 87 (ours 95), i.e. about 310..350 more budget is
-// spent before the witch hut. Exact single levers: root cb 2734..2753 (ours
-// 2907); NewfullMap::cell charged 55..57 at its six sites (ours 37); at the
-// five bank sites ~type_creature_bank 62..69 (35), type_creature_bank()
-// 123..130 (61) or vector<type_creature_bank>::push_back 62..69 (37, library).
-// One to three free sites after the witch hut also fit with cb 2778..2794,
-// 2824..2836 or 2870..2876. DC's call roster (6 cell, 5 type_point, 4 mine [],
-// no accessor calls) agrees with this source and names none of them.
-// With those decisions matched the instruction stream equals retail's (99.99%
-// to 100.00%), so the loop-head z/x/y allocation difference is a consequence.
-// Probes that do not supply it:
-//  - A release-elided carrier in cell() (DC leaves line 890/896 unrecorded in
-//    both overloads; cell(type_point) 906/907 has no gap). A dead arm
-//    `static_cast<void>(1 ? 0 : (x < m_size && y))` in both overloads (cell
-//    cost 56, no live operand read) gives 100.00% here (game 288/294), and a
-//    live VERIFY such as x < m_size && y < m_size stops at 98.13% because any
-//    x/y read costs the `x - 1` and `x + cellX - 2` displacement folds. Not
-//    kept: the text is invented and cost 56 is charged at every cell() site,
-//    so 25 rows that are exact now leave 100% (14 advmgr rows, 3 ai_player,
-//    2 puzzlewindow, game's own ClaimShipyard 72.15%, mapcell StampObject,
-//    overview's TOverviewWindow constructor, philai moveHero, events
-//    DoCombat, town BuildBuilding) and only customcampaign
-//    initializeCrossoverHero gains (CUR 96.16 -> 97.31). The const overload
-//    adds nothing. Retail's cell() is therefore not 55..57.
-//  - One cell-side setter for the bank arms' three stores: root cb 2777 but
-//    charged at every site (86.38%; randomize_witch_hut and set_tomb stay calls).
-//  - Free accessor sites: nothing in DC or the retail code supports any.
-//  - Dreamcast's CodeView scopes declare thismarket (+095..+104), luckbonus
-//    (+259..+268), restype/resqty (+288..+292), newowner (+498..+500) and
-//    thisobj (+562..+572) inside their case blocks. Moving all five (or the
-//    market alone, or the four scalars alone) measures 93.20% with the root at
-//    cb 2911, further from the 2734..2753 window, so they stay at function
-//    scope. Dreamcast records 115 scopes against our 78, so missing braces are
-//    not the difference either.
-// Earlier probes, measured at 87.01% and rejected: reordering the black-box
-// arms so the relic comes second (-0.20); pinning the two-argument SetWagon
-// (-1.51, a knock-on re-price); narrowing RandomizeShrine's bitset pin to
-// the subscript alone so the ctor expands onto retail's `_Tidy` call
-// (-0.50). At that state retail emitted a separate jump-table arm for
-// g_blackBoxRandomRelic (0x4c19d1) where this build's cross-jumper folded
-// it onto the WARRIOR_TOMB if-chain's identical `push 0x10` block.
-// 2026-12-07 state oracle (real C2 at fixed root costs; this body 2925,
-// 93.44): 99.98 at 2745..2760, 99.52..99.62 at 2735..2740 and 2765..2800,
-// 98.29..98.64 at 2720..2730, 92.75 and lower under 2715. No root cost
-// gives 100% with this source, so the replay's 2734..2753 is the call set
-// only; about 170 tuples are still unidentified.
-// 2026-12-10: with RandomizeArtifact, RandomizeShrine, RandomizeWiseTree,
-// randomize_witch_hut and randomize_tomb in their SoD 3.1 /Od shapes
-// (each byte-equal at /ZI) this body is 92.51% and SetWagon is called out
-// of line as retail does. `vc6 states --knob inline` reached 100.00 at root
-// cost 2989..3009 against 2927. The missing tuples are the block scopes the
-// Dreamcast line table records (`dreamcast asm --blocks`: an arm's
-// statements one level below its `break`, an if body two below its `if`):
-// every assignment arm is braced, call-only arms are not (UNDERGROUND_GATE
-// and WATER_WHEEL included), and the fountain, resource, survivor and
-// black-box bodies are braced. /Od code is unchanged; cb 3007, exact.
+// Evidence: the body is the /Od SoD 3.1 one (0x545780). Dreamcast's line
+// table (game.cpp:5003..5595, `dreamcast asm --blocks`) gives the block
+// structure: an arm that assigns is braced with its `break` after the
+// brace, a call-only arm is bare (UNDERGROUND_GATE and WATER_WHEEL
+// included), and the four special creature banks end in `break;` inside
+// their block (5212/5225/5238/5251). Dreamcast declares thismarket,
+// luckbonus, restype/resqty, newowner and thisobj inside their case
+// blocks, and each of the five bank arms owns its type_creature_bank (the
+// game carries five EH states and five vector<TArtifact> teardown paths for
+// them). Mac 0xd7dfc calls randomizeRefugeeCamp from the refugee-camp arm.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
@@ -4993,7 +4695,7 @@ void game::RandomizeEvents()
                                 DATA_COMPGEN(0x00677e38, invalidCreatureGenerator2Format,
                                     "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
                                 x, y, z);
-                        MessageBoxA(hwndApp, gText,
+                        MessageBox(hwndApp, gText,
                             DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
                                 "Invalid Generator"), MB_OK);
                     }
@@ -5005,7 +4707,7 @@ void game::RandomizeEvents()
                                 DATA_COMPGEN(0x00677db0, invalidCreatureGenerator3Format,
                                     "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
                                 x, y, z);
-                        MessageBoxA(hwndApp, gText,
+                        MessageBox(hwndApp, gText,
                             DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
                                 "Invalid Generator"), MB_OK);
                     }
@@ -5124,9 +4826,7 @@ void game::RandomizeEvents()
                         // DC 5283/5284 read the garrison index from the
                         // cell for each call, without the id local.
                         garrison* g = GetGarrison(tempCell->extraInfo);
-                        // DC game.cpp:5284 calls the ordinary helper. Its
-                        // expansion retains CMCClaimGarrison's constructor
-                        // without a pin; the standalone helper stays exact.
+                        // DC game.cpp:5284 calls ClaimGarrison.
                         ClaimGarrison(tempCell->extraInfo, g->playerOwner);
                     }
                     break;
@@ -5218,6 +4918,9 @@ void game::RandomizeEvents()
 
                 case MONSTER:
                     {
+                        // The count is tested through the raw mask: the
+                        // monster_info.qty spelling compiles alike at /Od
+                        // but not in Complete (99.54%, measured 2026-12-14).
                         if ((tempCell->extraInfo & 0xfff) == 0) {
                             tempCell->monster_info.qty =
                                 GetRandomNumTroops(tempCell->objectIndex);
@@ -5397,9 +5100,6 @@ void game::RandomizeEvents()
                         }
                         // DC game.cpp:5575 constructs the point and calls
                         // vector::push_back on the same source line.
-                        // Alone this unpin measured 73.35% for either point
-                        // lifetime. Restoring ClaimGarrison's canonical call
-                        // also restores this retained insert, reaching 87.82%.
                         whirlpools.push_back(type_point(x, y, z));
                     }
                     break;
@@ -5425,104 +5125,28 @@ void game::RandomizeEvents()
 // CodeView marks this destructor compiler-generated (dc 0xbd58c).
 VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 
-// Complete reads a scenario from the already-open map stream. The PC path
-// keeps the three retail map generations distinct while normalizing their
-// artifact/spell masks into the Complete-width live rows, then reads the
-// rumour and hero customization records before handing the remainder to the
-// map-cell owner.
+// Complete reads a scenario from the already-open map stream: the three map
+// generations' artifact, spell and skill masks are widened into the live
+// rows, then the rumours and hero customizations are read before the map
+// cells.
 //
-// MAX 78.2855. On 2026-09-07 the inherited body measured 74.47679.
-// Restoring all clear calls alone gives 63.79606, separate reads with the
-// failure-return pin removed give 68.89874, and both give 64.73558. Keep
-// the recovered boundaries through the dip. Removing the normal loop-end
-// destructor pin too gives 63.86639 (73.26442 in the inherited body), but
-// replaces its destructor call at +0x61b with retail's required _Tidy call
-// at +0x61d. Both failure exits also retain _Tidy. Remove both destructor
-// pins on that call-sequence evidence; do not keep them for the higher score.
-// The passive source-boundary trace has caller cb 1752 / budget 3504.
-// Bitset<144>::_Tidy costs 72 against 71/70 and stays called, while the
-// 129/70-bit instances get 73/87 and expand. The 28-bit read's _Xran now
-// stays called (cost 65, budget 50), correcting the older frontier diagnosis.
-// Remaining frontier: bitset/container inner-helper expansion decisions
-// still differ. The version-21 artifact arm and merge
-// loop also have different placement/register allocation.
-// DC's filename-based loader predates these packed artifact/spell/skill planes.
-// Retail decodes the legacy mask into a temporary, copies five dwords, then
-// traverses the copy through mutable bitset iterators. The value-returning
-// readPackedBits shared with ScenarioStruct::read explains that copy and the
-// spell/skill temporaries without redundant caller snapshots: 79.8650% versus
-// the unpinned decoder/transform model's 71.1435% (bare pin removal: 57.7665%).
-// Explicit result(0) gives 80.4993% but lowers the campaign reader; direct wide
-// assignment gives 67.4290%. The legacy source dereference still stays called
-// where retail expands it. No inline controls are needed for these readers.
-// The spell-processing index is signed: Mac d8a4c uses cmpwi r27,70,
-// and retail's outer spell-stride latch (+0x439, target B51) uses jl at
-// 0x2530. The packed decoder instead uses cmplwi/jb and stays unsigned.
-// Restoring the outer int index raises Windows 82.7736 -> 82.8580;
-// sibling Windows CUR and all available Mac scores are unchanged.
-// The older DC filename loader has no spell-plane counterpart; its rumour
-// string lifetime and later pool clear calls already agree with this source.
-// Lead (2026-10-09): the replay wants caller cb +52..+55. Bracing the eight
-// guarded statements gives 93.59%, but DC 5642/5650/5654/5672 record single
-// (unbraced) scopes, so those braces are not retained.
-// 2026-11-25: Mac 0xd8338..0xd85a0 fills the tavern pool and the late
-// artifact rows with indexed loops (the second continues from the selected
-// 127/129 start), and 0xd8be8 clears m_ssDisabled with a store loop; VC6
-// idiom-converts those loops to the same rep stosd retail shows (lea edi
-// first). Mac 0xd8b08 compares the skill index with cmpwi and retail latches
-// it with jl, so it is int. Retail tests the artifact byte directly in the
-// transform's logical_or: table and functor are bool (SoD 3.1 shares the
-// functor with hero's spell transform, 0x565b70). Together these
-// restore retail's caller cost (test<28> expands, two _Destroy stay calls):
-// 95.24 -> 99.99%. Residual: the combo-trait compare addresses
-// [eax + esi + 0x14] where this CL emits [esi + eax + 0x14]; inlining the
-// local, `-1 !=`, a traits reference, const and bitset::set did not help.
-// 2026-11-28: also flat or lower: pointer-plus-index, index[array], a
-// traits pointer local, an unsigned index, an own loop counter, the test
-// folded into the store, set(i, v) (93.90%) and set(i) under an if (98.35%).
-// 2026-12-10: the /Od SoD 3.1 body (0x547be0) reads the map index through
-// getCurrentMap() and stores the combo test without a local (both flat
-// here). Its direct `disabledArtifacts = readPackedBits(...)` and its
-// begin/end iterator factories for the copies each give 97.85 (the trailing
-// clear() expansions move); the state oracle finds no compiler state for
-// the [eax+esi] residual, and a combo-loop counter of its own is flat.
-// 2026-12-11: the oracle's addr knob sees no two-register address here (the
-// strength-reduced traits address is not formed through its hooks), and
-// its bins knob finds nothing. Flat: a block-scoped counter for the first
-// traits copy; a traits reference local in the combo loop 99.97.
-// 2026-12-11 (lane FA, `homm3 odbuild diff LoadMap`): what the /Od body
-// still spells differently and retail cannot show: std::fill_n(m_ssDisabled,
-// 28, false) for the skill clear (alone 95.84, the caller cost moves), a
-// const_iterator over m_heroPlayerSetups (alone flat), both 88.60; the
-// begin/end bitset iterator factories and the direct readPackedBits
-// assignment noted above. The [eax + esi] residual is an operand-rank
-// order (regalloc.md 6n), so it wants all of them at once at retail's
-// inline cost; that combination is not found yet.
-// All four together (two bitset_begin/bitset_end factory templates added
-// for the test): 87.09, root cb 1430. `vc6 states --knob inline` finds no
-// root cost with retail's calls (ours expands bitset<28>::test and
-// bitset<144>::test once each and has one _Xran call fewer); the best real
-// cost is 1446..1458 at 98.58, below the 99.99 of the body kept here. Its
-// two-edit fits remove an operator[] site, which the /Od body does not
-// support. Still /Od-only and untried in that state: the stream read as a
-// virtual call into a local where this body calls readValue.
-// 2026-12-11 (lane OL), closed: the [eax + esi] order is the 6n rank sort
-// after strength reduction (HOMM3_VC6_RANK_TRACE): the combo loop's offset
-// temporary (category 3, hash (key << 6) & 0xffff) outranks the traits
-// pointer (0x0400) unless its key is 0x800..0x80f; ours was 0x7cf. The /Od
-// body's forms move that key: SoD 3.1 /Od 0x547be0 form: the
-// bitset_begin/bitset_end factories, a const_iterator over the hero setups,
-// and one `hr` declared ahead of rumour_list_size, taking the virtual read
-// and both readString results; with the /Od operator== behind
-// bitset_iterator's operator!= (0x4feda0) they give key 0x801 and 100%.
-// SoD 3.1 /Od 0x547be0 form, not adopted: `disabledArtifacts =
-// readPackedBits<kNumArtifacts>(mapFile)` with no named copy, and
-// std::fill_n(m_ssDisabled, ...) for the skill clear. With them the body is
-// exact at /ZI (2026-12-14, with the bool allocation tables) but 95.83 in
-// Complete (the assignment alone 99.99): bitset<28>::test stays a call, and
-// `vc6 states --knob inline` wants root cost 1474..1488 where the SoD
-// statements give 1438, so both stay open as an inline-cost miss (no cost
-// source found yet), not as Complete changes.
+// Evidence: Dreamcast's filename-based loader predates the packed artifact,
+// spell and skill planes; its rumour string lifetime and later pool clears
+// agree with this body. The spell and skill indices are signed (Mac 0xd8a4c
+// cmpwi, 0xd8b08 cmpwi; the game latches both with jl). The bitset
+// begin/end factories, the const_iterator over the hero setups and the one
+// `hr` declared ahead of rumour_list_size are the SoD 3.1 /Od forms
+// (0x547be0).
+//
+// Open: SoD 3.1 /Od 0x547be0 differs in two statements (76.66% there). It
+// assigns `disabledArtifacts = readPackedBits<kNumArtifacts>(mapFile)` with
+// no named copy and clears the skills with std::fill_n(m_ssDisabled, 28,
+// false). With both this body is exact at /Od but 95.83% in Complete
+// (bitset<28>::test stays a call; the assignment alone gives 99.99%, the
+// fill_n alone 95.84%): `vc6 states --knob inline` wants root cost
+// 1474..1488 where the SoD statements give 1438, and no source for the
+// missing cost has been found. Also measured: bracing the eight guarded
+// statements, which Dreamcast 5642/5650/5654/5672 record unbraced (93.59%).
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
@@ -5537,7 +5161,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (iGameType < 1) {
-        for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
+        for (int heroId = kNumRoEHeroes; heroId < kNumHeroes; ++heroId) {
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
         }
     }
@@ -5549,9 +5173,9 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (iGameType < 2) {
         if (iGameType < 1) {
-            artifact = 127;
+            artifact = kNumRoEArtifacts;
         } else {
-            artifact = 129;
+            artifact = kNumABArtifacts;
         }
         for (; artifact < kNumArtifacts; ++artifact) {
             reservedArtifactInfo[artifact] = true;
@@ -5561,6 +5185,10 @@ bool game::LoadMap(TAbstractFile* mapFile)
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
         if (sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
+            // FLAGGED FOR CLEANUP (accepted for 100%): the named copy has no
+            // native support. SoD 3.1 /Od 0x547be0 assigns readPackedBits'
+            // result to disabledArtifacts directly; the copy holds
+            // Complete's inline decisions (see the head comment).
             std::bitset<kNumArtifacts> serializedArtifacts = readPackedBits<kNumArtifacts>(mapFile);
             disabledArtifacts = serializedArtifacts;
         } else {
@@ -5608,6 +5236,10 @@ bool game::LoadMap(TAbstractFile* mapFile)
             m_spellDisabledInfo[spell] =
                 (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
+        // FLAGGED FOR CLEANUP (accepted for 100%): the counted loop has no
+        // native support. SoD 3.1 /Od 0x547be0 calls
+        // std::fill_n(m_ssDisabled, 28, false) here; with it Complete is
+        // 95.83% (see the head comment).
         for (int skill = 0; skill < kNumSecSkills; ++skill) {
             m_ssDisabled[skill] = false;
         }
@@ -5681,15 +5313,11 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // and readValue<int> and <short> for the experience and the artifact
 // shorts (od 0x4ede20, 0x4ec780); the skill count is the unsigned int
 // reader (0x4ef830). SoD has one reader body per type.
-// With readLengthPrefixedString charged at the biography (map_io.h) the
-// biography temporary's _Tidy expands only from root cost 621 (or with a
-// reader cost of 172 or less); the SoD statements give 615 with the shared
-// index declared ahead of its loops (618 as VC6's leaking for-init).
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-11): every flag test
-// compares explicitly (`== 0`, `!= 0`: 3 tuples each over the plain truth
-// test, /Od-identical), which gives 636, inside retail's 621..842; the
-// same spelling as ScenarioStruct::read's text tests (customcampaign.cpp).
-// With the /Od readers the plain tests still give 92.49%.
+// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-11: every flag test
+// compares explicitly (`== 0`, `!= 0`), the same spelling as
+// ScenarioStruct::read's text tests (customcampaign.cpp). It is
+// /Od-identical to the plain truth test and has no native support; it holds
+// Complete's inline decisions in this body (92.49% with plain tests).
 VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset walk
 OD_ADDRESS(0x548640, 0x383)
@@ -6180,8 +5808,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // record.  Player heroes are resized from a dword count after the separate
 // one-byte default-placeholder count; their ids use only 0xff as a sentinel.
 // Mac 0xdaa84 decodes the count once; 0xdaafc..0xdab08 increments an
-// independent index against it. Preserve that counted loop and the scalar
-// readers; counting the saved total down changes the Windows inline frontier.
+// independent index against it.
 // Mac 0xdaa94 constructs a string at r1+0xa8 before the resize call, passes
 // it nowhere, and destroys it after the loop (0xdab14); r1+0xa4 below it is
 // an untouched word, so the unused local is a whole type_map_hero_identity
@@ -6194,10 +5821,9 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // char flag reads and char signed ones, the feature test through the const
 // bitset operator[] (0x558e60, which calls test), the main town's location
 // assigned in place, the hero-flag read's byte count kept in the count that
-// later holds the hero total, and the hero list read in an if-block. With
-// readLengthPrefixedString charged at its two sites (map_io.h) it is exact;
-// the readMapPoint helper and the reference-proxy feature test that had
-// stood in for that charge (2026-12-07) are gone.
+// later holds the hero total, and the hero list read in an if-block. The
+// feature table is const (gamecontext.h), which gives that operator[] from
+// a plain index.
 VA(0x004c3ef0, 0x498)
 MAC_ADDRESS(0x0da6b4, 0x478)  // sole NewSMapHeader::Read caller + slot stride/layout
 OD_ADDRESS(0x549b90, 0x3fa)
@@ -6220,8 +5846,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     // Bit 8 is Conflux (1 << eTownConflux), the Armageddon's Blade town.
     if (HasRandomAlignment)
         legal_alignments |= 0x100;
-    if (!static_cast<const std::bitset<4>&>(
-            g_gameContextFeatures[g_installedGameContext])[GAME_VERSION_AB])
+    if (!g_gameContextFeatures[g_installedGameContext][GAME_VERSION_AB])
         legal_alignments &= 0xfeff;
 
     m_hasMainTown = readValue<unsigned char>(infile) != 0;
@@ -6278,8 +5903,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 // reads), the old-format label through assign, the slots indexed by player,
 // char condition and team bytes, the RoE copy through the bitset_begin/
 // bitset_end factories, the hero mask assigned straight from its reader, the
-// placeholder count in count, and the padding declared last. It is exact
-// with readLengthPrefixedString's charge at the setup names (map_io.h).
+// placeholder count in count, and the padding declared last.
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
 MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + LoadMap/Get callers + stream order
@@ -6672,7 +6296,6 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
 
 // Mac native decodes the saved-header version/size at 0xdbf3c/0xdbfb8
 // after successful reads, and the unchecked wide-alignment value at 0xdc230.
-// Reuse the canonical endian readers; the Windows TU remains byte-flat.
 // Saved headers share the scenario header's scalar layout but add four
 // versioned migrations: max hero level, widened alignment masks, custom hero
 // records, and per-player availability masks.  The two old campaign hero ids
@@ -6900,7 +6523,7 @@ DC_ADDRESS(0x0b1110, 0x11e)
 MAC_ADDRESS(0x0dc878, 0x114)
 OD_ADDRESS(0x54c120, 0xc5)
 DC_LOC(7232, 49)
-int __fastcall NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
+int NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
 {
     int count;
     int size;
@@ -7299,9 +6922,7 @@ void game::NextPlayer()
     do {
         while (++giCurPlayer < kNumPlayers) {
             if (!playerDead[giCurPlayer]
-                && static_cast<unsigned char>(
-                       player[giCurPlayer].IsHuman())
-                       == last_was_human)
+                && player[giCurPlayer].IsHuman() == last_was_human)
                 break;
         }
         if (giCurPlayer == kNumPlayers) {
@@ -7604,7 +7225,7 @@ void game::PerDay()
             day = 1;
             PerWeek();
         }
-        if (static_cast<unsigned short>(week) > 4) {
+        if (week > g_weeksPerMonth) {
             week = 1;
             PerMonth();
         }
@@ -8076,7 +7697,7 @@ void game::PerMonth()
     }
 
     for (i = 0; i < townPool.size(); ++i) {
-        // Quirk: `<=` runs j to 14, one past the fourteen dwelling slots;
+        // Retail bug: `<=` runs j to 14, one past the fourteen dwelling slots;
         // get_growth_rate(14) asks for building id MAX_BUILDING_TYPE, which
         // is not a building, so that pass does nothing.
         for (j = 0; j <= 14; ++j) {
@@ -8142,15 +7763,17 @@ void game::PerMonth()
 // Armageddon's Blade neutral specials go, plus, in a Shadow of Death
 // campaign, the ten Conflux-exclusive creatures.
 //
-// The final scan has NO bound and no `count() == 0` guard: on an empty
-// bitset retail rolls Random(0, -1) and walks off the end. Transcribed
-// faithfully.
-// The body is the /Od SoD 3.1 one (0x550220), with SoD's operator+ (the
-// iterator by reference, copied and advanced through operator+=, 0x563260
-// and 0x565e70). That operator+ leaves one bitset::operator[] a call here
-// in Complete (95.93%, a recorded state dip): `vc6 states --knob inline`
-// wants root cost 623..642 where this body gives 609, or an operator+ of
-// cost 40 or less where SoD's costs 53.
+// Retail bug: the final scan has no bound and no `count() == 0` guard, so
+// on an empty bitset the game rolls Random(0, -1) and walks off the end.
+//
+// Evidence: the body is the /Od SoD 3.1 one (0x550220), with SoD's
+// operator+ (the iterator by reference, copied and advanced through
+// operator+=, 0x563260 and 0x565e70).
+//
+// Open in Complete (95.93%, recorded in docs/reference/od-structure.md):
+// that operator+ leaves one bitset::operator[] a call here.
+// `vc6 states --knob inline` wants root cost 623..642 where this body gives
+// 609, or an operator+ of cost 40 or less where SoD's costs 53.
 VA(0x004c92c0, 0x202)
 DC_ADDRESS(0x0b4b58, 0x12a)
 MAC_ADDRESS(0x0dfed4, 0x398)  // MAC_ABSTRACTION_FROM(tokens1:38ec85859b6c,28.1385): native iterator addition replaces the provisional fromOffset factory; by-value temporary copies shift CW stack and register allocation.
@@ -8313,6 +7936,10 @@ SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
     return eSpellNone;
 }
 
+// The single-level form: one bit set, then the mask overload. The game
+// keeps no body of its own for it.
+//
+// Evidence: SoD 3.1 /Od 0x550b10; Mac 0xe07f4.
 MAC_ADDRESS(0x0e07f4, 0x68)
 SpellID game::GetRandomSpell(int level)
 {
@@ -8444,44 +8071,21 @@ DATA(0x00677a0c) const char* gTownSpriteNames[kNumTownTypes] = { "AVCcast0.def",
 DATA(0x00677a30) const char* gCastleSpriteNames[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
 DATA(0x00677a54) const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
 
-// The materializer ProcessRandomObjects hands each rolled cell. It CLONES
-// the object's current CObjectType onto the back of objectTypes,
-// overwrites the clone's .def name / type / extra for the concrete
-// object, registers the new sprite, and re-points every map cell the
-// object covers at the clone.
+// Gives a rolled cell its concrete object. It copies the object's current
+// CObjectType onto the back of ObjectTypes, gives the copy the sprite name,
+// type and subtype of what the cell became, loads that sprite, and points
+// the object and every cell it covers at the copy. RANDOM_MONSTER shares
+// MONSTER's arm and RANDOM_TOWN shares TOWN's.
 //
-// The dispatch is a real jump table: five entries at 0x4c9d58 and a
-// 94-byte `type - ARTIFACT` index table at 0x4c9d6c, both inside this
-// function's own extent. RANDOM_MONSTER shares MONSTER's arm and
-// RANDOM_TOWN shares TOWN's; every other value falls to the default.
-// Arm order below is retail's physical order, i.e. the source order.
+// Retail bug: a cell that is not a trigger reaches the tail with tempText
+// uninitialized. ProcessRandomObjects and ProcessOnMapTowns only pass
+// trigger cells.
 //
-// The !is_trigger path reaches the tail with tempText UNINITIALIZED. That
-// is retail: ProcessRandomObjects only ever calls this for trigger cells,
-// so the arm is unreachable in practice. Transcribed, not repaired.
-//
-// All three tail loops RE-READ their bounds - object_type's height and
-// width are reloaded with movsx at each increment, and
-// newCell->ObjectCellList.end() at the bottom of every iteration - and
-// objectTypes.size() is recomputed at every match rather than hoisted.
-// The sprite push_back goes through this->worldMap while
-// CalculateCellExtra RELOADS gpGame; do not unify them.
-//
-// DC's twelve locals include short objectToConvert (sp+0x12), not int;
-// the entry load and later comparison preserve that signed interpretation.
-// Keep its recorded local identities, named tempSprite, and the canonical
-// IsCapitol/IsCastle calls. The body is the /Od SoD 3.1 one (od 0x5510e0):
-// tempText declared after object_type, the monster's object type named in
-// its arm, the image name assigned to the member directly. That direct
-// assignment needed a reference local while bitNumber was declared without
-// its bound ([eax+ecx] for the inlined _Eos terminator, 99.98%); with
-// town.h's `bitNumber[64]` it is exact.
-// DC lines 9245/9246 store the monster cell type before the local type.
-// Restoring that order, explicit iterator sequencing and the town predicates'
-// public-symbol-proven bool returns are all byte-flat; the latter also preserve
-// every measured consumer. SH4 cannot settle an x86 SIB operand-order choice.
-// A named ObjectTypes reference across push_back/back/size lowered the Mac
-// match from 15.9672% to 15.1460%; the direct member uses were restored.
+// Evidence: the body is the SoD 3.1 /Od one (0x5510e0): tempText declared
+// after object_type, the monster's object type named in its arm, the image
+// name assigned to the member directly. Dreamcast game.cpp:9195 records the
+// twelve other locals (objectToConvert is a short) and stores the monster
+// cell type before the local type at 9245/9246.
 VA(0x004c9990, 0x43A)
 DC_ADDRESS(0x0b54f8, 0x416)
 MAC_ADDRESS(0x0e0be8, 0x448)  // anchor-global
@@ -8692,7 +8296,7 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.y,
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.z));
 
-            // Quirk: the campaign arm and the plain arm are the same call.
+            // The campaign arm and the plain arm make the same call.
             if (startingHeroIds != NULL && player[i].IsHuman()
                 && startingHeroIds[i] != eHeroNone)
                 HeroID = startingHeroIds[i];
@@ -8948,19 +8552,20 @@ void game::WaitForPlayer(char* cText, int iPlayer)
     }
 }
 
-// The DC release body is empty.
+// Dead in retail (never called; SoD 3.1 /Od 0x552970, unconfirmed in
+// Complete): an empty member, in Dreamcast too.
 DC_ADDRESS(0x0b6878, 0x6)
 DC_LOC(9798, 2)
 void game::SetupTowns()
 {
 }
 
-// The nine-faction no-repeat town-name samplers are defined in game.cpp.
-// Retail's vector-constructor iterator at 0x4ca9e0 proves nine 24-byte
+// The nine-faction no-repeat town-name samplers. The name is ours, chosen
+// to fit the game's .bss order; no native spelling exists.
+//
+// Evidence: the vector-constructor iterator at 0x4ca9e0 proves nine 24-byte
 // TPickRandomTownName objects and its element wrapper proves [0, 15].
 DATA(0x006971a0)
-// Previous project spelling: gRandomTownNames. Name fits retail's .bss
-// order; no native spelling.
 static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
 // Inlined in ProcessOnMapTowns; Mac retains it.
@@ -9109,100 +8714,35 @@ void game::CheckHeroConsistency()
 {
 }
 
-// Retail's EH metadata, live cross-chunk control flow, four-argument ABI and
-// SaveGame/diff/transmit/resend fingerprint prove this complete span.
-// DC supplies the signature, named locals, scopes and statement order.
-// Its line 10382 tests done before the confirmation loop; line 10391 combines
-// the null-message and timeout predicates. Keep CMessageKill alive through
-// abort returns, and keep the end-message temporary scoped before resends.
+// Sends the saved game (in game, its diff against data\orig.dat) to one
+// player or to all of them in GAME_TRANSMIT_PAYLOAD_SIZE blocks, then
+// answers resend requests until every receiver has confirmed the end
+// message. A timeout offers one retry prompt; declining it drops the
+// players who have not confirmed.
 //
-// Retail corrections: +0xa6 tests status 1 (active); +0x21c/+0x247 call
-// FileError on compression failure, as DC lines 10215/10222 also do. Only
-// the initial removal calls File::Delete. At +0x39f, idiv uses the quotient
-// totalBlocks as dividend and iFileSize as divisor. DC line 10289 also passes
-// those operands to __modls: preserve totalBlocks % iFileSize despite its
-// unusual behavior; iFileSize % payloadSize is a different algorithm.
+// Retail bug: the block count is rounded up by totalBlocks % iFileSize,
+// the quotient against the file size, where ReceiveSaveGame takes
+// iFileSize % GAME_TRANSMIT_PAYLOAD_SIZE. The count only scales the
+// progress bar.
+// Retail bug: the loop that drops every unconfirmed player clears
+// player[iToWho]'s network info for each of them, not player[i]'s.
 //
-// MAX 85.0958 (2026-09-07), source hash 9fbd6fc3c561: the retail fixes,
-// while loop and done initialized before the player bitmap, verified through
-// normalized production objects. DC lines 10279..10286 initialize bytesLeft,
-// current, done, numMsgs and curBlock earlier, before the transfer UI; retain
-// that full order through the current dip. A lower score does not reject it.
-// Scratch controls: top-tested loop 84.0000%; combined timeout byte-flat;
-// remainder plus earlier done 84.4738%; complete DC initializer order 83.6804%.
-// Production normalization scores differ from those raw-object probes.
+// Dead in retail (never read; SoD 3.1 /Od 0x5531a0, unconfirmed in
+// Complete): changeSounds (ReceiveSaveGame restores the music from its
+// copy, this function does not), numMsgs, attempts and queueSize.
 //
-// Complete uses bool useGuaranteed: DC's unsigned char introduces a test/setne
-// conversion before the send loop that retail lacks (81.4869 control).
-// Array new in CreateMsg and removing the artificial send-only scope are
-// byte-flat. The three player scans use gpGame->GetLocalPlayerGamePos(), but
-// access this->m_players; substituting global player-array reads was worse.
-// The first destroy-player path reloads its dpid across opaque calls; the
-// broadcast loop has a named killDPID, as DC also records. Preserve both.
+// Evidence: the body is the SoD 3.1 /Od one (0x5531a0). Dreamcast
+// game.cpp:10142 names the locals; its line 10289 passes the same operands
+// to the remainder, 10409/10430 save killDPID before the destroy and drop
+// calls, and 10418/10437 build the destroy message in the transmit call
+// after ClearNetInfo. Mac 0xe2c2c..0xe2c44 forms the iToWho row inside the
+// broadcast loop. useGuaranteed, isDiff and done are bool here; Dreamcast
+// records unsigned char.
 //
-// Mac 0xe2904..0xe2a48 retains the initial-send completion loop, with
-// bytesLeft/current/curBlock reset inside it; 0xe2a08 sets done before the
-// end-message send. Restoring that loop raises Windows 83.8044% -> 85.0897%.
-// Placing done around the final log/end-message statements is Windows-flat.
-// At that point the DC-order candidate's frame was 0x3b0 against retail's
-// 0x3a4: retail keeps isDiff/newSize in BL/EBX through disjoint phases and
-// bytesLeft in EBX through transmission; the candidate kept the packet
-// pointer there and spilled these values. Moving the iFileSize declaration alone and swapping
-// isDiff/diffSize declarations were byte-flat in earlier controls. Missing DC
-// queueSize/attempts/pNetMsg have no independent retail semantics proven yet.
-// DC 10473..10491, Mac e2e84..e2ef0 and retail's resend arm store the block
-// number first, reuse current/bytesLeft, form unsigned char* end=data+iFileSize,
-// then choose the message's blockSize before update(current, blockSize). The
-// log reads the message fields and current-data. Restoring those lifetimes
-// removes the invented offset/size locals and raises Windows 85.0816 ->
-// 92.7077; the frame is now retail's 0x3a4. All 122 CFG blocks align (113
-// exact, nine size-only). DC 10326/10327 and Mac e2908/e290c reset current
-// before bytesLeft; this source-order correction is Windows-flat. The timeout
-// start is DC-proven int; GameTime's unsigned result/argument conversions
-// preserve its bit pattern, and that declaration correction is byte-flat.
-// The remaining call-report difference is a shifted switch-table target;
-// predict-inline's unmatched pair names that table, not a lost game helper.
-// Available Mac scores and sibling Windows MAX are unchanged.
-// DC 10409/10430 records killDPID before the opaque destroy/drop calls;
-// those calls reread the player field, while the later message uses the saved
-// ID. DC 10413/10418 and 10434/10437, Mac e2b84/e2bc0 and e2ca0/e2cd8,
-// and retail +0x97f/+0xad0 clear network info before constructing the message.
-// The broadcast clear intentionally uses m_players[toWho], not m_players[i]:
-// retail's +0xad0 block loads [ebp+8] (toWho), Mac e2c2c..e2c44 forms that row before
-// reusing r23 as the loop index, and DC 10434 reads the argument slot.
-// Preserve this native indexing despite its unusual broadcast behavior.
-// These lifetime/receiver corrections raise Windows 92.7077 -> 97.4264;
-// all 122 CFG blocks, 101 call entries and 172 relocations now agree.
-// Keep the matching isDiff Boolean state: a byte local adds normalization
-// at the canonical constructor call (96.63% versus 97.40% in isolation).
-// 2026-12-06 (lane OA): 100 at 8d34e105e. The whole body from that commit
-// (pre-rename spellings) and an unsigned char done are both still 99.98 now,
-// so the drop is unit state outside this body.
-// 2026-12-07 (lane FW): 100 again once readMapPoint stands ahead of
-// readMapPlayerSlot; nothing in this body changed. 2026-12-11: with the map
-// readers in their SoD 3.1 form it is 99.98 again (one load scheduled after
-// the next); `homm3 vc6 states` finds it exact at most handle shifts (mod
-// 64), a unit-state dip of an unchanged body.
-// 2026-12-11 (lane OU): the body now follows the /Od SoD 3.1 build
-// (0x5531a0) where it differed: bSChangeSounds and a dead terrain-music copy
-// declared ahead of isDiff (the copy as ReceiveSaveGame keeps it), pSmack
-// initialized between smack and dlg, two dead counters (Dreamcast's attempts
-// and queueSize) zeroed after Start, the end message a temporary whose
-// result goes to iReturn, done set on the declined retry, the confirmation
-// test a separate if, and no numMsgs increment. Retail bytes are unchanged
-// (99.98, still the same handle-state residue: exact at +11..+22 and other
-// shifts before the top of the unit).
-// 2026-12-11 (lane OH): 100 once the bodies between SaveGame and here take
-// their /Od forms (saveVictoryCondition's writeValue calls, GetRandomSpell,
-// GiveArmy, ResetAllPlayerVisibility), which moves the "data\\orig.dat"
-// literal's handle into the window; LoadMap stays exact.
-// 2026-12-12 (lane OW): 99.98 with the SoD 3.1 initializers without
-// `focusable` (two handles fewer ahead of it); exact again with SoD's third
-// CNetPlayerInfo constructor argument and Dreamcast's widget::EQualifiers
-// (+4), inside `vc6 states`' +1..+3 / +11..+14 window.
-// With the shared quest base and Complete's widget IDs, the native
-// global group beside gArtifactSpritePrefix keeps the two loads before
-// PollSound in order, including with the ordinary shipyard_info access.
+// State: exact in Complete, but the body follows the unit's declaration
+// count: header edits elsewhere move it between 100% and 99.98% (one load
+// scheduled after the next) with its own source unchanged
+// (docs/reference/od-structure.md, "Complete state dips from SoD forms").
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
@@ -10063,6 +9603,8 @@ void game::SetMapSize(int width, int height)
     gpSearchArray->Close();
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x556380, unconfirmed in
+// Complete): the slot of a hero in a player's roster, or -1.
 DC_ADDRESS(0x0b9b54, 0x44)
 DC_LOC(11221, 8)
 int game::HeroIDToHeroPos(playerData* pPlayer, int id)
@@ -10074,6 +9616,8 @@ int game::HeroIDToHeroPos(playerData* pPlayer, int id)
     return -1;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5563e0, unconfirmed in
+// Complete): the slot of a town in a player's list, or -1.
 DC_ADDRESS(0x0b9b98, 0x6c)
 DC_LOC(11231, 8)
 int game::TownIDToTownPos(playerData* pPlayer, int id)
@@ -10346,7 +9890,7 @@ VA(0x004cd710, 0x200)
 DC_ADDRESS(0x0baca4, 0x20c)
 MAC_ADDRESS(0x0e4d9c, 0x2a8)
 DC_LOC(11459, 38)
-void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
+void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
 {
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -10355,7 +9899,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
     int i;
 
     for (j = 0; j < NUM_RESOURCES; ++j) {
-        iResToShow = thisEvent->ResQty[j];
+        iResToShow = thisEvent.ResQty[j];
         if (-iResToShow
             > gpGame->player[giCurPlayer].resources[j]) {
             iResToShow =
@@ -10363,7 +9907,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         }
 
         gpGame->player[giCurPlayer].resources[j]
-            += thisEvent->ResQty[j];
+            += thisEvent.ResQty[j];
         if (gpGame->player[giCurPlayer].resources[j] < 0)
             gpGame->player[giCurPlayer].resources[j] = 0;
 
@@ -10378,7 +9922,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
 
     if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        extended_dialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
+        extended_dialog(thisEvent.Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {
             if (get_current_turn() == g_campaignPopulationEventDay
@@ -10407,7 +9951,7 @@ void game::GiveTownEventReward(const TTownEvent& thisEvent)
 {
     town* thisTown = GetTown(thisEvent.TownNum);
     if (giCurPlayer == thisTown->playerOwner) {
-        GiveTimeEventReward(&thisEvent);
+        GiveTimeEventReward(thisEvent);
         thisTown->give_event_reward(thisEvent);
     }
 }
@@ -10423,15 +9967,15 @@ void game::CheckForTimeEvent()
     int iDay = get_current_turn();
 
     for (i = 0; i < worldMap.TimedEventList.size(); ++i) {
-        TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
+        const TTimedEvent& thisEvent = worldMap.TimedEventList[i];
         if ((IsHuman(giCurPlayer)
-                 ? thisEvent->m_applyToHuman
-                 : thisEvent->ApplyToComputer)
-            && (thisEvent->PlayerFlags & giCurPlayerBit)) {
-            if (thisEvent->FirstTime == iDay) {
+                 ? thisEvent.m_applyToHuman
+                 : thisEvent.ApplyToComputer)
+            && (thisEvent.PlayerFlags & giCurPlayerBit)) {
+            if (thisEvent.FirstTime == iDay) {
                 GiveTimeEventReward(thisEvent);
-            } else if (thisEvent->Interval && iDay > thisEvent->FirstTime
-                       && (iDay - thisEvent->FirstTime) % thisEvent->Interval
+            } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
+                       && (iDay - thisEvent.FirstTime) % thisEvent.Interval
                            == 0) {
                 GiveTimeEventReward(thisEvent);
             }
@@ -10583,11 +10127,16 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 // The SoD 3.1 /Od body (0x557c80) clears every table through std::fill_n
 // with the values above: the bool tables through the shared bool instance
 // (0x4ae6f0), the obelisks through the char/int one (0x562c30) and the pool
-// map with an unsigned count. It passes `~std::bitset<kNumPlayers>()`
-// straight to fill_n with no allPlayers local (temporaries at -0x60/-0x64,
-// 99.71% with the local). That form leaves bitset<8>::flip a call in
-// Complete (96.70%): `vc6 states --knob inline` needs root cost 1144..1333
-// where it gives 1139, a cost /Od cannot show; the local supplies it.
+// map with an unsigned count.
+//
+// Open: SoD passes `~std::bitset<kNumPlayers>()` straight to fill_n with no
+// allPlayers local (temporaries at -0x60/-0x64), so this body is 75.33% at
+// /Od. That form leaves bitset<8>::flip a call in Complete (96.70%):
+// `vc6 states --knob inline` needs root cost 1144..1333 where it gives
+// 1139, and no source for the missing cost has been found. Lead:
+// Dreamcast's game.cpp:11684 calls VictoryConditionStruct's and
+// LossConditionStruct's constructors, which have no written counterpart
+// here.
 VA(0x004cdf20, 0x585)
 DC_ADDRESS(0x0bb62c, 0x6fc)
 MAC_ADDRESS(0x0e5784, 0x97c)  // anchor-global
@@ -10604,6 +10153,10 @@ game::game()
     month = 0;
     std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
 
+    // FLAGGED FOR CLEANUP (accepted for 100%): the named copy has no native
+    // support. SoD 3.1 /Od 0x557c80 passes ~std::bitset<kNumPlayers>()
+    // straight to fill_n; the local holds Complete's inline decisions
+    // (96.70% without it).
     std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
     std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]), allPlayers);
     std::fill_n(artifactAllocInfo, sizeof(artifactAllocInfo), false);
@@ -10898,10 +10451,7 @@ MAC_COMPGEN_ADDRESS(0x0e96d4, 0x64, VECTOR_DTOR, TRumour)
 
 VA_COMPGEN(0x004cf800, 0x67, BITSET_REFERENCE_ASSIGN, Bitset5)
 
-// Retail's only caller is RandomizeEvents' witch-hut arm (call at
-// 0x4c2083). This build expands that constructor there (and calls _Tidy),
-// so no body is emitted and the row stays unpaired until RandomizeEvents'
-// inline budget is recovered (see the notes beside it).
+// RandomizeEvents' witch-hut arm is the only caller (0x4c2083).
 VA_COMPGEN(0x004cf870, 0x53, BITSET_CTOR, Bitset28)
 
 VA_COMPGEN(0x004cf8d0, 0x1C, BITSET_COUNT, Bitset28)

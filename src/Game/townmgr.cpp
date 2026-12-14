@@ -819,8 +819,6 @@ DATA(0x006aa9f8) const type_artifact blacksmithArtifactType[kNumTownTypes] = {
     eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista
 };
 
-void SetWinText(heroWindow* win, int winId);
-
 static char* GetBuildingInfo(const town* this_town, int buildingId,
                              bool bIncludeTitle, bool extended);
 // DC DoTavern is (static); DoMapTavern calls it before its body.
@@ -956,7 +954,7 @@ townObject::~townObject()
         ResourceManager::Dispose(objOutline);
     // SoD 3.1 /Od 0x6d6600 calls the hotspot's dispose slot directly.
     if (objHotspot)
-        objHotspot->dispose();
+        objHotspot->Dispose();
 }
 
 DC_ADDRESS(0x16a224, 0x42)
@@ -1910,7 +1908,7 @@ void townManager::SetupTown(bool fade)
     townWindow->BroadcastMessage(msg);
 
     // Dead in retail (never used; SoD 3.1 /Od 0x6db8bf, unconfirmed in
-    // Complete).
+    // Complete): the local player, read into a local nothing reads.
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 148;
@@ -3829,12 +3827,11 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
     case TOP_SLOT_FIRST_ID + 3:
     case TOP_SLOT_FIRST_ID + 4:
     case TOP_SLOT_FIRST_ID + 5:
-    case TOP_SLOT_FIRST_ID + 6: {
+    case TOP_SLOT_FIRST_ID + 6:
         gpTownManager->ArmyCommand(gpTownManager->garrisonStrip,
             code - TOP_SLOT_FIRST_ID,
             msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, is_join_dialog);
         break;
-    }
 
     case BOTTOM_OWNER_ID:
         gpTownManager->destStrip = gpTownManager->heroStrip;
@@ -3848,12 +3845,11 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
     case BOTTOM_SLOT_FIRST_ID + 3:
     case BOTTOM_SLOT_FIRST_ID + 4:
     case BOTTOM_SLOT_FIRST_ID + 5:
-    case BOTTOM_SLOT_FIRST_ID + 6: {
+    case BOTTOM_SLOT_FIRST_ID + 6:
         gpTownManager->ArmyCommand(gpTownManager->heroStrip,
             code - BOTTOM_SLOT_FIRST_ID,
             msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, is_join_dialog);
         break;
-    }
 
     case DIVIDE_BUTTON_ID:
         if (gpTownManager->srcIndex == -2)
@@ -4328,7 +4324,7 @@ int TBlacksmithWindow::WindowHandler(message& msg)
 // goes to the hero whole - the address of the table row is what
 // hero::GiveArtifact takes.
 
-// Retail quirk: the price loop walks all seven entries of the machine's
+// Retail bug: the price loop walks all seven entries of the machine's
 // cost row but subtracts every one of them from GOLD, never from the
 // matching resource. It is harmless because a war machine costs gold and
 // nothing else, so the other six terms are zero.
@@ -5178,20 +5174,21 @@ int townManager::Main(message& msg)
             case EXTRA_0_ID:
                 if (rclick) {
                     showBuildingInfo(code, true);
-                } else switch (currTown->townType) {
-                case eTownStronghold:
-                    DoFreelancersGuild(currTown);
-                    townBank->Update(true, true);
-                    ResetStrips();
-                    break;
-                case eTownConflux:
-                    doUniversity();
-                    townBank->Update(true, true);
-                    break;
-                default: {
-                    showBuildingInfo(code, false);
-                    break;
-                }
+                } else {
+                    switch (currTown->townType) {
+                    case eTownStronghold:
+                        DoFreelancersGuild(currTown);
+                        townBank->Update(true, true);
+                        ResetStrips();
+                        break;
+                    case eTownConflux:
+                        doUniversity();
+                        townBank->Update(true, true);
+                        break;
+                    default:
+                        showBuildingInfo(code, false);
+                        break;
+                    }
                 }
                 break;
             case EXTRA_1_ID:
@@ -6776,10 +6773,12 @@ void TTavernWindow::SetRolloverText(int codeY)
 // const hero receiver for the artifact counts (DC current_hero at line 7962).
 // Selection-scope count locals and successive count accumulation are byte-flat;
 // the remaining getHero expansion differs in its result-register choice.
-// Failed probe (2026-12-14): the SoD 3.1 /Od body (0x6f3810) counts the
-// backpack through current_hero as well; that gives 99.19% here, the state
-// oracle naming only a register-colouring tie (group k=6 on ECX) and every
-// inline decision already retail's. The rest of the /Od body is this source.
+// FLAGGED FOR CLEANUP (accepted for 100%): the backpack count goes through
+// g_tavernRecruit. The SoD 3.1 /Od body (0x6f3810, 0x6f3a60) counts it
+// through current_hero like the equipped count; that gives 99.19% here
+// (const or non-const receiver alike), the state oracle naming only a
+// register-colouring tie (group k=6 on ECX) with every inline decision
+// already retail's. The rest of the /Od body is this source.
 // Chained initialization with g_tavernRecruit and predeclaring the DC const
 // receiver are byte-flat. The punctuation references gText-2/-1 at
 // 0x6973d6/0x6973d7; retail labels those same addresses as the adjacent
@@ -6907,18 +6906,6 @@ void TTavernWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
-VA(0x005d7e90, 0x30)
-DC_ADDRESS(0x17b0e8, 0x6c)
-MAC_ADDRESS(0x1d6180, 0x48)
-OD_ADDRESS(0x6f3da0, 0x3e)
-DC_LOC(8157, 5)
-void DoMapTavern(type_point point)
-{
-    g_tavernOnMap = 1;
-    if (DoTavern())
-        g_tavernRecruit->hire(giCurPlayer, point);
-}
-
 // The tavern chooser: builds the tavern window over the two recruitable
 // heroes the local player's tavern is currently offering
 // (playerData::recruits), broadcasts their portraits, the gold price and
@@ -7036,6 +7023,18 @@ static bool DoTavern()
 // strip is thrown away and remade over the tavern hero's army, both
 // strips redraw with no creature divided out, and the whole 494x64 band
 // fizzles back in over the saved rectangle while the sample plays.
+
+VA(0x005d7e90, 0x30)
+DC_ADDRESS(0x17b0e8, 0x6c)
+MAC_ADDRESS(0x1d6180, 0x48)
+OD_ADDRESS(0x6f3da0, 0x3e)
+DC_LOC(8157, 5)
+void DoMapTavern(type_point point)
+{
+    g_tavernOnMap = 1;
+    if (DoTavern())
+        g_tavernRecruit->hire(giCurPlayer, point);
+}
 
 // The visiting hero is fetched twice - once for the strip's owner
 // picture and once for the building effect at the end - and the first

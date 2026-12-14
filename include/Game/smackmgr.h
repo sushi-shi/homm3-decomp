@@ -47,7 +47,7 @@ extern unsigned char PlayingSmacker;
 void drawSmackerFrame();  // 0x598e80
 void NextSmackerFrame();  // 0x598eb0
 void restartSmacker();
-int playSmacker(int id, int x, int y, int w, int h);
+int PlaySmacker(int id, int x, int y, int w, int h);
 void gotoSmackerFrame(unsigned long frame);  // 0x5990a0
 void CloseSmacker();                                     // 0x599050
 void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,

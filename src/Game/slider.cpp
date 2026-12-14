@@ -203,22 +203,27 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     }
 }
 
+// The left-button-up arm leaves the switch with a goto to the label behind
+// it, where the other arms break (label name ours), and the key arm repeats
+// the active test.
+//
+// Evidence: SoD 3.1 /Od 0x68d6b0. The arm ends in a jump to a stub placed
+// behind the function's return (0x68dd9b -> 0x68ddab -> 0x68dd9d), VC6's
+// code for a forward goto, and the frame holds one named local (isDisabled).
 VA(0x005964E0, 0x4A0)
 DC_ADDRESS(0x149f04, 0x47a)
 MAC_ADDRESS(0x189904, 0x620)
 DC_LOC(244, 228)
 int slider::Main(message& msg)
 {
-    if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
-        unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
-        if (GameTime::ElapsedSince(repeatTime) > 0)
-            return Deselect(&msg);
-    }
+    if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
+        && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
+        return Deselect(&msg);
 
     if (!(status & WIDGET_ACTIVE)) {
-        if (msg.id != MESSAGE_WIDGET)
-            return 0;
-        return widget::Main(msg);
+        if (msg.id == MESSAGE_WIDGET)
+            return widget::Main(msg);
+        return 0;
     }
 
     bool isDisabled = false;
@@ -226,30 +231,65 @@ int slider::Main(message& msg)
         isDisabled = true;
 
     switch (msg.id) {
+    case MESSAGE_WIDGET:
+        switch (msg.codeX) {
+        case WIDGET_SET_SLIDER_RESOLUTION:
+            if (msg.codeY == id) {
+                SetResolution(msg.extra);
+                return 1;
+            }
+            break;
+        case WIDGET_SET_SLIDER_STATE:
+            if (msg.codeY == id) {
+                SetState(msg.extra);
+                return 1;
+            }
+        }
+        break;
+
     case MESSAGE_KEY_UP:
         if (isDisabled)
             return 0;
-        if (!(status & WIDGET_DRAWN) || (status & WIDGET_DIMMED))
+        if (!(status & WIDGET_ACTIVE))
             break;
-        if (!hotKeys)
-            return 0;
-        switch (msg.codeX) {
-        case KEYCODE_KP_9:
-            KeyAccel(1, 2, 0, 4, KEYCODE_KP_9);
+        if (!(status & WIDGET_DRAWN))
             break;
-        case KEYCODE_KP_3:
-            KeyAccel(0, 3, 0, 4, KEYCODE_KP_3);
+        if (status & WIDGET_DIMMED)
             break;
-        case KEYCODE_KP_4:
-        case KEYCODE_KP_8:
-            if (currentState > 0)
-                KeyAccel(1, 2, 0, 4, KEYCODE_KP_8);
+        if (hotKeys) {
+            switch (msg.codeX) {
+            case KEYCODE_KP_9:
+                KeyAccel(1, 2, 0, 4, KEYCODE_KP_9);
+                break;
+            case KEYCODE_KP_3:
+                KeyAccel(0, 3, 0, 4, KEYCODE_KP_3);
+                break;
+            case KEYCODE_KP_4:
+            case KEYCODE_KP_8:
+                if (currentState > 0)
+                    KeyAccel(1, 2, 0, 4, KEYCODE_KP_8);
+                break;
+            case KEYCODE_KP_6:
+            case KEYCODE_KP_2:
+                if (currentState < numStates - 1)
+                    KeyAccel(0, 3, 0, 4, KEYCODE_KP_2);
+                break;
+            }
+        }
+        return 0;
+
+    case MESSAGE_RIGHT_BUTTON_DOWN:
+        if (!(status & WIDGET_DRAWN))
             break;
-        case KEYCODE_KP_6:
-        case KEYCODE_KP_2:
-            if (currentState < numStates - 1)
-                KeyAccel(0, 3, 0, 4, KEYCODE_KP_2);
-            break;
+        clickX = msg.codeX - parentWindow->x;
+        clickY = msg.codeY - parentWindow->y;
+        if (clickX >= x && clickY >= y && clickX < x + width
+            && clickY < y + height) {
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = WIDGET_RIGHT_SELECT;
+            msg.codeY = id;
+            msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+            return 2;
         }
         return 0;
 
@@ -260,101 +300,60 @@ int slider::Main(message& msg)
             return 0;
         clickX = msg.codeX - parentWindow->x;
         clickY = msg.codeY - parentWindow->y;
-        if (status & WIDGET_DIMMED)
-            return 0;
-        if (clickX < x || clickY < y || clickX >= x + width
-            || clickY >= y + height)
-            return 0;
-
-        Select(&msg, false);
-        for (;;) {
-            if (msg.id == MESSAGE_LEFT_BUTTON_UP
-                || msg.id == MESSAGE_RIGHT_BUTTON_UP)
-                break;
-            PollSound();
-            gpMouseManager->Main(msg);
-            if (msg.id == MESSAGE_MOUSE_MOVE) {
-                clickX = msg.codeX - parentWindow->x;
-                clickY = msg.codeY - parentWindow->y;
-                if (width > height) {
-                    int distance = y - clickY;
-                    if (distance < 40 && distance > 0)
-                        clickY = y;
-                    distance = clickY - y - height;
-                    if (distance < 40 && distance > 0)
-                        clickY = y;
-                    if (clickX >= x + knob_start
-                        && clickX < x + width - knob_start
-                        && clickY >= y && clickY < y + height)
-                        Select(&msg, true);
-                } else {
-                    int distance = x - clickX;
-                    if (distance < 40 && distance > 0)
-                        clickX = x;
-                    distance = clickX - x - width;
-                    if (distance < 40 && distance > 0)
-                        clickX = x;
-                    if (clickX >= x && clickY >= y + knob_start
-                        && clickX < x + width
-                        && clickY < y + height - knob_start)
-                        Select(&msg, true);
+        if (!(status & WIDGET_DIMMED) && clickX >= x && clickY >= y
+            && clickX < x + width && clickY < y + height) {
+            Select(&msg, false);
+            while (msg.id != MESSAGE_LEFT_BUTTON_UP
+                   && msg.id != MESSAGE_RIGHT_BUTTON_UP) {
+                PollSound();
+                gpMouseManager->Main(msg);
+                if (msg.id == MESSAGE_MOUSE_MOVE) {
+                    clickX = msg.codeX - parentWindow->x;
+                    clickY = msg.codeY - parentWindow->y;
+                    if (width > height) {
+                        if (y - clickY < 40 && y - clickY > 0)
+                            clickY = y;
+                        if (clickY - (y + height) < 40
+                            && clickY - (y + height) > 0)
+                            clickY = y;
+                        if (clickX >= x + knob_start
+                            && clickX < x + width - knob_start
+                            && clickY >= y && clickY < y + height)
+                            Select(&msg, true);
+                    } else {
+                        if (x - clickX < 40 && x - clickX > 0)
+                            clickX = x;
+                        if (clickX - (x + width) < 40
+                            && clickX - (x + width) > 0)
+                            clickX = x;
+                        if (clickX >= x && clickY >= y + knob_start
+                            && clickX < x + width
+                            && clickY < y + height - knob_start)
+                            Select(&msg, true);
+                    }
                 }
+                Process1WindowsMessage();
+                msg = gpInputManager->GetEvent();
             }
-            Process1WindowsMessage();
-            msg = gpInputManager->GetEvent();
-            if (msg.id == MESSAGE_LEFT_BUTTON_UP)
-                break;
+            if (status & WIDGET_SELECTED) {
+                Deselect(&msg);
+                return 2;
+            }
+            return 1;
         }
-        if (status & WIDGET_SELECTED) {
-            Deselect(&msg);
-            return 2;
-        }
-        return 1;
+        return 0;
 
     case MESSAGE_LEFT_BUTTON_UP:
         if (isDisabled)
             return 0;
-        if (!(status & WIDGET_DRAWN) || !(status & WIDGET_SELECTED))
-            break;
-        return Deselect(&msg);
-
-    case MESSAGE_RIGHT_BUTTON_DOWN:
         if (!(status & WIDGET_DRAWN))
             break;
-        clickX = msg.codeX - parentWindow->x;
-        clickY = msg.codeY - parentWindow->y;
-        if (clickX < x || clickY < y || clickX >= x + width
-            || clickY >= y + height)
-            return 0;
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = WIDGET_RIGHT_SELECT;
-        msg.codeY = id;
-        msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-        return 2;
-
-    case MESSAGE_WIDGET: {
-        bool handled = false;
-        switch (msg.codeX) {
-        case WIDGET_SET_SLIDER_STATE:
-            if (msg.codeY == id) {
-                SetState(msg.extra);
-                handled = true;
-                break;
-            }
-            break;
-        case WIDGET_SET_SLIDER_RESOLUTION:
-            if (msg.codeY == id) {
-                SetResolution(msg.extra);
-                return 1;
-            }
-            break;
-        }
-        if (handled)
-            return 1;
-        break;
-    }
+        if (status & WIDGET_SELECTED)
+            return Deselect(&msg);
+        goto passOn;
     }
 
+passOn:
     return widget::Main(msg);
 }
 

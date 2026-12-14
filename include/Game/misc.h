@@ -53,9 +53,4 @@ extern int giShowIntro;              // .bss 0x6993c0, kb.cpp's
 
 long FileSize(char* filename);
 
-// --- std ---
-
-// DC misc.cpp SRandom; consumed by adventure spell probability checks.
-int SRandom(int iLower, int iUpper);
-
 #endif  /* HOMM3_MISC_H */

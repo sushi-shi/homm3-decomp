@@ -100,5 +100,20 @@ class ObjectTests(unittest.TestCase):
         self.assertEqual(f.fixups, {1: "_callee", 6: "_global"})
 
 
+class PostLinkEditTests(unittest.TestCase):
+    def test_rows_need_equal_retail_and_link_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / "config"
+            config.mkdir()
+            path = config / "od_post_link_edits.tsv"
+            path.write_text("# header\nkind\toffset\tsize\tretail\tlink\twhat\tevidence\n"
+                            "bytes\t0x10\t2\t9090\t746f\tje removed\tno-CD edit\n")
+            self.assertEqual(od_build.post_link_edits(Path(tmp)),
+                             [(0x10, b"\x90\x90", b"\x74\x6f")])
+            path.write_text("bytes\t0x10\t2\t9090\t74\tje removed\tno-CD edit\n")
+            with self.assertRaises(SystemExit):
+                od_build.post_link_edits(Path(tmp))
+
+
 if __name__ == "__main__":
     unittest.main()

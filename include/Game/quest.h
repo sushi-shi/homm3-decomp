@@ -27,6 +27,7 @@
 
 #include "armygrp.h"
 #include "artifact.h"
+#include "heroid.h"
 #include "questtype.h"
 
 class hero;
@@ -83,9 +84,9 @@ public:
     // The order slot 13 writes them is the h3m quest record's own
     // firstVisitText / nextVisitText / completedText order, and slot 14
     // back-fills each one from its own string of the text table when it
-    // is empty. The readers confirm the roles: doProposalDialog reads the
-    // proposal (through getProposalDialogText), doProgressDialog the
-    // progress text, and getCompletionText, for the completion yes/no
+    // is empty. The readers confirm the roles: do_proposal_dialog reads the
+    // proposal (through getProposalDialogText), do_progress_dialog the
+    // progress text, and get_completion_text, for the completion yes/no
     // dialog, the completion text.
 
     std::string m_proposalText;    // +0x08
@@ -144,8 +145,8 @@ public:
     // the second (m_progressText, via getProgressDialogText 0x56d240).
     // Complete moved the hero argument to the progress dialog because it
     // lists the requirements this hero still lacks.
-    virtual void doProgressDialog(hero* currentHero) = 0;
-    virtual void doProposalDialog() = 0;
+    virtual void do_progress_dialog(const hero* currentHero) = 0;
+    virtual void do_proposal_dialog() = 0;
     // Slot 6. Pure in the base and overridden everywhere.
     virtual std::string getRequirementText() = 0;
     // Slot 7: the second string-returning virtual, and the one the four
@@ -165,10 +166,10 @@ public:
     // default to the shared `ret 8` stub at 0x5bc7e0, so both take two dword
     // arguments and return nothing. The NAMES are provisional inventions -
     // only the argument shape and the two overriding bodies are attested.
-    virtual void notifyHeroDefeated(int heroId, int player);
+    virtual void hero_defeated(THeroID heroId, int player);
     // Slot 10's monster override is reconstructed at 0x56ed40; see its
     // compiler-generation residual note in seerhut.cpp.
-    virtual void notifyMonsterDefeated(TQuestPosition where, int player);
+    virtual void monster_defeated(TQuestPosition where, int player);
     // Slot 11 / slot 12: the two deserializers. Both are loads - every body
     // in the family calls TAbstractFile slot 1 and then stores what came back
     // into the object - and they differ in format, not direction: slot 11
@@ -258,7 +259,7 @@ public:
     // The HD structural twin maps this accessor; its body copies the base's
     // +0x28 completionText member.
     MAC_ADDRESS(0x169418, 0x24)
-    std::string getCompletionText() { return m_completionText; }
+    std::string get_completion_text() const { return m_completionText; }
     // The exact HD structural twin maps this deadline suffix builder to
     // retail 0x56d040. The two dated dialog getters and the complex skill /
     // creature dialogs are its four callers.
@@ -277,8 +278,8 @@ public:
     virtual std::string getRequirementText();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual void setDefaultText();
@@ -301,8 +302,8 @@ public:
 
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual std::string getRequirementText();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
@@ -326,11 +327,11 @@ public:
 
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
-    virtual void notifyHeroDefeated(int heroId, int player);
+    virtual void hero_defeated(THeroID heroId, int player);
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();
@@ -353,9 +354,9 @@ public:
     virtual int questType();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
-    virtual void notifyMonsterDefeated(TQuestPosition where, int player);
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
+    virtual void monster_defeated(TQuestPosition where, int player);
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();
@@ -379,8 +380,8 @@ public:
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void takePayment(hero* currentHero);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual std::string getRequirementText();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
@@ -405,8 +406,8 @@ public:
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void takePayment(hero* currentHero);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual std::string getRequirementText();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
@@ -427,8 +428,8 @@ public:
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void takePayment(hero* currentHero);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual std::string getRequirementText();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
@@ -449,8 +450,8 @@ public:
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual std::string getQuestDescription();
     virtual std::string getRequirementText();
     virtual void setDefaultText();
@@ -469,8 +470,8 @@ public:
     virtual std::string getQuestDescription();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
-    virtual void doProgressDialog(hero* currentHero);
-    virtual void doProposalDialog();
+    virtual void do_progress_dialog(const hero* currentHero);
+    virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual void setDefaultText();
 };

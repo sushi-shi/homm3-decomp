@@ -34,7 +34,7 @@ public:
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
-    void setText(const char* text);
+    void set_text(const char* text);
     void refresh(int firstLine);
 
     const char* m_fontFilename;

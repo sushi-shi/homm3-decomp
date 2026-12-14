@@ -33,9 +33,11 @@ typedef unsigned int TGeneralRLEOffset;
 typedef unsigned short TTilesetRLEOffset;
 typedef unsigned short TAdvObjRLEOffset;
 
-// Named by Loki h3maped's CSpriteFrame.cpp asserts; the pixel
-// width of an adventure-object cell. Its unsigned type also recovers the
-// logical cell-division shifts retained by the editor renderers.
+// The pixel width of an adventure-object cell. Its unsigned type gives the
+// renderers their logical shifts and masks for the cell index and base.
+//
+// Evidence: Loki h3maped's assert text `CroppedWidth % kCellWidth == 0`
+// (GetPixel, DrawAdvObjImpl).
 static const unsigned int kCellWidth = 32;
 
 DC_ADDRESS(0x074600, 0x64)
@@ -545,12 +547,12 @@ void CSpriteFrame::EncodeGeneral()
     } while (--linesToGo > 0);
 
     unsigned char* newMap = new unsigned char[newDataSize];
-    TOffset* lineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
+    TOffset* pLineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
     TOffset curOffset = CroppedHeight * sizeof(TOffset);
     source = map;
     linesToGo = CroppedHeight;
     do {
-        *lineOffset++ = curOffset;
+        *pLineOffset++ = curOffset;
         unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
         newMap[curOffset++] = code;
         unsigned char* runLength = newMap + curOffset++;
@@ -670,23 +672,23 @@ void CSpriteFrame::EncodeAdvObj()
 
     static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
     static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-    int right = CroppedX + CroppedWidth;
+    int croppedRight = CroppedX + CroppedWidth;
     int newCroppedX = CroppedX - CroppedX % kCellWidth;
-    int newRight = right + (kCellWidth - 1) - (right + (kCellWidth - 1)) % kCellWidth;
+    int newRight = croppedRight + (kCellWidth - 1) - (croppedRight + (kCellWidth - 1)) % kCellWidth;
     unsigned int newCroppedWidth = newRight - newCroppedX;
     unsigned int addLeft = CroppedX - newCroppedX;
-    unsigned int addRight = newRight - right;
+    unsigned int addRight = newRight - croppedRight;
     unsigned int cellsPerLine = newCroppedWidth / kCellWidth;
     unsigned int newDataSize = CroppedHeight * cellsPerLine * sizeof(TOffset);
     unsigned char* source = map;
     unsigned int linesToGo = CroppedHeight;
     do {
         unsigned char code;
-        unsigned char* sourceCell = source;
+        unsigned char* pSrcCell = source;
         unsigned int cellsToGo = cellsPerLine;
         int pixelsDone = 0;
         if (addLeft > 0) {
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
+            code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
             if (code != 0)
                 ++newDataSize;
             ++newDataSize;
@@ -697,7 +699,7 @@ void CSpriteFrame::EncodeAdvObj()
                     ++newDataSize;
                 if (x >= kMaxRunLength - addLeft || pixelsDone >= CroppedWidth)
                     break;
-                unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     ++newDataSize;
                     code = nextCode;
@@ -705,11 +707,11 @@ void CSpriteFrame::EncodeAdvObj()
                 ++x;
                 ++pixelsDone;
             }
-            sourceCell += x;
+            pSrcCell += x;
             --cellsToGo;
         }
         while (cellsToGo > 0) {
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
+            code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
             ++newDataSize;
             unsigned int x = 1;
             ++pixelsDone;
@@ -718,7 +720,7 @@ void CSpriteFrame::EncodeAdvObj()
                     ++newDataSize;
                 if (x >= kMaxRunLength || pixelsDone >= CroppedWidth)
                     break;
-                unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     ++newDataSize;
                     code = nextCode;
@@ -726,7 +728,7 @@ void CSpriteFrame::EncodeAdvObj()
                 ++x;
                 ++pixelsDone;
             }
-            sourceCell += x;
+            pSrcCell += x;
             --cellsToGo;
         }
         if (addRight > 0 && code != 0)
@@ -744,12 +746,12 @@ void CSpriteFrame::EncodeAdvObj()
         unsigned char code;
         unsigned int run;
         unsigned char* control;
-        unsigned char* sourceCell = source;
+        unsigned char* pSrcCell = source;
         unsigned int cellsToGo = cellsPerLine;
         int srcLineX = 0;
         if (addLeft > 0) {
             *pCellOffset++ = curOffset;
-            code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
+            code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
             run = 0;
             if (code != 0) {
                 newMap[curOffset] = 0;
@@ -764,10 +766,10 @@ void CSpriteFrame::EncodeAdvObj()
             for (;;) {
                 ++run;
                 if (code == kOpaqueRunCode)
-                    newMap[curOffset++] = sourceCell[x - 1];
+                    newMap[curOffset++] = pSrcCell[x - 1];
                 if (x >= kMaxRunLength - addLeft || srcLineX >= CroppedWidth)
                     break;
-                unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
@@ -778,14 +780,14 @@ void CSpriteFrame::EncodeAdvObj()
                 ++x;
                 ++srcLineX;
             }
-            sourceCell += x;
+            pSrcCell += x;
             if (--cellsToGo > 0)
                 *control |= static_cast<unsigned char>(run - 1);
         }
         if (cellsToGo > 0) {
             for (;;) {
                 *pCellOffset++ = curOffset;
-                code = sourceCell[0] < 6 ? sourceCell[0] : kOpaqueRunCode;
+                code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
                 newMap[curOffset] = static_cast<unsigned char>(code << 5);
                 control = newMap + curOffset++;
                 run = 0;
@@ -794,10 +796,10 @@ void CSpriteFrame::EncodeAdvObj()
                 for (;;) {
                     ++run;
                     if (code == kOpaqueRunCode)
-                        newMap[curOffset++] = sourceCell[x - 1];
+                        newMap[curOffset++] = pSrcCell[x - 1];
                     if (x >= kMaxRunLength || srcLineX >= CroppedWidth)
                         break;
-                    unsigned char nextCode = sourceCell[x] < 6 ? sourceCell[x] : kOpaqueRunCode;
+                    unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
                     if (nextCode != code) {
                         *control |= static_cast<unsigned char>(run - 1);
                         code = nextCode;
@@ -808,7 +810,7 @@ void CSpriteFrame::EncodeAdvObj()
                     ++x;
                     ++srcLineX;
                 }
-                sourceCell += x;
+                pSrcCell += x;
                 if (--cellsToGo == 0)
                     break;
                 *control |= static_cast<unsigned char>(run - 1);
@@ -876,17 +878,17 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
     }
 
     if (sx < CroppedX) {
-        int delta = CroppedX - sx;
+        int deltaX = CroppedX - sx;
         if (!bHFlip)
-            dx += delta;
-        sw -= delta;
+            dx += deltaX;
+        sw -= deltaX;
         sx = CroppedX;
     }
     if (sy < CroppedY) {
-        int delta = CroppedY - sy;
+        int deltaY = CroppedY - sy;
         if (!bVFlip)
-            dy += delta;
-        sh -= delta;
+            dy += deltaY;
+        sh -= deltaY;
         sy = CroppedY;
     }
     int endX = CroppedX + CroppedWidth;
@@ -1122,7 +1124,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
     }
 
     assert(EncodingMethod == eEncodeGeneralRLE);
-    const TOffset* lineOffset;
+    const TOffset* aLineOffset;
     const unsigned short* palette;
     // Retail construction guard 0x6968b4; the copied run code at 0x6968b5.
     DATA_COMPGEN_GUARD(0x006968b4, creatureOpaqueRunCodeGuard, kOpaqueRunCode)
@@ -1133,7 +1135,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
     if (sw <= 0 || sh <= 0)
         return;
 
-    lineOffset =
+    aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     palette = pal.Palette;
     if (!hflip) {
@@ -1144,7 +1146,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
 
         for (int y = sy; y < sy + sh; ++y) {
             unsigned short* out = lineDst;
-            const unsigned char* src = map + lineOffset[y];
+            const unsigned char* src = map + aLineOffset[y];
             unsigned char code;
             unsigned int runLength;
             unsigned int skipped = 0;
@@ -1258,7 +1260,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
 
         for (int y = sy; y < sy + sh; ++y) {
             unsigned short* out = lineDst;
-            const unsigned char* src = map + lineOffset[y];
+            const unsigned char* src = map + aLineOffset[y];
             unsigned char code;
             unsigned int runLength;
             unsigned int skipped = 0;
@@ -1392,7 +1394,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
     unsigned int cellsPerLine;
-    const TOffset* cellOffset;
+    const TOffset* aCellOffset;
 
     if (EncodingMethod == eEncodeGeneralRLE) {
         // Retail bug: sw is passed as the source x (retail 0x47d0e6), as in
@@ -1412,8 +1414,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
         return;
 
     assert(CroppedWidth % kCellWidth == 0);
-    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
-    cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    cellsPerLine = CroppedWidth / kCellWidth;
+    aCellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
 
     if (!hflip) {
@@ -1425,11 +1427,10 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1494,11 +1495,10 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1593,7 +1593,7 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
     unsigned int cellsPerLine;
-    const TOffset* cellOffset;
+    const TOffset* aCellOffset;
 
     assert(EncodingMethod == eEncodeAdvObjRLE);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
@@ -1601,8 +1601,8 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
         return;
 
     assert(CroppedWidth % kCellWidth == 0);
-    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
-    cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    cellsPerLine = CroppedWidth / kCellWidth;
+    aCellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
 
     if (!hflip) {
@@ -1614,11 +1614,10 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1687,11 +1686,10 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1775,11 +1773,10 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 // Loki's h3maped (GCC -O0) reads the row's cell source before its
 // skipped-pixel base and evaluates the three-quarter blend's div2mask term
 // first. The blend's word AND of div4mask follows the unit's .bss order, as
-// DrawTileShadow below records. The forward half blend reads the
-// destination through a widening `unsigned int color`; the reverse one must
-// not (a widening `out[-1]` local there cost nine flow-kind blocks and a
-// whole missing block, 98.58%). The row cursor is single: an extra
-// base/offset pair changes the surrounding lifetimes (94.33%).
+// DrawTileShadow below records. Both half blends read and write the
+// destination in place and the row cursor is single.
+//
+// Evidence: SoD 3.1 /Od 0x4deb60 has no colour local and one row pointer.
 VA(0x0047d930, 0x40F)
 DC_ADDRESS(0x076688, 0x2fe)
 MAC_ADDRESS(0x08cae4, 0x440)  // anchor-callee (CSprite::DrawAdvObjShadow/DrawHeroShadow) + DC source identity
@@ -1797,7 +1794,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
     unsigned int cellsPerLine;
-    const TOffset* cellOffset;
+    const TOffset* aCellOffset;
 
     assert(EncodingMethod == eEncodeAdvObjRLE);
     Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, false);
@@ -1805,8 +1802,8 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
         return;
 
     assert(CroppedWidth % kCellWidth == 0);
-    cellsPerLine = static_cast<unsigned int>(CroppedWidth) >> 5;
-    cellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    cellsPerLine = CroppedWidth / kCellWidth;
+    aCellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
 
     if (!hflip) {
@@ -1818,11 +1815,10 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -1894,11 +1890,10 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
             const unsigned char* src =
-                map + cellOffset[y * cellsPerLine +
-                                  (static_cast<unsigned int>(sx) >> 5)];
+                map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
             unsigned char code;
             unsigned int runLength;
-            unsigned int skipped = static_cast<unsigned int>(sx) & ~31U;
+            unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> 5;
                 runLength = (*src & 31) + 1;
@@ -2445,7 +2440,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
     if (sw <= 0 || sh <= 0)
         return;
 
-    const TOffset* lineOffset =
+    const TOffset* aLineOffset =
         static_cast<const TOffset*>(
             static_cast<const void*>(map));
     const TDstPixel* const palette = pal.Palette;
@@ -2458,7 +2453,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 
             for (int y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
+                const unsigned char* src = map + aLineOffset[y];
                 unsigned char code;
                 unsigned int runLength;
                 unsigned int skipped = 0;
@@ -2532,7 +2527,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 
             for (int y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
+                const unsigned char* src = map + aLineOffset[y];
                 unsigned char code;
                 unsigned int runLength;
                 unsigned int skipped = 0;
@@ -2608,7 +2603,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 
             for (int y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
+                const unsigned char* src = map + aLineOffset[y];
                 unsigned char code;
                 unsigned int runLength;
                 unsigned int skipped = 0;
@@ -2682,7 +2677,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 
             for (int y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + lineOffset[y];
+                const unsigned char* src = map + aLineOffset[y];
                 unsigned char code;
                 unsigned int runLength;
                 unsigned int skipped = 0;
@@ -2794,7 +2789,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     }
 
     assert(EncodingMethod == eEncodeGeneralRLE);
-    const TOffset* lineOffset;
+    const TOffset* aLineOffset;
     // Retail construction guard 0x6968a7; the copied run code at 0x6968b6.
     DATA_COMPGEN_GUARD(0x006968a7, spellEffectOpaqueRunCodeGuard, kOpaqueRunCode)
     DATA(0x006968b6)
@@ -2804,7 +2799,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     if (sw <= 0 || sh <= 0)
         return;
 
-    lineOffset =
+    aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     // DC 0x77664 local palette, bound after the line table at line 3811.
     const TDstPixel* const palette = pal.Palette;
@@ -2816,7 +2811,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + lineOffset[y];
+            const unsigned char* src = map + aLineOffset[y];
             unsigned char code;
             unsigned int runLength;
             unsigned int skipped = 0;
@@ -2869,7 +2864,7 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 
         for (int y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + lineOffset[y];
+            const unsigned char* src = map + aLineOffset[y];
             unsigned char code;
             unsigned int runLength;
             unsigned int skipped = 0;
@@ -2956,17 +2951,17 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
     int scaledCroppedWidth = ((CroppedX + CroppedWidth + 1) >> 1) - scaledCroppedX;
     int scaledCroppedHeight = ((CroppedY + CroppedHeight + 1) >> 1) - scaledCroppedY;
     if (sx < scaledCroppedX) {
-        int delta = scaledCroppedX - sx;
+        int deltaX = scaledCroppedX - sx;
         if (!bHFlip)
-            dx += delta;
-        sw -= delta;
+            dx += deltaX;
+        sw -= deltaX;
         sx = scaledCroppedX;
     }
     if (sy < scaledCroppedY) {
-        int delta = scaledCroppedY - sy;
+        int deltaY = scaledCroppedY - sy;
         if (!bVFlip)
-            dy += delta;
-        sh -= delta;
+            dy += deltaY;
+        sh -= deltaY;
         sy = scaledCroppedY;
     }
     int endX = scaledCroppedX + scaledCroppedWidth;
@@ -3101,11 +3096,10 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
     }
 }
 
-// The same Loki row/packet model with the positive tail tests the bytes
-// require. Residual (99.96%): two div4mask AND widths; native editor
-// storage is four-aligned, while the current local-static allocation places
-// the ushort at 2 mod 4.
-// Preserve the proven mask type and encoder statics (the game layout agrees).
+// The same Loki row/packet model with positive tail tests (Loki writes
+// `count != 0`). The three-quarter blends' AND width follows div4mask's
+// place in the unit's .bss (the note above DrawTileShadow): a dword in the
+// map editor, whose storage is four-aligned.
 DC_ADDRESS(0x077d58, 0x240)
 DC_LOC(4187, 140)
 void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
@@ -3637,17 +3631,17 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
     int scaledCroppedWidth = ((CroppedX + CroppedWidth + 3) >> 2) - scaledCroppedX;
     int scaledCroppedHeight = ((CroppedY + CroppedHeight + 3) >> 2) - scaledCroppedY;
     if (sx < scaledCroppedX) {
-        int delta = scaledCroppedX - sx;
+        int deltaX = scaledCroppedX - sx;
         if (!bHFlip)
-            dx += delta;
-        sw -= delta;
+            dx += deltaX;
+        sw -= deltaX;
         sx = scaledCroppedX;
     }
     if (sy < scaledCroppedY) {
-        int delta = scaledCroppedY - sy;
+        int deltaY = scaledCroppedY - sy;
         if (!bVFlip)
-            dy += delta;
-        sh -= delta;
+            dy += deltaY;
+        sh -= deltaY;
         sy = scaledCroppedY;
     }
     int endX = scaledCroppedX + scaledCroppedWidth;
@@ -3799,10 +3793,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
     }
 }
 
-// Loki packet traversal with the positive count/remainder tests the bytes
-// require. Residual (99.96%): as in the half-size shadow pass, only two
-// div4mask AND widths differ because existing local-static storage is
-// ordered differently.
+// Loki's packet traversal with positive count/remainder tests (Loki writes
+// `!= 0`); the div4mask AND width is the half-size shadow pass's.
 DC_ADDRESS(0x07897c, 0x262)
 DC_LOC(5054, 144)
 void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,

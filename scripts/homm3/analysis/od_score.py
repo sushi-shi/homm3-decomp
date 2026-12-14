@@ -32,7 +32,9 @@ all-time peak. Rows carry the pairing state:
 
 config/od_exceptions.tsv lists reviewed Complete-versus-SoD 3.1 changes
 (the localizer's font code, features added after 2000-07-18), each with its
-reason; they are reported apart and do not count as misses.
+reason; they are reported apart and do not count as misses. A listed
+function whose body is exact (the SoD branch carries its version hunk) is
+counted with the other exact functions, not set aside.
 
   homm3 odbuild score [UNIT ...] [--no-compile] [--bank] [--write-readme]
                       [--list non-exact|leads|unpaired|ambiguous|exceptions]
@@ -272,6 +274,12 @@ def _od_image(root: Path):
     return ob.od_image(root)
 
 
+#: Second public names of one CRT body: VC6's stricmp.obj defines __stricmp
+#: and __strcmpi at the same code, so a call to either reaches the /Od
+#: build's one body (lodfile's qsort comparator spells _strcmpi).
+CRT_ALIASES = {"__strcmpi": "_stricmp", "_strcmpi": "_stricmp"}
+
+
 def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
     """Score every function our /Od objects define (each key once, from the
     first unit that defines it, as the /Od link kept the first COMDAT)."""
@@ -289,6 +297,8 @@ def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
 
     def same_callee(symbol: str, va: int) -> bool:
         paired = ours.od_of.get(symbol)
+        if paired is None and symbol in CRT_ALIASES:
+            paired = ours.od_of.get(CRT_ALIASES[symbol])
         if paired == va:
             return True
         if paired is None and va not in ours.od_name:
@@ -409,8 +419,13 @@ def summary(ledger: dict, exceptions: dict[str, str], retail: dict, *, retail_cu
         s["definitions"] += 1
         s["current_exact"] += r.cur is not None and r.cur >= 100.0 - EPS
         if exception_for(exceptions, unit, name):
-            s["exceptions"] += 1
-            continue
+            # A reviewed difference is set aside only while this source
+            # cannot match it; on the SoD branch its version hunk makes it
+            # an ordinary exact function.
+            if r.max < 100.0 - EPS:
+                s["exceptions"] += 1
+                continue
+            s["exceptions_matched"] += 1
         s["functions"] += 1
         s[r.state] += 1
         if r.state == "unpaired":
@@ -442,7 +457,9 @@ def summary_line(s: dict) -> str:
             f"exact at both /ZI and retail {s['both']:,} / {s['retail']:,}, "
             f"retail-exact but not /ZI {s['leads']:,}; "
             f"ambiguous {s['ambiguous']:,}, unpaired {s['unpaired']:,}, "
-            f"reviewed SoD changes {s['exceptions']:,}")
+            f"reviewed SoD changes {s['exceptions']:,}"
+            + (f" (and {s['exceptions_matched']:,} matched by version hunks)"
+               if s["exceptions_matched"] else ""))
 
 
 def readme_block(s: dict) -> list[str]:
@@ -452,18 +469,26 @@ def readme_block(s: dict) -> list[str]:
     if "both_cur" in s:
         shared.append(f"- Exact in both SoD and Complete (CUR) — {s['both_cur']:,} functions, "
                       f"including {s['both_by_order']:,} identified by position alone in SoD.")
+    from homm3.analysis import od_exe_diff
+    linked = od_exe_diff.readme_lines(od_exe_diff.read_state())
+    bullet = linked[0] if linked else "- Whole executable — byte identity has yet to be verified."
+    table = ["", *linked[1]] if linked else []
     return [START, "",
             "**[Simplified Chinese SoD 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) "
             "(`/Od /ZI`, July 2000)**", "",
             f"- Current function matches (CUR) — {s['current_exact']:,} / {s['definitions']:,} "
             "tracked definitions, including unpaired functions and version differences in the total.",
             *shared,
-            "- Whole executable — byte identity has yet to be verified.", "",
+            bullet, "",
             f"The [shared-source comparison](docs/reference/od-structure.md) sets aside "
-            f"{s['exceptions']:,} reviewed version differences. Of the remaining functions, "
+            f"{s['exceptions']:,} reviewed version differences"
+            + (f"; {s['exceptions_matched']:,} more match through this branch's version hunks "
+               "and count below" if s["exceptions_matched"] else "")
+            + ". Of the remaining functions, "
             f"{s['unpaired']:,} are unpaired and {s['ambiguous']:,} are identified by position alone. "
             f"Among the {scored:,} paired functions, {s['exact']:,} reached an exact match "
             f"(mean MAX {pct:.2f}%).",
+            *table,
             "", END]
 
 

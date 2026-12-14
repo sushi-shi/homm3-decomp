@@ -97,7 +97,7 @@ DC_ADDRESS(0x0571ec, 0x48)
 MAC_ADDRESS(0x062d98, 0x9c)
 OD_ADDRESS(0x49fb00, 0x7e)
 DC_LOC(82, 3)
-inline button::~button()
+button::~button()
 {
     ResourceManager::Dispose(buttonIcon);
 }
