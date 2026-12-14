@@ -3073,12 +3073,10 @@ void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* heade
 // from SCampaign::load. VC6 expands the helper at that same source call and
 // changes the surrounding vector inlining. Its original spelling is unproved.
 // Chinese SoD 3.1 /Od (0x4f63e0) keeps one index for the backpack, spell and
-// primary skill loops. Reusing it for either later loop costs Complete's
-// SCampaign::load its hero-load receiver (99.02%), so the two loops keep
-// their own counters here. Rechecked 2026-12-14 with SCampaign::load in its
-// SoD shape: still 99.02%; the state oracle finds every inline decision
-// retail's and no single rotation, colouring or priority state that
-// restores it.
+// primary skill loops. Expanded into Complete's SCampaign::load, that index
+// costs the caller its hero-load receiver (99.02%; the state oracle finds
+// every inline decision retail's and no single rotation, colouring or
+// priority state that restores it); recorded as a Complete state dip.
 MAC_ADDRESS(0x098cb0, 0x218)
 static void convertLegacyCampaignHero(hero& newHero,
                                       const LegacyCampaignHero& oldHero)
@@ -3105,17 +3103,18 @@ static void convertLegacyCampaignHero(hero& newHero,
         if (artifact.type != eArtifactNone)
             newHero.equip_artifact(artifact, equippedSlot);
     }
-    for (int index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+    int index;
+    for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
         type_artifact artifact = oldHero.m_backpack[index];
         if (artifact.type != eArtifactNone)
             newHero.add_to_backpack(artifact, index);
     }
-    for (int spell = 0; spell < kNumSpells; ++spell) {
-        if (oldHero.m_inSpellbook[spell])
-            newHero.AddSpell(spell);
+    for (index = 0; index < kNumSpells; ++index) {
+        if (oldHero.m_inSpellbook[index])
+            newHero.AddSpell(index);
     }
-    for (int stat = 0; stat < kNumPrimarySkills; ++stat)
-        newHero.SetPrimarySkill(stat, oldHero.m_stats[stat]);
+    for (index = 0; index < kNumPrimarySkills; ++index)
+        newHero.SetPrimarySkill(index, oldHero.m_stats[index]);
 }
 
 // Before pool-query recovery, 99.0228%: record readers, score ownership and shared
