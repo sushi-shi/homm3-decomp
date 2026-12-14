@@ -757,7 +757,7 @@ int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
     SeerHutList.resize(seerCount);
     for (hutIndex = 0; hutIndex < SeerHutList.size(); ++hutIndex) {
         SeerHutList[hutIndex].load(infile, saveVersion);
-        type_quest* quest = SeerHutList[hutIndex].getQuest();
+        type_quest* quest = SeerHutList[hutIndex].get_quest();
         if (quest)
             m_mapObjectData.push_back(quest);
     }
@@ -778,7 +778,7 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 // Savegame-only quest-guard list loader. Load calls this only for version 25
 // and newer, immediately after the older seer-hut list. Retail reads the
 // 16-bit count without branching on the byte count, resizes the five-byte
-// TQuestGuard vector, loads every row, and registers each non-null polymorphic
+// type_quest_guard vector, loads every row, and registers each non-null polymorphic
 // quest record in mapObjectData just as the seer-hut loop in Load does.
 
 // The quest pointer is a named local read once before the test: Mac
@@ -789,14 +789,14 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 // resize body then starts at 886/5 = 177 and reaches erase's 69 with 51;
 // with five it starts at 221 and erase expands, 85.90%). Two subscripts and
 // the push_back leave one candidate missing, so the pointer read goes
-// through TQuestGuard's accessor. SoD 3.1 calls the same getter at 0x5a4061
+// through type_quest_guard's accessor. SoD 3.1 calls the same getter at 0x5a4061
 // and 0x5a3ec8 in the seer-hut loader. Its name is inferred.
 // Native Mac 0x11f86c decodes the little-endian count; 0x11f924..0x11f930
 // increments an index and compares against the unchanged count.
 // Both _Ufill calls reach 0x48d940. LINK folds the pointer specialization
 // with the campaign's four-byte hero ID specialization.
 VA(0x004fd950, 0x268)
-MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; TQuestGuard ctor/load + vector resize/push_back
+MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; type_quest_guard ctor/load + vector resize/push_back
 OD_ADDRESS(0x5a3fe0, 0xac)
 void NewfullMap::loadQuestGuardList(
     TAbstractFile* infile, int saveVersion)
@@ -806,7 +806,7 @@ void NewfullMap::loadQuestGuardList(
     m_questGuardList.resize(count);
     for (i = 0; i < count; ++i) {
         m_questGuardList[i].load(infile, saveVersion);
-        type_quest* quest = m_questGuardList[i].getQuest();
+        type_quest* quest = m_questGuardList[i].get_quest();
         if (quest)
             m_mapObjectData.push_back(quest);
     }
@@ -900,7 +900,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
 // TSeerHut::save.
 VA(0x004fdf40, 0x2D1)
 DC_ADDRESS(0x0ecdf8, 0x19e)
-MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, TQuestGuard::save
+MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, type_quest_guard::save
 OD_ADDRESS(0x5a43e0, 0x132)
 DC_LOC(759, 46)
 int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char two_layers)
@@ -3374,8 +3374,8 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
     SeerData.read(infile);
     SeerHutList.push_back(SeerData);
     seerObject->extraInfo = SeerHutList.size() - 1;
-    if (SeerData.getQuest())
-        m_mapObjectData.push_back(SeerData.getQuest());
+    if (SeerData.get_quest())
+        m_mapObjectData.push_back(SeerData.get_quest());
     return 0;
 }
 
@@ -3383,12 +3383,12 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 MAC_ADDRESS(0x1256d8, 0xe4)
 void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
 {
-    TQuestGuard questGuard;
+    type_quest_guard questGuard;
     questGuard.read(infile);
     m_questGuardList.push_back(questGuard);
     tempObject->extraInfo = m_questGuardList.size() - 1;
-    if (questGuard.getQuest())
-        m_mapObjectData.push_back(questGuard.getQuest());
+    if (questGuard.get_quest())
+        m_mapObjectData.push_back(questGuard.get_quest());
 }
 
 // SoD 3.1 0x5abae6 calls the four-byte value reader. Mac 0x125814
@@ -3592,7 +3592,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 // header-read/result-test statements. SoD 3.1 calls the stream directly
 // for x, y and z (0x5ab50a, 0x5ab535, 0x5ab560). Routing those reads
 // through readValue leaves readWitchHutData out of line once both quest
-// readers use getQuest at the test and at the insertion.
+// readers use get_quest at the test and at the insertion.
 // Failed probe (older pinned model): a second `char entry;` for the switch
 // arms' byte scratch moves the header reads onto retail's [ebp+0xb] but homes
 // `entry` at [ebp-0x4] and grows the frame 0x2c -> 0x30; retail packs that
@@ -3600,7 +3600,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 // reaches.
 VA(0x00502e00, 0x832)
 DC_ADDRESS(0x0f16c8, 0x454)
-MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + TQuestGuard::read (retail quest path); readHolyGrail/readShrine/readShipyard inlined
+MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + type_quest_guard::read (retail quest path); readHolyGrail/readShrine/readShipyard inlined
 OD_ADDRESS(0x5ab4f0, 0x49c)
 DC_LOC(3290, 150)
 int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
@@ -4937,7 +4937,7 @@ VA_COMPGEN(0x00506390, 0x312, VECTOR_RESIZE, TSeerHut)
 
 VA_COMPGEN(0x005066b0, 0x21, VECTOR_SIZE, TSeerHut)
 
-VA_COMPGEN(0x005066e0, 0x20, VECTOR_SIZE, TQuestGuard)
+VA_COMPGEN(0x005066e0, 0x20, VECTOR_SIZE, type_quest_guard)
 
 VA_COMPGEN(0x00506700, 0x38, VECTOR_DTOR, TTimedEvent)
 
@@ -4963,9 +4963,9 @@ VA_COMPGEN(0x005075d0, 0x26B, VECTOR_INSERT, TSeerHut)
 
 VA_COMPGEN(0x00507840, 0x61, VECTOR_ERASE, TSeerHut)
 
-VA_COMPGEN(0x005078b0, 0x217, VECTOR_INSERT, TQuestGuard)
+VA_COMPGEN(0x005078b0, 0x217, VECTOR_INSERT, type_quest_guard)
 
-VA_COMPGEN(0x00507dd0, 0x47, VECTOR_ERASE, TQuestGuard)
+VA_COMPGEN(0x00507dd0, 0x47, VECTOR_ERASE, type_quest_guard)
 
 VA_COMPGEN(0x00507e20, 0x328, VECTOR_INSERT, TTimedEvent)
 
@@ -4989,9 +4989,9 @@ VA_COMPGEN(0x005088b0, 0x58, VECTOR_UCOPY, TSeerHut)
 
 VA_COMPGEN(0x00508910, 0x4E, VECTOR_UFILL, TSeerHut)
 
-VA_COMPGEN(0x00508960, 0x3E, VECTOR_UCOPY, TQuestGuard)
+VA_COMPGEN(0x00508960, 0x3E, VECTOR_UCOPY, type_quest_guard)
 
-VA_COMPGEN(0x005089a0, 0x34, VECTOR_UFILL, TQuestGuard)
+VA_COMPGEN(0x005089a0, 0x34, VECTOR_UFILL, type_quest_guard)
 
 // RandomDwellingData's instantiation precedes the byte-identical
 // HeroPlaceholderData instantiation and owns the folded body.
@@ -5015,7 +5015,7 @@ VA_COMPGEN(0x00509b10, 0x208, STD_CONSTRUCT, BlackBoxData)
 
 VA_COMPGEN(0x00509d20, 0x29, STD_CONSTRUCT, TSeerHut)
 
-VA_COMPGEN(0x00509d50, 0x0F, STD_CONSTRUCT, TQuestGuard)
+VA_COMPGEN(0x00509d50, 0x0F, STD_CONSTRUCT, type_quest_guard)
 
 VA_COMPGEN(0x00509d60, 0x188, STD_CONSTRUCT, TTimedEvent)
 
@@ -5041,7 +5041,7 @@ VA_COMPGEN(0x0050adb0, 0x2B, STD_COPY, SecondarySkillData)
 
 VA_COMPGEN(0x00508cf0, 0x3B9, VECTOR_INSERT, TownExtra)
 
-VA_COMPGEN(0x00507ad0, 0x2F9, VECTOR_INSERT_COUNT, TQuestGuard)
+VA_COMPGEN(0x00507ad0, 0x2F9, VECTOR_INSERT_COUNT, type_quest_guard)
 
 // COMDAT pairing: bitset10::set.
 VA_COMPGEN(0x00506820, 0x60, BITSET_SET, bitset10)

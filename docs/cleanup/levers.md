@@ -786,10 +786,16 @@ SoD 3.1 build (see the recheck below): `advManager::DrawShroud`'s
 `do { } while (0)` is gone (the SoD body, /Od-exact and retail 100%), and
 `Process1WindowsMessage`'s if-plus-do-while is SoD's own code.
 
-- `type_AI_creature_swapper::do_swap`: an empty `do { } while
-  (do_best_swap(...) > 0)`. `while (...) ;` measured 89.66%; naming the
-  result as `do_purchase` does keeps `do_swap` exact but takes its inlining
-  caller `buy_creatures` to 99.59%.
+- `type_AI_creature_swapper::do_swap`: settled 2026-12-14 (lane P1). The
+  /Od form (`do { swap = do_best_swap(...); } while (swap > 0)`) landed
+  together with `set(town*)`'s and `buy_creatures`' /Od bodies; with all
+  three, buy_creatures' mask-operand order is the game's. Its remaining
+  inliner shortfall is the brace lever below.
+- `type_AI_player::buy_creatures` (ai_player.cpp): braces round the
+  garrison assignment and the two early returns (+6 intermediate bytes,
+  invisible at /Od). Without them the root is cb 698 against the 703..712
+  the game's purchaser `_Destroy` expansion needs (92.69%). The SoD 3.1
+  statements are otherwise exact at /Od.
 
 ## CAutoArray::Destroy's chained count reset (lane CL-CHAIN, 2026-12-13)
 
@@ -882,10 +888,6 @@ exact retail function; the retail form stays, flagged at the site.
   /Od body declares it without a value (every switch arm assigns it).
   Without the NULL, ValidSpellTarget drops to 72.65%, InitiateSpell to
   96.49% and CastSpell to 97.61% (CUR, their own sources unchanged).
-- philai's `ValueOfSpell` keeps one `!in_spellbook && wielding` test; the
-  /Od body returns 0 on a separate spellbook-artifact guard. That form
-  drops value_of_learning to 9.31% and value_of_pyramid to 92.34% (MAX)
-  and hero::valueOfSpell to 46.18% (CUR) through the inlined copies.
 
 ## Lane OD-G2 (2026-12-13)
 
@@ -894,6 +896,7 @@ exact retail function; the retail form stays, flagged at the site.
   `infile->read`, as every other loader in game.cpp and mapcell.cpp now
   does; that plain form makes the university reader cheap enough for VC6
   to inline into `game::Load` (97.92%). Flagged at the template.
+
   Landed (lane P2, 2026-12-14, the user's native-forms decision): the
   template reads through the stream and `readValues` is gone; `game::Load`
   is a recorded state dip in od-structure.md.
@@ -916,3 +919,21 @@ forms; od-structure.md lists the dips they leave.
   army unit is exact.
 - `TCheatCode::encode`'s `cppMin<int>` went earlier (8254bef0d).
 
+## Lane P3 (2026-12-14)
+
+- **`advManager::DoEventShrine` (events.cpp) keeps a discarded
+  `result.c_str()` and `get_secondary_skill(eSecSkillWisdom)`**: the SoD
+  3.1 /Od body (0x51f0d0) has neither (exact at /Od without them). The game
+  keeps `SetInfoFlag`'s nested `GetTeam` out of line (0x4a56b9; English SoD
+  3.1 does too at 0x4a5899); the native form inlines it (94.10%). The state
+  oracle asks for 2..12 free candidate sites after `SetInfoFlag` or a
+  `GetTeam` cost 4..48 higher. Dreamcast's scope depths (game.h:866-872)
+  give `GetTeam` an if/else body, which makes this function exact natively
+  but drops `type_AI_player::buy_creatures` to 93.10%, philai's `MoveHero`
+  to 95.92% and `CheckForArtifactWin` to 99.75%; with it the /Od form of
+  `buy_creatures` (no `maskPtr`, shared counter) stays at 92.69%.
+- **`advManager::CombatMonsterEvent` (events.cpp)**: the offset-quotient
+  call that replaced the assignment-in-divide lever above is gone. The SoD
+  3.1 /Od body (0x526fd0) divides plainly (`fild; fidiv`); a checked
+  dividend (`HOMM3_CHECKED_OPERAND`) keeps that and gives the game's load
+  order, exact in both builds with the /Od locals and statements.

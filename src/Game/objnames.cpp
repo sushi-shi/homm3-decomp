@@ -36,22 +36,22 @@ DATA(0x00660428) const TAdvObjectTraits* akAdvObjectTypeTraits =
 // The five .rdata override tables the loader replays over the zeroed
 // rows, in the order it walks them. Each is a list of adventure-object
 // ids; only the first carries a second column, the base object type the
-// variant id maps to (TAdvObjectTraits::m_baseType). That one is a
-// two-column int array, not an array of a two-int struct: VC6 places an
-// array of an 8-byte class on 8 (docs/vc6/data-layout.md), and retail's
-// table opens the object's .rdata at 0x63a6e4, 4 modulo 8, directly
-// behind advmgr's CAdvPopup vtable.
+// variant id maps to (TAdvObjectTraits::m_baseType): the ids and base
+// types alternate in one flat int array, which the loader walks two at a
+// time. It is not an array of a two-int struct: VC6 places an array of an
+// 8-byte class on 8 (docs/vc6/data-layout.md), and retail's table opens the
+// object's .rdata at 0x63a6e4, 4 modulo 8, directly behind advmgr's
+// CAdvPopup vtable; the SoD 3.1 /Od loader (0x4441bb) steps its index by 2.
 DATA(0x0063a6e4)
-static const int g_adventureObjectNameRows[][2] = {
-    {165, 114}, {166, 115}, {167, 116}, {168, 117}, {169, 118}, {170,
-    119}, {171, 120}, {172, 121}, {173, 122}, {174, 123}, {175, 124},
-    {176, 125}, {177, 126}, {178, 127}, {179, 128}, {180, 129}, {181,
-    130}, {182, 131}, {183, 132}, {184, 133}, {185, 134}, {186, 135},
-    {187, 136}, {188, 137}, {189, 138}, {190, 143}, {191, 147}, {192,
-    148}, {193, 149}, {194, 150}, {195, 151}, {196, 152}, {197, 153},
-    {198, 154}, {199, 155}, {200, 156}, {201, 157}, {202, 158}, {203,
-    159}, {204, 160}, {205, 161}, {219, 33}, {220, 53}, {221, 99}, {223,
-    21}, {230, 46}
+static const int g_adventureObjectNameRows[] = {
+    165, 114, 166, 115, 167, 116, 168, 117, 169, 118, 170, 119,
+    171, 120, 172, 121, 173, 122, 174, 123, 175, 124, 176, 125,
+    177, 126, 178, 127, 179, 128, 180, 129, 181, 130, 182, 131,
+    183, 132, 184, 133, 185, 134, 186, 135, 187, 136, 188, 137,
+    189, 138, 190, 143, 191, 147, 192, 148, 193, 149, 194, 150,
+    195, 151, 196, 152, 197, 153, 198, 154, 199, 155, 200, 156,
+    201, 157, 202, 158, 203, 159, 204, 160, 205, 161, 219, 33,
+    220, 53, 221, 99, 223, 21, 230, 46
 };
 
 DATA(0x0063a854)
@@ -107,9 +107,9 @@ void InitializeAdvObjectTypeTraitsTable()
     DATA(0x00691688)
     static TAutoArrayPtr<char> pAutoNameBuf;
 
-    int i;
     TAdvObjectTraits* row = aAdvObjectTypeTraitsImp;
-    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i, ++row) {
+    int i;
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++, row++) {
         row->m_approachFromAnyDirection = false;
         row->m_clearedOnVisit = false;
         row->m_stopOnTrigger = false;
@@ -118,27 +118,28 @@ void InitializeAdvObjectTypeTraitsTable()
         row->m_baseType = i;
     }
 
-    for (i = 0; i < sizeof(g_adventureObjectNameRows)
-                        / sizeof(g_adventureObjectNameRows[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectNameRows[i][0]]
-            .m_baseType = g_adventureObjectNameRows[i][1];
+    int j;
+    for (j = 0; j < sizeof(g_adventureObjectNameRows)
+                        / sizeof(g_adventureObjectNameRows[0]); j += 2) {
+        aAdvObjectTypeTraitsImp[g_adventureObjectNameRows[j]]
+            .m_baseType = g_adventureObjectNameRows[j + 1];
     }
-    for (i = 0; i < sizeof(g_adventureObjectDecorationIds)
-                        / sizeof(g_adventureObjectDecorationIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectDecorationIds[i]].m_isDecoration = true;
+    for (j = 0; j < sizeof(g_adventureObjectDecorationIds)
+                        / sizeof(g_adventureObjectDecorationIds[0]); j++) {
+        aAdvObjectTypeTraitsImp[g_adventureObjectDecorationIds[j]].m_isDecoration = true;
     }
-    for (i = 0; i < sizeof(g_adventureObjectClearedOnVisitIds)
-                        / sizeof(g_adventureObjectClearedOnVisitIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectClearedOnVisitIds[i]].m_clearedOnVisit = true;
+    for (j = 0; j < sizeof(g_adventureObjectClearedOnVisitIds)
+                        / sizeof(g_adventureObjectClearedOnVisitIds[0]); j++) {
+        aAdvObjectTypeTraitsImp[g_adventureObjectClearedOnVisitIds[j]].m_clearedOnVisit = true;
     }
-    for (i = 0; i < sizeof(g_stopOnTriggerIds)
-                        / sizeof(g_stopOnTriggerIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_stopOnTriggerIds[i]]
+    for (j = 0; j < sizeof(g_stopOnTriggerIds)
+                        / sizeof(g_stopOnTriggerIds[0]); j++) {
+        aAdvObjectTypeTraitsImp[g_stopOnTriggerIds[j]]
             .m_stopOnTrigger = true;
     }
-    for (i = 0; i < sizeof(g_approachFromAnyDirectionIds)
-                        / sizeof(g_approachFromAnyDirectionIds[0]); ++i) {
-        aAdvObjectTypeTraitsImp[g_approachFromAnyDirectionIds[i]].m_approachFromAnyDirection = true;
+    for (j = 0; j < sizeof(g_approachFromAnyDirectionIds)
+                        / sizeof(g_approachFromAnyDirectionIds[0]); j++) {
+        aAdvObjectTypeTraitsImp[g_approachFromAnyDirectionIds[j]].m_approachFromAnyDirection = true;
     }
 
     TResourcePtr<TTextResource> pTextResource(ResourceManager::GetText(

@@ -13,7 +13,7 @@
 // quest-type enumeration - level, primary skills, defeat hero, defeat
 // monster, artifacts, creatures, resources, be hero, belong to player.
 
-// SeerHut.h's canonical QuestActiveforPlayer body calls this interface, so
+// SeerHut.h's canonical has_quest body calls this interface, so
 // that header includes the complete quest type as well as its own layouts.
 #ifndef HOMM3_QUEST_H
 #define HOMM3_QUEST_H
@@ -31,7 +31,7 @@
 
 class hero;
 
-// The two adventure-object names the TQuestGuard / TSeerHut text builders
+// The two adventure-object names the type_quest_guard / TSeerHut text builders
 // read directly. Both are elements of advmgr.h's gAdventureObjectNames -
 // 0x6a79ec + 4*215 == 0x6a7d48 for QUEST_GUARD and 0x6a79ec + 4*83 ==
 // 0x6a7b38 for SEER - and retail loads each with a bare
@@ -137,7 +137,7 @@ public:
     // Naming follows Dreamcast TSeerHut::DoSeerEvent (seerhut.cpp:148):
     // DoProposalDialog is the first visit, before the quest is active for
     // the player, and DoProgressDialog the return visit that is not yet
-    // complete. Complete's DoSeerEvent and TQuestGuard::doEvent call slot 5
+    // complete. Complete's DoSeerEvent and type_quest_guard::do_event call slot 5
     // when the player has no information yet and slot 4, with the hero,
     // when the quest is known but unsatisfied; slot 5 shows the first h3m
     // string (m_proposalText, via getProposalDialogText 0x56d310) and slot 4
@@ -149,8 +149,8 @@ public:
     // Slot 6. Pure in the base and overridden everywhere.
     virtual std::string getRequirementText() = 0;
     // Slot 7: the second string-returning virtual, and the one the four
-    // TQuestGuard / TSeerHut quick-info and rollover builders call on
-    // `TQuestGuard::quest` (0x572e40, 0x573040, 0x5741b0 and 0x5743e0 all
+    // type_quest_guard / TSeerHut quick-info and rollover builders call on
+    // `type_quest_guard::quest` (0x572e40, 0x573040, 0x5741b0 and 0x5743e0 all
     // reach it as `mov edx,[esi] / call dword ptr [edx+0x1c]` with a hidden
     // std::string return buffer and no argument). The belong-to-player leaf
     // at 0x572670 is 413 B against its 32-byte slot-6 sibling, and it
@@ -201,13 +201,13 @@ public:
         QUEST_TEXT_PROGRESS = 1,
         QUEST_TEXT_COMPLETION = 2,
         QUEST_TEXT_DESCRIPTION = 3,
-        // Slot 4, the QUEST-LOG line: TQuestGuard 0x572d60 and TSeerHut
-        // 0x574070 build the log text from it. hasQuestLogText tests that
+        // Slot 4, the QUEST-LOG line: type_quest_guard 0x572d60 and TSeerHut
+        // 0x574070 build the log text from it. has_log_text tests that
         // the format is nonempty.
         QUEST_TEXT_LOG = 4,
         QUEST_TEXT_COLUMNS = 5,
         // One column-wide line follows the ten five-string quest groups
-        // (m_emptyText, spreadsheet row 1). TQuestGuard::DoEvent shows it
+        // (m_emptyText, spreadsheet row 1). type_quest_guard::do_event shows it
         // once a deadline has passed and TSeerHut::DoEmptyDialog when a hut
         // has no live quest; unlike the grouped lines, it does not call
         // quest_type.

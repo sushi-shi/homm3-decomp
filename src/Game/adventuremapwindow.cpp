@@ -1230,15 +1230,15 @@ void TAdventureMapWindow::UpdateQuestLogButton(bool update)
         unsigned i;
         for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
-            if (hut.hasQuestLogText() && hut.QuestActiveforPlayer(player)) {
+            if (hut.has_log_text() && hut.has_quest(player)) {
                 enabled = true;
                 break;
             }
         }
 
         for (i = 0; i < gpGame->worldMap.m_questGuardList.size(); i++) {
-            TQuestGuard& guard = gpGame->worldMap.m_questGuardList[i];
-            if (guard.hasQuestLogText() && guard.QuestActiveforPlayer(player)) {
+            type_quest_guard& guard = gpGame->worldMap.m_questGuardList[i];
+            if (guard.has_log_text() && guard.has_quest(player)) {
                 enabled = true;
                 break;
             }

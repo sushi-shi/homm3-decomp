@@ -270,7 +270,7 @@ TObjectType& TObjectType::setImageName(
         if (dotPos != std::string::npos) {
             maskName.replace(dotPos, maskName.size() - dotPos, maskExtension);
         } else {
-            maskName += maskExtension;
+            maskName.append(maskExtension);
         }
 
         LODFile* maskFile =
@@ -297,7 +297,7 @@ TObjectType& TObjectType::setImageName(
             for (unsigned int bit = 0; bit < OBJECT_MASK_CELLS; ++bit) {
                 unsigned int byteNum = bit >> 3;
                 unsigned char bitMask =
-                    static_cast<unsigned char>(1 << (bit & 7));
+                    static_cast<unsigned char>(1 << (bit % 8));
                 imageInfo._m_placedMask[bit] = (placedBits[byteNum] & bitMask) != 0;
                 imageInfo._m_shadowMask[bit] = (shadowBits[byteNum] & bitMask) != 0;
             }
@@ -338,9 +338,8 @@ TObjectType::getImageName() const
     VA_COMPGEN(0x00514a10, 0x45, STATIC_DTOR, kEmptyName)
     TUniqueSet<std::string>& imageNameSet = getImageNameSet();
 
-    if (_m_imageNum < imageNameSet.numItems())
-        return imageNameSet.get(_m_imageNum);
-    return kEmptyName;
+    return _m_imageNum < imageNameSet.numItems()
+        ? imageNameSet.get(_m_imageNum) : kEmptyName;
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x5c7a50, unconfirmed in

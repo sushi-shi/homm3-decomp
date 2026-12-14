@@ -1291,8 +1291,8 @@ static void UpdateBackpack(int iSlot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
 
-    for (; i < 8 && i < backpackCount; ++i) {
-        msg.codeY = i + iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
+    while (i < 8 && i < backpackCount) {
+        msg.codeY = iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->get_backpack(
             (g_overviewBackpackStarts[heroNumber] + i) % backpackCount);
         msg.extra = artifact.type;
@@ -1300,12 +1300,13 @@ static void UpdateBackpack(int iSlot)
 
         if (artifact.type == eArtifactNone)
             overWin->WidgetClearStatus(
-                i + iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
+                iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                 widget::WIDGET_DRAWN);
         else
             overWin->WidgetSetStatus(
-                i + iSlotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
+                iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                 widget::WIDGET_DRAWN);
+        i++;
     }
 
     overWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
@@ -2023,50 +2024,51 @@ TOverviewWindow::TOverviewWindow()
     int localPlayer = gpGame->GetLocalPlayerGamePos();
 
     for (i = 0; i < gpGame->minePool.size(); ++i) {
-        if (gpGame->minePool[i].playerOwner != localPlayer)
-            continue;
-
-        if (gpGame->minePool[i].is_abandoned) {
-            addFlaggableItem('U');
-        } else if (gpGame->minePool[i].type == mine::MINE_TYPE_LIGHTHOUSE) {
-            addFlaggableItem('R');
+        if (gpGame->minePool[i].playerOwner == localPlayer) {
+            if (gpGame->minePool[i].is_abandoned) {
+                addFlaggableItem('U');
+            } else if (gpGame->minePool[i].type == mine::MINE_TYPE_LIGHTHOUSE) {
+                addFlaggableItem('R');
+            }
         }
     }
 
     for (i = 0; i < gpGame->generatorPool.size(); ++i) {
-        if (gpGame->generatorPool[i].get_owner() != localPlayer)
-            continue;
-
-        // Retail bug: `=` for `==` stores CREATURE_GENERATOR_1 into the
-        // record and always takes the first arm, so the two-case switch
-        // never runs on Windows.
-        //
-        // Evidence: retail stores 0x11 (`mov byte ptr [eax],0x11`,
-        // 0x5208e0). The switch has to stay in the source: written as the
-        // store and an unconditional add the constructor drops from 100% to
-        // 96.14% (the dead arm feeds VC6's /Ob2 inline decisions above).
-        // Mac 0x139bac compares the class byte with 0x11.
+        if (gpGame->generatorPool[i].get_owner() == localPlayer) {
+            // Retail bug: `=` for `==` stores CREATURE_GENERATOR_1 into the
+            // record and always takes the first arm, so the two-case switch
+            // never runs on Windows.
+            //
+            // Evidence: retail stores 0x11 (`mov byte ptr [eax],0x11`,
+            // 0x5208e0). The switch has to stay in the source: written as the
+            // store and an unconditional add the constructor drops from 100% to
+            // 96.14% (the dead arm feeds VC6's /Ob2 inline decisions above).
+            // Mac 0x139bac compares the class byte with 0x11.
 #ifdef HOMM3_TARGET_MAC
-        if (gpGame->generatorPool[i].genClass == CREATURE_GENERATOR_1)
+            if (gpGame->generatorPool[i].genClass == CREATURE_GENERATOR_1)
 #else
-        if (gpGame->generatorPool[i].genClass = CREATURE_GENERATOR_1)
+            if (gpGame->generatorPool[i].genClass = CREATURE_GENERATOR_1)
 #endif
-        {
-            addFlaggableItem(gpGame->generatorPool[i].genType);
-        } else {
-            switch (gpGame->generatorPool[i].genType) {
-            case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
-                addFlaggableItem('P');
-                break;
-            case CREATURE_GENERATOR_4_GOLEM_FACTORY:
-                addFlaggableItem('Q');
-                break;
+            {
+                addFlaggableItem(gpGame->generatorPool[i].genType);
+            } else {
+                switch (gpGame->generatorPool[i].genType) {
+                case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
+                    addFlaggableItem('P');
+                    break;
+                case CREATURE_GENERATOR_4_GOLEM_FACTORY:
+                    addFlaggableItem('Q');
+                    break;
+                }
             }
         }
     }
 
     for (i = 0; i < gpGame->garrisonPool.size(); ++i) {
         if (gpGame->garrisonPool[i].playerOwner == localPlayer) {
+            // The SoD 3.1 /Od constructor tests the world map's cell
+            // directly, with no local (0x5da430); written so, Complete's
+            // constructor drops to 98.99%.
             NewmapCell* cell = gpGame->worldMap.cell(
                 gpGame->garrisonPool[i].mapX, gpGame->garrisonPool[i].mapY,
                 gpGame->garrisonPool[i].mapZ);

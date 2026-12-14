@@ -212,7 +212,6 @@ static HDIGDRIVER openSound()
     return NULL;
 }
 
-// E:\gamedcs\soundmgr.cpp:322
 // The DC body is much smaller because it uses ds_engine; Complete performs
 // the PC waveOut preference fallback, Smacker/Bink binding and twelve-handle
 // allocation here.

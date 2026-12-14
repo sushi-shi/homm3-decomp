@@ -1911,8 +1911,9 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, current_town);
 
     hero* garrisonHero = NULL;
-    if (current_town->garrisonHero > -1)
+    if (current_town->garrisonHero > -1) {
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
+    }
 
     unsigned char alliance = gpGame->player[current_hero->playerOwner]
         .hasGivenArtifact(eArtifactAngelicAlliance);
@@ -1946,23 +1947,24 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     // neither probe is retained.
     // The SoD 3.1 /Od body (0x45bb20) declares build_mask, value, bestValue,
     // building, best_building, creature, cost, affordable, resource, amount,
-    // funds, morale and traits C-style in that order; the declarations
-    // below follow it. It also tests build_mask directly (no maskPtr) and
-    // reuses the short resource counter for the purchase loop, which is
-    // exact at /Od (this form: 82.66%) but 99.59% in Complete: the mask
-    // test then loads bitNumber's dwords ahead of the mask's, where the
-    // game loads the mask first. Probes that leave Complete at 99.59%
-    // (2026-12-13): maskPtr alone with the shared counter, the int counter
-    // alone with the direct test, either operand order, an unsigned mask,
-    // an explicit != 0, and every handle shift of the state oracle. The
-    // direct form is also five intermediate bytes short for the inliner
-    // (cb 698, needs 703..710; 92.69%) unless three single-statement
-    // bodies are braced.
-    if (gpGame->TownAlreadyBuiltOn(current_town->id))
+    // funds, morale and traits C-style in that order, tests build_mask
+    // directly and reuses the short resource counter for the purchase loop;
+    // with do_swap and set(town*) in their /Od forms the game's mask-operand
+    // order follows (the old `__int64* maskPtr` and separate int counter only
+    // stood in for them).
+    // FLAGGED FOR CLEANUP (accepted for 100%): the braces round the garrison
+    // assignment and the two early returns. They change nothing at /Od, but
+    // without them the root is five intermediate bytes short for the
+    // inliner (cb 698, needs 703..712) and the purchaser's vector _Destroy
+    // stays a call (92.69%). Which single statements the original braced is
+    // unknown.
+    if (gpGame->TownAlreadyBuiltOn(current_town->id)) {
         return;
+    }
     if (!gpGame->sSetup.difficulty
-        && !gpGame->is_human_ally(giCurPlayer))
+        && !gpGame->is_human_ally(giCurPlayer)) {
         return;
+    }
     __int64 build_mask;
     long value;
     long bestValue = 0;
@@ -1978,10 +1980,9 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     const TCreatureTypeTraits* traits;
     build_mask = current_town->get_buildable_mask();
     morale = current_hero->GetMorale(NULL, false, true);
-    __int64* maskPtr = &build_mask;
     for (building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
-        if (*maskPtr & bitNumber[building]) {
+        if (build_mask & bitNumber[building]) {
             creature = gDwellingType[current_town->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
             cost = current_town->get_build_cost_array(
@@ -2012,8 +2013,8 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
         cost =
             current_town->get_build_cost_array(best_building);
         current_town->BuildBuilding(best_building, true, true);
-        for (int r = 0; r < NUM_RESOURCES; ++r)
-            player->resources[r] -= cost[r];
+        for (resource = 0; resource < NUM_RESOURCES; ++resource)
+            player->resources[resource] -= cost[resource];
         purchaser.set(current_town);
         purchaser.do_purchase(&current_hero->heroArmy, morale,
                               &current_town->get_army(), player->resources,
@@ -2195,53 +2196,56 @@ MAC_ADDRESS(0x02fbb0, 0x190)
 DC_LOC(2096, 68)
 long type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
+    short source;
+    short slot;
+    short reducedSlot;
     long best_value = 0;
     short best_slot = -1;
     short best_source_slot = -1;
     short bestAmount = 0;
+    long value;
+    long reducedValue;
+    TCreatureType type;
+    short count;
     update_alignments();
 
-    for (short source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
-        TCreatureType type = adjacent_army->armies[source];
-        if (type == eCreatureNone)
-            continue;
-        short count = adjacent_army->numTroops[source];
-        short slot;
-        long value;
-        if (can_take_all) {
-            value = value_of_adding_army(type, count, slot, false);
-        } else {
-            value = value_of_adding_army(type, count, slot, true);
-            if (count > 1) {
-                short reducedSlot;
-                long reducedValue = value_of_adding_army(
-                    type, count - 1, reducedSlot, false);
-                if (reducedValue > value) {
-                    count = count - 1;
-                    value = reducedValue;
-                    slot = reducedSlot;
+    for (source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
+        if (adjacent_army->armies[source] != eCreatureNone) {
+            type = adjacent_army->armies[source];
+            count = adjacent_army->numTroops[source];
+            if (can_take_all) {
+                value = value_of_adding_army(type, count, slot, false);
+            } else {
+                value = value_of_adding_army(type, count, slot, true);
+                if (count > 1) {
+                    reducedValue = value_of_adding_army(
+                        type, count - 1, reducedSlot, false);
+                    if (reducedValue > value) {
+                        count--;
+                        value = reducedValue;
+                        slot = reducedSlot;
+                    }
                 }
             }
-        }
-        long weighted = improvement * value / 40;
-        if (weighted > best_value) {
-            best_value = weighted;
-            best_slot = slot;
-            best_source_slot = source;
-            bestAmount = count;
+            value = value * improvement / 40;
+            if (value > best_value) {
+                best_value = value;
+                best_slot = slot;
+                best_source_slot = source;
+                bestAmount = count;
+            }
         }
     }
 
-    if (best_value <= 0)
-        return best_value;
-
-    TCreatureType swapType = adjacent_army->armies[best_source_slot];
-    if (static_cast<short>(adjacent_army->numTroops[best_source_slot])
-        == bestAmount)
-        adjacent_army->Dismiss(best_source_slot);
-    else
-        adjacent_army->numTroops[best_source_slot] -= bestAmount;
-    add_creatures(swapType, bestAmount, best_slot);
+    if (best_value > 0) {
+        type = adjacent_army->armies[best_source_slot];
+        count = adjacent_army->numTroops[best_source_slot];
+        if (count == bestAmount)
+            adjacent_army->Dismiss(best_source_slot);
+        else
+            adjacent_army->numTroops[best_source_slot] -= bestAmount;
+        add_creatures(type, bestAmount, best_slot);
+    }
     return best_value;
 }
 
@@ -2283,12 +2287,12 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     improvement = calculate_improvement(current_hero, second_hero);
     AI_consolidate_army(*army);
     dump_extra_creature();
-    // Swaps until none improves the army.
-    // FLAGGED FOR CLEANUP (accepted for 100%): the plain while loop scores
-    // 89.66%. SoD 3.1 /Od 0x45c8d0 tests a named result as do_purchase does.
-    // That form matches here but drops the inlining caller buy_creatures to 99.59%.
+    // Swaps until none improves the army: SoD 3.1 /Od 0x45c8d0 tests a
+    // named result, as do_purchase does.
+    long swap;
     do {
-    } while (do_best_swap(adjacent_army->GetNumArmies() > 1) > 0);
+        swap = do_best_swap(adjacent_army->GetNumArmies() > 1);
+    } while (swap > 0);
     AI_arrange_army(*army);
 }
 
@@ -2449,40 +2453,44 @@ long type_AI_creature_swapper::value_of_adding_army(
     bool must_replace_creature)
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[type];
-    long value = traits->AI_value * count;
+    long value = count * traits->AI_value;
     bool badMorale = false;
     long moraleArmyValue = 0;
+    int index;
+    int newMorale;
+    int minimumMorale;
+    int slowestSpeed;
+    long old_move;
+    long newMove;
+    long armyValue;
 
-    int alignment = gpGame->getAlignment(type);
-    alignment = normalizeAlignment(alignment);
-
-    if (alignments[alignment + 1] == 0 && army->GetNumArmies() > 0) {
+    if (alignments[normalizeAlignment(gpGame->getAlignment(type)) + 1] == 0
+        && army->GetNumArmies() > 0) {
         // getAlignment carries Complete's version-0 elemental exception;
         // only a Necropolis stack needs the higher morale threshold. The Mac
         // body (0x30354..0x30390) has no game-version arm and re-expands
         // getCreatureAlignment instead, a platform/edition difference.
-        int minimumMorale;
         if (gpGame->getAlignment(type) == eTownNecropolis)
             minimumMorale = 2;
         else
             minimumMorale = 1;
 
-        if (army->GetMorale(NULL, NULL, NULL, NULL, false,
-                           m_hasAngelicAlliance, false)
-                + morale < minimumMorale) {
-            int index;
+        newMorale = army->GetMorale(NULL, NULL, NULL, NULL, false,
+                                    m_hasAngelicAlliance, false)
+                    + morale;
+        if (newMorale < minimumMorale) {
             for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT;
                  ++index) {
-                TCreatureType current = army->armies[index];
-                if (current != eCreatureNone
-                    && !(akCreatureTypeTraits[current].attributes
-                         & creatureNoMorale)
-                    && current != eCreatureMinotaur
-                    && current != eCreatureMinotaurKing) {
-                    moraleArmyValue +=
-                        akCreatureTypeTraits[current].AI_value
-                        * army->numTroops[index];
-                }
+                if (army->armies[index] == eCreatureNone)
+                    continue;
+                if (akCreatureTypeTraits[army->armies[index]].attributes
+                    & creatureNoMorale)
+                    continue;
+                if (army->armies[index] == eCreatureMinotaur
+                    || army->armies[index] == eCreatureMinotaurKing)
+                    continue;
+                moraleArmyValue += army->numTroops[index]
+                    * akCreatureTypeTraits[army->armies[index]].AI_value;
             }
             if (!(traits->attributes & creatureNoMorale)
                 && type != eCreatureMinotaur
@@ -2493,23 +2501,20 @@ long type_AI_creature_swapper::value_of_adding_army(
         }
     }
 
-    int slowestSpeed = 20;
-    int index;
+    slowestSpeed = 20;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        TCreatureType current = army->armies[index];
-        if (current != eCreatureNone) {
+        if (army->armies[index] != eCreatureNone) {
             slowestSpeed = min(
-                slowestSpeed, akCreatureTypeTraits[current].speed);
+                slowestSpeed, akCreatureTypeTraits[army->armies[index]].speed);
         }
     }
     if (slowestSpeed > traits->speed) {
-        long old_move = move_constants.m_land[slowestSpeed];
-        long newMove = move_constants.m_land[traits->speed];
-        long armyValue = army->get_AI_value() + 500;
-        value += static_cast<long>(
-            static_cast<double>(newMove) * armyValue
-            / static_cast<double>(old_move)
-            - static_cast<double>(armyValue));
+        old_move = move_constants.m_land[slowestSpeed];
+        newMove = move_constants.m_land[traits->speed];
+        armyValue = army->get_AI_value() + 500;
+        armyValue = static_cast<long>(
+            static_cast<double>(armyValue) * newMove / old_move - armyValue);
+        value += armyValue;
     }
 
     slot = -1;
@@ -2592,10 +2597,8 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     creatures.push_back(type_creature_source(type, amount, is_free));
 }
 
-// Failed probe (2026-12-13): the SoD 3.1 /Od body (0x45d690) loops a short
-// dwelling over population[dwelling] without the walking pointer. That form
-// is exact at /Od and keeps this body exact, but buy_creatures, which
-// expands it, drops to 99.59% (its build-mask test reloads through maskPtr).
+// The SoD 3.1 /Od body (0x45d690) loops a short dwelling over
+// population[dwelling] without a walking pointer.
 VA(0x0042d1b0, 0x268)
 DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
@@ -2603,15 +2606,11 @@ DC_LOC(2506, 12)
 void type_AI_creature_purchaser::set(town* current_town)
 {
     creatures.clear();
-    int dwelling = 0;
-    int remaining = TOWN_DWELLING_SLOTS;
-    short* population = current_town->population;
-    for (; remaining; ++dwelling, ++population, --remaining) {
+    for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         TCreatureType type = gDwellingType[current_town->townType][dwelling];
-        short amount = *population;
-        if (amount > 0) {
-            creatures.push_back(type_creature_source(type, population, false));
-        }
+        if (current_town->population[dwelling] > 0)
+            creatures.push_back(type_creature_source(
+                type, &current_town->population[dwelling], false));
     }
 }
 
@@ -2641,64 +2640,67 @@ DC_LOC(2535, 80)
 long type_AI_creature_purchaser::do_best_purchase(
     bool trade_allowed)
 {
-    short slot;
-    int resource_cost[NUM_RESOURCES];
     short sourceIndex;
-    int best_value = 0;
+    long number;
+    long best_value = 0;
     short bestNumber = 0;
     short bestSource = -1;
     short best_slot = -1;
+    short slot;
+    long value;
+    TCreatureType type;
+    int resource_cost[NUM_RESOURCES];
+    long costValue;
 
+    bestSource = -1;
+    best_slot = -1;
     update_alignments();
     for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {
-        TCreatureType type = creatures[sourceIndex].type;
-        short available = creatures[sourceIndex].number;
-        if (available > 0) {
-            long number;
-            if (creatures[sourceIndex].is_free) {
-                number = available;
-            } else {
-                GetMonsterCost(type, resource_cost);
-                if (trade_allowed)
-                    AI_player[player_id].trade_resources(
-                        resource_cost, creatures[sourceIndex].number);
-                number = MaxBuyableCreatures(
-                    funds, type, creatures[sourceIndex].number);
-            }
+        type = creatures[sourceIndex].type;
+        if (creatures[sourceIndex].number <= 0)
+            continue;
+        if (creatures[sourceIndex].is_free) {
+            number = creatures[sourceIndex].number;
+        } else {
+            GetMonsterCost(type, resource_cost);
+            if (trade_allowed)
+                AI_player[player_id].trade_resources(
+                    resource_cost, creatures[sourceIndex].number);
+            number = MaxBuyableCreatures(
+                funds, type, creatures[sourceIndex].number);
+        }
 
-            if (number > 0) {
-                long value = value_of_adding_army(
-                    type, number, slot, false);
-                if (value > 0) {
-                    if (subtract_cost_mode
-                        && !creatures[sourceIndex].is_free) {
-                        long costValue = AI_resource_cost(
-                            player_id, resource_cost) * number;
-                        if (costValue > value * 3 / 4)
-                            costValue = value * 3 / 4;
-                        value -= costValue;
-                    }
+        if (number > 0) {
+            value = value_of_adding_army(type, number, slot, false);
+            if (value > 0) {
+                if (subtract_cost_mode
+                    && !creatures[sourceIndex].is_free) {
+                    costValue = number
+                        * AI_resource_cost(player_id, resource_cost);
+                    if (costValue > value * 3 / 4)
+                        costValue = value * 3 / 4;
+                    value -= costValue;
+                }
 
-                    if (value > best_value) {
-                        bestSource = sourceIndex;
-                        best_value = value;
-                        best_slot = slot;
-                        bestNumber = number;
-                    }
+                if (value > best_value) {
+                    bestSource = sourceIndex;
+                    best_value = value;
+                    best_slot = slot;
+                    bestNumber = number;
                 }
             }
         }
     }
 
     if (best_value > 0) {
-        TCreatureType type = creatures[bestSource].type;
+        type = creatures[bestSource].type;
         add_creatures(type, bestNumber, best_slot);
         if (!creatures[bestSource].is_free) {
             GetMonsterCost(type, resource_cost);
             bestNumber = MaxBuyableCreatures(
                 funds, type, creatures[bestSource].number);
-            for (short resource = 0; resource < NUM_RESOURCES; ++resource)
-                funds[resource] -= resource_cost[resource] * bestNumber;
+            for (sourceIndex = 0; sourceIndex < NUM_RESOURCES; ++sourceIndex)
+                funds[sourceIndex] -= resource_cost[sourceIndex] * bestNumber;
         }
         creatures[bestSource].number -= bestNumber;
     }
@@ -2812,24 +2814,24 @@ MAC_ADDRESS(0x030f74, 0x1dc)
 DC_LOC(2718, 53)
 void AI_arrange_army(armyGroup& current_army)
 {
-    std::vector<type_creature_value> values;
+    int i;
     type_creature_value creature_info;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        TCreatureType type = current_army.armies[i];
-        if (type != eCreatureNone) {
-            creature_info.type = type;
+    std::vector<type_creature_value> values;
+    int slot;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        if (current_army.armies[i] != eCreatureNone) {
+            creature_info.type = current_army.armies[i];
             creature_info.amount = static_cast<short>(current_army.numTroops[i]);
-            creature_info.value = akCreatureTypeTraits[type].speed;
+            creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
             values.push_back(creature_info);
             current_army.Dismiss(i);
         }
     }
     std::sort(values.begin(), values.end());
 
-    int slot = 0;
-    for (int shooter = static_cast<int>(values.size()) - 1; shooter >= 0;
-         --shooter) {
-        creature_info = values[shooter];
+    slot = 0;
+    for (i = values.size() - 1; i >= 0; --i) {
+        creature_info = values[i];
         if (akCreatureTypeTraits[creature_info.type].attributes
             & creatureShootingArmy) {
             current_army.Add(creature_info.type, creature_info.amount, slot);
@@ -2839,14 +2841,14 @@ void AI_arrange_army(armyGroup& current_army)
         }
     }
 
-    int freeSlot = 0;
-    for (unsigned int walker = 0; walker < values.size(); ++walker) {
-        creature_info = values[walker];
+    slot = 0;
+    for (i = 0; i < values.size(); ++i) {
+        creature_info = values[i];
         if (!(akCreatureTypeTraits[creature_info.type].attributes
               & creatureShootingArmy)) {
-            while (current_army.armies[freeSlot] != eCreatureNone)
-                ++freeSlot;
-            current_army.Add(creature_info.type, creature_info.amount, freeSlot);
+            while (current_army.armies[slot] != eCreatureNone)
+                ++slot;
+            current_army.Add(creature_info.type, creature_info.amount, slot);
         }
     }
 }
@@ -2867,13 +2869,23 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
 {
     armyGroup& current_army = current_hero->heroArmy;
     int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - current_army.GetNumArmies();
+    int slot;
+    long value;
+    int enemyMaxValue;
+    int enemyShooterCount;
+    int enemyShooterValue;
+    float ratio;
+    TCreatureType type;
+    const TCreatureTypeTraits* traits;
+    long heroShooterValue;
+    long walker_count;
+    int splitsNeeded;
     if (openSlots <= 0) {
         return;
     }
-    int enemyMaxValue = 0;
-    int enemyShooterCount = 0;
-    int enemyShooterValue = 0;
-    float ratio;
+    enemyMaxValue = 0;
+    enemyShooterCount = 0;
+    enemyShooterValue = 0;
     if (enemy_hero == NULL)
         ratio = 1.0f;
     else
@@ -2881,27 +2893,25 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
                     ->get_combat_value_modifier();
     ratio /= current_hero->get_combat_value_modifier();
 
-    int k;
-    for (k = 0; k < armyGroup::ARMY_GROUP_SLOT_COUNT; ++k) {
-        TCreatureType type = enemy.armies[k];
-        if (type == eCreatureNone)
-            continue;
-        long value = static_cast<long>(
-            enemy.numTroops[k] * akCreatureTypeTraits[type].AI_value
-            * ratio);
-        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy) {
-            ++enemyShooterCount;
-            enemyShooterValue += value;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        type = enemy.armies[slot];
+        if (type != eCreatureNone) {
+            traits = &akCreatureTypeTraits[type];
+            value = static_cast<long>(
+                traits->AI_value * enemy.numTroops[slot] * ratio);
+            if (traits->attributes & creatureShootingArmy) {
+                ++enemyShooterCount;
+                enemyShooterValue += value;
+            }
+            if (value > enemyMaxValue)
+                enemyMaxValue = value;
         }
-        if (value > enemyMaxValue)
-            enemyMaxValue = value;
     }
 
     // Retail bug: split_army's limit is a short (DC signature), so the
     // strongest enemy stack's value (five times it here) is cut to 16 bits.
-    int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = current_army.armies[slot];
+        type = current_army.armies[slot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             openSlots -= split_army(current_army, slot, enemyMaxValue * 5,
@@ -2915,42 +2925,43 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     if (enemyShooterCount == 0) {
         return;
     }
-    long heroShooterValue = 0;
-    long walker_count = 0;
-    int m;
-    for (m = 0; m < armyGroup::ARMY_GROUP_SLOT_COUNT; ++m) {
-        TCreatureType type = current_army.armies[m];
-        if (type == eCreatureNone)
-            continue;
-        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
-            heroShooterValue += current_army.numTroops[m]
-                * akCreatureTypeTraits[type].AI_value;
-        else
-            ++walker_count;
+    heroShooterValue = 0;
+    walker_count = 0;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        type = current_army.armies[slot];
+        if (type != eCreatureNone) {
+            traits = &akCreatureTypeTraits[type];
+            if (traits->attributes & creatureShootingArmy) {
+                value = traits->AI_value * current_army.numTroops[slot];
+                heroShooterValue += value;
+            } else {
+                ++walker_count;
+            }
+        }
     }
 
     if (heroShooterValue >= enemyShooterValue) {
         return;
     }
-    int splitsNeeded = (enemyShooterCount
-        - heroShooterValue * enemyShooterCount
-            / enemyShooterValue
-        + 1) / 2 - walker_count;
+    enemyShooterCount -= enemyShooterCount * heroShooterValue
+                         / enemyShooterValue;
+    splitsNeeded = (enemyShooterCount + 1) / 2 - walker_count;
     if (splitsNeeded <= 0) {
         return;
     }
     if (splitsNeeded < openSlots)
         openSlots = splitsNeeded;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = current_army.armies[slot];
-        if (type == eCreatureNone)
-            continue;
-        if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
-            continue;
-        openSlots -= split_army(current_army, slot, enemyMaxValue,
-                               openSlots);
-        if (openSlots == 0)
-            return;
+        type = current_army.armies[slot];
+        if (type != eCreatureNone) {
+            traits = &akCreatureTypeTraits[type];
+            if (!(traits->attributes & creatureShootingArmy)) {
+                openSlots -= split_army(current_army, slot, enemyMaxValue,
+                                       openSlots);
+                if (openSlots == 0)
+                    return;
+            }
+        }
     }
 }
 
@@ -4017,9 +4028,11 @@ static bool check_move_spell(hero* current_hero,
 
 // DC4145 copies the destination point to its own stack slot (sp+0x44),
 // separate from start_point (sp+0x24); DC's local list is a lower bound.
-// A named destination copy reproduces all 1217 retail bytes, including the
-// EDX mana-cost argument after TeleportTo; passing the path cell's point
-// directly leaves that argument in EAX. Keep the recorded DC local spellings.
+// Keep the recorded DC local spellings. The SoD 3.1 /Od body (0x4620b0)
+// declares the locals up to in_boat C-style, then start_point and the
+// destination bookkeeping at the get_location call, holds the mastery's
+// cast allowance in its own local, scans forward with a pre-increment
+// while, and passes the path cell to TeleportTo through a temporary.
 DC_ADDRESS(0x034630, 0x44a)
 DC_LOC(4000, 148)
 static bool attempt_teleport(hero* current_hero,
@@ -4030,16 +4043,18 @@ static bool attempt_teleport(hero* current_hero,
     DATA(0x00660500) static long const_thresholds[6] = {
         1000, 150, 100, 75, 50, 25
     };
+    long mana_cost;
+    long mastery;
+    long casts_allowed;
+    long threshold;
+    long castsRemaining;
     bool targetIsManaSource;
+    TAdventureObjectType targetType;
+    long pathIndex;
+    long i;
     bool will_teleport;
-    type_point start_point;
     long start_cost;
     unsigned char in_boat;
-    long best_savings;
-    long mana_cost;
-    long savings;
-    long destination_index;
-    long threshold;
 
     if (!path[step].last_can_stop)
         return false;
@@ -4052,9 +4067,9 @@ static bool attempt_teleport(hero* current_hero,
     if (mana_cost + 20 > current_hero->mana)
         return false;
 
-    long mastery = current_hero->get_spell_level(eSpellDimensionDoor);
-    if (current_hero->dWalkSpellsCast
-        >= akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery]) {
+    mastery = current_hero->get_spell_level(eSpellDimensionDoor);
+    casts_allowed = akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery];
+    if (current_hero->dWalkSpellsCast >= casts_allowed) {
         if (path[step].dimension_door) {
             if (step == 0)
                 current_hero->currMobility = 0;
@@ -4063,9 +4078,9 @@ static bool attempt_teleport(hero* current_hero,
         return false;
     }
 
-    long castsRemaining = (current_hero->mana - 20) / mana_cost;
-    TAdventureObjectType targetType =
-        gpGame->get_cell(current_hero->get_target())->type;
+    castsRemaining = (current_hero->mana - 20) / mana_cost;
+    targetIsManaSource = false;
+    targetType = gpGame->get_cell(current_hero->get_target())->type;
     targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
@@ -4074,14 +4089,13 @@ static bool attempt_teleport(hero* current_hero,
     if (targetIsManaSource && castsRemaining > 1)
         threshold = 200;
 
+    pathIndex = step - 1;
     in_boat = (current_hero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
-    // Dreamcast decrements this index in get_location's call delay slot. Its
-    // placement immediately before that call also reproduces retail VC6's
-    // interleaved lifetime; moving it after the call falls to 96.3350%.
-    long pathIndex = step - 1;
-    destination_index = -1;
-    start_point = current_hero->get_location();
-    best_savings = 0;
+    type_point start_point = current_hero->get_location();
+    long candidateDestination;
+    long destination_index = -1;
+    long savings;
+    long best_savings = 0;
 
     do {
         will_teleport = false;
@@ -4091,8 +4105,7 @@ static bool attempt_teleport(hero* current_hero,
             start_cost = path[pathIndex].cost + 200;
 
         savings = 0;
-        long candidateDestination = -1;
-        long i;
+        candidateDestination = -1;
         for (i = pathIndex + 1; i < path.size(); ++i) {
             if (path[i].dimension_door)
                 will_teleport = true;
@@ -4125,7 +4138,7 @@ static bool attempt_teleport(hero* current_hero,
             destination_index = candidateDestination;
         }
 
-        for (++pathIndex; pathIndex < destination_index; ++pathIndex) {
+        while (++pathIndex < destination_index) {
             if (!path[pathIndex].can_stop
                 || path[pathIndex].dimension_door) {
                 pathIndex = destination_index;
@@ -4139,8 +4152,7 @@ static bool attempt_teleport(hero* current_hero,
         }
     } while (pathIndex < destination_index);
 
-    type_point destination = path[destination_index];
-    gpAdvManager->TeleportTo(current_hero, destination, NULL, false, true, false);
+    gpAdvManager->TeleportTo(current_hero, path[destination_index], NULL, false, true, false);
     current_hero->UseSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
     return true;
@@ -5694,10 +5706,12 @@ MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
 DC_LOC(5557, 80)
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool equipped, bool exact)
 {
+    int i;
+    long value;
     if (artifact.type == eArtifactNone)
         return 0;
 
-    long value = 0;
+    value = 0;
     switch (artifact.type) {
     case eArtifactSpellScroll: {
         if (owner->is_in_spellbook(SpellID(artifact.spell)))
@@ -5718,31 +5732,33 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
             * 500.0);
         value += value * owner->get_secondary_skill(
             eSecSkillBattlefieldBallistics) / 2;
-        long armyValue =
-            owner->heroArmy.get_AI_value()
+        // The /Od body (0x466a40) keeps the army value in the loop counter.
+        i = owner->heroArmy.get_AI_value()
             * (owner->get_primary_skill_total() + 40)
             / 40;
-        return armyValue * value / (armyValue + value);
+        return value * i / (i + value);
     }
 
     case eArtifactAmmoCart: {
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             TCreatureType creature = owner->heroArmy.armies[i];
-            if (creature != eCreatureNone
-                && (akCreatureTypeTraits[creature].attributes
-                    & creatureShootingArmy)) {
-                value += akCreatureTypeTraits[creature].AI_value
-                         * owner->heroArmy.numTroops[i] / 40;
+            if (creature != eCreatureNone) {
+                const TCreatureTypeTraits& traits =
+                    akCreatureTypeTraits[creature];
+                if (traits.attributes & creatureShootingArmy)
+                    value += traits.AI_value
+                             * owner->heroArmy.numTroops[i] / 40;
             }
         }
         return value;
     }
 
     case eArtifactFirstAidTent: {
+        TCreatureType creature;
         int firstAid = static_cast<int>(
             owner->GetFirstAidFactor() * 25.0f);
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            TCreatureType creature = owner->heroArmy.armies[i];
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            creature = owner->heroArmy.armies[i];
             if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits =
                     akCreatureTypeTraits[creature];
@@ -5758,16 +5774,14 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
 
     const std::vector<type_artifact_effect*>& effects =
         const_artifact_effects[artifact.type];
-    signed char victoryType = gpGame->sMapHeader.m_victoryCondition.Type;
-    if ((victoryType == eVCAquireArtifact
-         || victoryType == eVCTransportArtifact)
+    if ((gpGame->sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
+         || gpGame->sMapHeader.m_victoryCondition.Type == eVCTransportArtifact)
         && gpGame->sMapHeader.m_victoryCondition.ArtifactNum
                == artifact.type) {
-        value = 5000000;
+        value += 5000000;
     }
 
-    for (unsigned int i = 0;
-         i < effects.size(); ++i) {
+    for (i = 0; i < effects.size(); ++i) {
         value += effects[i]->get_value(
             owner, equipped, exact);
     }
@@ -5777,14 +5791,14 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
         const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[combination].m_components;
         for (int component = 0; component < kNumArtifacts; ++component) {
-            if (components[component]) {
-                std::vector<type_artifact_effect*>::iterator effect =
-                    const_artifact_effects[component].begin();
-                while (effect != const_artifact_effects[component].end()) {
-                    value += (*effect)->get_value(owner, equipped, exact);
-                    ++effect;
-                }
-            }
+            if (!components[component])
+                continue;
+            const std::vector<type_artifact_effect*>& componentEffects =
+                const_artifact_effects[component];
+            std::vector<type_artifact_effect*>::const_iterator effect;
+            for (effect = componentEffects.begin();
+                 effect != componentEffects.end(); effect++)
+                value += (*effect)->get_value(owner, equipped, exact);
         }
     }
     return value;
@@ -5798,6 +5812,9 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
                      bool exact)
 {
     int slot;
+    long value;
+    long replacedValue;
+    bool first;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         if (const_cast<hero*>(our_hero)->canEquipArtifactInEmptySlot(
                 artifact.type, slot)) {
@@ -5805,20 +5822,24 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
         }
     }
 
-    long value = max(
-        AI_get_value_of_artifact(artifact, our_hero, false, exact), 0);
-    if (slot >= kNumArtifactSlots + 1) {
-        long replacedValue = 0;
-        for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1;
-             ++equippedSlot) {
-            if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
-                    artifact.type, equippedSlot)) {
-                replacedValue = AI_get_value_of_artifact(
-                    our_hero->get_artifact(TArtifactSlot(equippedSlot)), our_hero, true, exact);
-            }
+    value = AI_get_value_of_artifact(artifact, our_hero, false, exact);
+    value = max(value, 0);
+    if (slot < kNumArtifactSlots + 1)
+        return value;
+    replacedValue = 0;
+    // Retail bug: first is never cleared, so the last replaceable slot's
+    // artifact is the one priced, not the cheapest.
+    first = true;
+    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+        if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
+                artifact.type, slot)) {
+            long slotValue = AI_get_value_of_artifact(
+                our_hero->get_artifact(TArtifactSlot(slot)), our_hero, true, exact);
+            if (first || slotValue < replacedValue)
+                replacedValue = slotValue;
         }
-        value = max(0, value - replacedValue);
     }
+    value = max(0, value - replacedValue);
     return value;
 }
 

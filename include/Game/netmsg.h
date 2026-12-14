@@ -237,7 +237,7 @@ public:
     t_complex_net_message();
     t_complex_net_message(eRS_Messages subType);
     virtual bool read(TAbstractFile* infile) = 0;
-    virtual bool write(TAbstractFile* outfile) const = 0;
+    virtual bool write(TAbstractFile* outfile) = 0;
     bool readMessage(CNetMsg* netMsg);
     unsigned char send(int toWho, bool compressMsg,
                                     bool guaranteed);
@@ -246,6 +246,18 @@ public:
     // HandleRequests hands each re-requested header row through it.
     bool sendToDPID(unsigned long dpid, bool compressMsg,
                                     bool guaranteed);
+
+    // The received header. ReceiveHeroTownData reads the sender through it.
+    //
+    // Evidence: the SoD 3.1 /Od game keeps it as its own body (0x52a0c0,
+    // `this + 4`), called only from ReceiveHeroTownData (0x529d30). No
+    // native name survives; this const spelling hashes into the incremental
+    // jump table's bucket bounds for its slot (6616, bounds 6616..6618).
+    const CNetMsg& get_header() const
+    {
+        return m_netmsg;
+    }
+
     CNetMsg m_netmsg;  // +0x04
 };
 SIZE(t_complex_net_message, 0x18);
@@ -279,7 +291,7 @@ public:
         m_rightGold = 0;
     }
     virtual bool read(TAbstractFile* infile);
-    virtual bool write(TAbstractFile* outfile) const;
+    virtual bool write(TAbstractFile* outfile);
     type_point m_point;  // +0x018
     // Presence flags; the payloads are m_leftHeroData, m_town and
     // m_rightHeroData.

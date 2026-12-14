@@ -1358,28 +1358,35 @@ DC_LOC(1505, 138)
 void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                                           type_point point, bool human_player)
 {
-    TAdventureObjectType generator_count = cell->type;
-    int index = cell->objectIndex;
+    TAdventureObjectType generator_count;
+    int index;
+    int generatorId;
+    generator* currentGenerator;
     const char* generator_name;
-    if (generator_count == CREATURE_GENERATOR_1)
+
+    generator_count = cell->type;
+    index = cell->objectIndex;
+    if (cell->type == CREATURE_GENERATOR_1)
         generator_name = gCreatureGenerator1Names[index];
     else
         generator_name = gCreatureGenerator4Names[index];
 
-    int generatorId = gpGame->GetGeneratorId(point.x, point.y, point.z);
-    generator& currentGenerator = gpGame->generatorPool[generatorId];
+    generatorId = gpGame->GetGeneratorId(point.x, point.y, point.z);
+    currentGenerator = &gpGame->generatorPool[generatorId];
 
-    if (!gpGame->OnSameTeam(currentGenerator.get_owner(), giCurPlayer)) {
-        if (currentGenerator.guards.HasCreatures()) {
+    if (!gpGame->OnSameTeam(currentGenerator->get_owner(), giCurPlayer)) {
+        if (currentGenerator->guards.HasCreatures()) {
             if (human_player) {
                 std::string prompt;
+                TCreatureType guard_type;
+                long guard_qty;
                 int i;
                 for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (currentGenerator.guards.armies[i] != eCreatureNone)
+                    if (currentGenerator->guards.armies[i] != eCreatureNone)
                         break;
                 }
-                TCreatureType guard_type = currentGenerator.guards.armies[i];
-                long guard_qty = currentGenerator.guards.get_creature_total();
+                guard_type = currentGenerator->guards.armies[i];
+                guard_qty = currentGenerator->guards.get_creature_total();
                 OverrideBottomView(BVTYPE_NONE, -1);
                 UpdBottomView(false, true, true);
                 prompt = format_string(
@@ -1394,39 +1401,43 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 return;
             }
             if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
-                         &currentGenerator.guards, -1, true, false))
+                         &currentGenerator->guards, -1, true, false))
                 return;
         }
     }
-    if (!gpGame->OnSameTeam(currentGenerator.get_owner(),
+    if (!gpGame->OnSameTeam(currentGenerator->get_owner(),
                             giCurPlayer))
         gpGame->ClaimGenerator(generatorId, giCurPlayer);
 
     if (human_player) {
-        if (generator_count != CREATURE_GENERATOR_1) {
-            if (generator_count == CREATURE_GENERATOR_4) {
-                sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
-                        generator_name,
-                        GetArmyName(currentGenerator.type[0], 2),
-                        GetArmyName(currentGenerator.type[1], 2),
-                        GetArmyName(currentGenerator.type[2], 2),
-                        GetArmyName(currentGenerator.type[3], 2));
-            }
-        } else {
+        switch (generator_count) {
+        case CREATURE_GENERATOR_1:
             sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
                     generator_name,
-                    GetArmyName(currentGenerator.type[0], 2));
+                    GetArmyName(currentGenerator->type[0], 2));
+            break;
+        case CREATURE_GENERATOR_4:
+            sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
+                    generator_name,
+                    GetArmyName(currentGenerator->type[0], 2),
+                    GetArmyName(currentGenerator->type[1], 2),
+                    GetArmyName(currentGenerator->type[2], 2),
+                    GetArmyName(currentGenerator->type[3], 2));
+            break;
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
+    }
 
-        if (currentGenerator.get_owner() == giCurPlayer) {
+    if (human_player) {
+        if (currentGenerator->get_owner() == giCurPlayer) {
             bool canRecruit = false;
+            int i;
             std::string result;
-            for (int i = 0; i < 4; i++) {
-                TCreatureType creature = currentGenerator.type[i];
+            for (i = 0; i < 4; i++) {
+                TCreatureType creature = currentGenerator->type[i];
                 if (creature == eCreatureNone)
                     continue;
 
@@ -1435,22 +1446,25 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                     continue;
                 }
 
-                if (currentGenerator.population[i] == 0) {
+                if (currentGenerator->population[i] == 0) {
                     result += format_string((*GameText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
-                } else if (!current_hero->heroArmy.Add(
-                               creature, currentGenerator.population[i],
-                               -1)) {
+                    continue;
+                }
+
+                if (!current_hero->heroArmy.Add(
+                        creature, currentGenerator->population[i], -1)) {
                     result += format_string((*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                         GetArmyName(creature,
-                                    currentGenerator.population[i]));
-                } else {
-                    result += format_string((*GameText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
-                        currentGenerator.population[i],
-                        GetArmyName(creature,
-                                    currentGenerator.population[i]));
-                    currentGenerator.population[i] = 0;
+                                    currentGenerator->population[i]));
+                    continue;
                 }
+
+                result += format_string((*GameText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
+                    currentGenerator->population[i],
+                    GetArmyName(creature,
+                                currentGenerator->population[i]));
+                currentGenerator->population[i] = 0;
             }
 
             if (result.length() > 0)
@@ -1461,9 +1475,9 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         }
         GeneratorEvent(current_hero, cell, point);
     } else {
-        if (currentGenerator.get_owner() == giCurPlayer
-            || currentGenerator.get_owner() < 0)
-            AI_PurchaseCreatures(current_hero, &currentGenerator);
+        if (currentGenerator->get_owner() == giCurPlayer
+            || currentGenerator->get_owner() < 0)
+            AI_PurchaseCreatures(current_hero, currentGenerator);
     }
 }
 
@@ -1769,16 +1783,19 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
 // and asymmetric seven-icon packing policy. Both builds put the two transfer
 // directions under an exclusive spell-ownership if/else and reload the first
 // hero's Scholar level for the dialog icon after swapping heroes.
-// DC calls min at lines 1913/1915 and appends spells with push_back.
-// DC 1900 uses signed-char std::max's operand-reference selector, unlike
-// the by-value includes.h min/max wrappers used at the later sites. Retail
-// 0x4a2969..0x4a298b selects between promoted four-byte copies: the
-// by-value int max over the two Scholar levels, which the SoD 3.1 debug
-// build calls (0x51ba17) with the SSLevel bytes read directly.
-// DC 1979-2019 builds the message with operator+=.
-// DC's local records retain enum SpellID vectors and loop variable, and
-// their comparator and sort instantiations take that enum.
-// Exact with hero's bool spell tables: retail repeats the first hero's
+// The Chinese SoD 3.1 game appends the "from <hero>" fragment ahead of the
+// learned spells' names, as its sentence order needs; English SoD 3.0, 3.1,
+// 3.2 and Complete append it after the list (see the version notes).
+//
+// Evidence: the SoD 3.1 /Od body (0x51b9e0) reads SSLevel directly, calls
+// the by-value max for the Scholar level and keeps every local in this
+// declaration order: the stored-but-folded `maxIcons` constant, the two icon
+// counts initialised after the sorts and one `i` for both loops. With the
+// Chinese fragment order it is exact at /Od. DC calls min at lines
+// 1913/1915, appends spells with push_back and builds the message with
+// operator+= (1979-2019); its local records keep enum SpellID vectors and
+// loop variable, and their comparator and sort instantiations take that
+// enum. Exact with hero's bool spell tables: retail repeats the first hero's
 // ownership test in the else arm (0x4a2a8c) and loads the second hero's
 // flag separately in each arm; over byte tables compared `!= 0` VC6 folds
 // that test and hoists the load (99.24%). Both builds destroy
@@ -1792,12 +1809,12 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     const int magic_scholar_level = max(
         first_hero->SSLevel[eSecSkillMagicScholar],
         second_hero->SSLevel[eSecSkillMagicScholar]);
+    SpellID spell;
     std::vector<SpellID> spells_learned;
     std::vector<SpellID> spells_taught;
-    SpellID spell;
 
-    if (first_hero->get_secondary_skill(eSecSkillMagicScholar)
-        < second_hero->get_secondary_skill(eSecSkillMagicScholar))
+    if (first_hero->SSLevel[eSecSkillMagicScholar]
+        < second_hero->SSLevel[eSecSkillMagicScholar])
         std::swap(first_hero, second_hero);
 
     if (magic_scholar_level > 0
@@ -1805,10 +1822,10 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
         && second_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         const int firstSpellLevel = min(
             magic_scholar_level + 1,
-            first_hero->get_secondary_skill(eSecSkillWisdom) + 2);
+            first_hero->SSLevel[eSecSkillWisdom] + 2);
         const int secondSpellLevel = min(
             magic_scholar_level + 1,
-            second_hero->get_secondary_skill(eSecSkillWisdom) + 2);
+            second_hero->SSLevel[eSecSkillWisdom] + 2);
 
         for (spell = eSpellSummonBoat; spell < kNumSpells;
              spell = static_cast<SpellID>(spell + 1)) {
@@ -1840,7 +1857,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     msg = format_string((*GameText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
     spell_info.resource = RES_SECONDARY_SKILL;
     spell_info.qualifier = eSecSkillMagicScholar * 3
-                           + first_hero->get_secondary_skill(eSecSkillMagicScholar) + 2;
+                           + first_hero->SSLevel[eSecSkillMagicScholar] + 2;
     spells_exchanged.push_back(spell_info);
 
     std::sort(spells_learned.begin(), spells_learned.end(),
@@ -1848,14 +1865,17 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     std::sort(spells_taught.begin(), spells_taught.end(),
               spell_level_order());
 
-    const int learnedIconCount = max(
-        4, 7 - static_cast<int>(spells_taught.size()));
-    const int taughtIconCount = max(
-        3, 7 - static_cast<int>(spells_learned.size()));
+    const int maxIcons = 7;
+    int learnedIconCount = 4;
+    int taughtIconCount = 3;
+    int i;
+
+    learnedIconCount = max(learnedIconCount, maxIcons - spells_taught.size());
+    taughtIconCount = max(taughtIconCount, maxIcons - spells_learned.size());
 
     if (spells_learned.size() > 0) {
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
-        for (int i = 0; i < spells_learned.size(); i++) {
+        for (i = 0; i < spells_learned.size(); i++) {
             if (i < learnedIconCount) {
                 spell_info.resource = RES_SPELL;
                 spell_info.qualifier = spells_learned[i];
@@ -1878,7 +1898,7 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
             msg += (*GameText)[GENERAL_TEXT_LIST_AND];
         }
         msg += (*GameText)[GENERAL_TEXT_TEACHES_FRAGMENT];
-        for (int i = 0; i < spells_taught.size(); i++) {
+        for (i = 0; i < spells_taught.size(); i++) {
             if (i < taughtIconCount) {
                 spell_info.resource = RES_SPELL;
                 spell_info.qualifier = spells_taught[i];
@@ -2687,26 +2707,14 @@ DC_LOC(2918, 41)
 void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
+    int reward;
     type_artifact artifact;
-    int reward = cell->GetSeaChestReward();
+    reward = cell->GetSeaChestReward();
     if (reward == const_sea_chest_artifact
         && current_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         reward = const_sea_chest_gold;
 
     switch (reward) {
-    case const_sea_chest_nothing:
-        if (human_player)
-            NormalDialog(
-                (*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_EMPTY],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        break;
-    case const_sea_chest_gold:
-        if (human_player)
-            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_GOLD],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, 1500, -1, 0,
-                         -1, 0, -1, 0);
-        current_hero->GiveResource(GOLD, 1500);
-        break;
     case const_sea_chest_artifact:
         artifact.type = cell->GetSeaChestArtifact();
         if (human_player) {
@@ -2721,6 +2729,19 @@ void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
         current_hero->GiveResource(GOLD, 1000);
         if (!human_player)
             AI_equip_artifacts(current_hero);
+        break;
+    case const_sea_chest_gold:
+        if (human_player)
+            NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_GOLD],
+                         NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, 1500, -1, 0,
+                         -1, 0, -1, 0);
+        current_hero->GiveResource(GOLD, 1500);
+        break;
+    case const_sea_chest_nothing:
+        if (human_player)
+            NormalDialog(
+                (*AdventureEventText)[ADV_EVENT_TEXT_SEA_CHEST_EMPTY],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     }
 
@@ -2826,11 +2847,18 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
 
     gpGame->SetInfoFlag(type, giCurPlayer);
     cell->SetCellVisited(current_hero->playerOwner);
-    // Lever (flagged): SoD 3.1 /Od 0x51f0d0 has no statement here and reads
-    // SSLevel[eSecSkillWisdom] directly below. Retail keeps SetInfoFlag's
-    // GetTeam call out of line; this discarded c_str() and the
-    // get_secondary_skill call each add the inline cost that needs, and
-    // either alone is not enough (94.10).
+    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the SoD 3.1 /Od
+    // body (0x51f0d0) has no statement here and reads SSLevel[eSecSkillWisdom]
+    // directly below (exact at /Od). The game keeps SetInfoFlag's GetTeam
+    // call out of line (0x4a56b9); this discarded c_str() and the
+    // get_secondary_skill call add the two free inline candidate sites that
+    // needs (state oracle: 2..12 free sites after SetInfoFlag, or GetTeam
+    // cost +4..+48). Either alone is not enough (94.10). English SoD 3.1
+    // (0x4a5899) also calls GetTeam out of line, so the missing state is not
+    // this function's source. Dreamcast's scope depths give GetTeam an
+    // if/else body (game.h:866-872); that form makes this function exact
+    // without the lever but drops type_AI_player::buy_creatures to 93.10,
+    // philai's MoveHero to 95.92 and CheckForArtifactWin to 99.75.
     result.c_str();
 
     if (current_hero->is_in_spellbook(spell)) {
@@ -3525,8 +3553,8 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
         } else {
             char text[300];
             strcpy(gText, (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_PREFIX]);
-            // SoD 3.1 (replaced in Complete): GetArmyName(iMonType, numMons)
-            // (SoD 3.1 /Od 0x521160); retail pushes the constant 2.
+            // The Chinese SoD 3.1 game passes numMons instead of 2 (0x52125e);
+            // English SoD 3.0, 3.1 and 3.2 pass 2 as Complete does.
             sprintf(text,
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_MANY_FORMAT],
                     numMons, GetArmyName(iMonType, 2), cost);
@@ -4115,12 +4143,13 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventBlackBox(current_hero, cell, point, human_player);
         break;
     case BLACK_MARKET:
-        if (!human_player)
+        if (!human_player) {
             AI_visit_black_market(current_hero,
                                   &gpGame->BlackMarkets[cell->extraInfo]);
-        else
-            DoBlackMarket(current_hero,
-                          gpGame->BlackMarkets[cell->extraInfo].artifacts);
+            break;
+        }
+        DoBlackMarket(current_hero,
+                      gpGame->BlackMarkets[cell->extraInfo].artifacts);
         break;
     case BOAT:
         DoEventBoat(current_hero, cell);
@@ -4145,40 +4174,38 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-        }
-        if (gpCurPlayer->resources[GOLD] < 1000) {
+        } else if (gpCurPlayer->resources[GOLD] < 1000) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-        }
-        switch (cell->objectIndex) {
-        case CARTOGRAPHER_WATER:
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_CARTOGRAPHER_WATER],
-                         2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-        case CARTOGRAPHER_LAND:
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_CARTOGRAPHER_LAND],
-                         2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-        case CARTOGRAPHER_UNDERGROUND:
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_CARTOGRAPHER_UNDERGROUND],
-                         2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            break;
-        }
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-            gpCurPlayer->resources[GOLD] += -1000;
-            gpGame->MakeTerrainVisible(
-                giCurPlayer,
-                gpGame->cartographerMask[cell->objectIndex]);
-            gpGame->cartographerFlags[cell->objectIndex]
-                |= giCurPlayerBit;
-            CompleteDraw(false);
-            UpdateScreen(0, 0);
+        } else {
+            switch (cell->objectIndex) {
+            case CARTOGRAPHER_WATER:
+                NormalDialog((*AdventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_WATER],
+                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            case CARTOGRAPHER_LAND:
+                NormalDialog((*AdventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_LAND],
+                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            case CARTOGRAPHER_UNDERGROUND:
+                NormalDialog((*AdventureEventText)[
+                                 ADV_EVENT_TEXT_CARTOGRAPHER_UNDERGROUND],
+                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            }
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+                gpCurPlayer->resources[GOLD] += -1000;
+                gpGame->MakeTerrainVisible(
+                    giCurPlayer,
+                    gpGame->cartographerMask[cell->objectIndex]);
+                gpGame->cartographerFlags[cell->objectIndex]
+                    |= giCurPlayerBit;
+                CompleteDraw(false);
+                UpdateScreen(0, 0);
+            }
         }
         break;
     case CLOVER_FIELD:
@@ -4222,8 +4249,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         doFreelancersGuild(current_hero);
         break;
     case QUEST_GUARD: {
-        TQuestGuard& questGuard = map->m_questGuardList[cell->extraInfo];
-        questGuard.doEvent(current_hero, human_player, cell, point);
+        type_quest_guard& questGuard = map->m_questGuardList[cell->extraInfo];
+        questGuard.do_event(current_hero, human_player, cell, point);
         break;
     }
     case EYE_OF_MAGI:
@@ -4628,17 +4655,17 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!human_player || gbGoSolo) {
             AI_visit_university(current_hero,
                                 cell->get_university());
-        } else {
-            gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
-            gpMouseManager->ShowPointer(true);
-            {
-                type_university_window university_window(
-                    current_hero, cell->get_university(), false);
-                university_window.CenterWindow(-1, -1);
-                university_window.DoModal(false);
-            }
-            gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
+            break;
         }
+        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(true);
+        {
+            type_university_window university_window(
+                current_hero, cell->get_university(), false);
+            university_window.CenterWindow(-1, -1);
+            university_window.DoModal(false);
+        }
+        gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
         break;
     case WAGON:
         DoEventWagon(current_hero, cell, human_player);
@@ -4646,21 +4673,21 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case WAR_MACHINE_FACTORY:
         if (!human_player) {
             AI_visit_war_factory(current_hero);
-        } else {
-            NormalDialog((*AdventureEventText)[
-                             ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
-                         2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                short num = 4000;
-                recruitUnit* unitRecruiter = new recruitUnit(
-                    current_hero, eCreatureBallista, &num,
-                    eCreatureFirstAidTent, &num,
-                    eCreatureAmmoCart, &num, eCreatureNone, NULL);
-                if (!unitRecruiter)
-                    MemError();
-                gpExec->DoDialog(unitRecruiter);
-                delete unitRecruiter;
-            }
+            break;
+        }
+        NormalDialog((*AdventureEventText)[
+                         ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
+                     2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+            short num = 4000;
+            recruitUnit* unitRecruiter = new recruitUnit(
+                current_hero, eCreatureBallista, &num,
+                eCreatureFirstAidTent, &num,
+                eCreatureAmmoCart, &num, eCreatureNone, NULL);
+            if (!unitRecruiter)
+                MemError();
+            gpExec->DoDialog(unitRecruiter);
+            delete unitRecruiter;
         }
         break;
     case WAR_SCHOOL:
@@ -4806,9 +4833,11 @@ DC_LOC(5264, 121)
 void advManager::TownEvent(NewmapCell* cell, type_point point,
                            bool human_player)
 {
-    town* thisTown = gpGame->GetTown(
-        gpGame->GetTownId(point.x, point.y, point.z));
+    int winner;
+    int townId = gpGame->GetTownId(point.x, point.y, point.z);
+    town* thisTown = gpGame->GetTown(townId);
     hero* currentHero = gpGame->GetCurrHero();
+    hero* defender;
     int current_owner = thisTown->playerOwner;
 
     DemobilizeCurrHero(false, true);
@@ -4825,11 +4854,51 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->View(0);
         else
             AI_enter_town(currentHero, thisTown);
-    } else if (!thisTown->get_army().HasCreatures()
-               && (thisTown->occupyingHero < 0
-                   || thisTown->occupyingHero == currentHero->id)) {
+    } else if (thisTown->get_army().HasCreatures()
+               || (thisTown->occupyingHero >= 0
+                   && thisTown->occupyingHero != currentHero->id)) {
+        armyGroup* enemy_army = NULL;
+
+        if (thisTown->occupyingHero >= 0) {
+            defender = gpGame->GetHero(thisTown->occupyingHero);
+            if (thisTown->garrisonHero >= 0) {
+                winner = DoCombat(point, currentHero, &currentHero->heroArmy,
+                                  defender->playerOwner, NULL, defender,
+                                  &defender->heroArmy, -1, true, false);
+                currentHero->CheckLevel();
+                CheckEndGame(0);
+                return;
+            }
+            defender->heroArmy.merge_armies(thisTown->get_army());
+            enemy_army = &defender->heroArmy;
+        } else {
+            if (thisTown->garrisonHero < 0)
+                defender = NULL;
+            else
+                defender = gpGame->GetHero(thisTown->garrisonHero);
+            enemy_army = &thisTown->get_army();
+        }
+
+        winner = DoCombat(point, currentHero, &currentHero->heroArmy,
+                          thisTown->playerOwner, thisTown, defender, enemy_army,
+                          -1, true, false);
+        if (winner == 0) {
+            thisTown->garrisonHero = -1;
+            gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
+            thisTown->destroy_extra_capitol();
+            if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
+                    current_owner, thisTown))
+                CheckEndGame(0);
+            if (gbGameOver)
+                return;
+            UpdateRadar(true, true, false, false, false);
+            advWindow->UpdateHeroLocators(-1, true, true);
+            advWindow->UpdateTownLocators(-1, true, true);
+        }
+    } else {
         if (thisTown->garrisonHero > -1) {
-            HeroLoses(gpGame->GetHero(thisTown->garrisonHero), -1);
+            hero* garrison = gpGame->GetHero(thisTown->garrisonHero);
+            HeroLoses(garrison, -1);
             thisTown->garrisonHero = -1;
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
@@ -4852,45 +4921,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->View(0);
         else
             AI_enter_town(currentHero, thisTown);
-    } else {
-        hero* defender;
-        armyGroup* enemy_army;
-
-        if (thisTown->occupyingHero >= 0) {
-            defender = gpGame->GetHero(thisTown->occupyingHero);
-            if (thisTown->garrisonHero >= 0) {
-                DoCombat(point, currentHero, &currentHero->heroArmy,
-                         defender->playerOwner, NULL, defender, &defender->heroArmy,
-                         -1, true, false);
-                currentHero->CheckLevel();
-                CheckEndGame(0);
-                return;
-            }
-            defender->heroArmy.merge_armies(thisTown->get_army());
-            enemy_army = &defender->heroArmy;
-        } else {
-            if (thisTown->garrisonHero < 0)
-                defender = NULL;
-            else
-                defender = gpGame->GetHero(thisTown->garrisonHero);
-            enemy_army = &thisTown->get_army();
-        }
-
-        if (DoCombat(point, currentHero, &currentHero->heroArmy,
-                     thisTown->playerOwner, thisTown, defender, enemy_army,
-                     -1, true, false) == 0) {
-            thisTown->garrisonHero = -1;
-            gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
-            thisTown->destroy_extra_capitol();
-            if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
-                    current_owner, thisTown))
-                CheckEndGame(0);
-            if (gbGameOver)
-                return;
-            UpdateRadar(true, true, false, false, false);
-            advWindow->UpdateHeroLocators(-1, true, true);
-            advWindow->UpdateTownLocators(-1, true, true);
-        }
     }
 
     thisTown->GiveSpells(NULL);
@@ -5097,13 +5127,17 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
             if (currentGenerator.population[i] == 0) {
                 result += format_string((*GameText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                     akCreatureTypeTraits[creature].m_plural_name);
-            } else if (!who->heroArmy.Add(currentGenerator.type[i],
-                                          currentGenerator.population[i], -1)) {
+                continue;
+            }
+
+            if (!who->heroArmy.Add(currentGenerator.type[i],
+                                   currentGenerator.population[i], -1)) {
                 result += format_string((*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                     GetArmyName(creature, currentGenerator.population[i]));
-            } else {
-                currentGenerator.population[i] = 0;
+                continue;
             }
+
+            currentGenerator.population[i] = 0;
         }
 
         if (result.length() > 0) {
@@ -5149,26 +5183,32 @@ MAC_ADDRESS(0x0b8ca8, 0x618)  // anchor-callee ExtraInfoUnion::get_creature_bank
 DC_LOC(5661, 132)
 int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, bool human_player)
 {
+    int winner;
     type_creature_bank& bank = cell->get_creature_bank();
     TCreatureType leader_monster = eCreatureNone;
     long creature_count = bank.guards.get_creature_total();
+    int i;
+
     if (human_player) {
+        int value;
         int best = 0;
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (bank.guards.armies[i] != eCreatureNone
-                && akCreatureTypeTraits[bank.guards.armies[i]].AI_value > best) {
-                best = akCreatureTypeTraits[bank.guards.armies[i]].AI_value;
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            if (bank.guards.armies[i] == eCreatureNone)
+                continue;
+            value = akCreatureTypeTraits[bank.guards.armies[i]].AI_value;
+            if (value > best) {
+                best = value;
                 leader_monster = bank.guards.armies[i];
             }
         }
     }
 
     DemobilizeCurrHero(false, true);
-    int seed = point.y * 0x36814 + point.z * 0x3d0b5 + point.x * 0x29875
+    int seed = point.x * 0x29875 + point.y * 0x36814 + point.z * 0x3d0b5
                + 0x14075;
     SRand(seed);
-    int winner = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
-                          seed, true, true);
+    winner = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
+                      seed, true, true);
     MobilizeCurrHero(0, false, true);
     if (winner)
         return 0;
@@ -5176,8 +5216,9 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     if (human_player) {
         std::vector<type_dialog_resource> resources;
         std::vector<std::string> reward_strings;
-        std::string result;
         type_dialog_resource resource;
+        int i;
+        std::string result;
 
         if (bank.reward_creatures > 0) {
             resource.resource = RES_MONSTER;
@@ -5190,7 +5231,6 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             reward_strings.push_back(result);
         }
 
-        unsigned int i;
         for (i = 0; i < bank.artifacts.size(); i++) {
             resource.resource = RES_ARTIFACT;
             resource.qualifier = bank.artifacts[i];
@@ -5201,17 +5241,17 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             reward_strings.push_back(result);
         }
 
-        for (int j = 0; j <= GOLD; j++) {
-            if (bank.resources[j] > 0) {
-                resource.resource = j;
-                resource.qualifier = bank.resources[j];
-                if (j == GOLD && bank.artifacts.size() > 0)
+        for (i = 0; i <= GOLD; i++) {
+            if (bank.resources[i] > 0) {
+                resource.resource = i;
+                resource.qualifier = bank.resources[i];
+                if (i == GOLD && bank.artifacts.size() > 0)
                     resource.resource = RES_SMALL_GOLD;
                 resources.push_back(resource);
                 result = format_string(
                     DATA_COMPGEN(0x006778a4, resourceQuantityFormat,
                                  "%d %s"),
-                    resource.qualifier, gResourceNames[j]);
+                    resource.qualifier, gResourceNames[i]);
                 reward_strings.push_back(result);
             }
         }
@@ -5251,14 +5291,13 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         }
     }
 
-    unsigned int k;
-    for (k = 0; k < bank.artifacts.size(); k++) {
-        type_artifact artifact(bank.artifacts[k]);
+    for (i = 0; i < bank.artifacts.size(); i++) {
+        type_artifact artifact(bank.artifacts[i]);
         who->GiveArtifact(artifact, 1, true);
     }
 
-    for (int m = 0; m <= GOLD; m++)
-        who->GiveResource(m, bank.resources[m]);
+    for (i = 0; i <= GOLD; i++)
+        who->GiveResource(i, bank.resources[i]);
 
     // Windows and Mac retail both store the bit in place; no setter call.
     cell->creature_bank_info.empty = 1;
@@ -5299,11 +5338,17 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                       human_player);
 }
 
-// The ratio's numerator must be loaded before the divisor is converted, the
-// x87 schedule retail has (one qword slot for numerator, divisor and
-// result). Mac 0xb95e8 is a plain fdiv with no helper around it. The offset
-// quotient helper gives that order exactly, as an assignment inside the
-// divide expression did before.
+// The ratio's numerator is loaded before the divisor is converted, the x87
+// schedule the game has (one qword slot for numerator, divisor and result).
+//
+// Evidence: the SoD 3.1 /Od body (0x526fd0) declares every scalar C-style at
+// the top in this order (the roll and the loop counters share `i`), keeps the
+// weighted army value in its own long, divides with `fidiv` (no helper),
+// indexes the thresholds by numGroups - 2 and places the groups through one
+// running slot base; it is exact at /Od. Mac 0xb95e8 is a plain fdiv. A
+// checked dividend gives the game's load order and leaves the /Od
+// `fild; fidiv` alone (homm3_quotient.h); a bare cast converts both operands
+// first (99.30%).
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)
@@ -5381,40 +5426,45 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     };
 
+    int i;
+    int result;
+    int event_seed;
+    int numGroups;
+    int combatValue;
+    long heroValue;
+    double ratio;
+
     DemobilizeCurrHero(false, true);
 
-    const int event_seed = point.x * 0x3c907 + point.z * 0x4bb5f
-                     + point.y * 0x4386d + 0x25ea7;
+    event_seed = point.x * 0x3c907 + point.y * 0x4386d + point.z * 0x4bb5f
+                 + 0x25ea7;
     SRand(event_seed);
 
-    int combatValue = akCreatureTypeTraits[monType].AI_value * *numMons;
+    combatValue = *numMons * akCreatureTypeTraits[monType].AI_value;
     if (monType2 != eCreatureNone)
-        combatValue += akCreatureTypeTraits[monType2].AI_value * numMons2;
+        combatValue += numMons2 * akCreatureTypeTraits[monType2].AI_value;
     if (monType3 != eCreatureNone)
-        combatValue += akCreatureTypeTraits[monType3].AI_value * numMons3;
+        combatValue += numMons3 * akCreatureTypeTraits[monType3].AI_value;
 
-    // DC events.cpp:5883 computes AI value * (primary skills + 40) / 40;
-    // 5884 overwrites ratio with the unweighted double quotient. Mac
-    // 0xb9590/0xb9598/0xb95a0 retains the three calls but drops the dead
-    // integer arithmetic. Keep both meaningful expressions and one ratio.
-    // Retail reuses one qword slot for the numerator, denominator and result;
-    // split statements and explicit casts keep a second slot.
-    double ratio = who->heroArmy.get_AI_value()
+    // Dead in retail (never read; SoD 3.1 /Od 0x5270c9, unconfirmed in
+    // Complete): the hero's army value weighted by primary skills; the game
+    // still calls both getters.
+    heroValue = who->heroArmy.get_AI_value()
         * (who->get_primary_skill_total() + 40) / 40;
-    ratio = quotient(static_cast<double>(who->heroArmy.get_AI_value()),
-                     static_cast<double>(combatValue));
+    ratio = HOMM3_CHECKED_OPERAND(
+                static_cast<double>(who->heroArmy.get_AI_value()))
+            / combatValue;
 
-    int numGroups = 7;
-    for (int thresholdIndex = 5;
-         thresholdIndex > 0 && ratio >= threshold[thresholdIndex];
-         --thresholdIndex)
-        --numGroups;
+    for (numGroups = 7; numGroups > 2; numGroups--) {
+        if (ratio < threshold[numGroups - 2])
+            break;
+    }
 
-    int chance = Random(1, 100);
-    if (chance <= 20)
-        --numGroups;
-    if (chance >= 80 && numGroups < armyGroup::ARMY_GROUP_SLOT_COUNT)
-        ++numGroups;
+    i = Random(1, 100);
+    if (i <= 20)
+        numGroups--;
+    if (i >= 80 && numGroups < armyGroup::ARMY_GROUP_SLOT_COUNT)
+        numGroups++;
 
     if (monType2 != eCreatureNone)
         numGroups -= numGroups2;
@@ -5426,10 +5476,11 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         numGroups = *numMons;
 
     armyGroup army_group;
-    for (int i = 0; i < numGroups; ++i) {
-        army_group.armies[i] = monType;
-        army_group.numTroops[i] = *numMons / numGroups
-                                  + (*numMons % numGroups > i);
+    int firstSlot = 0;
+    for (i = 0; i < numGroups; i++) {
+        army_group.armies[firstSlot + i] = monType;
+        army_group.numTroops[firstSlot + i] = *numMons / numGroups
+                                              + (*numMons % numGroups > i);
     }
 
     // Mac 0xb9990 and DC events.cpp:5923 call SRandom. Windows folds
@@ -5440,38 +5491,37 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         && numGroups > 1
         && monType2 == eCreatureNone
         && monType3 == eCreatureNone
-        && SRandom(1, 100) <= 50) {
-        TCreatureType upgraded = gpGame->upgradedCreatureType(monType);
-        army_group.armies[numGroups / 2] = upgraded;
-    }
+        && SRandom(1, 100) <= 50)
+        army_group.armies[firstSlot + numGroups / 2]
+            = gpGame->upgradedCreatureType(monType);
+    firstSlot += numGroups;
 
-    int totalGroups = numGroups;
     if (monType2 != eCreatureNone) {
-        for (int i = 0; i < numGroups2; ++i) {
-            army_group.armies[numGroups + i] = monType2;
-            army_group.numTroops[numGroups + i] =
+        for (i = 0; i < numGroups2; i++) {
+            army_group.armies[firstSlot + i] = monType2;
+            army_group.numTroops[firstSlot + i] =
                 numMons2 / numGroups2 + (numMons2 % numGroups2 > i);
         }
-        totalGroups += numGroups2;
+        firstSlot += numGroups2;
     }
 
     if (monType3 != eCreatureNone) {
-        for (int i = 0; i < numGroups3; ++i) {
-            army_group.armies[totalGroups + i] = monType3;
-            army_group.numTroops[totalGroups + i] =
+        for (i = 0; i < numGroups3; i++) {
+            army_group.armies[firstSlot + i] = monType3;
+            army_group.numTroops[firstSlot + i] =
                 numMons3 / numGroups3 + (numMons3 % numGroups3 > i);
         }
     }
 
     if (monType2 != eCreatureNone || monType3 != eCreatureNone) {
-        int tempNumTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
-        TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
         // DC names both arrays; Mac copies their slots without memcpy calls.
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            tempArmies[slot] = army_group.armies[slot];
-            tempNumTroops[slot] = army_group.numTroops[slot];
+        TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
+        int tempNumTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            tempArmies[i] = army_group.armies[i];
+            tempNumTroops[i] = army_group.numTroops[i];
         }
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             army_group.armies[i] =
                 tempArmies[reorder_map[numGroups][numGroups3][i]];
             army_group.numTroops[i] =
@@ -5479,8 +5529,8 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     }
 
-    int result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
-                          &army_group, event_seed, true, false);
+    result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
+                      &army_group, event_seed, true, false);
     *numMons = army_group.get_creature_total(monType);
     MobilizeCurrHero(0, false, true);
     return result;
@@ -5704,15 +5754,16 @@ bool CCombatInitMsg::read(TAbstractFile* infile)
     return true;
 }
 
-// The mirror. `write` is const across this whole message family - it is
-// the base class's virtual - while every sub-object's own save() is not,
-// so the five member calls share one mutable alias.
+// The mirror.
+//
+// Evidence: the SoD 3.1 /Od body (0x528280) calls each sub-object's save()
+// on the message itself; the incremental jump table's buckets give it and
+// both singleselectionwindow overrides the non-const name (2579, 3896, 6733;
+// the const names miss), so the family's virtual write is not const.
 VA(0x004ad340, 0x126)
 MAC_ADDRESS(0x0bab44, 0x228)  // anchor-vtable 0x63e508 slot 1; anchor-callee town::save + hero::save, retail-only
-bool CCombatInitMsg::write(TAbstractFile* outfile) const
+bool CCombatInitMsg::write(TAbstractFile* outfile)
 {
-    CCombatInitMsg* record = const_cast<CCombatInitMsg*>(this);
-
     outfile->write(&m_point, sizeof(m_point));
     writeValue<char>(outfile, m_hasLeftHero);
     writeValue<char>(outfile, m_hasRightTown);
@@ -5726,11 +5777,11 @@ bool CCombatInitMsg::write(TAbstractFile* outfile) const
     writeValue<char>(outfile, m_rightOwner);
     writeValue<int>(outfile, m_rightGold);
 
-    record->m_leftArmyGroup.save(outfile);
-    record->m_rightArmyGroup.save(outfile);
-    record->m_town.save(outfile);
-    record->m_leftHeroData.save(outfile);
-    record->m_rightHeroData.save(outfile);
+    m_leftArmyGroup.save(outfile);
+    m_rightArmyGroup.save(outfile);
+    m_town.save(outfile);
+    m_leftHeroData.save(outfile);
+    m_rightHeroData.save(outfile);
     return true;
 }
 
@@ -6129,7 +6180,12 @@ MAC_ADDRESS(0x0bc6c0, 0xc54)
 DC_LOC(6725, 38)
 void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, int toWhoNetPos, int iWinner, bool bRetreatWin, bool bCombatSurrender)
 {
+    int result;
     CCombatInitMsg msg;
+    // Dead in retail (never read; SoD 3.1 /Od 0x529a76, unconfirmed in
+    // Complete): a counter cleared after the message is built and never used.
+    int status = 0;
+
     msg.m_point = point;
     msg.m_hasLeftHero = leftHero != NULL;
     msg.m_hasRightHero = rightHero != NULL;
@@ -6138,21 +6194,12 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     msg.m_winner = iWinner;
     msg.m_retreatWin = bRetreatWin;
     msg.m_combatSurrender = bCombatSurrender;
-
-    if (leftHero) {
-        msg.m_leftOwner = leftHero->playerOwner;
-        msg.m_leftGold =
-            gpGame->player[leftHero->playerOwner].resources[GOLD];
-    } else {
-        msg.m_leftOwner = -1;
-        msg.m_leftGold = 0;
-    }
+    msg.m_leftOwner = leftHero ? leftHero->playerOwner : -1;
+    msg.m_leftGold = leftHero
+        ? gpGame->player[leftHero->playerOwner].resources[GOLD] : 0;
     msg.m_rightOwner = right_player;
-    if (rightHero)
-        msg.m_rightGold =
-            gpGame->player[rightHero->playerOwner].resources[GOLD];
-    else
-        msg.m_rightGold = 0;
+    msg.m_rightGold = rightHero
+        ? gpGame->player[rightHero->playerOwner].resources[GOLD] : 0;
 
     msg.m_leftArmyGroup = *leftArmyGroup;
     msg.m_rightArmyGroup = *rightArmyGroup;
@@ -6163,7 +6210,7 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     if (rightHero)
         msg.m_rightHeroData = *rightHero;
 
-    int result = msg.send(toWhoNetPos, false, true);
+    result = msg.send(toWhoNetPos, false, true);
     if (!result)
         ShutDown(NULL);
 }
@@ -6174,31 +6221,35 @@ MAC_ADDRESS(0x0bd314, 0xbe4)
 DC_LOC(6781, 61)
 void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromWho, type_point& point, hero** leftHero, armyGroup** leftArmyGroup, int* right_player, town** rightTown, hero** rightHero, armyGroup** rightArmyGroup, int* iSeed, signed char* iWinner, bool* bRetreatWin, bool* bCombatSurrender)
 {
+    int bLeftHero;
+    int hasRightHero;
+    int hasRightTown;
+
     *leftHero = NULL;
     *leftArmyGroup = NULL;
     *rightTown = NULL;
     *rightHero = NULL;
     *rightArmyGroup = NULL;
     *right_player = -1;
+    bLeftHero = hasRightHero = hasRightTown = 0;
 
-    *iFromWho = pCombatInitMsg->m_netmsg.m_from;
+    *iFromWho = pCombatInitMsg->get_header().m_from;
     point = pCombatInitMsg->m_point;
-    int bLeftHero = pCombatInitMsg->m_hasLeftHero;
-    int hasRightTown = pCombatInitMsg->m_hasRightTown;
-    int hasRightHero = pCombatInitMsg->m_hasRightHero;
+    bLeftHero = pCombatInitMsg->m_hasLeftHero;
+    hasRightTown = pCombatInitMsg->m_hasRightTown;
+    hasRightHero = pCombatInitMsg->m_hasRightHero;
     *iSeed = pCombatInitMsg->m_seed;
     *iWinner = pCombatInitMsg->m_winner;
     *bRetreatWin = pCombatInitMsg->m_retreatWin;
     *bCombatSurrender = pCombatInitMsg->m_combatSurrender;
 
-    if (pCombatInitMsg->m_leftOwner > 0)
-        gpGame->player[pCombatInitMsg->m_leftOwner].resources[GOLD] =
-            pCombatInitMsg->m_leftGold;
-    int rightOwner = pCombatInitMsg->m_rightOwner;
-    *right_player = rightOwner;
+    int leftOwner = pCombatInitMsg->m_leftOwner;
+    if (leftOwner > 0)
+        gpGame->player[leftOwner].resources[GOLD] = pCombatInitMsg->m_leftGold;
+    *right_player = pCombatInitMsg->m_rightOwner;
+    int rightOwner = *right_player;
     if (rightOwner > 0)
-        gpGame->player[rightOwner].resources[GOLD] =
-            pCombatInitMsg->m_rightGold;
+        gpGame->player[rightOwner].resources[GOLD] = pCombatInitMsg->m_rightGold;
 
     *leftArmyGroup = new armyGroup;
     **leftArmyGroup = pCombatInitMsg->m_leftArmyGroup;
@@ -6206,23 +6257,20 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     **rightArmyGroup = pCombatInitMsg->m_rightArmyGroup;
 
     if (hasRightTown) {
-        town* newTown = new town;
-        *rightTown = newTown;
-        *newTown = pCombatInitMsg->m_town;
+        *rightTown = new town;
+        **rightTown = pCombatInitMsg->m_town;
     }
 
     iCombatControlNetPos[0] = *iFromWho;
     iCombatControlNetPos[1] = gpGame->GetLocalPlayerGamePos();
 
     if (bLeftHero) {
-        hero* newHero = new hero;
-        *leftHero = newHero;
-        *newHero = pCombatInitMsg->m_leftHeroData;
+        *leftHero = new hero;
+        **leftHero = pCombatInitMsg->m_leftHeroData;
     }
     if (hasRightHero) {
-        hero* newHero = new hero;
-        *rightHero = newHero;
-        *newHero = pCombatInitMsg->m_rightHeroData;
+        *rightHero = new hero;
+        **rightHero = pCombatInitMsg->m_rightHeroData;
     }
 }
 

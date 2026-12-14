@@ -264,8 +264,8 @@ public:
             return 0;
 
         short shiftState = GetKeyState(VK_SHIFT);
-        // Dead in retail (never read; SoD 3.1 /Od 0x584cc0, unconfirmed):
-        // This edit still checks Shift like CMPEdit, but has no Tab handler.
+        // Dead in retail (never read; SoD 3.1 /Od 0x584cc0, unconfirmed in Complete):
+        // this edit still checks Shift like CMPEdit, but has no Tab handler.
         bool shift = false;
         if (HIWORD(shiftState))
             shift = true;
@@ -694,8 +694,8 @@ THighScoreWindow::THighScoreWindow()
         Widgets.push_back(Creatures[1][i]);
     }
     for (i = 0; i < 11; ++i) {
-        // Dead in retail (never read; SoD 3.1 /Od 0x58543e, unconfirmed in
-        // Complete).
+        // Dead in retail (never read; SoD 3.1 /Od 0x58543e, unconfirmed in Complete):
+        // the record reference is bound for each row and not used.
         highScoreManager::HighScoreRec& rec =
             gpHighScoreManager->m_highScores[0][i];
         Creatures[0][i] = new iconWidget(
