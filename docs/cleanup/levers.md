@@ -894,3 +894,25 @@ exact retail function; the retail form stays, flagged at the site.
   `infile->read`, as every other loader in game.cpp and mapcell.cpp now
   does; that plain form makes the university reader cheap enough for VC6
   to inline into `game::Load` (97.92%). Flagged at the template.
+  Landed (lane P2, 2026-12-14, the user's native-forms decision): the
+  template reads through the stream and `readValues` is gone; `game::Load`
+  is a recorded state dip in od-structure.md.
+
+## Native forms landed in the shared headers (lane P2, 2026-12-14)
+
+Under the user's 2026-12-14 decision (land what the developers wrote,
+record the Complete state dips) these levers gave way to their /Od SoD 3.1
+forms; od-structure.md lists the dips they leave.
+
+- `TRmgMapItem::isObjectEntrance` and `isConnectionVisited` compare
+  explicitly (0x5ffb70, 0x613370). `createShipyardConnection` is 97.61%.
+- `type_random_map::getMapItem(TRmgMapPosition)` adds the column to the
+  base first, as 0x601400 does; both retained bodies stay exact.
+- `load_vector` reads through the stream (see the lane OD-G2 entry).
+- `army::animate_missile` presents through `UpdateScreen` (0x47baa0)
+  instead of the fixed-viewport `ScrollTo`/`UpdateCombatArea` facades,
+  which are gone (no Windows image has a body for them); with
+  `get_clockwise`'s reassigned direction and `do_attack`'s `group` read the
+  army unit is exact.
+- `TCheatCode::encode`'s `cppMin<int>` went earlier (8254bef0d).
+

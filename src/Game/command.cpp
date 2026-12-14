@@ -25,8 +25,8 @@
 #include "game.h"
 #include "advmgr.h"
 #include "herospec.h"
-#include "homm3_minmax.h"
 #include "homm3_quotient.h"
+#include "includes.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -595,13 +595,15 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
 
     // Mac retains abs(x) then abs(y), once each, before the zero guard.
     // Its coordinate subtraction is retained as separate grid/border terms.
+    // The SoD 3.1 /Od slope (0x4cd8f8) loads both operands before dividing
+    // (fild; fild; fdivp), the checked quotient's form.
     xDifference = abs(xDifference);
     yDifference = abs(yDifference);
     if (yDifference == 0)
         slope = 100.0f;
     else {
-        slope = quotient(static_cast<float>(xDifference),
-                         static_cast<float>(yDifference));
+        slope = checked_quotient(static_cast<float>(xDifference),
+                                 static_cast<float>(yDifference));
     }
 
     if (direction == COMBAT_ATTACK_ANGLE_0

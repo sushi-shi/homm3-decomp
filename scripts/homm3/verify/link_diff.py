@@ -2949,6 +2949,39 @@ def file_summary(state: dict[str, int]) -> str | None:
             f"({whole['same']:,} / {whole['bytes']:,} bytes; {sizes})")
 
 
+REMAINING = (
+    ("code-order", "{:,} breaks in code order"),
+    ("code-absent", "{:,} bytes of retail code not emitted"),
+    ("code-unplaced", "{:,} bytes of code with no retail counterpart"),
+    ("code-exact", "{:,} differing bytes in placed code"),
+    ("data", "{:,} differing bytes in placed data"),
+    ("data-absent", "{:,} bytes of retail data not emitted"),
+    ("data-unplaced", "{:,} bytes of data with no retail counterpart"),
+    ("bss-misplaced", "{:,} uninitialized statics at the wrong address"),
+    ("bss-conflicts", "{:,} uninitialized symbols reaching different addresses"),
+    ("untranslated", "{:,} address fields pointing at unplaced targets"),
+    ("padding", "{:,} differing padding bytes"),
+    ("headers", "{:,} differing header bytes"),
+    ("imports", "{:,} import table differences"),
+    ("rsrc", "{:,} differing resource bytes"),
+    ("section-sizes", "section sizes {:,} bytes off in total"),
+    ("bss-size", "`.bss` {:,} bytes off"),
+)
+
+
+def remaining_summary(state: dict[str, int]) -> str | None:
+    """One line for the README: what the last full link still has to fix,
+    from `homm3 verify link-diff`'s counts (None without them). Same-offset
+    byte shares stay in the per-segment table: one misplaced function moves
+    every byte behind it, so they say little about the work left."""
+    if not any(key in state for key, _ in REMAINING):
+        return None
+    left = [text.format(state[key]) for key, text in REMAINING if state.get(key, 0)]
+    if not left:
+        return "identical to retail."
+    return "not identical to retail yet. Left to fix: " + "; ".join(left) + "."
+
+
 def _pct_text(value: float) -> str:
     """A share that never rounds up to 100% before it is exact."""
     if value >= 100.0:

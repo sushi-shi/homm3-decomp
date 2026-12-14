@@ -261,6 +261,7 @@ mean that the corresponding source has already been recovered.
 | **[Chinese]** Help menu | `AppCommand` at 0x59a670 handles only About and the full-screen toggle; the image has no `HEROES3.HLP` string. | 0x4f8060 opens `.\HEROES3.HLP` with `WinHelpA` for command 0x9c74, as English SoD 3.0, 3.1 (0x4f8b71) and 3.2 do. |
 | **[Chinese]** CD check | `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at 0x5bb372 and 0x5bb3c8 where the compiler's `je` instructions belong: after `IsCDDrive` for the registered drive and after `file != -1`. The patched image accepts the registered drive letter without a CD drive or the video archive. The rest of the body matches the shared source, so the function scores 98.71%. | 0x50c1c0 keeps both tests. No source difference: the four bytes were patched in the linked image. |
 | **[Unclassified]** AI retreat calculation | 0x448300 scales the saved side value and uses a double-precision sum in the ratio. | 0x41e570 scales the accumulator and converts both ratio operands to float. A changed retreat decision has yet to be demonstrated. |
+| **[Unclassified]** Bit-set reader | `readBitset` at 0x5cef10 and 0x5cefb0 (the object type's terrain and land masks) assigns each bit through the bitset's subscript proxy, as Loki's RoE map editor does. | The map editor expands `bitset::set` (its `TObjectType` stream reader 0x490a11 matches only with it); the game's bytes are the same either way. The bits read are the same. |
 
 ## Investigated and kept shared
 

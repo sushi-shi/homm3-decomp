@@ -20,136 +20,34 @@ public:
     virtual int write(const void* data, int size) = 0;
 };
 
-// Complete native serialization: the output-reference overload
-// reads one native scalar into caller-owned storage and preserves the actual
-// int byte count, including short reads and errors. The existing value reader
-// owns its local and intentionally discards that count. This inferred API
-// adds no virtual slot or conversion and claims no Dreamcast declaration.
-// Its writing pair, absent until now. The value is taken BY VALUE on purpose:
-// the parameter is the stack temp whose address Write() receives, so the
-// PARAMETER's type - not the member's - fixes the width, which is what makes a
-// record's write widths independent of its member widths. Inlined at every
-// call, the instantiations reuse frame slots in hero::save. Dreamcast's
-// per-width locals and nested scopes support short staging lifetimes, but
-// do not distinguish a template from other original source spellings.
-// Inline like the readers above, for the same reason: CodeWarrior -O1 expands
-// only inline functions, and Mac's record writers (type_random_artifact::write
-// 0x00533500 is byte-exact) stage each scalar in place with no writer call.
-// Out of line, CodeWarrior keeps a call per field and the pair cannot be
-// compared. VC6 /Ob2 output is unchanged in all eight units that use it.
+// The scalar writer and reader every record's save and load goes through,
+// one body per scalar type. The writer takes the value by value, so the
+// parameter's type, not the member's, fixes the width written; it reports
+// whether the whole value was written. The reader discards the byte count;
+// a caller that tests it reads through the stream itself. Both are inline:
+// CodeWarrior -O1 expands only inline functions, and Mac's record readers
+// and writers expand each scalar into the stream call.
+//
+// Evidence: the Chinese SoD 3.1 debug build keeps one writer per type (char
+// 0x4f49b0, unsigned char 0x4f49f0, short 0x4f6a80, unsigned short
+// 0x4f6ac0, int 0x528430, unsigned int 0x4f4a30), each returning the
+// comparison as a byte, and one reader per type (unsigned char 0x4ec750,
+// short 0x4ec780, unsigned short 0x4ece50, char 0x4eddf0, int 0x4ede20,
+// unsigned int 0x4ef830, float 0x56b490). Its callers that decode a
+// little-endian field on the Mac call these same bodies, and the count
+// tests in load_vector (0x562230) call the stream's read directly.
 template <class T>
-inline int writeValue(TAbstractFile* outfile, T value)
+inline bool writeValue(TAbstractFile* outfile, T value)
 {
-    return outfile->write(&value, sizeof(value));
+    return outfile->write(&value, sizeof(value)) == sizeof(value);
 }
 
-// Caller-owned scalar storage: saveString's retail writer passes its length
-// slot directly, so the later length tests reload that same local.
-template <class T>
-int writeScalar(TAbstractFile* outfile, T& value)
-{
-    return writeValue<T&>(outfile, value);
-}
-
-// A native range preserves the actual byte count and the caller's guards.
-// Deducing Count retains each serialized count's signed source type: char for
-// black markets and short for vectors. This interface is inferred; it adds no
-// stream virtual or special case.
-template <class T, class Count>
-int readValues(TAbstractFile* infile, T* values, Count count)
-{
-    return infile->read(values, count * sizeof(T));
-}
-
-// Mac TSeerHut::read 0x16aae8 (and the other native readers) expands each
-// scalar read into the TAbstractFile virtual call; CodeWarrior -O1 only does
-// that for inline functions, so these readers are inline (VC6 /Ob2 output is
-// unchanged). Out of line, CW keeps 18 reader calls retail lacks.
-template <class T>
-inline int readValue(TAbstractFile* infile, T& value)
-{
-    return infile->read(&value, sizeof(value));
-}
-
-// The value readers call the stream directly. Mac type_quest::load/loadFromMap
-// (0x164178/0x1642ac) give each read one local, byte-reverse it straight into
-// the member and keep no copy slot; nesting the reference reader adds both.
 template <class T>
 inline T readValue(TAbstractFile* infile)
 {
     T value;
     infile->read(&value, sizeof(value));
     return value;
-}
-
-
-// Map records encode integer scalars little endian. The native scalar helper
-// still owns the read/count contract; PowerPC decodes the same caller slot.
-// Mac readMapObjects 0x1272bc..0x1272f0 reads four bytes and then uses lwbrx.
-template <class T>
-inline int readLittleEndianValue(TAbstractFile* infile, T& value)
-{
-    int count = readValue(infile, value);
-#if defined(__POWERPC__)
-    // Retail tests the byte count before loading the complete scalar.
-    if (count >= sizeof(value)) {
-        if (sizeof(T) == sizeof(unsigned short))
-            value = static_cast<T>(__lhbrx(&value, 0));
-        else if (sizeof(T) == sizeof(unsigned long))
-            value = static_cast<T>(__lwbrx(&value, 0));
-    }
-#endif
-    return count;
-}
-
-// Value readers intentionally discard the native byte count, like readValue<T>.
-// Mac quest load/loadFromMap decode their deadline immediately after read;
-// neither native caller tests the count before lwbrx.
-template <class T>
-inline T readLittleEndianValue(TAbstractFile* infile)
-{
-    T value;
-    infile->read(&value, sizeof(value));
-#if defined(__POWERPC__)
-    if (sizeof(T) == sizeof(unsigned short))
-        return static_cast<T>(__lhbrx(&value, 0));
-    else if (sizeof(T) == sizeof(unsigned long))
-        return static_cast<T>(__lwbrx(&value, 0));
-#endif
-    return value;
-}
-
-// RMG object and campaign writers encode a fresh wire value with a reversed
-// store (Mac 0x231a34, 0x250028, 0x099734), then write that slot directly.
-template <class T>
-inline int writeLittleEndianCopy(TAbstractFile* outfile, T value)
-{
-#if defined(__POWERPC__)
-    if (sizeof(T) == sizeof(unsigned short))
-        __sthbrx(value, &value, 0);
-    else if (sizeof(T) == sizeof(unsigned long))
-        __stwbrx(value, &value, 0);
-#endif
-    return outfile->write(&value, sizeof(value));
-}
-
-// Mac saveString 0xced70..0xced8c encodes an owned short while retaining the
-// original length for its later checks. Windows passes the caller slot.
-// Mac writeMapHeader expands its scalar writes, e.g. 0x24e840 and 0x24edd8.
-// CodeWarrior -O2 retains calls to the ordinary template at those sites.
-template <class T>
-inline int writeLittleEndianValue(TAbstractFile* outfile, const T& value)
-{
-#if defined(__POWERPC__)
-    T encoded = value;
-    if (sizeof(T) == sizeof(unsigned short))
-        encoded = static_cast<T>(__lhbrx(&encoded, 0));
-    else if (sizeof(T) == sizeof(unsigned long))
-        encoded = static_cast<T>(__lwbrx(&encoded, 0));
-    return writeValue(outfile, encoded);
-#else
-    return writeScalar(outfile, value);
-#endif
 }
 
 #endif  /* HOMM3_ABSTRACTFILE_H */

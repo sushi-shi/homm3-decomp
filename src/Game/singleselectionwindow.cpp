@@ -9,7 +9,7 @@
 
 #include <algorithm>
 #include "global.h"
-#include "homm3_minmax.h"
+#include "includes.h"
 #include <bitset>
 #include <direct.h>
 #include <io.h>
