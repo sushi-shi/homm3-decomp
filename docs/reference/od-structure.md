@@ -1240,6 +1240,19 @@ exact at `/ZI` and holds Complete):
 - The 676 leads whose frame is larger in ours are the next class: a local
   the original did not have; `text`'s `Initialize*` tables, for one, use
   a second counter `j` where the /Od build has one `i`.
+- The guard record's SoD class name is probably `type_quest_guard`, like
+  `type_quest`: its constructor, `load` and a void `save` fit their tight
+  jump windows (buckets 3372, 1256 and 983 in 3371..3373, 1255..1257 and
+  979..985), where `TQuestGuard` misses all of them; no `read` spelling
+  tried fits 7054..7059. The rename touches the map and events units.
+- The scalar stream readers and writers (`readValue`/`writeValue`, one body
+  per type at 0x4ec750..0x56b490 and 0x4f49b0..0x528430) have other SoD
+  names: neither spelling fits any of their thirteen jumps, and no
+  combination of common read/write/value words fits more than two.
+- The object-type reader's scalar helper (0x5ce180) takes a second
+  argument, stores the value through it and returns zero; the editors'
+  `readValue(TRawIStream&)` takes one. No spelling tried fits its jump
+  (2730..2731).
 
 ## Asserts, release checks and traces
 
