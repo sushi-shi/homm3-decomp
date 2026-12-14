@@ -482,14 +482,14 @@ DC_LOC(510, 29)
 combatManager::combatManager()
     : mainWindow(NULL)
 {
-    currArmyGroup = 1;
-    currArmyIndex = -1;
-    currControl = 1;
-    highlighterIndex = -1;
     SaveBiggestExtent = false;
     LimitToExtent = 0;
     ComputeExtentOnly = 0;
+    currArmyGroup = 1;
+    currArmyIndex = -1;
+    currControl = 1;
     m_selectorArmy = NULL;
+    highlighterIndex = -1;
     highlighterOn = false;
     combatCommand = 0;
     fortificationLevel = eFortificationNone;
