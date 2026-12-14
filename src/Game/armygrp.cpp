@@ -1429,13 +1429,10 @@ std::string armyGroup::get_luck_description(
                                     GetArmyName(devilType, 2));
     }
 
-    if (our_town) {
-        char ourTownType = our_town->townType;
-        if (ourTownType == eTownRampart
-            && our_town->HasBuilding(EXTRA_0_ID, true)) {
-            result += format_string(
-                "\n%s +2", GetBuildingName(eTownRampart, EXTRA_0_ID));
-        }
+    if (our_town && our_town->townType == eTownRampart
+        && our_town->HasBuilding(EXTRA_0_ID, true)) {
+        result += format_string(
+            "\n%s +2", GetBuildingName(eTownRampart, EXTRA_0_ID));
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
