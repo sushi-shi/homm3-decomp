@@ -478,6 +478,21 @@ records, `chk.py DIR` joins an object's section order with the offsets,
 `retail.py UNIT DIR` adds retail addresses, `cum.py UNIT` and `flat.py SRC`
 measure the bytes each include adds.
 
+Those scripts are gone; the capture is quick to redo (lane P15,
+2026-12-14). `/d1il` cannot be combined with `/YX`: the front end stops
+with C1001 at the source's first definition. Compile the unit as
+`cc_wrap` does instead and hard-link every file that appears in the
+worktree's Wine temp directory (`build/wineprefix/drive_c/users/<user>/
+AppData/Local/Temp`, files `a<n>ex`, `gl`, `in`, `sy`) while CL runs. Key
+the links by inode: the precompiled `ex` is renamed into the `.pch`, and a
+second file of the same name then holds the source's own stream. A `gl`
+function record is `0e <u32 handle> 00 <name> 00 <4 attribute bytes> 00
+<F> <ex> <sy>`, each of the last three a signed byte or `80` and a signed
+dword; F is 0 under `/O2` and a line number under `/ZI`. A precompiled
+function's `sy` offset lies beyond the source's own `sy` stream (above
+160,000 in `rmg`), which separates the two streams; their `ex` offsets
+overlap.
+
 What retail's six objects require, in bytes of precompiled function bodies
 ahead of `terrain.h`'s first mask (K), with the source's own offsets taken
 from this tree:
