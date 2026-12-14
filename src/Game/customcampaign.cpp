@@ -3071,7 +3071,10 @@ void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* heade
 // Chinese SoD 3.1 /Od (0x4f63e0) keeps one index for the backpack, spell and
 // primary skill loops. Reusing it for either later loop costs Complete's
 // SCampaign::load its hero-load receiver (99.02%), so the two loops keep
-// their own counters here.
+// their own counters here. Rechecked 2026-12-14 with SCampaign::load in its
+// SoD shape: still 99.02%; the state oracle finds every inline decision
+// retail's and no single rotation, colouring or priority state that
+// restores it.
 MAC_ADDRESS(0x098cb0, 0x218)
 static void convertLegacyCampaignHero(hero& newHero,
                                       const LegacyCampaignHero& oldHero)
