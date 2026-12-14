@@ -214,6 +214,33 @@ budget. A guarded `m_spells.set(spell)` reproduces Complete; the guarded
 subscript does not. The shared source keeps Complete's statement, so the
 Chinese body differs there by the test and the direct `set` call.
 
+## Installed-game detection
+
+**[Complete] Looking for Armageddon's Blade.** At startup `EarlySetup`
+hands the game directory to a probe in the game-context unit. Every SoD
+build starts the installed-game context at 2 and lets the probe raise it
+to 3: it unscrambles five XOR-scrambled file names for the duration of
+the call (h3blade.exe, data\h3ab_bmp.lod, data\h3ab_spr.lod,
+data\h3ab_ahd.snd, data\h3ab_ahd.vid), appends each to the directory,
+returns at the first name `GetFileAttributesA` cannot find and stores 3
+when all five exist. Complete starts the context at 3 (0x67f554) and
+calls an empty function (0x5bc690): it has no scrambled names, no name
+table and no toggle.
+
+| Image | Toggle | Name table reference | Store of 3 | Initial value |
+| --- | --- | --- | --- | --- |
+| English SoD 3.0 | 0x4ec9a0 | 0x4ece92 | 0x4ed014 | 2 at 0x680554 |
+| English SoD 3.1 | 0x4ed1e0 | 0x4ed6d2 | 0x4ed854 | 2 at 0x680554 |
+| English SoD 3.2 | 0x4ecdc0 | 0x4ed2b2 | 0x4ed434 | 2 at 0x67f554 |
+| Chinese SoD 3.1 | 0x589ff0 | 0x58a769 (probe 0x58a6e0) | 0x58a7b8 | 2 at 0x80ecdc |
+| English Complete 4.0 | none | none | none | 3 at 0x67f554 |
+
+The Chinese probe's scope object is 0x58a830 (constructor) and 0x58a860
+(destructor); both call the toggle. The SoD hunk (toggle, names, table,
+scope class and probe body, with the default at 2) compiles all fifteen
+gamecontext bodies exact at /ZI; the shared source keeps Complete's empty
+function.
+
 ## Adventure screen menus [Unclassified]
 
 In the Chinese debug game, `InitVars` selects the two menu handles at

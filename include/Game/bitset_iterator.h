@@ -23,13 +23,29 @@ public:
     }
 
     // Mac GetRandomMonster 0xdff38..0xdff6c advances a zero-offset temporary
-    // before copying its result into the fill range. By-value addition keeps
-    // that lifetime and value semantics; free-function placement is inferred
-    // because no native member declaration survives.
-    friend bitset_iterator operator+(bitset_iterator result, size_t offset)
+    // before copying its result into the fill range. SoD 3.1 /Od 0x563260
+    // copies the iterator it is given by reference into a local, advances
+    // the copy through this operator+= (0x565e70) and returns it.
+    bitset_iterator& operator+=(size_t offset)
     {
-        result.m_position += offset;
+        m_position += offset;
+        return *this;
+    }
+
+    friend bitset_iterator operator+(const bitset_iterator& it, size_t offset)
+    {
+        bitset_iterator result = it;
+        result += offset;
         return result;
+    }
+
+    // SoD 3.1 /Od emits each instance's members as constructor, operator+=,
+    // operator++, operator* (0x565e30, 0x565e70, 0x565ea0, 0x565ed0 for 145
+    // bits; the 128- and 156-bit runs likewise).
+    bitset_iterator& operator++()
+    {
+        ++m_position;
+        return *this;
     }
 
     // Windows retains this dereference body; the Mac caller inlines it.
@@ -40,12 +56,6 @@ public:
     typename std::bitset<N>::reference operator*() const
     {
         return (*m_bits)[m_position];
-    }
-
-    bitset_iterator& operator++()
-    {
-        ++m_position;
-        return *this;
     }
 
     // Mac GetRandomMonster 0xdffa0 compares owner before position. A
