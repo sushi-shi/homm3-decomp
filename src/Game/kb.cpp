@@ -4969,13 +4969,15 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 // 5321/5323 scopes support the else-if; retail jumps past the second
 // predicate after the popup store. It keeps distinct 5312/5315
 // maximum/rounding groups and 5328/5329 base-height/text additions. DC5430
-// at 0xe5ea8 advances firstInRow inside the placement loop, independently
-// of its inner counter; retail's pre-loop ECX += inRow is VC6 strength
-// reduction of that per-element cursor, not a bulk source step. The
-// rightmost triple-row icon starts at spriteWidth + spriteX + 40; that
-// operand order gives the retail load sequence. Byte-flat: array
-// declaration order, the value stages, a factored inter-row gap, and
-// grouping numIcons before i.
+// at 0xe5ea8 advances the current icon inside the placement loop,
+// independently of its inner counter; retail's pre-loop ECX += inRow is VC6
+// strength reduction of that per-element cursor, not a bulk source step.
+// The SoD 3.1 /Od body (0x596c50) gives the locals: i is the icon cursor
+// of every walk, the placement included; icons_per_line is also the width
+// pass's count and each placement row's count; row serves the height
+// sums too; currentFont, boxHeight and lines come in that order before the
+// text pass. The Chinese build widens the box (612 by 356, no 40-pixel
+// start width, no 60-pixel frame allowance; version notes).
 VA(0x004f5d80, 0x51C)
 DC_ADDRESS(0x0e5960, 0x574)
 MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog) + dc-order-map
@@ -4983,19 +4985,21 @@ DC_LOC(5206, 229)
 void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
     long widest_icon = 0;
+    int i;
     long spacing = 0;
+    int numIcons = 0;
+    int iconRows;
+    int icons_per_line;
     int icon_height[g_dialogIconMaxRows];
     int label_height[g_dialogIconMaxRows];
-    int iconRows;
-    int i;
-    int icons_per_line;
+    int row;
 
     for (i = 0; i < g_dialogIconMaxRows; ++i) {
         icon_height[i] = 0;
         label_height[i] = 0;
     }
 
-    int numIcons = 0;
+    numIcons = 0;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         if (dialog_info.icons[i].m_resource != -1)
             numIcons++;
@@ -5004,7 +5008,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
         if (dialog_info.icons[i].m_resource != -1) {
-            int row = i / icons_per_line;
+            row = i / icons_per_line;
             widest_icon = max(dialog_info.icons[i].m_spriteWidth, widest_icon);
             widest_icon = max(dialog_info.icons[i].m_textWidth, widest_icon);
             spacing = max(spacing, dialog_info.icons[i].m_textWidth
@@ -5018,14 +5022,17 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 
     dialog_info.width = 40;
     if (numIcons > 0) {
-        int perRow = (numIcons + iconRows - 1) / iconRows;
+        icons_per_line = (numIcons + iconRows - 1) / iconRows;
         // Mac retail reloads the initialized width for this maximum.
         dialog_info.width = max(dialog_info.width,
-                                 (perRow - 1) * (spacing + 40)
-                                     + perRow * widest_icon + 40);
+                                 icons_per_line * widest_icon
+                                     + (icons_per_line - 1) * (spacing + 40)
+                                     + 40);
     }
 
     font* currentFont = medFont;
+    int boxHeight = 60;
+    int lines;
     dialog_info.m_textExpansion = false;
     dialog_info.text_widget_width = max(
         256, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
@@ -5035,9 +5042,9 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     bool width_changed;
     do {
         width_changed = false;
-        int lines = currentFont->LineLength(dialog_info.dialog_text.c_str(),
-                                    dialog_info.text_widget_width);
-        dialog_info.text_widget_height = currentFont->fs.height * lines;
+        lines = currentFont->LineLength(dialog_info.dialog_text.c_str(),
+                                        dialog_info.text_widget_width);
+        dialog_info.text_widget_height = lines * currentFont->fs.height;
         if (maximum_width <= dialog_info.text_widget_width) {
             dialog_info.text_widget_width = maximum_width;
             break;
@@ -5071,13 +5078,12 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         dialog_info.width = 256;
     dialog_info.text_widget_width = dialog_info.width - 50;
 
-    int boxHeight = 60;
     boxHeight += dialog_info.text_widget_height;
     if (numIcons > 0) {
         boxHeight += 20;
-        for (int j = 0; j < iconRows; j++)
-            boxHeight += icon_height[j] + label_height[j];
-        boxHeight += 20 * (iconRows - 1);
+        for (row = 0; row < iconRows; row++)
+            boxHeight += icon_height[row] + label_height[row];
+        boxHeight += (iconRows - 1) * 20;
     }
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
@@ -5087,71 +5093,68 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     // Quirk: the off-screen tests use the last pixel, so a box that ends
     // one pixel short of the edge is re-centred too.
     if (dialog_info.x == -1
-        || dialog_info.x + dialog_info.width >= WINDOW_SCREEN_WIDTH - 1)
+        || dialog_info.width + dialog_info.x >= WINDOW_SCREEN_WIDTH - 1)
         dialog_info.x = (WINDOW_SCREEN_WIDTH - dialog_info.width) / 2;
     if (dialog_info.y == -1
-        || dialog_info.y + dialog_info.height >= WINDOW_SCREEN_HEIGHT - 1)
+        || dialog_info.height + dialog_info.y >= WINDOW_SCREEN_HEIGHT - 1)
         dialog_info.y = (WINDOW_SCREEN_HEIGHT - dialog_info.height) / 2;
     if (numIcons == 0)
         return;
 
-    int iconY = dialog_info.height - label_height[0] - 30;
+    int iconY = dialog_info.height - 30 - label_height[0];
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         iconY -= 50;
     if (iconRows == g_dialogIconMaxRows)
         iconY -= icon_height[1] + label_height[1] + 20;
-    int firstInRow = 0;
-    for (i = 0; i < iconRows; i++) {
-        int rowsLeft = iconRows - i;
-        int inRow = (numIcons - firstInRow + rowsLeft - 1) / rowsLeft;
-        switch (inRow) {
+    i = 0;
+    for (row = 0; row < iconRows; row++) {
+        icons_per_line = (numIcons - i + iconRows - row - 1) / (iconRows - row);
+        switch (icons_per_line) {
         case 1:
-            dialog_info.icons[firstInRow].m_spriteX =
-                (dialog_info.width
-                 - dialog_info.icons[firstInRow].m_spriteWidth) / 2;
+            dialog_info.icons[i].m_spriteX =
+                (dialog_info.width - dialog_info.icons[i].m_spriteWidth) / 2;
             break;
         case 2:
-            dialog_info.icons[firstInRow].m_spriteX =
-                (dialog_info.width - spacing - 40) / 2
-                - dialog_info.icons[firstInRow].m_spriteWidth;
-            dialog_info.icons[firstInRow + 1].m_spriteX =
+            dialog_info.icons[i].m_spriteX =
+                (dialog_info.width - 40 - spacing) / 2
+                - dialog_info.icons[i].m_spriteWidth;
+            dialog_info.icons[i + 1].m_spriteX =
                 (dialog_info.width + spacing + 40) / 2;
             break;
         case 3:
-            dialog_info.icons[firstInRow + 1].m_spriteX =
-                (dialog_info.width
-                 - dialog_info.icons[firstInRow + 1].m_spriteWidth) / 2;
-            dialog_info.icons[firstInRow].m_spriteX =
-                dialog_info.icons[firstInRow + 1].m_spriteX
-                - dialog_info.icons[firstInRow].m_spriteWidth - 40;
-            dialog_info.icons[firstInRow + 2].m_spriteX =
-                dialog_info.icons[firstInRow + 1].m_spriteWidth
-                + dialog_info.icons[firstInRow + 1].m_spriteX + 40;
+            dialog_info.icons[i + 1].m_spriteX =
+                (dialog_info.width - dialog_info.icons[i + 1].m_spriteWidth) / 2;
+            dialog_info.icons[i].m_spriteX =
+                dialog_info.icons[i + 1].m_spriteX - 40
+                - dialog_info.icons[i].m_spriteWidth;
+            dialog_info.icons[i + 2].m_spriteX =
+                dialog_info.icons[i + 1].m_spriteX
+                + dialog_info.icons[i + 1].m_spriteWidth + 40;
             break;
         case 4:
-            dialog_info.icons[firstInRow + 1].m_spriteX =
-                (dialog_info.width - spacing - 40) / 2
-                - dialog_info.icons[firstInRow + 1].m_spriteWidth;
-            dialog_info.icons[firstInRow].m_spriteX =
-                dialog_info.icons[firstInRow + 1].m_spriteX
-                - dialog_info.icons[firstInRow].m_spriteWidth - 40;
-            dialog_info.icons[firstInRow + 2].m_spriteX =
+            dialog_info.icons[i + 1].m_spriteX =
+                (dialog_info.width - 40 - spacing) / 2
+                - dialog_info.icons[i + 1].m_spriteWidth;
+            dialog_info.icons[i].m_spriteX =
+                dialog_info.icons[i + 1].m_spriteX - 40
+                - dialog_info.icons[i].m_spriteWidth;
+            dialog_info.icons[i + 2].m_spriteX =
                 (dialog_info.width + spacing + 40) / 2;
-            dialog_info.icons[firstInRow + 3].m_spriteX =
-                dialog_info.icons[firstInRow + 2].m_spriteX
-                + dialog_info.icons[firstInRow + 2].m_spriteWidth + 40;
+            dialog_info.icons[i + 3].m_spriteX =
+                dialog_info.icons[i + 2].m_spriteX + 40
+                + dialog_info.icons[i + 2].m_spriteWidth;
             break;
         }
-        for (int k = 0; k < inRow; k++) {
-            dialog_info.icons[firstInRow].m_textY = iconY;
-            dialog_info.icons[firstInRow].m_spriteY =
-                iconY - dialog_info.icons[firstInRow].m_spriteHeight;
-            dialog_info.icons[firstInRow].m_textX =
-                dialog_info.icons[firstInRow].m_spriteX
-                + (dialog_info.icons[firstInRow].m_spriteWidth
-                   - dialog_info.icons[firstInRow].m_textWidth) / 2;
+        for (int k = 0; k < icons_per_line; k++) {
+            dialog_info.icons[i].m_textY = iconY;
+            dialog_info.icons[i].m_spriteY =
+                iconY - dialog_info.icons[i].m_spriteHeight;
+            dialog_info.icons[i].m_textX =
+                dialog_info.icons[i].m_spriteX
+                + (dialog_info.icons[i].m_spriteWidth
+                   - dialog_info.icons[i].m_textWidth) / 2;
             // DC5430 advances the current icon before the inner backedge.
-            ++firstInRow;
+            i++;
         }
         iconY += icon_height[1] + label_height[1] + 20;
     }
