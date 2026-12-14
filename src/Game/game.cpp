@@ -3249,8 +3249,10 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // number comes from retail's window alone.
 // FLAGGED FOR CLEANUP (accepted for 100%): four HOMM3_RELEASE_VERIFY checks
 // (outfile, gpGame == this, MapExtraSize > 0, mapExtra). /Od cannot show
-// them; it tests heroAllocInfo's write without the count store (92.77%
-// here), so SoD's statements are ~40 tuples lighter than retail's window.
+// them. The body is otherwise the /Od SoD 3.1 one (0x541900): the
+// heroAllocInfo write tested in place (no count store) and i declared for
+// the lith loops after MapExtraSize; with those the checks still decide
+// Complete (91.77% without them).
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
@@ -3295,7 +3297,6 @@ int game::Save(TAbstractFile* outfile)
     if (!save_object_vector(outfile, generatorPool))
         return -1;
 
-    int i;
     if (SaveGarrisonPool(outfile) < 0)
         return -1;
     if (SaveBoatPool(outfile) < 0)
@@ -3313,10 +3314,9 @@ int game::Save(TAbstractFile* outfile)
     if (SaveHeroPool(outfile) < 0)
         return -1;
 
-    count = outfile->write(heroAllocInfo, sizeof(heroAllocInfo));
-    if (count < sizeof(heroAllocInfo)) {
+    if (outfile->write(heroAllocInfo, sizeof(heroAllocInfo))
+        < sizeof(heroAllocInfo))
         return -1;
-    }
 
     // Complete's packed hero-player masks have no DC loop counterpart.
     // Retail retains bitset<8>::test. Reading through const operator[]
@@ -3436,7 +3436,7 @@ int game::Save(TAbstractFile* outfile)
     // Keep the canonical pool writers; retail retains all seven calls.
     // Only the two lith loops test the result: the last five writes are
     // unchecked.
-    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
+    for (int i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (!save_vector(outfile, two_way_liths[i]))
             return -1;
     }
