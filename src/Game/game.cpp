@@ -9309,6 +9309,9 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                  iFullGameCRC));
 
     // DC 10269 initializes pConfirmMsg before msg; 10274 saves iReturn.
+    // Dead in retail (never read; SoD 3.1 /Od 0x55364e, unconfirmed in
+    // Complete): the confirmation loop declares a pConfirmMsg of its own
+    // (-0x3d4 beside this one's -0x2ec).
     // The later destroy-player sends (10418/10437) each construct their
     // message in the transmit call's full expression, after ClearNetInfo.
     CNetMsg* pConfirmMsg = NULL;
@@ -9402,7 +9405,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     while (!done) {
         PollSound();
         CheckDoMain(0, 1);
-        pConfirmMsg = GetRemoteData(true, NULL);
+        CNetMsg* pConfirmMsg = GetRemoteData(true, NULL);
         CMessageKill kill(pConfirmMsg);
 
         if (!pConfirmMsg && GameTime::ElapsedSince(dataTimeOutStart)
