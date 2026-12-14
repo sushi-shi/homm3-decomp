@@ -4219,7 +4219,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case FREELANCERS_GUILD:
         if (!human_player)
             break;
-        doFreelancersGuild(current_hero);
+        DoFreelancersGuild(current_hero);
         break;
     case QUEST_GUARD: {
         TQuestGuard& questGuard = map->m_questGuardList[cell->extraInfo];

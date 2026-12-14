@@ -1413,10 +1413,12 @@ void DoArtifactMerchants()
     DoMarket();
 }
 
+// The map-object overload. Evidence: its SoD 3.1 incremental jump (slot
+// 5131) lies in buckets 3552..3553 and this spelling hashes to 3553.
 VA(0x005e9e60, 0x38)
 MAC_ADDRESS(0x1f4cd8, 0x50)
 OD_ADDRESS(0x70de70, 0x4b)
-void doFreelancersGuild(hero* inHero)
+void DoFreelancersGuild(hero* inHero)
 {
     g_availableGoods = gpGame->marketArtifacts;
     g_numMarketplaces = 5;

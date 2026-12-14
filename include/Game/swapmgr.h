@@ -294,7 +294,7 @@ public:
     void OnChatUpdate();
     void update_artifact_widget(long id, TArtifact artifact);
     void UpdateSlot(int iHero, TArtifactSlot slot);
-    void update_all_slots();
+    void updateAllSlots();
     void UpdateBackpackItem(int iHero, int i);
     void UpdateBackpack(int iHero);
 private:

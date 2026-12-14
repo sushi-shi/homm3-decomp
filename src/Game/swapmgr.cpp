@@ -1201,7 +1201,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 DC_ADDRESS(0x15cdbc, 0x64)
 MAC_ADDRESS(0x1a6c1c, 0x70)
 DC_LOC(962, 10)
-void swapManager::update_all_slots()
+void swapManager::updateAllSlots()
 {
     int slot;
     int hero;
@@ -1483,7 +1483,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         holding_artifact = old_artifact;
         our_hero->remove_backpack_artifact(id);
         UpdateBackpack(side);
-        update_all_slots();
+        updateAllSlots();
         gpMouseManager->SetPointer(
             holding_artifact.type,
             mouseManager::ARTIFACT_SET);
@@ -1499,7 +1499,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         }
         holding_artifact.type = eArtifactNone;
         UpdateBackpack(side);
-        update_all_slots();
+        updateAllSlots();
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 }
@@ -2363,7 +2363,7 @@ void swapManager::Update()
         }
     }
 
-    update_all_slots();
+    updateAllSlots();
 }
 
 // The older build retains this refresh
