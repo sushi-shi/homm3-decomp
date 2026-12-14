@@ -1973,13 +1973,13 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
 // archer index uninitialised for any other hex - and its 0xfe -> 0 /
 // 0xfb -> 1 / 0xff -> 2 mapping is what proves Archers is an array.
 
-// DC records const numFrames. The staged double is named before the
-// retained reduction call.
+// DC records const numFrames. SoD 3.1 /Od 0x4b73e0 sets the archer's
+// facing from the comparison, keeps the missile start inside the drawing
+// block and counts the shots up to a copy of numTroops (Complete's /O2
+// turns that into its down-counted loop).
 
 // Platform difference: Mac divides tower damage by the reduction, Windows
-// multiplies. The damage accumulator is a down-counted loop over a copy of
-// numTroops, and `damage * ComputeDefenderDamageReduction(1)` keeps that
-// operand order.
+// multiplies (Complete only; see below).
 VA(0x00465ad0, 0x443)
 DC_ADDRESS(0x05feac, 0x370)
 MAC_ADDRESS(0x071988, 0x408)  // anchor-callee
@@ -2006,18 +2006,13 @@ void combatManager::KeepAttack(int iTowerPos)
     SAMPLE2 sample2;
     int armyDir;
     int delay;
-    int start_x;
-    int start_y;
 
     if (!IsQuickCombat()) {
         int destX = target->MidX();
         const int destY = target->MidY();
-        int facing;
-        if (destX < archer->X)
-            facing = 0;
-        else
-            facing = 1;
-        archer->Facing = facing;
+        archer->Facing = destX >= archer->X;
+        int start_x;
+        int start_y;
         int missileFrame;
         GetMissileStartingPosition(archer->type, archer->X,
                                    archer->Y, archer->Facing, destX,
@@ -2049,9 +2044,25 @@ void combatManager::KeepAttack(int iTowerPos)
     }
 
     int damage = 0;
-    for (int shot = tower->numTroops; shot > 0; shot--)
+    // Dead in retail (never read; SoD 3.1 /Od 0x4b762e, unconfirmed in
+    // Complete): the tower's attack skill, Dreamcast's iSkill from
+    // CalcNumLevelArchers, no longer feeds the damage.
+    int skill;
+    int numArchers = tower->numTroops;
+    skill = tower->sMonInfo.attackSkill;
+    for (int shot = 0; shot < numArchers; shot++)
         damage += SRandom(2, 4);
-    // Platform difference in this caller:
+    // SoD 3.1 (replaced in Complete): every SoD build divides the summed
+    // damage by the target's reduction factor, so a shield or Stone raised
+    // the tower's damage:
+    //     damage = static_cast<int>(damage
+    //         / target->ComputeDefenderDamageReduction(true));
+    // Evidence: `fdivr` at Chinese SoD 0x4b767a and English SoD 3.0
+    // 0x465d63, 3.1 0x465b23 and 3.2 0x465943; Complete's 0x465d63 is
+    // `fmul`.
+    // Complete names the converted damage, so it is loaded ahead of the
+    // reduction call as SoD's left operand was; without the local VC6 calls
+    // first (98.28%). Platform difference in this caller:
     // Mac 0x71c20 divides by that multiplier, Windows multiplies it.
     double scaledDamage = damage;
 #ifdef HOMM3_TARGET_MAC

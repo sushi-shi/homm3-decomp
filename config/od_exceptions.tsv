@@ -31,3 +31,4 @@
 ?SendChat@CCombatChatEdit@@UAEXPBDH@Z	Chinese SoD 3.1 calls CheckCombatCheatCode at 0x4ca1bc unconditionally. English SoD 3.0, 3.1 and 3.2 (0x4726dd, 0x4726cd, 0x47227d) and Complete (0x47272d) test IsMultiplayer first.
 ?ViewSpells@combatManager@@QBE?AW4SpellID@@XZ	Chinese SoD 0x69a1b2 and English SoD 3.0 and 3.1 (0x59f58e, 0x59f5ce) open the spell book after a cast this round. English 3.2 (0x59ec3e) and Complete 0x59e948 return -1 first unless the debug spell limit is off.
 ?InitiateSpell@combatManager@@QAEXW4SpellID@@H@Z	Chinese SoD 0x69a5f0 and English SoD 3.0 and 3.1 (0x59f8f0, 0x59f8d0) initiate a spell after a cast this round. English 3.2 (0x59ef86) and Complete 0x59ec76 return first unless the debug spell limit is off.
+?KeepAttack@combatManager@@AAEXH@Z	Every SoD build divides the arrow-tower damage by the target's reduction factor (Chinese 0x4b767a, English 3.0 0x465d63, 3.1 0x465b23, 3.2 0x465943 fdivr). Complete 0x465d63 multiplies.

@@ -137,6 +137,27 @@ returns without casting.
 The rest of the Chinese `ViewSpells` (0x69a170) matches the shared
 source.
 
+## Arrow towers
+
+**[Complete] Damage against a protected stack.** `combatManager::KeepAttack`
+sums 2 to 4 damage per archer and applies the target's
+`ComputeDefenderDamageReduction` factor (Air Shield, Stone and the
+defending hero's defense factor, each below 1). Every SoD build divides
+the sum by that factor, so a protected stack takes more damage from a
+tower than an unprotected one. Complete multiplies, so the protection
+lowers the damage, as it does for creature attacks.
+
+| Image | Reduction applied |
+| --- | --- |
+| English SoD 3.0 | 0x465d63 `fdivr` |
+| English SoD 3.1 | 0x465b23 `fdivr` |
+| Chinese SoD 3.1 | 0x4b767a `fdivr` |
+| English SoD 3.2 | 0x465943 `fdivr` |
+| English Complete 4.0 | 0x465d63 `fmul` |
+
+The rest of the Chinese `KeepAttack` (0x4b73e0) matches the shared
+source.
+
 ## Hero selection
 
 **[3.1] Picking a hero for no player.** `game::GetNewHeroId` counts the
