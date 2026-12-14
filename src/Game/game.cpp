@@ -9555,8 +9555,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         gpAdvManager->BVMessage((*GameText)[GENERAL_TEXT_RECEIVING_GAME]);
 
     int iLastDataReceiveTime = GameTime::Get();
-    int changeSounds = gpSoundManager->m_currentTerrainMusic;
     char soundWasEnabled = gpSoundManager->m_playSounds;
+    int changeSounds = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->m_playSounds = 1;
     gpSoundManager->SwitchAmbientMusic(-1);
     gpSoundManager->m_playSounds = soundWasEnabled;
@@ -9579,9 +9579,9 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     memset(blockReceived, 0, totalBlocks);
 
     CGameTransferSmack smack;
+    CGameTransferSmack* pSmack = NULL;
     CGameTransferDlg dlg(0);
     unsigned long diffSize = 0;
-    CGameTransferSmack* pSmack;
 
     if (iFromWho >= kNumPlayers || iFromWho < 0)
         iFromWho = 0;
@@ -9636,8 +9636,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     unsigned long killDPID = player[iFromWho].dpid;
                     pDPlay->DestroyPlayer(player[iFromWho].dpid);
                     pDPlay->HandlePlayerDrop(player[iFromWho].dpid);
-                    CDestroyPlayerMsg msg(killDPID);
-                    TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+                    TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                                           NET_BROADCAST_DPID, false, true);
                 }
                 delete[] data;
                 delete[] blockReceived;
@@ -9667,9 +9667,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         static_cast<float>(pMsg->m_blockNbr)
                         / static_cast<float>(totalBlocks));
                     if (!(pMsg->m_blockNbr % 30)) {
-                        CGameXferAckMsg msg;
-                        TransmitRemoteDataDPID(
-                            &msg, pNetMsg->m_dpidFrom, false, false);
+                        TransmitRemoteDataDPID(&CGameXferAckMsg(),
+                                               pNetMsg->m_dpidFrom, false, false);
                     }
                 }
 
@@ -9703,9 +9702,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                         "GameTransmitEndMsg to %d"),
                                     pNetMsg->m_from);
                         waitingForRetransmit = false;
-                        CGameTransmitConfirmEndMsg msg;
-                        TransmitRemoteDataDPID(
-                            &msg, pNetMsg->m_dpidFrom, false, true);
+                        TransmitRemoteDataDPID(&CGameTransmitConfirmEndMsg(),
+                                               pNetMsg->m_dpidFrom, false, true);
                     } else {
                         logFile.Log(DATA_COMPGEN(
                             0x00678000, xferStillWaitingResendsLog,
@@ -9716,8 +9714,6 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             }
 
             case RS_GAME_TRANSMIT_END: {
-                CGameTransmitEndMsg* pMsg =
-                    static_cast<CGameTransmitEndMsg*>(pNetMsg);
                 logFile.Log(DATA_COMPGEN(
                     0x00677fe4, xferReceivedEndLog,
                     "Received game transmit end."));
@@ -9737,6 +9733,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     }
                 }
 
+                CGameTransmitEndMsg* pMsg =
+                    static_cast<CGameTransmitEndMsg*>(pNetMsg);
                 giMonthType = pMsg->m_iMonthType;
                 giMonthTypeExtra = pMsg->m_iMonthTypeExtra;
                 giWeekType = type_week_type(pMsg->m_iWeekType);
@@ -9781,15 +9779,20 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 break;
             }
             }
+        }
 
+        if (pNetMsg) {
             DestroyMsg(pNetMsg);
             pNetMsg = NULL;
         }
     }
 
     pSmack->Stop();
-    if (!inGame)
+    // SoD 3.1 /Od 0x555274 keeps an empty arm for the in-game transfer.
+    if (inGame) {
+    } else {
         dlg.Close(true);
+    }
     DEBUG_TRACE(("ReceiveSaveGame complete."));
 
     if (isDiff) {
@@ -9811,13 +9814,13 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         file.Close();
         delete[] data;
 
-        unsigned char* newSave = new unsigned char[diffSize];
         unsigned long bytesRead;
+        data = new unsigned char[diffSize];
         try {
             TGzFile gzfile(
                 diffFilename,
                 DATA_COMPGEN(0x00677d6c, gzReadMode, "rb"));
-            bytesRead = gzfile.read(newSave, diffSize);
+            bytesRead = gzfile.read(data, diffSize);
         } catch (const TGzFile::TOpenFailure&) {
             FileError(diffFilename);
             ShutDown(NULL);
@@ -9828,18 +9831,23 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             ShutDown(NULL);
         }
 
+        unsigned long size;
+        unsigned char* pOrig;
+        unsigned char* temp;
+        CDiffFile* diffFile =
+            static_cast<CDiffFile*>(static_cast<void*>(data));
         const char* origFilename = DATA_COMPGEN(
             0x00677fb0, xferOriginalFilename, "data\\orig.dat");
         if (!file.Open(origFilename, modeRead)) {
             FileError(origFilename);
             ShutDown(NULL);
         }
-        unsigned long size = file.GetLength();
+        size = file.GetLength();
         if (!size) {
             FileError(origFilename);
             ShutDown(NULL);
         }
-        unsigned char* pOrig = new unsigned char[size];
+        pOrig = new unsigned char[size];
         if (!file.Read(pOrig, size)) {
             file.Close();
             FileError(origFilename);
@@ -9847,13 +9855,10 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         }
         file.Close();
 
-        CDiffFile* diffFile =
-            static_cast<CDiffFile*>(static_cast<void*>(newSave));
-        unsigned char* temp =
-            static_cast<unsigned char*>(diffFile->Apply(pOrig, size));
+        temp = static_cast<unsigned char*>(diffFile->Apply(pOrig, size));
         iFileSize = diffFile->m_numBytes;
         delete[] pOrig;
-        delete[] newSave;
+        delete[] data;
         data = temp;
     }
 
@@ -9880,10 +9885,10 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     }
 
     if (changeSounds != -1) {
-        char restoreSoundWasEnabled = gpSoundManager->m_playSounds;
+        soundWasEnabled = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
         gpSoundManager->SwitchAmbientMusic(changeSounds);
-        gpSoundManager->m_playSounds = restoreSoundWasEnabled;
+        gpSoundManager->m_playSounds = soundWasEnabled;
     }
 
     if (inGame && playerDead[giCurPlayer])
