@@ -1132,6 +1132,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                                           bool in_placement_phase,
                                           long limit, long base_speed)
 {
+    long clearHex;
+
     if (current_army == NULL)
         return false;
 
@@ -1152,13 +1154,14 @@ bool searchArray::FindCombatPath(const army* current_army,
             avoidMoat = false;
     }
 
-    for (long clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
+    for (clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
         gpCombatManager->cell[clearHex].bValidMove = false;
         gpCombatManager->cell[clearHex].front_move = false;
     }
 
     if (in_placement_phase) {
-        base_speed = limit = 1000;
+        limit = 1000;
+        base_speed = 1000;
     } else {
         if (base_speed < 0)
             base_speed = current_army->GetSpeed();
@@ -1177,6 +1180,16 @@ bool searchArray::FindCombatPath(const army* current_army,
     // empty constructor before both vector clears; that function-scope
     // lifetime is kept.
     pathCell pc;
+    long direction;
+    long distance;
+    long adjacent;
+    int move_cost;
+    int flight_cost;
+    bool in_moat;
+    long currentSecond;
+    long adjacentSecond;
+    long enemyCost;
+
     result.clear();
     queue.clear();
     memset(cellData, 0, COMBAT_GRID_CELLS * sizeof(pathCell));
@@ -1186,14 +1199,12 @@ bool searchArray::FindCombatPath(const army* current_army,
     while (queue.size() > 0) {
         pc = queue.back();
         queue.pop_back();
-
-        int currentCost = pc.cost;
-        if (currentCost > limit)
+        if (pc.cost > limit)
             continue;
 
         if (combatManager::ValidHex(destination)
                 && pc.flight_cost == 0) {
-            long distance = combatManager::get_distance(pc.x, destination);
+            distance = combatManager::get_distance(pc.x, destination);
             if (distance < best_dist) {
                 bestHex = pc.x;
                 best_dist = distance;
@@ -1202,47 +1213,43 @@ bool searchArray::FindCombatPath(const army* current_army,
             }
         }
 
-        int end_hex = pc.x;
-        long adjacent;
-        long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-            adjacent = current_army->GetAdjacentCellIndex(end_hex, direction);
+            adjacent = current_army->GetAdjacentCellIndex(pc.x, direction);
             if (!combatManager::ValidHex(adjacent))
                 continue;
 
-            int flight_cost = 0;
-            bool in_moat = false;
+            flight_cost = 0;
+            in_moat = false;
             if (!current_army->Is(creatureDoubleWide)) {
                 in_moat = is_moat(adjacent);
             } else {
-                long currentSecond = pc.x + current_army->OffsetToFront(-1);
-                long adjacentSecond = adjacent + current_army->OffsetToFront(-1);
+                currentSecond = pc.x + current_army->OffsetToFront(-1);
+                adjacentSecond = adjacent + current_army->OffsetToFront(-1);
                 if (is_moat(adjacent) && adjacent != currentSecond)
                     in_moat = true;
-                if (is_moat(adjacentSecond) && adjacentSecond != end_hex)
+                if (is_moat(adjacentSecond) && adjacentSecond != pc.x)
                     in_moat = true;
             }
 
-            int move_cost = 1;
+            move_cost = 1;
             if (in_moat && base_speed > 0)
-                move_cost = base_speed - currentCost % base_speed;
+                move_cost = base_speed - pc.cost % base_speed;
 
             if (!current_army->CanFit(adjacent, 0, NULL)
                     || (avoidMoat && in_moat)) {
-                long enemyCost = pc.cost;
-                bool blocked = false;
+                // in_moat now records whether the moat holds this stack back.
+                enemyCost = pc.cost;
+                in_moat = false;
                 if (is_moat(pc.x))
                     enemyCost += base_speed;
                 if (limit <= base_speed) {
                     if (is_moat(pc.x))
-                        blocked = true;
+                        in_moat = true;
                     if (current_army->Is(creatureDoubleWide)
-                            && is_moat(static_cast<short>(
-                                    pc.x
-                                    + (current_army->OffsetToFront(-1)))))
-                        blocked = true;
+                            && is_moat(pc.x + current_army->OffsetToFront(-1)))
+                        in_moat = true;
                 }
-                if (enemyCost <= limit && !blocked) {
+                if (enemyCost <= limit && !in_moat) {
                     if (check_enemy_armies(adjacent, enemyCost, current_group,
                                          destination)
                             || (current_army->Is(creatureDoubleWide)
