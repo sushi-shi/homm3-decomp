@@ -416,6 +416,67 @@ definition order, template instances behind the last source function, the
 compiler's own members where it first wrote them, and a precompiled
 header's bodies against the unit's.
 
+## The rule as a checker: `homm3 order` (2026-12-14, lane P14)
+
+`homm3 order check|model|doc` (`scripts/homm3/analysis/emission_order.py`)
+replays the rule above per object and compares each source file's
+definition order with Dreamcast's lines, Mac's offsets and both Windows
+builds' addresses; `doc` writes
+[placement evidence](../reference/placement-evidence.md). It reads from
+each object the bodies in section order, their linkage (an external
+COMDAT with selection NODUPLICATES is ordinary, ANY is inline, storage
+class 3 is file-static), the line VC6 records for each body (the `.bf`
+record of the `/ZI` objects: the line of the opening brace, under the
+`.file` record of its source) and the functions each body needs: its
+relocations, followed through COMDAT data (a constructor needs its
+vtable's functions) and its own EH tables and funclets. Two object
+details matter: a vtable names `??_E`, a weak external whose default is
+the `??_G` the object defines, and VC6 often writes a body's name first as
+an undefined record ahead of its COMDAT definition; both resolve by name.
+
+What the replay needs beyond the rule, measured on our objects:
+
+- **Reading positions.** A header body's place is where its file is first
+  included. Within a unit's own file the line order is the IL order.
+- **Templates.** Class template members (`<` in the demangled scope) and
+  function template instances come in the closing batch. VC6 mangles a
+  function template's instance like a plain function
+  (`?_cpp_max@std@@YAABHABH0@Z`), so only `template` in the declarator
+  tells it apart.
+- **Deleting destructors.** `??_G` is written where the class's first
+  constructor or destructor body is read. An in-class body is read when
+  the class is complete, after the class's other in-class bodies: an
+  in-class constructor puts `??_G` at the class's closing brace
+  (multiplayerwindow: `CMPEdit`'s constructor at line 177, its virtual
+  members to `SetFocus` at 255, then `??_GCMPEdit`, then `??_GCMPInputEdit`
+  at its own class's end). An out-of-class constructor puts it right
+  behind itself. Other implicit members follow the first body that refers
+  to them.
+- **The first user is per build.** SoD's `/Od` expands nothing; Complete's
+  `/O2` expands many calls, and a body is needed only by a call left out
+  of line. `CampaignHeaderPointerLess::operator()` follows
+  `loadCampaignList` in Complete (the sort's insertion loop is expanded
+  there and calls the predicate) and `std::_Unguarded_insert` in SoD: one
+  inline member, not two placements.
+- **Expanded everywhere.** A file-static or inline body Complete expands at
+  every call is missing from the `/O2` object and must be defined ahead of
+  its first caller (town's `InitializeBuildingCosts`). An ordinary
+  function whose calls are all expanded is missing from retail too
+  (`/OPT:REF`), so a missing retail body alone does not make a function
+  inline.
+
+With these the replay reproduces 4,665 of the 4,704 successor pairs of the
+units' own definitions in our `/Od` objects and 4,252 of 4,288 in the `/O2`
+objects (`homm3 order model`). The rest are compiler-written members and
+the order of `vector ctor iterator` and `_$E` initializer pairs; a move
+the checker proposes is still compiled before it is kept
+(`CCombatChatEdit`'s constructor at its Dreamcast line costs SoD three
+successors the model did not see).
+
+The build's VA order gate (`verify_va_claims`) checks only ordinary
+functions now; the source ownership gate no longer orders the bodies of
+one retail emission run, which only the reference graph can do.
+
 ## Nested classes against template instances
 
 The inline members of an ordinary class are emitted right after the first
