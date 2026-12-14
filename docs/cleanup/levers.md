@@ -973,7 +973,7 @@ none of them carries a `FLAGGED FOR CLEANUP` comment yet:
 | `int resource` | town.h `type_dialog_resource` | Dreamcast `EGameResource` | `GiveBlackBoxReward`'s inline window moves (99.52%) |
 | braces around each checked `return -1` | mapcell.cpp `readTownData` | unbraced, as `readTreasureData` | 91.47% (inline budget) |
 | every single statement braced | customcampaign.cpp `completeCurrentMap` | unbraced, as its neighbours | two inline decisions |
-| loop-scoped `level`, `slot`, extra locals | town.cpp `town::initialize_spells` | SoD 0x6d0d20's four function-scope locals | `bitset::_Tidy` no longer expanded; filed in od_exceptions.tsv as a version difference without a native basis |
+| loop-scoped `level`, `slot`, extra locals | town.cpp `town::initialize_spells` | SoD 0x6d0440's four function-scope locals | `bitset::_Tidy` no longer expanded; filed in od_exceptions.tsv as a version difference without a native basis |
 | `cell` local in the garrison pass | overview.cpp `TOverviewWindow` constructor | SoD tests the map cell directly | 98.99% |
 | locals named for register choice | overview.cpp `game::ProcessIconSelect`, `TOverviewWindow::DoRollover` | SoD 0x5d9210, 0x5dc260 (one shared index local, no `top`) | not measured as a whole |
 | `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `rebuildObjectTypeIndex` | SoD 0x5acc80 | 99.89% |
