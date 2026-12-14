@@ -519,10 +519,7 @@ void advManager::Identify(TSkillMastery level)
     const TSpellTraits* traits = &akSpellTraits[eSpellVisions];
     hero* who = gpGame->GetCurrHero();
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
-    // SoD 3.1 /Od calls hero::set_identify_level here (0x446d3f -> 0x446df0).
-    // The inline setter is held back: declaring it in hero.h moves
-    // TCampaignBrief's constructor in Complete (see od-structure.md).
-    who->identifyLevel = level;
+    who->set_identify_level(level);
     if (gpGame->IsLocalHuman(who->playerOwner)) {
         NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
