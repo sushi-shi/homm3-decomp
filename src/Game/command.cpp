@@ -37,20 +37,6 @@
 #include "textresource.h"
 #include "widget.h"
 
-// The remaining ECombatAction rungs (cmbtmgr.h), byte-proven by
-// ProcessNextAction's twelve-entry switch and spelled as NH3API's
-// ECombatAction. They stay command-local integral constants rather than
-// enumerators of the header enum: this TU has a measured VC6
-// enum-population wall (the full thirteen-member enum moves
-// combatManager::GetCommand from 100% to 99.95%).
-static const int COMBAT_ACTION_ARMY_MOVE = 2;
-static const int COMBAT_ACTION_ARMY_DEFENSE = 3;
-static const int COMBAT_ACTION_RETREAT = 4;
-static const int COMBAT_ACTION_SURRENDER = 5;
-static const int COMBAT_ACTION_ARMY_WAIT = 8;
-static const int COMBAT_ACTION_CATAPULT_SHOOT = 9;
-static const int COMBAT_ACTION_FIRST_AID_TENT_CURE = 11;
-
 // Dreamcast CodeView names this private nullary member and its two static
 // TWallTargetId arrays; Complete adds the fourth tower target. The first scan
 // rejects a siege with no live target. Trained Ballistics then aims at the
