@@ -4782,18 +4782,17 @@ const char* TSingleSelectionWindow::GetMapName(int which)
         return (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME];
     if (which == -1)
         return gpGame->sSetup.cFilename;
-    if (loadMode == 0 && saveGameMode == 0) {
-        const char* mapName;
-        if (which >= 0
-                && SelectionHeaders.size() > static_cast<unsigned int>(which))
-            mapName = SelectionHeaders[which].m_title;
-        else
-            mapName = (*GameText)[GENERAL_TEXT_EMPTY];
-        if (strlen(mapName) == 0)
-            mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
-        return mapName;
-    }
-    return SelectionHeaders[which].m_setup.cFilename;
+    if (loadMode || saveGameMode)
+        return SelectionHeaders[which].m_setup.cFilename;
+    const char* mapName;
+    if (which >= 0
+            && SelectionHeaders.size() > static_cast<unsigned int>(which))
+        mapName = SelectionHeaders[which].m_title;
+    else
+        mapName = (*GameText)[GENERAL_TEXT_EMPTY];
+    if (strlen(mapName) == 0)
+        mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
+    return mapName;
 }
 
 // DC4123 copies the description before the conditional second write; DC4127
@@ -5088,15 +5087,15 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(dpid);
     if (!player)
         return false;
+    NewSMapHeader* mp = &gpGame->sMapHeader;
     for (int pos = 0; pos < kNumPlayers; ++pos) {
-        if (netPlayerHandler.GetPlayerInPos(pos))
-            continue;
-        if (!gpGame->sMapHeader.PlayerSlotAttributes[pos].CanBeHuman)
-            continue;
-        if (loadMode && gpGame->playerDead[pos])
-            continue;
-        player->m_playerPos = pos;
-        return true;
+        if (!netPlayerHandler.GetPlayerInPos(pos)
+                && mp->PlayerSlotAttributes[pos].CanBeHuman) {
+            if (loadMode && gpGame->playerDead[pos])
+                continue;
+            player->m_playerPos = pos;
+            return true;
+        }
     }
     return false;
 }
@@ -6959,9 +6958,10 @@ MAC_ADDRESS(0x180844, 0x5c)
 DC_LOC(6649, 4)
 void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 {
-    CPingResponseMsg response(static_cast<CPingMsg*>(pNetMsg)->m_pingTime,
-                      RS_SETUP_PING_RESPONSE);
-    TransmitRemoteDataDPID(&response, pNetMsg->m_dpidFrom, false, true);
+    CPingMsg* pMsg = static_cast<CPingMsg*>(pNetMsg);
+    TransmitRemoteDataDPID(
+        &CPingResponseMsg(pMsg->m_pingTime, RS_SETUP_PING_RESPONSE),
+        pMsg->m_dpidFrom, false, true);
 }
 
 // singleselectionwindow.cpp:6655. DC's typed pMsg is CPingResponseMsg*, and
@@ -8570,20 +8570,18 @@ DC_LOC(8273, 21)
 bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
     int len = strlen(filename);
-    int i = 0;
-    while (static_cast<unsigned int>(i) < SelectionHeaders.size()) {
+    for (int i = 0; i < SelectionHeaders.size(); ++i) {
         if (strnicmp(filename, SelectionHeaders[i].m_setup.cFilename, len)
                 == 0) {
             currentIndex = i;
             currentMap = i;
-            if (i + g_scenarioListVisibleRows > SelectionHeaders.size())
+            if (currentIndex + g_scenarioListVisibleRows > SelectionHeaders.size())
                 currentIndex = SelectionHeaders.size() - g_scenarioListVisibleRows;
             if (currentIndex < 0)
                 currentIndex = 0;
             fileSlider->SetState(currentIndex);
             return true;
         }
-        ++i;
     }
     return false;
 }
@@ -9020,44 +9018,38 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
     netPlayerHandler.AddNewPlayer(playerInfo);
 
     int level = getCommonGameContext();
-    if (level == m_commonGameContext)
-        return;
-
-    m_commonGameContext = level;
-    if (m_randomMapSelected)
-        rebuildRandomMapPlayerSetup();
-    if (!inAdvancedOptions)
-        return;
-
-    if (loadMode) {
-        int savedGameVersion =
-            savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-        if (!static_cast<const std::bitset<4>&>(
-                g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
-            TurnOffAdvancedOptions();
-        return;
-    }
-
-    if (!m_randomMapSelected) {
-        int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
-        if (!static_cast<const std::bitset<4>&>(
-                g_gameContextFeatures[m_commonGameContext])[mapVersion])
-            TurnOffAdvancedOptions();
-    }
-    if (!inAdvancedOptions)
-        return;
-    if (m_commonGameContext != 0)
-        return;
-
-    for (int i = 0; i < kNumPlayers; i++) {
-        if (gpGame->sSetup.playerPos[i] >= 0) {
-            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
-            if (!player)
-                player = netPlayerHandler.GetCompPlayerInPos(i);
-            if (player && GetDisplayTown(i) == eTownConflux) {
-                player->m_townType = eTownNeutral;
-                // Mac 0:0x1863d8 passes the stored town, not a literal.
-                UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);
+    if (level != m_commonGameContext) {
+        m_commonGameContext = level;
+        if (m_randomMapSelected)
+            rebuildRandomMapPlayerSetup();
+        if (inAdvancedOptions) {
+            if (loadMode) {
+                int savedGameVersion =
+                    savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
+                if (!static_cast<const std::bitset<4>&>(
+                        g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
+                    TurnOffAdvancedOptions();
+            } else {
+                if (!m_randomMapSelected) {
+                    int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+                    if (!static_cast<const std::bitset<4>&>(
+                            g_gameContextFeatures[m_commonGameContext])[mapVersion])
+                        TurnOffAdvancedOptions();
+                }
+                if (inAdvancedOptions && m_commonGameContext == 0) {
+                    for (int i = 0; i < kNumPlayers; i++) {
+                        if (gpGame->sSetup.playerPos[i] < 0)
+                            continue;
+                        CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
+                        if (!player)
+                            player = netPlayerHandler.GetCompPlayerInPos(i);
+                        if (player && GetDisplayTown(i) == eTownConflux) {
+                            player->m_townType = eTownNeutral;
+                            // Mac 0:0x1863d8 passes the stored town, not a literal.
+                            UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);
+                        }
+                    }
+                }
             }
         }
     }
@@ -9076,15 +9068,18 @@ MAC_ADDRESS(0x186448, 0xe0)
 int TSingleSelectionWindow::getCommonGameContext()
 {
     std::bitset<4> features = ~std::bitset<4>();
-    CNetPlayerHandlerPlayer* player = netPlayerHandler.m_humanPlayers;
-    for (int i = kNumPlayers; i != 0; i--, player++) {
+    for (int i = 0; i < kNumPlayers; ++i) {
+        CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
         if (player->dpid)
             features &= g_gameContextFeatures[player->m_version];
     }
 
     int level = 3;
-    while (!features[level])
+    for (;;) {
+        if (features[level])
+            break;
         level--;
+    }
     return level;
 }
 
