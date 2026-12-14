@@ -1274,18 +1274,21 @@ DC_ADDRESS(0x1077e8, 0x100)
 DC_LOC(1562, 30)
 static void UpdateArtifacts(int iSlot)
 {
+    int i;
     int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
     int heroNumber = giOverviewTop[giOverviewType] + iSlot;
     hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
     message msg;
+    int artifactSlot;
     type_artifact artifact;
     msg.id = MESSAGE_WIDGET;
-    for (int i = 0; i < kNumArtifactSlots / 2; ++i) {
+    for (i = 0; i < kNumArtifactSlots / 2; ++i) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
-        artifact = currHero->get_artifact(TArtifactSlot(
+        artifactSlot =
             (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumArtifactSlots / 2)
-                + i) % kNumArtifactSlots));
+                + i) % kNumArtifactSlots;
+        artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
         msg.extra = artifact.type;
         overWin->BroadcastMessage(msg);
         msg.codeX = artifact.type == eArtifactNone

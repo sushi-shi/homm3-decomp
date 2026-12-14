@@ -286,6 +286,30 @@ the same at 0x47272d. The shared source keeps the test. As with the
 adventure chat, the Chinese executable alone cannot separate a debug
 setting from an edit to that release.
 
+## Kingdom overview artifact pages [3.1]
+
+**[3.1] The page buttons refresh the equipped page in place.** In the
+kingdom overview each hero row has buttons for the equipped, miscellaneous
+and backpack artifact pages. In SoD 3.1 the equipped and miscellaneous
+buttons both store the equipped page (0). Leaving the backpack page
+rebuilds the overview (`game::SetupNewOverviewType`); otherwise the row's
+nine artifact icons are redrawn in place (`UpdateArtifacts`), the three
+page buttons are cleared and the pressed one is highlighted. The
+miscellaneous page therefore never shows its own nine slots. SoD 3.2 and
+Complete store page 0 or 1 from the button pressed and always rebuild the
+overview, so `UpdateArtifacts` has no caller there.
+
+| Image | Row-0 page arms | Behaviour |
+| --- | --- | --- |
+| English SoD 3.0 | `UpdateArtifacts` call at 0x521f39 (to 0x522a90) | stores 0, refreshes in place |
+| English SoD 3.1 | 0x5224a2; `UpdateArtifacts` call at 0x5224d9 (to 0x523030) | stores 0, refreshes in place |
+| Chinese SoD 3.1 | `TOverviewWindow::artifact_mode_click` 0x5dd160, `UpdateArtifacts` 0x5dd220 | stores 0, refreshes in place |
+| English SoD 3.2 | 0x521fc9 | stores 0 or 1, rebuilds |
+| English Complete 4.0 | 0x521b09 (inside `TOverviewWindow::WindowHandler` 0x521960) | stores 0 or 1, rebuilds |
+
+The SoD branch carries the 3.1 body of `artifact_mode_click`; the shared
+source keeps Complete's and the 3.1 `UpdateArtifacts` (dead in Complete).
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not
