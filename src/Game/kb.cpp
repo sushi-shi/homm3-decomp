@@ -5235,8 +5235,9 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     dialog_info.dialog_text = cText;
     dialog_info.x = x;
     dialog_info.y = y;
-    dialog_info.width = 256;
-    dialog_info.height = 128;
+    // Chinese: Complete and the English builds start from 256 by 128.
+    dialog_info.width = 612;
+    dialog_info.height = 356;
     dialog_info.text_widget_x = 20;
     dialog_info.text_widget_y = 30;
     dialog_info.iMBType = iMBType;
@@ -5621,8 +5622,9 @@ void extended_dialog(const char* text,
         dialog_info.timeout = timeout;
         dialog_info.x = x;
         dialog_info.y = y;
-        dialog_info.width = 256;
-        dialog_info.height = 128;
+        // Chinese: Complete and the English builds start from 256 by 128.
+        dialog_info.width = 612;
+        dialog_info.height = 356;
         dialog_info.text_widget_x = 25;
         dialog_info.text_widget_y = 30;
         dialog_info.iMBType = NORMAL_DIALOG_DEFAULT;
