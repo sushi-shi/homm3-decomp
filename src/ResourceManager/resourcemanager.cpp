@@ -396,14 +396,22 @@ bool openArchiveResource(int archiveIndex)
     return opened;
 }
 
+// The step every archive walk of this file takes: advance the index and
+// count down, true while archives remain.
+//
+// Evidence: SoD 3.1 /Od has no body for it and expands the same step at all
+// six walks (both searches, Open's two loops, GetSoundFile,
+// GetBitmapResourceSize); the macro compiles byte-identically in the game,
+// both editors and SoD.
+#define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
+
 // Mac retains the archive searches; resource loaders reuse them, and the
 // public pointTo* wrappers near the end of this file stay separate. Both
 // bind the selected context row.
 // Both searches are the /Od SoD 3.1 bodies (od 0x63f740 and 0x63f7e0): an
 // unsigned count, the archive's file named inside one do-while and
-// returned from it, the step (advance the index, count down) written out
-// as in every archive walk of this file. GetSprite expands the sprite
-// search twice; the editors keep their copies (h3maped 0x4db220).
+// returned from it, the step through NEXT_ARCHIVE. GetSprite expands the
+// sprite search twice; the editors keep their copies (h3maped 0x4db220).
 MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* findSpriteResource(const char* name)
 {
@@ -415,9 +423,7 @@ LODFile* findSpriteResource(const char* name)
         LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
         if (file->pointAt(name))
             return file;
-        ++archive;
-        --remaining;
-    } while (remaining > 0);
+    } while (NEXT_ARCHIVE(archive, remaining));
 
     return NULL;
 }
@@ -433,9 +439,7 @@ LODFile* findBitmapResource(const char* name)
         LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
         if (file->pointAt(name))
             return file;
-        ++archive;
-        --remaining;
-    } while (remaining > 0);
+    } while (NEXT_ARCHIVE(archive, remaining));
 
     return NULL;
 }
@@ -781,8 +785,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                         else
                             throw openErrorGeneric;
                     }
-                    ++archive;
-                } while (--remaining > 0);
+                } while (NEXT_ARCHIVE(archive, remaining));
             }
 
             if (open_bitmaps) {
@@ -796,8 +799,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                         else
                             throw openErrorGeneric;
                     }
-                    ++archive;
-                } while (--remaining > 0);
+                } while (NEXT_ARCHIVE(archive, remaining));
             }
 
         } catch (...) {
@@ -1621,9 +1623,7 @@ bool ResourceManager::GetSoundFile(const char* localName,
             ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
             return true;
         }
-        ++archive;
-        --remaining;
-    } while (remaining > 0);
+    } while (NEXT_ARCHIVE(archive, remaining));
 
     return false;
 }
@@ -2005,8 +2005,7 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
         LODEntry* entry = file->getItemIndex(name);
         if (entry)
             return entry->size;
-        ++archive;
-        --remaining;
+        NEXT_ARCHIVE(archive, remaining);
     }
 }
 
