@@ -1590,3 +1590,4 @@ the function back its state. Lanes append rows.
 | `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4) | Register assignment (esi/edi) in the rollover arms. |
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
 | `army::do_attack(army*, int)` (0x441610) | 99.96% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Handle oracle: exact at +2..+33 or +52..+63 handles before the top of the unit. |
+| `advManager::DoCombat` (0x4ad470) | 99.62% | `t_resource_ptr` accessors in their native const pairs (lane P18) | Exact with the old handle class (same tree otherwise). |
