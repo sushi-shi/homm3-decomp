@@ -36,12 +36,12 @@ Source constructs a reconstruction introduces and the original probably did not 
 | [x] | SDK macros and constants by hand | 0 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](../cleanup/sdk-constants.md) |
 | [ ] | Bare blocks | 25 / 92 | C2 | `{ }` statement blocks with no control statement | [control-flow](../cleanup/control-flow.md) |
 | [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](../cleanup/control-flow.md) |
-| [ ] | Flagged levers | 38 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](../cleanup/levers.md) |
+| [ ] | Flagged levers | 52 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](../cleanup/levers.md) |
 | [ ] | Compiler expansions written as source | — | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](../cleanup/compiler-expansions.md) |
 | [x] | Negative offsets | 0 / 13 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](../reconstruction/address-arithmetic-audit.md) |
 | [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](../reconstruction/owner-pointer-audit.md) |
 | [ ] | Manual varargs | 4 / 13 | D | `va_start` users and address-of-argument walks | [varargs](../cleanup/varargs.md) |
-| [ ] | Dead declarations | 76 / 82 | D | functions declared in a header and spelled nowhere else | [naming-ownership](../cleanup/naming-ownership.md) |
+| [ ] | Dead declarations | 75 / 80 | D | functions declared in a header and spelled nowhere else | [naming-ownership](../cleanup/naming-ownership.md) |
 
 <!-- reconstruction-debt:end -->
 
