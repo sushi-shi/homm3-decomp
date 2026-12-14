@@ -384,33 +384,37 @@ MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
 DC_LOC(334, 63)
 void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 {
-    int offsetX = (-16 - dest_x) & 31;
-    int offsetY = (-16 - dest_y) & 31;
+    const int puzzleWidth = 608;
+    const int puzzleHeight = 544;
+    const int tileMask = 31;
+    int offsetX = (puzzleWidth + 16 - dest_x) & tileMask;
+    int offsetY = (puzzleHeight + 16 - dest_y) & tileMask;
     int width = Width - offsetX;
     int height = Height - offsetY;
 
     dest_x += offsetX;
     dest_y += offsetY;
 
-    if (dest_x + width > 608)
-        width = 608 - dest_x;
-    if (dest_y + height > 544)
-        height = 544 - dest_y;
+    if (dest_x + width > puzzleWidth)
+        width = puzzleWidth - dest_x;
+    if (dest_y + height > puzzleHeight)
+        height = puzzleHeight - dest_y;
 
     if (width <= 0 || height <= 0)
         return;
 
-    unsigned char* source = map + Pitch * offsetY + offsetX;
-    int row = dest_y / 32;
-    bool* destination = visible + 18 * row;
-    destination += row;
-    destination += dest_x / 32;
+    dest_x /= 32;
+    dest_y /= 32;
+    unsigned char* source = map + offsetY * Pitch + offsetX;
+    bool* destination = visible + dest_y * 19 + dest_x;
+    int x;
+    int y;
 
-    for (int y = 0; y < height; y += 32) {
+    for (y = 0; y < height; y += 32) {
         bool* destinationBlock = destination;
         unsigned char* sourceBlock = source;
 
-        for (int x = 0; x < width; x += 32) {
+        for (x = 0; x < width; x += 32) {
             if (*sourceBlock)
                 *destinationBlock = false;
             sourceBlock += 32;
@@ -462,18 +466,22 @@ static void create_AI_puzzle_map(long player, bool* visible,
                             long puzzle_x, long puzzle_y,
                             type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
+    int col;
+    int row;
     type_point point;
+    // Dead in retail (never read; SoD 3.1 /Od 0x5f10c0, unconfirmed in
+    // Complete): the player's bit, as match_puzzle also computes it.
+    long playerMask = 1 << player;
     point.z = gpGame->ultimateZ;
 
-    for (int row = 0; row < 17; ++row) {
-        point.y = puzzle_y + row;
-        for (int col = 0; col < 19; ++col) {
-            point.x = puzzle_x + col;
-            if (point.is_valid() && visible[row * 19 + col]) {
-                NewmapCell* mapCell = gpGame->get_cell(point);
-                puzzle_map[col][row] =
-                    type_AI_puzzle_tile(mapCell, point);
-            }
+    for (row = 0; row < 17; ++row) {
+        point.y = row + puzzle_y;
+        for (col = 0; col < 19; ++col) {
+            point.x = col + puzzle_x;
+            if (!point.is_valid() || !visible[row * 19 + col])
+                continue;
+            puzzle_map[col][row] =
+                type_AI_puzzle_tile(gpGame->get_cell(point), point);
         }
     }
 }
