@@ -72,7 +72,6 @@ public:
     // Dreamcast's TSeerHut took a byte. All six SoD 3.1 calls to the new
     // shared guard method (0x41f4c0) pass a full player index. It narrows
     // the index when calling PlayerHasInfo, before the shift (Mac 0x169558).
-    // Original: TSeerHut::QuestActiveforPlayer. Dreamcast's older class.
     DC_ADDRESS(0x003250, 0x22)
     DC_LOC(112, 2)
     bool has_quest(const int playerNum) const
@@ -80,7 +79,6 @@ public:
         return PlayerHasInfo(playerNum) && m_quest;
     }
 
-    // Original: TSeerHut::PlayerHasInfo. Dreamcast's older class.
     DC_ADDRESS(0x02021c, 0x26)
     DC_LOC(117, 3)
     bool PlayerHasInfo(const unsigned char playerNum) const

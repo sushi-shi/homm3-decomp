@@ -921,8 +921,7 @@ void TCampaignBrief::DoModal()
     gpWindowManager->DoDialog(this, message_handler, 0);
 }
 
-// Original: CampaignBriefHandler. Dreamcast's callback was file-local.
-// SoD puts this callback
+// Dreamcast has a file-local CampaignBriefHandler. SoD puts this callback
 // in bucket 3451 or 3452. The private static method gives 3451 and puts
 // the timer and both unused statics in the observed gaps in both games.
 // Dreamcast supplies the original statement groups, helper boundaries and
