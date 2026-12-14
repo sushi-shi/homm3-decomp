@@ -1878,8 +1878,8 @@ MAC_ADDRESS(0x1be888, 0x738)  // anchor-caller(Open 0x5c63c0 + Main) + anchor-ca
 DC_LOC(2897, 163)
 void townManager::SetupTown(bool fade)
 {
+    int i;
     message msg;
-    int objToLoad;
     msg.id = MESSAGE_WIDGET;
 
     g_turnDuration.Pause();
@@ -1906,7 +1906,9 @@ void townManager::SetupTown(bool fade)
     msg.codeY = 154;
     townWindow->BroadcastMessage(msg);
 
-    gpGame->GetLocalPlayer();
+    // Dead in retail (never used; SoD 3.1 /Od 0x6db8bf, unconfirmed in
+    // Complete).
+    playerData* thisPlayer = gpGame->GetLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 148;
     msg.extra = gpGame->GetLocalPlayerGamePos();
@@ -1923,8 +1925,8 @@ void townManager::SetupTown(bool fade)
         sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
         panorama = new bitmapBorder16(0, 0, 800, 374, 147, gText, 0x800);
         numObjects = 0;
-        for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
+        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
+            int objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 objects[numObjects] = new townObject(
                     currTown->townType, objToLoad,
@@ -1948,8 +1950,8 @@ void townManager::SetupTown(bool fade)
         gpWindowManager->AddWindow(townWindow, 0, true);
     } else {
         numObjects = 0;
-        for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
+        for (i = 0; i < MAX_BUILDING_TYPE; i++) {
+            int objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 if (objects[numObjects]->objBorder) {
                     if (!(currTown->HasBuilding(objToLoad, false))) {
@@ -1968,9 +1970,11 @@ void townManager::SetupTown(bool fade)
         }
         if (fade && !gpWindowManager->isWaitingForFadeIn)
             gpWindowManager->FadeScreen(1, 4, true);
-        delete heroStrip;
+        if (heroStrip)
+            delete heroStrip;
         heroStrip = NULL;
-        delete garrisonStrip;
+        if (garrisonStrip)
+            delete garrisonStrip;
         garrisonStrip = NULL;
     }
 
@@ -1986,13 +1990,13 @@ void townManager::SetupTown(bool fade)
     srcIndex = -2;
     currIndex = -2;
 
-    for (int slot = 0; slot < TOWN_DWELLING_COUNT; slot++) {
-        if (currTown->HasBuilding(DWELLING_0_UPG_ID + slot, true))
-            currentDwellingIDOff[slot] = slot + TOWN_DWELLING_COUNT;
+    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+        if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
+            currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;
         else
-            currentDwellingIDOff[slot] = slot;
-        MonPix[slot] = ResourceManager::GetSprite(
-            akCreatureTypeTraits[gDwellingType[currTown->townType][currentDwellingIDOff[slot]]]
+            currentDwellingIDOff[i] = i;
+        MonPix[i] = ResourceManager::GetSprite(
+            akCreatureTypeTraits[gDwellingType[currTown->townType][currentDwellingIDOff[i]]]
                 .m_sprite_name);
     }
 
@@ -6423,6 +6427,8 @@ MAC_ADDRESS(0x1d3ddc, 0x5e8)  // linkorder(dc row after CycleOutline) + arity(re
 DC_LOC(7564, 126)
 void townManager::BuildObj(int buildingId)
 {
+    SAMPLE2 sample2;
+
     if (currTown->HasBuilding(buildingId, true))
         return;
 
@@ -6430,23 +6436,23 @@ void townManager::BuildObj(int buildingId)
 
     type_building_id newBuilding = currTown->BuildBuilding(buildingId, true, true);
 
-    for (int j = 0; j < numObjects; j++) {
-        if (currTown->HasBuilding(objects[j]->objId, false)) {
-            objects[j]->visible = 1;
-            objects[j]->objBorder->status |= widget::WIDGET_ACTIVE;
+    int i;
+    for (i = 0; i < numObjects; i++) {
+        if (currTown->HasBuilding(objects[i]->objId, false)) {
+            objects[i]->visible = 1;
+            objects[i]->objBorder->status |= widget::WIDGET_ACTIVE;
         } else {
-            objects[j]->visible = 0;
-            objects[j]->objBorder->status &= ~widget::WIDGET_ACTIVE;
+            objects[i]->visible = 0;
+            objects[i]->objBorder->status &= ~widget::WIDGET_ACTIVE;
         }
     }
 
     int builtIndex = -1;
-    for (int k = 0; k < numObjects; k++) {
-        if (objects[k]->objId == newBuilding)
-            builtIndex = k;
+    for (i = 0; i < numObjects; i++) {
+        if (objects[i]->objId == newBuilding)
+            builtIndex = i;
     }
 
-    SAMPLE2 sample2;
     if ((currTown->townType == eTownRampart
          || currTown->townType == eTownNecropolis)
         && buildingId > HALL_VILLAGE_ID && buildingId <= HALL_CAPITOL_ID) {
@@ -6463,9 +6469,9 @@ void townManager::BuildObj(int buildingId)
             extraId = EXTRA_5_ID;
             break;
         }
-        for (int m = 0; m < numObjects; m++) {
-            if (objects[m]->objId == extraId)
-                extraIndex = m;
+        for (i = 0; i < numObjects; i++) {
+            if (objects[i]->objId == extraId)
+                extraIndex = i;
         }
 
         townObject* hall = objects[builtIndex];
@@ -6516,11 +6522,11 @@ void townManager::BuildObj(int buildingId)
                                       widget::WIDGET_UPDATE
                                           | widget::WIDGET_DIMMED);
 
-    for (int q = 0; q < TOWN_DWELLING_COUNT; q++) {
-        if (currTown->HasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + q, true))
-            currentDwellingIDOff[q] = q + TOWN_DWELLING_COUNT;
+    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+        if (currTown->HasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + i, true))
+            currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;
         else
-            currentDwellingIDOff[q] = q;
+            currentDwellingIDOff[i] = i;
     }
 
     RedrawTownScreen();
@@ -6918,6 +6924,11 @@ MAC_ADDRESS(0x1d5cdc, 0x4a4)  // anchor-caller(DoMapTavern 0x5d7e90) + anchor-ca
 DC_LOC(8055, 99)
 static bool DoTavern()
 {
+    // Dead in retail (never used; SoD 3.1 /Od 0x6f3e11, unconfirmed in
+    // Complete): cleared on entry and never read.
+    int hired = 0;
+    int portrait;
+
     castleOpen = 1;
     g_tavernDialog = new TTavernWindow(202, 48);
     if (!g_tavernDialog)
@@ -6953,9 +6964,10 @@ static bool DoTavern()
         g_tavernDialog->WidgetClearStatus(9, widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = 5;
+        portrait = player->recruits[0];
+        portrait = gpGame->GetHero(portrait)->portrait;
         msg.extra =
-            reinterpret_cast<int>(akHeroTraits[gpGame->GetHero(player->recruits[0])->portrait]
-                .m_large_portrait_name);
+            reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
         g_tavernDialog->BroadcastMessage(msg);
     }
 
@@ -6964,9 +6976,10 @@ static bool DoTavern()
         g_tavernDialog->WidgetClearStatus(9, widget::WIDGET_DRAWN);
     } else {
         msg.codeY = 6;
+        portrait = player->recruits[1];
+        portrait = gpGame->GetHero(portrait)->portrait;
         msg.extra =
-            reinterpret_cast<int>(akHeroTraits[gpGame->GetHero(player->recruits[1])->portrait]
-                .m_large_portrait_name);
+            reinterpret_cast<int>(akHeroTraits[portrait].m_large_portrait_name);
         g_tavernDialog->BroadcastMessage(msg);
         if (g_tavernRecruit == NULL)
             g_tavernRecruit = gpGame->GetHero(recruit);
@@ -7878,6 +7891,24 @@ int TCastleWindow::WindowHandler(message& msg)
                                  0x28, reinterpret_cast<int>(gText));
                 break;
 
+            case TResourceDisplay::WOOD_ICON_ID:
+            case TResourceDisplay::MERCURY_ICON_ID:
+            case TResourceDisplay::ORE_ICON_ID:
+            case TResourceDisplay::SULFUR_ICON_ID:
+            case TResourceDisplay::CRYSTAL_ICON_ID:
+            case TResourceDisplay::GEMS_ICON_ID:
+            case TResourceDisplay::GOLD_ICON_ID:
+                strcpy(gText, gAdventureWindowHelp[
+                           g_resourceHelpIndices[
+                               msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
+                if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
+                    NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
+                        0, -1, 0, -1, 0);
+                else
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                        -1, 0, -1, 0, -1, 0);
+                break;
+
             case TResourceDisplay::WOOD_ID:
             case TResourceDisplay::MERCURY_ID:
             case TResourceDisplay::ORE_ID:
@@ -7889,24 +7920,6 @@ int TCastleWindow::WindowHandler(message& msg)
                 strcpy(gText, gAdventureWindowHelp[
                            g_resourceHelpIndices[
                                msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
-                if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
-                    NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
-                        0, -1, 0, -1, 0);
-                else
-                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                        -1, 0, -1, 0, -1, 0);
-                break;
-
-            case TResourceDisplay::WOOD_ICON_ID:
-            case TResourceDisplay::MERCURY_ICON_ID:
-            case TResourceDisplay::ORE_ICON_ID:
-            case TResourceDisplay::SULFUR_ICON_ID:
-            case TResourceDisplay::CRYSTAL_ICON_ID:
-            case TResourceDisplay::GEMS_ICON_ID:
-            case TResourceDisplay::GOLD_ICON_ID:
-                strcpy(gText, gAdventureWindowHelp[
-                           g_resourceHelpIndices[
-                               msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                     NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);
