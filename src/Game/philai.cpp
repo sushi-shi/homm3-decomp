@@ -108,8 +108,17 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
         Process1WindowsMessage();
         PollSound();
         if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
-            if (!bMouseOnly)
+            if (!bMouseOnly) {
+                int saveShowIt = bShowIt;
+                if (!bShowIt)
+                    bSpecialHideCursor = 1;
+                if (!gConfig.BlackoutComputer && !gbRemoteOn)
+                    bShowIt = 1;
+                else
+                    bShowIt = 0;
+                bShowIt = saveShowIt;
                 bSpecialHideCursor = 0;
+            }
             glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
                 GameTime::Get() + 180;
         }
@@ -729,7 +738,8 @@ static void MoveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode)
 {
     bool mouse_was_visible = gpMouseManager->IsVis();
-    playerData* player = &gpGame->player[current_hero->playerOwner];
+    int player_id = current_hero->playerOwner;
+    playerData* player = &gpGame->player[player_id];
 
     check_for_town(current_hero);
     if (current_hero->patrolX != hero::kPatrolNone
@@ -756,9 +766,9 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         } else {
             gpAdvManager->DemobilizeCurrHero(false, true);
             gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
-            memset(danger_zones, 0,
-                   MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
-                       * sizeof(long));
+            long level_size = MAP_WIDTH * MAP_HEIGHT;
+            long map_size = level_size * gpGame->GetNumMapLevels();
+            memset(danger_zones, 0, map_size * sizeof(long));
             if (gpGame->sSetup.difficulty > 0
                 || gpGame->is_human_ally(giCurPlayer))
                 AI_mark_danger_zones(current_hero, danger_zones);
@@ -1003,8 +1013,13 @@ DC_LOC(1972, 76)
 static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
 {
     // Both native builds initialize value before the retained data accessor.
+    int i;
     int value = 0;
     BlackBoxData* blackBox = cell->get_black_box();
+    int primarySkillValue;
+    TSecondarySkill skill;
+    int level;
+    TCreatureType creature;
 
     if (blackBox->HasCustomGuardians) {
         value = AI_value_of_combat(
@@ -1019,21 +1034,18 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     // Mac 0:0x142378 retains the player-id wrapper.
     value += AI_resource_cost(current_hero->playerOwner, blackBox->ResQty);
 
-    int primarySkillValue = static_cast<int>(
-        static_cast<float>(current_hero->GetExperienceIncrement())
+    primarySkillValue = static_cast<int>(
+        current_hero->GetExperienceIncrement()
         * current_hero->turnExperienceToRVRatio);
-    for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
-        if (blackBox->PrimarySkillBonus[skill] > 0)
-            value += blackBox->PrimarySkillBonus[skill]
+    for (i = 0; i < kNumPrimarySkills; ++i) {
+        if (blackBox->PrimarySkillBonus[i] > 0)
+            value += blackBox->PrimarySkillBonus[i]
                 * primarySkillValue;
     }
 
-    for (unsigned int secondaryIndex = 0;
-         secondaryIndex < blackBox->SecondarySkills.size();
-         ++secondaryIndex) {
-        TSecondarySkill skill =
-            blackBox->SecondarySkills[secondaryIndex].type;
-        int level = blackBox->SecondarySkills[secondaryIndex].level;
+    for (i = 0; i < blackBox->SecondarySkills.size(); ++i) {
+        skill = blackBox->SecondarySkills[i].type;
+        level = blackBox->SecondarySkills[i].level;
         if (current_hero->SSLevel[skill] == eMasteryNone
             && current_hero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;
@@ -1048,21 +1060,20 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
 
     if (current_hero->IsWieldingArtifact(
             eArtifactSpellbook)) {
-        for (unsigned int spell = 0;
-             spell < blackBox->Spells.size(); ++spell) {
-            value += value_of_learning(current_hero, blackBox->Spells[spell]);
+        for (i = 0; i < blackBox->Spells.size(); ++i) {
+            value += value_of_learning(current_hero, blackBox->Spells[i]);
         }
     }
 
     // DC 2038..2039 skip an empty slot with its own if (dc 0x1107be) before
     // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType creature = blackBox->Creatures.armies[slot];
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        creature = blackBox->Creatures.armies[i];
         if (creature == eCreatureNone)
             continue;
         if (current_hero->heroArmy.CanJoin(creature)) {
-            value += blackBox->Creatures.numTroops[slot]
-                * akCreatureTypeTraits[creature].AI_value;
+            value += akCreatureTypeTraits[creature].AI_value
+                * blackBox->Creatures.numTroops[i];
         }
     }
     return value;
@@ -2149,8 +2160,9 @@ void philAI::DoAI(int whichPlayer)
     gpAdvManager->UpdBottomView(false, true, true);
     if (!gbGameOver) {
         if (!giLimitPlayer || whichPlayer == giLimitPlayer) {
-            int mapSize = (MAP_WIDTH * MAP_HEIGHT) * gpGame->GetNumMapLevels();
-            long* dangerZones = new long[mapSize];
+            long level_size = MAP_WIDTH * MAP_HEIGHT;
+            long map_size = level_size * gpGame->GetNumMapLevels();
+            long* dangerZones = new long[map_size];
             AI_player[whichPlayer].start_turn();
             GetTurnAIVars(whichPlayer);
             ShowStatus();
@@ -2539,13 +2551,13 @@ void AI_set_hero_bonuses(hero* our_hero)
         value_of_experience(our_hero, our_hero->heroArmy);
 
     long baseValue = caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
-    long value =
-        max(caster.get_value_of_increase(baseValue, 1, 1, 0), 10);
+    long value = caster.get_value_of_increase(baseValue, 1, 1, 0);
+    value = max(value, 10);
     our_hero->set_value_of_power(value);
     value = caster.get_value_of_increase(baseValue, 0, 1, 0);
     our_hero->set_value_of_duration(value);
-    value = max(
-        caster.get_value_of_increase(baseValue, 0, 0, 30) / 3, 10);
+    value = caster.get_value_of_increase(baseValue, 0, 0, 30) / 3;
+    value = max(value, 10);
     our_hero->set_value_of_knowledge(value);
 
     long initialMana = caster.get_mana();
@@ -2733,8 +2745,11 @@ MAC_ADDRESS(0x143bd4, 0x20)
 DC_LOC(2579, 7)
 TPrimarySkill AI_ChooseMagicSkill(hero* current_hero)
 {
-    return current_hero->get_value_of_power() < current_hero->get_value_of_knowledge()
-        ? ePriSkillKnowledge : ePriSkillPower;
+    long power = current_hero->get_value_of_power();
+    long knowledge = current_hero->get_value_of_knowledge();
+    if (power >= knowledge)
+        return ePriSkillPower;
+    return ePriSkillKnowledge;
 }
 
 // Original: MoraleIncreaseValue.
@@ -2750,8 +2765,8 @@ int hero::MoraleIncreaseValue(int value)
         return 0;
 
     double value_added = AI_value_of_morale(GetMorale(NULL, false, true), value);
-    value_added *= (get_primary_skill_total() + 40)
-                   * heroArmy.get_AI_value() / 40;
+    value_added *= heroArmy.get_AI_value()
+                   * (get_primary_skill_total() + 40) / 40;
     return static_cast<int>(value_added);
 }
 
@@ -2765,15 +2780,15 @@ DC_LOC(2728, 18)
 int hero::LuckIncreaseValue(int value)
 {
     int luck = GetLuck(NULL, false, true);
-    if (luck + value > 3) {
+    if (value + luck > 3) {
         luck = 3 - luck;
         if (value <= 0)
             return 0;
     }
 
     double value_added = AI_value_of_luck(luck, value);
-    value_added *= (get_primary_skill_total() + 40)
-                   * heroArmy.get_AI_value() / 40;
+    value_added *= heroArmy.get_AI_value()
+                   * (get_primary_skill_total() + 40) / 40;
     return static_cast<int>(value_added);
 }
 
@@ -2801,22 +2816,25 @@ MAC_ADDRESS(0x144b68, 0xf0)
 DC_LOC(3007, 31)
 int AI_VisitSirens(const hero* current_hero, armyGroup& army)
 {
+    short i;
+    TCreatureType creature;
+    int troops;
     long total = 0;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TCreatureType creature = army.armies[i];
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+        creature = army.armies[i];
         if (creature != eCreatureNone) {
-            int troops = army.numTroops[i];
+            troops = army.numTroops[i];
             if (troops > 1) {
-                short survivors = static_cast<short>(
+                army.numTroops[i] = static_cast<short>(
                     static_cast<float>(troops) * 0.7);
-                army.numTroops[i] = survivors;
                 total += akCreatureTypeTraits[creature].hitPoints
-                    * (troops - survivors);
+                    * (troops - army.numTroops[i]);
             }
         }
     }
-    return static_cast<int>(total
+    total = static_cast<long>(total
         * const_cast<hero*>(current_hero)->GetExperienceBonusFactor());
+    return total;
 }
 
 VA(0x00527f60, 0x73)
@@ -2844,13 +2862,11 @@ DC_LOC(3297, 4)
 bool AI_choose_resource_or_experience(const hero* current_hero,
     EGameResource resource, int amount, int experience)
 {
-    long experienceValue = static_cast<long>(
-        static_cast<float>(experience)
-        * current_hero->turnExperienceToRVRatio);
-    playerData* player = current_hero->get_player();
-    long resourceValue = static_cast<long>(
-        static_cast<double>(amount) * player->ai.resource_value[resource]);
-    return resourceValue > experienceValue;
+    experience = static_cast<int>(
+        experience * current_hero->turnExperienceToRVRatio);
+    amount = static_cast<int>(
+        amount * current_hero->get_player()->ai.resource_value[resource]);
+    return amount > experience;
 }
 
 // Keep the address claim in retail order; the definition follows DC source order.
@@ -2886,8 +2902,8 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
     int gold_cost, int resource_cost, EGameResource resource_type)
 {
     playerData* player = &gpGame->player[current_hero->playerOwner];
-    if (player->resources[GOLD] < gold_cost
-        || player->resources[resource_type] < resource_cost)
+    long* funds = player->resources;
+    if (funds[GOLD] < gold_cost || funds[resource_type] < resource_cost)
         return 0;
     return static_cast<int>(
         static_cast<double>(artifact_value)
@@ -4188,29 +4204,31 @@ MAC_ADDRESS(0x146b8c, 0x2f4)
 DC_LOC(4126, 45)
 void __cdecl AI_examine_map()
 {
+    int cost;
     type_point point;
-    point.z = 0;
+    NewmapCell* cell;
+    int skill;
     long passableCells = 0;
     long waterCells = 0;
     long extra_movement[eMasteryExpert] = {0, 0, 0};
 
-    for (; point.z < gpGame->GetNumMapLevels(); point.z++) {
+    for (point.z = 0; point.z < gpGame->GetNumMapLevels(); point.z++) {
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
-                NewmapCell* cell = gpGame->get_cell(point);
-                if (cell->Passable
-                        && cell->GroundSet != eTerrainRock) {
-                    passableCells++;
-                    if (cell->GroundSet == eTerrainWater) {
-                        waterCells++;
-                    } else {
-                        for (int skill = eMasteryNone; skill < eMasteryExpert; skill++) {
-                            if (CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
-                                    eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, false) <= 100)
-                                break;
-                            extra_movement[skill]++;
-                        }
-                    }
+                cell = gpGame->get_cell(point);
+                if (!cell->Passable || cell->GroundSet == eTerrainRock)
+                    continue;
+                passableCells++;
+                if (cell->GroundSet == eTerrainWater) {
+                    waterCells++;
+                    continue;
+                }
+                for (skill = eMasteryNone; skill < eMasteryExpert; skill++) {
+                    cost = CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),
+                            eRoadNone, eMasteryInvalid, eMasteryInvalid, eTerrainNone, false);
+                    if (cost <= 100)
+                        break;
+                    extra_movement[skill]++;
                 }
             }
         }
@@ -4218,7 +4236,7 @@ void __cdecl AI_examine_map()
 
     g_aiWaterMapFraction = static_cast<double>(waterCells)
         / passableCells;
-    for (int skill = eMasteryNone; skill < eMasteryExpert; skill++)
+    for (skill = eMasteryNone; skill < eMasteryExpert; skill++)
         g_aiPathfindingMapFactor[skill]
             = static_cast<double>(extra_movement[skill]) / passableCells;
 }
@@ -4239,11 +4257,8 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
         return second;
     }
 
-    if (our_hero->SSLevel[second] == eMasteryNone) {
-        TSecondarySkill known = first;
-        first = second;
-        second = known;
-    }
+    if (our_hero->SSLevel[second] == eMasteryNone)
+        std::swap(first, second);
     if (wants_skill(our_hero, first, complex_choice))
         return first;
     return second;
