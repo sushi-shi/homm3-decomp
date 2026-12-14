@@ -705,6 +705,7 @@ struct SavedGameHeader {
     void Reset();
     int Save(TAbstractFile* outfile);
     int Load(TAbstractFile* infile);
+    void applyToGame() const;
 };
 SIZE(SavedGameHeader, 0x5a4);
 
@@ -1039,7 +1040,7 @@ public:
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
     // Complete product generation at +0x1f698 (0 RoE, 1 AB, 2 SoD): init
-    // assigns gameVersion; applySavedGameHeader restores
+    // assigns gameVersion; SavedGameHeader::applyToGame restores
     // SavedGameHeader::m_gameVersion here. Dreamcast's game::iGameType holds
     // this slot (game::Load reads the same byte into it, after
     // ultimateValid); Complete widens it to an int.

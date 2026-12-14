@@ -2811,17 +2811,14 @@ int SavedGameHeader::Load(TAbstractFile* infile)
 // Complete reading belongs to SavedGameHeader::Load. The caller tests
 // its result before restoring any game state and retains the snapshot for
 // later version tests. This ordinary application phase owns the stores
-// below. Mac retains the source boundary; its name and free-function binding
-// are inferred.
-// SoD 3.1 /Od 0x53fe60 takes the snapshot in ECX and no stack argument,
-// behind Load in the object: a member of the snapshot there. It copies the
-// human flags before the current player. As a member (const or not, either
-// store order) the expansion in game::Load commutes one address in the
-// generator pool loop, `lea ecx,[edi+eax]` for retail's `[eax+edi]`
-// (99.99%; `vc6 states --knob handles` is flat over all 64 shifts), so the
-// free function stays.
+// below. Its name is ours.
+//
+// Evidence: SoD 3.1 /Od 0x53fe60 takes the snapshot in ECX and no stack
+// argument, right behind SavedGameHeader::Load in the object, so it is a
+// member of the snapshot; its jump lies in ILT bucket 3726, which no
+// natural spelling tried fits uniquely. Mac (0x0cffd8) keeps the boundary.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
-void applySavedGameHeader(const SavedGameHeader& saved)
+void SavedGameHeader::applyToGame() const
 {
     // Every store in this block goes through gpGame, RELOADED from the
     // global for each one, not through the implicit `this` retail
@@ -2829,18 +2826,18 @@ void applySavedGameHeader(const SavedGameHeader& saved)
     // edx`, then `mov ecx,[gpGame]` again for mapHeader, again for
     // setup, again for campaign, again for the filename. Do not cache
     // what retail reloads.
-    gpGame->iGameType = saved.m_gameVersion;
-    gpGame->sMapHeader = saved.m_mapHeader;
-    gpGame->sSetup = saved.m_mapSetup;
-    gbInCampaign = saved.m_campaignGame;
-    gpGame->sCampaign = saved.m_campaign;
-    strcpy(gpGame->cGameFilename, saved.m_fileName.c_str());
-    gpGame->difficultyRating = saved.m_difficultyRating;
-    gpGame->numDeadPlayers = saved.m_numDeadPlayers;
-    memcpy(gpGame->playerDead, saved.m_deadPlayer,
+    gpGame->iGameType = m_gameVersion;
+    gpGame->sMapHeader = m_mapHeader;
+    gpGame->sSetup = m_mapSetup;
+    gbInCampaign = m_campaignGame;
+    gpGame->sCampaign = m_campaign;
+    strcpy(gpGame->cGameFilename, m_fileName.c_str());
+    gpGame->difficultyRating = m_difficultyRating;
+    gpGame->numDeadPlayers = m_numDeadPlayers;
+    memcpy(gpGame->playerDead, m_deadPlayer,
            sizeof(gpGame->playerDead));
-    memcpy(g_wasHuman, saved.m_humanPlayer, sizeof(saved.m_humanPlayer));
-    giCurPlayer = saved.m_currentPlayer;
+    memcpy(g_wasHuman, m_humanPlayer, sizeof(m_humanPlayer));
+    giCurPlayer = m_currentPlayer;
 }
 
 // Rebuilds the per-player shipyard indices after loading a map. DC
@@ -2908,9 +2905,8 @@ void game::setup_shipyards()
 // staging scalars (Dreamcast's int_buffer among them) ahead of the snapshot,
 // gives the hero-mask loop its own index and declares i ahead of the pool
 // count, and passes the reserved-hero fill value as the enumerator (a
-// four-byte temporary, 0x540833). One difference is left: it applies the
-// snapshot through a member (see applySavedGameHeader); its jump lies in
-// bucket 3726, which no SavedGameHeader or game spelling tried fits.
+// four-byte temporary, 0x540833), and applies the snapshot through a
+// member (SavedGameHeader::applyToGame).
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
@@ -2926,7 +2922,7 @@ int game::Load(TAbstractFile* infile)
     SavedGameHeader saved;
     if (saved.Load(infile))
         return -1;
-    applySavedGameHeader(saved);
+    saved.applyToGame();
 
     clear_event_records();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
