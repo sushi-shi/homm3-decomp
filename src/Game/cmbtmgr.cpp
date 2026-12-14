@@ -694,7 +694,8 @@ void combatManager::Close()
     giCycleType = 0;
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
-    delete combatMouseBackground;
+    if (combatMouseBackground)
+        delete combatMouseBackground;
     if (mainWindow)
         gpWindowManager->RemoveWindow(mainWindow);
     FreeArmies();
@@ -703,7 +704,8 @@ void combatManager::Close()
         delete mainWindow;
         mainWindow = NULL;
     }
-    delete netMsgHandlerPause;
+    if (netMsgHandlerPause)
+        delete netMsgHandlerPause;
     status = 0;
     bCombatShowIt = 0;
 }
