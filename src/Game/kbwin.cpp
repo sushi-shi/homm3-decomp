@@ -1,6 +1,7 @@
 #include "prefs.h"
 #include "va.h"
 
+#include <crtdbg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,6 +18,7 @@
 #include "mousemgr.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
+#include "u2dvers.h"
 #include "wingraph.h"
 #include "winmgr.h"
 
@@ -28,7 +30,7 @@
 // IAT form from mmsystem.h via <windows.h> and must never see
 // winmm_thunks.h's plain declaration (see that header).
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw);
+static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
 // DC AppWndProc and SetMenus are (static) procedures of this file.
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
@@ -39,7 +41,13 @@ DC_ADDRESS(0x0e7c90, 0x8e)
 DC_LOC(102, 58)
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 {
+    // The debug CRT's leak report at exit; the release macros compile to
+    // nothing.
+    int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+    tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
+    _CrtSetDbgFlag(tmpFlag);
     DWORD lastError;
+    MMRESULT timerResult;
 
     hInstApp = hInst;
     gEventHandle = CreateEventA(NULL, 0, 0,
@@ -58,11 +66,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);
-    timeBeginPeriod(1);
+    timerResult = timeBeginPeriod(1);
     if (!EarlySetup())
         return 0;
-    if (!AppInit(hInst, hPrev, sw))
+    if (!AppInit(hInst, hPrev, sw, szCmdLine))
         return 0;
+    force_feedback::initialize(hInstApp, hwndApp);
     oldmain();
     return 0;
 }
@@ -72,12 +81,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 // Inlined into WinMain.
 DC_ADDRESS(0x0e7d20, 0x118)
 DC_LOC(166, 126)
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
+static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
 {
     WNDCLASSA cls;
-    RECT rectWind;
-    DWORD windowStyle;
-    DWORD windowExStyle;
     if (!hPrev) {
         cls.hCursor = NULL;
         cls.hIcon = LoadIconA(hInst, MAKEINTRESOURCEA(0x73));
@@ -92,6 +98,25 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
         if (!RegisterClassA(&cls))
             return 0;
     }
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x599d30, unconfirmed
+    // in Complete): the title gets the product version and the build time;
+    // English SoD 3.1's release WinMain (0x4f85a4) goes from RegisterClassA
+    // straight to the window style.
+#ifdef _DEBUG
+    strcat(g_windowTitle, "  ");
+    {
+        char path[352];
+        GetModuleFileNameA(NULL, path, sizeof(path) - 1);
+        TFileVersionInfo versionInfo(path);
+        std::string version;
+        if (versionInfo.GetProductVersion(&version))
+            strcat(g_windowTitle, version.c_str());
+        strcat(g_windowTitle, " " __DATE__ " " __TIME__);
+    }
+#endif
+    DWORD windowStyle;
+    DWORD windowExStyle;
+    RECT rectWind;
     if (gConfig.wc.bFullScreen) {
         windowStyle = WS_POPUP | WS_VISIBLE;
         windowExStyle = WS_EX_TOPMOST;
@@ -112,7 +137,6 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw)
         return 0;
     InitGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    force_feedback::initialize(hInstApp, hwndApp);
     return 1;
 }
 
