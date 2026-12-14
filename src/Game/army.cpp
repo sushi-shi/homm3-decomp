@@ -2550,8 +2550,9 @@ int army::ComputeBaseDamage(bool simulate_only) const
     return damage;
 }
 
-// Complete separates the numeric damage bonus from the combat message and sound
-// so estimated-damage calculations can reuse it. Dreamcast combines these paths.
+// SoD 3.1 (/Od 0x480960) and Complete separate the numeric damage bonus from
+// the combat message and sound so estimated-damage calculations can reuse
+// it. Dreamcast combines these paths.
 VA(0x00443320, 0x514)
 MAC_ADDRESS(0x04f230, 0x530)
 int army::computeAttackerBonus(int baseDamage, bool isShooting,
@@ -2562,10 +2563,8 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     if ((armyType == eCreatureCavalier
          || armyType == eCreatureChampion)
         && defender->armyType != eCreaturePikeman
-        && defender->armyType != eCreatureHalberdier) {
-        bonus = static_cast<long>(static_cast<double>(baseDamage)
-                                  * distance * 0.05);
-    }
+        && defender->armyType != eCreatureHalberdier)
+        bonus += distance * 0.05 * baseDamage;
     if (iLuckStatus > 0)
         bonus += baseDamage;
 
@@ -2575,7 +2574,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
         double factor = (attack - defense) * 0.05;
         if (factor > 3.0)
             factor = 3.0;
-        bonus = static_cast<long>(baseDamage * factor + bonus);
+        bonus += baseDamage * factor;
     }
 
     if (defender != NULL) {
@@ -2606,9 +2605,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
             break;
         }
 
-        bool hates =
-            is_natural_enemy(armyType, defender->armyType);
-        if (hates) {
+        if (is_natural_enemy(armyType, defender->armyType)) {
             bonus += baseDamage / 2;
             if (announce) {
                 if (!gpCombatManager->IsQuickCombat()) {
@@ -2630,25 +2627,20 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
         }
     }
 
-    long total = bonus;
     hero* controller = get_controller();
     if (controller != NULL) {
         if (isShooting)
-            total = static_cast<long>(
-                controller->GetArcheryFactor()
-                    * static_cast<float>(baseDamage)
-                + static_cast<float>(bonus));
+            bonus = static_cast<int>(
+                bonus + baseDamage * controller->GetArcheryFactor());
         else
-            total = static_cast<long>(
-                controller->GetOffenseFactor()
-                    * static_cast<float>(baseDamage)
-                + static_cast<float>(bonus));
+            bonus = static_cast<int>(
+                bonus + baseDamage * controller->GetOffenseFactor());
         if (spellInfluence[eSpellBless])
-            total += controller->GetHeroSpellBonus(eSpellBless,
+            bonus += controller->GetHeroSpellBonus(eSpellBless,
                                                    sMonInfo.level,
                                                    baseDamage);
     }
-    return total;
+    return bonus;
 }
 
 VA(0x00443840, 0x344)
