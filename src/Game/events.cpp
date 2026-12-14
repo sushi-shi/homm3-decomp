@@ -5337,11 +5337,17 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                       human_player);
 }
 
-// The ratio's numerator must be loaded before the divisor is converted, the
-// x87 schedule retail has (one qword slot for numerator, divisor and
-// result). Mac 0xb95e8 is a plain fdiv with no helper around it. The offset
-// quotient helper gives that order exactly, as an assignment inside the
-// divide expression did before.
+// The ratio's numerator is loaded before the divisor is converted, the x87
+// schedule the game has (one qword slot for numerator, divisor and result).
+//
+// Evidence: the SoD 3.1 /Od body (0x526fd0) declares every scalar C-style at
+// the top in this order (the roll and the loop counters share `i`), keeps the
+// weighted army value in its own long, divides with `fidiv` (no helper),
+// indexes the thresholds by numGroups - 2 and places the groups through one
+// running slot base; it is exact at /Od. Mac 0xb95e8 is a plain fdiv. A
+// checked dividend gives the game's load order and leaves the /Od
+// `fild; fidiv` alone (homm3_quotient.h); a bare cast converts both operands
+// first (99.30%).
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)
@@ -5419,40 +5425,45 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     };
 
+    int i;
+    int result;
+    int event_seed;
+    int numGroups;
+    int combatValue;
+    long heroValue;
+    double ratio;
+
     DemobilizeCurrHero(false, true);
 
-    const int event_seed = point.x * 0x3c907 + point.z * 0x4bb5f
-                     + point.y * 0x4386d + 0x25ea7;
+    event_seed = point.x * 0x3c907 + point.y * 0x4386d + point.z * 0x4bb5f
+                 + 0x25ea7;
     SRand(event_seed);
 
-    int combatValue = akCreatureTypeTraits[monType].AI_value * *numMons;
+    combatValue = *numMons * akCreatureTypeTraits[monType].AI_value;
     if (monType2 != eCreatureNone)
-        combatValue += akCreatureTypeTraits[monType2].AI_value * numMons2;
+        combatValue += numMons2 * akCreatureTypeTraits[monType2].AI_value;
     if (monType3 != eCreatureNone)
-        combatValue += akCreatureTypeTraits[monType3].AI_value * numMons3;
+        combatValue += numMons3 * akCreatureTypeTraits[monType3].AI_value;
 
-    // DC events.cpp:5883 computes AI value * (primary skills + 40) / 40;
-    // 5884 overwrites ratio with the unweighted double quotient. Mac
-    // 0xb9590/0xb9598/0xb95a0 retains the three calls but drops the dead
-    // integer arithmetic. Keep both meaningful expressions and one ratio.
-    // Retail reuses one qword slot for the numerator, denominator and result;
-    // split statements and explicit casts keep a second slot.
-    double ratio = who->heroArmy.get_AI_value()
+    // Dead in retail (never read; SoD 3.1 /Od 0x5270c9, unconfirmed in
+    // Complete): the hero's army value weighted by primary skills; the game
+    // still calls both getters.
+    heroValue = who->heroArmy.get_AI_value()
         * (who->get_primary_skill_total() + 40) / 40;
-    ratio = quotient(static_cast<double>(who->heroArmy.get_AI_value()),
-                     static_cast<double>(combatValue));
+    ratio = HOMM3_CHECKED_OPERAND(
+                static_cast<double>(who->heroArmy.get_AI_value()))
+            / combatValue;
 
-    int numGroups = 7;
-    for (int thresholdIndex = 5;
-         thresholdIndex > 0 && ratio >= threshold[thresholdIndex];
-         --thresholdIndex)
-        --numGroups;
+    for (numGroups = 7; numGroups > 2; numGroups--) {
+        if (ratio < threshold[numGroups - 2])
+            break;
+    }
 
-    int chance = Random(1, 100);
-    if (chance <= 20)
-        --numGroups;
-    if (chance >= 80 && numGroups < armyGroup::ARMY_GROUP_SLOT_COUNT)
-        ++numGroups;
+    i = Random(1, 100);
+    if (i <= 20)
+        numGroups--;
+    if (i >= 80 && numGroups < armyGroup::ARMY_GROUP_SLOT_COUNT)
+        numGroups++;
 
     if (monType2 != eCreatureNone)
         numGroups -= numGroups2;
@@ -5464,10 +5475,11 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         numGroups = *numMons;
 
     armyGroup army_group;
-    for (int i = 0; i < numGroups; ++i) {
-        army_group.armies[i] = monType;
-        army_group.numTroops[i] = *numMons / numGroups
-                                  + (*numMons % numGroups > i);
+    int firstSlot = 0;
+    for (i = 0; i < numGroups; i++) {
+        army_group.armies[firstSlot + i] = monType;
+        army_group.numTroops[firstSlot + i] = *numMons / numGroups
+                                              + (*numMons % numGroups > i);
     }
 
     // Mac 0xb9990 and DC events.cpp:5923 call SRandom. Windows folds
@@ -5478,38 +5490,37 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         && numGroups > 1
         && monType2 == eCreatureNone
         && monType3 == eCreatureNone
-        && SRandom(1, 100) <= 50) {
-        TCreatureType upgraded = gpGame->upgradedCreatureType(monType);
-        army_group.armies[numGroups / 2] = upgraded;
-    }
+        && SRandom(1, 100) <= 50)
+        army_group.armies[firstSlot + numGroups / 2]
+            = gpGame->upgradedCreatureType(monType);
+    firstSlot += numGroups;
 
-    int totalGroups = numGroups;
     if (monType2 != eCreatureNone) {
-        for (int i = 0; i < numGroups2; ++i) {
-            army_group.armies[numGroups + i] = monType2;
-            army_group.numTroops[numGroups + i] =
+        for (i = 0; i < numGroups2; i++) {
+            army_group.armies[firstSlot + i] = monType2;
+            army_group.numTroops[firstSlot + i] =
                 numMons2 / numGroups2 + (numMons2 % numGroups2 > i);
         }
-        totalGroups += numGroups2;
+        firstSlot += numGroups2;
     }
 
     if (monType3 != eCreatureNone) {
-        for (int i = 0; i < numGroups3; ++i) {
-            army_group.armies[totalGroups + i] = monType3;
-            army_group.numTroops[totalGroups + i] =
+        for (i = 0; i < numGroups3; i++) {
+            army_group.armies[firstSlot + i] = monType3;
+            army_group.numTroops[firstSlot + i] =
                 numMons3 / numGroups3 + (numMons3 % numGroups3 > i);
         }
     }
 
     if (monType2 != eCreatureNone || monType3 != eCreatureNone) {
-        int tempNumTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
-        TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
         // DC names both arrays; Mac copies their slots without memcpy calls.
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            tempArmies[slot] = army_group.armies[slot];
-            tempNumTroops[slot] = army_group.numTroops[slot];
+        TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
+        int tempNumTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+            tempArmies[i] = army_group.armies[i];
+            tempNumTroops[i] = army_group.numTroops[i];
         }
-        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             army_group.armies[i] =
                 tempArmies[reorder_map[numGroups][numGroups3][i]];
             army_group.numTroops[i] =
@@ -5517,8 +5528,8 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     }
 
-    int result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
-                          &army_group, event_seed, true, false);
+    result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
+                      &army_group, event_seed, true, false);
     *numMons = army_group.get_creature_total(monType);
     MobilizeCurrHero(0, false, true);
     return result;
