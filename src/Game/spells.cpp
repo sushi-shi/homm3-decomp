@@ -125,18 +125,18 @@ SpellID combatManager::ViewSpells() const
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return eSpellNone;
 
-    int level = akSpellTraits[gpWindowManager->dialogReturn].m_level;
-    if (level > 1 && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
+    if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1
+        && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         NormalDialog((*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
         return eSpellNone;
     }
 
-    if (level > 2) {
-        for (i = 0; i < 2; ++i) {
-            if (Heroes[i]
-                && Heroes[i]->IsWieldingArtifact(eArtifactRecantersCloak)) {
+    if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 2) {
+        for (int j = 0; j < 2; ++j) {
+            if (Heroes[j]
+                && Heroes[j]->IsWieldingArtifact(eArtifactRecantersCloak)) {
                 std::string msg = format_string(
                     (*GameText)[GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT],
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
@@ -348,8 +348,10 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
             break;
         }
 
-        giNextAction = creatureSpell == 1 ? COMBAT_ACTION_ARMY_CAST_SPELL
-                                      : COMBAT_ACTION_CAST_SPELL;
+        if (creatureSpell == 1)
+            giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
+        else
+            giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (SpellTargetsASingleArmy(spellToCast, mastery)) {
             updateSpellTargetFromMouse();
@@ -362,6 +364,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
             if (target && spellToCast != eSpellDispel
                     && target->get_owning_side() != currControl
                     && !target->Is(creatureDead)) {
+                // SoD 3.1 /Od 0x69a89b compares the call's result with
+                // Random directly. Without the local Complete's /O2 calls
+                // Random first (99.46%); retail calls the mirror first.
                 int mirrorChance = target->getMagicMirrorChance();
                 if (mirrorChance >= Random(1, 100)) {
                     TPickANumber picker(0, numArmies[currControl] - 1);
@@ -386,8 +391,10 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
     case eSpellMeteorShower:
     case eSpellBerserk: {
         int shadeLevel = gConfig.iCombatGridLevel;
-        giNextAction = creatureSpell == 1 ? COMBAT_ACTION_ARMY_CAST_SPELL
-                                      : COMBAT_ACTION_CAST_SPELL;
+        if (creatureSpell == 1)
+            giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
+        else
+            giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
@@ -485,26 +492,21 @@ void combatManager::InitiateSpell(SpellID spellToCast, int creatureSpell)
     case eSpellSummonFireElemental:
     case eSpellSummonEarthElemental:
     case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental: {
-        int side = currControl;
-        if (AbleToSummonElemental(spellToCast, side)) {
+    case eSpellSummonAirElemental:
+        if (AbleToSummonElemental(spellToCast, currControl)) {
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
         } else {
-            hero* castingHero = Heroes[side];
-            const char* gender;
-            if (castingHero->IsMale())
-                gender = (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN];
-            else
-                gender = (*GameText)[GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN];
-            const char* creatureNameText = GetArmyName(SummonedElemental[side], 2);
-            sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT], castingHero->name,
-                    creatureNameText, gender);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
+                    Heroes[currControl]->name,
+                    GetArmyName(SummonedElemental[currControl], 2),
+                    Heroes[currControl]->IsMale()
+                        ? (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN]
+                        : (*GameText)[GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN]);
             NormalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
-    }
 
     // An empty default (DC 498..505 unrecorded) keeps the earlier copy of
     // each cross-jumped tail, as retail does.
