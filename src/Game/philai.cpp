@@ -326,34 +326,37 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
                           long market_count)
 {
     // DC records the resource output at function scope.
-    EGameResource resource;
+    long i;
+    long value;
     long bestSlot;
+    long bestValue;
+    EGameResource resource;
+    long price;
     do {
         if (current_hero->get_number_in_backpack(true)
                 == HERO_BACKPACK_CAPACITY)
             return;
         bestSlot = -1;
-        long i;
-        long bestValue = 0;
+        bestValue = 0;
 
         for (i = 0; i < 7; i++) {
-            if (artifact_list[i] != eArtifactNone) {
-                long value = get_artifact_purchase_value(
-                    artifact_list[i], market_count,
-                    gpCurPlayer->resources);
-                if (value > bestValue) {
-                    bestValue = value;
-                    bestSlot = i;
-                }
-            }
+            if (artifact_list[i] == eArtifactNone)
+                continue;
+            value = get_artifact_purchase_value(
+                artifact_list[i], market_count, gpCurPlayer->resources);
+            if (value <= bestValue)
+                continue;
+            bestValue = value;
+            bestSlot = i;
         }
 
         if (bestSlot >= 0) {
-            long price = get_artifact_purchase_price(
+            price = get_artifact_purchase_price(
                 artifact_list[bestSlot], market_count, resource);
             gpCurPlayer->resources[resource] -= price;
 
-            current_hero->GiveArtifact(artifact_list[bestSlot], 1, true);
+            current_hero->GiveArtifact(
+                type_artifact(artifact_list[bestSlot]), 1, true);
             artifact_list[bestSlot] = eArtifactNone;
         }
     } while (bestSlot >= 0);
@@ -395,69 +398,62 @@ MAC_ADDRESS(0x13ed50, 0x324)
 DC_LOC(445, 68)
 static void buy_special_building(const hero* current_hero, town* current_town)
 {
-    if (current_hero->playerOwner != current_town->playerOwner
-        || gpGame->TownAlreadyBuiltOn(current_town->id))
-        return;
-    switch (current_town->townType) {
-    case eTownTower: {
-        if (!current_town->can_build(EXTRA_2_ID))
+    int* cost;
+    if (current_hero->playerOwner == current_town->playerOwner
+        && !gpGame->TownAlreadyBuiltOn(current_town->id)) {
+        switch (current_town->townType) {
+        case eTownTower:
+            if (current_town->can_build(EXTRA_2_ID)) {
+                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+                if (current_hero->get_value_of_knowledge()
+                    > AI_resource_cost(current_hero->playerOwner, cost))
+                    current_town->buy_building(EXTRA_2_ID);
+            }
             break;
-        int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
-        if (current_hero->get_value_of_knowledge()
-            > AI_resource_cost(current_hero->playerOwner, cost))
-            current_town->buy_building(EXTRA_2_ID);
-        break;
-    }
-    case eTownInferno: {
-        if (!current_town->can_build(EXTRA_2_ID))
+        case eTownInferno:
+            if (current_town->can_build(EXTRA_2_ID)) {
+                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+                if (current_hero->get_value_of_power()
+                    > AI_resource_cost(current_hero->playerOwner, cost))
+                    current_town->buy_building(EXTRA_2_ID);
+            }
             break;
-        int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
-        if (current_hero->get_value_of_power()
-            > AI_resource_cost(current_hero->playerOwner, cost))
-            current_town->buy_building(EXTRA_2_ID);
-        break;
-    }
-    case eTownDungeon: {
-        if (!current_town->can_build(EXTRA_2_ID))
+        case eTownDungeon:
+            if (current_town->can_build(EXTRA_2_ID)) {
+                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+                if (current_hero->turnExperienceToRVRatio * 1000.0f
+                    > AI_resource_cost(current_hero->playerOwner, cost))
+                    current_town->buy_building(EXTRA_2_ID);
+            }
             break;
-        int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
-        if (current_hero->turnExperienceToRVRatio * 1000.0f
-            > AI_resource_cost(current_hero->playerOwner, cost))
-            current_town->buy_building(EXTRA_2_ID);
-        break;
-    }
-    case eTownStronghold: {
-        if (!current_town->can_build(EXTRA_2_ID))
+        case eTownStronghold:
+            if (current_town->can_build(EXTRA_2_ID)) {
+                cost = current_town->get_build_cost_array(EXTRA_2_ID);
+                if (current_hero->GetExperienceIncrement()
+                    * current_hero->turnExperienceToRVRatio
+                    > AI_resource_cost(current_hero->playerOwner, cost))
+                    current_town->buy_building(EXTRA_2_ID);
+            }
             break;
-        int* cost = current_town->get_build_cost_array(EXTRA_2_ID);
-        long experience = current_hero->GetExperienceIncrement();
-        if (static_cast<float>(experience)
-            * current_hero->turnExperienceToRVRatio
-            > AI_resource_cost(current_hero->playerOwner, cost))
-            current_town->buy_building(EXTRA_2_ID);
-        break;
-    }
-    case eTownFortress: {
-        if (!current_town->can_build(SPECIAL_BUILDING_ID))
+        case eTownFortress:
+            if (current_town->can_build(SPECIAL_BUILDING_ID)) {
+                cost = current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
+                if (current_hero->GetExperienceIncrement()
+                    * current_hero->turnExperienceToRVRatio
+                    > AI_resource_cost(current_hero->playerOwner, cost))
+                    current_town->buy_building(SPECIAL_BUILDING_ID);
+            }
             break;
-        int* cost = current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
-        long experience = current_hero->GetExperienceIncrement();
-        if (static_cast<float>(experience)
-            * current_hero->turnExperienceToRVRatio
-            > AI_resource_cost(current_hero->playerOwner, cost))
-            current_town->buy_building(SPECIAL_BUILDING_ID);
-        break;
-    }
-    case eTownConflux: {
-        if (!current_town->can_build(EXTRA_0_ID))
+        case eTownConflux:
+            if (current_town->can_build(EXTRA_0_ID)) {
+                type_university university;
+                university.initializeMagicSkills();
+                long value = valueOfUniversity(current_hero, &university, false);
+                if (value > 0)
+                    current_town->buy_building(EXTRA_0_ID);
+            }
             break;
-        type_university university;
-        university.initializeMagicSkills();
-        long value = valueOfUniversity(current_hero, &university, false);
-        if (value > 0)
-            current_town->buy_building(EXTRA_0_ID);
-        break;
-    }
+        }
     }
 }
 
@@ -530,23 +526,27 @@ MAC_ADDRESS(0x13fd54, 0x2ec)
 DC_LOC(833, 57)
 static void mark_shipyards(playerData* player)
 {
+    int i;
+    int resource;
+    town* currentTown;
+    unsigned char canBuildShip;
     int cost[NUM_RESOURCES];
+    NewmapCell* cell;
+    NewmapCell* shipyard;
 
     if (player->resources[WOOD] < 10
         || player->resources[GOLD] < 1000)
         return;
 
-    for (int townIndex = 0; townIndex < player->numTowns;
-         ++townIndex) {
-        town* currentTown = gpGame->GetTown(
-            player->towns[townIndex]);
+    for (i = 0; i < player->numTowns; ++i) {
+        currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->boatX == town::TOWN_DOCK_SITE_NONE)
             continue;
 
-        NewmapCell* cell = gpGame->worldMap.cell(
+        cell = gpGame->worldMap.cell(
             currentTown->boatX, currentTown->boatY,
             currentTown->mapZ);
-        unsigned char canBuildShip = 0;
+        canBuildShip = 0;
         if (currentTown->HasBuilding(DOCK_ID, true)) {
             canBuildShip = 1;
         } else if (currentTown->can_build(DOCK_ID)) {
@@ -554,7 +554,7 @@ static void mark_shipyards(playerData* player)
             currentTown->get_build_cost(DOCK_ID, cost);
             cost[WOOD] += 10;
             cost[GOLD] += 1000;
-            for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+            for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 if (player->resources[resource] < cost[resource])
                     canBuildShip = 0;
             }
@@ -562,19 +562,15 @@ static void mark_shipyards(playerData* player)
         cell->can_build_ship = canBuildShip;
     }
 
-    for (unsigned int shipyardIndex = 0;
-         shipyardIndex < player->shipyards.size(); ++shipyardIndex) {
-        type_point shipyardPoint = player->shipyards[shipyardIndex];
-        NewmapCell* shipyard = gpGame->get_cell(shipyardPoint);
-        const ShipyardInfo* info = static_cast<const ShipyardInfo*>(
-            static_cast<const void*>(&shipyard->extraInfo));
-        if (info->boatX == ShipyardInfo::NO_BOAT)
+    for (i = 0; i < player->shipyards.size(); ++i) {
+        shipyard = gpGame->get_cell(player->shipyards[i]);
+        if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
             continue;
 
-        NewmapCell* boatCell = gpGame->worldMap.cell(
-            info->boatX, info->boatY,
-            player->shipyards[shipyardIndex].z);
-        boatCell->can_build_ship = 1;
+        cell = gpGame->worldMap.cell(
+            shipyard->shipyard_info.boatX, shipyard->shipyard_info.boatY,
+            player->shipyards[i].z);
+        cell->can_build_ship = 1;
     }
 }
 
@@ -586,30 +582,31 @@ MAC_ADDRESS(0x140040, 0x198)
 DC_LOC(896, 32)
 static void clear_shipyards(playerData* player)
 {
-    for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
+    int i;
+    town* currentTown;
+    NewmapCell* cell;
+    NewmapCell* shipyard;
+
+    for (i = 0; i < player->numTowns; ++i) {
+        currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->boatX < town::TOWN_DOCK_SITE_NONE
             && currentTown->boatY < town::TOWN_DOCK_SITE_NONE) {
-            NewmapCell* cell = gpGame->worldMap.cell(
+            cell = gpGame->worldMap.cell(
                 currentTown->boatX, currentTown->boatY,
                 currentTown->mapZ);
             cell->can_build_ship = 0;
         }
     }
 
-    for (unsigned int shipyardIndex = 0;
-         shipyardIndex < player->shipyards.size(); ++shipyardIndex) {
-        NewmapCell* shipyard = gpGame->get_cell(
-            player->shipyards[shipyardIndex]);
-        const ShipyardInfo* info = static_cast<const ShipyardInfo*>(
-            static_cast<const void*>(&shipyard->extraInfo));
-        if (info->boatX == ShipyardInfo::NO_BOAT)
+    for (i = 0; i < player->shipyards.size(); ++i) {
+        shipyard = gpGame->get_cell(player->shipyards[i]);
+        if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
             continue;
 
-        NewmapCell* boatCell = gpGame->worldMap.cell(
-            info->boatX, info->boatY,
-            player->shipyards[shipyardIndex].z);
-        boatCell->can_build_ship = 0;
+        cell = gpGame->worldMap.cell(
+            shipyard->shipyard_info.boatX, shipyard->shipyard_info.boatY,
+            player->shipyards[i].z);
+        cell->can_build_ship = 0;
     }
 }
 
@@ -1491,19 +1488,16 @@ VA(0x00524630, 0x60)
 MAC_ADDRESS(0x13ea7c, 0x9c)
 int hero::getSeerSkillRewardValue(int skill, int level)
 {
-    int typedSkill;
-    typedSkill = skill;
-
     if (SSLevel[skill] >= level)
         return 0;
     if (SSLevel[skill] == 0) {
         if (numSSs >= kNumSecSkillsPerHero)
             return 0;
-        if (!wants_skill(this, TSecondarySkill(typedSkill), true))
+        if (!wants_skill(this, TSecondarySkill(skill), true))
             return 0;
     }
     return get_skill_value(
-        this, TSecondarySkill(typedSkill), static_cast<unsigned char>(1));
+        this, TSecondarySkill(skill), static_cast<unsigned char>(1));
 }
 
 // Map factors AI_examine_map fills and get_skill_value reads: per Pathfinding
@@ -2001,11 +1995,10 @@ static void buy_artifacts(hero* current_hero, town* current_town)
         return;
 
     long market_count = 0;
-    for (long townIndex = 0; townIndex < gpCurPlayer->numTowns;
-         ++townIndex) {
-        town* ownedTown = gpGame->GetTown(
-            gpCurPlayer->towns[townIndex]);
-        if (ownedTown->HasBuilding(MARKETPLACE_ID, true))
+    long i;
+    for (i = 0; i < gpCurPlayer->numTowns; ++i) {
+        if (gpGame->GetTown(gpCurPlayer->towns[i])->HasBuilding(
+                MARKETPLACE_ID, true))
             ++market_count;
     }
     if (market_count > 10)
@@ -2016,21 +2009,18 @@ static void buy_artifacts(hero* current_hero, town* current_town)
             return;
 
         long artifactValue = 0;
+        long funds[NUM_RESOURCES];
         int* costs =
             current_town->get_build_cost_array(SPECIAL_BUILDING_ID);
-        long funds[NUM_RESOURCES];
-        for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
-            funds[resource] =
-                gpCurPlayer->resources[resource] - costs[resource];
-            if (funds[resource] < 0)
+        for (i = 0; i < NUM_RESOURCES; ++i) {
+            funds[i] = gpCurPlayer->resources[i] - costs[i];
+            if (funds[i] < 0)
                 return;
         }
 
-        for (int artifactIndex = 0; artifactIndex < 7;
-             ++artifactIndex) {
+        for (i = 0; i < 7; ++i) {
             artifactValue += get_artifact_purchase_value(
-                gpGame->marketArtifacts[artifactIndex],
-                market_count, funds);
+                gpGame->marketArtifacts[i], market_count, funds);
         }
 
         if (artifactValue < AI_resource_cost(giCurPlayer, costs))
@@ -2099,7 +2089,8 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
     if (!value)
         return;
 
-    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+    int resource;
+    for (resource = 0; resource < NUM_RESOURCES; ++resource) {
         if (gpCurPlayer->resources[resource] < costs[resource])
             return;
     }
@@ -2107,15 +2098,14 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
     if (!current_town->HasBuilding(building, true)) {
         if (!current_town->buy_building(building))
             return;
-        for (int checkResource = 0; checkResource < NUM_RESOURCES; ++checkResource) {
-            if (gpCurPlayer->resources[checkResource]
-                    < costs[checkResource])
+        for (resource = 0; resource < NUM_RESOURCES; ++resource) {
+            if (gpCurPlayer->resources[resource] < costs[resource])
                 return;
         }
     }
 
-    for (int costResource = 0; costResource < NUM_RESOURCES; ++costResource)
-        gpCurPlayer->resources[costResource] -= costs[costResource];
+    for (resource = 0; resource < NUM_RESOURCES; ++resource)
+        gpCurPlayer->resources[resource] -= costs[resource];
 
     current_hero->GiveArtifact(type_artifact(engine), 1, true);
 }
