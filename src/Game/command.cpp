@@ -2113,10 +2113,13 @@ void combatManager::CheckGetAIMove()
             && gpGame->IsHuman(iPlayer[currControl]))
         isHuman = true;
 
+    bool proceed = false;
     if (!InPlacementPhase && AICheckRetreat()) {
-        bool proceed = true;
+        proceed = true;
         if (isHuman) {
-            if (auto_retreat_on) {
+            if (!auto_retreat_on) {
+                proceed = false;
+            } else {
                 std::string result = format_string(
                     (*GameText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->name);
                 NormalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
@@ -2124,51 +2127,48 @@ void combatManager::CheckGetAIMove()
                 if (gpWindowManager->dialogReturn
                         == DIALOG_RETURN_DECLINE) {
                     proceed = false;
-                    auto_retreat_on = proceed;
+                    auto_retreat_on = false;
                 }
-            } else {
-                proceed = false;
             }
         }
+    }
 
-        if (proceed) {
-            long combatValue = 0;
-            if (Heroes[1 - currControl] && Heroes[currControl]) {
-                for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
-                    army* currentArmy = &Armies[currControl][slot];
-                    if (currentArmy->IsActive()) {
-                        combatValue +=
-                            akCreatureTypeTraits[currentArmy->armyType].cost[GOLD]
-                            * currentArmy->numTroops;
-                    }
-                }
-
-                g_surrenderCost = get_surrender_cost();
-                if ((!combatTown || currControl == 0)
-                        && gpGame->player[iPlayer[currControl]].resources[GOLD]
-                            >= g_surrenderCost + 2500
-                        && combatValue > g_surrenderCost + 2500) {
-                    std::string msg;
-                    if (isHuman) {
-                        msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
-                                            Heroes[currControl]->name,
-                                            g_surrenderCost);
-                        NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
-                                     GOLD, g_surrenderCost, -1, 0, -1, 0,
-                                     -1, 0);
-                        if (gpWindowManager->dialogReturn
-                                == DIALOG_RETURN_ACCEPT) {
-                            giNextAction = COMBAT_ACTION_SURRENDER;
-                            giNextActionExtra = g_surrenderCost;
-                            return;
-                        }
-                    }
+    if (proceed) {
+        long combatValue = 0;
+        if (Heroes[1 - currControl] && Heroes[currControl]) {
+            for (int slot = 0; slot < MAX_COMBAT_ARMIES; ++slot) {
+                army* currentArmy = &Armies[currControl][slot];
+                if (currentArmy->IsActive()) {
+                    combatValue += currentArmy->numTroops
+                        * akCreatureTypeTraits[currentArmy->armyType].cost[GOLD];
                 }
             }
 
-            giNextAction = COMBAT_ACTION_RETREAT;
-            return;
+            g_surrenderCost = get_surrender_cost();
+            if ((!combatTown || currControl == 0)
+                    && gpGame->player[iPlayer[currControl]].resources[GOLD]
+                        >= g_surrenderCost + 2500
+                    && combatValue > g_surrenderCost + 2500) {
+                std::string msg;
+                if (isHuman) {
+                    msg = format_string((*GameText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
+                                        Heroes[currControl]->name,
+                                        g_surrenderCost);
+                    NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
+                                 GOLD, g_surrenderCost, -1, 0, -1, 0,
+                                 -1, 0);
+                    if (gpWindowManager->dialogReturn
+                            == DIALOG_RETURN_ACCEPT) {
+                        giNextAction = COMBAT_ACTION_SURRENDER;
+                        giNextActionExtra = g_surrenderCost;
+                        return;
+                    }
+                }
+            }
         }
+
+        giNextAction = COMBAT_ACTION_RETREAT;
+        return;
     }
 
     DoCompAI(currControl);
