@@ -9289,8 +9289,9 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // position into the scan position, scans the trigger's neighbourhood with a
 // whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
 // looks every cell up by position.
-// Open (SoD 0x618390, 97.16): SoD takes the object id through
-// getNextObjectId(); that call costs this body 96.55 in the game.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the hand-expanded
+// m_nextObjectId++ below. SoD 0x618390 (97.16 with it) takes the object id
+// through getNextObjectId(); that call costs this body 96.55 in the game.
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,

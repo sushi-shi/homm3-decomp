@@ -336,8 +336,10 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // 0x4e5 (pointer 0x68b). The source those numbers come from is open: every
 // SoD restoration above, a separate naming-loop counter, a for-loop search,
 // a hoisted mask, const [] and a slot-traits reference leave 0x3e9.
-// SoD 3.1 /Od 0x48e310 tests `aArtifactSlotMasks[mask][slot]` through the
-// const subscript (0x48e670) with no copy; that form makes the SoD body
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the slotType copy
+// and the test() call. SoD 3.1 /Od 0x48e310 tests
+// `aArtifactSlotMasks[mask][slot]` through the const subscript (0x48e670)
+// with no copy; that form makes the SoD body
 // exact and keeps h3maped, but the game falls to 93.09% and h3ccmped to
 // 97.15% (2026-12-13), so the lever stays.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
