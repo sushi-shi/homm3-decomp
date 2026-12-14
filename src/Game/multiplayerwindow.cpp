@@ -73,29 +73,32 @@ public:
                           textWidgetStyle, readType, insetX, insetY)
     {
     }
-    virtual int OnKeyPress(message& msg);  // slot 15, retail 0x50ed60
-};
+    // Slot 15. Defined in the class, as the dialog edits below are.
+    //
+    // Evidence: Dreamcast has the constructor on lines 141..142 and this
+    // body from line 145, one blank line and the declarator apart. SoD 3.1
+    // /Od emits it between the constructor (0x5bf660) and the deleting
+    // destructor (0x5bf760), where a class's in-class virtuals go (compare
+    // CMPEdit, 0x5c19e0..0x5c1b70); Complete has it behind the window's
+    // constructor, between GetRolloverWidget and the deleting destructors
+    // (0x50ed50, 0x50ed60, 0x50edb0).
+    VA(0x0050ed60, 0x43)
+    DC_ADDRESS(0x101e98, 0x50)
+    MAC_ADDRESS(0x21d044, 0x74)
+    OD_ADDRESS(0x5bf6f0, 0x55)
+    DC_LOC(145, 12)
+    virtual int OnKeyPress(message& msg)
+    {
+        if (GetCharPressed(msg) == KEYCODE_ENTER)
+            return 0;
 
-// Inline, at its Dreamcast line behind the class: retail emits it behind the
-// window's constructor, between the window's GetRolloverWidget and its
-// deleting destructor (0x50ed50, 0x50ed60, 0x50edb0), when the constructor's
-// expansion of this class's constructor needs the vtable.
-VA(0x0050ed60, 0x43)
-DC_ADDRESS(0x101e98, 0x50)
-MAC_ADDRESS(0x21d044, 0x74)
-OD_ADDRESS(0x5bf6f0, 0x55)
-DC_LOC(145, 12)
-inline int CMultiPlayerWindowEdit::OnKeyPress(message& msg)
-{
-    if (GetCharPressed(msg) == KEYCODE_ENTER)
-        return 0;
-
-    int result = textEntryWidget::OnKeyPress(msg);
-    if (!result)
+        int result = textEntryWidget::OnKeyPress(msg);
+        if (!result)
+            return result;
+        g_multiplayerWindow->Update();
         return result;
-    g_multiplayerWindow->Update();
-    return result;
-}
+    }
+};
 
 DC_ADDRESS(0x101f34, 0xe0)
 DC_LOC(174, 35)
