@@ -20,7 +20,7 @@ executables.
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,781 exact (100.00%), HIST 4,785 exact (100.00%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,774 exact (99.97%), HIST 4,785 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
@@ -79,7 +79,7 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,520 bytes of code. CUR 6,161 exact (100.00%), HIST 6,161 exact (100.00%).
+Weighted by size over 821,520 bytes of code. CUR 6,159 exact (99.97%), HIST 6,161 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
@@ -125,7 +125,7 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,949 bytes of code. CUR 1,609 exact (100.00%), HIST 1,609 exact (100.00%).
+Weighted by size over 265,949 bytes of code. CUR 1,607 exact (100.00%), HIST 1,609 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-12): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
