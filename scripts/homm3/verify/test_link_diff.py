@@ -1023,6 +1023,44 @@ class LinkDiffTest(unittest.TestCase):
                     link_diff.pair_initializers(contribs, symbols, identities, retail, candidate)
                 self.assertEqual(init.retail, expected)
 
+    def test_icf_copy_does_not_move_a_neighbour_of_an_initializer_only_object(self):
+        # The first spellbookwindow map entry is a fold among rmg's code.
+        # Its own code comes much later. Both random_object_placer (only
+        # initializers) and recruit start with identical terrain masks.
+        a = _section("a.obj", 1, b"A", candidate=0x501000, retail=0x2000)
+        folded = _section("z.obj", 1, b"F", candidate=0x501010, retail=0x2010)
+        first = _section("m.obj", 1, b"mask", candidate=0x501020, name="_$E1")
+        guard = _section("m.obj", 2, b"init", candidate=0x501030, name="_$E2")
+        second = _section("b.obj", 1, b"mask", candidate=0x501040, name="_$E1")
+        b = _section("b.obj", 2, b"B", candidate=0x501050, retail=0x3000)
+        z = _section("z.obj", 2, b"Z", candidate=0x505000, retail=0x7000)
+        contribs = {(c.tag, c.section.index): c for c in (a, folded, first, guard, second, b, z)}
+        candidate = _Memory({0x100000: struct.pack("<4I", 0, 0x501020, 0x501030, 0x501040)})
+        retail = _Memory({0x200: struct.pack("<4I", 0, 0x402800, 0x402810, 0x402820),
+                          0x2800: b"mask", 0x2810: b"init", 0x2820: b"mask"})
+        symbols = [link_diff.MapSymbol(0x500000, "___xc_a", "crt.obj", False),
+                   link_diff.MapSymbol(0x500010, "___xc_z", "crt.obj", False)]
+        ids = type("Ids", (), {"by_name": {"___xc_a": {0x200}, "___xc_z": {0x210}}})()
+        sizes = [(0x2800, 4), (0x2810, 4), (0x2820, 4)]
+        for mates, names in [(("other",), {}), ((), {0x2010: {"body", "other"}})]:
+            with self.subTest(candidate_mates=mates, retail_names=names):
+                first.retail = guard.retail = second.retail = None
+                folded.mates, ids.names_at = mates, names
+                with mock.patch.object(link_diff, "retail_code", return_value=sizes):
+                    unpaired, _ = link_diff.pair_initializers(
+                        contribs, symbols, ids, retail, candidate)
+                self.assertEqual((first.retail, guard.retail, second.retail),
+                                 (0x2800, 0x2810, 0x2820))
+                self.assertEqual(unpaired, 0)
+
+        # A genuinely placed early entry still bounds the search. These
+        # contradictory neighbours leave no valid interval for m.obj.
+        first.retail = guard.retail = second.retail = None
+        folded.retail, folded.mates, ids.names_at = 0x6f00, (), {}
+        with mock.patch.object(link_diff, "retail_code", return_value=sizes):
+            link_diff.pair_initializers(contribs, symbols, ids, retail, candidate)
+        self.assertEqual((first.retail, guard.retail), (None, None))
+
     def test_pair_initializers_of_an_object_without_placed_code(self):
         guard = b"\x8a\x0d\xb0\xc3"
         # m.obj links between a.obj and b.obj and has no code of its own.

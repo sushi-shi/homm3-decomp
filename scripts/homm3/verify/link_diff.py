@@ -2086,9 +2086,13 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
         return (c.retail is None and _INITIALIZER.fullmatch(c.name) is not None
                 and c.candidate - candidate.base in run)
 
-    # An object none of whose code is placed (only initializers, or code the
-    # link dropped) lies between its neighbours in the candidate's link order.
-    linked = sorted(objects, key=lambda tag: min(c.candidate for c in objects[tag]))
+    # Locate objects without placed code by their initializers, between the
+    # linked starts of their neighbours' own ranges. A folded copy can lie
+    # in another object's code: spellbookwindow's first map entry is in rmg,
+    # just before random_object_placer, but its own code follows recruit.
+    linked = sorted((min(c.candidate for c in objects[tag]
+                         if _ordered_text(c, names_at) and low <= c.retail <= high), tag)
+                    for tag, (low, high) in main.items())
     taken: set[int] = set()
     libraries = getattr(identities, "runtime_libraries", ())
     # Visit objects in CRT order, including ones whose only live code is
@@ -2109,9 +2113,9 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
             before = main[order[i - 1]][1] if i else 0
             after = main[order[i + 1]][0] if i + 1 < len(order) else 1 << 32
         else:
-            at = linked.index(tag)
-            before = next((main[t][1] for t in reversed(linked[:at]) if t in main), 0)
-            after = next((main[t][0] for t in linked[at + 1:] if t in main), 1 << 32)
+            at = bisect.bisect_left(linked, (min(c.candidate for c in mine),))
+            before = main[linked[at - 1][1]][1] if at else 0
+            after = main[linked[at][1]][0] if at < len(linked) else 1 << 32
         # Try all neighbours, then omit header-inline bodies, then use
         # LINK's section order with the stronger CRT and relocation checks.
         for bounds in ("object", "own", "linked"):
