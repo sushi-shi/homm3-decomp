@@ -120,12 +120,7 @@ int heroWindowManager::Main(message& msg)
 
     heroWindow* w = tailWindow;
     while (w) {
-        // SoD 3.1 /Od 0x72fcc4 asks a heroWindow member for this test
-        // (0x72fd30, `[this+0x48] > 0`). Declaring that member in window.h,
-        // in or after the class, moves Complete's TCampaignBrief
-        // constructor off its exact bytes (CUR 99.82%), so the test stays
-        // spelled out until that state is recovered.
-        if (!(w->m_sleepCount > 0)) {
+        if (!w->IsAsleep()) {
             result = w->BroadcastMessage(msg);
             switch (result) {
             case MESSAGE_DISPATCH_CONSUME:

@@ -12,7 +12,7 @@
 #include <string.h>
 #include <strstream>
 
-#include "homm3_minmax.h"
+#include "includes.h"
 #include "bitset_iterator.h"
 #include "terrain.h"
 #include "hero.h"
@@ -377,9 +377,8 @@ void t_start_spell_scroll_bonus::apply(int whichPlayer) const
     target->GiveArtifact(scroll, 0, false);
 }
 
-// SCampaign::isCurrentScenario for the two campaign tests measures 85.88
-// (t_start_building_bonus::apply keeps its call); retail branches on the
-// fields here.
+// The two campaign tests read the campaign and the map through their
+// getters; retail branches on the fields here.
 VA(0x00484310, 0x1D5)
 MAC_ADDRESS(0x0921ac, 0x218)
 void t_start_creature_bonus::apply(int whichPlayer) const
@@ -1438,8 +1437,8 @@ void SCampaign::DoPreLoadCustomization() const
 // stores. At the final append, assignCrossoverHero takes the ID by value.
 MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // Mac retail tests the bonus scenario's campaign and map directly
-// (0x949e0..0x949f4 branches on each field), where SCampaign::
-// isCurrentScenario materializes a bool in the Mac candidate; it stores
+// (0x949e0..0x949f4 branches on each field), where a pair-test helper
+// materializes a bool in the Mac candidate; it stores
 // GetMobility's result to both mobility fields from one register
 // (0x94f30). With those two forms the root reaches cb 2038, inside the
 // replay's 2037..2080 window for the final push_back's _Construct, and the
@@ -1455,14 +1454,11 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // clearSpells: hasCustomBiography (0x4f0ef0), setBiography(const char*)
 // (0x4f0f20, flag then text), getSex (0x4f0f60) and setSex (0x4f0f90),
 // with `currentHero->setBiography(sourceHero->getBiography())` and no named
-// pointer. Two things keep them out of hero.h for now. The setBiography
-// call leaves this root at cb 2027, below the 2035..2059 window
-// (`vc6 states --knob inline`), so the final push_back's _Construct stays a
-// call (96.16%); a named pointer passed to setBiography measures the same.
-// And the four inline members move the handle numbering of every unit that
-// includes hero.h: TCampaignBrief's constructor (99.82, exact again 14 or
-// 18 handles earlier), advManager::DoCombat (99.62) and AI_enter_town
-// (99.97) lose CUR.
+// pointer. In Complete that form costs this function its own bytes: the
+// setBiography call leaves the root at cb 2027, below the 2035..2059
+// window (`vc6 states --knob inline`), so the final push_back's _Construct
+// stays a call (96.16%, remeasured 2026-12-14 with the merged header forms
+// of lane P2).
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(

@@ -37,7 +37,6 @@
 
 #include "bitset_iterator.h"
 #include "map_io.h"
-#include "homm3_minmax.h"
 
 #include "abstractfile.h"
 #include "advmgr_objects.h"
@@ -8009,7 +8008,7 @@ bool type_random_map_generator::createShipyardConnection(
 // all 23 calls agree), but the map editor's /O1 veto rejects its body (16/9)
 // and keeps a call its retail image lacks, so it is not adopted. A bounds
 // intersection helper drops the root cb to 1387 and refuses the final
-// destructor (95.21%); by-reference cppMax/cppMin (Mac's field-address
+// destructor (95.21%); by-reference _cpp_max/_cpp_min (Mac's field-address
 // selects) give 96.06%; a by-value getBounds() is flat.
 // Written as the /Od SoD 3.1 game has it: separate level and terrain
 // tests, its locals, getBounds(), getObjectDistance(), getObjectCount() and
@@ -11805,8 +11804,7 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
     }
     if (m_progress)
         m_progress->advance(2000);
-    bool complete = writeValue<int>(outfile, 0) == sizeof(int);
-    return complete;
+    return writeValue<int>(outfile, 0);
 }
 
 VA(0x0054B100, 0x71)

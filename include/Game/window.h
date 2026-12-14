@@ -127,6 +127,12 @@ private:
 
 public:
     void Sleep(bool sleep);
+    // Whether Sleep holds the window asleep; the window manager skips it.
+    //
+    // Evidence: SoD 3.1 /Od 0x72fd30 (`[this+0x48] > 0`), called by
+    // heroWindowManager::Main at 0x72fcc4. The name fits its incremental
+    // jump (?IsAsleep@heroWindow@@QBE_NXZ, bucket 64 in 63..64).
+    bool IsAsleep() const { return m_sleepCount > 0; }
 
     virtual ~heroWindow();
     virtual int Open(int newPriority, bool update);

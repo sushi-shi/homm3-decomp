@@ -178,12 +178,6 @@ public:
     // through accessors. Names inferred.
     int getBriefingChoice() const { return briefing_choice; }
     void setBriefingChoice(int choice) { briefing_choice = choice; }
-    // The campaign/map pair test the campaign code repeats; the name is
-    // inferred.
-    bool isCurrentScenario(int campaign, int map) const
-    {
-        return iCurrentCampaign == campaign && iCurMap == map;
-    }
     // Scenario code can change carried heroes. It takes a copy of
     // the artifacts from a read-only pool. SoD 3.1 calls 0x4f1920
     // from placement and transfer, and 0x4f1bd0 only from transfer.

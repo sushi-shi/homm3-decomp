@@ -35,12 +35,6 @@ struct LaunchedSample {
     int m_maxTime;
 };
 
-// The thread entry launch_sample hands to _beginthread, retail
-// 0x59a6b0, reached by the _beginthread address-take at 0x59a68e.
-// Its retained body is claimed in soundmgr.cpp; the name is provisional.
-// The delinker's function grouping does not establish source linkage.
-void __cdecl waitEndSampleThread(void* arglist);
-
 // Retail .bss 0x699258:
 // the empty pair LoadPlaySample returns on either failure path.
 extern SAMPLE2 NULL_SAMPLE2;

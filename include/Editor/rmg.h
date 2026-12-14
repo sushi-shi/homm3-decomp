@@ -708,7 +708,6 @@ struct TRmgMapItem {
     // game's body (0x60ccd0) converts the bit to bool (neg/sbb/neg), as do
     // the other flag queries below (0x5ffb70, 0x5ff860, 0x5ff830, 0x61b6c0,
     // 0x613370); byte-neutral in both images against an unsigned char result.
-    // isObjectEntrance and isConnectionVisited keep the bare read (below).
     bool shouldPaintZoneTerrain() const
     {
         return m_tileData.m_paintZoneTerrain != 0;
@@ -719,15 +718,10 @@ struct TRmgMapItem {
     // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
     // test the truncated byte. Direct bitfield conditions fold to a dword
     // mask; keep this same ordinary query at each recovered boundary.
-    // FLAGGED FOR CLEANUP (accepted for 100%): the /Od body (0x5ffb70)
-    // converts with an explicit compare (`!= 0`, `!!` and `0 !=` are all
-    // byte-identical there); each of them, and an unsigned char result,
-    // moves the map editor's buildRoadCostMap 100 -> 99.06 (the operands
-    // of the last cost store's bitfield merge swap). The bare bit read
-    // keeps it exact (docs/cleanup/levers.md).
+    // Evidence: the /Od body (0x5ffb70) converts with an explicit compare.
     bool isObjectEntrance() const
     {
-        return m_tileData.m_objectEntrance;
+        return m_tileData.m_objectEntrance != 0;
     }
 
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
@@ -792,14 +786,10 @@ struct TRmgMapItem {
     }
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use.
-    // FLAGGED FOR CLEANUP (accepted for 100%): the /Od body (0x613370)
-    // converts with an explicit compare; with it the game's
-    // createShipyardConnection is 97.61 (the expanded getRmgGuardValue
-    // takes other registers). The bare bit read keeps it exact
-    // (docs/cleanup/levers.md).
+    // Evidence: the /Od body (0x613370) converts with an explicit compare.
     bool isConnectionVisited() const
     {
-        return m_tileData.m_connectionVisited;
+        return m_tileData.m_connectionVisited != 0;
     }
     void setConnectionVisited(bool visited)
     {
@@ -852,22 +842,24 @@ struct TRmgMapItem {
 // store order: the set mark first, then the cleared one.
 // carveBranchingPaths (Mac 0x247098, 0x247708) keeps the same order.
 // The map editor's random object placer calls both (h3maped 0x4af463).
+// A connection cell keeps its marks: the SoD 3.1 /Od setters (0x600660,
+// 0x600710) return early for it.
 inline void TRmgMapItem::setObstacleFill(unsigned char obstacleFill)
 {
-    if (!m_connection.m_present) {
-        m_tileData.m_obstacleFill = obstacleFill;
-        if (obstacleFill)
-            m_tileData.m_pathClearance = 0;
-    }
+    if (m_connection.m_present)
+        return;
+    m_tileData.m_obstacleFill = obstacleFill;
+    if (obstacleFill)
+        m_tileData.m_pathClearance = 0;
 }
 
 inline void TRmgMapItem::setPathClearance(unsigned char pathClearance)
 {
-    if (!m_connection.m_present) {
-        m_tileData.m_pathClearance = pathClearance;
-        if (pathClearance)
-            m_tileData.m_obstacleFill = 0;
-    }
+    if (m_connection.m_present)
+        return;
+    m_tileData.m_pathClearance = pathClearance;
+    if (pathClearance)
+        m_tileData.m_obstacleFill = 0;
 }
 
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
@@ -975,23 +967,18 @@ public:
     // expanded placeGuard copies, where
     // retail refuses this lookup but expands the cell's objects.size():
     // their nested budgets are 42..52 in retail, 54..107 here.
-    // Mac scales the column and the row index separately and adds the base
-    // last (addObject 0x242708..0x24271c: mulli x,44; mulli rows,44; add;
-    // add), which CodeWarrior emits only for
-    // `m_mapItems + point.m_x + (z * height + y) * width` (over the 194 rmg
-    // and Voronoi pairs 46 gain aligned instructions, stack offsets masked,
-    // and 3 lose; the index forms and `m_mapItems + rows + x` do not). That
-    // spelling leaves both retained Windows bodies byte-identical but costs
-    // cb 55, not 53: the game's connectZones (floodShipyardWater's nested
-    // lookup has budget 53) and floodWaterZoneDistances (its helper's
-    // position insert needs all of its budget at 53) lose their exact
-    // state; the editor is unchanged. Not adopted until those two budgets
-    // are explained.
+    // The column is added to the base first, then the level's scaled row,
+    // as in the three-coordinate overload above.
+    //
+    // Evidence: the SoD 3.1 /Od body (0x601400) has the three-coordinate
+    // overload's shape. Mac also scales the column and the row index
+    // separately and adds the base last (addObject 0x242708..0x24271c:
+    // mulli x,44; mulli rows,44; add; add).
     VA(0x005378E0, 0x27)
     VA_AT(h3maped, 0x0049eb6d, 0x20)
     TRmgMapItem* getMapItem(TRmgMapPosition point)
     {
-        return &m_mapItems[(point.m_z * m_mapHeight + point.m_y) * m_mapWidth + point.m_x];
+        return m_mapItems + point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth;
     }
 
     // Complete-only path carving at 0x543e20 calls these retained map
