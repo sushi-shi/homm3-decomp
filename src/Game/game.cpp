@@ -9085,6 +9085,9 @@ void game::ProcessOnMapTowns()
     }
 }
 
+// The body is the /Od SoD 3.1 one (0x552ee0): the town lookup's point and
+// cell declared in the located-hero block (the point copy-initialized), and
+// the hero count staged in a local (-0x1c) before the store and increment.
 VA(0x004cae10, 0x1B1)
 DC_ADDRESS(0x0b7204, 0x350)
 MAC_ADDRESS(0x0e21e0, 0x230)
@@ -9094,15 +9097,13 @@ void game::ProcessOnMapHeroes()
     HeroExtra* heroExtra;
     hero* currHero;
     long i;
-    NewmapCell* townCell;
-    type_point town_loc;
 
     for (i = 0; i < kNumHeroes; ++i) {
         heroExtra = &heroExtraPool[i];
         if (heroExtra->location.x >= 0) {
-            town_loc = heroExtra->location;
+            type_point town_loc = heroExtra->location;
             --town_loc.x;
-            townCell = get_cell(town_loc);
+            NewmapCell* townCell = get_cell(town_loc);
             if (townCell->type == TOWN && townCell->is_trigger
                 && heroAllocInfo[heroExtra->id]
                     != hero::HERO_AVAILABILITY_PRISON) {
@@ -9114,8 +9115,8 @@ void game::ProcessOnMapHeroes()
 
             if (heroAllocInfo[heroExtra->id]
                 != hero::HERO_AVAILABILITY_PRISON) {
-                player[currHero->playerOwner].heroes[
-                    player[currHero->playerOwner].numHeroes] = currHero->id;
+                int numHeroes = player[currHero->playerOwner].numHeroes;
+                player[currHero->playerOwner].heroes[numHeroes] = currHero->id;
                 ++player[currHero->playerOwner].numHeroes;
                 currHero->obscure_cell();
                 SetVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
