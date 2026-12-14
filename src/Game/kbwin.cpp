@@ -335,14 +335,6 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-// The released menu-update hook has an empty body; the adjacent procedure
-// is the four-argument About callback, not this one-argument hook.
-DC_ADDRESS(0x0e8018, 0x4)
-DC_LOC(680, 38)  // DC stub
-void UpdateDfltMenu(HMENU menu)
-{
-}
-
 VA(0x004f8140, 0x37)  // address-taken DialogBoxParamA callback, retail-only
 static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
 {
@@ -363,6 +355,18 @@ static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LP
     }
     PollSound();
     return 0;
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x59a800, unconfirmed in
+// Complete): the released menu-update hook has an empty body and no caller.
+//
+// Evidence: SoD emits it between appAbout (0x59a760) and KBChangeMenu
+// (0x59a820); Dreamcast has no About callback.
+DC_ADDRESS(0x0e8018, 0x4)
+OD_ADDRESS(0x59a800, 0x10)
+DC_LOC(680, 38)  // DC stub
+void UpdateDfltMenu(HMENU menu)
+{
 }
 
 VA(0x004f8180, 0x5C)
