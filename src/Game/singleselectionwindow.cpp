@@ -4441,33 +4441,35 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
     if (dir[0])
         chdir("..");
 
-    if (!loadMode && !saveGameMode) {
-        if (pHeader->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
-            || pHeader->m_header.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
-            || pHeader->m_header.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            if (pHeader->m_header.IsPlayable)
-                return gameFileProblem;
-            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE]);
-        } else {
+    if (loadMode || saveGameMode) {
+        if (pHeader->m_saved.getVersion() < 25
+            && (pHeader->m_saved.getVersion() < 16
+                || pHeader->m_saved.getVersion() > 18)) {
+            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
+            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
+        }
+        if (gameFileProblem) {
+            // Dead in retail (never reached; SoD 3.1 /Od 0x678926,
+            // unconfirmed in Complete): nothing sets the problem flag.
+            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_FILE_CORRUPTED]);
+            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
+        } else if (strnicmp(pHeader->m_setup.cFilename, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
+                      strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0) {
+            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
+        }
+    } else {
+        if (pHeader->m_header.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && pHeader->m_header.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && pHeader->m_header.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
             pHeader->m_header.m_lossCondition.Type = eLCNone;
             pHeader->m_header.m_victoryCondition.Type = eVCNone;
             pHeader->m_header.iDifficulty = 0;
             strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_FORMAT_OUTDATED]);
+        } else if (!pHeader->m_header.IsPlayable) {
+            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE]);
         }
-        return gameFileProblem;
     }
-
-    if (pHeader->m_saved.getVersion() < 25
-        && (pHeader->m_saved.getVersion() < 16
-            || pHeader->m_saved.getVersion() > 18)) {
-        strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
-        strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
-    }
-
-    if (strnicmp(pHeader->m_setup.cFilename, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
-                  strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0)
-        strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
     return gameFileProblem;
 }
 
