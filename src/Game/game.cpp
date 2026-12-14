@@ -8331,9 +8331,10 @@ SpellID game::GetRandomSpell(int level)
 
 // Inlined in NewMap, including Complete's enlarged roster and separate
 // last-Wisdom/last-magic-school tracking bytes; Mac retains the body.
-// Failed probe (2026-12-11): SoD 3.1 /Od 0x550b70 stores GetMobility()
-// straight into currMobility and copies that into maxMobility; spelled so,
-// NewMap's expansion falls from 100 to 93.27, so the local stays.
+// SoD 3.1 /Od 0x550b70 stores GetMobility() into currMobility and reloads
+// it for maxMobility: one chained assignment. Written as two statements,
+// NewMap's expansion of this body falls to 93.27 (the second store reloads
+// currMobility); a mobility local is not in the /Od frame.
 DC_ADDRESS(0x0b4fa0, 0xf4)
 MAC_ADDRESS(0x0e085c, 0xb4)
 DC_LOC(8896, 19)
@@ -8343,9 +8344,8 @@ void game::RandomizeHeroPool()
     for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
         heroPool[heroIndex].experience = Random(0, 50) + 40;
         SetRandomHeroArmies(heroIndex, 0, false);
-        int mobility = heroPool[heroIndex].GetMobility();
-        heroPool[heroIndex].currMobility = mobility;
-        heroPool[heroIndex].maxMobility = mobility;
+        heroPool[heroIndex].maxMobility = heroPool[heroIndex].currMobility =
+            heroPool[heroIndex].GetMobility();
         heroPool[heroIndex].iLevelSeed =
             static_cast<unsigned char>(Random(1, 255));
         heroPool[heroIndex].lastWisdom = 0;
