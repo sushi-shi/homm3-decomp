@@ -284,6 +284,7 @@ MAC_ADDRESS(0x0823fc, 0x39c)  // anchor-vtable combatManager slot02 + dispatcher
 DC_LOC(291, 171)
 int combatManager::Main(message& msg)
 {
+    army* currentArmy;
     int result = 1;
     do_animations();
 
@@ -345,33 +346,35 @@ int combatManager::Main(message& msg)
                 goto process_action;
             }
 
-            case RS_CHAT_MSG:
-                ReceiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
-                            netMsg->m_from);
+            case RS_CHAT_MSG: {
+                CChatMsg* chatMsg = static_cast<CChatMsg*>(netMsg);
+                ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
                 break;
+            }
 
             case RS_COMBAT_END_PLACEMENT:
                 finishCreaturePlacement();
                 NextArmy(true);
                 break;
 
-            case RS_PLAYER_DROPPED:
-                if (HandleCombatPlayerDrop(
-                        static_cast<CPlayerDropMsg*>(netMsg)->m_dpid, msg)) {
+            case RS_PLAYER_DROPPED: {
+                CPlayerDropMsg* dropMsg = static_cast<CPlayerDropMsg*>(netMsg);
+                if (HandleCombatPlayerDrop(dropMsg->m_dpid, msg)) {
                     msgKill.SetMessage(NULL);
                     netMsgHandlerPause->SetAbortPopupMsg(netMsg);
                     return MESSAGE_DISPATCH_FORWARD;
                 }
                 break;
             }
+            }
         }
 
-        if (!gbThisNetHasControl)
+        if (!gbThisNetHasControl && !automaticTurn)
             return ProcessCombatMsg(msg);
     }
 
     if (gbThisNetHasControl) {
-        army* currentArmy = get_current_army();
+        currentArmy = get_current_army();
         if (currentArmy->get_spell_time(eSpellBerserk)) {
             currentArmy->GoBerserk();
             if (CheckWin(&msg))
