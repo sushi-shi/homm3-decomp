@@ -229,7 +229,8 @@ static int updateSpellTargetFromMouse()
     int x;
     int y;
     gpMouseManager->MouseCoords(x, y);
-    return updateSpellTarget(gpCombatManager->GetGridIndex(x, y));
+    int hex = gpCombatManager->GetGridIndex(x, y);
+    return updateSpellTarget(hex);
 }
 
 // Retail calls getMagicMirrorChance before random in the reflection test.
@@ -2004,11 +2005,12 @@ DC_LOC(2133, 15)
 static void clear_area_highlights()
 {
     for (int side = 0; side < combatManager::NUM_SIDES; side++) {
+        int i;
         army* thisArmy = gpCombatManager->Armies[side];
-        for (int i = 0; i < gpCombatManager->numArmies[side];
-             i++, thisArmy++) {
-            if (!thisArmy->Is(creatureDead))
-                thisArmy->set_inside_area_effect(false);
+        for (i = 0; i < gpCombatManager->numArmies[side]; i++, thisArmy++) {
+            if (thisArmy->Is(creatureDead))
+                continue;
+            thisArmy->set_inside_area_effect(false);
         }
     }
 }
@@ -2202,12 +2204,9 @@ bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
     if (!this_army->CanFit(new_hex, 0, NULL))
         return false;
 
-    int mastery;
     hero* castingHero = Heroes[currControl];
-    if (castingHero)
-        mastery = castingHero->get_spell_level(eSpellTeleport, m_magicTerrain);
-    else
-        mastery = 0;
+    int mastery = castingHero
+        ? castingHero->get_spell_level(eSpellTeleport, m_magicTerrain) : 0;
 
     bool hasLineOfSight = InLineOfSight(oldHex, new_hex);
     bool crossesMoat = bMoatOn
@@ -2438,41 +2437,38 @@ army* combatManager::find_resurrection_target(int side, int hex,
     const hexcell& tcell = cell[hex];
     if (tcell.HasArmy()) {
         army* target = tcell.get_army();
-        if (target->get_owning_side() != side)
-            return NULL;
-        if (!target->Is(creatureAlive))
-            return NULL;
-        if (target->numTroops >= target->origNumTroops)
-            return NULL;
-        if (ValidSpellTargetArmy(eSpellResurrection, side, target, true,
-                                 creature_spell))
+        if (target->get_owning_side() == side
+            && target->Is(creatureAlive)
+            && target->numTroops < target->origNumTroops
+            && ValidSpellTargetArmy(eSpellResurrection, side, target, true,
+                                    creature_spell))
             return target;
-        return NULL;
-    }
-    if (tcell.attributes & hexcell::IS_BLOCKED)
-        return NULL;
-    for (int i = tcell.iBodiesInHex - 1; i >= 0; --i) {
-        army* corpse = &Armies[tcell.deadArmyGroup[i]]
-                              [tcell.deadArmyIndex[i]];
-        if (tcell.deadArmyGroup[i] != side)
-            continue;
-        if (!corpse->Is(creatureAlive))
-            continue;
-        if (tcell.deadPartOfDouble[i] == 0) {
-            if (cell[hex + 1].HasArmy())
+    } else {
+        if (tcell.attributes & hexcell::IS_BLOCKED)
+            return NULL;
+        for (int i = tcell.iBodiesInHex - 1; i >= 0; i--) {
+            int group = tcell.deadArmyGroup[i];
+            int index = tcell.deadArmyIndex[i];
+            army* corpse = &Armies[group][index];
+            if (group != side || !corpse->Is(creatureAlive))
                 continue;
-            if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
+            if (tcell.deadPartOfDouble[i] == 0) {
+                if (cell[hex + 1].HasArmy())
+                    continue;
+                if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
+                    continue;
+            }
+            if (tcell.deadPartOfDouble[i] == 1) {
+                if (cell[hex - 1].HasArmy())
+                    continue;
+                if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
+                    continue;
+            }
+            if (!ValidSpellTargetArmy(eSpellResurrection, side, corpse, true,
+                                      creature_spell))
                 continue;
-        }
-        if (tcell.deadPartOfDouble[i] == 1) {
-            if (cell[hex - 1].HasArmy())
-                continue;
-            if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
-                continue;
-        }
-        if (ValidSpellTargetArmy(eSpellResurrection, side, corpse, true,
-                                 creature_spell))
             return corpse;
+        }
     }
     return NULL;
 }
@@ -2490,16 +2486,13 @@ army* combatManager::find_demonic_resurrection_target(int iArmyGroup, int target
     if (!ValidHex(targetIndex))
         return NULL;
     hexcell* tcell = &cell[targetIndex];
-    if (tcell->attributes & hexcell::IS_BLOCKED)
-        return NULL;
-    if (tcell->HasArmy())
+    if ((tcell->attributes & hexcell::IS_BLOCKED) || tcell->HasArmy())
         return NULL;
     for (int i = tcell->iBodiesInHex - 1; i >= 0; i--) {
         int deadSide = tcell->deadArmyGroup[i];
         int deadSlot = tcell->deadArmyIndex[i];
-        if (deadSide != iArmyGroup)
-            continue;
-        if (!(Armies[deadSide][deadSlot].Is(creatureAlive)))
+        if (deadSide != iArmyGroup
+            || !Armies[deadSide][deadSlot].Is(creatureAlive))
             continue;
         if (tcell->deadPartOfDouble[i] == 0) {
             if (cell[targetIndex + 1].HasArmy())
@@ -2527,41 +2520,43 @@ army* combatManager::find_animate_dead_target(int iArmyGroup, int targetIndex)
     if (!ValidHex(targetIndex))
         return NULL;
     hexcell* tcell = &cell[targetIndex];
+    army* target = NULL;
     if (tcell->HasArmy()) {
-        army* target = tcell->get_army();
-        if (target->get_owning_side() != iArmyGroup)
-            return NULL;
-        if (!target->Is(creatureUndead))
-            return NULL;
-        if (target->numTroops >= target->origNumTroops)
-            return NULL;
-        if (ValidSpellTargetArmy(eSpellAnimateDead, iArmyGroup, target, true, 0))
+        target = tcell->get_army();
+        if (target->get_owning_side() == iArmyGroup
+            && target->Is(creatureUndead)
+            && target->numTroops < target->origNumTroops
+            && ValidSpellTargetArmy(eSpellAnimateDead, iArmyGroup, target,
+                                    true, 0))
             return target;
-        return NULL;
-    }
-    if (tcell->attributes & hexcell::IS_BLOCKED)
-        return NULL;
-    for (int i = tcell->iBodiesInHex - 1; i >= 0; --i) {
-        army* corpse = &Armies[tcell->deadArmyGroup[i]]
-                              [tcell->deadArmyIndex[i]];
-        if (tcell->deadArmyGroup[i] != iArmyGroup)
-            continue;
-        if (!corpse->Is(creatureUndead))
-            continue;
-        if (tcell->deadPartOfDouble[i] == 0) {
-            if (cell[targetIndex + 1].HasArmy())
+    } else {
+        if (tcell->attributes & hexcell::IS_BLOCKED)
+            return NULL;
+        for (int i = tcell->iBodiesInHex - 1; i >= 0; i--) {
+            int group = tcell->deadArmyGroup[i];
+            int index = tcell->deadArmyIndex[i];
+            target = &Armies[group][index];
+            if (group != iArmyGroup)
                 continue;
-            if (cell[targetIndex + 1].attributes & hexcell::IS_BLOCKED)
+            if (!target->Is(creatureUndead))
                 continue;
+            if (tcell->deadPartOfDouble[i] == 0) {
+                if (cell[targetIndex + 1].HasArmy())
+                    continue;
+                if (cell[targetIndex + 1].attributes & hexcell::IS_BLOCKED)
+                    continue;
+            }
+            if (tcell->deadPartOfDouble[i] == 1) {
+                if (cell[targetIndex - 1].HasArmy())
+                    continue;
+                if (cell[targetIndex - 1].attributes & hexcell::IS_BLOCKED)
+                    continue;
+            }
+            if (!ValidSpellTargetArmy(eSpellAnimateDead, iArmyGroup, target,
+                                      true, 0))
+                continue;
+            return target;
         }
-        if (tcell->deadPartOfDouble[i] == 1) {
-            if (cell[targetIndex - 1].HasArmy())
-                continue;
-            if (cell[targetIndex - 1].attributes & hexcell::IS_BLOCKED)
-                continue;
-        }
-        if (ValidSpellTargetArmy(eSpellAnimateDead, iArmyGroup, corpse, true, 0))
-            return corpse;
     }
     return NULL;
 }
@@ -2579,13 +2574,11 @@ bool combatManager::HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                                         long creature_spell)
 {
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
-        if (InInvisibleColumn(i))
-            continue;
-        if (spellId == eSpellChainLightning && cell[i].HasArmy()
-            && cell[i].get_army()->get_owning_side() == casting_side)
-            continue;
-        if (ValidSpellTarget(spellId, mastery, i, casting_side, first_target,
-                             creature_spell))
+        if (!InInvisibleColumn(i)
+            && !(spellId == eSpellChainLightning && cell[i].HasArmy()
+                 && cell[i].get_army()->get_owning_side() == casting_side)
+            && ValidSpellTarget(spellId, mastery, i, casting_side,
+                                first_target, creature_spell))
             return true;
     }
     return false;
@@ -2612,10 +2605,11 @@ long combatManager::point_to_hex(tagPOINT point)
 {
     long col = (point.x + point.y + 1) / 2;
     long row = point.y - point.x;
-    if (col > 0 && col < COMBAT_GRID_LAST_COLUMN && row >= 0
-            && row < COMBAT_GRID_ROW_COUNT)
-        return GetHexIndex(col, row);
-    return -1;
+    if (col <= 0 || col >= COMBAT_GRID_LAST_COLUMN)
+        return -1;
+    if (row < 0 || row >= COMBAT_GRID_ROW_COUNT)
+        return -1;
+    return GetHexIndex(col, row);
 }
 
 DC_ADDRESS(0x1536d4, 0x60)
@@ -2673,18 +2667,18 @@ void combatManager::mark_berserk_area_effect(long target_hex, TSkillMastery mast
     // The spell's own rule - none and Basic reach only the target hex,
     // Advanced one ring, Expert two.
     DATA(0x00642264) static const int radius[kNumMasteries] = { 0, 0, 1, 2 };
+    long hex;
     tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
     for (point.x = center.x - radius[mastery];
          point.x <= center.x + radius[mastery]; point.x++) {
         for (point.y = center.y - radius[mastery];
              point.y <= center.y + radius[mastery]; point.y++) {
-            if (get_distance(point, center) > radius[mastery])
-                continue;
-            long hex = point_to_hex(point);
-            if (!ValidHex(hex))
-                continue;
-            result.push_back(hex);
+            if (get_distance(point, center) <= radius[mastery]) {
+                hex = point_to_hex(point);
+                if (ValidHex(hex))
+                    result.push_back(hex);
+            }
         }
     }
 }
@@ -4160,10 +4154,11 @@ void combatManager::remove_corpse(hexcell& hex, long group, long index)
         if (hex.deadArmyGroup[i] == group && hex.deadArmyIndex[i] == index)
             break;
     }
-    for (; i < hex.iBodiesInHex; i++) {
+    while (i < hex.iBodiesInHex) {
         hex.deadArmyGroup[i] = hex.deadArmyGroup[i + 1];
         hex.deadArmyIndex[i] = hex.deadArmyIndex[i + 1];
         hex.deadPartOfDouble[i] = hex.deadPartOfDouble[i + 1];
+        i++;
     }
     hex.deadArmyGroup[i] = -1;
     hex.deadArmyIndex[i] = -1;
