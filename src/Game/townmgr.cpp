@@ -1910,7 +1910,7 @@ void townManager::SetupTown(bool fade)
     townWindow->BroadcastMessage(msg);
 
     // Dead in retail (never used; SoD 3.1 /Od 0x6db8bf, unconfirmed in
-    // Complete).
+    // Complete): the local player is looked up and never used.
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 148;
