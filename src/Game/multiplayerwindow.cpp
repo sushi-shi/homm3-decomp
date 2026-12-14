@@ -1,4 +1,3 @@
-#include "prefs.h"
 #include "va.h"
 
 #include <direct.h>
@@ -15,6 +14,7 @@
 #include "kbwin.h"
 #include "netgame.h"
 #include "netplayer.h"
+#include "prefs.h"
 #include "remote.h"
 #include "resourcemanager.h"
 #include "slider.h"
