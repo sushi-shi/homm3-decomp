@@ -8965,14 +8965,6 @@ DATA(0x006971a0)
 // order; no native spelling.
 static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
-// text.cpp's town-name table (InitializeTownNameText fills it). Declared
-// here, not in an owner header: text.h cannot (retail's .bss enters the
-// table after DwellingText, as text.cpp's own definition does), and
-// town.h, which declares text.cpp's gTownSizeNames, moves
-// TCampaignBrief::TCampaignBrief (campaignbrief) off its exact form by one
-// declaration (docs/vc6/handle-period.md).
-extern const char* gTownNames[kNumTownTypes][16];
-
 // Inlined in ProcessOnMapTowns; Mac retains it.
 DC_ADDRESS(0x0b6944, 0x72)
 MAC_ADDRESS(0x0e1f18, 0x80)

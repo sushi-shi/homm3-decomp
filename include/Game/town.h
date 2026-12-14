@@ -674,6 +674,9 @@ inline bool town::IsCapitol() const
 // Retail 0x6a6294 is indexed by the four hall levels in TQuickTownWindow.
 // text.cpp owns the definition.
 extern const char* gTownSizeNames[4];
+// The town-name table InitializeTownNameText fills (text.cpp) and
+// GetRandomTownName (game.cpp) reads.
+extern const char* gTownNames[kNumTownTypes][16];
 
 enum ETownConstants {
     // The "no dock site" sentinel CanBuildDock tests for.
