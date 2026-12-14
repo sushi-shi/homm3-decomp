@@ -315,6 +315,67 @@ class VolatileAllowlist(unittest.TestCase):
             self.assertIn(required, fix)
 
 
+class NativeSpellingTest(unittest.TestCase):
+    """A reviewed row admits the lines of one file whose text a native build
+    proves (Loki's assert strings), per metric; nothing else."""
+
+    HEADER = "# reviewed\nimage\tfile\tmetric\ttoken\tevidence\n"
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        (self.root / "config/cleanliness").mkdir(parents=True)
+        (self.root / "config/project.toml").write_text(PROJECT)
+        self.baseline = self.root / "config/cleanliness/baseline.tsv"
+        for name, value in (("REPO", self.root), ("BASELINE", self.baseline)):
+            replacement = patch.object(board, name, value)
+            replacement.start()
+            self.addCleanup(replacement.stop)
+        source = self.root / "src/Game/gzinflatebuf.cpp"
+        source.parent.mkdir(parents=True)
+        source.write_text("void f() {\n"
+                          "    z.next_in = reinterpret_cast<Bytef*>(_m_pInBuf);\n"
+                          "    z.next_in = reinterpret_cast<Bytef*>(_m_pInBuf);\n"
+                          "    p = reinterpret_cast<char*>(q);\n"
+                          "    assert(green_mask != 0x7e0);\n}\n")
+        board.save_baseline([(label, 0) for label, *_ in board.METRICS], "game")
+
+    def allow(self, *rows):
+        (self.root / board.NATIVE_ALLOWLIST).write_text(
+            self.HEADER + "".join("\t".join(row) + "\n" for row in rows))
+
+    def counts(self):
+        return dict(board.count(dc_origins=[], image="game"))
+
+    def test_without_rows_every_site_counts(self):
+        counts = self.counts()
+        self.assertEqual((counts["reinterpret_casts"], counts["unnamed domain compares"]), (3, 1))
+
+    def test_a_row_admits_every_line_with_its_token_for_its_metric_only(self):
+        self.allow(("game", "src/Game/gzinflatebuf.cpp", "reinterpret_casts",
+                    "reinterpret_cast<Bytef*>(_m_pInBuf)", "Loki assert text"),
+                   ("game", "src/Game/gzinflatebuf.cpp", "unnamed domain compares",
+                    "assert(green_mask != 0x7e0)", "Loki assert text"))
+        counts = self.counts()
+        self.assertEqual(counts["reinterpret_casts"], 1)
+        self.assertEqual(counts["unnamed domain compares"], 0)
+        self.assertEqual(counts[board.ADMITTED_NATIVE], 3)
+        self.assertNotIn(board.ADMITTED_NATIVE, board.RATCHET)
+
+    def test_unused_wrong_metric_and_bare_rows_are_findings(self):
+        self.allow(("game", "src/Game/gzinflatebuf.cpp", "reinterpret_casts",
+                    "reinterpret_cast<Bytef*>(_m_pOutBuf)", "gone"),
+                   ("game", "src/Game/gzinflatebuf.cpp", "volatile qualifiers",
+                    "volatile", "not admissible here"),
+                   ("game", "src/Game/gzinflatebuf.cpp", "reinterpret_casts",
+                    "reinterpret_cast<char*>(q)"))
+        _rows, offenders = board.count(per_file=True, dc_origins=[], image="game")
+        found = [where for label, where in offenders if label == board.NATIVE_FINDING]
+        self.assertEqual(len(found), 3, found)
+        self.assertEqual(self.counts()["reinterpret_casts"], 3)
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -803,10 +803,23 @@ _ALLOWLIST_COLUMNS = ("image", "file", "declaration", "evidence")
 ADMITTED_VOLATILE = "admitted volatile qualifiers"
 ALLOWLIST_FINDING = "volatile allowlist"
 
+# Reviewed native spellings: a site whose very text a native build proves
+# (Loki's assert strings print `reinterpret_cast< Bytef * >( _m_pInBuf )` and
+# `green_mask != 0x7e0`) is what the developers wrote, not debt to model
+# away. A row names the file, the metric and a token of the offending line;
+# every such line of that file is admitted, reported on its own row, never
+# ratcheted. An unused or malformed row is a finding.
+NATIVE_ALLOWLIST = "config/cleanliness/native_spellings.tsv"
+_NATIVE_COLUMNS = ("image", "file", "metric", "token", "evidence")
+NATIVE_METRICS = frozenset({"reinterpret_casts", "unnamed domain compares",
+                            "magic case labels", "casts to enum types"})
+ADMITTED_NATIVE = "admitted native spellings"
+NATIVE_FINDING = "native spellings"
+
 # Reported, never ratcheted: a reviewed feature's surface may grow with it.
 REPORTED_ONLY = frozenset({"sanctioned feature switches",
                            "sanctioned feature local classes",
-                           ADMITTED_VOLATILE})
+                           ADMITTED_VOLATILE, ADMITTED_NATIVE})
 # Every other row ratchets: floors only move down (raises are explicit --update).
 RATCHET = {label for label, _, _, _ in METRICS} - REPORTED_ONLY
 _FIX = {label: fix for label, _, _, fix in METRICS}
@@ -869,6 +882,38 @@ def read_volatile_allowlist(image: str) -> tuple[dict, list[str]]:
     return rows, errors
 
 
+def read_native_allowlist(image: str) -> tuple[dict, list[str]]:
+    """{(file, metric, token): evidence} for `image`, and the malformed rows."""
+    rows, errors = {}, []
+    allowlist = REPO / NATIVE_ALLOWLIST
+    if not allowlist.is_file():
+        return rows, errors
+    header = None
+    for number, line in enumerate(allowlist.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        fields = line.split("\t")
+        if header is None:
+            header = tuple(fields)
+            if header != _NATIVE_COLUMNS:
+                errors.append(f"{NATIVE_ALLOWLIST}:{number}: header must be "
+                              + "\t".join(_NATIVE_COLUMNS))
+                return {}, errors
+            continue
+        if len(fields) != len(header) or not all(f.strip() for f in fields):
+            errors.append(f"{NATIVE_ALLOWLIST}:{number}: needs image, file, metric, "
+                          "token and evidence")
+            continue
+        key, file, metric, token, evidence = fields
+        if metric not in NATIVE_METRICS:
+            errors.append(f"{NATIVE_ALLOWLIST}:{number}: {metric!r} admits no native "
+                          "spelling (only " + ", ".join(sorted(NATIVE_METRICS)) + ")")
+            continue
+        if key == image:
+            rows[file, metric, _normal(token)] = evidence
+    return rows, errors
+
+
 def _line_at(code: str, offset: int) -> str:
     start = code.rfind("\n", 0, offset) + 1
     end = code.find("\n", offset)
@@ -880,6 +925,9 @@ def count(per_file: bool = False, *, dc_origins=None, image: str | None = None):
     admitted_rows, allowlist_errors = read_volatile_allowlist(image)
     admitted_used = set()
     admitted = 0
+    native_rows, native_errors = read_native_allowlist(image)
+    native_used = set()
+    native_admitted = 0
     sources = []
     for root in ROOTS:
         base = REPO / root
@@ -923,6 +971,19 @@ def count(per_file: bool = False, *, dc_origins=None, image: str | None = None):
                     else:
                         kept.append(off)
                 found = kept
+            if label in NATIVE_METRICS and native_rows:
+                rel = path.relative_to(REPO).as_posix()
+                kept = []
+                for off in found:
+                    text = _normal(_line_at(code, off))
+                    hits = [key for key in native_rows
+                            if key[:2] == (rel, label) and key[2] in text]
+                    if hits:
+                        native_used.update(hits)
+                        native_admitted += 1
+                    else:
+                        kept.append(off)
+                found = kept
             totals[label] += len(found)
             if found and per_file:
                 for off in found:
@@ -933,6 +994,11 @@ def count(per_file: bool = False, *, dc_origins=None, image: str | None = None):
                                       f"{snippet}"))
     rows = [(label, totals[label]) for label, _, _, _ in METRICS]
     rows.append((ADMITTED_VOLATILE, admitted))
+    rows.append((ADMITTED_NATIVE, native_admitted))
+    offenders.extend((NATIVE_FINDING, error) for error in native_errors)
+    offenders.extend((NATIVE_FINDING, f"{NATIVE_ALLOWLIST}: {file}: `{token}` admits no "
+                      f"{image} {metric} site")
+                     for file, metric, token in sorted(set(native_rows) - native_used))
     offenders.extend((ALLOWLIST_FINDING, error) for error in allowlist_errors)
     offenders.extend((ALLOWLIST_FINDING, f"{VOLATILE_ALLOWLIST}: {file}: "
                       f"`{declaration}` admits no {image} volatile site")
@@ -1351,7 +1417,7 @@ def check_and_roll(write: bool, *, dc_origins=None, image: str | None = None) ->
             hits = [f"  {where}" for lbl, where in offenders if lbl == label]
             violations.extend(hits[:10])
     violations.extend(f"{_board(image)} {where}" for label, where in offenders
-                      if label == ALLOWLIST_FINDING)
+                      if label in (ALLOWLIST_FINDING, NATIVE_FINDING))
     if violations:
         return violations
     if write:
@@ -1390,7 +1456,7 @@ def main(argv=None) -> int:
             rc = 1
             print(f"  fix: {_FIX[label]}")
     for label, where in offenders:
-        if label == ALLOWLIST_FINDING:
+        if label in (ALLOWLIST_FINDING, NATIVE_FINDING):
             rc = 1
         print(f"  [{label}] {where}")
     return rc
