@@ -150,7 +150,7 @@ retail	module	symbol	size	relocs
 0x55edc0	rmg_river.obj	?_setCellInfo@TRiverOp@@EAEXABV?$TPoint@I@@ABUTCellInfo@TMapLineFilter@@@Z	64	0
 0x55ee00	rmg_river.obj	?_isCellBlocked@TRiverOp@@EBE_NABV?$TPoint@I@@@Z	48	0
 0x55f330	rmg_road.obj	?_setCellType@TRoadOp@@EAEXABV?$TPoint@I@@I@Z	32	0
-0x55f350	rmg_road.obj	?_getCellInfo@TRoadOp@@UBEXABV?$TPoint@I@@PAUTCellInfo@TMapLineFilter@@@Z	64	0
+0x55f350	rmg_road.obj	?_getCellInfo@TRoadOp@@EBEXABV?$TPoint@I@@PAUTCellInfo@TMapLineFilter@@@Z	64	0
 0x55f460	rmg_road.obj	??1TRoadPlacementOp@@UAE@XZ	16	1
 0x55fd70	sacrifice_window.obj	??_Gtype_army_slot_widget@@UAEPAXI@Z	48	2
 0x5654b0	sacrifice_window.obj	??1type_transformer_slot@@UAE@XZ	16	1
