@@ -3975,7 +3975,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     CreateTownHeroes(playerHeroFaces);
 
     for (i = 0; i < worldMap.m_mapObjectData.size(); ++i)
-        worldMap.m_mapObjectData[i]->setDefaultText();
+        worldMap.m_mapObjectData[i]->update();
 
     std::fill_n(playerDead, sizeof(playerDead), false);
     for (i = 0; i < kNumPlayers; ++i)

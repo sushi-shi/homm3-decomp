@@ -427,7 +427,7 @@ void type_experience_quest::save(TAbstractFile* file)
 VA(0x0056d720, 0x23E)
 MAC_ADDRESS(0x164aec, 0x14c)
 OD_ADDRESS(0x65dc50, 0x151)
-void type_experience_quest::setDefaultText()
+void type_experience_quest::update()
 {
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
@@ -612,7 +612,7 @@ void type_skill_quest::save(TAbstractFile* file)
 // IL tuples and nothing else: with them this body measures 176, one over
 // C1's limit for saving an ordinary function's body (cost below 175), and
 // without them 174. Its own bytes are the same either way; its two callers
-// below decide. Retail's setDefaultText (0x56e0d0) and do_progress_dialog
+// below decide. Retail's update (0x56e0d0) and do_progress_dialog
 // (0x56dad0) both need each call of this function budget-tested and charged
 // (see their notes), which C2 does only for a saved body. This brace state
 // is decided by those callers' retail decisions, not by a native scope
@@ -653,7 +653,7 @@ std::string type_skill_quest::skillRequirementText(
 VA(0x0056e0d0, 0x169)
 MAC_ADDRESS(0x165390, 0x144)  // anchor-vtable 0x6417c4 slot 14 + the shared text-table shape, retail-only
 OD_ADDRESS(0x65e610, 0x116)
-void type_skill_quest::setDefaultText()
+void type_skill_quest::update()
 {
     const TSeerHutQuestText& texts = questTexts();
     std::string requirement = skillRequirementText(m_requiredSkills);
@@ -778,7 +778,7 @@ void type_defeat_hero_quest::save(TAbstractFile* file)
 VA(0x0056e6f0, 0x29E)
 MAC_ADDRESS(0x165948, 0x1e4)
 OD_ADDRESS(0x65ec90, 0x1bc)
-void type_defeat_hero_quest::setDefaultText()
+void type_defeat_hero_quest::update()
 {
     const TSeerHutQuestText& texts = questTexts();
     hero* targetHero = NULL;
@@ -927,7 +927,7 @@ void type_monster_quest::save(TAbstractFile* file)
 // Dreamcast body exists for this Complete code.
 VA(0x0056ef20, 0x57C)
 MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster pool
-void type_monster_quest::setDefaultText()
+void type_monster_quest::update()
 {
     m_position = gpGame->getMonsterLocationByIdentifier(m_mapMonster);
     if (m_position.x >= 0) {
@@ -984,7 +984,7 @@ MAC_COMPGEN_ADDRESS(0x16b5ec, 0x60, IMPLICIT_DTOR, type_experience_quest)
 
 // Ahead of the class's deleting destructor and its other members, where
 // the /Od SoD 3.1 game has it (0x65f8e0, behind the monster quest's
-// setDefaultText): VC6 emits the vtable with this body (createQuest expands
+// update): VC6 emits the vtable with this body (createQuest expands
 // it; /OPT:REF drops the body), which puts the artifact quest's vtable
 // behind the monster quest's in retail's .rdata (0x641878).
 MAC_ADDRESS(0x1664dc, 0x5c)
@@ -1028,7 +1028,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
     m_artifacts.push_back(artifact);
     m_textVariant = textVariant;
     gpGame->reservedArtifactInfo[artifact] = 1;
-    setDefaultText();
+    update();
 }
 
 VA(0x0056f5f0, 0x136)
@@ -1179,7 +1179,7 @@ void type_artifact_quest::save(TAbstractFile* file)
 VA(0x005701d0, 0x199)
 MAC_ADDRESS(0x166df4, 0x160)
 OD_ADDRESS(0x660480, 0x143)
-void type_artifact_quest::setDefaultText()
+void type_artifact_quest::update()
 {
     const TSeerHutQuestText& texts = questTexts();
     std::string requirement;
@@ -1416,7 +1416,7 @@ void type_creature_quest::save(TAbstractFile* file)
 
 VA(0x005713c0, 0x16A)
 MAC_ADDRESS(0x167ccc, 0x118)
-void type_creature_quest::setDefaultText()
+void type_creature_quest::update()
 {
     if (m_completionText.length() == 0) {
         std::string requirement = getRequirementText();
@@ -1592,7 +1592,7 @@ void type_resource_quest::save(TAbstractFile* file)
 // The canonical questTexts -> getTextColumn chain.
 VA(0x00571cc0, 0x23E)
 MAC_ADDRESS(0x1685e0, 0x1e0)
-void type_resource_quest::setDefaultText()
+void type_resource_quest::update()
 {
     std::vector<std::string> requirements;
     std::string requirement;
@@ -1706,7 +1706,7 @@ void type_be_hero_quest::save(TAbstractFile* file)
 VA(0x00572270, 0x276)
 MAC_ADDRESS(0x168b6c, 0x184)
 OD_ADDRESS(0x662750, 0x175)
-void type_be_hero_quest::setDefaultText()
+void type_be_hero_quest::update()
 {
     hero* requiredHero = gpGame->GetHero(m_requiredHero);
     const TSeerHutQuestText& texts = questTexts();
@@ -1772,7 +1772,7 @@ OD_ADDRESS(0x662be0, 0xc4)
 std::string type_belong_to_player_quest::getQuestDescription()
 {
     // Platform difference: Mac lowercases into a stack buffer; Windows keeps
-    // a string and calls CRT tolower (setDefaultText likewise).
+    // a string and calls CRT tolower (update likewise).
     std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
@@ -1818,7 +1818,7 @@ void type_belong_to_player_quest::save(TAbstractFile* file)
 VA(0x00572940, 0x204)
 MAC_ADDRESS(0x169050, 0x168)
 OD_ADDRESS(0x662df0, 0x1ac)
-void type_belong_to_player_quest::setDefaultText()
+void type_belong_to_player_quest::update()
 {
     std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
