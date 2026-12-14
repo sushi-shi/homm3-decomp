@@ -107,7 +107,7 @@ DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS
     43
 }
 };
-DATA(0x00642e20) const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS] = { type_building_id(18), type_building_id(19), type_building_id(24), type_building_id(25) };
+DATA(0x00642e20) const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS] = { HORDE_ID, HORDE_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID };
 
 // Defined with a zero: retail lays it out behind town's walk-ordered .bss
 // (docs/vc6/data-layout.md), and Dreamcast's town.cpp keeps it in .data.

@@ -19,7 +19,6 @@
 class BlackBoxData;
 struct type_creature_bank;
 struct type_university;
-struct tagRECT;
 
 class CObject;
 
@@ -741,7 +740,6 @@ public:
     int Read(TAbstractFile* infile, int mapVersion);
     int Save(TAbstractFile* outfile);
     int Load(TAbstractFile* infile, int saveVersion);
-
 };
 SIZE(TTimedEvent, 0x34);
 
