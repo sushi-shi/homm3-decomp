@@ -769,7 +769,8 @@ MAC_ADDRESS(0x06eb08, 0x164)
 DC_LOC(953, 43)
 void combatManager::FreeIcons()
 {
-    for (int group = 0; group < kNumWallSections; ++group) {
+    int group;
+    for (group = 0; group < kNumWallSections; ++group) {
         for (int icon = 0; icon < MAX_WALL_LEVELS; ++icon) {
             if (wallImages[group][icon])
                 ResourceManager::Dispose(wallImages[group][icon]);
@@ -783,11 +784,11 @@ void combatManager::FreeIcons()
     }
     Obstacles.clear();
 
-    for (int side = 0; side < NUM_SIDES; ++side) {
-        if (cmbtHero[side])
-            ResourceManager::Dispose(cmbtHero[side]);
-        if (cmbtHeroFlag[side])
-            ResourceManager::Dispose(cmbtHeroFlag[side]);
+    for (group = 0; group < NUM_SIDES; ++group) {
+        if (cmbtHero[group])
+            ResourceManager::Dispose(cmbtHero[group]);
+        if (cmbtHeroFlag[group])
+            ResourceManager::Dispose(cmbtHeroFlag[group]);
     }
 
     LoadSpellEffect(-1);
@@ -1288,10 +1289,10 @@ void combatManager::GenerateMap()
         for (int x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
             hexcell* tcell = &GetCell(x, y);
             tcell->refX = static_cast<short>(
-                x * 44 + (RowIsOdd(y) ? 22 : 44) + 14);
-            tcell->refY = static_cast<short>(y * 42 + 128);
+                (x - 1) * 44 + (RowIsOdd(y) ? 22 : 44) + 58);
+            tcell->refY = static_cast<short>((y + 1) * 42 + 86);
             tcell->hexULX = static_cast<short>(
-                x * 44 + (RowIsOdd(y) ? 0 : 22) + 14);
+                (x - 1) * 44 + (RowIsOdd(y) ? 0 : 22) + 58);
             tcell->hexULY = static_cast<short>(y * 42 + 86);
             tcell->hexBRX = static_cast<short>(tcell->hexULX + 44);
             tcell->hexBRY = static_cast<short>(tcell->hexULY + 42);
@@ -1347,7 +1348,8 @@ void combatManager::DetermineCombatTerrain()
     }
     combatTerrain = terrain;
 
-    switch (EventCell->get_special_terrain()) {
+    TAdventureObjectType specialTerrain = EventCell->get_special_terrain();
+    switch (specialTerrain) {
     case MAGIC_PLAINS:
         m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
         break;
