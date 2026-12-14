@@ -156,7 +156,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
       EnemyGroup(g),
       m_magicTerrain(magicTerrain)
 {
-    if (h.id != LastHero) {
+    if (Hero.id != LastHero) {
         LastPage = -1;
         LastSchool = const_invalid_school;
         LastContext = eContextInvalid;
@@ -176,65 +176,127 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
-    int spell_level_widgets_index = Widgets.size();
-    int id = SPELL_LEVEL_0_ID;
+    // Each block of the page grid sets the cell box, the spacing and the
+    // row and column counts, as SoD 3.1 /Od (0x695080) does before every
+    // pair of loops.
     int row;
-    int column;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 117; column < 289; column += 86) {
+    int id;
+    int numRows;
+    int numColumns;
+    int xSpacing;
+    int ySpacing;
+    int left;
+    int top;
+    int cellWidth;
+    int cellHeight;
+
+    int spell_level_widgets_index = Widgets.size();
+    left = 117;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
+    id = SPELL_LEVEL_0_ID;
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++, NULL, 0, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, NULL,
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
+    left = 333;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_LEVEL_6_ID;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 333; column < 505; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++, NULL, 0, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, NULL,
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
 
     int spell_icon_widgets_index = Widgets.size();
+    left = 117;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_0_ID;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 117; column < 289; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++,
-                DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
+    left = 333;
+    top = 89;
+    cellWidth = 78;
+    cellHeight = 65;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_6_ID;
-    for (row = 89; row < 377; row += 96) {
-        for (column = 333; column < 505; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new iconWidget(
-                column, row, 78, 65, id++,
-                DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, id++, DATA_COMPGEN(0x00660208, m_spellIcons, "spells.def"),
+                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         }
     }
 
+    left = 113;
+    top = 154;
+    cellWidth = 86;
+    cellHeight = 36;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     int spell_name_widgets_index = Widgets.size();
     id = SPELL_0_NAME_ID;
-    for (row = 154; row < 442; row += 96) {
-        for (column = 113; column < 285; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new textWidget(
-                column, row, 86, 36, NULL,
-                DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
-                font::PRIMARY, id++,
-                font::CENTER_JUSTIFIED, 0, 8));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, NULL,
+                    DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, 8));
         }
     }
+    left = 329;
+    top = 154;
+    cellWidth = 86;
+    cellHeight = 36;
+    xSpacing = 86;
+    ySpacing = 96;
+    numRows = 3;
+    numColumns = 2;
     id = SPELL_6_NAME_ID;
-    for (row = 154; row < 442; row += 96) {
-        for (column = 329; column < 501; column += 86) {
+    for (row = 0; row < numRows; ++row) {
+        for (int column = 0; column < numColumns; ++column) {
             Widgets.push_back(new textWidget(
-                column, row, 86, 36, NULL,
-                DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
-                font::PRIMARY, id++,
-                font::CENTER_JUSTIFIED, 0, 8));
+                    left + column * xSpacing, top + row * ySpacing,
+                    cellWidth, cellHeight, NULL,
+                    DATA_COMPGEN(0x00660cb4, spellbookTinyFont, "tiny.fnt"),
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, 8));
         }
     }
 
@@ -313,10 +375,9 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     if (context == eContextNeither) {
         if (LastContext != eContextInvalid) {
             SetContext(LastContext);
-            TSpellSchool selectedSchool = LastSchool;
-            SetSchool(selectedSchool);
+            SetSchool(LastSchool);
             SchoolTabsWidget->SetIconFrame(
-                GetPositionFromSchool(selectedSchool));
+                GetPositionFromSchool(LastSchool));
             GotoPage(LastPage);
         } else {
             SetContext(eContextAdventure);
@@ -327,10 +388,9 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         }
     } else if (LastContext == context) {
         SetContext(context);
-        TSpellSchool selectedSchool = LastSchool;
-        SetSchool(selectedSchool);
+        SetSchool(LastSchool);
         SchoolTabsWidget->SetIconFrame(
-            GetPositionFromSchool(selectedSchool));
+            GetPositionFromSchool(LastSchool));
         GotoPage(LastPage);
     } else {
         SetContext(context);
