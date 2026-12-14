@@ -936,6 +936,10 @@ void TCampaignBrief::DoModal()
 // arm, and the start-bonus frames indexed directly (the fitted
 // getStartBonusBorder accessor is gone). Retail 100% as it stands. With
 // GameTime::NextFrameTime's /Od forms see struct.h.
+// Probe (PR #285, 2026-12-14): the choice as a conditional initializer
+// gives Complete 100 but SoD 94.23. The /Od body stores each difference
+// straight into choice, with no conditional temporary, so the if/else
+// stays.
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG

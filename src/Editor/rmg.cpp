@@ -2887,6 +2887,9 @@ bool type_quest_creature_def::requiresLinkedPlacement() { return true; }
 // The hut's creature reward goes through its setter, as the /Od SoD 3.1
 // game has it (0x5fcf30 calls 0x602710; byte-equal at /Od), in place of a
 // count local and two field stores.
+// Probe (PR #285, 2026-12-14): including <time.h> ahead of includes.h
+// gives the game's copy 100 (from 99.73) with no other rmg change. No
+// evidence places that header first, so it stays a compiler-state lead.
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
 OD_ADDRESS(0x5fcf30, 0xf4)
