@@ -1345,8 +1345,9 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 // Dreamcast proves the two source locals and the get/view/remove/equip/
 // Update/SetPointer/Reset helper order. Complete retains that shared shape
 // and adds combination-artifact handling plus the campaign scenario guard.
-// The spellbook warning has an explicit else for the remaining right-click
-// actions, followed by the shared right-click return. DC lines 1118/1124 use
+// Every outcome is an arm of one nested if/else chain with no early return,
+// and the combination test reads the combo type and target into locals,
+// as SoD 3.1 /Od 0x6b4640 shows. DC lines 1118/1124 use
 // TTextResource::operator[] for the two trade warnings.
 VA(0x005af590, 0x3F7)
 DC_ADDRESS(0x15d150, 0x190)
@@ -1360,20 +1361,18 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     type_artifact old_artifact = ourHero->get_artifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
-        if (old_artifact.type == eArtifactNone)
-            return;
-
-        if (right_click) {
-            if (old_artifact.type == eArtifactSpellbook) {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                    NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
-            } else {
-                if (gpGame->iGameType >= GAME_VERSION_SOD) {
+        if (old_artifact.type != eArtifactNone) {
+            if (right_click) {
+                if (old_artifact.type == eArtifactSpellbook) {
+                    NormalDialog(
+                        (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                        NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
+                } else if (gpGame->iGameType >= GAME_VERSION_SOD) {
+                    int comboType =
+                        akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
                         akArtifactTraits[old_artifact.type].m_targetCombo;
-                    if (akArtifactTraits[old_artifact.type].m_comboType
-                        != -1) {
+                    if (comboType != -1) {
                         if (ourHero->showDisassembleArtifactDialog(
                                 old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
@@ -1381,11 +1380,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                             this->Update();
                             DrawSwapWin();
                         }
-                        return;
-                    }
-
-                    if (targetCombo != -1
-                        && ourHero->hasCombinationArtifactComponents(targetCombo)) {
+                    } else if (targetCombo != -1
+                               && ourHero->hasCombinationArtifactComponents(targetCombo)) {
                         if (ourHero->showAssembleArtifactDialog(
                                 old_artifact.type)
                             == DIALOG_RETURN_ACCEPT) {
@@ -1393,74 +1389,57 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                             this->Update();
                             DrawSwapWin();
                         }
-                        return;
+                    } else {
+                        ourHero->ViewArtifact(old_artifact, right_click);
                     }
-
+                } else {
                     ourHero->ViewArtifact(old_artifact, right_click);
-                    return;
                 }
-
-                ourHero->ViewArtifact(old_artifact, right_click);
+            } else if (slot == eArtifactSlotSpellbook
+                       || slot == eArtifactSlotWarMachine4) {
+                NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                             -1, 0);
+            } else if (CanModHero(side)) {
+                holding_artifact = old_artifact;
+                ourHero->remove_artifact(slot);
+                this->Update();
+                gpMouseManager->SetPointer(
+                    holding_artifact.type,
+                    mouseManager::ARTIFACT_SET);
+                Reset();
             }
-            return;
         }
-
-        if (slot == eArtifactSlotSpellbook
-            || slot == eArtifactSlotWarMachine4) {
-            NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
-            return;
-        }
-
-        if (CanModHero(side)) {
-            holding_artifact = old_artifact;
+    } else if (!right_click
+               && ourHero->canReplaceArtifactInSlot(holding_artifact.type, slot)) {
+        if (gbInCampaign
+            && old_artifact.type == eArtifactArmageddonsBlade
+            && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
+            && gpGame->sCampaign.getCurrentMap() == ARMAGEDDONS_BLADE_MAP
+            && ourHero->id != eHeroGelu) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        } else if (old_artifact.type == eArtifactNone) {
+            ourHero->equip_artifact(holding_artifact, slot);
+            if (gpGame->iGameType >= GAME_VERSION_SOD)
+                ourHero->offerCombinationArtifactAssembly(slot);
+            holding_artifact.type = eArtifactNone;
+            this->Update();
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            Reset();
+        } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
+            ourHero->equip_artifact(holding_artifact, slot);
+            if (gpGame->iGameType >= GAME_VERSION_SOD)
+                ourHero->offerCombinationArtifactAssembly(slot);
+            holding_artifact = old_artifact;
             this->Update();
             gpMouseManager->SetPointer(
                 holding_artifact.type,
                 mouseManager::ARTIFACT_SET);
             Reset();
         }
-        return;
-    }
-
-    if (right_click)
-        return;
-    if (!ourHero->canReplaceArtifactInSlot(
-            holding_artifact.type, slot))
-        return;
-
-    if (gbInCampaign
-        && old_artifact.type == eArtifactArmageddonsBlade
-        && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
-        && gpGame->sCampaign.getCurrentMap() == ARMAGEDDONS_BLADE_MAP
-        && ourHero->id != eHeroGelu) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        return;
-    }
-
-    if (old_artifact.type == eArtifactNone) {
-        ourHero->equip_artifact(holding_artifact, slot);
-        if (gpGame->iGameType >= GAME_VERSION_SOD)
-            ourHero->offerCombinationArtifactAssembly(slot);
-        holding_artifact.type = eArtifactNone;
-        this->Update();
-        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-        Reset();
-    } else if (CanModHero(side)) {
-        ourHero->remove_artifact(slot);
-        ourHero->equip_artifact(holding_artifact, slot);
-        if (gpGame->iGameType >= GAME_VERSION_SOD)
-            ourHero->offerCombinationArtifactAssembly(slot);
-        holding_artifact = old_artifact;
-        this->Update();
-        gpMouseManager->SetPointer(
-            holding_artifact.type,
-            mouseManager::ARTIFACT_SET);
-        Reset();
     }
 }
 
