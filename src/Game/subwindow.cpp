@@ -123,15 +123,14 @@ MAC_ADDRESS(0x19bbb4, 0xf8)
 DC_LOC(181, 28)
 void TSubWindow::RestoreBackground()
 {
-    if (Background) {
-        int drawX = X + ParentWindow->x;
-        int drawY = Y + ParentWindow->y;
-        Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-        // The Bitmap16Bit-destination Draw overload.
-        Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
-            screen, drawX, drawY, false);
-        gpWindowManager->UpdateScreen(drawX, drawY, Width + 1, Height);
-        delete Background;
-        Background = NULL;
-    }
+    if (!Background)
+        return;
+    int drawX = X + ParentWindow->x;
+    int drawY = Y + ParentWindow->y;
+    // The Bitmap16Bit-destination Draw overload.
+    Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
+        gpWindowManager->screenBitmap, drawX, drawY, false);
+    gpWindowManager->UpdateScreen(drawX, drawY, Width + 1, Height);
+    delete Background;
+    Background = NULL;
 }

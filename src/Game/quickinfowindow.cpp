@@ -38,7 +38,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
         }
     } else {
         sprintf(gText, "%s %s", armyGroup::GetArmySizeName(count, 1),
-                GetArmyName(id, 0));
+                GetArmyName(id, 2));
     }
 
     Widgets.push_back(new textWidget(
