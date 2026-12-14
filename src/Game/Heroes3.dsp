@@ -277,6 +277,7 @@ SOURCE=..\ResourceManager\font.cpp
 # Begin Source File
 
 SOURCE=.\forcefeedback.cpp
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -1224,10 +1225,6 @@ SOURCE=..\..\include\Game\playercount.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\profile.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\Point.h
 # End Source File
 # Begin Source File
@@ -1237,6 +1234,10 @@ SOURCE=..\..\include\Game\prefs.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\primaryskill.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\profile.h
 # End Source File
 # Begin Source File
 

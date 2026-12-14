@@ -943,10 +943,14 @@ unit = "objnames"
 source = "src/Game/objnames.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
+# With the SoD jump-table signature of force_feedback::initialize,
+# the shared stream prefix puts its guard ($S33, bucket 210) ahead
+# of the RTTI-proven namespace (337). Retail reads the guard at
+# 0x696d58 and the map at 0x696d60. See docs/reference/link-layout.md.
 [[unit]]
 unit = "forcefeedback"
 source = "src/Game/forcefeedback.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string"
 
 [[unit]]
 unit = "objecttype"

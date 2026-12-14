@@ -1359,11 +1359,20 @@ name a bucket can choose:
   0x6a5253. The outer probe's array starts at 0x6a5260. Its guard at
   0x6a52a0 and the selector guard at 0x6a52a1 share a word. The four
   flips start at 0x6a52b8, between the grass and sand masks.
-- **forcefeedback** has a proven compile second. Its guard has key 171,
-  the namespace has 337, and the empty `t_initializer` belongs after
-  the map and origin and before the four explicit zeros. Calling the
-  local `initializer` gives 972. The name is provisional. The object at
-  0x696d78 takes one byte and leaves three before the window handle.
+- **forcefeedback** has a proven compile second. The earlier keys 171
+  and 972 came from the provisional `initImmMouse(void*, void*)`.
+  With the [SoD jump-table signature](od-structure.md)
+  of `force_feedback::initialize(HINSTANCE, HWND)`, the guard at
+  0x696d58 must precede the anonymous namespace (337), and the empty
+  `t_initializer` at 0x696d78 must follow its map and origin. The local
+  name `initializer` (624) remains provisional. The default profile gives
+  the guard `$S23` (902), placing it at +0x19. The game's
+  [shared stream prefix](../vc6/runtime-link.md) gives `$S33` (210),
+  placing it at +0 and the map at +8 as the address fields at 0x4b68aa
+  and 0x4b61bd require. The object's uninitialized section grows from
+  44 to 52 bytes with all 147 code sections unchanged. The ten extra
+  declarations fit the prefix independently inferred for the sprite
+  and hero tables. The precise header remains unproven.
 - **cspriteframe**: guard and static scope numbers (lane OV4's sweep).
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)
