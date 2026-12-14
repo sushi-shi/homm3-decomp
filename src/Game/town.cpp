@@ -779,12 +779,13 @@ void town::SwapHeroes()
     PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
-// Chinese SoD 3.1 (0x6d0440) declares level, slot, totalWeight and spell
-// ahead of the bitset, draws the roll into totalWeight and walks the guild
-// levels on level. English SoD 3.1 (0x5bf280), 3.2 (0x5bea00) and Complete
-// expand bitset::_Tidy, which needs the root inline cost the loop-scoped
-// level and slot declarations add (cb 576; each `for (int ...)` costs 3, the
-// /Od form gives 570); recorded in config/od_exceptions.tsv.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): loop-scoped level
+// and slot. SoD 3.1 /Od (0x6d0440) declares level, slot, totalWeight and
+// spell ahead of the bitset, draws the roll into totalWeight and walks the
+// guild levels on level. Complete expands bitset::_Tidy only with the root
+// inline cost the loop-scoped declarations add (cb 576; each `for (int ...)`
+// costs 3, the /Od form gives 570). A state lever, not a version difference
+// (docs/cleanup/levers.md, config/od_exceptions.tsv).
 // The array access and the DC-attested bitset reference assignment.
 // One function-scope spell index serves both the prohibition pass and the
 // weighted draw: it is born ahead of the draw's akSpellTraits load, so the
