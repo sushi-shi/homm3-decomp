@@ -213,7 +213,8 @@ def audit(root=common.HOMM3_DIR, *, modules=(), jobs=None, fresh=False, origins=
     errors.extend(failures)
     from homm3.match import dc_addresses
     errors.extend(dc_addresses.validate(definitions, origins, rows, symbols,
-                                       require_complete=require_dc_addresses))
+                                       require_complete=require_dc_addresses,
+                                       sod_pairs=ownership.read_sod_pairs(root)))
     errors.extend(dc_addresses.validate_source_sites(root, definitions))
     if modules:
         selected = {module_name(m) for m in modules}

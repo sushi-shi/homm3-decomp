@@ -5,13 +5,17 @@ import re
 from homm3.match import source_ownership as ownership
 
 
-def validate(definitions, origins, rows, symbols, *, require_complete=False):
+def validate(definitions, origins, rows, symbols, *, require_complete=False, sod_pairs=None):
     """Check every claim, including reviewed Windows-specific interfaces.
 
     Inventory matches already check typed identities and overloads. A platform
-    interface may differ, but cannot claim a different original function name.
+    interface may differ, but cannot claim a different original function name,
+    unless the SoD 3.1 game keeps the body under ours (an OD_ADDRESS claim or a
+    paired ledger row): then Dreamcast's is the older spelling, as in
+    source_ownership.compare's identity check.
     Completeness is the temporary migration gate; symbol verification remains.
     """
+    sod_pairs = sod_pairs or set()
     errors = []
     paired = defaultdict(set)
     for row in rows:
@@ -37,7 +41,8 @@ def validate(definitions, origins, rows, symbols, *, require_complete=False):
                 name = proc.name
                 if name.startswith("`anonymous namespace'::") and '?A0x' in d.mangled:
                     name = name.removeprefix("`anonymous namespace'::")
-                if ownership.procedure_name(name) != ownership.procedure_name(d.original_name or d.name):
+                if (ownership.procedure_name(name) != ownership.procedure_name(d.original_name or d.name)
+                        and ownership.native_windows_evidence(d, sod_pairs) != 'sod'):
                     errors.append(f'DC_ADDRESS {where}: {offset:#x} names {proc.name}')
                 elif expected:
                     errors.append(f'DC_ADDRESS {where}: {offset:#x} is a different debug overload/emission')
