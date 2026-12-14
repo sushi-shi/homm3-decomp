@@ -246,6 +246,18 @@ public:
     // HandleRequests hands each re-requested header row through it.
     bool sendToDPID(unsigned long dpid, bool compressMsg,
                                     bool guaranteed);
+
+    // The received header. ReceiveHeroTownData reads the sender through it.
+    //
+    // Evidence: the SoD 3.1 /Od game keeps it as its own body (0x52a0c0,
+    // `this + 4`), called only from ReceiveHeroTownData (0x529d30). No
+    // native name survives; this const spelling hashes into the incremental
+    // jump table's bucket bounds for its slot (6616, bounds 6616..6618).
+    const CNetMsg& get_header() const
+    {
+        return m_netmsg;
+    }
+
     CNetMsg m_netmsg;  // +0x04
 };
 SIZE(t_complex_net_message, 0x18);

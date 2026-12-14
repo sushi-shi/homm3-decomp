@@ -894,3 +894,17 @@ exact retail function; the retail form stays, flagged at the site.
   `infile->read`, as every other loader in game.cpp and mapcell.cpp now
   does; that plain form makes the university reader cheap enough for VC6
   to inline into `game::Load` (97.92%). Flagged at the template.
+
+## Lane P3 (2026-12-14)
+
+- **`advManager::DoEventShrine` (events.cpp) keeps a discarded
+  `result.c_str()` and `get_secondary_skill(eSecSkillWisdom)`**: the SoD
+  3.1 /Od body (0x51f0d0) has neither (exact at /Od without them). The game
+  keeps `SetInfoFlag`'s nested `GetTeam` out of line (0x4a56b9; English SoD
+  3.1 does too at 0x4a5899); the native form inlines it (94.10%). The state
+  oracle asks for 2..12 free candidate sites after `SetInfoFlag` or a
+  `GetTeam` cost 4..48 higher. Dreamcast's scope depths (game.h:866-872)
+  give `GetTeam` an if/else body, which makes this function exact natively
+  but drops `type_AI_player::buy_creatures` to 93.10%, philai's `MoveHero`
+  to 95.92% and `CheckForArtifactWin` to 99.75%; with it the /Od form of
+  `buy_creatures` (no `maskPtr`, shared counter) stays at 92.69%.
