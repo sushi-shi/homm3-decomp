@@ -4591,8 +4591,8 @@ void TSingleSelectionWindow::MakeHeroFilter()
 {
     THeroClass heroClass1;
     THeroClass heroClass2;
-    int i;
     CNetPlayerHandlerPlayer* pPlayer;
+    int i;
     TTownType town;
     int hero_id;
 
@@ -4610,6 +4610,10 @@ void TSingleSelectionWindow::MakeHeroFilter()
         if (town == eTownNeutral)
             continue;
         switch (town) {
+        case eTownCastle:
+            heroClass1 = eClassKnight;
+            heroClass2 = eClassCleric;
+            break;
         case eTownRampart:
             heroClass1 = eClassDruid;
             heroClass2 = eClassRanger;
@@ -4642,10 +4646,6 @@ void TSingleSelectionWindow::MakeHeroFilter()
             heroClass1 = eClassPlanesWalker;
             heroClass2 = eClassElementalist;
             break;
-        case eTownCastle:
-            heroClass1 = eClassKnight;
-            heroClass2 = eClassCleric;
-            break;
         default:
             heroClass1 = eClassKnight;
             heroClass2 = eClassCleric;
@@ -4653,22 +4653,19 @@ void TSingleSelectionWindow::MakeHeroFilter()
         }
         pPlayer->m_availableHeroesCount = 0;
         for (hero_id = 0; hero_id < kNumHeroes; ++hero_id) {
-            if (gpGame->heroAllocInfo[hero_id] != -1)
-                continue;
-            if (akHeroTraits[hero_id].m_class != heroClass1
-                    && akHeroTraits[hero_id].m_class != heroClass2)
-                continue;
-            const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
-                gpGame->sMapHeader.m_heroPlayerSetups;
-            std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(hero_id);
-            if (it != setups.end()) {
-                if (!it->second.m_players[i])
-                    continue;
+            if (gpGame->heroAllocInfo[hero_id] == -1
+                    && (akHeroTraits[hero_id].m_class == heroClass1
+                        || akHeroTraits[hero_id].m_class == heroClass2)) {
+                const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+                    gpGame->sMapHeader.m_heroPlayerSetups;
+                std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(hero_id);
+                if (it == setups.end() || it->second.m_players[i]) {
+                    pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
+                    ++pPlayer->m_availableHeroesCount;
+                    if (pPlayer->m_availableHeroesCount >= 16)
+                        break;
+                }
             }
-            pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
-            ++pPlayer->m_availableHeroesCount;
-            if (pPlayer->m_availableHeroesCount >= 16)
-                break;
         }
     }
 }
@@ -7287,9 +7284,10 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
                 DATA_COMPGEN(0x00683904, incompatibleVersionLog,
                              "New Player has incompatible version #%s"),
                 pMsg->m_version);
-            const char* errText = (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT];
-            CBadVersionMsg reply(gameVersion, errText);
-            TransmitRemoteDataDPID(&reply, pNetMsg->m_dpidFrom, false, true);
+            TransmitRemoteDataDPID(
+                &CBadVersionMsg(gameVersion,
+                    (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]),
+                pNetMsg->m_dpidFrom, false, true);
             return true;
         }
     }
@@ -8852,9 +8850,7 @@ MAC_ADDRESS(0x185dac, 0x258)
 DC_LOC(8675, 53)
 void TSingleSelectionWindow::OnDeleteFile()
 {
-    if (SelectionHeaders.size() == 0)
-        return;
-    if (gbRemoteOn && !saveGameMode)
+    if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadMode && !saveGameMode)
         return;
@@ -8867,16 +8863,15 @@ void TSingleSelectionWindow::OnDeleteFile()
     chdir("games");
     DeleteFileA(fileName);
     chdir("..");
-    int i = 0;
-    while (static_cast<unsigned int>(i) < m_fileHeaders.size()) {
+    int i;
+    for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)
             break;
-        ++i;
     }
     SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);
     m_fileHeaders.erase(m_fileHeaders.begin() + i);
     fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
-    if (SelectionHeaders.size() != 0) {
+    if (SelectionHeaders.size() > 0) {
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
         SetCurrentMap(0, true);
     } else {
