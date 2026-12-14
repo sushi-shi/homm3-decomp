@@ -5521,10 +5521,12 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // bitset_iterator's operator!= (0x4feda0) they give key 0x801 and 100%.
 // SoD 3.1 /Od 0x547be0 form, not adopted: `disabledArtifacts =
 // readPackedBits<kNumArtifacts>(mapFile)` with no named copy, and
-// std::fill_n(m_ssDisabled, ...) for the skill clear. With them (root cb
-// 1440) 91.72; `vc6 states --knob inline` reproduces retail at root cb
-// 1478..1484, so both stay open as an inline-cost miss (no cost source
-// found yet), not as Complete changes.
+// std::fill_n(m_ssDisabled, ...) for the skill clear. With them the body is
+// exact at /ZI (2026-12-14, with the bool allocation tables) but 95.83 in
+// Complete (the assignment alone 99.99): bitset<28>::test stays a call, and
+// `vc6 states --knob inline` wants root cost 1474..1488 where the SoD
+// statements give 1438, so both stay open as an inline-cost miss (no cost
+// source found yet), not as Complete changes.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
