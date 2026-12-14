@@ -3718,26 +3718,26 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     inScenarioOptions = true;
 }
 
-// The game-version class a saved game or a map format needs, the index
+// The game-version class a map format or a saved game needs, the index
 // into g_gameContextFeatures. SoD 3.1 /Od retains both as cdecl bodies
-// (0x6768b0 for the saved game, 0x676870 for the map format) behind
-// SetupAdvancedOptions, their first caller; OnBeginGame and SetNewPlayerSlot
-// call them too.
-inline int savedGameVersionClass(int gameVersion)
-{
-    if (gameVersion == GAME_VERSION_SOD)
-        return 2;
-    else if (gameVersion == GAME_VERSION_AB)
-        return 1;
-    else
-        return 0;
-}
-
+// behind SetupAdvancedOptions, their first caller, in this order (0x676870
+// for the map format, 0x6768b0 for the saved game); OnBeginGame and
+// SetNewPlayerSlot call them too.
 inline int mapVersionClass(int mapVersion)
 {
     if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
         return 2;
     else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
+        return 1;
+    else
+        return 0;
+}
+
+inline int savedGameVersionClass(int gameVersion)
+{
+    if (gameVersion == GAME_VERSION_SOD)
+        return 2;
+    else if (gameVersion == GAME_VERSION_AB)
         return 1;
     else
         return 0;
@@ -5215,10 +5215,12 @@ void TSingleSelectionWindow::SetHumanSlot()
 // Dreamcast preserves this helper; Complete inlines it into the six sort
 // button arms: active header transfers suppress sorting, a repeated column
 // flips direction, and a new column resets it before sorting and reselection.
+// An ordinary member: SoD 3.1 /Od emits it here (0x67b050), right behind
+// SetHumanSlot, with IsSendingHeaders behind it.
 DC_ADDRESS(0x13b704, 0x7c)
 MAC_ADDRESS(0x17cd34, 0xb4)
 DC_LOC(4621, 23)
-inline void TSingleSelectionWindow::OnSortMaps(int how)
+void TSingleSelectionWindow::OnSortMaps(int how)
 {
     if (pNewPlayerUpdateMan && pNewPlayerUpdateMan->IsSendingHeaders())
         return;
@@ -6650,11 +6652,12 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// Like GetThisPlayer above: inlined at every caller.
+// Like GetThisPlayer above: inlined at every caller. An ordinary member:
+// SoD 3.1 /Od emits it at this definition (0x67f5e0), not behind a caller.
 DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
 DC_LOC(6296, 3)
-inline int TSingleSelectionWindow::GetThisPlayerGamePos()
+int TSingleSelectionWindow::GetThisPlayerGamePos()
 {
     return netPlayerHandler.GetGamePos(gsThisNetPlayerInfo.dpid);
 }
@@ -7127,12 +7130,13 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// inlined at all three known call
-// sites.
+// Inlined at all three known call sites. An ordinary function: SoD 3.1
+// /Od emits it at this definition (0x681020), between OnMapFileNameMsg and
+// OnGameTransmitInitMsg.
 DC_ADDRESS(0x140670, 0x7c)
 MAC_ADDRESS(0x18128c, 0x50)
 DC_LOC(6773, 3)
-inline void UpdateTurnDuration()
+void UpdateTurnDuration()
 {
     g_turnDuration.SetDuration(
         g_turnDurationMinutes[gpGame->sSetup.turnDuration] * 60 * 1000);
