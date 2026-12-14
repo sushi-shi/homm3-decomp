@@ -1318,6 +1318,21 @@ What the /Od build can say about statements release code drops:
   (`GetVictoryConditionText`, 0x5c5a8a), and the address of a temporary
   (`SendMapChange(&CMCBuildBoat(...))`) pushes the constructor's result
   (`CreateBoat`, 0x53d9e1).
+- **A value stored before the outer call's first push, one slot per
+  site,** is a named local, not an argument temporary. In
+  `swapManager::SetRolloverText` (0x6b5ec0) each artifact and backpack case
+  stores its slot difference before pushing `gText` for
+  `get_artifact(slot).get_rollover_text(gText)`; four case-scoped locals
+  take four slots after the earlier cases' locals. Written inline, the
+  difference is computed after the push. Repeated layout constants are the
+  same: `THillFortWindow`'s constructor (0x5818d0) stores x, y, width,
+  height and the step into named locals before each widget loop.
+- **A test that jumps to a return's `jmp`** is the left operand of an `||`
+  whose last operand guards that return: `if (!gbRemoteOn ||
+  !m_humanPlayerTrade) return;` gives `je` to the `jmp` behind the second
+  test's `jne` (`swapManager::SendHeroUpdate`, 0x6b4d10). A body with no
+  `jne next; jmp end` pairs at all is an if/else-if chain without early
+  returns (`swapManager::handle_artifact_click`, 0x6b4640).
 
 ### The 24 release checks in src/Game
 
