@@ -372,9 +372,8 @@ int recruitUnit::Open(int newPriority)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     g_recruitWindow->BroadcastMessage(msg);
 
-    const char* creatureName = GetArmyName(monsterType, 2);
     sprintf(gText, "%s %s",
-        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], creatureName);
+        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], GetArmyName(monsterType, 2));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
@@ -459,8 +458,8 @@ int recruitUnit::Open(int newPriority)
     hmnuRecruitSave = hmnuCurrent;
     KBChangeMenu(gDefaultMenu);
 
-    priority = newPriority;
     id = 0x4000;
+    priority = newPriority;
     status = STATUS_ACTIVE;
     strcpy(cMgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
@@ -1134,11 +1133,11 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     currArmyGroup = &newTown->get_army();
     bCurrArmyGroupIsTownGarrison = true;
     view_only = newTown->playerOwner != giCurPlayer;
+    selectedPosition = 0;
+    MonType1 = monsterType;
     MonType2 = eCreatureNone;
     MonType3 = eCreatureNone;
     MonType4 = eCreatureNone;
-    selectedPosition = 0;
-    MonType1 = monsterType;
     available[0] = numAvail;
     available[1] = NULL;
     available[2] = NULL;
