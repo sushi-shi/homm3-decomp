@@ -2841,15 +2841,16 @@ void combatManager::AreaEffect(int targetCell, int iSpellType,
         target = targets[i];
         if (!SpellCastWorks(iSpellType, currControl, target, false, 0)) {
             ArmyEffected[target->group][target->index] = false;
-            continue;
+        } else {
+            damage = ComputeSpellDamage(SpellID(iSpellType), power, mastery,
+                                        casting_hero, target->get_controller(),
+                                        target, false);
+            deaths += target->Damage(damage);
+            if (!victim)
+                victim = target;
+            else
+                multiple_targets = true;
         }
-        damage = ComputeSpellDamage(SpellID(iSpellType), power, mastery, casting_hero,
-                                    target->get_controller(), target, false);
-        deaths += target->Damage(damage);
-        if (!victim)
-            victim = target;
-        else
-            multiple_targets = true;
     }
     if (victim) {
         if (multiple_targets) {
