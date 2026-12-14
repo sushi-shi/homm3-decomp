@@ -21,6 +21,7 @@
 #include "armygrp.h"
 #include "bitmap816.h"
 #include "border.h"
+#include "autoarrayptr.h"
 #include "button.h"
 #include "campaignbrief.h"
 #include "crt_process.h"
@@ -245,13 +246,13 @@ void type_map_creation_bar::updateProgressBar()
     for (i = 0; i < fullRow; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->screenBitmap,
-                        m_window->x + i * 18 + 16, m_window->y + 0x3c,
+                        i * 18 + m_window->x + 16, m_window->y + 0x3c,
                         false, false);
     }
     for (i = 0; i < position; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->screenBitmap,
-                        m_window->x + i * 18 + 16, m_window->y + 0x50,
+                        i * 18 + m_window->x + 16, m_window->y + 0x50,
                         false, false);
     }
 
@@ -580,18 +581,15 @@ public:
     // therefore widens this shared member with a caller-evaluated text
     // argument; a fixed DC 534 body would show the wrong launch text.
     // Setup and DoModal remain virtual through this canonical body.
-    // DC 442/445 and Mac call SRandom before and inside a while loop; VC6
-    // folds both forms to one call, but only this do-while's smaller inline
-    // cost (cb 107 against 118) leaves HandleNetMsg retail's budget.
+    // DC 442/445, Mac and SoD 3.1 /Od (0x680440) call SRandom before and
+    // inside a while loop.
     void Wait(unsigned long forWho, const char* text)
     {
         m_waitForDPID = forWho;
         SRand(GameTime::Get());
-        int creature;
-        do {
+        int creature = SRandom(0, 111);
+        while (creature == eCreatureArchDevil || creature == eCreatureDevil)
             creature = SRandom(0, 111);
-        } while (creature == eCreatureArchDevil
-                 || creature == eCreatureDevil);
         Setup(text, medFont,
               akCreatureTypeTraits[creature].m_sprite_name, 0);
         DoModal(false);
@@ -1060,7 +1058,7 @@ VA(0x00577880, 0xC2)
 MAC_ADDRESS(0x16e61c, 0xa4)
 bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    m_randomMapList = readValue<unsigned char>(infile) != 0;
+    m_randomMapList = readValue<char>(infile) != 0;
     m_nbr = readValue<int>(infile);
     return m_headerInfo.read(infile);
 }
@@ -1445,8 +1443,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
         return true;
     }
 
-    int i = start;
-    while (i < kNumPlayers) {
+    for (int i = start; i < kNumPlayers; ++i) {
         if (m_humanPlayers[i].IsHuman()) {
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
@@ -1454,7 +1451,6 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
             m_humanPlayers[i].m_townType = -1;
             return true;
         }
-        ++i;
     }
     return true;
 }
@@ -1507,8 +1503,6 @@ bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
     return false;
 }
 
-// The /Od SoD 3.1 body has no player local; calling Clear on the indexed
-// record directly costs HandleNetMsg, which expands this (100 -> 96.57).
 VA(0x00577c90, 0x4d)
 DC_ADDRESS(0x130738, 0x40)
 MAC_ADDRESS(0x16f054, 0x60)
@@ -1519,8 +1513,7 @@ bool CNetPlayerHandler::DeletePlayer(unsigned long dpid)
     if (netPos == -1)
         return false;
 
-    CNetPlayerHandlerPlayer* player = &m_humanPlayers[netPos];
-    player->Clear();
+    m_humanPlayers[netPos].Clear();
     return true;
 }
 
@@ -1906,10 +1899,10 @@ public:
     void NewPlayer(unsigned long dpid)
     {
         int index = GetFirstAvailable();
-        if (index != -1) {
-            m_procs[index] = new CNewPlayerUpdateProc(dpid);
-            m_procs[index]->Go();
-        }
+        if (index == -1)
+            return;
+        m_procs[index] = new CNewPlayerUpdateProc(dpid);
+        m_procs[index]->Go();
     }
 
     // Provisional Complete-only transfer owner, inferred from HandleNetMsg's
@@ -1917,10 +1910,10 @@ public:
     void requestRandomMapHeaders(unsigned long dpid)
     {
         int index = GetFirstAvailable();
-        if (index != -1) {
-            m_procs[index] = new t_map_list_update(dpid);
-            m_procs[index]->Go();
-        }
+        if (index == -1)
+            return;
+        m_procs[index] = new t_map_list_update(dpid);
+        m_procs[index]->Go();
     }
 
     DC_ADDRESS(0x148790, 0xa8)
@@ -3034,6 +3027,16 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_randomMapOptions.m_waterContent = RMG_WATER_RANDOM;
     m_randomMapOptions.m_monsterStrength = -1;
 
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x671440, unconfirmed
+    // in Complete): a button that generates a map from the options at once
+    // (OnWidgetDeselect's SSW_GENERATE_RANDOM_MAP arm). No English SoD or
+    // Complete image has its adopb2b.def; the Chinese build labels it
+    // "\xc9\xfa\xb3\xc9" ("generate").
+#ifdef _DEBUG
+    Widgets.push_back(new textButton(
+        58, 46, 50, 24, SSW_GENERATE_RANDOM_MAP, "adopb2b.def", "Generate",
+        "tiny.fnt", 0, 1, false, 0, 2, font::WHITE));
+#endif
     Widgets.push_back(new textWidget(
         58, 82, 99, 31, (*GameText)[GENERAL_TEXT_MAP_SIZE], "smalfont.fnt",
         font::PRIMARY, SSW_RANDOM_MAP_SIZE_LABEL,
@@ -3071,7 +3074,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_humanPlayerButtons[8] = new button(
         326, 153, 55, 32, SSW_RANDOM_MAP_HUMANS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     int i;
-    for (i = 0; i <= SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1; ++i) {
         m_humanPlayerButtons[i]->setHighlightFrame(2);
         m_humanPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanPlayerButtons[i]);
@@ -3098,7 +3101,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         294, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_LAST, "RanNum7.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[8] = new button(
         326, 219, 55, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1; ++i) {
         m_humanTeamButtons[i]->setHighlightFrame(2);
         m_humanTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanTeamButtons[i]);
@@ -3125,7 +3128,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         294, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_LAST, "RanNum7.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[8] = new button(
         326, 285, 55, 32, SSW_RANDOM_MAP_COMPUTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1; ++i) {
         m_computerPlayerButtons[i]->setHighlightFrame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerPlayerButtons[i]);
@@ -3150,7 +3153,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         262, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST, "RanNum6.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[7] = new button(
         326, 351, 55, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1; ++i) {
         m_computerTeamButtons[i]->setHighlightFrame(2);
         m_computerTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerTeamButtons[i]);
@@ -3167,7 +3170,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         240, 419, 83, 32, SSW_RANDOM_MAP_WATER_ISLANDS, "RanIsld.def", 0, 1, false, 0, 2);
     m_waterContentButtons[3] = new button(
         326, 419, 55, 32, SSW_RANDOM_MAP_WATER_LAST, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1; ++i) {
         m_waterContentButtons[i]->setHighlightFrame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_waterContentButtons[i]);
@@ -3184,7 +3187,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         240, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_LAST, "RanStrg.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[3] = new button(
         326, 485, 55, 32, SSW_RANDOM_MAP_MONSTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i <= SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1; ++i) {
         m_monsterStrengthButtons[i]->setHighlightFrame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_monsterStrengthButtons[i]);
@@ -3194,8 +3197,6 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         57, 535, 337, 40, SSW_SHOW_RANDOM_MAPS, "RanShow.def", 0, 1, false, 0, 2));
 }
 
-// Complete-only model: the computer-player bound selects an operand
-// reference (the library's _cpp_min); the two team bounds use value wrappers.
 VA(0x0057ef70, 0x3B9)
 MAC_ADDRESS(0x17730c, 0x480)
 void TSingleSelectionWindow::updateRandomMapOptionWidgets()
@@ -3242,11 +3243,10 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
-    if (humanTeamCount == -1)
+    if (m_randomMapOptions.m_humanTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
-        int selectedFilter = min(maxHumanPlayerCount, humanTeamCount);
+        int selectedFilter = min(maxHumanPlayerCount, m_randomMapOptions.m_humanTeamCount);
         WidgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = 0x133; i <= 0x13b; ++i)
@@ -3255,9 +3255,9 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
-    int maxComputerPlayerCount = _cpp_min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
-    if (computerPlayerCount == -1) {
+    int maxComputerPlayerCount = min(kNumPlayers - minHumanPlayerCount,
+                                     m_randomMapOptions.m_computerPlayerCount);
+    if (m_randomMapOptions.m_computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     } else {
@@ -3269,12 +3269,13 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
-    if (computerTeamCount == -1)
+    if (m_randomMapOptions.m_computerTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
-    else
-        WidgetSetStatus(min(maxComputerPlayerCount, computerTeamCount) + 0x13d,
-                        widget::WIDGET_HIGHLIGHTED);
+    else {
+        int computerTeams = min(maxComputerPlayerCount,
+                                m_randomMapOptions.m_computerTeamCount);
+        WidgetSetStatus(computerTeams + 0x13d, widget::WIDGET_HIGHLIGHTED);
+    }
     for (i = SSW_RANDOM_MAP_WATER_FIRST; i <= SSW_RANDOM_MAP_WATER_LAST; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
@@ -3291,7 +3292,6 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
                         widget::WIDGET_HIGHLIGHTED);
 }
 
-// The version-data guards use std::auto_ptr<int>, which performs scalar deletion.
 VA(0x0057F330, 0x3E3)
 DC_ADDRESS(0x13575c, 0x348)
 MAC_ADDRESS(0x17778c, 0x344)
@@ -3315,13 +3315,15 @@ void TSingleSelectionWindow::SetupLoadGameMode()
 
             CAutoArray<CDPlayPlayer> playerArray;
             pDPlay->EnumPlayers(&playerArray, NULL, 0);
+            CDPlayPlayer* curr;
             for (int i = 0; i < playerArray.GetCount(); ++i) {
-                CDPlayPlayer* curr = playerArray.Get(i);
-                std::auto_ptr<int> version(static_cast<int*>(
+                curr = playerArray.Get(i);
+                TAutoArrayPtr<unsigned char> versionData(static_cast<unsigned char*>(
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
-                if (!version.get())
+                if (!versionData.get())
                     continue;
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), *version);
+                int version = *reinterpret_cast<int*>(versionData.get());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
                 SetNewPlayerSlot(&player);
             }
         }
@@ -3379,13 +3381,15 @@ void TSingleSelectionWindow::SetupNewGameMode()
 
             CAutoArray<CDPlayPlayer> playerArray;
             pDPlay->EnumPlayers(&playerArray, NULL, 0);
+            CDPlayPlayer* curr;
             for (int i = 0; i < playerArray.GetCount(); ++i) {
-                CDPlayPlayer* curr = playerArray.Get(i);
-                std::auto_ptr<int> version(static_cast<int*>(
+                curr = playerArray.Get(i);
+                TAutoArrayPtr<unsigned char> versionData(static_cast<unsigned char*>(
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
-                if (!version.get())
+                if (!versionData.get())
                     continue;
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), *version);
+                int version = *reinterpret_cast<int*>(versionData.get());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
                 SetNewPlayerSlot(&player);
             }
         }
@@ -3437,7 +3441,8 @@ void TSingleSelectionWindow::UpdateMainWindow()
 {
     ShowWidget(SCENARIO_OPTIONS_ID);
     ShowWidget(ADVANCED_OPTIONS_ID);
-    if (g_gameContextFeatures[g_installedGameContext].test(1))
+    if (static_cast<const std::bitset<4>&>(
+            g_gameContextFeatures[g_installedGameContext])[1])
         ShowWidget(SSW_RANDOM_MAP_OPTIONS);
     ShowWidget(EASY_ID);
     ShowWidget(NORMAL_ID);
@@ -3465,6 +3470,11 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
     TurnOffAdvancedOptions();
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->show();
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x674e40, unconfirmed
+    // in Complete): the generate button createRandomMapOptionWidgets makes.
+#ifdef _DEBUG
+    GetWidget(SSW_GENERATE_RANDOM_MAP)->show();
+#endif
     GetWidget(SSW_RANDOM_MAP_SIZE_LABEL)->show();
     GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->show();
     GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->show();
@@ -3548,13 +3558,14 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 // separate function-scope i and j do too, a second loop reusing a
 // for-scoped i does not). Mac 0x178800..0x178834 stores the version in
 // three arms, but an if / else if / else here is 90.63%: retail needs the
-// 21/14 ternary.
+// 21/14 ternary, as English SoD 3.0, 3.1 and 3.2 have (0x580b89, 0x580ca9,
+// 0x580869).
+// SoD 3.1 (replaced in Complete): the Chinese /Od body (0x6754a0) stores
+// the version in three if/else arms.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 {
-    int i;
-
     gpGame->SetupOrigData();
 
     NewSMapHeader header;
@@ -3580,6 +3591,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
         header.numPlayers =
             static_cast<unsigned char>(m_randomMapOptions.m_humanPlayerCount + m_randomMapOptions.m_computerPlayerCount);
 
+    int i;
     for (i = 0; i < kNumPlayers; ++i) {
         header.teamInfo[i] = static_cast<char>(i);
         header.PlayerSlotAttributes[i].legal_alignments = 0x1ff;
@@ -3652,7 +3664,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 
     if (m_randomMapMode != randomMaps) {
         m_randomMapMode = randomMaps;
-        if (randomMaps) {
+        if (m_randomMapMode) {
             if (m_randomMapHeaders.size() == 0) {
                 if (!gbRemoteOn || IsHost()) {
                     GetHeaders(&m_randomMapHeaders);
@@ -3672,9 +3684,8 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 
     fileSlider->show();
     fileSlider->SetResolution(
-        SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
-    randomMaps = IsHost();
-    fileSlider->enable(randomMaps);
+        SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
+    fileSlider->enable(IsHost());
     fileSlider->SetState(currentIndex);
 
     ShowWidget(SMALL_FILTER_ID);
@@ -3707,21 +3718,11 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     inScenarioOptions = true;
 }
 
-// The game-version class a saved game or a map format needs, the index
+// The game-version class a map format or a saved game needs, the index
 // into g_gameContextFeatures. SoD 3.1 /Od retains both as cdecl bodies
-// (0x6768b0 for the saved game, 0x676870 for the map format) behind
-// SetupAdvancedOptions, their first caller; OnBeginGame and SetNewPlayerSlot
-// call them too.
-inline int savedGameVersionClass(int gameVersion)
-{
-    if (gameVersion == GAME_VERSION_SOD)
-        return 2;
-    else if (gameVersion == GAME_VERSION_AB)
-        return 1;
-    else
-        return 0;
-}
-
+// behind SetupAdvancedOptions, their first caller, in this order (0x676870
+// for the map format, 0x6768b0 for the saved game); OnBeginGame and
+// SetNewPlayerSlot call them too.
 inline int mapVersionClass(int mapVersion)
 {
     if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
@@ -3732,39 +3733,30 @@ inline int mapVersionClass(int mapVersion)
         return 0;
 }
 
-// Raw NB11 places the main-loop i and nextColor at procedure scope, in that
-// order; the other i belongs to the nested mapChanged reset loop. It also
-// opens a dedicated lexical block around the four hero/bonus arrow pointers and
-// closes it after their y assignments. Both facts are source shape even though
-// they are byte-flat. All 101 retail blocks
-// and all 56 symbolic branches agree. Initializing the outer i at declaration
-// was tested as a separate lowering and rejected at 96.1750%.
-// 2026-09-07: naming the two Complete-only compatibility-message pointers
-// symmetrically fixes both hidden string-return-buffer schedules and raises
-// 99.3846 -> 99.8030 (14 instruction rows remain). Naming only the first falls
-// to 99.11, so the paired lifetimes are load-bearing. Moving the ten main-loop
-// widget declarations into the loop, or moving the adjacent `i, nextColor`
-// pair below those declarations, is byte-flat; retain their current scope.
-// All 24 declaration orders of the four arrow pointers in their DC block are
-// byte-flat. DC line 3042 stores all four y values in the order bonusPrev,
-// heroPrev, bonusNext, heroNext (retail agrees); one chained assignment
-// with bonusPrev rightmost would also explain the single line and is
-// byte-identical here. The widget-pointer names are invented (DC records
-// only i, nextColor and strNbr) and follow the constructor's widget roles. Naming the duration IsHost result and declaring
-// compatibilityMessage before gameType symmetrically are byte-flat.
-// Direct ordinary text indexing restores the retail branch-local table loads;
-// caching the table across both message arms had lowered Windows to 97.24%.
-// Both authored message lifetimes remain; Mac retains the same 74 ordered
-// call sites (exact references remain incomplete).
+inline int savedGameVersionClass(int gameVersion)
+{
+    if (gameVersion == GAME_VERSION_SOD)
+        return 2;
+    else if (gameVersion == GAME_VERSION_AB)
+        return 1;
+    else
+        return 0;
+}
+
+// SoD 3.1 /Od (0x675de0) fixes the source shape: one combined early-return
+// test, each version check's class in a named local and its message built
+// inline (a conditional expression for the game name), the widget pointers
+// declared ahead of the loop in its frame order, chained y assignments for
+// the arrows and the type/handicap pair, and strNbr declared before its
+// three-way choice. Dreamcast records only i, nextColor and strNbr; the
+// widget-pointer names follow the constructor's widget roles.
 VA(0x00581100, 0x897)
 DC_ADDRESS(0x136388, 0x86c)
 MAC_ADDRESS(0x178ed0, 0x790)  // anchor-callee OnWidgetDeselect 0x5865b0 calls it (site 0x586d43) - the DC edge; size 1.02x
 DC_LOC(2933, 191)
 void TSingleSelectionWindow::SetupAdvancedOptions()
 {
-    if (loadMode && !IsMultiPlayer())
-        return;
-    if (saveGameMode)
+    if ((loadMode && !IsMultiPlayer()) || saveGameMode)
         return;
     if (inAdvancedOptions) {
         TurnOffAdvancedOptions();
@@ -3775,41 +3767,31 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         if (loadMode) {
             int gameVersionClass =
                 savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-
             if (!static_cast<const std::bitset<4>&>(
                     g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
-                if (!IsHost())
-                    return;
-                const char* gameType;
-                if (g_installedGameContext == 1) {
-                    gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-                } else {
-                    gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
+                if (IsHost()) {
+                    NormalDialog(
+                        format_string(
+                            (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
+                            g_installedGameContext == 1
+                                ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 }
-                const char* compatibilityMessage = (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-                NormalDialog(
-                    format_string(
-                        compatibilityMessage,
-                        gameType).c_str(),
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return;
             }
         } else if (!m_randomMapSelected) {
-            if (m_commonGameContext < mapVersionClass(gpGame->sMapHeader.iVersion)) {
-                if (!IsHost())
-                    return;
-                const char* gameType;
-                if (g_installedGameContext == 1) {
-                    gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-                } else {
-                    gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
+            int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+            if (m_commonGameContext < mapVersion) {
+                if (IsHost()) {
+                    NormalDialog(
+                        format_string(
+                            (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
+                            g_installedGameContext == 1
+                                ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                                : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 }
-                const char* compatibilityMessage = (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-                NormalDialog(
-                    format_string(
-                        compatibilityMessage,
-                        gameType).c_str(),
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return;
             }
         }
@@ -3839,21 +3821,23 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         mapChanged = false;
     }
 
-    int i;
     int nextColor = 0;
     widget* typeText;
     widget* handicapButton;
+    widget* townPrev;
+    widget* townNext;
+    widget* heroPrev;
+    widget* bonusPrev;
+    widget* heroNext;
+    widget* bonusNext;
     widget* nameText;
     widget* flagButton;
     widget* heroDetail;
     widget* townDetail;
     widget* bonusDetail;
     textEntryWidget* nameEdit;
-    widget* townPrev;
-    widget* townNext;
     UpdateGameVars();
-    for (i = 0; i < kNumPlayers; ++i) {
-        int strNbr = 0;
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
         if (loadMode && gpGame->playerDead[i])
@@ -3870,29 +3854,23 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             nameEdit = static_cast<textEntryWidget*>(GetWidget(i + PLAYER_NAME_EDIT_1));
         townPrev = GetWidget(i + 215);
         townNext = GetWidget(i + 223);
+        townNext->y = townPrev->y = nextColor * 50 + 133;
+        flagButton->y = 130 - y + nextColor * 50;
 
-        townPrev->y = nextColor * 50 + 133;
-        townNext->y = nextColor * 50 + 133;
-        flagButton->y = nextColor * 50 - y + 130;
+        heroPrev = GetWidget(i + 231);
+        bonusPrev = GetWidget(i + 247);
+        heroNext = GetWidget(i + 239);
+        bonusNext = GetWidget(i + 255);
+        heroNext->y = bonusNext->y = heroPrev->y = bonusPrev->y = nextColor * 50 + 133;
 
-        widget* heroPrev = GetWidget(i + 231);
-        widget* bonusPrev = GetWidget(i + 247);
-        widget* heroNext = GetWidget(i + 239);
-        widget* bonusNext = GetWidget(i + 255);
-        bonusPrev->y = nextColor * 50 + 133;
-        heroPrev->y = nextColor * 50 + 133;
-        bonusNext->y = nextColor * 50 + 133;
-        heroNext->y = nextColor * 50 + 133;
-
-        typeText->y = nextColor * 50 + 151;
-        handicapButton->y = nextColor * 50 + 151;
+        handicapButton->y = typeText->y = nextColor * 50 + 151;
         nameText->y = nextColor * 50 + 130;
         bonusDetail->y = nextColor * 50 + 130;
         heroDetail->y = nextColor * 50 + 130;
         townDetail->y = nextColor * 50 + 130;
         if (!IsMultiPlayer()) {
             nameEdit->y = nextColor * 50 + 130;
-            nameEdit->textY = nextColor * 50 + 130;
+            nameEdit->textY = nameEdit->y;
         }
 
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman) {
@@ -3918,6 +3896,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
 
+        int strNbr = 0;
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman
             && gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
             strNbr = 0;
@@ -4015,6 +3994,11 @@ void TSingleSelectionWindow::hideRandomMapOptions()
         return;
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->hide();
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x676e20, unconfirmed
+    // in Complete): the generate button.
+#ifdef _DEBUG
+    GetWidget(SSW_GENERATE_RANDOM_MAP)->hide();
+#endif
     GetWidget(SSW_RANDOM_MAP_SIZE_LABEL)->hide();
     GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->hide();
     GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->hide();
@@ -4108,7 +4092,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             int displayFace = GetDisplayFace(nbr);
             const char* faceName = GetHeroName(nbr);
             if (displayFace != -1) {
-                hero* theHero = &gpGame->getHeroReference(heroId);
+                hero* theHero = &gpGame->heroPool[heroId];
                 CHeroDlg dlg(!saveGameMode && !loadMode);
                 dlg.CreateWin(HeroPix[displayFace], faceName,
                               heroSpecificAbility, heroId,
@@ -4142,7 +4126,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             } else {
                 int heroNbr = GetHeroInPos(id - FACE_ID_1);
                 if (heroNbr != -1) {
-                    hero* theHero = &gpGame->getHeroReference(heroNbr);
+                    hero* theHero = &gpGame->heroPool[heroNbr];
                     CHeroDlg dlg(!saveGameMode && !loadMode);
                     dlg.CreateWin(HeroPix[displayFace],
                                   GetHeroName(id - FACE_ID_1),
@@ -4236,7 +4220,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             break;
         case NEW_MAP_BONUS_RESOURCE:
             sprite = townType;
-            if (sprite == eTownConflux)
+            if (townType == eTownConflux)
                 sprite = eTownInferno;
             header = (*GameText)[GENERAL_TEXT_RESOURCE_BONUS];
             bonusEx = GetResourceBonusCaption(townType);
@@ -4273,11 +4257,11 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
     }
 
     default:
-        if (!CHeroWindowEx::ProcessRightSelect(id))
-            break;
-        DisplayChat();
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        this->Update();
+        if (CHeroWindowEx::ProcessRightSelect(id)) {
+            DisplayChat();
+            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            this->Update();
+        }
         break;
     }
 
@@ -4429,33 +4413,35 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionH
     if (dir[0])
         chdir("..");
 
-    if (!loadMode && !saveGameMode) {
-        if (pHeader->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
-            || pHeader->m_header.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
-            || pHeader->m_header.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            if (pHeader->m_header.IsPlayable)
-                return gameFileProblem;
-            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE]);
-        } else {
+    if (loadMode || saveGameMode) {
+        if (pHeader->m_saved.getVersion() < 25
+            && (pHeader->m_saved.getVersion() < 16
+                || pHeader->m_saved.getVersion() > 18)) {
+            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
+            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
+        }
+        if (gameFileProblem) {
+            // Dead in retail (never reached; SoD 3.1 /Od 0x678926,
+            // unconfirmed in Complete): nothing sets the problem flag.
+            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_FILE_CORRUPTED]);
+            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
+        } else if (strnicmp(pHeader->m_setup.cFilename, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
+                      strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0) {
+            strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
+        }
+    } else {
+        if (pHeader->m_header.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+            && pHeader->m_header.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
+            && pHeader->m_header.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
             pHeader->m_header.m_lossCondition.Type = eLCNone;
             pHeader->m_header.m_victoryCondition.Type = eVCNone;
             pHeader->m_header.iDifficulty = 0;
             strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_FORMAT_OUTDATED]);
+        } else if (!pHeader->m_header.IsPlayable) {
+            strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_NOT_PLAYABLE]);
         }
-        return gameFileProblem;
     }
-
-    if (pHeader->m_saved.getVersion() < 25
-        && (pHeader->m_saved.getVersion() < 16
-            || pHeader->m_saved.getVersion() > 18)) {
-        strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
-        strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
-    }
-
-    if (strnicmp(pHeader->m_setup.cFilename, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME],
-                  strlen((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME])) == 0)
-        strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
     return gameFileProblem;
 }
 
@@ -4508,7 +4494,7 @@ void TSingleSelectionWindow::applyHeaderToGame(
     m_descriptionWidget->set_text(header->m_description);
 }
 
-// Load mode re-resolves the selected row after the description's setText
+// Load mode re-resolves the selected row after the description's set_text
 // has run widget code and copies the saved header's dead and human player
 // tables through SavedGameHeader's two getters, as the unoptimized SoD 3.1
 // body (0x678d20) calls them (0x678ef0, 0x678f20, emitted behind this, their
@@ -4577,8 +4563,8 @@ void TSingleSelectionWindow::MakeHeroFilter()
 {
     THeroClass heroClass1;
     THeroClass heroClass2;
-    int i;
     CNetPlayerHandlerPlayer* pPlayer;
+    int i;
     TTownType town;
     int hero_id;
 
@@ -4596,6 +4582,10 @@ void TSingleSelectionWindow::MakeHeroFilter()
         if (town == eTownNeutral)
             continue;
         switch (town) {
+        case eTownCastle:
+            heroClass1 = eClassKnight;
+            heroClass2 = eClassCleric;
+            break;
         case eTownRampart:
             heroClass1 = eClassDruid;
             heroClass2 = eClassRanger;
@@ -4628,10 +4618,6 @@ void TSingleSelectionWindow::MakeHeroFilter()
             heroClass1 = eClassPlanesWalker;
             heroClass2 = eClassElementalist;
             break;
-        case eTownCastle:
-            heroClass1 = eClassKnight;
-            heroClass2 = eClassCleric;
-            break;
         default:
             heroClass1 = eClassKnight;
             heroClass2 = eClassCleric;
@@ -4639,22 +4625,19 @@ void TSingleSelectionWindow::MakeHeroFilter()
         }
         pPlayer->m_availableHeroesCount = 0;
         for (hero_id = 0; hero_id < kNumHeroes; ++hero_id) {
-            if (gpGame->heroAllocInfo[hero_id] != -1)
-                continue;
-            if (akHeroTraits[hero_id].m_class != heroClass1
-                    && akHeroTraits[hero_id].m_class != heroClass2)
-                continue;
-            const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
-                gpGame->sMapHeader.m_heroPlayerSetups;
-            std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(hero_id);
-            if (it != setups.end()) {
-                if (!it->second.m_players[i])
-                    continue;
+            if (gpGame->heroAllocInfo[hero_id] == -1
+                    && (akHeroTraits[hero_id].m_class == heroClass1
+                        || akHeroTraits[hero_id].m_class == heroClass2)) {
+                const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+                    gpGame->sMapHeader.m_heroPlayerSetups;
+                std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(hero_id);
+                if (it == setups.end() || it->second.m_players[i]) {
+                    pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
+                    ++pPlayer->m_availableHeroesCount;
+                    if (pPlayer->m_availableHeroesCount >= 16)
+                        break;
+                }
             }
-            pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
-            ++pPlayer->m_availableHeroesCount;
-            if (pPlayer->m_availableHeroesCount >= 16)
-                break;
         }
     }
 }
@@ -4769,18 +4752,17 @@ const char* TSingleSelectionWindow::GetMapName(int which)
         return (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_NAME];
     if (which == -1)
         return gpGame->sSetup.cFilename;
-    if (loadMode == 0 && saveGameMode == 0) {
-        const char* mapName;
-        if (which >= 0
-                && SelectionHeaders.size() > static_cast<unsigned int>(which))
-            mapName = SelectionHeaders[which].m_title;
-        else
-            mapName = (*GameText)[GENERAL_TEXT_EMPTY];
-        if (strlen(mapName) == 0)
-            mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
-        return mapName;
-    }
-    return SelectionHeaders[which].m_setup.cFilename;
+    if (loadMode || saveGameMode)
+        return SelectionHeaders[which].m_setup.cFilename;
+    const char* mapName;
+    if (which >= 0
+            && SelectionHeaders.size() > static_cast<unsigned int>(which))
+        mapName = SelectionHeaders[which].m_title;
+    else
+        mapName = (*GameText)[GENERAL_TEXT_EMPTY];
+    if (strlen(mapName) == 0)
+        mapName = (*GameText)[GENERAL_TEXT_UNNAMED];
+    return mapName;
 }
 
 // DC4123 copies the description before the conditional second write; DC4127
@@ -4892,161 +4874,168 @@ MAC_ADDRESS(0x17c0ac, 0x7b4)  // anchor-callee OnGameTransmitInitMsg (0x589b20) 
 DC_LOC(4239, 179)
 int TSingleSelectionWindow::Update()
 {
-    if (receivedMaps == 0) {
-        if (IsHost())
-            return 1;
-        smallFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_RECEIVING_MAP_HEADERS], gpWindowManager->screenBitmap,
-            433, 46, 210, 23, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-        gpWindowManager->UpdateScreen();
-        return 1;
-    } else {
-        DrawBasicMapInfo();
-        if (inScenarioOptions) {
-            int rows = g_scenarioListVisibleRows;
-            if (SelectionHeaders.size() < static_cast<unsigned int>(rows))
-                rows = SelectionHeaders.size();
+    NewSMapHeader* mp = &gpGame->sMapHeader;
+    // Dead in retail (never used; SoD 3.1 /Od 0x67a060, unconfirmed in
+    // Complete): Dreamcast's setup local, assigned and never read.
+    SGameSetupOptions* setup = &gpGame->sSetup;
+    VictoryConditionStruct* vc;
+    LossConditionStruct* lc;
+    int i;
+    char text[100];
+
+    if (!receivedMaps) {
+        if (!IsHost()) {
             smallFont->DrawBoundedString(
-                (*GameText)[GENERAL_TEXT_MAP_SIZES], gpWindowManager->screenBitmap,
-                25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-            for (int i = 0; i < rows; ++i) {
-                int rowY = 123 + i * 25;
-                int nextColor = currentMap == currentIndex + i
-                ? font::WHITE_HIGHLIGHT : font::WHITE;
-                if (SelectionHeaders.size()
-                        > static_cast<unsigned int>(currentIndex + i)) {
-                    GameSelectionHeadersStruct* hdr =
-                        &SelectionHeaders[currentIndex + i];
-                    int frame;
-                    switch (hdr->m_header.iVersion) {
-                    case MAP_FORMAT_RESTORATION_OF_ERATHIA:
+                (*GameText)[GENERAL_TEXT_RECEIVING_MAP_HEADERS], gpWindowManager->screenBitmap,
+                433, 46, 210, 23, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
+            gpWindowManager->UpdateScreen();
+        }
+        return 1;
+    }
+    DrawBasicMapInfo();
+    if (inScenarioOptions) {
+        int rows = g_scenarioListVisibleRows;
+        if (SelectionHeaders.size() < static_cast<unsigned int>(g_scenarioListVisibleRows))
+            rows = SelectionHeaders.size();
+        smallFont->DrawBoundedString(
+            (*GameText)[GENERAL_TEXT_MAP_SIZES], gpWindowManager->screenBitmap,
+            25, 52, 132, 32, font::PRIMARY_HIGHLIGHT, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        for (i = 0; i < rows; ++i) {
+            int nextColor;
+            int y = i * 25 + 122;
+            if (currentMap == i + currentIndex)
+                nextColor = font::WHITE_HIGHLIGHT;
+            else
+                nextColor = font::WHITE;
+            if (SelectionHeaders.size() > static_cast<unsigned int>(i + currentIndex)) {
+                mp = &SelectionHeaders[i + currentIndex].m_header;
+                vc = &mp->m_victoryCondition;
+                lc = &mp->m_lossCondition;
+                int frame;
+                switch (mp->iVersion) {
+                case MAP_FORMAT_RESTORATION_OF_ERATHIA:
+                    frame = 0;
+                    break;
+                case MAP_FORMAT_ARMAGEDDONS_BLADE:
+                    frame = 1;
+                    break;
+                case MAP_FORMAT_SHADOW_OF_DEATH:
+                    frame = 2;
+                    break;
+                default:
+                    frame = -1;
+                    break;
+                }
+                // A saved campaign shows its campaign's version icon. SoD 3.1
+                // has no such override: the Chinese /Od body (0x67a060) and
+                // English SoD 3.0 and 3.1 go from the format switch straight to
+                // the player count; English SoD 3.2 has it.
+                if ((saveGameMode != 0 || loadMode != 0)
+                        && SelectionHeaders[i + currentIndex].m_saved.m_campaignGame != 0) {
+                    switch (SelectionHeaders[i + currentIndex].m_saved.m_campaign.iCurrentCampaign) {
+                    case CAMPAIGN_GOOD1:
+                    case CAMPAIGN_GOOD2:
+                    case CAMPAIGN_NEUTRAL1:
+                    case CAMPAIGN_GOOD3:
+                    case CAMPAIGN_EVIL1:
+                    case CAMPAIGN_EVIL2:
+                    case CAMPAIGN_SECRET1:
                         frame = 0;
                         break;
-                    case MAP_FORMAT_ARMAGEDDONS_BLADE:
+                    case CAMPAIGN_AB:
+                    case CAMPAIGN_BLOOD:
+                    case CAMPAIGN_SLAYER:
+                    case CAMPAIGN_FESTIVAL:
+                    case CAMPAIGN_FOOL:
+                    case CAMPAIGN_FIRE:
                         frame = 1;
                         break;
-                    default:
-                        frame = hdr->m_header.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
-                            ? 2 : -1;
+                    case CAMPAIGN_CRAG:
+                    case CAMPAIGN_YOG:
+                    case CAMPAIGN_GEM:
+                    case CAMPAIGN_GELU:
+                    case CAMPAIGN_SANDRO:
+                    case CAMPAIGN_FINAL:
+                    case CAMPAIGN_SECRET:
+                        frame = 2;
                         break;
                     }
-                    if ((saveGameMode != 0 || loadMode != 0)
-                            && hdr->m_saved.m_campaignGame != 0) {
-                        switch (hdr->m_saved.m_campaign.iCurrentCampaign) {
-                        case CAMPAIGN_GOOD1:
-                        case CAMPAIGN_GOOD2:
-                        case CAMPAIGN_NEUTRAL1:
-                        case CAMPAIGN_GOOD3:
-                        case CAMPAIGN_EVIL1:
-                        case CAMPAIGN_EVIL2:
-                        case CAMPAIGN_SECRET1:
-                            frame = 0;
-                            break;
-                        case CAMPAIGN_AB:
-                        case CAMPAIGN_BLOOD:
-                        case CAMPAIGN_SLAYER:
-                        case CAMPAIGN_FESTIVAL:
-                        case CAMPAIGN_FOOL:
-                        case CAMPAIGN_FIRE:
-                            frame = 1;
-                            break;
-                        case CAMPAIGN_CRAG:
-                        case CAMPAIGN_YOG:
-                        case CAMPAIGN_GEM:
-                        case CAMPAIGN_GELU:
-                        case CAMPAIGN_SANDRO:
-                        case CAMPAIGN_FINAL:
-                        case CAMPAIGN_SECRET:
-                            frame = 2;
-                            break;
-                        }
-                    }
-                    char text[100];
-                    sprintf(text,
-                            DATA_COMPGEN(0x00679dc8, mapPlayersFormat,
-                                         "%d/%d"),
-                            hdr->m_header.numPlayers, hdr->m_header.maxNumHumanPlayers);
-                    smallFont->DrawBoundedString(
-                        text, gpWindowManager->screenBitmap,
-                        26, rowY - 1, 30, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                    const char* sizeText;
-                    if (hdr->m_header.Size == MAP_DIMENSION_SMALL)
-                        sizeText = (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION];
-                    else if (hdr->m_header.Size == MAP_DIMENSION_MEDIUM)
-                        sizeText = (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION];
-                    else if (hdr->m_header.Size == MAP_DIMENSION_LARGE)
-                        sizeText = (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION];
-                    else
-                        sizeText = (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION];
-                    strcpy(text, sizeText);
-                    smallFont->DrawBoundedString(
-                        text, gpWindowManager->screenBitmap,
-                        59, rowY - 1, 30, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                    if (frame >= 0)
-                        m_versionIcon->Draw(0, frame, 0, 0,
-                            m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
-                            gpWindowManager->screenBitmap, 91, rowY, false, true);
-                    smallFont->DrawBoundedString(
-                        GetMapName(currentIndex + i),
-                        gpWindowManager->screenBitmap,
-                        125, rowY - 1, 184, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                    if (hdr->m_header.m_victoryCondition.Type >= 0
-                            && hdr->m_header.m_victoryCondition.Type <= 11)
-                        VictoryIcon->Draw(0,
-                            hdr->m_header.m_victoryCondition.Type, 0, 0,
-                            VictoryIcon->GetWidth(),
-                            VictoryIcon->GetHeight(),
-                            gpWindowManager->screenBitmap, 309, rowY, false, true);
-                    else
-                        VictoryIcon->Draw(0, 11, 0, 0,
-                            VictoryIcon->GetWidth(),
-                            VictoryIcon->GetHeight(),
-                            gpWindowManager->screenBitmap, 309, rowY, false, true);
-                    if (hdr->m_header.m_lossCondition.Type >= 0)
-                        LossIcon->Draw(0,
-                            hdr->m_header.m_lossCondition.Type, 0, 0,
-                            LossIcon->GetWidth(),
-                            LossIcon->GetHeight(),
-                            gpWindowManager->screenBitmap, 342, rowY, false, true);
-                    else
-                        LossIcon->Draw(0, 3, 0, 0,
-                            LossIcon->GetWidth(),
-                            LossIcon->GetHeight(),
-                            gpWindowManager->screenBitmap, 342, rowY, false, true);
                 }
+                sprintf(text,
+                        DATA_COMPGEN(0x00679dc8, mapPlayersFormat,
+                                     "%d/%d"),
+                        mp->numPlayers,
+                        SelectionHeaders[i + currentIndex].m_header.maxNumHumanPlayers);
+                smallFont->DrawBoundedString(
+                    text, gpWindowManager->screenBitmap,
+                    26, y, 30, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                strcpy(text,
+                       mp->Size == MAP_DIMENSION_SMALL
+                           ? (*GameText)[GENERAL_TEXT_MAP_SIZE_SMALL_ABBREVIATION]
+                       : mp->Size == MAP_DIMENSION_MEDIUM
+                           ? (*GameText)[GENERAL_TEXT_MAP_SIZE_MEDIUM_ABBREVIATION]
+                       : mp->Size == MAP_DIMENSION_LARGE
+                           ? (*GameText)[GENERAL_TEXT_MAP_SIZE_LARGE_ABBREVIATION]
+                           : (*GameText)[GENERAL_TEXT_MAP_SIZE_EXTRA_LARGE_ABBREVIATION]);
+                smallFont->DrawBoundedString(
+                    text, gpWindowManager->screenBitmap,
+                    59, y, 30, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                if (frame >= 0)
+                    m_versionIcon->Draw(0, frame, 0, 0,
+                        m_versionIcon->GetWidth(), m_versionIcon->GetHeight(),
+                        gpWindowManager->screenBitmap, 91, y + 1, false, true);
+                smallFont->DrawBoundedString(
+                    GetMapName(i + currentIndex),
+                    gpWindowManager->screenBitmap,
+                    125, y, 184, 25, font::TColor(nextColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                if (vc->Type >= 0 && vc->Type <= 11)
+                    VictoryIcon->Draw(0, vc->Type, 0, 0,
+                        VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
+                        gpWindowManager->screenBitmap, 309, y + 1, false, true);
+                else
+                    VictoryIcon->Draw(0, 11, 0, 0,
+                        VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
+                        gpWindowManager->screenBitmap, 309, y + 1, false, true);
+                if (lc->Type >= 0)
+                    LossIcon->Draw(0, lc->Type, 0, 0,
+                        LossIcon->GetWidth(), LossIcon->GetHeight(),
+                        gpWindowManager->screenBitmap, 342, y + 1, false, true);
+                else
+                    LossIcon->Draw(0, 3, 0, 0,
+                        LossIcon->GetWidth(), LossIcon->GetHeight(),
+                        gpWindowManager->screenBitmap, 342, y + 1, false, true);
             }
         }
-        if (inAdvancedOptions) {
-            UpdateNames();
-            int pos;
-            bigFont->DrawBoundedString(
-                (*GameText)[GENERAL_TEXT_ADVANCED_OPTIONS], gpWindowManager->screenBitmap,
-                58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
-            smallFont->DrawBoundedString(
-                (*GameText)[GENERAL_TEXT_ADVANCED_OPTIONS_HELP], gpWindowManager->screenBitmap,
-                58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
-            smallFont->DrawBoundedString(
-                TurnDurations[gpGame->sSetup.turnDuration],
-                gpWindowManager->screenBitmap, 256, 556, 134, 18, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-            pos = 0;
-            for (int i = 0; i < kNumPlayers; ++i) {
-                if (gpGame->sSetup.playerPos[i] >= 0
-                        && (loadMode == 0
-                            || gpGame->playerDead[i] == 0)) {
-                    DrawHeroAdvancedOption(i, false, pos);
-                    ++pos;
-                }
-            }
+    }
+    if (inAdvancedOptions) {
+        UpdateNames();
+        bigFont->DrawBoundedString(
+            (*GameText)[GENERAL_TEXT_ADVANCED_OPTIONS], gpWindowManager->screenBitmap,
+            58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
+        smallFont->DrawBoundedString(
+            (*GameText)[GENERAL_TEXT_ADVANCED_OPTIONS_HELP], gpWindowManager->screenBitmap,
+            58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
+        smallFont->DrawBoundedString(
+            TurnDurations[gpGame->sSetup.turnDuration],
+            gpWindowManager->screenBitmap, 256, 556, 134, 18, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        int pos = 0;
+        for (i = 0; i < kNumPlayers; ++i) {
+            if (gpGame->sSetup.playerPos[i] < 0)
+                continue;
+            if (loadMode && gpGame->playerDead[i])
+                continue;
+            DrawHeroAdvancedOption(i, false, pos);
+            ++pos;
         }
-        if (m_inRandomMapOptions) {
-            bigFont->DrawBoundedString(
-                (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP], gpWindowManager->screenBitmap,
-                58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
-            smallFont->DrawBoundedString(
-                (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP_HELP], gpWindowManager->screenBitmap,
-                58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
-            updateRandomMapOptionWidgets();
-        }
+    }
+    if (m_inRandomMapOptions) {
+        bigFont->DrawBoundedString(
+            (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP], gpWindowManager->screenBitmap,
+            58, 24, 334, 25, font::HEADING_HIGHLIGHT, font::CENTER_JUSTIFIED, -1);
+        smallFont->DrawBoundedString(
+            (*GameText)[GENERAL_TEXT_RANDOM_MAP_SETUP_HELP], gpWindowManager->screenBitmap,
+            58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
+        updateRandomMapOptionWidgets();
     }
     gpWindowManager->UpdateScreen();
     return 1;
@@ -5075,15 +5064,15 @@ bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(dpid);
     if (!player)
         return false;
+    NewSMapHeader* mp = &gpGame->sMapHeader;
     for (int pos = 0; pos < kNumPlayers; ++pos) {
-        if (netPlayerHandler.GetPlayerInPos(pos))
-            continue;
-        if (!gpGame->sMapHeader.PlayerSlotAttributes[pos].CanBeHuman)
-            continue;
-        if (loadMode && gpGame->playerDead[pos])
-            continue;
-        player->m_playerPos = pos;
-        return true;
+        if (!netPlayerHandler.GetPlayerInPos(pos)
+                && mp->PlayerSlotAttributes[pos].CanBeHuman) {
+            if (loadMode && gpGame->playerDead[pos])
+                continue;
+            player->m_playerPos = pos;
+            return true;
+        }
     }
     return false;
 }
@@ -5122,9 +5111,8 @@ MAC_ADDRESS(0x17c9b0, 0x384)  // anchor-callee OnNewPlayerMsg 0x589fa0 + SetCurr
 DC_LOC(4470, 148)
 void TSingleSelectionWindow::SetHumanSlot()
 {
-    CNetPlayerHandlerPlayer* player;
-    int i;
     NewSMapHeader* mp;
+    int i;
 
     if (saveGameMode)
         return;
@@ -5156,7 +5144,6 @@ void TSingleSelectionWindow::SetHumanSlot()
                     netPlayerHandler.m_humanPlayers[iFreePlayer].m_playerPos = i;
                 }
             }
-            return;
         } else {
             int i;
             for (i = 0; i < kNumPlayers; ++i) {
@@ -5183,9 +5170,11 @@ void TSingleSelectionWindow::SetHumanSlot()
                     CNetPlayerHandlerPlayer* player;
                     player = GetThisPlayer();
                     if (player) {
-                        GameSelectionHeadersStruct* header = m_randomMapSelected
-                            ? &m_localHeader
-                            : &SelectionHeaders[currentMap];
+                        GameSelectionHeadersStruct* header;
+                        if (m_randomMapSelected)
+                            header = &m_localHeader;
+                        else
+                            header = &SelectionHeaders[currentMap];
                         player->m_playerPos = x;
                         player->m_townType = header->m_setup.alignment[x];
                     }
@@ -5217,7 +5206,7 @@ void TSingleSelectionWindow::SetHumanSlot()
                 return;
             }
         }
-        player = GetThisPlayer();
+        CNetPlayerHandlerPlayer* player = GetThisPlayer();
         if (player)
             player->m_playerPos = -1;
     }
@@ -5226,15 +5215,17 @@ void TSingleSelectionWindow::SetHumanSlot()
 // Dreamcast preserves this helper; Complete inlines it into the six sort
 // button arms: active header transfers suppress sorting, a repeated column
 // flips direction, and a new column resets it before sorting and reselection.
+// An ordinary member: SoD 3.1 /Od emits it here (0x67b050), right behind
+// SetHumanSlot, with IsSendingHeaders behind it.
 DC_ADDRESS(0x13b704, 0x7c)
 MAC_ADDRESS(0x17cd34, 0xb4)
 DC_LOC(4621, 23)
-inline void TSingleSelectionWindow::OnSortMaps(int how)
+void TSingleSelectionWindow::OnSortMaps(int how)
 {
     if (pNewPlayerUpdateMan && pNewPlayerUpdateMan->IsSendingHeaders())
         return;
     if (sortWhich == how)
-        sortDirection ^= 1;
+        sortDirection = sortDirection ^ 1;
     else {
         sortDirection = 0;
         sortWhich = how;
@@ -5273,6 +5264,7 @@ DC_LOC(4646, 56)
 void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                                       bool bUpdate)
 {
+    int x;
     std::vector<GameSelectionHeadersStruct>* src = getSourceHeaders();
     currentIndex = 0;
     currentMap = 0;
@@ -5305,7 +5297,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
         break;
     }
     SelectionHeaders.clear();
-    for (int x = 0; x < src->size(); ++x) {
+    for (x = 0; x < src->size(); ++x) {
         if (filterSize == 0 || filterSize == (*src)[x].m_header.Size) {
             SelectionHeaders.push_back((*src)[x]);
         }
@@ -5314,7 +5306,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
         CSortMapsMsg msg(how, sortDirection);
         TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
-    if (SelectionHeaders.size() != 0)
+    if (SelectionHeaders.size() > 0)
         UpdateGameVars();
     fileSlider->SetState(currentIndex);
     if (bUpdate) {
@@ -5329,10 +5321,8 @@ MAC_ADDRESS(0x17d1d8, 0x240)
 DC_LOC(4704, 67)
 void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 {
-    long ally_count = 0;
     long enemy_count = 0;
-    int playerPos;
-    CNetPlayerHandlerPlayer* player;
+    long ally_count = 0;
 
     if (saveGameMode || (loadMode && !IsMultiPlayer()))
         return;
@@ -5342,6 +5332,8 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     else if (update)
         flagBack->Restore(false);
 
+    int playerPos = 0;
+    CNetPlayerHandlerPlayer* player;
     if (saveGameMode) {
         playerPos = gpGame->GetLocalPlayerGamePos();
     } else {
@@ -5384,53 +5376,16 @@ MAC_ADDRESS(0x17d418, 0x708)
 DC_LOC(4773, 225)
 void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 {
-    int i;
     if (map >= static_cast<int>(SelectionHeaders.size()))
         return;
     message msg;
-    msg.id = 0;
-    msg.codeX = 0;
-    msg.codeY = 0;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.extra = 0;
-    msg.window = NULL;
     mapChanged = currentMap != map || saveGameMode;
     currentMap = map;
-    if (map == -1 && !m_randomMapSelected) {
-        if (saveGameMode) {
-            UpdateGameVars();
-            msg.id = MESSAGE_WIDGET;
-            msg.codeY = 189;
-            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            switch (gpGame->sMapHeader.Size) {
-            case MAP_DIMENSION_SMALL:
-                msg.extra = 0;
-                break;
-            case MAP_DIMENSION_MEDIUM:
-                msg.extra = 1;
-                break;
-            case MAP_DIMENSION_LARGE:
-                msg.extra = 2;
-                break;
-            case MAP_DIMENSION_EXTRA_LARGE:
-                msg.extra = 3;
-                break;
-            default:
-                msg.extra = 4;
-                break;
-            }
-            BroadcastMessage(msg);
-            m_descriptionWidget->set_text(gpGame->sMapHeader.Description.c_str());
-        } else {
-            m_descriptionWidget->set_text("");
-        }
-    } else {
+    if (currentMap != -1 || m_randomMapSelected) {
         if (m_randomMapSelected)
             m_currentHeader = &m_localHeader;
         else
-            m_currentHeader = &SelectionHeaders[map];
+            m_currentHeader = &SelectionHeaders[currentMap];
         if (saveGameMode) {
             strcpy(g_newGameFileName,
                    m_currentHeader->m_setup.cFilename);
@@ -5449,7 +5404,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                    m_currentHeader->m_setup.cFilename);
         }
         UpdateGameVars();
-        for (i = 0; i < kNumPlayers; ++i) {
+        for (int i = 0; i < kNumPlayers; ++i) {
             netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
             netPlayerHandler.m_humanPlayers[i].m_townType = -1;
             netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
@@ -5488,6 +5443,34 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                 && !m_randomMapSelected) {
             CScrollMsg scrollMsg(currentMap, currentIndex);
             TransmitRemoteDataDPID(&scrollMsg, NET_BROADCAST_DPID, false, true);
+        }
+    } else {
+        if (saveGameMode) {
+            UpdateGameVars();
+            msg.id = MESSAGE_WIDGET;
+            msg.codeY = 189;
+            msg.codeX = widget::WIDGET_SET_ICON_FRAME;
+            switch (gpGame->sMapHeader.Size) {
+            case MAP_DIMENSION_SMALL:
+                msg.extra = 0;
+                break;
+            case MAP_DIMENSION_MEDIUM:
+                msg.extra = 1;
+                break;
+            case MAP_DIMENSION_LARGE:
+                msg.extra = 2;
+                break;
+            case MAP_DIMENSION_EXTRA_LARGE:
+                msg.extra = 3;
+                break;
+            default:
+                msg.extra = 4;
+                break;
+            }
+            BroadcastMessage(msg);
+            m_descriptionWidget->set_text(gpGame->sMapHeader.Description.c_str());
+        } else {
+            m_descriptionWidget->set_text("");
         }
     }
     if (IsHost()) {
@@ -5531,7 +5514,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         this->Update();
     }
     if (loadMode) {
-        for (i = 0; i < kNumPlayers; ++i) {
+        for (int i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player =
                 netPlayerHandler.GetPlayerInPos(i);
             if (!player)
@@ -5555,7 +5538,9 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 MAC_ADDRESS(0x17db20, 0x1c)
 std::vector<GameSelectionHeadersStruct>* TSingleSelectionWindow::getSourceHeaders()
 {
-    return m_randomMapMode ? &m_randomMapHeaders : &m_fileHeaders;
+    if (m_randomMapMode)
+        return &m_randomMapHeaders;
+    return &m_fileHeaders;
 }
 
 VA(0x00585d90, 0x2C5)
@@ -5568,22 +5553,17 @@ void TSingleSelectionWindow::SetFilter(int size)
     filterSize = size;
     currentIndex = 0;
     currentMap = 0;
-    std::vector<GameSelectionHeadersStruct>& dst = SelectionHeaders;
-    dst.clear();
+    SelectionHeaders.clear();
     for (unsigned int i = 0; i < src->size(); ++i) {
         if (filterSize == 0 || filterSize == (*src)[i].m_header.Size) {
-            dst.push_back((*src)[i]);
+            SelectionHeaders.push_back((*src)[i]);
         }
     }
-    if (SelectionHeaders.size() != 0) {
-        m_currentHeader = SelectionHeaders.begin();
+    if (SelectionHeaders.size() > 0) {
+        m_currentHeader = &SelectionHeaders[0];
         UpdateGameVars();
     }
     message msg;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = 189;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -5605,7 +5585,7 @@ void TSingleSelectionWindow::SetFilter(int size)
         break;
     }
     BroadcastMessage(msg);
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
@@ -5622,10 +5602,6 @@ DC_LOC(5064, 19)
 void TSingleSelectionWindow::SetDifficultyHiLite()
 {
     message msg;
-    msg.qualifier = 0;
-    msg.mouseX = 0;
-    msg.mouseY = 0;
-    msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.extra = widget::WIDGET_HIGHLIGHTED;
@@ -5806,9 +5782,7 @@ TTownType pick_prev_alignment(int legal_alignments, TTownType type)
         type = static_cast<TTownType>(type - 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
         if (type < -1)
             type = eTownConflux;
-        else if (type == eTownNeutral)
-            break;
-    } while (!(legal_alignments & (1 << type)));
+    } while (type != eTownNeutral && !((1 << type) & legal_alignments));
     return type;
 }
 
@@ -5821,7 +5795,7 @@ TTownType pick_next_alignment(int legal_alignments, TTownType type)
         type = static_cast<TTownType>(type + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
         if (type >= eTownConflux + 1)
             type = static_cast<TTownType>(-1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    } while (type != eTownNeutral && !(legal_alignments & (1 << type)));
+    } while (type != eTownNeutral && !((1 << type) & legal_alignments));
     return type;
 }
 
@@ -5836,7 +5810,11 @@ void TSingleSelectionWindow::toggleGeneratedMapList()
 
 // The arms are in source order, not numeric selector order (Dreamcast's
 // line table); msg->codeY is read directly because Dreamcast has no
-// cached-id local.
+// cached-id local. SoD 3.1 /Od (0x67d100) declares the clicked row index
+// (Dreamcast's r) ahead of everything else, stores each town arm's pick in
+// the player record and steps the bonus with ++/-- where a value is
+// skipped; the host test alone gates the click arms (IsHost is true off
+// the network).
 
 // The first switch also broadcasts the computer-row label (306).
 VA(0x005865b0, 0x13EA)
@@ -5847,6 +5825,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                                               bool* bExitFlag,
                                               bool remoteClick)
 {
+    int r;
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg->codeY) {
         case EASY_ID:
@@ -5959,9 +5938,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
             if (!m_commonGameContext)
                 legal &= ~0x100;
-            townType = pick_prev_alignment(legal, townType);
-            pThisPlayer->m_townType = townType;
-            CTownUpdateMsg netMsg(i, townType);
+            pThisPlayer->m_townType = pick_prev_alignment(legal, townType);
+            CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
                        static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
@@ -5988,9 +5966,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
             if (!m_commonGameContext)
                 legal &= ~0x100;
-            townType = pick_next_alignment(legal, townType);
-            pThisPlayer->m_townType = townType;
-            CTownUpdateMsg netMsg(i, townType);
+            pThisPlayer->m_townType = pick_next_alignment(legal, townType);
+            CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             UpdateTown(i,
                        static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
@@ -6212,7 +6189,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case HANDICAP6_ID:
     case HANDICAP7_ID:
     case HANDICAP8_ID: {
-        if (!gbRemoteOn || IsHost() || remoteClick) {
+        if (IsHost() || remoteClick) {
             int pos = msg->codeY - HANDICAP1_ID;
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
             if (!player)
@@ -6294,20 +6271,20 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SCENARIO_NAME_16_ID:
     case SCENARIO_NAME_17_ID:
     case SCENARIO_NAME_18_ID: {
-        unsigned int map = msg->codeY - SCENARIO_NAME_1_ID + currentIndex;
+        r = currentIndex + (msg->codeY - SCENARIO_NAME_1_ID);
         if (saveGameMode) {
             textIndex = msg->codeY - SCENARIO_NAME_1_ID;
             SetCurrentMap(textIndex + currentIndex, true);
-        } else if (map < SelectionHeaders.size()) {
-            unsigned long lastClick = clickTime;
-            if (GameTime::ElapsedSince(lastClick) < 400) {
+        } else {
+            if (r >= SelectionHeaders.size())
+                break;
+            if (GameTime::ElapsedSince(clickTime) < 400) {
                 *bExitFlag = OnBeginGame();
-            } else {
-                clickTime = GameTime::Get();
-                if (SelectionHeaders.size() > map
-                        && (!gbRemoteOn || IsHost()))
-                    SetCurrentMap(map, true);
+                break;
             }
+            clickTime = GameTime::Get();
+            if (SelectionHeaders.size() > r && IsHost())
+                SetCurrentMap(r, true);
         }
         break;
     }
@@ -6335,7 +6312,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
                 pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (GetDisplayTown(i) == eTownNeutral
                     && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
-                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
+                --pThisPlayer->m_startBonusIndex;
             if (gbRemoteOn) {
                 CSetAGRMsg msg(i, pThisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -6364,10 +6341,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             pThisPlayer->m_startBonusIndex =
                 (pThisPlayer->m_startBonusIndex + 1) % 4;
             if (pThisPlayer->m_startBonusIndex == 0 && noHero)
-                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
+                ++pThisPlayer->m_startBonusIndex;
             if (GetDisplayTown(i) == eTownNeutral
                     && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
-                pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
+                ++pThisPlayer->m_startBonusIndex;
             if (gbRemoteOn) {
                 CSetAGRMsg msg(i, pThisPlayer->m_startBonusIndex);
                 TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -6397,43 +6374,48 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     return 0;
 }
 
-// Complete-only: no Dreamcast procedure is present for this helper. It
-// enumerates random_maps/*.h3m and returns the generated filename: it builds
-// the fifteen canonical slot names, stamps each existing file's write time
-// into the matching slot (absent slots keep their zero), and returns the slot
-// with the smallest stamp - i.e. the free slot if there is one, otherwise the
+// No Dreamcast procedure is present for this helper. It enumerates
+// random_maps/*.h3m and returns the generated filename: it builds the
+// fifteen canonical slot names, stamps each existing file's write time into
+// the matching slot (absent slots keep their zero), and returns the slot with
+// the smallest stamp - i.e. the free slot if there is one, otherwise the
 // oldest.
+//
+// Evidence: SoD 3.1 /Od 0x67e7e0 fixes the locals (the count is a const int)
+// and zeroes each time inside the naming loop; VC6 /O2 turns those stores
+// into the rep stosd ahead of the loop that Complete and English SoD 3.1
+// (0x5880e7) both have.
 VA(0x005879A0, 0x219)
 MAC_ADDRESS(0x17e424, 0x220)
 std::string getRandomMapName()
 {
-    char names[15][30];
-    int times[15];
     _finddata_t fileinfo;
-    int i;
 
     chdir(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"));
     long findHandle = _findfirst(DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
-                            &fileinfo);
+                                 &fileinfo);
     if (findHandle == -1) {
         chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
         return DATA_COMPGEN(0x006837f8, firstRandomMapName,
                             "random_map_1.h3m");
     }
 
-    char* name = names[0];
-    i = 0;
-    memset(times, 0, sizeof(times));
-    for (; i < 15; ++i, name += 30)
-        sprintf(name,
+    const int numNames = 15;
+    char names[numNames][30];
+    int times[numNames];
+    int i;
+    for (i = 0; i < numNames; ++i) {
+        sprintf(names[i],
                 DATA_COMPGEN(0x006837e4, randomMapNameFormat,
                              "random_map_%i.h3m"),
                 i + 1);
+        times[i] = 0;
+    }
 
     do {
-        for (int j = 0; j < 15; ++j) {
-            if (strcmpi(names[j], fileinfo.name) == 0) {
-                times[j] = fileinfo.time_write;
+        for (i = 0; i < numNames; ++i) {
+            if (stricmp(names[i], fileinfo.name) == 0) {
+                times[i] = fileinfo.time_write;
                 break;
             }
         }
@@ -6442,12 +6424,12 @@ std::string getRandomMapName()
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
     _findclose(findHandle);
 
-    int oldest = times[0];
     int which = 0;
-    for (int k = 1; k < 15; ++k) {
-        if (times[k] < oldest) {
-            which = k;
-            oldest = times[k];
+    int oldest = times[0];
+    for (i = 1; i < numNames; ++i) {
+        if (times[i] < oldest) {
+            which = i;
+            oldest = times[i];
         }
     }
     return names[which];
@@ -6552,11 +6534,13 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 OnDeleteFile();
                 break;
             case KEYCODE_KP_8:
-                if (inScenarioOptions && currentMap != 0 && !saveGameMode) {
+                if (!inScenarioOptions)
+                    break;
+                if (currentMap != 0 && !saveGameMode) {
                     int newMap = currentMap - 1;
                     if (newMap < currentIndex) {
                         currentIndex = newMap;
-                        fileSlider->SetState(newMap);
+                        fileSlider->SetState(currentIndex);
                     }
                     DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
@@ -6564,8 +6548,9 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 }
                 break;
             case KEYCODE_KP_2:
-                if (inScenarioOptions
-                        && currentMap < SelectionHeaders.size() - 1
+                if (!inScenarioOptions)
+                    break;
+                if (currentMap < SelectionHeaders.size() - 1
                         && !saveGameMode) {
                     int newMap = currentMap + 1;
                     if (newMap > currentIndex + g_scenarioListVisibleRows - 1) {
@@ -6584,11 +6569,11 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
             case KEYCODE_KP_9:
                 if (inScenarioOptions) {
                     int offset = currentMap - currentIndex;
-                    int newTop = currentIndex - g_scenarioListVisibleRows + 1;
+                    int newTop = currentIndex - (g_scenarioListVisibleRows - 1);
                     if (newTop < 0)
                         newTop = 0;
                     currentIndex = newTop;
-                    fileSlider->SetState(newTop);
+                    fileSlider->SetState(currentIndex);
                     DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
                     SetCurrentMap(currentIndex + offset, true);
@@ -6598,15 +6583,15 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 if (inScenarioOptions) {
                     int offset = currentMap - currentIndex;
                     int newTop = currentIndex + g_scenarioListVisibleRows - 1;
-                    if (SelectionHeaders.size() > static_cast<unsigned int>(g_scenarioListVisibleRows)) {
-                        if (newTop > SelectionHeaders.size() - g_scenarioListVisibleRows)
-                            newTop = SelectionHeaders.size() - g_scenarioListVisibleRows;
-                        currentIndex = newTop;
-                        fileSlider->SetState(newTop);
-                        DrawWindow(false, heroWindow::MIN_WIDGET_ID,
-                                   heroWindow::MAX_WIDGET_ID);
-                        SetCurrentMap(currentIndex + offset, true);
-                    }
+                    if (SelectionHeaders.size() <= static_cast<unsigned int>(g_scenarioListVisibleRows))
+                        break;
+                    if (newTop > SelectionHeaders.size() - g_scenarioListVisibleRows)
+                        newTop = SelectionHeaders.size() - g_scenarioListVisibleRows;
+                    currentIndex = newTop;
+                    fileSlider->SetState(currentIndex);
+                    DrawWindow(false, heroWindow::MIN_WIDGET_ID,
+                               heroWindow::MAX_WIDGET_ID);
+                    SetCurrentMap(currentIndex + offset, true);
                 }
                 break;
             case KEYCODE_ENTER:
@@ -6615,33 +6600,47 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                 break;
             }
         } else if (msg.id == MESSAGE_WIDGET) {
-            if (msg.codeX == widget::WIDGET_DESELECT)
+            switch (msg.codeX) {
+            case widget::WIDGET_DESELECT:
                 OnWidgetDeselect(&msg, &bExitFlag, false);
+            }
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             DATA(0x00683470) static int lastIMHoverID = -1;
             int iHoverID = findWidget(msg.mouseX, msg.mouseY);
+            widget* w;
             if (iHoverID != lastIMHoverID) {
-                if (iHoverID >= HERO_POSITION_1_ID && iHoverID <= HERO_POSITION_8_ID) {
+                switch (iHoverID) {
+                case HERO_POSITION_1_ID:
+                case HERO_POSITION_2_ID:
+                case HERO_POSITION_3_ID:
+                case HERO_POSITION_4_ID:
+                case HERO_POSITION_5_ID:
+                case HERO_POSITION_6_ID:
+                case HERO_POSITION_7_ID:
+                case HERO_POSITION_8_ID:
                     if (lastIMHoverID != -1) {
-                        widget* previous = GetWidget(lastIMHoverID);
-                        previous->send_message(
+                        w = GetWidget(lastIMHoverID);
+                        w->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(
                             lastIMHoverID - HERO_POSITION_1_ID, true, -1);
                     }
                     if (IsHost()) {
-                        widget* hovered = GetWidget(iHoverID);
-                        hovered->send_message(
+                        w = GetWidget(iHoverID);
+                        w->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
                         DrawHeroAdvancedOption(iHoverID - HERO_POSITION_1_ID, true, -1);
                     }
                     lastIMHoverID = iHoverID;
-                } else if (lastIMHoverID != -1) {
-                    widget* previous = GetWidget(lastIMHoverID);
-                    previous->send_message(
-                        widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
-                    DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, true, -1);
-                    lastIMHoverID = -1;
+                    break;
+                default:
+                    if (lastIMHoverID != -1) {
+                        w = GetWidget(lastIMHoverID);
+                        w->send_message(
+                            widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
+                        DrawHeroAdvancedOption(lastIMHoverID - HERO_POSITION_1_ID, true, -1);
+                        lastIMHoverID = -1;
+                    }
                 }
             }
         }
@@ -6653,11 +6652,12 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// Like GetThisPlayer above: inlined at every caller.
+// Like GetThisPlayer above: inlined at every caller. An ordinary member:
+// SoD 3.1 /Od emits it at this definition (0x67f5e0), not behind a caller.
 DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
 DC_LOC(6296, 3)
-inline int TSingleSelectionWindow::GetThisPlayerGamePos()
+int TSingleSelectionWindow::GetThisPlayerGamePos()
 {
     return netPlayerHandler.GetGamePos(gsThisNetPlayerInfo.dpid);
 }
@@ -6676,17 +6676,20 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
     }
 
     if (IsMultiPlayer()) {
+        CNetPlayerHandlerPlayer* pPlayer;
         for (int i = 0; i < kNumPlayers; ++i) {
-            CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(i);
+            pPlayer = netPlayerHandler.GetPlayerInPos(i);
             if (!pPlayer)
                 pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
             if (pPlayer && pPlayer->IsHuman()) {
-                gpGame->player[i].AssignNetInfo(pPlayer);
-                if (iMPNetProtocol == MP_HOTSEAT) {
-                    gpGame->player[i].isLocal = true;
-                    gpGame->player[i].isHuman = true;
+                if (pPlayer->IsHuman()) {
+                    gpGame->player[i].AssignNetInfo(pPlayer);
+                    if (iMPNetProtocol == MP_HOTSEAT) {
+                        gpGame->player[i].isLocal = true;
+                        gpGame->player[i].isHuman = true;
+                    }
+                    ++giNumHumanPlayers;
                 }
-                ++giNumHumanPlayers;
             } else {
                 gpGame->player[i].ClearNetInfo();
             }
@@ -6733,9 +6736,9 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                     gpGame->sSetup.alignment[i] = pick_alignment(
                         gpGame->sMapHeader.PlayerSlotAttributes[i]
                             .legal_alignments, false);
+                if (!loadMode)
+                    gpGame->sSetup.handicap[i] = pPlayer->m_handicap;
             }
-            if (!loadMode)
-                gpGame->sSetup.handicap[i] = pPlayer->m_handicap;
         }
     }
 
@@ -6814,14 +6817,12 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             DestroyMsg(pNetMsg);
             return true;
         }
-    }
-        // fall through - a failed transfer is a lost session
-    case RS_SESSION_LOST:
         NormalDialog(
             (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         ShutDown(NULL);
         break;
+    }
     case RS_PLAYER_DROPPED:
         OnPlayerDroppedMsg(pNetMsg);
         break;
@@ -6916,6 +6917,12 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         HandleNetMsg(dlg.m_pNetMsg, cancel);
         break;
     }
+    case RS_SESSION_LOST:
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        ShutDown(NULL);
+        break;
     case RS_BAD_VERSION:
         OnBadVersionMsg(pNetMsg);
         cancel = true;
@@ -6946,9 +6953,10 @@ MAC_ADDRESS(0x180844, 0x5c)
 DC_LOC(6649, 4)
 void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
 {
-    CPingResponseMsg response(static_cast<CPingMsg*>(pNetMsg)->m_pingTime,
-                      RS_SETUP_PING_RESPONSE);
-    TransmitRemoteDataDPID(&response, pNetMsg->m_dpidFrom, false, true);
+    CPingMsg* pMsg = static_cast<CPingMsg*>(pNetMsg);
+    TransmitRemoteDataDPID(
+        &CPingResponseMsg(pMsg->m_pingTime, RS_SETUP_PING_RESPONSE),
+        pMsg->m_dpidFrom, false, true);
 }
 
 // singleselectionwindow.cpp:6655. DC's typed pMsg is CPingResponseMsg*, and
@@ -6959,8 +6967,8 @@ MAC_ADDRESS(0x1808a0, 0x8c)
 DC_LOC(6655, 7)
 void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
 {
-    CPingResponseMsg* pMsg = static_cast<CPingResponseMsg*>(pNetMsg);
     char sTemp[0x100];
+    CPingResponseMsg* pMsg = static_cast<CPingResponseMsg*>(pNetMsg);
     sprintf(sTemp, (*GameText)[GENERAL_TEXT_CHAT_PING_RESULT_FORMAT],
             GameTime::ElapsedSince(pMsg->m_pingTime));
     ReceiveChat(pMsg->m_dpidFrom, sTemp, inPopup);
@@ -7077,9 +7085,9 @@ MAC_ADDRESS(0x180c24, 0x668)  // anchor-callee HandleNetMsg's RS_MAP_FILE_NAME a
 DC_LOC(6723, 48)
 bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 {
+    CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
-    CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
 #if defined(HOMM3_TARGET_MAC)
     // Mac 0:0x180c68..0x180c98 opens through the native fork adapter.
     // Native getHeaderDirectory returns an eight-byte directory adapter;
@@ -7091,7 +7099,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
                   mapFileNameMsg->m_mapFileName, 0, 0, false) == 0)
 #else
     changeToHeaderDirectory();
-    if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
+    if (_access(mapFileNameMsg->m_mapFileName, 0) == 0)
 #endif
     {
 #if !defined(HOMM3_TARGET_MAC)
@@ -7122,15 +7130,16 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// inlined at all three known call
-// sites.
+// Inlined at all three known call sites. An ordinary function: SoD 3.1
+// /Od emits it at this definition (0x681020), between OnMapFileNameMsg and
+// OnGameTransmitInitMsg.
 DC_ADDRESS(0x140670, 0x7c)
 MAC_ADDRESS(0x18128c, 0x50)
 DC_LOC(6773, 3)
-inline void UpdateTurnDuration()
+void UpdateTurnDuration()
 {
     g_turnDuration.SetDuration(
-        g_turnDurationMinutes[gpGame->sSetup.turnDuration] * 60000);
+        g_turnDurationMinutes[gpGame->sSetup.turnDuration] * 60 * 1000);
 }
 
 // The extra month type is saved and restored before the month type.
@@ -7207,6 +7216,9 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// SoD 3.1 (replaced in Complete): the 1.4/3.2/4.0 group is later; the
+// Chinese /Od body (0x6813a0) and English SoD 3.1 (strings 3.1, 1.3, 1.0
+// only) accept just 1.3 with 3.1.
 VA(0x00589D30, 0x265)
 DC_ADDRESS(0x1409d4, 0xa0)
 MAC_ADDRESS(0x18154c, 0x148)
@@ -7217,7 +7229,8 @@ bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
                  DATA_COMPGEN(0x00683900, defaultRemoteVersion, "1.0"))
             < 0)
         return true;
-    if (stricmp(gameVersion, otherVersion) == 0)
+    int compare = stricmp(gameVersion, otherVersion);
+    if (compare == 0)
         return true;
     if (strcmp(gameVersion,
                DATA_COMPGEN(0x006838fc, versionComplete14, "1.4")) == 0
@@ -7269,9 +7282,10 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
                 DATA_COMPGEN(0x00683904, incompatibleVersionLog,
                              "New Player has incompatible version #%s"),
                 pMsg->m_version);
-            const char* errText = (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT];
-            CBadVersionMsg reply(gameVersion, errText);
-            TransmitRemoteDataDPID(&reply, pNetMsg->m_dpidFrom, false, true);
+            TransmitRemoteDataDPID(
+                &CBadVersionMsg(gameVersion,
+                    (*GameText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT]),
+                pNetMsg->m_dpidFrom, false, true);
             return true;
         }
     }
@@ -7309,8 +7323,7 @@ DC_LOC(6937, 29)
 bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 {
     CNetPlayerInfo* pPlayer = netPlayerHandler.GetPlayer(pNetMsg->m_dpidFrom);
-    netPlayerHandler.DeletePlayer(pNetMsg->m_dpidFrom);
-    m_commonGameContext = getCommonGameContext();
+    removePlayer(pNetMsg->m_dpidFrom);
     pNewPlayerUpdateMan->PlayerDropped(pNetMsg->m_dpidFrom);
     if (pPlayer)
         chatMan.PlayerDropMsg((*GameText)[GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT], pPlayer->sName);
@@ -7464,7 +7477,7 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
     receivingMaps = false;
     if (chatShowing)
         GetWidget(CHAT_TEXT_ID)->show();
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     if (SelectionHeaders.size() > 0)
         UpdateGameVars();
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -7533,6 +7546,9 @@ MAC_ADDRESS(0x1826d0, 0xa0)
 DC_LOC(7156, 20)
 inline void TSingleSelectionWindow::OnDurationSlider(int newIndex)
 {
+    // Dead in retail (never used; SoD 3.1 /Od 0x6825b0, unconfirmed in
+    // Complete): the message Dreamcast's Update(message&) took.
+    message msg;
     durationIndex = newIndex;
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     if (gbRemoteOn && IsHost())
@@ -7553,8 +7569,8 @@ inline void TSingleSelectionWindow::SendChat(
 {
     if (stricmp(cChat,
                  (*GameText)[GENERAL_TEXT_CHAT_PING_COMMAND]) == 0) {
-        CPingMsg msg(GameTime::Get(), RS_SETUP_PING);
-        TransmitRemoteDataDPID(&msg, dpid, false, false);
+        TransmitRemoteDataDPID(&CPingMsg(GameTime::Get(), RS_SETUP_PING),
+                               dpid, false, false);
         return;
     }
 
@@ -7735,12 +7751,11 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;
     SetCurrentMap(0, false);
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     for (int i = 0; i < kNumPlayers; ++i) {
-        if (netPlayerHandler.m_humanPlayers[i].IsHuman()
-                && netPlayerHandler.m_humanPlayers[i].dpid
-                       != gsThisNetPlayerInfo.dpid)
-            pNewPlayerUpdateMan->NewPlayer(netPlayerHandler.m_humanPlayers[i].dpid);
+        CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
+        if (player->IsHuman() && player->dpid != gsThisNetPlayerInfo.dpid)
+            pNewPlayerUpdateMan->NewPlayer(player->dpid);
     }
     // DC line 7408 names this helper; inlined here.
     UpdateMainWindow();
@@ -7757,20 +7772,18 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
 {
     receivedMaps = false;
     receivingMaps = true;
-    if (chatShowing) {
-        widget* chatBox = GetWidget(CHAT_TEXT_ID);
-        chatBox->hide();
-    }
+    if (chatShowing)
+        GetWidget(CHAT_TEXT_ID)->hide();
     currentIndex = 0;
     currentMap = 0;
     sortDirection = 1;
     sortWhich = 0;
     TurnOffScenarioOptions();
     TurnOffAdvancedOptions();
-    TurnChatOn(true);
     char text[0x100];
-    CNetPlayerHandlerPlayer* pPlayer =
-        netPlayerHandler.GetPlayer(static_cast<CNewHostMsg*>(pNetMsg)->m_dpidHost);
+    CNewHostMsg* pMsg = static_cast<CNewHostMsg*>(pNetMsg);
+    TurnChatOn(true);
+    CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayer(pMsg->m_dpidHost);
     if (pPlayer)
         sprintf(text, (*GameText)[GENERAL_TEXT_NEW_HOST_FORMAT], pPlayer->sName);
     else
@@ -7791,23 +7804,22 @@ void TSingleSelectionWindow::OnNameClick(int pos)
         return;
     SetFocus(-1);
     CNetPlayerHandlerPlayer* player = GetThisPlayer();
-    if (player->m_playerPos != pos)
-        return;
-
-    textWidget* w = static_cast<textWidget*>(GetWidget(pos + PLAYER_NAME_EDIT_1));
-    int colorPos = CalcPosition(pos);
-    if (w) {
-        Panels[pos]->Draw(w->x - 57, w->y - 128 - colorPos * 50,
-                          w->width, w->height,
-                          gpWindowManager->screenBitmap, 57,
-                          128 + colorPos * 50, true);
-        w->SetText(player->sName);
-        w->show();
-        w = static_cast<textWidget*>(GetWidget(pos + HERO_SETTING_1_ID));
-        if (w)
-            w->hide();
-        w->SetText(player->sName);
-        SetFocus(pos + PLAYER_NAME_EDIT_1);
+    if (player->m_playerPos == pos) {
+        textWidget* w = static_cast<textWidget*>(GetWidget(pos + PLAYER_NAME_EDIT_1));
+        int colorPos = CalcPosition(pos);
+        if (w) {
+            Panels[pos]->Draw(w->x - 57, w->y - (128 + colorPos * 50),
+                              w->width, w->height,
+                              gpWindowManager->screenBitmap, 57,
+                              128 + colorPos * 50, true);
+            w->SetText(player->sName);
+            w->show();
+            w = static_cast<textWidget*>(GetWidget(pos + HERO_SETTING_1_ID));
+            if (w)
+                w->hide();
+            w->SetText(player->sName);
+            SetFocus(pos + PLAYER_NAME_EDIT_1);
+        }
     }
 }
 
@@ -7837,21 +7849,25 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
     } else {
         SetFocus(-1);
         CNetPlayerHandlerPlayer* player = GetThisPlayer();
-        if (mp->PlayerSlotAttributes[pos].CanBeHuman
-                && player->m_playerPos != pos) {
-            if (player->m_playerPos != -1) {
-                button* b = static_cast<button*>(
-                    GetWidget(player->m_playerPos + 263));
-                b->send_message(
-                    widget::WIDGET_CLEAR_STATUS,
-                    widget::WIDGET_HIGHLIGHTED);
+        if (mp->PlayerSlotAttributes[pos].CanBeHuman) {
+            if (player->m_playerPos == pos) {
+                // Evidence: the arm is empty in SoD 3.1 /Od (0x68336f); its
+                // Dreamcast lines 7545..7567 emit nothing.
+            } else {
+                if (player->m_playerPos != -1) {
+                    button* b = static_cast<button*>(
+                        GetWidget(player->m_playerPos + 263));
+                    b->send_message(
+                        widget::WIDGET_CLEAR_STATUS,
+                        widget::WIDGET_HIGHLIGHTED);
+                }
+                setup->playerPos[player->m_playerPos] = setup->playerPos[pos];
+                setup->playerPos[pos] = pos;
+                player->m_playerPos = pos;
+                player->m_heroIndex = -1;
+                player->m_townType = -1;
+                MakeHeroFilter();
             }
-            setup->playerPos[player->m_playerPos] = setup->playerPos[pos];
-            setup->playerPos[pos] = pos;
-            player->m_playerPos = pos;
-            player->m_heroIndex = -1;
-            player->m_townType = -1;
-            MakeHeroFilter();
         }
     }
     UpdateAllyEnemyFlags(true);
@@ -7866,28 +7882,28 @@ MAC_ADDRESS(0x183374, 0x1c8)
 DC_LOC(7591, 71)
 void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
 {
-    UpdateNameLists();
+    CUpdatePlayerPosMsg* pMsg = static_cast<CUpdatePlayerPosMsg*>(pNetMsg);
     int i;
+    CNetPlayerHandlerPlayer* p;
+    UpdateNameLists();
     for (i = 0; i < kNumPlayers; ++i)
         netPlayerHandler.m_humanPlayers[i].m_playerPos = -1;
-    CUpdatePlayerPosMsg* pMsg = static_cast<CUpdatePlayerPosMsg*>(pNetMsg);
     for (i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* rec = &pMsg->m_netPlayer[i];
-        if (rec->IsHuman()) {
-            CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayer(rec->dpid);
+        if (pMsg->m_netPlayer[i].IsHuman()) {
+            p = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
             if (!p) {
-                SetNewPlayerSlot(rec);
+                SetNewPlayerSlot(&pMsg->m_netPlayer[i]);
                 UpdateNameLists();
-                p = netPlayerHandler.GetPlayer(rec->dpid);
+                p = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
             }
             if (p)
-                *p = *rec;
+                *p = pMsg->m_netPlayer[i];
         }
     }
     memcpy(netPlayerHandler.m_computerPlayers, pMsg->m_compPlayer,
            sizeof(netPlayerHandler.m_computerPlayers));
     for (i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* p = netPlayerHandler.GetPlayerInPos(i);
+        p = netPlayerHandler.GetPlayerInPos(i);
         if (!p)
             p = netPlayerHandler.GetCompPlayerInPos(i);
         if (p) {
@@ -7979,30 +7995,25 @@ bool TSingleSelectionWindow::OnBeginGame()
 
         if (!static_cast<const std::bitset<4>&>(
                 g_gameContextFeatures[m_commonGameContext])[gameVersionClass]) {
-            const char* gameType;
-            if (g_installedGameContext == GAME_CONTEXT_AB) {
-                gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            } else {
-                gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
-            }
-            const char* versionMessage = (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-            NormalDialog(format_string(versionMessage, gameType).c_str(),
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+            NormalDialog(
+                format_string(
+                    (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
+                    g_installedGameContext == GAME_CONTEXT_AB
+                        ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return false;
         }
     } else {
-        if (m_commonGameContext < mapVersionClass(gpGame->sMapHeader.iVersion)) {
-            const char* gameType;
-            if (g_installedGameContext == GAME_CONTEXT_AB) {
-                gameType = (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            } else {
-                gameType = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
-            }
-            const char* versionMessage = (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-            NormalDialog(format_string(versionMessage, gameType).c_str(),
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+        int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+        if (m_commonGameContext < mapVersion) {
+            NormalDialog(
+                format_string(
+                    (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
+                    g_installedGameContext == GAME_CONTEXT_AB
+                        ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
+                        : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return false;
         }
     }
@@ -8041,7 +8052,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         pSessionDesc->dwFlags |=
             DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
         pDPlay->UpdateSessionDesc(pSessionDesc);
-        ::operator delete(pSessionDesc);
+        delete pSessionDesc;
     }
 
     ShowProgressBar();
@@ -8199,12 +8210,12 @@ DC_LOC(7900, 33)
 void TSingleSelectionWindow::UpdateNameLists()
 {
     char sNames[256];
-    char line[256];
     int i;
 
     sNames[0] = 0;
     for (i = 0; i < 4; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
+            char line[256];
             sprintf(line, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
             strcat(sNames, line);
         }
@@ -8213,6 +8224,7 @@ void TSingleSelectionWindow::UpdateNameLists()
     sNames[0] = 0;
     for (i = 4; i < kNumPlayers; ++i) {
         if (netPlayerHandler.m_humanPlayers[i].IsHuman()) {
+            char line[256];
             sprintf(line, "%s\n", netPlayerHandler.m_humanPlayers[i].sName);
             strcat(sNames, line);
         }
@@ -8459,6 +8471,11 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
         static_cast<unsigned short>(slotAtt->legal_alignments), true);
 }
 
+// SoD 3.1 /Od (0x685100) searches the setups through a const map: the one
+// _Tree::lower_bound it links (0x688280) builds its result with the plain
+// const_iterator constructor (0x4aa490), where the non-const overload's
+// iterator constructor would call that one. MakeHeroFilter shares the same
+// find. Complete's folded 0x58eb60 is either overload.
 VA(0x0058D1F0, 0x1E7)
 DC_ADDRESS(0x1436b4, 0x15c)
 MAC_ADDRESS(0x184b94, 0x200)
@@ -8469,17 +8486,17 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (loadMode) {
         if (slotAtt->nonRandomHeroId != eHeroNone) {
-            if (strlen(slotAtt->nonRandomHeroCustomName) != 0)
+            if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
                 return slotAtt->nonRandomHeroCustomName;
         }
         int heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
             return (*GameText)[GENERAL_TEXT_SETUP_NONE];
-        std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+        const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
             gpGame->sMapHeader.m_heroPlayerSetups;
-        std::map<int, CMapHeaderData::type_map_hero_info>::iterator it = setups.find(heroId);
+        std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
         if (it != setups.end()
-                && it->second.m_name.size() != 0)
+                && !it->second.m_name.empty())
             return it->second.m_name.c_str();
         return gpGame->heroPool[heroId].name;
     }
@@ -8487,17 +8504,17 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     if (heroId == eHeroNone)
         return (*GameText)[GENERAL_TEXT_SETUP_NONE];
     if (slotAtt->nonRandomHeroId != eHeroNone) {
-        if (strlen(slotAtt->nonRandomHeroCustomName) != 0)
+        if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
             return slotAtt->nonRandomHeroCustomName;
     }
     if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
             && !slotAtt->hasRandomHero)
         heroId = slotAtt->nonRandomHeroId;
-    std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+    const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
-    std::map<int, CMapHeaderData::type_map_hero_info>::iterator it = setups.find(heroId);
+    std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
     if (it != setups.end()
-            && it->second.m_name.size() != 0)
+            && !it->second.m_name.empty())
         return it->second.m_name.c_str();
     return gpGame->heroPool[heroId].name;
 }
@@ -8531,9 +8548,11 @@ MAC_ADDRESS(0x184e50, 0xb0)
 DC_LOC(8256, 15)
 void TSingleSelectionWindow::UpdateNames()
 {
+    CNetPlayerHandlerPlayer* player;
+    textWidget* name;
     for (int i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
-        textWidget* name = static_cast<textWidget*>(GetWidget(i + HERO_SETTING_1_ID));
+        player = netPlayerHandler.GetPlayerInPos(i);
+        name = static_cast<textWidget*>(GetWidget(i + HERO_SETTING_1_ID));
         if (!player)
             name->SetText((*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
         else
@@ -8548,20 +8567,18 @@ DC_LOC(8273, 21)
 bool TSingleSelectionWindow::HighlightFile(char* filename)
 {
     int len = strlen(filename);
-    int i = 0;
-    while (static_cast<unsigned int>(i) < SelectionHeaders.size()) {
+    for (int i = 0; i < SelectionHeaders.size(); ++i) {
         if (strnicmp(filename, SelectionHeaders[i].m_setup.cFilename, len)
                 == 0) {
             currentIndex = i;
             currentMap = i;
-            if (i + g_scenarioListVisibleRows > SelectionHeaders.size())
+            if (currentIndex + g_scenarioListVisibleRows > SelectionHeaders.size())
                 currentIndex = SelectionHeaders.size() - g_scenarioListVisibleRows;
             if (currentIndex < 0)
                 currentIndex = 0;
             fileSlider->SetState(currentIndex);
             return true;
         }
-        ++i;
     }
     return false;
 }
@@ -8570,7 +8587,10 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
 // HasRandomHero/HasNonRandomHero, and 8603/8631 name
 // IsHost/IsHuman/IsMultiPlayer. Complete's GetDisplayTown keeps -1 for an
 // uncommitted multi-town seat. The resource-bonus arm selects by townType and
-// breaks rather than falling through into the random case.
+// breaks rather than falling through into the random case. SoD 3.1 /Od
+// (0x685680) names the flag widget, declares sprite before agr, tests the
+// no-hero case once before the face branch and puts the random-hero arm
+// first; Complete's bytes are the same.
 VA(0x0058d510, 0xA40)
 DC_ADDRESS(0x143a7c, 0x158a)
 MAC_ADDRESS(0x184ff0, 0xccc)  // anchor-callee both CEnterNameEdit overrides call it (pos, 1, -1) after the name commit, matching DC OnNameChange->DrawHeroAdvancedOption; also called from WindowHandler per DC edge; size 0.48x
@@ -8581,7 +8601,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 {
     if (position == -1)
         position = CalcPosition(playerPos);
-    GetWidget(playerPos + 263)->Draw();
+    widget* flag = GetWidget(playerPos + 263);
+    flag->Draw();
     Panels[playerPos]->Draw(0, 0, Panels[0]->GetWidth(),
                                  Panels[0]->GetHeight(),
                                  gpWindowManager->screenBitmap, 57,
@@ -8614,8 +8635,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         }
-        int agr = gpGame->sSetup.startingBonus[playerPos];
         int sprite;
+        int agr = gpGame->sSetup.startingBonus[playerPos];
         switch (agr) {
         case NEW_MAP_BONUS_ARTIFACT:
             sprite = 9;
@@ -8624,7 +8645,10 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            sprite = townType == eTownConflux ? 3 : townType;
+            if (townType == eTownConflux)
+                sprite = 3;
+            else
+                sprite = townType;
             break;
         case NEW_MAP_BONUS_RANDOM:
             sprite = 10;
@@ -8691,23 +8715,23 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
         bool bNoHero = false;
+        if (face == -1 && !HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
+            bNoHero = true;
         if (face == -1) {
-            if (!HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
-                bNoHero = true;
-            if (canChooseHero == 0 && (townType != -1 || bNoHero != 0)
-                    && !HasRandomHero(playerPos)) {
-                noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
-                    gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
-                tinyFont->DrawBoundedString(
-                    (*GameText)[GENERAL_TEXT_SETUP_NONE],
-                    gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
-                    16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-            } else {
+            if (canChooseHero || (townType == -1 && !bNoHero)
+                    || HasRandomHero(playerPos)) {
                 randomHero->Draw(0, 0, randomHero->GetWidth(),
                     randomHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
                     (*GameText)[GENERAL_TEXT_SETUP_RANDOM],
+                    gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
+                    16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            } else {
+                noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
+                    gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
+                tinyFont->DrawBoundedString(
+                    (*GameText)[GENERAL_TEXT_SETUP_NONE],
                     gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             }
@@ -8722,8 +8746,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         }
         left = GetWidget(playerPos + 247);
         rite = GetWidget(playerPos + 255);
-        int agr = pPlayer->m_startBonusIndex;
         int sprite;
+        int agr = pPlayer->m_startBonusIndex;
         switch (agr) {
         case NEW_MAP_BONUS_ARTIFACT:
             sprite = 9;
@@ -8732,16 +8756,18 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             sprite = 8;
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            if (townType == eTownConflux)
+            if (townType == eTownConflux) {
                 sprite = 3;
-            else if (townType != -1)
+                break;
+            } else if (townType != -1) {
                 sprite = townType;
-            else {
+                break;
+            } else {
                 pPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
                 agr = NEW_MAP_BONUS_RANDOM;
                 sprite = 10;
+                break;
             }
-            break;
         case NEW_MAP_BONUS_RANDOM:
             sprite = 10;
             break;
@@ -8828,9 +8854,7 @@ MAC_ADDRESS(0x185dac, 0x258)
 DC_LOC(8675, 53)
 void TSingleSelectionWindow::OnDeleteFile()
 {
-    if (SelectionHeaders.size() == 0)
-        return;
-    if (gbRemoteOn && !saveGameMode)
+    if (SelectionHeaders.size() == 0 || (gbRemoteOn && !saveGameMode))
         return;
     if (!loadMode && !saveGameMode)
         return;
@@ -8843,16 +8867,15 @@ void TSingleSelectionWindow::OnDeleteFile()
     chdir("games");
     DeleteFileA(fileName);
     chdir("..");
-    int i = 0;
-    while (static_cast<unsigned int>(i) < m_fileHeaders.size()) {
+    int i;
+    for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)
             break;
-        ++i;
     }
     SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);
     m_fileHeaders.erase(m_fileHeaders.begin() + i);
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
-    if (SelectionHeaders.size() != 0) {
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
+    if (SelectionHeaders.size() > 0) {
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
         SetCurrentMap(0, true);
     } else {
@@ -8910,49 +8933,49 @@ MAC_ADDRESS(0x1860c0, 0x164)
 DC_LOC(8775, 61)
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
-    CNetMsg* pMsg;
     switch (pNetMsg->m_subType) {
     case RS_REQUEST_HERO_FACE:
         g_scenarioSelectionWindow->OnRequestHeroFaceMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_TOWN_UPDATE:
         g_scenarioSelectionWindow->OnTownUpdateMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_SETAGR:
         g_scenarioSelectionWindow->OnSetAGRMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_REQUEST_HERO_FACE_REPLY:
         g_scenarioSelectionWindow->OnRequestHeroFaceReplyMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
-    case RS_CHAT_MSG:
-        g_scenarioSelectionWindow->ReceiveChat(
-            pNetMsg->m_dpidFrom, static_cast<CChatMsg*>(pNetMsg)->m_sMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
+    case RS_CHAT_MSG: {
+        CChatMsg* pMsg = static_cast<CChatMsg*>(pNetMsg);
+        g_scenarioSelectionWindow->ReceiveChat(pMsg->m_dpidFrom, pMsg->m_sMsg, true);
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
+    }
     case RS_SETUP_PING:
         g_scenarioSelectionWindow->OnPingMsg(pNetMsg);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     case RS_SETUP_PING_RESPONSE:
         g_scenarioSelectionWindow->OnPingResponseMsg(pNetMsg, true);
-        pMsg = GetRemoteData(true, NULL);
-        DestroyMsg(pMsg);
-        return NULL;
+        pNetMsg = GetRemoteData(true, NULL);
+        DestroyMsg(pNetMsg);
+        break;
     default:
         if (m_wasCompressed)
             DestroyMsg(pNetMsg);
-        return NULL;
     }
+    return NULL;
 }
 
 VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // dc 0x1495e4
@@ -8998,44 +9021,38 @@ void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
     netPlayerHandler.AddNewPlayer(playerInfo);
 
     int level = getCommonGameContext();
-    if (level == m_commonGameContext)
-        return;
-
-    m_commonGameContext = level;
-    if (m_randomMapSelected)
-        rebuildRandomMapPlayerSetup();
-    if (!inAdvancedOptions)
-        return;
-
-    if (loadMode) {
-        int savedGameVersion =
-            savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-        if (!static_cast<const std::bitset<4>&>(
-                g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
-            TurnOffAdvancedOptions();
-        return;
-    }
-
-    if (!m_randomMapSelected) {
-        int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
-        if (!static_cast<const std::bitset<4>&>(
-                g_gameContextFeatures[m_commonGameContext])[mapVersion])
-            TurnOffAdvancedOptions();
-    }
-    if (!inAdvancedOptions)
-        return;
-    if (m_commonGameContext != 0)
-        return;
-
-    for (int i = 0; i < kNumPlayers; i++) {
-        if (gpGame->sSetup.playerPos[i] >= 0) {
-            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
-            if (!player)
-                player = netPlayerHandler.GetCompPlayerInPos(i);
-            if (player && GetDisplayTown(i) == eTownConflux) {
-                player->m_townType = eTownNeutral;
-                // Mac 0:0x1863d8 passes the stored town, not a literal.
-                UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);
+    if (level != m_commonGameContext) {
+        m_commonGameContext = level;
+        if (m_randomMapSelected)
+            rebuildRandomMapPlayerSetup();
+        if (inAdvancedOptions) {
+            if (loadMode) {
+                int savedGameVersion =
+                    savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
+                if (!static_cast<const std::bitset<4>&>(
+                        g_gameContextFeatures[m_commonGameContext])[savedGameVersion])
+                    TurnOffAdvancedOptions();
+            } else {
+                if (!m_randomMapSelected) {
+                    int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
+                    if (!static_cast<const std::bitset<4>&>(
+                            g_gameContextFeatures[m_commonGameContext])[mapVersion])
+                        TurnOffAdvancedOptions();
+                }
+                if (inAdvancedOptions && m_commonGameContext == 0) {
+                    for (int i = 0; i < kNumPlayers; i++) {
+                        if (gpGame->sSetup.playerPos[i] < 0)
+                            continue;
+                        CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
+                        if (!player)
+                            player = netPlayerHandler.GetCompPlayerInPos(i);
+                        if (player && GetDisplayTown(i) == eTownConflux) {
+                            player->m_townType = eTownNeutral;
+                            // Mac 0:0x1863d8 passes the stored town, not a literal.
+                            UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);
+                        }
+                    }
+                }
             }
         }
     }
@@ -9054,15 +9071,18 @@ MAC_ADDRESS(0x186448, 0xe0)
 int TSingleSelectionWindow::getCommonGameContext()
 {
     std::bitset<4> features = ~std::bitset<4>();
-    CNetPlayerHandlerPlayer* player = netPlayerHandler.m_humanPlayers;
-    for (int i = kNumPlayers; i != 0; i--, player++) {
+    for (int i = 0; i < kNumPlayers; ++i) {
+        CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
         if (player->dpid)
             features &= g_gameContextFeatures[player->m_version];
     }
 
     int level = 3;
-    while (!features[level])
+    for (;;) {
+        if (features[level])
+            break;
         level--;
+    }
     return level;
 }
 

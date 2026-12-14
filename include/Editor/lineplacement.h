@@ -48,7 +48,10 @@ SIZE(TRmgLinePatternRange, 0x8);
 
 // Loki asserts _m_numTiles > 0 in the constructor at 0x8162ce1,
 // and names _m_aLineShapeProps[lineShape].m_numTiles in pickRandom.
-struct TLineTilesetTraits {
+// A class: the SoD 3.1 jumps of both painters' getTilesetTraits (0x649a00,
+// 0x64a500) fit `ABVTLineTilesetTraits@@`, not the struct spelling.
+class TLineTilesetTraits {
+public:
     unsigned int _m_numTiles;
     TLineShape* m_framePatterns;
     TRmgLinePatternRange _m_aLineShapeProps[kNumLineShapes];
@@ -103,9 +106,9 @@ public:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const = 0;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile) = 0;
     virtual void _setCellType(const TTilePoint& point, unsigned int value) = 0;
-    virtual int _isCellBlocked(const TTilePoint& point) const = 0;
+    virtual bool _isCellBlocked(const TTilePoint& point) const = 0;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const = 0;
-    virtual int _getCellType(const TTilePoint& point) const = 0;
+    virtual unsigned int _getCellType(const TTilePoint& point) const = 0;
 
     class TCellConstRef;
     class TCellRef;
@@ -184,15 +187,20 @@ public:
     // precedes the painter's.
     virtual ~TRiverOp() = 0;
 
+    // Private: the SoD 3.1 jumps of all six overrides of both painters fit
+    // the private virtual spellings (`EBE`/`EAE`), the blocked-cell test
+    // returning bool and the line type unsigned (0x649a00..0x649bb0,
+    // 0x64a500..0x64a6b0); the filter calls them through its own interface.
+private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
     virtual void _setCellType(const TTilePoint& point, unsigned int value);
-    virtual int _isCellBlocked(const TTilePoint& point) const;
+    virtual bool _isCellBlocked(const TTilePoint& point) const;
     // Slot 4's caller at 0x4f9fdd pushes output first, then point. The
     // retained wrapper 0x55f350 writes through its second explicit argument;
     // unlike the adapter, this interface does not return a tile by value.
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
-    virtual int _getCellType(const TTilePoint& point) const;
+    virtual unsigned int _getCellType(const TTilePoint& point) const;
 };
 
 // Inline, like the terrain map's: h3maped's map document inlines it, and
@@ -327,12 +335,13 @@ public:
     // ??_GTRoadPlacementOp there); the body opens rmg_road.cpp.
     virtual ~TRoadOp() = 0;
 
+private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
     virtual void _setCellType(const TTilePoint& point, unsigned int value);
-    virtual int _isCellBlocked(const TTilePoint& point) const;
+    virtual bool _isCellBlocked(const TTilePoint& point) const;
     virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
-    virtual int _getCellType(const TTilePoint& point) const;
+    virtual unsigned int _getCellType(const TTilePoint& point) const;
 };
 
 MAC_ADDRESS(0x22ec98, 0x48)

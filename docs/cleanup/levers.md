@@ -106,14 +106,16 @@ measured each removal separately against the current source.
   map-editor constructor the assert leaves 96.02%, so the bound is now
   `HOMM3_RELEASE_VERIFY`d (100%).
 - `TCampaignBrief::AddBonusIcons` (campaignbrief.cpp, adopted 2026-12-05
-  for 100%): `HOMM3_RELEASE_VERIFY` of the bonus frame and of the
-  difficulty button at the top of the two widget loops, the receivers each
-  loop configures first. They raise the body from 1587 to 1617 IL tuples,
-  inside the 1615..1621 window where the last `push_back`'s `_Destroy`
-  expands as in retail (98.83 -> 100%); the unit's other rows are
-  unchanged. Dreamcast's body is the older `push_back`/`back()` version
-  and the Mac pair has no comparison (TOC literal), so neither places nor
-  refutes the checks: flagged for cleanup.
+  for 100%, reduced 2026-12-14): one `HOMM3_RELEASE_VERIFY` of the bonus
+  frame at the top of the first widget loop. The body is now the SoD 3.1
+  /Od one (0x4a2c10, exact: two unused locals, the counter ahead of the
+  first loop, the help row through a reference), at 1606 IL tuples; the
+  check brings it to 1621, inside the 1615..1621 window where the last
+  `push_back`'s `_Destroy` expands as in retail (98.83 -> 100%). The old
+  second check (the difficulty button) overshoots with this body (1636,
+  98.25%). Dreamcast's body is the older `push_back`/`back()` version and
+  the Mac pair has no comparison (TOC literal), so neither places nor
+  refutes the check: flagged for cleanup.
 - `TSingleSelectionWindow::UpdateGameVars` (singleselectionwindow.cpp,
   adopted 2026-12-05 for 100%): in the load-mode block, before the row is
   re-resolved after `setText` ran widget code,
@@ -234,18 +236,19 @@ measured each removal separately against the current source.
   Flagged for cleanup.
 
 - `TThievesGuildWindow::SetupThievesGuild` (townmgr.cpp, adopted
-  2026-12-06 for 100%): eleven `HOMM3_RELEASE_VERIFY` checks on invariants
-  of the scoreboard pass (the guild count, a living player, the rank group
-  size and each flag's player index, the player column, the hero and town
-  pointers, the recorded hero id and creature slot, the resource display)
-  raise the root from 3320 to 3432 tuples. The replay matches retail's call
-  positions only at 3419..3455: there the rank insert expands
+  2026-12-06 for 100%, reduced 2026-12-14): three `HOMM3_RELEASE_VERIFY`
+  checks on invariants of the scoreboard pass (the guild count, a living
+  player, the rank group size). The replay matches retail's call positions
+  only at root 3419..3455 tuples: there the rank insert expands
   `vector<widget*>::size`, and the last insert expands its realloc fill's
-  construct while calling the in-place copy's. At 3375 (the 2026-12-05
-  probe set) the counts already agree but those two positions swap
-  (97.61%); 3401..3418 gives 98.15%; 98.34 -> 100%. The checks contain no
-  calls, so they add no inline sites. Retail's decisions are the only
-  evidence and the Mac pair is unscored here: flagged for cleanup.
+  construct while calling the in-place copy's. The SoD 3.1 /Od body
+  (0x6fe080, now exact) puts the root at 3405 (98.15%) with its local
+  constants, entry declarations and dead strip table; the three checks
+  bring it into the window. The old eight further checks went: the
+  flag-index check inside the rank insert loop moved the /Od register
+  rotation by one step. The checks contain no calls, so they add no
+  inline sites. Retail's decisions are the only evidence: flagged for
+  cleanup.
 
 - `TCampaignMapWnd::initialUpdate` (CampaignMapWnd.cpp, h3ccmped, lane
   CC3 2026-12-07 for 100%): the three image names copied to locals before
@@ -456,12 +459,11 @@ slot.
   the function). `show_creature_rewards` (town.cpp) is exact with the
   `long` member through `HIWORD`/`LOWORD`, which is ordinary source.
   Flagged for cleanup.
-- `NewSMapHeader::Save` (game.cpp, lane FA 2026-12-06; exact): writes the
-  first thirteen of Dreamcast's nineteen `count = outfile->write(...)` status
-  stores and keeps the last six tests fused. The statements are Dreamcast's,
-  but the count is chosen for VC6's inline window (one to thirteen fit; all
-  nineteen push basic_string::_Eos into the range-throw, 97.46%). Flagged
-  for cleanup.
+- `NewSMapHeader::Save` (game.cpp): resolved (lane P6, 2026-12-14). The
+  whole SoD 3.1 /Od body (0x54ad60) - every status stored in `count`, a
+  const_iterator over the setup records and the name written through
+  `type_quest::writeText` - is exact in both builds; the thirteen-store
+  lever is gone.
 
 `TTownDistanceLess::operator()` (RandomGeneratorPropsDlg.cpp, h3maped
 82.88% -> 100%) declares its displacement point and assigns it for both
@@ -846,8 +848,7 @@ against Loki's `h3maped` where it exports the body.
   and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
   (SoD stores all nineteen counts and walks the setup records through a
   const_iterator), `SetupDynamicStuff`'s `row = 0` and shared lookup,
-  `TCampaignBrief::AddBonusIcons` (SoD's unused locals and `help`
-  reference, 97.04%), and (coord branch) `type_AI_creature_swapper::
+  and (coord branch) `type_AI_creature_swapper::
   do_swap`: the /Od body stores each `do_best_swap` result in a local and
   tests it (`do { value = ...; } while (value > 0)`, as get_swap_value);
   with it, long or int, do_swap stays exact but buy_creatures, which
@@ -865,9 +866,9 @@ against Loki's `h3maped` where it exports the body.
     the outer loop is `for (;;)` (no constant test at /Od), also 100%.
 - **Complete-only**: `army::animate_missile`'s `scrolled` (SoD calls
   UpdateScreen there).
-- **Not decided**: `SetupThievesGuild`'s eleven checks (the /Od body's
-  layout tables are stack locals stored at entry; that rework was not
-  tried), `GiveBlackBoxReward`'s unbraced join dialog. Editors:
+- **Not decided**: `SetupThievesGuild`'s three remaining checks (the /Od
+  body itself is restored and exact; 98.15% in Complete without them),
+  `GiveBlackBoxReward`'s unbraced join dialog. Editors:
   `TGameMap::_TImpl::save` (Loki's older save fills a named `signed
   char[31]` with fill_n in place), `initializeTraitsTable` (Loki's assert,
   already restored); Loki exports no body for `_generateRandomMap`,

@@ -5290,7 +5290,7 @@ WorldDirections	?getWorldDirection@@YA?AW4TWorldDirection@@ABV?$TPoint@I@@0@Z	10
 WorldDirections	__h3cg$WorldDirections$static_dtor$apNames	100.0000	100.0000	100.0000	0xcd704	-
 adler32	@adler32@12	100.0000	100.0000	100.0000	0xd6dd0	-
 artifact	??1?$TResourcePtr@VTSpreadsheetResource@@@@QAE@XZ	100.0000	100.0000	100.0000	0x2215	-
-artifact	?InitializeArtifactTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x36a8	tokens1:133d4a86c1c2
+artifact	?InitializeArtifactTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x36a8	tokens1:0a2885e84d15
 artifact	?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z	100.0000	100.0000	100.0000	0x3b75	-
 artifact	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x3bd6	-
 artifact	?find_if@std@@YA?AV?$TConstBitsetIterator@$0JA@@@V2@0V?$binder2nd@U?$not_equal_to@_N@std@@@1@@Z	100.0000	100.0000	100.0000	0x3c8a	-
@@ -5597,7 +5597,7 @@ objecttype	?falsename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@s
 objecttype	?find@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE?AViterator@12@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z	100.0000	100.0000	100.0000	0x923a1	-
 objecttype	?flip@?$bitset@$0DA@@std@@QAEAAV12@XZ	100.0000	100.0000	100.0000	0x914bc	-
 objecttype	?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ	100.0000	100.0000	100.0000	0xf74b9	-
-objecttype	?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	100.0000	100.0000	100.0000	0x90674	tokens1:7c27236bcfc1
+objecttype	?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	100.0000	100.0000	100.0000	0x90674	tokens1:d7263d3d9935
 objecttype	?getImageNameSet@?%C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp3104028164@@YAAAV?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@XZ	100.0000	100.0000	100.0000	0x8ffdd	-
 objecttype	?grouping@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x3583e	-
 objecttype	?imageCache@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@$AV23@A	100.0000	100.0000	100.0000	0x9066a	-
@@ -5622,7 +5622,7 @@ objecttype	?seekoff@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@
 objecttype	?seekpos@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@V32@H@Z	100.0000	100.0000	100.0000	0x49d72	-
 objecttype	?set@?$bitset@$08@std@@QAEAAV12@I_N@Z	100.0000	100.0000	100.0000	0x2d05f	-
 objecttype	?set@?$bitset@$0DA@@std@@QAEAAV12@I_N@Z	100.0000	100.0000	100.0000	0x91472	-
-objecttype	?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x903e8	tokens1:9fd757263f5c
+objecttype	?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x903e8	tokens1:663a7a148d6a
 objecttype	?setTerrainMask@TObjectType@@QAEAAV1@ABV?$bitset@$09@std@@@Z	100.0000	100.0000	100.0000	0x906de	tokens1:fb47686de906
 objecttype	?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHXZ	100.0000	100.0000	100.0000	0x2cc4c	-
 objecttype	?to_ulong@?$bitset@$08@std@@QBEKXZ	100.0000	100.0000	100.0000	0x90e66	-
@@ -5636,7 +5636,7 @@ objecttype	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0DA@@std@@@Z	100.0000	1
 objecttype	__h3cg$objecttype$static_dtor$imageNameSet	100.0000	100.0000	100.0000	0x90008	-
 objecttype	__h3cg$objecttype$static_dtor$kEmptyName	100.0000	100.0000	100.0000	0x906d1	-
 objnames	??4?$TAutoArrayPtr@D@@QAEAAV0@ABV0@@Z	100.0000	100.0000	100.0000	0x21d7	-
-objnames	?InitializeAdvObjectTypeTraitsTable@@YAXXZ	100.0000	100.0000	100.0000	0x1d24	tokens1:ff4967f23cf3
+objnames	?InitializeAdvObjectTypeTraitsTable@@YAXXZ	100.0000	100.0000	100.0000	0x1d24	tokens1:055c8fbf4fad
 objnames	__h3cg$objnames$static_dtor$pAutoNameBuf	100.0000	100.0000	100.0000	0x216b	-
 onebit	_Align1bppBits_@16	100.0000	100.0000	100.0000	0xfcff0	tokens1:f3c87d5541fa
 onebit	_Store1bppBits_@16	100.0000	100.0000	100.0000	0xfcf60	tokens1:caff31e13f22
@@ -5667,7 +5667,7 @@ random_object_placer	??_Gt_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\r
 random_object_placer	?_getProperties@t_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@AAEPAUTRmgObjectPropertiesRef@@ABVTObjectType@@@Z	100.0000	100.0000	100.0000	0xaf785	tokens1:e186c0d28a10
 random_object_placer	?_isInObstacleArea@t_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@AAE_NPAVtype_object@@@Z	100.0000	100.0000	100.0000	0xaf6db	tokens1:2d10d8ef62df
 random_object_placer	?addObject@t_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@UAEXPAVtype_object@@UTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xaf8d5	tokens1:27d5a201607e
-random_object_placer	?getPreferredTerrain@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@YAHABVTObjectType@@@Z	100.0000	100.0000	100.0000	0xaf89f	tokens1:d57c9d6eb705
+random_object_placer	?getPreferredTerrain@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@YAHABVTObjectType@@@Z	100.0000	100.0000	100.0000	0xaf89f	tokens1:b9a1985e9324
 random_object_placer	?placeObjects@t_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@QAEX_N@Z	100.0000	100.0000	100.0000	0xaf910	tokens1:14956f45e8d4
 random_object_placer	?placeRandomObjects@@YAXPAVt_random_object_map@@_NPAVtype_progress_bar@@W4ERmgMapVersion@@@Z	100.0000	100.0000	100.0000	0xafa99	tokens1:821ced465574
 resource	??0resource@@QAE@PBDW4EResourceType@@@Z	100.0000	100.0000	100.0000	0xe5a90	tokens1:5aaf2c6cce8d
@@ -5776,7 +5776,6 @@ rmg	??0type_treasure_def@@QAE@HHHH@Z	100.0000	100.0000	100.0000	0x9c523	tokens1:
 rmg	??0type_witch_hut_def@@QAE@XZ	100.0000	100.0000	100.0000	0x9ca26	tokens1:1d0396bca512
 rmg	??1?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xae2a5	-
 rmg	??1?$vector@UTRmgObjectPlacementRule@@V?$allocator@UTRmgObjectPlacementRule@@@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xae122	-
-rmg	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x2c92d	-
 rmg	??1TRmgMapItem@@QAE@XZ	100.0000	100.0000	100.0000	0x99e9e	tokens1:2618cfd63015
 rmg	??1TRmgObjectPlacementRule@@QAE@XZ	100.0000	100.0000	100.0000	0x9e175	-
 rmg	??1TRmgTemplate@@QAE@XZ	100.0000	100.0000	100.0000	0x9b965	tokens1:f1afd07cc9a0
@@ -5831,22 +5830,22 @@ rmg	?addObject@t_abstract_random_generator@@UAEXPAVtype_object@@UTRmgMapPosition
 rmg	?addObject@type_random_map@@QAEXPAVtype_object@@UTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0x9abd6	tokens1:38ef89498fd6
 rmg	?addObject@type_random_map_generator@@UAEXPAVtype_object@@UTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa54a7	tokens1:58c4cb1beb62
 rmg	?appendZonePositions@type_random_map_generator@@QAEXPBUTRmgZone@@PAU2@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z	100.0000	100.0000	100.0000	0xa17f5	tokens1:e1364ce169f2
-rmg	?assembleTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgTreasureGroup@@_NHH@Z	100.0000	100.0000	100.0000	0xaa354	tokens1:164da1f7ed3d
-rmg	?assignRmgTeams@@YAXHHHPBEPAD@Z	100.0000	100.0000	100.0000	0xad140	tokens1:750f8a390e05
+rmg	?assembleTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgTreasureGroup@@_NHH@Z	100.0000	100.0000	100.0000	0xaa354	tokens1:0fb65b5e5eb3
+rmg	?assignRmgTeams@@YAXHHHPBEPAD@Z	100.0000	100.0000	100.0000	0xad140	tokens1:d58aa47fe15f
 rmg	?buildOutline@TRmgObjectPropertiesRef@@QAEXXZ	100.0000	100.0000	100.0000	0x9b76d	tokens1:111bfb450f5a
 rmg	?buildOverlapPriorities@TRmgObjectPropertiesRef@@QAEXXZ	100.0000	100.0000	100.0000	0x9b89c	tokens1:7325702a4e08
 rmg	?buildRoadCostMap@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xaae7b	tokens1:d9bebb6b7127
 rmg	?buildZoneBoundaries@type_random_map_generator@@QAEXPAUTRmgTemplate@@H@Z	100.0000	100.0000	100.0000	0xa3a03	tokens1:57f2455332ac
-rmg	?buildZoneConnectionPaths@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa5767	tokens1:475015b46d68
-rmg	?calculateQuestZoneDistances@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xad6a8	tokens1:7f6445d28615
+rmg	?buildZoneConnectionPaths@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa5767	tokens1:a9cb3b3d435a
+rmg	?calculateQuestZoneDistances@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xad6a8	tokens1:b863c2f4fc6a
 rmg	?calculateZoneBounds@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa2105	tokens1:b74fc0662f46
 rmg	?canConnect@TRmgZone@@QBE_NPBU1@@Z	100.0000	100.0000	100.0000	0x9b6e2	tokens1:fd27b070e293
 rmg	?canFitObject@TRmgTreasureGroup@@QAE_NPAUTRmgObjectPropertiesRef@@UTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0x9d2e0	tokens1:f125789b6d47
 rmg	?canPlaceObject@type_random_map@@QAE_NPAUTRmgObjectPropertiesRef@@UTRmgMapPosition@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9aa93	tokens1:a50b3bf6bb1d
-rmg	?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa6795	tokens1:721dd3c48775
+rmg	?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa6795	tokens1:6b61a62c2541
 rmg	?canPlaceTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@UTRmgMapPosition@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xaa603	tokens1:9568b2c1c55a
 rmg	?canPlaceZone@type_random_map_generator@@QAE_NPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa1701	tokens1:e87e43f2d141
-rmg	?carveBranchingPaths@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa8260	tokens1:184d8ba32afe
+rmg	?carveBranchingPaths@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa8260	tokens1:007cb8424466
 rmg	?chooseCreatureTownType@TRmgZone@@QAEX_N@Z	100.0000	100.0000	100.0000	0x9b4e1	tokens1:be8524b593dd
 rmg	?chooseTerrain@TRmgZone@@QAEXXZ	100.0000	100.0000	100.0000	0x9b53d	tokens1:d79648a4a9c2
 rmg	?clear@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0xae27c	-
@@ -5869,12 +5868,12 @@ rmg	?createGroundConnection@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmg
 rmg	?createGuard@type_random_map_generator@@QAEPAVtype_object@@HPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa5c07	tokens1:8f5662025a35
 rmg	?createMonolithConnection@type_random_map_generator@@QAEXPAUTRmgZone@@PAUTRmgZoneConnection@@H@Z	100.0000	100.0000	100.0000	0xa7605	tokens1:b1848b70ee05
 rmg	?createRiverToJoin@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xab6ac	tokens1:8bc95b7f3467
-rmg	?createRivers@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xac4ae	tokens1:ea63a9087825
+rmg	?createRivers@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xac4ae	tokens1:f4badc412bbd
 rmg	?createRoads@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xab52a	tokens1:ccf0a1c15c2d
 rmg	?createShipyardConnection@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgZoneConnection@@@Z	100.0000	100.0000	100.0000	0xa696b	tokens1:aa70f142c9a0
 rmg	?createSubterraneanGate@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgZoneConnection@@@Z	100.0000	100.0000	100.0000	0xa6cf2	tokens1:8b42650ea7ed
-rmg	?createTreasureObject@type_random_map_generator@@QAEPAVtype_object@@PAUTRmgZone@@HHPAH_N22UTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa9f1c	tokens1:453ac1821949
-rmg	?createWaterZoneIsland@type_random_map_generator@@QAEXABUTRmgZoneBounds@@H@Z	100.0000	100.0000	100.0000	0xa4522	tokens1:13e93afd32fd
+rmg	?createTreasureObject@type_random_map_generator@@QAEPAVtype_object@@PAUTRmgZone@@HHPAH_N22UTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa9f1c	tokens1:ffd475baaf82
+rmg	?createWaterZoneIsland@type_random_map_generator@@QAEXABUTRmgZoneBounds@@H@Z	100.0000	100.0000	100.0000	0xa4522	tokens1:4f1fc0c2a2fc
 rmg	?decorateMap@t_abstract_random_generator@@QAEXXZ	100.0000	100.0000	100.0000	0x9eb8d	tokens1:1ebb485b8656
 rmg	?decorateMapCell@t_abstract_random_generator@@QAEXUTRmgMapPosition@@H@Z	100.0000	100.0000	100.0000	0x9e700	tokens1:51acf77fc98e
 rmg	?decorateUnderground@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa7ecc	tokens1:315c5999be30
@@ -5896,14 +5895,14 @@ rmg	?erase@?$vector@UTRmgVector@@V?$allocator@UTRmgVector@@@std@@@std@@QAEPAUTRm
 rmg	?erase@?$vector@_NV?$allocator@_N@std@@@std@@QAEPA_NPA_N0@Z	100.0000	100.0000	100.0000	0x8d3f2	-
 rmg	?extendBounds@TRmgZone@@QAEXUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0x9b66d	tokens1:ac4da77e49c8
 rmg	?fillIslandInterior@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa2ec3	tokens1:418440b83637
-rmg	?fillTreasureGroup@type_random_map_generator@@QAEHPAUTRmgZone@@PAUTRmgTreasureGroup@@_NH@Z	100.0000	100.0000	100.0000	0xaa1db	tokens1:8452106852fa
-rmg	?fillZoneArea@type_random_map_generator@@QAEXPAUTRmgZone@@PAUTRmgHalfEdge@@@Z	100.0000	100.0000	100.0000	0xa325d	tokens1:2db926afdaec
+rmg	?fillTreasureGroup@type_random_map_generator@@QAEHPAUTRmgZone@@PAUTRmgTreasureGroup@@_NH@Z	100.0000	100.0000	100.0000	0xaa1db	tokens1:7b6dde3cf067
+rmg	?fillZoneArea@type_random_map_generator@@QAEXPAUTRmgZone@@PAUTRmgHalfEdge@@@Z	100.0000	100.0000	100.0000	0xa325d	tokens1:79d8e3cd11a1
 rmg	?filterZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@H@Z	100.0000	100.0000	100.0000	0xa1ad8	tokens1:5a98edf0cd1e
 rmg	?findConnection@TRmgTemplateZone@@QAEPAUTRmgZoneConnection@@H@Z	100.0000	100.0000	100.0000	0x9b3fb	tokens1:925bcb54a1e9
 rmg	?findZone@TRmgTemplate@@QAEPAUTRmgTemplateZone@@H@Z	100.0000	100.0000	100.0000	0x9b9e6	tokens1:afc48adefc5e
 rmg	?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z	100.0000	100.0000	100.0000	0x9a318	tokens1:78940465f1d3
-rmg	?floodConnectionRegion@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa6601	tokens1:2d63bccbbf42
-rmg	?floodShipyardWater@type_random_map_generator@@QAEXPAVtype_object@@@Z	100.0000	100.0000	100.0000	0xa68e0	tokens1:68159e785e96
+rmg	?floodConnectionRegion@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa6601	tokens1:6c1fcf3d1476
+rmg	?floodShipyardWater@type_random_map_generator@@QAEXPAVtype_object@@@Z	100.0000	100.0000	100.0000	0xa68e0	tokens1:ca1f6dae5009
 rmg	?floodWaterZoneDistances@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	100.0000	100.0000	100.0000	0xa4694	tokens1:82c163eaf390
 rmg	?generate@type_artifact_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9c58a	tokens1:04082922edb0
 rmg	?generate@type_black_box_creature_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9c69b	tokens1:4be4c9b222d8
@@ -5916,7 +5915,7 @@ rmg	?generate@type_prison_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PA
 rmg	?generate@type_quest_creature_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9cac2	tokens1:bafe0ed02dfc
 rmg	?generate@type_quest_experience_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9cb83	tokens1:276fc4f4bbde
 rmg	?generate@type_quest_gold_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9cc22	tokens1:f8749cf4d834
-rmg	?generate@type_random_map_generator@@QAE_NXZ	100.0000	100.0000	100.0000	0xac552	tokens1:6049af90fb53
+rmg	?generate@type_random_map_generator@@QAE_NXZ	100.0000	100.0000	100.0000	0xac552	tokens1:d6ef1d7eea6a
 rmg	?generate@type_resource_lump_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9c8b0	tokens1:804ecd8b7d3f
 rmg	?generate@type_scholar_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9c97c	tokens1:1829e73c9fe8
 rmg	?generate@type_shrine_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0x9c9e3	tokens1:d097d8eea35c
@@ -5949,7 +5948,7 @@ rmg	?getValue@type_map_dwelling_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generat
 rmg	?getValue@type_quest_creature_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	100.0000	100.0000	100.0000	0x9ca8b	tokens1:4c475a914808
 rmg	?getValue@type_quest_experience_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	100.0000	100.0000	100.0000	0x9cb60	tokens1:f81aaed4cf89
 rmg	?getValue@type_treasure_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	100.0000	100.0000	100.0000	0x9c54d	tokens1:d4de05c52898
-rmg	?getZoneGuardValue@type_random_map_generator@@QBEHPBUTRmgZone@@H@Z	100.0000	100.0000	100.0000	0xa960a	tokens1:2b92f698dbe3
+rmg	?getZoneGuardValue@type_random_map_generator@@QBEHPAUTRmgZone@@H@Z	100.0000	100.0000	100.0000	0xa960a	tokens1:4e12a9bfce8d
 rmg	?hasConnectedOutline@type_random_map@@QAE_NABV?$vector@UTRmgVector@@V?$allocator@UTRmgVector@@@std@@@std@@UTRmgMapPosition@@EPAUTRmgZone@@E@Z	100.0000	100.0000	100.0000	0x9a09c	tokens1:ac68bbbe5565
 rmg	?hasPlayerSlots@TRmgTemplate@@QAE_NHH@Z	100.0000	100.0000	100.0000	0x9ba1b	-
 rmg	?initializeDistances@TRmgZone@@QAEXH@Z	100.0000	100.0000	100.0000	0x9b61b	tokens1:81f9ad08692b
@@ -5974,34 +5973,34 @@ rmg	?isPlacementBlocked@type_random_map@@QAE_NPAUTRmgObjectPropertiesRef@@UTRmgM
 rmg	?joinExtraZones@type_random_map_generator@@QAEXHPAVTRmgVoronoi@@@Z	100.0000	100.0000	100.0000	0xa3710	tokens1:2288cc14a012
 rmg	?loadObjectPrototypes@t_abstract_random_generator@@QAEXXZ	100.0000	100.0000	100.0000	0x9da08	tokens1:87ce46c67181
 rmg	?loadTemplates@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0x9f0cd	tokens1:33e581910090
-rmg	?markBorderObjectArea@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	100.0000	100.0000	100.0000	0xa606b	tokens1:a76bda894757
+rmg	?markBorderObjectArea@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	100.0000	100.0000	100.0000	0xa606b	tokens1:9766864efba4
 rmg	?markCoastalTiles@type_random_map@@QAEXXZ	100.0000	100.0000	100.0000	0x9a1ef	tokens1:4d702e6924d1
 rmg	?markObstacleFillPatch@type_random_map@@QAEXUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0x9a962	tokens1:7b4bedab727d
 rmg	?markPlacementOutline@TRmgTreasureGroup@@QAEXXZ	100.0000	100.0000	100.0000	0x9cefb	tokens1:114c7a0a1d88
 rmg	?markRiverCoastTarget@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	100.0000	100.0000	100.0000	0xaba05	tokens1:7345ee7b9fe1
 rmg	?markRiverJoinTargets@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xac3df	tokens1:cd7aa46edb37
-rmg	?markRiverOutletTargets@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xabc20	tokens1:e410b527517e
-rmg	?markZoneBoundaryObstacles@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa4c8e	tokens1:aa2dd16b2c4f
+rmg	?markRiverOutletTargets@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xabc20	tokens1:20826eaf2a62
+rmg	?markZoneBoundaryObstacles@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa4c8e	tokens1:50bcc2114d47
 rmg	?objectsAllowEntrances@TRmgTreasureGroup@@QBE_NXZ	100.0000	100.0000	100.0000	0x9d65c	tokens1:970c9feb0c17
 rmg	?openConnectionPath@type_random_map_generator@@QAEXUTRmgMapPosition@@E@Z	100.0000	100.0000	100.0000	0xa5a23	tokens1:f3ec3a476361
 rmg	?openPathPatch@type_random_map@@QAEXHHH@Z	100.0000	100.0000	100.0000	0x9a85d	tokens1:a01b53f07922
 rmg	?paintRoad@type_random_map_generator@@QAE_NUTRmgMapPosition@@H@Z	100.0000	100.0000	100.0000	0xab37f	tokens1:2ef947e9f4f0
 rmg	?paintZoneTerrain@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa3f27	tokens1:3fcaaeb30b49
 rmg	?placeAdditionalTowns@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa8db2	tokens1:37b0663bfbf4
-rmg	?placeBorderGuard@type_random_map_generator@@QAEHUTRmgMapPosition@@HPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa5e73	tokens1:04b7459fccf5
-rmg	?placeExtraMines@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa9c7c	tokens1:8b5830668a67
+rmg	?placeBorderGuard@type_random_map_generator@@QAEHUTRmgMapPosition@@HPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa5e73	tokens1:3cc170324f9b
+rmg	?placeExtraMines@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa9c7c	tokens1:8f134b1506ee
 rmg	?placeGuard@type_random_map_generator@@QAEXHUTRmgMapPosition@@@Z	100.0000	100.0000	100.0000	0xa5e03	tokens1:f40283fbe076
 rmg	?placeKeyTentGuard@type_random_map_generator@@QAE_NPAVtype_object@@H@Z	100.0000	100.0000	100.0000	0xadb72	tokens1:1b511a958a82
 rmg	?placeMineSite@type_random_map_generator@@QAE_NPAVtype_object@@PAUTRmgZone@@_NH@Z	99.1825	100.0000	100.0000	0xa9641	tokens1:312043c13c70
-rmg	?placeMines@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa9d6a	tokens1:7ef4ab0e72e5
+rmg	?placeMines@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa9d6a	tokens1:61e3828eceaf
 rmg	?placeMonolithBorderGuard@type_random_map_generator@@QAE_NUTRmgMapPosition@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa746b	tokens1:135f96cbd2fb
-rmg	?placeObjectInZone@type_random_map_generator@@QAE_NPAVtype_object@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa7312	tokens1:aec671028afd
+rmg	?placeObjectInZone@type_random_map_generator@@QAE_NPAVtype_object@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa7312	tokens1:d822a30ad424
 rmg	?placePrimaryTown@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa8d2c	tokens1:50f11d3b4379
-rmg	?placeQuestGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xad7f7	tokens1:992c0838f5af
+rmg	?placeQuestGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@PAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xad7f7	tokens1:8caad9ca124d
 rmg	?placeSeerHutForArtifact@type_random_map_generator@@QAE_NPAVt_quest_artifact@@@Z	100.0000	100.0000	100.0000	0xad947	tokens1:4f2a008b5c27
 rmg	?placeTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgTreasureGroup@@PAUTRmgZone@@H@Z	100.0000	100.0000	100.0000	0xaa9b7	tokens1:9d05f8858164
 rmg	?placeZoneTreasures@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xaab7e	tokens1:fc5328ece91b
-rmg	?populateWaterZoneIslands@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa4913	tokens1:db9a9c542e00
+rmg	?populateWaterZoneIslands@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa4913	tokens1:f8a70ce4a792
 rmg	?positionZone@type_random_map_generator@@QAEXPAUTRmgZone@@H@Z	100.0000	100.0000	100.0000	0xa1f3b	tokens1:30913e2085f9
 rmg	?prepareJunctionZone@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	100.0000	100.0000	100.0000	0xa89da	tokens1:fb08bd7bd9b4
 rmg	?prepareZoneConnections@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa8c15	tokens1:bdd6ba24effd
@@ -6020,7 +6019,7 @@ rmg	?releaseReservation@type_hero@@UAEXXZ	100.0000	100.0000	100.0000	0x9c264	tok
 rmg	?releaseReservation@type_object@@UAEXXZ	100.0000	100.0000	100.0000	0xed06	tokens1:362995681334
 rmg	?removeObject@TRmgMapItem@@QAEXPAVtype_object@@@Z	100.0000	100.0000	100.0000	0x99ee8	tokens1:fd4530273a2e
 rmg	?removeObject@type_random_map_generator@@QAEXPAVtype_object@@@Z	100.0000	100.0000	100.0000	0xadd76	tokens1:09adc9e83cf8
-rmg	?repairWaterZoneBorders@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa4fc5	tokens1:2a81d0e17361
+rmg	?repairWaterZoneBorders@type_random_map_generator@@QAEXXZ	100.0000	100.0000	100.0000	0xa4fc5	tokens1:71e86b6f60f3
 rmg	?replaceObjectWithTreasure@type_random_map_generator@@QAEXPAVtype_object@@H@Z	100.0000	100.0000	100.0000	0xadef7	tokens1:97befcfdcb6f
 rmg	?requiresLinkedPlacement@type_treasure_def@@UAE_NXZ	100.0000	100.0000	100.0000	0x9c54a	tokens1:5b5fd32ad664
 rmg	?reset@TRmgTreasureGroup@@QAEXXZ	100.0000	100.0000	100.0000	0x9ce64	tokens1:2a8289bc9eb3
@@ -6030,7 +6029,7 @@ rmg	?resize@?$vector@HV?$allocator@H@std@@@std@@QAEXIABH@Z	100.0000	100.0000	100
 rmg	?resize@?$vector@_NV?$allocator@_N@std@@@std@@QAEXIAB_N@Z	100.0000	100.0000	100.0000	0x8d21c	-
 rmg	?scoreObjectPlacement@t_abstract_random_generator@@QAEHPAUTRmgObjectPropertiesRef@@UTRmgMapPosition@@@Z	80.7942	100.0000	100.0000	0x9e1bf	tokens1:01f15eb90085
 rmg	?selectAllowedTown@TRmgTemplateZone@@QAEHXZ	100.0000	100.0000	100.0000	0x9b3c1	tokens1:9372fdddebb8
-rmg	?selectObjectPrototype@type_random_map_generator@@QAEPAUTRmgObjectPropertiesRef@@HHH@Z	100.0000	100.0000	100.0000	0xa9e40	tokens1:3b3a61bf7135
+rmg	?selectObjectPrototype@type_random_map_generator@@QAEPAUTRmgObjectPropertiesRef@@HHH@Z	100.0000	100.0000	100.0000	0xa9e40	tokens1:fb6721200136
 rmg	?selectPrisonHero@type_random_map_generator@@QAEHXZ	100.0000	100.0000	100.0000	0xad640	tokens1:89883c893378
 rmg	?set@?$bitset@$09@std@@QAEAAV12@I_N@Z	100.0000	100.0000	100.0000	0x17b9	-
 rmg	?set@?$bitset@$0IA@@std@@QAEAAV12@I_N@Z	100.0000	100.0000	100.0000	0x3bee8	-
@@ -6051,7 +6050,7 @@ rmg	?setTile@type_road_map@@UAEXABV?$TPoint@I@@ABUTTile@TRoadOp@@@Z	100.0000	100
 rmg	?setTotal@type_progress_bar@@UAEXH@Z	100.0000	100.0000	100.0000	0x99e5b	tokens1:352663fb52b2
 rmg	?setZonePath@TRmgMapItem@@QAEXHHH@Z	100.0000	100.0000	100.0000	0xa59e2	tokens1:87eed3c4095d
 rmg	?size@?$vector@FV?$allocator@F@std@@@std@@QBEIXZ	100.0000	100.0000	100.0000	0xae1eb	-
-rmg	?subdivideRmgNoiseRegion@@YAXAAV?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@UTRmgNoiseRegion@@UTRmgNoiseMidpoints@@H@Z	100.0000	100.0000	100.0000	0xa41b4	tokens1:c3b08be54638
+rmg	?subdivideRmgNoiseRegion@@YAXAAV?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@UTRmgNoiseRegion@@UTRmgNoiseMidpoints@@H@Z	100.0000	100.0000	100.0000	0xa41b4	tokens1:33a7ff950b7d
 rmg	?test@?$bitset@$09@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0x2cc99	-
 rmg	?test@?$bitset@$0DA@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0x2ccc6	-
 rmg	?traceBranchEnd@type_random_map@@QAE?AUTRmgPoint@@U2@0H@Z	100.0000	100.0000	100.0000	0xa80dc	tokens1:d3308d1419f4
@@ -6078,7 +6077,7 @@ rmg	?write@type_shrine@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x9
 rmg	?write@type_spell_scroll@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x9c495	tokens1:7eec4c4619b7
 rmg	?write@type_town@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x9bc2f	tokens1:15c3ec8a4f10
 rmg	?write@type_witch_hut@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x9c4f4	tokens1:2019c5c4a116
-rmg	?writeMap@type_random_map_generator@@QAE_NPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0xad1e3	tokens1:fb91f9e0c83f
+rmg	?writeMap@type_random_map_generator@@QAE_NPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0xad1e3	tokens1:9a657a461ac0
 rmg	?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0xac857	tokens1:8320d95eb366
 rmg	?writePackedBits@@YA_NPAVTAbstractFile@@ABV?$bitset@$0BM@@std@@@Z	100.0000	100.0000	100.0000	0xaf037	-
 rmg	?writePackedBits@@YA_NPAVTAbstractFile@@ABV?$bitset@$0EG@@std@@@Z	100.0000	100.0000	100.0000	0xaefce	-
@@ -6094,12 +6093,12 @@ rmg_river	??1TRiverEraseOp@@UAE@XZ	100.0000	100.0000	100.0000	0xb3d35	-
 rmg_river	??1TRiverPlacementOp@@UAE@XZ	100.0000	100.0000	100.0000	0xb3ccb	tokens1:dd693316b721
 rmg_river	??_GTRiverEraseOp@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xb3d97	-
 rmg_river	??_GTRiverPlacementOp@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xb3caf	-
-rmg_river	?_getCellInfo@TRiverOp@@UBEXABV?$TPoint@I@@PAUTCellInfo@TMapLineFilter@@@Z	100.0000	100.0000	100.0000	0xb3c03	-
-rmg_river	?_getCellType@TRiverOp@@UBEHABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb3c3f	-
-rmg_river	?_isCellBlocked@TRiverOp@@UBEHABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb4223	-
-rmg_river	?_setCellInfo@TRiverOp@@UAEXABV?$TPoint@I@@ABUTCellInfo@TMapLineFilter@@@Z	100.0000	100.0000	100.0000	0xb3bbd	-
-rmg_river	?_setCellType@TRiverOp@@UAEXABV?$TPoint@I@@I@Z	100.0000	100.0000	100.0000	0xb3bf0	-
-rmg_river	?getTilesetTraits@TRiverOp@@UBEABUTLineTilesetTraits@@I@Z	100.0000	100.0000	100.0000	0xb3bb5	tokens1:b5fc383626c4
+rmg_river	?_getCellInfo@TRiverOp@@EBEXABV?$TPoint@I@@PAUTCellInfo@TMapLineFilter@@@Z	100.0000	100.0000	100.0000	0xb3c03	-
+rmg_river	?_getCellType@TRiverOp@@EBEIABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb3c3f	-
+rmg_river	?_isCellBlocked@TRiverOp@@EBE_NABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb4223	-
+rmg_river	?_setCellInfo@TRiverOp@@EAEXABV?$TPoint@I@@ABUTCellInfo@TMapLineFilter@@@Z	100.0000	100.0000	100.0000	0xb3bbd	-
+rmg_river	?_setCellType@TRiverOp@@EAEXABV?$TPoint@I@@I@Z	100.0000	100.0000	100.0000	0xb3bf0	-
+rmg_river	?getTilesetTraits@TRiverOp@@EBEABVTLineTilesetTraits@@I@Z	100.0000	100.0000	100.0000	0xb3bb5	tokens1:b5fc383626c4
 rmg_river	?onTerrainTypeChanged@TRiverEraseOp@@SAXPAVTAbstractMap@TRiverOp@@ABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb3cd2	tokens1:2c3584a194b2
 rmg_road	??0TRoadEraseOp@@QAE@PAVTAbstractMap@TRoadOp@@@Z	100.0000	100.0000	100.0000	0xb4331	tokens1:3b780a92b443
 rmg_road	??0TRoadPlacementOp@@QAE@PAVTAbstractMap@TRoadOp@@HABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb4243	tokens1:3336953cc9bd
@@ -6107,7 +6106,7 @@ rmg_road	??1TRoadEraseOp@@UAE@XZ	100.0000	100.0000	100.0000	0xb432a	-
 rmg_road	??1TRoadPlacementOp@@UAE@XZ	100.0000	100.0000	100.0000	0xb42c0	tokens1:b8ceb78431df
 rmg_road	??_GTRoadEraseOp@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xb438c	-
 rmg_road	??_GTRoadPlacementOp@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xb42a4	-
-rmg_road	?getTilesetTraits@TRoadOp@@UBEABUTLineTilesetTraits@@I@Z	100.0000	100.0000	100.0000	0xb421b	tokens1:6dc7307c791d
+rmg_road	?getTilesetTraits@TRoadOp@@EBEABVTLineTilesetTraits@@I@Z	100.0000	100.0000	100.0000	0xb421b	tokens1:6dc7307c791d
 rmg_road	?onTerrainTypeChanged@TRoadEraseOp@@SAXPAVTAbstractMap@TRoadOp@@ABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xb42c7	tokens1:418bddd0fe6b
 rmg_support	??0TAllocationFailure@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x21ac	-
 rmg_support	??0TAllocationFailure@@QAE@XZ	100.0000	100.0000	100.0000	0xd513	-
@@ -6128,7 +6127,7 @@ rmg_support	??_Gruntime_error@std@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x1f7f	-
 rmg_support	?_Doraise@runtime_error@std@@MBEXXZ	100.0000	100.0000	100.0000	0x1f25	-
 rmg_support	?_placeLine@TLinePlacementOp@@QAEXABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0x58e61	-
 rmg_support	?computeAdjacentLines@?A0xda3b24bae38192e7@@YAXPAVTMapLineFilter@@ABV?$TPoint@I@@HPA_N@Z	100.0000	100.0000	100.0000	0x587f7	tokens1:78f408650b19
-rmg_support	?computeLineShape@?A0xda3b24bae38192e7@@YAXPB_NABUTLineTilesetTraits@@PAW4TLineShape@@PA_N3@Z	100.0000	100.0000	100.0000	0x58893	tokens1:b1fa276f65d0
+rmg_support	?computeLineShape@?A0xda3b24bae38192e7@@YAXPB_NABVTLineTilesetTraits@@PAW4TLineShape@@PA_N3@Z	100.0000	100.0000	100.0000	0x58893	tokens1:c1fc9ce38b30
 rmg_support	?eraseLines@?A0xda3b24bae38192e7@@YAXPAVTMapLineFilter@@ABV?$TExtent@II@@@Z	100.0000	100.0000	100.0000	0x58af6	tokens1:0c0d3794d8c6
 rmg_support	?recalcLineShape@?A0xda3b24bae38192e7@@YAXPAVTMapLineFilter@@ABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0x58a2f	tokens1:c9d54788e5bd
 rmg_terrain	??0?$pair@Viterator@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@_N@std@@QAE@ABViterator@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@1@AB_N@Z	100.0000	100.0000	100.0000	0xbd408	-
@@ -6141,7 +6140,8 @@ rmg_terrain	??0_TImpl@TTerrainPlacementOp@@QAE@PAVTAbstractMap@1@HH@Z	100.0000	1
 rmg_terrain	??1?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xbd11f	-
 rmg_terrain	??1?$auto_ptr@V_TImpl@TTerrainPlacementOp@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xbd0b4	-
 rmg_terrain	??1?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xbb67c	-
-rmg_terrain	??1TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAE@XZ	100.0000	100.0000	100.0000	0xbaa7a	-
+rmg_terrain	??1?$vector@EV?$allocator@E@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x2c92d	-
+rmg_terrain	??1TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAE@XZ	100.0000	100.0000	100.0000	0xbaa7a	tokens1:9046712f0918
 rmg_terrain	??1TTerrainPlacementOp@@QAE@XZ	100.0000	100.0000	100.0000	0xbd077	tokens1:6e4ba9aeb554
 rmg_terrain	??1_TImpl@TTerrainPlacementOp@@QAE@XZ	100.0000	100.0000	100.0000	0xbd0d1	tokens1:9e0687acd46e
 rmg_terrain	??M@YA_NABV?$TPoint@I@@0@Z	100.0000	100.0000	100.0000	0xbdbcd	-
@@ -6163,9 +6163,9 @@ rmg_terrain	?_isInsideDiag@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@ABUTF
 rmg_terrain	?_isOutsideDiag@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@ABUTFlippedState@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@@Z	100.0000	100.0000	100.0000	0xbcb91	tokens1:3c4826d40e1b
 rmg_terrain	?_pickFullTile@_TImpl@TTerrainPlacementOp@@AAEHABV?$TPoint@I@@H@Z	100.0000	100.0000	100.0000	0xbcfc3	tokens1:fb8a8c9e49fc
 rmg_terrain	?_placeTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xbb74b	tokens1:e286c72550c1
-rmg_terrain	?_processTransitions@_TImpl@TTerrainPlacementOp@@AAEXXZ	100.0000	100.0000	100.0000	0xbbfcc	tokens1:5c84aac05723
+rmg_terrain	?_processTransitions@_TImpl@TTerrainPlacementOp@@AAEXXZ	100.0000	100.0000	100.0000	0xbbfcc	tokens1:173857386e26
 rmg_terrain	?_validTilePlaced@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xbba59	-
-rmg_terrain	?_validateTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xbbd01	tokens1:c6f63cdb24cd
+rmg_terrain	?_validateTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z	100.0000	100.0000	100.0000	0xbbd01	tokens1:f9deec1027af
 rmg_terrain	?changeTerrain@TTerrainPlacementOp@@QAEXHH@Z	100.0000	100.0000	100.0000	0xbd07c	-
 rmg_terrain	?computeAdjacentSimilar@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@PAE@Z	100.0000	100.0000	100.0000	0xbc74c	-
 rmg_terrain	?computeEffectiveFrequency@_TImpl@TTerrainPlacementOp@@SAIIPAVTAbstractMap@2@ABV?$TPoint@I@@H@Z	100.0000	100.0000	100.0000	0xbaef1	tokens1:41e3939fa90c
@@ -6228,7 +6228,7 @@ rmg_voronoi	?isRmgPointInsideCircle@@YA_NUTRmgPoint@@000@Z	100.0000	100.0000	100
 rmg_voronoi	?length@TRmgVector@@QBEHXZ	100.0000	100.0000	100.0000	0xcc5ad	tokens1:17c4a2805d45
 rmg_voronoi	?locate@TRmgVoronoi@@QAEPAUTRmgHalfEdge@@UTRmgPoint@@@Z	100.0000	100.0000	100.0000	0xcca55	tokens1:5b9a639d93a7
 rmg_voronoi	?removeEdge@TRmgVoronoi@@QAEXPAUTRmgHalfEdge@@@Z	100.0000	100.0000	100.0000	0xcc9cc	tokens1:47803238ed79
-rmg_voronoi	?splice@TRmgHalfEdge@@QAEXPAU1@@Z	100.0000	100.0000	100.0000	0xcc643	tokens1:2cd472566e4a
+rmg_voronoi	?splice@TRmgHalfEdge@@QAEXPAU1@@Z	100.0000	100.0000	100.0000	0xcc643	tokens1:ec5ed50819ad
 savebmp	_victorDestroyLock7	100.0000	100.0000	100.0000	0xfcf40	tokens1:c25a64894bc5
 savejpg	_victorDestroyLock4	100.0000	100.0000	100.0000	0xfcee0	tokens1:93b0cf4fdaa3
 savepcx	_loadpcx@8	100.0000	100.0000	100.0000	0xfc640	tokens1:ee09c6a5f267

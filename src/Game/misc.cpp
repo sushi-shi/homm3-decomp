@@ -785,8 +785,8 @@ int IsCDDrive(int drive)
 // OLDNAMES and are pulled a pass later. open, close and read are pulled
 // with the other objects' POSIX references.
 // The Chinese SoD 3.1 image has both tests of the registered drive patched
-// out (two `nop` pairs at 0x5bb372 and 0x5bb3c8); its body is otherwise
-// this source.
+// out (two `nop` pairs at 0x5bb373 and 0x5bb3cf, config/od_post_link_edits.tsv);
+// its body is otherwise this source.
 VA(0x0050c1c0, 0x3d9)
 DC_ADDRESS(0x0fe064, 0x4)
 MAC_ADDRESS(0x13137c, 0x114)

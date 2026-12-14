@@ -48,8 +48,8 @@ void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
     unsigned char* newSaveGame = new unsigned char[m_numBytes];
     unsigned char* diffData = GetData();
     unsigned int resultOffset = 0;
-    int oldOffset = 0;
     unsigned int diffOffset = 0;
+    int oldOffset = 0;
 
     while (resultOffset < m_numBytes) {
         CDiffHeader* header =
@@ -64,9 +64,9 @@ void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
             resultOffset += header->m_numBytes;
             oldOffset += header->m_oldNumBytes;
         } else {
-            diffOffset += sizeof(CDiffHeader);
             memcpy(newSaveGame + resultOffset, oldSaveGame + oldOffset,
                    header->m_numBytes);
+            diffOffset += sizeof(CDiffHeader);
             resultOffset += header->m_numBytes;
             oldOffset += header->m_numBytes;
         }
@@ -119,7 +119,7 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
     ++oldOffset;
     ++newOffset;
 
-    for (;;) {
+    while (true) {
         for (int newDelta = 0; newDelta < 64; ++newDelta) {
             for (int oldDelta = 0; oldDelta < 64; ++oldDelta) {
                 if (oldOffset + oldDelta + 16 >= m_oldSize)
@@ -141,6 +141,7 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
         oldCount += 64;
         newCount += 64;
     }
+    return false;
 }
 
 // DC lines 175 and 185 keep diffOffset as a zero-initialized local and then
@@ -149,52 +150,48 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
 // diffOffset. Lines 228, 248 and 252 prove the terminal break and the final
 // diffSize/m_numBytes stores outside the loop's lexical scopes. The changed
 // arm advances newOffset before oldOffset (DC 214/215); the same-data arm uses
-// the opposite order (DC 242/243).
+// the opposite order (DC 242/243). SoD 3.1 /Od (0x501ab0) declares sameCount
+// with the offsets, writes into the raw buffer and casts it to the result
+// in a last local.
 VA(0x00491140, 0x1bf)
 DC_ADDRESS(0x082488, 0x130)
 MAC_ADDRESS(0x0a2814, 0x1c0)  // linkorder + calls FindNextSame and emits 12-byte records
 DC_LOC(174, 79)
 CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
 {
-    diffSize = 0;
     int oldOffset = 0;
-    int diffOffset = 0;
-    CDiffFile* diff =
-        static_cast<CDiffFile*>(static_cast<void*>(
-            new unsigned char[max(m_oldSize, m_newSize) + 5000]));
     int newOffset = 0;
+    int diffOffset = 0;
+    int sameCount;
+    diffSize = 0;
+    unsigned char* diff = new unsigned char[max(m_oldSize, m_newSize) + 5000];
     diffOffset += sizeof(unsigned int);
 
-    for (;;) {
-        int sameCount = CountSameBytes(oldOffset, newOffset);
+    while (true) {
+        sameCount = CountSameBytes(oldOffset, newOffset);
 
         if (!sameCount) {
             int oldCount = 0;
             int newCount = 0;
             if (FindNextSame(oldOffset, newOffset, oldCount, newCount)) {
                 CDiffHeader diffHeader(newCount, true, oldCount);
-                memcpy(static_cast<unsigned char*>(static_cast<void*>(diff)) + diffOffset,
-                       &diffHeader, sizeof(CDiffHeader));
+                memcpy(diff + diffOffset, &diffHeader, sizeof(CDiffHeader));
                 diffOffset += sizeof(CDiffHeader);
-                memcpy(static_cast<unsigned char*>(static_cast<void*>(diff)) + diffOffset,
-                       m_newData + newOffset, newCount);
+                memcpy(diff + diffOffset, m_newData + newOffset, newCount);
                 diffOffset += newCount;
                 newOffset += newCount;
                 oldOffset += oldCount;
             } else {
                 CDiffHeader diffHeader(m_newSize - newOffset, true, 0);
-                memcpy(static_cast<unsigned char*>(static_cast<void*>(diff)) + diffOffset,
-                       &diffHeader, sizeof(CDiffHeader));
+                memcpy(diff + diffOffset, &diffHeader, sizeof(CDiffHeader));
                 diffOffset += sizeof(CDiffHeader);
-                memcpy(static_cast<unsigned char*>(static_cast<void*>(diff)) + diffOffset,
-                       m_newData + newOffset, m_newSize - newOffset);
+                memcpy(diff + diffOffset, m_newData + newOffset, m_newSize - newOffset);
                 diffOffset += m_newSize - newOffset;
                 break;
             }
         } else {
             CDiffHeader diffHeader(sameCount, false, 0);
-            memcpy(static_cast<unsigned char*>(static_cast<void*>(diff)) + diffOffset,
-                   &diffHeader, sizeof(CDiffHeader));
+            memcpy(diff + diffOffset, &diffHeader, sizeof(CDiffHeader));
             diffOffset += sizeof(CDiffHeader);
             oldOffset += sameCount;
             newOffset += sameCount;
@@ -202,8 +199,9 @@ CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
     }
 
     diffSize = diffOffset;
-    diff->m_numBytes = m_newSize;
-    return diff;
+    CDiffFile* diffFile = static_cast<CDiffFile*>(static_cast<void*>(diff));
+    diffFile->m_numBytes = m_newSize;
+    return diffFile;
 }
 
 // CDiffHeader's canonical source-local body is above at DC line 43.

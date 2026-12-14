@@ -129,71 +129,71 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         if (g_hallMenuSlots[i] >= DWELLING_0_ID) {
             if (currTown->HasBuilding(g_hallMenuSlots[i], true))
                 g_hallMenuSlots[i] += TOWN_DWELLING_COUNT;
-        } else {
-            switch (g_hallMenuSlots[i]) {
-            case CASTLE_FORT_ID:
-                if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
-                    g_hallMenuSlots[i] = CASTLE_CITADEL_ID;
-                } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, true)) {
-                    g_hallMenuSlots[i] = CASTLE_CASTLE_ID;
-                }
-                break;
-
-            case HALL_VILLAGE_ID:
-                // DC lines 370/373/376 retain all three HasBuilding calls.
-                // Direct built/active masks are not an equivalent spelling:
-                // they drop Complete from 98.57% to 88.70% and lose two
-                // inline-site branches across the rest of this function.
-                // Residual: retail holds the 64-bit built mask in edx:edi
-                // across the first two tests and ANDs a copy of it, reloading
-                // the town for the third; ours holds the town and ANDs into
-                // the bit. TBottomViewTown's and townManager::Main's hall
-                // chains differ the same way. Byte-flat in all three:
-                // HasBuilding with its AND operands swapped, with an implicit
-                // bool return, and the table under its original name. DC
-                // 370..377 and Mac 0x6ccec..0x6cd6c
-                // spell this chain exactly like the mage-guild one below
-                // (unbraced arms in DC; byte-flat), which matches. The first
-                // optimized-function phase gives 83.38%. See "Which AND
-                // operand a HasBuilding chain overwrites" in
-                // docs/vc6/regalloc.md.
-                if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
-                    g_hallMenuSlots[i] = HALL_TOWN_ID;
-                } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
-                    g_hallMenuSlots[i] = HALL_CITY_ID;
-                } else if (currTown->HasBuilding(HALL_CITY_ID, true)) {
-                    g_hallMenuSlots[i] = HALL_CAPITOL_ID;
-                }
-                break;
-
-            case MAGE_GUILD_ID:
-                if (currTown->HasBuilding(MAGE_GUILD_ID, false))
-                    g_hallMenuSlots[i] = MAGE_GUILD2_ID;
-                else if (currTown->HasBuilding(MAGE_GUILD2_ID, false))
-                    g_hallMenuSlots[i] = MAGE_GUILD3_ID;
-                else if (currTown->HasBuilding(MAGE_GUILD3_ID, false)) {
-                    if (currTown->townType == eTownStronghold
-                        || currTown->townType == eTownFortress)
-                        g_hallMenuSlots[i] = MAGE_GUILD3_ID;
-                    else
-                        g_hallMenuSlots[i] = MAGE_GUILD4_ID;
-                } else if (currTown->HasBuilding(MAGE_GUILD4_ID, true)) {
-                    // DC lines 398..401 retain this as an if/else pair. VC6
-                    // folds that source shape to the retail setne/add sequence;
-                    // spelling the arithmetic directly narrows the add to DL.
-                    if (currTown->townType == eTownCastle) {
-                        g_hallMenuSlots[i] = MAGE_GUILD4_ID;
-                    } else {
-                        g_hallMenuSlots[i] = MAGE_GUILD5_ID;
-                    }
-                }
-                break;
-
-            case MARKETPLACE_ID:
-                if (currTown->HasBuilding(MARKETPLACE_ID, true))
-                    g_hallMenuSlots[i] = MARKETPLACE_SILO_ID;
-                break;
+            continue;
+        }
+        switch (g_hallMenuSlots[i]) {
+        case CASTLE_FORT_ID:
+            if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
+                g_hallMenuSlots[i] = CASTLE_CITADEL_ID;
+            } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, true)) {
+                g_hallMenuSlots[i] = CASTLE_CASTLE_ID;
             }
+            break;
+
+        case HALL_VILLAGE_ID:
+            // DC lines 370/373/376 retain all three HasBuilding calls.
+            // Direct built/active masks are not an equivalent spelling:
+            // they drop Complete from 98.57% to 88.70% and lose two
+            // inline-site branches across the rest of this function.
+            // Residual: retail holds the 64-bit built mask in edx:edi
+            // across the first two tests and ANDs a copy of it, reloading
+            // the town for the third; ours holds the town and ANDs into
+            // the bit. TBottomViewTown's and townManager::Main's hall
+            // chains differ the same way. Byte-flat in all three:
+            // HasBuilding with its AND operands swapped, with an implicit
+            // bool return, and the table under its original name. DC
+            // 370..377 and Mac 0x6ccec..0x6cd6c
+            // spell this chain exactly like the mage-guild one below
+            // (unbraced arms in DC; byte-flat), which matches. The first
+            // optimized-function phase gives 83.38%. See "Which AND
+            // operand a HasBuilding chain overwrites" in
+            // docs/vc6/regalloc.md.
+            if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
+                g_hallMenuSlots[i] = HALL_TOWN_ID;
+            } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
+                g_hallMenuSlots[i] = HALL_CITY_ID;
+            } else if (currTown->HasBuilding(HALL_CITY_ID, true)) {
+                g_hallMenuSlots[i] = HALL_CAPITOL_ID;
+            }
+            break;
+
+        case MAGE_GUILD_ID:
+            if (currTown->HasBuilding(MAGE_GUILD_ID, false))
+                g_hallMenuSlots[i] = MAGE_GUILD2_ID;
+            else if (currTown->HasBuilding(MAGE_GUILD2_ID, false))
+                g_hallMenuSlots[i] = MAGE_GUILD3_ID;
+            else if (currTown->HasBuilding(MAGE_GUILD3_ID, false)) {
+                if (currTown->townType == eTownStronghold
+                    || currTown->townType == eTownFortress)
+                    g_hallMenuSlots[i] = MAGE_GUILD3_ID;
+                else
+                    g_hallMenuSlots[i] = MAGE_GUILD4_ID;
+            } else if (currTown->HasBuilding(MAGE_GUILD4_ID, true)) {
+                // DC lines 398..401 retain this as an if/else pair. VC6
+                // folds that source shape to the retail setne/add sequence;
+                // spelling the arithmetic directly narrows the add to DL.
+                if (currTown->townType == eTownCastle) {
+                    g_hallMenuSlots[i] = MAGE_GUILD4_ID;
+                } else {
+                    g_hallMenuSlots[i] = MAGE_GUILD5_ID;
+                }
+            }
+            break;
+
+        case MARKETPLACE_ID:
+            if (currTown->HasBuilding(MARKETPLACE_ID, true))
+                g_hallMenuSlots[i] = MARKETPLACE_SILO_ID;
+            break;
         }
     }
 
@@ -339,8 +339,13 @@ int THallWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
+    // The /Od SoD 3.1 body (0x4b0fb0) stores the rollover text id as a
+    // local short constant.
+    const short ROLLOVER_TEXT_ID = 0x1f6;
+    int i;
     int building = CASTLE_BUILDING_NONE;
     int closeRequested = 0;
+    int quickView;
     int hover = 0;
 
     if (msg.id == MESSAGE_MOUSE_MOVE || msg.id == MESSAGE_WIDGET) {
@@ -361,12 +366,135 @@ int THallWindow::WindowHandler(message& msg)
         }
         if (building != CASTLE_BUILDING_NONE)
             building = g_hallMenuSlots[building];
+    }
 
-        if (hover) {
-            if (gpTownManager->lastHover == msg.codeY)
-                return MESSAGE_DISPATCH_CONSUME;
-            gpTownManager->lastHover = msg.codeY;
+    if (hover) {
+        if (gpTownManager->lastHover == msg.codeY)
+            return MESSAGE_DISPATCH_CONSUME;
+        gpTownManager->lastHover = msg.codeY;
 
+        switch (building) {
+        case MAGE_GUILD_ID:
+        case MAGE_GUILD2_ID:
+        case MAGE_GUILD3_ID:
+        case MAGE_GUILD4_ID:
+        case MAGE_GUILD5_ID:
+        case TAVERN_ID:
+        case DOCK_ID:
+        case CASTLE_FORT_ID:
+        case CASTLE_CITADEL_ID:
+        case CASTLE_CASTLE_ID:
+        case HALL_VILLAGE_ID:
+        case HALL_TOWN_ID:
+        case HALL_CITY_ID:
+        case HALL_CAPITOL_ID:
+        case MARKETPLACE_ID:
+        case MARKETPLACE_SILO_ID:
+        case BLACKSMITH_ID:
+        case SPECIAL_BUILDING_ID:
+        case HORDE_ID:
+        case HORDE_UPG_ID:
+        case EXTRA_0_ID:
+        case EXTRA_1_ID:
+        case EXTRA_2_ID:
+        case HORDE_2_ID:
+        case HORDE_2_UPG_ID:
+        case DWELLING_0_ID:
+        case DWELLING_1_ID:
+        case DWELLING_2_ID:
+        case DWELLING_3_ID:
+        case DWELLING_4_ID:
+        case DWELLING_5_ID:
+        case DWELLING_6_ID:
+        case DWELLING_0_UPG_ID:
+        case DWELLING_1_UPG_ID:
+        case DWELLING_2_UPG_ID:
+        case DWELLING_3_UPG_ID:
+        case DWELLING_4_UPG_ID:
+        case DWELLING_5_UPG_ID:
+        case DWELLING_6_UPG_ID:
+            if (gpGame->TownAlreadyBuiltOn(gpTownManager->currTown->id)) {
+                // Dreamcast castle.cpp:654 names TTextResource::operator[].
+                strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
+            } else if (gpTownManager->currTown->HasBuilding(building, false)) {
+                sprintf(gText, cHallInfo[4],
+                        GetBuildingName(gpTownManager->currTown->townType, building));
+            } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
+                if (building == HALL_CAPITOL_ID
+                    && gpGame->player[gpTownManager->currTown->playerOwner].HasCapitol())
+                    strcpy(gText, cHallInfo[0]);
+                else if (building == DOCK_ID
+                         && !gpTownManager->currTown->CanBuildDock())
+                    strcpy(gText, cHallInfo[1]);
+                else if (!gpTownManager->currTown->can_ever_build(building))
+                    strcpy(gText, cHallInfo[2]);
+                else
+                    sprintf(gText, cHallInfo[5],
+                            GetBuildingName(gpTownManager->currTown->townType, building));
+            } else if (!(gpTownManager->canBuyMask & bitNumber[building])) {
+                sprintf(gText, cHallInfo[6],
+                        GetBuildingName(gpTownManager->currTown->townType, building));
+            } else {
+                sprintf(gText, cHallInfo[7],
+                        GetBuildingName(gpTownManager->currTown->townType, building));
+            }
+            break;
+
+        case CASTLE_BUILDING_NONE:
+            switch (msg.codeY) {
+            case TResourceDisplay::WOOD_ICON_ID:
+            case TResourceDisplay::MERCURY_ICON_ID:
+            case TResourceDisplay::ORE_ICON_ID:
+            case TResourceDisplay::SULFUR_ICON_ID:
+            case TResourceDisplay::CRYSTAL_ICON_ID:
+            case TResourceDisplay::GEMS_ICON_ID:
+            case TResourceDisplay::GOLD_ICON_ID:
+                strcpy(gText, gAdventureWindowHelp[
+                    g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
+                break;
+            case TResourceDisplay::WOOD_ID:
+            case TResourceDisplay::MERCURY_ID:
+            case TResourceDisplay::ORE_ID:
+            case TResourceDisplay::SULFUR_ID:
+            case TResourceDisplay::CRYSTAL_ID:
+            case TResourceDisplay::GEMS_ID:
+            case TResourceDisplay::GOLD_ID:
+            case TResourceDisplay::DAY_ID:
+                strcpy(gText, gAdventureWindowHelp[
+                    g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover);
+                break;
+            case DIALOG_RETURN_CLOSE:
+                strcpy(gText, cHallInfo[8]);
+                break;
+            default:
+                strcpy(gText, cHallInfo[9]);
+                break;
+            }
+            break;
+        }
+
+        msg.id = MESSAGE_WIDGET;
+        msg.codeX = widget::WIDGET_SET_TEXT;
+        msg.codeY = ROLLOVER_TEXT_ID;
+        msg.extra = reinterpret_cast<int>(gText);
+        gpTownManager->dialogWindow->BroadcastMessage(msg);
+        gpTownManager->dialogWindow->DrawWindow(
+            false, CASTLE_ROLLOVER_DRAW_FIRST_ID, ROLLOVER_TEXT_ID);
+        gpWindowManager->UpdateScreen(8, 556, 734, 18);
+        return MESSAGE_DISPATCH_CONSUME;
+    }
+
+    if (msg.id == MESSAGE_WIDGET) {
+        switch (msg.codeX) {
+        case widget::WIDGET_DESELECT:
+            if (msg.codeY == DIALOG_RETURN_CLOSE) {
+                closeRequested = 1;
+            }
+            break;
+
+        case widget::WIDGET_SELECT:
+        case widget::WIDGET_RIGHT_SELECT:
+            quickView = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
             switch (building) {
             case MAGE_GUILD_ID:
             case MAGE_GUILD2_ID:
@@ -407,136 +535,6 @@ int THallWindow::WindowHandler(message& msg)
             case DWELLING_4_UPG_ID:
             case DWELLING_5_UPG_ID:
             case DWELLING_6_UPG_ID:
-                if (gpGame->TownAlreadyBuiltOn(gpTownManager->currTown->id)) {
-                    // Dreamcast castle.cpp:654 names TTextResource::operator[].
-                    strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
-                } else if (gpTownManager->currTown->HasBuilding(building, false)) {
-                    sprintf(gText, cHallInfo[4],
-                            GetBuildingName(gpTownManager->currTown->townType, building));
-                } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
-                    if (building == HALL_CAPITOL_ID) {
-                        if (gpGame->player[gpTownManager->currTown->playerOwner].HasCapitol()) {
-                            strcpy(gText, cHallInfo[0]);
-                            break;
-                        }
-                    } else if (building == DOCK_ID) {
-                        if (!gpTownManager->currTown->CanBuildDock()) {
-                            strcpy(gText, cHallInfo[1]);
-                            break;
-                        }
-                    }
-                    if (!gpTownManager->currTown->can_ever_build(building)) {
-                        strcpy(gText, cHallInfo[2]);
-                    } else {
-                        sprintf(gText, cHallInfo[5],
-                                GetBuildingName(gpTownManager->currTown->townType, building));
-                    }
-                } else if (!(gpTownManager->canBuyMask & bitNumber[building])) {
-                    sprintf(gText, cHallInfo[6],
-                            GetBuildingName(gpTownManager->currTown->townType, building));
-                } else {
-                    sprintf(gText, cHallInfo[7],
-                            GetBuildingName(gpTownManager->currTown->townType, building));
-                }
-                break;
-
-            case CASTLE_BUILDING_NONE:
-                switch (msg.codeY) {
-                case TResourceDisplay::WOOD_ID:
-                case TResourceDisplay::MERCURY_ID:
-                case TResourceDisplay::ORE_ID:
-                case TResourceDisplay::SULFUR_ID:
-                case TResourceDisplay::CRYSTAL_ID:
-                case TResourceDisplay::GEMS_ID:
-                case TResourceDisplay::GOLD_ID:
-                case TResourceDisplay::DAY_ID:
-                    strcpy(gText, gAdventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover);
-                    break;
-                case TResourceDisplay::WOOD_ICON_ID:
-                case TResourceDisplay::MERCURY_ICON_ID:
-                case TResourceDisplay::ORE_ICON_ID:
-                case TResourceDisplay::SULFUR_ICON_ID:
-                case TResourceDisplay::CRYSTAL_ICON_ID:
-                case TResourceDisplay::GEMS_ICON_ID:
-                case TResourceDisplay::GOLD_ICON_ID:
-                    strcpy(gText, gAdventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
-                    break;
-                case DIALOG_RETURN_CLOSE:
-                    strcpy(gText, cHallInfo[8]);
-                    break;
-                default:
-                    strcpy(gText, cHallInfo[9]);
-                    break;
-                }
-                break;
-            }
-
-            msg.id = MESSAGE_WIDGET;
-            msg.codeX = widget::WIDGET_SET_TEXT;
-            msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
-            msg.extra = reinterpret_cast<int>(gText);
-            gpTownManager->dialogWindow->BroadcastMessage(msg);
-            gpTownManager->dialogWindow->DrawWindow(
-                false, CASTLE_ROLLOVER_DRAW_FIRST_ID, CASTLE_ROLLOVER_TEXT_ID);
-            gpWindowManager->UpdateScreen(8, 556, 734, 18);
-            return MESSAGE_DISPATCH_CONSUME;
-        }
-    }
-
-    if (msg.id == MESSAGE_WIDGET) {
-        switch (msg.codeX) {
-        case widget::WIDGET_DESELECT:
-            if (msg.codeY == DIALOG_RETURN_CLOSE) {
-                closeRequested = 1;
-            }
-            break;
-
-        case widget::WIDGET_SELECT:
-        case widget::WIDGET_RIGHT_SELECT: {
-            int quickView = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
-            switch (building) {
-            case MAGE_GUILD_ID:
-            case MAGE_GUILD2_ID:
-            case MAGE_GUILD3_ID:
-            case MAGE_GUILD4_ID:
-            case MAGE_GUILD5_ID:
-            case TAVERN_ID:
-            case DOCK_ID:
-            case CASTLE_FORT_ID:
-            case CASTLE_CITADEL_ID:
-            case CASTLE_CASTLE_ID:
-            case HALL_VILLAGE_ID:
-            case HALL_TOWN_ID:
-            case HALL_CITY_ID:
-            case HALL_CAPITOL_ID:
-            case MARKETPLACE_ID:
-            case MARKETPLACE_SILO_ID:
-            case BLACKSMITH_ID:
-            case SPECIAL_BUILDING_ID:
-            case HORDE_ID:
-            case HORDE_UPG_ID:
-            case EXTRA_0_ID:
-            case EXTRA_1_ID:
-            case EXTRA_2_ID:
-            case HORDE_2_ID:
-            case HORDE_2_UPG_ID:
-            case DWELLING_0_ID:
-            case DWELLING_1_ID:
-            case DWELLING_2_ID:
-            case DWELLING_3_ID:
-            case DWELLING_4_ID:
-            case DWELLING_5_ID:
-            case DWELLING_6_ID:
-            case DWELLING_0_UPG_ID:
-            case DWELLING_1_UPG_ID:
-            case DWELLING_2_UPG_ID:
-            case DWELLING_3_UPG_ID:
-            case DWELLING_4_UPG_ID:
-            case DWELLING_5_UPG_ID:
-            case DWELLING_6_UPG_ID: {
-                int i;
                 for (i = 0; i < gpTownManager->numObjects; ++i) {
                     if (gpTownManager->objects[i]->objId == building)
                         break;
@@ -547,7 +545,6 @@ int THallWindow::WindowHandler(message& msg)
                             || !(gpTownManager->canBuyMask & bitNumber[building]),
                         quickView);
                 break;
-            }
 
             case CASTLE_BUILDING_NONE:
                 switch (msg.codeY) {
@@ -590,7 +587,6 @@ int THallWindow::WindowHandler(message& msg)
                 break;
             }
             break;
-        }
         }
     }
 

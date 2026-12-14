@@ -61,18 +61,16 @@ t_custom_campaign_window::t_custom_campaign_window()
     border->borderBitmap->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                           gpWindowManager->screenBitmap, 0, 0, false);
 
-    textWidget* title = new textWidget(
+    Widgets.push_back(new textWidget(
         25, 23, 366, 22,
         DATA_COMPGEN(0x00675580, customCampaignTitle, "Select a Campaign"),
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
-        font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(title);
+        font::CENTER_JUSTIFIED, 0, 8));
 
-    type_func_button* beginButton = new type_func_button(
+    Widgets.push_back(new type_func_button(
         414, 535, 166, 40, widgetId++,
         DATA_COMPGEN(0x00675574, customCampaignBeginSprite, "scnrbeg.def"),
-        start_campaign, 0, 1);
-    Widgets.push_back(beginButton);
+        start_campaign, 0, 1));
 
     type_func_button* backButton = new type_func_button(
         584, 535, 166, 40, widgetId++,
@@ -104,7 +102,7 @@ t_custom_campaign_window::t_custom_campaign_window()
         Widgets.push_back(m_countWidgets[i]);
     }
 
-    m_campaignSlider = new slider(376, 92, 16, 480, widgetId, 2,
+    m_campaignSlider = new slider(376, 92, 16, 480, widgetId++, 2,
                                 slider_change, slider::BLUE,
                                 CAMPAIGN_LIST_ROWS, false);
     m_campaignSlider->hide();
@@ -123,10 +121,8 @@ VA(0x00482f10, 0xB1)
 MAC_ADDRESS(0x21f5dc, 0xd4)
 t_custom_campaign_window::~t_custom_campaign_window()
 {
-    for (unsigned i = 0; i < m_campaignHeaders.size(); i++) {
-        if (m_campaignHeaders[i])
-            delete m_campaignHeaders[i];
-    }
+    for (unsigned i = 0; i < m_campaignHeaders.size(); i++)
+        delete m_campaignHeaders[i];
     delete_widgets();
 }
 
@@ -134,8 +130,9 @@ VA(0x00482fd0, 0x264)
 MAC_ADDRESS(0x21f6b0, 0x1d4)
 void t_custom_campaign_window::loadCampaignList()
 {
-    char currentDirectory[100];
     _finddata_t fileInfo;
+    char currentDirectory[100];
+    long findHandle;
     TCampaignBrief::CampaignHeaderStruct* header;
 
     // _getcwd, not the OLDNAMES alias getcwd: retail's LIBCMT pulls
@@ -145,7 +142,7 @@ void t_custom_campaign_window::loadCampaignList()
     _getcwd(currentDirectory, sizeof(currentDirectory));
     chdir(DATA_COMPGEN(0x006755ac, mapsDirectory, "Maps"));
     _getcwd(currentDirectory, sizeof(currentDirectory));
-    long findHandle = _findfirst(
+    findHandle = _findfirst(
         DATA_COMPGEN(0x006755a4, campaignFilePattern, "*.h3c"), &fileInfo);
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
     _getcwd(currentDirectory, sizeof(currentDirectory));
@@ -184,7 +181,7 @@ bool CampaignHeaderPointerLess::operator()(
     TCampaignBrief::CampaignHeaderStruct* left,
     TCampaignBrief::CampaignHeaderStruct* right) const
 {
-    return left->getCampaignName() < right->getCampaignName();
+    return left->getCampaignName().compare(right->getCampaignName()) < 0;
 }
 
 // Refreshes the eighteen visible rows from the scroll
