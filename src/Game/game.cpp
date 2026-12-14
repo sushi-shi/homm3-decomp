@@ -3538,11 +3538,12 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     }
 }
 
-// SoD 3.1 /Od 0x542d90 clears playerDead, heroAllocInfo, m_heroPoolMap and
-// the spell and cartographer tables with std::fill_n, stores the grail
-// radius and validity before the date, and writes gpAdvManager's flag
-// directly. Its obeliskPool fill_n takes a signed char pointer (our member
-// is plain char), so that clear keeps the counted loop.
+// SoD 3.1 /Od 0x542d90 clears playerDead, playerHeroFaces, heroAllocInfo,
+// m_heroPoolMap, obeliskPool and the spell and cartographer tables with
+// std::fill_n, stores the grail radius and validity before the date, and
+// writes gpAdvManager's flag directly. The two element counts are unsigned
+// (sizeof quotients: the fill_n bodies 0x562b90 and 0x562be0 test them
+// with jbe), and the obelisk fill is its own char instance (0x562c30).
 VA(0x004bf1a0, 0x183)
 DC_ADDRESS(0x0a9e88, 0x246)
 MAC_ADDRESS(0x0d47e4, 0x3fc)
@@ -3563,7 +3564,8 @@ void game::SetupOrigData()
     strncpy(cGameFilename, (*GameText)[GENERAL_TEXT_NEW_GAME_SAVE_NAME], sizeof(cGameFilename));
     cGameFilename[sizeof(cGameFilename) - 1] = 0;
     std::fill_n(playerDead, sizeof(playerDead), 0);
-    memset(playerHeroFaces, -1, sizeof(playerHeroFaces));
+    std::fill_n(playerHeroFaces, sizeof(playerHeroFaces) / sizeof(playerHeroFaces[0]),
+                eHeroNone);
 
     ultimateX = -1;
     ultimateY = -1;
@@ -3580,14 +3582,15 @@ void game::SetupOrigData()
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
     std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
-    std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), ~std::bitset<kNumPlayers>());
+    std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
+                ~std::bitset<kNumPlayers>());
 
     for (i = 0; i < kNumHeroes; ++i) {
         heroExtraPool[i].reset(i);
         heroPool[i].initialize(i);
     }
 
-    MEMSET(obeliskPool, 0, sizeof(obeliskPool), i);
+    std::fill_n(obeliskPool, sizeof(obeliskPool), 0);
     std::fill_n(spellAllocInfo, sizeof(spellAllocInfo), false);
     std::fill_n(m_spellDisabledInfo, sizeof(m_spellDisabledInfo), false);
     std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
@@ -3972,7 +3975,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     for (i = 0; i < worldMap.m_mapObjectData.size(); ++i)
         worldMap.m_mapObjectData[i]->setDefaultText();
 
-    std::fill_n(playerDead, 8, false);
+    std::fill_n(playerDead, sizeof(playerDead), false);
     for (i = 0; i < kNumPlayers; ++i)
         playerDead[i] = player[i].numHeroes == 0 && player[i].numTowns == 0;
 
