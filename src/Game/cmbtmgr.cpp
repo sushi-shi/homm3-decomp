@@ -3771,23 +3771,24 @@ MAC_ADDRESS(0x076598, 0x144)
 bool combatManager::applyMoatDamage(
     int hex, army* stack, bool isWalking)
 {
-    if (gpGame->iGameType >= 2 && stack->numTroops && IsInMoat(hex, NULL)) {
-        if (isWalking)
-            stack->stop_sample(army::WALK_SAMPLE);
+    if (gpGame->iGameType < 2)
+        return false;
+    if (!stack->numTroops || !IsInMoat(hex, NULL))
+        return false;
+    if (isWalking)
+        stack->stop_sample(army::WALK_SAMPLE);
 
-        int damage = g_moatDamage[combatTown->townType];
-        if (damage) {
-            int killed = stack->Damage(damage);
-            damage_message(g_moatAttackMessages[combatTown->townType], 1,
-                           damage, stack, killed);
-            PowEffect(eSpellEffectNone, 1);
-            if (stack->numTroops > 0 && isWalking)
-                stack->play_sample(army::WALK_SAMPLE);
-            checkRebirth();
-            return true;
-        }
-    }
-    return false;
+    int damage = g_moatDamage[combatTown->townType];
+    if (!damage)
+        return false;
+    int killed = stack->Damage(damage);
+    damage_message(g_moatAttackMessages[combatTown->townType], 1,
+                   damage, stack, killed);
+    PowEffect(eSpellEffectNone, 1);
+    if (stack->numTroops > 0 && isWalking)
+        stack->play_sample(army::WALK_SAMPLE);
+    checkRebirth();
+    return true;
 }
 
 VA(0x00469f20, 0xBA)
