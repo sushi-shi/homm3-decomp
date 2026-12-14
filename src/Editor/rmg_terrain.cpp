@@ -828,6 +828,25 @@ const s32 g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
     }
 };
 
+// PaintPoint and both transition updates repeat this adapter/cache write.
+// Mac 0x2550f0 and initializePackedCell both write validity before the four
+// values, including the terrain and frame slices.
+// This ordinary helper is inferred from retail expansions, with no DC name.
+// The cell's fields are assigned directly, as the /Od SoD 3.1 game's
+// initializePackedCell does (0x6bb7c0): it has no packed-cell setters.
+MAC_ADDRESS(0x2550f0, 0xc4)
+void TTerrainPlacementOp::_TImpl::setTile(
+    const TTilePoint& point, const TRmgTerrainTile& tile)
+{
+    m_adapter->setTile(point, tile);
+    TRmgPackedTerrainCell& packed = m_packedCells[point.y() * m_size.x() + point.x()];
+    packed.m_initialized = 1;
+    packed.m_terrain = tile.m_terrain;
+    packed.m_frame = tile.m_frame;
+    packed.m_flipX = tile.m_flipX;
+    packed.m_flipY = tile.m_flipY;
+}
+
 // Mac 0x255224..0x255268 writes validity, terrain, frame and both flips
 // in the same order as setTile. VC6 combines them into one word store.
 VA(0x005b3dd0, 0x6f)
@@ -1165,28 +1184,23 @@ s32 TTerrainPlacementOp::_TImpl::getTerrain(const TTilePoint& point) const
     return getPackedCell(point)->m_terrain;
 }
 
-s32 TTerrainPlacementOp::_TImpl::getFrame(const TTilePoint& point) const
+// SoD 3.1 0x6bccc0 and Mac 0x255ea4 finish the pending work, store both
+// values and return nothing.
+// Open (Complete state): at this body's cost 43 the brush wrapper
+// (0x5b7520) gives finish 957 units and the erase(key) body 234, so the
+// tagged four-argument _Distance expands where retail calls it (81.30%).
+// Any cost from 53 up restores the call (the provisional return of the old
+// terrain, which neither SoD nor Mac has, cost 54). finish itself is rigid:
+// size()/empty()/!= 0/> 0/this-> spellings all cost 169 and one object,
+// set aliases cost 171 and change bytes, direct-initialized or
+// iterator-local copies drop its body-saved flag, and moving
+// _processTransitions() into both callers lowers the brush destructor.
+MAC_ADDRESS(0x255ea4, 0x4c)
+void TTerrainPlacementOp::_TImpl::changeTerrain(s32 terrain, s32 strength)
 {
-    return getPackedCell(point)->m_frame;
-}
-
-// PaintPoint and both transition updates repeat this adapter/cache write.
-// Mac 0x2550f0 and initializePackedCell both write validity before the four
-// values, including the terrain and frame slices.
-// This ordinary helper is inferred from retail expansions, with no DC name.
-// The cell's fields are assigned directly, as the /Od SoD 3.1 game's
-// initializePackedCell does (0x6bb7c0): it has no packed-cell setters.
-MAC_ADDRESS(0x2550f0, 0xc4)
-void TTerrainPlacementOp::_TImpl::setTile(
-    const TTilePoint& point, const TRmgTerrainTile& tile)
-{
-    m_adapter->setTile(point, tile);
-    TRmgPackedTerrainCell& packed = m_packedCells[point.y() * m_size.x() + point.x()];
-    packed.m_initialized = 1;
-    packed.m_terrain = tile.m_terrain;
-    packed.m_frame = tile.m_frame;
-    packed.m_flipX = tile.m_flipX;
-    packed.m_flipY = tile.m_flipY;
+    finish();
+    m_paintTerrain = terrain;
+    m_transitionStrength = strength;
 }
 
 // Loki's TTerrainPlacementOp::operator() repaints a cell that already has
@@ -1617,6 +1631,27 @@ TRmgTerrainTile TTerrainPlacementOp::_TImpl::getTile(const TTilePoint& point) co
                            cell->m_flipX != 0, cell->m_flipY != 0);
 }
 
+// The same primary/secondary worklist appears in the brush's terrain change
+// and destructor. Preserve one ordinary completion helper and the canonical
+// set erase(key); its distance walk expands only at the change site.
+MAC_ADDRESS(0x257f68, 0xd4)
+void TTerrainPlacementOp::_TImpl::finish()
+{
+    do {
+        while (!m_repairPoints.empty()) {
+            TTilePoint point = *m_repairPoints.begin();
+            _validateTile(point);
+        }
+        while (!m_otherTerrainPoints.empty()) {
+            TTilePoint point = *m_otherTerrainPoints.begin();
+            m_otherTerrainPoints.erase(point);
+            if (isInvalid(point))
+                _placeTile(point);
+        }
+    } while (!m_repairPoints.empty());
+    _processTransitions();
+}
+
 VA(0x005b6320, 0x107)
 MAC_ADDRESS(0x25803c, 0x160)
 bool TTerrainPlacementOp::_TImpl::wouldBeInvalidHoriz(
@@ -1869,6 +1904,11 @@ s32 TTerrainPlacementOp::_TImpl::getTransitionStrength(
     return strength;
 }
 
+s32 TTerrainPlacementOp::_TImpl::getFrame(const TTilePoint& point) const
+{
+    return getPackedCell(point)->m_frame;
+}
+
 // A base frame for one cell: strength first, then the selected rule's
 // virtual receiver. Loki's TerrainPlacement.cpp has the same pair after
 // _computeEffectiveFrequency: _pickFullTile(x, y, terrain) for a fresh
@@ -1889,46 +1929,6 @@ s32 TTerrainPlacementOp::_TImpl::_pickFullTile(
 {
     s32 strength = getTransitionStrength(point, terrain);
     return g_rmgTerrainRules[terrain]->pickFullTile(strength, oldFrame);
-}
-
-// The same primary/secondary worklist appears in the brush's terrain change
-// and destructor. Preserve one ordinary completion helper and the canonical
-// set erase(key); its distance walk expands only at the change site.
-MAC_ADDRESS(0x257f68, 0xd4)
-void TTerrainPlacementOp::_TImpl::finish()
-{
-    do {
-        while (!m_repairPoints.empty()) {
-            TTilePoint point = *m_repairPoints.begin();
-            _validateTile(point);
-        }
-        while (!m_otherTerrainPoints.empty()) {
-            TTilePoint point = *m_otherTerrainPoints.begin();
-            m_otherTerrainPoints.erase(point);
-            if (isInvalid(point))
-                _placeTile(point);
-        }
-    } while (!m_repairPoints.empty());
-    _processTransitions();
-}
-
-// SoD 3.1 0x6bccc0 and Mac 0x255ea4 finish the pending work, store both
-// values and return nothing.
-// Open (Complete state): at this body's cost 43 the brush wrapper
-// (0x5b7520) gives finish 957 units and the erase(key) body 234, so the
-// tagged four-argument _Distance expands where retail calls it (81.30%).
-// Any cost from 53 up restores the call (the provisional return of the old
-// terrain, which neither SoD nor Mac has, cost 54). finish itself is rigid:
-// size()/empty()/!= 0/> 0/this-> spellings all cost 169 and one object,
-// set aliases cost 171 and change bytes, direct-initialized or
-// iterator-local copies drop its body-saved flag, and moving
-// _processTransitions() into both callers lowers the brush destructor.
-MAC_ADDRESS(0x255ea4, 0x4c)
-void TTerrainPlacementOp::_TImpl::changeTerrain(s32 terrain, s32 strength)
-{
-    finish();
-    m_paintTerrain = terrain;
-    m_transitionStrength = strength;
 }
 
 VA_AT(h3maped, 0x004bcfe5, 0x10)
