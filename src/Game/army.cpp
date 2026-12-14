@@ -3119,15 +3119,6 @@ void army::CancelAllSpells()
     }
 }
 
-// The double overload of includes.h's max, for the poison penalty floor.
-// Evidence: SoD 3.1 /Od 0x482f40 takes both doubles by value and returns
-// cppMax's operand; its only two callers are SetSpellInfluence and
-// ResetRound, so it is this file's own.
-inline double max(double a, double b)
-{
-    return cppMax(a, b);
-}
-
 // Put one spell ON this stack: pick how many rounds it stands (255 for
 // the three that never time out on their own, "until your next turn"
 // for Frenzy, the caster's power for everything else), raise-or-return

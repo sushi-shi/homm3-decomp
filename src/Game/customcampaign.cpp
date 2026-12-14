@@ -12,7 +12,7 @@
 #include <string.h>
 #include <strstream>
 
-#include "homm3_minmax.h"
+#include "includes.h"
 #include "bitset_iterator.h"
 #include "terrain.h"
 #include "hero.h"

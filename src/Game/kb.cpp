@@ -4968,7 +4968,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 // height. DC 5240/5242/5245 and Mac select std::max<long> by const
 // reference; VC6 has no public standard max, so the ordinary unqualified
 // calls reach includes.h's by-value int wrapper, staging both 32-bit
-// operands before cppMax selects their address (the public-name
+// operands before _cpp_max selects their address (the public-name
 // compatibility shim changes that boundary and is lower). Native
 // 0x117330..0x117370 selects member/local addresses directly; keep the long
 // locals and let each compiler's library resolve them. DC 5317/5319 and

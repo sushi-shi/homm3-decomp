@@ -1200,10 +1200,6 @@ SOURCE=..\..\include\Game\homm3_int.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\homm3_minmax.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\hsv.h
 # End Source File
 # Begin Source File

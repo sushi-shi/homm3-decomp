@@ -1435,3 +1435,4 @@ the function back its state. Lanes append rows.
 | `army::do_attack(army*, int)` | 99.96% | `TCheatCode::encode` calls `min` (8254bef0d) | Exact windows -4..+8, +11..+34, +36..+41, +43..+51 handles. |
 | `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
 | `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |
+| `advManager::DoCombat` (0x4ad470) | 99.62% | includes.h's wrappers call the library's `_cpp_max`/`_cpp_min`, `max(double)` moves from army.cpp to includes.h, `homm3_minmax.h` goes (lane P2, min/max commit) | The same commit gives `army::do_attack` and `game::TransmitSaveGame` back their 100%. |
