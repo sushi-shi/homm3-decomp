@@ -11,7 +11,6 @@
 #include "va.h"
 #include "includes.h"
 
-#include <math.h>
 #if defined(HOMM3_RMG_HOTFIX)
 #include <memory>
 #include "keycolor.h"
@@ -19,8 +18,9 @@
 #endif
 
 // VC6 merges precompiled and source bodies by offset. Retail has four
-// terrain masks before tryAddObject and six after it. The generator's
-// original includes remain uncertain (docs/reference/link-layout.md).
+// terrain masks before tryAddObject and six after it, which fixes the
+// bytes of bodies read ahead of rmg.h's masks; includes.h supplies them
+// here (docs/reference/header-boundaries.md).
 #include "rmg.h"
 
 #include <algorithm>
@@ -28,6 +28,7 @@
 #include <ctype.h>
 #include <functional>
 #include <list>
+#include <math.h>
 #include <set>
 #include <stdio.h>
 #include <stdlib.h>
