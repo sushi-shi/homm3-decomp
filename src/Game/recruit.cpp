@@ -783,9 +783,10 @@ int recruitUnit::Main(message& msg)
         }
     }
 
-    long elapsed = GameTime::Get()
-                   - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (elapsed >= 0) {
+    unsigned long curTime = GameTime::Get();
+    if (static_cast<long>(
+            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(DELAY, elapsed);
 
@@ -923,6 +924,14 @@ int recruitUnit::Main(message& msg)
                                             heroWindow::MAX_WIDGET_ID);
                 break;
 
+            case RECRUIT_CANCEL_ID:
+                if (rightClick)
+                    break;
+                numberToBuy = 0;
+                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
+                exitFlag = 1;
+                break;
+
             case RECRUIT_ACCEPT_ID:
                 if (rightClick)
                     break;
@@ -943,11 +952,11 @@ int recruitUnit::Main(message& msg)
 
                     for (int i = 0; i < numberToBuy; i++) {
                         if (monsterType == eCreatureBallista) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactBallista), 1, true);
+                            thisHero->GiveArtifact(eArtifactBallista, 1, true);
                         } else if (monsterType == eCreatureFirstAidTent) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactFirstAidTent), 1, true);
+                            thisHero->GiveArtifact(eArtifactFirstAidTent, 1, true);
                         } else if (monsterType == eCreatureAmmoCart) {
-                            thisHero->GiveArtifact(type_artifact(eArtifactAmmoCart), 1, true);
+                            thisHero->GiveArtifact(eArtifactAmmoCart, 1, true);
                         }
                     }
                 } else if (currArmyGroup->CanJoin(monsterType)) {
@@ -957,20 +966,19 @@ int recruitUnit::Main(message& msg)
                         NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        const char* creatureName =
-                            GetArmyName(monsterType, numberToBuy);
                         NormalDialog(format_string(
-                            (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
+                            (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                            GetArmyName(monsterType, numberToBuy)).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
                 }
 
                 gpCurPlayer->resources[GOLD] -=
-                    goldPerTroop * numberToBuy;
+                    numberToBuy * goldPerTroop;
                 if (altResource != -1)
                     gpCurPlayer->resources[altResource] -=
-                        resourcesPerTroop * numberToBuy;
+                        numberToBuy * resourcesPerTroop;
                 *numAvail -= static_cast<short>(numberToBuy);
                 numberToBuy = 0;
                 g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
@@ -987,13 +995,6 @@ int recruitUnit::Main(message& msg)
                 }
                 break;
 
-            case RECRUIT_CANCEL_ID:
-                if (rightClick)
-                    break;
-                numberToBuy = 0;
-                g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-                exitFlag = 1;
-                break;
             }
             break;
 
