@@ -70,8 +70,8 @@ type_bottom_view_window::~type_bottom_view_window()
     }
 }
 
-// The seven derived destructors have EMPTY bodies - no derived class owns
-// storage that needs releasing - so all seven are the base destructor
+// The seven derived classes declare no destructor - none owns storage that
+// needs releasing - so each compiler-generated one is the base destructor
 // inlined (its widget-removal loop and its ??1TSubWindow call).
 
 // Each pair follows its class's constructor in source order (the Dreamcast
@@ -166,13 +166,10 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
 
 VA_COMPGEN(0x004510f0, 0x21, SCALAR_DELETING_DTOR, TBottomViewNewTurn)
 
-VA(0x00451120, 0x78)
-DC_ADDRESS(0x056ea4, 0x18)
-MAC_ADDRESS(0x062898, 0x60)
-DC_LOC(118, 1)
-TBottomViewNewTurn::~TBottomViewNewTurn()
-{
-}
+// Implicit: Dreamcast (0x056ea4) attributes it to line 118, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x00451120, 0x78, IMPLICIT_DTOR, TBottomViewNewTurn)
+MAC_COMPGEN_ADDRESS(0x062898, 0x60, IMPLICIT_DTOR, TBottomViewNewTurn)
 
 VA(0x004511a0, 0x79)
 DC_ADDRESS(0x055448, 0x64)
@@ -289,13 +286,10 @@ VA_COMPGEN(0x00451750, 0x14, VBASE_DTOR, ostrstream)
 
 VA_COMPGEN(0x00451770, 0x21, SCALAR_DELETING_DTOR, TBottomViewResourceMessage)
 
-VA(0x004517a0, 0x78)
-DC_ADDRESS(0x056ef0, 0x18)
-MAC_ADDRESS(0x062838, 0x60)
-DC_LOC(183, 1)
-TBottomViewResourceMessage::~TBottomViewResourceMessage()
-{
-}
+// Implicit: Dreamcast (0x056ef0) attributes it to line 183, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x004517a0, 0x78, IMPLICIT_DTOR, TBottomViewResourceMessage)
+MAC_COMPGEN_ADDRESS(0x062838, 0x60, IMPLICIT_DTOR, TBottomViewResourceMessage)
 
 VA(0x00451820, 0x1DC)
 DC_ADDRESS(0x055768, 0x140)
@@ -322,13 +316,10 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
 
 VA_COMPGEN(0x00451a00, 0x21, SCALAR_DELETING_DTOR, TBottomViewMessage)
 
-VA(0x00451a30, 0x78)
-DC_ADDRESS(0x056f3c, 0x18)
-MAC_ADDRESS(0x0627d8, 0x60)
-DC_LOC(209, 1)
-TBottomViewMessage::~TBottomViewMessage()
-{
-}
+// Implicit: Dreamcast (0x056f3c) attributes it to line 209, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x00451a30, 0x78, IMPLICIT_DTOR, TBottomViewMessage)
+MAC_COMPGEN_ADDRESS(0x0627d8, 0x60, IMPLICIT_DTOR, TBottomViewMessage)
 
 // E:\gamedcs\bottomviewsubwindow.cpp:222
 // The hero banner. Everything below is read off the body:
@@ -470,13 +461,10 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
 VA_COMPGEN(0x00452140, 0x21, SCALAR_DELETING_DTOR, TBottomViewHero)
 
-VA(0x00452170, 0x78)
-DC_ADDRESS(0x056f88, 0x18)
-MAC_ADDRESS(0x062778, 0x60)
-DC_LOC(339, 1)
-TBottomViewHero::~TBottomViewHero()
-{
-}
+// Implicit: Dreamcast (0x056f88) attributes it to line 339, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x00452170, 0x78, IMPLICIT_DTOR, TBottomViewHero)
+MAC_COMPGEN_ADDRESS(0x062778, 0x60, IMPLICIT_DTOR, TBottomViewHero)
 
 // E:\gamedcs\bottomviewsubwindow.cpp:352
 // The town banner, and the biggest of the seven. Read off the body:
@@ -747,13 +735,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
 VA_COMPGEN(0x00452ad0, 0x21, SCALAR_DELETING_DTOR, TBottomViewTown)
 
-VA(0x00452b00, 0x78)
-DC_ADDRESS(0x056fd4, 0x18)
-MAC_ADDRESS(0x062718, 0x60)
-DC_LOC(503, 1)
-TBottomViewTown::~TBottomViewTown()
-{
-}
+// Implicit: Dreamcast (0x056fd4) attributes it to line 503, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x00452b00, 0x78, IMPLICIT_DTOR, TBottomViewTown)
+MAC_COMPGEN_ADDRESS(0x062718, 0x60, IMPLICIT_DTOR, TBottomViewTown)
 
 // E:\gamedcs\bottomviewsubwindow.cpp:515
 // The kingdom-overview banner: a hall-level census of the acting player's
@@ -838,13 +823,10 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 
 VA_COMPGEN(0x004531a0, 0x21, SCALAR_DELETING_DTOR, TBottomViewKingdom)
 
-VA(0x004531d0, 0x78)
-DC_ADDRESS(0x057020, 0x18)
-MAC_ADDRESS(0x0626b8, 0x60)
-DC_LOC(586, 1)
-TBottomViewKingdom::~TBottomViewKingdom()
-{
-}
+// Implicit: Dreamcast (0x057020) attributes it to line 586, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x004531d0, 0x78, IMPLICIT_DTOR, TBottomViewKingdom)
+MAC_COMPGEN_ADDRESS(0x0626b8, 0x60, IMPLICIT_DTOR, TBottomViewKingdom)
 
 // The enemy-turn banner. Read off the body:
 //
@@ -916,13 +898,10 @@ VA_COMPGEN(0x00453970, 0xAE, CLASS_CTOR, basic_ostream)
 
 VA_COMPGEN(0x00455820, 0x10B, CLASS_CTOR, numpunct)
 
-VA(0x00453670, 0x78)
-DC_ADDRESS(0x05706c, 0x18)
-MAC_ADDRESS(0x062658, 0x60)
-DC_LOC(643, 1)
-TBottomViewEnemyTurn::~TBottomViewEnemyTurn()
-{
-}
+// Implicit: Dreamcast (0x05706c) attributes it to line 643, the constructor's
+// closing line, and SoD 3.1 /Od emits it without a vptr store.
+VA_COMPGEN(0x00453670, 0x78, IMPLICIT_DTOR, TBottomViewEnemyTurn)
+MAC_COMPGEN_ADDRESS(0x062658, 0x60, IMPLICIT_DTOR, TBottomViewEnemyTurn)
 
 // `player` is a local, not a repeated `gpGame->players[player_id]`.
 DC_ADDRESS(0x056bbc, 0x58)

@@ -58,29 +58,26 @@ SIZE(type_bottom_view_window, 0x34);
 class TBottomViewHero : public type_bottom_view_window {
 public:
     TBottomViewHero(heroWindow* parent);
-    virtual ~TBottomViewHero();
 };
 SIZE(TBottomViewHero, 0x34);
 
 class TBottomViewTown : public type_bottom_view_window {
 public:
     TBottomViewTown(heroWindow* parent);
-    virtual ~TBottomViewTown();
 };
 SIZE(TBottomViewTown, 0x34);
 
 class TBottomViewKingdom : public type_bottom_view_window {
 public:
     TBottomViewKingdom(heroWindow* parent);
-    virtual ~TBottomViewKingdom();
 };
 SIZE(TBottomViewKingdom, 0x34);
 
 // Slot 1 of 0x63bb44 is this class's own body 0x4536f0, so it overrides
 // animate; the five classes whose slot 1 is still the base's 0x5bc690 do
-// not. Every derived destructor here is virtual and empty in retail - all
-// seven bodies are byte-identical apart from their EH table pointer, each
-// one the base destructor inlined whole.
+// not. No derived class here declares a destructor: the seven implicit
+// ones are byte-identical apart from their EH table pointer, each the base
+// destructor inlined whole.
 // The 0x40-byte derived tail is byte-proven twice over - the constructor
 // writes every field and animate reads every one of them back.
 class TBottomViewEnemyTurn : public type_bottom_view_window {
@@ -106,7 +103,6 @@ public:
     int m_step;                    // +0x70
 
     TBottomViewEnemyTurn(heroWindow* parent);
-    virtual ~TBottomViewEnemyTurn();
     virtual void animate();
 
     // dc 0x56bbc, :646. No retail body: /Ob2 expands it into both of
@@ -142,7 +138,6 @@ public:
     unsigned long m_lastStepTime;  // +0x44, GameTime::Get at the last step
 
     TBottomViewNewTurn(heroWindow* parent);
-    virtual ~TBottomViewNewTurn();
     virtual void animate();
 };
 SIZE(TBottomViewNewTurn, 0x48);
@@ -153,14 +148,12 @@ class TBottomViewResourceMessage : public type_bottom_view_window {
 public:
     TBottomViewResourceMessage(heroWindow* parent, int res,
                                int quantity, const std::string* message);
-    virtual ~TBottomViewResourceMessage();
 };
 SIZE(TBottomViewResourceMessage, 0x34);
 
 class TBottomViewMessage : public type_bottom_view_window {
 public:
     TBottomViewMessage(heroWindow* parent, const std::string* message);
-    virtual ~TBottomViewMessage();
 };
 SIZE(TBottomViewMessage, 0x34);
 
