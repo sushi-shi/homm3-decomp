@@ -1329,21 +1329,31 @@ int combatManager::GetCommand(int newIndex)
     if (newIndex == -1)
         return SELECT_NULL;
 
-    if (gbRemoteOn && gbThisNetHasControl == 0)
-        return cell[newIndex].HasArmy() ? SELECT_ARMY_INFO
-                                           : CBT_ARROW_POINTER;
+    if (gbRemoteOn && gbThisNetHasControl == 0) {
+        hexcell* tcell = &cell[newIndex];
+        if (tcell->HasArmy())
+            return SELECT_ARMY_INFO;
+        else
+            return CBT_ARROW_POINTER;
+    }
 
     if (newIndex == RIGHT_GENERAL_GRIDINDEX) {
-        if (Heroes[1])
-            return currControl == 1 ? SELECT_TENT
-                                     : SELECT_ENEMY_TENT;
+        if (Heroes[1]) {
+            if (currControl == 1)
+                return SELECT_TENT;
+            else
+                return SELECT_ENEMY_TENT;
+        }
         return SELECT_NULL;
     }
 
     if (newIndex == LEFT_GENERAL_GRIDINDEX) {
-        if (Heroes[0])
-            return currControl == 0 ? SELECT_TENT
-                                     : SELECT_ENEMY_TENT;
+        if (Heroes[0]) {
+            if (currControl == 0)
+                return SELECT_TENT;
+            else
+                return SELECT_ENEMY_TENT;
+        }
         return SELECT_NULL;
     }
 
@@ -1382,9 +1392,8 @@ int combatManager::GetCommand(int newIndex)
 
     if (tcell->HasArmy()
             && currentArmy->armyType != eCreatureCatapult) {
-        long targetSide;
         army* target = tcell->get_army();
-        targetSide = target->get_owning_side();
+        long targetSide = target->get_owning_side();
 
         if (InPlacementPhase)
             return SELECT_ARMY_INFO;
@@ -1415,9 +1424,12 @@ int combatManager::GetCommand(int newIndex)
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
-        if (currentArmy->ValidPath(newIndex, false))
-            return currentArmy->armyType == eCreatureBallista
-                ? SELECT_SPECIAL_ATTACK : SELECT_ATTACK;
+        if (currentArmy->ValidPath(newIndex, false)) {
+            if (currentArmy->armyType == eCreatureBallista)
+                return SELECT_SPECIAL_ATTACK;
+            else
+                return SELECT_ATTACK;
+        }
 
         currentArmy->groupToAttack = -1;
         currentArmy->indexToAttack = -1;
@@ -1452,9 +1464,12 @@ int combatManager::GetCommand(int newIndex)
         gpSearchArray->SeedCombatPosition(currentArmy, currControl,
                                           currentArmy->sMonInfo.speed,
                                           InPlacementPhase, -1);
-        if (cell[newIndex].bValidMove || cell[newIndex].front_move)
-            return (currentArmy->Is(creatureFlyingArmy)) ? SELECT_FLY
-                                                         : SELECT_MOVE;
+        if (cell[newIndex].bValidMove || cell[newIndex].front_move) {
+            if (currentArmy->Is(creatureFlyingArmy))
+                return SELECT_FLY;
+            else
+                return SELECT_MOVE;
+        }
     }
 
     if (newIndex == wallTargets[eTargetLowerTower].target_hex
