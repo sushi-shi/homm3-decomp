@@ -7720,11 +7720,9 @@ void type_random_map_generator::floodConnectionRegion(TRmgMapPosition position)
 // side must be in bounds and non-water. Footprint x validity is a caller
 // precondition: retail checks only y+1 here, and only x for the side offsets.
 // Preserve its ordered water/entrance/passability/rock tests and byte queries.
-// The native 0x2443cc coordinate copy uses the same returned-offset operation
-// as both shipyard water scans. Calling that helper restores all retail bytes;
-// splitting the coordinate into assignment and += does not.
-static TRmgMapPosition getRmgShipyardWaterPosition(TRmgMapPosition shipyardPosition,
-    int waterOffset);
+// Written as the /Od SoD 3.1 game has it (0x6134c0): the offset index, the
+// probe position and the cell pointer declared first, each test its own
+// early return, the water probes added with operator+ (0x5fdc00).
 
 namespace {
 
@@ -7751,27 +7749,29 @@ VA(0x00541960, 0x16C)
 MAC_ADDRESS(0x244288, 0x2f4) // anchor-callee 0x541c94; thiscall, ret 0x0c
 bool type_random_map_generator::canPlaceShipyard(TRmgMapPosition position)
 {
-    if (position.m_y + 1 >= m_map.m_mapHeight)
+    int waterOffset;
+    TRmgMapPosition nearby;
+    TRmgMapItem* item;
+    if (position.m_y + 1 >= m_map.getHeight())
         return false;
-    TRmgMapPosition nearby = position;
+    nearby = position;
     for (nearby.m_y = position.m_y; nearby.m_y <= position.m_y + 1; ++nearby.m_y) {
         for (nearby.m_x = position.m_x - 2; nearby.m_x <= position.m_x; ++nearby.m_x) {
-            TRmgMapItem* item = m_map.getMapItem(nearby);
+            item = m_map.getMapItem(nearby);
             if (item->getLandType() == eTerrainWater)
                 return false;
-            unsigned char entrance = item->isObjectEntrance();
-            if (entrance || !item->isPassable())
+            if (item->isObjectEntrance())
+                return false;
+            if (!item->isPassable())
                 return false;
         }
     }
-    int waterOffset;
     for (waterOffset = 0; waterOffset < RMG_SHIPYARD_WATER_OFFSET_COUNT; ++waterOffset) {
-        nearby = getRmgShipyardWaterPosition(position, waterOffset);
-        if (nearby.m_x < 0 || nearby.m_x >= m_map.m_mapWidth)
+        nearby = position + g_rmgShipyardWaterOffsets[waterOffset];
+        if (nearby.m_x < 0 || nearby.m_x >= m_map.getWidth())
             continue;
-        TRmgMapItem* item = m_map.getMapItem(nearby);
-        int terrain = item->getLandType();
-        if (terrain == eTerrainWater && item->hasPathClearance())
+        item = m_map.getMapItem(nearby);
+        if (item->getLandType() == eTerrainWater && item->hasPathClearance())
             break;
     }
     if (waterOffset == RMG_SHIPYARD_WATER_OFFSET_COUNT)
@@ -7781,27 +7781,19 @@ bool type_random_map_generator::canPlaceShipyard(TRmgMapPosition position)
         ++nearby.m_x;
     else
         nearby.m_x -= 3;
-    if (nearby.m_x < 0 || nearby.m_x >= m_map.m_mapWidth)
+    if (nearby.m_x < 0 || nearby.m_x >= m_map.getWidth())
         return false;
-    int terrain = m_map.getMapItem(nearby)->getLandType();
-    return terrain != eTerrainWater;
-}
-
-// canPlaceShipyard's water scans share the copied origin plus a by-value
-// offset through this forwarder.
-static TRmgMapPosition getRmgShipyardWaterPosition(TRmgMapPosition shipyardPosition,
-    int waterOffset)
-{
-    return shipyardPosition + g_rmgShipyardWaterOffsets[waterOffset];
+    item = m_map.getMapItem(nearby);
+    return item->getLandType() != eTerrainWater;
 }
 
 // Native 0x24457c owns the shipyard's water scan and successful flood.
 // Both retained callers pass the generator and the shipyard object. The scan
 // sits in this body and adds the offset directly: Windows expands the
 // position addition two levels below connectZones and createShipyardConnection
-// (retaining only the three-coordinate constructor). A separate find helper,
-// or the getRmgShipyardWaterPosition forwarder, pushes that addition a level
-// deeper and keeps it out of line in connectZones and createShipyardConnection.
+// (retaining only the three-coordinate constructor). A separate find helper
+// or position forwarder pushes that addition a level deeper and keeps it out
+// of line in connectZones and createShipyardConnection.
 MAC_ADDRESS(0x24457c, 0x130)
 void type_random_map_generator::floodShipyardWater(type_object* shipyard)
 {

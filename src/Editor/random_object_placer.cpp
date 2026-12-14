@@ -56,7 +56,7 @@ void placerTrace(const char* format, ...)
 
 namespace {
 
-int getPreferredTerrain(const TObjectType& objType);
+static int getPreferredTerrain(const TObjectType& objType);
 
 class t_random_object_placer : public t_abstract_random_generator {
 public:
@@ -207,8 +207,10 @@ TRmgObjectPropertiesRef* t_random_object_placer::_getProperties(const TObjectTyp
 }
 
 // The first terrain the object type recommends; eTerrainRock when none.
+// File-local: the /Od SoD 3.1 game calls its body (0x62e790) directly, with
+// no incremental-link jump.
 VA(0x004af89f, 0x36)
-int getPreferredTerrain(const TObjectType& objType)
+static int getPreferredTerrain(const TObjectType& objType)
 {
     int terrain;
     for (terrain = eTerrainDirt; terrain < eTerrainRock; terrain++) {
