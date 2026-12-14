@@ -467,6 +467,132 @@ static bool LoadGameData();
 static void InitVars();
 static int CheckMem();
 
+VA(0x004edb40, 0x256)
+DC_ADDRESS(0x0df4e4, 0x1ec)
+MAC_ADDRESS(0x10ecd0, 0x1ac)
+OD_ADDRESS(0x58b6e0, 0x3b5)
+DC_LOC(431, 39)
+static void InitMainClasses()
+{
+    gpExec = new executive;
+    gpInputManager = new inputManager;
+    gpMouseManager = new mouseManager;
+    gpWindowManager = new heroWindowManager;
+    gpSoundManager = new soundManager;
+    gpHighScoreManager = new highScoreManager;
+    gpGame = new game;
+    gpAdvManager = new advManager;
+    gpCombatManager = new combatManager;
+    gpTownManager = new townManager;
+    gpSearchArray = new searchArray;
+    gpPhilAI = new philAI;
+}
+
+// Inlined at its single call site, ShutDown (the
+// Dreamcast keeps it out of line). The delete order is the Dreamcast's
+// statement order exactly; combatManager and advManager have
+// compiler-generated destructors, soundManager's is the header inline, and
+// the window, input, town and executive managers plus the AI turn driver
+// are trivially destructible.
+DC_ADDRESS(0x0df6d0, 0x170)
+MAC_ADDRESS(0x10ee7c, 0x248)
+DC_LOC(481, 62)
+static void DeleteMainClasses()
+{
+    if (gpPhilAI)
+        delete gpPhilAI;
+    gpPhilAI = NULL;
+    if (gpSearchArray)
+        delete gpSearchArray;
+    gpSearchArray = NULL;
+    if (gpTownManager)
+        delete gpTownManager;
+    gpTownManager = NULL;
+    if (gpCombatManager)
+        delete gpCombatManager;
+    gpCombatManager = NULL;
+    if (gpAdvManager)
+        delete gpAdvManager;
+    gpAdvManager = NULL;
+    if (gpGame)
+        delete gpGame;
+    gpGame = NULL;
+    if (gpHighScoreManager)
+        delete gpHighScoreManager;
+    gpHighScoreManager = NULL;
+    if (gpSoundManager)
+        delete gpSoundManager;
+    gpSoundManager = NULL;
+    if (gpWindowManager)
+        delete gpWindowManager;
+    gpWindowManager = NULL;
+    if (gpMouseManager)
+        delete gpMouseManager;
+    gpMouseManager = NULL;
+    if (gpInputManager)
+        delete gpInputManager;
+    gpInputManager = NULL;
+    if (gpExec)
+        delete gpExec;
+    gpExec = NULL;
+}
+
+// The WinCE body reduces to exit(0), but the two
+// parameter names and SetupCDRom call sites survive in CodeView. Retail's
+// corresponding paths inline the Win32 MessageBoxA body and then exit.
+DC_ADDRESS(0x0df840, 0x12)
+MAC_ADDRESS(0x10f0c4, 0x30)
+DC_LOC(553, 4)
+static void EarlyShutdown(const char* cTitle, const char* cBody)
+{
+    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
+    exit(0);
+}
+
+// This is source-static in CodeView and retail has no
+// standalone body: VC6 /Ob2 folds it into oldmain at +0xd7..+0x245. Keep the
+// helper real so its source boundary participates in the inliner naturally.
+DC_ADDRESS(0x0df854, 0xc6)
+MAC_ADDRESS(0x10f0f4, 0x158)
+DC_LOC(580, 50)
+static void SetupCDRom()
+{
+    int oldNoSound = gbNoSound;
+
+    switch (g_cdRomErr) {
+    case CD_ROM_DRIVE_UNAVAILABLE:
+        gpMouseManager->ShowPointer(false);
+        gbNoSound = 1;
+        if (giTCPHostStatus)
+            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], 1, -1, -1, -1, 0,
+                         -1, 0, -1, 0, -1, 0);
+        gbNoCDRom = 1;
+        break;
+
+    case CD_ROM_DISC_MISSING:
+    case CD_ROM_RESTORATION_OF_ERATHIA_DISC:
+    case CD_ROM_ARMAGEDDONS_BLADE_DISC:
+        gpMouseManager->ShowPointer(false);
+        gbNoSound = 1;
+        gbNoCDRom = 1;
+        break;
+
+    case CD_ROM_GAME_DIRECTORY_MISSING:
+        EarlyShutdown(
+            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
+            (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
+        exit(0);
+
+    case CD_ROM_DATA_FILES_MISSING:
+        EarlyShutdown(
+            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
+            (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
+        exit(0);
+    }
+
+    gbNoSound = oldNoSound;
+}
+
 // WinMain's first gate, and the Dreamcast line program matches it row for
 // row: the once-only latch, the log directory, the twelve
 // manager singletons, the desktop probe, the preferences round trip, the
@@ -561,27 +687,6 @@ int EarlySetup()
     InitVars();
     bEarlySetupDone = 1;
     return 1;
-}
-
-VA(0x004edb40, 0x256)
-DC_ADDRESS(0x0df4e4, 0x1ec)
-MAC_ADDRESS(0x10ecd0, 0x1ac)
-OD_ADDRESS(0x58b6e0, 0x3b5)
-DC_LOC(431, 39)
-static void InitMainClasses()
-{
-    gpExec = new executive;
-    gpInputManager = new inputManager;
-    gpMouseManager = new mouseManager;
-    gpWindowManager = new heroWindowManager;
-    gpSoundManager = new soundManager;
-    gpHighScoreManager = new highScoreManager;
-    gpGame = new game;
-    gpAdvManager = new advManager;
-    gpCombatManager = new combatManager;
-    gpTownManager = new townManager;
-    gpSearchArray = new searchArray;
-    gpPhilAI = new philAI;
 }
 
 VA(0x004edda0, 0x407)
@@ -695,111 +800,6 @@ void CreditsWait()
     delete credits;
     delete background;
     ResourceManager::Dispose(CreditsFont);
-}
-
-// Inlined at its single call site, ShutDown (the
-// Dreamcast keeps it out of line). The delete order is the Dreamcast's
-// statement order exactly; combatManager and advManager have
-// compiler-generated destructors, soundManager's is the header inline, and
-// the window, input, town and executive managers plus the AI turn driver
-// are trivially destructible.
-DC_ADDRESS(0x0df6d0, 0x170)
-MAC_ADDRESS(0x10ee7c, 0x248)
-DC_LOC(481, 62)
-static void DeleteMainClasses()
-{
-    if (gpPhilAI)
-        delete gpPhilAI;
-    gpPhilAI = NULL;
-    if (gpSearchArray)
-        delete gpSearchArray;
-    gpSearchArray = NULL;
-    if (gpTownManager)
-        delete gpTownManager;
-    gpTownManager = NULL;
-    if (gpCombatManager)
-        delete gpCombatManager;
-    gpCombatManager = NULL;
-    if (gpAdvManager)
-        delete gpAdvManager;
-    gpAdvManager = NULL;
-    if (gpGame)
-        delete gpGame;
-    gpGame = NULL;
-    if (gpHighScoreManager)
-        delete gpHighScoreManager;
-    gpHighScoreManager = NULL;
-    if (gpSoundManager)
-        delete gpSoundManager;
-    gpSoundManager = NULL;
-    if (gpWindowManager)
-        delete gpWindowManager;
-    gpWindowManager = NULL;
-    if (gpMouseManager)
-        delete gpMouseManager;
-    gpMouseManager = NULL;
-    if (gpInputManager)
-        delete gpInputManager;
-    gpInputManager = NULL;
-    if (gpExec)
-        delete gpExec;
-    gpExec = NULL;
-}
-
-// The WinCE body reduces to exit(0), but the two
-// parameter names and SetupCDRom call sites survive in CodeView. Retail's
-// corresponding paths inline the Win32 MessageBoxA body and then exit.
-DC_ADDRESS(0x0df840, 0x12)
-MAC_ADDRESS(0x10f0c4, 0x30)
-DC_LOC(553, 4)
-static void EarlyShutdown(const char* cTitle, const char* cBody)
-{
-    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
-    exit(0);
-}
-
-// This is source-static in CodeView and retail has no
-// standalone body: VC6 /Ob2 folds it into oldmain at +0xd7..+0x245. Keep the
-// helper real so its source boundary participates in the inliner naturally.
-DC_ADDRESS(0x0df854, 0xc6)
-MAC_ADDRESS(0x10f0f4, 0x158)
-DC_LOC(580, 50)
-static void SetupCDRom()
-{
-    int oldNoSound = gbNoSound;
-
-    switch (g_cdRomErr) {
-    case CD_ROM_DRIVE_UNAVAILABLE:
-        gpMouseManager->ShowPointer(false);
-        gbNoSound = 1;
-        if (giTCPHostStatus)
-            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], 1, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
-        gbNoCDRom = 1;
-        break;
-
-    case CD_ROM_DISC_MISSING:
-    case CD_ROM_RESTORATION_OF_ERATHIA_DISC:
-    case CD_ROM_ARMAGEDDONS_BLADE_DISC:
-        gpMouseManager->ShowPointer(false);
-        gbNoSound = 1;
-        gbNoCDRom = 1;
-        break;
-
-    case CD_ROM_GAME_DIRECTORY_MISSING:
-        EarlyShutdown(
-            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
-            (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
-        exit(0);
-
-    case CD_ROM_DATA_FILES_MISSING:
-        EarlyShutdown(
-            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
-            (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
-        exit(0);
-    }
-
-    gbNoSound = oldNoSound;
 }
 
 // Dreamcast exposes this source boundary and its
@@ -3755,6 +3755,39 @@ void CheckEndGame(int bForceWin)
     __inside__ = false;
 }
 
+// Source-static and single-call for the same reason
+// LoadGameData is: retail expands the whole reset into EarlySetup's tail.
+DC_ADDRESS(0x0e3a04, 0x60)
+MAC_ADDRESS(0x11505c, 0xe0)
+DC_LOC(3763, 33)
+static void InitVars()
+{
+    // The play handle is copied from the resource pointer just cleared:
+    // Dreamcast types it void*, which a chained assignment reaches without
+    // the cast our typed handle needs (SoD 3.1 /Od 0x592e60 reloads it).
+    NULL_SAMPLE2.resSample = NULL;
+    NULL_SAMPLE2.playSample =
+        reinterpret_cast<ds_memsample*>(NULL_SAMPLE2.resSample);
+    gGameCommand = -1;
+    gPalette = NULL;
+    gpGame->viewFrame = 0;
+    strcpy(gpGame->sSetup.cFilename,
+           DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
+    gpGame->sSetup.bThisFileInitialized = 0;
+    gbInNewGameSetup = 0;
+    for (int i = 0; i < 10; i++)
+        glTimers[i] = 0;
+    if (gbCheatMenus) {
+        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
+        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x71));
+    } else {
+        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6e));
+        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x70));
+    }
+    // Mac retains this call inside InitVars at 0x11511c.
+    InitializeCampaignMapTraitsTable();
+}
+
 VA(0x004f32a0, 0x29c)
 DC_ADDRESS(0x0e3a64, 0x11e)
 MAC_ADDRESS(0x11513c, 0x1dc)
@@ -3816,39 +3849,6 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
 
     NormalDialog(gText, iMBType, -1, 28, icon, 0,
                  -1, 0, -1, 0, -1, 0);
-}
-
-// Source-static and single-call for the same reason
-// LoadGameData is: retail expands the whole reset into EarlySetup's tail.
-DC_ADDRESS(0x0e3a04, 0x60)
-MAC_ADDRESS(0x11505c, 0xe0)
-DC_LOC(3763, 33)
-static void InitVars()
-{
-    // The play handle is copied from the resource pointer just cleared:
-    // Dreamcast types it void*, which a chained assignment reaches without
-    // the cast our typed handle needs (SoD 3.1 /Od 0x592e60 reloads it).
-    NULL_SAMPLE2.resSample = NULL;
-    NULL_SAMPLE2.playSample =
-        reinterpret_cast<ds_memsample*>(NULL_SAMPLE2.resSample);
-    gGameCommand = -1;
-    gPalette = NULL;
-    gpGame->viewFrame = 0;
-    strcpy(gpGame->sSetup.cFilename,
-           DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
-    gpGame->sSetup.bThisFileInitialized = 0;
-    gbInNewGameSetup = 0;
-    for (int i = 0; i < 10; i++)
-        glTimers[i] = 0;
-    if (gbCheatMenus) {
-        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));
-        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x71));
-    } else {
-        gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6e));
-        gCombatMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x70));
-    }
-    // Mac retains this call inside InitVars at 0x11511c.
-    InitializeCampaignMapTraitsTable();
 }
 
 VA(0x004f3690, 0x2A2)

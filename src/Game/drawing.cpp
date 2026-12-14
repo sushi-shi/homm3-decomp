@@ -121,7 +121,10 @@ static void get_creature_spell_message(char* buffer,
     }
 }
 
+VA(0x00493650, 0xBD)
 DC_ADDRESS(0x0832d8, 0xda)
+MAC_ADDRESS(0x0a3c9c, 0xe0)
+OD_ADDRESS(0x504850, 0xf9)
 DC_LOC(122, 12)
 static std::string format_rounded(long amount, long high)
 {
@@ -151,7 +154,12 @@ static std::string format_rounded(long amount, long high)
         (amount + 500) / 1000);
 }
 
+// The tooltip's callers pass false/true shooting modes, forwarded unchanged
+// to adjust_damage's bool parameter.
+VA(0x004933d0, 0x27A)
 DC_ADDRESS(0x0833b4, 0x196)
+MAC_ADDRESS(0x0a3d7c, 0x208)
+OD_ADDRESS(0x504570, 0x244)
 DC_LOC(145, 26)
 static std::string get_estimated_damage(const army* currentArmy,
                                         army* targetArmy,
@@ -454,21 +462,6 @@ void combatManager::CombatMessage(int command)
     }
     mainWindow->combat_message(gText, false, highPriority);
 }
-
-// The tooltip's callers pass false/true shooting modes, forwarded unchanged
-// to adjust_damage's bool parameter.
-VA(0x004933d0, 0x27A)
-MAC_ADDRESS(0x0a3d7c, 0x208)
-OD_ADDRESS(0x504570, 0x244)
-static std::string get_estimated_damage(const army* currentArmy,
-                                        army* targetArmy,
-                                        bool ranged,
-                                        long distance);
-
-VA(0x00493650, 0xBD)
-MAC_ADDRESS(0x0a3c9c, 0xe0)
-OD_ADDRESS(0x504850, 0xf9)
-static std::string format_rounded(long amount, long high);
 
 VA(0x00493710, 0x63)
 DC_ADDRESS(0x083db0, 0xa8)

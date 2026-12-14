@@ -20,11 +20,17 @@ matcher's inner loop):
                bodies are compiler-generated and reconstructed
                implicitly. No uses exist yet; the allowance is wired for
                their arrival.)
-  IN ORDER     within each source module the VA() claims strictly increase.
+  IN ORDER     within each source module the VA() claims of ordinary
+               external functions strictly increase: VC6 compiles a unit's
+               non-inline external functions in source order. File-static
+               and inline bodies are not order-checked here: VC6 emits each
+               behind the first function that needs it out of line, so its
+               address shows its first user, not its place in the source
+               (docs/vc6/emission-order.md; `homm3 order check` models
+               their emission against both Windows builds and Dreamcast).
                An exact reviewed exception in va-order-placements.tsv can
-               retain a helper body before its caller when its separately
-               emitted retail body links later. Stale exceptions fail.
-               Only ordinary .cpp VA() claims are order-checked.
+               retain an ordinary body whose retail copy links elsewhere
+               (an /OPT:ICF fold survivor). Stale exceptions fail.
 
 Known-backlog ratchet (the gruntz single_view shape): the violations
 that existed when the gate landed are frozen in
@@ -204,6 +210,12 @@ def selftest() -> list[str]:
     if one([(1, "VA_COMPGEN", 0x402000, 32), (9, "VA", 0x401000, 13)],
            "ORDER"):
         failures.append("VA_COMPGEN wrongly order-checked")
+    # a file-static or inline helper defined ahead of its caller links behind it
+    helper_first = [(1, "VA", 0x402000, 32), (9, "VA", 0x401000, 13)]
+    if any(k == "ORDER" for k, _va, _m in check(
+            {"t.cpp": helper_first}, functions, classes,
+            inline_claims={("t.cpp", 0x402000)})):
+        failures.append("file-static/inline helper wrongly order-checked")
     # the backlog split: a frozen (kind, va) is debt, a new one is fatal
     got = check({"t.cpp": [(1, "VA", 0x403000, 8)]}, functions, classes)
     frozen = {("CLASS", 0x403000)}
@@ -244,8 +256,9 @@ def _scan():
     from homm3.match.source_ownership import collect, claim_definitions, read_filter
     classes, _sizes = universe.classify()
     definitions, errors, _reached = collect()
+    # inline and file-static bodies come out behind their first user
     inline_claims = {(d.file, d.va) for d in claim_definitions(definitions)
-                     if d.inline and d.va is not None}
+                     if (d.inline or d.internal) and d.va is not None}
     if not paths.is_game():
         # another image's inline bodies sit where their first user emits
         # them, as the game's do (ArtifactsDlg's in-class ~TBufferRelease

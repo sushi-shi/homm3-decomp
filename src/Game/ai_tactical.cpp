@@ -49,7 +49,6 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
 //     slot INSIDE the `simulated` branch, at the call - a temporary,
 //     not a home.
 
-
 // Mac retains this terrain/school test; inlined in all three creature-spell
 // valuers. An ordinary external function: the SoD 3.1 /Od build emits it
 // in source order at 0x46dd80 with an incremental-link jump, which a file
@@ -70,17 +69,6 @@ bool spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
         return (akSpellTraits[spell].m_school & eSchoolAir) != 0;
     }
     return false;
-}
-
-VA(0x00435830, 0x1E)
-DC_ADDRESS(0x03c55c, 0x22)
-MAC_ADDRESS(0x03cca4, 0x28)
-OD_ADDRESS(0x46de90, 0x3a)
-DC_LOC(83, 3)
-double AI_value_of_morale(long morale, long change)
-{
-    return value_of_luck_and_morale(morale, change, g_aiGoodMoraleValue,
-                                g_aiBadMoraleValue);
 }
 
 // Retail bug: a gain from a negative value tests change <= value, which a
@@ -117,6 +105,17 @@ static double value_of_luck_and_morale(long value, long change, double good_valu
            - (change + value) * bad_value_multiplier;
 }
 
+VA(0x00435830, 0x1E)
+DC_ADDRESS(0x03c55c, 0x22)
+MAC_ADDRESS(0x03cca4, 0x28)
+OD_ADDRESS(0x46de90, 0x3a)
+DC_LOC(83, 3)
+double AI_value_of_morale(long morale, long change)
+{
+    return value_of_luck_and_morale(morale, change, g_aiGoodMoraleValue,
+                                g_aiBadMoraleValue);
+}
+
 VA(0x00435960, 0x1E)
 DC_ADDRESS(0x03c580, 0x88)
 MAC_ADDRESS(0x03cccc, 0x28)
@@ -133,6 +132,69 @@ double AI_value_of_luck(long luck, long change)
 // constructors; Complete also copies resource handles through their
 // refcounting members. Do not add an authored constructor.
 VA_COMPGEN(0x00437a00, 0x6FA, IMPLICIT_COPY_CTOR, army)
+
+// The kills_only argument here is a literal 0, not estimate's own byte, and
+// the ranged argument is 0 in both. DC locals: already_checked and
+// valid_directions; DC also calls the ordinary ValidHex and min(int,int)
+// helpers.
+VA(0x00436620, 0x13A)
+DC_ADDRESS(0x03c608, 0xfe)
+MAC_ADDRESS(0x03ccf4, 0x184)
+DC_LOC(109, 37)
+static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
+{
+    long i;
+    long already_checked = 1 << enemy->index;
+    long valid_directions = our_army->get_multi_head_directions(our_hex, enemy, enemy_hex);
+    army* target;
+    long hex;
+    long value = 0;
+    long damage;
+    for (i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
+        if (((1 << i) & valid_directions) == 0)
+            continue;
+        hex = our_army->get_adjacent_hex(our_hex, i);
+        if (!gpCombatManager->ValidHex(hex))
+            continue;
+        target = gpCombatManager->cell[hex].get_army();
+        if (target == NULL || target->group == our_group
+            || (already_checked & (1 << target->index)))
+            continue;
+        damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
+        if (estimate.simulated)
+            damage = min(damage, target->get_total_hit_points(true));
+        value += target->get_loss_combat_value(estimate.lowest_attack,
+                                               estimate.lowest_defense, false, damage, false);
+        already_checked |= 1 << target->index;
+    }
+    return value;
+}
+
+// DC calls the same ValidHex and min(int,int) helpers as the multihead twin.
+VA(0x00436760, 0xDF)
+DC_ADDRESS(0x03c708, 0x108)
+MAC_ADDRESS(0x03ce78, 0x160)
+DC_LOC(155, 33)
+static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
+{
+    long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
+    long hex = our_army->get_adjacent_hex(our_hex, direction);
+    hex = our_army->GetAdjacentCellIndex(hex, direction);
+    if (!gpCombatManager->ValidHex(hex))
+        return 0;
+    army* target = gpCombatManager->cell[hex].get_army();
+    if (target == NULL || target == enemy)
+        return 0;
+    long damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
+    if (estimate.simulated)
+        damage = min(damage, target->get_total_hit_points(true));
+    long value = target->get_loss_combat_value(estimate.lowest_attack,
+                                               estimate.lowest_defense, false, damage,
+                                               estimate.kills_only);
+    if (target->group == our_group)
+        return -value;
+    return value;
+}
 
 VA(0x00435980, 0x2A)
 DC_ADDRESS(0x03c810, 0x44)
@@ -553,69 +615,6 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
             best_attack_time = attack_time;
         }
     }
-}
-
-// The kills_only argument here is a literal 0, not estimate's own byte, and
-// the ranged argument is 0 in both. DC locals: already_checked and
-// valid_directions; DC also calls the ordinary ValidHex and min(int,int)
-// helpers.
-VA(0x00436620, 0x13A)
-DC_ADDRESS(0x03c608, 0xfe)
-MAC_ADDRESS(0x03ccf4, 0x184)
-DC_LOC(109, 37)
-static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
-{
-    long i;
-    long already_checked = 1 << enemy->index;
-    long valid_directions = our_army->get_multi_head_directions(our_hex, enemy, enemy_hex);
-    army* target;
-    long hex;
-    long value = 0;
-    long damage;
-    for (i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
-        if (((1 << i) & valid_directions) == 0)
-            continue;
-        hex = our_army->get_adjacent_hex(our_hex, i);
-        if (!gpCombatManager->ValidHex(hex))
-            continue;
-        target = gpCombatManager->cell[hex].get_army();
-        if (target == NULL || target->group == our_group
-            || (already_checked & (1 << target->index)))
-            continue;
-        damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
-        if (estimate.simulated)
-            damage = min(damage, target->get_total_hit_points(true));
-        value += target->get_loss_combat_value(estimate.lowest_attack,
-                                               estimate.lowest_defense, false, damage, false);
-        already_checked |= 1 << target->index;
-    }
-    return value;
-}
-
-// DC calls the same ValidHex and min(int,int) helpers as the multihead twin.
-VA(0x00436760, 0xDF)
-DC_ADDRESS(0x03c708, 0x108)
-MAC_ADDRESS(0x03ce78, 0x160)
-DC_LOC(155, 33)
-static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
-{
-    long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
-    long hex = our_army->get_adjacent_hex(our_hex, direction);
-    hex = our_army->GetAdjacentCellIndex(hex, direction);
-    if (!gpCombatManager->ValidHex(hex))
-        return 0;
-    army* target = gpCombatManager->cell[hex].get_army();
-    if (target == NULL || target == enemy)
-        return 0;
-    long damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
-    if (estimate.simulated)
-        damage = min(damage, target->get_total_hit_points(true));
-    long value = target->get_loss_combat_value(estimate.lowest_attack,
-                                               estimate.lowest_defense, false, damage,
-                                               estimate.kills_only);
-    if (target->group == our_group)
-        return -value;
-    return value;
 }
 
 // DC ai_tactical.cpp:717/729/735 names OffsetToFront and two ValidHex calls.

@@ -6907,18 +6907,6 @@ void TTavernWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
-VA(0x005d7e90, 0x30)
-DC_ADDRESS(0x17b0e8, 0x6c)
-MAC_ADDRESS(0x1d6180, 0x48)
-OD_ADDRESS(0x6f3da0, 0x3e)
-DC_LOC(8157, 5)
-void DoMapTavern(type_point point)
-{
-    g_tavernOnMap = 1;
-    if (DoTavern())
-        g_tavernRecruit->hire(giCurPlayer, point);
-}
-
 // The tavern chooser: builds the tavern window over the two recruitable
 // heroes the local player's tavern is currently offering
 // (playerData::recruits), broadcasts their portraits, the gold price and
@@ -7036,6 +7024,18 @@ static bool DoTavern()
 // strip is thrown away and remade over the tavern hero's army, both
 // strips redraw with no creature divided out, and the whole 494x64 band
 // fizzles back in over the saved rectangle while the sample plays.
+
+VA(0x005d7e90, 0x30)
+DC_ADDRESS(0x17b0e8, 0x6c)
+MAC_ADDRESS(0x1d6180, 0x48)
+OD_ADDRESS(0x6f3da0, 0x3e)
+DC_LOC(8157, 5)
+void DoMapTavern(type_point point)
+{
+    g_tavernOnMap = 1;
+    if (DoTavern())
+        g_tavernRecruit->hire(giCurPlayer, point);
+}
 
 // The visiting hero is fetched twice - once for the strip's owner
 // picture and once for the building effect at the end - and the first
