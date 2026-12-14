@@ -1268,9 +1268,10 @@ MAC_ADDRESS(0x0c1bac, 0x124)
 DC_LOC(1049, 7)
 void game::record_claim_town(long id, long new_owner)
 {
-    GetTown(id);
-    CMCClaimTown msg(id, new_owner);
-    SendMapChange(&msg);
+    // Dead in retail (never read; SoD 3.1 /Od 0x513793, unconfirmed in
+    // Complete): the claimed town, looked up and not used.
+    town* claimedTown = GetTown(id);
+    SendMapChange(&CMCClaimTown(id, new_owner));
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
 }
 

@@ -1,3 +1,8 @@
+// Every check returns early on a wrong condition type or an absent or dead
+// current player, and returns the stored GameWon/GameLost after setting
+// them, as the SoD 3.1 /Od bodies (0x717d90..0x719c00) do; all of them but
+// CheckForArtifactWin are exact at /Od.
+//
 // CheckForTotalCreatures totals town garrisons through the NON-const
 // town::get_army() half of the DC pair (the summoning-portal
 // precedent: never defined, /OPT:ICF folded both bodies onto the const
@@ -6,12 +11,6 @@
 
 #include "game.h"
 #include "terrain.h"
-
-inline void LossConditionStruct::recordLoss(signed char player)
-{
-    playerLoser = player;
-    GameLost = true;
-}
 
 // Retail callers at 0x004275e2 and 0x00529bd7 test AL.
 VA(0x005f15a0, 0x63)
@@ -25,9 +24,14 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
 }
 
 // The /Od SoD 3.1 body (0x717e00) reads the campaign and the map through
-// SCampaign's getters (four and three calls). With them this exact body
-// scores 96.99% (the std::string built here is then expanded): kept on the
-// fields until the rest of its /Od shape is in.
+// SCampaign's getters (four and three calls), discards erase's result, calls
+// IsHumanTeam(GetTeam(giCurPlayer)) directly, names each hero, tests
+// `components[i]` with a constant-true loop condition and nests the combo
+// scan under `comboIdx != -1`. That body is exact at /Od, but its root cost
+// here is 902 where the game needs 915..916 (state oracle, inline knob):
+// bitset::_Xran then calls out_of_range's constructor (99.75%). English SoD
+// 3.1 (0x5f2260) has the game's instructions too, so the source did not
+// change; the cost lives in a form /Od cannot show. Kept on this form.
 // Keep the campaign reference, native artifact-vector lifetime, and
 // explicit GetTeam/IsHumanTeam calls (DC line 41). The ordinary path
 // rejects the wrong condition, an absent current player, and a disabled
@@ -143,23 +147,27 @@ MAC_ADDRESS(0x1fd818, 0x1e4)
 DC_LOC(61, 34)
 bool VictoryConditionStruct::CheckForTotalCreatures()
 {
-    if (Type == eVCAccumulateCreature) {
-        long total = 0;
-        if (gpCurPlayer && !gpGame->playerDead[giCurPlayer]) {
-            if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-                int i;
-                for (i = 0; i < gpCurPlayer->numHeroes; ++i)
-                    total += gpGame->GetHero(gpCurPlayer->heroes[i])
-                        ->heroArmy.get_creature_total(CreatureType);
-                for (i = 0; i < gpCurPlayer->numTowns; ++i)
-                    total += gpGame->GetTown(gpCurPlayer->towns[i])
-                        ->get_army().get_creature_total(CreatureType);
-                if (total >= NumCreatures) {
-                    playerWinner = static_cast<char>(giCurPlayer);
-                    GameWon = true;
-                    return true;
-                }
-            }
+    if (Type != eVCAccumulateCreature)
+        return false;
+
+    int i;
+    long total = 0;
+    if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
+        return false;
+
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        for (i = 0; i < gpCurPlayer->numHeroes; i++) {
+            hero* thisHero = gpGame->GetHero(gpCurPlayer->heroes[i]);
+            total += thisHero->heroArmy.get_creature_total(CreatureType);
+        }
+        for (i = 0; i < gpCurPlayer->numTowns; i++) {
+            town* thisTown = gpGame->GetTown(gpCurPlayer->towns[i]);
+            total += thisTown->get_army().get_creature_total(CreatureType);
+        }
+        if (total >= NumCreatures) {
+            playerWinner = giCurPlayer;
+            GameWon = true;
+            return GameWon;
         }
     }
     return false;
@@ -171,15 +179,16 @@ MAC_ADDRESS(0x1fd9fc, 0x130)
 DC_LOC(100, 20)
 bool VictoryConditionStruct::CheckForTotalResources()
 {
-    if (Type == eVCAccumulateResource
-        && gpCurPlayer
-        && !gpGame->playerDead[giCurPlayer]) {
-        if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-            if (gpCurPlayer->resources[ResourceType] >= NumResources) {
-                playerWinner = static_cast<char>(giCurPlayer);
-                GameWon = true;
-                return true;
-            }
+    if (Type != eVCAccumulateResource)
+        return false;
+    if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
+        return false;
+
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        if (gpCurPlayer->resources[ResourceType] >= NumResources) {
+            playerWinner = giCurPlayer;
+            GameWon = true;
+            return GameWon;
         }
     }
     return false;
@@ -191,9 +200,8 @@ MAC_ADDRESS(0x1fdb2c, 0x298)
 DC_LOC(125, 52)
 bool VictoryConditionStruct::CheckForUpgradedTown()
 {
-    if (Type != eVCUpgradeTown) {
+    if (Type != eVCUpgradeTown)
         return false;
-    }
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
@@ -201,8 +209,7 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
     bool castleOk = false;
     town* checkedTown =
         gpGame->GetTown(gpGame->GetTownId(TownX, TownY, TownZ));
-    signed char owner = checkedTown->playerOwner;
-    if (owner == -1)
+    if (checkedTown->playerOwner == -1)
         return false;
 
     switch (HallLevel) {
@@ -228,9 +235,9 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
         break;
     }
     if (hallOk && castleOk) {
+        playerWinner = checkedTown->playerOwner;
         GameWon = true;
-        playerWinner = owner;
-        return true;
+        return GameWon;
     }
     return false;
 }
@@ -281,14 +288,17 @@ DC_LOC(233, 23)
 bool VictoryConditionStruct::CheckForHeroDefeatWin(
     const int winning_player, const hero* loser)
 {
-    if (Type == eVCDefeatHero
-        && loser
-        && gpCurPlayer
-        && !gpGame->playerDead[giCurPlayer]
-        && loser->id == HeroID) {
+    if (Type != eVCDefeatHero)
+        return false;
+    if (!loser)
+        return false;
+    if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
+        return false;
+
+    if (loser->id == HeroID) {
         playerWinner = winning_player;
         GameWon = true;
-        return true;
+        return GameWon;
     }
     return false;
 }
@@ -301,8 +311,10 @@ bool VictoryConditionStruct::IsGrailTarget(town* thisTown)
 {
     type_point any_town_loc(-1, -1, -1);
     type_point grail_town_loc(TownX, TownY, TownZ);
-    type_point this_town_loc = thisTown->get_location();
-    return IsGrailTarget(this_town_loc, grail_town_loc, any_town_loc);
+    type_point this_town_loc(thisTown->mapX, thisTown->mapY, thisTown->mapZ);
+    if (this_town_loc == grail_town_loc || any_town_loc == grail_town_loc)
+        return true;
+    return false;
 }
 
 VA(0x005f2260, 0x34)
@@ -314,9 +326,10 @@ bool VictoryConditionStruct::IsTownCaptureTarget(town* thisTown)
     if (Type != eVCCaptureTown)
         return false;
 
-    if (thisTown->id != gpGame->GetTownId(TownX, TownY, TownZ))
-        return false;
-    return true;
+    int townId = gpGame->GetTownId(TownX, TownY, TownZ);
+    if (thisTown->id == townId)
+        return true;
+    return false;
 }
 
 VA(0x005f22a0, 0xE6)
@@ -325,23 +338,22 @@ MAC_ADDRESS(0x1fe314, 0x154)
 DC_LOC(319, 25)
 bool VictoryConditionStruct::CheckForTownCaptureWin()
 {
-    if (Type != eVCCaptureTown) {
+    if (Type != eVCCaptureTown)
         return false;
-    }
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (!gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) && !AppliesToComputer)
-        return false;
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        int townId = gpGame->GetTownId(TownX, TownY, TownZ);
+        if (townId < 0)
+            return false;
 
-    int townId = gpGame->GetTownId(TownX, TownY, TownZ);
-    if (townId < 0)
-        return false;
-
-    town* capturedTown = gpGame->GetTown(townId);
-    playerWinner = capturedTown->playerOwner;
-    GameWon = true;
-    return true;
+        town* capturedTown = gpGame->GetTown(townId);
+        playerWinner = capturedTown->playerOwner;
+        GameWon = true;
+        return GameWon;
+    }
+    return false;
 }
 
 VA(0x005f2390, 0x267)
@@ -353,29 +365,30 @@ bool VictoryConditionStruct::CheckForDefeatedMonsterWin(
 {
     if (Type == eVCDefeatAllMonsters) {
         type_point vc_monster_loc;
-        for (vc_monster_loc.z = 0; vc_monster_loc.z < gpGame->GetNumMapLevels(); ++vc_monster_loc.z) {
-            for (vc_monster_loc.y = 0; vc_monster_loc.y < MAP_HEIGHT; ++vc_monster_loc.y) {
-                for (vc_monster_loc.x = 0; vc_monster_loc.x < MAP_WIDTH; ++vc_monster_loc.x) {
+        for (vc_monster_loc.z = 0; vc_monster_loc.z < gpGame->worldMap.GetNumLevels(); vc_monster_loc.z++) {
+            for (vc_monster_loc.y = 0; vc_monster_loc.y < MAP_HEIGHT; vc_monster_loc.y++) {
+                for (vc_monster_loc.x = 0; vc_monster_loc.x < MAP_WIDTH; vc_monster_loc.x++) {
                     NewmapCell* cell = gpGame->get_cell(vc_monster_loc);
-                    if (cell->is_trigger && cell->type == MONSTER) {
-                        if (!(vc_monster_loc == monster_loc))
-                            return false;
-                    }
+                    if (cell->is_trigger && cell->type == MONSTER
+                        && vc_monster_loc != monster_loc)
+                        return false;
                 }
             }
         }
         GameWon = true;
         return true;
     }
-    if (Type == eVCDefeatMonster
-        && gpCurPlayer
-        && !gpGame->playerDead[giCurPlayer]) {
-        type_point vc_monster_loc(MonsterX, MonsterY, MonsterZ);
-        if (monster_loc == vc_monster_loc) {
-            playerWinner = thisHero->playerOwner;
-            GameWon = true;
-            return true;
-        }
+
+    if (Type != eVCDefeatMonster)
+        return false;
+    if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
+        return false;
+
+    type_point vc_monster_loc(MonsterX, MonsterY, MonsterZ);
+    if (vc_monster_loc == monster_loc) {
+        playerWinner = thisHero->playerOwner;
+        GameWon = true;
+        return GameWon;
     }
     return false;
 }
@@ -386,23 +399,22 @@ MAC_ADDRESS(0x1fe810, 0x194)
 DC_LOC(376, 22)
 bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
 {
-    if (Type != eVCFlagAllCreatureGenerators) {
+    if (Type != eVCFlagAllCreatureGenerators)
         return false;
-    }
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (!gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) && !AppliesToComputer)
-        return false;
-
-    for (unsigned int i = 0; i < gpGame->generatorPool.size(); ++i) {
-        int owner = gpGame->generatorPool[i].get_owner();
-        if (!gpGame->OnSameTeam(owner, giCurPlayer))
-            return false;
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        for (unsigned int i = 0; i < gpGame->generatorPool.size(); i++) {
+            if (!gpGame->OnSameTeam(gpGame->generatorPool[i].get_owner(),
+                                    giCurPlayer))
+                return false;
+        }
+        playerWinner = giCurPlayer;
+        GameWon = true;
+        return GameWon;
     }
-    playerWinner = static_cast<char>(giCurPlayer);
-    GameWon = true;
-    return true;
+    return false;
 }
 
 VA(0x005f2720, 0xEB)
@@ -411,35 +423,35 @@ MAC_ADDRESS(0x1fe9a4, 0x190)
 DC_LOC(405, 22)
 bool VictoryConditionStruct::CheckForFlaggedMineWin()
 {
-    if (Type != eVCFlagAllMines) {
+    if (Type != eVCFlagAllMines)
         return false;
-    }
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    if (!gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) && !AppliesToComputer)
-        return false;
-
-    for (unsigned int i = 0; i < gpGame->minePool.size(); ++i) {
-        int owner = gpGame->GetMine(i)->playerOwner;
-        if (!gpGame->OnSameTeam(owner, giCurPlayer))
-            return false;
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        for (unsigned int i = 0; i < gpGame->minePool.size(); i++) {
+            if (!gpGame->OnSameTeam(gpGame->minePool[i].playerOwner,
+                                    giCurPlayer))
+                return false;
+        }
+        playerWinner = giCurPlayer;
+        GameWon = true;
+        return GameWon;
     }
-    playerWinner = static_cast<char>(giCurPlayer);
-    GameWon = true;
-    return true;
+    return false;
 }
 
 VA(0x005f2810, 0x45)
 MAC_ADDRESS(0x1feb34, 0x6c)  // hd-crossbuild
 bool VictoryConditionStruct::checkForTimeSurvival()
 {
-    if (Type == eVCSurviveTime) {
-        short days = gpGame->get_current_turn();
-        if (days > m_numDays) {
-            GameWon = true;
-            return true;
-        }
+    if (Type != eVCSurviveTime)
+        return false;
+
+    int days = gpGame->get_current_turn();
+    if (days > m_numDays) {
+        GameWon = true;
+        return true;
     }
     return false;
 }
@@ -452,35 +464,35 @@ DC_LOC(434, 25)
 bool VictoryConditionStruct::CheckForArtifactTransportWin(
     const hero* thisHero, const type_point town_loc)
 {
-    if (Type != eVCTransportArtifact) {
+    if (Type != eVCTransportArtifact)
         return false;
-    }
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
         type_point vc_town_loc(TownX, TownY, TownZ);
-        if (vc_town_loc == town_loc) {
+        if (town_loc == vc_town_loc) {
             if (thisHero->HasArtifact(ArtifactNum)) {
                 playerWinner = thisHero->playerOwner;
                 GameWon = true;
                 return true;
             }
             int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-            if (comboIdx == -1)
-                return false;
-
-            const std::bitset<kNumArtifacts>& components =
-                g_combinationArtifacts[comboIdx].m_components;
-            int remaining = components.count();
-            for (int i = 0;; ++i) {
-                if (components.test(i)) {
-                    if (!thisHero->HasArtifact(i))
-                        return false;
-                    if (--remaining == 0) {
-                        playerWinner = static_cast<char>(giCurPlayer);
-                        GameWon = true;
-                        return true;
+            if (comboIdx != -1) {
+                const std::bitset<kNumArtifacts>& components =
+                    g_combinationArtifacts[comboIdx].m_components;
+                int remaining = components.count();
+                for (int i = 0; true; i++) {
+                    if (!components[i])
+                        continue;
+                    if (thisHero->HasArtifact(i)) {
+                        if (--remaining == 0) {
+                            playerWinner = giCurPlayer;
+                            GameWon = true;
+                            return true;
+                        }
+                    } else {
+                        break;
                     }
                 }
             }
@@ -647,9 +659,9 @@ bool LossConditionStruct::heroKilled(const hero* loser)
     return false;
 }
 
-// The early type guard, the returned-location temporary as the equality
-// operand and the stored loss member as the result.
-// Dreamcast 510/511 store the loser and flag in place (no recordLoss).
+// The lost town's position is built from its coordinates, and the loss is
+// stored in place and returned through the member, as Dreamcast 510/511 and
+// the SoD 3.1 /Od body (0x719aa0) do.
 VA(0x005f2e40, 0xD9)
 DC_ADDRESS(0x19074c, 0x70)
 MAC_ADDRESS(0x1ff304, 0x140)
@@ -661,8 +673,11 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
         return false;
 
     type_point lc_townloc(TownX, TownY, TownZ);
-    if (lc_townloc == lost_town->get_location()) {
-        recordLoss(static_cast<signed char>(old_owner));
+    type_point lost_town_loc(lost_town->mapX, lost_town->mapY,
+                             lost_town->mapZ);
+    if (lc_townloc == lost_town_loc) {
+        playerLoser = old_owner;
+        GameLost = true;
         return GameLost;
     }
     return false;
@@ -674,16 +689,14 @@ MAC_ADDRESS(0x1ff444, 0x78)
 DC_LOC(518, 12)
 bool LossConditionStruct::CheckForTimeLimitExpired()
 {
-    if (Type == eLCTimeExpires) {
-        // The full unsigned calendar expression; get_current_turn() returns a
-        // short and would narrow it.
-        int days = (static_cast<unsigned short>(gpGame->month) * 4
-            + static_cast<unsigned short>(gpGame->week) - 5) * 7
-          + gpGame->day;
-        if (days > NumDays) {
-            recordLoss(static_cast<signed char>(giCurPlayer));
-            return true;
-        }
+    if (Type != eLCTimeExpires)
+        return false;
+
+    int days = gpGame->day + (gpGame->week - 1) * 7 + (gpGame->month - 1) * 28;
+    if (days > NumDays) {
+        playerLoser = giCurPlayer;
+        GameLost = true;
+        return GameLost;
     }
     return false;
 }

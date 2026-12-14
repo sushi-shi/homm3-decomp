@@ -79,11 +79,12 @@ public:
     // bonus/sprite/hero. The following portrait branch reads the stored hero.
     // This inferred setter restores the Windows 0xa78 frame and argument
     // homes; direct caller assignments miss that capture boundary. Original
-    // method name and parameter spellings are unknown; both builds inline it.
+    // method name and parameter spellings are unknown; Complete inlines it,
+    // SoD 3.1 keeps it (0x658310), taking the hero before the bonus.
     void setPlayerInfo(int rowIndex, const char* playerName,
                        const char* handicapText, const char* playerTypeText,
                        Bitmap816* panel, Bitmap816* flag, int townType,
-                       CSprite* bonusSprite, int startingBonus, hero* startingHero)
+                       CSprite* bonusSprite, hero* startingHero, int startingBonus)
     {
         m_rowIndex = rowIndex;
         m_playerName = playerName;
@@ -96,6 +97,9 @@ public:
         m_bonusSprite = bonusSprite;
         m_startingHero = startingHero;
         // Retail +0xf72..+0xf91 selects the name into one GetBitmap816 call.
+        // The SoD 3.1 /Od body (0x658310) calls GetBitmap816 in each arm of
+        // an if/else; that form costs the inlined copy in Complete's
+        // constructor (99.56%), so the conditional stays.
         m_heroPortrait = ResourceManager::GetBitmap816(m_startingHero
             ? akHeroTraits[m_startingHero->portrait].m_small_portrait_name
             : "hpsrand6.pcx");
@@ -443,7 +447,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
             Panels[i], Flags[i], gpGame->sSetup.alignment[i],
-            bonusSprite, gpGame->sSetup.startingBonus[i], startingHero);
+            bonusSprite, startingHero, gpGame->sSetup.startingBonus[i]);
         Widgets.push_back(row);
 
         int rowY = 124 + rowPosition * 50;

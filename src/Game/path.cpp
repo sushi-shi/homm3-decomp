@@ -14,17 +14,14 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, bool bMoveUnlimited, boo
 {
     if (!combatManager::ValidHex(fpTargetCellIndex))
         return 0;
-    int moves;
-    if (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
-        moves = GetSpeed();
-    else
-        moves = 99;
+    int moves = (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
+        ? GetSpeed() : 99;
     // Dreamcast path.cpp:36/40 names these two army header helpers.
     if (get_spell_time(eSpellBind))
         moves = 0;
-    int group = get_controlling_side();
-    return gpSearchArray->FindCombatPath(this, group, fpTargetCellIndex,
-        gpCombatManager->InPlacementPhase, moves, -1);
+    int found = gpSearchArray->FindCombatPath(this, get_controlling_side(),
+        fpTargetCellIndex, gpCombatManager->InPlacementPhase, moves, -1);
+    return found;
 }
 
 VA(0x00523a70, 0xA8)
@@ -48,12 +45,11 @@ MAC_ADDRESS(0x13cee8, 0xa8)
 DC_LOC(97, 16)
 unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
-    int wDummy;
-    bool twoHex = Is(creatureDoubleWide);
-    unsigned bit = 1;
-    unsigned retMask = twoHex ? 0
+    unsigned retMask = Is(creatureDoubleWide) ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
-    int dirs = twoHex ? 8 : 6;
+    int wDummy;
+    int dirs = Is(creatureDoubleWide) ? 8 : 6;
+    unsigned bit = 1;
     for (int i = 0; i < dirs; i++) {
         if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &wDummy))
             retMask |= bit;
@@ -71,7 +67,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
     if (!combatManager::ValidHex(currIndex))
         return 0;
     int other = currIndex;
-    if (Is(creatureDoubleWide)) {
+    if (sMonInfo.attributes & creatureDoubleWide) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
             *testCellIndex = GetAdjacentCellIndex(currIndex,
                 facing ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST);
@@ -184,8 +180,9 @@ int OppositeDirection(int direction)
 {
     if (direction < COMBAT_DIRECTION_COUNT)
         return (direction + 3) % COMBAT_DIRECTION_COUNT;
-    return direction == COMBAT_DIRECTION_WIDE_UPPER
-               ? COMBAT_DIRECTION_WIDE_LOWER : COMBAT_DIRECTION_WIDE_UPPER;
+    if (direction == COMBAT_DIRECTION_WIDE_UPPER)
+        return COMBAT_DIRECTION_WIDE_LOWER;
+    return COMBAT_DIRECTION_WIDE_UPPER;
 }
 
 // The blocked-direction mask is searched in a source-proven priority order:

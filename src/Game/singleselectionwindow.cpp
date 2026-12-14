@@ -714,7 +714,7 @@ public:
     }
 
     virtual bool read(TAbstractFile* infile);
-    virtual bool write(TAbstractFile* outfile) const;
+    virtual bool write(TAbstractFile* outfile);
 };
 
 class CGameHeaderInfoEndMsg : public CNetMsg {
@@ -791,7 +791,7 @@ public:
     }
 
     virtual bool read(TAbstractFile* infile);
-    virtual bool write(TAbstractFile* outfile) const;
+    virtual bool write(TAbstractFile* outfile);
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:587
@@ -1068,11 +1068,11 @@ bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 VA(0x00577950, 0xBE)
 MAC_ADDRESS(0x16e6c0, 0x88)
 OD_ADDRESS(0x669de0, 0x4a)
-bool CGameHeaderInfoMsg::write(TAbstractFile* outfile) const
+bool CGameHeaderInfoMsg::write(TAbstractFile* outfile)
 {
     writeValue<char>(outfile, m_randomMapList);
     writeValue<int>(outfile, m_nbr);
-    return const_cast<GameSelectionHeadersStruct&>(m_headerInfo).write(outfile);
+    return m_headerInfo.write(outfile);
 }
 
 VA(0x00577A10, 0x1A)
@@ -1086,9 +1086,9 @@ bool CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
 VA(0x00577A30, 0x18)
 MAC_ADDRESS(0x16e780, 0x34)
 OD_ADDRESS(0x669e80, 0x29)
-bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
+bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile)
 {
-    return !const_cast<NewSMapHeader&>(m_mapHeader).Save(outfile);
+    return !m_mapHeader.Save(outfile);
 }
 
 // The three game-selection description tables: each caches a fixed-count

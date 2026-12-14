@@ -2008,7 +2008,7 @@ DC_LOC(1439, 14)
 inline void TCheatCode::encode(const char* _code)
 {
     int i;
-    for (i = 0; i < min((int)strlen(_code), sizeof code - 1); i++) {
+    for (i = 0; i < min(static_cast<int>(strlen(_code)), sizeof code - 1); i++) {
         if (isalpha(_code[i]))
             code[i] = b[tolower(_code[i]) - 'a'];
         else

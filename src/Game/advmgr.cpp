@@ -2877,10 +2877,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             giCurWatchPlayer, DATA_COMPGEN(0x00660330, rolloverSpaceSeparator, " "), false);
         break;
     case QUEST_GUARD: {
-        TQuestGuard& thisGuard =
+        type_quest_guard& thisGuard =
             map->m_questGuardList[testCell->extraInfo];
         strcpy(gText,
-               thisGuard.getRolloverText(giCurWatchPlayer).c_str());
+               thisGuard.get_rollover_text(giCurWatchPlayer).c_str());
         break;
     }
     case FAERIE_RING: {
@@ -6382,10 +6382,10 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     giCurWatchPlayer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"), true);
                 break;
             case QUEST_GUARD: {
-                TQuestGuard& thisGuard =
+                type_quest_guard& thisGuard =
                     map->m_questGuardList[testCell->extraInfo];
                 strcpy(gText,
-                       thisGuard.getQuickInfoText(giCurWatchPlayer).c_str());
+                       thisGuard.get_right_click_text(giCurWatchPlayer).c_str());
                 break;
             }
             case FAERIE_RING: {
