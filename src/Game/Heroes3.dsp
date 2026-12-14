@@ -1224,10 +1224,6 @@ SOURCE=..\..\include\Game\playercount.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\profile.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\Point.h
 # End Source File
 # Begin Source File
@@ -1237,6 +1233,10 @@ SOURCE=..\..\include\Game\prefs.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\primaryskill.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\profile.h
 # End Source File
 # Begin Source File
 

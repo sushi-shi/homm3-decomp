@@ -880,10 +880,6 @@ SOURCE=..\..\include\Editor\BlackBoxPropsSheet.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\border.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\Clamp.h
 # End Source File
 # Begin Source File
@@ -1084,6 +1080,10 @@ SOURCE=..\..\include\Editor\Generator.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\global.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\GUIGameObject.h
 # End Source File
 # Begin Source File
@@ -1205,10 +1205,6 @@ SOURCE=..\..\include\ResourceManager\hsv.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\includes.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\kb.h
 # End Source File
 # Begin Source File
 
@@ -1540,6 +1536,10 @@ SOURCE=..\..\include\Editor\rmg.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Editor\rmg_point.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\rmg_request.h
 # End Source File
 # Begin Source File
@@ -1688,10 +1688,6 @@ SOURCE=..\..\include\Editor\TilePoint.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\tiles.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\TileVRuler.h
 # End Source File
 # Begin Source File
@@ -1765,10 +1761,6 @@ SOURCE=..\..\include\Editor\VictoryCondition.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\videogamestate.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\widget.h
 # End Source File
 # Begin Source File
 
