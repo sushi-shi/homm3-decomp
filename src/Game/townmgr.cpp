@@ -2304,61 +2304,12 @@ void townManager::SetCommandAndText(message& msg)
 
     command = -2;
     switch (code) {
+    case DIALOG_RETURN_CLOSE:
+        strcpy(townText, cTownCommand[8]);
+        break;
     case TTownScreenWindow::TOWN_HOTSPOT_NONE:
     case TTownScreenWindow::PANORAMA_ID:
         strcpy(townText, "");
-        break;
-    case MAGE_GUILD_ID:
-    case MAGE_GUILD2_ID:
-    case MAGE_GUILD3_ID:
-    case MAGE_GUILD4_ID:
-    case MAGE_GUILD5_ID:
-        strcpy(townText, cTownCommand[14]);
-        break;
-    case TAVERN_ID:
-        strcpy(townText, cTownCommand[16]);
-        break;
-    case DOCK_ID:
-    case DOCK_WITH_BOAT_ID:
-        strcpy(townText, cTownCommand[17]);
-        break;
-    case CASTLE_CASTLE_ID:
-        strcpy(townText, cTownCommand[18]);
-        break;
-    case BLACKSMITH_ID:
-        strcpy(townText, cTownCommand[19]);
-        break;
-    case HALL_CITY_ID:
-        strcpy(townText, cTownCommand[23]);
-        break;
-    case HALL_CAPITOL_ID:
-        strcpy(townText, cTownCommand[24]);
-        break;
-    case MARKETPLACE_ID:
-        strcpy(townText, cTownCommand[26]);
-        break;
-    case MARKETPLACE_SILO_ID:
-        strcpy(townText, cTownCommand[27]);
-        break;
-    case HORDE_ID:
-    case HORDE_UPG_ID: {
-        TCreatureType creature = gDwellingType[currTown->townType][hordeDwelling[currTown->townType][code - HORDE_ID]];
-        sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
-        break;
-    }
-    case HORDE_2_ID:
-    case HORDE_2_UPG_ID: {
-        TCreatureType creature = gDwellingType[currTown->townType][hordeDwelling2[currTown->townType][code - HORDE_2_ID]];
-        sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
-        break;
-    }
-    case SPECIAL_BUILDING_ID:
-    case EXTRA_0_ID:
-    case EXTRA_1_ID:
-    case EXTRA_2_ID:
-    case HOLY_GRAIL_ID:
-        strcpy(townText,
-               gSpecialBuildingNames[currTown->townType][code - SPECIAL_BUILDING_ID]);
         break;
     case TTownScreenWindow::CREST_ID:
     case TTownScreenWindow::GARRISON_PORTRAIT_ID:
@@ -2374,8 +2325,8 @@ void townManager::SetCommandAndText(message& msg)
                 strcpy(townText, cTownCommand[11]);
                 command = -2;
             } else {
-                hero* garrison = gpGame->GetHero(currTown->garrisonHero);
-                sprintf(townText, cTownCommand[12], garrison->name);
+                sprintf(townText, cTownCommand[12],
+                        gpGame->GetHero(currTown->garrisonHero)->name);
                 command = 0;
             }
         }
@@ -2386,12 +2337,11 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::TOWN_GARRISON_3_SELECTOR_ID:
     case TTownScreenWindow::TOWN_GARRISON_4_SELECTOR_ID:
     case TTownScreenWindow::TOWN_GARRISON_5_SELECTOR_ID:
-    case TTownScreenWindow::TOWN_GARRISON_6_SELECTOR_ID: {
-        int shift = msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS;
-        int slot = code - TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID;
-        ArmyCommand(garrisonStrip, slot, shift, false);
+    case TTownScreenWindow::TOWN_GARRISON_6_SELECTOR_ID:
+        ArmyCommand(garrisonStrip,
+                    code - TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID,
+                    msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, false);
         break;
-    }
     case TTownScreenWindow::PORTRAIT_ID:
     case TTownScreenWindow::VISITING_PORTRAIT_SELECTOR_ID:
         if (srcIndex == -1
@@ -2402,13 +2352,10 @@ void townManager::SetCommandAndText(message& msg)
         } else if (currTown->occupyingHero == -1) {
             strcpy(townText, cTownCommand[11]);
         } else {
-            hero* visiting;
             currStrip = heroStrip;
             currIndex = -1;
-            visiting = (currTown->occupyingHero == -1)
-                           ? NULL
-                           : gpGame->GetHero(currTown->occupyingHero);
-            sprintf(townText, cTownCommand[32], visiting->name);
+            sprintf(townText, cTownCommand[32],
+                    gpGame->GetHero(currTown->occupyingHero)->name);
             command = 0;
         }
         break;
@@ -2418,22 +2365,82 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::HERO_ARMY_3_SELECTOR_ID:
     case TTownScreenWindow::HERO_ARMY_4_SELECTOR_ID:
     case TTownScreenWindow::HERO_ARMY_5_SELECTOR_ID:
-    case TTownScreenWindow::HERO_ARMY_6_SELECTOR_ID: {
-        int shift = msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS;
-        int slot = code - TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID;
-        ArmyCommand(heroStrip, slot, shift, false);
+    case TTownScreenWindow::HERO_ARMY_6_SELECTOR_ID:
+        ArmyCommand(heroStrip,
+                    code - TTownScreenWindow::HERO_ARMY_0_SELECTOR_ID,
+                    msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, false);
         break;
-    }
+    case MAGE_GUILD_ID:
+    case MAGE_GUILD2_ID:
+    case MAGE_GUILD3_ID:
+    case MAGE_GUILD4_ID:
+    case MAGE_GUILD5_ID:
+        strcpy(townText, cTownCommand[14]);
+        break;
+    case TAVERN_ID:
+        strcpy(townText, cTownCommand[16]);
+        break;
+    case DOCK_ID:
+    case DOCK_WITH_BOAT_ID:
+        strcpy(townText, cTownCommand[17]);
+        break;
+    case CASTLE_FORT_ID:
+        strcpy(townText, cTownCommand[28]);
+        break;
+    case CASTLE_CITADEL_ID:
+        strcpy(townText, cTownCommand[29]);
+        break;
+    case CASTLE_CASTLE_ID:
+        strcpy(townText, cTownCommand[18]);
+        break;
+    case BLACKSMITH_ID:
+        strcpy(townText, cTownCommand[19]);
+        break;
+    case HALL_VILLAGE_ID:
+        strcpy(townText, cTownCommand[20]);
+        break;
+    case HALL_TOWN_ID:
+        strcpy(townText, cTownCommand[22]);
+        break;
+    case HALL_CITY_ID:
+        strcpy(townText, cTownCommand[23]);
+        break;
+    case HALL_CAPITOL_ID:
+        strcpy(townText, cTownCommand[24]);
+        break;
     case TTownScreenWindow::TOWN_WIDGET_50_ID:
         strcpy(townText, cTownCommand[25]);
         break;
+    case MARKETPLACE_ID:
+        strcpy(townText, cTownCommand[26]);
+        break;
+    case MARKETPLACE_SILO_ID:
+        strcpy(townText, cTownCommand[27]);
+        break;
     case TTownScreenWindow::DIVIDE_ID:
-        if (srcIndex == -2 || srcIndex < 0) {
+        if (srcIndex == -2 || srcIndex < 0)
             strcpy(townText, cTownCommand[3]);
-        } else {
-            TCreatureType creatureType = srcStrip->m_group->armies[srcIndex];
-            sprintf(townText, cTownCommand[0], GetArmyName(creatureType, 2));
-        }
+        else
+            sprintf(townText, cTownCommand[0],
+                    GetArmyName(srcStrip->m_group->armies[srcIndex], 2));
+        break;
+    case SPECIAL_BUILDING_ID:
+    case EXTRA_0_ID:
+    case EXTRA_1_ID:
+    case EXTRA_2_ID:
+    case HOLY_GRAIL_ID:
+        strcpy(townText,
+               gSpecialBuildingNames[currTown->townType][code - SPECIAL_BUILDING_ID]);
+        break;
+    case HORDE_ID:
+    case HORDE_UPG_ID:
+        sprintf(townText, cTownCommand[21],
+                GetArmyName(gDwellingType[currTown->townType][hordeDwelling[currTown->townType][code - HORDE_ID]], 2));
+        break;
+    case HORDE_2_ID:
+    case HORDE_2_UPG_ID:
+        sprintf(townText, cTownCommand[21],
+                GetArmyName(gDwellingType[currTown->townType][hordeDwelling2[currTown->townType][code - HORDE_2_ID]], 2));
         break;
     case DWELLING_0_ID:
     case DWELLING_1_ID:
@@ -2448,20 +2455,18 @@ void townManager::SetCommandAndText(message& msg)
     case DWELLING_3_UPG_ID:
     case DWELLING_4_UPG_ID:
     case DWELLING_5_UPG_ID:
-    case DWELLING_6_UPG_ID: {
-        TCreatureType creature = gDwellingType[currTown->townType][code - DWELLING_0_ID];
-        sprintf(townText, cTownCommand[21], GetArmyName(creature, 2));
+    case DWELLING_6_UPG_ID:
+        sprintf(townText, cTownCommand[21],
+                GetArmyName(gDwellingType[currTown->townType][code - DWELLING_0_ID], 2));
         break;
-    }
     case TTownScreenWindow::TOWN_0_ID:
     case TTownScreenWindow::TOWN_1_ID:
-    case TTownScreenWindow::TOWN_2_ID: {
+    case TTownScreenWindow::TOWN_2_ID:
         sprintf(townText, cTownCommand[4],
                 gpGame->GetTownName(gpGame->GetLocalPlayer()->towns[
                     townWindow->topTown
                     + code - TTownScreenWindow::TOWN_0_ID]));
         break;
-    }
     case TTownScreenWindow::BONUS_0_ID:
     case TTownScreenWindow::BONUS_1_ID:
     case TTownScreenWindow::BONUS_2_ID:
@@ -2473,35 +2478,6 @@ void townManager::SetCommandAndText(message& msg)
                townWindow
                    ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
                    ->get_help_text());
-        break;
-    case TTownScreenWindow::HALL_ICON_ID:
-        if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
-    case HALL_VILLAGE_ID:
-            strcpy(townText, cTownCommand[20]);
-        } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
-    case HALL_TOWN_ID:
-            strcpy(townText, cTownCommand[22]);
-        } else if (currTown->HasBuilding(HALL_CITY_ID, false)) {
-            strcpy(townText, cTownCommand[23]);
-        } else {
-            strcpy(townText, cTownCommand[24]);
-        }
-        break;
-    case TTownScreenWindow::CASTLE_ICON_ID:
-        if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
-    case CASTLE_FORT_ID:
-            strcpy(townText, cTownCommand[28]);
-        } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false)) {
-    case CASTLE_CITADEL_ID:
-            strcpy(townText, cTownCommand[29]);
-        } else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false)) {
-            strcpy(townText, cTownCommand[18]);
-        } else {
-            strcpy(townText, "");
-        }
-        break;
-    case TTownScreenWindow::INCOME_TEXT_ID:
-        strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     case TTownScreenWindow::BONUS_0_TEXT_ID:
     case TTownScreenWindow::BONUS_1_TEXT_ID:
@@ -2516,6 +2492,17 @@ void townManager::SetCommandAndText(message& msg)
                                        - TTownScreenWindow::BONUS_0_TEXT_ID]
                    ->get_help_text());
         break;
+    case TResourceDisplay::WOOD_ICON_ID:
+    case TResourceDisplay::MERCURY_ICON_ID:
+    case TResourceDisplay::ORE_ICON_ID:
+    case TResourceDisplay::SULFUR_ICON_ID:
+    case TResourceDisplay::CRYSTAL_ICON_ID:
+    case TResourceDisplay::GEMS_ICON_ID:
+    case TResourceDisplay::GOLD_ICON_ID:
+        strcpy(townText,
+               gAdventureWindowHelp[g_resourceHelpIndices[
+                   code - TResourceDisplay::WOOD_ICON_ID]].Rollover);
+        break;
     case TResourceDisplay::WOOD_ID:
     case TResourceDisplay::MERCURY_ID:
     case TResourceDisplay::ORE_ID:
@@ -2528,22 +2515,31 @@ void townManager::SetCommandAndText(message& msg)
                gAdventureWindowHelp[g_resourceHelpIndices[
                    code - TResourceDisplay::WOOD_ID]].Rollover);
         break;
-    case TResourceDisplay::WOOD_ICON_ID:
-    case TResourceDisplay::MERCURY_ICON_ID:
-    case TResourceDisplay::ORE_ICON_ID:
-    case TResourceDisplay::SULFUR_ICON_ID:
-    case TResourceDisplay::CRYSTAL_ICON_ID:
-    case TResourceDisplay::GEMS_ICON_ID:
-    case TResourceDisplay::GOLD_ICON_ID:
-        strcpy(townText,
-               gAdventureWindowHelp[g_resourceHelpIndices[
-                   code - TResourceDisplay::WOOD_ICON_ID]].Rollover);
+    case TTownScreenWindow::HALL_ICON_ID:
+        if (currTown->HasBuilding(HALL_VILLAGE_ID, false))
+            strcpy(townText, cTownCommand[20]);
+        else if (currTown->HasBuilding(HALL_TOWN_ID, false))
+            strcpy(townText, cTownCommand[22]);
+        else if (currTown->HasBuilding(HALL_CITY_ID, false))
+            strcpy(townText, cTownCommand[23]);
+        else
+            strcpy(townText, cTownCommand[24]);
+        break;
+    case TTownScreenWindow::CASTLE_ICON_ID:
+        if (currTown->HasBuilding(CASTLE_FORT_ID, false))
+            strcpy(townText, cTownCommand[28]);
+        else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false))
+            strcpy(townText, cTownCommand[29]);
+        else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
+            strcpy(townText, cTownCommand[18]);
+        else
+            strcpy(townText, "");
+        break;
+    case TTownScreenWindow::INCOME_TEXT_ID:
+        strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     default:
         strcpy(townText, "");
-        break;
-    case DIALOG_RETURN_CLOSE:
-        strcpy(townText, cTownCommand[8]);
         break;
     }
 
