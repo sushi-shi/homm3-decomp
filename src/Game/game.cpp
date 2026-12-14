@@ -10486,6 +10486,8 @@ void game::CheckForTownEvent()
     }
 }
 
+// The body is the /Od SoD 3.1 one (0x557660): the index declared before
+// the point, and the enemy-hero arm continuing the scan instead of an else.
 VA(0x004cdb80, 0x231)
 DC_ADDRESS(0x0bb0e4, 0x2fc)
 MAC_ADDRESS(0x0e52e0, 0x2cc)
@@ -10496,8 +10498,8 @@ bool game::get_random_lith(const std::vector<type_point>& points,
 {
     long lith_count = points.size();
     long open_count = 0;
-    type_point exit_point;
     long i;
+    type_point exit_point;
     const NewmapCell* exit_cell;
 
     for (i = 0; i < lith_count; ++i) {
@@ -10508,9 +10510,11 @@ bool game::get_random_lith(const std::vector<type_point>& points,
             && !OnSameTeam(
                 heroPool[exit_cell->extraInfo].playerOwner, giCurPlayer)) {
             ++open_count;
-        } else if (exit_cell->type == cell_type
-                   && exit_cell->extraInfo != excluded
-                   && exit_cell->is_trigger) {
+            continue;
+        }
+        if (exit_cell->type == cell_type
+            && exit_cell->extraInfo != excluded
+            && exit_cell->is_trigger) {
             ++open_count;
         }
     }
@@ -10530,9 +10534,11 @@ bool game::get_random_lith(const std::vector<type_point>& points,
                 result = exit_point;
                 return true;
             }
-        } else if (exit_cell->type == cell_type
-                   && exit_cell->extraInfo != excluded
-                   && exit_cell->is_trigger) {
+            continue;
+        }
+        if (exit_cell->type == cell_type
+            && exit_cell->extraInfo != excluded
+            && exit_cell->is_trigger) {
             if (--open_count == 0) {
                 result = exit_point;
                 return true;
