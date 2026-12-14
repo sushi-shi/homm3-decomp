@@ -1257,7 +1257,7 @@ TownTypeTraits	__h3cg$TownTypeTraits$static_dtor$pRandomName	100.0000	100.0000	1
 TownTypeTraits	__h3cg$TownTypeTraits$static_dtor$pTypeNames	100.0000	100.0000	100.0000	0x36e60	-
 adler32	@adler32@12	100.0000	100.0000	100.0000	0x402e0	-
 artifact	??1?$TResourcePtr@VTSpreadsheetResource@@@@QAE@XZ	100.0000	100.0000	100.0000	0x2f10	-
-artifact	?InitializeArtifactTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x28d0	tokens1:e57c4ec54b39
+artifact	?InitializeArtifactTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x28d0	tokens1:4143a497661f
 artifact	?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z	100.0000	100.0000	100.0000	0x2f90	-
 artifact	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x3050	-
 artifact	?_Xran@?$bitset@$0JA@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x3170	-
