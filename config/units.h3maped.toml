@@ -43,10 +43,9 @@
 #                               prototypes. Neither object defines or calls
 #                               a free function without an explicit
 #                               convention, so nothing in them observes a
-#                               __cdecl default: GzBuf.cpp's one free
-#                               function (zlibBytes) is static and inlined,
-#                               its calls are members, operator new/delete
-#                               and the CRT; lodfile.cpp calls members, the
+#                               __cdecl default: GzBuf.cpp defines no free
+#                               function; its calls are members, operator
+#                               new/delete and the CRT; lodfile.cpp calls members, the
 #                               CRT and uncompress, and spells its qsort
 #                               callback `int __cdecl compare`, which only a
 #                               /Gr build needs. TGzFile is another shared
