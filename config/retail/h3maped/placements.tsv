@@ -2136,7 +2136,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a8d2c	0x86	func	?placePrimaryTown@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 4 relocations) unique at a census start
 0x000a901a	0x388	func	?tryPlaceAdditionalTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HHEH@Z	rmg	external	masked body (904 bytes, 15 relocations) unique at a census start
 0x000a93a2	0x268	func	?tryPlacePrimaryTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HHE@Z	rmg	external	masked body (616 bytes, 12 relocations) unique at a census start
-0x000a960a	0x37	func	?getZoneGuardValue@type_random_map_generator@@QBEHPBUTRmgZone@@H@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
+0x000a960a	0x37	func	?getZoneGuardValue@type_random_map_generator@@QBEHPAUTRmgZone@@H@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
 0x000a9911	0x36b	func	?tryPlaceMine@type_random_map_generator@@QAE_NPAUTRmgZone@@H_NH@Z	rmg	external	masked body (875 bytes, 21 relocations) unique at a census start
 0x000a9c7c	0xee	func	?placeExtraMines@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	rmg	external	masked body (238 bytes, 3 relocations) unique at a census start
 0x000a9d6a	0xd6	func	?placeMines@type_random_map_generator@@QAEXXZ	rmg	external	masked body (214 bytes, 2 relocations) unique at a census start

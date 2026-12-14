@@ -2081,7 +2081,7 @@ public:
     type_object* createGuard(int value, TRmgZone* zone);
     bool placeObjectInZone(type_object* object, TRmgZone* zone);
     void placeGuard(int value, TRmgMapPosition position);
-    int getZoneGuardValue(const TRmgZone* zone, int value) const;
+    int getZoneGuardValue(TRmgZone* zone, int value) const;
     // Complete-only prototype/subtype/terrain filter at retail 0x546040.
     TRmgObjectPropertiesRef* selectObjectPrototype(
         int terrain, int objectType, int subtype);
