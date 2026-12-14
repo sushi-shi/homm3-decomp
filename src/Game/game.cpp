@@ -10099,31 +10099,35 @@ void game::SetSummoningGenerators()
     }
 }
 
+// The body is the /Od SoD 3.1 one (0x5565f0), SetMapRumour's shape: x,
+// numValidRumours and rumourIndex declared in that order, the table reset
+// through memset and the count reused for the second scan.
 VA(0x004ccf20, 0x8E)
 DC_ADDRESS(0x0b9d58, 0x122)
 MAC_ADDRESS(0x0e456c, 0x1a4)
 DC_LOC(11273, 36)
 void game::SetCannedRumour()
 {
-    int numValidRumours = 0;
     int x;
+    int numValidRumours = 0;
+    int rumourIndex;
+
     for (x = 0; x < 256; x++) {
         if (!rumourAllocInfo[x])
             numValidRumours++;
     }
 
     if (!numValidRumours) {
-        int rumourSlot;
-        MEMSET(rumourAllocInfo, 0, sizeof(rumourAllocInfo), rumourSlot);
+        memset(rumourAllocInfo, 0, sizeof(rumourAllocInfo));
         numValidRumours = 256;
     }
 
-    int rumourIndex = Random(1, numValidRumours);
-    int seen = 0;
+    rumourIndex = Random(1, numValidRumours);
+    numValidRumours = 0;
     for (x = 0; x < 256; x++) {
         if (!rumourAllocInfo[x])
-            seen++;
-        if (seen == rumourIndex) {
+            numValidRumours++;
+        if (numValidRumours == rumourIndex) {
             // Retail bug: the text is taken by the roll, not by the slot
             // x that was just marked (SetMapRumour indexes with x). Row 0 is
             // never told, a roll of 256 reads one past the table, and the
