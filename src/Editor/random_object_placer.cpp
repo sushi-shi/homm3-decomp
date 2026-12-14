@@ -71,7 +71,7 @@ public:
     void placeObjects(bool bReplaceObjects);
 
 private:
-    TRmgObjectPropertiesRef* _getProperties(const TObjectType& objType);
+    type_object_type_link* _getProperties(const TObjectType& objType);
     bool _isInObstacleArea(type_object* object);
 
     // A map object and the generator object that stands for it.
@@ -118,7 +118,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_p
 
     unsigned int objID;
     const TObjectType* pObjType;
-    TRmgObjectPropertiesRef* pProperties;
+    type_object_type_link* pProperties;
     TTilePoint objLoc;
     TRmgMapPosition position;
     type_object* object;
@@ -184,16 +184,16 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
 // the same base type, terrain and subtype with identical bytes, or a copy
 // of the type added with the placement rule of the last such prototype.
 VA(0x004af785, 0x11a)
-TRmgObjectPropertiesRef* t_random_object_placer::_getProperties(const TObjectType& objType)
+type_object_type_link* t_random_object_placer::_getProperties(const TObjectType& objType)
 {
     int type;
     int extra = objType.getExtra();
     type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
     unsigned int i;
     int terrain = getPreferredTerrain(objType);
-    TRmgObjectPlacementRule* pRule;
+    type_obstacle_weight* pRule;
     for (i = 0; i < m_objectPrototypes[type].size(); i++) {
-        TRmgObjectPropertiesRef* pProperties = m_objectPrototypes[type][i];
+        type_object_type_link* pProperties = m_objectPrototypes[type][i];
         if (pProperties->m_preferredTerrain == terrain && pProperties->m_prototype->getExtra() == extra) {
             pRule = pProperties->m_placementRule;
             if (memcmp(pProperties->m_prototype, &objType, sizeof(TObjectType)) == 0)
@@ -201,7 +201,7 @@ TRmgObjectPropertiesRef* t_random_object_placer::_getProperties(const TObjectTyp
         }
     }
     TObjectType* pObjType = new TObjectType(objType);
-    TRmgObjectPropertiesRef* pProperties = new TRmgObjectPropertiesRef(pObjType);
+    type_object_type_link* pProperties = new type_object_type_link(pObjType);
     m_apObjectType.push_back(pObjType);
     pProperties->m_preferredTerrain = terrain;
     pProperties->m_placementRule = pRule;

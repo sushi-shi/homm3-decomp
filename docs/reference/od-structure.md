@@ -1568,6 +1568,26 @@ characters (a late one-byte change moves the hash by a few buckets), so
 both `const` and non-`const` fit for some getters; those keep the
 qualifier the callers need.
 
+**Three generator records keep their STL names.** A provisional element
+type is tested by every vector, list and allocator member over it: those
+names are fixed apart from the type. `TRmgObjectPropertiesRef` is
+`type_object_type_link` (26 of 26 jumps fit), `TRmgObjectPlacementRule`
+`type_obstacle_weight` (44 of 44) and `TRmgZoneConnection`
+`type_zone_connection` (23 of 23), all structs, the style of the editor's
+RTTI names (`type_random_map_generator`, `type_treasure_def`). The same
+search over one- to three-word names found nothing for the zone, map item,
+point, map position, half edge, vector, template, template zone, noise
+region or packed terrain cell.
+
+The joint probability of several fits is not the product of the window
+fractions when the varying part is a prefix: the 32-bit state after the
+prefix decides every suffix, and the hash mixes weakly, so unrelated
+prefixes reach states that fit the same windows (`uiViconPanorama` fits
+all nine quest leaves' slot 14 alongside the natural `update`). A natural
+name among such hits is still strong evidence; the junk rate measures the
+chance (about 4e-8 per candidate for nine three- to eight-bucket
+windows).
+
 ## Complete state dips from SoD forms
 
 Native-proven forms land even when the compiler state they create moves a

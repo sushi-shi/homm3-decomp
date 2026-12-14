@@ -1101,7 +1101,7 @@ VA(0x005318B0, 0x212)
 MAC_ADDRESS(0x22dfe0, 0x2a4) // anchor-callee 0x531d29; thiscall, ret 0x18; retail-only
 OD_ADDRESS(0x5f7b50, 0x230)
 bool type_random_map::isPlacementBlocked(
-    TRmgObjectPropertiesRef* properties, TRmgMapPosition position,
+    type_object_type_link* properties, TRmgMapPosition position,
     int zoneIndex, unsigned char rejectObstacleFill)
 {
     TObjectType& prototype = *properties->m_prototype;
@@ -1216,7 +1216,7 @@ VA(0x00531CF0, 0x1A5)
 MAC_ADDRESS(0x22e6a8, 0x270) // anchor-callee 0x541c73; thiscall, ret 0x14; retail-only
 OD_ADDRESS(0x5f80e0, 0x23f)
 bool type_random_map::canPlaceObject(
-    TRmgObjectPropertiesRef* properties, TRmgMapPosition position, TRmgZone* zone)
+    type_object_type_link* properties, TRmgMapPosition position, TRmgZone* zone)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x5f80ec, unconfirmed in Complete):
     // This routine starts with the same two zeroed locals as the footprint
@@ -1626,7 +1626,7 @@ int TRmgTemplateZone::selectAllowedTown()
 // the const and mutable subscripts at 0x623950 and 0x623980 respectively.
 // Only the latter search has known callers.
 OD_ADDRESS(0x5f93f0, 0x6d)
-const TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone) const
+const type_zone_connection* TRmgTemplateZone::findConnection(int destinationZone) const
 {
     for (unsigned int i = 0; i < m_connections.size(); ++i) {
         if (m_connections[i].m_destination->m_zoneIndex == destinationZone)
@@ -1639,7 +1639,7 @@ const TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone) 
 // then tests that pointer, even on the found arm. Preserve that ordinary
 // helper boundary rather than reducing the search to a boolean.
 MAC_ADDRESS(0x22f77c, 0x48)
-TRmgZoneConnection* TRmgTemplateZone::findConnection(int destinationZone)
+type_zone_connection* TRmgTemplateZone::findConnection(int destinationZone)
 {
     for (unsigned int i = 0; i < m_connections.size(); ++i) {
         if (m_connections[i].m_destination->m_zoneIndex == destinationZone)
@@ -1844,7 +1844,7 @@ bool TRmgZone::canConnect(const TRmgZone* other) const
 VA(0x00532C80, 0x1BA)
 MAC_ADDRESS(0x22fe88, 0x208)
 OD_ADDRESS(0x5f9bf0, 0x1fa)
-void TRmgObjectPropertiesRef::buildOutline()
+void type_object_type_link::buildOutline()
 {
     if (m_outline.size() > 0)
         return;
@@ -1881,7 +1881,7 @@ void TRmgObjectPropertiesRef::buildOutline()
 VA(0x00532E40, 0x19E)
 MAC_ADDRESS(0x230090, 0x16c)
 OD_ADDRESS(0x5f9e70, 0x178)
-void TRmgObjectPropertiesRef::buildOverlapPriorities()
+void type_object_type_link::buildOverlapPriorities()
 {
     if (m_prioritiesInitialized)
         return;
@@ -1980,7 +1980,7 @@ TRmgMapPosition type_object::getEntrance() const
 VA(0x005330E0, 0x39)
 MAC_ADDRESS(0x2303ec, 0x5c)
 OD_ADDRESS(0x5fa370, 0x70)
-type_object::type_object(TRmgObjectPropertiesRef* newProperties)
+type_object::type_object(type_object_type_link* newProperties)
 {
     m_properties = newProperties;
     ++m_properties->m_refCount;
@@ -2045,7 +2045,7 @@ void type_object::write(TAbstractFile* outfile, int version)
 // the post-incremented object id in r5..r7, stored in that order. Both
 // Windows images expand it.
 MAC_ADDRESS(0x2305c4, 0x68)
-type_monster::type_monster(TRmgObjectPropertiesRef* properties, int count,
+type_monster::type_monster(type_object_type_link* properties, int count,
     int disposition, int objectId)
     : type_object(properties)
 {
@@ -2080,7 +2080,7 @@ MAC_COMPGEN_ADDRESS(0x2515d0, 0x60, IMPLICIT_DTOR, type_monster)
 // fort byte and post-incremented object id in r5..r7, stored in that
 // order. Both Windows images expand it.
 MAC_ADDRESS(0x230770, 0x68)
-type_town::type_town(TRmgObjectPropertiesRef* properties, int player,
+type_town::type_town(type_object_type_link* properties, int player,
     unsigned char hasFort, int objectId)
     : type_object(properties)
 {
@@ -2126,7 +2126,7 @@ MAC_COMPGEN_ADDRESS(0x251570, 0x60, IMPLICIT_DTOR, type_town)
 // (0x2309e4), called by the flaggable generator, the shipyard and mine
 // placement; both Windows images expand it.
 MAC_ADDRESS(0x2309e4, 0x38)
-type_flaggable::type_flaggable(TRmgObjectPropertiesRef* properties)
+type_flaggable::type_flaggable(type_object_type_link* properties)
     : type_object(properties)
 {
 }
@@ -2147,7 +2147,7 @@ void type_flaggable::write(TAbstractFile* outfile, int version)
 // Its factory at 0x5341f0 expands this ordinary constructor and the canonical
 // base body. Mac retains the constructor called by its factory at 0x231dac.
 MAC_ADDRESS(0x230a94, 0x38)
-type_random_artifact::type_random_artifact(TRmgObjectPropertiesRef* properties)
+type_random_artifact::type_random_artifact(type_object_type_link* properties)
     : type_object(properties)
 {
 }
@@ -2173,7 +2173,7 @@ MAC_COMPGEN_ADDRESS(0x230b54, 0x60, IMPLICIT_DTOR, type_random_artifact)
 // 0x534a90 allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
 // 0x640b34/0x640b54 respectively; writer slot 3 proves each payload role.
 MAC_ADDRESS(0x230b1c, 0x38)
-type_resource_lump::type_resource_lump(TRmgObjectPropertiesRef* properties)
+type_resource_lump::type_resource_lump(type_object_type_link* properties)
     : type_random_artifact(properties)
 {
 }
@@ -2208,7 +2208,7 @@ MAC_COMPGEN_ADDRESS(0x251504, 0x6c, IMPLICIT_DTOR, type_resource_lump)
 // clear vector words +0x48/+0x4c/+0x50, and set the reward defaults below.
 VA_AT(h3maped, 0x0049bdfc, 0x45)
 MAC_ADDRESS(0x230c2c, 0x80)
-type_black_box::type_black_box(TRmgObjectPropertiesRef* properties)
+type_black_box::type_black_box(type_object_type_link* properties)
     : type_object(properties)
 {
     m_creatureType = eCreatureNone;
@@ -2256,7 +2256,7 @@ void type_black_box::write(TAbstractFile* outfile, int version)
 }
 
 MAC_ADDRESS(0x230fd8, 0x58)
-type_key_tent::type_key_tent(TRmgObjectPropertiesRef* properties,
+type_key_tent::type_key_tent(type_object_type_link* properties,
     type_random_map_generator* generator, int value)
     : type_object(properties), m_generator(generator), m_value(value)
 {
@@ -2283,7 +2283,7 @@ bool type_key_tent::completePlacement()
 MAC_COMPGEN_ADDRESS(0x251428, 0x60, IMPLICIT_DTOR, type_key_tent)
 
 MAC_ADDRESS(0x231098, 0x68)
-t_quest_artifact::t_quest_artifact(TRmgObjectPropertiesRef* properties,
+t_quest_artifact::t_quest_artifact(type_object_type_link* properties,
     type_random_map_generator* generator, type_seer_hut* seerHut,
     type_treasure_def* definition)
     : type_random_artifact(properties), m_generator(generator),
@@ -2329,7 +2329,7 @@ bool t_quest_artifact::completePlacement()
 // The editor retains this constructor at 0x49c0d3 immediately before write.
 VA_AT(h3maped, 0x0049c0d3, 0x32)
 MAC_ADDRESS(0x231274, 0x5c)
-type_seer_hut::type_seer_hut(TRmgObjectPropertiesRef* properties)
+type_seer_hut::type_seer_hut(type_object_type_link* properties)
     : type_object(properties)
 {
     m_experience = 0;
@@ -2389,7 +2389,7 @@ MAC_COMPGEN_ADDRESS(0x23119c, 0x60, IMPLICIT_DTOR, type_seer_hut)
 // construction. Vtable 0x640b14 slot 1 clears that byte when the reservation
 // is released.
 MAC_ADDRESS(0x2315ec, 0x58)
-type_hero::type_hero(TRmgObjectPropertiesRef* properties,
+type_hero::type_hero(type_object_type_link* properties,
     type_random_map_generator* generator, int heroIndex, int experience,
     int objectId)
     : type_object(properties)
@@ -2454,7 +2454,7 @@ void type_hero::write(TAbstractFile* outfile, int version)
 }
 
 MAC_ADDRESS(0x231974, 0x38)
-type_scholar::type_scholar(TRmgObjectPropertiesRef* properties)
+type_scholar::type_scholar(type_object_type_link* properties)
     : type_object(properties)
 {
 }
@@ -2476,7 +2476,7 @@ void type_scholar::write(TAbstractFile* outfile, int version)
 MAC_COMPGEN_ADDRESS(0x251368, 0x60, IMPLICIT_DTOR, type_scholar)
 
 MAC_ADDRESS(0x231a68, 0x38)
-type_shrine::type_shrine(TRmgObjectPropertiesRef* properties)
+type_shrine::type_shrine(type_object_type_link* properties)
     : type_object(properties)
 {
 }
@@ -2500,7 +2500,7 @@ MAC_COMPGEN_ADDRESS(0x251308, 0x60, IMPLICIT_DTOR, type_shrine)
 // type_spell_scroll_def::generate stores the vtable before the spell, which
 // a member initializer would precede (the game's /O2 copy is the same either way).
 MAC_ADDRESS(0x231b3c, 0x48)
-type_spell_scroll::type_spell_scroll(TRmgObjectPropertiesRef* properties, int spell)
+type_spell_scroll::type_spell_scroll(type_object_type_link* properties, int spell)
     : type_object(properties)
 {
     m_spell = spell;
@@ -2523,7 +2523,7 @@ void type_spell_scroll::write(TAbstractFile* outfile, int version)
 MAC_COMPGEN_ADDRESS(0x2512a8, 0x60, IMPLICIT_DTOR, type_spell_scroll)
 
 MAC_ADDRESS(0x231c4c, 0x38)
-type_witch_hut::type_witch_hut(TRmgObjectPropertiesRef* properties)
+type_witch_hut::type_witch_hut(type_object_type_link* properties)
     : type_object(properties)
 {
 }
@@ -2575,7 +2575,7 @@ int type_treasure_def::getValue(TRmgZone*, type_random_map_generator*)
 
 VA(0x005341A0, 0x4D)
 MAC_ADDRESS(0x231d18, 0x50)
-type_object* type_treasure_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_treasure_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_object(properties);
@@ -2589,7 +2589,7 @@ type_artifact_def::type_artifact_def(int objectType, int value)
 
 VA(0x005341F0, 0x53)
 MAC_ADDRESS(0x231dac, 0x50)
-type_object* type_artifact_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_artifact_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_random_artifact(properties);
@@ -2639,7 +2639,7 @@ int type_black_box_creature_def::getValue(
 VA(0x00534380, 0x85)
 MAC_ADDRESS(0x231f70, 0x6c)
 OD_ADDRESS(0x5fc2c0, 0x92)
-type_object* type_black_box_creature_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_black_box_creature_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
@@ -2661,7 +2661,7 @@ type_black_box_experience_def::type_black_box_experience_def(int experience)
 VA(0x00534410, 0x7F)
 MAC_ADDRESS(0x23204c, 0x64)
 OD_ADDRESS(0x5fc3e0, 0x8b)
-type_object* type_black_box_experience_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_black_box_experience_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
@@ -2679,7 +2679,7 @@ type_black_box_gold_def::type_black_box_gold_def(int gold)
 VA(0x00534490, 0x84)
 MAC_ADDRESS(0x232108, 0x6c)
 OD_ADDRESS(0x5fc4e0, 0x8d)
-type_object* type_black_box_gold_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_black_box_gold_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
@@ -2701,7 +2701,7 @@ type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel
 VA(0x00534520, 0x267)
 MAC_ADDRESS(0x2321ec, 0xc0) // anchor-vtable 0x640ba0 slot 0; object vptr 0x640ad4; ret 0xc
 OD_ADDRESS(0x5fc600, 0x107)
-type_object* type_black_box_spells_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_black_box_spells_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
@@ -2732,7 +2732,7 @@ type_flaggable_def::type_flaggable_def(int objectType, int subtype, int value, i
 // Both dwelling-definition tables share this ownable-object factory.
 VA(0x00534790, 0x53)
 MAC_ADDRESS(0x2322e4, 0x50)
-type_object* type_flaggable_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_flaggable_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_flaggable(properties);
@@ -2781,7 +2781,7 @@ type_resource_lump_def::type_resource_lump_def(int objectType, int subtype, int 
 // This and the scholar/shrine/witch-hut factories reproduce all 83 bytes.
 VA(0x00534870, 0x53)
 MAC_ADDRESS(0x23243c, 0x50) // anchor-definition table + allocated-object vptr; ret 0xc
-type_object* type_resource_lump_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_resource_lump_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_resource_lump(properties);
@@ -2802,7 +2802,7 @@ type_prison_def::type_prison_def(int experience, int value)
 VA(0x005348D0, 0x93)
 MAC_ADDRESS(0x2324e4, 0x84) // anchor-definition/object vtables + selectPrisonHero
 OD_ADDRESS(0x5fcac0, 0xa3)
-type_object* type_prison_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_prison_def::generate(type_object_type_link* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     int heroIndex = generator->selectPrisonHero();
@@ -2821,7 +2821,7 @@ type_scholar_def::type_scholar_def()
 // Scholar-definition table 0x640bdc selects object vtable 0x640b24.
 VA(0x00534970, 0x53)
 MAC_ADDRESS(0x2325b0, 0x50) // anchor-definition and object vtables; ret 0xc
-type_object* type_scholar_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_scholar_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_scholar(properties);
@@ -2838,7 +2838,7 @@ type_shrine_def::type_shrine_def(int newObjectType, int newValue)
 // Shrine-definition table 0x640be8 selects object vtable 0x640b34.
 VA(0x00534A00, 0x53)
 MAC_ADDRESS(0x232644, 0x50) // anchor-definition and object vtables; ret 0xc
-type_object* type_shrine_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_shrine_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_shrine(properties);
@@ -2855,7 +2855,7 @@ type_witch_hut_def::type_witch_hut_def()
 // Witch-hut definition 0x640bf4 selects object vtable 0x640b54.
 VA(0x00534A90, 0x53)
 MAC_ADDRESS(0x2326dc, 0x50) // anchor-definition and object vtables; ret 0xc
-type_object* type_witch_hut_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_witch_hut_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     return new type_witch_hut(properties);
@@ -2890,11 +2890,11 @@ bool type_quest_creature_def::requiresLinkedPlacement() { return true; }
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
 OD_ADDRESS(0x5fcf30, 0xf4)
-type_object* type_quest_creature_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_quest_creature_def::generate(type_object_type_link* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     type_seer_hut* seerHut = new type_seer_hut(properties);
-    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, 0x41, 0);
+    type_object_type_link* artifact = generator->selectObjectPrototype(eTerrainDirt, 0x41, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
     seerHut->setCreatureReward(m_creatureType, m_creatureCount);
     return object;
@@ -2926,11 +2926,11 @@ bool type_quest_experience_def::requiresLinkedPlacement() { return true; }
 VA(0x00534CC0, 0xE1)
 MAC_ADDRESS(0x23293c, 0x9c)
 OD_ADDRESS(0x5fd150, 0xed)
-type_object* type_quest_experience_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_quest_experience_def::generate(type_object_type_link* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     type_seer_hut* seerHut = new type_seer_hut(properties);
-    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
+    type_object_type_link* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
     seerHut->setExperienceReward(m_experience);
     return object;
@@ -2958,11 +2958,11 @@ bool type_quest_gold_def::requiresLinkedPlacement() { return true; }
 VA(0x00534DB0, 0xE8)
 MAC_ADDRESS(0x232a84, 0xa4)
 OD_ADDRESS(0x5fd360, 0xef)
-type_object* type_quest_gold_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_quest_gold_def::generate(type_object_type_link* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     type_seer_hut* seerHut = new type_seer_hut(properties);
-    TRmgObjectPropertiesRef* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
+    type_object_type_link* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
     seerHut->setResourceReward(GOLD, m_gold);
     return object;
@@ -2980,7 +2980,7 @@ type_spell_scroll_def::type_spell_scroll_def(int newSpellLevel, int newValue)
 VA(0x00534ED0, 0xC3)
 MAC_ADDRESS(0x232b80, 0x108)
 OD_ADDRESS(0x5fd4e0, 0x15d)
-type_object* type_spell_scroll_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_spell_scroll_def::generate(type_object_type_link* properties,
     type_random_map_generator*, TRmgZone*)
 {
     int count = 0;
@@ -3035,7 +3035,7 @@ bool type_key_tent_def::requiresLinkedPlacement() { return true; }
 VA(0x00534FD0, 0x64)
 MAC_ADDRESS(0x232cfc, 0x70)
 OD_ADDRESS(0x5fd810, 0x81)
-type_object* type_key_tent_def::generate(TRmgObjectPropertiesRef* properties,
+type_object* type_key_tent_def::generate(type_object_type_link* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
     return new type_key_tent(properties, generator, m_value);
@@ -3154,7 +3154,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
     // still reads that last prototype's trigger after inserting the guard.
     TObjectType* prototype;
     TRmgMapItem* item;
-    TRmgObjectPropertiesRef* guardProperties;
+    type_object_type_link* guardProperties;
 
     for (index = 0; index < m_objects.size(); ++index) {
         object = m_objects[index];
@@ -3272,7 +3272,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 VA(0x005355E0, 0x1F9)
 MAC_ADDRESS(0x2336d0, 0x374) // anchor-callee 0x535ab9; thiscall, ret 0x10
 OD_ADDRESS(0x5fe860, 0x2e6)
-bool TRmgTreasureGroup::canFitObject(TRmgObjectPropertiesRef* properties,
+bool TRmgTreasureGroup::canFitObject(type_object_type_link* properties,
     TRmgMapPosition position)
 {
     TObjectType* prototype = properties->m_prototype;
@@ -3345,7 +3345,7 @@ MAC_ADDRESS(0x233a44, 0x2d4) // anchor-callee 0x546680; thiscall, ret 4
 bool TRmgTreasureGroup::tryAddObject(type_object* object)
 {
     TRmgZoneBounds bounds;
-    TRmgObjectPropertiesRef* properties = object->getProperties();
+    type_object_type_link* properties = object->getProperties();
     TObjectType* prototype = properties->m_prototype;
     int objectType = prototype->getType();
     TRmgVector trigger;
@@ -3515,7 +3515,7 @@ VA_COMPGEN(0x00536170, 0x21, SCALAR_DELETING_DTOR, t_abstract_random_generator)
 
 VA_COMPGEN(0x005361B0, 0x23, SCALAR_DELETING_DTOR, TTerrainPlacementOp__TAbstractMap)
 
-VA_COMPGEN(0x005361E0, 0x18, DEFAULT_CTOR_CLOSURE, TRmgObjectPropertiesRef)
+VA_COMPGEN(0x005361E0, 0x18, DEFAULT_CTOR_CLOSURE, type_object_type_link)
 
 #if defined(HOMM3_RMG_HOTFIX)
 // Prototypes the generator can place: the footprint fits the mask frame and
@@ -3565,8 +3565,8 @@ void t_abstract_random_generator::loadObjectPrototypes()
             if (!isUsableRmgPrototype(m_objectsTxt.m_objectTypes[index]))
                 continue;
 #endif
-            TRmgObjectPropertiesRef* properties =
-                new TRmgObjectPropertiesRef(&m_objectsTxt.m_objectTypes[index]);
+            type_object_type_link* properties =
+                new type_object_type_link(&m_objectsTxt.m_objectTypes[index]);
             type = akAdvObjectTypeTraits[type].m_baseType;
             m_objectPrototypes[type].push_back(properties);
         }
@@ -3592,7 +3592,7 @@ void t_abstract_random_generator::loadObjectPrototypes()
 // The game loader inlines construction of each reference. Its owned outline
 // vector is constructed before the scalar stores below; the 8x6 priority
 // table is left uninitialized until the lazy builder sets its flag.
-TRmgObjectPropertiesRef::TRmgObjectPropertiesRef(TObjectType* prototype)
+type_object_type_link::type_object_type_link(TObjectType* prototype)
 {
     m_prototype = prototype;
     m_placementRule = NULL;
@@ -3696,7 +3696,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
             continue;
         }
 #endif
-        TRmgObjectPlacementRule rule;
+        type_obstacle_weight rule;
         rule.m_index = row - RMG_FIRST_DATA_ROW;
         objectType = H3_ENUM_DECODE(TAdventureObjectType, atoi(values[RMG_PLACEMENT_COLUMN_OBJECT_TYPE]));
         subtype = atoi(values[RMG_PLACEMENT_COLUMN_SUBTYPE]);
@@ -3727,7 +3727,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
 #if defined(HOMM3_RMG_HOTFIX)
     // Score columns retain their source row indices, including skipped rows.
     for (index = 0; index < ruleCount; ++index) {
-        TRmgObjectPlacementRule& rule = m_placementRules[index];
+        type_obstacle_weight& rule = m_placementRules[index];
         const TSpreadsheetResource::TStringVector& values =
             sheet->getRow(rule.m_index + RMG_FIRST_DATA_ROW);
         rule.m_adjacentScores.resize(tableRows, 0);
@@ -3740,7 +3740,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
 #else
     for (row = RMG_FIRST_DATA_ROW; row < ruleCount + RMG_FIRST_DATA_ROW; ++row) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
-        TRmgObjectPlacementRule& rule = m_placementRules[row - RMG_FIRST_DATA_ROW];
+        type_obstacle_weight& rule = m_placementRules[row - RMG_FIRST_DATA_ROW];
         rule.m_adjacentScores.resize(ruleCount, 0);
         for (index = 0; index < ruleCount; ++index)
             rule.m_adjacentScores[index] = atoi(values[index + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
@@ -3754,20 +3754,20 @@ void t_abstract_random_generator::readObjectPlacementRules()
 #if defined(HOMM3_TARGET_MAC)
     // CodeWarrior's 32K frame limit: Mac 0x23486c news both tables in one 0xd980 block.
     struct TPlacementTables {
-        std::vector<TRmgObjectPlacementRule*> m_rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][10];
+        std::vector<type_obstacle_weight*> m_rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][10];
         std::vector<int> m_subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][10];
     };
     TPlacementTables* tables = new TPlacementTables;
-    std::vector<TRmgObjectPlacementRule*> (&rulesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][10] =
+    std::vector<type_obstacle_weight*> (&rulesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][10] =
         tables->m_rulesByType;
     std::vector<int> (&subtypesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][10] =
         tables->m_subtypesByType;
 #else
-    std::vector<TRmgObjectPlacementRule*> rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
+    std::vector<type_obstacle_weight*> rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
     std::vector<int> subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
 #endif
     int mappedType;
-    TRmgObjectPropertiesRef* properties;
+    type_object_type_link* properties;
     TObjectType* prototype;
     for (index = 0; index < ruleCount; ++index) {
         rulesByType[objectTypes[index]][terrains[index]].push_back(&m_placementRules[index]);
@@ -3840,7 +3840,7 @@ MAC_ADDRESS(0x23515c, 0x7a0) // anchor-callee 0x5375ff; thiscall, ret 0x10; reta
 VA_AT(h3maped, 0x0049e1bf, 0x50e)
 OD_ADDRESS(0x6017e0, 0x8ef)
 int t_abstract_random_generator::scoreObjectPlacement(
-    TRmgObjectPropertiesRef* properties, TRmgMapPosition position)
+    type_object_type_link* properties, TRmgMapPosition position)
 {
     const unsigned int adjacentMark = 1;
     const unsigned int overlapMark = 2;
@@ -3859,7 +3859,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
     int score;
     int ruleIndex;
     bool hasPositiveTerrain;
-    TRmgObjectPlacementRule* rule;
+    type_obstacle_weight* rule;
     type_object* object;
     bool wasTouched;
     int priority;
@@ -4066,7 +4066,7 @@ void t_abstract_random_generator::decorateMapCell(TRmgMapPosition position, int 
             continue;
         }
         int terrain = item->getLandType();
-        std::vector<TRmgObjectPropertiesRef*> candidates;
+        std::vector<type_object_type_link*> candidates;
         std::vector<TRmgMapPosition> positions;
         std::vector<int> weights;
         int type;
@@ -4077,7 +4077,7 @@ void t_abstract_random_generator::decorateMapCell(TRmgMapPosition position, int 
         // readObjectPlacementRules (0x2348b0) uses for its objectTypes; the
         // decoration table holds object types. The name is provisional.
         std::vector<TAdventureObjectType> objectTypes;
-        TRmgObjectPropertiesRef* properties;
+        type_object_type_link* properties;
         TObjectType* prototype;
         TRmgMapPosition candidatePosition;
         int score;
@@ -4321,7 +4321,7 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
     int connectionRow;
     TRmgTemplateZone* first;
     TRmgTemplateZone* second;
-    TRmgZoneConnection connection;
+    type_zone_connection connection;
     int firstZone;
     int secondZone;
     for (connectionRow = firstRow; connectionRow < endRow; ++connectionRow) {
@@ -4757,7 +4757,7 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
-    const std::vector<TRmgObjectPropertiesRef*>& tents = m_objectPrototypes[BORDER_TENT];
+    const std::vector<type_object_type_link*>& tents = m_objectPrototypes[BORDER_TENT];
     i = tents.size();
     m_disabledKeyTents.resize(i);
     for (; i--;) {
@@ -6043,7 +6043,7 @@ VA_COMPGEN_AT(h3maped, 0x004ae1eb, 0x12, VECTOR_SIZE, Short)
 // The connection's four input-filter limits are not initialized here in
 // retail; only destination/value and its three policy bytes are assigned.
 // The final direct single-element insert restores the retained
-// _Construct<TRmgZoneConnection> body; push_back calls instead inline two
+// _Construct<type_zone_connection> body; push_back calls instead inline two
 // count-insert bodies and omit that construction symbol. Reusing one
 // connection per function or outer loop is lower. Both retail images reread
 // the destination's template slot after the first extra-to-extra insert
@@ -6116,7 +6116,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
         zone = m_zones[index];
         first = diagram->locate(zone->getLevelPosition());
         for (other = index + 1; other < m_zones.size(); ++other) {
-            TRmgZoneConnection connection;
+            type_zone_connection connection;
             destination = m_zones[other];
             if (destination->getLevelPosition().m_z != zone->getLevelPosition().m_z)
                 continue;
@@ -6178,7 +6178,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
             }
             if (column < originalZones)
                 continue;
-            TRmgZoneConnection connection;
+            type_zone_connection connection;
             connection.m_destination = destination->getTemplateZone();
             connection.m_connected = false;
             connection.m_value = 0;
@@ -6192,7 +6192,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
     }
 }
 
-VA_COMPGEN(0x0054DE90, 0x14, STD_CONSTRUCT, TRmgZoneConnection)
+VA_COMPGEN(0x0054DE90, 0x14, STD_CONSTRUCT, type_zone_connection)
 
 // The map-generation driver calls this once per level with its selected
 // template. Sites for existing zones seed a subdivision; radial sites add
@@ -6829,7 +6829,7 @@ void type_random_map_generator::markZoneBoundaryObstacles()
     TRmgMapItem* current = m_map.getMapItem(0, 0, 0);
     TRmgMapItem* item;
     TRmgZone* zone;
-    TRmgZoneConnection* connection;
+    type_zone_connection* connection;
     int zoneIndex;
     int radius;
     int otherZone;
@@ -6952,7 +6952,7 @@ void type_random_map_generator::repairWaterZoneBorders()
     TRmgMapItem* current = m_map.getMapItem(0, 0, 0);
     TRmgMapItem* item;
     TRmgZone* zone;
-    TRmgZoneConnection* connection;
+    type_zone_connection* connection;
     int zoneIndex;
     int destinationZone;
     bool found;
@@ -7335,7 +7335,7 @@ void type_random_map_generator::openConnectionPath(
     while (item->getMovementCost() > 0) {
         if (item->isConnectionPresent()) {
             int guardColor = item->getGuardColor();
-            TRmgObjectPropertiesRef* properties = selectObjectPrototype(
+            type_object_type_link* properties = selectObjectPrototype(
                 eTerrainDirt, BORDER_GUARD, guardColor);
             type_object* object = new type_object(properties);
             item->setConnection(false, 0);
@@ -7393,7 +7393,7 @@ type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
     int prototypeIndices[kNumCreatureTypes];
     unsigned int index;
     int prototypeIndex;
-    TRmgObjectPropertiesRef* properties;
+    type_object_type_link* properties;
     int aiValue;
     int count;
     int variation;
@@ -7492,7 +7492,7 @@ int type_random_map_generator::placeBorderGuard(
     }
     if (index == m_objectPrototypes[BORDER_TENT].size())
         return RMG_BORDER_GUARD_NOT_PLACED;
-    TRmgObjectPropertiesRef* tentProperties = m_objectPrototypes[BORDER_TENT][index];
+    type_object_type_link* tentProperties = m_objectPrototypes[BORDER_TENT][index];
 
     for (index = 0; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)
@@ -7502,7 +7502,7 @@ int type_random_map_generator::placeBorderGuard(
     // colour, so the callers take it for a placed guard.
     if (index == m_objectPrototypes[BORDER_GUARD].size())
         return 0;
-    TRmgObjectPropertiesRef* guardProperties = m_objectPrototypes[BORDER_GUARD][index];
+    type_object_type_link* guardProperties = m_objectPrototypes[BORDER_GUARD][index];
     type_object* tent = new type_object(tentProperties);
     if (!placeObjectInZone(tent, zone)) {
         delete tent;
@@ -7629,7 +7629,7 @@ MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
 OD_ADDRESS(0x6128f0, 0x592)
 bool type_random_map_generator::createGroundConnection(
     TRmgZone* source,
-    TRmgZoneConnection* connection,
+    type_zone_connection* connection,
     std::vector<TRmgMapItem*>* borderItems,
     std::vector<TRmgMapPosition>* borderPositions)
 {
@@ -7906,7 +7906,7 @@ VA(0x00541AD0, 0x5B0)
 MAC_ADDRESS(0x2446ac, 0x55c) // anchor-callee connectZones; thiscall, ret 8; retail-only
 OD_ADDRESS(0x613900, 0x574)
 bool type_random_map_generator::createShipyardConnection(
-    TRmgZone* source, TRmgZoneConnection* connection)
+    TRmgZone* source, type_zone_connection* connection)
 {
     int sourceZone = source->getTemplateZone()->m_zoneIndex;
     TRmgZone* destination = m_zones[connection->m_destination->m_zoneIndex];
@@ -7920,7 +7920,7 @@ bool type_random_map_generator::createShipyardConnection(
     TRmgMapPosition nearby;
     TRmgZoneBounds bounds;
     int prototypeIndex = rand() % m_objectPrototypes[SHIPYARD].size();
-    TRmgObjectPropertiesRef* properties = m_objectPrototypes[SHIPYARD][prototypeIndex];
+    type_object_type_link* properties = m_objectPrototypes[SHIPYARD][prototypeIndex];
     TObjectType* prototype = properties->m_prototype;
     type_flaggable* shipyard;
     bounds = source->getBounds();
@@ -8077,7 +8077,7 @@ VA(0x00542080, 0x8AA)
 MAC_ADDRESS(0x244c08, 0xa1c)
 OD_ADDRESS(0x613fe0, 0x88a)
 bool type_random_map_generator::createSubterraneanGate(
-    TRmgZone* source, TRmgZoneConnection* connection)
+    TRmgZone* source, type_zone_connection* connection)
 {
     int sourceZone = source->getTemplateZone()->m_zoneIndex;
     TRmgZone* destination = m_zones[connection->m_destination->m_zoneIndex];
@@ -8101,7 +8101,7 @@ bool type_random_map_generator::createSubterraneanGate(
         return false;
 
     int gateIndex = rand() % m_objectPrototypes[UNDERGROUND_GATE].size();
-    TRmgObjectPropertiesRef* gateProperties = m_objectPrototypes[UNDERGROUND_GATE][gateIndex];
+    type_object_type_link* gateProperties = m_objectPrototypes[UNDERGROUND_GATE][gateIndex];
     TObjectType* gatePrototype = gateProperties->m_prototype;
     TRmgMapItem* item;
     TRmgMapPosition otherPosition;
@@ -8234,7 +8234,7 @@ VA(0x00542930, 0x1C6)
 MAC_ADDRESS(0x245624, 0x24c) // anchor-callee 0x540e81; thiscall, ret 8; retail-only
 bool type_random_map_generator::placeObjectInZone(type_object* object, TRmgZone* zone)
 {
-    TRmgObjectPropertiesRef* properties = object->getProperties();
+    type_object_type_link* properties = object->getProperties();
     TObjectType* prototype = properties->m_prototype;
     std::vector<TRmgMapPosition> candidates;
     TRmgZoneBounds bounds = zone->getBounds();
@@ -8371,12 +8371,12 @@ VA(0x00542CE0, 0x554)
 MAC_ADDRESS(0x245bd4, 0x6e8) // anchor-caller 0x543240; Complete-only, thiscall ret 0xc
 OD_ADDRESS(0x6150c0, 0x634)
 void type_random_map_generator::createMonolithConnection(
-    TRmgZone* source, TRmgZoneConnection* connection, int prototypeIndex)
+    TRmgZone* source, type_zone_connection* connection, int prototypeIndex)
 {
     TRmgZone* destination = m_zones[connection->m_destination->m_zoneIndex];
-    TRmgObjectPropertiesRef* properties;
+    type_object_type_link* properties;
     type_object* object;
-    TRmgObjectPropertiesRef* exitProperties = NULL;
+    type_object_type_link* exitProperties = NULL;
     int guardValue;
     if (source->getTerrain() == eTerrainWater || destination->getTerrain() == eTerrainWater)
         return;
@@ -8505,7 +8505,7 @@ void type_random_map_generator::connectZones()
     // Retail constructs and destroys this empty work vector.  Its element
     // type and abandoned role are not recoverable from the optimized body.
     std::vector<TRmgMapPosition> connectionPositionsScratch;
-    TRmgZoneConnection* oppositeConnection;
+    type_zone_connection* oppositeConnection;
     int i;
 
     for (zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {
@@ -8524,7 +8524,7 @@ void type_random_map_generator::connectZones()
         for (connectionIndex = 0;
              connectionIndex < zoneTemplate->m_connections.size();
              ++connectionIndex) {
-            TRmgZoneConnection* connection =
+            type_zone_connection* connection =
                 &zoneTemplate->m_connections[connectionIndex];
             if (connection->m_connected)
                 continue;
@@ -8569,7 +8569,7 @@ void type_random_map_generator::connectZones()
         TObjectType* prototype;
         for (connectionIndex = 0; connectionIndex < zoneTemplate->m_connections.size();
              ++connectionIndex) {
-            TRmgZoneConnection* connection = &zoneTemplate->m_connections[connectionIndex];
+            type_zone_connection* connection = &zoneTemplate->m_connections[connectionIndex];
             if (!connection->m_connected)
                 break;
         }
@@ -8597,7 +8597,7 @@ void type_random_map_generator::connectZones()
         for (;
              connectionIndex < zoneTemplate->m_connections.size();
              ++connectionIndex) {
-            TRmgZoneConnection* connection =
+            type_zone_connection* connection =
                 &zoneTemplate->m_connections[connectionIndex];
             if (connection->m_connected)
                 continue;
@@ -9309,7 +9309,7 @@ bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
     TRmgZoneBounds nearby;
     std::vector<TRmgMapPosition> candidates;
     int zoneIndex = slot->m_zoneIndex;
-    TRmgObjectPropertiesRef* properties = m_objectPrototypes[TOWN][alignment];
+    type_object_type_link* properties = m_objectPrototypes[TOWN][alignment];
     TObjectType* prototype = properties->m_prototype;
     TTilePoint trigger = prototype->getTriggerLoc();
     TRmgMapPosition cell;
@@ -9398,7 +9398,7 @@ bool type_random_map_generator::tryPlacePrimaryTown(
     TRmgZoneBounds bounds;
     std::vector<TRmgMapPosition> candidates;
     int zoneIndex = slot->m_zoneIndex;
-    TRmgObjectPropertiesRef* properties = m_objectPrototypes[TOWN][alignment];
+    type_object_type_link* properties = m_objectPrototypes[TOWN][alignment];
     TObjectType* prototype = properties->m_prototype;
     int distance;
     int bestDistance = 32000;
@@ -9506,7 +9506,7 @@ OD_ADDRESS(0x618f60, 0x4a4)
 bool type_random_map_generator::placeMineSite(type_object* object,
     TRmgZone* zone, bool startingMine, int spacing)
 {
-    TRmgObjectPropertiesRef* properties = object->getProperties();
+    type_object_type_link* properties = object->getProperties();
     TObjectType* prototype = properties->m_prototype;
     std::vector<TRmgMapPosition> candidates;
     TRmgZoneBounds bounds = zone->getBounds();
@@ -9613,8 +9613,8 @@ MAC_ADDRESS(0x249680, 0x5ac)
 bool type_random_map_generator::tryPlaceMine(TRmgZone* zone,
     int resource, bool startingMine, int spacing)
 {
-    TRmgObjectPropertiesRef* properties;
-    std::vector<TRmgObjectPropertiesRef*> candidates;
+    type_object_type_link* properties;
+    std::vector<type_object_type_link*> candidates;
     TObjectType* prototype;
     int terrain = zone->getTerrain();
     unsigned int index;
@@ -9663,7 +9663,7 @@ bool type_random_map_generator::tryPlaceMine(TRmgZone* zone,
     TRmgZoneBounds bounds;
     int placed = 0;
     TRmgMapPosition position;
-    TRmgObjectPropertiesRef* resourceProperties = selectObjectPrototype(terrain, RESOURCE, resource);
+    type_object_type_link* resourceProperties = selectObjectPrototype(terrain, RESOURCE, resource);
     if (!resourceProperties)
         return true;
     entrance = mine->getPosition();
@@ -9787,13 +9787,13 @@ void type_random_map_generator::placeMines()
 // are lower: preserve the direct result expression.
 VA(0x00546040, 0x141)
 MAC_ADDRESS(0x249f60, 0x194) // anchor-callee openConnectionPath; thiscall, ret 0x0c
-TRmgObjectPropertiesRef* type_random_map_generator::selectObjectPrototype(
+type_object_type_link* type_random_map_generator::selectObjectPrototype(
     int terrain, int objectType, int subtype)
 {
     unsigned int index;
-    std::vector<TRmgObjectPropertiesRef*> candidates;
+    std::vector<type_object_type_link*> candidates;
     for (index = 0; index < m_objectPrototypes[objectType].size(); ++index) {
-        TRmgObjectPropertiesRef* properties = m_objectPrototypes[objectType][index];
+        type_object_type_link* properties = m_objectPrototypes[objectType][index];
         const TObjectType* prototype = properties->m_prototype;
         if (prototype->getExtra() != subtype)
             continue;
@@ -9861,9 +9861,9 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
     unsigned int index;
     int totalWeight = 0;
     type_treasure_def* definition;
-    TRmgObjectPropertiesRef* candidate;
+    type_object_type_link* candidate;
     std::vector<type_treasure_def*> candidates;
-    std::vector<TRmgObjectPropertiesRef*> properties;
+    std::vector<type_object_type_link*> properties;
     int objectValue;
     int objectType;
     int bestValuePerCell = 0;
@@ -10039,38 +10039,38 @@ VA_COMPGEN(0x0054C3F0, 0x21C, VECTOR_INSERT_SINGLE, TRmgMapPosition)
 
 VA_COMPGEN(0x0054DD60, 0x15, STD_CONSTRUCT, TRmgMapPosition)
 
-VA_COMPGEN(0x0054C730, 0x1DD, VECTOR_INSERT_SINGLE, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054C730, 0x1DD, VECTOR_INSERT_SINGLE, type_obstacle_weight)
 
-VA_COMPGEN(0x0054C940, 0x23, VECTOR_DESTROY, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054C940, 0x23, VECTOR_DESTROY, type_obstacle_weight)
 
-VA_COMPGEN(0x0054D8B0, 0x38, VECTOR_UCOPY, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054D8B0, 0x38, VECTOR_UCOPY, type_obstacle_weight)
 
-VA_COMPGEN(0x0054D8F0, 0x29, VECTOR_UFILL, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054D8F0, 0x29, VECTOR_UFILL, type_obstacle_weight)
 
-VA_COMPGEN(0x0054DD80, 0x104, STD_CONSTRUCT, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054DD80, 0x104, STD_CONSTRUCT, type_obstacle_weight)
 
 // The retained insertion calls these value-assignment loops. Both traverse
 // 0x4c-byte rules with the two owned vectors at +0x2c and +0x3c.
-VA_COMPGEN(0x0054DA20, 0x19F, STD_FILL, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054DA20, 0x19F, STD_FILL, type_obstacle_weight)
 
-VA_COMPGEN(0x0054DBC0, 0x1A0, STD_COPY_BACKWARD, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054DBC0, 0x1A0, STD_COPY_BACKWARD, type_obstacle_weight)
 
-VA_COMPGEN(0x0054C970, 0x22F, VECTOR_INSERT_SINGLE, TRmgZoneConnection)
+VA_COMPGEN(0x0054C970, 0x22F, VECTOR_INSERT_SINGLE, type_zone_connection)
 
 VA_COMPGEN(0x005157D0, 0x1B, CLASS_CTOR, vector)
 
 VA_COMPGEN(0x00536BA0, 0x18, DEFAULT_CTOR_CLOSURE, vector)
 
-VA_COMPGEN(0x00536B60, 0x3D, IMPLICIT_DTOR, TRmgObjectPlacementRule)
-MAC_COMPGEN_ADDRESS(0x235010, 0x84, IMPLICIT_DTOR, TRmgObjectPlacementRule)
+VA_COMPGEN(0x00536B60, 0x3D, IMPLICIT_DTOR, type_obstacle_weight)
+MAC_COMPGEN_ADDRESS(0x235010, 0x84, IMPLICIT_DTOR, type_obstacle_weight)
 
 // The recovered generator-base constructor's exception cleanup naturally
 // retains the value-vector destructor. Its 0x4c-stride loop and calls to
-// TRmgObjectPlacementRule::~TRmgObjectPlacementRule distinguish it from
+// type_obstacle_weight::~type_obstacle_weight distinguish it from
 // the separate pointer-vector destructor emitted by the rule loader.
-VA_COMPGEN(0x0054C170, 0x38, VECTOR_DTOR, TRmgObjectPlacementRule)
+VA_COMPGEN(0x0054C170, 0x38, VECTOR_DTOR, type_obstacle_weight)
 
-VA_COMPGEN(0x0054C1B0, 0x23, VECTOR_SIZE, TRmgZoneConnection)
+VA_COMPGEN(0x0054C1B0, 0x23, VECTOR_SIZE, type_zone_connection)
 
 VA_COMPGEN(0x0054CD70, 0x3D, VECTOR_ERASE, TRmgPoint)
 
@@ -12168,7 +12168,7 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
         if (m_objectPrototypes[ARTIFACT][index]->m_prototype->getExtra() == artifact)
             break;
     }
-    TRmgObjectPropertiesRef* properties = m_objectPrototypes[ARTIFACT][index];
+    type_object_type_link* properties = m_objectPrototypes[ARTIFACT][index];
     object->setProperties(properties);
     TRmgMapItem* item = getMapItem(object->getPosition());
     int zone = item->getZone();
@@ -12231,7 +12231,7 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
     TRmgMapItem* item = getMapItem(object->getPosition());
     int zoneIndex = item->getZone();
     TRmgZone* origin = m_zones[zoneIndex];
-    TRmgObjectPropertiesRef* properties = m_objectPrototypes[BORDER_GUARD][index];
+    type_object_type_link* properties = m_objectPrototypes[BORDER_GUARD][index];
     TRmgTreasureGroup group;
     type_object* guard = new type_object(properties);
     m_disabledKeyTents[color] = true;
@@ -12443,7 +12443,7 @@ static bool isRmgSelectablePrototype(const TObjectType& prototype,
 }
 
 static inline u32 findRmgPrototypeSubtypeIndex(
-    const std::vector<TRmgObjectPropertiesRef*>& prototypes, s32 subtype)
+    const std::vector<type_object_type_link*>& prototypes, s32 subtype)
 {
     u32 index = 0;
     while (index < prototypes.size()
@@ -12511,7 +12511,7 @@ bool TRandomMapRequest::isSupported() const
 
 // selectObjectPrototype's filter, without its random draw.
 static bool hasRmgSelectablePrototype(
-    const std::vector<TRmgObjectPropertiesRef*>& prototypes, s32 subtype, TTerrainType terrain)
+    const std::vector<type_object_type_link*>& prototypes, s32 subtype, TTerrainType terrain)
 {
     for (u32 index = 0; index < prototypes.size(); ++index) {
         const TObjectType* prototype = prototypes[index]->m_prototype;
@@ -12524,7 +12524,7 @@ static bool hasRmgSelectablePrototype(
 // The objects.txt families that generation indexes without checking.
 bool type_random_map_generator::hasRequiredPrototypes() const
 {
-    const std::vector<TRmgObjectPropertiesRef*>* prototypes = m_objectPrototypes;
+    const std::vector<type_object_type_link*>* prototypes = m_objectPrototypes;
     // Guards, writeMap's two fixed prototype slots and shipyard connections.
     if (!prototypes[MONSTER].size() || !prototypes[RANDOM_MONSTER].size()
         || !prototypes[TERRAIN_HOLE].size() || !prototypes[SHIPYARD].size())
