@@ -3559,7 +3559,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
             // English SoD 3.0, 3.1 and 3.2 pass 2 as Complete does.
             sprintf(text,
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_MANY_FORMAT],
-                    numMons, GetArmyName(iMonType, 2), cost);
+                    numMons, GetArmyName(iMonType, numMons), cost);
             strcat(gText, text);
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost, -1, 0,
