@@ -1333,7 +1333,7 @@ What the /Od build can say about statements release code drops:
 | `TSingleSelectionWindow::UpdateGameVars` (0x678d20) | `begin() + currentMap < end()` | contradicted: no `begin`/`end` call | replaced by `SavedGameHeader`'s two getters, which the /Od body calls; exact at /ZI and in retail |
 | `TThievesGuildWindow::SetupThievesGuild` (0x6fe080) | 11 index and pointer checks | not testable (comparisons) | kept; the /Od body differs broadly (45%) |
 | `DisplayLCWinLoss` (0x592210) | `localPos != playerLoser` (2) | not testable; they sit in the empty else arms Dreamcast's zero-length scopes show | kept (retail 81.85% without); the body is now exact at /ZI |
-| `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | kept |
+| `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | removed: the entry guard spelled `background == NULL` keeps `heroWindow::Close`'s call without it |
 | `TCampaignBrief::AddBonusIcons` (0x4a2c10) | `m_startBonusBorders[i]`, `m_difficultyButtons[i]` | not testable | kept; the /Od form (two unused locals, a help-row reference) is exact at /ZI but 97.04% in retail |
 | `game::saveString` (0x53ea20) | `outfile != NULL` | not testable | kept (callers expand without it); exact at /ZI now |
 | `game::Save` (0x541900) | `outfile`, `gpGame == this`, `MapExtraSize > 0`, `mapExtra` | not testable | kept; the /Od statement shapes tried (direct compare of the hero table write, `MAP_HEIGHT * MAP_WIDTH * levels`) reach 92.77% with the checks, 91.77% without |

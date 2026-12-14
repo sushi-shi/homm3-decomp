@@ -84,12 +84,12 @@ measured each removal separately against the current source.
   spellings of `bShowedEndMessage` give the same result. The surviving
   source lines do not identify the wording of either check.
 - `heroWindow::RestoreBackground` (window.cpp, adopted 2026-12-05 for
-  100%): `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete, in
-  Dreamcast's unrecorded lines 689..691. It raises the body from 174 to
-  184 IL tuples, above the save limit, so `heroWindow::Close` keeps
-  retail's call (0 -> 100%); RestoreBackground stays exact and both Mac
-  pairs stay 100%. The gap is equally explained by a console `#if` update
-  arm and the check repeats the entry guard: flagged for cleanup.
+  100%, removed 2026-12-14 by the era review):
+  `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete raised the
+  body from 174 to 184 IL tuples so that `heroWindow::Close` kept retail's
+  call. The entry guard written `if (background == NULL)` costs 176 and
+  keeps the call without any added statement: Close and RestoreBackground
+  are exact, the /Od body is unchanged. No lever remains.
 - Map editor hero `initializeTraitsTable` (src/Editor/Hero.cpp, adopted
   2026-12-05 for 100%): `std::bitset<3> gameVersions;` default-constructed
   instead of `gameVersions(0)` (no native record of the initializer; the
