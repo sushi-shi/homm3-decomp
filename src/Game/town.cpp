@@ -1419,10 +1419,13 @@ DC_LOC(1760, 27)
 static void show_creature_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
 {
+    int i;
+    long count;
     std::string msg;
-    for (int i = 0; i < rewards.size(); i++) {
-        long count = HIWORD(rewards[i].qualifier);
-        int creature = LOWORD(rewards[i].qualifier);
+    int creature;
+    for (i = 0; i < rewards.size(); i++) {
+        count = HIWORD(rewards[i].qualifier);
+        creature = LOWORD(rewards[i].qualifier);
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += (*GameText)[GENERAL_TEXT_LIST_AND];
@@ -1432,9 +1435,9 @@ static void show_creature_rewards(const town* this_town,
         }
         msg += GetArmyName(creature, count);
     }
-    long firstCount = HIWORD(rewards[0].qualifier);
+    count = HIWORD(rewards[0].qualifier);
     msg = format_string((*GameText)[GENERAL_TEXT_EVENT_CREATURES_FORMAT],
-                         firstCount, msg.c_str(), this_town->cName.c_str());
+                         count, msg.c_str(), this_town->cName.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards, -1, -1, 0);
@@ -1452,9 +1455,9 @@ MAC_ADDRESS(0x1b5b90, 0x3f4)  // anchor-callgraph + arity (ret 4)
 DC_LOC(1793, 88)
 void town::give_event_reward(const TTownEvent& thisEvent)
 {
+    int i;
     __int64 reward_mask = 0;
     __int64 exclude_mask = get_building_mask();
-    int i;
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (thisEvent.BuildBuildings & bitNumber[i])
             reward_mask |= bitNumber[g_eventBuildingIds[townType][i]];
@@ -1492,16 +1495,15 @@ void town::give_event_reward(const TTownEvent& thisEvent)
                 population[i + TOWN_DWELLING_COUNT] +=
                     thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
-                    | static_cast<unsigned short>(
-                          gDwellingType[townType][i + TOWN_DWELLING_COUNT]);
+                reward.qualifier = MAKELONG(
+                    gDwellingType[townType][i + TOWN_DWELLING_COUNT],
+                    thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             } else if (HasBuilding(DWELLING_0_ID + i, true)) {
                 population[i] += thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
-                reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
-                    | static_cast<unsigned short>(
-                          gDwellingType[townType][i]);
+                reward.qualifier = MAKELONG(gDwellingType[townType][i],
+                                            thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             }
         }
