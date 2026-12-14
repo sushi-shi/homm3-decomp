@@ -7813,9 +7813,9 @@ VA(0x004c86a0, 0xD5)
 MAC_ADDRESS(0x0df2e4, 0x164)
 void game::replace_recruit(int playerPos, long recruitSlot)
 {
-    THeroClass otherClass;
-    THeroID heroId;
     playerData* pPlayer = &player[playerPos];
+    THeroID heroId;
+    THeroClass otherClass;
     otherClass = kNumHeroClasses;
     if (pPlayer->recruits[1 - recruitSlot] != eHeroNone)
     {
@@ -9900,15 +9900,19 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     return 1;
 }
 
+// The body is the /Od SoD 3.1 one (0x555b90), with Dreamcast's locals
+// (cTemp, cSample, new_hero and the grail week's increase): the new-week
+// report nested under the date test with TurnOffAIMusic as its else arm,
+// and the grail-week names through GetArmyName.
 VA(0x004cc7d0, 0x5FE)
 DC_ADDRESS(0x0b9408, 0x5c6)
 MAC_ADDRESS(0x0e3dbc, 0x4f0)
 DC_LOC(11028, 139)
 void game::DoNewTurn()
 {
-    int new_hero;
-    char cSample[13];
     char cTemp[50];
+    char cSample[13];
+    int new_hero;
 
     if (!gpCurPlayer->IsHuman()) {
         CheckForTimeEvent();
@@ -9959,62 +9963,62 @@ void game::DoNewTurn()
     }
     gpAdvManager->CheckDimNextHeroBut();
 
-    if (day != 1
-        || (month == 1 && week == 1)) {
-        TurnOffAIMusic();
-        return;
-    }
-    if (giWeekType == weekTypeInvalid)
-        return;
+    if (day == 1 && (month != 1 || week != 1)) {
+        if (giWeekType != weekTypeInvalid) {
+            if (week == 1)
+                strcpy(cSample, DATA_COMPGEN(0x006780d8, newMonthTurnSample,
+                                            "newmonth.wav"));
+            else
+                strcpy(cSample, DATA_COMPGEN(0x006780cc, newWeekTurnSample,
+                                            "newweek.wav"));
 
-    if (week == 1)
-        strcpy(cSample, DATA_COMPGEN(0x006780d8, newMonthTurnSample,
-                                    "newmonth.wav"));
-    else
-        strcpy(cSample, DATA_COMPGEN(0x006780cc, newWeekTurnSample,
-                                    "newweek.wav"));
+            if (week == 1 && giWeekType == weekTypeNormal) {
+                if (giMonthType == g_monthEffectNormal) {
+                    sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
+                } else if (giMonthType == g_monthEffectCreature) {
+                    strcpy(cTemp, GetArmyName(giMonthTypeExtra, 1));
+                    cTemp[0] = toupper(cTemp[0]);
+                    sprintf(gText, cNewTurn[3],
+                            GetArmyName(giMonthTypeExtra, 1), cTemp);
+                } else {
+                    strcpy(gText, cNewTurn[4]);
+                }
+            } else {
+                switch (giWeekType) {
+                case weekTypeNormal:
+                    sprintf(gText, cNewTurn[5], gWeekNames[giWeekTypeExtra]);
+                    break;
 
-    if (week == 1 && giWeekType == weekTypeNormal) {
-        if (giMonthType == g_monthEffectNormal) {
-            sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
-        } else if (giMonthType == g_monthEffectCreature) {
-            strcpy(cTemp, GetArmyName(giMonthTypeExtra, 1));
-            cTemp[0] = toupper(cTemp[0]);
-            sprintf(gText, cNewTurn[3],
-                    GetArmyName(giMonthTypeExtra, 1), cTemp);
-        } else {
-            strcpy(gText, cNewTurn[4]);
+                case weekTypeCreature:
+                    strcpy(cTemp, GetArmyName(giWeekTypeExtra, 1));
+                    sprintf(gText, cNewTurn[6], cTemp, cTemp);
+                    break;
+
+                case weekTypeInfernoGrail: {
+                    long increase = akCreatureTypeTraits[eCreatureImp].growthRate;
+                    sprintf(gText, cNewTurn[7],
+                            GetArmyName(eCreatureImp, 1),
+                            GetArmyName(eCreatureImp, 1),
+                            increase,
+                            GetArmyName(eCreatureFamiliar, 1),
+                            increase);
+                    break;
+                }
+                }
+            }
+
+            TurnOffAIMusic();
+            // Mac uses channel 2 here; Windows retail passes 3.
+            launch_sample(cSample, 30000, 3);
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            gpAdvManager->advWindow->set_background_animation(true);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+                         -1, 0);
+            gpAdvManager->advWindow->set_background_animation(false);
         }
     } else {
-        switch (giWeekType) {
-        case weekTypeNormal:
-            sprintf(gText, cNewTurn[5], gWeekNames[giWeekTypeExtra]);
-            break;
-
-        case weekTypeCreature:
-            strcpy(cTemp, GetArmyName(giWeekTypeExtra, 1));
-            sprintf(gText, cNewTurn[6], cTemp, cTemp);
-            break;
-
-        case weekTypeInfernoGrail:
-            sprintf(gText, cNewTurn[7],
-                    akCreatureTypeTraits[eCreatureImp].m_name,
-                    akCreatureTypeTraits[eCreatureImp].m_name,
-                    akCreatureTypeTraits[eCreatureImp].growthRate,
-                    akCreatureTypeTraits[eCreatureFamiliar].m_name,
-                    akCreatureTypeTraits[eCreatureImp].growthRate);
-            break;
-        }
+        TurnOffAIMusic();
     }
-
-    TurnOffAIMusic();
-    // Mac uses channel 2 here; Windows retail passes 3.
-    launch_sample(cSample, 30000, 3);
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-    gpAdvManager->advWindow->set_background_animation(true);
-    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                 -1, 0);
-    gpAdvManager->advWindow->set_background_animation(false);
 }
 
 VA(0x004ccdd0, 0x56)
