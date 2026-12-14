@@ -1160,7 +1160,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
             for (int i = kNumArtifactSlots + 1; ; )
             {
                 --i;
-                if (!slots.test(i))
+                if (!slots[i])
                     continue;
                 if (i == slot)
                 {
@@ -1178,26 +1178,21 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
         && m_heroes[iHero]->canReplaceArtifactInSlot(
                holding_artifact.type, slot))
     {
-        int converted;
-        converted = artifact;
         update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(converted));
-        converted = 0x90;
+            TArtifact(artifact));
         update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(converted));
+            TArtifact(0x90));
     }
     else
     {
         update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
             eArtifactNone);
-        int converted;
-        converted = artifact;
         update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(converted));
+            TArtifact(artifact));
     }
 }
 
