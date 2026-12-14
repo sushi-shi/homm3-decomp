@@ -38,18 +38,6 @@ class armyGroup;
 class town;
 class NewmapCell;
 
-// The domain of combatManager::winner (+0x13d48), the post-combat
-// verdict DoCombat returns and switches its finish-heroes teardown on:
-// 0 = the left (attacking) side won, 1 = the right (defending) side won,
-// -1 = nobody did (retreat / surrender / mutual destruction). Declared
-// HERE rather than in cmbtmgr.h because three enumerators in that header's
-// closure change command's GetCommand (an include-set input).
-enum ECombatWinner {
-    COMBAT_WINNER_NONE = -1,
-    COMBAT_WINNER_LEFT = 0,
-    COMBAT_WINNER_RIGHT = 1
-};
-
 // E:\gamedcs\events.cpp:6248/6261 (dc 0x9ce40 / 0x9ceb0) - the RAII
 // turn-duration pause DoCombat holds across a whole battle. Both
 // bodies are events.cpp's own (their DC lines are events.cpp lines).

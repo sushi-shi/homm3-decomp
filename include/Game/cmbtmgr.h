@@ -251,6 +251,16 @@ enum ECombatAction {
     COMBAT_ACTION_SKIP_TURN = 12
 };
 
+// The domain of combatManager::winner (+0x13d48), the post-combat
+// verdict DoCombat returns and switches its finish-heroes teardown on:
+// 0 = the left (attacking) side won, 1 = the right (defending) side won,
+// -1 = nobody did (retreat / surrender / mutual destruction).
+enum ECombatWinner {
+    COMBAT_WINNER_NONE = -1,
+    COMBAT_WINNER_LEFT = 0,
+    COMBAT_WINNER_RIGHT = 1
+};
+
 class combatManager : public baseManager {
 public:
     // CombatAreaLimits_Visible has no independently identified Complete
