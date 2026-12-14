@@ -2758,11 +2758,11 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     }
     if (Is(creatureShootingArmy) && !is_shooting && !Is(creatureNoMeleePenalty))
         reduction *= 0.5;
-    if (residualBlindness && residualParalyze) {
-        double penalty = min(
-            blindFactor, akSpellTraits[eSpellBlind].m_mastery_bonus[2] / 100.0);
-        reduction = penalty * reduction;
-    } else if (residualBlindness)
+    if (residualBlindness && residualParalyze)
+        reduction = min(blindFactor,
+                        akSpellTraits[eSpellBlind].m_mastery_bonus[2] / 100.0)
+                    * reduction;
+    else if (residualBlindness)
         reduction = blindFactor * reduction;
     else if (residualParalyze)
         reduction = akSpellTraits[eSpellBlind].m_mastery_bonus[2] / 100.0
