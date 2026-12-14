@@ -1658,7 +1658,7 @@ sample* loadSample(const char* name);
 // loadSample's two reports go through the shared diagnostic. Do not paste
 // that helper's body back here or add an inline-depth control. The caller
 // names its context (SoD 3.1 /Od 0x643630 takes it as the first argument).
-static void reportMissingSample(const char* context, const char* name)
+void reportMissingSample(const char* context, const char* name)
 {
     reportMissingResource(
         context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
