@@ -143,33 +143,41 @@ void searchArray::enter_lith(const hero* current_hero,
                              pathCell& entry_point, long limit,
                              type_search_type search_type)
 {
+    type_point monster;
+    long value;
+    int count;
+    int i;
+    NewmapCell* cell;
+
     if (entry_point.cost > 0
         && check_adjacent_monster(current_hero, entry_point, search_type))
         return;
-    int count = list.size();
-    type_point monster;
+    count = list.size();
+    type_point exit_point;
     long barrierValue = 0;
     if (search_type >= const_AI_search && cell_type != LITH_TWOWAY) {
-        for (int i = 0; i < count; i++) {
-            type_point exit_point = list[i];
-            NewmapCell* cell = gpGame->get_cell(exit_point);
-            if (cell->type == cell_type && cell->extraInfo != excluded
-                && cell->is_trigger) {
-                if (gpAdvManager->FindAdjacentMonster(
-                        exit_point, monster, entry_point.monster)) {
-                    long value = AI_value_of_event(current_hero, monster);
-                    if (value <= -500000000)
-                        return;
-                    if (barrierValue > value)
-                        barrierValue = value;
-                }
-            }
+        for (i = 0; i < count; i++) {
+            exit_point = list[i];
+            cell = gpGame->worldMap.cell(exit_point.x, exit_point.y,
+                                         exit_point.z);
+            if (cell->type != cell_type || cell->extraInfo == excluded
+                || !cell->is_trigger)
+                continue;
+            if (!gpAdvManager->FindAdjacentMonster(
+                    exit_point, monster, entry_point.monster))
+                continue;
+            value = AI_value_of_event(current_hero, monster);
+            if (value <= -500000000)
+                return;
+            if (barrierValue > value)
+                barrierValue = value;
         }
     }
     pathCell exit_cell = entry_point;
-    for (int i = 0; i < count; i++) {
-        type_point exit_point = list[i];
-        NewmapCell* cell = gpGame->get_cell(exit_point);
+    for (i = 0; i < count; i++) {
+        exit_point = list[i];
+        cell = gpGame->worldMap.cell(exit_point.x, exit_point.y,
+                                     exit_point.z);
         if (cell->type == HERO) {
             if (gpGame->OnSameTeam(gpGame->GetHero(cell->extraInfo)->playerOwner,
                                    current_hero->playerOwner))
@@ -257,27 +265,30 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
 {
-    const town* our_town = gpGame->GetTown(start_town);
-    if (!gpGame->OnSameTeam(our_town->playerOwner, current_hero->playerOwner))
-        return;
-    if (our_town->townType != eTownInferno)
+    town* thisTown = gpGame->GetTown(start_town);
+    if (!gpGame->OnSameTeam(thisTown->playerOwner, current_hero->playerOwner)
+        || thisTown->townType != eTownInferno)
         return;
     long barrier_value = 0;
     int gates = 0;
-    int* cost = our_town->get_build_cost_array(EXTRA_1_ID);
+    int* cost = thisTown->get_build_cost_array(EXTRA_1_ID);
+    int i;
+    int affordable;
     playerData* player = current_hero->get_player();
+    int townId;
     if (search_type == const_AI_search) {
         gates = 2;
-        for (int i = 0; i < NUM_RESOURCES; i++) {
+        for (i = 0; i < NUM_RESOURCES; i++) {
             if (cost[i] > 0) {
-                gates = min(gates, player->resources[i] / cost[i]);
+                affordable = player->resources[i] / cost[i];
+                gates = min(gates, affordable);
                 if (!gates)
                     break;
             }
         }
     }
-    if (!our_town->HasBuilding(EXTRA_1_ID, true)) {
-        if (!our_town->can_build(EXTRA_1_ID))
+    if (!thisTown->HasBuilding(EXTRA_1_ID, true)) {
+        if (!thisTown->can_build(EXTRA_1_ID))
             return;
         if (!gates)
             return;
@@ -285,29 +296,26 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         gates--;
     }
     pathCell new_cell;
-    for (int i = 0; i < player->numTowns; i++) {
-        int townId = player->towns[i];
+    for (i = 0; i < player->numTowns; i++) {
+        townId = player->towns[i];
         if (townId == start_town)
             continue;
-        town* otherTown = gpGame->GetTown(townId);
-        if (otherTown->townType != eTownInferno)
-            continue;
-        if (otherTown->occupyingHero >= 0)
+        thisTown = gpGame->GetTown(townId);
+        if (thisTown->townType != eTownInferno
+            || thisTown->occupyingHero >= 0)
             continue;
         new_cell = path_cell;
-        if (!otherTown->HasBuilding(EXTRA_1_ID, true)) {
-            if (!otherTown->can_build(EXTRA_1_ID))
-                continue;
-            if (!gates)
+        if (!thisTown->HasBuilding(EXTRA_1_ID, true)) {
+            if (!thisTown->can_build(EXTRA_1_ID) || !gates)
                 continue;
             new_cell.barrier_value -= AI_resource_cost(player, cost);
         }
-        new_cell.x = otherTown->mapX;
-        new_cell.y = otherTown->mapY;
-        new_cell.z = otherTown->mapZ;
+        new_cell.x = thisTown->mapX;
+        new_cell.y = thisTown->mapY;
+        new_cell.z = thisTown->mapZ;
         new_cell.castle_gate = 1;
         PushPoint(path_cell, new_cell, 0, 0, limit,
-                  new_cell.barrier_value + barrier_value, new_cell.monster,
+                  barrier_value + new_cell.barrier_value, new_cell.monster,
                   0);
     }
 }
