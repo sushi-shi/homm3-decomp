@@ -25,19 +25,6 @@ DATA(0x0063b788) const double g_aiBadMoraleValue = -0.0833;
 DATA(0x0063b790) const float g_aiGoodLuckValue = 0.0173f;
 DATA(0x0063b794) const float g_aiBadLuckValue = -0.0122f;
 
-// DC records these appraisals as (static) procedures of this file; their
-// callers precede the bodies.
-static double value_of_luck_and_morale(long value, long change,
-                                   double good_value_multiplier,
-                                   double bad_value_multiplier);
-static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex,
-                              long troop_count, const army* enemy,
-                              long enemy_hex,
-                              const type_AI_combat_parameters& estimate);
-static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
-                           long troop_count, const army* enemy, long enemy_hex,
-                           const type_AI_combat_parameters& estimate);
-
 // Mac retains this terrain/school test; inlined in all three creature-spell
 // valuers. An ordinary external function: the SoD 3.1 /Od build emits it
 // in source order at 0x46dd80 with an incremental-link jump, which a file

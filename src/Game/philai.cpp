@@ -753,8 +753,6 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
 static long value_of_custom_item(const hero* current_hero, NewmapCell* cell,
     long item_value);
 static long value_of_learning(const hero* current_hero, SpellID spell);
-static long get_artifact_purchase_value(
-    TArtifact artifact, long market_count, long* funds);
 static long value_of_enemy_town(const hero* current_hero, const town* enemy_town,
                          short move_cost, NewmapCell* cell);
 
@@ -3181,9 +3179,6 @@ static int ValueOfRallyFlag(const hero* current_hero, long& move_cost)
         + AI_value_of_morale(
             current_hero->GetMorale(NULL, false, true), 1));
 }
-
-static long value_of_recruiting(const hero* current_hero, TCreatureType creature,
-                                short amount);
 
 VA(0x0052a700, 0x10)
 DC_ADDRESS(0x1121b8, 0x50)

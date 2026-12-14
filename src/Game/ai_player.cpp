@@ -1677,17 +1677,6 @@ void type_AI_player::do_resource_trade(int* supply)
     calculate_demand();
 }
 
-static long value_of_dwelling(town* current_town, short dwelling,
-                            bool* prohibited, int* extra_cost);
-static long value_of_dwelling_upgrade(town* current_town, short dwelling,
-                                   int* extra_cost);
-static int value_of_castle_upgrade(town* current_town, int* extra_cost);
-static long value_of_horde(town* current_town, type_building_id building,
-                         bool* prohibited, int* extra_cost);
-static long value_of_horde_upgrade(town* current_town, type_building_id building,
-                                bool* prohibited, int* extra_cost);
-static long value_of_hall(town* current_town, type_building_id building);
-
 // E:\gamedcs\ai_player.cpp:1279
 // Chases the requirement chain: starting from the building's own bit,
 // every unmet requirement pulls its faction row from gHierarchyMask,
@@ -4536,11 +4525,6 @@ bool type_AI_player::hire_heroes()
     return consider_hiring(team, first);
 }
 
-// Local prototype, the events.cpp pattern: value_of_hiring's body follows
-// consider_hiring below (retail 0x431bd0).
-static long value_of_hiring(town* current_town, hero* candidate,
-                          searchArray& search_array);
-
 VA(0x00432220, 0x233)
 DC_ADDRESS(0x035c40, 0x210)
 MAC_ADDRESS(0x036434, 0x314)
@@ -5974,8 +5958,6 @@ void AI_swap_artifacts(hero* source, hero* dest)
             source->remove_backpack_artifact(backpackSlot);
     }
 }
-
-static void initialize_artifact_effects();
 
 // Fills the one-use flags and the visibility values from two
 // zero-terminated tables.
