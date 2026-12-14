@@ -141,15 +141,17 @@ static void UpdateBackpack(int iSlot);
 //   ++. DC likewise materializes the counter as 1 at the second widget
 //   (r13 at line 1048, r12 at 1104) and bumps it at 1120. VC6 then keeps
 //   row * 3 unscaled as retail does.
-// - The town locals follow the /Od body's frame (currTown, garrisonHero,
-//   iOffsetToMon, occupyingHero, the dwelling lookup, creature).
+// - The town locals follow the /Od body's frame (currTown, the hall and
+//   fort lookup, garrisonHero, iOffsetToMon, occupyingHero, the dwelling
+//   lookup, creature); the hero locals too (iHero, currHero, luck, morale,
+//   iOffsetToMon, the skill lookup, the artifact).
 // The details that make the body exact:
 // - The hero name widget id is rowWidgetId + 186 and the hero army row
 //   advances a running iOffsetToMon index (iOffsetToMon * 36 + 28 / + 39),
 //   like the dwelling loops' * 37. The backpack loop's item = 0 precedes
 //   the get_last_backpack_index call (Mac 0x135528 li, call at 0x135530);
-//   the secondary-skill id uses the function-scope lookup (flagged below)
-//   and the artifact slot its own local. Measured before the /Od shape:
+//   the secondary-skill id uses the skill loop's own lookup and the
+//   artifact slot its own local. Measured before the /Od shape:
 //   the slot as an inline expression 98.73, a loop-local lookup in the
 //   skill loop 99.996, a for-init `item = 0` for the backpack loop 99.86
 //   (`for (; ...; item++)` after the same statement is also 100).
@@ -166,19 +168,16 @@ static void UpdateBackpack(int iSlot);
 //   column computed in place. With those the dwelling loop's building mask
 //   takes retail's allocation without the earlier curButton cleanup
 //   counters (99.01 -> 99.99), under either bitNumber declaration.
-//   Complete's own changes stay: the three title tables stored in the frame
-//   and get_secondary_skill.
-// - FLAGGED FOR CLEANUP (accepted for 100%): `row = 0` at the declaration
-//   and one function-scope iLookup for both branches (2026-12-11). The /Od
-//   body has neither (row is first assigned by the cleanup loop; each
-//   branch declares its own lookup). Without the initialiser the heroNumber
-//   lea and the page switch's byte index take [row + top] (99.9894);
-//   without the shared lookup the skill byte's address takes [lookup +
-//   hero] (99.9965). Cleanup target: what orders those three addresses in
-//   Complete's body.
-// DC records `iOffsetToSS` at sp+0x54 in the hero-row scope. Its
-// pixel offset is item * 36 + 433 (DC 0x1061f2); the /Od SoD 3.1 body
-// computes it in the widget's argument, so the local is declared and unused.
+// - 2026-12-14: the rest of the /Od body's shape, exact in both builds:
+//   the backpack count declared third at function scope, no title tables
+//   (SetupNewOverviewType owns them; the copies here were never read), no
+//   `row = 0` initialiser, one hall/fort lookup in the town branch and a
+//   loop-local skill lookup in the hero branch, the skill level read from
+//   SSLevel in place, and each army row's y as monsterY + offset +
+//   row * 116 (the /Od body loads the table before the row product).
+// DC records `iOffsetToSS` at sp+0x54 in the hero-row scope, its pixel
+// offset item * 36 + 433 (DC 0x1061f2); the /Od SoD 3.1 frame has no slot
+// for it, so the offset is computed in the widget's argument.
 // Mac 0x13546c..0x135470 advances both item and its
 // strength-reduced pixel offset even when no skill was found. Neither
 // supports the formerly proposed dense counter incremented only in the
@@ -197,25 +196,16 @@ MAC_ADDRESS(0x133448, 0x290c)  // exhaustive body/caller identity
 DC_LOC(220, 947)
 void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 {
-    int row = 0;
+    int row;
     int item;
+    int backpackCount;
     int monsterX[armyGroup::ARMY_GROUP_SLOT_COUNT] = { 0, 36, 72, 108, 18, 54, 90 };
     int monsterY[armyGroup::ARMY_GROUP_SLOT_COUNT] = { 0, 0, 0, 0, 37, 37, 37 };
-    unsigned short titleXOffs[2][3] = {
-        { 28, 435, 459 }, { 28, 385, 385 }
-    };
-    unsigned short titleWidths[2][3] = {
-        { 100, 100, 100 }, { 230, 213, 213 }
-    };
-    unsigned short titleYOffs[2][3] = {
-        { 37, 37, 37 }, { 37, 124, 222 }
-    };
     int curIcon;
     int iCurText;
     int curButton;
     int curTextButton;
     int iCurBitmap;
-    int iLookup;
 
     if (!bForceUpdate && giOverviewType == iLastDynamicType
             && giOverviewTop[iLastDynamicType] == iLastDynamicTop)
@@ -276,6 +266,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             // receiver in the source.
             town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + row]);
+            int iLookup;
             hero* garrisonHero;
             int iOffsetToMon;
             hero* occupyingHero;
@@ -374,7 +365,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                                .numTroops[item] > 0) {
                     (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                         monsterX[item] + 336,
-                        monsterY[item] + row * 116 + 27,
+                        monsterY[item] + 27 + row * 116,
                         32, 32,
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID,
                         "cprsmall.def",
@@ -392,7 +383,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                                 .numTroops[item]);
                     (textWidgetDynamic + row * 70)[iCurText] = new textWidget(
                         monsterX[item] + 347,
-                        monsterY[item] + row * 116 + 48,
+                        monsterY[item] + 48 + row * 116,
                         20, 11, gText, "tiny.fnt", font::PRIMARY,
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID,
                         font::RIGHT_JUSTIFIED, 0, 8);
@@ -423,7 +414,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                             && occupyingHero->heroArmy.numTroops[item] > 0) {
                         (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                             monsterX[item] + 568,
-                            monsterY[item] + row * 116 + 27,
+                            monsterY[item] + 27 + row * 116,
                             32, 32,
                             rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID,
                             "cprsmall.def",
@@ -439,7 +430,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                                 occupyingHero->heroArmy.numTroops[item]);
                         (textWidgetDynamic + row * 70)[iCurText] = new textWidget(
                             monsterX[item] + 571,
-                            monsterY[item] + row * 116 + 48,
+                            monsterY[item] + 48 + row * 116,
                             28, 11, gText, "tiny.fnt", font::PRIMARY,
                             rowWidgetId + item + OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID,
                             font::RIGHT_JUSTIFIED, 0, 8);
@@ -576,8 +567,6 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 }
             }
         } else {
-            int iOffsetToMon;
-            int iOffsetToSS;
             int iHero = giOverviewTop[0] + row;
             hero* currHero = GetHero(g_overviewHeroesIds[iHero]);
 
@@ -657,7 +646,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             overWin->AddWidget((iconWidgetDynamic + row * 70)[curIcon], -1);
             curIcon++;
 
-            iOffsetToMon = 0;
+            int iOffsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
                 if (currHero->heroArmy.armies[item] != eCreatureNone
                         && currHero->heroArmy.numTroops[item] > 0) {
@@ -737,15 +726,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             for (item = 0; item < kNumSecSkillsPerHero; item++) {
-                iLookup = currHero->GetNthSS(item);
+                int iLookup = currHero->GetNthSS(item);
                 if (iLookup != -1) {
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         item * 36 + 433, row * 116 + 29,
                         32, 32,
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
                         "secsk32.def",
-                        iLookup * 3
-                            + currHero->get_secondary_skill(TSecondarySkill(iLookup)) + 2,
+                        iLookup * 3 + currHero->SSLevel[iLookup] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!(iconWidgetDynamic + row * 70)[curIcon])
                         MemError();
@@ -766,8 +754,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             if (g_kingdomOverviewHeroArtifactPages[iHero]
                     == OVERVIEW_HERO_BACKPACK_PAGE) {
                 item = 0;
-                int backpackCount =
-                    currHero->get_last_backpack_index() + 1;
+                backpackCount = currHero->get_last_backpack_index() + 1;
                 // Mac 0x135634 tests the eight-slot limit before the
                 // backpack extent. Keep the native order.
                 while (item < 8 && item < backpackCount) {

@@ -1111,3 +1111,14 @@ is gone as well.
   moved importText to 99.99% either way (era review R3), so the in-class
   placement protected nothing: the facades are back behind the class with
   Loki's default arguments, and the rows are gone.
+
+## Lane P22 (2026-12-14)
+
+Levers that gave way to the /Od SoD 3.1 form with the function exact in
+both builds:
+
+- **`game::SetupDynamicStuff`** (overview.cpp): `row = 0` and the shared
+  function-scope `iLookup` are gone. With the rest of the /Od shape (the
+  backpack count at function scope, no unread title tables, the skill level
+  read from `SSLevel`, the army rows' y as `monsterY[item] + 27 + row * 116`)
+  Complete keeps its bytes without them and SoD 0x5d3b00 is exact.
