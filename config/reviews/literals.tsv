@@ -394,9 +394,9 @@ src/Game/tradpost.cpp	bound	[56]	*5*	the five backpack slots the marketplace sho
 src/Game/tradpost.cpp	bound	[56]	*< 6*	the five backpack slots the marketplace shows (the arrows appear from six)
 src/Game/tradpost.cpp	bound	0x17	*slot < 0x17*	the marketplace's artifact widget slots (equipped slots and backpack row)
 include/ResourceManager/gamecontext.h	template	4	*bitset<4>*	the width of an installed-game feature mask (TGameContextFeatures), indexed by the game-version class; its four bits have no recovered names
-include/ResourceManager/gamecontext.h	dimension	4	extern TGameContextFeatures g_gameContextFeatures[[]4];	one feature mask per game-version class (retail data, gamecontext.cpp)
+include/ResourceManager/gamecontext.h	dimension	4	extern const TGameContextFeatures g_gameContextFeatures[[]4];	one feature mask per game-version class (retail data, gamecontext.cpp)
 src/ResourceManager/gamecontext.cpp	template	4	*bitset<4>*	the width of an installed-game feature mask (TGameContextFeatures); its four bits have no recovered names
-src/ResourceManager/gamecontext.cpp	dimension	4	TGameContextFeatures g_gameContextFeatures[[]4] = {	one feature mask per game-version class (retail data, DATA on the line above)
+src/ResourceManager/gamecontext.cpp	dimension	4	const TGameContextFeatures g_gameContextFeatures[[]4] = {	one feature mask per game-version class (retail data, DATA on the line above)
 include/Game/mapcell.h	dimension	232	std::vector<CObjectType> m_objectTypeTemplates[[]232];	one list per adventure object type (232; objnames.h's count is not visible in mapcell.h)
 src/Game/mapcell.cpp	bound	8	for (; type < 8; ++type) {	the eight bits of a mine-type mask (mineTypes & 0xff)
 src/Game/mapcell.cpp	bound	28	*mapVersion >= 28*	a map-file format version number (the map format has no named versions)
