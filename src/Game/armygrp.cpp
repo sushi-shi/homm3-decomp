@@ -801,17 +801,17 @@ int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
                 break;
             }
         }
-    }
-    if (newIndex == -1) {
-        for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (armies[i] == eCreatureNone) {
-                newIndex = i;
-                break;
+        if (newIndex == -1) {
+            for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
+                if (armies[i] == eCreatureNone) {
+                    newIndex = i;
+                    break;
+                }
             }
         }
+        if (newIndex == -1)
+            return 0;
     }
-    if (newIndex == -1)
-        return 0;
     armies[newIndex] = static_cast<TCreatureType>(armyType);
     if (numTroops[newIndex] < 0)
         numTroops[newIndex] = 0;
