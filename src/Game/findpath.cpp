@@ -1045,7 +1045,8 @@ void searchArray::set_moat(const army* current_army)
 
 // DC 1143/1165 test the result vector's own
 // size; DC1143 tests an ordinary army's result vector before the side==-1
-// destination check at 1147.
+// destination check at 1147. SoD 3.1 /Od (0x52fde0) keeps the opposite
+// direction in a local before stepping back.
 DC_ADDRESS(0x0a0970, 0xd4)
 MAC_ADDRESS(0x0c6bd8, 0x170)
 DC_LOC(1136, 30)
@@ -1064,8 +1065,8 @@ bool searchArray::build_combat_path(const army* current_army,
     while (end_hex != start_hex) {
         pathCell* pCell = get_hex(end_hex);
         result.push_back(pCell);
-        end_hex = current_army->GetAdjacentCellIndex(
-            end_hex, OppositeDirection(pCell->direction));
+        int direction = OppositeDirection(pCell->direction);
+        end_hex = current_army->GetAdjacentCellIndex(end_hex, direction);
     }
     return result.size() > 0;
 }

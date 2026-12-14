@@ -1959,3 +1959,4 @@ the function back its state. Lanes append rows.
 | `army::do_attack(army*, int)` (0x441610) | 100% | exact again at the lane P18 tip (after the campaign and resource renames) | The 99.96% row above was transient. |
 | `army::do_attack`, `advManager::DoCombat`, `CEnterNameEdit::OnKeyPress` | 100% | merge of lane P18 onto the coordinator tip (27dbec314) | All three exact again; the P18 rows above are superseded. |
 | `combatManager::UpdateGrid` (drawing) | 99.98% | present at the coordinator tip 27dbec314 (measured with the tip's headers and drawing.cpp); not from P18 | The banked CUR is 100. |
+| `searchArray::FindCombatPath` (0x4b3400) | 76.40% | `build_combat_path` keeps the opposite direction in a local, as SoD 0x52fde0 does (lane P22) | VC6 no longer expands `build_combat_path` here (retail expands it and calls `OppositeDirection`). `vc6 states --knob inline`: no root cost reproduces retail (best 85.43 at 1151..1183). |

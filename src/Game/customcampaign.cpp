@@ -2329,7 +2329,7 @@ bool t_campaign_header::open()
 
     std::filebuf* fileBuf = new std::filebuf;
     char currentDirectory[200];
-    getcwd(currentDirectory, sizeof(currentDirectory));
+    _getcwd(currentDirectory, sizeof(currentDirectory));
     chdir(DATA_COMPGEN(0x006772d0, oldMainMapsDir, "maps"));
     fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));

@@ -286,6 +286,30 @@ the same at 0x47272d. The shared source keeps the test. As with the
 adventure chat, the Chinese executable alone cannot separate a debug
 setting from an edit to that release.
 
+## Kingdom overview artifact pages [3.1]
+
+**[3.1] The page buttons refresh the equipped page in place.** In the
+kingdom overview each hero row has buttons for the equipped, miscellaneous
+and backpack artifact pages. In SoD 3.1 the equipped and miscellaneous
+buttons both store the equipped page (0). Leaving the backpack page
+rebuilds the overview (`game::SetupNewOverviewType`); otherwise the row's
+nine artifact icons are redrawn in place (`UpdateArtifacts`), the three
+page buttons are cleared and the pressed one is highlighted. The
+miscellaneous page therefore never shows its own nine slots. SoD 3.2 and
+Complete store page 0 or 1 from the button pressed and always rebuild the
+overview, so `UpdateArtifacts` has no caller there.
+
+| Image | Row-0 page arms | Behaviour |
+| --- | --- | --- |
+| English SoD 3.0 | `UpdateArtifacts` call at 0x521f39 (to 0x522a90) | stores 0, refreshes in place |
+| English SoD 3.1 | 0x5224a2; `UpdateArtifacts` call at 0x5224d9 (to 0x523030) | stores 0, refreshes in place |
+| Chinese SoD 3.1 | `TOverviewWindow::artifact_mode_click` 0x5dd160, `UpdateArtifacts` 0x5dd220 | stores 0, refreshes in place |
+| English SoD 3.2 | 0x521fc9 | stores 0 or 1, rebuilds |
+| English Complete 4.0 | 0x521b09 (inside `TOverviewWindow::WindowHandler` 0x521960) | stores 0 or 1, rebuilds |
+
+The SoD branch carries the 3.1 body of `artifact_mode_click`; the shared
+source keeps Complete's and the 3.1 `UpdateArtifacts` (dead in Complete).
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not
@@ -295,6 +319,7 @@ mean that the corresponding source has already been recovered.
 | --- | --- | --- |
 | **[Complete]** Intro and campaign video | `oldmain` at 0x58c710 lacks the third framed intro. The campaign video uses origin 370. | 0x4ee3e0 plays video 30 with `introrim.pcx` after videos 28 and 29 succeed. The campaign video uses origin zero. |
 | **[Chinese]** Dialog starting size | `NormalDialog` at 0x5979e0 and `extended_dialog` at 0x599600 give the size calculation a 612 by 356 dialog (0x264, 0x164) to start from. | 0x4f6570 and 0x4f7690 start from 256 by 128, as English SoD 3.0, 3.1 and 3.2 do (one `0x100`, `0x80`, `0x14` store sequence in each image, none of the Chinese pair). |
+| **[Chinese]** Dialog size calculation | `CalculateNormalDialogSize` at 0x596c50 keeps the caller's width for the icon pass (no reset to 40), takes at least 612 for the text column and the box (0x264 at 0x596e61 and 0x596fd8), starts the box height from 0 (no 60-pixel frame) and keeps it at least 356 (0x164 at 0x59707b). | 0x4f5d80 resets the width to 40, uses 256 for both minimums, starts from 60 and keeps at least 128, as English SoD 3.0 (0x4f5ff0), 3.1 (0x4f6830) and 3.2 (0x4f6410) do. |
 | **[Chinese]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name and reads the plural with no count test (0x4a7360), as English SoD 3.0 (0x4a6e20), 3.1 (0x4a7540) and 3.2 (0x4a6fd0) do. The displayed quantity is still the actual count; a stack of one takes the other dialog, so both builds show the plural name. With the count passed, the shared source matches the Chinese body exactly. |
 | **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
 | **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return (`DDERR_SURFACEBUSY` operands at 0x72c46c, 0x72c611 and 0x72cb0f). Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. No English SoD 3.0, 3.1 or 3.2 image and no Complete image contains a `DDERR_SURFACEBUSY` operand. The debug traces alone do not establish an edition change. |

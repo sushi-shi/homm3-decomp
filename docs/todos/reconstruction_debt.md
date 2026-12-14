@@ -29,19 +29,19 @@ Source constructs a reconstruction introduces and the original probably did not 
 | [ ] | Per-TU compiler settings | 4 / 27 | D | units on a flag profile other than their image family's base (excluding precompiled headers): an original build setting or a fitting device | [inline-configuration](../cleanup/inline-configuration.md) |
 | [ ] | 0/1 `int` functions | 5 / 64 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](../cleanup/boolean-types.md) |
 | [ ] | `bool` from native names | — | D | declarations a native decorated name types `bool` (Dreamcast `_N`, Loki `b`) and `0`/`1` meeting a `bool` (`homm3 bool-literals`, from its cache) | [bool-literals](../cleanup/bool-literals.md) |
-| [ ] | Undecided literals | 144 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](../cleanup/enums-constants.md) |
+| [ ] | Undecided literals | 146 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](../cleanup/enums-constants.md) |
 | [x] | Equal-valued enums | 0 | — | duplicate enum blocks without a reuse/retain decision (config/reviews/enum-reuse.tsv) | [enum-census](../cleanup/enum-census.md) |
 | [ ] | Inline-budget devices | 8 / 12 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](../cleanup/inline-configuration.md) |
 | [x] | MFC inline bodies by hand | 0 | D | AFX*.INL member bodies written out in the editors instead of `CWnd`/`CRect`/`CString`/`CButton` calls | [mfc-inline-helpers](../cleanup/mfc-inline-helpers.md) |
 | [x] | SDK macros and constants by hand | 0 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](../cleanup/sdk-constants.md) |
-| [ ] | Bare blocks | 25 / 92 | C2 | `{ }` statement blocks with no control statement | [control-flow](../cleanup/control-flow.md) |
+| [ ] | Bare blocks | 25 / 90 | C2 | `{ }` statement blocks with no control statement | [control-flow](../cleanup/control-flow.md) |
 | [x] | `#if 0` regions | 0 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](../cleanup/control-flow.md) |
-| [ ] | Flagged levers | 52 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](../cleanup/levers.md) |
+| [ ] | Flagged levers | 55 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](../cleanup/levers.md) |
 | [ ] | Compiler expansions written as source | — | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](../cleanup/compiler-expansions.md) |
 | [x] | Negative offsets | 0 / 13 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](../reconstruction/address-arithmetic-audit.md) |
 | [x] | `this`-relative arithmetic | 0 / 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](../reconstruction/owner-pointer-audit.md) |
 | [ ] | Manual varargs | 4 / 13 | D | `va_start` users and address-of-argument walks | [varargs](../cleanup/varargs.md) |
-| [ ] | Dead declarations | 75 / 80 | D | functions declared in a header and spelled nowhere else | [naming-ownership](../cleanup/naming-ownership.md) |
+| [ ] | Dead declarations | 76 / 81 | D | functions declared in a header and spelled nowhere else | [naming-ownership](../cleanup/naming-ownership.md) |
 
 <!-- reconstruction-debt:end -->
 

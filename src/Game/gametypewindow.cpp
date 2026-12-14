@@ -79,7 +79,8 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         g_gameTypeButtonRects[4].m_width, g_gameTypeButtonRects[4].m_height,
         QUIT_ID, "gtback.def", 0, 1, false, 1, 2));
 
-    // Chinese SoD 0x567541 has the plain loop
+    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the `first`
+    // guard. Chinese SoD 0x567541 has the plain loop
     // `for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)` and no
     // `first`. Spelled that way the SoD body is exact, but Complete then
     // keeps vector::size() out of line inside reserve() and expands _Destroy

@@ -1111,3 +1111,45 @@ is gone as well.
   moved importText to 99.99% either way (era review R3), so the in-class
   placement protected nothing: the facades are back behind the class with
   Loki's default arguments, and the rows are gone.
+
+## Lane P22 (2026-12-14)
+
+Levers that gave way to the /Od SoD 3.1 form with the function exact in
+both builds:
+
+- **`game::SetupDynamicStuff`** (overview.cpp): `row = 0` and the shared
+  function-scope `iLookup` are gone. With the rest of the /Od shape (the
+  backpack count at function scope, no unread title tables, the skill level
+  read from `SSLevel`, the army rows' y as `monsterY[item] + 27 + row * 116`)
+  Complete keeps its bytes without them and SoD 0x5d3b00 is exact.
+- **`TOverviewWindow::TOverviewWindow` (overview.cpp)**, newly flagged: the
+  garrison pass's `cell` local. SoD 3.1 /Od (0x5da430) tests
+  `worldMap.cell(...)->objectIndex` directly and is exact so; Complete then
+  falls to 98.99%. `vc6 states --knob inline`: root cost 3593..3606 where
+  the native form gives 3592, or `addFlaggableItem` 1..3 cheaper (aggregate
+  versus field-by-field record initialisation is flat).
+- Era review R2's table: the "locals named for register choice" in
+  `game::ProcessIconSelect` and `TOverviewWindow::DoRollover` are gone (both
+  now follow SoD 0x5d9210 and 0x5dc260, one shared index and no `top`, and
+  stay exact in Complete), and so is `build_combat_path`'s nested
+  `OppositeDirection` call (SoD 0x52fde0's local landed; `FindCombatPath`
+  is a recorded state dip in od-structure.md).
+
+Fitted forms found with a measured cost and no marker, now flagged:
+
+- **`TGameTypeWindow::TGameTypeWindow` (gametypewindow.cpp)**: the `first`
+  guard around the AddWidget loop (SoD 0x567541 has the plain loop; 93.71%
+  in Complete without the guard).
+- **`InitializeArtifactTraitsTable` (artifact.cpp)**: the `slotType` copy
+  and `test()` where SoD 0x48e310 uses the const subscript (game 93.09%,
+  h3ccmped 97.15%).
+- **`type_random_map_generator::tryPlaceAdditionalTown` (rmg.cpp)**: the
+  hand-expanded `m_nextObjectId++` where SoD 0x618390 calls
+  `getNextObjectId()` (96.55% in the game with the call).
+
+Measured and kept (own-function inline or numbering state; the English SoD
+builds compile the Complete bytes, so no version difference):
+`advManager::GiveBlackBoxReward` (English SoD 3.0/3.1/3.2 identical to
+Complete over all 1,373 instructions), `TSingleSelectionWindow`'s
+constructor (SoD's twenty `(*GameText)[...]` lookups give 99.997%: one SIB
+operand order in the portrait loop; `vc6 states` phase 1 restores it).
