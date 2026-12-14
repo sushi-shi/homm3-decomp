@@ -296,12 +296,14 @@ bool SavedGameExists(char* filename)
     char tempText[100];
     sprintf(tempText, "%s%s", filename, suffix);
     chdir("games");
-    // _open/_close, not the OLDNAMES aliases: retail's LIBCMT pulls open.obj
-    // and close.obj behind fullpath/fprintf, where this object names them.
-    int file = _open(tempText, 0);
+    // open/close through the OLDNAMES aliases, like chdir, as SoD 0x6694c0
+    // calls them (_open/_close symbols). An earlier note held that the
+    // linked image's LIBCMT order wants the CRT's own _open/_close here;
+    // the function bytes are the same either way.
+    int file = open(tempText, 0);
     chdir("..");
     if (file != -1) {
-        _close(file);
+        close(file);
         return true;
     }
     return false;
