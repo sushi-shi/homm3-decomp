@@ -8364,6 +8364,7 @@ DC_LOC(8924, 45)
 void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
 {
     armyGroup* current_army = &heroPool[iHero].heroArmy;
+    long i;
     const THeroTraits* traits = &akHeroTraits[iHero];
 
     if (gbInCampaign
@@ -8373,7 +8374,6 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
         traits = &akHeroTraits[eHeroYog];
     }
 
-    long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         current_army->armies[i] = eCreatureNone;
         current_army->numTroops[i] = 0;
@@ -8396,8 +8396,8 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
             type_artifact artifact(eArtifactFirstAidTent);
             heroPool[iHero].GiveArtifact(artifact, 0, false);
         } else {
-            current_army->armies[i] = traits->m_2ndStack;
-            current_army->numTroops[i] = Random(traits->m_2ndStackLow,
+            current_army->armies[1] = traits->m_2ndStack;
+            current_army->numTroops[1] = Random(traits->m_2ndStackLow,
                                                 traits->m_2ndStackHigh);
             ++i;
         }
