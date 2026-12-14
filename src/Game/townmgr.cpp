@@ -956,7 +956,7 @@ townObject::~townObject()
         ResourceManager::Dispose(objOutline);
     // SoD 3.1 /Od 0x6d6600 calls the hotspot's dispose slot directly.
     if (objHotspot)
-        objHotspot->dispose();
+        objHotspot->Dispose();
 }
 
 DC_ADDRESS(0x16a224, 0x42)
