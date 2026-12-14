@@ -1144,14 +1144,10 @@ void army::animate_missile(army* armyToAttack)
             // DC army.cpp:1326-1327: Include, then Clip.
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
-            // DC army.cpp:1335-1336 tests ScrollTo directly. The SoD
-            // debug build calls UpdateScreen here (0x47baa0), as it does
-            // for the final presentation below. Calling it here too moves
-            // do_attack's handles out of their window (99.96%; it needs
-            // 1..12 or 15..46 more handles before the goodluck.82m
-            // literal), so the loop keeps the facade.
-            if (!gpCombatManager->ScrollTo(update_area, true, true, true))
-                gpCombatManager->UpdateCombatArea(update_area);
+            // DC army.cpp:1335-1336 scrolls the console's smaller combat
+            // view first; the Windows view never scrolls, and the SoD 3.1
+            // debug build presents the area directly (0x47baa0).
+            gpWindowManager->UpdateScreen(update_area);
             GameTime::DelayTil(next_frame_time);
         }
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
@@ -1366,21 +1362,17 @@ void army::range_attack()
 // with +-1 modulo 6, a two-hex stack has eight and they are not in ring
 // order, so it goes through the index/order table pair.
 // Evidence: SoD 3.1 /Od 0x47cfa0 and 0x47d020 reassign the direction
-// parameter (ring index, then the step, then the table read); that form
-// leaves do_attack, which expands both, at 99.98 in retail (no handle
-// shift recovers it), so the single expression stays. Combined with
-// animate_missile's direct UpdateScreen and do_attack's own SoD group read
-// (MarkCreatureEffect(group, index)) do_attack stays at 99.94-99.96 in
-// every pairing tried (2026-12-14); with all three the state oracle wants
-// +1..+12 or +15..+46 handles before akCreatureTypeTraits.
+// parameter: the ring index, then the step, then the table read.
 DC_ADDRESS(0x045fc0, 0x46)
 MAC_ADDRESS(0x04beb0, 0x60)
 DC_LOC(1629, 6)
 long army::get_clockwise(long direction) const
 {
-    if (Is(creatureDoubleWide))
-        return g_wideDirectionRingOrder[
-            (g_wideDirectionRingIndex[direction] + 1) % 8];
+    if (Is(creatureDoubleWide)) {
+        direction = g_wideDirectionRingIndex[direction];
+        direction = (direction + 1) % 8;
+        return g_wideDirectionRingOrder[direction];
+    }
     return (direction + 1) % COMBAT_DIRECTION_COUNT;
 }
 
@@ -1389,9 +1381,11 @@ MAC_ADDRESS(0x04bf10, 0x60)
 DC_LOC(1643, 6)
 long army::get_counter_clockwise(long direction) const
 {
-    if (Is(creatureDoubleWide))
-        return g_wideDirectionRingOrder[
-            (g_wideDirectionRingIndex[direction] + 7) % 8];
+    if (Is(creatureDoubleWide)) {
+        direction = g_wideDirectionRingIndex[direction];
+        direction = (direction + 7) % 8;
+        return g_wideDirectionRingOrder[direction];
+    }
     return (direction + 5) % COMBAT_DIRECTION_COUNT;
 }
 
@@ -1791,17 +1785,11 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // fresh-blind test, the dragon's-breath cell is one local reassigned, the
 // frame row is an if / else-if chain with its own hydra and quick-combat
 // arms, and the target and the stack behind it are marked through their
-// group and index fields. The one Complete difference is the self-marking
-// call's get_owning_side(): with SoD's direct group the inlined
-// MarkCreatureEffect address takes its registers the other way round (an
-// inline getter's result does not advance the scratch rotation, regalloc.md
-// 3a-1); with the getter at all three sites the old 99.96 returns. Mac
-// 0x4d3e8 expands the owning-side accessor at each site; the retained
-// pre-/Od helper markForEffect had no native counterpart and is gone.
+// group and index fields, the attacker's own mark too. Mac 0x4d3e8 expands
+// the owning-side accessor at each site; the retained pre-/Od helper
+// markForEffect had no native counterpart and is gone.
 // The goodluck.82m literal in CheckLuck controls this function's register
-// allocation. With the input and font class constants restored, a named
-// ScrollTo result in animate_missile puts it at handle 0x16c8c (99.96%).
-// Dreamcast's direct test restores the match. See docs/vc6/handle-offsets.md.
+// allocation. See docs/vc6/handle-offsets.md.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates
@@ -1841,7 +1829,7 @@ bool army::do_attack(army* armyToAttack, int direction)
         }
     }
     gpCombatManager->ResetLimitCreature();
-    gpCombatManager->MarkCreatureEffect(get_owning_side(), index);
+    gpCombatManager->MarkCreatureEffect(group, index);
     CheckLuck();
     int iDamage = 0;
     int iKilled = 0;
