@@ -2907,12 +2907,10 @@ void game::setup_shipyards()
 // SavedGameHeader::getVersion (0x5414a0) at all 16 tests, declares the six
 // staging scalars (Dreamcast's int_buffer among them) ahead of the snapshot,
 // gives the hero-mask loop its own index and declares i ahead of the pool
-// count. Two differences are left. It applies the snapshot through a member
-// (see applySavedGameHeader). It passes the reserved-hero fill value as a
-// four-byte temporary (0x540833): the enumerator itself or an int there
-// commutes one address in the generator pool loop of this function in
-// Complete (`lea ecx,[edi+eax]` for `[eax+edi]`, 99.99%), so the cast to
-// signed char stays.
+// count, and passes the reserved-hero fill value as the enumerator (a
+// four-byte temporary, 0x540833). One difference is left: it applies the
+// snapshot through a member (see applySavedGameHeader); its jump lies in
+// bucket 3726, which no SavedGameHeader or game spelling tried fits.
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
@@ -3010,7 +3008,7 @@ int game::Load(TAbstractFile* infile)
             return -1;
         std::fill(heroAllocInfo + kNumRoEHeroes,
                   heroAllocInfo + kNumHeroes,
-                  static_cast<signed char>(hero::HERO_AVAILABILITY_RESERVED));
+                  hero::HERO_AVAILABILITY_RESERVED);
     }
 
     if (saved.getVersion() >= 31) {
