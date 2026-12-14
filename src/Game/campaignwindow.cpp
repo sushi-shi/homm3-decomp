@@ -130,40 +130,40 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     if (newCampaign)
         gpGame->sCampaign = SCampaign();
 
-    std::fill_n(m_campaignAvailable, sizeof(m_campaignAvailable), 0);
+    std::fill_n(m_campaignAvailable, sizeof(m_campaignAvailable), false);
 
     // Retail dispatches this three ways with `sub eax,0; je / dec; je /
     // dec; jne`, the switch selector form, not a compare chain.
     switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
         m_firstCampaign = 0;
-        m_campaignAvailable[0] = 1;
-        m_campaignAvailable[2] = 1;
-        m_campaignAvailable[4] = 1;
+        m_campaignAvailable[0] = true;
+        m_campaignAvailable[2] = true;
+        m_campaignAvailable[4] = true;
         if (gpGame->sCampaign.isCampaignCompleted(0)
                 && gpGame->sCampaign.isCampaignCompleted(2)
                 && gpGame->sCampaign.isCampaignCompleted(4)) {
-            m_campaignAvailable[1] = 1;
-            m_campaignAvailable[5] = 1;
+            m_campaignAvailable[1] = true;
+            m_campaignAvailable[5] = true;
         }
         if (gpGame->sCampaign.isCampaignCompleted(1)
                 && gpGame->sCampaign.isCampaignCompleted(5))
-            m_campaignAvailable[3] = 1;
+            m_campaignAvailable[3] = true;
         if (gpGame->sCampaign.isCampaignCompleted(3))
-            m_campaignAvailable[6] = 1;
+            m_campaignAvailable[6] = true;
         break;
     case CAMPAIGN_SET_AB: {
         m_firstCampaign = 7;
-        m_campaignAvailable[7] = 1;
-        m_campaignAvailable[8] = 1;
-        m_campaignAvailable[9] = 1;
-        m_campaignAvailable[10] = 1;
-        m_campaignAvailable[12] = 1;
-        m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = 1;
+        m_campaignAvailable[7] = true;
+        m_campaignAvailable[8] = true;
+        m_campaignAvailable[9] = true;
+        m_campaignAvailable[10] = true;
+        m_campaignAvailable[12] = true;
+        m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = true;
         for (int chain = 7; chain <= 12; ++chain) {
             if (!gpGame->sCampaign.isCampaignCompleted(chain)
                     && chain != CAMPAIGN_ROW_AB_SEALED) {
-                m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = 0;
+                m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = false;
                 break;
             }
         }
@@ -171,19 +171,19 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     }
     case CAMPAIGN_SET_SOD:
         m_firstCampaign = 13;
-        m_campaignAvailable[13] = 1;
-        m_campaignAvailable[14] = 1;
-        m_campaignAvailable[15] = 1;
-        m_campaignAvailable[16] = 1;
+        m_campaignAvailable[13] = true;
+        m_campaignAvailable[14] = true;
+        m_campaignAvailable[15] = true;
+        m_campaignAvailable[16] = true;
         if (gpGame->sCampaign.isCampaignCompleted(13)
                 && gpGame->sCampaign.isCampaignCompleted(14)
                 && gpGame->sCampaign.isCampaignCompleted(15)
                 && gpGame->sCampaign.isCampaignCompleted(16))
-            m_campaignAvailable[17] = 1;
+            m_campaignAvailable[17] = true;
         if (gpGame->sCampaign.isCampaignCompleted(17))
-            m_campaignAvailable[18] = 1;
+            m_campaignAvailable[18] = true;
         if (gpGame->sCampaign.isCampaignCompleted(18))
-            m_campaignAvailable[19] = 1;
+            m_campaignAvailable[19] = true;
         break;
     }
 
@@ -196,9 +196,9 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def", 0, 1, false, 0, 2));
 
-    for (int row = 0; row < 20; ++row) {
-        if (m_campaignAvailable[row])
-            openPreview(row);
+    for (int campaign = 0; campaign < 20; ++campaign) {
+        if (m_campaignAvailable[campaign])
+            openPreview(campaign);
     }
 
     if ((campaignSet == CAMPAIGN_SET_ROE && !m_campaignAvailable[6])
@@ -225,13 +225,13 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         break;
     }
 
-    for (int campaign = m_firstCampaign; campaign <= last; ++campaign) {
+    for (campaign = m_firstCampaign; campaign <= last; ++campaign) {
         SCampaignPreview* preview = &CampaignSmacks[campaign];
         if (gpGame->sCampaign.isCampaignCompleted(campaign))
             Widgets.push_back(new bitmapBorder(
                 preview->m_x + 6,
                 preview->m_y + 74, 42, 40,
-                campaign - m_firstCampaign + CHECK_FIRST_ID,
+                campaign + CHECK_FIRST_ID - m_firstCampaign,
                 "CampChk.pcx", 0x800));
         Widgets.push_back(new textWidget(
             preview->m_textX,
@@ -239,7 +239,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             preview->m_textWidth, 34,
             gCampaignWindowHelp[campaign + 1].Rollover, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
-            campaign - m_firstCampaign + CAPTION_FIRST_ID,
+            campaign + CAPTION_FIRST_ID - m_firstCampaign,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
 
@@ -273,20 +273,16 @@ TCampaignWindow::~TCampaignWindow()
     // Erathia row and every Armageddon's Blade and Shadow of Death row
     // (6..19) never close the Bink handle openPreview left in them.
     for (int preview = 0; preview < 6; ++preview) {
-        BinkManager::BinkManagerStruct* savedBinkState =
-            &CampaignSmacks[preview].m_binkState;
-        if (savedBinkState->bink) {
-            BinkManager::playingBINK = *savedBinkState;
+        if (CampaignSmacks[preview].m_binkState.bink) {
+            BinkManager::playingBINK = CampaignSmacks[preview].m_binkState;
             BinkManager::CloseBink();
-            *savedBinkState = BinkManager::playingBINK;
+            CampaignSmacks[preview].m_binkState = BinkManager::playingBINK;
         }
     }
 
     g_campaignWindow = NULL;
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
-            delete *it;
-    }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
 }
 
 VA(0x0045f2c0, 0x2C)

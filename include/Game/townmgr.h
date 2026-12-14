@@ -32,22 +32,6 @@ enum EThievesGuildStat {
     TG_STAT_INCOME = 8
 };
 
-// The three states townManager::SetupMage sorts a mage-guild slot into
-// before it drives the page's two widget runs. The values are retail's
-// literals (0x3e7 is compared directly and 1 is stored into the icon
-// frame); the NAMES are provisional, the Dreamcast dump declaring no
-// enum for this domain either.
-enum EMageGuildSlotState {
-    // The slot holds a real spell: its frame stays drawn and the scroll
-    // takes that spell's icon.
-    MAGE_SLOT_STOCKED = 0,
-    // The guild reaches this slot but the town has not rolled a spell
-    // into it - frame drawn on icon 1, scroll hidden.
-    MAGE_SLOT_EMPTY = 1,
-    // The slot is past this guild level's width: both runs hidden.
-    MAGE_SLOT_ABSENT = 999
-};
-
 class armyGroup;
 class Bitmap816;
 class border;

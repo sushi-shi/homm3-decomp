@@ -729,7 +729,9 @@ public:
                        int which);
     // This output plane is only cleared, set and tested for membership.
     // Bool is inferred from those uses; native bytes prove width only.
-    void markCrossoverHeroes(bool* wanted);
+    // Const: SoD 3.1 /Od 0x4f1fc0 indexes the placeholders through the
+    // const vector subscript (0x4f76a0).
+    void markCrossoverHeroes(bool* wanted) const;
     bool hasCrossover(int player) const;
     // The loader needs the scalar span to advance its stream offset.
     int getMapDataSize() const { return m_mapDataSize; }

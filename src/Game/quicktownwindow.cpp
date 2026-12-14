@@ -50,21 +50,21 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         75, 12, 107, 16, thisTown->cName.c_str(), "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
+    int level;
     std::string town_size_name;
-    int hallLevel;
     if (thisTown->HasBuilding(HALL_TOWN_ID, false))
-        hallLevel = 1;
+        level = 1;
     else if (thisTown->HasBuilding(HALL_CITY_ID, false))
-        hallLevel = 2;
+        level = 2;
     else if (thisTown->HasBuilding(HALL_CAPITOL_ID, false))
-        hallLevel = 3;
+        level = 3;
     else
-        hallLevel = 0;
-    town_size_name = gTownSizeNames[hallLevel];
+        level = 0;
+    town_size_name = gTownSizeNames[level];
 
     if (view_level >= ViewAll) {
         Widgets.push_back(new iconWidget(
-            76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", hallLevel,
+            76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", level,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
         if (thisTown->garrisonHero != -1) {
@@ -93,14 +93,14 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
             // DC94/95, 97/98 and 104/105 separate each allocation from its
             // push_back.
             if (resourceCount == DOUBLE_RESOURCE_BONUS) {
-                iconWidget* firstBonus = new iconWidget(
+                iconWidget* bonus = new iconWidget(
                     15, 86, 20, 18, RESOURCE_BONUS_ID, "smalres.def",
                     resource[1], 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-                Widgets.push_back(firstBonus);
-                iconWidget* secondBonus = new iconWidget(
+                Widgets.push_back(bonus);
+                bonus = new iconWidget(
                     15, 98, 20, 18, RESOURCE_BONUS_ID, "smalres.def",
                     resource[2], 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-                Widgets.push_back(secondBonus);
+                Widgets.push_back(bonus);
             } else if (resourceCount == SINGLE_RESOURCE_BONUS) {
                 iconWidget* singleBonus = new iconWidget(
                     15, 92, 22, 18, RESOURCE_BONUS_ID, "smalres.def",
@@ -117,17 +117,16 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 
     // DC116/118/120 reuses HasBuilding through r11 with ids 7/8/9 and
     // check_included=0.
-    int castleLevel;
     if (thisTown->HasBuilding(CASTLE_FORT_ID, false))
-        castleLevel = 0;
+        level = 0;
     else if (thisTown->HasBuilding(CASTLE_CITADEL_ID, false))
-        castleLevel = 1;
+        level = 1;
     else if (thisTown->HasBuilding(CASTLE_CASTLE_ID, false))
-        castleLevel = 2;
+        level = 2;
     else
-        castleLevel = 3;
+        level = 3;
     Widgets.push_back(new iconWidget(
-        114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", castleLevel,
+        114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", level,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     initialize_army_display(thisTown->get_army(), view_level);
@@ -191,48 +190,48 @@ void TQuickTownWindow::initialize_army_display(
         {63, 132}, {99, 132}, {135, 132}
     };
     int numArmies = army_group.GetNumArmies();
-    if (numArmies <= 0 || view_level < ViewArmyTypes)
-        return;
+    if (numArmies > 0 && view_level >= ViewArmyTypes) {
+        int slot;
+        int displaySlot = 0;
+        int widgetId = ARMY_1_SPRITE_ID;
+        for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+            TCreatureType creature = army_group.armies[slot];
+            if (creature == eCreatureNone)
+                continue;
 
-    int widgetId = ARMY_1_SPRITE_ID;
-    int displaySlot = 0;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType creature = army_group.armies[slot];
-        if (creature == eCreatureNone)
-            continue;
+            Widgets.push_back(new iconWidget(
+                army_pos[displaySlot][0],
+                army_pos[displaySlot][1], 32, 32, widgetId++,
+                "cprsmall.def", creature + 2, 0, false, 0,
+                iconWidget::ICON_STYLE_PLAIN));
 
-        Widgets.push_back(new iconWidget(
-            army_pos[displaySlot][0],
-            army_pos[displaySlot][1], 32, 32, widgetId++,
-            "cprsmall.def", creature + 2, 0, false, 0,
-            iconWidget::ICON_STYLE_PLAIN));
+            if (view_level >= ViewArmySizes) {
+                int count = army_group.numTroops[slot];
+                std::ostrstream quantity_text;
+                if (view_level >= ViewAll) {
+                    if (count < 10000)
+                        quantity_text << count << std::ends;
+                    else
+                        quantity_text << count / 1000 << "k" << std::ends;
 
-        if (view_level >= ViewArmySizes) {
-            int count = army_group.numTroops[slot];
-            std::ostrstream quantity_text;
-            if (view_level >= ViewAll) {
-                if (count < 10000)
-                    quantity_text << count << std::ends;
-                else
-                    quantity_text << count / 1000 << "k" << std::ends;
-
-                Widgets.push_back(new textWidget(
-                    army_pos[displaySlot][0],
-                    army_pos[displaySlot][1] + 34, 32, 13,
-                    quantity_text.str(), "tiny.fnt", font::WHITE, -1,
-                    font::CENTER_JUSTIFIED, 0, 8));
-            } else {
-                quantity_text << armyGroup::GetArmySizeName(count, 0)
-                              << std::ends;
-                Widgets.push_back(new textWidget(
-                    army_pos[displaySlot][0],
-                    army_pos[displaySlot][1] + 34, 32, 13,
-                    quantity_text.str(), "tiny.fnt", font::WHITE,
-                    widgetId++, font::CENTER_JUSTIFIED, 0, 8));
+                    Widgets.push_back(new textWidget(
+                        army_pos[displaySlot][0],
+                        army_pos[displaySlot][1] + 34, 32, 13,
+                        quantity_text.str(), "tiny.fnt", font::WHITE, -1,
+                        font::CENTER_JUSTIFIED, 0, 8));
+                } else {
+                    quantity_text << armyGroup::GetArmySizeName(count, 0)
+                                  << std::ends;
+                    Widgets.push_back(new textWidget(
+                        army_pos[displaySlot][0],
+                        army_pos[displaySlot][1] + 34, 32, 13,
+                        quantity_text.str(), "tiny.fnt", font::WHITE,
+                        widgetId++, font::CENTER_JUSTIFIED, 0, 8));
+                }
+                quantity_text.freeze(false);
             }
-            quantity_text.freeze(false);
+            ++displaySlot;
         }
-        ++displaySlot;
     }
 }
 

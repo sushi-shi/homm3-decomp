@@ -165,16 +165,9 @@ static const int g_campaignVideoFirstLowered = 0x18;
 static const int g_campaignVideoRaised = 0x45;
 static const int g_campaignVideoLoweredY = 100;
 static const int g_campaignVideoNoFade = 100;
-// The subtitle strip: 608 wide at the screen's (96, 510), 82 tall, scrolled
-// one line at a time. The strip bitmap is one font line taller than the text
-// so the first line can slide in.
-static const int g_campaignSubtitleWidth = 0x260;
-static const int g_campaignSubtitleHeight = 0x52;
-static const int g_campaignSubtitleX = 0x60;
-static const int g_campaignSubtitleY = 0x1fe;
+// The subtitle strip's scroll margin and colour.
 static const int g_campaignSubtitleScrollMargin = 0x4d;
 static const int g_campaignSubtitleColor = 0x11f;
-static const int g_campaignScrollInterval = 0x8e;
 static const int g_campaignLingerMs = 3000;
 static const int g_campaignVideoLingerMs = 5000;
 
@@ -1967,7 +1960,7 @@ MAC_COMPGEN_ADDRESS(0x095dc4, 0x54, IMPLICIT_DTOR, TStreamBufFile)
 VA(0x00487e10, 0x2D)
 MAC_ADDRESS(0x095e74, 0x34)
 OD_ADDRESS(0x4f1fc0, 0x51)
-void TCampaignBrief::ScenarioStruct::markCrossoverHeroes(bool* wanted)
+void TCampaignBrief::ScenarioStruct::markCrossoverHeroes(bool* wanted) const
 {
     for (unsigned int placeholderIndex = 0;
          placeholderIndex < m_heroPlaceholders.size(); ++placeholderIndex)
@@ -2461,13 +2454,10 @@ void TCampaignBrief::ScenarioStruct::playText(bool epilogue)
     text->play();
 }
 
-// SoD 3.1 (replaced in Complete): the three subtitle blits call the raw
-// surface Bitmap16Bit::Draw with the screen bitmap's GetMap(0, 0), width,
-// height and pitch written out (Chinese SoD 3.1 /Od 0x4f418f, 0x4f41f8,
-// 0x4f4278); Complete calls the Bitmap16Bit* overload. The SoD body also
-// keeps its event in a message declared with the locals, six constant
-// locals for the scroll interval and the strip rectangle, and loops with
-// `while (!finished)`.
+// The body is the /Od SoD 3.1 one (0x4f3d50): the subtitle blits call the
+// raw-surface Bitmap16Bit::Draw with the screen bitmap's map, width, height
+// and pitch written out, the input event lands in a message declared with
+// the locals, and the loop is `while (!finished)`.
 VA(0x00488fb0, 0x528)
 MAC_ADDRESS(0x097700, 0x6bc)  // PlayScenarioPrologue callee + music-cell reader, retail-only
 void TCampaignBrief::MapTextStruct::play()
@@ -2486,22 +2476,43 @@ void TCampaignBrief::MapTextStruct::play()
     VideoOpen(g_campaignVideoIds[m_video], 0, videoY, 0, 0,
               m_video != g_campaignVideoNoFade, false, true);
 
+    // The /Od SoD 3.1 body (0x4f3d50) keeps the scroll interval and the
+    // subtitle strip's rectangle as local constants, with three more
+    // nothing reads (1, 60 and a zero); their names are inferred.
     bool finished = false;
     bool speechStarted = false;
+    bool textDone;
     int mp3Started = 0;
     int savedVolume = gConfig.musicOn;
-    long nextScroll = GameTime::Get() + g_campaignScrollInterval;
-    int textHeight = bigFont->LineLength(m_subtitles.c_str(),
-                                            g_campaignSubtitleWidth)
+    const int SCROLL_INTERVAL = 0x8e;
+    long nextScroll = GameTime::Get() + SCROLL_INTERVAL;
+    message msg;
+    const int SCROLL_STEP = 1;
+    // The subtitle strip: 608 wide at the screen's (96, 510), 82 tall,
+    // scrolled one line at a time. The strip bitmap is one font line taller
+    // than the text so the first line can slide in.
+    const int STRIP_WIDTH = 0x260;
+    const int STRIP_HEIGHT = 0x52;
+    const int STRIP_X = 0x60;
+    const int STRIP_Y = 0x1fe;
+    const int STRIP_BOTTOM_GAP = 0x3c;
+    int textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
                       * bigFont->fs.height;
-
     Bitmap16Bit* strip = NULL;
     int scrollY = 0;
     int scrollDelay = bigFont->fs.height;
+    // Dead in retail (never read; SoD 3.1 /Od 0x4f3e7d, unconfirmed in
+    // Complete): a cleared int beside the scroll state.
+    int scrollLines = 0;
+    bool speechDone;
     bool videoDone = false;
+    long textEnd;
+    long speechEnd;
+    long videoEnd;
     bool redraw = true;
-    const char* music = NULL;
     const char* speechName = NULL;
+    const char* music = NULL;
+    sample* speech;
 
     if (gpGame->sCampaign.getCurrentCampaign()
         != CAMPAIGN_CUSTOM) {
@@ -2515,9 +2526,9 @@ void TCampaignBrief::MapTextStruct::play()
     gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
 
     if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
-        if (textHeight < g_campaignSubtitleHeight)
-            textHeight = g_campaignSubtitleHeight;
-        strip = new Bitmap16Bit(g_campaignSubtitleWidth,
+        if (textHeight < STRIP_HEIGHT)
+            textHeight = STRIP_HEIGHT;
+        strip = new Bitmap16Bit(STRIP_WIDTH,
                                 textHeight + bigFont->fs.height);
         if (!strip)
             MemError();
@@ -2528,7 +2539,6 @@ void TCampaignBrief::MapTextStruct::play()
                                      font::CENTER_JUSTIFIED, -1);
     }
 
-    sample* speech;
     if (!speechName)
         speech = NULL;
     else
@@ -2537,8 +2547,6 @@ void TCampaignBrief::MapTextStruct::play()
     gpInputManager->Flush();
     gpWindowManager->UpdateScreen();
 
-    bool textDone;
-    long textEnd;
     if (strip) {
         textDone = false;
     } else {
@@ -2546,8 +2554,6 @@ void TCampaignBrief::MapTextStruct::play()
         textEnd = GameTime::Get();
     }
 
-    bool speechDone;
-    long speechEnd;
     if (!speech) {
         speechDone = true;
     } else {
@@ -2555,13 +2561,12 @@ void TCampaignBrief::MapTextStruct::play()
         speechEnd = GameTime::Get();
     }
 
-    long videoEnd;
     if (!SmackManager::g_playingSmackState.m_smack2) {
         videoDone = true;
         videoEnd = GameTime::Get();
     }
 
-    do {
+    while (!finished) {
         PollSound();
         Process1WindowsMessage();
         if (VideoNeedsUpdate())
@@ -2576,38 +2581,38 @@ void TCampaignBrief::MapTextStruct::play()
                                             - g_campaignSubtitleScrollMargin)
                         ++scrollY;
                 }
-                strip->FillRect(g_campaignSubtitleX, g_campaignSubtitleY,
-                                g_campaignSubtitleWidth,
-                                g_campaignSubtitleHeight, 0);
+                strip->FillRect(STRIP_X, STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT, 0);
                 if (scrollDelay) {
-                    strip->Draw(0, 0, g_campaignSubtitleWidth,
-                                g_campaignSubtitleHeight - scrollDelay,
-                                gpWindowManager->screenBitmap,
-                                g_campaignSubtitleX,
-                                g_campaignSubtitleY + scrollDelay, false);
+                    strip->Draw(0, 0, STRIP_WIDTH, STRIP_HEIGHT - scrollDelay,
+                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                STRIP_X, scrollDelay + STRIP_Y,
+                                gpWindowManager->screenBitmap->GetWidth(),
+                                gpWindowManager->screenBitmap->GetHeight(),
+                                gpWindowManager->screenBitmap->GetPitch(),
+                                false);
+                } else if (scrollY < textHeight - STRIP_HEIGHT) {
+                    strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
+                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                STRIP_X, STRIP_Y,
+                                gpWindowManager->screenBitmap->GetWidth(),
+                                gpWindowManager->screenBitmap->GetHeight(),
+                                gpWindowManager->screenBitmap->GetPitch(),
+                                false);
                 } else {
-                    if (scrollY < textHeight - g_campaignSubtitleHeight) {
-                        strip->Draw(0, scrollY, g_campaignSubtitleWidth,
-                                    g_campaignSubtitleHeight,
-                                    gpWindowManager->screenBitmap,
-                                    g_campaignSubtitleX, g_campaignSubtitleY,
-                                    false);
-                    } else {
-                        if (!textDone)
-                            textEnd = GameTime::Get();
-                        textDone = true;
-                        strip->Draw(0, scrollY, g_campaignSubtitleWidth,
-                                    g_campaignSubtitleHeight,
-                                    gpWindowManager->screenBitmap,
-                                    g_campaignSubtitleX, g_campaignSubtitleY,
-                                    false);
-                    }
+                    if (!textDone)
+                        textEnd = GameTime::Get();
+                    textDone = true;
+                    strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
+                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                STRIP_X, STRIP_Y,
+                                gpWindowManager->screenBitmap->GetWidth(),
+                                gpWindowManager->screenBitmap->GetHeight(),
+                                gpWindowManager->screenBitmap->GetPitch(),
+                                false);
                 }
                 if (redraw) {
-                    gpWindowManager->UpdateScreen(g_campaignSubtitleX,
-                                                  g_campaignSubtitleY,
-                                                  g_campaignSubtitleWidth,
-                                                  g_campaignSubtitleHeight);
+                    gpWindowManager->UpdateScreen(STRIP_X, STRIP_Y,
+                                                  STRIP_WIDTH, STRIP_HEIGHT);
                     redraw = false;
                 }
             }
@@ -2640,7 +2645,7 @@ void TCampaignBrief::MapTextStruct::play()
                 videoDone = true;
                 videoEnd = GameTime::Get();
             }
-            nextScroll = GameTime::Get() + g_campaignScrollInterval;
+            nextScroll = GameTime::Get() + SCROLL_INTERVAL;
 
             if (speechDone
                 && GameTime::ElapsedSince(speechEnd)
@@ -2654,24 +2659,23 @@ void TCampaignBrief::MapTextStruct::play()
                 finished = true;
         }
 
-        message msg = gpInputManager->GetEvent();
+        msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
-            if (msg.codeX != KEYCODE_F4)
-                finished = true;
-            break;
+            if (msg.codeX == KEYCODE_F4)
+                break;
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
             finished = true;
-            break;
         }
-    } while (!finished);
+    }
 
     if (speech) {
         gpSoundManager->StopSample(speech->memSample.memHSample);
         ResourceManager::Dispose(speech);
     }
-    delete strip;
+    if (strip)
+        delete strip;
     gConfig.musicOn = savedVolume;
     VideoClose();
 }
@@ -3069,9 +3073,10 @@ void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* heade
 // from SCampaign::load. VC6 expands the helper at that same source call and
 // changes the surrounding vector inlining. Its original spelling is unproved.
 // Chinese SoD 3.1 /Od (0x4f63e0) keeps one index for the backpack, spell and
-// primary skill loops. Reusing it for either later loop costs Complete's
-// SCampaign::load its hero-load receiver (99.02%), so the two loops keep
-// their own counters here.
+// primary skill loops. Expanded into Complete's SCampaign::load, that index
+// costs the caller its hero-load receiver (99.02%; the state oracle finds
+// every inline decision retail's and no single rotation, colouring or
+// priority state that restores it); recorded as a Complete state dip.
 MAC_ADDRESS(0x098cb0, 0x218)
 static void convertLegacyCampaignHero(hero& newHero,
                                       const LegacyCampaignHero& oldHero)
@@ -3098,17 +3103,18 @@ static void convertLegacyCampaignHero(hero& newHero,
         if (artifact.type != eArtifactNone)
             newHero.equip_artifact(artifact, equippedSlot);
     }
-    for (int index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+    int index;
+    for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
         type_artifact artifact = oldHero.m_backpack[index];
         if (artifact.type != eArtifactNone)
             newHero.add_to_backpack(artifact, index);
     }
-    for (int spell = 0; spell < kNumSpells; ++spell) {
-        if (oldHero.m_inSpellbook[spell])
-            newHero.AddSpell(spell);
+    for (index = 0; index < kNumSpells; ++index) {
+        if (oldHero.m_inSpellbook[index])
+            newHero.AddSpell(index);
     }
-    for (int stat = 0; stat < kNumPrimarySkills; ++stat)
-        newHero.SetPrimarySkill(stat, oldHero.m_stats[stat]);
+    for (index = 0; index < kNumPrimarySkills; ++index)
+        newHero.SetPrimarySkill(index, oldHero.m_stats[index]);
 }
 
 // Before pool-query recovery, 99.0228%: record readers, score ownership and shared
@@ -3178,6 +3184,8 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         // SoD 3.1 (replaced in Complete): a loop over the same seven flags,
         // `for (i = 0; i < CAMPAIGN_AB; ++i) bCampaignCompleted[i] =
         // saved.m_campaignCompleted[i];` (Chinese SoD 3.1 /Od 0x4f5ab0).
+        // English SoD 3.1 (0x48a366) and 3.2 (0x489f46) already copy the
+        // block, so the loop is the Chinese build's (od_exceptions.tsv).
         memcpy(bCampaignCompleted, saved.m_campaignCompleted, CAMPAIGN_AB);
 
         m_mapScores.resize(saved.m_numScenarios);

@@ -218,7 +218,7 @@ every existing helper body written out elsewhere. What decides a site:
 
 | change | sites | result |
 | --- | --- | --- |
-| `Bitmap16Bit::Draw(..., Bitmap16Bit* dst, ...)` for a hand-passed map/width/height/pitch | `TCampaignBrief::MapTextStruct::play` (3; Complete-only) | object identical |
+| `Bitmap16Bit::Draw(..., Bitmap16Bit* dst, ...)` for a hand-passed map/width/height/pitch | `TCampaignBrief::MapTextStruct::play` (3) | object identical, not adopted: SoD 3.1 /Od 0x4f3d50 passes the getters by hand |
 | `textWidget::GetText()` for `Text.c_str()` | `CSaveGameEdit::OnKeyPress`, `TSingleSelectionWindow::WindowHandler` (DC calls it at both) | object identical |
 | `hero::get_secondary_skill` for `SSLevel[...]` | `buy_mage_guild` (2), the necromancy and spellcaster artifact values, `army::range_attack` | object identical, not adopted: Dreamcast reads the array directly at these sites (it calls tiny accessors out of line elsewhere); `DoCombat` 94.92 and `GiveBlackBoxReward` 97.48 |
 | `game::GetCurrHeroId()` for `gpCurPlayer->currHero` | `attempt_step`, three record replays, `town::SwapHeroes` | object identical, not adopted: Dreamcast reads the member directly |
