@@ -2314,32 +2314,48 @@ void TGiveResourceWindow::Update(bool bUpdate)
 // subtitle, the panel enable-dim state, and a two-column loop over the paying
 // resources and the artifact-for-sale slots (icon, per-artifact price via the
 // inlined ratio math, selection highlight). The final repaint is bUpdate-gated.
-// qty is chosen first, then one of two singular/plural lookups; the two idle
-// titles are separate sprintf calls; the resource message fields come
-// before formatting its count; the common icon command precedes the column
-// split, and its second-column assignment is repeated.
+// The two quantities are chosen first, then one of two singular/plural
+// lookups; the two idle titles are separate sprintf calls; the resource
+// message fields come before formatting its count; the common icon command
+// precedes the column split, and its second-column assignment is repeated.
 VA(0x005eb6a0, 0x7d9)
 DC_ADDRESS(0x189aac, 0x580)
 MAC_ADDRESS(0x1f6b6c, 0x774)  // ordermap clean run + arity ret 4
 DC_LOC(1466, 248)
 void TBuyArtifactWindow::Update(bool bUpdate)
 {
-    int iTempMaxUnitsToTrade;
-    int bTempLeftDenominated;
-    int iTempTradeRatio;
+    // Declarations in the /Od SoD 3.1 body's order (0x7102c0), as in
+    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
+    // here and never read, the three ComputeTradeRatios results; in the offer
+    // arm the two quantities and the unit word.
     message msg;
+    int col;
+    int i;
+    // Dead in retail (never read; SoD 3.1 /Od 0x7102c0, unconfirmed in
+    // Complete): iTradeQty.
+    int iTradeQty = 0;
+    int iTempTradeRatio;
+    int bTempLeftDenominated;
+    int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
-        int qty = g_dealLeftDenom ? 1 : g_priceRatio;
+        int iRightQty, iLeftQty;
         const char* word;
-        if (qty > 1)
+        if (g_dealLeftDenom) {
+            iRightQty = 1;
+            iLeftQty = g_priceRatio;
+        } else {
+            iRightQty = g_priceRatio;
+            iLeftQty = 1;
+        }
+        if (iRightQty > 1)
             word = (*GameText)[GENERAL_TEXT_UNITS];
         else
             word = (*GameText)[GENERAL_TEXT_UNIT];
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ARTIFACT_FOR_RESOURCE_FORMAT],
                 akArtifactTraits[g_availableGoods[g_wantedSelection]].m_name,
-                qty, word, gResourceNames[g_offeredSelection]);
+                iRightQty, word, gResourceNames[g_offeredSelection]);
     } else {
         if (g_dealCompleted)
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
@@ -2374,13 +2390,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    if (g_offeredSelection == -1 || g_wantedSelection == -1) {
-        SetWidgetDisabled(MARKET_DEAL_ID);
-        SetWidgetOff(4);
-        SetWidgetOff(8);
-        SetWidgetOff(0xc);
-        SetWidgetOff(3);
-    } else {
+    if (g_offeredSelection != -1 && g_wantedSelection != -1) {
         if (g_selectedUnits != 0) {
             SetWidgetOn(MARKET_DEAL_ID);
         } else {
@@ -2390,6 +2400,12 @@ void TBuyArtifactWindow::Update(bool bUpdate)
         SetWidgetOn(3);
         SetWidgetOn(8);
         SetWidgetOn(0xc);
+    } else {
+        SetWidgetDisabled(MARKET_DEAL_ID);
+        SetWidgetOff(4);
+        SetWidgetOff(8);
+        SetWidgetOff(0xc);
+        SetWidgetOff(3);
     }
 
     if (g_marketSource == MARKET_SOURCE_BLACK_MARKET ||
@@ -2403,12 +2419,12 @@ void TBuyArtifactWindow::Update(bool bUpdate)
         SetWidgetOn(MARKET_TAB_SELL_ARTIFACT_ID);
     }
 
-    for (int col = 0; col < 2; ++col) {
+    for (col = 0; col < 2; ++col) {
         if (g_offeredSelection != -1 && g_wantedSelection != -1) {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             if (col == 0) {
-                msg.extra = g_offeredSelection;
                 msg.codeY = 3;
+                msg.extra = g_offeredSelection;
                 BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
@@ -2434,7 +2450,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
             BroadcastMessage(msg);
         }
 
-        for (int i = 0; i < NUM_RESOURCES; ++i) {
+        for (i = 0; i < NUM_RESOURCES; ++i) {
             if (col == 0) {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = 0x15 + i;
@@ -2453,8 +2469,10 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_Y;
                 msg.extra = g_resourceValueWidgetY[i];
                 BroadcastMessage(msg);
-                msg.codeX = (g_offeredSelection == i) ? widget::WIDGET_SET_STATUS
-                                                     : widget::WIDGET_CLEAR_STATUS;
+                if (g_offeredSelection == i)
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                else
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_SELL_WOOD_ID + i;
                 msg.extra = widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
@@ -2495,8 +2513,10 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                     msg.codeY = BUY_ARTIFACT_SLOT_0_ID + i;
                     BroadcastMessage(msg);
                 }
-                msg.codeX = (g_wantedSelection == i) ? widget::WIDGET_SET_STATUS
-                                                 : widget::WIDGET_CLEAR_STATUS;
+                if (g_wantedSelection == i)
+                    msg.codeX = widget::WIDGET_SET_STATUS;
+                else
+                    msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = BUY_ARTIFACT_SLOT_0_ID + i;
                 msg.extra = widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
