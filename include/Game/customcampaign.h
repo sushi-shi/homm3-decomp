@@ -195,6 +195,27 @@ public:
     {
         return carryover_artifact[pool];
     }
+    // Dead in retail (never called; SoD 3.1, confirmed in Complete):
+    // appends an empty carry-over hero pool and returns its index.
+    // completeCurrentMap appends the hero and artifact pools itself.
+    //
+    // Evidence: only the template emission order of the units that read
+    // this header shows it. Its pool count and its temporary hero vector
+    // put vector<vector<hero> >::size and vector<hero>'s destructor into
+    // the first round of template instances: SoD 3.1 /Od emits the size
+    // right behind the pool assignment (0x4adae0) and the destructor chain
+    // behind the deleting destructor (0x4aeb20..0x4aec60), and Complete
+    // keeps campaignwindow's ~vector<hero> and ~hero at 0x45fc50/0x45fc90
+    // and customcampaign's size, capacity and _Ufill at 0x48b470, 0x48ce20
+    // and 0x48d970. A temporary artifact vector as well moves
+    // ~vector<type_artifact> ahead in SoD (campaignwindow successors
+    // 120 -> 109), so the helper fills the hero pools only. Name and
+    // statements inferred (docs/reference/link-layout.md).
+    int addCrossoverHeroPool()
+    {
+        carryover_pool.push_back(std::vector<hero>());
+        return carryover_pool.size() - 1;
+    }
     // SoD 3.1 0x4a5e40 reads the mutable score.
     MapScore& getMapScore(int map) { return m_mapScores[map]; }
     const MapScore& getMapScore(int map) const { return m_mapScores[map]; }

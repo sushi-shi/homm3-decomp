@@ -1583,3 +1583,6 @@ the function back its state. Lanes append rows.
 | `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
 | `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4) | Register assignment (esi/edi) in the rollover arms. |
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
+| `TCampaignBrief::ScenarioStruct::placeCrossoverHeroes` (0x487290) | 98.52% | `SCampaign::addCrossoverHeroPool` instantiates `vector<hero>` at the end of `SCampaign` (lane P19) | Its expanded `vector<hero>::operator=` calls `size` and `capacity` in the other order and compares the other way round. The same edit gives `game::TransmitSaveGame`, `advManager::monsters_sell_out` and `searchArray::FindCombatPath` back their 100%. |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | 99.87% | same | Two saved registers swap frame slots. |
+| `army::do_attack(army*, int)` | 99.96% | same | One argument load moves. |
