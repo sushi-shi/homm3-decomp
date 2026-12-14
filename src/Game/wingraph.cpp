@@ -166,22 +166,15 @@ static void DDSetupClipper()
     }
 }
 
-// Mac retains this opaque-only blit for the cursor save/restore copies;
-// Windows inlines DDBlit with transparency disabled and uses DDBLT_WAIT. The
-// original helper name is unknown.
-MAC_ADDRESS(0x20ca9c, 0xf0)
-static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
-                        IDirectDrawSurface* srcSurface, const tagRECT& srcRect)
-{
-    DDBlit(dstSurface, dstRect, srcSurface, srcRect, DDBLT_WAIT);
-}
-
 // The screen blit: unlock the back buffer, put the damaged rectangle up on
 // the primary, and lock the back buffer again with both Bitmap16Bit views
 // re-referenced to wherever it landed. When the damaged rectangle overlaps
 // the saved mouse rectangle the pointer has to be composited into the back
 // buffer first and lifted out again afterwards, which is the whole middle of
 // the body; the empty spin on the mouse manager's busy word is retail's.
+// Both cursor copies call DDBlit with DDBLT_WAIT, as the SoD 3.1 /Od body
+// (0x72bdc0) does; the Mac port routes them through an opaque-blit helper
+// of its own (0x20ca9c) that no Windows build has.
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
@@ -223,8 +216,8 @@ void RobAppBlit(tagRECT* comb_rect)
             sourceRect = pointerRect;
             OffsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
                        -gpMouseManager->LastDraw.top);
-            ddBlitOpaque(SaveMouseSurface, sourceRect, lpBackBuffer,
-                         pointerRect);
+            DDBlit(SaveMouseSurface, sourceRect, lpBackBuffer, pointerRect,
+                   DDBLT_WAIT);
             if (gpMouseManager->IsVis() && gpMouseManager->Sprite
                 && gpMouseManager->GetFrame() >= 0) {
                 DDSURFACEDESC surfaceDesc;
@@ -254,8 +247,8 @@ void RobAppBlit(tagRECT* comb_rect)
 
         if (gpMouseManager && gpMouseManager->IsVis()
             && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
-            ddBlitOpaque(lpBackBuffer, pointerRect, SaveMouseSurface,
-                         sourceRect);
+            DDBlit(lpBackBuffer, pointerRect, SaveMouseSurface, sourceRect,
+                   DDBLT_WAIT);
         }
     } else {
         DDBlit(lpFrontBuffer, screenRect, lpBackBuffer, *comb_rect, DDBLT_WAIT);
