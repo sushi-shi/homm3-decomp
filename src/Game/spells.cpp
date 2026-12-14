@@ -4945,11 +4945,7 @@ void combatManager::ShowSpellMessage(int bIsMonsterSpell, int spellId,
     if (IsQuickCombat())
         return;
 
-    const char* targetName;
-    if (targetArmy)
-        targetName = targetArmy->GetName();
-    else
-        targetName = NULL;
+    const char* targetName = targetArmy ? targetArmy->GetName() : NULL;
     const char* spellName = akSpellTraits[spellId].m_name;
     std::string message;
     switch (bIsMonsterSpell) {
