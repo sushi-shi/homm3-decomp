@@ -113,8 +113,7 @@ inline void type_AI_player::clear_magus_hut_value()
     magus_hut_value = 0;
 }
 
-// Inlined into type_income_artifact::get_value, whose by-value double
-// return temp at [ebp-8] is what the retail bytes home under /Op.
+// DC ai_player.h:278: one resource's value to this player.
 DC_ADDRESS(0x037df8, 0xe)
 DC_LOC(278, 2)
 inline double type_AI_player::get_resource_value(enum EGameResource resource) const
@@ -280,8 +279,6 @@ DATA(0x006925ac)
 extern long AI_event_visibility_values[];
 
 long AI_value_of_observatory(struct type_point origin, long player_id, long range);
-
-// --- type_antimorale_artifact ---
 
 // Artifact-effect layout and virtual slot order are shared by the Dreamcast
 // roster and the retail get_value bodies.
