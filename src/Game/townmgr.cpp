@@ -2207,24 +2207,26 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     }
 
     if (srcStrip == destStrip && srcIndex == destIndex) {
-        TCreatureType creatureType = srcStrip->m_group->armies[srcIndex];
-        sprintf(townText, cTownCommand[4], GetArmyName(creatureType, 2));
+        sprintf(townText, cTownCommand[4],
+                GetArmyName(srcStrip->m_group->armies[srcIndex], 2));
         command = 1;
         return;
     }
 
-    long selOwner = srcStrip->m_owner;
-    if (selOwner != giCurPlayer) {
+    if (srcStrip->m_owner != giCurPlayer) {
         select_army(destStrip, destIndex, join_dialog);
         return;
     }
 
-    TCreatureType anchorId = destStrip->m_group->armies[destIndex];
-    TCreatureType selId = srcStrip->m_group->armies[srcIndex];
-    if (anchorId == selId && selOwner == destStrip->m_owner) {
+    int sameStack = 0;
+    if (destStrip->m_group->armies[destIndex]
+            == srcStrip->m_group->armies[srcIndex]
+        && srcStrip->m_owner == destStrip->m_owner)
+        sameStack = 1;
+    if (sameStack) {
         if (splitEnabled) {
             sprintf(townText, cTownCommand[0],
-                    GetArmyName(selId, 1));
+                    GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
             command = 5;
             return;
         }
@@ -2233,37 +2235,37 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
             return;
         }
         sprintf(townText, cTownCommand[2],
-                GetArmyName(selId, 1));
+                GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
         command = 2;
         return;
     }
 
-    if (splitEnabled) {
-        if (anchorId == eCreatureNone) {
-            sprintf(townText, cTownCommand[3],
-                    GetArmyName(selId, 1));
-            command = 5;
-            return;
-        }
-    } else {
-        if (anchorId == eCreatureNone) {
-            if (restricted) {
-                strcpy(townText, cTownCommand[5]);
-                return;
-            }
-            sprintf(townText, cTownCommand[6],
-                    GetArmyName(selId, 2));
-            command = 3;
-            return;
-        }
+    if (splitEnabled && destStrip->m_group->armies[destIndex] == eCreatureNone
+        && srcStrip->m_owner == giCurPlayer) {
+        sprintf(townText, cTownCommand[3],
+                GetArmyName(srcStrip->m_group->armies[srcIndex], 1));
+        command = 5;
+        return;
     }
 
-    if (destStrip->m_owner != selOwner) {
+    if (destStrip->m_group->armies[destIndex] == eCreatureNone) {
+        if (restricted) {
+            strcpy(townText, cTownCommand[5]);
+            return;
+        }
+        sprintf(townText, cTownCommand[6],
+                GetArmyName(srcStrip->m_group->armies[srcIndex], 2));
+        command = 3;
+        return;
+    }
+
+    if (destStrip->m_owner != srcStrip->m_owner) {
         select_army(destStrip, destIndex, join_dialog);
         return;
     }
     sprintf(townText, cTownCommand[7],
-            GetArmyName(selId, 2), GetArmyName(anchorId, 2));
+            GetArmyName(srcStrip->m_group->armies[srcIndex], 2),
+            GetArmyName(destStrip->m_group->armies[destIndex], 2));
     command = 3;
 }
 
@@ -2848,60 +2850,52 @@ int TThievesGuildWindow::WindowHandler(message& msg)
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
-        if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            if (msg.codeY <= 37) {
-                if (msg.codeY < 30) {
-                    switch (msg.codeY) {
-                    case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
-                    case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
-                        NormalDialog(gStatDesc[0], NORMAL_DIALOG_POPUP, -1, -1,
-                                     -1, 0, -1, 0, -1, 0, -1, 0);
-                        return MESSAGE_DISPATCH_CONSUME;
-                    case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
-                    case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
-                        NormalDialog(gStatDesc[1], NORMAL_DIALOG_POPUP, -1, -1,
-                                     -1, 0, -1, 0, -1, 0, -1, 0);
-                        return MESSAGE_DISPATCH_CONSUME;
-                    case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
-                    case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
-                        NormalDialog(gStatDesc[2], NORMAL_DIALOG_POPUP, -1, -1,
-                                     -1, 0, -1, 0, -1, 0, -1, 0);
-                        return MESSAGE_DISPATCH_CONSUME;
-                    }
-                } else {
-                    NormalDialog(gStatDesc[3], NORMAL_DIALOG_POPUP, -1, -1,
-                                 -1, 0, -1, 0, -1, 0, -1, 0);
-                    return MESSAGE_DISPATCH_CONSUME;
-                }
-            } else {
-                switch (msg.codeY) {
-                case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
-                case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-                    if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
-                        HeroView(g_guildBestHeroIndex[msg.codeY - HERO_P0], 1, 0, true);
-                    return MESSAGE_DISPATCH_CONSUME;
-                case CREATURE_P0: case CREATURE_P1: case CREATURE_P2:
-                case CREATURE_P3: case CREATURE_P4: case CREATURE_P5:
-                case CREATURE_P6: case CREATURE_P7:
-                    if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0]) {
-                        int player = msg.codeY - CREATURE_P0;
-                        gpGame->ViewArmy(g_guildBestCreatureStacks[player],
-                                         g_guildBestStackIndices[player],
-                                         NULL, NULL, 0x77, 0x14, false, true);
-                    }
-                    return MESSAGE_DISPATCH_CONSUME;
-                }
+        switch (msg.codeX) {
+        case widget::WIDGET_RIGHT_SELECT:
+            switch (msg.codeY) {
+            case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
+            case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
+                if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
+                    HeroView(g_guildBestHeroIndex[msg.codeY - HERO_P0], 1, 0, true);
+                break;
+            case CREATURE_P0: case CREATURE_P1: case CREATURE_P2:
+            case CREATURE_P3: case CREATURE_P4: case CREATURE_P5:
+            case CREATURE_P6: case CREATURE_P7:
+                if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0])
+                    gpGame->ViewArmy(g_guildBestCreatureStacks[msg.codeY - CREATURE_P0],
+                                     g_guildBestStackIndices[msg.codeY - CREATURE_P0],
+                                     NULL, NULL, 0x77, 0x14, false, true);
+                break;
+            case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
+            case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
+                NormalDialog(gStatDesc[0], NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
+            case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
+                NormalDialog(gStatDesc[1], NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
+            case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
+                NormalDialog(gStatDesc[2], NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
+                break;
+            case BEST_HERO_KNOWLEDGE_P0: case BEST_HERO_KNOWLEDGE_P1: case BEST_HERO_KNOWLEDGE_P2: case BEST_HERO_KNOWLEDGE_P3:
+            case BEST_HERO_KNOWLEDGE_P4: case BEST_HERO_KNOWLEDGE_P5: case BEST_HERO_KNOWLEDGE_P6: case BEST_HERO_KNOWLEDGE_P7:
+                NormalDialog(gStatDesc[3], NORMAL_DIALOG_POPUP, -1, -1,
+                             -1, 0, -1, 0, -1, 0, -1, 0);
             }
+            break;
         }
         break;
 
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->ConvertToHover(msg);
-        if (msg.codeY != gpWindowManager->lastHover) {
-            gpWindowManager->lastHover = msg.codeY;
-            SetRolloverText(msg.codeY);
-        }
-        break;
+        if (msg.codeY == gpWindowManager->lastHover)
+            return MESSAGE_DISPATCH_CONSUME;
+        gpWindowManager->lastHover = msg.codeY;
+        SetRolloverText(msg.codeY);
     }
     return MESSAGE_DISPATCH_CONSUME;
 }
@@ -5618,6 +5612,8 @@ DC_LOC(6598, 178)
 void townManager::DoCommand(int inCommand, bool isGarrison,
                             type_garrison_base_window* garrisonWindow)
 {
+    int i;
+
     switch (inCommand) {
     case TOWN_COMMAND_SELECT_SLOT:
         if (!currStrip)
@@ -5664,37 +5660,37 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
         break;
 
     case TOWN_COMMAND_MERGE_ARMY:
-        if (!srcStrip)
+        if (!srcStrip || !destStrip)
             return;
-        if (!destStrip)
+        // Dead in retail (redundant; SoD 3.1 /Od 0x6ef51d, unconfirmed in
+        // Complete): the same strip test a second time.
+        if (!srcStrip || !destStrip)
             return;
-        if (gpCurPlayer->IsLocalHuman()) {
-            if (destStrip != srcStrip) {
-                armyGroup* destGroup = destStrip->m_group;
-                TCreatureType creature = srcStrip->m_group->armies[srcIndex];
-                if (destGroup->armies[destIndex] != creature) {
-                    int i;
-                    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                        if (destGroup->armies[i] == creature)
-                            break;
-                    }
-                    if (i < armyGroup::ARMY_GROUP_SLOT_COUNT)
-                        destIndex = i;
-                }
+        if (!gpCurPlayer->IsLocalHuman())
+            break;
+        if (destStrip != srcStrip
+            && destStrip->m_group->armies[destIndex]
+                   != srcStrip->m_group->armies[srcIndex]) {
+            for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+                if (destStrip->m_group->armies[i]
+                    == srcStrip->m_group->armies[srcIndex])
+                    break;
             }
-            destStrip->m_group->numTroops[destIndex]
-                += srcStrip->m_group->numTroops[srcIndex];
-            srcStrip->m_group->armies[srcIndex] = eCreatureNone;
-            srcStrip->m_group->numTroops[srcIndex] = 0;
-            ResetStrips();
+            if (i < armyGroup::ARMY_GROUP_SLOT_COUNT)
+                destIndex = i;
         }
+        destStrip->m_group->numTroops[destIndex]
+            += srcStrip->m_group->numTroops[srcIndex];
+        srcStrip->m_group->armies[srcIndex] = eCreatureNone;
+        srcStrip->m_group->numTroops[srcIndex] = 0;
+        ResetStrips();
         break;
 
     case TOWN_COMMAND_SWAP_ARMY:
-        if (gpCurPlayer->IsLocalHuman()) {
-            srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
-            ResetStrips();
-        }
+        if (!gpCurPlayer->IsLocalHuman())
+            break;
+        srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
+        ResetStrips();
         break;
 
     case TOWN_COMMAND_VIEW_HERO:
@@ -5713,37 +5709,37 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
         break;
 
     case TOWN_COMMAND_SPLIT_ARMY:
-        if (gpCurPlayer->IsLocalHuman()) {
-            divideStatus = 0;
-            srcStrip->m_group->SplitArmy(
-                srcIndex, destStrip->m_group, destIndex,
-                srcStrip != garrisonStrip
-                    || (currTown && currTown->garrisonHero != -1),
-                destStrip != garrisonStrip
-                    || (currTown && currTown->garrisonHero != -1));
-            ResetStrips();
-        }
+        if (!gpCurPlayer->IsLocalHuman())
+            break;
+        divideStatus = 0;
+        srcStrip->m_group->SplitArmy(
+            srcIndex, destStrip->m_group, destIndex,
+            srcStrip != garrisonStrip
+                || (currTown && currTown->garrisonHero != -1),
+            destStrip != garrisonStrip
+                || (currTown && currTown->garrisonHero != -1));
+        ResetStrips();
         break;
 
     case TOWN_COMMAND_MOVE_HERO_TO_GARRISON:
-        if (gpCurPlayer->IsLocalHuman()) {
-            MoveHeroToGarrison();
-            ResetStrips();
-        }
+        if (!gpCurPlayer->IsLocalHuman())
+            break;
+        MoveHeroToGarrison();
+        ResetStrips();
         break;
 
     case TOWN_COMMAND_MOVE_HERO_FROM_GARRISON:
-        if (gpCurPlayer->IsLocalHuman()) {
-            MoveHeroFromGarrison();
-            ResetStrips();
-        }
+        if (!gpCurPlayer->IsLocalHuman())
+            break;
+        MoveHeroFromGarrison();
+        ResetStrips();
         break;
 
     case TOWN_COMMAND_SWAP_HEROES:
-        if (gpCurPlayer->IsLocalHuman()) {
-            SwapHeroes();
-            ResetStrips();
-        }
+        if (!gpCurPlayer->IsLocalHuman())
+            break;
+        SwapHeroes();
+        ResetStrips();
         break;
     }
     lastHover = -1;
@@ -6689,19 +6685,6 @@ void TTavernWindow::SetRolloverText(int codeY)
     playerData* player = gpGame->GetLocalPlayer();
 
     switch (codeY) {
-    case RECRUIT_0_ID:
-    case RECRUIT_1_ID:
-        if (player->recruits[codeY - RECRUIT_0_ID] == eHeroNone)
-            gText[0] = 0;
-        else
-            sprintf(gText, cTavernInfo[4],
-                    gpGame->GetHero(player->recruits[codeY - RECRUIT_0_ID])->name);
-        break;
-
-    case THIEVES_GUILD_BUTTON_ID:
-        strcpy(gText, cTavernInfo[5]);
-        break;
-
     case HIRE_BUTTON_ID:
         if (gpCurPlayer->IsLocalHuman()) {
             if (gpCurPlayer->resources[GOLD] < gHeroGoldCost) {
@@ -6712,14 +6695,29 @@ void TTavernWindow::SetRolloverText(int codeY)
             } else if (!g_tavernOnMap
                        && gpTownManager->currTown->occupyingHero != -1) {
                 strcpy(gText, cTavernInfo[2]);
-            } else if (player->recruits[m_selectedRecruit] == eHeroNone) {
-                gText[0] = 0;
             } else {
-                hero* recruit = gpGame->GetHero(player->recruits[m_selectedRecruit]);
-                sprintf(gText, cTavernInfo[3], recruit->name,
-                        recruit->getClassName());
+                int selected = player->recruits[m_selectedRecruit];
+                if (selected == eHeroNone)
+                    gText[0] = 0;
+                else
+                    sprintf(gText, cTavernInfo[3], gpGame->GetHero(selected)->name,
+                            gpGame->GetHero(selected)->getClassName());
             }
         }
+        break;
+
+    case RECRUIT_0_ID:
+    case RECRUIT_1_ID: {
+        int recruit = player->recruits[codeY - RECRUIT_0_ID];
+        if (recruit == eHeroNone)
+            gText[0] = 0;
+        else
+            sprintf(gText, cTavernInfo[4], gpGame->GetHero(recruit)->name);
+        break;
+    }
+
+    case THIEVES_GUILD_BUTTON_ID:
+        strcpy(gText, cTavernInfo[5]);
         break;
 
     case RUMOR_PANEL_ID:
