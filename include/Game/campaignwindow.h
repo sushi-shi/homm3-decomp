@@ -99,7 +99,7 @@ public:
     // constructor's three-way switch; the widget loop walks 0..19 and the
     // page switch writes as high as index 19, so the block is the same
     // 21 wide as SCampaign::campaignCompleted, which every gate reads.
-    unsigned char m_campaignAvailable[21];
+    bool m_campaignAvailable[21];
     // The PC constructor clears 21 campaign bytes at +0x60, then stores
     // firstCampaign at +0x78.
     // +0x78. The handler subtracts it (plus 7) from a campaign id to reach

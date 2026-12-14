@@ -560,13 +560,15 @@ had a copy. Four findings go beyond one function.
   and set the sex. They are not in `hero.h` yet. See the note at
   `initializeCrossoverHero` for the two Complete states they move.
 - **Const subscript.** `markCrossoverHeroes` at 0x4f1fc0 calls the const
-  `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const. The
-  rename needs Complete's target refreshed with `homm3 delink`.
+  `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const (done;
+  Complete stays exact).
 
 `SCampaign::load` copies the seven legacy completion flags in a loop at
-0x4f5ab0 where Complete has a seven-byte `memcpy`, and
-`MapTextStruct::play` calls the raw-surface `Bitmap16Bit::Draw` where
-Complete calls the bitmap overload. Both stay as Complete has them.
+0x4f5ab0 where Complete has a seven-byte `memcpy`; that is a recorded
+Chinese difference (`config/od_exceptions.tsv`). `MapTextStruct::play`
+calls the raw-surface `Bitmap16Bit::Draw` with the screen bitmap's getters
+written out (0x4f418f, 0x4f41f8, 0x4f4278); Complete compiles that same
+source exactly, so the body is the SoD one.
 
 ### Generator writers, key tents and open rmg differences
 
@@ -1491,3 +1493,4 @@ the function back its state. Lanes append rows.
 | `type_random_map_generator::createShipyardConnection` | 97.61% | `isConnectionVisited` compares explicitly (lane P2, 1b337bf68) | The expanded getRmgGuardValue takes other registers; inline decisions unchanged. |
 | `CEnterNameEdit::OnKeyPress` | 99.89% | lane P2 header batch (getters, IsAsleep, SetPalette, facades, GetInfoFlag) | `type_random_map_generator::writeMapHeader` is back at 99.99 with the same batch; `TCampaignBrief::TCampaignBrief`, `advManager::DoCombat`, `AI_enter_town` and `combatManager::GetCommand` are exact again. |
 | campaign editor `TCampaign::_TImpl::importText`, `TScenarioPropsSheet::TScenarioPropsSheet` | 99.99%, 99.98% | same batch | |
+| `SCampaign::load` (0x48a310) | 99.02% | `convertLegacyCampaignHero`, which VC6 expands into it, reuses one index for its backpack, spell and primary-skill loops as SoD 0x4f63e0 does (lane P5) | `vc6 states --knob inline,rotate,color,priority`: every inline decision retail's; no single rotation, colouring or priority state reproduces retail. |
