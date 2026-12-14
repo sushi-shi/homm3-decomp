@@ -113,14 +113,14 @@ MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Com
 OD_ADDRESS(0x694d30, 0x1ec)
 DC_LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
-    int spell, const hero* current_hero, bool rollover)
+    SpellID spell, const hero* current_hero, bool rollover)
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     std::string result;
     int mastery = 0;
     if (current_hero)
         mastery = current_hero->get_spell_level(
-            SpellID(spell), m_magicTerrain);
+            spell, m_magicTerrain);
     result = traits->m_description[mastery];
 
     if (rollover) {
@@ -131,13 +131,13 @@ std::string TSpellbookWindow::get_spell_description(
             }
         }
         result += " (";
-        result += get_level_string(SpellID(spell));
+        result += get_level_string(spell);
         result += ")";
     } else if (current_hero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         int power = current_hero->GetPrimarySkill(ePriSkillPower);
         int damage = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
         damage = const_cast<hero*>(current_hero)->modify_spell_damage(
-            SpellID(spell), damage, NULL);
+            spell, damage, NULL);
         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
         result += gText;
     }
@@ -655,7 +655,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
-                int spell = SpellMap[msg.codeY - SPELL_0_ID];
+                SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
@@ -749,7 +749,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             case SPELL_9_ID:
             case SPELL_10_ID:
             case SPELL_11_ID: {
-                int spell = SpellMap[msg.codeY - SPELL_0_ID];
+                SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 if ((AllowedContext == eContextCombat
                      && GetContextMask() == eCombatContextMask)
                     || (AllowedContext == eContextAdventure
@@ -834,7 +834,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             if (id != -1) {
                 gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
-                    int spell = SpellMap[id - SPELL_0_ID];
+                    SpellID spell = SpellMap[id - SPELL_0_ID];
                     rollover = get_spell_description(spell, &Hero, true);
                 } else {
                     int helpId = convertID2HelpID(id);

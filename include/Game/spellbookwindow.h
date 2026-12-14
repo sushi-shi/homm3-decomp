@@ -179,10 +179,7 @@ private:
     TSpellSchool School;                      // +0x70
     unsigned ContextMask;                     // +0x74
     int Page;                                 // +0x78
-    // int, not Dreamcast's SpellID: under the enum (with
-    // get_spell_description's spell) VC6 merges WindowHandler's rollover
-    // string-copy tails differently and the exact function drops to 98.9%.
-    int SpellMap[SPELLS_PER_PAGE];        // +0x7c
+    SpellID SpellMap[SPELLS_PER_PAGE];        // +0x7c
     iconWidget** SpellLevelWidgets;           // +0xac
     iconWidget** SpellIconWidgets;            // +0xb0
     textWidget** SpellNameWidgets;            // +0xb4
@@ -198,10 +195,7 @@ private:
     // The hero of the last spellbook instance.
     static THeroID LastHero;
 
-    // spell is int for SpellMap's reason above (Dreamcast and HD Android type
-    // it SpellID). Retested 2026-12-07 with SpellMap kept int and the three
-    // callers casting: WindowHandler again drops from 100% to 98.91%.
-    std::string get_spell_description(int spell,
+    std::string get_spell_description(SpellID spell,
                                       const hero* current_hero,
                                       bool rollover);
 
