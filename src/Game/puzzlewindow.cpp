@@ -621,19 +621,21 @@ MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d
 DC_LOC(520, 87)
 static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
+    long x;
+    long y;
+    int firstX;
+    int firstY;
     type_AI_puzzle_tile first;
     bool found = false;
     type_point result(-1, -1, -1);
-    int firstX;
-    int firstY;
     RECT extents;
     extents.left = 19;
     extents.right = 0;
     extents.top = 17;
     extents.bottom = 0;
 
-    for (long x = 0; x < 19; ++x) {
-        for (long y = 0; y < 17; ++y) {
+    for (x = 0; x < 19; ++x) {
+        for (y = 0; y < 17; ++y) {
             if (!puzzle_map[x][y].visible)
                 continue;
             if (!found) {
@@ -656,10 +658,11 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     // The /Od SoD 3.1 body (0x5f1240) computes the player's bit here and
     // never reads it.
     long playerMask = 1 << player;
+    RECT rect;
+    int count;
     int ties = 0;
     int best = 0;
 
-    RECT rect;
     rect.left = firstX - 9;
     rect.left = max(rect.left, firstX - extents.left);
     rect.left = max(rect.left, 0);
@@ -678,22 +681,19 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
-                int count =
-                    check_match(player, firstX, firstY, point, puzzle_map);
-                if (count != 0) {
-                    if (count < best)
-                        continue;
-                    if (count * 2 < best)
-                        continue;
-                    ++ties;
-                    if (count > best) {
-                        if (count > best * 2)
-                            ties = 1;
-                        best = count;
-                        result.x = point.x - firstX + 9;
-                        result.y = point.y - firstY + 8;
-                        result.z = point.z;
-                    }
+                count = check_match(player, firstX, firstY, point, puzzle_map);
+                if (count == 0 || count < best)
+                    continue;
+                if (count * 2 < best)
+                    continue;
+                ++ties;
+                if (count > best) {
+                    if (count > best * 2)
+                        ties = 1;
+                    best = count;
+                    result.x = point.x - firstX + 9;
+                    result.y = point.y - firstY + 8;
+                    result.z = point.z;
                 }
             }
         }
