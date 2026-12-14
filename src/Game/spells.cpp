@@ -4645,8 +4645,11 @@ float combatManager::SpellCastWorkChance(int spell, int side,
     TCreatureType target_army_type = target->armyType;
     const TSpellTraits* traits = &akSpellTraits[spell];
 
-    if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND && traits->m_level > 1)
-        return 0.0f;
+    if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
+        int maxLevel = 1;
+        if (traits->m_level > maxLevel)
+            return 0.0f;
+    }
     if (traits->m_level > 2) {
         if ((Heroes[0]
              && Heroes[0]->IsWieldingArtifact(eArtifactRecantersCloak))
@@ -4662,11 +4665,15 @@ float combatManager::SpellCastWorkChance(int spell, int side,
         if (mastery < eMasteryAdvanced && target->get_owning_side() != side)
             return 0.0f;
         if (mastery < eMasteryExpert) {
+            bool found = false;
             for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
-                if (target->get_spell_time(SpellID(i)))
-                    return 1.0f;
+                if (target->get_spell_time(SpellID(i))) {
+                    found = true;
+                    break;
+                }
             }
-            return 0.0f;
+            if (!found)
+                return 0.0f;
         }
         return 1.0f;
     }
@@ -4693,13 +4700,11 @@ float combatManager::SpellCastWorkChance(int spell, int side,
         && target->get_controlling_side() != side)
         return 0.0f;
     int benefit = traits->m_karma;
-    if (!redirected) {
-        if (benefit < 0 && target->get_owning_side() == side
-            && spell != eSpellBerserk)
-            return 0.0f;
-        if (benefit > 0 && target->get_owning_side() != side)
-            return 0.0f;
-    }
+    if (!redirected && benefit < 0 && target->get_owning_side() == side
+        && spell != eSpellBerserk)
+        return 0.0f;
+    if (!redirected && benefit > 0 && target->get_owning_side() != side)
+        return 0.0f;
 
     switch (spell) {
     case eSpellHypnotize: {
@@ -4711,7 +4716,7 @@ float combatManager::SpellCastWorkChance(int spell, int side,
         value += casting_hero->GetHeroSpellBonus(eSpellHypnotize,
                                                  target->sMonInfo.level, value);
         if (target->get_spell_time(eSpellMagicMirror)
-            || target->sMonInfo.hitPoints * target->numTroops > value)
+            || target->numTroops * target->sMonInfo.hitPoints > value)
             return 0.0f;
         break;
     }
@@ -4727,10 +4732,13 @@ float combatManager::SpellCastWorkChance(int spell, int side,
     case eSpellClone:
         if (target->Is(creatureClone) || target->iMirrorDestIndex != -1)
             return 0.0f;
-        if (target->sMonInfo.level + 1
-            > akSpellTraits[eSpellClone].m_mastery_bonus[
-                  casting_hero->get_spell_level(eSpellClone, m_magicTerrain)])
-            return 0.0f;
+        {
+            int mastery = casting_hero->get_spell_level(eSpellClone,
+                                                        m_magicTerrain);
+            if (target->sMonInfo.level + 1
+                > akSpellTraits[eSpellClone].m_mastery_bonus[mastery])
+                return 0.0f;
+        }
         break;
     case eSpellResurrection:
     case eSpellAnimateDead: {
@@ -4743,7 +4751,8 @@ float combatManager::SpellCastWorkChance(int spell, int side,
                 value = caster->numTroops * 50;
         } else {
             int mastery = casting_hero->get_spell_level(SpellID(spell), m_magicTerrain);
-            value = iSideSpellPower[side] * akSpellTraits[spell].m_power_factor
+            int power_factor = akSpellTraits[spell].m_power_factor;
+            value = iSideSpellPower[side] * power_factor
                 + akSpellTraits[spell].m_mastery_bonus[mastery];
             value += casting_hero->GetHeroSpellBonus(SpellID(spell),
                                                      target->sMonInfo.level,
