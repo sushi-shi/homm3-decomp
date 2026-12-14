@@ -2517,14 +2517,15 @@ int game::LoadBlackMarkets(TAbstractFile* infile)
 // TAbstractFile.
 // Retail Load's gate-pair arm zeroes its fill before resize:
 // that is the native long default, not the old point-vector pointer union.
-// Complete's native count reader preserves the short output and byte count.
-// The point and long calls expand in game::Load. Direct payload-result
-// returns change the retained creature-bank reader, so keep the two DC guards.
-// The generic university fill stays an aggregate; its elemental-school
-// initializer belongs only to the Conflux consumers (see type_university).
-// FLAGGED FOR CLEANUP (accepted for 100%): the /Od SoD 3.1 body (0x562230)
-// reads both straight through infile->read; that plain form inlines the
-// university reader into game::Load, measured 97.92%.
+// Both reads go straight through the stream, each tested against its byte
+// count. The point and long calls expand in game::Load. Direct
+// payload-result returns change the retained creature-bank reader, so keep
+// the two DC guards. The generic university fill stays an aggregate; its
+// elemental-school initializer belongs only to the Conflux consumers (see
+// type_university).
+//
+// Evidence: the SoD 3.1 /Od bodies (0x562230, 0x5624f0, 0x562580,
+// 0x562610) make both virtual read calls themselves.
 template <class T>
 DC_ADDRESS(0x0c184c, 0x80)
 DC_ADDRESS(0x0c19e8, 0x80)
@@ -2534,10 +2535,10 @@ DC_LOC(2698, 12)
 bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
 {
     short count;
-    if (readValue(infile, count) < sizeof(count))
+    if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
     destVector.resize(count);
-    if (readValues(infile, &destVector[0], count) < count * sizeof(T))
+    if (infile->read(&destVector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -5497,7 +5498,7 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // cost is 1446..1458 at 98.58, below the 99.99 of the body kept here. Its
 // two-edit fits remove an operator[] site, which the /Od body does not
 // support. Still /Od-only and untried in that state: the stream read as a
-// virtual call into a local where this body calls readLittleEndianValue.
+// virtual call into a local where this body calls readValue.
 // 2026-12-11 (lane OL), closed: the [eax + esi] order is the 6n rank sort
 // after strength reduction (HOMM3_VC6_RANK_TRACE): the combo loop's offset
 // temporary (category 3, hash (key << 6) & 0xffff) outranks the traits

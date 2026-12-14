@@ -14,7 +14,8 @@
 
 #include <vector>
 
-// Unqualified min/max also reach std's templates (VC6's library has none).
+// Unqualified names reach the library's std members, among them the
+// _cpp_max and _cpp_min selectors the wrappers below call.
 using namespace std;
 
 void debugTrace(const char* format, ...);  // game.cpp; no retail body
@@ -39,21 +40,34 @@ DC_ADDRESS(0x01ef28, 0x34)
 DC_LOC(97, 1)
 inline int max(int a, int b)
 {
-    return cppMax(a, b);
+    return _cpp_max(a, b);
+}
+
+// The double overload, which army.cpp's poison penalty floor reaches.
+//
+// Evidence: the Chinese SoD 3.1 debug build has its body at 0x482f40, both
+// doubles by value, calling the double selector (0x488300), emitted behind
+// its first caller army::SetSpellInfluence like the other inline wrappers.
+// Dreamcast's includes.h has the matching min pair (lines 114 and 117); its
+// army.cpp calls STLport's std::max<float> at these sites, so the port
+// emits no max copy.
+inline double max(double a, double b)
+{
+    return _cpp_max(a, b);
 }
 
 DC_ADDRESS(0x002da4, 0x28)
 DC_LOC(114, 1)
 inline int min(int a, int b)
 {
-    return cppMin(a, b);
+    return _cpp_min(a, b);
 }
 
 DC_ADDRESS(0x04c9c0, 0x2c)
 DC_LOC(117, 1)
 inline double min(double a, double b)
 {
-    return cppMin(a, b);
+    return _cpp_min(a, b);
 }
 
 // E:\gamedcs\includes.h:124 CodeView types all three

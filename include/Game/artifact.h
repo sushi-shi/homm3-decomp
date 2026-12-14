@@ -81,6 +81,13 @@ struct TArtifactTraits {
     bool m_disabled;              // +0x1c
     // Removing this artifact requires rebuilding the available-spell list.
     bool m_givesSpells;               // +0x1d
+
+    // The slots this artifact's class may occupy, from the shared mask
+    // table below. The name is inferred.
+    //
+    // Evidence: SoD 3.1 /Od 0x57b600, called by artifactAllowedInSlot
+    // (0x57b5c0).
+    const std::bitset<kNumArtifactSlots + 1>& getAllowableSlots() const;
 };
 SIZE(TArtifactTraits, 32);
 
@@ -141,6 +148,11 @@ SIZE(TArtifactSlotMask, 4);
 DATA(0x00693898)
 extern const TArtifactSlotMask aArtifactSlotMasks[15];
 
+inline const std::bitset<kNumArtifactSlots + 1>& TArtifactTraits::getAllowableSlots() const
+{
+    return aArtifactSlotMasks[m_allowableSlotMask];
+}
+
 // DC akArtifactTraits and akArtifactSlotTraits are references to const arrays
 // of 127/18 records. Complete extends those domains to 144/19; its reference
 // cells at 0x660b68/0x660b64 point to storage at 0x6939f8/0x694bf8.
@@ -161,9 +173,7 @@ inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)
 {
     assert(artifact >= 0 && artifact < kNumArtifacts);
     assert(slot >= 0 && slot < kNumArtifactSlots);
-    const std::bitset<kNumArtifactSlots + 1>& allowable =
-        aArtifactSlotMasks[akArtifactTraits[artifact].m_allowableSlotMask];
-    return allowable[slot];
+    return akArtifactTraits[artifact].getAllowableSlots()[slot];
 }
 
 // Retail .data 0x6aa9f8, defined by townmgr.cpp and consumed by the AI

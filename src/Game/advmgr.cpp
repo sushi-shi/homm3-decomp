@@ -9386,7 +9386,7 @@ int advManager::MoreTreesNear(type_point point)
 
     // dc 0x1e86c rows 11452-11455 name the callees outright: `max` and
     // `min`, the includes.h by-value int wrappers, not the const-ref
-    // cppMin/cppMax selectors.
+    // _cpp_min/_cpp_max selectors.
     rect.top = max(point.y - RADIUS, 0);
     rect.bottom = min(point.y + RADIUS + 1, MAP_HEIGHT);
     rect.left = max(point.x - RADIUS, 0);

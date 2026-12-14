@@ -285,9 +285,9 @@ The review checks:
   reference parameter) and the call's own type. Calls Dreamcast expanded
   leave no record and are not compared; a different parameter count is the
   callee's own declaration, reviewed with it. A difference where an overload
-  choice exists (a template such as `cppMax<long>` against DC's int
+  choice exists (a template such as `_cpp_max<long>` against DC's int
   `_cpp_max`, or a name DC emits several bodies for) is `helper-overload`.
-  The int `max`/`min` wrappers, `cppMax`/`cppMin` (`_cpp_max`) and
+  The int `max`/`min` wrappers, `_cpp_max`/`_cpp_min` (VC6's `std::` pair) and
   `std::max`/`std::min` form one family: each call of it must resolve to a
   selector overload DC calls under any of those names. DC's
   `std::max<long>` is the WinCE library's; VC6 has no std::max, and retail

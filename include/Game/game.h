@@ -1596,13 +1596,18 @@ public:
     }
 
     // A signed [0,8) player guard and the byte bitset at +0x4e344.
+    //
+    // Evidence: DC game.h:934 holds the range test, 936 the bit test in its
+    // own scope and 938 the final false; SoD 3.1 /Od 0x42dee0 jumps past the
+    // bit test to that trailing return.
     DC_ADDRESS(0x01fefc, 0x44)
     DC_LOC(933, 7)
     bool GetInfoFlag(const enum GlobalInfoFlags flag, const int playerNum) const
     {
-        if (playerNum < 0 || playerNum >= kNumPlayers)
-            return false;
-        return (InfoFlags[flag] & (1 << playerNum)) != 0;
+        if (playerNum >= 0 && playerNum < kNumPlayers) {
+            return (InfoFlags[flag] & (1 << playerNum)) != 0;
+        }
+        return false;
     }
     void play_recorded_events();
     bool replay_available() const;

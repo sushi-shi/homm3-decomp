@@ -106,7 +106,7 @@ int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
     }
 
     if (mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH) {
-        m_applyToHuman = readValue<signed char>(infile) != 0;
+        m_applyToHuman = readValue<char>(infile) != 0;
     } else {
         m_applyToHuman = 1;
     }
@@ -802,7 +802,7 @@ void NewfullMap::loadQuestGuardList(
     TAbstractFile* infile, int saveVersion)
 {
     int i;
-    int count = readLittleEndianValue<unsigned short>(infile);
+    int count = readValue<unsigned short>(infile);
     m_questGuardList.resize(count);
     for (i = 0; i < count; ++i) {
         m_questGuardList[i].load(infile, saveVersion);
@@ -1481,7 +1481,7 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
                     static_cast<TCreatureType>(readValue<char>(infile));
             } else {
                 treasure->Guardians.armies[x] = static_cast<TCreatureType>(
-                    readLittleEndianValue<short>(infile));
+                    readValue<short>(infile));
             }
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
@@ -1864,7 +1864,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                     TArtifact(readValue<char>(infile));
             } else {
                 thisBox.Artifacts[x] =
-                    TArtifact(readLittleEndianValue<short>(infile));
+                    TArtifact(readValue<short>(infile));
             }
         }
     }
@@ -2636,7 +2636,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
         identifier = 0;
     else
-        identifier = readLittleEndianValue<unsigned int>(infile);
+        identifier = readValue<unsigned int>(infile);
 
     count = infile->read(&short_buffer, sizeof(short_buffer));
     if (count < sizeof(short_buffer))
@@ -2687,7 +2687,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
                 H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
         } else {
             monster.Artifact = H3_ENUM_DECODE(
-                TArtifact, readLittleEndianValue<short>(infile));
+                TArtifact, readValue<short>(infile));
         }
 
         if (ListSize < 4000) {
@@ -2885,7 +2885,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
     } else {
-        tempTown.m_objRef = readLittleEndianValue<int>(infile);
+        tempTown.m_objRef = readValue<int>(infile);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3087,7 +3087,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
         identifier = 0;
     else
-        identifier = readLittleEndianValue<unsigned int>(infile);
+        identifier = readValue<unsigned int>(infile);
 
     Owner = readValue<char>(infile);
 
@@ -3180,7 +3180,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
-            hero_data->numTroops[x] = readLittleEndianValue<short>(infile);
+            hero_data->numTroops[x] = readValue<short>(infile);
         }
     }
 
@@ -3199,11 +3199,11 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                     H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
             } else {
                 hero_data->artifacts[x].type = H3_ENUM_DECODE(
-                    TArtifact, readLittleEndianValue<short>(infile));
+                    TArtifact, readValue<short>(infile));
             }
         }
 
-        hero_data->numInBackpack = readLittleEndianValue<short>(infile);
+        hero_data->numInBackpack = readValue<short>(infile);
         for (x = 0; x < hero_data->numInBackpack; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -3211,7 +3211,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                     H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
             } else {
                 hero_data->backpack[x].type = H3_ENUM_DECODE(
-                    TArtifact, readLittleEndianValue<short>(infile));
+                    TArtifact, readValue<short>(infile));
             }
         }
 
@@ -3399,7 +3399,7 @@ static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempObject->extraInfo = 0xefbf;
     } else {
-        tempObject->extraInfo = readLittleEndianValue<unsigned int>(infile);
+        tempObject->extraInfo = readValue<unsigned int>(infile);
     }
 }
 
@@ -3414,9 +3414,9 @@ void NewfullMap::readRandomDwellingData(TAbstractFile* infile,
     char padding[3];
     infile->read(padding, 3);
 
-    dwelling.m_linkedTownIdentifier = readLittleEndianValue<int>(infile);
+    dwelling.m_linkedTownIdentifier = readValue<int>(infile);
     if (dwelling.m_linkedTownIdentifier == 0)
-        dwelling.m_factionMask = readLittleEndianValue<short>(infile);
+        dwelling.m_factionMask = readValue<short>(infile);
 
     dwelling.m_minLevel = readValue<char>(infile);
     dwelling.m_maxLevel = readValue<char>(infile);
@@ -3436,9 +3436,9 @@ void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
     char padding[3];
     infile->read(padding, 3);
 
-    dwelling.m_linkedTownIdentifier = readLittleEndianValue<int>(infile);
+    dwelling.m_linkedTownIdentifier = readValue<int>(infile);
     if (dwelling.m_linkedTownIdentifier == 0)
-        dwelling.m_factionMask = readLittleEndianValue<short>(infile);
+        dwelling.m_factionMask = readValue<short>(infile);
 
     dwelling.m_minLevel = static_cast<unsigned char>(
         ObjectTypes[object->TypeID].Extra);

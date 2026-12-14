@@ -51,7 +51,7 @@ public:
     std::string getQuickInfoText(int player);
     std::string getRolloverText(int player);
     std::string getQuestLogText();
-    int save(TAbstractFile* outfile);
+    void save(TAbstractFile* outfile);
     // Both loops in UpdateQuestLogButton and DoQuestLog call the same
     // pair in SoD 3.1. The first (0x41f3c0) tests the log format with
     // string::empty. The second (0x41f4c0) rechecks the pointer after
@@ -170,11 +170,17 @@ private:
 public:
     int getValue(hero* currentHero);
     void read(TAbstractFile* infile);
-
-private:
+    // The savegame pair, reached from NewfullMap::Load and NewfullMap::Save
+    // like the guard's; the writer returns nothing.
+    //
+    // Evidence: both names fit the Chinese SoD 3.1 debug build's jump table
+    // only as public members, the writer only returning void
+    // (?save@TSeerHut@@QAEXPAVTAbstractFile@@@Z bucket 3851 at 0x664940,
+    // ?load@TSeerHut@@QAEXPAVTAbstractFile@@H@Z 4281 at 0x665470); its body
+    // ends on the last scalar write.
     void load(TAbstractFile* infile, int saveVersion);
+    void save(TAbstractFile* outfile);
 
-public:
     std::string getRolloverText(int player) const;
     std::string getQuickInfoText(int player) const;
     std::string getSeerLogText();
@@ -193,12 +199,6 @@ public:
     // artifact quests own a vector and getRequirementText (0x56f5f0)
     // joins all required artifact names. This old single-artifact API was
     // replaced by the virtual quest description used by 0x5741b0/0x5743e0.
-
-private:
-    // 0x573fd0, the SeerHutList twin of TQuestGuard::save and reached the
-    // same way from NewfullMap::Save. Declared separately because the
-    // seer and guard records each own their serialization interface.
-    int save(TAbstractFile* outfile);
 };
 SIZE(TSeerHut, 0x13);
 

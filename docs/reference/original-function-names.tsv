@@ -364,8 +364,8 @@ widget	processHover	process_hover	0x1970a8	renamed	claim	widget::process_hover	s
 widget	sendMessage	send_message	0x196f88	renamed	claim	widget::send_message	src/Game/widget.cpp:191
 widget	setHelpText	set_help_text	0x196ffc	renamed	claim	widget::set_help_text	src/Game/widget.cpp:214
 widget	setVisible	set_visible	0x56df8	renamed	claim	widget::set_visible	include/Game/widget.h:215
-	cppMin	_cpp_min	0x3b88,0x4d044	not renamed	claim	VC6 C2668 ambiguous with the library std::_cpp_min (includes.h, game.h callers)	include/Game/DC_precompiledheaders.h:22
-	cppMax	_cpp_max	0x20d04	not renamed	claim	VC6 C2668 ambiguous with the library std::_cpp_max (includes.h, game.h callers)	include/Game/DC_precompiledheaders.h:11
+	cppMin	_cpp_min	0x3b88,0x4d044	renamed	claim	_cpp_min	include/Game/DC_precompiledheaders.h:37
+	cppMax	_cpp_max	0x20d04	renamed	claim	_cpp_max	include/Game/DC_precompiledheaders.h:27
 	appPaint	AppPaint	0x19a440	renamed	claim	AppPaint	src/Game/wingraph.cpp:1250
 	checkAdvCheatCode	CheckAdvCheatCode	0x3b0	renamed	claim	CheckAdvCheatCode	src/Game/adventuremapwindow.cpp:495
 	checkConfigFile	CheckConfigFile	0xfd958	renamed	claim	CheckConfigFile	src/Game/misc.cpp:78
