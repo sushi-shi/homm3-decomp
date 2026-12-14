@@ -306,8 +306,75 @@ def _system_runtime(prefix: Path) -> Path:
     return system / "msvcrt.dll"
 
 
+_DARWIN_WINESERVER = r"wineserver(32|64)?"
+
+
+def _darwin_server_env(data: bytes) -> dict[str, str]:
+    """Read only the prefix and zone from a Darwin KERN_PROCARGS2 result."""
+    # argc, executable path, NUL padding, argc arguments, environment.
+    # An argument can itself look like an environment assignment.
+    if len(data) < 4:
+        raise ValueError("short wineserver process record")
+    argc, = struct.unpack_from("=i", data)
+    executable, end, rest = data[4:].partition(b"\0")
+    if not end or not 0 < argc <= len(rest):
+        raise ValueError("invalid wineserver process record")
+    if not re.fullmatch(_DARWIN_WINESERVER, os.fsdecode(os.path.basename(executable))):
+        return {}  # PID reused between discovery and the sysctl.
+    fields = rest.lstrip(b"\0").split(b"\0", argc)
+    if len(fields) != argc + 1:
+        raise ValueError("truncated wineserver arguments")
+    env = {}
+    for entry in fields[-1].split(b"\0"):
+        if not entry:
+            break
+        key, sep, value = entry.partition(b"=")
+        if sep and key in (b"WINEPREFIX", b"TZ"):
+            env[key.decode("ascii")] = os.fsdecode(value)
+    return env
+
+
+def _darwin_server_pids() -> list[int]:
+    # Ask for PIDs only. macOS ps cannot delimit environment values with spaces.
+    found = subprocess.run(["/usr/bin/pgrep", "-u", str(os.geteuid()), "-x",
+                            _DARWIN_WINESERVER], stdout=subprocess.PIPE)
+    if found.returncode == 1:  # no matching process
+        return []
+    found.check_returncode()
+    return [int(pid) for pid in found.stdout.split()]
+
+
+def _darwin_server_zones(prefix: Path) -> list[str | None]:
+    import ctypes
+    import errno
+
+    pids = _darwin_server_pids()
+    if not pids:
+        return []
+    libc = ctypes.CDLL(None, use_errno=True)
+    buf = ctypes.create_string_buffer(os.sysconf("SC_ARG_MAX"))
+    selected = prefix.resolve()
+    zones = []
+    for pid in pids:
+        mib = (ctypes.c_int * 3)(1, 49, pid)  # CTL_KERN, KERN_PROCARGS2
+        size = ctypes.c_size_t(len(buf))
+        if libc.sysctl(mib, 3, buf, ctypes.byref(size), None, 0):
+            error = ctypes.get_errno()
+            # Darwin can also return EPERM for a PID that just exited.
+            if error == errno.ESRCH or pid not in _darwin_server_pids():
+                continue
+            raise OSError(error, "cannot inspect wineserver time zone")
+        env = _darwin_server_env(buf[:size.value])
+        if env.get("WINEPREFIX") and Path(env["WINEPREFIX"]).resolve() == selected:
+            zones.append(env.get("TZ"))
+    return zones
+
+
 def _server_zones(prefix: Path) -> list[str | None]:
     """The TZ of every running wineserver of `prefix`."""
+    if sys.platform == "darwin":
+        return _darwin_server_zones(prefix)
+
     zones = []
     for proc in Path("/proc").iterdir():
         if not proc.name.isdigit():
