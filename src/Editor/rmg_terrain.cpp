@@ -898,21 +898,21 @@ u32 TTerrainPlacementOp::_TImpl::computeEffectiveFrequency(u32 specialTileFreque
 
 namespace {
 // Loki TerrainPlacement.cpp's file-local getTransType (h3maped
-// 0x817e078): the same three-way answer from the same terrain traits.
+// 0x817e078): the same three-way answer from the same terrain traits,
+// with the same shape as SoD 3.1 0x6bbda0: both rules read in the test.
+// Open (Complete state): at this cost (74) getTransitions expands all
+// eight calls; retail (0x5b68a0) calls the last one, which needs a cost
+// of 84..100 (87.59%).
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
 TTransType getTransType(s32 terr1, s32 terr2)
 {
     if (terr1 == terr2 || terr1 == eTerrainSand)
         return RMG_NEIGHBOUR_NO_EDGE;
-    const TTerrainTypeTraits* rule = g_rmgTerrainRules[terr1];
-    const TTerrainTypeTraits* neighbourRule = g_rmgTerrainRules[terr2];
-    if (rule->m_blendsWithOtherTerrain) {
-        if (neighbourRule->m_blendsWithOtherTerrain)
-            return terr1 == eTerrainDirt
-                ? RMG_NEIGHBOUR_NO_EDGE : RMG_NEIGHBOUR_BLEND_EDGE;
-    }
-    return RMG_NEIGHBOUR_HARD_EDGE;
+    if (!g_rmgTerrainRules[terr1]->m_blendsWithOtherTerrain
+        || !g_rmgTerrainRules[terr2]->m_blendsWithOtherTerrain)
+        return RMG_NEIGHBOUR_HARD_EDGE;
+    return terr1 == eTerrainDirt ? RMG_NEIGHBOUR_NO_EDGE : RMG_NEIGHBOUR_BLEND_EDGE;
 }
 
 } // namespace
