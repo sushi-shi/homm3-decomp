@@ -4494,24 +4494,33 @@ static void randomize_witch_hut(NewmapCell* cell)
     }
 }
 
+// The body is the /Od SoD 3.1 one (0x544ff0): x, y and the roll i declared
+// at the top and shared by both scans, the obelisk test with the return as
+// its else arm.
 VA(0x004c0870, 0x22A)
 DC_ADDRESS(0x0ac1a4, 0x2ee)
 MAC_ADDRESS(0x0d6dec, 0x270)
 DC_LOC(4816, 88)
 void game::RandomizeHolyGrail()
 {
+    int x;
+    int y;
+    int i;
+
     if (ultimateRadius == 0 && ultimateX != -1) {
         ultimateValid = 1;
         return;
     }
 
     if (ultimateX == -1) {
-        if (numObelisks <= 0)
+        if (numObelisks > 0) {
+            ultimateX = MAP_WIDTH / 2;
+            ultimateY = MAP_HEIGHT / 2;
+            ultimateZ = Random(1, GetNumMapLevels()) - 1;
+            ultimateRadius = 0x7f;
+        } else {
             return;
-        ultimateX = MAP_WIDTH / 2;
-        ultimateY = MAP_HEIGHT / 2;
-        ultimateZ = Random(1, GetNumMapLevels()) - 1;
-        ultimateRadius = 0x7f;
+        }
     }
 
     int numValidCells = 0;
@@ -4531,8 +4540,8 @@ void game::RandomizeHolyGrail()
         ultimateYHigh = MAP_WIDTH - 9;
 
     for (int z = 0; z < GetNumMapLevels(); ++z) {
-        for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
-            for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
+        for (x = ultimateXLow; x <= ultimateXHigh; ++x) {
+            for (y = ultimateYLow; y <= ultimateYHigh; ++y) {
                 NewmapCell* tempCell =
                     worldMap.cell(x, y, ultimateZ);
                 if (tempCell->is_diggable())
@@ -4546,10 +4555,10 @@ void game::RandomizeHolyGrail()
 
     // Quirk: with no diggable cell in range this rolls random(0, -1), and on
     // a one-level map the level has been flipped to 1 by then.
-    int i = Random(0, numValidCells - 1);
+    i = Random(0, numValidCells - 1);
     numValidCells = 0;
-    for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
-        for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
+    for (x = ultimateXLow; x <= ultimateXHigh; ++x) {
+        for (y = ultimateYLow; y <= ultimateYHigh; ++y) {
             NewmapCell* tempCell = worldMap.cell(x, y, ultimateZ);
             if (tempCell->is_diggable()) {
                 if (numValidCells == i) {
