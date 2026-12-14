@@ -1984,7 +1984,7 @@ bool army::check_obstacle_attacks(bool is_walking)
 {
     if (armyType == eCreatureArrowTower)
         return false;
-    return gpCombatManager->checkObstacleAttacks(this, is_walking);
+    return gpCombatManager->check_obstacle_attacks(this, is_walking);
 }
 
 // The whole walk: path to the destination, tear the stack out of the

@@ -159,7 +159,7 @@ void TCampaignBrief::ResetMapAndDescription(int which)
     msg.codeY = MAP_NAME_ID;
     msg.extra = reinterpret_cast<int>(m_scenarios[which].Name.c_str());
     BroadcastMessage(msg);
-    m_scroller->setText(m_scenarios[which].Description.c_str());
+    m_scroller->set_text(m_scenarios[which].Description.c_str());
 }
 
 // Inlined in Select, as is

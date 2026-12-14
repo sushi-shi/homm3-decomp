@@ -226,11 +226,11 @@ void t_custom_campaign_window::updateList()
 
     int index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size()) {
-        m_description->setText("");
+        m_description->set_text("");
     } else {
         header = m_campaignHeaders[index];
         m_selectedName->SetText(header->getCampaignName().c_str());
-        m_description->setText(header->getCampaignDescription().c_str());
+        m_description->set_text(header->getCampaignDescription().c_str());
     }
 }
 

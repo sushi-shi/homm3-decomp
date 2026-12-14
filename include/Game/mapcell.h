@@ -1206,8 +1206,8 @@ public:
     int loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                      int saveVersion);
     int loadMonsterList(TAbstractFile* infile);
-    int loadSeerList(TAbstractFile* infile, int saveVersion);
-    int saveSeerList(TAbstractFile* outfile);
+    int LoadSeerList(TAbstractFile* infile, int saveVersion);
+    int SaveSeerList(TAbstractFile* outfile);
     void saveQuestGuardList(TAbstractFile* outfile);
     // `ret 8`: NewfullMap::Read's map format version rides along to
     // TTimedEvent::Read.
