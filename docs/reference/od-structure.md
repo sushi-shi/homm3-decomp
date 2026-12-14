@@ -560,8 +560,8 @@ had a copy. Four findings go beyond one function.
   and set the sex. They are not in `hero.h` yet. See the note at
   `initializeCrossoverHero` for the two Complete states they move.
 - **Const subscript.** `markCrossoverHeroes` at 0x4f1fc0 calls the const
-  `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const. The
-  rename needs Complete's target refreshed with `homm3 delink`.
+  `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const (done;
+  Complete stays exact).
 
 `SCampaign::load` copies the seven legacy completion flags in a loop at
 0x4f5ab0 where Complete has a seven-byte `memcpy`; that is a recorded
