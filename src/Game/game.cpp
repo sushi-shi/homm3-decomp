@@ -8188,23 +8188,27 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     return TCreatureType(x);
 }
 
+// The body is the /Od SoD 3.1 one (0x550600): i, x and the three counts
+// declared in that order, and every scan skipping a disabled artifact with
+// its own continue before the class test.
 VA(0x004c94d0, 0xCD)
 DC_ADDRESS(0x0b4c84, 0x180)
 MAC_ADDRESS(0x0e0278, 0x398)
 DC_LOC(8749, 69)
 TArtifact game::GetRandomArtifactId(int ArtifactClass)
 {
-    int UnallocatedInClass;
-    int TotalInClass;
-    int curCount;
-    int x;
     int i;
+    int x;
+    int TotalInClass;
+    int UnallocatedInClass;
+    int curCount;
 
     TotalInClass = 0;
     UnallocatedInClass = 0;
     for (i = 0; i < kNumArtifacts; ++i) {
-        if (!akArtifactTraits[i].m_disabled
-            && (akArtifactTraits[i].m_class & ArtifactClass)) {
+        if (akArtifactTraits[i].m_disabled)
+            continue;
+        if (akArtifactTraits[i].m_class & ArtifactClass) {
             ++TotalInClass;
             if (!artifactAllocInfo[i])
                 ++UnallocatedInClass;
@@ -8215,8 +8219,9 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
     if (UnallocatedInClass) {
         x = Random(0, UnallocatedInClass - 1);
         for (i = 0; i < kNumArtifacts; ++i) {
-            if (!akArtifactTraits[i].m_disabled
-                && (akArtifactTraits[i].m_class & ArtifactClass)
+            if (akArtifactTraits[i].m_disabled)
+                continue;
+            if ((akArtifactTraits[i].m_class & ArtifactClass)
                 && !artifactAllocInfo[i]) {
                 if (curCount == x)
                     break;
@@ -8228,8 +8233,9 @@ TArtifact game::GetRandomArtifactId(int ArtifactClass)
     } else {
         curCount = 0;
         for (i = 0; i < kNumArtifacts; ++i) {
-            if (!akArtifactTraits[i].m_disabled
-                && (akArtifactTraits[i].m_class & ArtifactClass)) {
+            if (akArtifactTraits[i].m_disabled)
+                continue;
+            if (akArtifactTraits[i].m_class & ArtifactClass) {
                 artifactAllocInfo[i] = reservedArtifactInfo[i];
                 if (!artifactAllocInfo[i])
                     ++curCount;
