@@ -3841,44 +3841,40 @@ DC_LOC(4886, 53)
 void combatManager::LootDeadHero(int side,
                                  std::vector<type_artifact>& looted_artifacts)
 {
-    if (gbRetreatWin)
-        return;
-    if (gbSurrenderWin)
-        return;
-    hero* dead = Heroes[1 - side];
-    if (!dead)
+    if (gbRetreatWin || gbSurrenderWin || !Heroes[1 - side])
         return;
     hero* winningHero = Heroes[side];
+    hero* dead = Heroes[1 - side];
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         // Complete walks 19 equipped ordinals; getArtifact retains DC's TArtifactSlot argument (Hero.h:18 positions).
         type_artifact artifact = dead->get_artifact(static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-        if (artifact.type == eArtifactNone
-            || artifact.type == eArtifactHolyGrail
-            || artifact.type == eArtifactSpellbook
-            || artifact.type == eArtifactCatapult
-            || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart
-            || artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!winningHero->GiveArtifact(artifact, 1, false))
-            return;
-        dead->remove_artifact(TArtifactSlot(slot));
-        looted_artifacts.push_back(artifact);
+        if (artifact.type != eArtifactNone
+            && artifact.type != eArtifactHolyGrail
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult
+            && artifact.type != eArtifactBallista
+            && artifact.type != eArtifactAmmoCart
+            && artifact.type != eArtifactFirstAidTent) {
+            if (!winningHero->GiveArtifact(artifact, 1, false))
+                return;
+            dead->remove_artifact(TArtifactSlot(slot));
+            looted_artifacts.push_back(artifact);
+        }
     }
     for (int index = HERO_BACKPACK_CAPACITY - 1; index >= 0; index--) {
         type_artifact artifact = dead->get_backpack(index);
-        if (artifact.type == eArtifactNone
-            || artifact.type == eArtifactHolyGrail
-            || artifact.type == eArtifactSpellbook
-            || artifact.type == eArtifactCatapult
-            || artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart
-            || artifact.type == eArtifactFirstAidTent)
-            continue;
-        if (!winningHero->GiveArtifact(artifact, 1, false))
-            return;
-        dead->remove_backpack_artifact(index);
-        looted_artifacts.push_back(artifact);
+        if (artifact.type != eArtifactNone
+            && artifact.type != eArtifactHolyGrail
+            && artifact.type != eArtifactSpellbook
+            && artifact.type != eArtifactCatapult
+            && artifact.type != eArtifactBallista
+            && artifact.type != eArtifactAmmoCart
+            && artifact.type != eArtifactFirstAidTent) {
+            if (!winningHero->GiveArtifact(artifact, 1, false))
+                return;
+            dead->remove_backpack_artifact(index);
+            looted_artifacts.push_back(artifact);
+        }
     }
 }
 
