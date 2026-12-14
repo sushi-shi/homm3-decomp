@@ -65,8 +65,8 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     int borderId = WOOD_ICON_ID;
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         ResourceWidgets[i] = new textWidget(
-            textX, textY, textWidth, textHeight, NULL, "smalfont.fnt",
-            font::WHITE, textId, font::LEFT_JUSTIFIED, 0, 8);
+            textX, textY, textWidth, textHeight, NULL, "smalfont.fnt", font::WHITE,
+            textId, font::LEFT_JUSTIFIED, 0, 8);
         AddWidget(ResourceWidgets[i], -1);
         ResourceIconWidgets[i] = new border(
             textX - borderWidth, textY, borderWidth, textHeight,

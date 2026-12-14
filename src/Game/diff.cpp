@@ -150,7 +150,9 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
 // diffOffset. Lines 228, 248 and 252 prove the terminal break and the final
 // diffSize/m_numBytes stores outside the loop's lexical scopes. The changed
 // arm advances newOffset before oldOffset (DC 214/215); the same-data arm uses
-// the opposite order (DC 242/243).
+// the opposite order (DC 242/243). SoD 3.1 /Od (0x501ab0) declares sameCount
+// with the offsets, writes into the raw buffer and casts it to the result
+// in a last local.
 VA(0x00491140, 0x1bf)
 DC_ADDRESS(0x082488, 0x130)
 MAC_ADDRESS(0x0a2814, 0x1c0)  // linkorder + calls FindNextSame and emits 12-byte records
@@ -161,7 +163,6 @@ CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
     int newOffset = 0;
     int diffOffset = 0;
     int sameCount;
-
     diffSize = 0;
     unsigned char* diff = new unsigned char[max(m_oldSize, m_newSize) + 5000];
     diffOffset += sizeof(unsigned int);
@@ -169,7 +170,7 @@ CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
     while (true) {
         sameCount = CountSameBytes(oldOffset, newOffset);
 
-        if (sameCount == 0) {
+        if (!sameCount) {
             int oldCount = 0;
             int newCount = 0;
             if (FindNextSame(oldOffset, newOffset, oldCount, newCount)) {
@@ -184,8 +185,7 @@ CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
                 CDiffHeader diffHeader(m_newSize - newOffset, true, 0);
                 memcpy(diff + diffOffset, &diffHeader, sizeof(CDiffHeader));
                 diffOffset += sizeof(CDiffHeader);
-                memcpy(diff + diffOffset, m_newData + newOffset,
-                       m_newSize - newOffset);
+                memcpy(diff + diffOffset, m_newData + newOffset, m_newSize - newOffset);
                 diffOffset += m_newSize - newOffset;
                 break;
             }

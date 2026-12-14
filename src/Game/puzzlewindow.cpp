@@ -223,8 +223,8 @@ int TPuzzleWindow::WindowHandler(message& msg)
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
-
     bool exitFlag = false;
+
     PollSound();
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
@@ -232,14 +232,12 @@ int TPuzzleWindow::WindowHandler(message& msg)
         case KEYCODE_ENTER:
             exitFlag = true;
             msg.codeY = ACCEPT_ID;
-            break;
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             if (msg.codeY == ACCEPT_ID)
                 exitFlag = true;
-            break;
         }
     }
 
@@ -373,53 +371,43 @@ bool type_AI_puzzle_tile::operator==(
         && diggable == arg.diggable;
 }
 
-// Marks the map cells a puzzle piece still covers: one sample per 32-pixel
-// tile, taken from the piece's first pixel on the tile grid (offset by half
-// a tile).
 // DC puzzlewindow.cpp:390/391/393 advance sample/row cursors
 // unconditionally, an original defect: a 33x33 bitmap at dest(16,16) forms
 // a final source row at byte offset 2112 beyond its 1089-byte allocation,
 // and a clipped bottom puzzle row can form visible+324 beyond
 // visible[17*19]. These final cursors are not dereferenced, but their
 // formation is not valid portable C++.
-//
-// Evidence: the /Od SoD 3.1 body (0x5f0700) stores 608, 544 and 31 into three
-// never-read locals (named constants, names ours) and computes the offsets
-// from 624 and 560; VC6 /O2 reduces those under the mask to Complete's -16.
-// It divides both destinations by 32 in place and declares x and y ahead of
-// the loops.
 VA(0x0052c8b0, 0xFC)
 DC_ADDRESS(0x11577c, 0xbc)
 MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
 DC_LOC(334, 63)
 void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 {
-    const long kMapWidth = 19 * 32;
-    const long kMapHeight = 17 * 32;
-    const long kTileMask = 31;
-    long offsetX = (kMapWidth + 16 - dest_x) & kTileMask;
-    long offsetY = (kMapHeight + 16 - dest_y) & kTileMask;
-    long width = Width - offsetX;
-    long height = Height - offsetY;
+    const int puzzleWidth = 608;
+    const int puzzleHeight = 544;
+    const int tileMask = 31;
+    int offsetX = (puzzleWidth + 16 - dest_x) & tileMask;
+    int offsetY = (puzzleHeight + 16 - dest_y) & tileMask;
+    int width = Width - offsetX;
+    int height = Height - offsetY;
 
     dest_x += offsetX;
     dest_y += offsetY;
 
-    if (dest_x + width > kMapWidth)
-        width = kMapWidth - dest_x;
-    if (dest_y + height > kMapHeight)
-        height = kMapHeight - dest_y;
+    if (dest_x + width > puzzleWidth)
+        width = puzzleWidth - dest_x;
+    if (dest_y + height > puzzleHeight)
+        height = puzzleHeight - dest_y;
 
     if (width <= 0 || height <= 0)
         return;
 
     dest_x /= 32;
     dest_y /= 32;
-
     unsigned char* source = map + offsetY * Pitch + offsetX;
     bool* destination = visible + dest_y * 19 + dest_x;
-    long x;
-    long y;
+    int x;
+    int y;
 
     for (y = 0; y < height; y += 32) {
         bool* destinationBlock = destination;
@@ -438,7 +426,7 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 }
 
 // Evidence: the /Od SoD 3.1 body (0x5f0f20) calls game::get_alignment and
-// declares the counter and the two destinations ahead of the piece and its
+// keeps the two destinations in locals declared ahead of the piece and its
 // bitmap.
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
@@ -446,10 +434,9 @@ DC_LOC(403, 32)
 static bool mark_AI_puzzle(long player, bool* visible)
 {
     long puzzle = gpGame->get_alignment(player);
-    long i;
+    int i;
     long x;
     long y;
-
     if (puzzle == -1)
         puzzle = 0;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
@@ -459,7 +446,7 @@ static bool mark_AI_puzzle(long player, bool* visible)
     memset(visible, 1, 17 * 19);
     for (i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (!puzzlePiecesRemoved[i]) {
-            long piece = g_puzzlePieceOrder[puzzle][i];
+            int piece = g_puzzlePieceOrder[puzzle][i];
             Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
             x = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X][piece] - 8;
             y = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y][piece] - 8;
@@ -472,10 +459,6 @@ static bool mark_AI_puzzle(long player, bool* visible)
 
 // DC proves the array reference and point local.
 // Complete's tile dimensions are 19x17.
-//
-// Evidence: the /Od SoD 3.1 body (0x5f10c0) computes the player's bit into a
-// local nothing reads, as check_match and match_puzzle do, and passes
-// get_cell's result straight to the tile constructor.
 DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
 DC_LOC(445, 18)
@@ -483,32 +466,26 @@ static void create_AI_puzzle_map(long player, bool* visible,
                             long puzzle_x, long puzzle_y,
                             type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
-    long x;
-    long y;
+    int col;
+    int row;
     type_point point;
     // Dead in retail (never read; SoD 3.1 /Od 0x5f10c0, unconfirmed in
-    // Complete): the player's bit, computed and not used here.
+    // Complete): the player's bit, as match_puzzle also computes it.
     long playerMask = 1 << player;
-
     point.z = gpGame->ultimateZ;
-    for (y = 0; y < 17; ++y) {
-        point.y = y + puzzle_y;
-        for (x = 0; x < 19; ++x) {
-            point.x = x + puzzle_x;
-            if (!point.is_valid() || !visible[y * 19 + x])
+
+    for (row = 0; row < 17; ++row) {
+        point.y = row + puzzle_y;
+        for (col = 0; col < 19; ++col) {
+            point.x = col + puzzle_x;
+            if (!point.is_valid() || !visible[row * 19 + col])
                 continue;
-            puzzle_map[x][y] =
+            puzzle_map[col][row] =
                 type_AI_puzzle_tile(gpGame->get_cell(point), point);
         }
     }
 }
 
-// DC 668/669 spans put the point assignment before the scalar best update.
-//
-// Evidence: the /Od SoD 3.1 body (0x5f08e0) leaves through one early return
-// when the threshold or the marking fails, default-constructs guess before
-// the board and assigns it, and declares current, best, distance, result and
-// index together ahead of the scan.
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
@@ -523,7 +500,7 @@ type_point AI_attempt_puzzle_guess(long player)
     double percentage_removed =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
     if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
-        || !mark_AI_puzzle(player, visible))
+            || !mark_AI_puzzle(player, visible))
         return type_point(-1, -1, -1);
 
     type_point origin = gpGame->get_puzzle_origin();
@@ -541,23 +518,18 @@ type_point AI_attempt_puzzle_guess(long player)
     int distance;
     type_point result(-1, -1, -1);
     type_point index;
-
     current.z = guess.z;
     for (current.x = guess.x - 2; current.x <= guess.x + 2; ++current.x) {
-        for (current.y = guess.y - 2; current.y <= guess.y + 2;
-             ++current.y) {
-            if (current.is_valid()
-                && gpGame->get_cell(current)->is_diggable()) {
+        for (current.y = guess.y - 2; current.y <= guess.y + 2; ++current.y) {
+            if (current.is_valid() && gpGame->get_cell(current)->is_diggable()) {
                 index.x = current.x - guess.x + 9;
                 index.y = current.y - guess.y + 8;
-
                 if (puzzle_map[index.x][index.y].terrain >= 0) {
                     if (puzzle_map[index.x][index.y].has_grail)
                         return current;
                     continue;
                 }
-                distance = abs(guess.x - current.x)
-                           + abs(guess.y - current.y);
+                distance = abs(guess.x - current.x) + abs(guess.y - current.y);
                 if (result.x < 0 || distance < best) {
                     result = current;
                     best = distance;
@@ -585,8 +557,7 @@ static long check_match(long player, long first_x, long first_y,
     // As the /Od SoD 3.1 body has it (0x5f17f0): the counters, the point,
     // the mask, the cell and the tally declared at the top; origin moved
     // by compound assignment; y set before its loop sets it again; the
-    // three-coordinate GetMapExtra; the cell held in its local; a matching
-    // tile continues the scan and anything else falls to the return.
+    // three-coordinate GetMapExtra; the cell held in its local.
     long x;
     long y;
     type_point point;
@@ -701,8 +672,7 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
-                count =
-                    check_match(player, firstX, firstY, point, puzzle_map);
+                count = check_match(player, firstX, firstY, point, puzzle_map);
                 if (count == 0 || count < best)
                     continue;
                 if (count * 2 < best)
