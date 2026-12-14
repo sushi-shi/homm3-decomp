@@ -747,6 +747,43 @@ bitset members. The call at 0x4c3fd1 remains exact. The same include
 order in the selection window puts `flip` and `_Tidy` (0x58eae0,
 0x58eaf0) immediately before the tree assignment at 0x58eb10.
 
+## An uncalled header inline writes its references in the first round (2026-12-14, lane P19)
+
+An inline member of an ordinary class is compiled where its class ends,
+whether or not anything calls it, and what it names counts as referenced
+for the first round of the closing batch. A body that nothing emits still
+moves the bodies it names. A default-constructed local or temporary of a
+class template instance instantiates that class at the end of the
+enclosing class and writes its destructor in round 1; the destructor's own
+callees follow in the next rounds. An object that needs them only later
+(through a deleting destructor or an inlined caller) then emits them as
+one run behind their first caller.
+
+Measured with one uncalled `SCampaign` member added to `customcampaign.h`:
+campaignwindow's and customcampaign's bodies out of retail order (of 17 and
+58 that retail keeps; customcampaign's one left is `vector<type_artifact>::_Ucopy`,
+which the link takes from another object) and SoD 3.1's successors
+(campaignwindow 120 bodies, customcampaign 572):
+
+| Body of the uncalled inline | Out of retail order | /Od successors |
+| --- | --- | --- |
+| none | 3, 3 | 103, 524 |
+| `std::vector<hero> heroes;` | 0, 1 | 117, 536 |
+| the same and `carryover_pool.size()` | 0, 1 | 120, 536 |
+| `carryover_pool.push_back(std::vector<hero>())` and the size | 0, 1 | 120, 536 |
+| the push and a temporary artifact vector | 0, 1 | 109, 527 |
+| `carryover_pool[pool] = std::vector<hero>();` | 4 (`operator=` and `hero::operator=` in round 1) | - |
+| `std::vector<hero> heroes = carryover_pool[pool];` | 2 (the copy constructor in round 1) | - |
+| a declaration taking `std::vector<hero>` by value | 3 | - |
+
+A declaration alone writes nothing. The body decides which members enter
+round 1: the copy constructor and assignment have to stay out of it here.
+Instantiating the class early also moves compiler state: in Complete
+`placeCrossoverHeroes`, `CEnterNameEdit::OnKillFocus` and `army::do_attack`
+lose their 100% while `game::TransmitSaveGame`, `monsters_sell_out` and
+`FindCombatPath` regain it (an unrelated inline in the same place moves only
+`monsters_sell_out`).
+
 ## A following symbol can keep two identical bodies apart (2026-12-12)
 
 VC6 SP3 sometimes includes a COFF string-table entry in the checksum of

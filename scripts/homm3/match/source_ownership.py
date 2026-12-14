@@ -76,6 +76,10 @@ class Definition:
     # with the native symbol that evidences the definition.
     unemitted_body_type: int = 0
     unemitted_body_native: str = ""
+    # OD_ADDRESS(addr, size) in the claim block: the body the unoptimized
+    # Chinese SoD 3.1 game keeps (homm3 odbuild claims), native evidence
+    # that the function was written.
+    od_address: int | None = None
 
 
 def claimed_only_elsewhere(definition: Definition) -> bool:
@@ -385,20 +389,26 @@ def attached_prefix(raw: str | LineIndex, start: int) -> list[str]:
     return prefix
 
 
+# A source file a DC_LOC comment names: `Game.h`, `terrain.h`, `E:\\gamedcs\\x.cpp`.
+_LOC_FILE_NOTE = re.compile(r'[^\s,;]+\.(?:cpp|h|hpp|c|inl)', re.IGNORECASE)
+
+
 def origin_hint(raw: str | LineIndex, start: int, relative: str = '') -> tuple[str, int, str]:
     """The Dreamcast (file, line, dc offset) the attached prefix names.
 
     `DC_LOC(line, size)` gives the line; its trailing comment names the owning
     file when it is not the claim's own file (`relative`), as the older
-    `// E:\\gamedcs\\file.cpp:N` comments did."""
+    `// E:\\gamedcs\\file.cpp:N` comments did. The comment's other notes
+    (`DC stub`, written by `homm3 loc`) name no file."""
     from homm3.core.claim_macros import LOC_LINE_RE
     prefix = attached_prefix(raw, start)
     origin_file, origin_line, dc_offset = '', 0, ''
     for line in prefix:
         loc = LOC_LINE_RE.match(line)
         if loc:
-            comment = line.partition('//')[2].strip()
-            named = comment or (relative.replace('\\', '/').rsplit('/', 1)[-1] if relative else '')
+            notes = [note.strip() for note in line.partition('//')[2].split(',')]
+            named = next((note for note in notes if _LOC_FILE_NOTE.fullmatch(note)), '') \
+                or (relative.replace('\\', '/').rsplit('/', 1)[-1] if relative else '')
             if named:
                 origin_file, origin_line = source_file(named), int(loc.group(1))
             continue
@@ -424,6 +434,18 @@ _ORIGINAL_NAME = (
     # The DC_LOC macro carries the position: `// Original: name.` (prose may follow).
     re.compile(r"//\s+Original:\s+([A-Za-z_~][\w:~<>]*)\.(?:\s.*)?"),
 )
+
+
+_OD_CLAIM = re.compile(r"\s*OD_ADDRESS\s*\(\s*(0[xX][0-9a-fA-F]+)\s*,")
+
+
+def od_address_hint(raw: str | LineIndex, start: int) -> int | None:
+    """The SoD 3.1 address an attached `OD_ADDRESS(addr, size)` claims."""
+    for line in attached_prefix(raw, start):
+        match = _OD_CLAIM.match(line)
+        if match:
+            return int(match.group(1), 16)
+    return None
 
 
 def original_name_hint(raw: str | LineIndex, start: int) -> str:
@@ -1130,6 +1152,8 @@ def scan_unit(unit: dict, root: Path = ROOT, *, profiles=None, fragment_map=None
                           and cursor.storage_class == cindex.StorageClass.STATIC),
                 mac_offset=macs[0][0] if len(macs) == 1 else None,
                 mac_size=macs[0][1] if len(macs) == 1 else None,
+                od_address=od_address_hint(
+                    line_indexes[relative], char_offset(cursor.extent.start.offset)),
                 dc_addresses=tuple(dcs),
                 va_at=tuple(va_at),
                 canonical_argument_types=tuple(
@@ -1453,6 +1477,45 @@ def read_order_placements(root: Path):
                        ('file', 'function', 'signature', 'preceding_function', 'dc_file'))
 
 
+def read_sod_pairs(root: Path) -> set:
+    """The functions the banked SoD 3.1 ledger (config/od_baseline.tsv)
+    pairs with a body of the unoptimized Chinese game: decorated names, and
+    (name, unit) for a file-local `name@unit` key. An `ambiguous` row pairs
+    one of several byte-identical twins by place; each twin still has its
+    own body there (the /Od link folds nothing), so it counts too."""
+    path = root / 'config/od_baseline.tsv'
+    out = set()
+    if not path.is_file():
+        return out
+    for line in path.read_text().splitlines():
+        if not line or line.startswith('#'):
+            continue
+        cols = line.split('\t')
+        if len(cols) < 7 or cols[6] not in ('paired', 'ambiguous'):
+            continue
+        unit, name = cols[0].lower(), cols[1]
+        if name.endswith('@' + unit) or name.lower().endswith('@' + unit):
+            out.add((name[:-len(unit) - 1], unit))
+        else:
+            out.add(name)
+    return out
+
+
+def native_windows_evidence(d: Definition, sod_pairs: set) -> str:
+    """'sod' or 'mac' when a native build other than Dreamcast keeps this
+    definition's body (an OD_ADDRESS claim or a paired row of the banked SoD
+    ledger, a MAC_ADDRESS claim), else ''."""
+    if d.od_address is not None:
+        return 'sod'
+    if d.mangled and sod_pairs:
+        units = {Path(d.file).stem.lower(), Path(definition_owner(d)).stem.lower()}
+        if d.mangled in sod_pairs or any((d.mangled, u) in sod_pairs for u in units):
+            return 'sod'
+    if d.mac_offset is not None:
+        return 'mac'
+    return ''
+
+
 def emits_at_flush(definition: Definition) -> bool:
     """A retained header or explicit-inline body: VC6 emits its copy behind
     the first source function that needs one, not at its definition."""
@@ -1502,7 +1565,8 @@ def retail_function_starts(root: Path, project) -> list[int] | None:
 def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
             win_only: dict, *, owner_placements=None, order_placements=None,
             symbols=None, matched_out=None, retail_functions=None,
-            strict_names: bool = False) -> tuple[list[str], dict]:
+            strict_names: bool = False, sod_pairs=None) -> tuple[list[str], dict]:
+    sod_pairs = sod_pairs or set()
     owner_placements = owner_placements or {}
     used_placements = set()
     order_placements = order_placements or {}
@@ -1564,7 +1628,13 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                             and re.search(r'\?A0x[0-9a-fA-F]+@', d.mangled)):
                         name = name.removeprefix("`anonymous namespace'::")
                     return procedure_name(name) == expected_name
-                if strict_names and key not in win_only and not any(same_name(o) for o in bridged):
+                # The SoD 3.1 game keeps this body under our name (an
+                # OD_ADDRESS claim or a paired ledger row): Dreamcast's
+                # older spelling of the procedure DC_ADDRESS binds is a
+                # rename the native evidence already decides.
+                renamed_since = native_windows_evidence(d, sod_pairs) == 'sod'
+                if (strict_names and key not in win_only and not renamed_since
+                        and not any(same_name(o) for o in bridged)):
                     errors.append(f'IDENTITY {where}: dc {d.dc_offset} names '
                                   + ', '.join(sorted({o.name for o in bridged}))
                                   + '; correct the mapping or document a proven rename with Original:')
@@ -1785,8 +1855,13 @@ def compare(definitions: list[Definition], origins: list[Origin], dc_only: dict,
                 counts['generated'] += 1
             elif claimed_only_elsewhere(d):
                 counts['other_image'] += 1
+            elif evidence := native_windows_evidence(d, sod_pairs):
+                # No Dreamcast counterpart, but the SoD 3.1 game or the
+                # Mac build keeps the body: the function was written.
+                counts[f'{evidence}_only'] += 1
             else:
-                errors.append(f'WIN_ONLY {where} [{d.signature}]: no CodeView counterpart or reviewed exemption')
+                errors.append(f'WIN_ONLY {where} [{d.signature}]: no Dreamcast, SoD or Mac '
+                              'counterpart or reviewed exemption')
                 counts['unknown'] += 1
             continue
         candidates = written
@@ -1920,8 +1995,38 @@ class AuditResult(TypedDict):
     definitions: int
     counts: dict[str, int]
     violations: list[str]
+    order_leads: list[str]
     unpaired_generated_claims: list[str]
     reached: list[str]
+
+
+_ORDER_LEAD = re.compile(r'ORDER (?P<file>\S+):(?P<line>\d+) (?P<name>.+) \(DC (?P<dc>\d+)\) '
+                         r'follows (?P<prior>.+) \(DC (?P<prior_dc>\d+)\)$')
+
+
+def split_order_leads(findings: list[str]) -> tuple[list[str], list[str]]:
+    """(violations, leads): a header or inline body standing against
+    Dreamcast's line order is evidence for `homm3 order doc`, not a build
+    failure. Dreamcast is an older build; SoD 3.1 and Complete can place
+    the body elsewhere (mapcell's readSeerData), and only all the evidence
+    together decides a move (docs/reference/placement-evidence.md)."""
+    leads = [f for f in findings if _ORDER_LEAD.match(f)]
+    chosen = set(leads)
+    return [f for f in findings if f not in chosen], leads
+
+
+ORDER_LEADS = 'build/reconciliation/dc-order-leads.tsv'
+
+
+def write_order_leads(leads: list[str], path: Path) -> None:
+    """The leads as rows for `homm3 order doc`."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', newline='') as stream:
+        writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+        writer.writerow(('file', 'line', 'function', 'dc_line', 'preceding', 'preceding_dc_line'))
+        for lead in leads:
+            m = _ORDER_LEAD.match(lead)
+            writer.writerow((m['file'], m['line'], m['name'], m['dc'], m['prior'], m['prior_dc']))
 
 
 def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, origins=None) -> AuditResult:
@@ -1947,8 +2052,10 @@ def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, or
                                  owner_placements=owner_placements,
                                  order_placements=order_placements,
                                  retail_functions=retail_function_starts(root, project),
+                                 sod_pairs=read_sod_pairs(root),
                                  symbols=inputs.dreamcast_symbols(project)
                                  if any(d.inline_origin for d in definitions) else None)
+    violations, leads = split_order_leads(violations)
     errors.extend(violations)
     claims = all_claims(project.fragments)
     from homm3.match.status import load_baseline
@@ -1956,6 +2063,7 @@ def audit(root: Path = ROOT, jobs: int | None = None, fresh: bool = False, *, or
         definitions, claims, load_baseline(root / _image_path('config/match_baseline.tsv')), image_base=image_base))
     errors.extend(claim_identity(definitions, claims, image_base=image_base))
     return {'definitions': len(definitions), 'counts': counts, 'violations': errors,
+            'order_leads': leads,
             'unpaired_generated_claims': unpaired_generated_claims(claims, image_base=image_base), 'reached': reached}
 
 
@@ -2027,6 +2135,12 @@ def run_gate(*, origins=None) -> list[str]:
               "source line/order remain unknown")
     print(f"[build] source-ownership: {result['definitions']} canonical definitions; "
           f"{len(result['violations'])} violations")
+    from homm3.core import paths as image_paths
+    if image_paths.is_game():
+        write_order_leads(result['order_leads'], ROOT / ORDER_LEADS)
+    if result['order_leads']:
+        print(f"[build] source-ownership: {len(result['order_leads'])} header/inline bodies "
+              f"against Dreamcast's line order ({ORDER_LEADS}; `homm3 order doc` lists them)")
     if result['unpaired_generated_claims']:
         print(f"[build] {len(result['unpaired_generated_claims'])} generated enrollments "
               "have no paired compiler body (code-emission debt)")
@@ -2041,11 +2155,17 @@ def main(argv=None):
                         help='parallel cold scans (default: min(8, CPUs))')
     args = parser.parse_args(argv)
     result = audit(jobs=args.jobs, fresh=args.fresh)
+    from homm3.core import paths as image_paths
+    if image_paths.is_game():
+        write_order_leads(result['order_leads'], ROOT / ORDER_LEADS)
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         print(f"{result['definitions']} definitions: {result['counts']}")
         print('\n'.join(result['violations']))
+        if result['order_leads']:
+            print(f"{len(result['order_leads'])} order leads (not failures):")
+            print('\n'.join('  ' + lead for lead in result['order_leads']))
     return bool(result['violations'])
 
 

@@ -40,10 +40,9 @@ public:
 
     void SetColor(font::TColor new_color);
 
-    // Dreamcast declares SetBackColor after SetColor and never calls it, so
-    // it has no Dreamcast body; written as SetColor's twin for BackColor.
-    // @dc-declaration-only: 0x3dfa
-    void SetBackColor(int new_color) { BackColor = new_color; }
+    // Dreamcast declares SetBackColor after SetColor and never calls it;
+    // no build has a body or a call.
+    void SetBackColor(int new_color);
 
     VA(0x0057C6D0, 0xAC)
     DC_ADDRESS(0x1473f8, 0x24)
@@ -83,10 +82,9 @@ public:
                          int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
-    // Dreamcast declares this setter after Draw and never calls it, so it
-    // has no Dreamcast body; written as the BackgroundFrame store.
-    // @dc-declaration-only: 0x357f
-    void SetBackgroundFrame(int frame) { BackgroundFrame = frame; }
+    // Dreamcast declares this setter after Draw and never calls it; no build
+    // has a body or a call.
+    void SetBackgroundFrame(int frame);
 
 private:
     CSprite* Background;

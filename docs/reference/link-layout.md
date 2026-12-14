@@ -1837,6 +1837,101 @@ terrain painter's destructor, and two Voronoi half-edge vector members
 (`_Ucopy`, retail copy 0x574ce0, behind `insert`; `_Ufill` behind the
 unit's initializer at 0x5fdf50).
 
+### The hero pools' uncalled helper (lane P19, 2026-12-14)
+Seven of P15's fourteen breaks were `vector<hero>` members and `hero`'s
+implicit members: campaignwindow's `~vector<hero>`, `~hero` and
+`??_Ghero` (0x45fc50, 0x45fc90, 0x45ff00), customcampaign's `size`,
+`capacity` and `_Ufill` (0x48b470, 0x48ce20, 0x48d970) and
+singleselectionwindow's copy constructor (0x58fef0). Each object was
+already the first contributor in link order; the bodies stood too late
+inside it. Their class came behind every other vector of the unit in each
+round of the closing batch, because only the template bodies of
+`vector<vector<hero> >` instantiated `vector<hero>`.
+SoD 3.1 shows the same without inlining. Its campaignwindow writes
+`vector<vector<hero> >::size` in the first round, behind the pool
+assignment (0x4adae0), and `~vector<hero>`, `_Destroy`, `deallocate`,
+`destroy` and `std::_Destroy<hero>` as one run behind the deleting
+destructor (0x4aeb20..0x4aec60): the destructor was written before the
+deleting destructors' round and became needed only there. No
+campaignwindow body references it, so a header inline that no build emits
+did: a pool count and a default-constructed hero vector, no copy or
+assignment of one (either moves `hero`'s copy constructor and `??_Ghero`
+ahead in Complete) and nothing on the artifact pools (a temporary artifact
+vector moves `~vector<type_artifact>` ahead in SoD).
+`SCampaign::addCrossoverHeroPool` in `customcampaign.h` is that helper; its
+name and statements are inferred
+([emission order](../vc6/emission-order.md#an-uncalled-header-inline-writes-its-references-in-the-first-round-2026-12-14-lane-p19)).
+Game code-order goes from 15 to 9; SoD's campaignwindow successors from
+103 to 120 of 120 and customcampaign's from 524 to 536 of 572, no other
+unit's successors, spans or jump counts move and the SoD exact count stays
+12,610. Three Complete functions take state dips and three come back
+([od-structure](od-structure.md#complete-state-dips-from-sod-forms)).
+singleselectionwindow's copy constructor is left. Retail emits it behind
+`vector<THeroID>`'s copy constructor and ahead of the hero-info tree's copy
+constructor and `_Init` (0x58fe80, 0x58fef0, 0x58ff80, 0x58ffc0); ours
+emits the tree's two first. No body of the helper moves it. The tree's
+class is instantiated by `CMapHeaderData`, which `game.h` defines ahead of
+`customcampaign.h`, so in one round its members precede the hero vector's;
+retail writes the hero vector's copy constructor a round earlier or the
+tree's a round later, through `NewSMapHeader`'s implicit copy constructor
+(0x58fa60, which calls 0x58ff80) and the player slot's.
+The other breaks after the helper:
+| Retail | Break | Cause |
+| --- | --- | --- |
+| 0x536070, 0x536170, 0x5371c0 | rmg precompiled-header windows | lane P16 |
+| 0x54c6f0 (survivor rmg.obj `erase<TRmgVector>`) | behind `erase<bool>` (0x54cfd0) | rmg.obj's round order: retail has `TRmgVector`, the placement rule, connection and point vectors ahead of `vector<int>` and `vector<bool>`; ours instantiates `vector<bool>` (`ScenarioStruct::m_prerequisites`, customcampaign.h) and `vector<int>` (button.h and others) through `includes.h` before rmg.h. The generator's includes are P16's |
+| 0x46a650 (survivor cmbtmgr.obj `~vector<bool>`) | rmg_terrain's `~vector<unsigned char>` kept instead | the two bodies are identical, but rmg_terrain's copy is followed by the dirt mask's initializer `_$E15`, whose new names enter its checksum (0xe47c473a against cmbtmgr's 0x0db1c165), so LINK does not fold them ([following symbol](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)) |
+| 0x574ce0 (survivor seerhut.obj `_Ucopy<TCreatureType>`) | rmg_voronoi's `_Ucopy<TRmgHalfEdge*>` kept instead | the same: followed by `_$E16` (checksum 0x6af5833c against 0xf08f8da2) |
+| 0x5fdf20 | rmg_voronoi's `_Ufill` behind `_$E16` | retail emits `_Ufill` before the masks' initializers; SoD 3.1 also writes `allocate`, `construct`, `swap` and `copy` ahead of `_$E16` (0x727170..0x727260) where ours writes them behind. Where the initializers fall among template instances is the same open question as the four rmg masks ahead of `tryAddObject` |
+| 0x619f9c | LIBCMT `thread.obj` behind `access.obj` | new since P15's link; library member order |
+### The editors' links on 2026-12-14 (lane P19)
+The map editor's delink had failed in its last step ("unclaimed semantic
+compiler functions" for the two map destructors claimed at GameMap.cpp's
+0x424921 and 0x426cfb) because the worktree's editor objects predated the
+claims. Building them (`homm3 --image h3maped build --fast`, which then
+stops in its own normalize step against the old targets) and delinking
+again is all it needs; `placements --write` changes only two evidence
+strings.
+| `link-diff` | h3maped before | h3maped after | h3ccmped |
+| --- | ---: | ---: | ---: |
+| code-order | 360 | 323 | 69 |
+| data-order | 145 | 129 | 21 |
+| data-spacing | 174 | 170 | 30 |
+| placement-conflicts | 16 | 5 | 0 |
+| bss-misplaced | 844 | 844 | 10 |
+| section-sizes | 248 | 248 | 64 |
+| bss-size | 32 | 32 | 32 |
+| padding | 50 | 50 | 47 |
+| code-unplaced | 0 | 0 | 32 |
+| data-unplaced | 4 | 4 | 0 |
+| imports | 0 | 0 | 15 |
+All 6,274 and 1,610 functions are exact; code-absent and data are 0.
+"After" is the stream constructors declared first in GUIGameObject's two
+specialized-object templates (GUIGameObject's breaks 100 -> 55). What is
+left, by cause:
+- **Per-class closing batches.** Most of GUIGameObject's 55 are the
+  batches behind each class (`??_E`, `??_G`, the destructor, `clone`,
+  virtual-base thunks), whose class order follows the front end's heap
+  addresses ([emission order](../vc6/emission-order.md#mechanism)).
+  Quest.obj's 11, its visitor `accept` bodies, also stand behind their classes'
+  destructors and deleting destructors; not investigated further.
+- **Template rounds in the model sources.** GameMap (64), BlackBox and
+  BlackBoxPropsContentsPage (12 and 18) and EditQuestDlg (9) put bitset,
+  tree and vector members in other rounds than retail; each needs the
+  reference or declaration that writes them, unit by unit.
+- **`.bss`.** The 844 misplaced statics are in 18 objects, mostly the
+  terrain masks and function-local guards of objects that read
+  `stdafx.h` precompiled or not (walk against insertion order,
+  [editor link](editor-link.md#what-bss-says-about-the-precompiled-header-2026-12-06));
+  GameMap alone has 25 of its 27 away.
+- **The campaign editor's code-unplaced 32 and padding 47 (ceiling 38)**
+  are new since the 2026-12-14 bank. MemoryDC's copy of
+  `TGDIObjectSelector<CBitmap>::TError::TError()` is kept, at 0x429430,
+  for retail's body at 0x429420, which ScenarioPropsProloguePage claims as
+  a compiler-generated `TError` constructor, so `link-diff` does not pair
+  them; `link-diff` also warns that 91 objects are newer than the image's
+  address identities. Recheck after the image's targets are refreshed
+  before treating it as a code change.
 ### Which definitions share code in Complete
 
 The retail vtables identify shared addresses even where the bodies have

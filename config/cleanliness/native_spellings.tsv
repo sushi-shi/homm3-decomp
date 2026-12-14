@@ -1,0 +1,10 @@
+# Reviewed native spellings (homm3.cleanliness.board): source text a native
+# build proves the developers wrote, so the cleanliness ratchets do not count
+# it as debt. A row admits every line of its file that contains the token,
+# for that metric only. Evidence must be a native string or symbol that
+# spells the token itself; a score gain or a byte match is not evidence.
+image	file	metric	token	evidence
+game	src/Game/gzinflatebuf.cpp	reinterpret_casts	reinterpret_cast<Bytef*>(_m_pInBuf)	Loki h3maped's assert text `_m_zstream.next_in > reinterpret_cast< Bytef * >( _m_pInBuf )` (include/Game/gzinflatebuf.h).
+game	src/Game/gzinflatebuf.cpp	reinterpret_casts	reinterpret_cast<Bytef*>(_m_pOutBuf)	Loki h3maped's assert text `_m_zstream.next_out == reinterpret_cast< Bytef * >( _m_pOutBuf )` (include/Game/gzinflatebuf.h).
+game	src/ResourceManager/bitmap16.cpp	unnamed domain compares	assert(green_mask != 0x7e0)	Loki h3maped's assert text `green_mask != 0x7e0` in Bitmap16Bit::Remap.
+game	src/ResourceManager/bitmap16.cpp	unnamed domain compares	assert(green_mask == 0x7e0)	Loki h3maped's assert text `green_mask == 0x7e0` in Bitmap16Bit::Remap.

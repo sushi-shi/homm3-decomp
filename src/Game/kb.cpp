@@ -2461,12 +2461,6 @@ void ReadTCPAddressArgument(const char* argument)
     gcTCPAddress[i] = 0;
 }
 
-// Dead in retail (debug build only; SoD 3.1 /Od 0x58f5b6, unconfirmed in
-// Complete): the debug command line's /K reaches the session keep-alive flag.
-#ifdef _DEBUG
-extern bool gbKeepAlive;
-#endif
-
 // EarlySetup's last gate: reset the process-wide session flags, take the
 // default scenario name from general text, then walk the upper-cased
 // command line once. A space followed by `?`/`h`/`H` asks for the usage

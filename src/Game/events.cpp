@@ -5440,6 +5440,9 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // still calls both getters.
     heroValue = who->heroArmy.get_AI_value()
         * (who->get_primary_skill_total() + 40) / 40;
+    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the checked
+    // dividend keeps Complete's load order (dividend before the divisor's
+    // conversion); SoD 3.1 /Od 0x526fd0 divides plainly (`fild; fidiv`).
     ratio = HOMM3_CHECKED_OPERAND(
                 static_cast<double>(who->heroArmy.get_AI_value()))
             / combatValue;

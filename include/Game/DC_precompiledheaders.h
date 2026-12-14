@@ -17,23 +17,21 @@
 // 0x443c60, ?_cpp_min@std@@YAABNABN0@Z 0x488350, ?_cpp_max@std@@YAABNABN0@Z
 // 0x488300; `homm3 odbuild ilt --at ADDR --symbol NAME`); a global name
 // misses every one of them. Dreamcast names them _cpp_max and _cpp_min with
-// the library's _X and _Y parameters.
+// the library's _X and _Y parameters. The Windows build has no copy for
+// their Dreamcast procedures to bind (config/source/dc_only.tsv), so the
+// addresses stand in the comments.
 #if !defined(_MSC_VER) || _MSC_VER > 1200
 
-// E:\gamedcs\DC_precompiledheaders.h:33
+// E:\gamedcs\DC_precompiledheaders.h:33, dc 0x020d04 (0x28 bytes).
 template<class T>
-DC_ADDRESS(0x020d04, 0x28)
-DC_LOC(33, 1)
 inline const T& _cpp_max(const T& _X, const T& _Y)
 {
     return _X < _Y ? _Y : _X;
 }
 
-// E:\gamedcs\DC_precompiledheaders.h:41
+// E:\gamedcs\DC_precompiledheaders.h:41, dc 0x003b88 (0xe bytes) and
+// 0x04d044 (0x38 bytes).
 template<class T>
-DC_ADDRESS(0x003b88, 0xe)
-DC_ADDRESS(0x04d044, 0x38)
-DC_LOC(41, 1)
 inline const T& _cpp_min(const T& _X, const T& _Y)
 {
     return _Y < _X ? _Y : _X;
