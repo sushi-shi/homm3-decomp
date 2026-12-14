@@ -245,13 +245,13 @@ void type_map_creation_bar::updateProgressBar()
     for (i = 0; i < fullRow; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->screenBitmap,
-                        m_window->x + i * 18 + 16, m_window->y + 0x3c,
+                        i * 18 + m_window->x + 16, m_window->y + 0x3c,
                         false, false);
     }
     for (i = 0; i < position; i++) {
         m_barSprite->Draw(0, i, 0, 0, m_barSprite->GetWidth(), m_barSprite->GetHeight(),
                         gpWindowManager->screenBitmap,
-                        m_window->x + i * 18 + 16, m_window->y + 0x50,
+                        i * 18 + m_window->x + 16, m_window->y + 0x50,
                         false, false);
     }
 
@@ -3660,7 +3660,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 
     if (m_randomMapMode != randomMaps) {
         m_randomMapMode = randomMaps;
-        if (randomMaps) {
+        if (m_randomMapMode) {
             if (m_randomMapHeaders.size() == 0) {
                 if (!gbRemoteOn || IsHost()) {
                     GetHeaders(&m_randomMapHeaders);
@@ -3680,9 +3680,8 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 
     fileSlider->show();
     fileSlider->SetResolution(
-        SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
-    randomMaps = IsHost();
-    fileSlider->enable(randomMaps);
+        SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
+    fileSlider->enable(IsHost());
     fileSlider->SetState(currentIndex);
 
     ShowWidget(SMALL_FILTER_ID);
@@ -5620,7 +5619,7 @@ void TSingleSelectionWindow::SetFilter(int size)
         break;
     }
     BroadcastMessage(msg);
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     SetCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
@@ -7090,9 +7089,9 @@ MAC_ADDRESS(0x180c24, 0x668)  // anchor-callee HandleNetMsg's RS_MAP_FILE_NAME a
 DC_LOC(6723, 48)
 bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 {
+    CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
-    CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
 #if defined(HOMM3_TARGET_MAC)
     // Mac 0:0x180c68..0x180c98 opens through the native fork adapter.
     // Native getHeaderDirectory returns an eight-byte directory adapter;
@@ -7104,7 +7103,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
                   mapFileNameMsg->m_mapFileName, 0, 0, false) == 0)
 #else
     changeToHeaderDirectory();
-    if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
+    if (_access(mapFileNameMsg->m_mapFileName, 0) == 0)
 #endif
     {
 #if !defined(HOMM3_TARGET_MAC)
@@ -7750,12 +7749,11 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;
     SetCurrentMap(0, false);
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     for (int i = 0; i < kNumPlayers; ++i) {
-        if (netPlayerHandler.m_humanPlayers[i].IsHuman()
-                && netPlayerHandler.m_humanPlayers[i].dpid
-                       != gsThisNetPlayerInfo.dpid)
-            pNewPlayerUpdateMan->NewPlayer(netPlayerHandler.m_humanPlayers[i].dpid);
+        CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
+        if (player->IsHuman() && player->dpid != gsThisNetPlayerInfo.dpid)
+            pNewPlayerUpdateMan->NewPlayer(player->dpid);
     }
     // DC line 7408 names this helper; inlined here.
     UpdateMainWindow();
@@ -8871,7 +8869,7 @@ void TSingleSelectionWindow::OnDeleteFile()
     }
     SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);
     m_fileHeaders.erase(m_fileHeaders.begin() + i);
-    fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
+    fileSlider->SetResolution(SelectionHeaders.size() - (g_scenarioListVisibleRows - 1));
     if (SelectionHeaders.size() != 0) {
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
         SetCurrentMap(0, true);
