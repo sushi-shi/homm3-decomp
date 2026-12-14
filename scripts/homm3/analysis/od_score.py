@@ -32,7 +32,9 @@ all-time peak. Rows carry the pairing state:
 
 config/od_exceptions.tsv lists reviewed Complete-versus-SoD 3.1 changes
 (the localizer's font code, features added after 2000-07-18), each with its
-reason; they are reported apart and do not count as misses.
+reason; they are reported apart and do not count as misses. A listed
+function whose body is exact (the SoD branch carries its version hunk) is
+counted with the other exact functions, not set aside.
 
   homm3 odbuild score [UNIT ...] [--no-compile] [--bank] [--write-readme]
                       [--list non-exact|leads|unpaired|ambiguous|exceptions]
@@ -409,8 +411,13 @@ def summary(ledger: dict, exceptions: dict[str, str], retail: dict, *, retail_cu
         s["definitions"] += 1
         s["current_exact"] += r.cur is not None and r.cur >= 100.0 - EPS
         if exception_for(exceptions, unit, name):
-            s["exceptions"] += 1
-            continue
+            # A reviewed difference is set aside only while this source
+            # cannot match it; on the SoD branch its version hunk makes it
+            # an ordinary exact function.
+            if r.max < 100.0 - EPS:
+                s["exceptions"] += 1
+                continue
+            s["exceptions_matched"] += 1
         s["functions"] += 1
         s[r.state] += 1
         if r.state == "unpaired":
@@ -442,7 +449,9 @@ def summary_line(s: dict) -> str:
             f"exact at both /ZI and retail {s['both']:,} / {s['retail']:,}, "
             f"retail-exact but not /ZI {s['leads']:,}; "
             f"ambiguous {s['ambiguous']:,}, unpaired {s['unpaired']:,}, "
-            f"reviewed SoD changes {s['exceptions']:,}")
+            f"reviewed SoD changes {s['exceptions']:,}"
+            + (f" (and {s['exceptions_matched']:,} matched by version hunks)"
+               if s["exceptions_matched"] else ""))
 
 
 def readme_block(s: dict) -> list[str]:
@@ -460,7 +469,10 @@ def readme_block(s: dict) -> list[str]:
             *shared,
             "- Whole executable — byte identity has yet to be verified.", "",
             f"The [shared-source comparison](docs/reference/od-structure.md) sets aside "
-            f"{s['exceptions']:,} reviewed version differences. Of the remaining functions, "
+            f"{s['exceptions']:,} reviewed version differences"
+            + (f"; {s['exceptions_matched']:,} more match through this branch's version hunks "
+               "and count below" if s["exceptions_matched"] else "")
+            + ". Of the remaining functions, "
             f"{s['unpaired']:,} are unpaired and {s['ambiguous']:,} are identified by position alone. "
             f"Among the {scored:,} paired functions, {s['exact']:,} reached an exact match "
             f"(mean MAX {pct:.2f}%).",
