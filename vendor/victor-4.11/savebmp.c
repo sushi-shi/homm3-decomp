@@ -46,8 +46,8 @@ static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source
 static int victorBmpUnpackRle4(unsigned char* destination, unsigned char* source, int count);
 void victorBmpUnpack4(unsigned char* destination, unsigned char* source, int count);
 int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count);
-static unsigned char* victorBmpPackLiteral(int count, unsigned char* destination,
-                                           unsigned char* source);
+static int victorBmpPackLiteral(int count, unsigned char* destination,
+                                unsigned char* source);
 static void victorBmpCountRuns(unsigned char* source, unsigned char* runs, int count);
 static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int count);
 static int victorBmpWritePixels(imgdes* image, int compress);
@@ -143,12 +143,10 @@ static int victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
             if ((int)filled < 0)
                 filled = 0;
             memcpy(buffer, buffer + consumed, filled);
-            filled += _lread(g_victorBmpFile, buffer + filled, 0x18000 - filled);
+            filled = _lread(g_victorBmpFile, buffer + filled, 0x18000 - filled) + filled;
             if (filled == 0)
                 break;
-            reserve = lineBytes;
-            if (header->biBitCount <= 8)
-                reserve += lineBytes;
+            reserve = header->biBitCount <= 8 ? lineBytes * 2 : lineBytes;
             end = filled - reserve;
             if ((int)end <= 0)
                 end = filled;
@@ -186,7 +184,7 @@ static int victorBmpReadPixels(imgdes* image, BITMAPINFOHEADER* header)
                 length = victorBmpUnpackRle8(row, buffer + consumed, lineBytes);
             if (length < 0 && length != -100) {
                 if (length == -9)
-                    status = -9;
+                    status = length;
                 goto done;
             }
             if (inArea)
@@ -208,7 +206,7 @@ static int victorBmpCheck(imgdes* image, BITMAPINFOHEADER* header)
 {
     unsigned int imageBits = image->bmh->biBitCount;
     unsigned short bits = header->biBitCount;
-    if (bits != imageBits && (unsigned int)bits * 2 != imageBits)
+    if (imageBits != bits && imageBits != (unsigned int)bits * 2)
         return -26;
     if ((header->biCompression == BI_RLE8 && bits != 8)
         || (header->biCompression == BI_RLE4 && bits != 4))
@@ -225,12 +223,11 @@ static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source
     unsigned char* start = source;
     while (count >= 0) {
         int length = *source++;
-        if (length) {
+        if (length != 0) {
             count -= length;
             if (count < 0)
                 length += count;
-            memset(destination, *source, length);
-            ++source;
+            memset(destination, *source++, length);
         } else {
             length = *source++;
             if (length >= 3) {
@@ -241,7 +238,7 @@ static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source
                 source += length;
                 if ((unsigned long)source & 1)
                     ++source;
-            } else if (!length) {
+            } else if (length == 0) {
                 return source - start;
             } else if (length == 1) {
                 return -100;
@@ -255,11 +252,13 @@ static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source
 }
 
 // repfiles98 0x409608: packs one row as RLE8 in chunks of at most 255
-// pixels, ended by an end-of-line code; single pixels pair into literals.
+// pixels, ended by an end-of-line code. Single pixels pair into literals.
+// Both the 4.11 DLL at 0x4095d8 and SoD leave 264 bytes from runs[0]
+// to the top of the frame. The final count also terminates the list.
 OD_ADDRESS(0x0073f760, 0x21d)
 int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count)
 {
-    unsigned char runs[260];
+    unsigned char runs[264];
     unsigned char* start = destination;
     while (count > 0) {
         int chunk = count < 0xff ? count : 0xff;
@@ -269,22 +268,20 @@ int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int cou
         victorBmpCountRuns(source, runs, chunk);
         literal = 0;
         i = 0;
-        run = runs[0];
-        while (run) {
+        while ((run = runs[i]) != 0) {
             if (run == 1) {
                 ++literal;
                 if (runs[i + 1] == 1) {
                     ++literal;
                     i += 2;
-                    run = runs[i];
                     continue;
                 }
-                destination = victorBmpPackLiteral(literal, destination, source);
+                destination += victorBmpPackLiteral(literal, destination, source);
                 source += literal;
                 literal = 0;
             } else {
                 if (literal) {
-                    destination = victorBmpPackLiteral(literal, destination, source);
+                    destination += victorBmpPackLiteral(literal, destination, source);
                     source += literal;
                     literal = 0;
                 }
@@ -293,10 +290,9 @@ int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int cou
                 source += run;
             }
             ++i;
-            run = runs[i];
         }
         if (literal) {
-            destination = victorBmpPackLiteral(literal, destination, source);
+            destination += victorBmpPackLiteral(literal, destination, source);
             source += literal;
         }
         count -= chunk;
@@ -307,9 +303,10 @@ int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int cou
 
 // repfiles98 0x409700: an absolute run (padded to a word), or encoded runs
 // of one when shorter than three.
-static unsigned char* victorBmpPackLiteral(int count, unsigned char* destination,
-                                           unsigned char* source)
+static int victorBmpPackLiteral(int count, unsigned char* destination,
+                                unsigned char* source)
 {
+    unsigned char* start = destination;
     if (count < 3) {
         while (count--) {
             *destination++ = 1;
@@ -323,7 +320,7 @@ static unsigned char* victorBmpPackLiteral(int count, unsigned char* destination
         if (count & 1)
             *destination++ = 0;
     }
-    return destination;
+    return destination - start;
 }
 
 // repfiles98 0x409768: the lengths of the runs of equal bytes, ended by a
@@ -355,7 +352,7 @@ static int victorBmpUnpackRle4(unsigned char* destination, unsigned char* source
     unsigned char pair[2];
     while (count >= 0) {
         int length = *source++;
-        if (length) {
+        if (length != 0) {
             int i;
             pair[0] = (unsigned char)(*source >> 4);
             pair[1] = (unsigned char)(*source & 0xf);
@@ -372,16 +369,12 @@ static int victorBmpUnpackRle4(unsigned char* destination, unsigned char* source
                 count -= length;
                 if (count < 0)
                     length += count;
-                for (i = 0; i < length; ++i) {
-                    if (!(i & 1))
-                        *destination = (unsigned char)(*source++ >> 4);
-                    else
-                        *destination = (unsigned char)(source[-1] & 0xf);
-                    ++destination;
-                }
+                for (i = 0; i < length; ++i)
+                    *destination++ = (unsigned char)(!(i & 1) ? *source++ >> 4
+                                                              : source[-1] & 0xf);
                 if ((unsigned long)source & 1)
                     ++source;
-            } else if (!length) {
+            } else if (length == 0) {
                 return source - start;
             } else if (length == 1) {
                 return -100;
@@ -410,21 +403,19 @@ static int victorBmpConvertPalette(unsigned char* colors, RGBQUAD* palette, int 
         count = 256;
     memset(palette, 0, count * sizeof(RGBQUAD));
     if (g_victorBmpWindowsHeader == 1) {
-        for (i = count; i > 0; --i) {
-            palette->rgbRed = colors[2];
-            palette->rgbGreen = colors[1];
-            palette->rgbBlue = colors[0];
-            colors += 4;
-            palette++;
+        RGBQUAD* quads = (RGBQUAD*)colors;
+        for (i = 0; i < count; ++i) {
+            palette[i].rgbRed = quads[i].rgbRed;
+            palette[i].rgbGreen = quads[i].rgbGreen;
+            palette[i].rgbBlue = quads[i].rgbBlue;
         }
-        return count;
-    }
-    for (i = count; i > 0; --i) {
-        palette->rgbRed = colors[2];
-        palette->rgbGreen = colors[1];
-        palette->rgbBlue = colors[0];
-        colors += 3;
-        palette++;
+    } else {
+        RGBTRIPLE* triples = (RGBTRIPLE*)colors;
+        for (i = 0; i < count; ++i) {
+            palette[i].rgbRed = triples[i].rgbtRed;
+            palette[i].rgbGreen = triples[i].rgbtGreen;
+            palette[i].rgbBlue = triples[i].rgbtBlue;
+        }
     }
     return count;
 }
@@ -627,10 +618,7 @@ static int victorBmpReadInfo(const char* filename, BITMAPINFOHEADER* header)
                 header->biCompression = 0;
             }
             if (!header->biClrUsed) {
-                if (header->biBitCount == 24)
-                    header->biClrUsed = 0;
-                else
-                    header->biClrUsed = 1 << header->biBitCount;
+                header->biClrUsed = header->biBitCount == 24 ? 0 : 1 << header->biBitCount;
             }
             if (!header->biClrImportant)
                 header->biClrImportant = header->biClrUsed;
