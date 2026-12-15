@@ -94,6 +94,9 @@ DATA(0x00683458) const char* fileSpec[5] = {
 // message& (not message*) so it binds the int(*)(message&) TDialogHandler.
 static int Update(message& msg);
 
+// Both calls in SoD reach 0x67e7e0 directly, with no incremental jump.
+static std::string getRandomMapName();
+
 // DC keeps GetResourceBonusCaption and GetResourceBonusDescription in this
 // TU at lines 164/187; ProcessRightSelect inlines both.
 VA(0x00576e00, 0x80)
@@ -6362,7 +6365,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
 // (0x5880e7) both have.
 VA(0x005879A0, 0x219)
 MAC_ADDRESS(0x17e424, 0x220)
-std::string getRandomMapName()
+static std::string getRandomMapName()
 {
     _finddata_t fileinfo;
 

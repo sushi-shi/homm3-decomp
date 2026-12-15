@@ -752,8 +752,25 @@ calls the campaign code's body at 0x4f6f00. The three boundary drawers
 clamp through the by-value `max` and `min` (0x4297f0, 0x41d650), so
 `cppMax<long>` and `cppMin<long>` are gone from the unit. An uncalled
 member at 0x617a50 counts obstacle-fill cells and discards the total.
-The dead four-argument body at 0x6015c0 and the 19-byte body at
-0x5fdc50 are still unidentified.
+The uncalled method at 0x6015c0 tests an obstacle footprint against
+terrain, path clearance and passability. The prototype pointer and a
+position by value account for its 16 argument bytes. The provisional
+name is `canPlaceObstacle`. A 19-byte empty member at 0x5fdc50 has one
+incremental jump at 0x403b11. Neither address has a caller or a data
+pointer to establish its purpose.
+
+The zone boundary and entrance getters at 0x60d180 and 0x6179d0
+use the same const subscript (0x623ef0) and const `begin` (0x626050).
+The vector insert at 0x626090 calls its mutable `begin` at 0x6289f0
+twice. Those two `begin` bodies have identical bytes. A single mutable
+overload matched the instructions but lost a whole contribution.
+
+The jumps also distinguish external from file-local helpers. All five
+campaign video opens in kb.cpp jump through the table to 0x58ae70.
+The seer hut reader calls 0x664e60 through the table too. In contrast,
+the filename chooser at 0x67e7e0 has no jump. Its two direct callers
+are the selection window's widget and begin-game handlers. Their Mac
+counterparts call 0x17e424 from 0x17ecb0 and 0x1836cc.
 
 The jump table settles the line painters' interface. Every override of
 `TRiverOp` and `TRoadOp` (0x649a00..0x649bb0, 0x64a500..0x64a6b0) fits

@@ -91,11 +91,6 @@ extern unsigned long difficultyRating[5];
 // Starting-bonus labels shared by the selection window and the Complete-only
 // scenario-info row renderer. No source symbol survives for the retail table.
 
-// Complete-only random-map filename chooser. Retail 0x5879a0 receives the
-// hidden std::string result in ECX under /Gr; it is a free function, not a
-// TSingleSelectionWindow member.
-std::string getRandomMapName();
-
 // One cached map/save header row of the file list. Only the stride is
 // modeled: 0xCA4 is fixed by the size() magic-multiply in every
 // vector<GameSelectionHeadersStruct>::size() expansion (WindowHandler's
