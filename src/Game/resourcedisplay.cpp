@@ -154,6 +154,12 @@ OD_ADDRESS(0x63ecc0, 0x10c)
 DC_LOC(183, 23)
 void TResourceDisplay::Clear()
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x7c966c, unconfirmed in Complete):
+    // Clear keeps its own copy of Update's resource order even though
+    // it blanks the fields. Dreamcast also names both local arrays.
+    static const int slot_order[NUM_RESOURCES] = {
+        WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
+    };
     // Dead in retail (never read; SoD 3.1 /Od 0x63ecc0, unconfirmed in
     // Complete): the watched player's record taken into a local nothing reads
     // (name ours).

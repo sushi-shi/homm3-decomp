@@ -342,6 +342,13 @@ are representative where several messages share the same operation.
 | Seer hut underground location, "地下" | 0x7ca608 | 0x684278 | 0x683228 |
 | Acid breath defense loss, "毒液使%s的防御力降低%i" | 0x7cd054 | 0x689498 | 0x688450 |
 
+The debug random map options include an immediate generation button.
+The constructor at 0x671440 passes “生成” (GBK at 0x7cafa8, operand
+0x6714f8) and `adopb2b.def` (0x7caf98). Neither string for this button
+appears in English SoD 3.0, 3.1 or 3.2 or Complete. “Generate” in
+Complete's debug-only source is a translation. The English release
+builds have no such button.
+
 The startup error caption, disk and memory warnings also have Chinese
 literals at 0x7c6bac, 0x7c6a7c and 0x7c6d5c (Complete 0x67f728, 0x67f614
 and 0x67f694). The TCP/IP label depends on the address. With an address
@@ -422,6 +429,21 @@ Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 
+- `TResourceDisplay::Clear` keeps the same seven resource indices as
+  `Update`. Dreamcast names both local arrays `slot_order`. SoD retains
+  both at 0x7c9650 and 0x7c966c. Only `Update` reads the table (operand
+  0x63eb76). `Clear` blanks the text. VC6 drops the unused copy in
+  Complete, leaving one 28-byte table at 0x641008.
+- `ResourceManager::GetSprite` retries the requested name on failure.
+  SoD keeps an unread `default.def` at 0x7c9794, directly after
+  `default.wav`. The loader is inferred from this sequence. The
+  optimized build drops the unused array, and the same source matches
+  both retries (SoD 0x643760, Complete 0x55c7b0).
+- The [Victor TIFF and TGA members](../vc6/victor-library.md#tiff-and-tga-share-one-source-across-both-links)
+  share their footer format. SoD writes all 26 bytes at 0x8186c8 and
+  compares the first 16 signature characters against a separate string
+  at 0x8186f8. Complete retains the record at 0x68d738 and discards
+  the unused reader, writer and comparison string.
 - `CanAfford` and `recruitUnit::SetRolloverText` are ordinary functions
   immediately before their callers (SoD 0x582880 and 0x6330e0). An
   explicit inline moves them behind those callers. Complete expands
