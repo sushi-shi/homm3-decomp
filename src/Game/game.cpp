@@ -2001,16 +2001,10 @@ int game::RandomScan(signed char* whichList, int start, int length,
 
 // The original GetStartingHeroId public returns THeroID and accepts
 // TTownType; its local heroArray is an array of the same hero-ID domain.
-// SoD 3.1 /Od 0x53dc60 declares the classes, top, heroArray and a loop
-// index for each loop. Its instructions equal ours, but every scratch
-// register from the first loop's increment on is two rotation steps ahead
-// (60.76%), which is what dead code between the switch and the loop leaves
-// at /Od (docs/reference/od-structure.md, "Dead code moves the scratch
-// registers"). Lead: Dreamcast's body (dc 0xa68d8, 0x3fc bytes) has three
-// more locals, THeroID hero_id, const TCustomCampaignTraits& traits and
-// const int num_to_carry, a campaign carry-over pick ahead of the class
-// filter; SoD's frame has no slots for them. Measured alternative: the
-// index declared ahead of the loop compiles the same.
+// SoD 3.1 /Od 0x53dc60 has no slots for Dreamcast's hero_id, traits
+// or num_to_carry. Retaining just the original campaign condition between
+// the class switch and the first search matches the scratch registers in
+// both loops. Removing it rotates them from the first increment (60.76%).
 VA(0x004bb400, 0x1DC)
 DC_ADDRESS(0x0a68d8, 0x3fc)
 MAC_ADDRESS(0x0ce1c8, 0x1d0)
@@ -2057,6 +2051,14 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
         heroClass1 = eClassPlanesWalker;
         heroClass2 = eClassElementalist;
         break;
+    }
+
+    // Dead in retail (redundant; SoD 3.1 /Od 0x53dc60, unconfirmed in Complete):
+    // Dreamcast 0xa69a4 tests these two conditions here. Only the guard
+    // appears to have survived the change in campaign storage.
+    if (gbInCampaign && playerPos == giCurPlayer) {
+        // The old campaign code chose a carried hero here using mapPosition.
+        // t_scenario now handles hero placement and crossovers.
     }
 
     int top = 0;
