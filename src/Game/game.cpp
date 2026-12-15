@@ -1130,7 +1130,7 @@ bool playerData::add_garrison_hero(town* our_town)
     --numHeroes;
 
     our_town->garrisonHero = our_hero->id;
-    our_town->occupyingHero = -1;
+    our_town->occupyingHero = eHeroNone;
     return true;
 }
 

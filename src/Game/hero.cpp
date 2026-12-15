@@ -703,7 +703,7 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 
     if (type == TOWN && was_trigger) {
         town* occupied = gpGame->GetTown(extra_info);
-        occupied->occupyingHero = id;
+        occupied->occupyingHero = static_cast<THeroID>(id);
     }
 }
 
@@ -725,7 +725,7 @@ void type_obscuring_object::restore_cell()
 
     if (type == TOWN && was_trigger) {
         town* occupied = gpGame->GetTown(extra_info);
-        occupied->occupyingHero = -1;
+        occupied->occupyingHero = eHeroNone;
     }
 }
 
@@ -1911,7 +1911,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     if (townId >= 0) {
         town* visited = gpGame->GetTown(townId);
         if (visited->garrisonHero == id) {
-            visited->garrisonHero = -1;
+            visited->garrisonHero = eHeroNone;
             wasTownGarrison = true;
         }
     }

@@ -998,7 +998,6 @@ none of them carries a `FLAGGED FOR CLEANUP` comment yet:
 | `int resource` | town.h `type_dialog_resource` | Dreamcast `EGameResource` | `GiveBlackBoxReward`'s inline window moves (99.52%) |
 | braces around each checked `return -1` | mapcell.cpp `readTownData` | unbraced, as `readTreasureData` | 91.47% (inline budget) |
 | every single statement braced | customcampaign.cpp `completeCurrentMap` | unbraced, as its neighbours | two inline decisions |
-| loop-scoped `level`, `slot`, extra locals | town.cpp `town::initialize_spells` | SoD 0x6d0440's four function-scope locals | `bitset::_Tidy` no longer expanded; filed in od_exceptions.tsv as a version difference without a native basis |
 | `cell` local in the garrison pass | overview.cpp `TOverviewWindow` constructor | SoD tests the map cell directly | 98.99% |
 | locals named for register choice | overview.cpp `game::ProcessIconSelect`, `TOverviewWindow::DoRollover` | SoD 0x5d9210, 0x5dc260 (one shared index local, no `top`) | not measured as a whole |
 | `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `rebuildObjectTypeIndex` | SoD 0x5acc80 | 99.89% |
@@ -1090,12 +1089,10 @@ is gone as well.
 
 ## Gate hygiene, lane P13 (2026-12-14)
 
-- **`town::initialize_spells` (town.cpp)**: loop-scoped `level` and `slot`
-  where SoD 3.1 /Od (0x6d0440) declares level, slot, totalWeight and spell
-  at the top. Complete expands `bitset::_Tidy` only with the loop-scoped
-  declarations' root inline cost (cb 576 against 570). It was filed as a
-  Chinese version difference (od_exceptions.tsv, version notes); nothing
-  shows the Chinese source differed, so it is a state lever, now flagged.
+- Removed the extra spell locals and loop-scoped guild counters in
+  `town::initialize_spells`. A `SpellID` counter gives Complete the
+  expected bitset expansion with the four SoD locals in their original
+  order. Both bodies are exact.
 - **`advManager::CombatMonsterEvent` (events.cpp)**: the checked dividend
   described above now carries its `FLAGGED FOR CLEANUP` note.
 - **townmgr.cpp's .bss names**: eighteen data names (seven unreferenced

@@ -385,10 +385,13 @@ public:
     // the CanBuildDock family tests.
     unsigned char boatX;
     unsigned char boatY;
-    int garrisonHero;
+    // SwapHeroes calls std::swap<THeroID> in SoD 3.1 (0x6d02b4 to
+    // 0x6d43a0). Its jump at 0x408c1a admits bucket 4044, while the
+    // int overload already used by armygrp has its own body at 0x48d220.
+    THeroID garrisonHero;
     // The hero on the town's map tile, -1 for none. HasGarrison
     // short-circuits to "defended" on this one alone.
-    int occupyingHero;
+    THeroID occupyingHero;
     // Mage guild level. SIGNED char:
     // BuildBuilding re-reads it with movsx at both spell-count loops
     // and guards them with `cmp cl,1 / jl`.
