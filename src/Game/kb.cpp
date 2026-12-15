@@ -5307,6 +5307,17 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     giNormalDialogMBType = dialog_info.iMBType;
     g_normalDialogReturnValue = -1;
 
+    // The Chinese SoD 3.1 executable fits the dialog and text separately.
+    if (dialog_info.x + dialog_info.width >= WINDOW_SCREEN_WIDTH || dialog_info.x < 0) {
+        dialog_info.x = 16;
+        dialog_info.width = WINDOW_SCREEN_WIDTH - 32;
+    }
+    if (dialog_info.text_widget_x + dialog_info.text_widget_width >= WINDOW_SCREEN_WIDTH
+            || dialog_info.text_widget_x < 0) {
+        dialog_info.text_widget_x = 16;
+        dialog_info.text_widget_width = WINDOW_SCREEN_WIDTH - 32;
+    }
+
     g_normalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
         dialog_info.width, dialog_info.height,
@@ -5554,6 +5565,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
         gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler, 0);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
+        g_normalDialogWindow->x = (WINDOW_SCREEN_WIDTH - g_normalDialogWindow->width) / 2;
         gpWindowManager->DoQuickView(g_normalDialogWindow);
     } else {
         gpWindowManager->DoDialog(
