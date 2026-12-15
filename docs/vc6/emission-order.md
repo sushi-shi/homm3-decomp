@@ -666,8 +666,9 @@ What retail shows with these rules:
   staged beside it (`config/retail/h3ccmped/header-paths.tsv`, cc_wrap
   `--beside`), and `Army.cpp` reads the plain `"RawStream.h"`, which a
   quoted include finds in the source's own directory first; the map
-  editor's `Editor\Army.cpp` has no header beside it and reads its own
-  through INCLUDE. `Army` 1 -> 0 names out (6/6 exact), the map editor's
+  editor's `Editor\Army.cpp` and `Editor\ObjectType.cpp` now read the map
+  editor's header beside them (`config/retail/h3maped/header-paths.tsv`).
+  The game's ObjectType.cpp reads the Game copy through INCLUDE. `Army` 1 -> 0 names out (6/6 exact), the map editor's
   object unchanged; `MainFrame`, `CampaignEditor`, `Campaign` and the other
   objects compiled in `CampaignEditor\` are byte-identical with and
   without the staged header (nothing else names it plainly).

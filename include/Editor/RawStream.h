@@ -141,11 +141,8 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 // exact with set()/test() and fall to 85.79% and 99.25% with the subscript
 // bodies (as with Loki's bitset pointer formal), although the subscript form
 // raises the map's stream constructor (94.79 -> 95.46).
-// SoD 3.1 (replaced in Complete): the game's copies (/Od 0x5cef10,
-// 0x5cefb0) still assign through the subscript proxy with one counter,
-//     bits[i] = (aByte[i / 8] & (1 << (i % 8))) != 0;
-// which leaves the Complete game exact but drops the Complete map editor's
-// object-type reader to 85.79% (2026-12-14).
+// The games use their own stream header (Game/RawStream.h). SoD at
+// 0x5cef10 and 0x5cefb0 assigns through the subscript proxy.
 template <size_t N>
 void readBitset(TRawIStream& stream, std::bitset<N>& bits)
 {

@@ -1477,7 +1477,6 @@ extern int gAdvDisposeLevel;
 
 int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);
 void ComputeAdvNetControl();
-bool hasFlag(int objType);
 int GetFlaggedObjectOwner(NewmapCell* thisCell);
 
 // --- globals ---

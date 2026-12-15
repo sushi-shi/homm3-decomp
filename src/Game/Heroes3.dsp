@@ -1280,11 +1280,7 @@ SOURCE=..\..\include\Editor\random_object_placer.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Editor\RawStream.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Editor\RawStreamValue.h
+SOURCE=..\..\include\Game\RawStream.h
 # End Source File
 # Begin Source File
 

@@ -13,6 +13,8 @@ class textWidget;
 class hero;
 class boat;
 
+bool hasFlag(int objType);
+
 // Dreamcast CodeView names the three pointer members and fixes this helper at
 // 12 bytes. Retail's destructor and get_trigger_cell body independently
 // confirm the same offsets and pointer roles.

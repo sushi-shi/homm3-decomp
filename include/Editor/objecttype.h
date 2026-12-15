@@ -135,15 +135,6 @@ public:
     // Constness is inferred from that ownership, not surviving DC types.
     const std::basic_string<char, std::char_traits<char>,
                             std::allocator<char> >& getImageName() const;
-    // CObjectType's conversion loads each dimension as a dword before
-    // narrowing it to char. Direct field access folds those into byte
-    // loads in VC6; ordinary integer accessors retain the observed boundary.
-    // Loki h3maped gives both accessors an unsigned return, matching the fields.
-    static unsigned _getBitPos(unsigned x, unsigned y)
-    {
-        return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
-    }
-    unsigned int getWidth() const { return _m_width; }
     // Mac CObjectType conversion 0x128c7c..0x128d24 expands these four
     // coordinate-to-mask queries before assigning the destination cells.
     // The names and member boundaries are inferred; _getBitPos is the
@@ -169,13 +160,34 @@ public:
     {
         return _m_triggerMask[_getBitPos(x, y)];
     }
-    unsigned int getHeight() const { return _m_height; }
+    // Loki h3maped TObjectType::getTerrainMask (0x8363aac). The /Od SoD 3.1
+    // game calls it (0x601770) and then the const bitset subscript in the
+    // random map's footprint scorer and prototype writer.
+    const std::bitset<kNumTerrainTypes>& getTerrainMask() const
+    {
+        return _m_terrainMask;
+    }
+    // Loki h3maped TObjectType::getRecommendedTerrainMask (0x8363ac0).
+    const std::bitset<kNumTerrainTypes>& getRecommendedTerrainMask() const
+    {
+        return _m_recommendedTerrainMask;
+    }
     // Mac conversion 0x128d7c..0x128d94 reads this metadata after the
     // masks. These read-only counterparts of the existing fluent setters
     // have inferred names and boundaries; preserve each stored type.
     TAdventureObjectType getType() const { return _m_type; }
     int getExtra() const { return _m_extra; }
     unsigned char getBUnderlay() const { return _m_bUnderlay; }
+    // CObjectType's conversion loads each dimension as a dword before
+    // narrowing it to char. Direct field access folds those into byte
+    // loads in VC6; ordinary integer accessors retain the observed boundary.
+    // Loki h3maped gives both accessors an unsigned return, matching the fields.
+    unsigned int getWidth() const { return _m_width; }
+    unsigned int getHeight() const { return _m_height; }
+    static unsigned _getBitPos(unsigned x, unsigned y)
+    {
+        return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
+    }
     // Retail 0x514610 and 0x514a60, both in the same Complete-only
     // compiland and both returning *this - the per-row `>>` at 0x514b80
     // chains them off each other's result. setImageName resolves the
@@ -200,19 +212,7 @@ public:
     TObjectType& setSlotCategory(TSlotCategory newSlotCategory);
     TObjectType& setBUnderlay(bool underlay);
 
-    // Loki h3maped TObjectType::getTerrainMask (0x8363aac). The /Od SoD 3.1
-    // game calls it (0x601770) and then the const bitset subscript in the
-    // random map's footprint scorer and prototype writer.
-    const std::bitset<kNumTerrainTypes>& getTerrainMask() const
-    {
-        return _m_terrainMask;
-    }
-    // Loki h3maped TObjectType::getRecommendedTerrainMask/getSlotCategory/
-    // getTriggerLoc (0x8363ac0, 0x8363ad4, 0x8363b48).
-    const std::bitset<kNumTerrainTypes>& getRecommendedTerrainMask() const
-    {
-        return _m_recommendedTerrainMask;
-    }
+    // Loki h3maped getSlotCategory and getTriggerLoc (0x8363ad4, 0x8363b48).
     TSlotCategory getSlotCategory() const { return _m_slotCategory; }
     // Loki h3maped TObjectType::hasTrigger; the stored byte type matches
     // getBUnderlay's.

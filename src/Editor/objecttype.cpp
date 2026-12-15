@@ -28,12 +28,12 @@
 // 0x5165c0), strstreambuf's constructor and istrstream's destructors,
 // between basic_istream::ipfx and bitset<48>::flip. So the block read
 // terrain.h, then objecttype.h with the slot-traits destructor's body in it,
-// then <iostream>, then <strstream>, and it held between 61,402 and about
-// 62,800 bytes of function bodies ahead of terrain.h: <string>, <map> and
-// <vector> give 60,971, and exceptions.h (1,013) stands here for the 430 to
-// 1,850 more, whose original source is not known. The map editor compiles
-// this source without a precompiled header and runs the masks first
-// (h3maped 0x48fde5).
+// then <iostream>, then <strstream>. With <algorithm> (fill_n) in the
+// leading standard headers, SoD emits all ten masks after sbumpc, and
+// bitset<48>::flip between the two istrstream destructors (0x5cae50,
+// 0x5caf00). The map editor compiles without a precompiled header and
+// runs the masks first (h3maped 0x48fde5).
+#include <algorithm>
 #include <assert.h>
 #include <map>
 #include <stdlib.h>
@@ -41,7 +41,6 @@
 #include <vector>
 #include <yvals.h>
 
-#include "exceptions.h"
 #include "terrain.h"
 
 #include "objecttype.h"
@@ -50,12 +49,13 @@
 #include <strstream>
 
 #include "UniqueSet.h"
-#include "advmgr_objects.h"
+#include "resrce.h"
 #if !defined(HOMM3_TARGET_MAC)
-#include "Editor/RawStream.h"
+#include "RawStream.h"
 #endif
 #include "resourcemanager.h"
 #include "textresource.h"
+#include "exceptions.h"
 
 // The only references are TObjectTypeTable::load's default object and
 // TObjectType::_setTriggerMask's no-trigger path, both in this compiland.
@@ -659,7 +659,7 @@ void TObjectTypeTable::load(const char* fileName)
 
 VA_COMPGEN(0x00517780, 0xA3, TREE_CONST_ITERATOR_INC, string)
 
-// The map format's string reader (Editor/RawStream.h) resizes its string:
+// The map format's string reader (RawStream.h) resizes its string:
 // retail keeps that one-argument resize right after load, inside this
 // compiland's band, though the game drops the reader itself.
 VA_COMPGEN(0x00515010, 0x198, BASIC_STRING_RESIZE, char)

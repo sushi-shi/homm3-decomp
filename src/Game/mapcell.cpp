@@ -7,21 +7,21 @@
 #include <string.h>
 #include "platform.h"
 
+#include "terrain.h"
 #include "mapcell.h"
 #include "map_io.h"
 
-#include "advmgr.h"
 #include "advmgr_objects.h"
-#include "objecttype.h"
 #include "csprite.h"
 #include "game.h"
+#include "global.h"
+#include "objecttype.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "newgame.h"
 #include "resourcemanager.h"
 #include "smackmgr.h"
-#include "terrain.h"
 
 VA(0x004fbf90, 0x61)
 DC_ADDRESS(0x0eb6a4, 0x98)
@@ -4855,10 +4855,14 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
     object->TypeID = m_objectTypeTemplates[objectType][i].m_mapTypeId;
 }
 
-// The map-editor template's conversion into the runtime object-type record,
-// and the first row past NewfullMap::setObjectType - the constructor
-// NewfullMap::loadObjectTypeTemplates calls once per row of objects.txt, whose address
-// advmgr_objects.h already records against this class.
+// SoD 0x5af280 places the default constructor beside the conversion
+// constructor, after NewfullMap::setObjectType.
+CObjectType::CObjectType()
+{
+}
+
+// NewfullMap::loadObjectTypeTemplates converts each objects.txt row
+// from the map editor's template to the runtime object type here.
 
 // The four 48-cell masks are transposed cell by cell through the class's own
 // _getBitPos(x, y) = 47 - y * 8 - x.
@@ -4904,7 +4908,7 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
 // SoD 3.1 /Od 0x5af330 declares x, y and pos ahead of the body and reuses
 // pos as the terrain copy's index.
 VA(0x00506080, 0x1D4)
-MAC_ADDRESS(0x128be8, 0x1c4)  // sole caller NewfullMap::loadObjectTypeTemplates + advmgr_objects.h address, retail-only
+MAC_ADDRESS(0x128be8, 0x1c4)  // sole caller NewfullMap::loadObjectTypeTemplates, retail-only
 CObjectType::CObjectType(const TObjectType& source)
 {
     unsigned x;
