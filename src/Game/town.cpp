@@ -14,6 +14,7 @@
 #include "game.h"
 #include "herospec.h"
 #include "kb.h"
+#include "map_io.h"
 #include "mapcell.h"
 #include "misc.h"
 #include "philai.h"
@@ -218,7 +219,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     bIsGrouped = char_buffer;
 
     if (saveVersion >= g_saveVersionTownNameString) {
-        nameLength = readValue<unsigned short>(infile);
+        nameLength = read_ushort(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
         cName = gText;
@@ -350,7 +351,7 @@ int town::save(TAbstractFile* outfile)
     if (count < sizeof(char_buffer))
         return -1;
 
-    writeValue(outfile, static_cast<unsigned short>(cName.length()));
+    write_ushort(outfile, cName.length());
     outfile->write(cName.c_str(), cName.length());
 
     count = outfile->write(population, sizeof(population));

@@ -200,6 +200,11 @@ public:
     }
     ~t_resource_ptr() { if (m_resource) m_resource->Dispose(); }
 
+    operator T*() { return m_resource; }
+    operator const T*() const { return m_resource; }
+    T* operator->() { return m_resource; }
+    const T* operator->() const { return m_resource; }
+
     t_resource_ptr& operator=(T* newResource)
     {
         // Mac army assignments (0x494e0..0x49b78) and tower assignments
@@ -209,10 +214,6 @@ public:
         m_resource = newResource;
         return *this;
     }
-    operator T*() { return m_resource; }
-    operator const T*() const { return m_resource; }
-    T* operator->() { return m_resource; }
-    const T* operator->() const { return m_resource; }
 };
 
 // Dreamcast's typedef for a list of combat stacks (S_UDT army_array in
@@ -906,7 +907,7 @@ public:
                                      army* defender,
                                      bool simulate_only,
                                      long distance) const;
-    inline int ComputeDefenderDamageBonuses(int base_damage) const;
+    int ComputeDefenderDamageBonuses(int base_damage) const;
     double ComputeAttackerDamageReduction(const army* defender,
                                           bool is_shooting) const;
     double ComputeDefenderDamageReduction(

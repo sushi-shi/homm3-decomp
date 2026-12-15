@@ -6,7 +6,7 @@
 #include "terrain.h"
 #include "event_record.h"
 
-#include "abstractfile.h"
+#include "map_io.h"
 #include "advmgr.h"
 #include "cursor.h"
 #include "game.h"
@@ -506,10 +506,10 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
         m_previousOccupyingHero = eHeroNone;
         m_occupyingHero = eHeroNone;
     } else {
-        m_previousOccupied = readValue<char>(infile) != 0;
-        m_occupied = readValue<char>(infile) != 0;
-        m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-        m_occupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_previousOccupied = read_char(infile) != 0;
+        m_occupied = read_char(infile) != 0;
+        m_previousOccupyingHero = static_cast<THeroID>(read_short(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_occupyingHero = static_cast<THeroID>(read_short(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     }
     m_currentBoat = gpGame->GetBoat(id);
     return true;
@@ -525,10 +525,10 @@ bool type_record_hide_boat::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     if (outfile->write(&m_currentBoat->id, 1) != 1)
         return false;
-    writeValue<char>(outfile, m_previousOccupied);
-    writeValue<char>(outfile, m_occupied);
-    writeValue<short>(outfile, m_previousOccupyingHero);
-    writeValue<short>(outfile, m_occupyingHero);
+    write_char(outfile, m_previousOccupied);
+    write_char(outfile, m_occupied);
+    write_short(outfile, m_previousOccupyingHero);
+    write_short(outfile, m_occupyingHero);
     return true;
 }
 

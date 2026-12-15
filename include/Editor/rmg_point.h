@@ -51,7 +51,18 @@ struct TRmgMapPosition : TRmgPoint {
     int m_z;
 
     TRmgMapPosition() {}
-    TRmgMapPosition(int newX, int newY, int newZ);
+    // SoD 0x5fd6f0 follows the default constructor in the precompiled
+    // geometry header. It constructs the base and assigns all three
+    // coordinates. Initializing the base with x and y instead changes
+    // Complete's ground connection and seer hut expansions.
+    VA(0x005355C0, 0x1A)
+    OD_ADDRESS(0x5fd6f0, 0x3a)
+    TRmgMapPosition(int newX, int newY, int newZ)
+    {
+        m_x = newX;
+        m_y = newY;
+        m_z = newZ;
+    }
 
     // The planar part by reference, for a by-value TRmgPoint parameter:
     // createMonolithConnection's four entrances (rmg.cpp has the evidence

@@ -139,11 +139,12 @@ void army::stop_sample(army::TSampleID id)
         gpSoundManager->StopSample(armySample[id]->memSample.memHSample);
 }
 
-// Inlined in range_attack; Mac retains the body.
+// SoD 0x478f30 lies between stop_sample and InitClean, before the
+// first call in range_attack. Complete expands this ordinary method.
 DC_ADDRESS(0x0438a8, 0x3e)
 MAC_ADDRESS(0x048f98, 0x70)
 DC_LOC(109, 6)
-inline void army::WaitSample(army::TSampleID which)
+void army::WaitSample(army::TSampleID which)
 {
     if (gpCombatManager->IsQuickCombat())
         return;
@@ -2694,7 +2695,7 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
 DC_ADDRESS(0x048c10, 0x50)
 MAC_ADDRESS(0x04fab8, 0x8)
 DC_LOC(3230, 4)
-inline int army::ComputeDefenderDamageBonuses(int base_damage) const
+int army::ComputeDefenderDamageBonuses(int base_damage) const
 {
     return 0;
 }

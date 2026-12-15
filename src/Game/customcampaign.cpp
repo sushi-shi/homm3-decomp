@@ -296,8 +296,8 @@ MAC_ADDRESS(0x091f98, 0x84)
 OD_ADDRESS(0x4ec6f0, 0x41)
 void t_start_spell_bonus::read(TAbstractFile* file)
 {
-    m_hero = readValue<short>(file);
-    m_spell = readValue<unsigned char>(file);
+    m_hero = read_short(file);
+    m_spell = read_uchar(file);
 }
 
 // The concrete false predicates share one folded body; the abstract base's
@@ -415,9 +415,9 @@ MAC_ADDRESS(0x0923c4, 0xb8)
 OD_ADDRESS(0x4ecde0, 0x56)
 void t_start_creature_bonus::read(TAbstractFile* file)
 {
-    m_hero = readValue<short>(file);
-    m_creature = readValue<short>(file);
-    m_count = readValue<unsigned short>(file);
+    m_hero = read_short(file);
+    m_creature = read_short(file);
+    m_count = read_ushort(file);
 }
 
 MAC_ADDRESS(0x09247c, 0x8)
@@ -456,7 +456,7 @@ MAC_ADDRESS(0x092544, 0x4c)
 OD_ADDRESS(0x4ecf70, 0x2c)
 void t_start_building_bonus::read(TAbstractFile* file)
 {
-    m_building = readValue<unsigned char>(file);
+    m_building = read_uchar(file);
 }
 
 VA(0x00484620, 0x3)
@@ -580,8 +580,8 @@ MAC_ADDRESS(0x092904, 0x8c)
 OD_ADDRESS(0x4ed440, 0x3f)
 void t_start_artifact_bonus::read(TAbstractFile* file)
 {
-    m_hero = readValue<short>(file);
-    m_artifact = readValue<short>(file);
+    m_hero = read_short(file);
+    m_artifact = read_short(file);
 }
 
 MAC_ADDRESS(0x092990, 0x8)
@@ -664,7 +664,7 @@ MAC_ADDRESS(0x092c98, 0x7c)
 OD_ADDRESS(0x4ed810, 0x3e)
 void t_start_primary_skill_bonus::read(TAbstractFile* file)
 {
-    m_hero = readValue<short>(file);
+    m_hero = read_short(file);
     file->read(m_skills, sizeof(m_skills));
 }
 
@@ -722,9 +722,9 @@ MAC_ADDRESS(0x092e28, 0xa8)
 OD_ADDRESS(0x4eda10, 0x58)
 void t_start_secondary_skill_bonus::read(TAbstractFile* file)
 {
-    m_hero = readValue<short>(file);
-    m_skill = readValue<unsigned char>(file);
-    m_level = readValue<unsigned char>(file);
+    m_hero = read_short(file);
+    m_skill = read_uchar(file);
+    m_level = read_uchar(file);
 }
 
 VA(0x00484d50, 0x3)
@@ -819,8 +819,8 @@ MAC_ADDRESS(0x09309c, 0x84)
 OD_ADDRESS(0x4edda0, 0x3c)
 void t_start_resource_bonus::read(TAbstractFile* file)
 {
-    m_resource = readValue<char>(file);
-    m_amount = readValue<int>(file);
+    m_resource = read_char(file);
+    m_amount = read_long(file);
 }
 
 // --- the scenario's starting-options chooser (see customcampaign.h) ---
@@ -923,11 +923,11 @@ OD_ADDRESS(0x4ee240, 0x309)
 void t_bonus_options::read(TAbstractFile* file)
 {
     int count;
-    m_player = readValue<unsigned char>(file);
-    count = readValue<unsigned char>(file);
+    m_player = read_uchar(file);
+    count = read_uchar(file);
     while (count--) {
         t_start_bonus* bonus;
-        switch (readValue<unsigned char>(file)) {
+        switch (read_uchar(file)) {
         case eBonusSpell:
             bonus = new t_start_spell_bonus;
             break;
@@ -1180,11 +1180,11 @@ OD_ADDRESS(0x4ef150, 0x68)
 void t_crossover_options::read(TAbstractFile* file)
 {
     int count;
-    count = readValue<unsigned char>(file);
+    count = read_uchar(file);
     while (count--) {
         t_crossover_option choice;
-        choice.m_player = readValue<unsigned char>(file);
-        choice.m_scenario = readValue<unsigned char>(file);
+        choice.m_player = read_uchar(file);
+        choice.m_scenario = read_uchar(file);
         m_choices.push_back(choice);
     }
 }
@@ -1284,12 +1284,12 @@ OD_ADDRESS(0x4ef4d0, 0x77)
 void t_start_hero_options::read(TAbstractFile* file)
 {
     int count;
-    count = readValue<char>(file);
+    count = read_char(file);
     m_choices.clear();
     while (count--) {
         t_start_hero_option choice;
-        choice.m_player = readValue<char>(file);
-        choice.m_hero = readValue<short>(file);
+        choice.m_player = read_char(file);
+        choice.m_hero = read_short(file);
         m_choices.push_back(choice);
     }
 }
@@ -1315,9 +1315,9 @@ void t_start_hero_options::update(NewSMapHeader& header)
 }
 
 // Defined ahead of the scenario constructor, as the /Od SoD 3.1 game
-// (0x4ef5e0, then readLengthPrefixedString 0x4ef6b0 and the constructor
+// (0x4ef5e0, then read_string32 0x4ef6b0 and the constructor
 // 0x4ef860) and Mac (0x93ea0, ahead of 0x94030) have it: its out-of-line
-// reference puts retail's readLengthPrefixedString at 0x485d90, between
+// reference puts retail's read_string32 at 0x485d90, between
 // the shared ret 4 and the constructor. Retail expands every call
 // and keeps no body.
 // Mac 0x93ec8/0x93ee0 gives each byte its own slot (SP+0x3d/0x3c).
@@ -1326,9 +1326,9 @@ void t_start_hero_options::update(NewSMapHeader& header)
 MAC_ADDRESS(0x093ea0, 0xa8)
 void t_campaign_movie::read(TAbstractFile* infile)
 {
-    m_video = readValue<unsigned char>(infile);
-    m_audio = readValue<unsigned char>(infile);
-    m_subtitles = readLengthPrefixedString(infile);
+    m_video = read_uchar(infile);
+    m_audio = read_uchar(infile);
+    m_subtitles = read_string32(infile);
 }
 
 VA(0x00485f50, 0x8B)
@@ -2046,28 +2046,28 @@ bool t_scenario::usesCrossoverPool(int pool) const
 // virtual reads, contradicting retail, and is not retained.
 // Keeping the stored-size temporary in the function scope gives it retail's
 // local home instead of reusing the infile parameter slot (86.4073 -> 87.4222).
-// A named proxy in the shared readPackedBits changes the nested code generation
+// A named proxy in the shared read_bitset changes the nested code generation
 // in all three expansions (87.4222 -> 89.4456); the proxy-call boundary itself
 // remains unfinished.
 // The /Od SoD 3.1 body (0x4f2250), statement for statement: the option
 // switch in place, m_options tested and called directly, the legacy copy
 // through the bitset_begin/bitset_end factories (0x4fd040..0x4fd0c0), the size
-// read through readValue<int> (0x4ef830). Its frame (/ZI declaration order)
+// read through read_ulong (0x4ef830). Its frame (/ZI declaration order)
 // puts one more local between prereq and flags: the prerequisite flag is a
 // named bool, and a function-scope one. As a loop-body local (or a temporary)
 // it frees infile's dead home for the size word and the bonus option's
 // pointer; retail keeps both off it ([ebp-0x18], [ebp+0x10]).
-// The ~165-tuple budget gap of the earlier forms was readLengthPrefixedString:
+// The ~165-tuple budget gap of the earlier forms was read_string32:
 // an inline header function, budget-tested and charged at both string reads
 // though still called (map_io.h). With that charge this body needs root cost
 // 748..768 for retail's set (the bonus and crossover constructors expanded
 // with their vector constructors called, the hero option's constructor
-// called; push_back's insert and readPackedBits
+// called; push_back's insert and read_bitset
 // <145>'s reference assignment called); the SoD statements give 743.
 // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-11): the two text-presence
 // tests are spelled `== 0` (3 tuples each over `!`, /Od-identical), the cost
 // that brings the body to 749. readMapHeroSetups (game.cpp) needs the same
-// spelling; a readLengthPrefixedString of 161..172 tuples would fit both
+// spelling; a read_string32 of 161..172 tuples would fit both
 // without it, but no spelling of that body under 177 keeps its bytes.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(t_campaign_header::Load +0x379), retail-only
@@ -2076,10 +2076,10 @@ void t_scenario::read(TAbstractFile* infile,
                                           int numScenarios,
                                           int campaignVersion)
 {
-    m_name = readLengthPrefixedString(infile);
+    m_name = read_string32(infile);
 
     // Native 0x9611c/0x96154 decode the size and zero-filled bit word.
-    m_mapDataSize = readValue<int>(infile);
+    m_mapDataSize = read_ulong(infile);
 
     int prerequisiteBits = 0;
     infile->read(&prerequisiteBits, (numScenarios + 7) / 8);
@@ -2091,19 +2091,19 @@ void t_scenario::read(TAbstractFile* infile,
         m_prerequisites.push_back(required);
     }
 
-    m_regionColor = readValue<char>(infile);
-    m_difficulty = readValue<char>(infile);
+    m_regionColor = read_char(infile);
+    m_difficulty = read_char(infile);
 
-    m_regionDesc = readLengthPrefixedString(infile);
+    m_regionDesc = read_string32(infile);
 
-    if (readValue<unsigned char>(infile) == 0) {
+    if (read_uchar(infile) == 0) {
         m_prologue = NULL;
     } else {
         m_prologue = new t_campaign_movie;
         m_prologue->read(infile);
     }
 
-    if (readValue<unsigned char>(infile) == 0) {
+    if (read_uchar(infile) == 0) {
         m_epilogue = NULL;
     } else {
         m_epilogue = new t_campaign_movie;
@@ -2113,24 +2113,24 @@ void t_scenario::read(TAbstractFile* infile,
     // Mac 0x96308..0x96370 masks each bit in its original position and
     // normalizes the result before the five bool stores. VC6 folds these
     // truth tests to retail's shifts/masks.
-    unsigned char flags = readValue<unsigned char>(infile);
+    unsigned char flags = read_uchar(infile);
     m_retainXp = (flags & 1) != 0;
     m_retainPskills = (flags & 2) != 0;
     m_retainSskills = (flags & 4) != 0;
     m_retainSpellbook = (flags & 8) != 0;
     m_retainArtifacts = (flags & 16) != 0;
 
-    m_crossoverCreatures = readPackedBits<kNumCreatureTypes>(infile);
+    m_crossoverCreatures = read_bitset<kNumCreatureTypes>(infile);
 
     if (campaignVersion >= g_campaignVersionWideArtifacts) {
-        m_crossoverArtifacts = readPackedBits<kNumArtifacts>(infile);
+        m_crossoverArtifacts = read_bitset<kNumArtifacts>(infile);
     } else {
-        std::bitset<kNumABArtifacts> legacyArtifacts = readPackedBits<kNumABArtifacts>(infile);
+        std::bitset<kNumABArtifacts> legacyArtifacts = read_bitset<kNumABArtifacts>(infile);
         std::copy(bitset_begin(legacyArtifacts), bitset_end(legacyArtifacts),
                   bitset_begin(m_crossoverArtifacts));
     }
 
-    switch (readValue<unsigned char>(infile)) {
+    switch (read_uchar(infile)) {
     case eOptionsBonus:
         m_options = new t_bonus_options;
         break;
@@ -2285,7 +2285,7 @@ int t_campaign_header::get_valid_scenario_count() const
 //     `delete scenarios[i]` sweep the destructor above already writes;
 //   * 0x48b4a0, the out-of-line vector<T*>::clear COMDAT (mapcell.cpp's
 //     ~NewfullMap reaches the same one);
-//   * 0x485d90, hero.h's ReadLengthPrefixedString - the /Gr free reader that
+//   * 0x485d90, map_io.h's read_string32 - the /Gr free reader that
 //     returns by value, so the hidden return pointer takes ECX and the
 //     stream is pushed out to EDX;
 //   * 0x485f50 / 0x487e40, t_scenario's constructor and record reader,
@@ -2305,7 +2305,7 @@ int t_campaign_header::get_valid_scenario_count() const
 // skipping scenarios without a map. Every instruction already matched in
 // the earlier per-record form; its inline decisions (the map header's second
 // string constructor, its destructor's _Tidy, ~CMapHeaderData's _Destroy)
-// came out right only once readLengthPrefixedString's two charged sites
+// came out right only once read_string32's two charged sites
 // were in the budget (map_io.h). The fitted readScenarios/getCampaignRegionCount
 // helpers that stood in for that charge are gone.
 VA(0x00488880, 0x5D6)
@@ -2347,21 +2347,21 @@ bool t_campaign_header::open()
     {
         TGzInflateBuf inflateBuf(m_stream);
         TStreamBufFile streamFile(&inflateBuf);
-        m_campaignVersion = readValue<int>(&streamFile);
+        m_campaignVersion = read_long(&streamFile);
         if (m_campaignVersion < 4) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
             return false;
         }
-        m_regionMap = readValue<unsigned char>(&streamFile);
-        m_campaignName = readLengthPrefixedString(&streamFile);
+        m_regionMap = read_uchar(&streamFile);
+        m_campaignName = read_string32(&streamFile);
         if (m_campaignName.length() == 0)
             m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
-        m_campaignDesc = readLengthPrefixedString(&streamFile);
-        m_variableDifficulty = readValue<char>(&streamFile) != 0;
+        m_campaignDesc = read_string32(&streamFile);
+        m_variableDifficulty = read_char(&streamFile) != 0;
         if (m_campaignVersion < 5)
             m_campaignMusic = 0x25;
         else
-            m_campaignMusic = readValue<char>(&streamFile);
+            m_campaignMusic = read_char(&streamFile);
         numScenarios = akCampaignMapTraits[m_regionMap].m_numRegions;
         for (i = 0; i < numScenarios; ++i) {
             scenario = new t_scenario;
@@ -2698,24 +2698,22 @@ t_scenario_state::t_scenario_state()
 MAC_ADDRESS(0x097e70, 0x104)
 void t_scenario_state::read(TAbstractFile* infile)
 {
-    m_completed = readValue<unsigned char>(infile) != 0;
-    m_days = readValue<int>(infile);
-    m_score = readValue<int>(infile);
-    m_completeOrder =
-        static_cast<signed char>(readValue<unsigned char>(infile));
-    m_index =
-        static_cast<signed char>(readValue<unsigned char>(infile));
+    m_completed = read_uchar(infile) != 0;
+    m_days = read_ulong(infile);
+    m_score = read_ulong(infile);
+    m_completeOrder = read_char(infile);
+    m_index = read_char(infile);
 }
 
 // Inlined in t_campaign_state's save loop (five ordered writes); Mac retains it.
 MAC_ADDRESS(0x097f74, 0xf0)
 void t_scenario_state::write(TAbstractFile* outfile)
 {
-    writeValue<unsigned char>(outfile, m_completed);
-    writeValue<unsigned int>(outfile, m_days);
-    writeValue<unsigned int>(outfile, m_score);
-    writeValue<char>(outfile, m_completeOrder);
-    writeValue<char>(outfile, m_index);
+    write_uchar(outfile, m_completed);
+    write_ulong(outfile, m_days);
+    write_ulong(outfile, m_score);
+    write_char(outfile, m_completeOrder);
+    write_char(outfile, m_index);
 }
 
 // Complete retains this constructor in all three cross-TU callers:
@@ -3144,7 +3142,7 @@ static void convertLegacyCampaignHero(hero& newHero,
 // fields, `false` filling the completion flags, one per-pool count for the
 // heroes and the artifacts, and the assigned-hero loop in place (the
 // inferred readAssignedHeroes is gone). It is exact once the
-// CampaignFilename read charges readLengthPrefixedString's cost (map_io.h).
+// CampaignFilename read charges read_string32's cost (map_io.h).
 VA(0x0048a310, 0xB1E)
 MAC_ADDRESS(0x098ec8, 0x6d4)  // t_save_game_header::load caller + member/helper graph
 void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
@@ -3201,22 +3199,22 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
         return;
     }
 
-    bIsCheater = readValue<unsigned char>(infile) != 0;
+    bIsCheater = read_uchar(infile) != 0;
     if (saveVersion >= 26) {
-        bSecretActive = readValue<unsigned char>(infile) != 0;
+        bSecretActive = read_uchar(infile) != 0;
     } else {
         bSecretActive = false;
     }
-    iCurMap = readValue<unsigned char>(infile);
-    iCurrentCampaign = readValue<unsigned char>(infile);
+    iCurMap = read_uchar(infile);
+    iCurrentCampaign = read_uchar(infile);
     if (saveVersion < 36
             && iCurrentCampaign == PRE36_CAMPAIGN_REMAP_SOURCE)
         iCurrentCampaign = CAMPAIGN_CUSTOM;
-    NumMapRegions = readValue<char>(infile);
-    m_crossoverArrayIndex = readValue<char>(infile);
-    briefing_choice = readValue<char>(infile);
+    NumMapRegions = read_char(infile);
+    m_crossoverArrayIndex = read_char(infile);
+    briefing_choice = read_char(infile);
 
-    CampaignFilename = readLengthPrefixedString(infile);
+    CampaignFilename = read_string32(infile);
     if (saveVersion >= 36) {
         infile->read(bCampaignCompleted, sizeof(bCampaignCompleted));
     } else {
@@ -3225,37 +3223,37 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
                   bCampaignCompleted + sizeof(bCampaignCompleted), false);
     }
 
-    int count = readValue<unsigned char>(infile);
+    int count = read_uchar(infile);
     int size;
     m_mapScores.resize(count);
     for (i = 0; i < count; ++i)
         m_mapScores[i].read(infile);
 
-    count = readValue<unsigned char>(infile);
+    count = read_uchar(infile);
     carryover_pool.resize(count);
     carryover_artifact.resize(count);
 
     for (i = 0; i < count; ++i) {
         std::vector<hero>& heroPool = carryover_pool[i];
-        size = readValue<unsigned char>(infile);
+        size = read_uchar(infile);
         heroPool.resize(size);
         for (inner = 0; inner < size; ++inner)
             heroPool[inner].load(infile, saveVersion);
 
         std::vector<type_artifact>& artifactPool = carryover_artifact[i];
-        size = readValue<unsigned short>(infile);
+        size = read_ushort(infile);
         artifactPool.resize(size);
         for (inner = 0; inner < size; ++inner) {
             artifactPool[inner].type =
-                TArtifact(readValue<short>(infile));
-            artifactPool[inner].spell = SpellID(readValue<short>(infile));
+                TArtifact(read_short(infile));
+            artifactPool[inner].spell = SpellID(read_short(infile));
         }
     }
 
-    count = readValue<unsigned char>(infile);
+    count = read_uchar(infile);
     assigned_carryover.resize(count);
     for (i = 0; i < count; ++i)
-        assigned_carryover[i] = THeroID(readValue<short>(infile));
+        assigned_carryover[i] = THeroID(read_short(infile));
 }
 
 // The fixed pre-v28 record uses the old 0x462 hero layout; declaration-order
@@ -3278,39 +3276,39 @@ void t_campaign_state::write(TAbstractFile* outfile)
     unsigned int index;
     unsigned int inner;
 
-    writeValue<unsigned char>(outfile, bIsCheater);
-    writeValue<unsigned char>(outfile, bSecretActive);
-    writeValue<unsigned char>(outfile, iCurMap);
-    writeValue<unsigned char>(outfile, iCurrentCampaign);
-    writeValue<char>(outfile, NumMapRegions);
-    writeValue<char>(outfile, m_crossoverArrayIndex);
-    writeValue<char>(outfile, briefing_choice);
+    write_uchar(outfile, bIsCheater);
+    write_uchar(outfile, bSecretActive);
+    write_uchar(outfile, iCurMap);
+    write_uchar(outfile, iCurrentCampaign);
+    write_char(outfile, NumMapRegions);
+    write_char(outfile, m_crossoverArrayIndex);
+    write_char(outfile, briefing_choice);
 
-    type_quest::writeText(outfile, CampaignFilename);
+    write_string32(outfile, CampaignFilename);
     outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
-    writeValue<unsigned char>(outfile, m_mapScores.size());
+    write_uchar(outfile, m_mapScores.size());
     for (index = 0; index < m_mapScores.size(); ++index)
         m_mapScores[index].write(outfile);
 
-    writeValue<unsigned char>(outfile, carryover_pool.size());
+    write_uchar(outfile, carryover_pool.size());
     for (index = 0; index < carryover_pool.size(); ++index) {
         std::vector<hero>& heroPool = carryover_pool[index];
-        writeValue<unsigned char>(outfile, heroPool.size());
+        write_uchar(outfile, heroPool.size());
         for (inner = 0; inner < heroPool.size(); ++inner)
             heroPool[inner].save(outfile);
 
         std::vector<type_artifact>& artifactPool = carryover_artifact[index];
-        writeValue<unsigned short>(outfile, artifactPool.size());
+        write_ushort(outfile, artifactPool.size());
         for (inner = 0; inner < artifactPool.size(); ++inner) {
-            writeValue<short>(outfile, artifactPool[inner].type);
-            writeValue<short>(outfile, artifactPool[inner].spell);
+            write_short(outfile, artifactPool[inner].type);
+            write_short(outfile, artifactPool[inner].spell);
         }
     }
 
-    writeValue<unsigned char>(outfile, assigned_carryover.size());
+    write_uchar(outfile, assigned_carryover.size());
     for (inner = 0; inner < assigned_carryover.size(); ++inner)
-        writeValue<short>(outfile, assigned_carryover[inner]);
+        write_short(outfile, assigned_carryover[inner]);
 }
 
 // t_campaign_state::Load's retained Dinkumware helper cluster.

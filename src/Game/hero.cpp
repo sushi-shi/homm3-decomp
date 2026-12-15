@@ -816,76 +816,76 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
 // members in declaration order (skipping m_mapIdentifier, m_lockedSlotCounts
 // and the biography), ignores type_obscuring_object::load's result and returns
 // nothing. No Dreamcast or Mac body; name ours. The enum members are read
-// as ints and cast: the /Od game has no readValue body for an enum type.
+// as longs and cast. The /Od game has no enum-specific reader.
 OD_ADDRESS(0x56adf0, 0x54a)
 void hero::loadUnversioned(TAbstractFile* infile)
 {
     type_obscuring_object::load(infile);
-    mana = readValue<short>(infile);
-    id = static_cast<THeroID>(readValue<int>(infile));
-    playerOwner = readValue<char>(infile);
+    mana = read_short(infile);
+    id = static_cast<THeroID>(read_long(infile));
+    playerOwner = read_char(infile);
     infile->read(name, sizeof(name));
-    hero_class = static_cast<THeroClass>(readValue<int>(infile));
-    portrait = readValue<unsigned char>(infile);
-    targetX = readValue<int>(infile);
-    targetY = readValue<int>(infile);
-    targetZ = readValue<short>(infile);
-    last_magic_school_level = readValue<short>(infile);
-    target_distance = readValue<short>(infile);
-    target_is_critical = readValue<char>(infile) != 0;
-    patrolX = readValue<unsigned char>(infile);
-    patrolY = readValue<unsigned char>(infile);
-    patrolRadius = readValue<char>(infile);
-    facing = readValue<unsigned char>(infile);
-    formation = readValue<unsigned char>(infile);
-    maxMobility = readValue<int>(infile);
-    currMobility = readValue<int>(infile);
-    experience = readValue<int>(infile);
-    Level = readValue<short>(infile);
-    TrainingGroundFlags = readValue<unsigned int>(infile);
-    DefenseTowerFlags = readValue<unsigned int>(infile);
-    GardenOfRevelationFlags = readValue<unsigned int>(infile);
-    MercCampFlags = readValue<unsigned int>(infile);
-    PowerSchoolFlags = readValue<unsigned int>(infile);
-    TreeOfKnowledgeFlags = readValue<unsigned int>(infile);
-    LibraryFlags = readValue<unsigned int>(infile);
-    ArenaFlags = readValue<unsigned int>(infile);
-    MagicSchoolFlags = readValue<unsigned int>(infile);
-    WarSchoolFlags = readValue<unsigned int>(infile);
-    UniversityFlags = readValue<unsigned int>(infile);
-    Shrine1Flags = readValue<unsigned int>(infile);
-    Shrine2Flags = readValue<unsigned int>(infile);
-    Shrine3Flags = readValue<unsigned int>(infile);
-    iLevelSeed = readValue<unsigned char>(infile);
-    lastWisdom = readValue<unsigned char>(infile);
+    hero_class = static_cast<THeroClass>(read_long(infile));
+    portrait = read_uchar(infile);
+    targetX = read_long(infile);
+    targetY = read_long(infile);
+    targetZ = read_short(infile);
+    last_magic_school_level = read_short(infile);
+    target_distance = read_ushort(infile);
+    target_is_critical = read_char(infile) != 0;
+    patrolX = read_uchar(infile);
+    patrolY = read_uchar(infile);
+    patrolRadius = read_char(infile);
+    facing = read_uchar(infile);
+    formation = read_uchar(infile);
+    maxMobility = read_long(infile);
+    currMobility = read_long(infile);
+    experience = read_long(infile);
+    Level = read_short(infile);
+    TrainingGroundFlags = read_ulong(infile);
+    DefenseTowerFlags = read_ulong(infile);
+    GardenOfRevelationFlags = read_ulong(infile);
+    MercCampFlags = read_ulong(infile);
+    PowerSchoolFlags = read_ulong(infile);
+    TreeOfKnowledgeFlags = read_ulong(infile);
+    LibraryFlags = read_ulong(infile);
+    ArenaFlags = read_ulong(infile);
+    MagicSchoolFlags = read_ulong(infile);
+    WarSchoolFlags = read_ulong(infile);
+    UniversityFlags = read_ulong(infile);
+    Shrine1Flags = read_ulong(infile);
+    Shrine2Flags = read_ulong(infile);
+    Shrine3Flags = read_ulong(infile);
+    iLevelSeed = read_uchar(infile);
+    lastWisdom = read_uchar(infile);
     heroArmy.load(infile);
     infile->read(SSLevel, sizeof(SSLevel));
     infile->read(SSOrder, sizeof(SSOrder));
-    numSSs = readValue<int>(infile);
-    flags = readValue<unsigned int>(infile);
-    turnExperienceToRVRatio = readValue<float>(infile);
-    dWalkSpellsCast = readValue<char>(infile);
-    disguiseLevel = static_cast<TSkillMastery>(readValue<int>(infile));
-    flightLevel = static_cast<TSkillMastery>(readValue<int>(infile));
-    waterWalkLevel = static_cast<TSkillMastery>(readValue<int>(infile));
-    identifyLevel = static_cast<TSkillMastery>(readValue<int>(infile));
-    moraleBonus = readValue<char>(infile);
-    luckBonus = readValue<char>(infile);
-    IsSleeping = readValue<char>(infile) != 0;
-    bounty = readValue<int>(infile);
-    TownSpecialGrantedMask = readPackedBits<48>(infile);
+    numSSs = read_long(infile);
+    flags = read_ulong(infile);
+    turnExperienceToRVRatio = read_float(infile);
+    dWalkSpellsCast = read_char(infile);
+    disguiseLevel = static_cast<TSkillMastery>(read_long(infile));
+    flightLevel = static_cast<TSkillMastery>(read_long(infile));
+    waterWalkLevel = static_cast<TSkillMastery>(read_long(infile));
+    identifyLevel = static_cast<TSkillMastery>(read_long(infile));
+    moraleBonus = read_char(infile);
+    luckBonus = read_char(infile);
+    IsSleeping = read_char(infile) != 0;
+    bounty = read_long(infile);
+    TownSpecialGrantedMask = read_bitset<48>(infile);
     infile->read(equipped, sizeof(equipped));
     infile->read(backpack, sizeof(backpack));
-    backpack_count = readValue<char>(infile);
+    backpack_count = read_char(infile);
     infile->read(in_spellbook, sizeof(in_spellbook));
     infile->read(available_spells, sizeof(available_spells));
     infile->read(stats, sizeof(stats));
-    aggression = readValue<float>(infile);
-    value_of_power = readValue<int>(infile);
-    value_of_duration = readValue<int>(infile);
-    value_of_knowledge = readValue<int>(infile);
-    value_of_spring = readValue<int>(infile);
-    value_of_well = readValue<int>(infile);
+    aggression = read_float(infile);
+    value_of_power = read_long(infile);
+    value_of_duration = read_long(infile);
+    value_of_knowledge = read_long(infile);
+    value_of_spring = read_long(infile);
+    value_of_well = read_long(infile);
 }
 
 // save's twin, field for field and in the same order. Three SAVE-VERSION
@@ -908,63 +908,63 @@ int hero::load(TAbstractFile* infile, int saveVersion)
         return -1;
 
     if (saveVersion >= 25) {
-        m_sex = static_cast<signed char>(readValue<char>(infile));
-        m_hasCustomBiography = readValue<char>(infile) != 0;
-        m_biography = readLengthPrefixedString(infile);
+        m_sex = static_cast<signed char>(read_char(infile));
+        m_hasCustomBiography = read_char(infile) != 0;
+        m_biography = read_string32(infile);
     }
 
-    playerOwner = readValue<char>(infile);
-    patrolRadius = readValue<char>(infile);
-    moraleBonus = readValue<char>(infile);
-    luckBonus = readValue<char>(infile);
-    backpack_count = readValue<char>(infile);
+    playerOwner = read_char(infile);
+    patrolRadius = read_char(infile);
+    moraleBonus = read_char(infile);
+    luckBonus = read_char(infile);
+    backpack_count = read_char(infile);
     disguiseLevel = static_cast<TSkillMastery>(
-        static_cast<signed char>(readValue<char>(infile)));
+        static_cast<signed char>(read_char(infile)));
     flightLevel = static_cast<TSkillMastery>(
-        static_cast<signed char>(readValue<char>(infile)));
+        static_cast<signed char>(read_char(infile)));
     waterWalkLevel = static_cast<TSkillMastery>(
-        static_cast<signed char>(readValue<char>(infile)));
-    dWalkSpellsCast = readValue<char>(infile);
+        static_cast<signed char>(read_char(infile)));
+    dWalkSpellsCast = read_char(infile);
     identifyLevel = static_cast<TSkillMastery>(
-        static_cast<signed char>(readValue<char>(infile)));
-    id = static_cast<THeroID>(readValue<unsigned char>(infile));
+        static_cast<signed char>(read_char(infile)));
+    id = static_cast<THeroID>(read_uchar(infile));
     hero_class = static_cast<THeroClass>(
-        static_cast<signed char>(readValue<char>(infile)));
-    portrait = readValue<unsigned char>(infile);
-    patrolX = readValue<unsigned char>(infile);
-    patrolY = readValue<unsigned char>(infile);
-    facing = readValue<unsigned char>(infile);
-    formation = readValue<unsigned char>(infile);
-    iLevelSeed = readValue<unsigned char>(infile);
-    lastWisdom = readValue<unsigned char>(infile);
+        static_cast<signed char>(read_char(infile)));
+    portrait = read_uchar(infile);
+    patrolX = read_uchar(infile);
+    patrolY = read_uchar(infile);
+    facing = read_uchar(infile);
+    formation = read_uchar(infile);
+    iLevelSeed = read_uchar(infile);
+    lastWisdom = read_uchar(infile);
 
-    targetX = readValue<int>(infile);
-    targetY = readValue<int>(infile);
-    targetZ = readValue<short>(infile);
-    last_magic_school_level = readValue<short>(infile);
-    maxMobility = readValue<int>(infile);
-    currMobility = readValue<int>(infile);
-    experience = readValue<int>(infile);
-    numSSs = readValue<int>(infile);
-    mana = readValue<short>(infile);
-    Level = readValue<short>(infile);
-    target_distance = readValue<unsigned short>(infile);
+    targetX = read_long(infile);
+    targetY = read_long(infile);
+    targetZ = read_short(infile);
+    last_magic_school_level = read_short(infile);
+    maxMobility = read_long(infile);
+    currMobility = read_long(infile);
+    experience = read_long(infile);
+    numSSs = read_long(infile);
+    mana = read_short(infile);
+    Level = read_short(infile);
+    target_distance = read_ushort(infile);
 
-    TrainingGroundFlags = readValue<unsigned int>(infile);
-    DefenseTowerFlags = readValue<unsigned int>(infile);
-    GardenOfRevelationFlags = readValue<unsigned int>(infile);
-    MercCampFlags = readValue<unsigned int>(infile);
-    PowerSchoolFlags = readValue<unsigned int>(infile);
-    TreeOfKnowledgeFlags = readValue<unsigned int>(infile);
-    LibraryFlags = readValue<unsigned int>(infile);
-    ArenaFlags = readValue<unsigned int>(infile);
-    MagicSchoolFlags = readValue<unsigned int>(infile);
-    WarSchoolFlags = readValue<unsigned int>(infile);
-    UniversityFlags = readValue<unsigned int>(infile);
-    Shrine1Flags = readValue<unsigned int>(infile);
-    Shrine2Flags = readValue<unsigned int>(infile);
-    Shrine3Flags = readValue<unsigned int>(infile);
-    flags = readValue<unsigned int>(infile);
+    TrainingGroundFlags = read_ulong(infile);
+    DefenseTowerFlags = read_ulong(infile);
+    GardenOfRevelationFlags = read_ulong(infile);
+    MercCampFlags = read_ulong(infile);
+    PowerSchoolFlags = read_ulong(infile);
+    TreeOfKnowledgeFlags = read_ulong(infile);
+    LibraryFlags = read_ulong(infile);
+    ArenaFlags = read_ulong(infile);
+    MagicSchoolFlags = read_ulong(infile);
+    WarSchoolFlags = read_ulong(infile);
+    UniversityFlags = read_ulong(infile);
+    Shrine1Flags = read_ulong(infile);
+    Shrine2Flags = read_ulong(infile);
+    Shrine3Flags = read_ulong(infile);
+    flags = read_ulong(infile);
 
     heroArmy.load(infile);
 
@@ -985,9 +985,9 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     if (saveVersion >= 32)
         infile->read(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
-    IsSleeping = readValue<char>(infile) != 0;
+    IsSleeping = read_char(infile) != 0;
 
-    TownSpecialGrantedMask = readPackedBits<48>(infile);
+    TownSpecialGrantedMask = read_bitset<48>(infile);
     return 0;
 }
 
@@ -1010,58 +1010,58 @@ int hero::save(TAbstractFile* outfile)
     if (!type_obscuring_object::save(outfile))
         return -1;
 
-    writeValue(outfile, static_cast<char>(m_sex));
-    writeValue(outfile, static_cast<char>(m_hasCustomBiography));
+    write_char(outfile, m_sex);
+    write_char(outfile, m_hasCustomBiography);
 
-    type_quest::writeText(outfile, m_biography);
+    write_string32(outfile, m_biography);
 
-    writeValue(outfile, static_cast<char>(playerOwner));
-    writeValue(outfile, static_cast<char>(patrolRadius));
-    writeValue(outfile, static_cast<char>(moraleBonus));
-    writeValue(outfile, static_cast<char>(luckBonus));
-    writeValue(outfile, static_cast<char>(backpack_count));
-    writeValue(outfile, static_cast<char>(disguiseLevel));
-    writeValue(outfile, static_cast<char>(flightLevel));
-    writeValue(outfile, static_cast<char>(waterWalkLevel));
-    writeValue(outfile, static_cast<char>(dWalkSpellsCast));
-    writeValue(outfile, static_cast<char>(identifyLevel));
-    writeValue(outfile, static_cast<char>(id));
-    writeValue(outfile, static_cast<char>(hero_class));
-    writeValue(outfile, static_cast<unsigned char>(portrait));
-    writeValue(outfile, static_cast<unsigned char>(patrolX));
-    writeValue(outfile, static_cast<unsigned char>(patrolY));
-    writeValue(outfile, static_cast<unsigned char>(facing));
-    writeValue(outfile, static_cast<unsigned char>(formation));
-    writeValue(outfile, static_cast<unsigned char>(iLevelSeed));
-    writeValue(outfile, static_cast<unsigned char>(lastWisdom));
+    write_char(outfile, playerOwner);
+    write_char(outfile, patrolRadius);
+    write_char(outfile, moraleBonus);
+    write_char(outfile, luckBonus);
+    write_char(outfile, backpack_count);
+    write_char(outfile, disguiseLevel);
+    write_char(outfile, flightLevel);
+    write_char(outfile, waterWalkLevel);
+    write_char(outfile, dWalkSpellsCast);
+    write_char(outfile, identifyLevel);
+    write_char(outfile, id);
+    write_char(outfile, hero_class);
+    write_uchar(outfile, portrait);
+    write_uchar(outfile, patrolX);
+    write_uchar(outfile, patrolY);
+    write_uchar(outfile, facing);
+    write_uchar(outfile, formation);
+    write_uchar(outfile, iLevelSeed);
+    write_uchar(outfile, lastWisdom);
 
-    writeValue(outfile, static_cast<int>(targetX));
-    writeValue(outfile, static_cast<int>(targetY));
-    writeValue(outfile, static_cast<short>(targetZ));
-    writeValue(outfile, static_cast<short>(last_magic_school_level));
-    writeValue(outfile, static_cast<int>(maxMobility));
-    writeValue(outfile, static_cast<int>(currMobility));
-    writeValue(outfile, static_cast<int>(experience));
-    writeValue(outfile, static_cast<int>(numSSs));
-    writeValue(outfile, static_cast<short>(mana));
-    writeValue(outfile, static_cast<short>(Level));
-    writeValue(outfile, target_distance);
+    write_long(outfile, targetX);
+    write_long(outfile, targetY);
+    write_short(outfile, targetZ);
+    write_short(outfile, last_magic_school_level);
+    write_long(outfile, maxMobility);
+    write_long(outfile, currMobility);
+    write_long(outfile, experience);
+    write_long(outfile, numSSs);
+    write_short(outfile, mana);
+    write_short(outfile, Level);
+    write_ushort(outfile, target_distance);
 
-    writeValue(outfile, static_cast<unsigned int>(TrainingGroundFlags));
-    writeValue(outfile, static_cast<unsigned int>(DefenseTowerFlags));
-    writeValue(outfile, static_cast<unsigned int>(GardenOfRevelationFlags));
-    writeValue(outfile, static_cast<unsigned int>(MercCampFlags));
-    writeValue(outfile, static_cast<unsigned int>(PowerSchoolFlags));
-    writeValue(outfile, static_cast<unsigned int>(TreeOfKnowledgeFlags));
-    writeValue(outfile, static_cast<unsigned int>(LibraryFlags));
-    writeValue(outfile, static_cast<unsigned int>(ArenaFlags));
-    writeValue(outfile, static_cast<unsigned int>(MagicSchoolFlags));
-    writeValue(outfile, static_cast<unsigned int>(WarSchoolFlags));
-    writeValue(outfile, static_cast<unsigned int>(UniversityFlags));
-    writeValue(outfile, static_cast<unsigned int>(Shrine1Flags));
-    writeValue(outfile, static_cast<unsigned int>(Shrine2Flags));
-    writeValue(outfile, static_cast<unsigned int>(Shrine3Flags));
-    writeValue(outfile, static_cast<unsigned int>(flags));
+    write_ulong(outfile, TrainingGroundFlags);
+    write_ulong(outfile, DefenseTowerFlags);
+    write_ulong(outfile, GardenOfRevelationFlags);
+    write_ulong(outfile, MercCampFlags);
+    write_ulong(outfile, PowerSchoolFlags);
+    write_ulong(outfile, TreeOfKnowledgeFlags);
+    write_ulong(outfile, LibraryFlags);
+    write_ulong(outfile, ArenaFlags);
+    write_ulong(outfile, MagicSchoolFlags);
+    write_ulong(outfile, WarSchoolFlags);
+    write_ulong(outfile, UniversityFlags);
+    write_ulong(outfile, Shrine1Flags);
+    write_ulong(outfile, Shrine2Flags);
+    write_ulong(outfile, Shrine3Flags);
+    write_ulong(outfile, flags);
 
     heroArmy.save(outfile);
 
@@ -1075,9 +1075,9 @@ int hero::save(TAbstractFile* outfile)
     outfile->write(backpack, sizeof(backpack));
     outfile->write(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
-    writeValue(outfile, static_cast<char>(IsSleeping));
+    write_char(outfile, IsSleeping);
 
-    writePackedBits(outfile, TownSpecialGrantedMask);
+    write_bitset(outfile, TownSpecialGrantedMask);
     return 0;
 }
 

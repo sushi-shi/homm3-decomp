@@ -54,20 +54,6 @@
 #include "textresource.h"
 #include "town.h"
 
-// SoD 3.1 (0x5fd6f0) default-constructs the point, then assigns all
-// three coordinates. A base initializer changes the inlining cost from
-// 58 to 48 and loses the ground connection and seer hut expansions.
-// VC6 keeps a copy behind addGuard in both Windows images. The three
-// coordinate operators are defined with TRmgMapPosition in rmg.h.
-VA(0x005355C0, 0x1A)
-OD_ADDRESS(0x5fd6f0, 0x3a)
-inline TRmgMapPosition::TRmgMapPosition(int newX, int newY, int newZ)
-{
-    m_x = newX;
-    m_y = newY;
-    m_z = newZ;
-}
-
 enum ERmgMapLevel {
     RMG_SURFACE_LEVEL = 0,
     RMG_UNDERGROUND_LEVEL = 1,
@@ -1557,19 +1543,19 @@ int type_river_map::getTerrain(const TTilePoint& point)
     return item->getLandType();
 }
 
-// SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through writeValue and
+// SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through scalar writers and
 // keeps one local, the flag byte.
 VA(0x00532890, 0x104)
 MAC_ADDRESS(0x22f434, 0x1d4)
 OD_ADDRESS(0x5f90e0, 0x16e)
 void TRmgMapItem::write(TAbstractFile* outfile)
 {
-    writeValue<char>(outfile, m_tile.m_landType);
-    writeValue<char>(outfile, m_tile.m_terrainFrame);
-    writeValue<char>(outfile, m_tile.m_riverType);
-    writeValue<char>(outfile, m_tile.m_riverFrame);
-    writeValue<char>(outfile, m_tile.m_roadType);
-    writeValue<char>(outfile, m_tileData.m_roadFrame);
+    write_char(outfile, m_tile.m_landType);
+    write_char(outfile, m_tile.m_terrainFrame);
+    write_char(outfile, m_tile.m_riverType);
+    write_char(outfile, m_tile.m_riverFrame);
+    write_char(outfile, m_tile.m_roadType);
+    write_char(outfile, m_tileData.m_roadFrame);
     char flags = 0;
     if (m_tileData.m_terrainFlipX) flags |= RMG_TILE_TERRAIN_FLIP_X;
     if (m_tileData.m_terrainFlipY) flags |= RMG_TILE_TERRAIN_FLIP_Y;
@@ -1578,7 +1564,7 @@ void TRmgMapItem::write(TAbstractFile* outfile)
     if (m_tileData.m_roadFlipX) flags |= RMG_TILE_ROAD_FLIP_X;
     if (m_tileData.m_roadFlipY) flags |= RMG_TILE_ROAD_FLIP_Y;
     if (m_tileData.m_coastal) flags |= RMG_TILE_COASTAL;
-    writeValue<char>(outfile, flags);
+    write_char(outfile, flags);
 }
 
 // SoD 3.1 (0x5f92b0, 0x5f92f0) and Mac both place these two bodies
@@ -2028,10 +2014,10 @@ MAC_ADDRESS(0x2304c8, 0xfc)
 OD_ADDRESS(0x5fa520, 0x85)
 void type_object::write(TAbstractFile* outfile, int version)
 {
-    writeValue<char>(outfile, m_position.m_x);
-    writeValue<char>(outfile, m_position.m_y);
-    writeValue<char>(outfile, m_position.m_z);
-    writeValue<int>(outfile, m_properties->m_prototypeIndex);
+    write_char(outfile, m_position.m_x);
+    write_char(outfile, m_position.m_y);
+    write_char(outfile, m_position.m_z);
+    write_long(outfile, m_properties->m_prototypeIndex);
     char reserved[5];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
@@ -2052,19 +2038,19 @@ type_monster::type_monster(type_object_type_link* properties, int count,
 }
 
 VA(0x005331F0, 0xFD)
-MAC_ADDRESS(0x23062c, 0x144) // anchor-vtable 0x640a84+0x0c; thiscall, ret 8; MAC_ABSTRACTION_FROM(tokens1:a32690c943d9,86.4198): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
+MAC_ADDRESS(0x23062c, 0x144) // anchor-vtable 0x640a84+0x0c; thiscall, ret 8; MAC_ABSTRACTION_FROM(tokens1:a32690c943d9,86.4198): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_monster::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        writeValue<unsigned int>(outfile, m_objectId);
+        write_ulong(outfile, m_objectId);
     }
-    writeValue<short>(outfile, m_count);
-    writeValue<char>(outfile, m_disposition);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<short>(outfile, 0);
+    write_short(outfile, m_count);
+    write_char(outfile, m_disposition);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_short(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2094,21 +2080,21 @@ void type_town::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
-        writeValue<unsigned int>(outfile, m_objectId);
-    writeValue<char>(outfile, m_player);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, m_hasFort);
+        write_ulong(outfile, m_objectId);
+    write_char(outfile, m_player);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, m_hasFort);
     char spells[9];
     memset(spells, 0, sizeof(spells));
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
         outfile->write(spells, sizeof(spells));
     outfile->write(spells, sizeof(spells));
-    writeValue<int>(outfile, 0);
+    write_long(outfile, 0);
     if (version >= RMG_MAP_SHADOW_OF_DEATH)
-        writeValue<char>(outfile, -1);
+        write_char(outfile, -1);
     char reserved[3];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
@@ -2134,7 +2120,7 @@ OD_ADDRESS(0x5faa80, 0x54)
 void type_flaggable::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    writeValue<char>(outfile, -1);
+    write_char(outfile, -1);
     char reserved[3];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
@@ -2155,7 +2141,7 @@ OD_ADDRESS(0x5fabb0, 0x33)
 void type_random_artifact::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    writeValue<char>(outfile, 0);
+    write_char(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2185,8 +2171,8 @@ void type_resource_lump::write(TAbstractFile* outfile, int version)
 {
     // Mac calls the base type_random_artifact::write (0x230acc) here.
     type_random_artifact::write(outfile, version);
-    writeValue<int>(outfile, 0);
-    writeValue<int>(outfile, 0);
+    write_long(outfile, 0);
+    write_long(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2220,35 +2206,35 @@ MAC_COMPGEN_ADDRESS(0x251488, 0x7c, IMPLICIT_DTOR, type_black_box)
 
 // SoD 3.1 /Od 0x5fae90 writes every field through the scalar writers.
 VA(0x005336F0, 0x1E0)
-MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through writeValue with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
+MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through scalar writers with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
 OD_ADDRESS(0x5fae90, 0x18e)
 void type_black_box::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    writeValue<char>(outfile, 0);
-    writeValue<int>(outfile, m_experience);
-    writeValue<int>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
+    write_char(outfile, 0);
+    write_long(outfile, m_experience);
+    write_long(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
     outfile->write(m_resources, sizeof(m_resources));
-    writeValue<int>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, m_spells.size());
+    write_long(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, m_spells.size());
     for (unsigned int i = 0; i < m_spells.size(); ++i)
-        writeValue<char>(outfile, m_spells[i]);
+        write_char(outfile, m_spells[i]);
     if (m_creatureType == eCreatureNone) {
-        writeValue<char>(outfile, 0);
+        write_char(outfile, 0);
     } else {
-        writeValue<char>(outfile, 1);
+        write_char(outfile, 1);
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
-            writeValue<short>(outfile, m_creatureType);
+            write_short(outfile, m_creatureType);
         else
-            writeValue<char>(outfile, m_creatureType);
-        writeValue<short>(outfile, m_creatureCount);
+            write_char(outfile, m_creatureType);
+        write_short(outfile, m_creatureCount);
     }
-    writeValue<int>(outfile, 0);
-    writeValue<int>(outfile, 0);
+    write_long(outfile, 0);
+    write_long(outfile, 0);
 }
 
 MAC_ADDRESS(0x230fd8, 0x58)
@@ -2339,40 +2325,40 @@ type_seer_hut::type_seer_hut(type_object_type_link* properties)
 // reward: experience, creatures, or resources, in that precedence order.
 // AB adds the quest kind, artifact count, deadline and three empty strings.
 // SoD 3.1 /Od 0x5fb4d0 writes the RoE artifact and creature bytes through
-// writeValue as well.
+// the scalar writers as well.
 VA(0x00533A90, 0x1E0)
-MAC_ADDRESS(0x2312d0, 0x31c)  // MAC_ABSTRACTION_FROM(tokens1:f1626baa7ad9,78.7688): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
+MAC_ADDRESS(0x2312d0, 0x31c)  // MAC_ABSTRACTION_FROM(tokens1:f1626baa7ad9,78.7688): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_seer_hut::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        writeValue<char>(outfile, 5);
-        writeValue<unsigned char>(outfile, 1);
-        writeValue<short>(outfile, m_artifact);
-        writeValue<int>(outfile, -1);
-        writeValue<unsigned int>(outfile, 0);
-        writeValue<unsigned int>(outfile, 0);
-        writeValue<unsigned int>(outfile, 0);
+        write_char(outfile, 5);
+        write_uchar(outfile, 1);
+        write_short(outfile, m_artifact);
+        write_long(outfile, -1);
+        write_ulong(outfile, 0);
+        write_ulong(outfile, 0);
+        write_ulong(outfile, 0);
     } else {
-        writeValue<char>(outfile, m_artifact);
+        write_char(outfile, m_artifact);
     }
     if (m_experience > 0) {
-        writeValue<char>(outfile, 1);
-        writeValue<int>(outfile, m_experience);
+        write_char(outfile, 1);
+        write_long(outfile, m_experience);
     } else if (m_creatureType != eCreatureNone) {
-        writeValue<char>(outfile, 10);
+        write_char(outfile, 10);
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-            writeValue<short>(outfile, m_creatureType);
+            write_short(outfile, m_creatureType);
         } else {
-            writeValue<char>(outfile, m_creatureType);
+            write_char(outfile, m_creatureType);
         }
-        writeValue<short>(outfile, m_creatureCount);
+        write_short(outfile, m_creatureCount);
     } else {
-        writeValue<char>(outfile, 5);
-        writeValue<char>(outfile, m_resourceType);
-        writeValue<int>(outfile, m_resourceCount);
+        write_char(outfile, 5);
+        write_char(outfile, m_resourceType);
+        write_long(outfile, m_resourceCount);
     }
-    writeValue<short>(outfile, 0);
+    write_short(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2416,31 +2402,31 @@ void type_hero::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
-        writeValue<unsigned int>(outfile, m_objectId);
-    writeValue<char>(outfile, -1);
-    writeValue<unsigned char>(outfile, m_heroIndex);
-    writeValue<char>(outfile, 0);
+        write_ulong(outfile, m_objectId);
+    write_char(outfile, -1);
+    write_uchar(outfile, m_heroIndex);
+    write_char(outfile, 0);
     if (version >= RMG_MAP_SHADOW_OF_DEATH) {
-        writeValue<char>(outfile, m_experience != 0);
+        write_char(outfile, m_experience != 0);
         if (m_experience != 0)
-            writeValue<unsigned int>(outfile, m_experience);
+            write_ulong(outfile, m_experience);
     } else {
-        writeValue<unsigned int>(outfile, m_experience);
+        write_ulong(outfile, m_experience);
     }
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, 0);
-    writeValue<char>(outfile, -1);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, 0);
+    write_char(outfile, -1);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        writeValue<char>(outfile, 0);
-        writeValue<char>(outfile, -1);
+        write_char(outfile, 0);
+        write_char(outfile, -1);
         if (version >= RMG_MAP_SHADOW_OF_DEATH) {
-            writeValue<char>(outfile, 0);
-            writeValue<char>(outfile, 0);
+            write_char(outfile, 0);
+            write_char(outfile, 0);
         } else {
-            writeValue<char>(outfile, -2);
+            write_char(outfile, -2);
         }
     }
     char reserved[16];
@@ -2455,14 +2441,14 @@ type_scholar::type_scholar(type_object_type_link* properties)
 }
 
 VA(0x00533E70, 0xC3)
-MAC_ADDRESS(0x2319ac, 0xbc) // anchor-vtable + default serialization bytes; ret 8; MAC_ABSTRACTION_FROM(tokens1:ebe164162046,91.4894): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
+MAC_ADDRESS(0x2319ac, 0xbc) // anchor-vtable + default serialization bytes; ret 8; MAC_ABSTRACTION_FROM(tokens1:ebe164162046,91.4894): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_scholar::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    writeValue<char>(outfile, -1);
-    writeValue<char>(outfile, 0);
-    writeValue<int>(outfile, 0);
-    writeValue<short>(outfile, 0);
+    write_char(outfile, -1);
+    write_char(outfile, 0);
+    write_long(outfile, 0);
+    write_short(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2481,9 +2467,9 @@ MAC_ADDRESS(0x231aa0, 0x9c) // anchor-vtable + ordered write sizes; ret 8
 void type_shrine::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    writeValue<char>(outfile, -1);
-    writeValue<short>(outfile, 0);
-    writeValue<char>(outfile, 0);
+    write_char(outfile, -1);
+    write_short(outfile, 0);
+    write_char(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2506,10 +2492,10 @@ MAC_ADDRESS(0x231b84, 0xc8)
 void type_spell_scroll::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
-    writeValue<char>(outfile, 0);
-    writeValue<unsigned char>(outfile, m_spell);
-    writeValue<short>(outfile, 0);
-    writeValue<char>(outfile, 0);
+    write_char(outfile, 0);
+    write_uchar(outfile, m_spell);
+    write_short(outfile, 0);
+    write_char(outfile, 0);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -2531,7 +2517,7 @@ void type_witch_hut::write(TAbstractFile* outfile, int version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
-        writeValue<unsigned int>(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
+        write_ulong(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -11436,17 +11422,17 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         version = 28;
         break;
     }
-    writeValue<int>(outfile, version);
+    write_long(outfile, version);
 
-    writeValue<char>(outfile, 1);
+    write_char(outfile, 1);
 
-    writeValue<int>(outfile, m_map.get_width());
+    write_long(outfile, m_map.get_width());
 
-    writeValue<char>(outfile, m_map.getNumberLevels() > 1);
+    write_char(outfile, m_map.getNumberLevels() > 1);
 
     std::string mapName(
         DATA_COMPGEN(0x00682900, rmgMapName, "\xcb\xe6\xbb\xfa\xb5\xd8\xcd\xbc"));
-    writeValue<int>(outfile, mapName.length());
+    write_long(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
     // Retail places description at [ebp-0x324] and mainTowns at
@@ -11531,12 +11517,12 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         }
     }
 
-    writeValue<int>(outfile, strlen(description));
+    write_long(outfile, strlen(description));
     outfile->write(description, strlen(description));
 
-    writeValue<char>(outfile, 1);
+    write_char(outfile, 1);
     if (m_mapVersion >= 1) {
-        writeValue<char>(outfile, 0);
+        write_char(outfile, 0);
     }
 
     unsigned char canBeHuman[RMG_PLAYER_COUNT];
@@ -11604,56 +11590,56 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 #endif
 
     for (index = 0; index < RMG_PLAYER_COUNT; ++index) {
-        writeValue<char>(outfile, canBeHuman[index]);
+        write_char(outfile, canBeHuman[index]);
 
-        writeValue<char>(outfile, canBeHuman[index] || canBeComputer[index]);
+        write_char(outfile, canBeHuman[index] || canBeComputer[index]);
 
-        writeValue<char>(outfile, 0);
+        write_char(outfile, 0);
 
         if (m_mapVersion >= 2) {
-            writeValue<char>(outfile, 0);
+            write_char(outfile, 0);
         }
 
         if (m_mapVersion >= 1) {
-            writeValue<unsigned short>(outfile, legalAlignments[index]);
+            write_ushort(outfile, legalAlignments[index]);
         } else {
-            writeValue<unsigned char>(outfile, legalAlignments[index]);
+            write_uchar(outfile, legalAlignments[index]);
         }
 
-        writeValue<char>(outfile, 0);
+        write_char(outfile, 0);
 
         if (!canBeHuman[index]
             && !canBeComputer[index]) {
-            writeValue<char>(outfile, 0);
+            write_char(outfile, 0);
         } else {
             if (canBeHuman[index])
                 ++m_humanPlayerCount;
             else
                 ++m_computerPlayerCount;
 
-            writeValue<char>(outfile, 1);
+            write_char(outfile, 1);
 
             if (m_mapVersion >= 1) {
-                writeValue<char>(outfile, 1);
-                writeValue<char>(outfile, -1);
+                write_char(outfile, 1);
+                write_char(outfile, -1);
             }
 
-            writeValue<char>(outfile, mainTowns[index].m_x);
-            writeValue<char>(outfile, mainTowns[index].m_y);
-            writeValue<char>(outfile, mainTowns[index].m_z);
+            write_char(outfile, mainTowns[index].m_x);
+            write_char(outfile, mainTowns[index].m_y);
+            write_char(outfile, mainTowns[index].m_z);
         }
 
-        writeValue<char>(outfile, 0);
-        writeValue<char>(outfile, -1);
+        write_char(outfile, 0);
+        write_char(outfile, -1);
 
         if (m_mapVersion >= 1) {
-            writeValue<char>(outfile, 0);
-            writeValue<int>(outfile, 0);
+            write_char(outfile, 0);
+            write_long(outfile, 0);
         }
     }
 
-    writeValue<char>(outfile, -1);
-    writeValue<char>(outfile, -1);
+    write_char(outfile, -1);
+    write_char(outfile, -1);
 
     if (!m_computerTeamCount)
         m_computerTeamCount = m_computerPlayerCount;
@@ -11664,7 +11650,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
     if (m_humanTeamCount >= m_humanPlayerCount
         && m_computerTeamCount >= m_computerPlayerCount) {
-        writeValue<char>(outfile, 0);
+        write_char(outfile, 0);
     } else {
         char teams[8];
         memset(teams, 0, sizeof(teams));
@@ -11687,7 +11673,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             canBeComputer,
             teams);
 
-        writeValue<char>(outfile, m_humanTeamCount + m_computerTeamCount);
+        write_char(outfile, m_humanTeamCount + m_computerTeamCount);
         outfile->write(teams, sizeof(teams));
     }
 
@@ -11697,21 +11683,21 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             bitset_begin(availableHeroes),
             std::logical_not<unsigned char>());
 
-        writePackedBits(outfile, availableHeroes);
+        write_bitset(outfile, availableHeroes);
     } else {
         std::bitset<kNumRoEHeroes> availableHeroes;
         std::transform(m_disabledHeroes, m_disabledHeroes + kNumRoEHeroes,
             bitset_begin(availableHeroes),
             std::logical_not<unsigned char>());
 
-        writePackedBits(outfile, availableHeroes);
+        write_bitset(outfile, availableHeroes);
     }
 
     if (m_mapVersion >= 1) {
-        writeValue<unsigned int>(outfile, 0);
+        write_ulong(outfile, 0);
     }
     if (m_mapVersion >= 2) {
-        writeValue<unsigned char>(outfile, 0);
+        write_uchar(outfile, 0);
     }
 
     char reserved[31];
@@ -11729,7 +11715,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     disabledArtifacts[eArtifactVialOfDragonBlood] = true;
 
     if (m_mapVersion >= 2) {
-        writePackedBits(outfile, disabledArtifacts);
+        write_bitset(outfile, disabledArtifacts);
     } else if (m_mapVersion >= 1) {
         std::bitset<kNumABArtifacts> legacyDisabledArtifacts;
         std::copy(
@@ -11737,16 +11723,16 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             bitset_begin(disabledArtifacts) + kNumABArtifacts,
             bitset_begin(legacyDisabledArtifacts));
 
-        writePackedBits(outfile, legacyDisabledArtifacts);
+        write_bitset(outfile, legacyDisabledArtifacts);
     }
 
     if (m_mapVersion >= 2) {
-        writePackedBits(outfile, std::bitset<kNumSpells>());
+        write_bitset(outfile, std::bitset<kNumSpells>());
 
-        writePackedBits(outfile, std::bitset<kNumSecSkills>());
+        write_bitset(outfile, std::bitset<kNumSecSkills>());
 
         for (int hero = 0; hero < kNumHeroes; ++hero)
-            writeValue<char>(outfile, 0);
+            write_char(outfile, 0);
     }
 }
 
@@ -11810,7 +11796,7 @@ OD_ADDRESS(0x620e40, 0x348)
 static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
 {
     int nameLength = prototype->getImageName().length();
-    writeValue<int>(outfile, nameLength);
+    write_long(outfile, nameLength);
     outfile->write(prototype->getImageName().c_str(), nameLength);
     unsigned char mask[OBJECT_MASK_HEIGHT];
     int x;
@@ -11847,10 +11833,10 @@ static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototy
         if (prototype->getRecommendedTerrainMask()[x])
             terrainMask[x / 8] |= 1 << (x % 8);
     outfile->write(terrainMask, sizeof(terrainMask));
-    writeValue<int>(outfile, prototype->getType());
-    writeValue<int>(outfile, prototype->getExtra());
-    writeValue<char>(outfile, static_cast<char>(prototype->getSlotCategory()));
-    writeValue<char>(outfile, prototype->getBUnderlay());
+    write_long(outfile, prototype->getType());
+    write_long(outfile, prototype->getExtra());
+    write_char(outfile, static_cast<char>(prototype->getSlotCategory()));
+    write_char(outfile, prototype->getBUnderlay());
     int reserved[4];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
@@ -11874,7 +11860,7 @@ static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototy
 // cached loop sizes, so those per-iteration size queries must remain live.
 // Explicit bucket cursors with indexed, countdown or end-pointer bounds do
 // not recover the receiver bias; no vector-layout access is introduced.
-// writeValue<int> for the three counts (Mac 0x24fd40/0x24fe5c byte-swap
+// write_long for the three counts (Mac 0x24fd40/0x24fe5c byte-swap
 // them as typed scalar writes) and a signed bucket index are flat too.
 // Written as the /Od SoD 3.1 game has it (0x620990): the cells walked from
 // getMapItem(0, 0) through the size accessors, one type and one index for
@@ -11884,7 +11870,7 @@ MAC_ADDRESS(0x24fd18, 0x350) // anchor-callee 0x54c05b + WriteMapHeader and map 
 bool type_random_map_generator::writeMap(TAbstractFile* outfile)
 {
     writeMapHeader(outfile);
-    writeValue<int>(outfile, 0);
+    write_long(outfile, 0);
     TRmgMapPosition position;
     TRmgMapItem* item = m_map.getMapItem(0, 0);
     for (position.m_z = 0; position.m_z < m_map.getNumberLevels(); ++position.m_z)
@@ -11901,7 +11887,7 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
             if (static_cast<int>(m_objectPrototypes[type][index]->m_refCount) > 0)
                 m_objectPrototypes[type][index]->m_prototypeIndex = prototypeCount++;
         }
-    writeValue<int>(outfile, prototypeCount);
+    write_long(outfile, prototypeCount);
     writeRmgObjectPrototype(outfile, m_objectPrototypes[RANDOM_MONSTER][0]->m_prototype);
     writeRmgObjectPrototype(outfile, m_objectPrototypes[TERRAIN_HOLE][0]->m_prototype);
     for (type = 0; type < ADVENTURE_OBJECT_TRAIT_COUNT; ++type)
@@ -11909,7 +11895,7 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
             if (static_cast<int>(m_objectPrototypes[type][index]->m_refCount) > 0)
                 writeRmgObjectPrototype(outfile, m_objectPrototypes[type][index]->m_prototype);
         }
-    writeValue<int>(outfile, m_objects.size());
+    write_long(outfile, m_objects.size());
     int objectType;
     for (type = 0; type < m_objects.size(); ++type) {
         objectType = m_objects[type]->getProperties()->m_prototype->getType();
@@ -11925,7 +11911,7 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
     }
     if (m_progress)
         m_progress->advance(2000);
-    return writeValue<int>(outfile, 0);
+    return write_long(outfile, 0);
 }
 
 VA(0x0054B100, 0x71)

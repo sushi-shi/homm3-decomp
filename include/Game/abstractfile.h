@@ -20,34 +20,4 @@ public:
     virtual int write(const void* data, int size) = 0;
 };
 
-// The scalar writer and reader every record's save and load goes through,
-// one body per scalar type. The writer takes the value by value, so the
-// parameter's type, not the member's, fixes the width written; it reports
-// whether the whole value was written. The reader discards the byte count;
-// a caller that tests it reads through the stream itself. Both are inline:
-// CodeWarrior -O1 expands only inline functions, and Mac's record readers
-// and writers expand each scalar into the stream call.
-//
-// Evidence: the Chinese SoD 3.1 debug build keeps one writer per type (char
-// 0x4f49b0, unsigned char 0x4f49f0, short 0x4f6a80, unsigned short
-// 0x4f6ac0, int 0x528430, unsigned int 0x4f4a30), each returning the
-// comparison as a byte, and one reader per type (unsigned char 0x4ec750,
-// short 0x4ec780, unsigned short 0x4ece50, char 0x4eddf0, int 0x4ede20,
-// unsigned int 0x4ef830, float 0x56b490). Its callers that decode a
-// little-endian field on the Mac call these same bodies, and the count
-// tests in load_vector (0x562230) call the stream's read directly.
-template <class T>
-inline bool writeValue(TAbstractFile* outfile, T value)
-{
-    return outfile->write(&value, sizeof(value)) == sizeof(value);
-}
-
-template <class T>
-inline T readValue(TAbstractFile* infile)
-{
-    T value;
-    infile->read(&value, sizeof(value));
-    return value;
-}
-
 #endif  /* HOMM3_ABSTRACTFILE_H */

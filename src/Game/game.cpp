@@ -285,7 +285,7 @@ bool generator::load(TAbstractFile* infile)
         return false;
 
     for (int i = 0; i < 4; i++) {
-        type[i] = TCreatureType(readValue<unsigned char>(infile));
+        type[i] = TCreatureType(read_uchar(infile));
         if (type[i] == g_savedCreatureNone)
             type[i] = eCreatureNone;
     }
@@ -713,8 +713,8 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
         } else {
             armyGroup* guards = &minePool[x].m_guards;
             guards->Initialize();
-            int typeValue = readValue<char>(infile);
-            int amountValue = readValue<char>(infile);
+            int typeValue = read_char(infile);
+            int amountValue = read_char(infile);
             if (typeValue != -1 && amountValue > 0)
                 guards->Add(typeValue, amountValue, -1);
         }
@@ -829,7 +829,7 @@ int game::LoadGarrisonPool(TAbstractFile* infile, int saveVersion)
             garrisonPool[x].m_removableTroops = !gbInCampaign;
         } else {
             garrisonPool[x].m_removableTroops =
-                readValue<char>(infile) != 0;
+                read_char(infile) != 0;
         }
     }
     return 0;
@@ -874,7 +874,7 @@ int game::SaveGarrisonPool(TAbstractFile* outfile)
         if (count < sizeof(uchar_buffer))
             return -1;
 
-        writeValue<char>(outfile, garrisonPool[x].m_removableTroops);
+        write_char(outfile, garrisonPool[x].m_removableTroops);
     }
     return 0;
 }
@@ -1183,7 +1183,7 @@ MAC_ADDRESS(0x0cc788, 0x78)
 OD_ADDRESS(0x53bd00, 0x5b)
 int readHeroId(TAbstractFile* infile, int mapVersion)
 {
-    int heroId = readValue<unsigned char>(infile);
+    int heroId = read_uchar(infile);
     if (heroId == g_savedHeroNone)
         return -1;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -1200,7 +1200,7 @@ MAC_ADDRESS(0x0cc800, 0x78)
 OD_ADDRESS(0x53bd80, 0x5b)
 int loadHeroId(TAbstractFile* infile, int saveVersion)
 {
-    int heroId = readValue<unsigned char>(infile);
+    int heroId = read_uchar(infile);
     if (heroId == g_savedHeroNone)
         return -1;
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
@@ -1218,7 +1218,7 @@ int loadHeroId(TAbstractFile* infile, int saveVersion)
 MAC_ADDRESS(0x0cc878, 0x74)
 int loadHeroIdShort(TAbstractFile* infile, int saveVersion)
 {
-    int heroId = readValue<short>(infile);
+    int heroId = read_short(infile);
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
@@ -1329,7 +1329,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
     placement_help_enabled = uchar_buffer != 0;
 
     if (saveVersion >= g_saveVersionOfferedCombinations) {
-        m_offeredCombinations = readPackedBits<kNumCombinationArtifacts>(infile);
+        m_offeredCombinations = read_bitset<kNumCombinationArtifacts>(infile);
     }
     return 0;
 }
@@ -1341,7 +1341,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 //
 // Evidence: Dreamcast records four scalar staging buffers besides count and
 // x. The SoD 3.1 /Od body (0x53c300) declares x, the four buffers and count
-// in this order, writes puzzle_guess without count and calls writePackedBits
+// in this order, writes puzzle_guess without count and calls write_bitset
 // (map_io.h) out of line.
 VA(0x004ba670, 0x36A)
 DC_ADDRESS(0x0a55a8, 0x3f0)
@@ -1453,7 +1453,7 @@ int playerData::save(TAbstractFile* outfile)
     if (count < sizeof(unsigned char))
         return -1;
 
-    writePackedBits(outfile, m_offeredCombinations);
+    write_bitset(outfile, m_offeredCombinations);
     return 0;
 }
 
@@ -2661,8 +2661,8 @@ int t_save_game_header::save(TAbstractFile* outfile)
 
     outfile->write(id, sizeof(id));
 
-    writeValue<int>(outfile, version);
-    writeValue<int>(outfile, m_gameVersion);
+    write_long(outfile, version);
+    write_long(outfile, m_gameVersion);
 
     // Retail bug: the 32 reserved bytes are written uninitialised, and so
     // is the file-name buffer's tail below.
@@ -2675,18 +2675,18 @@ int t_save_game_header::save(TAbstractFile* outfile)
     if (m_mapSetup.save(outfile) < 0)
         return -1;
 
-    writeValue<short>(outfile, m_campaignGame);
+    write_short(outfile, m_campaignGame);
     if (m_campaignGame)
         m_campaign.write(outfile);
 
     strcpy(fileNameBuffer, m_fileName.c_str());
     outfile->write(fileNameBuffer, sizeof(fileNameBuffer));
 
-    writeValue<short>(outfile, m_difficultyRating);
-    writeValue<char>(outfile, m_numDeadPlayers);
+    write_short(outfile, m_difficultyRating);
+    write_char(outfile, m_numDeadPlayers);
     outfile->write(m_deadPlayer, sizeof(m_deadPlayer));
     outfile->write(m_humanPlayer, sizeof(m_humanPlayer));
-    writeValue<int>(outfile, m_currentPlayer);
+    write_long(outfile, m_currentPlayer);
 
     return 0;
 }
@@ -2725,12 +2725,12 @@ int t_save_game_header::load(TAbstractFile* infile)
     if (count < sizeof(id))
         return -1;
 
-    version = readValue<int>(infile);
+    version = read_long(infile);
     if (version > g_saveVersionCurrent)
         return -1;
 
     if (version >= g_saveVersionProductField) {
-        m_gameVersion = readValue<int>(infile);
+        m_gameVersion = read_long(infile);
     } else {
         if (version < 25 && (version < 16 || version > 18))
             return -1;
@@ -2753,7 +2753,7 @@ int t_save_game_header::load(TAbstractFile* infile)
     if (m_mapSetup.load(infile, version) < 0)
         return -1;
 
-    m_campaignGame = readValue<short>(infile) != 0;
+    m_campaignGame = read_short(infile) != 0;
     if (m_campaignGame)
         m_campaign.read(infile, version);
 
@@ -2761,11 +2761,11 @@ int t_save_game_header::load(TAbstractFile* infile)
     infile->read(fileNameBuffer, sizeof(fileNameBuffer));
     m_fileName = fileNameBuffer;
 
-    m_difficultyRating = readValue<short>(infile);
-    m_numDeadPlayers = readValue<char>(infile);
+    m_difficultyRating = read_short(infile);
+    m_numDeadPlayers = read_char(infile);
     infile->read(m_deadPlayer, sizeof(m_deadPlayer));
     infile->read(m_humanPlayer, sizeof(m_humanPlayer));
-    m_currentPlayer = readValue<int>(infile);
+    m_currentPlayer = read_long(infile);
 
     if (!inputWasProvided)
         strcpy(m_mapSetup.cFilename, openedName.c_str());
@@ -2892,7 +2892,7 @@ int game::Load(TAbstractFile* infile)
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (saved.get_version() >= g_saveVersionGrailFinder) {
-        iWhichPlayerFoundGrail = readValue<char>(infile);
+        iWhichPlayerFoundGrail = read_char(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
@@ -2971,7 +2971,7 @@ int game::Load(TAbstractFile* infile)
 
     if (saved.get_version() >= g_saveVersionCustomHeroAvailability) {
         for (int i = 0; i < kNumHeroes; ++i)
-            m_heroPoolMap[i] = readPackedBits<kNumPlayers>(infile);
+            m_heroPoolMap[i] = read_bitset<kNumPlayers>(infile);
     }
 
     // These scalar fields mirror game::Save, with each read checked before
@@ -3116,18 +3116,18 @@ int SGameSetupOptions::save(TAbstractFile* outfile)
     outfile->write(alignment, sizeof(alignment));
     outfile->write(playerPos, sizeof(playerPos));
 
-    writeValue<char>(outfile, difficulty);
+    write_char(outfile, difficulty);
     outfile->write(cFilename, sizeof(cFilename));
     outfile->write(m_path, sizeof(m_path));
     outfile->write(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
-    writeValue<char>(outfile, curSelectedPlayer);
-    writeValue<char>(outfile, bThisFileInitialized);
-    writeValue<char>(outfile, initializationNumHumans);
-    writeValue<char>(outfile, turnDuration);
+    write_char(outfile, curSelectedPlayer);
+    write_char(outfile, bThisFileInitialized);
+    write_char(outfile, initializationNumHumans);
+    write_char(outfile, turnDuration);
 
     for (int i = 0; i < kNumPlayers; ++i) {
-        writeValue<unsigned char>(outfile, startingHero[i]);
+        write_uchar(outfile, startingHero[i]);
     }
 
     if (outfile->write(startingBonus, sizeof(startingBonus))
@@ -3147,17 +3147,17 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     infile->read(alignment, sizeof(alignment));
     infile->read(playerPos, sizeof(playerPos));
 
-    difficulty = readValue<char>(infile);
+    difficulty = read_char(infile);
     infile->read(cFilename, sizeof(cFilename));
     infile->read(m_path, sizeof(m_path));
     if (saveVersion < 28)
         strcpy(m_path, "maps");
     infile->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
-    curSelectedPlayer = readValue<char>(infile);
-    bThisFileInitialized = readValue<char>(infile) != 0;
-    initializationNumHumans = readValue<char>(infile);
-    turnDuration = readValue<char>(infile);
+    curSelectedPlayer = read_char(infile);
+    bThisFileInitialized = read_char(infile) != 0;
+    initializationNumHumans = read_char(infile);
+    turnDuration = read_char(infile);
 
     for (int i = 0; i < kNumPlayers; ++i)
         startingHero[i] = loadHeroId(infile, saveVersion);
@@ -3201,7 +3201,7 @@ int game::Save(TAbstractFile* outfile)
     if (saved.save(outfile) < 0)
         return -1;
 
-    writeValue<char>(outfile, iWhichPlayerFoundGrail);
+    write_char(outfile, iWhichPlayerFoundGrail);
     outfile->write(reservedArtifactInfo, sizeof(reservedArtifactInfo));
     outfile->write(artifactAllocInfo, sizeof(artifactAllocInfo));
     outfile->write(m_ssDisabled, sizeof(m_ssDisabled));
@@ -3246,7 +3246,7 @@ int game::Save(TAbstractFile* outfile)
 
     // Complete's packed hero-player masks; Dreamcast has no such loop.
     for (int heroId = 0; heroId < kNumHeroes; ++heroId)
-        writePackedBits(outfile, m_heroPoolMap[heroId]);
+        write_bitset(outfile, m_heroPoolMap[heroId]);
 
     // The twelve guarded scalar writes, staged through the four narrow
     // buffers: the char for writes 1-2 and 7-9, the unsigned char for 5-6,
@@ -5179,14 +5179,14 @@ bool game::LoadMap(TAbstractFile* mapFile)
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
         if (sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            disabledArtifacts = readPackedBits<kNumArtifacts>(mapFile);
+            disabledArtifacts = read_bitset<kNumArtifacts>(mapFile);
         } else {
             for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
                 disabledArtifacts[artifact] =
                     akArtifactTraits[artifact].m_comboType != -1;
             }
 
-            std::bitset<kNumABArtifacts> serializedArtifacts = readPackedBits<kNumABArtifacts>(mapFile);
+            std::bitset<kNumABArtifacts> serializedArtifacts = read_bitset<kNumABArtifacts>(mapFile);
             std::copy(bitset_begin(serializedArtifacts),
                       bitset_end(serializedArtifacts),
                       bitset_begin(disabledArtifacts));
@@ -5199,7 +5199,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        std::bitset<kNumSpells> serializedSpells = readPackedBits<kNumSpells>(mapFile);
+        std::bitset<kNumSpells> serializedSpells = read_bitset<kNumSpells>(mapFile);
 
         for (int spell = 0; spell < kNumSpells; ++spell) {
             if (serializedSpells[spell]) {
@@ -5216,7 +5216,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
                 || (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
 
-        std::bitset<kNumSecSkills> serializedSkills = readPackedBits<kNumSecSkills>(mapFile);
+        std::bitset<kNumSecSkills> serializedSkills = read_bitset<kNumSecSkills>(mapFile);
         for (int skill = 0; skill < kNumSecSkills; ++skill) {
             m_ssDisabled[skill] = serializedSkills[skill];
         }
@@ -5293,7 +5293,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // presence test, one index for both artifact loops, the artifacts assigned
 // from the TArtifact (an implicit conversion, so the temporary itself is
 // copied), char reads of the sex and unsigned ones of the primary skills,
-// and readValue<int> and <short> for the experience and the artifact
+// and read_long and read_short for the experience and the artifact
 // shorts (od 0x4ede20, 0x4ec780); the skill count is the unsigned int
 // reader (0x4ef830). SoD has one reader body per type.
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-11: every flag test
@@ -5307,56 +5307,56 @@ OD_ADDRESS(0x548640, 0x383)
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 {
     for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
-        if (readValue<char>(mapFile) == 0)
+        if (read_char(mapFile) == 0)
             continue;
 
         HeroExtra* heroRecord = &heroExtraPool[heroId];
 
-        if (readValue<char>(mapFile) != 0) {
+        if (read_char(mapFile) != 0) {
             heroRecord->m_customExperience = true;
-            heroRecord->Experience = readValue<int>(mapFile);
+            heroRecord->Experience = read_long(mapFile);
         }
 
-        if (readValue<char>(mapFile) != 0) {
+        if (read_char(mapFile) != 0) {
             heroRecord->bCustomSecondarySkills = true;
-            heroRecord->NumSecondarySkills = readValue<unsigned int>(mapFile);
+            heroRecord->NumSecondarySkills = read_ulong(mapFile);
             for (int skill = 0;
                  skill < heroRecord->NumSecondarySkills; ++skill) {
-                heroRecord->secondarySkill[skill] = readValue<char>(mapFile);
+                heroRecord->secondarySkill[skill] = read_char(mapFile);
                 heroRecord->secondarySkillLevel[skill] =
-                    readValue<char>(mapFile);
+                    read_char(mapFile);
             }
         }
 
-        if (readValue<char>(mapFile) != 0) {
+        if (read_char(mapFile) != 0) {
             heroRecord->bCustomArtifacts = true;
             int i;
             for (i = 0; i < kNumArtifactSlots + 1; ++i) {
                 // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
                 heroRecord->artifacts[i] =
-                    static_cast<TArtifact>(readValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+                    static_cast<TArtifact>(read_short(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             }
 
-            heroRecord->numInBackpack = readValue<short>(mapFile);
+            heroRecord->numInBackpack = read_short(mapFile);
             for (i = 0; i < heroRecord->numInBackpack; ++i) {
                 // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
                 heroRecord->backpack[i] =
-                    static_cast<TArtifact>(readValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+                    static_cast<TArtifact>(read_short(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
             }
 
             heroRecord->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
         }
 
-        if (readValue<char>(mapFile) != 0) {
+        if (read_char(mapFile) != 0) {
             heroRecord->m_hasCustomBiography = true;
-            heroRecord->m_biography = readLengthPrefixedString(mapFile);
+            heroRecord->m_biography = read_string32(mapFile);
         }
 
-        int sex = readValue<char>(mapFile);
+        int sex = read_char(mapFile);
         if (sex != -1)
             heroRecord->m_sex = sex;
 
-        if (readValue<char>(mapFile) != 0) {
+        if (read_char(mapFile) != 0) {
             heroRecord->m_customSpells = true;
             unsigned char spellMask[9];
             mapFile->read(spellMask, sizeof(spellMask));
@@ -5366,10 +5366,10 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             }
         }
 
-        if (readValue<char>(mapFile) != 0) {
+        if (read_char(mapFile) != 0) {
             heroRecord->m_customPrimarySkills = true;
             for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
-                heroRecord->m_primarySkills[skill] = readValue<unsigned char>(mapFile);
+                heroRecord->m_primarySkills[skill] = read_uchar(mapFile);
             }
         }
     }
@@ -5381,77 +5381,77 @@ MAC_ADDRESS(0x0d9320, 0x588)
 DC_LOC(5687, 232)
 int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 {
-    m_victoryCondition.AllowNormalVictory = readValue<unsigned char>(infile) != 0;
-    m_victoryCondition.AppliesToComputer = readValue<unsigned char>(infile) != 0;
+    m_victoryCondition.AllowNormalVictory = read_uchar(infile) != 0;
+    m_victoryCondition.AppliesToComputer = read_uchar(infile) != 0;
 
     switch (type) {
     case eVCAquireArtifact: {
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_victoryCondition.ArtifactNum =
-                static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(read_uchar(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         } else {
             m_victoryCondition.ArtifactNum =
-                static_cast<TArtifact>(readValue<short>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(read_short(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         }
         break;
     }
 
     case eVCAccumulateCreature: {
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            m_victoryCondition.CreatureType = TCreatureType(readValue<unsigned char>(infile));
+            m_victoryCondition.CreatureType = TCreatureType(read_uchar(infile));
         } else {
-            m_victoryCondition.CreatureType = TCreatureType(readValue<short>(infile));
+            m_victoryCondition.CreatureType = TCreatureType(read_short(infile));
         }
-        m_victoryCondition.NumCreatures = readValue<int>(infile);
+        m_victoryCondition.NumCreatures = read_long(infile);
         break;
     }
 
     case eVCAccumulateResource: {
-        m_victoryCondition.ResourceType = readValue<char>(infile);
-        m_victoryCondition.NumResources = readValue<int>(infile);
+        m_victoryCondition.ResourceType = read_char(infile);
+        m_victoryCondition.NumResources = read_long(infile);
         break;
     }
 
     case eVCUpgradeTown: {
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
-        m_victoryCondition.HallLevel = readValue<char>(infile);
-        m_victoryCondition.CastleLevel = readValue<char>(infile);
+        m_victoryCondition.TownX = read_uchar(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
+        m_victoryCondition.HallLevel = read_char(infile);
+        m_victoryCondition.CastleLevel = read_char(infile);
         break;
     }
 
     case eVCBuildHolyGrailStruct: {
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
+        m_victoryCondition.TownX = read_uchar(infile);
         if (m_victoryCondition.TownX == g_savedMapCoordinateNone)
             m_victoryCondition.TownX = -1;
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
         if (m_victoryCondition.TownY == g_savedMapCoordinateNone)
             m_victoryCondition.TownY = -1;
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
         if (m_victoryCondition.TownZ == g_savedMapCoordinateNone)
             m_victoryCondition.TownZ = -1;
         break;
     }
 
     case eVCDefeatHero: {
-        m_victoryCondition.HeroX = readValue<unsigned char>(infile);
-        m_victoryCondition.HeroY = readValue<unsigned char>(infile);
-        m_victoryCondition.HeroZ = readValue<unsigned char>(infile);
+        m_victoryCondition.HeroX = read_uchar(infile);
+        m_victoryCondition.HeroY = read_uchar(infile);
+        m_victoryCondition.HeroZ = read_uchar(infile);
         break;
     }
 
     case eVCCaptureTown: {
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
+        m_victoryCondition.TownX = read_uchar(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
         break;
     }
 
     case eVCDefeatMonster: {
-        m_victoryCondition.MonsterX = readValue<unsigned char>(infile);
-        m_victoryCondition.MonsterY = readValue<unsigned char>(infile);
-        m_victoryCondition.MonsterZ = readValue<unsigned char>(infile);
+        m_victoryCondition.MonsterX = read_uchar(infile);
+        m_victoryCondition.MonsterY = read_uchar(infile);
+        m_victoryCondition.MonsterZ = read_uchar(infile);
         break;
     }
 
@@ -5461,16 +5461,16 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
 
     case eVCSurviveTime: {
-        m_victoryCondition.m_numDays = readValue<int>(infile);
+        m_victoryCondition.m_numDays = read_long(infile);
         break;
     }
 
     case eVCTransportArtifact: {
         m_victoryCondition.ArtifactNum =
-            static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
+            static_cast<TArtifact>(read_uchar(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        m_victoryCondition.TownX = read_uchar(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
         break;
     }
     }
@@ -5481,7 +5481,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 
 // DC records int_buffer/count/char_buffer at procedure scope. SoD 3.1 /Od
 // 0x548f40 declares them count, int_buffer, char_buffer, writes each
-// unchecked field through writeValue and breaks every arm to the final
+// unchecked field through scalar writers and breaks every arm to the final
 // return.
 VA(0x004c35a0, 0x2E8)
 DC_ADDRESS(0x0ae5b4, 0x5ae)
@@ -5505,11 +5505,11 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
 
     switch (type) {
     case eVCAquireArtifact:
-        writeValue<unsigned char>(outfile, m_victoryCondition.ArtifactNum);
+        write_uchar(outfile, m_victoryCondition.ArtifactNum);
         break;
 
     case eVCAccumulateCreature:
-        writeValue<unsigned char>(outfile, m_victoryCondition.CreatureType);
+        write_uchar(outfile, m_victoryCondition.CreatureType);
         int_buffer = m_victoryCondition.NumCreatures;
         count = outfile->write(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
@@ -5528,9 +5528,9 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCUpgradeTown:
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
+        write_uchar(outfile, m_victoryCondition.TownX);
+        write_uchar(outfile, m_victoryCondition.TownY);
+        write_uchar(outfile, m_victoryCondition.TownZ);
         char_buffer = m_victoryCondition.HallLevel;
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
@@ -5542,36 +5542,36 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
 
     case eVCBuildHolyGrailStruct:
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
+        write_uchar(outfile, m_victoryCondition.TownX);
+        write_uchar(outfile, m_victoryCondition.TownY);
+        write_uchar(outfile, m_victoryCondition.TownZ);
         break;
 
     case eVCDefeatHero:
-        writeValue<unsigned char>(outfile, m_victoryCondition.HeroID);
+        write_uchar(outfile, m_victoryCondition.HeroID);
         break;
 
     case eVCCaptureTown:
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
+        write_uchar(outfile, m_victoryCondition.TownX);
+        write_uchar(outfile, m_victoryCondition.TownY);
+        write_uchar(outfile, m_victoryCondition.TownZ);
         break;
 
     case eVCDefeatMonster:
-        writeValue<unsigned char>(outfile, m_victoryCondition.MonsterX);
-        writeValue<unsigned char>(outfile, m_victoryCondition.MonsterY);
-        writeValue<unsigned char>(outfile, m_victoryCondition.MonsterZ);
+        write_uchar(outfile, m_victoryCondition.MonsterX);
+        write_uchar(outfile, m_victoryCondition.MonsterY);
+        write_uchar(outfile, m_victoryCondition.MonsterZ);
         break;
 
     case eVCSurviveTime:
-        writeValue<int>(outfile, m_victoryCondition.m_numDays);
+        write_long(outfile, m_victoryCondition.m_numDays);
         break;
 
     case eVCTransportArtifact:
-        writeValue<unsigned char>(outfile, m_victoryCondition.ArtifactNum);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownX);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownY);
-        writeValue<unsigned char>(outfile, m_victoryCondition.TownZ);
+        write_uchar(outfile, m_victoryCondition.ArtifactNum);
+        write_uchar(outfile, m_victoryCondition.TownX);
+        write_uchar(outfile, m_victoryCondition.TownY);
+        write_uchar(outfile, m_victoryCondition.TownZ);
         break;
     }
 
@@ -5596,17 +5596,17 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
     int int_buffer;
     char char_buffer;
 
-    m_victoryCondition.AllowNormalVictory = readValue<unsigned char>(infile) != 0;
-    m_victoryCondition.AppliesToComputer = readValue<unsigned char>(infile) != 0;
+    m_victoryCondition.AllowNormalVictory = read_uchar(infile) != 0;
+    m_victoryCondition.AppliesToComputer = read_uchar(infile) != 0;
 
     switch (type) {
     case eVCAquireArtifact:
         m_victoryCondition.ArtifactNum =
-            static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            static_cast<TArtifact>(read_uchar(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         break;
 
     case eVCAccumulateCreature:
-        m_victoryCondition.CreatureType = TCreatureType(readValue<unsigned char>(infile));
+        m_victoryCondition.CreatureType = TCreatureType(read_uchar(infile));
         count = infile->read(&int_buffer, sizeof(int_buffer));
         if (count < sizeof(int_buffer))
             return -1;
@@ -5625,10 +5625,10 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         break;
 
     case eVCUpgradeTown:
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
-        m_victoryCondition.HallLevel = readValue<char>(infile);
+        m_victoryCondition.TownX = read_uchar(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
+        m_victoryCondition.HallLevel = read_char(infile);
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
@@ -5636,13 +5636,13 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         break;
 
     case eVCBuildHolyGrailStruct:
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
+        m_victoryCondition.TownX = read_uchar(infile);
         if (m_victoryCondition.TownX == g_savedMapCoordinateNone)
             m_victoryCondition.TownX = -1;
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
         if (m_victoryCondition.TownY == g_savedMapCoordinateNone)
             m_victoryCondition.TownY = -1;
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
         if (m_victoryCondition.TownZ == g_savedMapCoordinateNone)
             m_victoryCondition.TownZ = -1;
         break;
@@ -5652,27 +5652,27 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         break;
 
     case eVCCaptureTown:
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
+        m_victoryCondition.TownX = read_uchar(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
         break;
 
     case eVCDefeatMonster:
-        m_victoryCondition.MonsterX = readValue<unsigned char>(infile);
-        m_victoryCondition.MonsterY = readValue<unsigned char>(infile);
-        m_victoryCondition.MonsterZ = readValue<unsigned char>(infile);
+        m_victoryCondition.MonsterX = read_uchar(infile);
+        m_victoryCondition.MonsterY = read_uchar(infile);
+        m_victoryCondition.MonsterZ = read_uchar(infile);
         break;
 
     case eVCSurviveTime:
-        m_victoryCondition.m_numDays = readValue<int>(infile);
+        m_victoryCondition.m_numDays = read_long(infile);
         break;
 
     case eVCTransportArtifact:
         m_victoryCondition.ArtifactNum =
-            static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-        m_victoryCondition.TownX = readValue<unsigned char>(infile);
-        m_victoryCondition.TownY = readValue<unsigned char>(infile);
-        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
+            static_cast<TArtifact>(read_uchar(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        m_victoryCondition.TownX = read_uchar(infile);
+        m_victoryCondition.TownY = read_uchar(infile);
+        m_victoryCondition.TownZ = read_uchar(infile);
         break;
     }
 
@@ -5690,15 +5690,15 @@ int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
 
     switch (type) {
     case eLCLoseTown:
-        m_lossCondition.TownX = readValue<unsigned char>(infile);
-        m_lossCondition.TownY = readValue<unsigned char>(infile);
-        m_lossCondition.TownZ = readValue<unsigned char>(infile);
+        m_lossCondition.TownX = read_uchar(infile);
+        m_lossCondition.TownY = read_uchar(infile);
+        m_lossCondition.TownZ = read_uchar(infile);
         break;
 
     case eLCLoseHero:
-        m_lossCondition.HeroX = readValue<unsigned char>(infile);
-        m_lossCondition.HeroY = readValue<unsigned char>(infile);
-        m_lossCondition.HeroZ = readValue<unsigned char>(infile);
+        m_lossCondition.HeroX = read_uchar(infile);
+        m_lossCondition.HeroY = read_uchar(infile);
+        m_lossCondition.HeroZ = read_uchar(infile);
         break;
 
     case eLCTimeExpires:
@@ -5727,13 +5727,13 @@ int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
 
     switch (type) {
     case eLCLoseTown:
-        writeValue<unsigned char>(outfile, m_lossCondition.TownX);
-        writeValue<unsigned char>(outfile, m_lossCondition.TownY);
-        writeValue<unsigned char>(outfile, m_lossCondition.TownZ);
+        write_uchar(outfile, m_lossCondition.TownX);
+        write_uchar(outfile, m_lossCondition.TownY);
+        write_uchar(outfile, m_lossCondition.TownZ);
         break;
 
     case eLCLoseHero:
-        writeValue<short>(outfile, m_lossCondition.HeroID);
+        write_short(outfile, m_lossCondition.HeroID);
         break;
 
     case eLCTimeExpires:
@@ -5759,16 +5759,16 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 
     switch (type) {
     case eLCLoseTown:
-        m_lossCondition.TownX = readValue<unsigned char>(infile);
-        m_lossCondition.TownY = readValue<unsigned char>(infile);
-        m_lossCondition.TownZ = readValue<unsigned char>(infile);
+        m_lossCondition.TownX = read_uchar(infile);
+        m_lossCondition.TownY = read_uchar(infile);
+        m_lossCondition.TownZ = read_uchar(infile);
         break;
 
     case eLCLoseHero:
         if (saveVersion == g_saveVersionLossHeroCoordinates) {
-            m_lossCondition.HeroX = readValue<unsigned char>(infile);
-            m_lossCondition.HeroY = readValue<unsigned char>(infile);
-            m_lossCondition.HeroZ = readValue<unsigned char>(infile);
+            m_lossCondition.HeroX = read_uchar(infile);
+            m_lossCondition.HeroY = read_uchar(infile);
+            m_lossCondition.HeroZ = read_uchar(infile);
         } else {
             m_lossCondition.HeroID = loadHeroIdShort(infile, saveVersion);
         }
@@ -5813,26 +5813,26 @@ OD_ADDRESS(0x549b90, 0x3fa)
 void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     TAbstractFile* infile, int mapVersion)
 {
-    CanBeHuman = readValue<unsigned char>(infile) != 0;
-    CanBeComputer = readValue<unsigned char>(infile) != 0;
-    AIStrategy = readValue<char>(infile);
+    CanBeHuman = read_uchar(infile) != 0;
+    CanBeComputer = read_uchar(infile) != 0;
+    AIStrategy = read_char(infile);
 
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        legal_alignments = readValue<unsigned char>(infile);
+        legal_alignments = read_uchar(infile);
     } else {
         if (mapVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
-            readValue<char>(infile);
-        legal_alignments = readValue<unsigned short>(infile);
+            read_char(infile);
+        legal_alignments = read_ushort(infile);
     }
 
-    HasRandomAlignment = readValue<unsigned char>(infile) != 0;
+    HasRandomAlignment = read_uchar(infile) != 0;
     // Bit 8 is Conflux (1 << eTownConflux), the Armageddon's Blade town.
     if (HasRandomAlignment)
         legal_alignments |= 0x100;
     if (!g_gameContextFeatures[g_installedGameContext][GAME_VERSION_AB])
         legal_alignments &= 0xfeff;
 
-    m_hasMainTown = readValue<unsigned char>(infile) != 0;
+    m_hasMainTown = read_uchar(infile) != 0;
     m_mainTownType = -1;
     if (!m_hasMainTown) {
         GenerateHero = 0;
@@ -5840,12 +5840,12 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
         if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             GenerateHero = 1;
         } else {
-            GenerateHero = readValue<unsigned char>(infile) != 0;
-            m_mainTownType = readValue<char>(infile);
+            GenerateHero = read_uchar(infile) != 0;
+            m_mainTownType = read_char(infile);
         }
-        CastleLoc.x = readValue<unsigned char>(infile);
-        CastleLoc.y = readValue<unsigned char>(infile);
-        CastleLoc.z = readValue<unsigned char>(infile);
+        CastleLoc.x = read_uchar(infile);
+        CastleLoc.y = read_uchar(infile);
+        CastleLoc.z = read_uchar(infile);
     }
 
     int count = infile->read(&hasRandomHero, sizeof(hasRandomHero));
@@ -5854,7 +5854,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     if (nonRandomHeroId != eHeroNone) {
         nonRandomHeroCustomPortrait =
             static_cast<THeroID>(readHeroId(infile, mapVersion));
-        std::string name = readLengthPrefixedString(infile);
+        std::string name = read_string32(infile);
         strcpy(nonRandomHeroCustomName, name.c_str());
     } else {
         nonRandomHeroCustomPortrait = eHeroNone;
@@ -5863,14 +5863,14 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 
     m_heroes.clear();
     if (mapVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        m_numPlaceholders = readValue<unsigned char>(infile);
-        count = readValue<unsigned int>(infile);
+        m_numPlaceholders = read_uchar(infile);
+        count = read_ulong(infile);
         int heroIndex;
         t_hero_identity identity;
         m_heroes.resize(count);
         for (heroIndex = 0; heroIndex < count; ++heroIndex) {
             m_heroes[heroIndex].m_heroId = readHeroId(infile, mapVersion);
-            m_heroes[heroIndex].m_name = readLengthPrefixedString(infile);
+            m_heroes[heroIndex].m_name = read_string32(infile);
         }
     }
 }
@@ -5942,7 +5942,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     iDifficulty = uchar_buffer;
 
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        m_maxHeroLevel = readValue<unsigned char>(infile);
+        m_maxHeroLevel = read_uchar(infile);
     } else {
         m_maxHeroLevel = 0;
     }
@@ -6027,7 +6027,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_availableHeroes.reset();
         std::bitset<kNumRoEHeroes> AvailableHeroesMask =
-            readPackedBits<kNumRoEHeroes>(infile);
+            read_bitset<kNumRoEHeroes>(infile);
         std::copy(bitset_begin(AvailableHeroesMask),
                   bitset_end(AvailableHeroesMask),
                   bitset_begin(m_availableHeroes));
@@ -6037,15 +6037,15 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
                 m_availableHeroes[i] = true;
         }
     } else {
-        m_availableHeroes = readPackedBits<kNumHeroes>(infile);
+        m_availableHeroes = read_bitset<kNumHeroes>(infile);
     }
 
     m_placeholders.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        count = readValue<unsigned int>(infile);
+        count = read_ulong(infile);
         while (count--) {
             THeroID placeholder =
-                H3_ENUM_DECODE(THeroID, readValue<unsigned char>(infile));
+                H3_ENUM_DECODE(THeroID, read_uchar(infile));
             m_placeholders.push_back(placeholder);
         }
     }
@@ -6053,18 +6053,18 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     m_heroPlayerSetups.clear();
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        unsigned int numSetups = readValue<unsigned char>(infile);
+        unsigned int numSetups = read_uchar(infile);
         while (numSetups > 0) {
-            int heroKey = readValue<unsigned char>(infile);
+            int heroKey = read_uchar(infile);
 
             // The portrait byte is tested against the 0xff sentinel in
             // place, with no pre-25 remap, so the decode is spelled here.
-            int portrait = readValue<unsigned char>(infile);
+            int portrait = read_uchar(infile);
             if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
                 portrait = -1;
 
-            std::string heroName = readLengthPrefixedString(infile);
-            std::bitset<kNumPlayers> availability = readPackedBits<kNumPlayers>(infile);
+            std::string heroName = read_string32(infile);
+            std::bitset<kNumPlayers> availability = read_bitset<kNumPlayers>(infile);
 
             m_heroPlayerSetups.insert(
                 std::pair<const int, type_map_hero_info>(
@@ -6128,7 +6128,7 @@ void game::applyMapHeaderAvailability()
 // char_buffer, uchar_buffer, enum_buffer, sbyte_buffer and i declared in
 // that order, every checked write's status stored in count (both saveString
 // results included), and the setup records walked with a const_iterator,
-// their names written through type_quest::writeText (0x4f6b00).
+// their names written through write_string32 (0x4f6b00).
 // DC game.cpp:6920 records construction of the local string from the saved
 // hero name; Mac 0xdb804+0x40c retains that constructor call.
 VA(0x004c4f10, 0x71D)
@@ -6176,7 +6176,7 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     if (count < sizeof(enum_buffer))
         return -1;
 
-    writeValue<unsigned char>(outfile, m_maxHeroLevel);
+    write_uchar(outfile, m_maxHeroLevel);
 
     for (i = 0; i < kNumPlayers; ++i) {
         bool_buffer = PlayerSlotAttributes[i].CanBeHuman;
@@ -6194,7 +6194,7 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
         if (count < sizeof(enum_buffer))
             return -1;
 
-        writeValue<unsigned short>(outfile,
+        write_ushort(outfile,
             LITTLE_ENDIAN_SHORT(PlayerSlotAttributes[i].legal_alignments));
 
         bool_buffer = PlayerSlotAttributes[i].HasRandomAlignment;
@@ -6264,14 +6264,14 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
             return -1;
     }
 
-    writeValue<unsigned char>(outfile, m_heroPlayerSetups.size());
+    write_uchar(outfile, m_heroPlayerSetups.size());
     for (std::map<int, type_map_hero_info>::const_iterator it =
              m_heroPlayerSetups.begin();
          it != m_heroPlayerSetups.end(); ++it) {
-        writeValue<unsigned char>(outfile, it->first);
-        writeValue<unsigned char>(outfile, it->second.m_portrait);
-        type_quest::writeText(outfile, it->second.m_name);
-        writePackedBits(outfile, it->second.m_players);
+        write_uchar(outfile, it->first);
+        write_uchar(outfile, it->second.m_portrait);
+        write_string32(outfile, it->second.m_name);
+        write_bitset(outfile, it->second.m_players);
     }
 
     return 0;
@@ -6333,7 +6333,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     iDifficulty = enum_buffer;
 
     if (saveVersion >= g_saveVersionMaxHeroLevel) {
-        m_maxHeroLevel = readValue<unsigned char>(infile);
+        m_maxHeroLevel = read_uchar(infile);
     } else {
         m_maxHeroLevel = 0;
     }
@@ -6367,10 +6367,10 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 
         if (saveVersion < g_saveVersionWideAlignments) {
             PlayerSlotAttributes[i].legal_alignments =
-                readValue<unsigned char>(infile);
+                read_uchar(infile);
         } else {
             PlayerSlotAttributes[i].legal_alignments =
-                readValue<unsigned short>(infile);
+                read_ushort(infile);
         }
 
         count = infile->read(&bool_buffer, sizeof(bool_buffer));
@@ -6450,20 +6450,20 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 
     m_heroPlayerSetups.clear();
     if (saveVersion >= g_saveVersionCustomHeroSetups) {
-        unsigned int setupCount = readValue<unsigned char>(infile);
+        unsigned int setupCount = read_uchar(infile);
         while (setupCount > 0) {
-            int heroKey = readValue<unsigned char>(infile);
+            int heroKey = read_uchar(infile);
 
             // Mac dc60c..dc61c and Windows test the portrait byte against the
             // sentinel in place, as in read(); the >=30 admission has no remap.
-            int portrait = readValue<unsigned char>(infile);
+            int portrait = read_uchar(infile);
             if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
                 portrait = -1;
 
-            std::string strTemp = readLengthPrefixedString(infile);
+            std::string strTemp = read_string32(infile);
             std::bitset<kNumPlayers> availability =
                 saveVersion >= g_saveVersionCustomHeroAvailability
-                    ? readPackedBits<kNumPlayers>(infile)
+                    ? read_bitset<kNumPlayers>(infile)
                     : ~std::bitset<kNumPlayers>();
 
             m_heroPlayerSetups.insert(

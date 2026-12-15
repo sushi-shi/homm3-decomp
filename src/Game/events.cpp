@@ -25,6 +25,7 @@
 #include "homm3_quotient.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "map_io.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "philai.h"
@@ -5708,17 +5709,17 @@ OD_ADDRESS(0x528090, 0x181)
 bool CCombatInitMsg::read(TAbstractFile* infile)
 {
     infile->read(&m_point, sizeof(m_point));
-    m_hasLeftHero = readValue<char>(infile) != 0;
-    m_hasRightTown = readValue<char>(infile) != 0;
-    m_hasRightHero = readValue<char>(infile) != 0;
-    m_seed = readValue<int>(infile);
-    m_winner = readValue<char>(infile);
-    m_retreatWin = readValue<char>(infile) != 0;
-    m_combatSurrender = readValue<char>(infile) != 0;
-    m_leftOwner = readValue<char>(infile);
-    m_leftGold = readValue<int>(infile);
-    m_rightOwner = readValue<char>(infile);
-    m_rightGold = readValue<int>(infile);
+    m_hasLeftHero = read_char(infile) != 0;
+    m_hasRightTown = read_char(infile) != 0;
+    m_hasRightHero = read_char(infile) != 0;
+    m_seed = read_long(infile);
+    m_winner = read_char(infile);
+    m_retreatWin = read_char(infile) != 0;
+    m_combatSurrender = read_char(infile) != 0;
+    m_leftOwner = read_char(infile);
+    m_leftGold = read_long(infile);
+    m_rightOwner = read_char(infile);
+    m_rightGold = read_long(infile);
 
     m_leftArmyGroup.load(infile);
     m_rightArmyGroup.load(infile);
@@ -5739,17 +5740,17 @@ MAC_ADDRESS(0x0bab44, 0x228)  // anchor-vtable 0x63e508 slot 1; anchor-callee to
 bool CCombatInitMsg::write(TAbstractFile* outfile)
 {
     outfile->write(&m_point, sizeof(m_point));
-    writeValue<char>(outfile, m_hasLeftHero);
-    writeValue<char>(outfile, m_hasRightTown);
-    writeValue<char>(outfile, m_hasRightHero);
-    writeValue<int>(outfile, m_seed);
-    writeValue<char>(outfile, m_winner);
-    writeValue<char>(outfile, m_retreatWin);
-    writeValue<char>(outfile, m_combatSurrender);
-    writeValue<char>(outfile, m_leftOwner);
-    writeValue<int>(outfile, m_leftGold);
-    writeValue<char>(outfile, m_rightOwner);
-    writeValue<int>(outfile, m_rightGold);
+    write_char(outfile, m_hasLeftHero);
+    write_char(outfile, m_hasRightTown);
+    write_char(outfile, m_hasRightHero);
+    write_long(outfile, m_seed);
+    write_char(outfile, m_winner);
+    write_char(outfile, m_retreatWin);
+    write_char(outfile, m_combatSurrender);
+    write_char(outfile, m_leftOwner);
+    write_long(outfile, m_leftGold);
+    write_char(outfile, m_rightOwner);
+    write_long(outfile, m_rightGold);
 
     m_leftArmyGroup.save(outfile);
     m_rightArmyGroup.save(outfile);
