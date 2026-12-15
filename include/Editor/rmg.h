@@ -1361,6 +1361,7 @@ struct TRmgTreasureGroup {
     TRmgTreasureGroup();
     void reset();
     void discard();
+    void unusedMember();
     void markPlacementOutline();
     bool addGuard(type_object* guard);
     bool canFitObject(type_object_type_link* properties, TRmgMapPosition position);

@@ -762,7 +762,10 @@ terrain, path clearance and passability. The prototype pointer and a
 position by value account for its 16 argument bytes. The provisional
 name is `canPlaceObstacle`. A 19-byte empty member at 0x5fdc50 has one
 incremental jump at 0x403b11. Neither address has a caller or a data
-pointer to establish its purpose.
+pointer to establish its purpose. The ordinary definition is between
+`discard` and `markPlacementOutline` on that evidence alone. The class
+is provisional and the name `unusedMember` carries no identity claim.
+The byte match rests on emission order.
 
 The zone boundary and entrance getters at 0x60d180 and 0x6179d0
 use the same const subscript (0x623ef0) and const `begin` (0x626050).

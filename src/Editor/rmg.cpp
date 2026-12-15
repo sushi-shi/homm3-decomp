@@ -3098,6 +3098,17 @@ void TRmgTreasureGroup::discard()
     reset();
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x5fdc50, unconfirmed in Complete):
+// The entry at 0x403b11 leads to an empty member. It saves this, takes
+// no stack arguments and returns without setting a result. There are no
+// other references. Its owner is inferred from the surrounding group
+// methods (discard, markPlacementOutline and addGuard). The original
+// name and purpose are unknown.
+OD_ADDRESS(0x5fdc50, 0x13)
+void TRmgTreasureGroup::unusedMember()
+{
+}
+
 // Native 0x232fc4 marks the group ready and flags every surface-outline cell.
 // Its retained callers are assembleTreasureGroup, placeSeerHutForArtifact and
 // placeKeyTentGuard; Windows expands the same shared loop in those callers.
