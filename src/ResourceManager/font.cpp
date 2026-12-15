@@ -1,5 +1,7 @@
+// 18 functions in link order.
 #include "va.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -56,8 +58,8 @@ font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
         d = g_cachedData;
         dsize = g_cachedDataSize;
     }
-    // Retail bug: get_memory_usage reads m_dataSize, but this constructor leaves
-    // it uninitialized. Complete sets it to dsize.
+    // Retail bug: get_memory_usage reads m_dataSize, but this constructor
+    // leaves it uninitialized. Complete sets it to dsize.
     Data = new unsigned char[dsize];
     if (Data)
         memcpy(Data, d, dsize);
@@ -159,22 +161,22 @@ void font::DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp,
             }
             dst += bmp->GetPitch();
         }
-    } else {
-        dst += 2 * fs.abc[c].abcA;
-        for (int row = 0; row < height; row++) {
-            unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
-            for (int col = 0; col < width; col++) {
-                unsigned char pix = *src++;
-                if (pix != 0) {
-                    if (pix == GLYPH_PIXEL_SOLID)
-                        *out = Palette.Palette[color];
-                    else
-                        *out = Palette.Palette[32];
-                }
-                out++;
+        return;
+    }
+    dst += 2 * fs.abc[c].abcA;
+    for (int row = 0; row < height; row++) {
+        unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
+        for (int col = 0; col < width; col++) {
+            unsigned char pix = *src++;
+            if (pix != 0) {
+                if (pix == GLYPH_PIXEL_SOLID)
+                    *out = Palette.Palette[color];
+                else
+                    *out = Palette.Palette[32];
             }
-            dst += bmp->GetPitch();
+            out++;
         }
+        dst += bmp->GetPitch();
     }
 }
 
@@ -306,10 +308,18 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
+// The layout pass: split `str` into lines that fit boxWidth, place the
+// block vertically per the justification bits, and hand each line to
+// DrawStringExecute. Locals carry the Dreamcast names (limit,
+// lineStart, iOrigPixelWidth, okWidthIndex); `{` and `}` are the
+// in-string colour markers and are weightless everywhere.
 // The Chinese layout pass can wrap between characters. It skips the
 // trailing byte of a double-byte glyph in both directions.
 // Retail bug: the bearing adjustments index the table through a signed
 // char for bytes below 0xa0, so 0x80..0x9f read before the table.
+//
+// Evidence: the declarations and the loop head are the SoD 3.1 /Od body's
+// (0x532bc0), whose Chinese text handling is the only difference.
 VA(0x004b5490, 0x308)
 DC_ADDRESS(0x0a2108, 0x316)
 MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
@@ -635,9 +645,12 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 }
 
 // E:\gamedcs\font.cpp - font.obj's tail, and the only member that
-// wraps text into lines of at most boxWidth pixels. Local declarations
-// follow the Chinese frame at 0x533b60. The blank and the
-// characters of a long word share a width slot at [ebp-0x34].
+// produces text rather than measuring it: it word-wraps `str` into
+// `result` at `boxWidth` pixels; the space width is `fs.abc[' ']`. NH3API
+// corroborates the name and the parameter shape only. Line width is added
+// before word width is subtracted, and pending spaces count down. The
+// declarations follow the SoD 3.1 /Od frame (0x533b60): the blank and the
+// characters of a long word share one width local.
 VA(0x004b5b90, 0x3A5)
 MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
 OD_ADDRESS(0x533b60, 0x2b9)
@@ -690,8 +703,8 @@ void font::fillLinesVector(const char* str, int boxWidth,
             }
             spaceCount = 0;
             spaceWidth = 0;
-            // Quirk: a character wider than boxWidth makes no progress
-            // here; the loop would append empty lines without end.
+            // Retail bug: a character wider than boxWidth makes no progress
+            // here; the loop appends empty lines without end.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     charWidth = GetCharacterWidth(*p);
