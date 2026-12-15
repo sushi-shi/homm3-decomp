@@ -2529,7 +2529,7 @@ void THeroScreenWindow::update_all_slots()
 DC_ADDRESS(0x0cd76c, 0x22)
 MAC_ADDRESS(0x0f7360, 0x38)
 DC_LOC(2393, 4)
-inline void UpdateBackpackItem(int i)
+void UpdateBackpackItem(int i)
 {
     update_artifact_slot(i + 0x28,
                        TArtifact(g_currentHero->get_backpack(i).type));

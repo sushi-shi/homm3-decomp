@@ -12,15 +12,7 @@ class bitmapBorder;
 class button;
 struct message;
 
-class CSwapManagerChatEdit : public CGameChatEdit {
-public:
-    CSwapManagerChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                         char* text, char* fontName, font::TColor color,
-                         font::EJustify justification, char* backgroundIcon,
-                         int backgroundFrame, int textWidgetId, int textWidgetStyle,
-                         int readType, int insetX, int insetY);
-    virtual void SendChat(const char* text, int toWho) OVERRIDE;
-};
+class CSwapManagerChatEdit;
 
 // Dreamcast proves the direct heroWindow base and contributes no additional
 // virtuals. Retail's destructor walks the inherited Widgets vector verbatim.
@@ -221,28 +213,6 @@ enum ESwapRolloverWidgetId {
 enum EArmageddonsBladeCampaignGuard {
     ARMAGEDDONS_BLADE_MAP = 7
 };
-
-class CTradeRequestDoneMsg : public CNetMsg {
-public:
-    CTradeRequestDoneMsg();
-};
-
-class CGiveMeStuffMsg : public CNetMsg {
-public:
-    CGiveMeStuffMsg();
-};
-
-class CHeroUpdateMsg : public CNetMsg {
-public:
-    hero m_leftHero;
-    hero m_rightHero;
-
-    CHeroUpdateMsg(hero* left, hero* right);
-};
-
-SIZE(CTradeRequestDoneMsg, 0x14);
-SIZE(CGiveMeStuffMsg, 0x14);
-SIZE(CHeroUpdateMsg, 0x938);
 
 class swapManager : public baseManager {
 public:

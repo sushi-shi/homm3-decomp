@@ -2,9 +2,9 @@
 #include "va.h"
 #include "includes.h"
 
-#include <limits>
-
 #include "advspells.h"
+
+#include <limits>
 
 #include "advmgr.h"
 #include "adventuremapwindow.h"

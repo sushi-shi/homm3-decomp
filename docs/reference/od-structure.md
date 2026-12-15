@@ -164,6 +164,40 @@ declared with their defining units, `gbGoSoloTest` with the adventure
 window and `gbInCombat` with kb. Those header homes are inferred from
 ownership. Both compilers now reproduce the function from one body.
 
+### Ordinary helpers and inline virtuals
+
+In six cases the optimized game expands an ordinary definition. Each
+body occupies its own position before its callers in both the Dreamcast
+source lines and the unoptimized SoD code. Explicit `inline` delayed
+the bodies past the callers in SoD. The same ordinary definitions keep
+all the Complete callers exact.
+
+| Unit | Helper | Chinese SoD |
+| --- | --- | --- |
+| combatwindow | `TCombatWindow::convertID2HelpID` | 0x4ca810 |
+| combatwindow | `TCombatWindow::set_rollover` | 0x4caa20 |
+| hero | `UpdateBackpackItem` | 0x570390 |
+| remote | `IsValidHuman` | 0x63a5d0 |
+| swapmgr | `swapManager::update_artifact_widget` | 0x6b3e40 |
+| winfile | `File::Exists` | 0x72aff0 |
+
+Dreamcast places the three trade message constructors in swapmgr.cpp at lines
+120, 130 and 151. Each of the next two local classes defines its
+virtual just after its constructor (192 and 196, 512 and 518).
+SoD emits `SendChat` at 0x6b2ad0 and `HandleNetMsg` at 0x6b37c0,
+each before the corresponding pair of generated destructors. Defining
+both methods inside their classes recovers all 70 positions. Keeping
+the message types private to this source also preserves Complete's
+`DoCombat` in events.cpp, the other reader of swapmgr.h.
+
+SeerHutText.h describes spreadsheet columns. The name vector belongs
+to seerhuttext.cpp and clients reach it through the reference in
+seerhut.h. The text joiner is local to seerhut.cpp. Removing their
+unused declarations lets the quest vectors precede the string vector,
+giving the 220 bodies in seerhut their original addresses. In
+advspells.cpp the point definition precedes `<limits>` in the stream.
+The two fizzle wrappers still have opposite orders.
+
 ### Startup order as a second view of the objects
 
 The VC6 `.CRT$XCU` contribution lists a file's dynamic initializers in

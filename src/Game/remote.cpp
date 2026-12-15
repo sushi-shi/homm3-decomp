@@ -2125,7 +2125,7 @@ int GetPriorPlayer(int gamePos)
 DC_ADDRESS(0x11dec8, 0x48)
 MAC_ADDRESS(0x213ce8, 0x94)
 DC_LOC(2174, 10)
-inline bool IsValidHuman(
+bool IsValidHuman(
     CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
 {
     for (unsigned long i = 0; i < playerArray.GetCount(); ++i) {
