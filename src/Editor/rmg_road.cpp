@@ -30,9 +30,14 @@ VA_COMPGEN(0x0055F2F0, 0x1D, STATIC_CTOR, g_rmgRoadLineTileTraits)
 
 VA_COMPGEN(0x0055F310, 0x0A, STATIC_DTOR, g_rmgRoadLineTileTraits)
 
-// The pure destructor's body, as rmg_river.cpp opens with TRiverOp's: it
-// emits TRoadOp's vtable (0x6411f0) ahead of TRoadPlacementOp's (0x64120c).
-// Its seven bytes are ~TRoadPlacementOp's, and both images keep that copy
+TRoadOp::TRoadOp(TAbstractMap* newAdapter)
+    : TMapLineFilter(newAdapter->getSize()), m_adapter(newAdapter)
+{
+}
+
+// The base constructor emits the first table (0x6411f0), the painter
+// the second (0x64120c). Both destructors have the same seven bytes.
+// The game and editor each keep the derived destructor
 // (game 0x55f460, map editor 0x4b42c0).
 TRoadOp::~TRoadOp()
 {

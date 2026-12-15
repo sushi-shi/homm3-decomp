@@ -3,15 +3,17 @@
 // 0x4f9be0..0x4fa561, one object in the original link order (Mac also keeps
 // pickRandom between the table destructor and the neighbour-mask helper).
 
-// CreateRiver calls the line walker out of line. The walker and the
-// table have their declarations in lineplacement.h. Only the walker
-// implementation needs to see the cell reference methods.
+// The cell constructors and transfers are in LinePlacement.h. The walker
+// defines getCell, the dimensions and the type accessors here. SoD emits
+// getCell first (0x59cb50), then the two cell constructors at 0x59d010
+// and 0x59d050 after computeLineShape.
 //
 // The source does not read rmg.h: rmg.h reads terrain.h, and this object runs
 // no mask initializers in the game (nothing in the table between
 // levelupwindow's run 0x4f84b0 and mainmenu's 0x4faed0) or in the map editor
 // (none between 0x45804c and 0x458fb1, around its code at 0x4587ed).
 #include "va.h"
+#include "lineplacement.h"
 
 #include <algorithm>
 #include <math.h>
@@ -22,7 +24,6 @@
 #include <string>
 
 #include "exceptions.h"
-#include "lineplacement.h"
 #include "homm3_bool.h"
 #include "homm3_int.h"
 #include "TilePoint.h"
@@ -116,15 +117,20 @@ inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
     return TCellRef(this, point);
 }
 
+inline unsigned int TMapLineFilter::getWidth() const
+{
+    return m_size.x();
+}
+
+inline unsigned int TMapLineFilter::getHeight() const
+{
+    return m_size.y();
+}
+
 // The point walker tests AL after slot 3 (0x4fa400..0x4fa405).
 inline b8 TMapLineFilter::TCellConstRef::isBlocked() const
 {
     return m_painter->_isCellBlocked(m_point);
-}
-
-inline void TMapLineFilter::TCellConstRef::getInfo(TMapLineFilter::TCellInfo* tile) const
-{
-    m_painter->_getCellInfo(m_point, tile);
 }
 
 inline s32 TMapLineFilter::TCellConstRef::getType() const
@@ -132,26 +138,9 @@ inline s32 TMapLineFilter::TCellConstRef::getType() const
     return m_painter->_getCellType(m_point);
 }
 
-inline TMapLineFilter::TCellConstRef::TCellConstRef(
-    const TMapLineFilter& painter, const TTilePoint& point)
-    : m_painter(&painter), m_point(point)
-{
-}
-
-inline void TMapLineFilter::TCellRef::setInfo(const TMapLineFilter::TCellInfo& tile) const
-{
-    const_cast<TMapLineFilter*>(m_painter)->_setCellInfo(m_point, tile);
-}
-
 inline void TMapLineFilter::TCellRef::setType(u32 value) const
 {
     const_cast<TMapLineFilter*>(m_painter)->_setCellType(m_point, value);
-}
-
-inline TMapLineFilter::TCellRef::TCellRef(
-    TMapLineFilter* painter, const TTilePoint& point)
-    : TCellConstRef(*painter, point)
-{
 }
 
 // Loki's LinePlacement.cpp defines computeAdjacentLines, computeLineShape,

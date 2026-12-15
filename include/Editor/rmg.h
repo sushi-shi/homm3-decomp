@@ -17,7 +17,6 @@
 // that. Every object that reads rmg.h runs the ten mask initializers in
 // all three retail images. The generator itself reads the geometry and
 // terrain headers before the request.
-#include "abstractfile.h"
 #include "rmg_request.h"
 #include "rmg_point.h"
 #include "rmg_terrain_tile.h"

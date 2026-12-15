@@ -27,7 +27,7 @@ being the only form that does, **unknown** when no image can show it.
 
 ## Summary
 
-145 units. The precompiled-part answer is **proven** for 89
+The original survey covered 145 units. Its precompiled-part answer is **proven** for 89
 (6 with `terrain.h` inside the precompiled part, masks behind functions in
 both builds; 83 with `terrain.h` outside it, masks first in both
 builds), **consistent** for 15 (the object placer, which only
@@ -44,26 +44,27 @@ one unit only SoD can show.
 ## The precompiled units
 
 Seven units of the game read their terrain masks out of a precompiled
-header, and an eighth (`objnames`, no masks) orders its bodies as a
-precompiled unit does. All eight are sources the map editor's tree owns
-or shares
+header. Two more (`objnames` and `rmg_support`, no masks) order their
+bodies as precompiled units do. The map editor owns or shares these sources
 (`ObjectType.cpp`, `random_map.cpp`, `random_object_placer.cpp`,
 `RiverPlacement.cpp`, `RoadPlacement.cpp`, `TerrainPlacement.cpp`,
-`Voronoi.cpp`, `AdvObjectTypeTraits.cpp`); the map editor compiles the
-six generator sources without its `stdafx.h` (their masks lie in walk
-order in its `.bss`, not in the reversed order every `/Yu` reader has, and
-run ahead of the first function). No game source of the other 137 shows a
-precompiled body. That is what a project-wide automatic header (`/YX`,
-Developer Studio's default for a project without `stdafx.h`) gives when
-the game's own sources end their header region early (a declaration or a
-`#pragma hdrstop` ahead of the first header with bodies) and these eight
-do not; it is also what per-file settings give. Nothing separates the two.
+`Voronoi.cpp`, `LinePlacement.cpp`, `AdvObjectTypeTraits.cpp`). The editor
+compiles the generator sources without its `stdafx.h`. Their masks lie
+in walk order in its `.bss` and run ahead of the first function. Other
+game libraries are covered in [the SoD order notes](od-structure.md#game-and-library-header-boundaries).
+
+A project-wide automatic header (`/YX`, Developer Studio's default for a
+project without `stdafx.h`) gives this order when the game sources end
+their header region early with a declaration or a `#pragma hdrstop`
+and these nine read their headers together. Per-file settings can give
+the same order.
 
 | Unit | Complete | SoD 3.1 | Tree |
 | --- | --- | --- | --- |
 | `objecttype` | masks behind `ctype<char>`'s members, `<iostream>`'s pair behind them (0x516190) | masks behind `basic_streambuf::sbumpc` (0x5ca0b0) | `/YX`; `<algorithm>` before the masks gives both positions |
 | `rmg` | four masks, `tryAddObject`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX`; Complete's mask split reproduced, see below |
 | `random_object_placer` | no function survives; masks and guard only | masks inside the template tail (0x62f800), the header's accessors behind the guard (0x630150) | `/YX` (was none); the masks come out 16 to 20 KB early |
+| `rmg_support` | `getCell` at 0x4fa050 | cell constructors after the shape calculation (0x59d010) | `/YX`, `lineplacement.h` first |
 | `rmg_river`, `rmg_road` | guard, then masks (0x55ef00, 0x55f470) | `lineplacement.h` bodies among the functions, guard, masks (0x649fc0, 0x64a010) | `/YX`, `lineplacement.h` first |
 | `rmg_terrain` | masks behind `_TImpl::~_TImpl` (0x5b7900) | masks behind `auto_ptr<_TImpl>::get` (0x6c0f90), ahead of the point set's tree | `/YX`; the source needs the standard containers and limits directly. The first SoD mask is still late at 0x6c1260 |
 | `rmg_voronoi` | masks behind the last template body, ahead of the guard (0x5fdf50) | masks between `std::copy` and `std::_Allocate` of the half-edge vector (0x727260) | `/YX`; within two bodies of SoD |
@@ -98,6 +99,16 @@ What follows from it, and what was done:
 - **The geometry types stand ahead of `terrain.h`**, point, map position,
   vector, in that order. Applied: `rmg_point.h` defines them so (the
   position moved there from `rmg.h`) and `rmg.h` reads it first.
+- The main generator uses the request and object headers before
+  map_io.h. Its trigger test at 0x5fec00 and location at 0x5fec20
+  sit between the initial fit check and the attempted placement.
+  The terrain tile constructor is at 0x5ff110. The terrain map
+  destructor still follows the treasure group's add operation where
+  SoD has it before. The generator header only declares writes through
+  file pointers. The request header already declares the file class,
+  so it does not need the file destructor before the terrain masks.
+  In the Voronoi unit eight masks precede `_Destroy` where SoD
+  has seven, shifting three of its 72 contributions.
 - **The terrain tile stands ahead of `terrainplacement.h`.** Applied.
 - **`TRmgMapItem` follows the terrain map directly.** The 20.6 KB of
   `mapcell.h` cannot fit here. The first object accessors lie at most
@@ -173,12 +184,34 @@ and `TMapLineFilter`'s constructor between `_getCellType` and
 behind `terrain.h` follow the masks, which follow the guard, so
 `lineplacement.h` stood low in the stream: the sources read their own
 header first. Applied (successors 36 to 39 of 44 and 37 to 40 of 43).
-Two bodies remain: SoD emits `TRiverOp`'s constructor first in the object
-(0x649970, ahead of its destructor), as an ordinary definition in the
-source and not the header's inline, and with it the filter's constructor
-1.8 to 2.3 KB lower than the tree's stream has it. Complete expands the
-constructor in the generator, so writing it out of line is a change for
-the generator lane to measure.
+The two base constructors are ordinary definitions at the start of
+their own sources. SoD puts them at 0x649970 and 0x64a470, ahead of
+their pure destructors. Complete expands them in the placement
+constructors (0x55ee50 and 0x55f3b0), and the map editor does the
+same (0x4b3c4e and 0x4b4243). This puts all 43 road contributions
+at their original addresses. In the river object the constructor
+of `TMapLineFilter` is still late at 0x649e60 instead of 0x649bf0.
+It belongs between `_getCellType` and the placement constructor.
+The original reason for that header position remains open.
+
+### Line walker
+
+The line walker has no terrain masks, but it does expose the
+precompiled boundary. In SoD `getCell` comes before `getWidth` and
+`getHeight` at 0x59cb50, 0x59cba0 and 0x59cbd0. Its call constructs
+a `TCellRef`, which constructs a `TCellConstRef`. Both constructors
+wait until after `computeLineShape` and `getNumTilesOfLineShape`
+(0x59d010 and 0x59d050 for the constructors). With the definitions
+in the source they came out immediately after `getCell`. With
+everything in the precompiled header even `getCell` came out late.
+
+Reading lineplacement.h first under `/YX` reproduces both groups.
+The proxy constructors and cell transfers live with the proxy
+classes, and the walker defines the cell accessor and dimensions
+together. In particular `getInfo` and `setInfo` follow the default
+cell constructor in SoD at 0x59d220 and 0x59d260. All 47 positions
+agree. The ordering constrains which bodies waited for the compiler
+to reach them, without uniquely identifying the header text.
 
 ### The object placer
 
@@ -490,7 +523,7 @@ part.
 | `resourcemanager` (ResourceManager\resourcemanager.cpp) | `g_resourceLodArchives`, ..., guard | `g_resourceLodArchives`, ..., guard | resrce.h, Palette.h, Bitmap24.h, Bitmap16.h, CSprite.h | precompile before the archive declarations | `hex` and `setf` delayed until 0x643660 and 0x643690 | inferred |
 | `rmg_river` (Game\rmg_river.cpp) | 10 masks, `g_rmgRiverPatterns`, guard (code behind functions) | 10 masks, `g_rmgRiverPatterns`, guard (code behind functions) | no module | `/YX`; `terrain.h` direct | precompiled, `terrain.h` inside | proven |
 | `rmg_road` (Game\rmg_road.cpp) | 10 masks, `g_rmgRoadPatterns`, guard (code behind functions) | 10 masks, `g_rmgRoadPatterns`, guard (code behind functions) | no module | `/YX`; `terrain.h` direct | precompiled, `terrain.h` inside | proven |
-| `rmg_support` (Game\rmg_support.cpp) | guard | guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
+| `rmg_support` (Game\LinePlacement.cpp) | guard | guard | no module | `/YX`, no `terrain.h` | the cell constructors follow the shape calculation | consistent |
 | `rmg_voronoi` (Game\rmg_voronoi.cpp) | 10 masks, guard (code behind functions) | 10 masks, guard (code behind functions) | no module | `/YX`; `terrain.h` via rmg.h | precompiled, `terrain.h` inside | proven |
 | `sacrifice_window` (Game\sacrifice_window.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, Widget.h, slider.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `sample` (ResourceManager\sample.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |

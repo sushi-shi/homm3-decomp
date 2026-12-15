@@ -35,6 +35,8 @@
 #include "armygrp.h"
 #include "rmg_point.h"
 #include "terrain.h"
+#include "rmg_request.h"
+#include "objecttype.h"
 #include "map_io.h"
 #include "rmg.h"
 #include "platform.h"

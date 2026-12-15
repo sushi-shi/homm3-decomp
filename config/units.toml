@@ -951,7 +951,7 @@ flags = "game_o2_mt_gr_windows_yx"
 unit = "rmg_support"
 module = "rmg"
 source = "src/Editor/rmg_support.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "rmg_terrain"

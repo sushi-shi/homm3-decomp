@@ -490,6 +490,7 @@ SOURCE=..\Editor\rmg_road.cpp
 # Begin Source File
 
 SOURCE=..\Editor\rmg_support.cpp
+# ADD CPP /YX
 # End Source File
 # Begin Source File
 
