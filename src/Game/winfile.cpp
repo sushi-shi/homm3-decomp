@@ -92,7 +92,7 @@ void File::UpdateError(char* errorText)
 // directly ahead of wincrt0, where this object names it.
 DC_ADDRESS(0x1984ec, 0x4)
 DC_LOC(70, 4)  // DC stub
-inline bool File::Exists(const char* sFilename)
+bool File::Exists(const char* sFilename)
 {
     return _access(sFilename, 0) == 0;
 }

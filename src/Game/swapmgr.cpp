@@ -39,56 +39,74 @@ DATA(0x006a3d30) static swapManager* g_swapManager = NULL;
 // Dreamcast proves the class identity and
 // constructor signature; the CNetMsg base carries two complete hero
 // snapshots (0x938-byte wire extent).
-DC_ADDRESS(0x15efd4, 0x90)
-DC_LOC(120, 4)
-inline CHeroUpdateMsg::CHeroUpdateMsg(hero* left, hero* right)
-    : CNetMsg(RS_HERO_UPDATE, sizeof(CHeroUpdateMsg))
-{
-    m_leftHero = *left;
-    m_rightHero = *right;
-}
+class CHeroUpdateMsg : public CNetMsg {
+public:
+    hero m_leftHero;
+    hero m_rightHero;
 
-DC_ADDRESS(0x15f064, 0x20)
-DC_LOC(130, 2)
-inline CTradeRequestDoneMsg::CTradeRequestDoneMsg()
-    : CNetMsg(RS_TRADE_REQUEST_DONE, sizeof(CTradeRequestDoneMsg))
-{
-}
+    DC_ADDRESS(0x15efd4, 0x90)
+    DC_LOC(120, 4)
+    CHeroUpdateMsg(hero* left, hero* right)
+        : CNetMsg(RS_HERO_UPDATE, sizeof(CHeroUpdateMsg))
+    {
+        m_leftHero = *left;
+        m_rightHero = *right;
+    }
+};
+SIZE(CHeroUpdateMsg, 0x938);
 
-DC_ADDRESS(0x15f084, 0x20)
-DC_LOC(151, 2)
-inline CGiveMeStuffMsg::CGiveMeStuffMsg()
-    : CNetMsg(RS_GIVE_ME_STUFF, sizeof(CGiveMeStuffMsg))
-{
-}
+class CTradeRequestDoneMsg : public CNetMsg {
+public:
+    DC_ADDRESS(0x15f064, 0x20)
+    DC_LOC(130, 2)
+    CTradeRequestDoneMsg()
+        : CNetMsg(RS_TRADE_REQUEST_DONE, sizeof(CTradeRequestDoneMsg))
+    {
+    }
+};
+SIZE(CTradeRequestDoneMsg, 0x14);
 
-DC_ADDRESS(0x15f0a4, 0x98)
-DC_LOC(192, 2)
-inline CSwapManagerChatEdit::CSwapManagerChatEdit(
-    int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
-    font::TColor color, font::EJustify justification, char* backgroundIcon,
-    int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
-    int insetY)
-    : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                    justification, backgroundIcon, backgroundFrame, textWidgetId,
-                    textWidgetStyle, iReadType, insetX, insetY)
-{
-}
+class CGiveMeStuffMsg : public CNetMsg {
+public:
+    DC_ADDRESS(0x15f084, 0x20)
+    DC_LOC(151, 2)
+    CGiveMeStuffMsg()
+        : CNetMsg(RS_GIVE_ME_STUFF, sizeof(CGiveMeStuffMsg))
+    {
+    }
+};
+SIZE(CGiveMeStuffMsg, 0x14);
 
-// Inline, at its Dreamcast line ahead of the window's constructor: retail
-// emits it behind that constructor, ahead of the window's deleting
-// destructor (0x5ae370, 0x5ae390), when the constructor's expansion of the
-// edit's needs the vtable.
-VA(0x005ae370, 0x1D)
-DC_ADDRESS(0x15f13c, 0x28)
-MAC_ADDRESS(0x1aa048, 0x48)
-OD_ADDRESS(0x6b2ad0, 0x30)
-DC_LOC(196, 6)
-inline void CSwapManagerChatEdit::SendChat(const char* sChat, int toWho)
-{
-    ::SendChat(sChat, toWho);
-    SendChatCleanup();
-}
+class CSwapManagerChatEdit : public CGameChatEdit {
+public:
+    DC_ADDRESS(0x15f0a4, 0x98)
+    DC_LOC(192, 2)
+    CSwapManagerChatEdit(
+        int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
+        font::TColor color, font::EJustify justification, char* backgroundIcon,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
+        int insetY)
+        : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
+                        justification, backgroundIcon, backgroundFrame, textWidgetId,
+                        textWidgetStyle, iReadType, insetX, insetY)
+    {
+    }
+
+    // Inline, at its Dreamcast line ahead of the window's constructor: retail
+    // emits it behind that constructor, ahead of the window's deleting
+    // destructor (0x5ae370, 0x5ae390), when the constructor's expansion of the
+    // edit's needs the vtable.
+    VA(0x005ae370, 0x1D)
+    DC_ADDRESS(0x15f13c, 0x28)
+    MAC_ADDRESS(0x1aa048, 0x48)
+    OD_ADDRESS(0x6b2ad0, 0x30)
+    DC_LOC(196, 6)
+    virtual void SendChat(const char* sChat, int toWho) OVERRIDE
+    {
+        ::SendChat(sChat, toWho);
+        SendChatCleanup();
+    }
+};
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
@@ -761,11 +779,70 @@ public:
     DC_ADDRESS(0x15f1e4, 0x44)
     DC_LOC(512, 4)
     CSwapMgrNetMsgHandler() { m_exitRequested = false; }
-    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
+
+    VA(0x005aeb00, 0x213)
+    DC_ADDRESS(0x15f228, 0x100)
+    MAC_ADDRESS(0x1a9e84, 0x144)
+    DC_LOC(518, 55)
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE
+    {
+        switch (pNetMsg->m_subType)
+        {
+        case RS_PLAYER_DROPPED: {
+            if (m_inPopup)
+            {
+                m_pAbortPopupMsg = pNetMsg;
+                return NULL;
+            }
+            int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
+            if (gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom)
+                == otherPlayer)
+                m_exitRequested = true;
+            HandlePlayerDrop(pNetMsg->m_dpidFrom);
+            break;
+        }
+
+        case RS_HERO_UPDATE:
+            g_swapManager->HandleHeroUpdateMsg(pNetMsg);
+            break;
+
+        case RS_TRADE_REQUEST_DONE:
+            if (m_inPopup)
+            {
+                m_pAbortPopupMsg = pNetMsg;
+                return NULL;
+            }
+            m_exitRequested = true;
+            break;
+
+        case RS_CHAT_MSG: {
+            CChatMsg* chatMsg = static_cast<CChatMsg*>(pNetMsg);
+            ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
+            break;
+        }
+
+        case RS_GIVE_ME_STUFF:
+            g_swapManager->OnGiveMeStuffMsg();
+            break;
+
+        default:
+            CNetMsgHandler::HandleNetMsg(pNetMsg);
+            break;
+        }
+
+        if (pNetMsg)
+            DestroyMsg(pNetMsg);
+        return NULL;
+    }
 
     bool m_exitRequested;  // set when the trade ends or the other owner drops; earlier spellings field_0c, m_field0c
 };
 SIZE(CSwapMgrNetMsgHandler, 0x10);
+
+// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
+// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
+// separate body: its slot 0 shares another class's deleting wrapper.
+MAC_COMPGEN_ADDRESS(0x1a6778, 0x60, IMPLICIT_DTOR, CSwapMgrNetMsgHandler)
 
 VA(0x005ae500, 0xA9)
 DC_ADDRESS(0x15c470, 0xc4)
@@ -960,66 +1037,6 @@ int swapManager::Open(int newPriority)
     return 0;
 }
 
-VA(0x005aeb00, 0x213)
-DC_ADDRESS(0x15f228, 0x100)
-MAC_ADDRESS(0x1a9e84, 0x144)
-DC_LOC(518, 55)
-CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
-{
-    switch (pNetMsg->m_subType)
-    {
-    case RS_PLAYER_DROPPED: {
-        if (m_inPopup)
-        {
-            m_pAbortPopupMsg = pNetMsg;
-            return NULL;
-        }
-        int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
-        if (gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom)
-            == otherPlayer)
-            m_exitRequested = true;
-        HandlePlayerDrop(pNetMsg->m_dpidFrom);
-        break;
-    }
-
-    case RS_HERO_UPDATE:
-        g_swapManager->HandleHeroUpdateMsg(pNetMsg);
-        break;
-
-    case RS_TRADE_REQUEST_DONE:
-        if (m_inPopup)
-        {
-            m_pAbortPopupMsg = pNetMsg;
-            return NULL;
-        }
-        m_exitRequested = true;
-        break;
-
-    case RS_CHAT_MSG: {
-        CChatMsg* chatMsg = static_cast<CChatMsg*>(pNetMsg);
-        ReceiveChat(chatMsg->m_sMsg, chatMsg->m_from);
-        break;
-    }
-
-    case RS_GIVE_ME_STUFF:
-        g_swapManager->OnGiveMeStuffMsg();
-        break;
-
-    default:
-        CNetMsgHandler::HandleNetMsg(pNetMsg);
-        break;
-    }
-
-    if (pNetMsg)
-        DestroyMsg(pNetMsg);
-    return NULL;
-}
-
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
-MAC_COMPGEN_ADDRESS(0x1a6778, 0x60, IMPLICIT_DTOR, CSwapMgrNetMsgHandler)
-
 VA(0x005aed20, 0x9B)
 DC_ADDRESS(0x15ca44, 0x98)
 MAC_ADDRESS(0x1a6650, 0x128)
@@ -1122,7 +1139,7 @@ void swapManager::DrawSelector()
 DC_ADDRESS(0x15cccc, 0x5e)
 MAC_ADDRESS(0x1a69dc, 0xc4)
 DC_LOC(914, 24)
-inline void swapManager::update_artifact_widget(long id, TArtifact artifact)
+void swapManager::update_artifact_widget(long id, TArtifact artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;

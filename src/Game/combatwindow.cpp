@@ -290,7 +290,7 @@ TCombatWindow::~TCombatWindow()
 DC_ADDRESS(0x069c70, 0x6a)
 MAC_ADDRESS(0x080894, 0xe0)
 DC_LOC(322, 25)
-inline int TCombatWindow::convertID2HelpID(int id)
+int TCombatWindow::convertID2HelpID(int id)
 {
     if (id < 0)
         return -1;
@@ -368,7 +368,7 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
 DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
 DC_LOC(382, 9)
-inline void TCombatWindow::set_rollover(const char* new_text)
+void TCombatWindow::set_rollover(const char* new_text)
 {
     if (!m_controlSubWindow)
         return;

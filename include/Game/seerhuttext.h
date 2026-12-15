@@ -7,7 +7,6 @@
 #include "va.h"
 
 #include <string>
-#include <vector>
 
 class TSpreadsheetResource;
 
@@ -54,7 +53,6 @@ SIZE(TSeerHutTextColumn, 0x340);
 // seer huts and the second for quest guards.
 DATA(0x0069e728) extern TSeerHutTextColumn g_questGuardColumns[3];
 DATA(0x0069f0e8) extern TSeerHutTextColumn g_seerHutTextColumns[3];
-DATA(0x0069faa8) extern std::vector<std::string> g_seerHutNames;
 
 // type_quest::getTextColumn selects one of the two array pointers according
 // to the quest object's m_seerHut flag.
@@ -66,7 +64,5 @@ extern const TSeerHutTextColumn* g_questGuardText;
 // stack (`ret 4`).
 void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
                            TSeerHutTextColumn* column, int col);
-
-std::string joinTextList(const std::vector<std::string>& items);
 
 #endif /* HOMM3_SEERHUTTEXT_H */
