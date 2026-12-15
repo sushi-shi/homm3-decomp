@@ -421,9 +421,8 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 // The locals follow SoD 3.1 /Od (0x4e7500): declared in its frame order,
 // each failed move passes returnCell and bIsRemoteMove to end_move_hero
 // (the constants where they are known), and the map center goes straight
-// to GetCell and SetEnvironmentOrigin. Left at /Od: the boat index (DC's
-// GetBoat helper here, a vector index there), a 16-bit team-mask temporary
-// and a temporary around GetGarrison's result.
+// to GetCell and SetEnvironmentOrigin. SoD 0x4e7500 takes the address of the
+// boat directly through the vector subscript.
 VA(0x004805e0, 0x131C)
 DC_ADDRESS(0x07aa54, 0x1166)
 MAC_ADDRESS(0x08f5a0, 0x1578)  // ret 0x1c + caller arg order/call set
@@ -556,7 +555,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 gpGame->record_hide_hero(curr, curr->playerOwner, false);
                 // Mac 0x8fc38..0x8fc58 indexes the boat after recording the
                 // hero; DC records no boat local here.
-                gpGame->record_hide_boat(gpGame->GetBoat(destCell->extraInfo),
+                gpGame->record_hide_boat(&gpGame->boatPool[destCell->extraInfo],
                                        1, curr->id);
                 gpGame->record_show_hero(curr, curr->playerOwner,
                                        trigger_point, true);
@@ -637,10 +636,12 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                           curr->playerOwner, curr->GetVisibility(),
                           bIsRemoteMove);
 
-    if (gbRemoteOn && bIsRemoteMove
-        && (gpGame->GetTeamMask(curr->playerOwner)
-            & (1 << gpGame->GetLocalPlayerGamePos())))
-        UpdateRadar(true, true, false, false, false);
+    if (gbRemoteOn && bIsRemoteMove) {
+        unsigned short teamMask = gpGame->GetTeamMask(curr->playerOwner);
+        int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
+        if (playerBit & teamMask)
+            UpdateRadar(true, true, false, false, false);
+    }
 
     gbForceCompleteDraw = 1;
     if (gbRemoteOn && !gbFollowPlayerMode
@@ -705,12 +706,11 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         switch (eventCell->type) {
         case GARRISON:
-            if (curr->get_target() != trigger_point
-                && gpCurPlayer->IsHuman()
-                && gpGame->OnSameTeam(
-                    giCurPlayer,
-                    gpGame->GetGarrison(eventCell->extraInfo)->playerOwner))
-                returnCell = NULL;
+            if (curr->get_target() != trigger_point && gpCurPlayer->IsHuman()) {
+                garrison* currentGarrison = gpGame->GetGarrison(eventCell->extraInfo);
+                if (gpGame->OnSameTeam(giCurPlayer, currentGarrison->playerOwner))
+                    returnCell = NULL;
+            }
             break;
 
         case BORDER_GATE:

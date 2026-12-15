@@ -3565,14 +3565,35 @@ int advManager::ProcessWaitingHover(int mouseX, int mouseY)
 
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         return 1;
+
+        // Dead in retail (never reached; SoD 3.1 /Od 0x42ed50, unconfirmed in Complete):
+        // The switch supersedes this older hover handling, which always opened
+        // a local town or hero even when the player had no selection.
+        //
+        // Evidence: DC 0xf0be..0xf190 retains these three branches after the
+        // return at 0xf0b8. Its town and hero commands are 3 and 2.
+        if (currCell->type == TOWN
+            && gpGame->IsLocalHuman(gpGame->GetTown(currCell->extraInfo)->playerOwner)) {
+            gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER, mouseManager::ADVENTURE_SET);
+            advCommand = ADV_COMMAND_VIEW_TOWN;
+            return 1;
+        } else if (currCell->type == HERO
+                   && gpGame->IsLocalHuman(gpGame->GetHero(currCell->extraInfo)->playerOwner)) {
+            gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+            advCommand = ADV_COMMAND_VIEW_HERO;
+            return 1;
+        } else {
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            return 1;
+        }
+    } else {
+        if (gpMouseManager->GetFrame() < HOVER_SCROLL_POINTER_FIRST
+            || gpMouseManager->GetFrame() > HOVER_SCROLL_POINTER_LAST
+            || !MouseInScrollZone())
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+
+        advWindow->ProcessHover(mouseX, mouseY);
     }
-
-    if (gpMouseManager->GetFrame() < HOVER_SCROLL_POINTER_FIRST
-        || gpMouseManager->GetFrame() > HOVER_SCROLL_POINTER_LAST
-        || !MouseInScrollZone())
-        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-
-    advWindow->ProcessHover(mouseX, mouseY);
     return 1;
 }
 
