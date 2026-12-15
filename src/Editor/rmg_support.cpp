@@ -3,10 +3,9 @@
 // 0x4f9be0..0x4fa561, one object in the original link order (Mac also keeps
 // pickRandom between the table destructor and the neighbour-mask helper).
 
-// The cell constructors and transfers are in LinePlacement.h. The walker
-// defines getCell, the dimensions and the type accessors here. SoD emits
-// getCell first (0x59cb50), then the two cell constructors at 0x59d010
-// and 0x59d050 after computeLineShape.
+// The cell constructors and accessors are in LinePlacement.h. The walker
+// defines getCell here. SoD emits it first (0x59cb50), then the two cell
+// constructors at 0x59d010 and 0x59d050 after computeLineShape.
 //
 // The source does not read rmg.h: rmg.h reads terrain.h, and this object runs
 // no mask initializers in the game (nothing in the table between
@@ -116,32 +115,6 @@ inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
     return TCellRef(this, point);
 }
 
-inline unsigned int TMapLineFilter::getWidth() const
-{
-    return m_size.x();
-}
-
-inline unsigned int TMapLineFilter::getHeight() const
-{
-    return m_size.y();
-}
-
-// The point walker tests AL after slot 3 (0x4fa400..0x4fa405).
-inline b8 TMapLineFilter::TCellConstRef::isBlocked() const
-{
-    return m_painter->_isCellBlocked(m_point);
-}
-
-inline s32 TMapLineFilter::TCellConstRef::getType() const
-{
-    return m_painter->_getCellType(m_point);
-}
-
-inline void TMapLineFilter::TCellRef::setType(u32 value) const
-{
-    const_cast<TMapLineFilter*>(m_painter)->_setCellType(m_point, value);
-}
-
 // Loki's LinePlacement.cpp defines computeAdjacentLines, computeLineShape,
 // recalcLineShape and eraseLines in its anonymous namespace (h3maped
 // 0x8163308..0x8163904, `..._GLOBAL_.N.__18TLineTilesetTraits...` names). No
@@ -153,7 +126,7 @@ namespace {
 // loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
-                          s32 lineType, bool* abAdjLine)
+                          u32 lineType, bool* abAdjLine)
 {
     bool abAdjDir[TILE_DIR_COUNT];
     computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
@@ -257,7 +230,7 @@ MAC_ADDRESS(0x22273c, 0x168) // anchor-caller 0x4fa080/0x4fa3c0; fastcall, no st
 void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = painter->getCell(point);
-    s32 oldType = tile.getType();
+    u32 oldType = tile.getType();
     bool matches[TILE_DIR_COUNT];
     computeAdjacentLines(painter, point, oldType, matches);
     const TLineTilesetTraits& traits = painter->getTilesetTraits(oldType);
@@ -349,7 +322,7 @@ VA(0x004fa280, 0x30)
 MAC_ADDRESS(0x222c40, 0x4c) // anchor-caller 0x55ee50/0x55f3b0; thiscall ret 0xc
 TLinePlacementOp::TLinePlacementOp(
     TMapLineFilter* newPainter,
-    s32 newLineType,
+    u32 newLineType,
     const TTilePoint& start)
     : _m_pMapFilter(newPainter), _m_lineType(newLineType), m_position(start)
 {
@@ -410,7 +383,7 @@ MAC_ADDRESS(0x222e1c, 0x18c) // anchor-caller 0x4fa280/0x4fa2b0; thiscall, ret 4
 void TLinePlacementOp::_placeLine(const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = _m_pMapFilter->getCell(point);
-    s32 oldType = tile.getType();
+    u32 oldType = tile.getType();
     if (oldType == _m_lineType || tile.isBlocked())
         return;
     if (oldType)

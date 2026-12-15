@@ -62,7 +62,7 @@ the same order.
 | Unit | Complete | SoD 3.1 | Tree |
 | --- | --- | --- | --- |
 | `objecttype` | masks behind `ctype<char>`'s members, `<iostream>`'s pair behind them (0x516190) | masks behind `basic_streambuf::sbumpc` (0x5ca0b0) | `/YX`; `<algorithm>` before the masks gives both positions |
-| `rmg` | four masks, `tryAddObject`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX`; Complete's mask split reproduced, see below |
+| `rmg` | four masks, `place_treasure`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX`; Complete's mask split reproduced, see below |
 | `random_object_placer` | no function survives; masks and guard only | masks inside the template tail (0x62f800), the header's accessors behind the guard (0x630150) | `/YX` (was none); the masks come out 16 to 20 KB early |
 | `rmg_support` | `getCell` at 0x4fa050 | cell constructors after the shape calculation (0x59d010) | `/YX`, `lineplacement.h` first |
 | `rmg_river`, `rmg_road` | guard, then masks (0x55ef00, 0x55f470) | `lineplacement.h` bodies among the functions, guard, masks (0x649fc0, 0x64a010) | `/YX`, `lineplacement.h` first |
@@ -81,18 +81,18 @@ ascending offset. With our object's source offsets as the ruler
 
 | Precompiled body (SoD address) | Place in the header stream | Tree before this lane |
 | --- | --- | --- |
-| `TRmgPoint()`, `TRmgMapPosition()` (0x5fd6a0, 0x5fd6c0) | 71,737 to 72,787 | 89,010 and 91,977 (behind `terrainplacement.h`; the position in `rmg.h`) |
-| `TRmgVector()` (0x5fd7f0) | 73,209 to 73,308 | 88,412, ahead of the point |
-| `TRmgVector(int, int)`, `operator!=`, `operator+` (0x5fd8c0..0x5fda30) | 73,308 to 74,142 | 88,508 to 90,005 |
-| `operator+(TRmgMapPosition, TRmgVector)` (0x5fdc00) | 74,676 to 75,112 | 92,229 |
+| `type_2d_point()`, `type_3d_point()` (0x5fd6a0, 0x5fd6c0) | 71,737 to 72,787 | 89,010 and 91,977 (behind `terrainplacement.h`; the position in `rmg.h`) |
+| `type_2d_vector()` (0x5fd7f0) | 73,209 to 73,308 | 88,412, ahead of the point |
+| `type_2d_vector(int, int)`, `operator!=`, `operator+` (0x5fd8c0..0x5fda30) | 73,308 to 74,142 | 88,508 to 90,005 |
+| `operator+(type_3d_point, type_2d_vector)` (0x5fdc00) | 74,676 to 75,112 | 92,229 |
 | the ten masks (0x5fe4a0..0x5fe85f) | first one 75,543 to 77,463 | 80,264 |
 | `TObjectType::hasTrigger`, `getTriggerLoc` (0x5fec00) | 79,750 to 81,888 | 84,689 |
-| `TRmgTerrainTile(int, int, bool, bool)`, then `TTerrainPlacementOp::TAbstractMap`'s destructor (0x5ff110, 0x5ff160) | 84,228 to 84,670 | destructor 87,730, tile 88,158 |
-| `TRmgMapItem::addObject` (0x5ff250) | 84,670 to 84,927 | 99,628 (the class starts 92,630) |
-| the other `TRmgMapItem` members (0x5ff420..0x6011a0) | 84,927 to about 93,500 | 92,630 to 101,337 |
-| `type_object::getProperties`, `getPosition`, `setPosition`, then `type_random_map`'s size and four `getMapItem` (0x601270..0x601540) | 90,990 to 97,804 | 127,997 and 101,626 |
+| `TTerrainPlacementOp::TAbstractMap::TTileInfo(TTerrainType, unsigned int, bool, bool)`, then `TTerrainPlacementOp::TAbstractMap`'s destructor (0x5ff110, 0x5ff160) | 84,228 to 84,670 | destructor 87,730, tile 88,158 |
+| `type_map_square::add_object` (0x5ff250) | 84,670 to 84,927 | 99,628 (the class starts 92,630) |
+| the other `type_map_square` members (0x5ff420..0x6011a0) | 84,927 to about 93,500 | 92,630 to 101,337 |
+| `type_object::get_link`, `getPosition`, `setPosition`, then `type_random_map`'s size and four `get_square` overloads (0x601270..0x601540) | 90,990 to 97,804 | 127,997 and 101,626 |
 | `lineplacement.h`'s tiles and map destructors, then `type_black_box`'s and `type_seer_hut`'s setters (0x6024d0..0x602740) | 97,804 to 103,609 | 103,826 and 129,941 |
-| `TRmgZone` and generator accessors (0x602fa0..0x6034a0) | 103,820 to 110,357 | 131,673 to 137,269 |
+| `type_map_zone` and generator accessors (0x602fa0..0x6034a0) | 103,820 to 110,357 | 131,673 to 137,269 |
 
 What follows from it, and what was done:
 
@@ -103,32 +103,26 @@ What follows from it, and what was done:
   map_io.h. Its trigger test at 0x5fec00 and location at 0x5fec20
   sit between the initial fit check and the attempted placement.
   The terrain tile constructor is at 0x5ff110. The terrain map
-  destructor still follows the treasure group's add operation where
-  SoD has it before. The generator header only declares writes through
+  destructor follows at 0x5ff160. Its deleting destructor still
+  precedes the block's insertion method where SoD has it after. The generator header only declares writes through
   file pointers. The request header already declares the file class,
   so it does not need the file destructor before the terrain masks.
-  In the Voronoi unit eight masks precede `_Destroy` where SoD
-  has seven, shifting three of its 72 contributions.
-- **The terrain tile stands ahead of `terrainplacement.h`.** Applied.
-- **`TRmgMapItem` follows the terrain map directly.** The 20.6 KB of
+- **The terrain tile constructor precedes the map destructor.** The
+  SoD jump order locates the tile inside the map class. The earlier
+  inference of a separate tile header was too strong.
+- **`type_map_square` follows the terrain map directly.** The 20.6 KB of
   `mapcell.h` cannot fit here. The first object accessors lie at most
   13 KB beyond the terrain map destructor. Both trees now read that
   header in the source after `rmg.h`. Placing the generator before the
   Windows SDK also recovers the order of the two vector calls in
   Complete's `copy_backward` (0x54dbc0).
-- **The members of `TRmgMapItem` follow SoD's order.** The observed
-  order is `addObject`, two cost getters, `getObject`, the river and road
-  frame and type getters, two predicates, the land type, the terrain
-  frame, the zone, then the flip getters and predicates, then every
-  setter. The getters lead and the setters follow; within each run the
-  names the tree invented do not sort, the ones Loki proves
-  (`getRiverFrame`..`getRoadType`, `setRiver`, `setRiverType`, `setRoad`,
-  `setRoadType`, `setTerrain`, `setTerrainFrame`) do. `type_random_map`
-  has its height ahead of its width, `t_random_object_map` too (0x630150,
-  0x630170). The class was probably kept in alphabetical order, which
-  bounds the original names of the others (the object-entrance pair sorts
-  behind `isPassable` and `setTerrainFrame`: `isTrigger`, `setTrigger`).
-  The member order is applied. Names without independent evidence remain provisional.
+- **Cell accessors appear together.** SoD emits `add_object` at
+  0x5ff250, then the cost, object, line, terrain, zone and flip getters,
+  followed by setters. The line and terrain types also occur on the
+  map adapters. Earlier names derived from the editor were useful for
+  identifying the operations. For the generator's own class the SoD
+  jump order supports names such as `get_river_type`, `get_tile_number`
+  and `set_terrain`. Other names remain provisional.
 - **How much stood ahead of the geometry.** The standard headers the
   block needs (`<vector>`, `<bitset>` with `<string>` and `<istream>`)
   are 65.9 K of bodies. SoD has the point at 71.7 to 72.4 K: 5.8 to 6.5 K
@@ -145,24 +139,22 @@ What follows from it, and what was done:
   ten masks at 0x5fe4a0..0x5fe85f in SoD. The geometry constructors
   are still late. Complete emits all ten masks before `canFitObject`
   (sections 301..310, then 311 and 312 for the fit and add methods).
-  Its original four/six split around `tryAddObject` remains open.
+  Its original four/six split around `place_treasure` remains open.
 
-The Voronoi unit includes the generator header directly. Reading the
-abstract file interface with the request and the terrain tile with the
-geometry leaves six masks ahead of `fill` (0x7274a0), then the seventh
-ahead of `copy_backward` (0x727540). The eighth and `_Destroy`
-(0x727590) still trade places. The relative order of these headers is
-an inference. In the generator itself the terrain mask definitions have
-already been read at this point.
+The Voronoi unit reads the geometry header before the generator
+header. Six terrain masks precede `fill` (0x7274a0). The object emits
+`copy_backward` ahead of the seventh mask where SoD has it after the
+mask (0x727540). Both resume at `_Destroy` (0x727590). The three
+displaced bodies account for all of this unit's address differences.
 
 Complete's three order windows in the object, in bytes the named body
 must move in the precompiled stream (`win3.py` on an `/O2` capture):
 
 | Window (retail) | Before this lane | Now |
 | --- | --- | --- |
-| four masks, `tryAddObject`, six masks (0x5357e0..0x535def) | eight ahead: first mask +710..+896 | four and six: exact (slack -58..+128) |
+| four masks, `place_treasure`, six masks (0x5357e0..0x535def) | eight ahead: first mask +710..+896 | four and six: exact (slack -58..+128) |
 | generator's `??_G`, then the terrain map's `??1` and `??_G` (0x536170..0x5361b0) | `??1` +1,023..+1,084 | +909..+970 |
-| `decorateMapCell`, `getMapItem(TRmgMapPosition)`, the river and road maps' `??_G`, `decorateMap` (0x5378e0..0x537970) | `getMapItem` +1,343..+1,801 | +5,303..+5,761 |
+| `decorateMapCell`, `getMapItem(type_3d_point)`, the river and road maps' `??_G`, `decorateMap` (0x5378e0..0x537970) | `getMapItem` +1,343..+1,801 | +5,303..+5,761 |
 
 The second and third windows are open. Between the masks and the terrain
 map's destructor the stream needs 0.8 to 1.0 K more, and between that
@@ -174,9 +166,69 @@ place behind `terrainplacement.h` the third window needed only 0.3 to
 `rmg.h` differed from SoD's in that stretch, by content nothing refers
 to out of line or by the place of a header. No byte says which.
 
+### Generator geometry and treasure definitions
+
+The Chinese SoD incremental jump table constrains decorated names.
+A single position can fit several unrelated names. Constructors,
+destructors, overloads and template specializations provide independent
+constraints on the same declaration. These spellings are inferred.
+
+Changing only `TRmgPoint`, `TRmgMapPosition` and `TRmgVector` to
+`type_2d_point`, `type_3d_point` and `type_2d_vector` tested a prediction
+from the symbol hashes. Two builds with Microsoft LINK.EXE 6.00.8168
+went from 8,827 to 8,953 destinations in native relative order, the
+predicted gain of 126 across 193 affected jumps. All 106 associated
+STL jumps fit. Replay reproduced all 10,468 destinations in each
+linked build. The executable comparison's run alignment counted 8,952
+in the second build. The two counts use different alignments.
+Neither the replay nor a list of desired jump addresses enters the link.
+
+| Inferred declarations | SoD evidence |
+| --- | --- |
+| `type_map_square` and const `type_random_map::get_square` | Cell accessors and four lookup overloads, including the three-coordinate form at 0x601540 |
+| `type_zone_def`, `type_map_zone` | `type_map_zone(type_zone_def*)` at 0x5f9510, destructors and vectors of pointers to both classes |
+| `type_map_def` | Constructor, destructor and deleting destructor at 0x5fa050, 0x5fa0d0 and 0x603c30, plus the pointer vector |
+| `type_treasure_block` | Constructor at 0x5fd900 and destructor at 0x61bff0, with `clear`, `destroy`, `mark_perimeter`, `place_treasure`, `place_object`, `update_extents` and `update_perimeter` in the same class |
+| `type_treasure_def` hierarchy | 17 const `create_object` methods and seven const `get_value` methods take the generator by reference. Five overrides or base implementations fit `is_linked() const`. |
+
+The quest artifact constructor at 0x5fb1d0 accepts a pointer to a
+const definition. The getter at 0x621da0 returns a mutable pointer
+from a const method. The storage and location of the qualification
+conversion are inferred. Its caller reads the value. The empty
+function at 0x5fdc50 still has no known caller or independent name.
+
+Both games and the map editor use the same generator definitions.
+The noise records and subdivision helper are used only in `rmg.cpp`.
+Defining those records beside their implementation and removing the
+header declaration of the helper restores the register choices in
+Complete's creature quest factory (0x534b90, +0xcb). The other 522
+compiled code sections are unchanged. The unoptimized SoD factory at
+0x5fcf30 matches in both arrangements.
+
+### Placement interfaces in both builds
+
+All six virtual methods of each of the three map adapters fit the
+Chinese SoD jump order. The terrain methods at 0x5f8580..0x5f8790
+are `setTileInfo`, `setTileNum`, `getDimensions`, `getTileInfo`,
+`getTileTerrainType` and `getTileNum`. The two line maps have the
+same dimension and terrain getters. The other four methods name the
+kind of line, as in `setTileRoadInfo` and `getTileRiverType`
+(0x5f88d0..0x5f8ae0 and 0x5f8c20..0x5f9090). All getters are const.
+Each map declares its own `TAbstractMap::TTileInfo`. Its constructor
+takes the corresponding enum, an unsigned tile number and two bools
+(0x5ff110, 0x649eb0, 0x64a960).
+
+The private terrain implementation uses `_setTileInfo`, `_getTileInfo`,
+`_getTileTerrainType` and `_getTileNum` (0x6bb680, 0x6bf400, 0x6bce40
+and 0x6c0b80). Both the outer painter and its implementation match
+`reset(TTerrainType, unsigned int)` (0x6c0de0 and 0x6bccc0). These
+are inferences from several related symbols and their native call
+sites. An individual jump position can also match unrelated names.
+The same declarations serve the optimized game and the map editor.
+
 ### River and road
 
-SoD emits `TRiverOp::TTile`'s constructor, the erase operation's
+SoD emits `TRiverOp::TAbstractMap::TTileInfo`'s constructor, the erase operation's
 destructor, its `operator()` and its deleting destructor behind
 `TRiverEraseOp`'s constructor and ahead of the guard (0x649eb0..0x649f70),
 and `TMapLineFilter`'s constructor between `_getCellType` and
@@ -188,11 +240,13 @@ The two base constructors are ordinary definitions at the start of
 their own sources. SoD puts them at 0x649970 and 0x64a470, ahead of
 their pure destructors. Complete expands them in the placement
 constructors (0x55ee50 and 0x55f3b0), and the map editor does the
-same (0x4b3c4e and 0x4b4243). This puts all 43 road contributions
-at their original addresses. In the river object the constructor
-of `TMapLineFilter` is still late at 0x649e60 instead of 0x649bf0.
-It belongs between `_getCellType` and the placement constructor.
-The original reason for that header position remains open.
+same (0x4b3c4e and 0x4b4243). With the three line units reading
+`LinePlacement.h` before the standard library, the two painter objects
+place all 44 and 43 contributions at their original addresses. Forcing
+`<new>` before the filter moved the river object's filter constructor
+from 0x649bf0 to 0x649e60 and put its vtable after the derived tables.
+The ordinary headers still bring in `<new>` later in each unit. This
+constrains header order without establishing an original project switch.
 
 ### Line walker
 
@@ -206,9 +260,9 @@ in the source they came out immediately after `getCell`. With
 everything in the precompiled header even `getCell` came out late.
 
 Reading lineplacement.h first under `/YX` reproduces both groups.
-The proxy constructors and cell transfers live with the proxy
-classes, and the walker defines the cell accessor and dimensions
-together. In particular `getInfo` and `setInfo` follow the default
+The proxy classes define their constructors and accessors.
+The filter defines its dimension getters in the header. The walker
+defines `getCell` after the proxies are complete. In particular `getInfo` and `setInfo` follow the default
 cell constructor in SoD at 0x59d220 and 0x59d260. All 47 positions
 agree. The ordering constrains which bodies waited for the compiler
 to reach them, without uniquely identifying the header text.
@@ -389,7 +443,7 @@ link figures are the coordinator's to measure at integration):
 | --- | --- | --- |
 | Complete, `rmg` functions below 100 | 6 | 5 (`type_quest_creature_def::generate` exact again) |
 | Complete, every other function of the touched units (`rmg_voronoi`, `rmg_terrain`, `rmg_river`, `rmg_road`, `rmg_support`, `objecttype`, `forcefeedback`, `townmgr`; map editor `rmg`, `rmg_voronoi`, `rmg_terrain`, `rmg_river`, `rmg_road`, `rmg_support`, `objecttype`, `random_object_placer`, `MapDoc`) | | unchanged |
-| Generator's masks around `tryAddObject` (retail four and six) | eight and two | four and six |
+| Generator's masks around `place_treasure` (retail four and six) | eight and two | four and six |
 | `forcefeedback`'s guard (retail first in the object's `.bss`) | behind the namespace | first |
 | SoD successors agreeing, all units | 12,156 of 12,852 | 12,170 |
 | SoD spans and jump counts agreeing | 12,682 and 12,815 | the same |

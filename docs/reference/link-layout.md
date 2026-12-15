@@ -1752,7 +1752,7 @@ read.
 | 0x4ec560 (`xor eax,eax; ret 4`, `inputManager::Main`) | two groups end there: Main's and the inline one of `type_quest::getAIPaymentValue` and both options' `getIconIndex(int)`; that group's `CNetMsgHandlerPause::HandleNetMsg` is alone at 0x555180 in retail | the three out of line; `HandleNetMsg` inline (Dreamcast: remote.h:659) |
 | 0x5ff8d0 (`CHeroWindowEx::GetRolloverWidget`) | `t_start_building_bonus::getIconIndex` sits in the inline `showmanyc`/`sync` group (0x454060) | out of line |
 | 0x5b3a40 apart from the `usesBitmapIcon` group (0x484d50) | `TRockTraits::hasSpecialTiles` (rmg_terrain, shared with the map editor) folds into it | in-class |
-| 0x5324b0 and 0x532860 | `type_road_map::getTerrain` and `type_river_map::getTerrain` (rmg, shared) fold | one of the two in-class |
+| 0x5324b0 and 0x532860 | `type_road_map::getTileTerrainType` and `type_river_map::getTileTerrainType` (rmg, shared) fold | one of the two in-class |
 | 0x557900 (`mov eax,[ecx+8]; ret`, between remote's `~CNetMsgHandler` and `SetAbortPopupMsg`) | `CNetMsgHandler::GetAbortPopupMsg` and `t_start_spell_bonus`/`t_start_artifact_bonus::getIconIndex` fold into the inline `vector<widget*>::end` group (hero's 0x4e64f0) | the three out of line; `GetAbortPopupMsg` in remote.cpp at that place (SoD 3.1 /Od 0x63c4a0 and Mac 0x2155ec lie there too). Applied by lane OL4: our body now links between the same two functions |
 
 Mac and SoD 3.1 place every out-of-line body of this table (lane OL4):
@@ -2025,7 +2025,7 @@ folding rules are unchanged.
 | Retail address | Evidence for the separate copy |
 | --- | --- |
 | 0x4b66d0 | The vtable at 0x63e60c points to a deleting destructor distinct from the wrapper at 0x41bed0. Declaring the empty destructor of `t_initialize_failure` puts its body ahead of the wrapper. The imported `CImmMouse` destructor name then enters the wrapper checksum (0x8fb1c917). This spelling is inferred. |
-| 0x5324b0 | Mac 0x22ed88 and SoD 3.1 0x5f89a0 place the road adapter's `getSize` between `setLineType` and `getTile`. The river constructor now follows the road adapter's `getTerrain`. Its new names distinguish the road and river getters (0xa084cf76 and 0xf0815961). The two `getSize` methods still fold together. |
+| 0x5324b0 | Mac 0x22ed88 and SoD 3.1 0x5f89a0 place the road adapter's `getDimensions` between `setTileRoadType` and `getTileRoadInfo`. The river constructor now follows the road adapter's `getTerrain`. Its new names distinguish the road and river getters (0xa084cf76 and 0xf0815961). The two `getSize` methods still fold together. |
 | 0x5b8060 | SoD 3.1 places the byte vector's `_Ufill` (0x6c26b0) after the packed cell erase (0x6c2510). The painter needs `TilePoint.h` and the placement interface. Pulling in the generator's disabled-key vector through `tiles.h` had introduced the specialization too early. The following string erase now distinguishes this copy from 0x48db70. |
 
 The editor emits the three tile setters immediately after their callers.
@@ -2841,11 +2841,11 @@ growing to about 4,500 at the `getMapItem` overloads (0x601330..0x601540).
 The two builds' precompiled parts differed; VC6 RTM and SP3 write the same
 IL for this source.
 
-Two differences in unoptimized emission remain. With the cell methods
-in `rmg_support.cpp` in Loki weak symbol order, local VC6 emits width
-and height before `getCell` and the constructor pair before
-`computeLineShape`. SoD emits `getCell` first and the constructors
-after `computeLineShape`. For `TObjectType`, local VC6 emits the three
+The line walker's emission order is now recovered. The header defines
+the proxy operations and dimensions and the source defines `getCell`.
+This places all 47 bodies including both proxy constructors in SoD.
+See [the header evidence](header-boundaries.md#line-walker).
+For `TObjectType`, local VC6 emits the three
 inline scalar setters after the row reader. SoD keeps them later at
 0x5ca4e0..0x5ca540. These source file choices remain provisional.
 

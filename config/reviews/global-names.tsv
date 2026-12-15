@@ -154,7 +154,7 @@ g_legionArtifacts	proven	legion_artifacts
 g_skillLoc	proven	skill_loc
 g_rmgMapObjectLimitOverrides	no-native-counterpart		Retail 0x640718, 240 bytes. The generator constructor at 0x537b10 scatters 30 (object type, map cap) pairs into the map-wide limit array.
 g_rmgZoneObjectLimitOverrides	no-native-counterpart		Retail 0x640808, 192 bytes. The 24 (object type, zone cap) pairs in the second constructor loop at 0x537b10 patch the per-zone limits.
-g_rmgTownNativeTerrains	no-native-counterpart		Retail 0x6408c8, 36 bytes. TRmgZone::chooseTerrain at 0x532ab0 selects a default terrain by alignment from nine entries.
+g_rmgTownNativeTerrains	no-native-counterpart		Retail 0x6408c8, 36 bytes. type_map_zone::chooseTerrain at 0x532ab0 selects a default terrain by alignment from nine entries.
 g_rmgDecorationTypes	no-native-counterpart		Retail 0x6408ec, 180 bytes. decorateMapCell at 0x5373a0 visits 45 object type IDs when selecting a decoration for a cell.
 g_rmgLandRiverDeltaIndex	no-native-counterpart		Retail 0x6409a0, 16 bytes. drawRiverToOutlet at 0x548df0 maps a cardinal direction through [2,0,3,1] for a land delta.
 g_rmgSnowRiverDeltaIndex	no-native-counterpart		Retail 0x6409b0, 16 bytes. The snow arm in drawRiverToOutlet at 0x548df0 maps the same four directions to delta frames [7,5,4,6].
@@ -360,7 +360,7 @@ g_rmgGuardThresholdLow	no-native-counterpart		Retail 0x6823f0, 24 bytes. getRmgG
 g_rmgGuardThresholdHigh	no-native-counterpart		Retail 0x682408, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the threshold for adding a second contribution.
 g_rmgGuardScaleLow	no-native-counterpart		Retail 0x682420, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the multiplier on the first excess before division by four.
 g_rmgGuardScaleHigh	no-native-counterpart		Retail 0x682438, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the multiplier on the second excess before division by four.
-g_rmgTerrainTownChoices	no-native-counterpart		Retail 0x682450, 144 bytes. TRmgZone construction at 0x5329e0 counts then randomly selects from the row of four town alignments for a terrain.
+g_rmgTerrainTownChoices	no-native-counterpart		Retail 0x682450, 144 bytes. type_map_zone construction at 0x5329e0 counts then randomly selects from the row of four town alignments for a terrain.
 g_rmgCreatureValueByLevel	no-native-counterpart		Retail 0x6824e0, 28 bytes. The black-box creature definition at 0x534250 indexes seven encounter values with the selected creature traits level.
 g_rmgDirectionCosines	no-native-counterpart		Retail 0x682500, 256 bytes. appendZonePositions at 0x53ae80 scales the 32 double cosines by radius to produce the x displacement.
 g_rmgDirectionSines	no-native-counterpart		Retail 0x682600, 256 bytes. appendZonePositions at 0x53ae80 uses the parallel 32-double sine table for the y displacement.

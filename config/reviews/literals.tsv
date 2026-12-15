@@ -129,7 +129,7 @@ src/Editor/rmg*.cpp	dimension	*	static const *	a generator data table's length: 
 src/Editor/rmg*.cpp	dimension	*	static *	a generator data table's length: its initializer fixes it
 src/Editor/rmg.cpp	dimension	7	int g_rmgCreatureValueByLevel[[]7]*	one value per creature level (seven levels)
 src/Editor/rmg.cpp	dimension	10	*	ten monster factions or object subtypes per type (generator layout)
-src/Editor/rmg.cpp	dimension	*	TRmgPoint offsets[[]5]*	a local offset table (five points)
+src/Editor/rmg.cpp	dimension	*	type_2d_point offsets[[]5]*	a local offset table (five points)
 src/Editor/rmg.cpp	bound	*	*distance*	a distance ratio of the zone placement heuristics (retail factors)
 src/Editor/rmg.cpp	bound	*	*m_creatureCount > *	the creature-count bands of a guard's size description (retail thresholds)
 src/Editor/rmg.cpp	bound	4	*++attempts < 4*	the placement retry limit (four attempts)

@@ -14,7 +14,7 @@
 VA(0x005fceb0, 0x39)
 MAC_ADDRESS(0x25c018, 0x64)
 OD_ADDRESS(0x7255f0, 0x46)
-s32 TRmgVector::length() const
+s32 type_2d_vector::length() const
 {
     return static_cast<s32>(sqrt(static_cast<double>(m_x * m_x + m_y * m_y)));
 }
@@ -23,7 +23,7 @@ VA(0x005fcef0, 0x6c)
 MAC_ADDRESS(0x25c07c, 0x98) // anchor-callee 0x5fd078; Complete-only, ret 0x18
 OD_ADDRESS(0x725650, 0xbd)
 TRmgHalfEdge::TRmgHalfEdge(
-    TRmgPoint sitePosition, TRmgZone* zone, TRmgPoint twinSitePosition, TRmgZone* twinZone)
+    type_2d_point sitePosition, type_map_zone* zone, type_2d_point twinSitePosition, type_map_zone* twinZone)
 {
     m_zone = zone;
     m_sitePosition = sitePosition;
@@ -37,7 +37,7 @@ TRmgHalfEdge::TRmgHalfEdge(
 // exact; the initializer-list form costs 70 and loses it.
 MAC_ADDRESS(0x25c114, 0x50)
 TRmgHalfEdge::TRmgHalfEdge(
-    TRmgPoint sitePosition, TRmgZone* zone, TRmgHalfEdge* twin)
+    type_2d_point sitePosition, type_map_zone* zone, TRmgHalfEdge* twin)
 {
     m_sitePosition = sitePosition;
     m_zone = zone;
@@ -118,7 +118,7 @@ void TRmgHalfEdge::flip()
 VA(0x005fdae0, 0x2b)
 MAC_ADDRESS(0x25c2b4, 0x50) // anchor-callee 0x5fd937/0x5fd97e; Complete-only
 OD_ADDRESS(0x725a30, 0x30)
-static int getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint third)
+static int getRmgPointOrientation(type_2d_point first, type_2d_point second, type_2d_point third)
 {
     return (second.m_x - first.m_x) * (third.m_y - first.m_y)
         - (second.m_y - first.m_y) * (third.m_x - first.m_x);
@@ -128,7 +128,7 @@ static int getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint t
 // docs/reference/rmg-voronoi-provenance.md records the adaptation evidence and its
 // limits; this resemblance does not establish an original name/declaration.
 // Graphics Gems IV delaunay/quadedge.C's RightOf(x, e) is ccw(x, Dest, Org)
-// over TriArea; Complete uses integer by-value TRmgPoint and the canonical
+// over TriArea; Complete uses integer by-value type_2d_point and the canonical
 // orientation below in the same cyclic order. The ccw layer is ordinary:
 // addSite expands RightOf with a nested budget of 54, expands ccw (cost 31)
 // and refuses the orientation call as retail does at 0x5fdfa7; locate's
@@ -136,7 +136,7 @@ static int getRmgPointOrientation(TRmgPoint first, TRmgPoint second, TRmgPoint t
 // are written as the /Od SoD 3.1 game has them (byte-equal at /Od /ZI;
 // addSite keeps its unread twin-predecessor local); both images stay exact.
 MAC_ADDRESS(0x25c304, 0x68)
-static bool isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint third)
+static bool isRmgCounterClockwise(type_2d_point first, type_2d_point second, type_2d_point third)
 {
     return getRmgPointOrientation(first, second, third) > 0;
 }
@@ -146,7 +146,7 @@ static bool isRmgCounterClockwise(TRmgPoint first, TRmgPoint second, TRmgPoint t
 // the edge's site, the point and the twin's site: a half-edge member, as
 // the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
 MAC_ADDRESS(0x25c36c, 0x48)
-bool TRmgHalfEdge::isRightOf(TRmgPoint point) const
+bool TRmgHalfEdge::isRightOf(type_2d_point point) const
 {
     return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
@@ -163,7 +163,7 @@ bool TRmgHalfEdge::isRightOf(TRmgPoint point) const
 VA(0x005FDB10, 0x21)
 MAC_ADDRESS(0x25c3b4, 0x38) // anchor-callee addSite; Complete-only, ret 0x10
 OD_ADDRESS(0x725b80, 0x30)
-static int getRmgSquaredDistance(TRmgPoint first, TRmgPoint second)
+static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 {
     return (first.m_x - second.m_x) * (first.m_x - second.m_x)
         + (first.m_y - second.m_y) * (first.m_y - second.m_y);
@@ -180,7 +180,7 @@ static int getRmgSquaredDistance(TRmgPoint first, TRmgPoint second)
 // is lower than the accessor form. The line origin is bound by reference to the site field, the
 // way the flip helper reads it: retail loads org.x once into ecx and spills
 // dx/dy to [ebp-8]/[ebp-0xc] for the four products, which only this binding
-// reproduces; a by-value TRmgPoint copy through the accessor re-reads the
+// reproduces; a by-value type_2d_point copy through the accessor re-reads the
 // field and keeps dx in a register. The edge's own fields, not its
 // accessors, keep this ordinary member's cost (185 with them) under C1XX's
 // 175 auto-inline save limit, so the game's addSite still expands it.
@@ -202,9 +202,9 @@ static int getRmgSquaredDistance(TRmgPoint first, TRmgPoint second)
 // first, declarations ahead of the snapshot and the
 // getOppositeSitePosition() snapshot are byte-identical.
 MAC_ADDRESS(0x25c3ec, 0xf8)
-bool TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
+bool TRmgHalfEdge::isPointOnSegment(type_2d_point point) const
 {
-    TRmgPoint opposite = m_twin->m_sitePosition;
+    type_2d_point opposite = m_twin->m_sitePosition;
     s32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
     s32 secondDistance = getRmgSquaredDistance(point, opposite);
     s32 edgeDistance = getRmgSquaredDistance(m_sitePosition, opposite);
@@ -229,10 +229,10 @@ MAC_ADDRESS(0x25c4e4, 0x14c) // anchor-caller 0x53e050 and five createEdge expan
 OD_ADDRESS(0x725bc0, 0x17a)
 TRmgVoronoi::TRmgVoronoi()
 {
-    TRmgPoint first(-200, -200);
-    TRmgPoint second(400, -200);
-    TRmgPoint third(400, 400);
-    TRmgPoint fourth(-200, 400);
+    type_2d_point first(-200, -200);
+    type_2d_point second(400, -200);
+    type_2d_point third(400, 400);
+    type_2d_point fourth(-200, 400);
     TRmgHalfEdge* firstEdge = createEdge(first, NULL, second, NULL);
     TRmgHalfEdge* secondEdge = createEdge(second, NULL, third, NULL);
     TRmgHalfEdge* thirdEdge = createEdge(third, NULL, fourth, NULL);
@@ -259,8 +259,8 @@ TRmgVoronoi::~TRmgVoronoi()
 VA(0x005fd390, 0x21c)
 MAC_ADDRESS(0x25c758, 0x170) // anchor-callers 0x5fd010/0x5fd790; Complete-only, ret 0x18
 OD_ADDRESS(0x725e60, 0xb9)
-TRmgHalfEdge* TRmgVoronoi::createEdge(TRmgPoint first, TRmgZone* firstZone,
-    TRmgPoint second, TRmgZone* secondZone)
+TRmgHalfEdge* TRmgVoronoi::createEdge(type_2d_point first, type_map_zone* firstZone,
+    type_2d_point second, type_map_zone* secondZone)
 {
     TRmgHalfEdge* edge = new TRmgHalfEdge(first, firstZone, second, secondZone);
     m_edges.push_back(edge);
@@ -293,7 +293,7 @@ void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
 VA(0x005fd6b0, 0xd7)
 MAC_ADDRESS(0x25c9c8, 0x124) // anchor-callers 0x53dad0/0x53e050/0x5fd790; ret 8
 OD_ADDRESS(0x726090, 0x115)
-TRmgHalfEdge* TRmgVoronoi::locate(TRmgPoint point)
+TRmgHalfEdge* TRmgVoronoi::locate(type_2d_point point)
 {
     TRmgHalfEdge* edge = m_startingEdge;
     while (1) {
@@ -342,8 +342,8 @@ TRmgHalfEdge* TRmgVoronoi::connectEdges(TRmgHalfEdge* first,
 // 0x18 frame but loaded first.x/first.y into other registers. The game's
 // addSite expansion is identical either way.
 MAC_ADDRESS(0x25cb80, 0x1c4)
-static bool isRmgPointInsideCircle(TRmgPoint first, TRmgPoint second,
-    TRmgPoint third, TRmgPoint point)
+static bool isRmgPointInsideCircle(type_2d_point first, type_2d_point second,
+    type_2d_point third, type_2d_point point)
 {
     s32 firstArea = getRmgPointOrientation(second, third, point);
     s32 secondArea = getRmgPointOrientation(first, third, point);
@@ -363,7 +363,7 @@ static bool isRmgPointInsideCircle(TRmgPoint first, TRmgPoint second,
 
 VA(0x005fd790, 0x348)
 MAC_ADDRESS(0x25cd44, 0x218) // anchor-caller 0x53e050; Complete-only, thiscall ret 0xc
-void TRmgVoronoi::addSite(TRmgPoint point, TRmgZone* zone)
+void TRmgVoronoi::addSite(type_2d_point point, type_map_zone* zone)
 {
     TRmgHalfEdge* edge = locate(point);
     if (point == edge->getSitePosition() || point == edge->getOppositeSitePosition())
@@ -439,12 +439,12 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
 // SoD 0x726730 has an incremental jump entry. The two file-local
 // predicates above are called directly.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
-TRmgPoint computeRmgCircumcenter(TRmgPoint origin, TRmgPoint second, TRmgPoint third)
+type_2d_point computeRmgCircumcenter(type_2d_point origin, type_2d_point second, type_2d_point third)
 {
-    TRmgVector axis = second - origin;
-    TRmgVector perpendicular = getRmgPerpendicular(axis);
-    TRmgVector secondSide = third - second;
-    TRmgVector thirdSide = origin - third;
+    type_2d_vector axis = second - origin;
+    type_2d_vector perpendicular = getRmgPerpendicular(axis);
+    type_2d_vector secondSide = third - second;
+    type_2d_vector thirdSide = origin - third;
     return origin + (axis + perpendicular * secondSide.dot(thirdSide)
         / perpendicular.dot(thirdSide)) / 2;
 }
@@ -456,10 +456,10 @@ void TRmgVoronoi::buildVertices()
 {
     unsigned int index;
     TRmgHalfEdge* edge;
-    TRmgPoint first;
-    TRmgPoint second;
-    TRmgPoint third;
-    TRmgPoint position;
+    type_2d_point first;
+    type_2d_point second;
+    type_2d_point third;
+    type_2d_point position;
     for (index = 0; index < m_edges.size(); ++index) {
         edge = m_edges[index];
         if (!edge->getZone())
