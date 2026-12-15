@@ -2409,16 +2409,8 @@ public:
 // Byte-flat and kept as they are: the DC local spellings w/tempText/t, DC's
 // headerFont local, in- or out-of-class header sound-service definitions.
 // Rejected: DC-ordered function-scope declarations (96.07%).
-// FLAGGED (kept for 100%): the twenty text lookups call GetText. The /Od
-// SoD 3.1 body calls operator[] at all twenty, but with operator[] (its
-// GetText forwarder nested) the player Init loop and the hero-portrait load
-// take the other SIB order (99.9948%); any ten or more GetText sites restore
-// retail. Exact at ce6b7776a with GetText, lost when 2cd606bc8 changed them.
-// 2026-12-11 (lane OG2): with operator[] at all twenty, `vc6 states` finds
-// no state: every inline decision is already retail's (root cb 9229), and
-// rotate, color, handles (any shift) and addr leave 99.99. The two residues
-// are operand orders: the Init loop's `[eax + esi + d]` (retail esi first)
-// and the portrait load's `[edi + edx + d]` (retail edx first).
+// Chinese SoD 3.1 at 0x66bb80 calls the text resource subscript for
+// all twenty labels. It forwards each request to GetText.
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
@@ -2541,23 +2533,23 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(tempBack);
     }
 
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         414, 435, 334, 19, gText, "smalfont.fnt", headerFont,
         132, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_RATING));
+    sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
         665, 435, 84, 19, gText, "smalfont.fnt", headerFont,
         133, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        414, 435, 90, 19, GameText->GetText(GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL), "smalfont.fnt",
+        414, 435, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
         headerFont, 134,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        422, 27, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_NAME_LABEL), "smalfont.fnt",
+        422, 27, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        422, 137, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL), "smalfont.fnt",
+        422, 137, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
         headerFont, SCENARIO_DESC_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_descriptionWidget = new CScrollTextWidget(
@@ -2566,10 +2558,10 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(m_descriptionWidget);
 
     Widgets.push_back(new textWidget(
-        422, 288, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL), "smalfont.fnt",
+        422, 288, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL], "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        422, 344, 278, 18, GameText->GetText(GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL), "smalfont.fnt",
+        422, 344, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL], "smalfont.fnt",
         headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (gbRemoteOn && !saveGameMode) {
@@ -2584,12 +2576,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         iconWidget::ICON_STYLE_PLAIN));
     // DC2126..2143: the two team headings share this lexical phase.
     {
-        sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
         widget* allies = new textWidget(
             414, 403, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
         Widgets.push_back(allies);
-        sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ENEMIES));
+        sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
         widget* enemies = new textWidget(
             579, 403, 58, 23, gText, "smalfont.fnt", font::WHITE, ENEMY_TEXT_ID,
             font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
@@ -2697,7 +2689,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                 flagName, 0, 1, false, 0, 2));
 
             Widgets.push_back(new textWidget(
-                62, (133 + i * 50) + 18, 46, 24, GameText->GetText(GENERAL_TEXT_HUMAN),
+                62, (133 + i * 50) + 18, 46, 24, (*GameText)[GENERAL_TEXT_HUMAN],
                 "tiny.fnt", font::WHITE, 199 + i,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 0, 8));
@@ -2735,7 +2727,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                 "adoprta.def", 1, 0, false, 0, 2));
 
             Widgets.push_back(new textWidget(
-                62, (133 + i * 50) - 3, 97, 17, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
+                62, (133 + i * 50) - 3, 97, 17, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME],
                 "smalfont.fnt", font::PRIMARY, HERO_SETTING_1_ID + i,
                 font::CENTER_JUSTIFIED, 0, 8));
             Widgets.push_back(new CHotspotWidget(
@@ -2757,23 +2749,23 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         }
 
         Widgets.push_back(new textWidget(
-            58, 90, 104, 36, GameText->GetText(GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER),
+            58, 90, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER],
             "smalfont.fnt", headerFont, PLAYER_HANDICAP_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            163, 90, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_TOWN_HEADER),
+            163, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER],
             "smalfont.fnt", headerFont, m_townHeadingId,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            239, 90, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_HERO_HEADER),
+            239, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER],
             "smalfont.fnt", headerFont, STARTING_HERO_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            315, 90, 75, 36, GameText->GetText(GENERAL_TEXT_STARTING_BONUS_HEADER),
+            315, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_BONUS_HEADER],
             "smalfont.fnt", headerFont, STARTING_BONUS_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(
-            58, 534, 334, 20, GameText->GetText(GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER),
+            58, 534, 334, 20, (*GameText)[GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER],
             "smalfont.fnt", headerFont, TURN_DURATION_HEADER_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     }
@@ -2822,22 +2814,22 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         if (loadMode)
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
-                GameText->GetText(GENERAL_TEXT_SHOW_SAVED_GAMES), "smalfont.fnt",
+                (*GameText)[GENERAL_TEXT_SHOW_SAVED_GAMES], "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         else
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
-                GameText->GetText(GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS), "smalfont.fnt",
+                (*GameText)[GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS], "smalfont.fnt",
                 0, 1, false, 31, 2, font::WHITE));
         Widgets.push_back(new textButton(
             414, 509, 200, 20, ADVANCED_OPTIONS_ID, "gspbutt.def",
-            GameText->GetText(GENERAL_TEXT_SHOW_ADVANCED_OPTIONS), "smalfont.fnt",
+            (*GameText)[GENERAL_TEXT_SHOW_ADVANCED_OPTIONS], "smalfont.fnt",
             0, 1, false, 30, 2, font::WHITE));
         if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
             Widgets.push_back(new textButton(
                 414, 105, 200, 20, SSW_RANDOM_MAP_OPTIONS, "gspbutt.def",
-                GameText->GetText(GENERAL_TEXT_RANDOM_MAP_BUTTON), "smalfont.fnt",
+                (*GameText)[GENERAL_TEXT_RANDOM_MAP_BUTTON], "smalfont.fnt",
                 0, 1, false, 19, 2, font::WHITE));
         }
     }
@@ -3550,19 +3542,8 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 // every seat's hero/town choice, redraws, and mirrors the new positions to
 // the other machines through SendPlayerPositions. Mac 0x178a08/0x178a30
 // address the member directly; avoid an inferred cached local-header reference.
-// This restores Windows's local-header frame and destructor frontier (97.69%).
-// Retail keeps the header's ~vector<THeroID> as a call, and the inline replay
-// fits only root cb 753..758. Two `for (int ...)` loops gave 764: each
-// declaration-initializer costs three tuples more than an assignment to a
-// function-scope index. One `int i` shared by both loops, as MakeHeroFilter
-// and its neighbours declare theirs, gives 758 and every retail byte (100%;
-// separate function-scope i and j do too, a second loop reusing a
-// for-scoped i does not). Mac 0x178800..0x178834 stores the version in
-// three arms, but an if / else if / else here is 90.63%: retail needs the
-// 21/14 ternary, as English SoD 3.0, 3.1 and 3.2 have (0x580b89, 0x580ca9,
-// 0x580869).
-// SoD 3.1 (replaced in Complete): the Chinese /Od body (0x6754a0) stores
-// the version in three if/else arms.
+// The Chinese SoD 3.1 body at 0x6754a0 and Mac at 0x178800..0x178834
+// assign each map version in its own branch.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
@@ -3578,8 +3559,10 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     if (m_commonGameContext == GAME_CONTEXT_SOD
             || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         header.iVersion = 28;
+    else if (m_commonGameContext == GAME_CONTEXT_AB)
+        header.iVersion = 21;
     else
-        header.iVersion = m_commonGameContext == GAME_CONTEXT_AB ? 21 : 14;
+        header.iVersion = 14;
     header.minNumHumanPlayers = 1;
     if (m_randomMapOptions.m_humanPlayerCount == -1)
         header.maxNumHumanPlayers = 8;
@@ -4636,7 +4619,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     ResourceManager::Dispose(Resource);
-    for (i = 0; i < kNumHeroPortraits + 1; ++i) {
+    // The final slot holds the random portrait. The loop bound is signed.
+    for (i = 0; i < int(kNumHeroPortraits) + 1; ++i) {
         if (HeroPix[i])
             ResourceManager::Dispose(HeroPix[i]);
     }
@@ -4665,20 +4649,6 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
         delete saveHeader;
         saveHeader = NULL;
     }
-
-    // Dreamcast line 4069 is `if (!saveGameMode) del_Spr_from_Cache();`, its
-    // sprite-cache sweep. No Windows build has the sweep: the /Od SoD 3.1
-    // game has neither the function nor a call, and its destructor
-    // (0x679280) ends at the saveHeader block. An `if` whose statement is
-    // empty compiles to nothing at /Od and still counts here: with it the
-    // member destructors are expanded as in retail (100%), without it they
-    // are not (96.94%). So the statement stood in the Windows source with
-    // the sweep compiled away; how that was spelled is not known.
-    // FLAGGED FOR CLEANUP (accepted for 100%): an empty statement kept for
-    // its inline cost; the Windows spelling of the compiled-away sweep is
-    // not recovered.
-    if (!saveGameMode)
-        ;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:1553.
@@ -4886,6 +4856,7 @@ int TSingleSelectionWindow::Update()
                 mp = &SelectionHeaders[i + currentIndex].m_header;
                 vc = &mp->m_victoryCondition;
                 lc = &mp->m_lossCondition;
+                // In SoD 3.1 even saved campaign games use the map format.
                 int frame;
                 switch (mp->iVersion) {
                 case MAP_FORMAT_RESTORATION_OF_ERATHIA:
@@ -4900,41 +4871,6 @@ int TSingleSelectionWindow::Update()
                 default:
                     frame = -1;
                     break;
-                }
-                // A saved campaign shows its campaign's version icon. SoD 3.1
-                // has no such override: the Chinese /Od body (0x67a060) and
-                // English SoD 3.0 and 3.1 go from the format switch straight to
-                // the player count; English SoD 3.2 has it.
-                if ((saveGameMode != 0 || loadMode != 0)
-                        && SelectionHeaders[i + currentIndex].m_saved.m_campaignGame != 0) {
-                    switch (SelectionHeaders[i + currentIndex].m_saved.m_campaign.iCurrentCampaign) {
-                    case CAMPAIGN_GOOD1:
-                    case CAMPAIGN_GOOD2:
-                    case CAMPAIGN_NEUTRAL1:
-                    case CAMPAIGN_GOOD3:
-                    case CAMPAIGN_EVIL1:
-                    case CAMPAIGN_EVIL2:
-                    case CAMPAIGN_SECRET1:
-                        frame = 0;
-                        break;
-                    case CAMPAIGN_AB:
-                    case CAMPAIGN_BLOOD:
-                    case CAMPAIGN_SLAYER:
-                    case CAMPAIGN_FESTIVAL:
-                    case CAMPAIGN_FOOL:
-                    case CAMPAIGN_FIRE:
-                        frame = 1;
-                        break;
-                    case CAMPAIGN_CRAG:
-                    case CAMPAIGN_YOG:
-                    case CAMPAIGN_GEM:
-                    case CAMPAIGN_GELU:
-                    case CAMPAIGN_SANDRO:
-                    case CAMPAIGN_FINAL:
-                    case CAMPAIGN_SECRET:
-                        frame = 2;
-                        break;
-                    }
                 }
                 sprintf(text,
                         DATA_COMPGEN(0x00679dc8, mapPlayersFormat,
@@ -7191,9 +7127,7 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// SoD 3.1 (replaced in Complete): the 1.4/3.2/4.0 group is later; the
-// Chinese /Od body (0x6813a0) and English SoD 3.1 (strings 3.1, 1.3, 1.0
-// only) accept just 1.3 with 3.1.
+// SoD 3.1 recognizes one pair of compatible releases, 1.3 and 3.1.
 VA(0x00589D30, 0x265)
 DC_ADDRESS(0x1409d4, 0xa0)
 MAC_ADDRESS(0x18154c, 0x148)
@@ -7207,19 +7141,6 @@ bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
     int compare = stricmp(gameVersion, otherVersion);
     if (compare == 0)
         return true;
-    if (strcmp(gameVersion,
-               DATA_COMPGEN(0x006838fc, versionComplete14, "1.4")) == 0
-            || strcmp(gameVersion,
-                      DATA_COMPGEN(0x006838f8, versionComplete32, "3.2"))
-                == 0
-            || strcmp(gameVersion,
-                      DATA_COMPGEN(0x006838f4, versionComplete40, "4.0"))
-                == 0) {
-        if (strcmp(otherVersion, "1.4") == 0
-                || strcmp(otherVersion, "3.2") == 0
-                || strcmp(otherVersion, "4.0") == 0)
-            return true;
-    }
     if (strcmp(gameVersion,
                DATA_COMPGEN(0x006838f0, versionClassic13, "1.3")) == 0
             || strcmp(gameVersion,

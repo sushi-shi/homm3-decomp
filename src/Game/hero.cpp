@@ -1138,8 +1138,8 @@ hero::hero()
 // Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
 // the unread class-traits reference. The hero-traits reference (for the sex),
 // `short i` first and the aggression expression's operand order are /Od's
-// form; SoD's two spell-table fills are bool fill_n where ours are byte
-// (`false` measured 95.88% in retail).
+// form. Both spell tables call fill_n<bool*, unsigned int, bool>.
+// The byte overload is absent from the Chinese executable.
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
@@ -1151,10 +1151,8 @@ void hero::initialize(short index)
     const THeroClassTraits& classTraits = akHeroClassTraits[traits.m_class];
 
     type_obscuring_object::initialize();
-    std::fill_n(in_spellbook, sizeof(in_spellbook),
-                static_cast<unsigned char>(0));
-    std::fill_n(available_spells, sizeof(available_spells),
-                static_cast<unsigned char>(0));
+    std::fill_n(in_spellbook, sizeof(in_spellbook), false);
+    std::fill_n(available_spells, sizeof(available_spells), false);
 
     std::fill_n(equipped, sizeof(equipped) / sizeof(equipped[0]), eArtifactNone);
 
@@ -4938,17 +4936,13 @@ void hero::TransferArtifacts(hero* src)
 // class and locked count; a false result moves on to the next slot.
 //
 // Evidence: SoD 3.1 /Od 0x57b200 is this body (the counters and bitsets in
-// this declaration order, the slot advance in the do/while condition), less
-// English SoD 3.2's version guard. Complete's retail bytes match it too.
+// this declaration order, the slot advance in the do/while condition).
+// SoD 3.1 allows the nineteenth slot in every game. English SoD 3.2 and
+// Complete restrict it to the newer game types.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
 bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
 {
-    // SoD 3.1 (replaced in Complete): no version test; the nineteenth slot
-    // was open in any game (English SoD 3.2 added the guard).
-    if (gpGame->iGameType < GAME_VERSION_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
-        return false;
-
     unsigned long remaining = 1;
     if (slot == -1) {
         slot = 0;
@@ -5334,10 +5328,9 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // its row without the negative-owner branch in hero::get_player. The human
 // test at 0x103f74 reads that row's byte directly. Windows too omits a call;
 // playerData::IsHuman has its retained out-of-line body in game.cpp.
-// The body is SoD 3.1 /Od 0x57c0c0's, `placed = false` included, plus
-// Complete's version guard; that guard reads m_gameVersion directly, as
-// the rest of this file does (the accessor call costs the caller the
-// tuples that move the first bitset<12>::_Xran out of its inline budget).
+// SoD 3.1 checks for completed combinations in every game after the
+// hero equips an artifact. English SoD 3.2 and Complete add a version
+// test here.
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
@@ -5349,33 +5342,29 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, -1)) {
         placed = true;
-        // SoD 3.1 (replaced in Complete): no version test; any game looked
-        // for a combination here (English SoD 3.2 added the guard).
-        if (gpGame->iGameType >= 2) {
-            int targetCombo =
-                akArtifactTraits[artifact.type].m_targetCombo;
-            if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
-                && hasCombinationArtifactComponents(targetCombo)) {
-                playerData& player = gpGame->player[playerOwner];
-                if (announce) {
-                    if (playerOwner == gpGame->GetLocalPlayerGamePos() &&
-                        !player.m_offeredCombinations[targetCombo]) {
-                        int assembled =
-                            g_combinationArtifacts[targetCombo].m_artifactId;
-                        std::string prompt = format_string(
-                            (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
-                            akArtifactTraits[assembled].m_name);
-                        NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT,
-                                     assembled, -1, 0, -1, 0, -1, 0);
-                        if (gpWindowManager->dialogReturn ==
-                            DIALOG_RETURN_ACCEPT)
-                            assembleCombinationArtifact(targetCombo, -1);
-                    } else if (!player.isHuman) {
+        int targetCombo =
+            akArtifactTraits[artifact.type].m_targetCombo;
+        if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
+            && hasCombinationArtifactComponents(targetCombo)) {
+            playerData& player = gpGame->player[playerOwner];
+            if (announce) {
+                if (playerOwner == gpGame->GetLocalPlayerGamePos() &&
+                    !player.m_offeredCombinations[targetCombo]) {
+                    int assembled =
+                        g_combinationArtifacts[targetCombo].m_artifactId;
+                    std::string prompt = format_string(
+                        (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+                        akArtifactTraits[assembled].m_name);
+                    NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT,
+                                 assembled, -1, 0, -1, 0, -1, 0);
+                    if (gpWindowManager->dialogReturn ==
+                        DIALOG_RETURN_ACCEPT)
                         assembleCombinationArtifact(targetCombo, -1);
-                    }
+                } else if (!player.isHuman) {
+                    assembleCombinationArtifact(targetCombo, -1);
                 }
-                player.m_offeredCombinations[targetCombo] = true;
             }
+            player.m_offeredCombinations[targetCombo] = true;
         }
     } else {
         placed = add_to_backpack(artifact, -1);

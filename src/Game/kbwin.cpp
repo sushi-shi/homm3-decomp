@@ -298,8 +298,8 @@ void Process1WindowsMessage()
     insideProcessMessage = false;
 }
 
-// homm2 lineage kept the three non-size menu commands; the About
-// template is the ordinal 0x67 (homm2 passed the string "HEROES").
+// The Chinese release handles About and Full Screen here. It has no
+// help command or help file. The About template is resource 0x67.
 VA(0x004f8060, 0xD4)
 DC_ADDRESS(0x0e8014, 0x4)
 DC_LOC(648, 29)  // DC stub
@@ -314,13 +314,6 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             DialogBoxParamA(hInstApp, MAKEINTRESOURCEA(0x67), hwnd,
                 (DLGPROC)appAbout, 0);
             gpMouseManager->ShowSystemCursor(false);
-            break;
-        case KBWIN_MENU_HELP:
-            if (gConfig.wc.bFullScreen)
-                SetForegroundWindow(GetDesktopWindow());
-            WinHelpA(hwndApp,
-                DATA_COMPGEN(0x0067fa20, appCommandHelpFile, ".\\HEROES3.HLP"),
-                HELP_FINDER, 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))

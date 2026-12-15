@@ -90,15 +90,8 @@ public:
     public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
 
-        // The vtable at 0x63e60c keeps a separate deleting destructor
-        // at 0x4b66d0. An explicit destructor puts its body before the
-        // wrapper. VC6 then includes the imported CImmMouse destructor
-        // name in the wrapper checksum. With an implicit destructor the
-        // wrapper folds with the other exception types at 0x41bed0.
-        // Open lead: SoD 3.1 /Od 0x5347a0 is the implicit destructor's
-        // body (no vtable store before the base call), which contradicts
-        // this explicit one.
-        virtual ~t_initialize_failure() {}
+        // Chinese SoD 3.1 uses the implicit destructor. At 0x5347a0
+        // it calls the base destructor without first storing a vptr.
     };
 
     t_initializer(HINSTANCE instance, HWND hwnd);
