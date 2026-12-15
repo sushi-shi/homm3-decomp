@@ -964,7 +964,7 @@ void type_monster_quest::update()
 
         if (m_position.z)
             direction += DATA_COMPGEN(0x00683228, questUndergroundSuffix,
-                                      " underground");
+                                      "\xb5\xd8\xcf\xc2");
 
         if (m_proposalText.length() == 0)
             m_proposalText = format_string(texts.m_proposalFormat.c_str(),

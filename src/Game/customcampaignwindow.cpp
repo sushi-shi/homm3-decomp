@@ -63,7 +63,7 @@ t_custom_campaign_window::t_custom_campaign_window()
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
-        DATA_COMPGEN(0x00675580, customCampaignTitle, "Select a Campaign"),
+        DATA_COMPGEN(0x00675580, customCampaignTitle, "\xd1\xa1\xd4\xf1\xd5\xbd\xd2\xdb"),
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8));
 

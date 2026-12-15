@@ -1698,7 +1698,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             mainWindow->combat_message(
                 format_string(DATA_COMPGEN(
                                   0x00688450, acidBreathDefenseFormat,
-                                  "Acid breath reduces the defense of the %s by %i"),
+                                  "\xb6\xbe\xd2\xba\xca\xb9%s\xb5\xc4\xb7\xc0\xd3\xf9\xc1\xa6\xbd\xb5\xb5\xcd%i"),
                               target->GetName(),
                               previous_skill - target->sMonInfo.defenseSkill)
                     .c_str(),

@@ -673,34 +673,34 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
 
 DATA(0x00682700)
 static const char* g_rmgWaterNames[3] = {
-    DATA_COMPGEN(0x006827EC, rmgWaterNone, "None"),
-    DATA_COMPGEN(0x006827E4, rmgWaterNormal, "normal"),
-    DATA_COMPGEN(0x006827DC, rmgWaterIslands, "islands")
+    DATA_COMPGEN(0x006827EC, rmgWaterNone, "\xce\xde"),
+    DATA_COMPGEN(0x006827E4, rmgWaterNormal, "\xc6\xd5\xcd\xa8"),
+    DATA_COMPGEN(0x006827DC, rmgWaterIslands, "\xb5\xba\xd3\xec")
 };
 
 DATA(0x0068270C)
 static const char* g_rmgPlayerNames[RMG_PLAYER_COUNT] = {
-    DATA_COMPGEN(0x006827D8, rmgPlayerRed, "red"),
-    DATA_COMPGEN(0x006827D0, rmgPlayerBlue, "blue"),
-    DATA_COMPGEN(0x006827CC, rmgPlayerTan, "tan"),
-    DATA_COMPGEN(0x006827C4, rmgPlayerGreen, "green"),
-    DATA_COMPGEN(0x006827BC, rmgPlayerOrange, "orange"),
-    DATA_COMPGEN(0x006827B4, rmgPlayerPurple, "purple"),
-    DATA_COMPGEN(0x006827AC, rmgPlayerTeal, "teal"),
-    DATA_COMPGEN(0x006827A4, rmgPlayerPink, "pink")
+    DATA_COMPGEN(0x006827D8, rmgPlayerRed, "\xba\xec\xc9\xab"),
+    DATA_COMPGEN(0x006827D0, rmgPlayerBlue, "\xc0\xb6\xc9\xab"),
+    DATA_COMPGEN(0x006827CC, rmgPlayerTan, "\xba\xd6\xc9\xab"),
+    DATA_COMPGEN(0x006827C4, rmgPlayerGreen, "\xc2\xcc\xc9\xab"),
+    DATA_COMPGEN(0x006827BC, rmgPlayerOrange, "\xb3\xc8\xc9\xab"),
+    DATA_COMPGEN(0x006827B4, rmgPlayerPurple, "\xd7\xcf\xc9\xab"),
+    DATA_COMPGEN(0x006827AC, rmgPlayerTeal, "\xc7\xe0\xc9\xab"),
+    DATA_COMPGEN(0x006827A4, rmgPlayerPink, "\xb7\xdb\xc9\xab")
 };
 
 DATA(0x0068272C)
 static const char* g_rmgTownNames[kNumTownTypes] = {
-    DATA_COMPGEN(0x0068279C, rmgTownCastle, "castle"),
-    DATA_COMPGEN(0x00682794, rmgTownRampart, "rampart"),
-    DATA_COMPGEN(0x0068278C, rmgTownTower, "tower"),
-    DATA_COMPGEN(0x00682784, rmgTownInferno, "inferno"),
-    DATA_COMPGEN(0x00682778, rmgTownNecropolis, "necropolis"),
-    DATA_COMPGEN(0x00682770, rmgTownDungeon, "dungeon"),
-    DATA_COMPGEN(0x00682764, rmgTownStronghold, "stronghold"),
-    DATA_COMPGEN(0x00682758, rmgTownFortress, "fortress"),
-    DATA_COMPGEN(0x00682750, rmgTownConflux, "conflux")
+    DATA_COMPGEN(0x0068279C, rmgTownCastle, "\xb3\xc7\xb1\xa4"),
+    DATA_COMPGEN(0x00682794, rmgTownRampart, "\xb1\xda\xc0\xdd"),
+    DATA_COMPGEN(0x0068278C, rmgTownTower, "\xcb\xfe\xc2\xa5"),
+    DATA_COMPGEN(0x00682784, rmgTownInferno, "\xb5\xd8\xd3\xfc"),
+    DATA_COMPGEN(0x00682778, rmgTownNecropolis, "\xc4\xb9\xd4\xb0"),
+    DATA_COMPGEN(0x00682770, rmgTownDungeon, "\xb5\xd8\xcf\xc2\xb3\xc7"),
+    DATA_COMPGEN(0x00682764, rmgTownStronghold, "\xbe\xdd\xb5\xe3"),
+    DATA_COMPGEN(0x00682758, rmgTownFortress, "\xd2\xaa\xc8\xfb"),
+    DATA_COMPGEN(0x00682750, rmgTownConflux, "\xd4\xaa\xcb\xd8\xb3\xc7")
 };
 
 } // namespace
@@ -11445,7 +11445,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     writeValue<char>(outfile, m_map.getNumberLevels() > 1);
 
     std::string mapName(
-        DATA_COMPGEN(0x00682900, rmgMapName, "Random Map"));
+        DATA_COMPGEN(0x00682900, rmgMapName, "\xcb\xe6\xbb\xfa\xb5\xd8\xcd\xbc"));
     writeValue<int>(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
@@ -11466,9 +11466,10 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         DATA_COMPGEN(
             0x0068286C,
             rmgDescriptionFormat,
-            "Map created by the Random Map Generator.  Template was %s, "
-            "Random seed was %i, size %i, levels %i, humans %i, "
-            "computers %i, water %s, monsters %i"),
+            "\xd5\xe2\xca\xc7\xcb\xe6\xbb\xfa\xc9\xfa\xb3\xc9\xb5\xc4\xb5\xd8\xcd\xbc\xa1\xa3\xc4\xa3\xca\xbd\xce\xaa%s\xa3\xac"
+            "\xb9\xe6\xb8\xf1\xce\xaa%i\xa3\xac\xb4\xf3\xd0\xa1\xce\xaa%i\xa3\xac\xb5\xc8\xbc\xb6\xce\xaa%i\xa3\xac"
+            "\xc8\xcb\xc0\xe0\xcd\xe6\xbc\xd2\xca\xfd\xc1\xbf\xce\xaa%i\xa3\xac\xb5\xe7\xc4\xd4\xcd\xe6\xbc\xd2\xca\xfd\xc1\xbf\xce\xaa%i\xa3\xac"
+            "\xcb\xae\xd3\xf2\xc3\xe6\xbb\xfd%s\xa3\xac\xb9\xd6\xce\xef\xb5\xc8\xbc\xb6%i"),
         m_templateName.c_str(),
         m_randomSeed,
         m_map.get_width(),
@@ -11482,13 +11483,13 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     case RMG_MAP_RESTORATION_OF_ERATHIA:
         strcat(
             description,
-            DATA_COMPGEN(0x0068282C, rmgOriginalMap, ", original map"));
+            DATA_COMPGEN(0x0068282C, rmgOriginalMap, "\xa3\xac\xd4\xad\xd3\xd0\xb5\xd8\xcd\xbc"));
         break;
     case RMG_MAP_ARMAGEDDONS_BLADE:
         strcat(
             description,
             DATA_COMPGEN(
-                0x0068283C, rmgFirstExpansionMap, ", first expansion map"));
+                0x0068283C, rmgFirstExpansionMap, "\xa3\xac\xb5\xda\xd2\xbb\xc0\xa9\xd5\xb9\xb5\xd8\xcd\xbc"));
         break;
     case RMG_MAP_SHADOW_OF_DEATH:
         strcat(
@@ -11496,7 +11497,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             DATA_COMPGEN(
                 0x00682854,
                 rmgSecondExpansionMap,
-                ", second expansion map"));
+                "\xa3\xac\xb5\xda\xb6\xfe\xc0\xa9\xd5\xb9\xb5\xd8\xcd\xbc"));
         break;
     }
 
@@ -11509,7 +11510,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             strcat(description, g_rmgPlayerNames[index]);
             strcat(
                 description,
-                DATA_COMPGEN(0x00682820, rmgIsHuman, " is human"));
+                DATA_COMPGEN(0x00682820, rmgIsHuman, "\xce\xaa\xc8\xcb\xc0\xe0\xcd\xe6\xbc\xd2"));
         }
 
         if (m_townChoices[index] != -1) {
@@ -11520,7 +11521,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
             strcat(
                 description,
                 DATA_COMPGEN(
-                    0x0068280C, rmgTownChoiceIs, " town choice is "));
+                    0x0068280C, rmgTownChoiceIs, "\xb5\xc4\xbb\xf9\xb5\xd8\xce\xaa"));
             strcat(
                 description,
                 // Retail 0x549fba reuses the player-index byte offset for

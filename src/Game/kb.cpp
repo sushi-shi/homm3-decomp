@@ -580,13 +580,13 @@ static void SetupCDRom()
 
     case CD_ROM_GAME_DIRECTORY_MISSING:
         EarlyShutdown(
-            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
+            DATA_COMPGEN(0x0067f728, oldMainStartupError, "\xc6\xf4\xb6\xaf\xb3\xf6\xb4\xed"),
             (*GameText)[GENERAL_TEXT_GAME_DIRECTORY_CHANGE_ERROR]);
         exit(0);
 
     case CD_ROM_DATA_FILES_MISSING:
         EarlyShutdown(
-            DATA_COMPGEN(0x0067f728, oldMainStartupError, "Startup error"),
+            DATA_COMPGEN(0x0067f728, oldMainStartupError, "\xc6\xf4\xb6\xaf\xb3\xf6\xb4\xed"),
             (*GameText)[GENERAL_TEXT_GAME_DATA_NOT_FOUND]);
         exit(0);
     }
@@ -639,15 +639,16 @@ int EarlySetup()
     if (!ResourceManager::Open(true, true, &openResult)) {
         if (openResult == ResourceManager::openErrorRequiredArchive)
             ShutDown(DATA_COMPGEN(0x0067f64c, filesMissingMessage,
-                "Files from Heroes III are missing.   "
-                "Please reinstall Heroes III."));
+                "\xce\xb4\xd5\xd2\xb5\xbd\xcb\xf9\xd0\xe8\xb5\xc4\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III\xce\xc4\xbc\xfe\xa1\xa3"
+                "\xc7\xeb\xd6\xd8\xd0\xc2\xb0\xb2\xd7\xb0\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III\xa1\xa3"));
         else
             ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
-                "Unable to initialize resources - possible disk problem."));
+                "\xb2\xbb\xc4\xdc\xb3\xf5\xca\xbc\xbb\xaf\xd7\xca\xd4\xb4 - "
+                "\xbf\xc9\xc4\xdc\xb4\xc5\xc5\xcc\xd3\xd0\xce\xca\xcc\xe2\xa1\xa3"));
     }
     if (!LoadGameData())
         ShutDown(DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
-            "Initialization failed!"));
+            "\xb3\xf5\xca\xbc\xbb\xaf\xca\xa7\xb0\xdc\xa3\xa1"));
     gpGame->worldMap.loadObjectTypeTemplates();
     AI_initialize();
     if (!InterpretCommandLine())
@@ -655,10 +656,12 @@ int EarlySetup()
     g_cdRomErr = SetupCDDrive();
     if (!LoadAnimHeaders())
         ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
-            "Unable to initialize resources - possible disk problem."));
+            "\xb2\xbb\xc4\xdc\xb3\xf5\xca\xbc\xbb\xaf\xd7\xca\xd4\xb4 - "
+            "\xbf\xc9\xc4\xdc\xb4\xc5\xc5\xcc\xd3\xd0\xce\xca\xcc\xe2\xa1\xa3"));
     if (!LoadSoundHeaders())
         ShutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
-            "Unable to initialize resources - possible disk problem."));
+            "\xb2\xbb\xc4\xdc\xb3\xf5\xca\xbc\xbb\xaf\xd7\xca\xd4\xb4 - "
+            "\xbf\xc9\xc4\xdc\xb4\xc5\xc5\xcc\xd3\xd0\xce\xca\xcc\xe2\xa1\xa3"));
     if (!g_cdRomErr) {
         for (i = 0; 1; i++) {
             if (i >= numAnim) {
@@ -1514,7 +1517,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // 2026-12-12 lane FS (forward from SoD): with Complete's two additions
 // reverted and `gbInCampaign = gbGameOver = false;` this body and every
 // callee it expands equal the /Od SoD 3.1 build but for the localizer's
-// two translated "Initialization failed!" literals. The earlier notes'
+// two translated initialization errors. The earlier notes'
 // char-typed gbInCampaign is not needed: VC6 (RTM and SP3) truncates
 // instead of normalizing when the chained value is a bool constant
 // (`mov cl, byte ptr [gbGameOver]; mov byte ptr [gbInCampaign], cl`),
@@ -1554,7 +1557,7 @@ int oldmain()
     int command = -1;
 
     if (gpExec->InitSystem())
-        ShutDown("Initialization failed!");
+        ShutDown("\xb3\xf5\xca\xbc\xbb\xaf\xca\xa7\xb0\xdc\xa3\xa1");
 
     KBChangeMenu(gDefaultMenu);
 
@@ -1645,7 +1648,7 @@ int oldmain()
     }
 
     if (gpHighScoreManager->Open(-1))
-        ShutDown("Initialization failed!");
+        ShutDown("\xb3\xf5\xca\xbc\xbb\xaf\xca\xa7\xb0\xdc\xa3\xa1");
 
     gpMouseManager->ShowPointer(false);
 
@@ -3403,7 +3406,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             NormalDialog(
                 DATA_COMPGEN(
                     0x0067f7b8, allMonstersDefeatedText,
-                    "You have defeated all of the monsters plaguing this land!"),
+                    "\xc4\xe3\xcf\xfb\xc3\xf0\xc1\xcb\xd4\xda\xd5\xe2\xc6\xac\xcd\xc1\xb5\xd8\xc9\xcf\xcb\xc1\xc5\xb0\xb5\xc4\xcb\xf9\xd3\xd0\xb9\xd6\xce\xef\xa3\xa1"),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -3413,7 +3416,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             bGameWon = 1;
             NormalDialog(
                 DATA_COMPGEN(0x0067f798, survivedVictoryText,
-                             "You have managed to survive!"),
+                             "\xc4\xe3\xd6\xd5\xd3\xda\xbc\xe1\xb3\xd6\xb5\xbd\xc1\xcb\xd7\xee\xba\xf3\xa3\xa1"),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -3868,7 +3871,7 @@ void ShutDown(const char* cInExitMessage)
             SetFullScreenStatus(0);
         MessageBox(hwndApp, cInExitMessage,
                    DATA_COMPGEN(0x0067f7f4, shutDownCaption,
-                                "Unexpected Program Termination"),
+                                "\xb3\xcc\xd0\xf2\xd2\xe2\xcd\xe2\xd6\xd5\xd6\xb9"),
                    MB_ICONHAND);
     }
 
@@ -4153,7 +4156,7 @@ void MemError()
     __inside__ = true;
     sprintf(gText,
         DATA_COMPGEN(0x0067f694, memErrorFormat,
-            "\n%s\n\nHeroes III encountered an error\n\n"),
+            "\n%s\n\n\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III\xd3\xf6\xb5\xbd\xd2\xbb\xb8\xf6\xb4\xed\xce\xf3\n\n"),
         (*GameText)[GENERAL_TEXT_OUT_OF_MEMORY]);
     ShutDown(gText);
     __inside__ = false;

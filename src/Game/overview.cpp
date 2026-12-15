@@ -2533,11 +2533,11 @@ void TOverviewWindow::DoRollover(int codeY)
                     case 'P':
                         strcpy(gText, DATA_COMPGEN(
                             0x00681850, overviewElementalsText,
-                            "Elementals"));
+                            "\xd4\xaa\xcb\xd8"));
                         break;
                     case 'Q':
                         strcpy(gText, DATA_COMPGEN(
-                            0x00681848, overviewGolemsText, "Golems"));
+                            0x00681848, overviewGolemsText, "\xc8\xcb\xc5\xbc"));
                         break;
                     case 'S':
                     case 'T':

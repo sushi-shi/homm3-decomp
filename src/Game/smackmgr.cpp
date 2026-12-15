@@ -30,7 +30,7 @@
 // each candidate here and opens what getDriveArchivePath returns. It starts
 // as 'd'.
 DATA(0x006839b8) char g_archiveDriveLetter = 'd';
-// Initial contents recovered from the pinned Complete image.
+// SoD permits Bink for Credits (row 33) when the player's settings allow it.
 // Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
 // and H3x2_HSc, as the image has them.
 DATA(0x006839c0) SVideoDescriptor g_videoDescriptors[141] = {
@@ -67,7 +67,7 @@ DATA(0x006839c0) SVideoDescriptor g_videoDescriptors[141] = {
     { "H3Intro", "", 1, 0, 1, 0, { 0 } },
     { "H3x1intr", "", 1, 0, 1, 0, { 0 } },
     { "Endgame", "", 1, 0, 0, 0, { 0 } },
-    { "Credits", "", 0, 0, 0, 0, { 0 } },
+    { "Credits", "", true, false, false, false, { 0 } },
     { "LoseGame", "", 0, 0, 0, 0, { 0 } },
     { "hsAnim", "hsloop", 0, 0, 0, 0, { 0 } },
     { "PgTrnLft", "", 0, 0, 0, 0, { 0 } },

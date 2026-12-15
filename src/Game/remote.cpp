@@ -91,7 +91,7 @@ void DPSD(int iDPErr, char* cFile, int iLine)
     if (!pDPlay)
         strcpy(cTemp,
                DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
-                            "Initialization failed!"));
+                            "\xb3\xf5\xca\xbc\xbb\xaf\xca\xa7\xb0\xdc\xa3\xa1"));
     else
         pDPlay->GetErrorDesc(pDPlay->GetLastError(), cTemp);
 
@@ -1823,20 +1823,20 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
                     DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection, "TCP/IP Connection"), NULL);
             else
                 connection = pDPlay->CreateTCPIPConnection("",
-                    DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection, "TCP/IP Connection"), NULL);
+                    "TCP/IP\xc1\xac\xbd\xd3", NULL);
             break;
         case MP_IPX:
             connection = pDPlay->CreateIPXConnection(
-                DATA_COMPGEN(0x00682b94, remoteIPXConnection, "IPX Connection"), NULL);
+                DATA_COMPGEN(0x00682b94, remoteIPXConnection, "IPX\xc1\xac\xbd\xd3"), NULL);
             break;
         case MP_MODEM:
             connection = pDPlay->CreateModemConnection(
-                DATA_COMPGEN(0x00682b80, remoteModemConnection, "Modem Connection"),
+                DATA_COMPGEN(0x00682b80, remoteModemConnection, "Modem\xc1\xac\xbd\xd3"),
                 IpAddressOrPhoneNbr, NULL);
             break;
         case MP_SERIAL:
             connection = pDPlay->CreateSerialConnection(
-                DATA_COMPGEN(0x00682b6c, remoteSerialConnection, "Serial Connection"),
+                DATA_COMPGEN(0x00682b6c, remoteSerialConnection, "\xb4\xae\xd0\xd0\xc1\xac\xbd\xd3"),
                 comportInfo);
             break;
     }
@@ -1940,7 +1940,7 @@ bool HandleMPlayerLaunch()
             return false;
         if (!pDPlay->HostSession(
                 DATA_COMPGEN(0x00682c24, remoteMPlayerSession,
-                             "MPlayer Session"),
+                             "\xc1\xac\xcf\xdf\xb6\xd4\xd5\xbd"),
                 4, 8, NULL))
             return false;
     } else {

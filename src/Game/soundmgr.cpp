@@ -17,9 +17,9 @@
 #include "smackmgr.h"
 #include "terrain.h"
 
-DATA(0x00684aa8) int g_soundSampleRate = 44100;
+DATA(0x00684aa8) int g_soundSampleRate = 22050;
 DATA(0x00684aac) int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
-DATA(0x00684ab0) int g_soundOutputChannels = 2;
+DATA(0x00684ab0) int g_soundOutputChannels = 1;
 // Mac 21873c..2187dc builds groups {0}, {1..4}, {5..12}; this Windows
 // table has an extra singleton group. The four/eight-channel groups are
 // therefore categories 1/2 on Mac and 2/3 here (e.g. spell launch_sample).

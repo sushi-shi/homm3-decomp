@@ -55,16 +55,16 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 
     hInstApp = hInst;
     gEventHandle = CreateEventA(NULL, 0, 0,
-        DATA_COMPGEN(0x0067f9ac, winMainEventName, "Heroes III"));
+        DATA_COMPGEN(0x0067f9ac, winMainEventName, "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III"));
     lastError = GetLastError();
     if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
         sprintf(gText,
             DATA_COMPGEN(0x0067f958, winMainAlreadyRunning,
-                "Heroes of Might and Magic III is already running."),
+                "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III\xd2\xd1\xbe\xad\xd4\xda\xd4\xcb\xd0\xd0\xa1\xa3"),
             DATA_COMPGEN(0x0067f98c, winMainTitleArg,
-                "Heroes of Might and Magic III"));
+                "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III"));
         MessageBoxA(NULL, gText,
-            DATA_COMPGEN(0x0067f728, winMainStartupError, "Startup error"),
+            DATA_COMPGEN(0x0067f728, winMainStartupError, "\xc6\xf4\xb6\xaf\xb3\xf6\xb4\xed"),
             MB_ICONHAND);
         return 0;
     }
@@ -319,7 +319,10 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
                 NormalDialog(
                     DATA_COMPGEN(0x0067f9b8, appCommandColorModeText,
-                        "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game."),
+                        "\xb4\xcb\xd3\xce\xcf\xb7\xd0\xeb\xd4\xcb\xd0\xd0\xd4\xda"
+                        "65536\xc9\xab\xc4\xa3\xca\xbd. "
+                        "\xd4\xda\xcd\xe6\xd5\xe2\xb8\xf6\xd3\xce\xcf\xb7\xd6\xae\xc7\xb0"
+                        "\xd7\xc0\xc3\xe6\xb1\xd8\xd0\xeb\xc7\xd0\xbb\xbb\xb5\xbd\xb4\xcb\xc4\xa3\xca\xbd\xa1\xa3"),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         default:
@@ -516,16 +519,14 @@ bool bInShutDown = false;
 DATA(0x00699609)
 bool bWasInactive = false;
 
+// The Chinese class and title both start with the event name used by WinMain.
 DATA(0x0067f820)
-char g_windowClassName[] = "Heroes III";
+char g_windowClassName[] = "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III";
 
-// A MAX_PATH buffer: retail's next object, g_menuEnableStatus, starts
-// 0x104 bytes after it. kbwin's .data section holds exactly g_windowClassName,
-// g_windowTitle and g_menuEnableStatus, and only the 260-byte buffer places the
-// third at retail's +0x110 from the first (a 30-byte title placed it at
-// +0x30).
+// The Chinese menu status table follows the title by MAX_PATH bytes.
+// Its class name occupies 20 bytes (12 in Complete).
 DATA(0x0067f82c)
-char g_windowTitle[MAX_PATH] = "Heroes of Might and Magic III";
+char g_windowTitle[MAX_PATH] = "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III";
 
 DATA(0x0069960c)
 HANDLE gEventHandle = NULL;
