@@ -61,6 +61,15 @@ before any function. Scratch units (`/O2 /Gr /GX`):
   `/OPT:REF` (spells 0x6422fc).
 - An array of an 8-byte class makes the main `.rdata` section ALIGN_8;
   `int[][2]` keeps it on 4 (objnames 0x63a6e4).
+  In Chinese SoD the `type_func_button` vtable at 0x7b11fc occupies
+  52 bytes plus 12 for incremental linking and alignment. The next
+  menu's three button rectangles begin at 0x7b1240, four bytes past
+  that boundary. Three records of four shorts give this alignment in
+  VC6. Three arrays of shorts start four bytes early until the alignment
+  after `TCampaignWindow` absorbs the difference. Comparing both links
+  removes the two false vtable extent differences. In Complete the same
+  rectangles at 0x63bbf0 immediately follow the vtable at 0x63bbbc.
+  Both representations give the same movsx loads in both games.
 - The same holds for `.data` (lane FZ, 2026-12-12, scratch units): a
   function-local `static P t[2]` of `struct P { long a; long b; }` gives
   the section 0xc0400040 (ALIGN_8), `static long t[2][2]` 0xc0300040. A gap

@@ -37,15 +37,23 @@
 DATA(0x00660dc8)
 static int g_campaignSetHoverId = -1;
 
-// The three plate rectangles retail reads out of .rdata rather than folding.
-// SoD's and Armageddon's Blade's are immediates in the constructor's own
-// push run; these three are `movsx`-loaded word by word from 0x63bbf0,
-// which is what fixes them as const-array elements and the element type as
-// `short`. Layout order in .rdata is source order (roe, cus, exit), and the
-// run ends exactly on this class's vtable at 0x63bc08. Names INVENTED.
-DATA(0x0063bbf0) static const short g_campaignSetRoeRect[4] = { 494, 116, 287, 130 };
-DATA(0x0063bbf8) static const short g_campaignSetCusRect[4] = { 554, 358, 169, 110 };
-DATA(0x0063bc00) static const short g_campaignSetExitRect[4] = { 576, 464, 126, 108 };
+// The first two plates use immediate coordinates. The other three use
+// the same four-short layout as the main and game-type menus.
+//
+// Complete loads the fields with movsx at 0x456ec0. In SoD the first
+// rectangle starts on an eight-byte boundary at 0x7b1240 after the
+// type_func_button vtable. VC6 gives a record this alignment and a
+// short array only four. The type and field names are inferred.
+struct TCampaignSetButtonRect {
+    short m_x;
+    short m_y;
+    short m_width;
+    short m_height;
+};
+
+DATA(0x0063bbf0) static const TCampaignSetButtonRect g_campaignSetRoeRect = { 494, 116, 287, 130 };
+DATA(0x0063bbf8) static const TCampaignSetButtonRect g_campaignSetCusRect = { 554, 358, 169, 110 };
+DATA(0x0063bc00) static const TCampaignSetButtonRect g_campaignSetExitRect = { 576, 464, 126, 108 };
 
 // Retail 0x456ec0, the compiland's first real body. Five plates on an
 // 800x600 heroWindow, each a type_func_button carrying its own callback and
@@ -98,22 +106,22 @@ t_campaign_type_window::t_campaign_type_window()
     }
 
     Widgets.push_back(plate = new type_func_button(
-        g_campaignSetRoeRect[0], g_campaignSetRoeRect[1],
-        g_campaignSetRoeRect[2], g_campaignSetRoeRect[3], widgetId++,
+        g_campaignSetRoeRect.m_x, g_campaignSetRoeRect.m_y,
+        g_campaignSetRoeRect.m_width, g_campaignSetRoeRect.m_height, widgetId++,
         DATA_COMPGEN(0x00660de4, campaignSetRoeSprite, "CSSroe.def"),
         select_restoration, 0, 1));
     plate->set_hotkey(KEYCODE_R);
 
     Widgets.push_back(plate = new type_func_button(
-        g_campaignSetCusRect[0], g_campaignSetCusRect[1],
-        g_campaignSetCusRect[2], g_campaignSetCusRect[3], widgetId++,
+        g_campaignSetCusRect.m_x, g_campaignSetCusRect.m_y,
+        g_campaignSetCusRect.m_width, g_campaignSetCusRect.m_height, widgetId++,
         DATA_COMPGEN(0x00660dd8, campaignSetCusSprite, "CSScus.def"),
         select_custom, 0, 1));
     plate->set_hotkey(KEYCODE_C);
 
     Widgets.push_back(plate = new type_func_button(
-        g_campaignSetExitRect[0], g_campaignSetExitRect[1],
-        g_campaignSetExitRect[2], g_campaignSetExitRect[3], widgetId++,
+        g_campaignSetExitRect.m_x, g_campaignSetExitRect.m_y,
+        g_campaignSetExitRect.m_width, g_campaignSetExitRect.m_height, widgetId++,
         DATA_COMPGEN(0x00660dcc, campaignSetExitSprite, "CSSexit.def"),
         select_exit, 0, 1));
     plate->set_hotkey(KEYCODE_ESCAPE);
