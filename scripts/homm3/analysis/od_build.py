@@ -1232,26 +1232,60 @@ DROP_FLAGS = {"/O2", "/O1", "/Ox", "/Ob1", "/Ob2", "/Oy-", "/Og", "/Oi", "/Ot", 
 CDECL_FLAGS = ["/D__fastcall=", "/DZEXPORT=_fastcall"]
 
 
+#: The /Od project's spellings (config/od_compile_paths.tsv): it compiled
+#: from `D:\Source_Code\Game\`, as its __FILE__ strings and its one type
+#: descriptor with an anonymous namespace show. A unit without a row there
+#: is presented in that directory under the file name of its Complete
+#: spelling, at OD_FIXED_SECOND (a constant, not SoD's second: it keeps the
+#: anonymous-namespace numbers and so the objects reproducible).
+OD_TABLE = "config/od_compile_paths.tsv"
+OD_SOURCE_DIRECTORY = "D:\\Source_Code\\Game"
+OD_FIXED_SECOND = 963898200     # 2000-07-18T05:30:00Z, before the rebuild's proven seconds
+
+
+def od_compile_paths(root: Path) -> dict[str, tuple[str, int | None]]:
+    """The /Od project's source spellings and any recovered compile times."""
+    from homm3.core import retail_source
+    rows = retail_source.read_compile_rows(root / OD_TABLE)
+    return {unit: (path, second) for unit, (path, second, _basis) in rows.items()}
+
+
+def od_presentation(unit: str, complete: str, table: dict[str, tuple[str, int | None]]) -> list[str]:
+    """Arguments for cc_wrap from the SoD table or Complete's file name."""
+    name = complete.rsplit("\\", 1)[-1]
+    spelling, second = table.get(unit, (f"{OD_SOURCE_DIRECTORY}\\{name}", None))
+    return ["--retail-source", spelling, "--compiled", str(OD_FIXED_SECOND if second is None else second)]
+
+
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
-    """(unit, source, retail-source arguments, flags) of each game unit,
-    read from build.ninja with the optimization flags replaced by /Od /ZI.
-    /Gr is among the flags returned; compile_units drops it."""
-    import shlex
+    """(unit, source, retail-source arguments, flags) for game units.
+    Read configure's inputs directly. A previously generated Ninja graph
+    can predate a path or flags change. compile_units also drops /Gr."""
     from homm3 import manifest
-    from homm3.build import configure
-    archives = {u["unit"] for u in manifest.units(root / "config/units.toml") if u.get("library")}
-    text = configure.ensure_game_graph(root).read_text().replace("$\n    ", "")
+    from homm3.core import retail_source
+    config = manifest.load(root / "config/units.toml")
+    complete = retail_source.presentations(root, config["unit"])
+    table = od_compile_paths(root)
+    game = [row for row in config["unit"] if not row.get("library")]
+    unknown = sorted(set(table) - {row["unit"] for row in game})
+    if unknown:
+        raise SystemExit(f"[odbuild] {OD_TABLE} names no game unit: {', '.join(unknown)}")
     jobs = []
-    for m in re.finditer(r"^build build/objdiff/base/(\S+)\.obj: cl (\S+) \|[^\n]*\n((?:  [^\n]*\n)+)",
-                         text, re.M):
-        unit, source, body = m.groups()
-        if unit in archives or (units and unit not in units):
+    owners = {}
+    for row in game:
+        unit = row["unit"]
+        source = complete[unit].source
+        arguments = od_presentation(unit, source, table)
+        owner = owners.setdefault(arguments[1].lower(), unit)
+        if owner != unit:
+            raise SystemExit(f"[odbuild] {owner} and {unit} share the path {arguments[1]}")
+        if units and unit not in units:
             continue
-        flags = re.search(r"^  flags = (.*)$", body, re.M).group(1).split()
-        retail = re.search(r"^  retail = (.*)$", body, re.M)
-        flags = [DEBUG_RUNTIME.get(f, f) for f in flags if f not in DROP_FLAGS]
+        if retail_source.headers_beside(root, source):
+            raise SystemExit(f"[odbuild] {unit}: a header beside its Complete source has no /Od spelling")
+        flags = [DEBUG_RUNTIME.get(f, f) for f in config["flags"][row["flags"]] if f not in DROP_FLAGS]
         flags[2:2] = OD_FLAGS
-        jobs.append((unit, source, shlex.split(retail.group(1)) if retail else [], flags))
+        jobs.append((unit, row["source"], arguments, flags))
     return jobs
 
 
@@ -1311,6 +1345,22 @@ def rtm_compiler(root: Path) -> Path | None:
     return find_compiler_dir("msvc6-rtm", root)
 
 
+def ensure_od_drive(root: Path) -> None:
+    """Give the worktree's Wine prefix the drive of OD_SOURCE_DIRECTORY
+    (`D:` as `drive_d`), where cc_wrap stages the /Od project's spellings."""
+    from homm3.core.cc_wrap import anchor_wine_prefix
+    letter = OD_SOURCE_DIRECTORY[0].lower()
+    prefix = Path(anchor_wine_prefix(root=root, require=True))
+    link = prefix / "dosdevices" / f"{letter}:"
+    drive = prefix / f"drive_{letter}"
+    drive.mkdir(exist_ok=True)
+    try:
+        link.symlink_to(f"../drive_{letter}")
+    except FileExistsError:
+        if link.resolve() != drive.resolve():
+            raise SystemExit(f"[odbuild] {link} already maps outside {drive}")
+
+
 def _stage_archives(root: Path, out: Path, units: list[str] | None) -> None:
     """Use exactly the objects odbuild link archives. The game comparison
     includes project sources such as src/zlib/gzio.c by default. Vendor
@@ -1326,6 +1376,8 @@ def _stage_archives(root: Path, out: Path, units: list[str] | None) -> None:
             targets.append(Path("build/objdiff/base") / (row["unit"] + ".obj"))
     if not targets:
         return
+    from homm3.build import configure
+    configure.ensure_game_graph(root)
     subprocess.run(["ninja", *targets], cwd=root, check=True)
     for target in targets:
         shutil.copyfile(root / target, out / target.name)
@@ -1343,6 +1395,7 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
     game = compile_jobs(root, units)
     if not game:
         return []
+    ensure_od_drive(root)
     side = out.parent / "gr"
     side.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "PYTHONPATH": str(root / "scripts"), "PYTHONDONTWRITEBYTECODE": "1"}

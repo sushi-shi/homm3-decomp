@@ -273,17 +273,17 @@ def tree_spelling(root: Path, path: Path) -> str:
 def read_compile_paths(path: Path) -> dict[str, tuple[str, str]]:
     """{unit: (spelling, basis)} of a compile-paths table; absent: none."""
     return {unit: (spelling, basis)
-            for unit, (spelling, _second, basis) in _read_compile_rows(path).items()}
+            for unit, (spelling, _second, basis) in read_compile_rows(path).items()}
 
 
 def read_compile_seconds(path: Path) -> dict[str, int]:
     """{unit: second} of the rows of a compile-paths table that freeze
     their clock at a second of their own (column `compiled`)."""
     return {unit: second for unit, (_spelling, second, _basis)
-            in _read_compile_rows(path).items() if second is not None}
+            in read_compile_rows(path).items() if second is not None}
 
 
-def _read_compile_rows(path: Path) -> dict[str, tuple[str, int | None, str]]:
+def read_compile_rows(path: Path) -> dict[str, tuple[str, int | None, str]]:
     from homm3.core import tsv
     path = Path(path)
     if not path.is_file():

@@ -155,5 +155,45 @@ class PostLinkEditTests(unittest.TestCase):
                 od_build.post_link_edits(Path(tmp))
 
 
+class PresentationTests(unittest.TestCase):
+    COMPLETE = "C:\\Dev\\Heroes 3 Exp 2\\Game\\GzBuf.cpp"
+
+    def test_a_unit_without_a_row_keeps_its_file_name_in_the_od_directory(self):
+        self.assertEqual(
+            od_build.od_presentation("gzinflatebuf", self.COMPLETE, {}),
+            ["--retail-source", "D:\\Source_Code\\Game\\GzBuf.cpp",
+             "--compiled", str(od_build.OD_FIXED_SECOND)])
+
+    def test_a_row_gives_the_spelling_and_the_second(self):
+        table = {"gzinflatebuf": ("D:\\Source_Code\\Game\\gzbuf.cpp", 963899248)}
+        self.assertEqual(
+            od_build.od_presentation("gzinflatebuf", self.COMPLETE, table),
+            ["--retail-source", "D:\\Source_Code\\Game\\gzbuf.cpp", "--compiled", "963899248"])
+
+    def test_a_row_without_a_second_takes_the_fixed_second(self):
+        table = {"remote": ("D:\\Source_Code\\Game\\Remote.cpp", None)}
+        self.assertEqual(
+            od_build.od_presentation("remote", self.COMPLETE, table)[-1], str(od_build.OD_FIXED_SECOND))
+
+    def test_an_existing_drive_mapping_is_never_repurposed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "dosdevices").mkdir()
+            link = root / "dosdevices/d:"
+            link.symlink_to("elsewhere")
+            with patch("homm3.core.cc_wrap.anchor_wine_prefix", return_value=tmp):
+                with self.assertRaises(SystemExit):
+                    od_build.ensure_od_drive(root)
+            self.assertEqual(link.readlink(), Path("elsewhere"))
+
+    def test_the_table_needs_a_basis(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config").mkdir()
+            (Path(tmp) / od_build.OD_TABLE).write_text(
+                "unit\tsource\tcompiled\tbasis\nremote\tD:\\Source_Code\\Game\\Remote.cpp\t\t\n")
+            with self.assertRaises(ValueError):
+                od_build.od_compile_paths(Path(tmp))
+
+
 if __name__ == "__main__":
     unittest.main()

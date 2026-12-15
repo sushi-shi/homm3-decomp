@@ -66,9 +66,23 @@ Editor.cpp` (`CampaignEditor`), `Editor\ObjectType.cpp` (`objecttype`),
 `TownTypeTraits.cpp` was compiled once per editor, from `Editor\` and from
 `CampaignEditor\`. The game holds two more paths as `__FILE__` strings,
 `C:\Dev\Heroes 3 Exp 2\Game\Remote.cpp` (0x682bb8) and
-`C:\Dev\Heroes 3 Exp 2\Game\WINGRAPH.CPP` (0x68c87c); `src/Game/remote.cpp` and `src/Game/wingraph.cpp`
-spell those paths as literals, so those bytes already agree and those units
-are not compiled from the retail path.
+`C:\Dev\Heroes 3 Exp 2\Game\WINGRAPH.CPP` (0x68c87c); `src/Game/remote.cpp` and
+`src/Game/wingraph.cpp` pass `__FILE__`, and both units are compiled from those
+spellings (compile-paths.tsv), so the strings are retail's in each build.
+
+The Chinese SoD 3.1 `/Od` game was compiled from `D:\Source_Code\Game\`
+(`D:\Source_Code\Game\Remote.cpp`, `WINGRAPH.CPP` and the type descriptor
+of `t_initialize_failure` with `ForceFeedback.cpp3179019771`) during a
+rebuild shortly before its link (2000-07-18 06:03:59 UTC). Its numbers are
+read from the incremental-link jump of each anonymous name instead of a
+string: LINK's name hash puts each jump in a narrow bucket interval
+(`homm3 odbuild ilt`), and only one second of the build window makes all of
+a unit's names hash into their intervals. `CreatureType.cpp` (05:46:30),
+`ForceFeedback.cpp` (05:47:28, the descriptor's number), `HeroDefs.cpp`
+(05:47:48) and `SpellDefs.cpp` (05:50:41) agree with each other and with the
+link order, as a rebuild of the project in file order would.
+`config/od_compile_paths.tsv` records them; `homm3 odbuild compile` presents
+every other unit as `D:\Source_Code\Game\` plus its file name.
 
 Older editor builds decode the same way. SoD 3.0 shows several incremental build
 sessions between 1999-09 and 2000-02-29. Buka's SP5 rebuild compiled every
