@@ -922,7 +922,7 @@ with no MAX change.
 | `game::m_artifactUsed`/`m_artifactDisabled` | Dreamcast holds `artifactAllocInfo` and `reservedArtifactInfo` in the same place (between `heroAllocInfo` and `InfoFlags`). "Disabled" covered only one of the reserved kinds. | the Dreamcast names |
 | `TPlayerSlotAttributes::m_defaultPlaceholders` | A count copied by `applyMapHeader`. Both editors spell it `m_numPlaceholders`. | `m_numPlaceholders` |
 | `game::Load` `legacyHeroPoolMap` | Dreamcast reads these 8 bytes into `game::tavern_heroes`. | `legacyTavernHeroes` |
-| `readHeroId`'s `g_mapVersionOldCampaignHeroIds` (14) | Every RoE map. | `MAP_FORMAT_RESTORATION_OF_ERATHIA` |
+| `read_hero_id`'s `g_mapVersionOldCampaignHeroIds` (14) | Every RoE map. | `MAP_FORMAT_RESTORATION_OF_ERATHIA` |
 | `calculate_production` `cornucopias` | It is the bonus, `count * 5`. | `cornucopiaBonus` |
 | `MonsterQuickView` `disposition`/`mood` | Dreamcast records `const int creature_join_value` for the cell value and `TDisposition disposition` for the answer. | the Dreamcast names |
 | `SetTreeHelpText` `visited`/`heroVisited` | Dreamcast's `visited` is the hero test, inside the hero arm. | `knowsTreeType`, `visited` |

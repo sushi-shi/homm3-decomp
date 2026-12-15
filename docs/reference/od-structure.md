@@ -1329,6 +1329,24 @@ names, not independent source edits or Complete folding decisions.
 The [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source)
 still requires 112 winner changes with the provisional moves.
 
+### Hero ID readers
+
+The map reader at SoD 0x53bd00 and save reader at 0x53bd80 each
+decode a byte. Their inferred names `read_hero_id` and `load_hero_id`
+with return type `THeroID` land in LINK buckets 6473 and 432. The
+neighboring jumps bound those buckets to 6472–6474 and 431–433.
+Both feed hero ID fields directly, including the town garrison and
+the map's nonrandom hero. Windows stores the setup heroes four bytes
+apart where Dreamcast has signed bytes. The setup array, placeholder
+and identity fields use the same enum by inference from these stores
+and their use in selection and campaign lookup.
+
+Complete retains both functions at 0x4ba1c0 and 0x4ba210. The map
+remap applies to format 14, the save remap to versions below 25.
+The 0xff sentinel becomes `eHeroNone` before either remap. The
+independent short reader at SoD 0x53be00 still has a provisional
+name. Complete expands it in the loss condition reader.
+
 ### Custom hero records in the map header
 
 The map is `std::map<THeroID, CMapHeaderData::t_hero_customization>`.

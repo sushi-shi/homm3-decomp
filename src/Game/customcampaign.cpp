@@ -1689,15 +1689,15 @@ void t_scenario::placeStartingHero(
     t_hero_placeholder* placeholder)
 {
     int owner = static_cast<signed char>(placeholder->m_owner);
-    int heroId = placeholder->m_heroId;
-    if (heroId == -1) {
+    THeroID heroId = placeholder->m_heroId;
+    if (heroId == eHeroNone) {
         heroId = gpGame->GetStartingHeroId(
             gpGame->sSetup.alignment[owner], owner, 0);
     } else {
         gpGame->rehomeCampaignHeroSetup(heroId);
     }
 
-    if (gpGame->sSetup.startingHero[owner] == -1)
+    if (gpGame->sSetup.startingHero[owner] == eHeroNone)
         gpGame->sSetup.startingHero[owner] = heroId;
 
     CObject* object = placeholder->m_object;
@@ -1801,7 +1801,7 @@ void t_scenario::placeCrossoverHeroes()
     for (placeholderIndex = 0; placeholderIndex < placeholders.size();
          ++placeholderIndex) {
         placeholder = &placeholders[placeholderIndex];
-        if (placeholder->m_heroId == -1)
+        if (placeholder->m_heroId == eHeroNone)
             continue;
 
         for (carried = heroes.size(); carried--;) {
@@ -1811,7 +1811,7 @@ void t_scenario::placeCrossoverHeroes()
         if (carried >= 0)
             heroes.erase(heroes.begin() + carried);
 
-        carriedHero = campaign->find_hero(static_cast<THeroID>(placeholder->m_heroId));
+        carriedHero = campaign->find_hero(placeholder->m_heroId);
         if (carriedHero)
             initializeCrossoverHero(placeholder, carriedHero);
     }
@@ -1820,7 +1820,7 @@ void t_scenario::placeCrossoverHeroes()
         for (placeholderIndex = 0; placeholderIndex < placeholders.size();
              ++placeholderIndex) {
             placeholder = &placeholders[placeholderIndex];
-            if (placeholder->m_heroId != -1)
+            if (placeholder->m_heroId != eHeroNone)
                 continue;
             if (static_cast<signed char>(placeholder->m_owner) != player)
                 continue;

@@ -388,7 +388,7 @@ Measured on real bodies (lane LB, 2026-12-05; `homm3 vc6 cb UNIT --fn F
 
 | construct | tuples |
 |---|---|
-| two `if (x == c) return k;` tests (readHeroId's remap) against `switch (x) { case c: return k; ... }` | 78 against 76 for the whole body: the switch is 2 lighter |
+| two `if (x == c) return k;` tests (read_hero_id's remap) against `switch (x) { case c: return k; ... }` | 78 against 76 for the whole body: the switch is 2 lighter |
 | one statement repeated at the end of both arms (`stream >> loc;`) against one copy after the `if`/`else` | -13: the statement's own cost, nothing else |
 | `unsigned char id = read(); slot.m_id = id; if (id != 0xff)` against `slot.m_id = read(); if (static_cast<unsigned char>(slot.m_id) != 0xff)` | 27 against 26 |
 | `!g_features[g_context][BIT]` (array of bitsets, subscript proxy, `operator bool`) | 30 |

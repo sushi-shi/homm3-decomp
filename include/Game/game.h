@@ -41,8 +41,8 @@ enum EDayOfWeek {
     DAY_OF_WEEK_SUNDAY = 7
 };
 
-int readHeroId(TAbstractFile* infile, int mapVersion);
-int loadHeroId(TAbstractFile* infile, int saveVersion);
+THeroID read_hero_id(TAbstractFile* infile, int mapVersion);
+THeroID load_hero_id(TAbstractFile* infile, int saveVersion);
 
 class CObjectType;
 class CObject;
@@ -70,7 +70,7 @@ public:
     unsigned char m_owner;
     // readObject's hero-placeholder arm stores the byte owner at +4 and the
     // full hero ID at +8.
-    int m_heroId;
+    THeroID m_heroId;
     unsigned char m_powerRating;
 };
 SIZE(t_hero_placeholder, 0x10);
@@ -438,7 +438,7 @@ SIZE(playerData, 360);
 // functions over this record fit t_hero_identity (struct).
 struct t_hero_identity {
 public:
-    int m_heroId;
+    THeroID m_heroId;
     std::string m_name;
 };
 SIZE(t_hero_identity, 0x14);
@@ -798,7 +798,7 @@ struct SGameSetupOptions {
     signed char bThisFileInitialized;
     signed char initializationNumHumans;
     signed char turnDuration;
-    int startingHero[kNumPlayers];
+    THeroID startingHero[kNumPlayers];
     signed char startingBonus[kNumPlayers];
     int save(TAbstractFile* outfile);
 
@@ -814,7 +814,7 @@ struct SGameSetupOptions {
             alignment[i] = TTownType(i % 9);
             playerPos[i] = i;
             canFlipFromToComputer[i] = i;
-            startingHero[i] = -1;
+            startingHero[i] = eHeroNone;
             startingBonus[i] = 3;
         }
         difficulty = 0;
