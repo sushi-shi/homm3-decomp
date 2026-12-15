@@ -3,22 +3,23 @@
 #include <assert.h>
 #include <map>
 #include <memory>
-#include <sstream>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
 #include <string.h>
 #include <utility>
+#include <sstream>
 #include "platform.h"
 #if defined(_MSC_VER)
 #include <yvals.h>
 #endif
 
+#include "palette.h"
 #include "resourcemanager.h"
 
 #include "abstractfile.h"
-#include "bitmap16.h"
 #include "bitmap24.h"
+#include "bitmap16.h"
 #include "bitmap816.h"
 #include "csprite.h"
 #include "cspriteframe.h"
@@ -26,13 +27,11 @@
 #include "genericresource.h"
 #include "lodfile.h"
 #include "ownership.h"
-#include "palette.h"
 #include "resource.h"
-#include "resourcemanager_archive.h"
-#include "resourcemanager_sprite_headers.h"
-// The Libraries project precompiles automatically (/YX, the editors'
-// config/units.*.toml); the precompiled part ends here. Inferred from one
-// window: both editors emit ios_base::setf between loadSpreadsheet and
+// The game and the editors' Libraries project precompile automatically.
+// In SoD the archive initializers precede the loaders. The stream
+// manipulators appear late, after loadSample (0x643660 and 0x643690).
+// Both editors emit ios_base::setf between loadSpreadsheet and
 // GetSpreadsheet and ios_base's constructor behind GetSpreadsheet, which
 // holds with the precompiled part ending after genericresource.h and before
 // textresource.h in this include order; with every header precompiled setf
@@ -40,6 +39,8 @@
 // resourcemanager.h it follows reportMissingTypedResource. The original
 // include order and boundary are unknown.
 #pragma hdrstop
+#include "resourcemanager_archive.h"
+#include "resourcemanager_sprite_headers.h"
 #include "sample.h"
 #include "textresource.h"
 #include "videogamestate.h"
