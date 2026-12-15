@@ -325,6 +325,22 @@ records the figures in `config/od_link_state.tsv`, which the README block
 of `homm3 odbuild score --write-readme` renders. Nothing in the link comes
 from the original's addresses: no `/ORDER` file and no edited object.
 
+### Comparing the archive and call targets
+
+The game links the release build of `gzio` from `zlib.lib`. Its 24
+sections occupy 0x744f70 through 0x745daf, including the NOP alignment
+emitted by VC6. Eleven entry points have neither a direct caller nor a
+jump. The returns and alignment between known entries separate them.
+`homm3 odbuild score gzio` compares the same object that goes into the
+archive, with the padding included. An older debug build of this member
+left 20 functions unpaired and the four called by the game inexact.
+
+The call at 0x59a99e targets the entry of `SetMenus` itself. Its COFF
+REL32 field is a call site even though its destination lies inside the
+body. A local jump to the entry still compares by displacement. At
+0x5bb2c3 the game calls the same CRT function as the other directory
+changes. VC6's `OLDNAMES.LIB` binds `_chdir` to `__chdir` at 0x767590.
+
 ### What the image proves about the link
 
 | Input | Evidence in the original | The link |
@@ -1873,18 +1889,22 @@ slot 14 is `update()`; Smacker's helpers are `SmackManager::OpenSmacker`,
 `DrawCurrentSmackFrame`, `RestartSmack`, `SetSmackFrame(int)` and the
 global `GetSmackFilePtr`.
 
-**Anonymous namespaces carry SoD's own scope.** The 108 jump misses whose
-names hold `?%` are not wrong source: SoD compiled from
-`D:\Source_Code\Game\` at its own seconds, so its scope strings differ
-from Complete's. Forcefeedback's scope is known from SoD's RTTI
-(`?%D:\Source_Code\Game\ForceFeedback.cpp3179019771`); with it all six of
-its anonymous names fit their jumps. The other units (random_object_placer
-31, rmg_terrain 31, objecttype 13, resourcemanager 10, creaturetype,
-herodefs, spelldefs and rmg_support 4 each) need their SoD path and second;
-lane P18's notes (anon.c) search all 2^31 generator seeds for
-one path against a unit's jumps; from forcefeedback's six jumps alone it
-returns exactly 3179019771 (about ten minutes per path). The /Od build still compiles every unit
-with Complete's scope, so the linked SoD image needs these per-unit scopes.
+**Anonymous namespaces carry SoD's own scope.** At P18, 108 missed
+jumps involved a name containing `?%`. Chinese SoD compiled the game
+from `D:\Source_Code\Game\`. Its RTTI preserves the source path and
+number for ForceFeedback.cpp. CreatureType.cpp, HeroDefs.cpp and
+SpellDefs.cpp each have four jumps whose hash intervals agree on a
+single compile second for that path during the rebuild. The compiler
+now uses these four seconds and the two paths visible in the error
+messages (Remote.cpp and WINGRAPH.CPP). See
+[the recovered paths](../../config/od_compile_paths.tsv) and
+[VC6 scope numbering](../vc6/anonymous-namespace-names.md).
+
+Other units use the same directory with their Complete basename and
+a fixed timestamp for reproducible objects. Original scope numbers
+remain open for random_object_placer, rmg_terrain, objecttype,
+resourcemanager and rmg_support. A single compatible jump alone
+does not establish the spelling and time.
 
 Open jump misses after lane P18 (1,906 of 10,162, from 2,428 at its
 start), by blocker: map generator names with no native record (738: rmg

@@ -147,7 +147,7 @@ static void DDCreatePrimary()
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         g_ddClipper->Release();
         g_ddClipper = NULL;
     }
@@ -166,17 +166,17 @@ static void DDSetupClipper()
         result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
 
         result = g_ddClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
 
         result = lpFrontBuffer->SetClipper(g_ddClipper);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     }
 }
 
@@ -192,23 +192,23 @@ static void DDInitGraphics()
     result = DirectDrawCreate(NULL, &lpDD, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
     if (gConfig.wc.bFullScreen) {
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     } else {
         result = lpDD->SetCooperativeLevel(hwndApp,
                                            DDSCL_NORMAL);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     }
 
     DDCreatePrimary();
@@ -264,7 +264,7 @@ void RobAppBlit(tagRECT* comb_rect)
     result = lpBackBuffer->Unlock(NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
 
     screenRect = *comb_rect;
     window_origin.x = 0;
@@ -297,7 +297,7 @@ void RobAppBlit(tagRECT* comb_rect)
                 result = lpBackBuffer->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
                 gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
@@ -308,7 +308,7 @@ void RobAppBlit(tagRECT* comb_rect)
                 result = lpBackBuffer->Unlock(NULL);
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
             }
         }
 
@@ -328,7 +328,7 @@ void RobAppBlit(tagRECT* comb_rect)
     result = lpBackBuffer->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
 
     if (gpWindowManager->screenBitmap) {
         gpWindowManager->screenBitmap->reference(
@@ -340,7 +340,7 @@ void RobAppBlit(tagRECT* comb_rect)
         static_cast<unsigned short*>(surfaceDesc.lpSurface));
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
 }
 
 // The DDERR_WRONGMODE recovery DDBlit's two primary-surface loops call when
@@ -371,15 +371,15 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         result = lpFrontBuffer->Restore();
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         return;
     }
 
@@ -388,7 +388,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
     result = lpFrontBuffer->SetClipper(NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
     lpFrontBuffer->Release();
     lpFrontBuffer = NULL;
 
@@ -410,11 +410,11 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     }
 
     lpFrontBuffer = DDCreateSurface(800, 600, 1);
@@ -424,7 +424,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         result = lpFrontBuffer->SetClipper(g_ddClipper);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     } else {
         WritePrefs();
     }
@@ -468,14 +468,14 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
                     DDRestoreFrontBuffer(dst_rect);
                 } else if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
             }
 
             if (src_surface->IsLost() == DDERR_SURFACELOST) {
                 result = DDRestoreSurfaces();
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
             }
         } else if (hr == DDERR_SURFACEBUSY) {
 #ifdef _DEBUG
@@ -485,7 +485,7 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
         } else if (hr != DD_OK)
 #line 455
             DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     } while (hr != DD_OK);
 }
 
@@ -530,14 +530,14 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
                     DDRestoreFrontBuffer(srcRect);
                 } else if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
             }
 
             if (dstSurface->IsLost() == DDERR_SURFACELOST) {
                 result = DDRestoreSurfaces();
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
             }
         } else if (hr == DDERR_SURFACEBUSY) {
 #ifdef _DEBUG
@@ -547,7 +547,7 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
         } else if (hr != DD_OK)
 #line 514
             DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     } while (hr != DD_OK);
 }
 
@@ -605,7 +605,7 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
             result = DDRestoreSurfaces();
             if (result != DD_OK)
                 DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                         "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                         __FILE__), __LINE__);
         } else if (hr == DDERR_SURFACEBUSY) {
 #ifdef _DEBUG
             OutputDebugString("DDBlit: DDERR_SURFACEBUSY\n");
@@ -614,7 +614,7 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
         } else if (hr != DD_OK)
 #line 575
             DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
     } while (hr != DD_OK);
 }
 
@@ -650,7 +650,7 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
     if (result != DD_OK)
         DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                          "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
+                          __FILE__),
              __LINE__);
 
     if (!bPrimary) {
@@ -658,7 +658,7 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
         result = surface->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
 
         if (gpWindowManager->screenBitmap) {
             gpWindowManager->screenBitmap->reference(
@@ -699,7 +699,7 @@ static void DDCreateMouseSurfaces()
     result = lpDD->CreateSurface(&surfaceDesc, &MouseSurface, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
 
     DDCOLORKEY color_key;
     color_key.dwColorSpaceLowValue = RGBto16(0, 255, 255);
@@ -716,7 +716,7 @@ static void DDCreateMouseSurfaces()
     result = lpDD->CreateSurface(&surfaceDesc, &SaveMouseSurface, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
 
     // The surface the pointer is composited in, twice the image size
     // each way.
@@ -730,7 +730,7 @@ static void DDCreateMouseSurfaces()
     result = lpDD->CreateSurface(&surfaceDesc, &MouseWorkSurface, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                 __FILE__), __LINE__);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x72efb0, unconfirmed in
@@ -1335,7 +1335,7 @@ static void DDCleanUpWinGraphics()
                 if (result != DD_OK
                     && result != DDERR_NOCLIPPERATTACHED)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                             __FILE__), __LINE__);
             }
             result = g_ddClipper->Release();
             g_ddClipper = NULL;
@@ -1355,7 +1355,7 @@ static void DDCleanUpWinGraphics()
         result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), __LINE__);
+                     __FILE__), __LINE__);
         result = lpDD->Release();
         lpDD = NULL;
     }

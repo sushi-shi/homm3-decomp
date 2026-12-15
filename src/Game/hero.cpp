@@ -5888,6 +5888,8 @@ float hero::GetLogisticsFactor() const
     return 1.0f + factor;
 }
 
+// Evidence: SoD 3.1 /Od 0x57db30 loads the base sea movement before the
+// level, so the specialty bonus multiplies in that order.
 DC_ADDRESS(0x0d49f0, 0x4e)
 MAC_ADDRESS(0x105644, 0x8c)
 DC_LOC(5734, 15)
@@ -5897,7 +5899,7 @@ long hero::GetNavigationFactor() const
     if (SSLevel[eSecSkillNavigation] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
-            movement += Level * move_constants.m_sea[0] / 20;
+            movement += move_constants.m_sea[0] * Level / 20;
     }
     return movement;
 }

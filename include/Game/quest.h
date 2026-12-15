@@ -116,7 +116,7 @@ public:
 
     // Slot 1: the AI's valuation of the quest for one player. The base body
     // at 0x4ec560 is a bare `xor eax,eax / ret 4`, so the default is 0.
-    virtual int getAIPaymentValue(int player);
+    virtual int getAIPaymentValue(int player) const;
     // Slot 2 of every quest vtable: does this hero satisfy the quest? It
     // returns a BYTE - the defeat-hero body ends `xor al,al` on its guard
     // path and the monster body `mov al,dl`. The hero is NOT const: the
@@ -148,7 +148,7 @@ public:
     virtual void do_progress_dialog(const hero* currentHero) = 0;
     virtual void do_proposal_dialog() = 0;
     // Slot 6. Pure in the base and overridden everywhere.
-    virtual std::string getRequirementText() = 0;
+    virtual std::string getRequirementText() const = 0;
     // Slot 7: the second string-returning virtual, and the one the four
     // type_quest_guard / TSeerHut quick-info and rollover builders call on
     // `type_quest_guard::quest` (0x572e40, 0x573040, 0x5741b0 and 0x5743e0 all
@@ -279,7 +279,7 @@ public:
 
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
@@ -301,14 +301,14 @@ public:
     type_skill_quest(bool seerHut);
 
     std::string skillRequirementText(
-        const signed char (&skills)[4]);
+        const signed char (&skills)[4]) const;
     void showSkillRequirementsDialog(const char* text, const signed char* skills);
 
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
@@ -338,7 +338,7 @@ public:
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void update();
 };
 
@@ -363,7 +363,7 @@ public:
     virtual void monster_defeated(TQuestPosition where, int player);
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void update();
 };
 
@@ -380,13 +380,13 @@ public:
     type_artifact_quest(bool seerHut);
     type_artifact_quest(TArtifact artifact, int textVariant);
 
-    virtual int getAIPaymentValue(int player);
+    virtual int getAIPaymentValue(int player) const;
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void takePayment(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual void update();
@@ -406,13 +406,13 @@ public:
 public:
     type_creature_quest(bool seerHut);
 
-    virtual int getAIPaymentValue(int player);
+    virtual int getAIPaymentValue(int player) const;
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void takePayment(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void save(TAbstractFile* file);
     virtual std::string getQuestDescription();
     virtual void update();
@@ -428,13 +428,13 @@ public:
 public:
     type_resource_quest(bool seerHut);
 
-    virtual int getAIPaymentValue(int player);
+    virtual int getAIPaymentValue(int player) const;
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
     virtual void takePayment(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
@@ -457,7 +457,7 @@ public:
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual std::string getQuestDescription();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual void update();
 };
 
@@ -470,7 +470,7 @@ public:
 
     virtual bool isSatisfied(hero* currentHero);
     virtual int questType();
-    virtual std::string getRequirementText();
+    virtual std::string getRequirementText() const;
     virtual std::string getQuestDescription();
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);

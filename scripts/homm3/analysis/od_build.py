@@ -13,7 +13,8 @@ The decisive pairing is with OUR source compiled the same way:
 `homm3 odbuild compile` builds each game unit with `/Od /ZI` and, as the
 /Od project did, `__cdecl` (no /Gr; `__fastcall` defined away) into
 build/od-build/obj; a second /Gr compile only supplies our build's names
-for the symbols. VC6 RTM and SP3 emit the same `/Od` code, so (od_ours.py)
+for the symbols. Archive members retain the release profiles used by the
+linker. VC6 RTM and SP3 emit the same `/Od` code, so (od_ours.py)
 
   1. a body whose bytes, with relocated fields masked, are unique and equal
      on both sides pairs outright (ratio 1.0);
@@ -79,6 +80,7 @@ import os
 from pathlib import Path
 import pickle
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -90,7 +92,7 @@ OUT = ROOT / "build/od-build"
 RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
-CACHE_VERSION = 11
+CACHE_VERSION = 12
 OURS_VERSION = (CACHE_VERSION, 4)  # Object pairing changes independently of image decoding.
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
@@ -443,6 +445,27 @@ def _incremental_boundaries(text: bytes, lo: int, starts: list[int]):
             yield end
 
 
+def _release_boundaries(text: bytes, lo: int, starts: list[int]):
+    """Unreferenced release COMDATs in the incremental link.
+
+    VC6 /O2 pads these sections to 16 with NOPs. Look between two known
+    aligned entries, in a run that also ends in NOP padding. A single
+    NOP is too weak to distinguish alignment from an instruction.
+    Keep the padding in the comparison, just as it appears in the COFF.
+    """
+    for m in re.finditer(rb"(?:\xc3|\xc2.\x00)\x90{2,15}(?=[^\x90\xcc])", text, re.S):
+        entry = lo + m.end()
+        if entry % 16:
+            continue
+        i = bisect.bisect_left(starts, entry)
+        if not i or i == len(starts) or starts[i] == entry:
+            continue
+        left, right = starts[i - 1], starts[i]
+        if (left % 16 == right % 16 == 0 and left <= lo + m.start()
+                and text[right - lo - 1] == 0x90):
+            yield entry
+
+
 def od_image(root: Path | None = None) -> Image:
     pe = Pe.parse(read_od_image(root))
     thunks = od_ilt(pe)
@@ -452,7 +475,7 @@ def od_image(root: Path | None = None) -> Image:
 def function_starts(pe: Pe, thunks: dict[int, int]) -> list[tuple[int, int]]:
     """(start, end less the incremental INT3 fill) of every function found in
     an incrementally linked image: jump targets, frame prologues behind INT3,
-    direct call targets and archive members behind a /ZI epilogue."""
+    direct call targets and archive members behind /ZI or release epilogues."""
     lo, hi = pe.text()
     # functions no relocation names have no thunk: find them after the
     # incremental-link int3 padding by their frame prologue
@@ -473,6 +496,7 @@ def function_starts(pe: Pe, thunks: dict[int, int]) -> list[tuple[int, int]]:
                 found.add(t)
     found = _called_starts(pe, found, thunks)
     found.update(_incremental_boundaries(text, lo, sorted(found)))
+    found.update(_release_boundaries(text, lo, sorted(found)))
     targets = sorted(found)
     starts = []
     for i, va in enumerate(targets):
@@ -1158,6 +1182,13 @@ def base_relocations(pe: Pe) -> set[int]:
     return out
 
 
+def relocated_branch(mnemonic: str, target: int, f: Function) -> bool:
+    """VC6 emits a REL32 for a call to the function itself (SetMenus).
+    A jump back to the entry point is still a local branch.
+    """
+    return not f.va <= target < f.end or (mnemonic == "call" and target == f.va)
+
+
 def od_masked(image: Image, relocs: set[int], va: int) -> bytes:
     """An /Od body with relocated fields and call/jump displacements zeroed,
     comparable with an object's code masked at its relocations."""
@@ -1173,7 +1204,7 @@ def od_masked(image: Image, relocs: set[int], va: int) -> bytes:
     for address, size, mnemonic, ops in md.disasm_lite(bytes(image.pe.data[at:at + f.size]), va):
         if mnemonic in ("call", "jmp") and size == 5 and image.pe.data[at + address - va] in (0xE8, 0xE9):
             target = address + 5 + struct.unpack_from("<i", image.pe.data, at + address - va + 1)[0]
-            if not va <= target < f.end:
+            if relocated_branch(mnemonic, target, f):
                 code[address - va + 1:address - va + 5] = bytes(4)
     return bytes(code)
 
@@ -1201,24 +1232,60 @@ DROP_FLAGS = {"/O2", "/O1", "/Ox", "/Ob1", "/Ob2", "/Oy-", "/Og", "/Oi", "/Ot", 
 CDECL_FLAGS = ["/D__fastcall=", "/DZEXPORT=_fastcall"]
 
 
+#: The /Od project's spellings (config/od_compile_paths.tsv): it compiled
+#: from `D:\Source_Code\Game\`, as its __FILE__ strings and its one type
+#: descriptor with an anonymous namespace show. A unit without a row there
+#: is presented in that directory under the file name of its Complete
+#: spelling, at OD_FIXED_SECOND (a constant, not SoD's second: it keeps the
+#: anonymous-namespace numbers and so the objects reproducible).
+OD_TABLE = "config/od_compile_paths.tsv"
+OD_SOURCE_DIRECTORY = "D:\\Source_Code\\Game"
+OD_FIXED_SECOND = 963898200     # 2000-07-18T05:30:00Z, before the rebuild's proven seconds
+
+
+def od_compile_paths(root: Path) -> dict[str, tuple[str, int | None]]:
+    """The /Od project's source spellings and any recovered compile times."""
+    from homm3.core import retail_source
+    rows = retail_source.read_compile_rows(root / OD_TABLE)
+    return {unit: (path, second) for unit, (path, second, _basis) in rows.items()}
+
+
+def od_presentation(unit: str, complete: str, table: dict[str, tuple[str, int | None]]) -> list[str]:
+    """Arguments for cc_wrap from the SoD table or Complete's file name."""
+    name = complete.rsplit("\\", 1)[-1]
+    spelling, second = table.get(unit, (f"{OD_SOURCE_DIRECTORY}\\{name}", None))
+    return ["--retail-source", spelling, "--compiled", str(OD_FIXED_SECOND if second is None else second)]
+
+
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
-    """(unit, source, retail-source arguments, flags) of each game unit,
-    read from build.ninja with the optimization flags replaced by /Od /ZI.
-    /Gr is among the flags returned; compile_units drops it."""
-    import shlex
-    from homm3.build import configure
-    text = configure.ensure_game_graph(root).read_text().replace("$\n    ", "")
+    """(unit, source, retail-source arguments, flags) for game units.
+    Read configure's inputs directly. A previously generated Ninja graph
+    can predate a path or flags change. compile_units also drops /Gr."""
+    from homm3 import manifest
+    from homm3.core import retail_source
+    config = manifest.load(root / "config/units.toml")
+    complete = retail_source.presentations(root, config["unit"])
+    table = od_compile_paths(root)
+    game = [row for row in config["unit"] if not row.get("library")]
+    unknown = sorted(set(table) - {row["unit"] for row in game})
+    if unknown:
+        raise SystemExit(f"[odbuild] {OD_TABLE} names no game unit: {', '.join(unknown)}")
     jobs = []
-    for m in re.finditer(r"^build build/objdiff/base/(\S+)\.obj: cl (\S+) \|[^\n]*\n((?:  [^\n]*\n)+)",
-                         text, re.M):
-        unit, source, body = m.groups()
+    owners = {}
+    for row in game:
+        unit = row["unit"]
+        source = complete[unit].source
+        arguments = od_presentation(unit, source, table)
+        owner = owners.setdefault(arguments[1].lower(), unit)
+        if owner != unit:
+            raise SystemExit(f"[odbuild] {owner} and {unit} share the path {arguments[1]}")
         if units and unit not in units:
             continue
-        flags = re.search(r"^  flags = (.*)$", body, re.M).group(1).split()
-        retail = re.search(r"^  retail = (.*)$", body, re.M)
-        flags = [DEBUG_RUNTIME.get(f, f) for f in flags if f not in DROP_FLAGS]
+        if retail_source.headers_beside(root, source):
+            raise SystemExit(f"[odbuild] {unit}: a header beside its Complete source has no /Od spelling")
+        flags = [DEBUG_RUNTIME.get(f, f) for f in config["flags"][row["flags"]] if f not in DROP_FLAGS]
         flags[2:2] = OD_FLAGS
-        jobs.append((unit, source, shlex.split(retail.group(1)) if retail else [], flags))
+        jobs.append((unit, row["source"], arguments, flags))
     return jobs
 
 
@@ -1278,13 +1345,57 @@ def rtm_compiler(root: Path) -> Path | None:
     return find_compiler_dir("msvc6-rtm", root)
 
 
+def ensure_od_drive(root: Path) -> None:
+    """Give the worktree's Wine prefix the drive of OD_SOURCE_DIRECTORY
+    (`D:` as `drive_d`), where cc_wrap stages the /Od project's spellings."""
+    from homm3.core.cc_wrap import anchor_wine_prefix
+    letter = OD_SOURCE_DIRECTORY[0].lower()
+    prefix = Path(anchor_wine_prefix(root=root, require=True))
+    link = prefix / "dosdevices" / f"{letter}:"
+    drive = prefix / f"drive_{letter}"
+    drive.mkdir(exist_ok=True)
+    try:
+        link.symlink_to(f"../drive_{letter}")
+    except FileExistsError:
+        if link.resolve() != drive.resolve():
+            raise SystemExit(f"[odbuild] {link} already maps outside {drive}")
+
+
+def _stage_archives(root: Path, out: Path, units: list[str] | None) -> None:
+    """Use exactly the objects odbuild link archives. The game comparison
+    includes project sources such as src/zlib/gzio.c by default. Vendor
+    members can also be requested by name. Neither needs a /Gr side build.
+    """
+    from homm3 import manifest
+    targets = []
+    for row in manifest.units(root / "config/units.toml"):
+        if not row.get("library"):
+            continue
+        selected = row["unit"] in units if units else row["source"].startswith("src/")
+        if selected:
+            targets.append(Path("build/objdiff/base") / (row["unit"] + ".obj"))
+    if not targets:
+        return
+    from homm3.build import configure
+    configure.ensure_game_graph(root)
+    subprocess.run(["ninja", *targets], cwd=root, check=True)
+    for target in targets:
+        shutil.copyfile(root / target, out / target.name)
+        (out / target.with_suffix(".names").name).unlink(missing_ok=True)
+
+
 def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: int = 8) -> list[str]:
-    """Compile our units /Od /ZI and __cdecl, as the /Od build's were,
-    into out/<unit>.obj; returns the units that failed. Each unit is also
-    compiled /Gr, only for its symbols' names (out/<unit>.names): the
+    """Stage archive members and compile game units /Od /ZI and __cdecl
+    into out/<unit>.obj. Return the units that failed. Each game unit is
+    also compiled /Gr, only for its symbols' names (out/<unit>.names): the
     pairing speaks of our functions by the names our build gives them."""
     import concurrent.futures
     out.mkdir(parents=True, exist_ok=True)
+    _stage_archives(root, out, units)
+    game = compile_jobs(root, units)
+    if not game:
+        return []
+    ensure_od_drive(root)
     side = out.parent / "gr"
     side.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "PYTHONPATH": str(root / "scripts"), "PYTHONDONTWRITEBYTECODE": "1"}
@@ -1313,7 +1424,7 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
         return unit, ok
     failed = []
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        for unit, ok in pool.map(run, compile_jobs(root, units)):
+        for unit, ok in pool.map(run, game):
             if not ok:
                 failed.append(unit)
     return failed
@@ -1509,7 +1620,7 @@ def od_fields(p: Pairing, relocs: set[int], va: int) -> dict[int, str]:
     for address, size, mnemonic, ops in md.disasm_lite(data[at:at + f.size], va):
         if mnemonic in ("call", "jmp") and size == 5 and data[at + address - va] in (0xE8, 0xE9):
             target = address + 5 + struct.unpack_from("<i", data, at + address - va + 1)[0]
-            if not va <= target < f.end:
+            if relocated_branch(mnemonic, target, f):
                 fields[address - va + 1] = od_symbol(p, p.od.resolve(target))
     return fields
 
@@ -1791,10 +1902,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "compile":
         failed = compile_units(ROOT, ROOT / "build/od-build/obj", args.units or None, args.jobs)
-        # the vendor libraries (zlib, Victor) are not the game's source; they fail
-        # to stage alone and are not needed
         print(f"[odbuild] compiled; {len(failed)} units failed: {' '.join(failed) or '-'}")
-        return 0
+        return int(bool(failed))
 
     p = build_pairing()
     names = retail_names(ROOT)

@@ -12,6 +12,13 @@ SPILL = bytes.fromhex("55 8b ec 89 45 fc e8 00000000 5d c3")
 
 
 class ScoreTests(unittest.TestCase):
+    def test_oldnames_alias_can_be_named_from_either_caller(self):
+        aliases = {"_chdir": "__chdir", "_lseek": "__lseek"}
+        self.assertTrue(od_score.paired_alias("_chdir", "__chdir", aliases))
+        self.assertTrue(od_score.paired_alias("__chdir", "_chdir", aliases))
+        self.assertFalse(od_score.paired_alias("__lseek", "_chdir", aliases))
+        self.assertFalse(od_score.paired_alias("__other", "_other", aliases))
+
     def test_equal_bytes_are_exact(self):
         s = od_score.score(CALL, CALL)
         self.assertTrue(s.exact)

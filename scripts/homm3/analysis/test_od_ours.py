@@ -191,6 +191,17 @@ class PairerTests(unittest.TestCase):
 
 
 class StartTests(unittest.TestCase):
+    def test_self_call_is_a_relocation_but_a_loop_is_not(self):
+        from types import SimpleNamespace
+        code = bytes.fromhex("e8 fbffffff e9 f6ffffff")
+        pe = SimpleNamespace(data=code, offset=lambda va: va - 0x401000)
+        f = od_build.Function(0x401000, 0x401000 + len(code))
+        od = SimpleNamespace(pe=pe, functions={f.va: f}, resolve=lambda va: va)
+        body = od_ours.od_bodies(od, set())[f.va]
+        self.assertEqual(body.sites, {1: ("c", f.va)})
+        self.assertEqual(body.masked, bytes.fromhex("e8 00000000 e9 f6ffffff"))
+        self.assertEqual(od_build.od_masked(od, set(), f.va), body.masked)
+
     def test_call_targets_without_a_prologue_are_found(self):
         # 0x401000: call 0x401010; ret / 0x401010: a body with no frame
         code = bytearray(0x20)
