@@ -108,9 +108,9 @@ public:
     virtual bool getNextObject(unsigned int* pObjID);
     virtual const TObjectType& getObjectType(unsigned int objID);
     virtual TTilePoint getObjectLoc(unsigned int objID);
-    virtual int getTerrain(unsigned int x, unsigned int y);
-    virtual bool isClear(unsigned int x, unsigned int y);
-    virtual bool isObstacleArea(unsigned int x, unsigned int y);
+    virtual int getTerrain(TTilePoint loc);
+    virtual bool isClear(TTilePoint loc);
+    virtual bool isObstacleArea(TTilePoint loc);
     virtual void placeObject(const TObjectType& objType, TTilePoint loc);
     virtual void eraseObject(unsigned int objID);
 
@@ -232,21 +232,21 @@ TTilePoint TObstaclePlacerMap::getObjectLoc(unsigned int objID)
 }
 
 VA(0x004803b6, 0x2c)
-int TObstaclePlacerMap::getTerrain(unsigned int x, unsigned int y)
+int TObstaclePlacerMap::getTerrain(TTilePoint loc)
 {
-    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getCell(x, y).getTerrainType();
+    return static_cast<const TGameMap*>(_m_pMap)->getLayer(_m_bSecondLayer).getCell(loc).getTerrainType();
 }
 
 VA(0x004803e2, 0x1d)
-bool TObstaclePlacerMap::isClear(unsigned int x, unsigned int y)
+bool TObstaclePlacerMap::isClear(TTilePoint loc)
 {
-    return _m_pMask->getTileState(x, y, _m_bSecondLayer) == TGameMapMask::eTileClear;
+    return _m_pMask->getTileState(loc.x(), loc.y(), _m_bSecondLayer) == TGameMapMask::eTileClear;
 }
 
 VA(0x004803ff, 0x1e)
-bool TObstaclePlacerMap::isObstacleArea(unsigned int x, unsigned int y)
+bool TObstaclePlacerMap::isObstacleArea(TTilePoint loc)
 {
-    return _m_pMask->getTileState(x, y, _m_bSecondLayer) == TGameMapMask::eTileObstacle;
+    return _m_pMask->getTileState(loc.x(), loc.y(), _m_bSecondLayer) == TGameMapMask::eTileObstacle;
 }
 
 VA(0x0048041d, 0x5f)

@@ -32,9 +32,9 @@ public:
     virtual bool getNextObject(unsigned int* pObjID) = 0;
     virtual const TObjectType& getObjectType(unsigned int objID) = 0;
     virtual TTilePoint getObjectLoc(unsigned int objID) = 0;
-    virtual int getTerrain(unsigned int x, unsigned int y) = 0;
-    virtual bool isClear(unsigned int x, unsigned int y) = 0;
-    virtual bool isObstacleArea(unsigned int x, unsigned int y) = 0;
+    virtual int getTerrain(TTilePoint loc) = 0;
+    virtual bool isClear(TTilePoint loc) = 0;
+    virtual bool isObstacleArea(TTilePoint loc) = 0;
     virtual void placeObject(const TObjectType& objType, TTilePoint loc) = 0;
     virtual void eraseObject(unsigned int objID) = 0;
 
