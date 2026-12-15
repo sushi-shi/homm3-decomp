@@ -1,7 +1,6 @@
 // Every check returns early on a wrong condition type or an absent or dead
 // current player, and returns the stored GameWon/GameLost after setting
-// them, as the SoD 3.1 /Od bodies (0x717d90..0x719c00) do; all of them but
-// CheckForArtifactWin are exact at /Od.
+// them, as the SoD 3.1 /Od bodies (0x717d90..0x719c00) do.
 //
 // CheckForTotalCreatures totals town garrisons through the NON-const
 // town::get_army() half of the DC pair (the summoning-portal
@@ -23,26 +22,13 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
     return AppliesToComputer || gpGame->IsHumanTeam(gpGame->GetTeam(player_id));
 }
 
-// The /Od SoD 3.1 body (0x717e00) reads the campaign and the map through
-// t_campaign_state's getters (four and three calls), discards erase's result, calls
-// IsHumanTeam(GetTeam(giCurPlayer)) directly, names each hero, tests
-// `components[i]` with a constant-true loop condition and nests the combo
-// scan under `comboIdx != -1`. That body is exact at /Od, but its root cost
-// here is 902 where the game needs 915..916 (state oracle, inline knob):
-// bitset::_Xran then calls out_of_range's constructor (99.75%). English SoD
-// 3.1 (0x5f2260) has the game's instructions too, so the source did not
-// change; the cost lives in a form /Od cannot show. Kept on this form.
-// Keep the campaign reference, native artifact-vector lifetime, and
-// explicit GetTeam/IsHumanTeam calls (DC line 41). The ordinary path
-// rejects the wrong condition, an absent current player, and a disabled
-// player separately. DC's first guard returns from a braced block (line 34,
-// two nested scopes).
-// The three winner stores cast to the member's own char type (Dreamcast
-// CodeView). A signed char cast adds one conversion tuple per store (caller
-// cb 918 against 915): bitset::_Xran then has 64 left, expands the string
-// constructor (cost 61) and calls out_of_range's (58). Retail expands
-// out_of_range and calls the string constructor, which needs 58..60 (97.01%
-// with the signed char casts).
+// SoD 3.1 at 0x717e00 reads the campaign and scenario through the
+// campaign state accessors. The component scan stops at the first
+// missing piece or when every piece has been accounted for.
+//
+// Complete still calls the out_of_range constructor in the expanded
+// bitset range check (99.75%). The previous separate team guard and
+// direct campaign field reads gave the same result.
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
@@ -50,11 +36,11 @@ DC_LOC(31, 26)
 bool VictoryConditionStruct::CheckForArtifactWin()
 {
     t_campaign_state& campaign = gpGame->sCampaign;
-    if ((campaign.iCurrentCampaign == CAMPAIGN_AB
-            && campaign.iCurMap == GAME_SCENARIO_1)
-        || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
-            && (campaign.iCurMap == GAME_SCENARIO_8
-                || campaign.iCurMap == GAME_SCENARIO_9))) {
+    if ((campaign.getCurrentCampaign() == CAMPAIGN_AB
+            && campaign.get_scenario_id() == GAME_SCENARIO_1)
+        || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
+            && (campaign.get_scenario_id() == GAME_SCENARIO_8
+                || campaign.get_scenario_id() == GAME_SCENARIO_9))) {
         if (!gpCurPlayer->IsHuman())
             return false;
 
@@ -62,11 +48,11 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         // spelling is unknown.
         std::vector<TArtifact> pieces;
         pieces.reserve(3);
-        if (campaign.iCurrentCampaign == CAMPAIGN_AB) {
+        if (campaign.getCurrentCampaign() == CAMPAIGN_AB) {
             pieces.push_back(eArtifactSwordOfHellfire);
             pieces.push_back(eArtifactShieldOfTheDamned);
             pieces.push_back(eArtifactBreastplateOfBrimstone);
-        } else if (campaign.iCurMap == GAME_SCENARIO_8) {
+        } else if (campaign.get_scenario_id() == GAME_SCENARIO_8) {
             pieces.push_back(eArtifactCelestialNecklaceOfBliss);
             pieces.push_back(eArtifactSandalsOfTheSaint);
             pieces.push_back(eArtifactHelmOfHeavenlyEnlightenment);
@@ -81,7 +67,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             for (std::vector<TArtifact>::iterator it = pieces.begin();
                  it != pieces.end();) {
                 if (h->HasArtifact(*it))
-                    it = pieces.erase(it);
+                    pieces.erase(it);
                 else
                     ++it;
             }
@@ -97,42 +83,37 @@ bool VictoryConditionStruct::CheckForArtifactWin()
     if (Type != eVCAquireArtifact) {
         return false;
     }
-    if (!gpCurPlayer)
-        return false;
-    if (gpGame->playerDead[giCurPlayer])
+    if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    int team = gpGame->GetTeam(giCurPlayer);
-    if ((team >= 0 && gpGame->IsHumanTeam(team)) || AppliesToComputer) {
+    if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
         int j;
         for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
-            if (gpGame->GetHero(gpCurPlayer->heroes[j])
-                    ->HasArtifact(ArtifactNum)) {
+            hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
+            if (h->HasArtifact(ArtifactNum)) {
                 playerWinner = static_cast<char>(giCurPlayer);
                 GameWon = true;
                 return true;
             }
         }
         int comboIdx = akArtifactTraits[ArtifactNum].m_comboType;
-        if (comboIdx == -1)
-            return false;
-
-        const std::bitset<kNumArtifacts>& components =
-            g_combinationArtifacts[comboIdx].m_components;
-        for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
-            int remaining = components.count();
-            hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
-            for (int i = 0;; ++i) {
-                int hasComponent = components.test(i);
-                if (hasComponent) {
-                    bool carriesComponent = h->HasArtifact(i);
-                    if (!carriesComponent)
+        if (comboIdx != -1) {
+            const std::bitset<kNumArtifacts>& components =
+                g_combinationArtifacts[comboIdx].m_components;
+            for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
+                int remaining = components.count();
+                hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
+                for (int i = 0; true; ++i) {
+                    if (!components[i])
+                        continue;
+                    if (h->HasArtifact(i)) {
+                        if (--remaining == 0) {
+                            playerWinner = static_cast<char>(giCurPlayer);
+                            GameWon = true;
+                            return true;
+                        }
+                    } else {
                         break;
-                    if (--remaining == 0) {
-                        playerWinner =
-                            static_cast<char>(giCurPlayer);
-                        GameWon = true;
-                        return true;
                     }
                 }
             }

@@ -18,9 +18,10 @@ sample::sample(const char* newName, const void* src, int len,
     memSample.memCindex = channel;
     memSample.memVolume = volume;
     memSample.memLooping = loop;
-    memSample.m_data = new char[len];
-    memSample.m_size = len;
-    memcpy(memSample.m_data, src, len);
+    int sampleSize = len;
+    memSample.m_data = new char[sampleSize];
+    memSample.m_size = sampleSize;
+    memcpy(memSample.m_data, src, sampleSize);
     memSample.memHSample = NULL;
 }
 

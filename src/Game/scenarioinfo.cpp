@@ -96,13 +96,11 @@ public:
         m_startingBonus = startingBonus;
         m_bonusSprite = bonusSprite;
         m_startingHero = startingHero;
-        // Retail +0xf72..+0xf91 selects the name into one GetBitmap816 call.
-        // The SoD 3.1 /Od body (0x658310) calls GetBitmap816 in each arm of
-        // an if/else; that form costs the inlined copy in Complete's
-        // constructor (99.56%), so the conditional stays.
-        m_heroPortrait = ResourceManager::GetBitmap816(m_startingHero
-            ? akHeroTraits[m_startingHero->portrait].m_small_portrait_name
-            : "hpsrand6.pcx");
+        if (m_startingHero)
+            m_heroPortrait = ResourceManager::GetBitmap816(
+                akHeroTraits[m_startingHero->portrait].m_small_portrait_name);
+        else
+            m_heroPortrait = ResourceManager::GetBitmap816("hpsrand6.pcx");
     }
 
     // The player name uses smallFont and every later label tinyFont.
@@ -229,9 +227,9 @@ SIZE(CAdvancedOption, 0x60);
 VA_COMPGEN(0x00569740, 0x21, SCALAR_DELETING_DTOR,
            CAdvancedOption)
 
-// 2026-10-07 trace: retail expands one nested size() in each of the last two
-// button push_backs; ours sees depth-4 budgets 10/15 against cost 42, the
-// same late-budget class as TAdventureMapWindow's constructor.
+// SoD 3.1 0x655d40 keeps the color letters and heading color with
+// tempName, then creates the condition text buffers at first use.
+// The victory and loss icons share a single pointer.
 VA(0x00567290, 0x2109)
 DC_ADDRESS(0x129db4, 0xcbc)
 MAC_ADDRESS(0x15ddc0, 0x2640)  // anchor CAdvPopup ctor + GSelPop1.pcx + DC source shape
@@ -243,20 +241,10 @@ CScenarioInfoDlg::CScenarioInfoDlg()
                 (WINDOW_SCREEN_HEIGHT - 585) / 2, 763, 585,
                 SAVEBACK)
 {
-    // Exact. The last two button appends' nested vector::size expansions
-    // are late-budget decisions (trace: caller cb 4346, retail window
-    // 4364..4405). Three source facts close them together: the row
-    // constructor assigns town in its body (vptr-first store order, 99.56%),
-    // the setter selects the portrait name into one call, and the player
-    // slot attributes are read through gpGame rather than a slot-pointer
-    // alias (cb 4359 alone). Each alone is short of 100%. Rejected: staging
-    // the difficulty buttons through one reused pointer (DC lines 432..436
-    // record one new/construct/push_back statement per button), inlining
-    // the hotspot y (flat), and respelling the starting-hero id (98.55%).
-    char sTemp[256];
-    char LossText[1024];
+    int i;
     char tempName[256];
-    char VictoryText[1024];
+    const char* colorChars = "rbygopts";
+    font::TColor headerColor = font::PRIMARY_HIGHLIGHT;
 
     Widgets.reserve(100);
 
@@ -269,29 +257,29 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         411, 429, 334, 19, gText, "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 132,
+        headerColor, 132,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
         662, 429, 84, 19, gText, "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 133,
+        headerColor, 133,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         411, 429, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 134,
+        headerColor, 134,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 21, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 131, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 105, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 105, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 282, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 338, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     iconWidget* mapSizeIcon = new iconWidget(
         711, 22, 29, 23, 189, "scnrmpsz.def", 0, 0, false, 0,
@@ -331,12 +319,15 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         cDifficulty[mapHeader.iDifficulty], "smalfont.fnt",
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+    char sTemp[256];
     sprintf(sTemp, "%d%%",
             difficultyRating[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
         663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
+    char VictoryText[1024];
+    char LossText[1024];
     gpGame->GetVictoryConditionText(VictoryText);
     gpGame->GetLossConditionText(LossText);
     Widgets.push_back(new textWidget(
@@ -346,7 +337,6 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         453, 358, 288, 32, LossText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    int i;
     for (i = 0; i < kNumPlayers; ++i) {
         Widgets.push_back(new iconWidget(
             457 + i * 15, 399, 15, 20, 112 + i, "itgflags.def",
@@ -359,7 +349,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(new CHotspotWidget(453, 396, 310, 25, 387));
     Widgets.push_back(new textWidget(
         55, 84, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 339,
+        headerColor, 339,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     int gameTypeId = 341;
@@ -368,19 +358,19 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         gameTypeId = 342;
     Widgets.push_back(new textWidget(
         160, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, gameTypeId,
+        headerColor, gameTypeId,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         236, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 343,
+        headerColor, 343,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         312, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_BONUS_HEADER], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 344,
+        headerColor, 344,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         55, 528, 334, 20, (*GameText)[GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER], "smalfont.fnt",
-        font::PRIMARY_HIGHLIGHT, 340,
+        headerColor, 340,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(
         581, 529, 166, 40, SCENARIO_INFO_ACCEPT_ID, "scnrback.def",
@@ -391,7 +381,6 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     TownPix = ResourceManager::GetSprite("itpa.def");
     bonusSprite = ResourceManager::GetSprite("ScnrStar.def");
 
-    const char* colorChars = "rbygopts";
     for (i = 0; i < kNumPlayers; ++i) {
         sprintf(tempName, "adop%cpnl.pcx", colorChars[i]);
         Panels[i] = ResourceManager::GetBitmap816(tempName);
@@ -413,7 +402,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         "smalfont.fnt", font::WHITE, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    // Complete-only rows are absent from DC's body in the 366..412 gap;
+    // The player rows are absent from DC's body in the 366..412 gap,
     // that gap does not recover their source or explain their omission.
     // Retail +0x1436..+0x1457 increments the display index and y only after
     // adding an active row; +0x1457 advances the player index even on skip.
@@ -426,23 +415,29 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
         int playerType;
         // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
-        if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman)
-            playerType =
-                gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer
-                    ? 0 : 1;
-        else if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
+        if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman) {
+            if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
+                playerType = 0;
+            else
+                playerType = 1;
+        } else if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer) {
             playerType = 2;
-        else
+        } else {
             continue;
+        }
 
         // Mac 0x15f96c initializes null before the outer -1 guard; 0x15f980
         // still contains getHero's inner check. CodeWarrior -O3 reproduces
         // that pair for this guarded call, unlike a plain call or ternary.
-        hero* startingHero = NULL;
+        CAdvancedOption* row;
         int startingHeroId = gpGame->sSetup.startingHero[i];
+        hero* startingHero = NULL;
+        // Dead in retail (never read; SoD 3.1 /Od 0x657222, unconfirmed in Complete):
+        // The player row keeps a second copy of the selected hero id.
+        int selectedHeroId = startingHeroId;
         if (startingHeroId != -1)
             startingHero = gpGame->GetHero(startingHeroId);
-        CAdvancedOption* row = new CAdvancedOption(
+        row = new CAdvancedOption(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
         row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
@@ -450,30 +445,29 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             bonusSprite, startingHero, gpGame->sSetup.startingBonus[i]);
         Widgets.push_back(row);
 
-        int rowY = 124 + rowPosition * 50;
-        Widgets.push_back(new CHotspotWidget(173, rowY, 48, 32, 370 + i));
-        Widgets.push_back(new CHotspotWidget(249, rowY, 48, 32, 362 + i));
-        Widgets.push_back(new CHotspotWidget(325, rowY, 48, 32, 378 + i));
+        Widgets.push_back(new CHotspotWidget(173, 124 + rowPosition * 50, 48, 32, 370 + i));
+        Widgets.push_back(new CHotspotWidget(249, 124 + rowPosition * 50, 48, 32, 362 + i));
+        Widgets.push_back(new CHotspotWidget(325, 124 + rowPosition * 50, 48, 32, 378 + i));
         ++rowPosition;
     }
 
-    iconWidget* victory = new iconWidget(
+    iconWidget* conditionIcon = new iconWidget(
         417, 302, 32, 24, -1, "scnrvict.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     if (vc->Type >= 0)
-        victory->SetIconFrame(vc->Type);
+        conditionIcon->SetIconFrame(vc->Type);
     else
-        victory->SetIconFrame(11);
-    Widgets.push_back(victory);
+        conditionIcon->SetIconFrame(11);
+    Widgets.push_back(conditionIcon);
 
-    iconWidget* loss = new iconWidget(
+    conditionIcon = new iconWidget(
         417, 359, 32, 24, -1, "scnrloss.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     if (lc->Type >= 0)
-        loss->SetIconFrame(lc->Type);
+        conditionIcon->SetIconFrame(lc->Type);
     else
-        loss->SetIconFrame(3);
-    Widgets.push_back(loss);
+        conditionIcon->SetIconFrame(3);
+    Widgets.push_back(conditionIcon);
 
     Widgets.push_back(new button(
         503, 450, 30, 46, 107, "gspbut3.def", 0, 1, false, 0, 2));
@@ -489,7 +483,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     AddWidgetsToMessageStream();
     UpdateAllyEnemyFlags();
 
-    int mapSizeFrame;
+    int mapSizeFrame = 0;
     switch (gpGame->sMapHeader.Size) {
     case MAP_DIMENSION_SMALL:       mapSizeFrame = 0; break;
     case MAP_DIMENSION_MEDIUM:      mapSizeFrame = 1; break;
