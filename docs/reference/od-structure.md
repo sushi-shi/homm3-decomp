@@ -1424,12 +1424,20 @@ trees. The resource reader takes `void*`.
 An `unsigned char*` buffer selects the `PAEH0` overload. Both
 overloads have the same 108 bytes here and both hash to bucket 4037.
 Only the plain `char*` form lets LINK discard the extra 0x70-byte
-library constructor ahead of the `ostrstream` destructor. With the
-two readers in [Victor](../vc6/victor-library.md#tiff-strip-and-group-4-readers)
-recovered to their original sizes, the displacement of the entry point
-falls from 0x180 to 0x60. The remaining 0x60 is already present at
-the first VERSION thunk. Complete expands the buffer initialization
-in the campaign loader at 0x488880.
+library constructor ahead of the `ostrstream` destructor. Complete expands the buffer initialization in
+the campaign loader at 0x488880.
+
+### The original entry point
+
+The [Victor TIFF readers](../vc6/victor-library.md#tiff-strip-and-group-4-readers)
+remove 0xb0 bytes. The campaign buffer saves another 0x70 and the
+[strip writer](../vc6/victor-library.md#tiff-strip-writer-and-bit-output)
+the final 0x60. With these changes Microsoft's LINK 6.00.8168
+puts VERSION at 0x742aa0, zlib at 0x743080 and the program entry
+at 0x768be0. The virtual size of `.text` is 0x3ac81f. Both images
+have 57,788 relocations. The import and resource sections agree
+byte for byte. The order of the jump table and the layout of data
+still differ. These totals alone cannot identify individual bodies.
 
 ### Campaign scenario records
 

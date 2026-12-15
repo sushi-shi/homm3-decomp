@@ -1689,6 +1689,33 @@ agree. The RLE8 packer still exchanges the run and lookahead slots
 at ESP+0x10 and ESP+0x18. The two file entry points `loadbmp` and
 `savebmp` still differ in their frames and register allocation.
 
+### TIFF strip writer and bit output
+
+At 0x73aca0 the writer keeps the allocation size in a local. The
+stores and packing calls use the buffer position directly. In Group 4
+the vertical and horizontal cases precede the pass case. The second
+horizontal run is computed after emitting the first.
+
+The 4.11 DLL calls the two row writers at 0x41146e and 0x41148e.
+Each expands the same makeup and terminating code loop (0x411a11
+and 0x411b2d) and calls the bit writer at 0x4117c8. SoD has the
+same loops at 0x73b144 and 0x73b471 inside the expanded row writers.
+The C macro for this shared operation is inferred. An ordinary
+function or a static inline function leaves an extra copy in the
+archive, expands the change finder at 0x73b830 and misses the bit
+writer expansion in the one-dimensional case.
+
+The guarded body tests the pending bit count against eight on every
+iteration at 0x73b1de. It shifts the accumulator before reducing
+the count. The same loop at 0x73b6b0 outside the exception frame
+optimizes to a countdown of whole bytes. The earlier explicit byte
+counter reproduced only the standalone function. VC5 now produces
+the original 0xa02 bytes in length with 135 relocations. All remaining
+instruction differences are local frame displacements. The library
+loses 96 bytes and ends exactly at the first VERSION thunk, 0x742aa0.
+That total includes opposing size differences in the print, JPEG,
+TIFF and resize objects.
+
 ### TIFF strip and Group 4 readers
 
 The SoD strip reader's jump table at 0x73c4a0 puts the cases in
