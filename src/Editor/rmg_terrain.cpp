@@ -4,16 +4,15 @@
 // ownership and layout follow the Windows game and editor. The older Linux
 // editor and the unoptimized SoD build retain the terrain trait interfaces.
 #include "va.h"
-#include "includes.h"
 
+#include <vector>
 #include <limits>
 #include <set>
 #include <stdlib.h>
-#include <vector>
 
 #include "rmg_terrain.h"
-#include "rmg_terrain_tile.h"
 #include "terrain.h"
+#include "rmg_terrain_tile.h"
 #include "terrain_type.h"
 #include "homm3_bool.h"
 #include "exceptions.h"
@@ -192,7 +191,7 @@ private:
     //                   x
     // Spellings of Loki TerrainPlacement.cpp's layer predicates, which have
     // the same bodies: wouldBeInvalidHoriz/Vert (given terrain), the
-    // inline isInvalidHoriz/Vert and isInvalid (own terrain),
+    // inline isInvalidHoriz/Vert, isInvalid (own terrain),
     // computeAdjacentSimilar and hasMultipleAdjSimilarSpans.
     // Loki has them, getTransitions, computeGroundShape and the two
     // diagonal probes as anonymous-namespace free functions of
@@ -263,9 +262,13 @@ public:
     bool m_allowsSeparatedNeighbours; // +0x05
 
     TTerrainTypeTraits(bool blendsWithOtherTerrain = false,
-        bool allowsSeparatedNeighbours = false);
+        bool allowsSeparatedNeighbours = false)
+        : m_blendsWithOtherTerrain(blendsWithOtherTerrain),
+          m_allowsSeparatedNeighbours(allowsSeparatedNeighbours)
+    {
+    }
     // Retail's base vtable at 0x642c80 has six _purecall slots. The pure
-    // destructor still has its ordinary out-of-line body at 0x5b3850.
+    // destructor has an out-of-line definition (SoD 0x6ba600).
     virtual ~TTerrainTypeTraits() = 0;
     virtual bool hasSpecialTiles() const = 0;
     virtual bool isTileSpecial(u32 tileNum) const = 0;
@@ -291,6 +294,35 @@ public:
         bool m_special;
     };
 
+    TNormalTerrainTypeTraits(bool blendsWithOtherTerrain,
+        bool allowsSeparatedNeighbours, u32 specialFrameChance,
+        u32 entryCount, const TTileProps* entries);
+    // SoD 0x6ba8f0 stores the derived vptr before calling the base,
+    // a store the implicit destructor omits. Complete inlines the base
+    // and folds the two derived destructors at 0x5b3850.
+    virtual ~TNormalTerrainTypeTraits() {}
+
+    // SoD 3.1 emits this test at 0x6ba830 ahead of the destructor
+    // (0x6ba8f0). Mac retains it in the inline tail at 0x259dac.
+    // The constructor builds the special base-frame range at +0x1c/+0x20.
+    VA(0x005b3840, 0x0c)
+    MAC_ADDRESS(0x259dac, 0x14)  // Complete-only pattern terrain rule
+    virtual bool hasSpecialTiles() const
+    {
+        return 0 < m_ranges[SHAPE_FILL][1].m_numTiles;
+    }
+
+    virtual bool isTileSpecial(u32 tileNum) const;
+    virtual TGroundShape getTileGroundShape(u32 tileNum) const;
+    virtual u32 pickFullTile(
+        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
+    virtual u32 pickTransitionTile(
+        TGroundShape groundShape,
+        TFlippedState requestedFlip,
+        TFlippedState* pActualFlippedState,
+        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
+
+private:
     // Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first frame and
     // frame count of one shape's plain or special run of _m_akTileProps.
     struct _TGroundShapeProps {
@@ -306,35 +338,6 @@ public:
     const TTileProps* _m_akTileProps; // +0x10
     _TGroundShapeProps m_ranges[RMG_TERRAIN_SHAPE_COUNT][2]; // +0x14, [shape][special]
 
-    TNormalTerrainTypeTraits(bool blendsWithOtherTerrain,
-        bool allowsSeparatedNeighbours, u32 specialFrameChance,
-        u32 entryCount, const TTileProps* entries);
-    // Declared: SoD 3.1's destructor (0x6ba8f0) stores this class's vtable
-    // before calling the base's, which an implicit one does not. In
-    // Complete it expands into the deleting wrapper both concrete rule
-    // vtables share (0x5b3a50), behind the base's retained body (0x5b3850).
-    virtual ~TNormalTerrainTypeTraits() {}
-
-    // SoD 3.1 emits this test at 0x6ba830 ahead of the destructor
-    // (0x6ba8f0). Mac retains it in the inline tail at 0x259dac.
-    // The constructor builds the special base-frame range at +0x1c/+0x20.
-    VA(0x005b3840, 0x0c)
-    MAC_ADDRESS(0x259dac, 0x14)  // Complete-only pattern terrain rule
-    virtual bool hasSpecialTiles() const
-    {
-        return 0 < m_ranges[SHAPE_FILL][1].m_numTiles;
-    }
-    virtual bool isTileSpecial(u32 tileNum) const;
-    virtual TGroundShape getTileGroundShape(u32 tileNum) const;
-    virtual u32 pickFullTile(
-        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
-    virtual u32 pickTransitionTile(
-        TGroundShape groundShape,
-        TFlippedState requestedFlip,
-        TFlippedState* pActualFlippedState,
-        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
-
-private:
     // Loki TNormalTerrainTypeTraits::_getGroundShape(unsigned int) const
     // (0x08183574), called by pickFullTile and pickTransitionTile.
     TGroundShape _getGroundShape(u32 tileNum) const { return _m_akTileProps[tileNum].m_groundShape; }
@@ -408,21 +411,12 @@ extern TTerrainTypeTraits* const g_rmgTerrainRules[];
 
 SIZE(TTerrainTypeTraits, 0x08);
 
-
-// Vtable 0x642cb0 slot 2 shares the false/ret-4 body at 0x5543f0.
-MAC_ADDRESS(0x259d44, 0x8)
-bool TRockTraits::isTileSpecial(u32) const { return false; }
-
-// An ordinary constructor, defined ahead of the two rule classes': retail
-// emits the base's vtable (0x642c80) ahead of TNormalTerrainTypeTraits's
-// (0x642c98), and VC6 emits a vtable with the first constructor body it
-// generates. Both derived constructors expand this one, so /OPT:REF drops
-// the body (no retail address); written in the class, the base's vtable
-// came out behind the first derived one.
-TTerrainTypeTraits::TTerrainTypeTraits(bool blendsWithOtherTerrain,
-    bool allowsSeparatedNeighbours)
-    : m_blendsWithOtherTerrain(blendsWithOtherTerrain),
-      m_allowsSeparatedNeighbours(allowsSeparatedNeighbours)
+// SoD 0x6ba600 and Mac 0x254b98 put this before the normal terrain
+// constructor. Its vptr store emits the base vtable first. Complete
+// retains the same store in both derived destructors (0x5b3850).
+VA(0x005b3850, 0x07)
+MAC_ADDRESS(0x254b98, 0x48)  // terrain-rule deleting destructors; Complete-only
+TTerrainTypeTraits::~TTerrainTypeTraits()
 {
 }
 
@@ -447,12 +441,6 @@ TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
             m_ranges[groundShape][special].m_firstFrame = index;
         }
     }
-}
-
-VA(0x005b3850, 0x07)
-MAC_ADDRESS(0x254b98, 0x48)  // terrain-rule deleting destructors; Complete-only
-TTerrainTypeTraits::~TTerrainTypeTraits()
-{
 }
 
 // Vtable 0x642c98 slot 2 reads the byte at +4 in an eight-byte source entry.
@@ -557,12 +545,13 @@ TRockTraits::TRockTraits()
 {
 }
 
-// Both concrete six-slot terrain-rule vtables use this ICF-folded deleting
-// wrapper. The emitted table-rule closure calls the shared retained destructor
-// at 0x5b3850 and has the same complete-object delete semantics.
-// The stateless table rule uses its implicit virtual destructor: retail
-// 0x5b3a56 calls the retained base, then bit 0 selects scalar deletion.
+// The two concrete vtables share the deleting wrapper. Its call at
+// 0x5b3a56 goes to the folded destructor, then bit 0 selects deletion.
 VA_COMPGEN(0x005b3a50, 0x21, SCALAR_DELETING_DTOR, TRockTraits)
+
+// Vtable 0x642cb0 slot 2 shares the false/ret-4 body at 0x5543f0.
+MAC_ADDRESS(0x259d44, 0x8)
+bool TRockTraits::isTileSpecial(u32) const { return false; }
 
 VA(0x005b3a80, 0x11)
 MAC_ADDRESS(0x254f74, 0x10)
@@ -727,10 +716,8 @@ static const TNormalTerrainTypeTraits::TTileProps g_rmgWaterPatternEntries[33] =
 // (docs/vc6/data-layout.md). No symbol names them.
 namespace {
 
-// Retail's nine atexit callbacks load the matching rule into ecx and tail-call
-// TTerrainTypeTraits::~TTerrainTypeTraits (0x005B3850). VC6 emits the same callbacks
-// through the implicit derived destructor, whose bytes and vtable relocation
-// are identical to the retained base destructor (LINK folds the two bodies).
+// The nine exit callbacks tail-call the normal terrain destructor,
+// which reduces to the base vptr store at 0x5b3850.
 DATA(0x006a48d0)
 TNormalTerrainTypeTraits kDirtTraits(true, true, 50, 46, g_rmgDirtPatternEntries);
 
@@ -1153,6 +1140,15 @@ TTerrainPlacementOp::_TImpl::_TImpl(
     m_packedCells.resize(m_size.y() * m_size.x(), TRmgPackedTerrainCell());
 }
 
+// SoD first emits these inline bodies behind paintRectangle
+// (0x6bce40 and 0x6bce80). Complete expands getTerrain. Reading the
+// packed field through another getter makes paintRectangle call
+// initializePackedCell where the game expands it.
+inline s32 TTerrainPlacementOp::_TImpl::getTerrain(const TTilePoint& point) const
+{
+    return getPackedCell(point)->m_terrain;
+}
+
 // The cache index reads the point and the size through TPoint's x()/y(),
 // Loki's accessor spelling (its TPoint keeps _m_x/_m_y private). Direct
 // fields give the same body but a lighter lookup, which the game's
@@ -1163,25 +1159,13 @@ TTerrainPlacementOp::_TImpl::_TImpl(
 // 100 -> 98.48) and getTransitions (100 -> 87.59), and is neutral in
 // setTile, the dimension accessors and the invalid-span tests.
 VA(0x005b48d0, 0x8d)  // repeated caller identity in 0x5b3dd0..0x5b76f0
-const TRmgPackedTerrainCell* TTerrainPlacementOp::_TImpl::getPackedCell(
+inline const TRmgPackedTerrainCell* TTerrainPlacementOp::_TImpl::getPackedCell(
     const TTilePoint& point) const
 {
     u32 index = point.y() * m_size.x() + point.x();
     if (!m_packedCells[index].m_initialized)
         initializePackedCell(point, index);
     return &m_packedCells[index];
-}
-
-// Retail proves the shared accessor and its expanded uses, but supplies no
-// source inline qualifier. Its ordinary TU definition preserves _placeTile
-// and both exact painter/brush destructors. It reads the cell's terrain
-// slice directly. A separate packed-cell getter adds a nested inline
-// site that starves the game's Loki-form paintRectangle, which then calls
-// initializePackedCell where retail expands it; the map editor is
-// insensitive to the spelling.
-s32 TTerrainPlacementOp::_TImpl::getTerrain(const TTilePoint& point) const
-{
-    return getPackedCell(point)->m_terrain;
 }
 
 // SoD 3.1 0x6bccc0 and Mac 0x255ea4 finish the pending work, store both
@@ -1228,16 +1212,17 @@ void TTerrainPlacementOp::_TImpl::paintRectangle(
     }
 }
 
-// Mac retains this adapter in both point painting and terrain repair. Loki's
-// inline layer overload of computeAdjacentDirs performs the same dimension
-// lookup in TerrainPlacement.cpp's anonymous namespace (h3maped 0x836cf20,
-// computeAdjacentDirs__37_GLOBAL_.N.TerrainPlacement.cpp...); the /Od SoD
-// 3.1 game calls it with the painter as this (0x6bfd80): a member here.
-MAC_ADDRESS(0x258a64, 0x3c)
-inline void TTerrainPlacementOp::_TImpl::computeAdjacentDirs(
-    const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const
+// Own-terrain checks share the predicates used with the selected paint
+// terrain. Retail retains the nested predicate in the horizontal check and expands
+// the vertical check at the four adjacent-row/column probes.
+inline bool TTerrainPlacementOp::_TImpl::isInvalidHoriz(const TTilePoint& point)
 {
-    ::computeAdjacentDirs(m_size.x(), m_size.y(), point.x(), point.y(), available);
+    return wouldBeInvalidHoriz(point, getTerrain(point));
+}
+
+inline bool TTerrainPlacementOp::_TImpl::isInvalidVert(const TTilePoint& point)
+{
+    return wouldBeInvalidVert(point, getTerrain(point));
 }
 
 // Written as the /Od SoD 3.1 game has it (0x6bcf20): the picked frame
@@ -1359,36 +1344,6 @@ void TTerrainPlacementOp::_TImpl::_validTilePlaced(const TTilePoint& point)
             && !g_rmgTerrainRules[terrain]->m_allowsSeparatedNeighbours)
             m_otherTerrainPoints.insert(nearby);
     }
-}
-
-// Own-terrain checks share the predicates used with the selected paint
-// terrain. Retail retains the nested predicate in the horizontal check and expands
-// the vertical check at the four adjacent-row/column probes.
-inline bool TTerrainPlacementOp::_TImpl::isInvalidHoriz(const TTilePoint& point)
-{
-    return wouldBeInvalidHoriz(point, getTerrain(point));
-}
-
-inline bool TTerrainPlacementOp::_TImpl::isInvalidVert(const TTilePoint& point)
-{
-    return wouldBeInvalidVert(point, getTerrain(point));
-}
-
-// The repeated repair predicate has no Dreamcast counterpart. Loki's
-// isInvalid combines the two gap checks; the editor likewise sends both
-// successes to one byte-return block. This matches all 79 editor bytes and
-// the game's _placeTile expansion; separate guards or an else-if chain do
-// not.
-// Keep the separation helper's byte result as the direct final return:
-// booleanizing it changed the exact destructor comparisons in prior probes.
-MAC_ADDRESS(0x2588c4, 0x1a0)
-inline bool TTerrainPlacementOp::_TImpl::isInvalid(const TTilePoint& point)
-{
-    if (isInvalidHoriz(point) || isInvalidVert(point))
-        return true;
-    if (g_rmgTerrainRules[getTerrain(point)]->m_allowsSeparatedNeighbours)
-        return false;
-    return hasMultipleAdjSimilarSpans(point);
 }
 
 // Repair a one-cell terrain gap, then merge all but the largest remaining
@@ -1754,6 +1709,37 @@ bool TTerrainPlacementOp::_TImpl::hasMultipleAdjSimilarSpans(const TTilePoint& p
         direction = (direction + 1) & 7;
     } while (direction != first);
     return false;
+}
+
+// SoD 0x6bfcf0 and 0x6bfd80 and Mac 0x2588c4 and 0x258a64 place
+// these two methods between hasMultipleAdjSimilarSpans and getTransitions.
+// The repeated repair predicate has no Dreamcast counterpart. Loki's
+// isInvalid combines the two gap checks; the editor likewise sends both
+// successes to one byte-return block. This matches all 79 editor bytes and
+// the game's _placeTile expansion; separate guards or an else-if chain do
+// not.
+// Keep the separation helper's byte result as the direct final return:
+// booleanizing it changed the exact destructor comparisons in prior probes.
+MAC_ADDRESS(0x2588c4, 0x1a0)
+bool TTerrainPlacementOp::_TImpl::isInvalid(const TTilePoint& point)
+{
+    if (isInvalidHoriz(point) || isInvalidVert(point))
+        return true;
+    if (g_rmgTerrainRules[getTerrain(point)]->m_allowsSeparatedNeighbours)
+        return false;
+    return hasMultipleAdjSimilarSpans(point);
+}
+
+// Mac retains this adapter in both point painting and terrain repair. Loki's
+// inline layer overload of computeAdjacentDirs performs the same dimension
+// lookup in TerrainPlacement.cpp's anonymous namespace (h3maped 0x836cf20,
+// computeAdjacentDirs__37_GLOBAL_.N.TerrainPlacement.cpp...); the /Od SoD
+// 3.1 game calls it with the painter as this (0x6bfd80): a member here.
+MAC_ADDRESS(0x258a64, 0x3c)
+void TTerrainPlacementOp::_TImpl::computeAdjacentDirs(
+    const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const
+{
+    ::computeAdjacentDirs(m_size.x(), m_size.y(), point.x(), point.y(), available);
 }
 
 VA(0x005b68a0, 0x2ff)

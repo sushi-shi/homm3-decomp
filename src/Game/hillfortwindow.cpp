@@ -239,10 +239,12 @@ void THillFortWindow::DoModal()
     gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
 }
 
+// SoD emits this between DoModal and Recalculate (0x582880).
+// Complete expands the ordinary helper twice in Recalculate.
 DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
 DC_LOC(192, 7)
-inline bool CanAfford(const long* cost, const long* playerRes)
+bool CanAfford(const long* cost, const long* playerRes)
 {
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > playerRes[i])
@@ -255,7 +257,7 @@ inline bool CanAfford(const long* cost, const long* playerRes)
 // res_icon_id, button_id, gold_icon_id, num_id, gold_cost_id; it names no i.
 // The clear order at entry is szGoldCost, szResourceCost, resourceIndex,
 // szCount. The resourceIndex == -1 arm comes first, and the CodeView-named
-// CanAfford helper below is a real call boundary. The affordability verdict
+// CanAfford is a separate helper. The affordability verdict
 // is two constant stores on the loop's two exits (hence the goto), not a
 // ternary.
 VA(0x004e7eb0, 0x64D)

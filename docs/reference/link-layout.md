@@ -1076,11 +1076,14 @@ Facts, each applied:
   `keycolor.h` or dropping `includes.h` there costs `writeMapHeader` its
   bytes (handle state); the applied order keeps all 264 game and the
   editor's 339 of 340.
-- **rmg_terrain's vtables.** A base class's vtable comes out ahead of the
-  first derived class's only when a body that needs it is generated first.
-  `TTerrainTypeTraits`'s constructor is an ordinary definition ahead of
-  `TNormalTerrainTypeTraits`'s (both derived constructors expand it,
-  `/OPT:REF` drops it): retail's 0x642c80, 0x642c98.
+- **rmg_terrain's vtables.** The out-of-line pure base destructor
+  (SoD 0x6ba600, Mac 0x254b98) precedes the first normal terrain
+  constructor. Its vptr store puts the base table at 0x642c80 ahead
+  of the derived one at 0x642c98. The base constructor belongs in the
+  class. SoD emits it at 0x6ba7f0 behind its caller at 0x6ba630.
+  Complete expands it. Both derived destructors reduce to the same
+  seven bytes as the base destructor. The retained copy at 0x5b3850
+  is the normal terrain destructor (icf-survivors.tsv).
 
 - **singleselectionwindow's destructor** is defined where retail and
   Dreamcast have it (0x583b40; Dreamcast line 4012, ahead of the function

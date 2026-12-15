@@ -422,6 +422,14 @@ Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 
+- `CanAfford` and `recruitUnit::SetRolloverText` are ordinary functions
+  immediately before their callers (SoD 0x582880 and 0x6330e0). An
+  explicit inline moves them behind those callers. Complete expands
+  them in `Recalculate` at 0x4e7eb0 and `Main` at 0x550940.
+- The [terrain painter](../reference/od-structure.md#terrain-painter)
+  shares its constructors, destructor and helper boundaries. Complete
+  folds both derived terrain destructors at 0x5b3850. SoD calls the
+  base destructor at 0x6ba600 from each.
 - `CampaignScenarioPreview` uses its implicit default constructor in
   the briefing source. SoD calls it at 0x4a6550 and it calls the
   setup constructor at 0x4a65c0. Complete expands the first and keeps
