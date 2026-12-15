@@ -14,6 +14,7 @@
 #include "advmgr_objects.h"
 #include "csprite.h"
 #include "game.h"
+#include "seerhut.h"
 #include "global.h"
 #include "objecttype.h"
 #include "kb.h"

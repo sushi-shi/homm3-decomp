@@ -26,6 +26,7 @@
 #include "prefs.h"
 #include "quest.h"
 #include "remote.h"
+#include "seerhut.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
 #include "text.h"

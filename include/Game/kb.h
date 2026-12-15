@@ -182,6 +182,13 @@ SIZE(type_normal_dialog_frame, 0x40);
 // takes its y as `0x7c - font->height`, reading font+0x21, i.e.
 // TFontSpec::height at font+0x1c+5.
 class font;
+
+// Retail .bss 0x699540. DoCombat raises it across the whole interactive
+// battle (set to 1 right after the mouse pointer swap, cleared just
+// before the final ShowPointer) - an "a combat is on screen" latch by
+// role. Dreamcast's gbInCombat; kb.cpp's explicit-zero tail defines it.
+extern int gbInCombat;
+
 // CreditsWait reads the scrolling text from Credits[0] and its closing line
 // from Credits[1] (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp)
 // and draws the latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).

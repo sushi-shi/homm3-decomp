@@ -3,6 +3,7 @@
 #include "exec.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "basemgr.h"
 #include "inputmgr.h"
 #include "kb.h"

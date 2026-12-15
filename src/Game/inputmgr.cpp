@@ -6,6 +6,7 @@
 #include "platform.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "remote.h"
 #include "kbwin.h"
 #include "message.h"

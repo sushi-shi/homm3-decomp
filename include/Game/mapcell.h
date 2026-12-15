@@ -547,7 +547,7 @@ public:
     union {
         unsigned long extraInfo;
         MapIdInfo item_id;
-        FountainOfFortuneInfo fountain_of_fortune_info;
+        struct FountainOfFortuneInfo fountain_of_fortune_info;
         ShipyardInfo shipyard_info;
         BlackBoxInfo black_box_info;
         MapArtifactInfo artifact_info;
@@ -555,7 +555,7 @@ public:
         CustomMapArtifactInfo custom_artifact_info;
         EventInfo event_info;
         LeanToInfo lean_to_info;
-        MagicSpringInfo magic_spring_info;
+        struct MagicSpringInfo magic_spring_info;
         MonsterInfo monster_info;
         MysticGardenInfo mystic_garden_info;
         type_pyramid_info pyramid_info;
@@ -572,7 +572,7 @@ public:
         TombInfo tomb_info;
         WaterWheelInfo water_wheel_info;
         WindMillInfo wind_mill_info;
-        WitchHutInfo witch_hut_info;
+        struct WitchHutInfo witch_hut_info;
     };
     bool IsCustomized() const;
     TCreatureType GetArtifactDefender() const;

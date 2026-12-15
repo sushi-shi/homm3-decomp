@@ -49,6 +49,7 @@
 #include "netgame.h"
 #include "netplayer.h"
 #include "puzzlewindow.h"
+#include "quest.h"
 #include "quicktownwindow.h"
 #include "recruit.h"
 #include "remote.h"

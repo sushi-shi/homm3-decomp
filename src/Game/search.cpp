@@ -11,6 +11,7 @@
 #include "herospec.h"
 #include "kb.h"
 #include "quest.h"
+#include "seerhut.h"
 #include "terrain.h"
 
 // DC struct.h proves the const-reference comparison operators; their

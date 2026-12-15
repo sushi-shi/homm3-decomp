@@ -7,6 +7,7 @@
 #include "town.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "creaturetype.h"
 #include "cursor.h"
 #include "events.h"

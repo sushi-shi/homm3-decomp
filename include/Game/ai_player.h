@@ -18,6 +18,11 @@ class town;
 class generator;
 struct type_artifact;
 
+// ai_player.cpp:2952, dc 0x3285c.
+// The public wrapper consolidates, splits and arranges before DoCombat.
+void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
+                                const armyGroup& enemy);
+
 // E:\gamedcs\ai_player.cpp:3013
 void AI_mark_danger_zones(hero* current_hero, long* danger_zones);
 

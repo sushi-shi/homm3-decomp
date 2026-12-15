@@ -1,4 +1,3 @@
-#include "text.h"
 #include "terrain.h"
 #include "va.h"
 #include "includes.h"
@@ -7,9 +6,14 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "mapcell.h"
+#include "game.h"
+#include "netmsg.h"
 #include "events.h"
+#include "text.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "advmgr_objects.h"
 #include "ai_combat.h"
 #include "ai_player.h"
@@ -19,7 +23,6 @@
 #include "creaturetype.h"
 #include "cursor.h"
 #include "exec.h"
-#include "game.h"
 #include "global.h"
 #include "hillfortwindow.h"
 #include "homm3_quotient.h"
@@ -34,6 +37,7 @@
 #include "remotedlg.h"
 #include "resourcemanager.h"
 #include "sacrifice_window.h"
+#include "seerhut.h"
 #include "soundmgr.h"
 #include "swapmgr.h"
 #include "textresource.h"
@@ -5889,13 +5893,10 @@ inline CTurnDurationPause::~CTurnDurationPause()
 // `int iWinner = result;` and `return result;`; bSaveShowIt, iSavePlayer,
 // winnerId and iFromWho are declared in that order ahead of the remote
 // dialog; target ahead of sText; loser and winning_player only at
-// combatFinished, ahead of iWinner. A body written so is byte-equal to the
-// /Od one but scores 99.49 here (frame slots and one hoisted reload of
-// iRightPlayer); this order with GetText is the one exact spelling known,
-// and any single change to it (one operator[], one moved declaration)
-// gives 99.62 with the reload of iRightPlayer at combatFinished sunk into
-// both arms. Kept exact; the lookups stay GetText until the callees
-// expanded here are as the /Od build has them.
+// combatFinished, ahead of iWinner. This order and the operator[] calls
+// match both builds. With the window globals and AI declarations in
+// events.h, VC6 can sink the iRightPlayer reload into both winner arms.
+// See the adventure manager section in docs/reference/od-structure.md.
 VA(0x004ad470, 0x1531)
 DC_ADDRESS(0x09b970, 0x9ec)
 MAC_ADDRESS(0x0bad6c, 0x1770)  // anchor-callee CTurnDuration::Pause, ret 0x28=p11 (unique)

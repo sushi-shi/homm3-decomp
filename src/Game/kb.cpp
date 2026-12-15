@@ -8,6 +8,7 @@
 #include "kb.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "artifact.h"
 #include "binkmanager.h"
 #include "bitmap16.h"

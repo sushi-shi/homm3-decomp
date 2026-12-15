@@ -7,6 +7,7 @@
 #include "viewwrld.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "bitmap16.h"
 #include "border.h"
 #include "button.h"
