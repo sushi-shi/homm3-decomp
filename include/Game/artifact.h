@@ -101,6 +101,33 @@ struct TArtifactSlotTraits {
 };
 SIZE(TArtifactSlotTraits, 8);
 
+// SoD instantiates the 19-slot mask before the 144-artifact mask
+// (mutable subscripts at 0x48e6a0 and 0x48e7c0).
+// One allowable-slot class: the slots an artifact of that class may occupy.
+// Like TCombinationArtifact, each table entry is constructed from a
+// separately built mask. The cinit at 0x44cc00 proves the one-argument
+// constructor: its sixteen inline candidate sites divide the budget so that
+// the empty entry's nested bitset::_Tidy stays a call (0x44cc09), which a
+// plain bitset array expands. Mac 0x5ba74..0x5bbe0 reserves the matching
+// second stack temporary per entry (0x108, 0x100, 0xf8, ...), as CodeWarrior
+// does for this type and not for bitset elements. Readers use each entry as
+// the bitset itself, as the game-context table's readers must (see
+// gamecontext.cpp); a bitset member here leaves the hero and swapmgr readers
+// unchanged. The original type name is unknown.
+struct TArtifactSlotMask : public std::bitset<kNumArtifactSlots + 1> {
+    TArtifactSlotMask(const std::bitset<kNumArtifactSlots + 1>& slots) : std::bitset<kNumArtifactSlots + 1>(slots) {}
+};
+SIZE(TArtifactSlotMask, 4);
+
+// Shared equipment masks, indexed by TArtifactTraits::m_allowableSlotMask.
+DATA(0x00693898)
+extern const TArtifactSlotMask aArtifactSlotMasks[15];
+
+inline const std::bitset<kNumArtifactSlots + 1>& TArtifactTraits::getAllowableSlots() const
+{
+    return aArtifactSlotMasks[m_allowableSlotMask];
+}
+
 // The recipe table and the saved game's mask of offered combinations
 // have one entry per assembled artifact.
 const int kNumCombinationArtifacts = 12;
@@ -127,31 +154,6 @@ struct TCombinationArtifact {
     std::bitset<kNumArtifacts> m_components;
 };
 SIZE(TCombinationArtifact, 24);
-
-// One allowable-slot class: the slots an artifact of that class may occupy.
-// Like TCombinationArtifact, each table entry is constructed from a
-// separately built mask. The cinit at 0x44cc00 proves the one-argument
-// constructor: its sixteen inline candidate sites divide the budget so that
-// the empty entry's nested bitset::_Tidy stays a call (0x44cc09), which a
-// plain bitset array expands. Mac 0x5ba74..0x5bbe0 reserves the matching
-// second stack temporary per entry (0x108, 0x100, 0xf8, ...), as CodeWarrior
-// does for this type and not for bitset elements. Readers use each entry as
-// the bitset itself, as the game-context table's readers must (see
-// gamecontext.cpp); a bitset member here leaves the hero and swapmgr readers
-// unchanged. The original type name is unknown.
-struct TArtifactSlotMask : public std::bitset<kNumArtifactSlots + 1> {
-    TArtifactSlotMask(const std::bitset<kNumArtifactSlots + 1>& slots) : std::bitset<kNumArtifactSlots + 1>(slots) {}
-};
-SIZE(TArtifactSlotMask, 4);
-
-// Shared equipment masks, indexed by TArtifactTraits::m_allowableSlotMask.
-DATA(0x00693898)
-extern const TArtifactSlotMask aArtifactSlotMasks[15];
-
-inline const std::bitset<kNumArtifactSlots + 1>& TArtifactTraits::getAllowableSlots() const
-{
-    return aArtifactSlotMasks[m_allowableSlotMask];
-}
 
 // DC akArtifactTraits and akArtifactSlotTraits are references to const arrays
 // of 127/18 records. Complete extends those domains to 144/19; its reference

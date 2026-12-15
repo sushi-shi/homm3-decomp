@@ -21,6 +21,8 @@
 #include <sys/stat.h>
 
 #include "gamecontext.h"
+#include "includes.h"
+#include "hero.h"
 #include "mapcell.h"
 #include "customcampaign.h"
 #include "game.h"

@@ -32,13 +32,6 @@ public:
         return *this;
     }
 
-    friend bitset_iterator operator+(const bitset_iterator& it, size_t offset)
-    {
-        bitset_iterator result = it;
-        result += offset;
-        return result;
-    }
-
     // SoD 3.1 /Od emits each instance's members as constructor, operator+=,
     // operator++, operator* (0x565e30, 0x565e70, 0x565ea0, 0x565ed0 for 145
     // bits; the 128- and 156-bit runs likewise).
@@ -58,27 +51,40 @@ public:
         return (*m_bits)[m_position];
     }
 
-    // Mac GetRandomMonster 0xdffa0 compares owner before position. A
-    // symmetric comparison preserves that operation and lets VC6 expand it
-    // inside std::fill, as retail does, while retaining operator*'s call.
-    // SoD 3.1 /Od 0x4feda0 form: operator!= calls this operator== (0x4ff310,
-    // owner then position) and negates it; both are free functions there.
-    friend bool operator==(const bitset_iterator& left,
-                           const bitset_iterator& right)
-    {
-        return left.m_bits == right.m_bits && left.m_position == right.m_position;
-    }
-
-    friend bool operator!=(const bitset_iterator& left,
-                           const bitset_iterator& right)
-    {
-        return !(left == right);
-    }
-
-private:
     std::bitset<N>* m_bits;
     size_t m_position;
 };
+
+// SoD emits addition between the range factories at 0x563220 and
+// 0x5632b0. Inequality follows the member functions at 0x5669e0.
+// Both positions follow from free templates. In-class friend definitions
+// emitted them with the class instead.
+template <size_t N>
+inline bitset_iterator<N> operator+(const bitset_iterator<N>& it, size_t offset)
+{
+    bitset_iterator<N> result = it;
+    result += offset;
+    return result;
+}
+
+// Mac GetRandomMonster 0xdffa0 compares owner before position. A
+// symmetric comparison preserves that operation and lets VC6 expand it
+// inside std::fill, as retail does, while retaining operator*'s call.
+// SoD 3.1 /Od 0x4feda0 form: operator!= calls this operator== (0x4ff310,
+// owner then position) and negates it; both are free functions there.
+template <size_t N>
+inline bool operator==(const bitset_iterator<N>& left,
+                       const bitset_iterator<N>& right)
+{
+    return left.m_bits == right.m_bits && left.m_position == right.m_position;
+}
+
+template <size_t N>
+inline bool operator!=(const bitset_iterator<N>& left,
+                       const bitset_iterator<N>& right)
+{
+    return !(left == right);
+}
 
 // SoD 3.1 /Od 0x4fd040 / 0x4fd080 / 0x4fd0c0 form: the range factories
 // game::LoadMap's legacy-artifact copy and transform take their iterators
