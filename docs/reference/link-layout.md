@@ -1214,9 +1214,11 @@ Applied (each object exact):
 - `campaignbrief` (resolved). SoD 3.1 /Od emits the campaign accessors
   at 0x4a5df0..0x4a5fa0 before `NewSMapHeader` at 0x4a5ff0. Reading the
   campaign declarations between `CMapHeaderData` and `NewSMapHeader`
-  puts the three string getters at 0x45a3e0 onwards. The user constructor
-  of `CampaignScenarioPreview` still emits `~NewSMapHeader` at 0x45ad00
-  between `SGameSetupOptions()` and `??_GTCampaignBrief`.
+  puts the three string getters at 0x45a3e0 onwards. With the campaign
+  records independent of the window, the implicit constructor of
+  `CampaignScenarioPreview` gives both SoD's constructor order at
+  0x4a6550 and Complete's `~NewSMapHeader` at 0x45ad00 between
+  `SGameSetupOptions()` and `??_GTCampaignBrief`.
 
   Two native builds put the five stores in `CampaignScenarioInfo()`
   between `CampaignHeaderStruct::startScenario` and the progress reader

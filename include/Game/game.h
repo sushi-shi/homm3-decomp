@@ -831,22 +831,6 @@ struct SGameSetupOptions {
 };
 SIZE(SGameSetupOptions, 0x1cc);
 
-// Vector insertion and cleanup in the briefing window identify the two
-// records and the availability byte at +0x4d0.
-struct CampaignScenarioPreview : public NewSMapHeader {
-    // Inferred: an empty user constructor; no native record names it.
-    //
-    // Evidence: Complete emits campaignbrief's ~NewSMapHeader (0x45ad00)
-    // behind SGameSetupOptions() and ahead of ??_GTCampaignBrief, the order
-    // a user constructor gives; SoD 3.1 /Od 0x4a6550 pairs identical with
-    // or without it.
-    CampaignScenarioPreview() {}
-
-    SGameSetupOptions m_gameSetup;
-    unsigned char m_available;
-};
-SIZE(CampaignScenarioPreview, 0x4d4);
-
 #include "gameversion.h"
 
 // The saved game's header record. Its field getters are defined below the

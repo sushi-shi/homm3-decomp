@@ -847,6 +847,19 @@ cache too early. MapCell needs `mapExtra` from global.h and `hasFlag`
 from the adventure object declarations. These boundaries reproduce
 all 542 mapcell addresses.
 
+The campaign file owns the movie records. Reading the briefing window
+from `customcampaign.h` instantiates the preview vector before the
+scenario progress vector. SoD orders them the other way round, with
+the preview vector following the hero mask at 0x4a7f10. The window
+only needs a forward declaration of the preview record. Its definition
+lives in the briefing source, its only reader, with an implicit default
+constructor. VC6 then emits the map header destructor, campaign header
+deleting destructor, preview constructor and setup constructor at
+0x4a6420, 0x4a6500, 0x4a6550 and 0x4a65c0. An explicit empty constructor
+moves the last pair ahead of the first pair. All 213 briefing addresses
+agree. Complete expands the preview constructor and still emits the
+setup constructor at 0x45ac20 and the map header destructor at 0x45ad00.
+
 The briefing's first pair puts `t_scenario::get_bonus_count`
 (0x4a2200) before the header's `get_scenario` (0x4a2240). The run at
 0x4a5df0..0x4a5fef puts the mutable scenario before the bonus setter,

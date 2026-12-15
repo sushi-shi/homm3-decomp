@@ -422,6 +422,11 @@ Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 
+- `CampaignScenarioPreview` uses its implicit default constructor in
+  the briefing source. SoD calls it at 0x4a6550 and it calls the
+  setup constructor at 0x4a65c0. Complete expands the first and keeps
+  the second at 0x45ac20. The campaign movie record belongs to the
+  campaign data, so reading that data no longer declares the window.
 - Both games use the same `Game/RawStream.h`. SoD reads and writes
   string lengths through conversion helpers (0x5ce180 and 0x5ce2e0)
   and assigns the terrain and placement bits by subscript (0x5cef10
