@@ -1,12 +1,8 @@
-// heroes3.rc - the retail HEROES3.EXE resources as source.
+// heroes3.rc - the Chinese SoD 3.1 HEROES3.EXE resources as source.
 //
-// Compiled by the pinned VC6 SP3 RC.EXE and gated payload for payload
-// against the retail image (homm3.build.resources); LINK converts the .res
-// with the pinned CVTRES 5.00.1736, whose objects carry @comp.id 6/1735 as
-// retail's Rich header records. Statement order is retail payload order.
-// The retail image names no resource IDs, so the command IDs stay numbers.
-// heroes3.ico is the one binary input: the build rebuilds it from the
-// user's HEROES3.EXE in a temporary stage beside a copy of this file.
+// RC.EXE compiles the script in the image's resource order. The SoD
+// project used CVTRES 5.00.1720. The icon is staged from the supplied
+// Chinese executable. The numeric IDs survive in the resources.
 
 #include <windows.h>
 
@@ -17,13 +13,12 @@ STYLE DS_MODALFRAME | DS_3DLOOK | WS_POPUP | WS_CAPTION
 FONT 10, "MS Sans Serif"
 BEGIN
     ICON            "HEROES", -1, 8, 19, 20, 20
-    CTEXT           "Heroes of Might and Magic III Complete", 32768, 31, 8, 178, 8
-    CTEXT           "Version 4.0", 32769, 73, 21, 94, 10
+    CTEXT           "Heroes of Might and Magic III: The Shadow of Death", 32768, 31, 8, 178, 8
+    CTEXT           "Version 3.1", 32769, 73, 21, 94, 10
     CTEXT           "\251 2000 The 3DO Company. All Rights Reserved.", 32771, 26, 36, 189, 8
     CTEXT           "New World Computing is a division of The 3DO Company.", -1, 26, 90, 189, 18
     DEFPUSHBUTTON   "OK", 1, 96, 110, 48, 14, WS_GROUP
-    CTEXT           "3DO, Heroes, Heroes of Might and Magic, Armageddon's Blade, Shadow of Death, New World Computing, and their respective logos, are trademarks and/or service marks of The 3DO Company in the U.S. and other countries.", -1, 26, 44, 189, 40
-    CTEXT           "All other trademarks belong to their respective owners.", -1, 26, 76, 189, 8
+    CTEXT           " 3DO, Heroes, Heroes of Might and Magic, New World Computing, The Shadow of Death, and their respective logos are trademarks and/or service marks of The 3DO Company in the U.S. and other countries. All other trademarks belong to their respective owners.", -1, 26, 44, 189, 40
 END
 
 111 MENU
@@ -569,39 +564,37 @@ BEGIN
     END
 END
 
+// The Chinese menus store each GBK byte in a separate WCHAR.
+// Keep RC's single-byte input for these strings.
 110 MENU
 BEGIN
-    POPUP "&File"
+    POPUP "文件"
     BEGIN
-        MENUITEM "&Quit", 40140
+        MENUITEM "退出", 40140
     END
-    POPUP "&Display"
+    POPUP "显示"
     BEGIN
-        MENUITEM "&Full Screen (F4)", 40009
+        MENUITEM "全屏(F4)", 40009
     END
-    POPUP "&Help"
+    POPUP "帮助"
     BEGIN
-        MENUITEM "On Line &Manual", 40052
-        MENUITEM SEPARATOR
-        MENUITEM "&About", 40053
+        MENUITEM "关于", 40053
     END
 END
 
 112 MENU
 BEGIN
-    POPUP "&File"
+    POPUP "文件"
     BEGIN
-        MENUITEM "&Quit", 40140
+        MENUITEM "退出", 40140
     END
-    POPUP "&Display"
+    POPUP "显示"
     BEGIN
-        MENUITEM "&Full Screen (F4)", 40009
+        MENUITEM "全屏(F4)", 40009
     END
-    POPUP "&Help"
+    POPUP "帮助"
     BEGIN
-        MENUITEM "On Line &Manual", 40052
-        MENUITEM SEPARATOR
-        MENUITEM "&About", 40053
+        MENUITEM "关于", 40053
     END
 END
 
@@ -847,10 +840,10 @@ BEGIN
 END
 
 1 VERSIONINFO
- FILEVERSION 4,0,0,0
- PRODUCTVERSION 4,0,0,0
+ FILEVERSION 3,0,0,0
+ PRODUCTVERSION 3,0,0,0
  FILEFLAGSMASK 0x3fL
- FILEFLAGS 0x0L
+ FILEFLAGS VS_FF_DEBUG
  FILEOS 0x40004L
  FILETYPE 0x1L
  FILESUBTYPE 0x0L
@@ -862,14 +855,14 @@ BEGIN
             VALUE "Comments", "New World Computing\256"
             VALUE "CompanyName", "The 3DO Company"
             VALUE "FileDescription", "Heroes of Might and Magic\256 III"
-            VALUE "FileVersion", "4.0"
+            VALUE "FileVersion", "3.1"
             VALUE "InternalName", "Heroes III"
             VALUE "LegalCopyright", "\251 2000 The 3DO Company. All Rights Reserved."
             VALUE "LegalTrademarks", "3DO, Heroes, Heroes of Might and Magic, New World Computing, The Shadow of Death, and their respective logos are trademarks and/or service marks of The 3DO Company in the U.S. and other countries.  All other trademarks belong to their respective owners."
             VALUE "OriginalFilename", "HEROES3.EXE"
             VALUE "PrivateBuild", ""
             VALUE "ProductName", "Heroes of Might and Magic\256 III: The Shadow of Death"
-            VALUE "ProductVersion", "4.0"
+            VALUE "ProductVersion", "3.1"
             VALUE "SpecialBuild", ""
         END
     END

@@ -384,12 +384,14 @@ virtuals that vendor/ifc-2.0.3 does not declare. The Chinese branch's
 the IFC21 runtime. Its enclosure vtable puts the two protected methods
 before the one-argument `Start`. The original's mss32
 hints differ from Complete's manifest in all 31 names (another Miles
-import library); smackw32's and binkw32's agree. Of the resources, the
-icons, the about box 103 ("The Shadow of Death", "Version 3.1"), the two
-Chinese menus 110 and 112 (without Complete's Help and On Line Manual
-items) and the 3.1 version resource differ from `heroes3.rc`. The Chinese
-image has neither `WinHelpA` nor `HEROES3.HLP`, which all three English
-SoD images have (kbwin.cpp's help command).
+import library); smackw32's and binkw32's agree.
+The Chinese `heroes3.rc` keeps the seven controls of About dialog 103
+and the 3.1 version strings. Both menus (110 and 112) spell the Chinese
+labels in GBK. Each byte becomes one WCHAR in the menu. The Help popup
+contains only About, in agreement with `AppCommand` in kbwin.cpp. All
+12 payloads match and VC6 LINK produces an identical 40,960-byte
+`.rsrc` section. The CVTRES in the current overlay records 6/1735 in
+the Rich header, while the original records 6/1720.
 
 ### First measurement
 
@@ -424,7 +426,7 @@ address fields reaching other targets. The import tables agree in DLL
 order and, but for three names, in names and hints; `.rsrc` differs in the
 four payloads listed above.
 
-**Left to fix** (`homm3 odbuild exe-diff`, every row in
+**Differences at that first measurement** (`homm3 odbuild exe-diff`, every row in
 `build/od-build/exe/exe-diff.txt`):
 
 - Seven extra jumps and 2,563 jumps out of the original's order: the
