@@ -1689,6 +1689,32 @@ agree. The RLE8 packer still exchanges the run and lookahead slots
 at ESP+0x10 and ESP+0x18. The two file entry points `loadbmp` and
 `savebmp` still differ in their frames and register allocation.
 
+### TIFF strip and Group 4 readers
+
+The SoD strip reader's jump table at 0x73c4a0 puts the cases in
+the order 4, 3, 6/11, 8/12, 9, 5, 1, 2. Case 4 calls the channel
+swap, reloads the buffer position and falls through into case 3.
+Cases 8/12, 9 and 5 converge with case 1 at 0x73c387. The buffer
+stride is computed at 0x73bd73 and reused for the sample and decode
+tables. Each table entry has a start and a length.
+
+At 0x73c950 the Group 4 reader selects the pair of black or white
+tables once for the whole run. The same selection occurs at 0x73c241
+in the strip reader and in the 4.11 DLL at 0x412d19. Both decoders
+accumulate the length through the terminating code. The run output
+argument recovers the addition at 0x73c9ff. The pass case reads the
+column limit again at 0x73caf0 when the reference has no second change.
+
+VC5 now expands the refill at the strip EOL and calls 0x73c670
+at 0x73c28b for the 13-bit lookup. Its four Group 4 refills expand.
+The strip and row readers recover their original sizes and relocation
+counts. The strip reader still differs in frame slots, register choices
+and scheduling. At 0x73cb7a the row reader adds into ESI where the
+archive uses EDI, and stores that result. Those are its last two
+differing bytes. The two readers together remove 176 bytes from the
+linked member. The retained lock cleanup is unchanged in Complete
+and both editors.
+
 ### The VC5 rotation probe (lane OK, round 6, 2026-12-07)
 
 `homm3 --image h3ccmped odbuild rotate UNIT --pass P [--requests LO:HI]

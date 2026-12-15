@@ -384,7 +384,7 @@ static int victorTiffReadStripTables(void);
 static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int page);
 static void victorInvertBytes(unsigned char* bytes, short count);
 void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
-                                int width, VictorTiffDecodeTables* tables);
+                         int width, VictorTiffDecodeTables* tables);
 static void victorTiffReadRleRow(unsigned char* row, int width,
                                  VictorTiffDecodeTables* tables, unsigned int y);
 static int victorTiffUnpackSamples(unsigned char* destination,
@@ -395,6 +395,8 @@ static void victorTiffBuildDecodeTable(unsigned char (*codes)[2],
                                        unsigned char* table, int count, int bits);
 static void victorTiffReverseBits(unsigned char* bytes, int count);
 static unsigned int victorTiffFillBits(int count);
+static unsigned int victorTiffPeekBits(int count);
+static void victorTiffGetRun(VictorTiffDecodeTables* tables, int color, int* run);
 static void victorTiffSkipEol(int position, VictorTiffChanges* changes);
 static void victorTiffReadValues(long offset, unsigned int type,
                                  unsigned long* values, int count);
@@ -1331,11 +1333,13 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
     unsigned int photometric = 1;
     __try {
         unsigned int size;
+        unsigned int stride;
         g_victorTiffException = 0;
         g_victorTiffBitCount = 0;
         changes.m_capacity = 0;
         pixelBytes = (image->bmh->biBitCount >> 3) * g_victorTiffColumns;
-        size = g_victorTiffCodecOptions.m_readExtraRows[g_victorTiffCodec - 1] * (rowBytes + 4)
+        stride = rowBytes + 4;
+        size = g_victorTiffCodecOptions.m_readExtraRows[g_victorTiffCodec - 1] * stride
             + 0x18000;
         if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9 || g_victorTiffCodec == 12)
             size += 0x4080;
@@ -1343,17 +1347,17 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
         if (!g_victorTiffBuffer.m_data)
             return -14;
         row = g_victorTiffBuffer.m_data + 0x18000;
-        samples = g_victorTiffBuffer.m_data + (rowBytes + 4) + 0x18000;
+        samples = g_victorTiffBuffer.m_data + stride + 0x18000;
         length = rowBytes;
         if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9 || g_victorTiffCodec == 12) {
             length = 0;
             photometric = 0;
             tables.m_white = samples;
-            tables.m_black = g_victorTiffBuffer.m_data + (rowBytes + 4) + 0x1a000;
+            tables.m_black = g_victorTiffBuffer.m_data + stride + 0x1a000;
             victorTiffBuildDecodeTable(g_victorCcittWhiteCodes, tables.m_white, 104, 13);
             victorTiffBuildDecodeTable(g_victorCcittBlackCodes, tables.m_black, 104, 13);
             if (g_victorTiffCodec == 9) {
-                tables.m_mode = g_victorTiffBuffer.m_data + (rowBytes + 4) + 0x1c000;
+                tables.m_mode = g_victorTiffBuffer.m_data + stride + 0x1c000;
                 victorTiffBuildDecodeTable(g_victorCcittModeCodes, tables.m_mode, 9, 7);
                 status = victorTiffAllocateChanges(&changes);
                 if (status == -14)
@@ -1361,53 +1365,53 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
             }
         }
         for (y = 0; y < g_victorTiffRows; ++y) {
-            unsigned char* in;
             if (g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit)
                 victorTiffFillBuffer(rowBytes);
-            in = g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position;
             switch (g_victorTiffCodec) {
-            case 1:
-                memcpy(row, in, rowBytes);
-                break;
-            case 2:
-                length = victorTiffUnpackSamples(row, in, rowBytes, g_victorTiffBitsPerSample,
-                                                 g_victorTiffColormapSize);
-                memcpy(pixels, row, pixelBytes);
-                goto next;
-            case 3:
-                memcpy(pixels, in, pixelBytes);
-                goto next;
             case 4:
-                victorSwapRedBlue(in, g_victorTiffColumns);
-                memcpy(pixels, in, pixelBytes);
-                goto next;
-            case 5:
-                length = unpackbits_(row, in, rowBytes);
+                victorSwapRedBlue(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                                  g_victorTiffColumns);
+                // fall through
+            case 3:
+                memcpy(pixels, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                       pixelBytes);
                 break;
             case 6:
             case 11:
-                length = unpackbits_(row, in, rowBytes);
+                length = unpackbits_(row, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                                     rowBytes);
                 if (g_victorTiffCodec == 11) {
                     memcpy(samples, row, rowBytes);
                     victorTiffUnpackSamples(row, samples, rowBytes, g_victorTiffBitsPerSample,
                                             g_victorTiffColormapSize);
                 }
                 memcpy(pixels, row, pixelBytes);
-                goto next;
+                break;
             case 8:
             case 12:
                 victorTiffReadRleRow(row, data->m_width, &tables, y);
-                break;
+                goto storeBits;
             case 9:
                 victorTiffReadG4Row(row, &changes, data->m_width, &tables);
+                goto storeBits;
+            case 5:
+                length = unpackbits_(row, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                                     rowBytes);
+                goto storeBits;
+            case 1:
+                memcpy(row, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position, rowBytes);
+            storeBits:
+                if (data->m_photometric != photometric)
+                    victorInvertBytes(row, (short)rowBytes);
+                Store1bppBits_(pixels, row, image->stx, g_victorTiffColumns);
                 break;
-            default:
-                goto next;
+            case 2:
+                length = victorTiffUnpackSamples(row,
+                    g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position, rowBytes,
+                    g_victorTiffBitsPerSample, g_victorTiffColormapSize);
+                memcpy(pixels, row, pixelBytes);
+                break;
             }
-            if (data->m_photometric != photometric)
-                victorInvertBytes(row, (short)rowBytes);
-            Store1bppBits_(pixels, row, image->stx, g_victorTiffColumns);
-        next:
             g_victorTiffBuffer.m_position += length;
             pixels -= image->buffwidth;
         }
@@ -1434,7 +1438,7 @@ static void victorTiffReadRleRow(unsigned char* row, int width,
     if (g_victorTiffCodec == 12) {
         for (;;) {
             int length = 12;
-            unsigned int code;
+            int code;
             if (g_victorTiffT4Options == 4)
                 length = ((g_victorTiffBitCount + 4) & 7) + 12;
             code = victorTiffPeekBits(length) & 0xfff;
@@ -1449,8 +1453,8 @@ static void victorTiffReadRleRow(unsigned char* row, int width,
             g_victorTiffBitCount &= 0xfff8;
     }
     while (position < width) {
-        int run = color ? victorTiffGetRun(tables->m_white, g_victorCcittWhiteCodes)
-                        : victorTiffGetRun(tables->m_black, g_victorCcittBlackCodes);
+        int run;
+        victorTiffGetRun(tables, color, &run);
         if (color)
             victorSetBits(position, row, run, width);
         position += run;
@@ -1464,21 +1468,35 @@ static void victorTiffReadRleRow(unsigned char* row, int width,
 // row decoders expand it.
 static unsigned int victorTiffPeekBits(int count)
 {
-    if (g_victorTiffBitCount >= count)
-        return (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1);
-    return victorTiffFillBits(count);
+    return g_victorTiffBitCount >= count
+        ? (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1)
+        : victorTiffFillBits(count);
 }
 
-// The length of the next run in the given code table.
-static int victorTiffGetRun(unsigned char* table, unsigned char (*codes)[2])
+// Pick the table for this color once, then accumulate the makeup codes
+// until a terminating code supplies the last 0 to 63 pixels.
+static void victorTiffGetRun(VictorTiffDecodeTables* tables, int color, int* run)
 {
-    int run = 0;
+    unsigned char* table;
+    unsigned char (*codes)[2];
+    *run = 0;
+    if (!color) {
+        table = tables->m_black;
+        codes = g_victorCcittBlackCodes;
+    } else {
+        table = tables->m_white;
+        codes = g_victorCcittWhiteCodes;
+    }
     for (;;) {
         int index = table[victorTiffPeekBits(13)];
-        g_victorTiffBitCount -= codes[index][1];
-        if (index < 64)
-            return run + index;
-        run += (index - 63) << 6;
+        int length = codes[index][1];
+        g_victorTiffBitCount -= length;
+        if (index >= 64)
+            *run += (index - 63) << 6;
+        else {
+            *run += index;
+            break;
+        }
     }
 }
 
@@ -1489,8 +1507,9 @@ static void victorTiffBuildDecodeTable(unsigned char (*codes)[2],
 {
     int i;
     for (i = 0; i < count; ++i) {
-        int shift = bits - codes[i][1];
-        memset(table + (codes[i][0] << shift), i, 1 << shift);
+        int start = codes[i][0] << (bits - codes[i][1]);
+        int length = 1 << (bits - codes[i][1]);
+        memset(table + start, i, length);
     }
 }
 
@@ -1609,7 +1628,7 @@ static unsigned int victorTiffFillBits(int count)
 // rows and resets the reference. Overlong rows raise 0xe0000063.
 OD_ADDRESS(0x0073c6f0, 0x4e4)
 void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
-                                int width, VictorTiffDecodeTables* tables)
+                         int width, VictorTiffDecodeTables* tables)
 {
     int count = 0;
     int referenceWhite = 0;
@@ -1633,23 +1652,22 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
         if (mode == 8) {
             int runs = 2;
             do {
-                int run = color ? victorTiffGetRun(tables->m_white, g_victorCcittWhiteCodes)
-                                : victorTiffGetRun(tables->m_black, g_victorCcittBlackCodes);
+                int run;
+                victorTiffGetRun(tables, color, &run);
                 if (color)
                     victorSetBits(position, row, run, width);
                 position += run;
-                if (changes->m_capacity <= count)
+                if (count >= changes->m_capacity)
                     RaiseException(0xe0000063, 0, 0, 0);
                 changes->m_current[count++] = position;
                 color ^= 1;
             } while (--runs);
             a0 = position;
         } else {
-            int b2 = g_victorTiffColumns;
-            int b1 = b2;
+            int b1 = g_victorTiffColumns;
             int reference = color == 1 ? referenceWhite : referenceBlack;
             for (; reference < changes->m_referenceCount; reference += 2) {
-                if (changes->m_reference[reference] > a0) {
+                if (a0 < changes->m_reference[reference]) {
                     b1 = changes->m_reference[reference];
                     break;
                 }
@@ -1659,10 +1677,14 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
             else
                 referenceBlack = reference;
             if (mode == 7) {
+                int b2, run;
                 if (reference + 1 < changes->m_referenceCount)
                     b2 = changes->m_reference[reference + 1];
+                else
+                    b2 = g_victorTiffColumns;
+                run = b2 - position;
                 if (color)
-                    victorSetBits(position, row, b2 - position, width);
+                    victorSetBits(position, row, run, width);
                 a0 = b2;
             } else {
                 int run;
@@ -1670,9 +1692,9 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                 run = a0 - position;
                 if (color)
                     victorSetBits(position, row, run, width);
-                if (changes->m_capacity <= count)
+                if (count >= changes->m_capacity)
                     RaiseException(0xe0000063, 0, 0, 0);
-                changes->m_current[count++] = run + position;
+                changes->m_current[count++] = position + run;
                 color ^= 1;
             }
         }
