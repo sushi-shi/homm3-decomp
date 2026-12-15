@@ -275,10 +275,8 @@ TObjectType& TObjectType::setImageName(
 
         LODFile* maskFile =
             ResourceManager::PointToSpriteResource(maskName.c_str());
-        if (maskFile == NULL) {
-            maskFile = ResourceManager::PointToSpriteResource("default.msk");
-        }
-        if (maskFile != NULL) {
+        if (maskFile != NULL
+            || (maskFile = ResourceManager::PointToSpriteResource("default.msk")) != NULL) {
             char width;
             char height;
             unsigned char placedBits[6];
