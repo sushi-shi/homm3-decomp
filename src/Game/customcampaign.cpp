@@ -3175,15 +3175,11 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
         bSecretActive = false;
 
         memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
-        // Retail 0x48a406..0x48a41f copies 4+2+1 bytes: only the seven
-        // built-in campaigns are promoted from the legacy eight-slot array.
-        //
-        // SoD 3.1 (replaced in Complete): a loop over the same seven flags,
-        // `for (i = 0; i < CAMPAIGN_AB; ++i) bCampaignCompleted[i] =
-        // saved.m_campaignCompleted[i];` (Chinese SoD 3.1 /Od 0x4f5ab0).
-        // English SoD 3.1 (0x48a366) and 3.2 (0x489f46) already copy the
-        // block, so the loop is the Chinese build's (od_exceptions.tsv).
-        memcpy(bCampaignCompleted, saved.m_campaignCompleted, CAMPAIGN_AB);
+        // Promote the seven built-in campaigns from the old eight-slot array.
+        // SoD keeps the loop at 0x4f5ab0. Complete copies 4 + 2 + 1 bytes
+        // at 0x48a406 from the same loop over the Boolean fields.
+        for (i = 0; i < CAMPAIGN_AB; ++i)
+            bCampaignCompleted[i] = saved.m_campaignCompleted[i];
 
         m_mapScores.resize(saved.m_numScenarios);
         for (i = 0; i < saved.m_numScenarios; ++i) {

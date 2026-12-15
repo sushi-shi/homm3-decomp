@@ -1055,9 +1055,13 @@ had a copy. Four findings go beyond one function.
   `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const (done;
   Complete stays exact).
 
-`SCampaign::load` copies the seven legacy completion flags in a loop at
-0x4f5ab0 where Complete has a seven-byte `memcpy`; that is a recorded
-Chinese difference (`config/od_exceptions.tsv`). `MapTextStruct::play`
+`t_campaign_state::read` at 0x4f59d0 uses the existing index `i` to
+copy the seven legacy completion flags at 0x4f5ab0. With both arrays
+typed as `bool`, that loop gives all of Complete's 0x48a310, including
+the dword, word and byte transfers at 0x48a406. Writing `memcpy`
+directly lost the surrounding code match (99.02%).
+
+`MapTextStruct::play`
 calls the raw-surface `Bitmap16Bit::Draw` with the screen bitmap's getters
 written out (0x4f418f, 0x4f41f8, 0x4f4278); Complete compiles that same
 source exactly, so the body is the SoD one.
