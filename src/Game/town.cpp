@@ -13,6 +13,7 @@
 #include "events.h"
 #include "exec.h"
 #include "game.h"
+#include "netmsg.h"
 #include "herospec.h"
 #include "kb.h"
 #include "map_io.h"

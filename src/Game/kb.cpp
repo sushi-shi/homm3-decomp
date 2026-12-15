@@ -47,6 +47,7 @@
 #include "philai.h"
 #include "prefs.h"
 #include "remote.h"
+#include "netmsg.h"
 #include "resourcemanager.h"
 #include "sample.h"
 #include "savegame.h"

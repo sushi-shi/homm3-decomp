@@ -23,6 +23,7 @@
 #include "terrain.h"
 #include "towngatewindow.h"
 #include "winmgr.h"
+#include "netmsg.h"
 
 VA(0x0041c2f0, 0x192)
 DC_ADDRESS(0x02194c, 0xe0)

@@ -14,6 +14,7 @@
 #include "misc.h"
 #include "prefs.h"
 #include "remote.h"
+#include "netmsg.h"
 #include "sample.h"
 #include "soundmgr.h"
 #include "terrain.h"
