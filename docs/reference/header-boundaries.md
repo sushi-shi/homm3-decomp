@@ -230,14 +230,17 @@ function gives as well. Kept as **consistent**; the natural form (the
 common header that read `terrain.h` near the top of 83 sources) is the
 open question above, and answering it replaces all three at once.
 
-### `exceptions.h` in `objecttype.cpp`
+### The precompiled includes in `objecttype.cpp`
 
-It stands for bodies ahead of `terrain.h` in the precompiled block:
-Complete admits 430 to 1,850 bytes there (runtime-link), and SoD's masks
-(0x5ca0b0, behind `basic_streambuf::sbumpc`) want at least 240 more than
-the tree has with it. Both builds therefore agree that something of that
-size was read there; `exceptions.h` is one header of the right size that
-the source uses (`TRuntimeError`). **Consistent**; left as it is.
+The reserved-byte writer uses `std::fill_n`. Reading `<algorithm>` with
+the leading standard headers puts the terrain masks after `sbumpc` at
+0x5ca0b0 and `bitset<48>::flip` between the two istrstream destructors
+at 0x5cae50 and 0x5caf00. Complete retains its masks and both
+destructors before `flip`. The table loader uses `TRuntimeError`, so
+`exceptions.h` stays with the other load dependencies. The resource
+base comes before the stream operators. The full adventure object
+header is unnecessary. The remaining tree and string ordering is
+[open](od-structure.md#object-types-streams-and-the-briefing-window).
 
 ## The forced-header stand-in
 

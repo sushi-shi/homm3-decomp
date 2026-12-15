@@ -815,10 +815,42 @@ constructors. The private int forms of `TReadFailure` (0x5ce220)
 and `TWriteFailure` (0x5ce380) fall in 4536 and 6418..6420. The
 public forms fall in 3236 and 6207. Both procedures copy a full
 dword to +0x20. The owning stream is a friend and the copy
-constructors remain public. The SoD string length converters at
-0x5ce180 and 0x5ce2e0 still have provisional names and placement.
-The optimized game discarded the corresponding paths. The two
-editors provide evidence for their own versions of the stream API.
+constructors remain public.
+
+The game's string operators (0x5cb480 and 0x5cb900) convert lengths
+between a file long and the string's size type through two references.
+Both helpers return zero. The reader resizes and counts down with the
+same variable. The writer takes the size a second time for the bytes.
+The length converters and bulk transfers occupy function template
+positions at 0x5ce180, 0x5ce1b0, 0x5ce2e0 and 0x5ce310. The two
+failure copy constructors then land at 0x5cf790 and 0x5cf7e0. The
+names `readAs` and `writeAs`, the file type's signedness and the
+return type remain provisional. The running order still puts the
+string reader after the tree erase at 0x5cb480. The original puts it
+before that erase, leaving four of the unit's 407 addresses open.
+
+The map editor's Army.obj puts both failure copies behind its short
+operators (0x402428 and 0x402524). Making its bulk transfers templates
+moves the copies to the end and drops the unwind path in ObjectType's
+`~TReadFailure` (0x4023eb, 61 bytes to 28). Its bit reader also
+expands `set` at 0x490a11. The game uses the subscript at 0x5cef10
+and 0x5cefb0. The two games therefore share the Game header, while
+the map editor reads the Editor header beside its own source. The
+campaign editor has its own scalar forwarding layer.
+
+SoD places the empty `CObjectType` constructor at 0x5af280 before
+its conversion overload at 0x5af330. Defining it in the class puts
+it ahead of `CObject` at 0x5ad450. VC6 emits the four
+cell readers, the recommended terrain accessor, the subtype and
+underlay getters, both dimensions and the coordinate helper in that
+order at 0x5af5f0..0x5af7bf. Calls in the constructor itself
+begin with the image and dimensions. In the template tail, the terrain
+bitset precedes the skill list, the town and garrison pools precede
+the editor templates, and the local skill vector precedes the graphics
+vector. Including the whole adventure manager declares its graphics
+cache too early. MapCell needs `mapExtra` from global.h and `hasFlag`
+from the adventure object declarations. These boundaries reproduce
+all 542 mapcell addresses.
 
 The briefing's first pair puts `t_scenario::get_bonus_count`
 (0x4a2200) before the header's `get_scenario` (0x4a2240). The run at
@@ -1914,10 +1946,6 @@ report.
 
 Open:
 
-- The game's string writer (0x5cb900) calls `size()` twice and hands the
-  first result to a cdecl helper (0x5ce2e0) that copies it into a long,
-  writes it and returns zero, the writer twin of the object-type reader's
-  scalar helper (0x5ce180).
 - `combatManager::AICheckRetreat` keeps the `quotient` template (no SoD
   body): with `checked_quotient` its fight-value multiply needs phase 0
   (99.56%).

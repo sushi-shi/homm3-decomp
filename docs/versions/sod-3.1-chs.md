@@ -388,7 +388,6 @@ mean that the corresponding source has already been recovered.
 | **[Chinese]** Force feedback SDK | The game imports `IFC21.dll` (Immersion IFC 2.1). `t_initializer`'s constructor allocates a 0x124-byte `CImmProject` at 0x534481, `t_enclosure::t_impl` a 0xf4-byte `CImmEnclosure` at 0x534c24, and `t_impl::start` calls `CImmEnclosure::Start` through vtable slot +0x20 at 0x5354a1. | English SoD 3.0, 3.1 and 3.2 and Complete import `IFC20.dll` (2.0.3, `vendor/ifc-2.0.3`): 0x10 bytes at 0x4b65fb, 0xe0 at 0x4b6a6f and slot +0x18 at 0x4b6f3a. The game code is the same; only the SDK headers differ. |
 | **[3.1]** Combination artifacts | `hero::GiveArtifact` at 0x57c0c0 checks for a completed combination whenever `equip_artifact` succeeds, in any game version, as English SoD 3.0 (0x4e2ef0) and 3.1 (0x4e36f0) do. | English SoD 3.2 (0x4e32e0) and Complete (0x4e3070) test `game::iGameType >= 2` first (0x4e30a6), so a RoE or AB game never offers or marks an assembly. |
 | **[3.1]** Fifth miscellaneous slot | `hero::canEquipArtifactInEmptySlot` at 0x57b200 accepts the nineteenth equipment slot in any game version, as English SoD 3.0 (0x4e23e0) and 3.1 (0x4e2be0) do. | English SoD 3.2 (0x4e27c0) and Complete (0x4e2550) refuse that slot first when `game::iGameType < 2`, so a RoE or AB game cannot fill it. |
-| **[Unclassified]** Bit-set reader | `readBitset` at 0x5cef10 and 0x5cefb0 (the object type's terrain and land masks) assigns each bit through the bitset's subscript proxy, as Loki's RoE map editor does. | The map editor expands `bitset::set` (its `TObjectType` stream reader 0x490a11 matches only with it); the game's bytes are the same either way. The bits read are the same. |
 
 ## Source differences still under investigation
 
@@ -396,12 +395,10 @@ The following pairs are open reconstruction work. The Chinese build
 retains calls and locals that Complete can optimize away. A lower
 Complete score after copying a statement does not establish a version
 change. Prefer one implementation that reproduces both compilers'
-output. Keep the behavioral cases above separate, including the bit-set
-reader and the IFC SDK. Addresses in this table refer to Chinese SoD.
+output. The separate behavior table above includes the IFC SDK change. Addresses in this table refer to Chinese SoD.
 
 | Source and site | Chinese evidence and remaining difference in Complete |
 | --- | --- |
-| `RawStream.h`, `RawStreamValue.h` | Separate string length helpers convert between `long` and `size_type`. Complete reads a returned long and writes the length directly. |
 | `rmg.cpp` 0x60b970, 0x618390 | The neighbor minimum in `traceZoneBoundary` and the direct `getNextObjectId()` argument during additional town placement still differ. |
 | `ai.cpp` 0x448300 | The retreat calculation still uses different quotient expressions. See the shared formula below. |
 | `artifact.cpp` 0x48db00 | The const subscript at 0x48e310 calls 0x48e670. Complete still has the `slotType` copy and `test()`. |
@@ -425,6 +422,18 @@ Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 
+- Both games use the same `Game/RawStream.h`. SoD reads and writes
+  string lengths through conversion helpers (0x5ce180 and 0x5ce2e0)
+  and assigns the terrain and placement bits by subscript (0x5cef10
+  and 0x5cefb0). Complete drops the unused operators and retains the
+  string resize at 0x515010. Its map editor uses its own header with
+  ordinary bulk transfers and `bitset::set` (0x490a11). Both read
+  the same bits. The [stream and object type evidence](../reference/od-structure.md#object-types-streams-and-the-briefing-window)
+  distinguishes the projects without assuming a localization change.
+- `CObjectType` has an out-of-line default constructor immediately
+  before the constructor that converts an editor template (SoD
+  0x5af280 and 0x5af330). Complete retains the conversion at
+  0x506080. Both games use the same cell, mask and size accessors.
 - `town::initialize_spells` (0x6d0440 and 0x5be600) has four scalars
   ahead of the bitset. Using a `SpellID` for the spell scan lets Complete
   inline `bitset::_Tidy` with that same order. The draw reuses the total

@@ -809,7 +809,7 @@ public:
     // declaration suppresses implicit default construction, so C++98 needs
     // this written empty default for the existing resize temporaries.
     // DC class 0x309b has only generated default/copy constructors (0x103).
-    CObjectType() {}
+    CObjectType();
     // The table loader converts an existing record; no nullable source is
     // used. Const-reference ownership is inferred; DC lacks this overload.
     CObjectType(const TObjectType& source);  // 0x506080
