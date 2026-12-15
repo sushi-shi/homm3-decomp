@@ -8,6 +8,7 @@
 
 #include "message.h"
 #include "widget.h"
+#include "customcampaign.h"
 #include "game.h"
 #include "campaignbrief.h"
 
