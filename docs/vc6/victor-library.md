@@ -409,7 +409,7 @@ The order, by section:
 | `prtimage` (lock 3) | 0x604680 | 0x643e38 dither matrix | 0x68d2d8 diffusion taps | 0x6aade0 |
 | `savejpg` (lock 4) | 0x6046a0 | 0x643e78 | 0x68d350 JFIF pointer, EOI, "JFIF" | 0x6aafe8 |
 | `savetif` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
-| `savetga` (lock 6) | 0x6046e0 | | 0x68d740 signature, pointer, "Victor Image" | 0x6ab100 |
+| `savetga` (lock 6) | 0x6046e0 | | 0x68d738 footer, pointer, "Victor Image" | 0x6ab100 |
 | `savebmp` (lock 7) | 0x604700 | | 0x68d768 8 B row factors (lane VR3) | 0x6ab140 |
 | `onebit` | 0x604720 | 0x644120 masks | low-bit masks | |
 | `victor_palette` (pulled after the bits, through the colour-reduction member) | | 0x644130 colour tables | | |
@@ -830,8 +830,7 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   map converters and the header writer (lstrcpyA of the software name).
   repfiles98 writes the footer from a 26-byte record (two zero offsets and
   the signature, 0x41e778) and compares against a second copy of the
-  signature (0x41e7a8); retail's member holds the 18-byte signature alone,
-  so both use `g_victorTgaSignature`. `loadtgapalette` closes an unopened
+  signature (0x41e7a8). SoD confirms both objects below. `loadtgapalette` closes an unopened
   handle when the file has no colour map (a retail bug, kept). Relinks:
   game `rich` 9 to 8, `imports` 170 to 161, `code-order` 215 to 216, Rich
   1/0 264 (lstrcpyA); h3maped unchanged (`imports` 0); h3ccmped
@@ -915,15 +914,11 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   it ends at 0x68d734. TGA's 8-aligned data then starts at 0x68d738 with
   the footer record repfiles98 writes (0x41e778: two zero dwords, the
   extension and developer offsets, then "TRUEVISION-XFILE."), whose
-  signature is the claimed `g_victorTgaSignature` at 0x68d740. So
-  0x68d734..0x68d737 is alignment and 0x68d738..0x68d73f the record's two
-  offsets. The claims keep their extents: the 232-byte TIFF record at
-  0x68d658 now names its members (row tables, option lists, the default
-  record and a twelve-byte zero tail standing for the alignment and TGA's
-  offsets). Restoring the footer record in `savetga` (26 bytes at
-  0x68d738) and the separate TIFF variables needs reviewed padding rows
-  for the new gaps (config/retail/data-extents.tsv), left for a data
-  pass.
+  signature begins at 0x68d740. Thus 0x68d734..0x68d737 is alignment
+  and 0x68d738..0x68d73f holds the record's two offsets. The source
+  now ends the TIFF structure at its default data and defines the full
+  TGA footer. The older twelve-byte tail counted the alignment and the
+  beginning of the next object as part of the TIFF table.
 - The editors' `victorDestroyLock5` reads CUR 97.86% after this change
   (MAX held; the game stays 100%): the placement tables name the lock by
   VC5's static-symbol suffix (`_g_victorLock5$S29127`), which the new
@@ -1595,11 +1590,9 @@ still churn while the remaining keys converge).
   (the close clears the whole entry); the BMP colour table is converted
   through the `RGBQUAD` fields; the G4 row reader is external (0x73c6f0).
 
-The archive is not retail's Victor build everywhere: it writes the TGA
-footer from a 26-byte record (0x8186c8, eight zero offset bytes before the
-signature), while retail h3ccmped's member holds the 18-byte signature
-alone (0x4c59e8); adopting the record shifted the editor's data by eight
-bytes, so `savetga` keeps the retail data and the archive's key differs.
+An initial probe added the TGA footer but kept its first eight bytes
+in the TIFF table too. That shifted the editor's data by eight bytes.
+See the corrected ownership below.
 
 Claims 187, 130 exact, 175 with retail's key (from 120/154). Open keys:
 `savetga` (above), the print worker, `resize` (its zero-size return is laid out at the end,
@@ -1646,6 +1639,33 @@ h3ccmped build: MAX 1610/1610, `code-order` 70, `padding` 17,
   header reader (marker slots), `savetga` (retail data, above).
 
 Claims 187, 131 exact, 176 with retail's key.
+
+### TIFF and TGA share one source across both links
+
+SoD keeps the parts of the archive that Complete discards. The TIFF
+default record ends at 0x8186c4, where the temporary-file prefix
+`"NEW"` starts. The writer pushes 26 and 0x8186c8 at 0x73ef3e.
+The footer therefore owns both zero offsets and the signature at
+0x8186d0. Its software name pointer and string follow at 0x8186e4
+and 0x8186e8. The reader at 0x73f01f uses a separate 16-character
+`"TRUEVISION-XFILE"` literal at 0x8186f8. The stock link reproduces
+all these addresses.
+
+In Complete and both editors the writer and reader are dead. The
+linker drops the TGA reader's comparison string and the TIFF
+writer's temporary-file prefix. The four bytes after the default
+record in Complete are alignment before the footer at 0x68d738.
+The signature stays at 0x68d740 and the name pointer at 0x68d754.
+The same offsets relative to the signature also fit English SoD
+3.0 and 3.1 (0x68e788), 3.2 (0x68d790) and the campaign editor
+(0x4c59e8). There is no evidence here of a different Victor version.
+
+The writer's common return for the range check, the buffer limit
+before the row count in bytes (4.11 DLL 0x4104f5..0x410508) and the
+single run test after either lookahead (0x410810) recover the 0x550
+section with 36 relocations. All ten TGA section sizes and relocation
+counts now agree. The writer still has different register spills and
+the loader also remains open.
 
 ### The VC5 rotation probe (lane OK, round 6, 2026-12-07)
 
