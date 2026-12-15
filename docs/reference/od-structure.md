@@ -1024,8 +1024,8 @@ The base constructor follows its caller, then the special-tile check
 at 0x6ba830 and the private range constructor at 0x6ba860. The rock
 trait's tile check follows its destructor at 0x6bae00.
 
-The point queries `getTerrain` and `getPackedCell` appear together
-after `paintRectangle` at 0x6bce40 and 0x6bce80. The horizontal and
+The point queries `_getTileTerrainType` and `_getTileCache` appear together
+after `operator()` at 0x6bce40 and 0x6bce80. The horizontal and
 vertical tests follow `_placeTile`. The combined test and the direction
 adapter are ordinary methods, in the same order as Mac at 0x2588c4
 and 0x258a64, between the span test and the transition reader. Both
@@ -1924,7 +1924,7 @@ calls `SCampaign::getCurrentMap` and `getCurrentCampaign`; `command`
 calls `combatManager::get_current_army`; `customcampaign` calls
 `writeValue<unsigned char>`, `writeValue<unsigned short>`,
 `readLittleEndianValue<short>` and `writeLittleEndianValue<int>`; `rmg`
-calls `type_2d_vector::operator+`, `TRmgHalfEdge::getTwin`, `getLeftNext` and
+calls `type_2d_vector::operator+`, `type_edge::get_reverse_edge`, `getLeftNext` and
 `getOppositeSitePosition`; `rmg_support` calls `TPoint<unsigned>::x`/`y`
 setters and `TUncopyable`'s constructor. These are leads for the helper
 sweep (lane FC); the list is `structure.tsv`'s `first-user` rows.

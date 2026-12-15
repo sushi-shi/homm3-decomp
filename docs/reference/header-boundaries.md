@@ -205,6 +205,19 @@ Complete's creature quest factory (0x534b90, +0xcb). The other 522
 compiled code sections are unchanged. The unoptimized SoD factory at
 0x5fcf30 matches in both arrangements.
 
+### Voronoi edges
+
+The SoD jumps for the paired constructor at 0x725650 and the
+protected constructor at 0x725740 fit `type_edge`. The latter
+receives the existing edge. The vector holds pointers to a class.
+The two constructors, the vector functions and the edge methods
+together explain 39 of the 47 names containing this type. The start
+and end points are sites (0x7277b0 and 0x60d7a0). The distinct
+`get_voronoi_vertex`, `set_voronoi_vertex` and `voronoi_vertex_is_set`
+work on the computed vertex (0x60c210, 0x7277f0 and 0x727830).
+Both `get_reverse_edge` and `get_inverse_edge` fit 0x60c1f0, so that
+name remains provisional.
+
 ### Placement interfaces in both builds
 
 All six virtual methods of each of the three map adapters fit the
@@ -225,6 +238,32 @@ and 0x6c0b80). Both the outer painter and its implementation match
 are inferences from several related symbols and their native call
 sites. An individual jump position can also match unrelated names.
 The same declarations serve the optimized game and the map editor.
+
+The terrain cache belongs to `TTerrainPlacementOp::_TImpl`. All 24
+jumps containing `_TTileCache` fit the nested struct, including its
+constructor at 0x6bcc60 and the vector constructor and destructor at
+0x6c1690 and 0x6c16e0. The private getter `_getTileCache` at 0x6bce80
+returns a const reference. Its loader `_loadTileCache` at 0x6bb7c0
+also takes the computed index. VC6 requires access to the nested
+type in the out-of-class return declaration. The implementation
+class itself remains private.
+
+The painter includes the map interface and tile definitions directly.
+The generator's brush strength belongs to its caller. The exception
+class and terrain masks are read before the adapter. This grouping
+recovers all ten initializer pairs. Exact header order is open.
+The first mask still lands at 0x6c1260 versus 0x6c0f90 in SoD.
+The ten masks and the numeric limit account for the remaining
+interleaving differences in this unit.
+
+The edge and cache declarations together moved the stock link from
+9,154 to 9,218 jumps in native relative order. The number of
+same-offset matching bytes fell by 2,785. Relative transfers to the
+jump table lost 2,799 bytes, absolute references lost 19, the table
+gained 36 and the terrain region lost three. The raw code sections
+of the three optimized units are unchanged in both the game and
+editor. A jump's relative order can agree while its index and the
+displacement at every caller still differ.
 
 ### River and road
 

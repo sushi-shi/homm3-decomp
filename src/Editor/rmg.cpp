@@ -5418,10 +5418,10 @@ static type_2d_point clipRmgBoundaryPoint(
 VA(0x0053C390, 0x730)
 MAC_ADDRESS(0x23dd34, 0x614) // caller 0x53e5f4/0x53e602, ret 8; retail-only
 void type_random_map_generator::traceZoneBoundary(
-    TRmgHalfEdge* first, bool irregular)
+    type_edge* first, bool irregular)
 {
-    TRmgHalfEdge* vertex = first;
-    type_map_zone* zone = vertex->getZone();
+    type_edge* vertex = first;
+    type_map_zone* zone = vertex->get_zone();
     const type_zone_def* templateZone = zone->get_definition();
     int zoneIndex = templateZone->m_zoneIndex;
     type_3d_point zonePosition = zone->getLevelPosition();
@@ -5431,7 +5431,7 @@ void type_random_map_generator::traceZoneBoundary(
     bounds.m_minimumX = 0;
     bounds.m_maximumY = m_map.get_height();
     bounds.m_maximumX = m_map.get_width();
-    TRmgHalfEdge* next;
+    type_edge* next;
     type_2d_point originalFrom;
     type_2d_point originalTo;
     type_2d_point from;
@@ -5439,9 +5439,9 @@ void type_random_map_generator::traceZoneBoundary(
 
     bool found = false;
     do {
-        next = vertex->getNext();
-        originalFrom = vertex->getPosition();
-        originalTo = next->getPosition();
+        next = vertex->get_next();
+        originalFrom = vertex->get_voronoi_vertex();
+        originalTo = next->get_voronoi_vertex();
         from = clipRmgBoundaryPoint(originalFrom, originalTo, bounds);
         to = clipRmgBoundaryPoint(originalTo, originalFrom, bounds);
         if (from.m_x >= bounds.m_minimumX && from.m_x < bounds.m_maximumX
@@ -5471,10 +5471,10 @@ void type_random_map_generator::traceZoneBoundary(
     type_map_zone* neighbour = NULL;
     first = vertex;
     do {
-        next = vertex->getNext();
-        neighbour = next->getTwin()->getZone();
-        originalFrom = vertex->getPosition();
-        originalTo = next->getPosition();
+        next = vertex->get_next();
+        neighbour = next->get_reverse_edge()->get_zone();
+        originalFrom = vertex->get_voronoi_vertex();
+        originalTo = next->get_voronoi_vertex();
         from = clipRmgBoundaryPoint(originalFrom, originalTo, bounds);
         to = clipRmgBoundaryPoint(originalTo, originalFrom, bounds);
         zone->addBoundaryPoint(from);
@@ -5494,9 +5494,9 @@ void type_random_map_generator::traceZoneBoundary(
             from = to;
             found = false;
             do {
-                next = vertex->getNext();
-                originalFrom = vertex->getPosition();
-                originalTo = next->getPosition();
+                next = vertex->get_next();
+                originalFrom = vertex->get_voronoi_vertex();
+                originalTo = next->get_voronoi_vertex();
                 to = clipRmgBoundaryPoint(originalFrom, originalTo, bounds);
                 if (to.m_x >= bounds.m_minimumX && to.m_x < bounds.m_maximumX
                     && to.m_y >= bounds.m_minimumY && to.m_y < bounds.m_maximumY)
@@ -5799,7 +5799,7 @@ void type_random_map_generator::insetIslandZone(type_map_zone* zone)
 // subscript: the row above negates the width before scaling it (neg, add).
 VA(0x0053D380, 0x551)
 MAC_ADDRESS(0x23ed74, 0x4a4) // anchor-caller 0x53e050; Complete-only, thiscall ret 8
-void type_random_map_generator::fillZoneArea(type_map_zone* zone, TRmgHalfEdge* first)
+void type_random_map_generator::fillZoneArea(type_map_zone* zone, type_edge* first)
 {
     int zoneIndex = zone->get_definition()->m_zoneIndex;
     type_3d_point position;
@@ -5816,11 +5816,11 @@ void type_random_map_generator::fillZoneArea(type_map_zone* zone, TRmgHalfEdge* 
         type_2d_point best;
         int clearance;
         int bestClearance = 0;
-        TRmgHalfEdge* edge = first;
+        type_edge* edge = first;
         best.m_x = RMG_NO_POSITION;
         do {
-            edge = edge->getNext();
-            point = edge->getOppositeSitePosition();
+            edge = edge->get_next();
+            point = edge->get_end_point();
             if (point.m_x < 1 || point.m_x >= m_map.get_width() - 1
                 || point.m_y < 1 || point.m_y >= m_map.get_height() - 1)
                 continue;
@@ -6049,8 +6049,8 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
     int column;
     type_map_zone* zone;
     type_map_zone* destination;
-    TRmgHalfEdge* edge;
-    TRmgHalfEdge* first;
+    type_edge* edge;
+    type_edge* first;
     TRmgZoneBounds bounds;
     type_2d_point vertex;
     type_2d_point previousVertex;
@@ -6071,16 +6071,16 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
             edge = first;
             found = false;
             do {
-                edge = edge->getNext();
-                if (edge->getTwin()->getZone() == destination) {
+                edge = edge->get_next();
+                if (edge->get_reverse_edge()->get_zone() == destination) {
                     found = true;
                     break;
                 }
             } while (edge != first);
             if (!found)
                 continue;
-            vertex = edge->getPosition();
-            previousVertex = edge->getPrevious()->getPosition();
+            vertex = edge->get_voronoi_vertex();
+            previousVertex = edge->get_previous()->get_voronoi_vertex();
             clipped = clipRmgBoundaryPoint(vertex, previousVertex, bounds);
             if (clipped.m_x < 0 || clipped.m_x >= bounds.m_maximumX
                 || clipped.m_y < 0 || clipped.m_y >= bounds.m_maximumY)
@@ -6110,8 +6110,8 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
             edge = first;
             found = false;
             do {
-                edge = edge->getNext();
-                if (edge->getTwin()->getZone() == destination) {
+                edge = edge->get_next();
+                if (edge->get_reverse_edge()->get_zone() == destination) {
                     found = true;
                     break;
                 }
@@ -6258,7 +6258,7 @@ void type_random_map_generator::buildZoneBoundaries(
         }
     }
     diagram.buildVertices();
-    TRmgHalfEdge* first;
+    type_edge* first;
     for (zone = 0; zone < m_zones.size(); ++zone) {
         current = m_zones[zone];
         if (current->getLevelPosition().m_z != level)

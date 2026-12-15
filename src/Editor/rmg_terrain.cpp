@@ -1,4 +1,4 @@
-// rmg_terrain.cpp - Complete-only random-map terrain transition support.
+// Terrain painting shared by the map editor and the random-map generator.
 
 // The Dreamcast build contains no random-map generator compiland. Function
 // ownership and layout follow the Windows game and editor. The older Linux
@@ -10,11 +10,15 @@
 #include <set>
 #include <stdlib.h>
 
-#include "rmg_terrain.h"
+// The painter works directly with tiles and the map adapter. Only
+// the generator chooses a brush strength through rmg_terrain.h.
+#include "exceptions.h"
+#include "homm3_bool.h"
+#include "homm3_int.h"
 #include "terrain.h"
 #include "terrain_type.h"
-#include "homm3_bool.h"
-#include "exceptions.h"
+#include "terrainplacement.h"
+#include "TilePoint.h"
 
 // Loki places TGroundShape, TTransType, TFlippedState and the two
 // transition queries in the anonymous namespace of TerrainPlacement.cpp.
@@ -106,21 +110,6 @@ inline const T& clampToRange(const T& minimum, const T& value,
     return value < minimum ? minimum : value > maximum ? maximum : value;
 }
 
-// The cache word is decoded identically throughout the 0x5b3dd0..0x5b76f0
-// retail cluster. Its constructor clears only the validity bit; the upper
-// two bits survive every fill from the map adapter.
-struct TRmgPackedTerrainCell {
-    u16 m_initialized : 1;
-    u16 m_terrain : 4;
-    u16 m_frame : 7;
-    u16 m_flipX : 1;
-    u16 m_flipY : 1;
-    u16 m_unknown14 : 2;
-
-    TRmgPackedTerrainCell() : m_initialized(0) {}
-
-};
-
 // RepairTerrainPoint ranks up to four disjoint runs in an eight-cell ring.
 struct TRmgTerrainGap {
     u32 m_weight;
@@ -136,6 +125,25 @@ struct TRmgTerrainGap {
 // The two constructors in SoD 3.1 call the same TUncopyable base as
 // the line filter (0x6bcb44 and 0x6c0cd4 both call 0x59d8e0).
 class TTerrainPlacementOp::_TImpl : private TUncopyable {
+public:
+    // The SoD constructor (0x6bcc60) and the vector specialization
+    // both put _TTileCache inside the painter implementation.
+    // The cache word is decoded identically throughout the 0x5b3dd0..0x5b76f0
+    // retail cluster. Its constructor clears only the validity bit; the upper
+    // two bits survive every fill from the map adapter.
+    struct _TTileCache {
+        u16 m_initialized : 1;
+        u16 m_terrain : 4;
+        u16 m_frame : 7;
+        u16 m_flipX : 1;
+        u16 m_flipY : 1;
+        u16 m_unknown14 : 2;
+
+        _TTileCache() : m_initialized(0) {}
+    };
+    SIZE(_TTileCache, 0x02);
+
+private:
     TTerrainPlacementOp::TAbstractMap* m_adapter; // +0x00
     TTerrainType m_paintTerrain; // +0x04
     u32 m_transitionStrength; // +0x08
@@ -145,7 +153,7 @@ class TTerrainPlacementOp::_TImpl : private TUncopyable {
     // Adjacent cells of another terrain, checked after repair.
     std::set<TTilePoint> m_otherTerrainPoints; // +0x24
     // Reading a tile fills the cache without changing the map.
-    mutable std::vector<TRmgPackedTerrainCell> m_packedCells; // +0x34
+    mutable std::vector<_TTileCache> m_packedCells; // +0x34
 
     // Loki splits these operations between TTerrainPlacementOp and
     // anonymous-namespace helpers (h3maped 0x8180490..0x8182ec1).
@@ -170,8 +178,8 @@ public:
         u32 rectangleWidth, u32 rectangleHeight);
 
 private:
-    void initializePackedCell(const TTilePoint& point, u32 index) const;
-    const TRmgPackedTerrainCell* getPackedCell(const TTilePoint& point) const;
+    void _loadTileCache(const TTilePoint& point, u32 index) const;
+    const _TTileCache& _getTileCache(const TTilePoint& point) const;
     TTerrainType _getTileTerrainType(const TTilePoint& point) const;
     u32 _getTileNum(const TTilePoint& point) const;
     void _processTransitions();
@@ -234,7 +242,6 @@ private:
 
 SIZE(TTerrainPlacementOp::TAbstractMap::TTileInfo, 0x0c);
 SIZE(TFlippedState, 0x02);
-SIZE(TRmgPackedTerrainCell, 0x02);
 // Frames in the fixed (rock) transition table.
 enum ERmgFixedTransitionTableLimits {
     RMG_FIXED_TRANSITION_FRAME_COUNT = 48
@@ -597,7 +604,7 @@ u32 TRockTraits::pickTransitionTile(
 
 // The frame tables and rules are defined here: retail runs the ten rule
 // initializers at 0x5b3b60..0x5b3dc9, between TRockTraits::pickTransitionTile
-// (0x5b3ae0) and initializePackedCell (0x5b3dd0), and lays the tables out in
+// (0x5b3ae0) and _loadTileCache (0x5b3dd0), and lays the tables out in
 // .rdata (0x6424a8..0x642bff) ahead of g_rmgReflectedNeighbours (0x642c00).
 // The data is read from the pinned retail image: the initializer calls prove
 // entry counts, arguments and object order, and the table at 0x642bd8 proves
@@ -815,17 +822,17 @@ const s32 g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
 };
 
 // PaintPoint and both transition updates repeat this adapter/cache write.
-// Mac 0x2550f0 and initializePackedCell both write validity before the four
+// Mac 0x2550f0 and _loadTileCache both write validity before the four
 // values, including the terrain and frame slices.
 // This ordinary helper is inferred from retail expansions, with no DC name.
 // The cell's fields are assigned directly, as the /Od SoD 3.1 game's
-// initializePackedCell does (0x6bb7c0): it has no packed-cell setters.
+// _loadTileCache does (0x6bb7c0): it has no packed-cell setters.
 MAC_ADDRESS(0x2550f0, 0xc4)
 void TTerrainPlacementOp::_TImpl::_setTileInfo(
     const TTilePoint& point, const TAbstractMap::TTileInfo& tile)
 {
     m_adapter->setTileInfo(point, tile);
-    TRmgPackedTerrainCell& packed = m_packedCells[point.y() * m_size.x() + point.x()];
+    _TTileCache& packed = m_packedCells[point.y() * m_size.x() + point.x()];
     packed.m_initialized = 1;
     packed.m_terrain = tile.m_terrain;
     packed.m_frame = tile.m_frame;
@@ -837,11 +844,11 @@ void TTerrainPlacementOp::_TImpl::_setTileInfo(
 // in the same order as _setTileInfo. VC6 combines them into one word store.
 VA(0x005b3dd0, 0x6f)
 MAC_ADDRESS(0x2551b4, 0xd0)
-void TTerrainPlacementOp::_TImpl::initializePackedCell(
+void TTerrainPlacementOp::_TImpl::_loadTileCache(
     const TTilePoint& point, u32 index) const
 {
     TAbstractMap::TTileInfo tile = m_adapter->getTileInfo(point);
-    TRmgPackedTerrainCell& packed = m_packedCells[index];
+    _TTileCache& packed = m_packedCells[index];
     packed.m_initialized = 1;
     packed.m_terrain = tile.m_terrain;
     packed.m_frame = tile.m_frame;
@@ -1134,16 +1141,16 @@ TTerrainPlacementOp::_TImpl::_TImpl(
     : m_adapter(newAdapter), m_paintTerrain(terrain), m_transitionStrength(strength)
 {
     m_size = m_adapter->getDimensions();
-    m_packedCells.resize(m_size.y() * m_size.x(), TRmgPackedTerrainCell());
+    m_packedCells.resize(m_size.y() * m_size.x(), _TTileCache());
 }
 
 // SoD first emits these inline bodies behind operator()
 // (0x6bce40 and 0x6bce80). Complete expands _getTileTerrainType. Reading the
 // packed field through another getter makes operator() call
-// initializePackedCell where the game expands it.
+// _loadTileCache where the game expands it.
 inline TTerrainType TTerrainPlacementOp::_TImpl::_getTileTerrainType(const TTilePoint& point) const
 {
-    return static_cast<TTerrainType>(getPackedCell(point)->m_terrain);
+    return static_cast<TTerrainType>(_getTileCache(point).m_terrain);
 }
 
 // The cache index reads the point and the size through TPoint's x()/y(),
@@ -1156,13 +1163,13 @@ inline TTerrainType TTerrainPlacementOp::_TImpl::_getTileTerrainType(const TTile
 // 100 -> 98.48) and getTransitions (100 -> 87.59), and is neutral in
 // _setTileInfo, the dimension accessors and the invalid-span tests.
 VA(0x005b48d0, 0x8d)  // repeated caller identity in 0x5b3dd0..0x5b76f0
-inline const TRmgPackedTerrainCell* TTerrainPlacementOp::_TImpl::getPackedCell(
+inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TImpl::_getTileCache(
     const TTilePoint& point) const
 {
     u32 index = point.y() * m_size.x() + point.x();
     if (!m_packedCells[index].m_initialized)
-        initializePackedCell(point, index);
-    return &m_packedCells[index];
+        _loadTileCache(point, index);
+    return m_packedCells[index];
 }
 
 // SoD 3.1 0x6bccc0 and Mac 0x255ea4 finish the pending work, store both
@@ -1569,15 +1576,15 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
 // The cell's tile as the packed cache holds it. h3maped keeps it out of line
 // right after _processTransitions (0x4bc5a3, the tile returned through a hidden
 // pointer), its only caller; the game expands it. Role-derived name.
-// SoD 3.1 0x6bf400 calls getPackedCell, then constructs the tile at
+// SoD 3.1 0x6bf400 calls _getTileCache, then constructs the tile at
 // 0x6bf47c with the four fields (constructor 0x5ff110). Mac 0x257d14
 // also converts both flip bits to bool before copying the temporary.
 // A separate cell-level accessor exceeds the editor's /O1 limit (18/12).
 TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl::_getTileInfo(const TTilePoint& point) const
 {
-    const TRmgPackedTerrainCell* cell = getPackedCell(point);
-    return TAbstractMap::TTileInfo(static_cast<TTerrainType>(cell->m_terrain), cell->m_frame,
-                           cell->m_flipX != 0, cell->m_flipY != 0);
+    const _TTileCache& cell = _getTileCache(point);
+    return TAbstractMap::TTileInfo(static_cast<TTerrainType>(cell.m_terrain), cell.m_frame,
+                           cell.m_flipX != 0, cell.m_flipY != 0);
 }
 
 // The same primary/secondary worklist appears in the brush's terrain change
@@ -1883,7 +1890,7 @@ u32 TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(
 
 u32 TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) const
 {
-    return getPackedCell(point)->m_frame;
+    return _getTileCache(point).m_frame;
 }
 
 // A base frame for one cell: strength first, then the selected rule's
@@ -2010,7 +2017,7 @@ VA_COMPGEN(0x005b8bc0, 0xa3, TREE_CONST_ITERATOR_INC, TPoint_unsigned_int)
 // loads node-y before key-y as retail does; direct fields do not.
 VA_COMPGEN(0x005b7fc0, 0x57, TREE_FIND, TPoint_unsigned_int)
 
-VA_COMPGEN(0x005b8020, 0x35, VECTOR_ERASE, TRmgPackedTerrainCell)
+VA_COMPGEN(0x005b8020, 0x35, VECTOR_ERASE, _TTileCache)
 
 // SoD 3.1 constructs the edge counts at 0x6be3df. The constructor at
 // 0x6c1870 calls _Ufill at 0x6c26b0, after the packed cell erase at
