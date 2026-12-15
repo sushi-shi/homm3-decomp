@@ -18,26 +18,22 @@
 #include "resourcemanager.h"
 
 #include "abstractfile.h"
+#include "font.h"
 #include "bitmap24.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "lodfile.h"
 #include "csprite.h"
 #include "cspriteframe.h"
-#include "font.h"
 #include "genericresource.h"
-#include "lodfile.h"
 #include "ownership.h"
 #include "resource.h"
 // The game and the editors' Libraries project precompile automatically.
 // In SoD the archive initializers precede the loaders. The stream
-// manipulators appear late, after loadSample (0x643660 and 0x643690).
-// Both editors emit ios_base::setf between loadSpreadsheet and
-// GetSpreadsheet and ios_base's constructor behind GetSpreadsheet, which
-// holds with the precompiled part ending after genericresource.h and before
-// textresource.h in this include order; with every header precompiled setf
-// follows GetSoundFile, with the precompiled part ending at
-// resourcemanager.h it follows reportMissingTypedResource. The original
-// include order and boundary are unknown.
+// manipulators appear late, after reportMissingSample (0x643660 and
+// 0x643690). Precompiling every header puts the editors' setf after
+// GetSoundFile. Stopping at resourcemanager.h puts it after
+// reportMissingTypedResource. The precise boundary remains inferred.
 #pragma hdrstop
 #include "resourcemanager_archive.h"
 #include "resourcemanager_sprite_headers.h"
@@ -1633,7 +1629,15 @@ namespace ResourceManager {
 sample* loadSample(const char* name);
 }
 
-void reportMissingSample(const char* context, const char* name);
+// Evidence: SoD emits this helper at 0x643630, immediately after its
+// only caller and before the delayed stream manipulators. An ordinary
+// definition after loadSample came out behind both. The inline definition
+// also keeps "GetSample" (0x683078) ahead of "sfx" (0x683084) in Complete.
+inline void reportMissingSample(const char* context, const char* name)
+{
+    reportMissingResource(
+        context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
+}
 
 VA(0x0055c3c0, 0x356)
 MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
@@ -1678,20 +1682,6 @@ sample* ResourceManager::loadSample(const char* name)
     }
 
     return new sample(name, data.get(), size, 0, 127, 1);
-}
-
-// loadSample's two reports: the caller's name first, the "sfx" kind supplied
-// here.
-//
-// Evidence: SoD 3.1 /Od emits this external helper at 0x643630, directly
-// after loadSample (0x643300), and takes the context first; Complete
-// expands it in loadSample. Defined after
-// its caller, it also puts "GetSample" (0x683078) ahead of "sfx"
-// (0x683084) in Complete's data, as retail has them.
-void reportMissingSample(const char* context, const char* name)
-{
-    reportMissingResource(
-        context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
 }
 
 VA(0x0055c720, 0x8A)

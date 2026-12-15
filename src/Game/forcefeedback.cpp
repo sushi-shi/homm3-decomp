@@ -30,31 +30,6 @@ SIZE(CImmEffect, 0xa4);
 SIZE(CImmEnclosure, 0xe0);
 SIZE(CImmProject, 0x10);
 
-namespace force_feedback {
-
-// The map records the boundary of each live enclosure in screen coordinates.
-//
-// Evidence: the constructor at 0x4b6a50 sets auto_ptr's ownership bit
-// and pointer. The destructor at 0x4b7020 reads the same two fields.
-class t_enclosure::t_impl {
-public:
-    t_impl(const RECT& rect, long wallStiffness, unsigned long wallWidth,
-           unsigned long wallSaturation, bool innerWalls, bool outerWalls);
-    ~t_impl();
-    RECT get_boundary() const;
-    bool move(const RECT& rect);
-    bool change_parameters(const RECT& rect, long wallStiffness,
-                           unsigned long wallWidth, unsigned long wallSaturation,
-                           bool innerWalls, bool outerWalls);
-    bool start();
-    void stop();
-
-private:
-    std::auto_ptr<CImmEnclosure> m_enclosure;
-};
-
-}  // namespace force_feedback
-
 // ForceFeedback.cpp owns the Immersion state. Window moves and enclosure
 // construction use the same registry. The map's head pointer at 0x696d64
 // is at object +4 and the startup routine at 0x4b61b0 constructs the map.
@@ -70,14 +45,6 @@ DATA(0x00696d80) CImmDevice* g_immDevice = NULL;
 DATA(0x00696d84) CImmProject* g_immProject = NULL;
 DATA(0x00696d88) CImmCompoundEffect* g_currentImmEffect = NULL;
 } // namespace
-
-// Inlined into the holder's destructor as retail's only copy: the erase
-// runs unconditionally on the enclosure key, and the delete is the
-// auto_ptr member's own scope exit, guarded by the flag at +0.
-inline force_feedback::t_enclosure::t_impl::~t_impl()
-{
-    g_enclosureRects.erase(m_enclosure.get());
-}
 
 namespace {
 class t_initializer {
@@ -102,22 +69,7 @@ public:
     };
 
     t_initializer(HINSTANCE instance, HWND hwnd);
-    // Retail's atexit thunk at 0x4b6910 - the address force_feedback::initialize hands to
-    // _atexit, 58 B - is this destructor EXPANDED, so it is defined inline
-    // here.  It touches no member: the empty holder takes one byte at
-    // 0x696d78 and the two singletons sit AFTER it at 0x696d84 and
-    // 0x696d80.  `delete gImmProject` is the non-virtual imported dtor plus
-    // operator delete; `delete gImmDevice` is the virtual scalar deleting
-    // destructor (`push 1 / call [eax]`).  Because the body names no
-    // member, the `$E<n>` thunk carries no relocation to the owned datum -
-    // see canonicalize_data_symbols' owner-free static-destructor arm and
-    // its control in build/test_ownerless_static_dtor.py.
-    ~t_initializer()
-    {
-        g_immProject->Close();
-        delete g_immProject;
-        delete g_immDevice;
-    }
+    ~t_initializer();
 };
 
 } // unnamed namespace
@@ -180,6 +132,16 @@ VA_COMPGEN(0x004b6700, 0x22, SCALAR_DELETING_DTOR, CImmMouse)
 
 VA_COMPGEN(0x004b6730, 0x157, IMPLICIT_COPY_CTOR, t_initialize_failure)
 
+// The local static in initialize registers this cleanup on first use.
+// Complete expands it in the exit thunk at 0x4b6910. SoD emits it
+// directly behind the initializer constructor at 0x534860.
+t_initializer::~t_initializer()
+{
+    g_immProject->Close();
+    delete g_immProject;
+    delete g_immDevice;
+}
+
 // force_feedback::initialize: once-guarded `static <ImmWrapper> obj(hInst, hwnd)`
 // construction; WinMain's post-CreateWindow callee. Construction failure is
 // caught and reported as false.
@@ -236,6 +198,31 @@ bool force_feedback::start_effect(const char* effectName, int count)
     return g_currentImmEffect != NULL && g_currentImmEffect->Start(count, 0) != 0;
 }
 
+namespace force_feedback {
+
+// The map records the boundary of each live enclosure in screen coordinates.
+//
+// Evidence: the constructor at 0x4b6a50 sets auto_ptr's ownership bit
+// and pointer. The destructor at 0x4b7020 reads the same two fields.
+class t_enclosure::t_impl {
+public:
+    t_impl(const RECT& rect, long wallStiffness, unsigned long wallWidth,
+           unsigned long wallSaturation, bool innerWalls, bool outerWalls);
+    ~t_impl();
+    RECT get_boundary() const;
+    bool move(const RECT& rect);
+    bool change_parameters(const RECT& rect, long wallStiffness,
+                           unsigned long wallWidth, unsigned long wallSaturation,
+                           bool innerWalls, bool outerWalls);
+    bool start();
+    void stop();
+
+private:
+    std::auto_ptr<CImmEnclosure> m_enclosure;
+};
+
+}  // namespace force_feedback
+
 // One tracked enclosure. `new CImmEnclosure` lands in the auto_ptr member
 // straight from the new-expression; the rectangle is copied into a local
 // and offset by the window origin BEFORE Initialize sees it, and the same
@@ -267,6 +254,13 @@ force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness
 VA_COMPGEN(0x004b6c30, 0x22, SCALAR_DELETING_DTOR, CImmEnclosure)
 
 VA_COMPGEN(0x004b6c60, 0x157, IMPLICIT_COPY_CTOR, t_create_failure)
+
+// SoD 0x534fa0 erases the registry entry before the auto_ptr member
+// destroys the enclosure. Complete expands this in the outer destructor.
+force_feedback::t_enclosure::t_impl::~t_impl()
+{
+    g_enclosureRects.erase(m_enclosure.get());
+}
 
 // The enclosure's rectangle in window coordinates: the map keeps it offset
 // by the window origin, as the constructor stored it. No retail body: nothing
