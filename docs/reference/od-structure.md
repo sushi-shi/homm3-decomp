@@ -1503,9 +1503,10 @@ What the /Od build can say about statements release code drops:
   whose instructions all agree while every scratch register from one point
   on is one or two steps off therefore marks removed dead source there (a
   disabled trace or check macro), not a different statement.
-  `game::GetStartingHeroId` (0x53dc60) is two steps ahead from its first
-  loop on, between the class switch and the loop; what stood there is
-  unknown.
+  In `game::GetStartingHeroId` (0x53dc60), the two tests Dreamcast
+  keeps at 0xa69a4 before its campaign carry-over lookup account for
+  exactly two steps between the class switch and the loop. The lookup
+  itself and its locals are gone. The surviving guard is inferred.
 - **Where an argument's temporary is built.** An implicit conversion to a
   class argument (`GiveArtifact(eArtifactAngelicAlliance, 0, false)`) builds
   its temporary before any argument is pushed; the explicit

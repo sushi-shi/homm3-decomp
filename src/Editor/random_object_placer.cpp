@@ -79,9 +79,8 @@ private:
 // plain structure filled member by member (no constructor call there). The
 // named entry does not share the dead tile cursor's home (-0x18), which the
 // returned point then takes, as retail has it; a pair temporary took it
-// (99.98%). That body's map queries take the TTilePoint by value (the
-// interface's two unsigned ints are the same pushes) and its getMapItem two
-// coordinates. Inlining the properties lookup into new (95.02) or reading
+// (99.98%). That body's map queries take the TTilePoint by value and getMapItem
+// takes two coordinates. Inlining the properties lookup into new (95.02) or reading
 // the location before the type (93.68) reorders the calls.
 VA(0x004af463, 0x1df)
 t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress,
@@ -92,11 +91,11 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_p
     TTilePoint loc;
     for (loc.y(0); loc.y() < pMap->get_height(); loc.y(loc.y() + 1)) {
         for (loc.x(0); loc.x() < pMap->get_width(); loc.x(loc.x() + 1)) {
-            TRmgMapItem* pItem = m_map.getMapItem(loc.x(), loc.y(), 0);
-            pItem->setTerrain(pMap->getTerrain(loc.x(), loc.y()), 0, 0, 0);
-            if (pMap->isClear(loc.x(), loc.y()))
+            TRmgMapItem* pItem = m_map.getMapItem(loc.x(), loc.y());
+            pItem->setTerrain(pMap->getTerrain(loc), 0, 0, 0);
+            if (pMap->isClear(loc))
                 pItem->setPathClearance(0);
-            if (pMap->isObstacleArea(loc.x(), loc.y()))
+            if (pMap->isObstacleArea(loc))
                 pItem->setObstacleFill(1);
         }
     }

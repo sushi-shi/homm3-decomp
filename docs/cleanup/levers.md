@@ -1003,7 +1003,6 @@ none of them carries a `FLAGGED FOR CLEANUP` comment yet:
 | locals named for register choice | overview.cpp `game::ProcessIconSelect`, `TOverviewWindow::DoRollover` | SoD 0x5d9210, 0x5dc260 (one shared index local, no `top`) | not measured as a whole |
 | `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `rebuildObjectTypeIndex` | SoD 0x5acc80 | 99.89% |
 | nested `OppositeDirection` call | findpath.cpp `build_combat_path` | SoD 0x52fe6d keeps it in a local | the copy expanded in `FindCombatPath` 76.40% |
-| Complete-shaped body | findpath.cpp `TestPossibleDirections` | SoD 0x52e030 | not measured as a whole |
 | in-class body moved behind the class | customcampaign.h `SCampaign::setCheater` | in-class beside `isCheater` | `t_crossover_options::getText` moves |
 
 ## Era review, lane R1 (2026-12-14)

@@ -3076,8 +3076,9 @@ void SendPlayerLost()
 // lets VC6 keep the shared TransmitRemoteData/NormalDialog tail in the
 // artifact arm, as retail does; without it every identical tail jumps into
 // the flag-mines arm's copy. The out-of-range dispatch reaches
-// the switch exit on DC and Mac either way. The NONE case stays first and
-// explicit: moving it last, or dropping it with no default, is byte-flat.
+// the switch exit on DC and Mac either way. In SoD 3.1 the artifact
+// victory exits at 0x590e0c. The unfulfilled case skips to the separate
+// break at 0x590e11, shared here with eVCNone.
 // A campaign text ID selector, or a text pointer plus an explicit found
 // flag, is lower. Do not test the text pointer itself as a
 // success flag: that would change behavior if a text lookup returns null.
@@ -3101,8 +3102,6 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
     switch (VictoryCondition.Type) {
     // Dreamcast dispatches type+1 over -1..10; Mac Complete uses -1..12.
     // The sentinel exits through the common switch tail on both targets.
-    case eVCNone:
-        break;
     case eVCAquireArtifact:
         if (VictoryCondition.GameWon) {
             if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
@@ -3160,8 +3159,9 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 SendPlayerWon();
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
-
+            break;
         }
+    case eVCNone:
         break;
 
     case eVCAccumulateCreature:
@@ -3323,8 +3323,9 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
+                hero* defeatedHero = gpGame->GetHero(VictoryCondition.HeroID);
                 sprintf(gText, (*GameText)[GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT],
-                        gpGame->GetHero(VictoryCondition.HeroID)->name);
+                        defeatedHero->name);
                 if (!remoteCheck)
                     SendPlayerWon();
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -5284,23 +5285,21 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     else
         giDialogTimeout = dialog_info.timeout;
 
-    if (!giDialogTimeout) {
-        if (g_turnDuration.IsClose(15000))
-            giDialogTimeout = GameTime::Get() + 15000;
+    if (!giDialogTimeout && g_turnDuration.IsClose(15000))
+        giDialogTimeout = GameTime::Get() + 15000;
 
-        if (!giDialogTimeout && pDPlay) {
-            CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
-            if (pNetMsgHandler && pNetMsgHandler->GetAbortPopupMsg())
-                giDialogTimeout = GameTime::Get() + 15000;
-        }
+    if (!giDialogTimeout && pDPlay) {
+        CNetMsgHandler* pNetMsgHandler = pDPlay->GetNetMsgHandler();
+        if (pNetMsgHandler && pNetMsgHandler->GetAbortPopupMsg())
+            giDialogTimeout = GameTime::Get() + 15000;
     }
 
     if (gbGameOver)
         giDialogTimeout = 0;
 
+    TDialogBox* pSaveNormalDialogWindow;
     int SaveNormalDialogType;
     int SaveNormalDialogSelection;
-    TDialogBox* pSaveNormalDialogWindow;
     giNormalDialogStart = GameTime::Get();
     pSaveNormalDialogWindow = g_normalDialogWindow;
     SaveNormalDialogType = giNormalDialogMBType;
@@ -5316,6 +5315,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         MemError();
     }
 
+    // Dead in retail (never read; SoD 3.1 /Od 0x598065, unconfirmed in Complete):
+    // The palette broadcast takes the message fields as separate arguments.
+    message msg;
     playerData* localPlayer = gpGame->GetLocalPlayer();
     if (localPlayer) {
         for (int id = g_normalDialogWindow->beginID;
@@ -5326,7 +5328,9 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         }
     }
 
+    const int textWidgetId = 1;
     std::vector<widget*> widgets;
+    textWidget* text;
 
     if (dialog_info.m_textExpansion) {
         widgets.push_back(new type_text_scroller(
@@ -5337,13 +5341,14 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
                          "medfont.fnt"),
             font::PRIMARY, slider::BROWN));
     } else {
-        widgets.push_back(new textWidget(
+        text = new textWidget(
             dialog_info.text_widget_x, dialog_info.text_widget_y,
             dialog_info.text_widget_width, dialog_info.text_widget_height,
             dialog_info.dialog_text.c_str(),
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
-            font::PRIMARY, 1, font::CENTER_JUSTIFIED, 0, 8));
+            font::PRIMARY, textWidgetId, font::CENTER_JUSTIFIED, 0, 8);
+        widgets.push_back(text);
     }
 
     int LeftButtonLoc = dialog_info.width / 2 - 74;
@@ -5356,139 +5361,142 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     int centerButtonLoc = (dialog_info.width - 66) / 2;
     int buttonY = dialog_info.height - 62;
 
+    button* dialogButton;
+    border* frame;
     switch (dialog_info.iMBType) {
     case NORMAL_DIALOG_YESNO: {
-        bitmapBorder* acceptBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             LeftButtonLoc, buttonY, 66, 32, 0x7869,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* acceptButton = new button(
+        dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_ACCEPT,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
-        widgets.push_back(acceptBorder);
-        widgets.push_back(acceptButton);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
 
-        bitmapBorder* declineBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x786a,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* declineButton = new button(
+        dialogButton = new button(
             rightButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_DECLINE,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
             0, 1, false, KEYCODE_ESCAPE, 2);
-        widgets.push_back(declineBorder);
-        widgets.push_back(declineButton);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
         break;
     }
 
     case NORMAL_DIALOG_OK_CANCEL:
     case NORMAL_DIALOG_CHOOSE_OPTIONAL: {
-        bitmapBorder* cancelBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             rightButtonLoc, buttonY, 66, 32, 0x7865,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* cancelButton = new button(
+        dialogButton = new button(
             rightButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
             0, 1, false, KEYCODE_ESCAPE, 2);
-        widgets.push_back(cancelBorder);
-        widgets.push_back(cancelButton);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
 
-        bitmapBorder* okayBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             LeftButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* okayButton = new button(
+        dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
         if (dialog_info.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
-            okayButton->enable(false);
-        widgets.push_back(okayBorder);
-        widgets.push_back(okayButton);
+            dialogButton->enable(false);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
         break;
     }
 
     case NORMAL_DIALOG_DEFAULT:
     case NORMAL_DIALOG_WAIT_OK: {
-        bitmapBorder* okayBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* okayButton = new button(
+        dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
-        widgets.push_back(okayBorder);
-        widgets.push_back(okayButton);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
         break;
     }
 
     case NORMAL_DIALOG_CHOOSE: {
-        bitmapBorder* okayBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7866,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* okayButton = new button(
+        dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
-        okayButton->enable(false);
-        widgets.push_back(okayBorder);
-        widgets.push_back(okayButton);
+        dialogButton->enable(false);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
         break;
     }
 
     case NORMAL_DIALOG_WAIT_CANCEL: {
-        bitmapBorder* cancelBorder = new bitmapBorder(
+        frame = new bitmapBorder(
             centerButtonLoc, buttonY, 66, 32, 0x7865,
             DATA_COMPGEN(0x0067016c, normalDialogButtonBorder,
                          "Box64x30.pcx"), 0x800);
-        button* cancelButton = new button(
+        dialogButton = new button(
             centerButtonLoc + 1, buttonY + 1, 64, 30,
             DIALOG_RETURN_CANCEL,
             DATA_COMPGEN(0x00660b04, normalDialogCancelButton,
                          "iCancel.def"),
             0, 1, false, KEYCODE_ESCAPE, 2);
-        widgets.push_back(cancelBorder);
-        widgets.push_back(cancelButton);
+        widgets.push_back(frame);
+        widgets.push_back(dialogButton);
         break;
     }
     }
 
-    for (int iconIndex = 0;
-         iconIndex < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT
-             && dialog_info.icons[iconIndex].m_resource != const_no_resource;
-         ++iconIndex) {
-        iconWidget* image = new iconWidget(
-            dialog_info.icons[iconIndex].m_spriteX,
-            dialog_info.icons[iconIndex].m_spriteY,
-            dialog_info.icons[iconIndex].m_spriteWidth,
-            dialog_info.icons[iconIndex].m_spriteHeight,
-            -1, dialog_info.icons[iconIndex].m_spriteName.c_str(),
-            dialog_info.icons[iconIndex].m_spriteFrameIndex,
+    iconWidget* image;
+    int i;
+    for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; ++i) {
+        if (dialog_info.icons[i].m_resource == const_no_resource)
+            break;
+        image = new iconWidget(
+            dialog_info.icons[i].m_spriteX,
+            dialog_info.icons[i].m_spriteY,
+            dialog_info.icons[i].m_spriteWidth,
+            dialog_info.icons[i].m_spriteHeight,
+            -1, dialog_info.icons[i].m_spriteName.c_str(),
+            dialog_info.icons[i].m_spriteFrameIndex,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         if (!image) {
             MemError();
         }
         widgets.push_back(image);
 
-        if (dialog_info.icons[iconIndex].m_text.length() > 0) {
-            textWidget* text = new textWidget(
-                dialog_info.icons[iconIndex].m_textX,
-                dialog_info.icons[iconIndex].m_textY,
-                dialog_info.icons[iconIndex].m_textWidth,
-                dialog_info.icons[iconIndex].m_textHeight,
-                dialog_info.icons[iconIndex].m_text.c_str(),
+        if (dialog_info.icons[i].m_text.length() > 0) {
+            text = new textWidget(
+                dialog_info.icons[i].m_textX,
+                dialog_info.icons[i].m_textY,
+                dialog_info.icons[i].m_textWidth,
+                dialog_info.icons[i].m_textHeight,
+                dialog_info.icons[i].m_text.c_str(),
                 DATA_COMPGEN(0x0065f2f8, normalDialogSmallFont,
                              "smalfont.fnt"),
                 font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
@@ -5498,38 +5506,40 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             widgets.push_back(text);
         }
 
-        type_normal_dialog_frame* frame = new type_normal_dialog_frame(
-            dialog_info.icons[iconIndex].m_spriteX - 1,
-            dialog_info.icons[iconIndex].m_spriteY - 1,
-            dialog_info.icons[iconIndex].m_spriteWidth + 2,
-            dialog_info.icons[iconIndex].m_spriteHeight + 2,
-            0x7809 + iconIndex,
-            dialog_info.icons[iconIndex].m_resource,
-            dialog_info.icons[iconIndex].m_qualifier);
+        frame = new type_normal_dialog_frame(
+            dialog_info.icons[i].m_spriteX - 1,
+            dialog_info.icons[i].m_spriteY - 1,
+            dialog_info.icons[i].m_spriteWidth + 2,
+            dialog_info.icons[i].m_spriteHeight + 2,
+            0x7809 + i,
+            dialog_info.icons[i].m_resource,
+            dialog_info.icons[i].m_qualifier);
         frame->set_visible(false);
         widgets.push_back(frame);
     }
 
     if (dialog_info.iSpecial == 1) {
+        long text_x;
+        long text_y;
         long textWidth = medFont->LineWidth(
             (*GameText)[GENERAL_TEXT_OR]);
         long textHeight = medFont->fs.height;
-        long text_x = (dialog_info.width - textWidth) / 2;
-        long text_y = dialog_info.icons[0].m_textY - textHeight;
-        textWidget* special = new textWidget(
+        text_x = (dialog_info.width - textWidth) / 2;
+        text_y = dialog_info.icons[0].m_textY - textHeight;
+        text = new textWidget(
             text_x, text_y, textWidth, textHeight,
             (*GameText)[GENERAL_TEXT_OR],
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
-        if (!special) {
+        if (!text) {
             MemError();
         }
-        widgets.push_back(special);
+        widgets.push_back(text);
     }
 
-    for (int widgetIndex = 0; widgetIndex < widgets.size(); ++widgetIndex)
-        g_normalDialogWindow->AddWidget(widgets[widgetIndex], -1);
+    for (i = 0; i < widgets.size(); ++i)
+        g_normalDialogWindow->AddWidget(widgets[i], -1);
 
     mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
     int oldFrame = gpMouseManager->GetFrame();
@@ -5555,8 +5565,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     gpMouseManager->SetPointer(oldFrame, oldSet);
     g_normalDialogWindow = pSaveNormalDialogWindow;
 
-    for (int deleteIndex = 0; deleteIndex < widgets.size(); ++deleteIndex)
-        delete widgets[deleteIndex];
+    for (i = 0; i < widgets.size(); ++i)
+        delete widgets[i];
 
     g_normalDialogReturnValue = SaveNormalDialogSelection;
     giNormalDialogMBType = SaveNormalDialogType;

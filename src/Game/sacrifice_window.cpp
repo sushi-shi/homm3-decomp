@@ -357,12 +357,6 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 
 // These labels use the public text subscript (DC names operator[] in both
 // widget builders).
-// SoD 3.1 /Od 0x64c1b0 differs where the game does not follow: the slot
-// icons take a literal 44x44 "artifact.def", and each offering row counts
-// up from 0 to row_size[j] in two locals of its own.
-//
-// Measured 2026-12-11, not adopted, not yet tested against the inline
-// oracle: 99.59% and 96.80% against the game.
 VA(0x00560380, 0xD67)
 DC_ADDRESS(0x1246b8, 0x7a8)
 MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals
@@ -392,21 +386,21 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(backgroundBorder);
     artifact_widgets.push_back(backgroundBorder);
 
-    type_doll_slot_definition def;
+    long i;
     iconWidget* icon_widget;
+    type_doll_slot_definition def;
     def.m_width = 44;
     def.m_height = 44;
     def.m_image = "artifact.def";
     long count = gpGame->iGameType >= GAME_VERSION_SOD
         ? kNumArtifactSlots + 1 : kNumArtifactSlots;
-    long i;
     for (i = 0; i < count; ++i) {
         def.m_x = slot_definitions[i].x;
         def.m_y = slot_definitions[i].y;
         def.slot = static_cast<TArtifactSlot>(i);
 
         icon_widget = new iconWidget(
-            def.m_x, def.m_y, def.m_width, def.m_height, widget_id++, def.m_image,
+            def.m_x, def.m_y, 44, 44, widget_id++, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(icon_widget);
         slot_back_widgets.push_back(icon_widget);
@@ -419,8 +413,9 @@ void type_sacrifice_window::create_artifact_widgets(
 
     def.m_x = 43;
     def.m_y = 352;
-    for (i = 0; i < 5; ++i) {
-        icon_widget = new type_backpack_slot_widget(def, i, widget_id++);
+    long j;
+    for (j = 0; j < 5; ++j) {
+        icon_widget = new type_backpack_slot_widget(def, j, widget_id++);
         def.m_x += 44;
         Widgets.push_back(icon_widget);
         backpack_widgets.push_back(icon_widget);
@@ -439,7 +434,14 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(right_backpack_button);
     artifact_widgets.push_back(right_backpack_button);
 
+    long itemX;
+    int item_y;
+    long text_x;
+    long text_y;
+    long column;
+    long rowCount;
     long item_count = 0;
+    textWidget* text_widget;
     // DC line 446 invokes the generated
     // default constructor, whose base call supplies TArtifact(-1). Line 444
     // initializes item_count before that constructor, and DC line 455 stores
@@ -447,14 +449,13 @@ void type_sacrifice_window::create_artifact_widgets(
     // function-scope local in DC's CodeView.
     type_artifact_offering artifact_offering;
     artifact_offering.type = eArtifactNone;
-    textWidget* text_widget;
-    long j;
     for (j = 0; j < 5; ++j) {
-        long itemX = row_start[j].x;
-        int item_y = row_start[j].y;
-        long text_x = itemX - 2;
-        long text_y = item_y + 47;
-        for (count = row_size[j]; count > 0; --count) {
+        itemX = row_start[j].x;
+        item_y = row_start[j].y;
+        text_x = itemX - 2;
+        text_y = item_y + 47;
+        rowCount = row_size[j];
+        for (column = 0; column < rowCount; ++column) {
             text_widget = new textWidget(
                 text_x, text_y, 48, 16, "",
                 "smalfont.fnt", font::PRIMARY, widget_id++,
@@ -552,8 +553,8 @@ void type_sacrifice_window::create_creature_widgets(
     DATA(0x006830c8) static POINT const_creature_offerings[2] = {
         {334, 109}, {417, 305}
     };
+    textWidget* currentTextWidget;
     std::string buffer;
-    long count;
     creature_widgets.reserve(60);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -566,7 +567,7 @@ void type_sacrifice_window::create_creature_widgets(
         (*GameText)[GENERAL_TEXT_HERO_CREATURES_FORMAT],
         current_hero->name);
 
-    textWidget* currentTextWidget = new textWidget(
+    currentTextWidget = new textWidget(
         28, 21, 256, 18, buffer.c_str(), "smalfont.fnt",
         font::HEADING, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -594,12 +595,14 @@ void type_sacrifice_window::create_creature_widgets(
     Widgets.push_back(currentTextWidget);
     creature_widgets.push_back(currentTextWidget);
 
+    long defIndex;
+    long i;
+    long itemNumber = 0;
+    long count;
+    textWidget* new_text_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     iconWidget* new_icon_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     iconWidget* selection_frames[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    textWidget* new_text_widgets[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    long itemNumber = 0;
 
-    long defIndex;
     for (defIndex = 0; defIndex < 2; ++defIndex) {
         count = create_creature_icons(
             const_creature_sources[defIndex].x,
@@ -607,7 +610,7 @@ void type_sacrifice_window::create_creature_widgets(
             const_source_sizes[defIndex].x,
             const_source_sizes[defIndex].y, itemNumber, widget_id,
             new_icon_widgets, selection_frames, new_text_widgets, 1);
-        for (long i = 0; i < count; ++i) {
+        for (i = 0; i < count; ++i) {
             creature_offerings[itemNumber + i].m_sourceIconWidget =
                 new_icon_widgets[i];
             creature_offerings[itemNumber + i].m_creatureCountText =
@@ -626,12 +629,10 @@ void type_sacrifice_window::create_creature_widgets(
             const_source_sizes[defIndex].x,
             const_source_sizes[defIndex].y, itemNumber, widget_id,
             new_icon_widgets, selection_frames, new_text_widgets, 0);
-        for (long i = 0; i < count; ++i) {
-            type_creature_offering& offering =
-                creature_offerings[itemNumber + i];
-            offering.m_offeringIconWidget = new_icon_widgets[i];
-            offering.m_experienceText = new_text_widgets[i];
-            offering.m_offeringSelectionFrame = selection_frames[i];
+        for (i = 0; i < count; ++i) {
+            creature_offerings[itemNumber + i].m_offeringIconWidget = new_icon_widgets[i];
+            creature_offerings[itemNumber + i].m_experienceText = new_text_widgets[i];
+            creature_offerings[itemNumber + i].m_offeringSelectionFrame = selection_frames[i];
         }
         itemNumber += count;
     }
