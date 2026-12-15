@@ -852,8 +852,9 @@ had a copy. Four findings go beyond one function.
   named local takes a slot among the locals instead of the temporaries.
 - **Hero accessors behind `clearSpells`.** 0x4f0ef0, 0x4f0f20, 0x4f0f60
   and 0x4f0f90 read the custom biography flag, set flag and text, and get
-  and set the sex. They are not in `hero.h` yet. See the note at
-  `initializeCrossoverHero` for the two Complete states they move.
+  and set the sex. The four definitions now follow this order in
+  `hero.h`. The Complete call to `setBiography` remains open in
+  `initializeCrossoverHero`.
 - **Const subscript.** `markCrossoverHeroes` at 0x4f1fc0 calls the const
   `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const (done;
   Complete stays exact).
@@ -914,19 +915,30 @@ struct spelling misses both), `_isCellBlocked` returning `bool`
 `unsigned int`. With them both painters' bodies match both builds;
 Complete's `mov eax, 1` at 0x55ee00 is the bool return.
 
-Three SoD shapes still cost Complete bytes or SoD order and are not
-applied.
+SoD's template order resolves several earlier placement questions.
 
-- `bitset_iterator::operator+` (0x62ba60, 0x563260) takes the iterator
-  by reference, copies it and calls a member `operator+=` (0x62dc20).
-  Written as a friend with a member `operator+=`, SoD's bodies and
-  `writeMapHeader` match, but both come out ahead of where SoD emits them
-  (SoD has them in the template batch: 0x62dc20 between the
-  `bitset<129>` and `bitset<28>` subscripts), so rmg and game lose one
-  successor each; Complete's `game::GetRandomMonster` drops to 95.93%.
-  None of the jump-table spellings tried (friend or function template,
-  reference or value, cdecl) fits the bucket bounds 617..618 and
-  4057..4058, so the operator's original declaration is still unknown.
+- `operator+` at 0x62ba60 and 0x563260 takes a const iterator reference,
+  copies it and calls `operator+=` at 0x62dc20 and 0x565e70 respectively.
+  The free function template emits between the two range factories in
+  the game. A friend definition emitted at 0x55b760 instead. Inequality
+  is also a free template, following the class members at 0x5669e0.
+  The equality template lands at 0x4ff310 in the campaign reader
+  and 0x566d80 for the 128-bit copy. All these addresses now match. Complete's `GetRandomMonster` still
+  retains an extra subscript call. The original type name remains open.
+- In `game.cpp`, the first vector of booleans (0x558e90) precedes the
+  48-bit mask (0x558ec0) and the vector of artifacts (0x558fe0).
+  Reading `includes.h` and `hero.h` before `mapcell.h` gives that order.
+  The player record precedes the map header. Its shipyard vector and
+  12-bit mask at 0x559520 and 0x559740 precede the player slot hero list at
+  0x559770. The random spell mask at 0x55afb0 precedes the gate indices
+  at 0x55b0a0. Keeping the last fields with the teleporter accessors
+  reproduces all 831 contribution addresses without changing an offset.
+- In `artifact.cpp`, the mutable slot subscript at 0x48e6a0 precedes the
+  component subscript at 0x48e7c0. The const iterator comparisons and
+  distance are free function templates (0x48f020, 0x48f070, 0x48f1d0).
+  Together these reproduce all 57 contribution addresses. Reading the
+  slot directly through the const subscript as in SoD still gives 93.05%
+  in Complete and 97.15% in the campaign editor. The map editor is exact.
 - `traceZoneBoundary` (0x60b970) and `tryPlaceAdditionalTown` (0x618390)
   still differ in source. Removing the roughness locals and using the
   `min` clamp gave 97.10% in Complete. Passing `getNextObjectId()`

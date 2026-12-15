@@ -965,14 +965,12 @@ forms; od-structure.md lists the dips they leave.
 
 ## Inventions audit against the SoD 3.1 jump table (lane P12, 2026-12-14)
 
-- **`game::getGameVersion`** (game.h): no SoD 3.1 /Od body; the hero,
-  quick hero window and sacrifice window callers read `iGameType`
-  directly (0x5f3640, 0x64f090; SoD's `canEquipArtifactInEmptySlot` at
-  0x57b200 has no version test at all). The hero and sacrifice callers
-  read the field again. The quick hero window constructor keeps the
-  accessor: with the direct read VC6 expands `basic_string::_Tidy` there
-  (97.17%), so it is kept as a flagged lever until that constructor's SoD
-  shape (46% at /Od) is recovered.
+- Removed `game::getGameVersion`. The hero, quick hero window and
+  sacrifice window now read `iGameType` directly where applicable
+  (SoD 0x5f3640 and 0x64f090). The recovered quick hero window constructor
+  matches both games without the accessor. The saved-game header's
+  getter belongs to a different class and remains in use.
+
 ## Era review, lane R2 (2026-12-14)
 Map, town and campaign files, every function read. Two fitted forms that
 carried no flag are now flagged:

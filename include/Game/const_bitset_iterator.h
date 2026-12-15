@@ -18,24 +18,6 @@ public:
         ++m_position;
         return *this;
     }
-    // SoD 3.1 /Od 0x48f020 and 0x48f1d0: the comparisons are free functions,
-    // the inequality calling the equality and negating it, as
-    // bitset_iterator's do. 0x48f070 subtracts the positions.
-    friend bool operator==(const TConstBitsetIterator& left,
-                           const TConstBitsetIterator& right)
-    {
-        return left.m_bits == right.m_bits && left.m_position == right.m_position;
-    }
-    friend bool operator!=(const TConstBitsetIterator& left,
-                           const TConstBitsetIterator& right)
-    {
-        return !(left == right);
-    }
-    friend int operator-(const TConstBitsetIterator& left,
-                         const TConstBitsetIterator& right)
-    {
-        return left.m_position - right.m_position;
-    }
     size_t position() const { return m_position; }
     // The iterator n bits on: a copy, advanced. No native name survives. The
     // map editor's writers end their narrowing copies at begin + n: retail
@@ -54,10 +36,37 @@ public:
         return result;
     }
 
-private:
+    // The free comparison and distance templates read both words
+    // directly. VC6 rejects the explicit friend specialization syntax.
     const std::bitset<N>* m_bits;
     size_t m_position;
 };
+
+// SoD 3.1 /Od 0x48f020 and 0x48f1d0: the comparisons are free functions,
+// the inequality calling the equality and negating it, as
+// bitset_iterator's do. 0x48f070 subtracts the positions. All three are
+// emitted with the algorithms using them, after the increment operator
+// at 0x48ea10.
+template<size_t N>
+inline bool operator==(const TConstBitsetIterator<N>& left,
+                       const TConstBitsetIterator<N>& right)
+{
+    return left.m_bits == right.m_bits && left.m_position == right.m_position;
+}
+
+template<size_t N>
+inline bool operator!=(const TConstBitsetIterator<N>& left,
+                       const TConstBitsetIterator<N>& right)
+{
+    return !(left == right);
+}
+
+template<size_t N>
+inline int operator-(const TConstBitsetIterator<N>& left,
+                     const TConstBitsetIterator<N>& right)
+{
+    return left.m_position - right.m_position;
+}
 
 // SoD 3.1 /Od 0x48eed0 and 0x48ef10: the range factories the combination
 // pass takes its iterators from. The names follow bitset_begin and
