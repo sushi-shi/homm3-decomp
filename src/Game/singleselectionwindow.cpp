@@ -695,7 +695,7 @@ public:
 // flag/number stores inline.
 class CGameHeaderInfoMsg : public t_complex_net_message {
 public:
-    unsigned char m_randomMapList;                 // +0x18
+    bool m_randomMapList;                 // +0x18
     int m_nbr;                         // +0x1c
     GameSelectionHeadersStruct m_headerInfo;  // +0x20
 
@@ -709,7 +709,7 @@ public:
     OD_ADDRESS(0x66ae80, 0x87)
     DC_LOC(520, 5)
     CGameHeaderInfoMsg(
-        unsigned char flag, int number, GameSelectionHeadersStruct* pHeader)
+        bool flag, int number, GameSelectionHeadersStruct* pHeader)
         : t_complex_net_message(RS_GAME_HEADER_INFO)
     {
         m_randomMapList = flag;
@@ -806,7 +806,7 @@ public:
 // in DC procedure 0x147c78; preserving that mutability is byte-flat in both Ticks.
 class CMapFileNameMsg : public CNetMsg {
 public:
-    unsigned char m_randomMapList;         // +0x14
+    bool m_randomMapList;         // +0x14
     int m_nbr;                 // +0x18
     char m_mapFileName[0x40];        // +0x1c
     TTownType m_townType[8];     // +0x5c; original m_townType is TTownType[8]
@@ -815,7 +815,7 @@ public:
     // Complete adds the random-map-list flag at +0x14 before the DC payload.
     DC_ADDRESS(0x147c78, 0x74)
     DC_LOC(587, 10)
-    CMapFileNameMsg(unsigned char flag, int number, char* fileName,
+    CMapFileNameMsg(bool flag, int number, char* fileName,
                     TTownType* townTypes, FileTime fileTime)
         : CNetMsg(RS_MAP_FILE_NAME, sizeof(CMapFileNameMsg))
     {
@@ -830,14 +830,14 @@ public:
 // E:\gamedcs\singleselectionwindow.cpp:605
 class CMapHeaderRequestMsg : public CNetMsg {
 public:
-    unsigned char m_randomMapList;  // +0x14
+    bool m_randomMapList;  // +0x14
     int m_nbr;          // +0x18
 
     // Retail widened the DC (nbr) ctor with the list-select flag; number is
     // stored before flag.
     DC_ADDRESS(0x147cec, 0x30)
     DC_LOC(605, 4)
-    CMapHeaderRequestMsg(unsigned char flag, int number)
+    CMapHeaderRequestMsg(bool flag, int number)
         : CNetMsg(RS_MAP_HEADER_REQUEST, sizeof(CMapHeaderRequestMsg))
     {
         m_nbr = number;
@@ -1643,7 +1643,7 @@ public:
     // Complete widens DC's CAutoArray<int> requests to an eight-byte pair.
     // The vector occupies +0x0c..+0x1b; 0x583ef0 releases and clears its
     // pointer triple at +0x10/+0x14/+0x18. Preserve the native container.
-    std::vector<SHeaderRequest> m_requests;
+    std::vector<t_map_header_request> m_requests;
     unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
     bool m_finished;                // +0x20, Tick-loop delete gate
 
@@ -1667,9 +1667,9 @@ public:
     // Dreamcast line 1346 queues an allocated integer. Complete queues
     // a flag and number by value. SoD emits both header helpers directly
     // after their manager callers at 0x6809b0 and 0x680b00.
-    void HeaderRequested(unsigned char flag, int number)
+    void HeaderRequested(bool flag, int number)
     {
-        SHeaderRequest req;
+        t_map_header_request req;
         req.m_randomMapList = flag;
         req.m_number = number;
         m_requests.push_back(req);
@@ -1761,7 +1761,7 @@ void t_map_list_update::Tick()
             GameSelectionHeadersStruct& header =
                 g_scenarioSelectionWindow->m_randomMapHeaders[m_nextHeader];
             CMapFileNameMsg msg(
-                1, m_nextHeader, header.m_setup.cFilename,
+                true, m_nextHeader, header.m_setup.cFilename,
                 header.m_setup.alignment, header.m_fileTime);
             TransmitRemoteDataDPID(&msg, m_dpid, true, false);
             ++m_nextHeader;
@@ -1836,14 +1836,14 @@ void CNewPlayerUpdateProc::Tick()
         for (int i = 0; i < 5; ++i) {
             if (g_scenarioSelectionWindow->loadMode) {
                 CGameHeaderInfoMsg msg(
-                    0, m_nextHeader,
+                    false, m_nextHeader,
                     &g_scenarioSelectionWindow->m_fileHeaders[m_nextHeader]);
                 msg.sendToDPID(m_dpid, true, true);
             } else {
                 GameSelectionHeadersStruct& header =
                     g_scenarioSelectionWindow->m_fileHeaders[m_nextHeader];
                 CMapFileNameMsg msg(
-                    0, m_nextHeader, header.m_setup.cFilename,
+                    false, m_nextHeader, header.m_setup.cFilename,
                     header.m_setup.alignment, header.m_fileTime);
                 TransmitRemoteDataDPID(&msg, m_dpid, true, false);
             }
@@ -1995,7 +1995,7 @@ public:
     DC_ADDRESS(0x14886c, 0x38)
     OD_ADDRESS(0x680960, 0x3a)
     DC_LOC(1492, 6)
-    void HeaderRequested(unsigned long dpid, unsigned char flag, int number)
+    void HeaderRequested(unsigned long dpid, bool flag, int number)
     {
         CNewPlayerUpdateProc* pProc = GetProc(dpid);
         if (pProc)
@@ -2026,6 +2026,7 @@ public:
         return false;
     }
 
+protected:
     DC_ADDRESS(0x148960, 0x38)
     DC_LOC(1533, 9)
     int GetFirstAvailable()
@@ -2036,7 +2037,6 @@ public:
         return -1;
     }
 
-protected:
     DC_ADDRESS(0x148998, 0x56)
     MAC_ADDRESS(0x1809b0, 0x40)
     DC_LOC(1544, 10)
@@ -6965,7 +6965,7 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
     int i;
     for (i = 0; i < m_fileHeaders.size(); ++i) {
         if (m_fileHeaders[i].m_setup.bThisFileInitialized == 0) {
-            CMapHeaderRequestMsg msg(0, i);
+            CMapHeaderRequestMsg msg(false, i);
             TransmitRemoteDataDPID(&msg, dpidHost, false, true);
             logFile.Log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
                             "Missing Header [%d]"),
@@ -6975,7 +6975,7 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
     }
     for (i = 0; i < m_randomMapHeaders.size(); ++i) {
         if (m_randomMapHeaders[i].m_setup.bThisFileInitialized == 0) {
-            CMapHeaderRequestMsg msg(1, i);
+            CMapHeaderRequestMsg msg(true, i);
             TransmitRemoteDataDPID(&msg, dpidHost, false, true);
             logFile.Log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
                             "Missing Header [%d]"),

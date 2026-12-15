@@ -746,7 +746,7 @@ possible expansions at all uses. The strongest leads are as follows.
   helpers for that caller. Dreamcast places 6001, 6004, 6023 and 6024
   before their callers (lines 544, 730, 1346 and 1355).
 * `CNewPlayerUpdateProc::HeaderRequested` (6023) calls
-  `_Construct<SHeaderRequest>` (6251) at +0x84. Only this caller
+  `_Construct<t_map_header_request>` (6251) at +0x84. Only this caller
   needs the copy. SoD's other two paths go through allocator::construct.
   Complete's `_Ucopy` and `_Ufill` inline the two DWORD copies at
   0x48dc21 and 0x48dc63. Keep 6023 and 6251 together.

@@ -81,9 +81,9 @@ enum ESingleSelectionLaunchContext {
 // the byte at +0 and the dword at +4, and HandleRequests reads
 // [elem+8*i] as the random-map-list flag (1 = m_randomMapHeaders,
 // 0 = m_fileHeaders) and [elem+8*i+4] as the row number.
-struct SHeaderRequest {
+struct t_map_header_request {
 public:
-    unsigned char m_randomMapList;
+    bool m_randomMapList;
     int m_number;
 };
 
@@ -912,7 +912,6 @@ public:
     bool OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg);
     bool OnScrollMsg(CNetMsg* pNetMsg);
     bool OnBadVersionMsg(CNetMsg* pNetMsg);
-    void SetFilter(int size);
     void SendChat(unsigned long dpid, const char* cChat);
     void ReceiveChat(unsigned long dpid, char* cChat,
                      bool inPopup);
@@ -989,6 +988,7 @@ public:
     int CalcPosition(int playerPos);
 
 private:
+    void SetFilter(int size);
     CNetPlayerHandlerPlayer* GetThisPlayer();
 };
 SIZE(TSingleSelectionWindow, 0x1970);

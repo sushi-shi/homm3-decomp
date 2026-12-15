@@ -529,7 +529,7 @@ changes. VC6's `OLDNAMES.LIB` binds `_chdir` to `__chdir` at 0x767590.
 | TimeDateStamp 0x3973F34F | 2000-07-18 06:03:59 UTC | LINK's clock frozen there |
 | Debug multithreaded runtime | `HeapValidate`, "Microsoft Visual C++ Debug Library", `TlsAlloc`/`CreateThread`/`ExitThread`; no MSVCRTD.DLL | objects compiled `/MTd` ask for LIBCMTD and LIBCPMTD; the candidate's 123 KERNEL32 names and hints are the original's |
 | `/NODEFAULTLIB:LIBC` | `_strrev` and `_strupr` behind the runtime's KERNEL32 thunks are LIBCMTD's debug bodies | without the option the release LIBC supplies both (LNK4098) |
-| RTM compiler | Rich: 172 C++ objects Utc12_CPP 8168 and none 8447 (146 game + 26 runtime) | `odbuild compile` uses the msvc6-rtm C1/C2: same `/Od` code as SP3 (textntry: equal sections), the original's @comp.id |
+| RTM compiler | Rich: 172 C++ objects Utc12_CPP 8168 and none 8447 (146 game + 26 runtime) | `odbuild compile` uses RTM C2 with the pinned SP3 C++ front end. C2 supplies the original @comp.id |
 | Import libraries | descriptors VERSION, WINMM, mss32, smackw32, DDRAW, WSOCK32, KERNEL32, USER32, GDI32, ADVAPI32, SHELL32, ole32, binkw32, IFC21 | Complete's line with `ifc21.lib`; the four vendor libraries rebuilt from the original's import table |
 | Victor | 69 objects without @comp.id as in Complete; Complete's 0x603590 body at 0x732640; code before VERSION's first thunk, its KERNEL32 and GDI32 names in those DLLs' first hint runs | Complete's VC5 objects as `victor.lib`, searched before `version.lib` |
 | zlib | Complete's 0x604830 body at 0x743080, behind the last IFC21 thunk | Complete's `/O2 /Gr` objects as `zlib.lib`, after `ifc21.lib` |
@@ -1323,6 +1323,26 @@ the current pairings, calling conventions and table sizes. It counts
 names, not independent source edits or Complete folding decisions.
 The [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source)
 still requires 112 winner changes with the provisional moves.
+
+### Multiplayer map requests
+
+The queued row has the spelling `struct t_map_header_request`.
+All 24 SoD vector, allocator and algorithm jumps fit this name.
+The original Dreamcast integer queue predates the second map list.
+The flag at +0 selects the list and the row at +4 selects its entry.
+
+All five interfaces carrying the selector fit `bool` (`_N`) and miss
+with `unsigned char` (`E`). At 7,124 buckets the constructors for
+`CMapFileNameMsg` (0x66abb0), `CGameHeaderInfoMsg` (0x66ae80) and
+`CMapHeaderRequestMsg` (0x680ca0) land at 6702, 5857 and 3724.
+`HeaderRequested` on the manager (0x680960) and the sending process
+(0x6809b0) lands at 2191 and 1088. Both games use the same boolean
+through the message fields, queue and senders.
+
+`GetFirstAvailable` (0x680780) fits the protected section next to
+`GetProc` at 1143. `SetFilter` (0x67c450) fits private at 4057.
+These recoveries add 31 jumps to the common order of the stock link.
+Absolute jump slots still depend on the names of the rest of the game.
 
 ### Equal bodies and example names
 
@@ -2375,6 +2395,16 @@ now uses these four seconds and the two paths visible in the error
 messages (Remote.cpp and WINGRAPH.CPP). See
 [the recovered paths](../../config/od_compile_paths.tsv) and
 [VC6 scope numbering](../vc6/anonymous-namespace-names.md).
+
+The path and number in the command line alone do not guarantee
+the linked spelling. CL 12.00.8168 implies `/FC` with `/ZI`. The
+front end uses the case-folded full path in the namespace even when
+the seed used the original spelling. In the current Wine build
+`ForceFeedback.cpp` has the right number but a lower-case path
+in the descriptor at 0x807a78. The original preserves its case.
+Both C1XX 8168 and 8472 do this with `CreatureType.cpp`. Plain `/Zi`
+preserves the case but loses the extra 64 bytes in the original frames.
+The difference remains open.
 
 Other units use the same directory with their Complete basename and
 a fixed timestamp for reproducible objects. Original scope numbers
