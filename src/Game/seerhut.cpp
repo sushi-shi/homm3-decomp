@@ -146,7 +146,7 @@ type_quest::~type_quest()
 // not the inline _Destroy's 0x404140) for slots 9 and 10. Docs:
 // link-layout.md, "Fold survivors as a link step".
 MAC_ADDRESS(0x164104, 0x8)
-int type_quest::getAIPaymentValue(int player)
+int type_quest::getAIPaymentValue(int player) const
 {
     return 0;
 }
@@ -342,7 +342,7 @@ type_experience_quest::type_experience_quest(bool seerHut)
 VA(0x0056d3e0, 0x2A)
 MAC_ADDRESS(0x1647ac, 0x34)
 OD_ADDRESS(0x65d910, 0x3f)
-std::string type_experience_quest::getRequirementText()
+std::string type_experience_quest::getRequirementText() const
 {
     return format_string(DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                          m_requiredLevel);
@@ -451,7 +451,7 @@ type_skill_quest::type_skill_quest(bool seerHut)
 VA(0x0056d960, 0x22)
 MAC_ADDRESS(0x164c84, 0x30)
 OD_ADDRESS(0x65ded0, 0x3b)
-std::string type_skill_quest::getRequirementText()
+std::string type_skill_quest::getRequirementText() const
 {
     return skillRequirementText(m_requiredSkills);
 }
@@ -623,7 +623,7 @@ VA(0x0056dfa0, 0x124)
 MAC_ADDRESS(0x1652cc, 0xc4)
 OD_ADDRESS(0x65e4e0, 0xe9)
 std::string type_skill_quest::skillRequirementText(
-    const signed char (&skills)[4])
+    const signed char (&skills)[4]) const
 {
     int i;
     std::vector<std::string> requirements;
@@ -678,7 +678,7 @@ type_defeat_hero_quest::type_defeat_hero_quest(bool seerHut)
 VA(0x0056e240, 0xF2)
 MAC_ADDRESS(0x165520, 0x54)
 OD_ADDRESS(0x65e850, 0x49)
-std::string type_defeat_hero_quest::getRequirementText()
+std::string type_defeat_hero_quest::getRequirementText() const
 {
     return gpGame->GetHero(m_targetHero)->name;
 }
@@ -813,7 +813,7 @@ type_monster_quest::type_monster_quest(bool seerHut)
 VA(0x0056ea30, 0xF9)
 MAC_ADDRESS(0x165b7c, 0x54)
 OD_ADDRESS(0x65eff0, 0x45)
-std::string type_monster_quest::getRequirementText()
+std::string type_monster_quest::getRequirementText() const
 {
     return GetArmyName(m_creatureType, 2);
 }
@@ -1001,7 +1001,7 @@ MAC_COMPGEN_ADDRESS(0x16b450, 0x7c, IMPLICIT_DTOR, type_artifact_quest)
 VA(0x0056f5a0, 0x4C)
 MAC_ADDRESS(0x166540, 0x78)
 OD_ADDRESS(0x65fa30, 0x75)
-int type_artifact_quest::getAIPaymentValue(int player)
+int type_artifact_quest::getAIPaymentValue(int player) const
 {
     int total = 0;
 
@@ -1033,7 +1033,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
 VA(0x0056f5f0, 0x136)
 MAC_ADDRESS(0x166670, 0xb4)
 OD_ADDRESS(0x65fba0, 0xe0)
-std::string type_artifact_quest::getRequirementText()
+std::string type_artifact_quest::getRequirementText() const
 {
     std::vector<std::string> requirements;
     for (unsigned i = 0; i < m_artifacts.size(); ++i)
@@ -1208,7 +1208,7 @@ type_creature_quest::type_creature_quest(bool seerHut)
 VA(0x00570480, 0x55)
 MAC_ADDRESS(0x166fe0, 0x100)
 OD_ADDRESS(0x660790, 0x7b)
-int type_creature_quest::getAIPaymentValue(int player)
+int type_creature_quest::getAIPaymentValue(int player) const
 {
     int total = 0;
 
@@ -1220,7 +1220,7 @@ int type_creature_quest::getAIPaymentValue(int player)
 VA(0x005704e0, 0x1A7)
 MAC_ADDRESS(0x1670e0, 0x12c)
 OD_ADDRESS(0x660830, 0x140)
-std::string type_creature_quest::getRequirementText()
+std::string type_creature_quest::getRequirementText() const
 {
     std::string requirement;
     std::vector<std::string> requirements;
@@ -1437,7 +1437,7 @@ type_resource_quest::type_resource_quest(bool seerHut)
 VA(0x00571560, 0x12)
 MAC_ADDRESS(0x167e30, 0x2c)
 OD_ADDRESS(0x6617d0, 0x28)
-int type_resource_quest::getAIPaymentValue(int player)
+int type_resource_quest::getAIPaymentValue(int player) const
 {
     return AI_resource_cost(player, m_resources);
 }
@@ -1449,7 +1449,7 @@ MAC_COMPGEN_ADDRESS(0x16b358, 0x60, IMPLICIT_DTOR, type_resource_quest)
 
 VA(0x00571580, 0x15A)
 MAC_ADDRESS(0x167e5c, 0xe0)
-std::string type_resource_quest::getRequirementText()
+std::string type_resource_quest::getRequirementText() const
 {
     std::vector<std::string> requirements;
     std::string requirement;
@@ -1654,7 +1654,7 @@ void type_be_hero_quest::do_proposal_dialog()
 VA(0x00572060, 0xF2)
 MAC_ADDRESS(0x168900, 0x54)
 OD_ADDRESS(0x662560, 0x49)
-std::string type_be_hero_quest::getRequirementText()
+std::string type_be_hero_quest::getRequirementText() const
 {
     return gpGame->GetHero(m_requiredHero)->name;
 }
@@ -1760,7 +1760,7 @@ void type_belong_to_player_quest::do_proposal_dialog()
 VA(0x00572650, 0x20)
 MAC_ADDRESS(0x168e34, 0x24)
 OD_ADDRESS(0x662b90, 0x34)
-std::string type_belong_to_player_quest::getRequirementText()
+std::string type_belong_to_player_quest::getRequirementText() const
 {
     return std::string();
 }
