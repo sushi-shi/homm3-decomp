@@ -2114,11 +2114,6 @@ names `TCacheMapKey`, `AddToCache`, `GetFromCache` and
 0x644500); the game's anonymous-namespace scope for ResourceManager.cpp
 is not recovered.
 
-Open layout rows: cspriteframe's three `next == other` rows are one fact,
-`std::numeric_limits<unsigned char>::max()` at 0x4deb40 between
-`DrawAdvObjWithFlagAlpha` and `DrawAdvObjShadowImpl` although its only
-callers are the two initializers at the head of the object.
-
 ## Precompiled bodies as a ruler (lane P16, 2026-12-14)
 A unit compiled against a precompiled header emits each header body that
 was already needed when the source's own stream reaches the body's
@@ -2150,9 +2145,18 @@ constrain the prefix but leave the exact original headers open.
 
 | Unit | First-use emission without precompilation | Native SoD placement | Current reconstruction |
 | --- | --- | --- | --- |
-| `cspriteframe` | The two RLE initializers emit `numeric_limits<unsigned char>::max` at 0x4d9f30. | 0x4deb40, just before `DrawAdvObjShadowImpl` | Keep the game prefix supported by Complete's [static numbering](../vc6/runtime-link.md). The helper still comes two bodies late at 0x4e0960. |
+| `cspriteframe` | The two RLE initializers emit `numeric_limits<unsigned char>::max` at 0x4d9f30. | 0x4deb40, just before `DrawAdvObjShadowImpl` | Keep the game prefix supported by Complete's [static numbering](../vc6/runtime-link.md). End automatic precompilation after the standard headers. Reading csprite.h in the source restores all 41 addresses. |
 | `dxplay` | `CreateSession` brings in GUID inequality and equality at 0x50a100 and 0x50a130. | Equality then inequality at 0x50f700 and 0x50f730 | Dreamcast records `objbase.h` before `dxplay.h`. End the precompiled section between them so the GUID comparisons are deferred and CDPlay members can follow their callers. Both comparisons still precede the address-element methods. |
 | `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `reportMissingSample` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. Defining the two-argument sample reporter inline before its caller recovers both placements. Both editors keep their existing `/YX` profile. |
+
+The first two sprite frame initializers use the same unsigned byte
+maximum. Including the sprite declarations in the precompiled portion
+put that function after `DrawTile` at 0x4e0960. With those declarations
+in the source it follows `DrawAdvObjWithFlagAlpha`, just before
+`DrawAdvObjShadowImpl`. No changes to the common game prefix are
+needed. The first local static guard is still `$S38` for the game
+and `$S15` for the editors. These constraints locate the boundary
+between groups of headers. They do not prove an original pragma.
 
 The resource manager reads the font before the bitmap headers and
 the LOD file before the sprite. These positions are inferred. They keep
