@@ -1730,6 +1730,10 @@ CSprite* ResourceManager::GetSprite(const char* name)
             RType_sprite, name);
 #endif
 
+        // Dead in retail (never read; SoD 3.1 /Od 0x7c9794, unconfirmed in Complete):
+        // The sprite loader keeps a fallback name after the sound
+        // loader's default.wav but retries the original name.
+        static const char fallbackName[] = "default.def";
         lodFile = findSpriteResource(name);
 
         if (!lodFile) {

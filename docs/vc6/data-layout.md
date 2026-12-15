@@ -52,9 +52,13 @@ before any function. Scratch units (`/O2 /Gr /GX`):
 - A float literal (`1.5f`) is a COMDAT numbered when its first user is
   emitted, behind everything above; a named `static const float` is part
   of the main `.rdata` at its definition (ai_player 0x63ac78).
-- A function-local `static const` array nothing reads is not emitted, nor
-  an internal-linkage constant; data that retail holds unreferenced needs
-  external linkage or a reader `/OPT:REF` dropped (spells 0x6422fc).
+- VC6 drops an unread function-local `static const` array in Complete.
+  The SoD `/Od /ZI` profile keeps it. The two resource display functions
+  produce 28 bytes of read-only data in Complete and 56 in SoD. The
+  sprite fallback at the end of the resource manager table similarly
+  brings its size from 192 to 204 bytes. Unreferenced constants that
+  survive optimization need external linkage or a reader removed by
+  `/OPT:REF` (spells 0x6422fc).
 - An array of an 8-byte class makes the main `.rdata` section ALIGN_8;
   `int[][2]` keeps it on 4 (objnames 0x63a6e4).
 - The same holds for `.data` (lane FZ, 2026-12-12, scratch units): a

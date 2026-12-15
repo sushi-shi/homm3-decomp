@@ -508,8 +508,9 @@ and system options handlers (VC6 does store an unreferenced initialized
 static: each -1 heads its unit's .data), and `aaCampaignMapRegionTraits` as
 its loader's local. Recorded with reasons: TAdvMenu's statics (carried by
 TAdventureMapWindow), the campaign handlers' unread `q`/`x`, hiscore's
-`lastIMHoverID` (no cell), the Remap/SaturateGraphics debug counters,
-`Clear`'s unread `slot_order` and the three statics Complete moved. Locals:
+`lastIMHoverID` (no cell), the Remap/SaturateGraphics debug counters
+and the three statics Complete moved. SoD 0x7c966c confirms the second
+`slot_order` in `Clear`, now restored. Locals:
 355 renames to the Dreamcast spelling in 46 units, where the pairing is one
 local of a type on each side, a same-type group paired by role, or one
 same-type name stem; every renamed function keeps its score. Of the 685
