@@ -3031,7 +3031,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     // "\xc9\xfa\xb3\xc9" ("generate").
 #ifdef _DEBUG
     Widgets.push_back(new textButton(
-        58, 46, 50, 24, SSW_GENERATE_RANDOM_MAP, "adopb2b.def", "Generate",
+        58, 46, 50, 24, SSW_GENERATE_RANDOM_MAP, "adopb2b.def", "\xc9\xfa\xb3\xc9",
         "tiny.fnt", 0, 1, false, 0, 2, font::WHITE));
 #endif
     Widgets.push_back(new textWidget(
