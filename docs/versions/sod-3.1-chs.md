@@ -342,6 +342,20 @@ are representative where several messages share the same operation.
 | Seer hut underground location, "地下" | 0x7ca608 | 0x684278 | 0x683228 |
 | Acid breath defense loss, "毒液使%s的防御力降低%i" | 0x7cd054 | 0x689498 | 0x688450 |
 
+The Halfling luck message is the only one of these translations
+with an unexplained eight-byte gap. In Chinese SoD the 13-byte GBK
+literal at 0x7b0cbc would occupy 16 bytes with incremental linking.
+The artifact column table starts 24 bytes later at 0x7b0cd4. The
+English literal `%s are always lucky` takes 20 bytes including its
+terminator and links into exactly 24 bytes. Substituting Complete's
+unchanged `armygrp.cpp` reproduced the following string addresses
+through the game and left 17 bytes of English text different at
+0x7b0cbe–0x7b0cce. Most other translations have the Chinese length
+even when the English length would give a different layout. The
+slot is consistent with a translation made after linking, but the
+pinned executable alone does not establish that. The Chinese source
+retains the shipped message. The comparison makes no exception here.
+
 The debug random map options include an immediate generation button.
 The constructor at 0x671440 passes “生成” (GBK at 0x7cafa8, operand
 0x6714f8) and `adopb2b.def` (0x7caf98). Neither string for this button

@@ -14,10 +14,13 @@
 
 #include "victor.h"
 
-// The read buffer's extra rows per pixel layout (1-bit, 4-bit, 8-bit,
-// 24-bit, RLE4, RLE8): room for the unpacked row. repfiles98 keeps the
-// table at 0x41e274, the member's only .data, directly behind its lock.
-DATA(0x0068d768) unsigned char g_victorBmpRowFactors[8] = { 0, 2, 0, 0, 2, 1, 0, 0 };
+// Extra rows for the six layouts selected by loadbmp, in order
+// (1, 4, 8 and 24 bits, then RLE4 and RLE8).
+//
+// SoD 3.1 /Od reads this table at 0x81870c. VC5 aligns six bytes to
+// four there. Eight entries would put it at 0x818710. The two zeros
+// after the six factors at 0x68d768 in Complete are alignment.
+DATA(0x0068d768) unsigned char g_victorBmpRowFactors[] = { 0, 2, 0, 0, 2, 1 };
 
 // The module's lock and its cleanup, entry 1 of g_victorModuleCleanups:
 // the table pulls this member through it (docs/vc6/victor-library.md).

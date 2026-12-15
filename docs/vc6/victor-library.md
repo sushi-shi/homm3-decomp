@@ -410,7 +410,7 @@ The order, by section:
 | `savejpg` (lock 4) | 0x6046a0 | 0x643e78 | 0x68d350 JFIF pointer, EOI, "JFIF" | 0x6aafe8 |
 | `savetif` (lock 5) | 0x6046c0 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6ab0c0 |
 | `savetga` (lock 6) | 0x6046e0 | | 0x68d738 footer, pointer, "Victor Image" | 0x6ab100 |
-| `savebmp` (lock 7) | 0x604700 | | 0x68d768 8 B row factors (lane VR3) | 0x6ab140 |
+| `savebmp` (lock 7) | 0x604700 | | 0x68d768 six row factors (lane VR3, extent from SoD) | 0x6ab140 |
 | `onebit` | 0x604720 | 0x644120 masks | low-bit masks | |
 | `victor_palette` (pulled after the bits, through the colour-reduction member) | | 0x644130 colour tables | | |
 
@@ -839,12 +839,16 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   `loadbmp`, `loadbmppalette`, `savebmp`, `bmpinfo`, the header reader
   (OS/2 core headers widened), the RLE8 and RLE4 unpackers, the RLE8
   packer and the palette converters. Its pixel reader indexes
-  repfiles98's 0x41e274, eight bytes behind the lock that are the
-  member's only .data: { 0, 2, 0, 0, 2, 1, 0, 0 }, the read buffer's extra
-  rows per pixel layout. They are retail's eight bytes at 0x68d768, so
-  they move from `onebit` (an inferred placement) to the BMP member
-  as `g_victorBmpRowFactors`; the layout is unchanged (the BMP member's
-  .data falls between the TGA member's and the bits member's masks).
+  repfiles98's 0x41e274. In Complete the eight-byte interval between
+  the TGA data and the masks contains six row factors at 0x68d768 and
+  two bytes of alignment. In Chinese SoD the operand at 0x73f345
+  addresses 0x81870b plus the layout number (1 through 6), giving
+  0x81870c for the first entry. The 1-, 4-, 8- and 24-bit rows and the
+  RLE4 and RLE8 rows use `{0, 2, 0, 0, 2, 1}`. VC5 gives this array
+  four-byte alignment. Counting the two trailing zeroes as entries
+  instead requires eight-byte alignment and puts the first factor
+  four bytes late. In both cases the next member's bit masks start at
+  0x818718. The shared six-entry table fits both links.
   The cleanup stays exact. Relinks: game `rich` 8, `imports` 161,
   `code-order` 216 to 228; h3maped `code-order` 490 to 487; h3ccmped
   `code-order` 129 to 124; Rich 1/0 unchanged (264, 526, 503).
