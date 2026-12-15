@@ -1950,6 +1950,19 @@ ordinary definitions at the top of their sources in SoD (0x649970,
 for it; `TRmgObjectPropertiesRef`'s constructor comes out behind
 `readObjectPlacementRules` (0x6011f0), as an inline one does.
 
+### Game and library header boundaries
+
+Three SoD units bound the precompiled portion of the game sources.
+The same definitions and VC6 automatic precompilation (`/YX`) keep
+Complete's compared functions exact in all three. The observations
+constrain the prefix but leave the exact original headers open.
+
+| Unit | First-use emission without precompilation | Native SoD placement | Current reconstruction |
+| --- | --- | --- | --- |
+| `cspriteframe` | The two RLE initializers emit `numeric_limits<unsigned char>::max` at 0x4d9f30. | 0x4deb40, just before `DrawAdvObjShadowImpl` | Keep the game prefix supported by Complete's [static numbering](../vc6/runtime-link.md). The helper still comes two bodies late at 0x4e0960. |
+| `dxplay` | `CreateSession` brings in GUID inequality and equality at 0x50a100 and 0x50a130. | Equality then inequality at 0x50f700 and 0x50f730 | Dreamcast records `objbase.h` before `dxplay.h`. End the precompiled section between them so the GUID comparisons are deferred and CDPlay members can follow their callers. Both comparisons still precede the address-element methods. |
+| `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `reportMissingSample` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. The stream pair is still one function early. Both editors keep their existing `/YX` profile. |
+
 ## Jump-table names, lane P18 (2026-12-14)
 
 **The refcounted resource pointer is `t_resource_ptr<T>`.** Its constructor,

@@ -133,6 +133,27 @@ game_o2_mt_gr_windows_string = [
   "/FIiostream.h",
 ]
 
+# The same game prefix with automatic precompilation. In SoD the two
+# GUID operators and numeric_limits<unsigned char>::max appear long
+# after their first uses. See docs/reference/od-structure.md.
+game_o2_mt_gr_windows_string_yx = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Ob2",
+  "/Oy-",
+  "/Op",
+  "/MT",
+  "/Gr",
+  "/GX",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/FInew",
+  "/FIstring",
+  "/FIiostream.h",
+  "/YX",
+]
+
 [[unit]]
 unit = "adler32"
 source = "vendor/zlib-1.1.3/adler32.c"
@@ -388,7 +409,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "resourcemanager"
 source = "src/ResourceManager/resourcemanager.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "spells"
@@ -609,7 +630,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "cspriteframe"
 module = "codec"
 source = "src/ResourceManager/cspriteframe.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows_string_yx"
 
 [[unit]]
 unit = "events"
@@ -870,7 +891,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "dxplay"
 module = "network"
 source = "src/Game/dxplay.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_string_yx"
 
 [[unit]]
 unit = "error"

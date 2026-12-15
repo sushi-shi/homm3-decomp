@@ -207,7 +207,7 @@ SOURCE=..\ResourceManager\csprite.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\cspriteframe.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
+# ADD CPP /FI"string" /FI"iostream.h" /YX
 # End Source File
 # Begin Source File
 
@@ -244,6 +244,7 @@ SOURCE=.\drawing.cpp
 # Begin Source File
 
 SOURCE=.\dxplay.cpp
+# ADD CPP /FI"string" /FI"iostream.h" /YX
 # End Source File
 # Begin Source File
 
@@ -277,6 +278,7 @@ SOURCE=..\ResourceManager\font.cpp
 # Begin Source File
 
 SOURCE=.\forcefeedback.cpp
+# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -450,6 +452,7 @@ SOURCE=.\quicktownwindow.cpp
 # Begin Source File
 
 SOURCE=..\Editor\random_object_placer.cpp
+# ADD CPP /YX
 # End Source File
 # Begin Source File
 
@@ -471,6 +474,7 @@ SOURCE=.\resourcedisplay.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\resourcemanager.cpp
+# ADD CPP /YX
 # End Source File
 # Begin Source File
 

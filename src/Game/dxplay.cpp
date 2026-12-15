@@ -18,6 +18,10 @@
 #include "va.h"
 
 #include <string>
+#include <objbase.h>
+// SoD 0x50f700 and 0x50f730 place the GUID comparisons in the
+// precompiled part. CDPlay's inline members follow their first callers.
+#pragma hdrstop
 
 #include "dxplay.h"
 
