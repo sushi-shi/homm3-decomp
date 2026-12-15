@@ -14,6 +14,10 @@
 #
 # unit: the manifest unit (config/units.toml).
 # source: the drive-absolute path the SoD project gave CL.
+# kbwin's __DATE__ and __TIME__ spell local wall time. The compiler runs
+# in UTC, so the kbwin row presents that clock reading in UTC (05:48:09Z
+# at UTC+8). It has no anonymous namespace. The file name is inferred
+# from Complete's spelling.
 # compiled: the UTC second CL's clock is frozen at, or empty for OD_FIXED_SECOND.
 # basis: the SoD evidence. A second recovered from anonymous names is the
 #   one second in the build window at which all of the unit's anonymous
@@ -25,6 +29,7 @@ unit	source	compiled	basis
 creaturetype	D:\Source_Code\Game\CreatureType.cpp	2000-07-18T05:46:30Z	anonymous names: TAutoStrPtr's constructor, destructor, set and get fit their jumps with number 295213140
 forcefeedback	D:\Source_Code\Game\ForceFeedback.cpp	2000-07-18T05:47:28Z	type descriptor .?AVt_initialize_failure@t_initializer@?%D:\Source_Code\Game\ForceFeedback.cpp3179019771@@ at 0x807a70 (name at 0x807a78); the number inverts to this second
 herodefs	D:\Source_Code\Game\HeroDefs.cpp	2000-07-18T05:47:48Z	anonymous names: TAutoStrPtr's four members fit their jumps with number 1147729189
+kbwin	D:\Source_Code\Game\kbwin.cpp	2000-07-18T13:48:09Z	local compiler clock: AppInit title suffix " Jul 18 2000 13:48:09" at 0x7c6dcc
 remote	D:\Source_Code\Game\Remote.cpp		__FILE__ string D:\Source_Code\Game\Remote.cpp at 0x7c9208
 spelldefs	D:\Source_Code\Game\SpellDefs.cpp	2000-07-18T05:50:41Z	anonymous names: TAutoStrPtr's four members fit their jumps with number 259623642
 wingraph	D:\Source_Code\Game\WINGRAPH.CPP		__FILE__ string D:\Source_Code\Game\WINGRAPH.CPP at 0x7d23d8
