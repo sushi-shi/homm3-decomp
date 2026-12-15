@@ -1329,6 +1329,17 @@ names, not independent source edits or Complete folding decisions.
 The [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source)
 still requires 112 winner changes with the provisional moves.
 
+### Campaign scenario records
+
+The briefing record is `struct TCampaignBrief::t_scenario_info`.
+Both its constructor at 0x4a6550 and destructor at 0x4a66f0 support
+the nesting. All 26 associated jumps fit, including the copy and
+assignment operators and iterator helpers whose decorated names
+refer back to both identifiers. The class declaration stays in
+the window header. The definition in the briefing unit keeps all
+213 contributions at their original addresses. Complete keeps the
+same destructor at 0x45ae70 and vector insertion at 0x45c960.
+
 ### Multiplayer map requests
 
 The queued row has the spelling `struct t_map_header_request`.
