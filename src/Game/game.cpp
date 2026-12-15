@@ -7400,12 +7400,12 @@ void game::set_weekly_recruits(int playerPos)
             while (i--) {
                 artifact = new_hero->get_backpack(i);
                 if (artifact.type != eArtifactNone
-                    && new_hero->equip_artifact(artifact, -1))
+                    && new_hero->equip_artifact(artifact, eArtifactSlotAny))
                     new_hero->remove_backpack_artifact(i);
             }
 
             new_hero->mana = static_cast<short>(new_hero->GetMaxMana());
-            SetRandomHeroArmies(hero_id, 0, false);
+            SetRandomHeroArmies(hero_id, false, false);
         }
     }
 }
@@ -7429,7 +7429,7 @@ void game::replace_recruit(int playerPos, long recruitSlot)
         return;
     heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     heroPool[heroId].mana = static_cast<short>(heroPool[heroId].GetMaxMana());
-    SetRandomHeroArmies(heroId, 0, true);
+    SetRandomHeroArmies(heroId, false, true);
 }
 
 // Inlined in NewMap and PerWeek. The DC neutral recruit pair
@@ -7949,7 +7949,7 @@ void game::RandomizeHeroPool()
     int heroIndex;
     for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
         heroPool[heroIndex].experience = Random(0, 50) + 40;
-        SetRandomHeroArmies(heroIndex, 0, false);
+        SetRandomHeroArmies(heroIndex, false, false);
         heroPool[heroIndex].maxMobility = heroPool[heroIndex].currMobility =
             heroPool[heroIndex].GetMobility();
         heroPool[heroIndex].iLevelSeed =
@@ -7961,13 +7961,13 @@ void game::RandomizeHeroPool()
 
 // The hero is subscripted directly, without getHero's -1 sentinel; the
 // converting type_artifact constructor builds both war-machine artifacts.
-// The original SetRandomHeroArmies public is QAAXHH_N: only minimal is
-// Boolean.
+// Dreamcast takes int bCheat (QAAXHH_N). The SoD jump to 0x550cc0
+// fits two Boolean flags. The Windows function never reads bCheat.
 VA(0x004c9730, 0x159)
 DC_ADDRESS(0x0b5094, 0x268)
 MAC_ADDRESS(0x0e0910, 0x1c4)
 DC_LOC(8924, 45)
-void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
+void game::SetRandomHeroArmies(int iHero, bool bCheat, bool minimal)
 {
     armyGroup* current_army = &heroPool[iHero].heroArmy;
     long i;

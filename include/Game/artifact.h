@@ -12,6 +12,7 @@
 // equipped position, but retains the same dword parameter ABI and may pass
 // that retail-only ordinal through functions which use this shared type.
 enum TArtifactSlot {
+    eArtifactSlotAny = -1,  // Equip in the first available slot.
     eArtifactSlotHead = 0,
     eArtifactSlotShoulders,
     eArtifactSlotNeck,

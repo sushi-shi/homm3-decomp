@@ -5822,7 +5822,7 @@ static long remove_negative_artifacts(hero* our_hero)
         our_hero->remove_artifact(TArtifactSlot(slot));
         value = get_full_value(our_hero);
         if (value <= bestValue) {
-            our_hero->equip_artifact(artifact, slot);
+            our_hero->equip_artifact(artifact, TArtifactSlot(slot));
         } else {
             our_hero->add_to_backpack(artifact, -1);
             bestValue = value;
@@ -5872,7 +5872,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             if (source_hero &&
                 source_hero->canReplaceArtifactInSlot(old_artifact.type,
                                              source_slot)) {
-                source_hero->equip_artifact(old_artifact, source_slot);
+                source_hero->equip_artifact(old_artifact, TArtifactSlot(source_slot));
                 newSourceValue = get_full_value(source_hero);
                 if (newSourceValue > *source_value) {
                     is_swap = true;
@@ -5882,12 +5882,12 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             }
         }
 
-        our_hero->equip_artifact(artifact, slot);
+        our_hero->equip_artifact(artifact, TArtifactSlot(slot));
         newValue = get_full_value(our_hero);
         value += newValue - base_value;
         our_hero->remove_artifact(TArtifactSlot(slot));
         if (old_artifact.type != eArtifactNone)
-            our_hero->equip_artifact(old_artifact, slot);
+            our_hero->equip_artifact(old_artifact, TArtifactSlot(slot));
 
         if (value > best_change) {
             best_value = newValue;
@@ -5907,13 +5907,13 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
     if (old_artifact.type != eArtifactNone) {
         our_hero->remove_artifact(TArtifactSlot(bestSlot));
         if (best_is_swap) {
-            source_hero->equip_artifact(old_artifact, source_slot);
+            source_hero->equip_artifact(old_artifact, TArtifactSlot(source_slot));
             *source_value = best_source_value;
         } else {
             our_hero->add_to_backpack(old_artifact, -1);
         }
     }
-    our_hero->equip_artifact(artifact, bestSlot);
+    our_hero->equip_artifact(artifact, TArtifactSlot(bestSlot));
     base_value = best_value;
     return true;
 }
@@ -5963,7 +5963,7 @@ void AI_swap_artifacts(hero* source, hero* dest)
                          sourceValue - new_source_value))
             sourceValue = new_source_value;
         else
-            source->equip_artifact(artifact, -1);
+            source->equip_artifact(artifact, eArtifactSlotAny);
     }
 
     backpackSlot = source->get_last_backpack_index() + 1;

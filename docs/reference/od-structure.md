@@ -164,6 +164,45 @@ declared with their defining units, `gbGoSoloTest` with the adventure
 window and `gbInCombat` with kb. Those header homes are inferred from
 ownership. Both compilers now reproduce the function from one body.
 
+### Campaign heroes and artifact slots
+
+The SoD calls from `t_scenario::initializeCrossoverHero` at 0x4f01c0
+identify the operations. The jumps narrow the desktop declarations
+further. The table uses the 7,124-bucket hash and takes the
+bounds from adjacent known names. An isolated fit can be a collision.
+
+| Hero method | SoD | Bucket | Bounds |
+| --- | --- | ---: | --- |
+| `void clear_spellbook()` | 0x4f0e90 | 3543 | 3542–3544 |
+| `bool has_custom_bio() const` | 0x4f0ef0 | 695 | 693–695 |
+| `void set_custom_bio(const char*)` | 0x4f0f20 | 6734 | 6734 |
+| `TSex get_sex() const` | 0x4f0f60 | 3596 | 3596–3597 |
+| `void set_sex(TSex)` | 0x4f0f90 | 102 | 102–104 |
+| `const char* get_biography() const` | 0x56d090 | 5704 | 5704–5706 |
+| `bool equip_artifact(const type_artifact&, TArtifactSlot)` | 0x57b770 | 6395 | 6395 |
+
+The getters read a byte at +0x3d9 and a dword at +0x3d5 directly.
+The flag is Boolean. Dreamcast already names the sex enum on the hero
+traits. The older Dreamcast equip method uses a long, which would put
+the Windows symbol in 2234. The value −1 starts the search for the first
+legal slot at 0x57b77c. `eArtifactSlotAny` is our name for it.
+
+With an int slot and a call to the biography setter, Complete's VC6
+leaves a call to `_Construct<THeroID>` in the final append (96.16%).
+A slot of type `TArtifactSlot` or long restores that expansion. The
+first type is shared by the getter, the removal method and the equip
+method. It matches all seven equipment loops and the append in both
+builds. Changing the separate army and backpack index alone had no
+effect. The local type remains an inference.
+
+The two `t_campaign_state::get_hero_pool(int)` overloads agree on
+the name independently at 0x4eeea0 (3030) and 0x4f1920 (4202).
+`get_artifact_pool(int) const` at 0x4f1bd0 fits 3515. The definition of
+`game::SetRandomHeroArmies` at 0x550cc0 fits an int and two bools
+(2543, bounds 2539–2544). Dreamcast's int second parameter gives
+2350. The desktop function ignores this parameter and all callers
+pass false.
+
 ### Cursor messages and university visits
 
 In cursor.cpp SoD places `game::GetTeamMask` at 0x4e88f0 and the
@@ -1047,15 +1086,10 @@ had a copy. Four findings go beyond one function.
   without converting the result.
 - **A conversion temporary is built before the other arguments.**
   `initializeCrossoverHero` at 0x4f0761 constructs the spellbook artifact
-  and only then pushes the slot. `equip_artifact(eArtifactSpellbook, -1)`
+  and only then pushes the slot. `equip_artifact(eArtifactSpellbook, eArtifactSlotAny)`
   through the converting constructor gives that order. An explicit
   `type_artifact(...)` argument is constructed between the pushes, and a
   named local takes a slot among the locals instead of the temporaries.
-- **Hero accessors behind `clearSpells`.** 0x4f0ef0, 0x4f0f20, 0x4f0f60
-  and 0x4f0f90 read the custom biography flag, set flag and text, and get
-  and set the sex. The four definitions now follow this order in
-  `hero.h`. The Complete call to `setBiography` remains open in
-  `initializeCrossoverHero`.
 - **Const subscript.** `markCrossoverHeroes` at 0x4f1fc0 calls the const
   `vector<THeroID>::operator[]` at 0x4f76a0, so the method is const (done;
   Complete stays exact).

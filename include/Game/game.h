@@ -1151,7 +1151,7 @@ public:
     int GetGeneratorId(int x, int y, int z);  // 0x4bb900
     int GetGarrisonId(int x, int y, int z);
     int GetBoatsBuilt();  // 0x4cce30
-    void SetRandomHeroArmies(int iHero, int bCheat,
+    void SetRandomHeroArmies(int iHero, bool bCheat,
                              bool minimal);  // 0x4c9730
     int GetRandomNumTroops(int whichMon);
     TArtifact GetRandomArtifactId(int ArtifactClass);  // 0x4c94d0

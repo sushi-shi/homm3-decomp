@@ -274,7 +274,7 @@ class hero : public type_obscuring_object {
 public:
     enum {
         // The first portrait row past the heroes' own (a campaign hero's):
-        // getBiography gives such a hero the biography row gHeroBio[156].
+        // get_biography gives such a hero the biography row gHeroBio[156].
         CAMPAIGN_BIOGRAPHY_PORTRAIT = kNumHeroes,
         // The y of the hero screen's NormalDialogs: ViewStat, ViewArtifact
         // and the two dismiss prompts.
@@ -350,7 +350,7 @@ public:
     // (0x1a6e/0x4d63/0x6311/0x71dc). Retail keeps the same dword at +0x30
     // and adds the two Conflux classes to its cursor and traits tables.
     THeroClass hero_class;
-    // +0x34. The current-hero gate in hero::getBiography compares this byte
+    // +0x34. The current-hero gate in hero::get_biography compares this byte
     // directly against portrait id 156. Dreamcast independently places its
     // `portrait` byte at the same offset.
     unsigned char portrait;
@@ -611,12 +611,12 @@ private:
 public:
     // Per-hero sex copied from THeroTraits during initialize. The retail
     // build added this four-byte field ahead of the custom-name state.
-    int m_sex;  // +0x3d5 (DC trait name)
+    TSex m_sex;  // +0x3d5 (DC trait name)
 
-    // The custom BIOGRAPHY flag and text: getBiography returns the text,
+    // The custom BIOGRAPHY flag and text: get_biography returns the text,
     // and hero::initialize_hero fills the pair from
     // HeroExtra::m_hasCustomBiography/m_biography.
-    unsigned char m_hasCustomBiography;  // +0x3d9
+    bool m_hasCustomBiography;  // +0x3d9
     // Dinkumware std::string object, not merely its internal +4 pointer.
     // hero::initialize_hero assigns the shared empty string through the normal
     // operator= path, which proves the full 16-byte object at +0x3da.
@@ -699,32 +699,28 @@ public:
     // carry-over (0x94b44..0x94c08) stores a byte constant from the TOC in
     // both unrolled loops; an unsigned char 0 converts it per store
     // (neg/addic/subfe). Windows bytes are the same either way.
-    void clearSpells()
+    void clear_spellbook()
     {
         std::fill_n(in_spellbook, sizeof(in_spellbook), false);
         std::fill_n(available_spells, sizeof(available_spells), false);
     }
-    // Campaign carry-over copies the sex and the custom biography through
-    // these four accessors (setBiography's call there waits on Complete's
-    // inline budget; see initializeCrossoverHero). Names provisional (the
-    // jump table fits none of the obvious spellings).
-    // Evidence: SoD 3.1 /Od emits them behind clearSpells in
-    // customcampaign.obj (getSex 0x4f0f60, setSex 0x4f0f90,
-    // hasCustomBiography 0x4f0ef0, setBiography 0x4f0f20: flag, then text).
-    unsigned char hasCustomBiography() const
+    // Campaign carry-over copies the sex and any custom biography.
+    // SoD emits these after clear_spellbook. The four signatures fit the
+    // jumps at 0x4f0ef0, 0x4f0f20, 0x4f0f60 and 0x4f0f90 in order.
+    bool has_custom_bio() const
     {
         return m_hasCustomBiography;
     }
-    void setBiography(const char* biography)
+    void set_custom_bio(const char* biography)
     {
         m_hasCustomBiography = true;
         m_biography = biography;
     }
-    int getSex() const
+    TSex get_sex() const
     {
         return m_sex;
     }
-    void setSex(int sex)
+    void set_sex(TSex sex)
     {
         m_sex = sex;
     }
@@ -869,7 +865,7 @@ public:
     void remove_artifact(TArtifactSlot slot);
     // 0x004e2a00 - equips an artifact record into an ordinal slot;
     // negative slot selects the first legal position.
-    bool equip_artifact(const type_artifact& artifact, long slot);
+    bool equip_artifact(const type_artifact& artifact, TArtifactSlot slot);
     // 0x004dc070 - disassembles the combination artifact in one equipped
     // slot, then equips each component into its first legal position.
     void disassembleCombinationArtifact(long slot);
@@ -1050,7 +1046,7 @@ public:
 
     bool IsMale() const;
     TCreatureType getNecromancyCreature();
-    const char* getBiography();
+    const char* get_biography() const;
     bool hasCombinationArtifactComponents(int combination);
     // 0x4dbf30, the two-argument member of the combination family:
     // strips every worn component of `combination` (plus whatever sits
@@ -1214,7 +1210,7 @@ DC_ADDRESS(0x1581a0, 0x18)
 DC_LOC(724, 2)
 inline bool hero::IsMale() const
 {
-    return m_sex == 0;
+    return m_sex == eSexMale;
 }
 
 // DC-attested inline accessor (ai_combat.h roster); inlined in

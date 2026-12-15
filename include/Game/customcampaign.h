@@ -194,15 +194,15 @@ public:
     // from placement and transfer, and 0x4f1bd0 only from transfer.
     // The icon lookup uses the const pool and score at 0x4eeea0 and
     // 0x4eeed0. VC6 emits those two in definition order. Names inferred.
-    std::vector<hero>& getCrossoverHeroes(int pool)
+    std::vector<hero>& get_hero_pool(int pool)
     {
         return carryover_pool[pool];
     }
-    const std::vector<hero>& getCrossoverHeroes(int pool) const
+    const std::vector<hero>& get_hero_pool(int pool) const
     {
         return carryover_pool[pool];
     }
-    const std::vector<type_artifact>& getCrossoverArtifacts(int pool) const
+    const std::vector<type_artifact>& get_artifact_pool(int pool) const
     {
         return carryover_artifact[pool];
     }
