@@ -998,13 +998,19 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
     UpdateScreen(0, 0);
 }
 
+// Retail bug: the hero lookup result is stored twice in the same pointer.
+//
+// Evidence: SoD 3.1 calls GetHero once. At 0x4e9494..0x4e949d it stores,
+// reloads and stores [ebp-0xc] before setting up the location comparison.
+// A duplicated initializer fits those writes. A reference or an assignment
+// in the condition does not.
 DC_ADDRESS(0x07c470, 0xac)
 MAC_ADDRESS(0x0915c0, 0x148)
 DC_LOC(1208, 13)
 void advManager::OnDeadHero(CMapChange* pMapChange)
 {
     CMCDeadHero* change = static_cast<CMCDeadHero*>(pMapChange);
-    hero* currentHero = gpGame->GetHero(change->m_heroId);
+    hero* currentHero = currentHero = gpGame->GetHero(change->m_heroId);
     if (currentHero->get_location() != change->m_point)
         return;
     currentHero->Deallocate(true, true);
