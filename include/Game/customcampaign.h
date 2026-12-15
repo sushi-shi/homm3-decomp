@@ -828,7 +828,7 @@ public:
     std::vector<t_scenario*> m_scenarios;
 
 public:
-    unsigned char* m_data;
+    char* m_data;
     // FreeData (0x4887e0) destroys it through vtable slot 0 with the
     // deleting flag, and the two loaders hand it to t_scenario.
     // A std::streambuf (a filebuf or a strstreambuf by Load's vftable

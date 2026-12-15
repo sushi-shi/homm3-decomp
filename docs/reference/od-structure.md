@@ -1411,6 +1411,26 @@ The final vector destructor in `BeginNewGame` costs 94 and gets
 exactly 94 instead of 93. The preceding cleanup still calls it.
 This recovers all 31 calls and all 57 relocations at 0x58c570.
 
+### Campaign stream storage
+
+When opening a campaign from an archive, `t_campaign_header::open`
+at 0x4f32d0 allocates the resource by its byte count. The call at
+0x4f34cd and the debug C++ library's `ostrstream` call at 0x74a259
+both go through 0x408bca to 0x4f3a60. The library refers to
+`??0strstreambuf@std@@QAE@PADH0@Z`, taking a writable `char*`.
+The campaign buffer and its allocation now have that type in both
+trees. The resource reader takes `void*`.
+
+An `unsigned char*` buffer selects the `PAEH0` overload. Both
+overloads have the same 108 bytes here and both hash to bucket 4037.
+Only the plain `char*` form lets LINK discard the extra 0x70-byte
+library constructor ahead of the `ostrstream` destructor. With the
+two readers in [Victor](../vc6/victor-library.md#tiff-strip-and-group-4-readers)
+recovered to their original sizes, the displacement of the entry point
+falls from 0x180 to 0x60. The remaining 0x60 is already present at
+the first VERSION thunk. Complete expands the buffer initialization
+in the campaign loader at 0x488880.
+
 ### Campaign scenario records
 
 The briefing record is `struct TCampaignBrief::t_scenario_info`.

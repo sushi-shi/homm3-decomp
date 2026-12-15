@@ -2332,7 +2332,7 @@ bool t_campaign_header::open()
         }
         int resourceSize =
             ResourceManager::GetBitmapResourceSize(m_fileName.c_str());
-        m_data = new unsigned char[resourceSize];
+        m_data = new char[resourceSize];
         ResourceManager::ReadFromBitmapResource(resource, m_data, resourceSize);
         m_stream = new std::strstreambuf(m_data, resourceSize);
     }
