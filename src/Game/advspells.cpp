@@ -7,6 +7,7 @@
 #include "advspells.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "armygrp.h"
 #include "cursor.h"
 #include "dimensiondoorwindow.h"

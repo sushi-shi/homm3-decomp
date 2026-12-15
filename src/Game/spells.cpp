@@ -4634,7 +4634,7 @@ void combatManager::Earthquake(int level)
 // fifteen-frame passes, rising 0..7 and falling back to 0. Nothing in
 // Complete reads them (Earthquake blits at iOff's fixed offsets), yet retail
 // keeps them directly behind iOff (0x6422fc) and the /Od SoD 3.1 game
-// likewise (0x7ccf04): VC6 drops an unread internal-linkage constant, so the
+// likewise (0x7ccf00). VC6 drops an unread internal-linkage constant, so the
 // table had external linkage. Name and element type inferred.
 DATA(0x006422fc) extern const unsigned char g_earthquakeShakeAmplitudes[45] = {
     0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 5, 6, 6, 6,

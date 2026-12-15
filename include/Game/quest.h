@@ -32,17 +32,6 @@
 
 class hero;
 
-// The two adventure-object names the type_quest_guard / TSeerHut text builders
-// read directly. Both are elements of advmgr.h's gAdventureObjectNames -
-// 0x6a79ec + 4*215 == 0x6a7d48 for QUEST_GUARD and 0x6a79ec + 4*83 ==
-// 0x6a7b38 for SEER - and retail loads each with a bare
-// `mov reg, dword ptr [abs]`, which a constant subscript and a scalar
-// extern spell identically. They are declared HERE, in the header only
-// seerhut.cpp includes, rather than in seerhut.h (which game.h pulls into
-// most of the tree) or by including advmgr.h; the two existing declarators
-// of exactly this shape - gTreeOfKnowledgeName at index 102 and
-// gWitchHutName at index 113 - are the precedent.
-
 // The quest reader cells and the loader's typed storage are declared together.
 // Retail uses 0x340-byte columns containing ten five-string quest records.
 typedef type_point TQuestPosition;

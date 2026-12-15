@@ -503,6 +503,8 @@ public:
     // Implicit destructor; CodeView dc 0x181638 compgenx.
 };
 
+void DoEventGarrison(hero* inHero, garrison* thisGarrison);
+
 class TGarrisonWindow : public type_garrison_base_window {
 public:
     TGarrisonWindow(hero* inHero, int garrison_owner, armyGroup& garrison_army);

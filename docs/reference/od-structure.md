@@ -125,6 +125,45 @@ Permuting the same contributions preserves their sum. Changing the
 pairing can move bytes between categories. Closing the overall gap
 requires recovering different contributions, sizes or jump counts.
 
+### Adventure manager and event handlers
+
+Dreamcast's line tables put AdvMgr.h before CSprite.h, MapCell.h,
+Hero.h and Town.h, then Game.h before Findpath.h in the adventure
+manager. These are the files that supplied code, a partial order.
+In SoD, `DoAdvCommand` uses the town location before the map center.
+VC6 emits the helpers in definition order. The map center comes first
+at 0x427380, the hero target at 0x4275a0 and the town location at
+0x4275f0. Likewise `OnSameTeam` at 0x42a080 precedes the search cell
+at 0x42a0e0. The drawing group starts with `TDrawParts` at 0x4339a0,
+then the sprite wrapper at 0x433a50 and the mask index at 0x433ae0.
+
+The manager can declare its pointers without including the map cell,
+town or adventure window definitions. Dreamcast puts the animation
+setter in AdventureMapWindow.h. Keeping its class there also lets the
+manager and window headers stand alone. MapCell.h needs explicit struct
+tags for three records whose names are also adventure flag enumerators.
+The manager now places 325 of 349 functions at their original addresses.
+The 48-bit mask still follows the cached graphic vector where SoD
+emits it first. The exact include list remains open.
+
+In events, the black box subscript at 0x52a4b0 precedes the market and
+sign subscripts at 0x52a4f0 and 0x52a520. The string vector starts at
+0x52a550. Including SeerHut.h through Game.h instantiated that vector
+before the last two subscripts. MapCell.h already forward declares
+`TSeerHut`. The clients using its members include its definition, and
+game.cpp reads quest.h for `type_quest::update`. All 269 contributions
+in events now have their SoD addresses.
+
+`DoCombat` uses the same local order and six text subscripts at SoD
+0x528470 and Complete 0x4ad470. With the old declarations in events.h,
+Complete sometimes sank the reload of `iRightPlayer` into both winner
+arms (99.62%). The AI headers already work together. Use ai_combat.h's
+one quick combat declaration, ai_player.h for the army arrangement
+wrapper and townmgr.h for the garrison event. The two switches are
+declared with their defining units, `gbGoSoloTest` with the adventure
+window and `gbInCombat` with kb. Those header homes are inferred from
+ownership. Both compilers now reproduce the function from one body.
+
 ### Startup order as a second view of the objects
 
 The VC6 `.CRT$XCU` contribution lists a file's dynamic initializers in

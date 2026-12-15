@@ -8,6 +8,7 @@
 #include "ai_player.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "ai_combat.h"
 #include "ai_spellvalue.h"
 #include "armygrp.h"

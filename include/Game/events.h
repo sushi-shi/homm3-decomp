@@ -5,9 +5,6 @@
 
 #include "armygrp.h"
 
-class garrison;
-class hero;
-
 // E:\gamedcs\events.cpp:1883 (dc 0x9cdc0). The exchange dialog sorts
 // spells by descending level, then alphabetically within a level. The body
 // remains beside its original events.cpp source location so VC6 sees the
@@ -17,27 +14,6 @@ public:
     bool operator()(SpellID first, SpellID second) const;
 };
 
-// townmgr.cpp's 0x5d1130. advManager::DispatchEvent's garrison arm is the
-// one out-of-TU caller; the declarator lives HERE rather than in townmgr.h
-// because townmgr.h rides in recruit.cpp's closure and one declarator there
-// costs recruitUnit::Update (the known include-set-sensitive row, and
-// recruit.cpp's own +0x1b0 note records the same trade).
-void DoEventGarrison(hero* inHero, garrison* thisGarrison);
-
-// Retail .data 0x691208.
-// DoCombat uses both GoSolo flags to select the replay path.
-extern bool gbGoSoloTest;
-
-// DoCombat's two AI callees, declared HERE on the DoEventGarrison
-// precedent above: their owning headers cannot enter events.cpp's
-// closure (ai_combat.h drags ai_tactical.h, whose TSkillMastery model
-// collides with herospec.h's), and a declarator in either would ride
-// into every AI TU's closure besides. ai_combat.cpp / ai_player.cpp
-// keep the defining claims.
-class armyGroup;
-class town;
-class NewmapCell;
-
 // E:\gamedcs\events.cpp:6248/6261 (dc 0x9ce40 / 0x9ceb0) - the RAII
 // turn-duration pause DoCombat holds across a whole battle. Both
 // bodies are events.cpp's own (their DC lines are events.cpp lines).
@@ -46,14 +22,6 @@ public:
     CTurnDurationPause();
     ~CTurnDurationPause();
 };
-
-bool AI_quick_combat(hero* attacking_hero, hero* defending_hero,
-                              armyGroup& defending_army, town* defending_town,
-                              NewmapCell* cell);
-// ai_player.cpp:2952, dc 0x3285c.
-// The public wrapper consolidates, splits and arranges before DoCombat.
-void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
-                  const armyGroup& enemy);
 
 // Named indices into advevent.txt, the adventure-object text resource
 // events.obj loads through InitializeAdventureEventText (0x49e0e0).
@@ -542,12 +510,6 @@ enum EStablesResult {
     STABLES_UPGRADE = 2,
     STABLES_MOVEMENT_AND_UPGRADE = 3
 };
-
-// Retail .bss 0x699540. DoCombat raises it across the whole interactive
-// battle (set to 1 right after the mouse pointer swap, cleared just
-// before the final ShowPointer) - an "a combat is on screen" latch by
-// role. Dreamcast's gbInCombat; kb.cpp's explicit-zero tail defines it.
-extern int gbInCombat;
 
 // advManager::FizzleCenter's (0x4acbb0) sound selector, also the second
 // argument of advManager::HeroLoses. Retail lowers the two arms as a

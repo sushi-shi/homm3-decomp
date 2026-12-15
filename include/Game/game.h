@@ -20,7 +20,6 @@
 #include "netmsg.h"
 #include "savegame.h"
 #include "secondaryskill.h"
-#include "seerhut.h"
 #include "smackmgr.h"
 #include "struct.h"
 #include "town.h"

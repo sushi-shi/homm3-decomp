@@ -20,6 +20,7 @@
 #include "hero.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "army.h"
 #include "border.h"
 #include "button.h"

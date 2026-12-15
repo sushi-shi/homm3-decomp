@@ -10,6 +10,7 @@
 
 #include "campaignmusic.h"
 #include "hero.h"
+#include "playercount.h"
 #include "town.h"
 
 class CMapHeaderData;

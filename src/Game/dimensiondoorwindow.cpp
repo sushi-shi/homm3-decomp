@@ -3,6 +3,7 @@
 #include "dimensiondoorwindow.h"
 
 #include "advmgr.h"
+#include "adventuremapwindow.h"
 #include "border.h"
 #include "kb.h"
 #include "kbwin.h"
