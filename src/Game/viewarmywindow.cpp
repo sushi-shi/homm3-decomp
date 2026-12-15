@@ -270,12 +270,8 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
     create_name_widget(GetArmyName(ArmyType, 2));
 
-    // SoD (0x71aac5) passes getAlignment's result straight to the portrait
-    // builder, with no local. Without the local Complete stops expanding
-    // create_luck_widget here (97.43%), so it stays until the inliner state
-    // is recovered.
-    int townType = gpGame->getAlignment(ArmyType);
-    create_portrait_widget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+    create_portrait_widget(traits.m_sprite_name,
+                           static_cast<TTownType>(gpGame->getAlignment(ArmyType)),
                            group->numTroops[iarmy]);
 
     if (this_hero)

@@ -79,26 +79,11 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
         g_gameTypeButtonRects[4].m_width, g_gameTypeButtonRects[4].m_height,
         QUIT_ID, "gtback.def", 0, 1, false, 1, 2));
 
-    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the `first`
-    // guard. Chinese SoD 0x567541 has the plain loop
-    // `for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)` and no
-    // `first`. Spelled that way the SoD body is exact, but Complete then
-    // keeps vector::size() out of line inside reserve() and expands _Destroy
-    // (93.71%): Complete's inliner needs one more free call site at or after
-    // reserve(), which this guard supplies. The site Complete's source really
-    // had is not recovered. English SoD 3.0 (0x4d5340) and 3.2 (0x4d56d0)
-    // have this constructor instruction for instruction as Complete has it,
-    // so the plain loop built retail's bytes in the developers' build; a
-    // single release-evaluated check behind the last push_back measures
-    // 96.70%.
-    widget** first = Widgets.begin();
-    if (first != Widgets.end()) {
-        for (widget** it = first; it != Widgets.end(); ++it) {
-            if (*it)
-                AddWidget(*it, -1);
-            else
-                MemError();
-        }
+    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, -1);
+        else
+            MemError();
     }
 }
 

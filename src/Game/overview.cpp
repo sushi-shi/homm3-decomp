@@ -2044,15 +2044,9 @@ TOverviewWindow::TOverviewWindow()
 
     for (i = 0; i < gpGame->garrisonPool.size(); ++i) {
         if (gpGame->garrisonPool[i].playerOwner == localPlayer) {
-            // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the
-            // cell local. The SoD 3.1 /Od constructor (0x5da430) tests the
-            // world map's cell directly and is exact so; written so,
-            // Complete's constructor drops to 98.99% (the shipyard pass's
-            // vector insert expands where the game calls it: inline budget).
-            NewmapCell* cell = gpGame->worldMap.cell(
-                gpGame->garrisonPool[i].mapX, gpGame->garrisonPool[i].mapY,
-                gpGame->garrisonPool[i].mapZ);
-            if (cell->objectIndex == 0) {
+            if (gpGame->worldMap.cell(gpGame->garrisonPool[i].mapX,
+                                      gpGame->garrisonPool[i].mapY,
+                                      gpGame->garrisonPool[i].mapZ)->objectIndex == 0) {
                 addFlaggableItem('S');
             } else {
                 addFlaggableItem('T');

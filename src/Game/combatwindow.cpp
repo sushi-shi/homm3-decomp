@@ -532,15 +532,11 @@ void TCombatWindow::combat_message(const char* new_text,
         m_recentMessageLines = 2;
     if (!m_controlSubWindow)
         return;
-    // SoD 3.1 (replaced in Complete): an unused local held the first line
-    // of a two-line view here,
-    //     int first = m_combatMessages.size() - 2;
-    //     if (first < 0)
-    //         first = 0;
-    //
-    // Evidence: SoD 0x4cb12c to 0x4cb13d store it at [ebp-0x28] and never
-    // read it. With the statement Complete's body stops expanding the
-    // early IsQuickCombat test (94.65%).
+    // Dead in retail (never read; SoD 3.1 /Od 0x4cb12c, unconfirmed in Complete):
+    // The old two-line view's first index is still calculated here.
+    int first = m_combatMessages.size() - 2;
+    if (first < 0)
+        first = 0;
     show_messages(m_combatMessages.size() - m_recentMessageLines);
 }
 
