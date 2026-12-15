@@ -125,14 +125,15 @@ inline void button::set_hotkey(int code)
 
 // Dead in retail (never called; SoD 3.1, unconfirmed in Complete):
 // Dreamcast declares remove_hotkey(int) between set_hotkey and clear_hotkeys.
-// SoD 3.1 emits vector<int>::begin immediately after clear (0x41ff20), end
-// only at 0x4204f0, and _Destroy at 0x4205e0 before the three-argument insert
-// (0x420ef0). An indexed single erase accounts for all three. Searching by
-// key with end() moves end ahead of clear. Argument name and body inferred.
+// SoD emits begin at 0x41ff20, end at 0x4204f0, _Destroy at 0x4205e0
+// and size at 0x421190. An unchecked erase puts size at 0x421d80.
+// A search by key also fits SoD but changes CEnterNameEdit::OnKeyPress
+// in Complete. The index check is inferred.
 // @dc-declaration-only: 0x57ee
 inline void button::remove_hotkey(int index)
 {
-    hotKeyCodes.erase(hotKeyCodes.begin() + index);
+    if (static_cast<unsigned int>(index) < hotKeyCodes.size())
+        hotKeyCodes.erase(hotKeyCodes.begin() + index);
 }
 
 // Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.

@@ -164,6 +164,43 @@ declared with their defining units, `gbGoSoloTest` with the adventure
 window and `gbInCombat` with kb. Those header homes are inferred from
 ownership. Both compilers now reproduce the function from one body.
 
+### The army window and artifact queries
+
+The SoD incremental linker places the army group constructor at
+0x71a9a0 in buckets 808 through 810 of 7,124. The Dreamcast
+`const armyGroup&` and the desktop upgrade argument of type
+`TCreatureType`, followed by three bools, give bucket 809. The
+creature-only constructor at 0x71b010 also takes `TCreatureType`
+(6864, between 6863 and 6864). The caller at 0x54cd90 passes
+`hasAngelicAlliance` directly. An unsigned byte local introduces an
+extra conversion at 0x54cf5c.
+
+The lookup at 0x45cef0 fits `game::get_creature_alignment(TCreatureType)
+const` returning `TTownType` (2755, between 2753 and 2756). The former
+`getAlignment(int)` returning int falls in 2128. Both windows can now
+pass the result straight to the portrait builder. With nested tests
+for version zero and the base elementals, Complete kept a call to
+`t_limit` inside the luck widget in 0x5f3b50 and expanded
+`generator::update_bonus` in 0x4c67b0. A single short-circuit test
+matches both callers and both retained lookup bodies.
+
+All four results below travel in AL in Complete. Given the other
+parts of the declarations, only `bool` of the two byte types fits
+each SoD jump. The older Dreamcast signatures differ.
+
+| Method | SoD | Complete | Bucket | Neighbor bounds |
+| --- | --- | --- | ---: | --- |
+| `hero::HasArtifact(TArtifact) const` | 0x56d440 | 0x4d91b0 | 3989 | 3989–3990 |
+| `hero::IsWieldingArtifact(TArtifact) const` | 0x56d4e0 | 0x4d91f0 | 2386 | 2386–2389 |
+| `hero::GiveArtifact(const type_artifact&, bool, bool)` | 0x57c0c0 | 0x4e3070 | 834 | 834–835 |
+| `combatManager::ShotIsThroughWall(const army*, int, int) const` | 0x4b9600 | 0x467510 | 6401 | 6401–6402 |
+
+The player query at 0x53d200 passes the artifact on to
+`IsWieldingArtifact`. Its callers supply artifact IDs, so it uses
+`TArtifact` too. Its name and full declaration remain open.
+`playerData::hasGivenArtifact` with that parameter lands in 6244,
+outside the observed 2047–2049 range.
+
 ### Ordinary helpers and inline virtuals
 
 In six cases the optimized game expands an ordinary definition. Each

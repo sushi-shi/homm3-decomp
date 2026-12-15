@@ -19,7 +19,7 @@ extern const TCreatureType gCreatureGenerator1Types[];
 // expansions support a shared header body. The inline qualifier is inferred:
 // CodeWarrior retains the ordinary definition but expands the inline spelling
 // at the native sites; VC6 emits the same callers for both. Name is inferred.
-// Creature callers preserve the canonical game::getAlignment lookup before it.
+// Creature callers preserve the canonical game::get_creature_alignment lookup before it.
 enum {
     moralAlignmentNone = 0,
     moralAlignmentGood = 1,

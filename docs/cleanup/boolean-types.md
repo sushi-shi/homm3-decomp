@@ -86,18 +86,17 @@ and `VictoryConditionStruct::applies_to_player` in AL at 0x00529bdc.
 | Dreamcast public returns `H`, Windows takes an int result | 48 | Retained `int` |
 | File-static Dreamcast procedure has an int type record | 6 | Retained `int` |
 | File-static Dreamcast procedure has type 0x20 | 14 | Retained the byte type. This record also represents lowered `bool` |
-| Dreamcast public returns `H`, Windows uses a byte result | 3 | Retained the Windows byte contracts shown below |
-| Dreamcast public returns void, Windows uses a byte result | 1 | Retained the Complete `hero::GiveArtifact` result |
+| Dreamcast public returns `H`, Windows uses a byte result | 3 | Recovered three Windows `bool` results from the SoD jump table |
+| Dreamcast public returns void, Windows uses a byte result | 1 | Recovered a `bool` result for `hero::GiveArtifact` |
 | Point-comparison helper beneath the native Boolean town predicate | 1 | Restored `bool`. Returning a byte introduced an extra conversion at 0x005f2160 |
 | Other cases without a corresponding Dreamcast return type | 67 | Retained each authored type, including Complete-only RMG and seer-hut interfaces and methods overriding int-returning base interfaces |
 
-The three byte-returning Complete functions differ from their older integer
-interfaces. `hero::HasArtifact` writes only AL at 0x004d91e1 and 0x004d91e8.
+Complete's calling convention narrows these results to one byte. `hero::HasArtifact` writes only AL at 0x004d91e1 and 0x004d91e8.
 `hero::IsWieldingArtifact` tests AL after its recursive call at 0x004d9244.
 `combatManager::ShotIsThroughWall` clears AL at 0x004675f3, and its three
 callers all test AL. `hero::GiveArtifact` sets AL at 0x004e3399, and the
-callers at 0x0046a0f8 and 0x00487b41 test it. Each function has its own
-review in `config/reviews/debt.tsv`.
+callers at 0x0046a0f8 and 0x00487b41 test it. The [SoD linker order](../reference/od-structure.md#the-army-window-and-artifact-queries)
+distinguishes `bool` from `unsigned char` for all four signatures.
 
 The recovered families include the startup text, animation, sound and traits
 loaders, the `IgnoreKey` and `ProcessRightSelect` overrides, army and combat
@@ -107,7 +106,7 @@ the template's retained retail label declarations follow the same interfaces.
 `army::ValidPath` also takes the Boolean second parameter shown by
 `?ValidPath@army@@QAA_NH_N@Z`.
 
-The live census has zero open sites and 139 reviewed integer or byte results.
+The original census found zero open sites and 139 reviewed integer or byte results.
 The reconstructed short-circuit expression matches the single Dreamcast
 source attribution in `applies_to_player`. Both this predicate and the
 town-pointer `IsGrailTarget` reproduce their retail bytes. All 20

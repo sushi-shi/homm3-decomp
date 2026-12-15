@@ -1103,8 +1103,7 @@ public:
                                const CSprite* missile);
     bool ShotIsNotOptimal(const army* attacker,
                                    const army* defender) const;
-    unsigned char ShotIsThroughWall(const army* shooter, int sourceIndex,
-                                    int destIndex) const;
+    bool ShotIsThroughWall(const army* shooter, int sourceIndex, int destIndex) const;
     bool InLineOfSight(int sourceIndex, int destIndex) const;
     static void GetMissileStartingPosition(int army_type, int x, int y, int facing,
                                           int dest_x, int dest_y,

@@ -422,7 +422,7 @@ public:
     // gpGame->players[town->owner] to veto a second Capitol.
     bool HasCapitol();
     void Init();
-    bool hasGivenArtifact(int artifact);
+    bool hasGivenArtifact(TArtifact artifact);
     void guess_grail_location(long player_id);  // 0x4bae50
 };
 #pragma pack(pop)
@@ -1204,7 +1204,7 @@ private:
 
 public:
     bool is_human_ally(int player_number) const;
-    int getAlignment(int creature) const;
+    TTownType get_creature_alignment(TCreatureType creature) const;
     TTownType get_alignment(int player_id) const;
     void ClaimShipyard(type_point location, int newPlayerOwner);  // 0x4c6a30
     // Original ClaimTown public ends in _N0: both latches are bool.
@@ -1869,16 +1869,13 @@ inline bool game::is_human_ally(int player_number) const
     return IsHumanTeam(GetTeam(player_number));
 }
 
-// Complete's retained body and ClaimTown expansion prove the creature-domain
-// semantics; the name is inferred (DC get_alignment is the separate player
-// accessor below).
+// The SoD jump to 0x45cef0 fits a const creature-to-town lookup.
+// Dreamcast's get_alignment below takes a player number instead.
 VA(0x004c6690, 0x43)
-inline int game::getAlignment(int creature) const
+inline TTownType game::get_creature_alignment(TCreatureType creature) const
 {
-    if (iGameType == 0) {
-        if (isBaseElemental(creature))
-            return -1;
-    }
+    if (iGameType == 0 && isBaseElemental(creature))
+        return eTownNeutral;
     return akCreatureTypeTraits[creature].townType;
 }
 

@@ -3559,7 +3559,7 @@ void townManager::handle_mage_guild_click()
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
         type_artifact artifact(eArtifactSpellbook);
-        currentHero->GiveArtifact(artifact, 1, true);
+        currentHero->GiveArtifact(artifact, true, true);
         gpCurPlayer->resources[GOLD] -= 500;
     }
 
@@ -4370,7 +4370,7 @@ void DoBlacksmith(int heroID, int type)
         && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
         gpGame->GetHero(heroID)->GiveArtifact(
-            blacksmithArtifactType[type], 1, true);
+            blacksmithArtifactType[type], true, true);
         int i;
         const int* cost =
             akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
@@ -7247,7 +7247,7 @@ TCastleWindow::TCastleWindow()
     if (use8) {
         Widgets.push_back(new bitmapBorder(169, 425, 100, 120, -1, gText, 0x800));
         strcpy(gText, g_fortCreatureBackgroundNames[
-                   gpGame->getAlignment(
+                   gpGame->get_creature_alignment(
                        gpTownManager->currTown->summoningType) + 1]);
         Widgets.push_back(new bitmapBorder(563, 425, 100, 120, -1, gText, 0x800));
     } else

@@ -112,7 +112,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         1, font::CENTER_JUSTIFIED, 0, 8));
 
     strcpy(gText, CreatureBackgroundNames[
-        gpGame->getAlignment(m_creature) + 1]);
+        gpGame->get_creature_alignment(m_creature) + 1]);
 
     Widgets.push_back(new bitmapBorder(
         20, 54, 100, 130, -1, gText, 0x800));
@@ -697,7 +697,7 @@ bool armyGroup::IsMember(TCreatureType monType) const
     return false;
 }
 
-// The creature is named once, through getCreatureAlignment. Its ten byte
+// The creature is named once, through get_creature_alignment. Its ten byte
 // stores use counted std::fill_n (the older DC body calls memset).
 VA(0x0044abb0, 0x97)
 DC_ADDRESS(0x04ebf0, 0xa6)
@@ -716,7 +716,7 @@ int armyGroup::GetAlignments(unsigned char* alignments) const
         if (creature != eCreatureNone
             && !(akCreatureTypeTraits[creature].attributes
                  & creatureSiegeWeapon)) {
-            int alignment = gpGame->getAlignment(creature);
+            TTownType alignment = gpGame->get_creature_alignment(creature);
             counts[alignment + 1]++;
         }
     }
@@ -991,14 +991,14 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
                            hasAngelicAlliance, false);
     if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
         int alignment =
-            classifyTownAlignment(gpGame->getAlignment(armies[index]));
+            classifyTownAlignment(gpGame->get_creature_alignment(armies[index]));
         if (alignment == moralAlignmentGood)
             morale++;
         else if (alignment == moralAlignmentEvil)
             morale--;
     } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
         int alignment =
-            classifyTownAlignment(gpGame->getAlignment(armies[index]));
+            classifyTownAlignment(gpGame->get_creature_alignment(armies[index]));
         if (alignment == moralAlignmentGood)
             morale--;
         else if (alignment == moralAlignmentEvil)
@@ -1052,7 +1052,7 @@ int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTo
         return 0;
     int luck = GetLuck(ownerHero, ownerTown, NULL, NULL, false, false);
     if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
-        if (classifyTownAlignment(gpGame->getAlignment(armies[index]))
+        if (classifyTownAlignment(gpGame->get_creature_alignment(armies[index]))
             == moralAlignmentNeutral)
             luck += 2;
     }
@@ -1268,7 +1268,7 @@ std::string armyGroup::get_morale_description(
 
     // Complete terrain adjustments use the original incoming morale value.
     if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
-        int alignment = classifyTownAlignment(gpGame->getAlignment(creature));
+        int alignment = classifyTownAlignment(gpGame->get_creature_alignment(creature));
         if (alignment == moralAlignmentGood) {
             --morale;
             result += cMoraleInfo[38];
@@ -1277,7 +1277,7 @@ std::string armyGroup::get_morale_description(
             result += cMoraleInfo[39];
         }
     } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
-        int alignment = classifyTownAlignment(gpGame->getAlignment(creature));
+        int alignment = classifyTownAlignment(gpGame->get_creature_alignment(creature));
         if (alignment == moralAlignmentGood) {
             ++morale;
             result += cMoraleInfo[41];
@@ -1412,7 +1412,7 @@ std::string armyGroup::get_luck_description(
     // Complete adds the clover-field luck bonus before applying enemy-group
     // modifiers. Dreamcast has only the cursed-ground terrain parameter.
     if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
-        if (classifyTownAlignment(gpGame->getAlignment(creature))
+        if (classifyTownAlignment(gpGame->get_creature_alignment(creature))
             == moralAlignmentNeutral) {
             luck -= 2;
             result += cLuckInfo[24];
@@ -1458,10 +1458,10 @@ TTerrainType armyGroup::GetNativeTerrain() const
 {
     TTerrainType native = eTerrainNone;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
-        int creature = armies[i];
+        TCreatureType creature = armies[i];
         if (creature != eCreatureNone) {
             TTerrainType terrain = townManager::GetNativeTerrain(
-                gpGame->getAlignment(creature));
+                gpGame->get_creature_alignment(creature));
             if (native != eTerrainNone) {
                 if (terrain != native)
                     return eTerrainNone;

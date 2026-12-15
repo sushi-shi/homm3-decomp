@@ -222,7 +222,6 @@ bool-returns	src/Game/campaignmusic.cpp	*InitializeCampaignMusicTraitsTable(*	no
 bool-returns	src/Game/castle.cpp	*CanBuy(*	Dreamcast public ?CanBuy@@YAHPBVtown@@H@Z returns int (H): the interface is int
 bool-returns	src/Game/cmbtmgr.cpp	*combatManager::CheckApplyBadMorale(*	Dreamcast public ?CheckApplyBadMorale@combatManager@@QAAHHH@Z returns int (H): the interface is int
 bool-returns	src/Game/cmbtmgr.cpp	*combatManager::applyAzureDragonFear(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Game/cmbtmgr.cpp	*combatManager::ShotIsThroughWall(*	Dreamcast public ?ShotIsThroughWall@combatManager@@QBAHHHH@Z returns int (H); Complete clears only AL at 0x004675f3 and callers 0x0043bac3 and 0x00443c79 test AL. Windows specifies a byte result; its exact source spelling is unknown.
 bool-returns	src/Game/cmbtmgr.cpp	*combatManager::applyMoatDamage(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/combatwindow.cpp	*TCombatWindow::scroll_up(*	Dreamcast public ?scroll_up@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
 bool-returns	src/Game/combatwindow.cpp	*TCombatWindow::scroll_down(*	Dreamcast public ?scroll_down@TCombatWindow@@SAHAAUmessage@@@Z returns int (H): the interface is int
@@ -249,10 +248,7 @@ bool-returns	src/Game/game.cpp	*game::LoadGame(*	Dreamcast public ?LoadGame@game
 bool-returns	src/Game/game.cpp	*game::NewMap(*	Complete initializer taking two paths returns a byte. Dreamcast ?NewMap@game@@QAAXPADPAW4THeroID@@@Z returns void and has a different parameter list.
 bool-returns	src/Game/game.cpp	*game::TransmitSaveGame(*	Dreamcast public ?TransmitSaveGame@game@@QAAHHH_N0@Z returns int (H): the interface is int
 bool-returns	src/Game/game.cpp	*game::ReceiveSaveGame(*	Dreamcast public ?ReceiveSaveGame@game@@QAAHHHH_N0@Z returns int (H): the interface is int
-bool-returns	src/Game/hero.cpp	*hero::GiveArtifact(*	Dreamcast ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z returns void. Complete adds a placement result, sets AL at 0x004e3399, and callers 0x0046a0f8 and 0x00487b41 test AL. Its exact source spelling is unknown.
 bool-returns	src/Game/hero.cpp	*initialize_move_constants(*	Dreamcast file-static initialize_move_constants at 0xca7e8 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/Game/hero.cpp	*hero::HasArtifact(*	Dreamcast public ?HasArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d91e1/0x004d91e8 and caller 0x0040254e tests AL. Windows specifies a byte result; its exact source spelling is unknown.
-bool-returns	src/Game/hero.cpp	*hero::IsWieldingArtifact(*	Dreamcast public ?IsWieldingArtifact@hero@@QBAHH@Z returns int (H); Complete returns AL at 0x004d9252 and the recursive caller tests AL at 0x004d9244. Windows specifies a byte result; its exact source spelling is unknown.
 bool-returns	src/Game/hero.cpp	*HeroView(*	Dreamcast public ?HeroView@@YAHHHH_N@Z returns int (H): the interface is int
 bool-returns	src/Game/hero.cpp	*hero::canEquipArtifactInEmptySlot(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/hero.cpp	*hero::GetMobility(*	Dreamcast public ?GetMobility@hero@@QBAHXZ returns int (H): the interface is int

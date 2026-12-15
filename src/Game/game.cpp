@@ -339,8 +339,8 @@ bool generator::save(TAbstractFile* outfile)
 
 // update_bonus's negative twin; inlined in every caller.
 //
-// Evidence: Dreamcast types the alignment local TTownType; Complete reads it
-// through getAlignment(creature), which returns int.
+// Dreamcast types the alignment local TTownType. SoD calls the creature
+// alignment helper at 0x45cef0.
 DC_ADDRESS(0x0a30c4, 0xb2)
 MAC_ADDRESS(0x0ca52c, 0xf8)
 DC_LOC(503, 22)
@@ -352,7 +352,7 @@ void generator::remove_bonus()
     playerData& player = gpGame->player[playerOwner];
     long i;
     town* this_town = NULL;
-    int alignment = gpGame->getAlignment(type[0]);
+    TTownType alignment = gpGame->get_creature_alignment(type[0]);
     if (alignment == eTownNeutral)
         return;
 
@@ -376,7 +376,7 @@ void generator::update_bonus()
     playerData& player = gpGame->player[playerOwner];
     long i;
     town* this_town = NULL;
-    int alignment = gpGame->getAlignment(type[0]);
+    TTownType alignment = gpGame->get_creature_alignment(type[0]);
     if (alignment == eTownNeutral)
         return;
 
@@ -1730,7 +1730,7 @@ int playerData::NumOfGivenArtifact(int iWhichArtifact) const
 VA(0x004bacb0, 0xCA)
 MAC_ADDRESS(0x0cda7c, 0x128)  // hd-crossbuild + anchor-callee
 OD_ADDRESS(0x53d200, 0xd1)
-bool playerData::hasGivenArtifact(int artifact)
+bool playerData::hasGivenArtifact(TArtifact artifact)
 {
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
         if (gpGame->GetHero(heroes[heroIndex])->IsWieldingArtifact(artifact))
@@ -3897,7 +3897,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             != eArtifactNone)
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
         if (sCampaign.get_scenario_id() == GAME_SCENARIO_2)
-            campaignHero->GiveArtifact(eArtifactAngelicAlliance, 0, false);
+            campaignHero->GiveArtifact(eArtifactAngelicAlliance, false, false);
     }
 
     for (i = 0; i < kNumPlayers; ++i) {
@@ -3942,7 +3942,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                     hero* curr_hero = GetHero(HeroID);
                     if (curr_hero != NULL) {
                         curr_hero->GiveArtifact(
-                            GetRandomArtifactId(ArtifactClassTreasure), 1, true);
+                            GetRandomArtifactId(ArtifactClassTreasure), true, true);
                     }
                     break;
                 }
@@ -6730,10 +6730,10 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
 {
     TCreatureType armyType = group.armies[iarmy];
     const int numTroops = group.numTroops[iarmy];
-    unsigned char hasAngelicAlliance = 0;
+    bool hasAngelicAlliance = false;
     TCreatureType UpgradeToType = eCreatureNone;
 
-    if (this_town && getAlignment(armyType) == this_town->townType) {
+    if (this_town && get_creature_alignment(armyType) == this_town->townType) {
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
             if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
@@ -6771,7 +6771,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
     }
 
     TViewArmyWindow* view_army_window = new TViewArmyWindow(
-        &group, iarmy, this_hero, this_town, x, y, UpgradeToType, show_dismiss,
+        group, iarmy, this_hero, this_town, x, y, UpgradeToType, show_dismiss,
         !isQuickView, hasAngelicAlliance);
     if (isQuickView) {
         view_army_window->QuickView();
@@ -7457,7 +7457,7 @@ void game::set_recruits()
 // through getHero.
 // The body is the /Od SoD 3.1 one (0x54f530): the roll for a creature week
 // kept in i, a count and a creature index of their own, both creature
-// scans starting from an if/else and skipping through getAlignment (which
+// scans starting from an if/else and skipping through get_creature_alignment (which
 // retail expands twice in the second scan: the elemental tests at 0x4c8878
 // and 0x4c889e are its RoE branch, in English SoD 3.0-3.2 as well), the
 // grail week reading bonus_creature back, the monster growth added in
@@ -7503,7 +7503,7 @@ void game::PerWeek()
             else
                 creature = eCreatureCatapult;
             while (creature--) {
-                if (getAlignment(creature) == -1)
+                if (get_creature_alignment(TCreatureType(creature)) == eTownNeutral)
                     continue;
                 if (akCreatureTypeTraits[creature].level < 0)
                     continue;
@@ -7516,11 +7516,11 @@ void game::PerWeek()
             else
                 creature = eCreatureCatapult;
             while (creature--) {
-                if (getAlignment(creature) == -1)
+                if (get_creature_alignment(TCreatureType(creature)) == eTownNeutral)
                     continue;
                 if (akCreatureTypeTraits[creature].level < 0)
                     continue;
-                if (iGameType == 0 && getAlignment(creature) == eTownConflux)
+                if (iGameType == 0 && get_creature_alignment(TCreatureType(creature)) == eTownConflux)
                     continue;
                 if (count-- <= 0)
                     break;
@@ -7996,10 +7996,10 @@ void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
     if (Random(1, 100) <= 88 && traits->m_2ndStack != eCreatureNone) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
-            heroPool[iHero].GiveArtifact(artifact, 0, false);
+            heroPool[iHero].GiveArtifact(artifact, false, false);
         } else if (traits->m_2ndStack == eCreatureFirstAidTent) {
             type_artifact artifact(eArtifactFirstAidTent);
-            heroPool[iHero].GiveArtifact(artifact, 0, false);
+            heroPool[iHero].GiveArtifact(artifact, false, false);
         } else {
             current_army->armies[1] = traits->m_2ndStack;
             current_army->numTroops[1] = Random(traits->m_2ndStackLow,

@@ -547,7 +547,7 @@ void THillFortWindow::HandleClick(message& msg)
     case CREATURE_PORTRAIT_6_ID:
     case CREATURE_PORTRAIT_7_ID:
         {
-            int creature =
+            TCreatureType creature =
                 g_hillFortView->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature != eCreatureNone) {
                 TViewArmyWindow view_army_window(creature, 119, 32, !rightClick);

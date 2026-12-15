@@ -4018,7 +4018,7 @@ int advManager::ProcessSearch(int x, int y, int z)
                 gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
 
-            curr->GiveArtifact(artifact, 1, true);
+            curr->GiveArtifact(artifact, true, true);
             gpGame->ultimateValid = 0;
         }
     } else if (gpCurPlayer->IsHuman()) {

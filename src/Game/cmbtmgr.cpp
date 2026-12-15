@@ -2714,8 +2714,8 @@ VA(0x00467510, 0xEA)
 DC_ADDRESS(0x061224, 0x5e)
 MAC_ADDRESS(0x073778, 0x114)
 DC_LOC(3509, 11)
-unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
-                                               int destIndex) const
+bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
+                                      int destIndex) const
 {
     int side = shooter->get_controlling_side();
     TCreatureType shooterType = shooter->armyType;
@@ -2724,13 +2724,13 @@ unsigned char combatManager::ShotIsThroughWall(const army* shooter, int sourceIn
             || shooterType == eCreatureEnchanter
             || shooterType == eCreatureSharpshooter
             || shooterType == eCreatureArrowTower)
-        return 0;
+        return false;
     if (InCastle(sourceIndex) || !InCastle(destIndex))
-        return 0;
+        return false;
     if (Heroes[side] != NULL
             && (Heroes[side]->IsWieldingArtifact(eArtifactGoldenBow)
                 || Heroes[side]->IsWieldingArtifact(eArtifactBowOfTheSharpshooter)))
-        return 0;
+        return false;
     return InLineOfSight(sourceIndex, destIndex) == 0;
 }
 
@@ -3850,7 +3850,7 @@ void combatManager::LootDeadHero(int side,
             && artifact.type != eArtifactBallista
             && artifact.type != eArtifactAmmoCart
             && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, 1, false))
+            if (!winningHero->GiveArtifact(artifact, true, false))
                 return;
             dead->remove_artifact(TArtifactSlot(slot));
             looted_artifacts.push_back(artifact);
@@ -3865,7 +3865,7 @@ void combatManager::LootDeadHero(int side,
             && artifact.type != eArtifactBallista
             && artifact.type != eArtifactAmmoCart
             && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, 1, false))
+            if (!winningHero->GiveArtifact(artifact, true, false))
                 return;
             dead->remove_backpack_artifact(index);
             looted_artifacts.push_back(artifact);

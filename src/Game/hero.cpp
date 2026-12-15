@@ -1500,44 +1500,46 @@ hero_seqid boat::GetStandSequence()
 }
 
 // Complete returns in AL at 0x004d91e1 and 0x004d91e8; caller 0x0040254e tests AL.
-// The older Dreamcast interface returns int.
+// The older Dreamcast interface uses int for both types. The SoD jump
+// to 0x56d440 fits the bool result and TArtifact argument together.
 VA(0x004d91b0, 0x3F)
 DC_ADDRESS(0x0cc220, 0x4a)
 MAC_ADDRESS(0x0f4d94, 0x68)
 OD_ADDRESS(0x56d440, 0x77)
 DC_LOC(1422, 20)
-unsigned char hero::HasArtifact(int whichArtifact) const
+bool hero::HasArtifact(TArtifact whichArtifact) const
 {
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         if (equipped[slot].type == whichArtifact)
-            return 1;
+            return true;
     }
     for (int pack = 0; pack < HERO_BACKPACK_CAPACITY; pack++) {
         if (backpack[pack].type == whichArtifact)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 // Complete returns in AL at 0x004d9252; the recursive call tests AL at 0x004d9244.
-// The older Dreamcast interface returns int.
+// The older Dreamcast interface uses int for both types. The SoD jump
+// to 0x56d4e0 fits the bool result and TArtifact argument together.
 VA(0x004d91f0, 0x70)
 DC_ADDRESS(0x0cc26c, 0x3c)
 MAC_ADDRESS(0x0f4dfc, 0xc4)
 DC_LOC(1446, 16)
-unsigned char hero::IsWieldingArtifact(int whichArtifact) const
+bool hero::IsWieldingArtifact(TArtifact whichArtifact) const
 {
     if (whichArtifact == eArtifactSpellbook) {
         return equipped[eArtifactSlotSpellbook].type == whichArtifact;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (equipped[slot].type == whichArtifact)
-                return 1;
+                return true;
         }
     }
     return akArtifactTraits[whichArtifact].m_targetCombo != -1
-        && IsWieldingArtifact(g_combinationArtifacts[
-               akArtifactTraits[whichArtifact].m_targetCombo].m_artifactId);
+        && IsWieldingArtifact(TArtifact(g_combinationArtifacts[
+               akArtifactTraits[whichArtifact].m_targetCombo].m_artifactId));
 }
 
 // DC's switch and the Mac body leave artifact unset in the default arm.
@@ -4435,7 +4437,7 @@ DC_LOC(4191, 15)
 THeroScreenWindow::~THeroScreenWindow()
 {
     if (holding_artifact.type != eArtifactNone) {
-        g_currentHero->GiveArtifact(holding_artifact, 0, false);
+        g_currentHero->GiveArtifact(holding_artifact, false, false);
         holding_artifact.type = eArtifactNone;
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
@@ -5308,7 +5310,7 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // the artifact reference independently of the older return/flag contracts.
 // Complete and Mac unconditionally forward that record to EquipArtifact
 // before reading its id; no caller supplies a null artifact. Complete adds
-// a placement result and uses its two byte flags for assembly announcements
+// a placement result and uses its two Boolean flags for assembly announcements
 // and victory checking. DC instead names int bCheckEnd and bool equip_it;
 // retain the desktop result and flag behavior while restoring the reference.
 // Retail and Mac index gpGame->m_players[playerOwner] without get_player's guard
@@ -5336,9 +5338,8 @@ VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
 DC_LOC(5044, 13)
-unsigned char hero::GiveArtifact(const type_artifact& artifact,
-                                 unsigned char announce,
-                                 bool bCheckEnd)
+bool hero::GiveArtifact(const type_artifact& artifact,
+                        bool announce, bool bCheckEnd)
 {
     bool placed = false;
     if (equip_artifact(artifact, -1)) {
@@ -5371,7 +5372,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
         placed = add_to_backpack(artifact, -1);
     }
     if (!placed)
-        return 0;
+        return false;
 
     if (akArtifactTraits[artifact.type].m_comboType != -1
         && playerOwner >= 0 && playerOwner < kNumPlayers)
@@ -5382,7 +5383,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
         && gpGame->sMapHeader.m_victoryCondition.CheckForArtifactWin()) {
         CheckEndGame(0);
     }
-    return 1;
+    return true;
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x57c430, unconfirmed in

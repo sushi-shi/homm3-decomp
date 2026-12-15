@@ -159,13 +159,13 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         if (!currentHero->HasArtifact(eArtifactAmmoCart)) {
-            currentHero->GiveArtifact(eArtifactAmmoCart, 0, false);
+            currentHero->GiveArtifact(eArtifactAmmoCart, false, false);
         }
         if (!currentHero->HasArtifact(eArtifactBallista)) {
-            currentHero->GiveArtifact(eArtifactBallista, 0, false);
+            currentHero->GiveArtifact(eArtifactBallista, false, false);
         }
         if (!currentHero->HasArtifact(eArtifactFirstAidTent)) {
-            currentHero->GiveArtifact(eArtifactFirstAidTent, 0, false);
+            currentHero->GiveArtifact(eArtifactFirstAidTent, false, false);
         }
     } else if (code.compare(neoCode)
                && currentHero) {
@@ -224,7 +224,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         currentHero->mana = 999;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), 1, true);
+            currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), true, true);
         }
         for (i = 0; i < kNumSpells; i++)
             currentHero->AddSpell(i);

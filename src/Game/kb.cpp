@@ -4491,7 +4491,7 @@ int HandleAppSpecificMenuCommands(int idItem)
             type_artifact artifact(
                 TArtifact(idItem - APP_MENU_ARTIFACT_FIRST));
             if (currentHero)
-                currentHero->GiveArtifact(artifact, 0, false);
+                currentHero->GiveArtifact(artifact, false, false);
         }
 
         else if (idItem >= APP_MENU_SPELL_ALL
@@ -4505,7 +4505,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                     gpGame->sCampaign.setCheater(true);
                 if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                     artifact.type = TArtifact(eArtifactSpellbook);
-                    currentHero->GiveArtifact(artifact, 1, true);
+                    currentHero->GiveArtifact(artifact, true, true);
                 }
 
                 switch (idItem) {
