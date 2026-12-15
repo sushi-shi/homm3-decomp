@@ -1667,6 +1667,28 @@ section with 36 relocations. All ten TGA section sizes and relocation
 counts now agree. The writer still has different register spills and
 the loader also remains open.
 
+### BMP rows and palette conversion
+
+SoD links all ten BMP contributions. Complete and the two editors
+retain only the lock cleanup. They use the same archive source.
+
+- At 0x73f6bf the RLE8 source pointer advances during the fill. At
+  0x73f9f1..0x73fa01 the RLE4 literal branches select a nibble for a
+  single store, advancing the source on the high nibble.
+- At 0x73fb81 the Windows palette loop indexes RGBQUADs. The OS/2
+  loop at 0x73fbac walks RGBTRIPLEs. Both return the capped count.
+  At 0x7400ab the header reader loads the one used for the Windows
+  flag and for the default colour count, zero for 24-bit input.
+- The 4.11 DLL at 0x4095d8 and SoD at 0x73f760 both leave 0x108 bytes
+  for the run table. Both lookahead paths return to a single run
+  test (DLL 0x409680, SoD 0x73f8ef). The DLL adds the number of bytes
+  returned by the literal writer to the destination at each call.
+
+Seven bodies match. All ten section sizes and relocation counts
+agree. The RLE8 packer still exchanges the run and lookahead slots
+at ESP+0x10 and ESP+0x18. The two file entry points `loadbmp` and
+`savebmp` still differ in their frames and register allocation.
+
 ### The VC5 rotation probe (lane OK, round 6, 2026-12-07)
 
 `homm3 --image h3ccmped odbuild rotate UNIT --pass P [--requests LO:HI]
