@@ -364,10 +364,33 @@ KERNEL32 names at 0x780090. A ~72.8 KB run of INT3 follows the last
 runtime function and a ~9.2 KB run closes `.text`; the candidate has both
 (72,833 and 9,219 bytes against 72,721 and 9,212).
 
-**Inferred.** The object order is the VC6 file view's: by file name,
-case aside, with the original name where the build knows it
-(config/retail/compile-paths.tsv: `random_map.cpp`, `TerrainPlacement.cpp`,
-`AdvObjectTypeTraits.cpp`). Victor's place ahead of `version.lib` and
+**Project order.** The Chinese branch's `config/od_objects.rsp` contains
+the 146 game object names, one per line. LINK.EXE reads this file from
+the object directory, then reads the options, resource and libraries
+from a second response file. All selection, COMDAT folding, jump table
+construction and layout remain with LINK. The comparator uses the same
+input sequence when attributing shared definitions.
+
+The sequence generally follows the VC6 file view, case insensitive,
+using known original names such as `random_map.cpp` from
+`config/retail/compile-paths.tsv`. Five reconstructed file names sort
+outside the intervals inferred for Complete in
+[the project notes](vc6-projects.md). Chinese SoD independently
+confirms those intervals. Follow the startup pointers from 0x7f9104
+to their initializer bodies and identify the owning modules from the
+calls. These are the first initializers for each of the three objects
+in succession. The order is evidence for project inputs, while the
+original file names remain open.
+
+| Preceding unit | Reconstructed name | Following unit |
+| --- | --- | --- |
+| cursor 0x4e5d60 | customcampaignwindow 0x4e99f0 | customcampaign 0x4ec0f0 |
+| inputmgr 0x588660 | gamecontext 0x58a5d0 | kb 0x58aab0 |
+| soundmgr 0x691b20 | unnamed_59b2c0 0x694510 | spellbookwindow 0x694920 |
+| text 0x6c4f70 | textscroller 0x6c93c0 | textntry 0x6cb120 |
+| viewwrld 0x71dd40 | rmg_voronoi 0x727260 | widget 0x7289f0 |
+
+**Library order (inferred).** Victor's place ahead of `version.lib` and
 zlib's behind `ifc21.lib` are read from the image's layout; whether the
 project named them on its library line or as dependencies is not known.
 Both are archives: the candidate pulls the same 21 Victor members as the
