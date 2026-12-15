@@ -379,7 +379,10 @@ MSVCRT's qsort; the link uses the pinned 6.00.8397, as Complete's does.
 **Version-specific inputs.** English SoD 3.0, 3.1 and 3.2 import IFC20.dll;
 only the Chinese link imports IFC21.dll. It also imports
 `CImmEnclosure::buffer_ifr_data` and `CImmEffect::get_ffe_data`, protected
-virtuals that vendor/ifc-2.0.3 does not declare. The original's mss32
+virtuals that vendor/ifc-2.0.3 does not declare. The Chinese branch's
+`include/Game/ifc21.h` restores the project and effect declarations from
+the IFC21 runtime. Its enclosure vtable puts the two protected methods
+before the one-argument `Start`. The original's mss32
 hints differ from Complete's manifest in all 31 names (another Miles
 import library); smackw32's and binkw32's agree. Of the resources, the
 icons, the about box 103 ("The Shadow of Death", "Version 3.1"), the two

@@ -17,18 +17,18 @@
 #include <fstream>
 #include <map>
 #include <string>
-#include <IFC.h>
+#include "ifc21.h"
 
 #include "autoarrayptr.h"
 #include "forcefeedback.h"
 #include "resourcemanager.h"
 
-// The SDK headers' layouts, as IFC20.dll 2.0.3 and the client vtables have them.
+// Chinese SoD 3.1 uses IFC21.dll. See ifc21.h for the SDK layout evidence.
 SIZE(CImmDevice, 0x24);
 SIZE(CImmMouse, 0x2c);
-SIZE(CImmEffect, 0xa4);
-SIZE(CImmEnclosure, 0xe0);
-SIZE(CImmProject, 0x10);
+SIZE(CImmEffect, 0xb8);
+SIZE(CImmEnclosure, 0xf4);
+SIZE(CImmProject, 0x124);
 
 namespace force_feedback {
 
@@ -235,7 +235,7 @@ bool force_feedback::start_effect(const char* effectName, int count)
 // offset copy is what goes into the map. The three wall properties apply to
 // both wall pairs (top/bottom, left/right); the two flags select the inner
 // and outer walls of the stiffness mask. Parameter names follow the IFC
-// 2.0.3 CImmEnclosure::Initialize(LPCRECT, ...) formals they feed.
+// CImmEnclosure::Initialize rectangle overload in both SDKs.
 VA(0x004b6a50, 0x185)
 force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness,
                                             unsigned long wallWidth,
