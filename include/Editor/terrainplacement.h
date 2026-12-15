@@ -19,8 +19,7 @@
 #include "homm3_int.h"
 #include "Point.h"
 #include "Uncopyable.h"
-
-struct TRmgTerrainTile;
+#include "terrain_type.h"
 
 // Provisional member names. The ctor at 0x5b7250 initializes the exact VC6
 // auto_ptr ownership byte/pointer pair; 0x5b72f0 conditionally deletes it.
@@ -37,18 +36,32 @@ public:
     // identity. The painting coordinates are the unsigned grid type.
     class TAbstractMap {
     public:
+        // Terrain placement passes a kind and a frame followed by two independent
+        // flip bytes. The two bytes after them are alignment padding. SoD 3.1's
+        // terrain adapter (0x5f86f0) passes all four fields to 0x5ff110.
+        struct TTileInfo {
+            TTerrainType m_terrain;
+            unsigned int m_frame;
+            bool m_flipX;
+            bool m_flipY;
+
+            TTileInfo(TTerrainType terrain, unsigned int frame,
+                      bool flipX = false, bool flipY = false)
+                : m_terrain(terrain), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
+        };
+
         // Inline: h3maped's map document inlines it in its adapters'
         // destructors; the game keeps one copy for its unwind actions.
         VA(0x005361A0, 0x07)
         MAC_ADDRESS(0x22d34c, 0x48)
         virtual ~TAbstractMap() {}
-        virtual void setTile(
-            const TTilePoint& point, const TRmgTerrainTile& tile) = 0;
-        virtual void setFrame(const TTilePoint& point, int value) = 0;
-        virtual TTilePoint getSize() = 0;
-        virtual TRmgTerrainTile getTile(const TTilePoint& point) = 0;
-        virtual int getTerrain(const TTilePoint& point) = 0;
-        virtual int getFrame(const TTilePoint& point) = 0;
+        virtual void setTileInfo(
+            const TTilePoint& point, const TTileInfo& tile) = 0;
+        virtual void setTileNum(const TTilePoint& point, unsigned int value) = 0;
+        virtual TTilePoint getDimensions() const = 0;
+        virtual TTileInfo getTileInfo(const TTilePoint& point) const = 0;
+        virtual TTerrainType getTileTerrainType(const TTilePoint& point) const = 0;
+        virtual unsigned int getTileNum(const TTilePoint& point) const = 0;
     };
 
 private:
@@ -56,9 +69,9 @@ private:
     std::auto_ptr<_TImpl> m_painter;
 
 public:
-    TTerrainPlacementOp(TAbstractMap* map, s32 terrain, s32 strength);
+    TTerrainPlacementOp(TAbstractMap* map, TTerrainType terrain, u32 strength);
     ~TTerrainPlacementOp();
-    void changeTerrain(s32 terrain, s32 strength);
+    void reset(TTerrainType terrain, u32 strength);
     // Loki exports __cl__19TTerrainPlacementOpUiUiUiUi. Complete forwards
     // all four coordinates to its painter, as the line operations do.
     void operator()(

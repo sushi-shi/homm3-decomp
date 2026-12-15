@@ -126,7 +126,10 @@ def override(base, flags) -> tuple[list[str], list[str]]:
         if group and any(_group(add) == group for add in adds):
             continue                    # replaced by the file's own value
         if group == PCH:
-            subtracts = NO_PCH
+            subtracts.extend(NO_PCH)
+            continue
+        if flag.startswith("/FI"):
+            subtracts.append(flag)
             continue
         raise ValueError(f"a file without the project's {flag} has no per-file "
                          "setting in a .dsp")
@@ -279,7 +282,7 @@ def project_text(project: Project, comment: list[str] = COMMENT) -> str:
                 if adds:
                     lines.append("# ADD CPP " + " ".join(spell(flag) for flag in ordered(adds)))
                 if subtracts:
-                    lines.append("# SUBTRACT CPP " + " ".join(subtracts))
+                    lines.append("# SUBTRACT CPP " + " ".join(map(spell, subtracts)))
             lines.append("# End Source File")
         lines.append("# End Group")
     if any(members.values()):

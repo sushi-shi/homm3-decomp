@@ -31,7 +31,7 @@ VA_COMPGEN(0x0055F2F0, 0x1D, STATIC_CTOR, g_rmgRoadLineTileTraits)
 VA_COMPGEN(0x0055F310, 0x0A, STATIC_DTOR, g_rmgRoadLineTileTraits)
 
 TRoadOp::TRoadOp(TAbstractMap* newAdapter)
-    : TMapLineFilter(newAdapter->getSize()), m_adapter(newAdapter)
+    : TMapLineFilter(newAdapter->getDimensions()), m_adapter(newAdapter)
 {
 }
 
@@ -56,20 +56,21 @@ const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 MAC_ADDRESS(0x253fc8, 0x54)
 void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& tile)
 {
-    m_adapter->setTile(point, TTile(tile.m_type, tile.m_frame, tile.m_flipX, tile.m_flipY));
+    m_adapter->setTileRoadInfo(point, TAbstractMap::TTileInfo(
+        static_cast<TRoadType>(tile.m_type), tile.m_frame, tile.m_flipX, tile.m_flipY));
 }
 
 VA(0x0055f330, 0x17)
 MAC_ADDRESS(0x25401c, 0x30)  // vtables 0x641174/0x641190/0x6411f0/0x64120c; Complete-only
 void TRoadOp::_setCellType(const TTilePoint& point, u32 value)
 {
-    m_adapter->setLineType(point, value);
+    m_adapter->setTileRoadType(point, static_cast<TRoadType>(value));
 }
 
 MAC_ADDRESS(0x25404c, 0x44)
 bool TRoadOp::_isCellBlocked(const TTilePoint& point) const
 {
-    s32 terrain = m_adapter->getTerrain(point);
+    TTerrainType terrain = m_adapter->getTileTerrainType(point);
     return terrain == eTerrainWater || terrain == eTerrainRock;
 }
 
@@ -77,7 +78,7 @@ VA(0x0055f350, 0x34)
 MAC_ADDRESS(0x254090, 0x88) // anchor-vtable 0x641174/0x641190/0x6411f0/0x64120c +0x10
 void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* tile) const
 {
-    TTile snapshot = m_adapter->getTile(point);
+    TAbstractMap::TTileInfo snapshot = m_adapter->getTileRoadInfo(point);
     tile->m_type = snapshot.m_type;
     tile->m_frame = snapshot.m_frame;
     tile->m_flipX = snapshot.m_flipX;
@@ -90,7 +91,7 @@ VA(0x0055f390, 0x13)
 MAC_ADDRESS(0x254118, 0x30)  // Complete-only road painter
 u32 TRoadOp::_getCellType(const TTilePoint& point) const
 {
-    return m_adapter->getLineType(point);
+    return m_adapter->getTileRoadType(point);
 }
 
 // The road builder constructs adapter vtable 0x640a04 at 0x548120 and passes
@@ -101,7 +102,7 @@ MAC_ADDRESS(0x254148, 0x6c) // anchor-callee 0x548143; Complete-only, thiscall r
 VA_AT(h3maped, 0x004b4243, 0x61)
 TRoadPlacementOp::TRoadPlacementOp(
     TRoadOp::TAbstractMap* newAdapter,
-    s32 newRoadType,
+    TRoadType newRoadType,
     const TTilePoint& newStart)
     : TRoadOp(newAdapter),
       m_walker(this, newRoadType, newStart)
@@ -126,8 +127,8 @@ TRoadPlacementOp::~TRoadPlacementOp()
 VA_AT(h3maped, 0x004b42c7, 0x63)
 void TRoadEraseOp::onTerrainTypeChanged(TRoadOp::TAbstractMap* map, const TTilePoint& point)
 {
-    s32 roadType = map->getLineType(point);
-    s32 terrain = map->getTerrain(point);
+    TRoadType roadType = map->getTileRoadType(point);
+    TTerrainType terrain = map->getTileTerrainType(point);
     if (roadType != 0 && (terrain == eTerrainWater || terrain == eTerrainRock)) {
         TRoadEraseOp eraseOp(map);
         eraseOp(point.x(), point.y(), 1, 1);

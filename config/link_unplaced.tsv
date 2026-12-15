@@ -7,7 +7,7 @@
 unit	name	bytes	reason
 *	??0t_bonus_options@@QAE@XZ	48	out-of-line copy our customcampaign.obj emits where retail expands it: called only by the non-exact t_scenario::read (95.83%), whose inline decisions do not yet match retail's
 *	??0t_crossover_options@@QAE@XZ	48	out-of-line copy our customcampaign.obj emits where retail expands it: called only by the non-exact t_scenario::read (95.83%), whose inline decisions do not yet match retail's
-*	??1?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE@XZ	80	carveBranchingPaths' unwind funclet destroys its branch list; retail's funclet (0x62fdb0) jumps to the shared, still unclaimed list destructor at 0x46a650 instead of a list<TRmgPoint> copy
+*	??1?$list@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAE@XZ	80	carveBranchingPaths' unwind funclet destroys its branch list; retail's funclet (0x62fdb0) jumps to the shared, still unclaimed list destructor at 0x46a650 instead of a list<type_2d_point> copy
 *	??4?$vector@Utype_point@@V?$allocator@Utype_point@@@std@@@std@@QAEAAV01@ABV01@@Z	400	present at the 4650cdf19 baseline; not traced yet
 *	??4reference@?$bitset@$0BD@@std@@QAEAAV012@_N@Z	112	emitted by artifact.cpp's explicit `template class std::bitset<19>` (kept for set's exact body); retail retains no such member
 *	??8?$bitset@$0BD@@std@@QBE_NABV01@@Z	48	emitted by artifact.cpp's explicit `template class std::bitset<19>` (kept for set's exact body); retail retains no such member

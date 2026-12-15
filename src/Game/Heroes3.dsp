@@ -481,16 +481,19 @@ SOURCE=..\Editor\rmg.cpp
 
 SOURCE=..\Editor\rmg_river.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"new"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_road.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"new"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_support.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"new"
 # End Source File
 # Begin Source File
 
@@ -1342,10 +1345,6 @@ SOURCE=..\..\include\Editor\rmg_request.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\rmg_terrain.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Editor\rmg_terrain_tile.h
 # End Source File
 # Begin Source File
 

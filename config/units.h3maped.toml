@@ -7,7 +7,7 @@
 # Profiles (editor-plan.md section 4, fingerprinted against retail):
 #   map editor objects          /O1 /Ob2 /GR, default __cdecl, NDEBUG, no
 #                               /Op (homm3 patterns flags --try: without it
-#                               placeExtraMines, TRmgVector::length and
+#                               placeExtraMines, type_2d_vector::length and
 #                               readBitset compile exactly and no body of
 #                               the profile's units gets worse;
 #                               docs/vc6/pattern-sweeps.md):

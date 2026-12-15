@@ -7,7 +7,7 @@
 #define HOMM3_UNCOPYABLE_H
 
 class TUncopyable {
-protected:
+public:
     TUncopyable() {}
 
 private:

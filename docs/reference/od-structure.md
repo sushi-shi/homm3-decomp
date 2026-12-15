@@ -751,10 +751,10 @@ helper at 0x60c270 has seven direct callers within the function at
 
 At 0x622650 the generator removes each object in the group and restores
 the saved tile flags. All 481 bytes match after masking relocations,
-and the identified callees agree. The name `removeTreasureGroup` and
+and the identified callees agree. The name `remove_block` and
 the presence of the unused body in Complete remain provisional. Two
 operations that Complete expands also match their retained SoD bodies,
-`markPlacementOutline` at 0x5fdc70 and `replaceObjectWithTreasure` at
+`mark_perimeter` at 0x5fdc70 and `replaceObjectWithTreasure` at
 0x6228b0.
 
 The shared source raises the generator unit from 832/977 to 847/975
@@ -1167,7 +1167,7 @@ position by value account for its 16 argument bytes. The provisional
 name is `canPlaceObstacle`. A 19-byte empty member at 0x5fdc50 has one
 incremental jump at 0x403b11. Neither address has a caller or a data
 pointer to establish its purpose. The ordinary definition is between
-`discard` and `markPlacementOutline` on that evidence alone. The class
+`destroy` and `mark_perimeter` on that evidence alone. The class
 is provisional and the name `unusedMember` carries no identity claim.
 The byte match rests on emission order.
 
@@ -1228,7 +1228,7 @@ SoD's template order resolves several earlier placement questions.
   The seer hut setter at 0x621d70 takes `TArtifact`. Testing the pool
   with `!available` also preserves Complete's last destructor call.
 - The placer's constructor (0x62deb0) passes a tile point by value and
-  calls the two-coordinate `getMapItem`. The same source reproduces
+  calls the two-coordinate `get_square`. The same source reproduces
   the map editor's optimized constructor at 0x4af463.
 
 SoD's Pandora's Box stores `vector<SpellID>`. The calls at 0x5fad4e,
@@ -1261,7 +1261,7 @@ the computed flag (0x727830).
 
 The terrain repair sets store `TTilePoint` and use the unsigned
 comparison (Complete 0x5b8ca0). No caller uses the earlier reconstruction
-of a signed `TRmgPoint` set or its ordering operator. Position arguments
+of a signed `type_2d_point` set or its ordering operator. Position arguments
 already convert to the planar base directly. Removing the unused
 `getPoint()` and signed set leaves the bodies intact. These changes
 and the [shared include order](header-boundaries.md#the-generators-precompiled-part)
@@ -1924,7 +1924,7 @@ calls `SCampaign::getCurrentMap` and `getCurrentCampaign`; `command`
 calls `combatManager::get_current_army`; `customcampaign` calls
 `writeValue<unsigned char>`, `writeValue<unsigned short>`,
 `readLittleEndianValue<short>` and `writeLittleEndianValue<int>`; `rmg`
-calls `TRmgVector::operator+`, `TRmgHalfEdge::getTwin`, `getLeftNext` and
+calls `type_2d_vector::operator+`, `TRmgHalfEdge::getTwin`, `getLeftNext` and
 `getOppositeSitePosition`; `rmg_support` calls `TPoint<unsigned>::x`/`y`
 setters and `TUncopyable`'s constructor. These are leads for the helper
 sweep (lane FC); the list is `structure.tsv`'s `first-user` rows.
@@ -2406,19 +2406,16 @@ such body stands between two source functions and bounds its own place
 in the header stream from both sides; bodies released in one gap come out
 in definition order. `tomo.py` (lane notes, `p16-pch`) prints the bounds
 from our object's offsets. [Header boundaries](header-boundaries.md)
-has the generator's result: the header order, the definition order of
-`TRmgMapItem`'s members (getters, then setters, each run in what reads as
-alphabetical order of the original names; height ahead of width in both
-map classes) and the bytes each build read ahead of `rmg.h`.
-Applied from it: `lineplacement.h` first in the river and road sources
-(successors 36 to 39 of 44, 37 to 40 of 43), the placer on `/YX` with its
-map accessors inline in the header (74 to 76 of 79), the geometry and
-tile order of `rmg.h` (`rmg_voronoi` 59 to 62 of 72, `rmg` 842 to 845 of
-991). Leads it leaves: `TRiverOp`'s and `TRoadOp`'s constructors are
-ordinary definitions at the top of their sources in SoD (0x649970,
-0x64a470); `rmg.h` reads `mapcell.h` in its middle where SoD has no room
-for it; `TRmgObjectPropertiesRef`'s constructor comes out behind
-`readObjectPlacementRules` (0x6011f0), as an inline one does.
+gives the order of the generator's geometry types, map and cell
+operations. The cell getters appear before the setters, and both
+maps have the height before the width. The river and road constructors
+at 0x649970 and 0x64a470 are ordinary definitions in their own
+sources. Reading `lineplacement.h` before the standard library puts
+all 44 river, 43 road and 47 walker contributions at the native
+addresses. The object placer has all 79 positions. The generator
+reads `mapcell.h` after `rmg.h`. Its template and placement interfaces
+are shared with the optimized game. The two unresolved differences
+in the generator's callers are in the [version notes](../versions/sod-3.1-chs.md).
 
 ### Game and library header boundaries
 

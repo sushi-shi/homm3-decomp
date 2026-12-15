@@ -26,7 +26,6 @@
 #include "abstractfile.h"
 #include "gzinflatebuf.h"
 #include "progress_bar.h"
-#include "rmg_terrain_tile.h"
 #include "terrainplacement.h"
 #include "lineplacement.h"
 #include "Editor/Clamp.h"
@@ -112,12 +111,12 @@ public:
         _m_pMap = NULL;
     }
 
-    virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
-    virtual void setFrame(const TTilePoint& loc, int frame);
-    virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& loc);
-    virtual int getTerrain(const TTilePoint& loc);
-    virtual int getFrame(const TTilePoint& loc);
+    virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
+    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual TTilePoint getDimensions() const;
+    virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
+    virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
+    virtual unsigned int getTileNum(const TTilePoint& loc) const;
 
 private:
     TGameMap* _m_pMap;
@@ -125,13 +124,13 @@ private:
 };
 
 // /OPT:ICF folds this empty body onto the map view's.
-void TRepaintMapOp::setTile(const TTilePoint& loc, const TRmgTerrainTile& tile)
+void TRepaintMapOp::setTileInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
 }
 
-// This body and getTerrain and getFrame fold onto the map specifications'
+// This body and getTileTerrainType and getTileNum fold onto the map specifications'
 // page's adapter (/OPT:ICF).
-void TRepaintMapOp::setFrame(const TTilePoint& loc, int frame)
+void TRepaintMapOp::setTileNum(const TTilePoint& loc, unsigned int frame)
 {
     TGameMap* pMap = _m_pMap;
     TGameMap::TLayer* pLayer = pMap->getPLayer(_m_bSecondLayer);
@@ -140,33 +139,29 @@ void TRepaintMapOp::setFrame(const TTilePoint& loc, int frame)
 
 // The river and road maps' identical bodies fold onto this one (/OPT:ICF).
 VA(0x0045db38, 0x26)
-TTilePoint TRepaintMapOp::getSize()
+TTilePoint TRepaintMapOp::getDimensions() const
 {
     return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
 
 VA(0x0045db5e, 0x67)
-TRmgTerrainTile TRepaintMapOp::getTile(const TTilePoint& loc)
+TTerrainPlacementOp::TAbstractMap::TTileInfo TRepaintMapOp::getTileInfo(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = cell.getTerrainType();
-    tile.m_frame = cell.getTileNum();
-    tile.m_flipX = cell.getBHFlipped();
-    tile.m_flipY = cell.getBVFlipped();
-    return tile;
+    return TTileInfo(cell.getTerrainType(), cell.getTileNum(),
+                     cell.getBHFlipped(), cell.getBVFlipped());
 }
 
-int TRepaintMapOp::getTerrain(const TTilePoint& loc)
+TTerrainType TRepaintMapOp::getTileTerrainType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     return layer.getCell(loc.x(), loc.y()).getTerrainType();
 }
 
-int TRepaintMapOp::getFrame(const TTilePoint& loc)
+unsigned int TRepaintMapOp::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -182,12 +177,12 @@ public:
         reset();
     }
 
-    virtual void setTile(const TTilePoint& loc, const TRiverOp::TTile& tile);
-    virtual void setLineType(const TTilePoint& loc, int type);
-    virtual TTilePoint getSize();
-    virtual TRiverOp::TTile getTile(const TTilePoint& loc);
-    virtual int getLineType(const TTilePoint& loc);
-    virtual int getTerrain(const TTilePoint& loc);
+    virtual void setTileRiverInfo(const TTilePoint& loc, const TTileInfo& tile);
+    virtual void setTileRiverType(const TTilePoint& loc, TRiverType type);
+    virtual TTilePoint getDimensions() const;
+    virtual TTileInfo getTileRiverInfo(const TTilePoint& loc) const;
+    virtual TRiverType getTileRiverType(const TTilePoint& loc) const;
+    virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
 
     bool getUpdateExtent(TTileExtent* pExtent) const;
     void reset();
@@ -209,12 +204,12 @@ public:
         reset();
     }
 
-    virtual void setTile(const TTilePoint& loc, const TRoadOp::TTile& tile);
-    virtual void setLineType(const TTilePoint& loc, int type);
-    virtual TTilePoint getSize();
-    virtual TRoadOp::TTile getTile(const TTilePoint& loc);
-    virtual int getLineType(const TTilePoint& loc);
-    virtual int getTerrain(const TTilePoint& loc);
+    virtual void setTileRoadInfo(const TTilePoint& loc, const TTileInfo& tile);
+    virtual void setTileRoadType(const TTilePoint& loc, TRoadType type);
+    virtual TTilePoint getDimensions() const;
+    virtual TTileInfo getTileRoadInfo(const TTilePoint& loc) const;
+    virtual TRoadType getTileRoadType(const TTilePoint& loc) const;
+    virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
 
     bool getUpdateExtent(TTileExtent* pExtent) const;
     void reset();
@@ -229,7 +224,7 @@ protected:
 };
 
 // Folds onto the repaint operation's body (/OPT:ICF).
-TTilePoint TRiverMap::getSize()
+TTilePoint TRiverMap::getDimensions() const
 {
     return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
@@ -246,11 +241,11 @@ bool TRiverMap::getUpdateExtent(TTileExtent* pExtent) const
 }
 
 VA(0x0045dc23, 0x86)
-void TRiverMap::setTile(const TTilePoint& loc, const TRiverOp::TTile& tile)
+void TRiverMap::setTileRiverInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
     TGameMap::TLayer::TCell* pCell = pLayer->getPCell(loc.x(), loc.y());
-    pCell->setRiverType(TRiverType(tile.m_type));
+    pCell->setRiverType(tile.m_type);
     pCell->setRiverTileNum(tile.m_frame);
     pCell->setBRiverHFlipped(tile.m_flipX);
     pCell->setBRiverVFlipped(tile.m_flipY);
@@ -258,21 +253,21 @@ void TRiverMap::setTile(const TTilePoint& loc, const TRiverOp::TTile& tile)
 }
 
 VA(0x0045dca9, 0x4b)
-void TRiverMap::setLineType(const TTilePoint& loc, int type)
+void TRiverMap::setTileRiverType(const TTilePoint& loc, TRiverType type)
 {
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
-    pLayer->getPCell(loc.x(), loc.y())->setRiverType(TRiverType(type));
+    pLayer->getPCell(loc.x(), loc.y())->setRiverType(type);
     _touch(loc);
 }
 
 VA(0x0045dcf4, 0x6a)
-TRiverOp::TTile TRiverMap::getTile(const TTilePoint& loc)
+TRiverOp::TAbstractMap::TTileInfo TRiverMap::getTileRiverInfo(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRiverOp::TTile tile;
-    tile.m_type = cell.getRiverType();
+    TTileInfo tile;
+    tile.m_type = static_cast<TRiverType>(cell.getRiverType());
     tile.m_frame = cell.getRiverTileNum();
     tile.m_flipX = cell.getBRiverHFlipped();
     tile.m_flipY = cell.getBRiverVFlipped();
@@ -280,14 +275,14 @@ TRiverOp::TTile TRiverMap::getTile(const TTilePoint& loc)
 }
 
 VA(0x0045dd5e, 0x34)
-int TRiverMap::getLineType(const TTilePoint& loc)
+TRiverType TRiverMap::getTileRiverType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
-    return layer.getCell(loc.x(), loc.y()).getRiverType();
+    return static_cast<TRiverType>(layer.getCell(loc.x(), loc.y()).getRiverType());
 }
 
-int TRiverMap::getTerrain(const TTilePoint& loc)
+TTerrainType TRiverMap::getTileTerrainType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -312,7 +307,7 @@ void TRiverMap::_touch(const TTilePoint& loc)
         _m_bottomRight.y(loc.y() + 1);
 }
 
-TTilePoint TRoadMap::getSize()
+TTilePoint TRoadMap::getDimensions() const
 {
     return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
@@ -335,11 +330,11 @@ void TRoadMap::reset()
 }
 
 VA(0x0045ddd8, 0x86)
-void TRoadMap::setTile(const TTilePoint& loc, const TRoadOp::TTile& tile)
+void TRoadMap::setTileRoadInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
     TGameMap::TLayer::TCell* pCell = pLayer->getPCell(loc.x(), loc.y());
-    pCell->setRoadType(TRoadType(tile.m_type));
+    pCell->setRoadType(tile.m_type);
     pCell->setRoadTileNum(tile.m_frame);
     pCell->setBRoadHFlipped(tile.m_flipX);
     pCell->setBRoadVFlipped(tile.m_flipY);
@@ -347,21 +342,21 @@ void TRoadMap::setTile(const TTilePoint& loc, const TRoadOp::TTile& tile)
 }
 
 VA(0x0045de5e, 0x4d)
-void TRoadMap::setLineType(const TTilePoint& loc, int type)
+void TRoadMap::setTileRoadType(const TTilePoint& loc, TRoadType type)
 {
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
-    pLayer->getPCell(loc.x(), loc.y())->setRoadType(TRoadType(type));
+    pLayer->getPCell(loc.x(), loc.y())->setRoadType(type);
     _touch(loc);
 }
 
 VA(0x0045deab, 0x6a)
-TRoadOp::TTile TRoadMap::getTile(const TTilePoint& loc)
+TRoadOp::TAbstractMap::TTileInfo TRoadMap::getTileRoadInfo(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRoadOp::TTile tile;
-    tile.m_type = cell.getRoadType();
+    TTileInfo tile;
+    tile.m_type = static_cast<TRoadType>(cell.getRoadType());
     tile.m_frame = cell.getRoadTileNum();
     tile.m_flipX = cell.getBRoadHFlipped();
     tile.m_flipY = cell.getBRoadVFlipped();
@@ -369,14 +364,14 @@ TRoadOp::TTile TRoadMap::getTile(const TTilePoint& loc)
 }
 
 VA(0x0045df15, 0x34)
-int TRoadMap::getLineType(const TTilePoint& loc)
+TRoadType TRoadMap::getTileRoadType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
-    return layer.getCell(loc.x(), loc.y()).getRoadType();
+    return static_cast<TRoadType>(layer.getCell(loc.x(), loc.y()).getRoadType());
 }
 
-int TRoadMap::getTerrain(const TTilePoint& loc)
+TTerrainType TRoadMap::getTileTerrainType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -577,12 +572,12 @@ public:
 
     void operator()(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
 
-    virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
-    virtual void setFrame(const TTilePoint& loc, int frame);
-    virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& loc);
-    virtual int getTerrain(const TTilePoint& loc);
-    virtual int getFrame(const TTilePoint& loc);
+    virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
+    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual TTilePoint getDimensions() const;
+    virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
+    virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
+    virtual unsigned int getTileNum(const TTilePoint& loc) const;
 
 private:
     void _reset();
@@ -643,13 +638,13 @@ void TMapDoc::_TTerrainPlacementOp::operator()(unsigned int left, unsigned int t
 }
 
 VA(0x0045e542, 0xa1)
-void TMapDoc::_TTerrainPlacementOp::setTile(const TTilePoint& loc, const TRmgTerrainTile& tile)
+void TMapDoc::_TTerrainPlacementOp::setTileInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
     _touch(loc);
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
     TGameMap::TLayer::TCell* pCell = pLayer->getPCell(loc.x(), loc.y());
     TTerrainType oldType = pCell->getTerrainType();
-    pCell->setTerrainType(TTerrainType(tile.m_terrain));
+    pCell->setTerrainType(tile.m_terrain);
     pCell->setTileNum(tile.m_frame);
     pCell->setBHFlipped(tile.m_flipX);
     pCell->setBVFlipped(tile.m_flipY);
@@ -671,7 +666,7 @@ void TMapDoc::_TTerrainPlacementOp::_touch(const TTilePoint& loc)
 }
 
 VA(0x0045e616, 0x4a)
-void TMapDoc::_TTerrainPlacementOp::setFrame(const TTilePoint& loc, int frame)
+void TMapDoc::_TTerrainPlacementOp::setTileNum(const TTilePoint& loc, unsigned int frame)
 {
     _touch(loc);
     TGameMap::TLayer* pLayer = _m_pMap->getPLayer(_m_bSecondLayer);
@@ -679,27 +674,23 @@ void TMapDoc::_TTerrainPlacementOp::setFrame(const TTilePoint& loc, int frame)
 }
 
 VA(0x0045e660, 0x26)
-TTilePoint TMapDoc::_TTerrainPlacementOp::getSize()
+TTilePoint TMapDoc::_TTerrainPlacementOp::getDimensions() const
 {
     return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
 
 VA(0x0045e686, 0x67)
-TRmgTerrainTile TMapDoc::_TTerrainPlacementOp::getTile(const TTilePoint& loc)
+TTerrainPlacementOp::TAbstractMap::TTileInfo TMapDoc::_TTerrainPlacementOp::getTileInfo(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = cell.getTerrainType();
-    tile.m_frame = cell.getTileNum();
-    tile.m_flipX = cell.getBHFlipped();
-    tile.m_flipY = cell.getBVFlipped();
-    return tile;
+    return TTileInfo(cell.getTerrainType(), cell.getTileNum(),
+                     cell.getBHFlipped(), cell.getBVFlipped());
 }
 
 VA(0x0045e6ed, 0x31)
-int TMapDoc::_TTerrainPlacementOp::getTerrain(const TTilePoint& loc)
+TTerrainType TMapDoc::_TTerrainPlacementOp::getTileTerrainType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -707,7 +698,7 @@ int TMapDoc::_TTerrainPlacementOp::getTerrain(const TTilePoint& loc)
 }
 
 VA(0x0045e71e, 0x34)
-int TMapDoc::_TTerrainPlacementOp::getFrame(const TTilePoint& loc)
+unsigned int TMapDoc::_TTerrainPlacementOp::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);

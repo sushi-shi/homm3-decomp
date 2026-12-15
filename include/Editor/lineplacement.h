@@ -10,6 +10,7 @@
 
 #include "Point.h"
 #include "Uncopyable.h"
+#include "terrain_type.h"
 
 // Unreflected line shapes chosen by computeLineShape; reflections supply
 // the other orientations. North is up; # is a line tile.
@@ -110,8 +111,8 @@ public:
     class TCellConstRef;
     class TCellRef;
     TCellRef getCell(const TTilePoint& point);
-    unsigned int getWidth() const;
-    unsigned int getHeight() const;
+    unsigned int getWidth() const { return m_size.x(); }
+    unsigned int getHeight() const { return m_size.y(); }
 };
 
 // Loki's TCellRef constructor at 0x8366660 calls TCellConstRef's at
@@ -124,27 +125,35 @@ protected:
     const TMapLineFilter* m_painter;
     TTilePoint m_point;
 
+private:
+    friend class TCellRef;
     TCellConstRef(const TMapLineFilter& painter, const TTilePoint& point)
         : m_painter(&painter), m_point(point) {}
 
 public:
-    unsigned char isBlocked() const;
+    unsigned int getType() const { return m_painter->_getCellType(m_point); }
     void getInfo(TCellInfo* tile) const
     {
         m_painter->_getCellInfo(m_point, tile);
     }
-    int getType() const;
+    // The point walker tests AL after slot 3 (0x4fa400..0x4fa405).
+    bool isBlocked() const { return m_painter->_isCellBlocked(m_point); }
 };
 
 class TMapLineFilter::TCellRef : public TMapLineFilter::TCellConstRef {
-public:
+    friend class TMapLineFilter;
     TCellRef(TMapLineFilter* painter, const TTilePoint& point)
         : TCellConstRef(*painter, point) {}
+
+public:
     void setInfo(const TCellInfo& tile) const
     {
         const_cast<TMapLineFilter*>(m_painter)->_setCellInfo(m_point, tile);
     }
-    void setType(unsigned int value) const;
+    void setType(unsigned int value) const
+    {
+        const_cast<TMapLineFilter*>(m_painter)->_setCellType(m_point, value);
+    }
 };
 SIZE(TMapLineFilter::TCellConstRef, 0x0c);
 SIZE(TMapLineFilter::TCellRef, 0x0c);
@@ -154,36 +163,41 @@ SIZE(TMapLineFilter::TCellRef, 0x0c);
 // their walker and eraser as the line filter.
 class TRiverOp : protected TMapLineFilter {
 public:
-    // The river map has its own tile. SoD 3.1 calls 0x6024d0 in
-    // getTile and 0x649eb0 when converting the filter's cell for setTile.
-    struct TTile {
-        int m_type;
-        int m_frame;
-        bool m_flipX;
-        bool m_flipY;
-
-        TTile() {}
-        TTile(int type, int frame, bool flipX, bool flipY)
-            : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
-    };
-
     // The map a river operation paints (h3maped RTTI
     // `TAbstractMap@TRiverOp`, vtable 0x53952c).
     class TAbstractMap {
     public:
+        // The river map has its own tile. SoD 3.1 calls 0x6024d0 in
+        // getTileRiverInfo and 0x649eb0 when converting the filter's cell for setTileRiverInfo.
+        struct TTileInfo {
+            TRiverType m_type;
+            unsigned int m_frame;
+            bool m_flipX;
+            bool m_flipY;
+
+            TTileInfo() {}
+            TTileInfo(TRiverType type, unsigned int frame, bool flipX, bool flipY)
+                : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
+        };
+
         virtual ~TAbstractMap();
-        virtual void setTile(
-            const TTilePoint& point, const TTile& tile) = 0;
-        virtual void setLineType(const TTilePoint& point, int value) = 0;
-        virtual TTilePoint getSize() = 0;
-        virtual TTile getTile(const TTilePoint& point) = 0;
-        virtual int getLineType(const TTilePoint& point) = 0;
-        virtual int getTerrain(const TTilePoint& point) = 0;
+        virtual void setTileRiverInfo(
+            const TTilePoint& point, const TTileInfo& tile) = 0;
+        virtual void setTileRiverType(const TTilePoint& point, TRiverType value) = 0;
+        virtual TTilePoint getDimensions() const = 0;
+        virtual TTileInfo getTileRiverInfo(const TTilePoint& point) const = 0;
+        virtual TRiverType getTileRiverType(const TTilePoint& point) const = 0;
+        virtual TTerrainType getTileTerrainType(const TTilePoint& point) const = 0;
     };
 
     TAbstractMap* m_adapter;
 
+private:
+    friend class TRiverPlacementOp;
+    friend class TRiverEraseOp;
     TRiverOp(TAbstractMap* newAdapter);
+
+public:
     // Retail's table 0x641174 has seven slots and the seventh is _purecall,
     // where the river painter's 0x641190 has its deleting destructor: the
     // destructor is pure here, as TTerrainTypeTraits's is. Its body at
@@ -233,14 +247,16 @@ SIZE(TRmgLineWalkAxis, 0x0c);
 class TLinePlacementOp : private TUncopyable {
 public:
     TMapLineFilter* _m_pMapFilter;
-    int _m_lineType;
+    unsigned int _m_lineType;
     TTilePoint m_position;
 
     TLinePlacementOp(
         TMapLineFilter* newPainter,
-        int newLineType,
+        unsigned int newLineType,
         const TTilePoint& start);
     void operator()(const TTilePoint& destination);
+
+private:
     // Shared by constructor 0x4fa280 and the two-axis walk 0x4fa2b0.
     void _placeLine(const TTilePoint& point);
 };
@@ -263,7 +279,7 @@ class TRiverPlacementOp : public TRiverOp {
 public:
     TRiverPlacementOp(
         TRiverOp::TAbstractMap* newAdapter,
-        int newRiverType,
+        TRiverType newRiverType,
         const TTilePoint& start);
     virtual ~TRiverPlacementOp();
 
@@ -301,36 +317,41 @@ public:
 // their walker and eraser as the line filter.
 class TRoadOp : protected TMapLineFilter {
 public:
-    // The road map has its own tile. SoD 3.1 calls 0x602570 in
-    // getTile and 0x64a960 when converting the filter's cell for setTile.
-    struct TTile {
-        int m_type;
-        int m_frame;
-        bool m_flipX;
-        bool m_flipY;
-
-        TTile() {}
-        TTile(int type, int frame, bool flipX, bool flipY)
-            : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
-    };
-
     // The map a road operation paints (h3maped RTTI
     // `TAbstractMap@TRoadOp`, vtable 0x53956c).
     class TAbstractMap {
     public:
+        // The road map has its own tile. SoD 3.1 calls 0x602570 in
+        // getTileRoadInfo and 0x64a960 when converting the filter's cell for setTileRoadInfo.
+        struct TTileInfo {
+            TRoadType m_type;
+            unsigned int m_frame;
+            bool m_flipX;
+            bool m_flipY;
+
+            TTileInfo() {}
+            TTileInfo(TRoadType type, unsigned int frame, bool flipX, bool flipY)
+                : m_type(type), m_frame(frame), m_flipX(flipX), m_flipY(flipY) {}
+        };
+
         virtual ~TAbstractMap();
-        virtual void setTile(
-            const TTilePoint& point, const TTile& tile) = 0;
-        virtual void setLineType(const TTilePoint& point, int value) = 0;
-        virtual TTilePoint getSize() = 0;
-        virtual TTile getTile(const TTilePoint& point) = 0;
-        virtual int getLineType(const TTilePoint& point) = 0;
-        virtual int getTerrain(const TTilePoint& point) = 0;
+        virtual void setTileRoadInfo(
+            const TTilePoint& point, const TTileInfo& tile) = 0;
+        virtual void setTileRoadType(const TTilePoint& point, TRoadType value) = 0;
+        virtual TTilePoint getDimensions() const = 0;
+        virtual TTileInfo getTileRoadInfo(const TTilePoint& point) const = 0;
+        virtual TRoadType getTileRoadType(const TTilePoint& point) const = 0;
+        virtual TTerrainType getTileTerrainType(const TTilePoint& point) const = 0;
     };
 
     TAbstractMap* m_adapter;
 
+private:
+    friend class TRoadPlacementOp;
+    friend class TRoadEraseOp;
     TRoadOp(TAbstractMap* newAdapter);
+
+public:
     // Table 0x6411f0's seventh slot is _purecall as well (0x64120c has
     // ??_GTRoadPlacementOp there); the body follows the base constructor in rmg_road.cpp.
     virtual ~TRoadOp() = 0;
@@ -353,7 +374,7 @@ class TRoadPlacementOp : public TRoadOp {
 public:
     TRoadPlacementOp(
         TRoadOp::TAbstractMap* newAdapter,
-        int newRoadType,
+        TRoadType newRoadType,
         const TTilePoint& start);
     virtual ~TRoadPlacementOp();
 

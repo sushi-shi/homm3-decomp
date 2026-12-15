@@ -110,7 +110,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000070c5	0x93	func	?reserve@?$vector@VTCreatureStack@@V?$allocator@VTCreatureStack@@@std@@@std@@QAEXI@Z	BlackBox	external	masked body (147 bytes, 2 relocations) unique at a census start; ICF-folded with 2 identical bodies
 0x00007158	0x147	func	??4?$vector@VTCreatureStack@@V?$allocator@VTCreatureStack@@@std@@@std@@QAEAAV01@ABV01@@Z	BlackBox	external	masked body (327 bytes, 2 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x0000729f	0x16	func	?get@?$TRefCountingPtr@VTContents@TBlackBox@@@@QAEPAVTContents@TBlackBox@@XZ	BlackBox	external	referenced by ??0TBlackBox@@QAE@ABVTObjectType@@PAVTRawIStream@@H@Z at +0x109
-0x000072b5	0x202	func	?insert@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEXPAUTRmgPoint@@IABU3@@Z	rmg	external	referenced by ?insert@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEPAUTRmgPoint@@PAU3@ABU3@@Z at +0x14; ICF-folded with 1 identical bodies
+0x000072b5	0x202	func	?insert@?$vector@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAEXPAUtype_2d_point@@IABU3@@Z	rmg	external	referenced by ?insert@?$vector@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAEPAUtype_2d_point@@PAU3@ABU3@@Z at +0x14; ICF-folded with 1 identical bodies
 0x000074b7	0x2a	func	??0?$TArray@H$03@@QAE@ABH@Z	Hero	external	masked body (42 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000074e1	0x2a	func	??0?$TArray@H$06@@QAE@ABH@Z	BlackBox	external	masked body (42 bytes, 0 relocations) unique at a census start
 0x0000750b	0x5b	func	??0?$TRefCountingPtr@VTContents@TBlackBox@@@@QAE@XZ	BlackBox	external	masked body (91 bytes, 7 relocations) unique at a census start
@@ -141,8 +141,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000bab4	0x9	func	?set@?$bitset@$0BM@@std@@QAEAAV12@XZ	BlackBoxPropsContentsPage	external	referenced by 0x00008dce at +0x16
 0x0000babd	0x2c	func	??Breference@?$bitset@$0BM@@std@@QBE_NXZ	MapSpecsSecSkillsPage	external	masked body (44 bytes, 1 relocations) unique at a census start
 0x0000bae9	0x2c	func	??Breference@?$bitset@$0EG@@std@@QBE_NXZ	Town	external	masked body (44 bytes, 1 relocations) unique at a census start
-0x0000bb15	0x11	func	?push_back@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEXABUTRmgPoint@@@Z	rmg	external	referenced by ?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HHH@Z at +0x130; ICF-folded with 1 identical bodies
-0x0000bb26	0x11	func	?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEXABH@Z	rmg	external	referenced by ?generate@type_black_box_spells_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z at +0x73; ICF-folded with 10 identical bodies
+0x0000bb15	0x11	func	?push_back@?$vector@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAEXABUtype_2d_point@@@Z	rmg	external	referenced by ?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUtype_2d_point@@0HHH@Z at +0x130; ICF-folded with 1 identical bodies
+0x0000bb26	0x11	func	?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEXABH@Z	rmg	external	referenced by ?readObjectPlacementRules@t_abstract_random_generator@@QAEXXZ at +0x332; ICF-folded with 11 identical bodies
 0x0000bb37	0x7	func	?getDigits@?$TDigits@$0FPFOAPP@@@SAIXZ	HeroPrototypePropsGeneralPage	external	referenced by ?OnInitDialog@THeroPrototypePropsGeneralPage@@UAEHXZ at +0x3c4
 0x0000bb3e	0x4a	func	?set@?$bitset@$0BM@@std@@QAEAAV12@I_N@Z	GameMap	external	masked body (74 bytes, 1 relocations) unique at a census start
 0x0000bb88	0x4a	func	?set@?$bitset@$0EG@@std@@QAEAAV12@I_N@Z	GameMap	external	masked body (74 bytes, 1 relocations) unique at a census start
@@ -440,7 +440,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0002c8d9	0x1d	func	??1?$auto_ptr@VTRandomlyAlignedGenerator@@@std@@QAE@XZ	GameMap	external	masked body (29 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x0002c8f6	0x1d	func	??1?$auto_ptr@VTRandomGenerator@@@std@@QAE@XZ	GameMap	external	masked body (29 bytes, 0 relocations) unique at a census start
 0x0002c913	0x1a	func	??1?$auto_ptr@VTAbandonedMine@@@std@@QAE@XZ	GameMap	external	masked body (26 bytes, 0 relocations) unique at a census start; ICF-folded with 15 identical bodies
-0x0002c92d	0x20	func	??1?$vector@EV?$allocator@E@std@@@std@@QAE@XZ	rmg_terrain	external	masked body (32 bytes, 1 relocations) unique at a census start; ICF-folded with 24 identical bodies
+0x0002c92d	0x20	func	??1?$vector@EV?$allocator@E@std@@@std@@QAE@XZ	rmg_terrain	external	masked body (32 bytes, 1 relocations) unique at a census start; ICF-folded with 25 identical bodies
 0x0002c94d	0x8d	func	?reserve@?$vector@HV?$allocator@H@std@@@std@@QAEXI@Z	GameMap	external	masked body (141 bytes, 2 relocations) unique at a census start; ICF-folded with 7 identical bodies
 0x0002c9da	0x5f	func	?resize@?$vector@V?$TRefCountingPtr@V?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@@@V?$allocator@V?$TRefCountingPtr@V?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@@@@std@@@std@@QAEXIABV?$TRefCountingPtr@V?$TArray@V?$TArray@VTCell@TLayer@TGameMap@@$05@@$05@@@@@Z	GameMap	external	referenced by ?resize@_TCellGrid@_TImpl@TLayer@TGameMap@@QAEXII@Z at +0x38
 0x0002ca39	0x6d	func	?resize@?$vector@V_TObjectLink@_TImpl@TLayer@TGameMap@@V?$allocator@V_TObjectLink@_TImpl@TLayer@TGameMap@@@std@@@std@@QAEXIABV_TObjectLink@_TImpl@TLayer@TGameMap@@@Z	GameMap	external	referenced by ??0_TImpl@TLayer@TGameMap@@QAE@W4TSize@2@@Z at +0x8d
@@ -472,7 +472,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0002d83c	0x4d	func	?set@?$bitset@$0JM@@std@@QAEAAV12@I_N@Z	rmg	external	masked body (77 bytes, 1 relocations) unique at a census start
 0x0002d889	0x1f	func	?flip@?$bitset@$0JM@@std@@QAEAAV12@XZ	GameMap	external	masked body (31 bytes, 0 relocations) unique at a census start
 0x0002d8a8	0x30	func	?test@?$bitset@$0JM@@std@@QBE_NI@Z	GameMap	external	masked body (48 bytes, 1 relocations) unique at a census start
-0x0002d8d8	0x29	func	?insert@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAHABH@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x7a; ICF-folded with 7 identical bodies
+0x0002d8d8	0x29	func	?insert@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAHABH@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x7a; ICF-folded with 7 identical bodies
 0x0002d901	0xf0	func	?insert@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@_N@2@ABU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@2@@Z	GameMap	external	referenced by ?save@_TImpl@TGameMap@@QBEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z at +0x5bd
 0x0002d9f1	0xa8	func	?erase@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE?AViterator@12@V312@0@Z	GameMap	external	referenced by ??1?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE@XZ at +0x15
 0x0002da99	0x80	func	?_Inc@const_iterator@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAEXXZ	GameMap	external	referenced by ??0_TImpl@TGameMap@@QAE@PAVTClient@1@W4EGameVersion@@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@H@Z at +0x1e3
@@ -534,7 +534,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0003060b	0x2c2	func	?erase@?$_Tree@HU?$pair@$$CBHPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@std@@U_Kfn@?$map@HPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@U?$less@H@std@@V?$allocator@PBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@4@@2@U?$less@H@2@V?$allocator@PBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@2@@std@@QAE?AViterator@12@V312@@Z	GameMap	external	referenced by 0x0002dc2f at +0x8a
 0x000308cd	0x63	func	?_Erase@?$_Tree@HU?$pair@$$CBHPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@std@@U_Kfn@?$map@HPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@U?$less@H@std@@V?$allocator@PBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@4@@2@U?$less@H@2@V?$allocator@PBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@2@@std@@IAEXPAU_Node@12@@Z	GameMap	external	referenced by 0x0002dc2f at +0x3a
 0x000309b9	0x17c	func	?_Insert@?$_Tree@HU?$pair@$$CBHPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@std@@U_Kfn@?$map@HPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@U?$less@H@std@@V?$allocator@PBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@4@@2@U?$less@H@2@V?$allocator@PBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@2@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBHPBUTCappedObjectTypeInfo@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@@2@@Z	GameMap	external	referenced by 0x0002db3f at +0x61
-0x00030b35	0x225	func	?insert@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEXPAUTRmgMapPosition@@IABU3@@Z	rmg	external	masked body (549 bytes, 2 relocations) unique at a census start
+0x00030b35	0x225	func	?insert@?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@QAEXPAUtype_3d_point@@IABU3@@Z	rmg	external	masked body (549 bytes, 2 relocations) unique at a census start
 0x00030d5a	0x2c2	func	?erase@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@QAE?AViterator@12@V312@@Z	GameMap	external	referenced by ?erase@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@QAE?AViterator@12@V312@0@Z at +0x8a
 0x0003101c	0x63	func	?_Erase@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@IAEXPAU_Node@12@@Z	GameMap	external	referenced by ?erase@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@QAE?AViterator@12@V312@0@Z at +0x3a
 0x0003107f	0x188	func	?_Insert@?$_Tree@VTMapObjectRef@@V1@U_Kfn@?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@U?$less@VTMapObjectRef@@@4@V?$allocator@VTMapObjectRef@@@4@@std@@IAE?AViterator@12@PAU_Node@12@0ABVTMapObjectRef@@@Z	GameMap	external	masked body (392 bytes, 14 relocations) unique at a census start
@@ -1521,9 +1521,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x00055acb	0x23	func	??8std@@YA_NPBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z	HeroPrototypePropsGeneralPage	external	masked body (35 bytes, 2 relocations) unique at a census start
 0x0005726f	0x3	func	?setStoredHeroID@TRandomHero@@UAEXE@Z	Hero	external	vtable ??_7TRandomHero@@6BTLinkableObject@@@ stored by ??0TRandomHero@@QAE@ABVTObjectType@@W4TPlayer@@@Z slot 2; ICF-folded with 5 identical bodies
 0x00058755	0x98	func	??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z	rmg_support	external	masked body (152 bytes, 4 relocations) unique at a census start
-0x00058d37	0x2f	func	??0TLinePlacementOp@@QAE@PAVTMapLineFilter@@HABV?$TPoint@I@@@Z	rmg_support	external	masked body (47 bytes, 1 relocations) unique at a census start
+0x00058d37	0x2f	func	??0TLinePlacementOp@@QAE@PAVTMapLineFilter@@IABV?$TPoint@I@@@Z	rmg_support	external	masked body (47 bytes, 1 relocations) unique at a census start
 0x00058d66	0xfb	func	??RTLinePlacementOp@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (251 bytes, 3 relocations) unique at a census start
-0x00058e61	0xf1	func	?_placeLine@TLinePlacementOp@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (241 bytes, 6 relocations) unique at a census start
+0x00058e61	0xf1	func	?_placeLine@TLinePlacementOp@@AAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (241 bytes, 6 relocations) unique at a census start
 0x0005a8ce	0xa	func	?commandTexts@?1??getCommandTexts@?%C:\Dev\Heroes 3 Exp 2\Editor\MainFrame.cpp326199645@@YAABVTCommandTextMap@1@XZ@$AV21@B	MainFrame	external	referenced by 0x0005a8a3 at +0x1b
 0x0005a8d8	0x5	func	??1TCommandTextMap@?%C:\Dev\Heroes 3 Exp 2\Editor\MainFrame.cpp326199645@@QAE@XZ	MainFrame	external	referenced by 0x0005a8ce at +0x6
 0x0005a8dd	0x1c	func	??_GTMainFrame@@UAEPAXI@Z	MainFrame	external	vtable ??_7TMainFrame@@6BCFrameWnd@@@ stored by ??0TMainFrame@@IAE@XZ slot 1
@@ -1961,59 +1961,59 @@ rva	size	kind	name	unit	linkage	evidence
 0x00099e37	0x1d	func	??_Gtype_progress_bar@@UAEPAXI@Z	rmg	external	vtable of type_progress_bar (RTTI) slot 0
 0x00099e54	0x7	func	??1type_progress_bar@@UAE@XZ	rmg	external	referenced by 0x0005e130 at +0x30
 0x00099e5b	0xa	func	?setTotal@type_progress_bar@@UAEXH@Z	rmg	external	vtable of type_progress_bar (RTTI) slot 1
-0x00099e65	0x39	func	??0TRmgMapItem@@QAE@XZ	rmg	external	masked body (57 bytes, 4 relocations) unique at a census start
-0x00099e9e	0x5	func	??1TRmgMapItem@@QAE@XZ	rmg	external	referenced by ??0type_random_map@@QAE@HHH@Z at +0x58
-0x00099ea3	0x45	func	?clear@TRmgMapItem@@QAEXXZ	rmg	external	masked body (69 bytes, 1 relocations) unique at a census start
-0x00099ee8	0x5c	func	?removeObject@TRmgMapItem@@QAEXPAVtype_object@@@Z	rmg	external	masked body (92 bytes, 1 relocations) unique at a census start
+0x00099e65	0x39	func	??0type_map_square@@QAE@XZ	rmg	external	masked body (57 bytes, 4 relocations) unique at a census start
+0x00099e9e	0x5	func	??1type_map_square@@QAE@XZ	rmg	external	referenced by ??0type_random_map@@QAE@HHH@Z at +0x58
+0x00099ea3	0x45	func	?clear@type_map_square@@QAEXXZ	rmg	external	masked body (69 bytes, 1 relocations) unique at a census start
+0x00099ee8	0x5c	func	?remove@type_map_square@@QAEXPAVtype_object@@@Z	rmg	external	masked body (92 bytes, 1 relocations) unique at a census start
 0x00099f44	0x1c	func	??_Gtype_random_map@@UAEPAXI@Z	rmg	external	vtable of type_random_map (RTTI) slot 0
 0x00099f60	0x85	func	??0type_random_map@@QAE@HHH@Z	rmg	external	masked body (133 bytes, 8 relocations) unique at a census start
-0x00099fe5	0x4b	func	??_ETRmgMapItem@@QAEPAXI@Z	rmg	external	masked body (75 bytes, 5 relocations) unique at a census start
+0x00099fe5	0x4b	func	??_Etype_map_square@@QAEPAXI@Z	rmg	external	masked body (75 bytes, 5 relocations) unique at a census start
 0x0009a030	0x42	func	??1type_random_map@@UAE@XZ	rmg	external	masked body (66 bytes, 6 relocations) unique at a census start
 0x0009a072	0x2a	func	?clear@type_random_map@@QAEXXZ	rmg	external	masked body (42 bytes, 1 relocations) unique at a census start
-0x0009a09c	0x13c	func	?hasConnectedOutline@type_random_map@@QAE_NABV?$vector@UTRmgVector@@V?$allocator@UTRmgVector@@@std@@@std@@UTRmgMapPosition@@EPAUTRmgZone@@E@Z	rmg	external	masked body (316 bytes, 1 relocations) unique at a census start
-0x0009a1d8	0x17	func	?isPassable@TRmgMapItem@@QBE_NXZ	rmg	external	masked body (23 bytes, 0 relocations) unique at a census start
+0x0009a09c	0x13c	func	?hasConnectedOutline@type_random_map@@QAE_NABV?$vector@Utype_2d_vector@@V?$allocator@Utype_2d_vector@@@std@@@std@@Utype_3d_point@@EPAVtype_map_zone@@E@Z	rmg	external	masked body (316 bytes, 1 relocations) unique at a census start
+0x0009a1d8	0x17	func	?is_passable@type_map_square@@QBE_NXZ	rmg	external	masked body (23 bytes, 0 relocations) unique at a census start
 0x0009a1ef	0x129	func	?markCoastalTiles@type_random_map@@QAEXXZ	rmg	external	masked body (297 bytes, 0 relocations) unique at a census start
-0x0009a6f9	0x164	func	?isPlacementBlocked@type_random_map@@QAE_NPAUtype_object_type_link@@UTRmgMapPosition@@HE@Z	rmg	external	masked body (356 bytes, 4 relocations) unique at a census start
-0x0009a932	0x30	func	?setPathClearance@TRmgMapItem@@QAEXE@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
-0x0009aa63	0x30	func	?setObstacleFill@TRmgMapItem@@QAEXE@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
-0x0009aa93	0x143	func	?canPlaceObject@type_random_map@@QAE_NPAUtype_object_type_link@@UTRmgMapPosition@@PAUTRmgZone@@@Z	rmg	external	masked body (323 bytes, 6 relocations) unique at a census start
-0x0009abd6	0xef	func	?addObject@type_random_map@@QAEXPAVtype_object@@UTRmgMapPosition@@@Z	rmg	external	masked body (239 bytes, 4 relocations) unique at a census start
-0x0009acc5	0x31	func	?setTile@type_random_map@@UAEXABV?$TPoint@I@@ABUTRmgTerrainTile@@@Z	rmg	external	masked body (49 bytes, 1 relocations) unique at a census start
-0x0009acf6	0x48	func	?setTerrain@TRmgMapItem@@QAEXHHEE@Z	rmg	external	masked body (72 bytes, 0 relocations) unique at a census start
-0x0009ad3e	0x33	func	?setFrame@type_random_map@@UAEXABV?$TPoint@I@@H@Z	rmg	external	masked body (51 bytes, 0 relocations) unique at a census start
-0x0009ad71	0x12	func	?getSize@type_random_map@@UAE?AV?$TPoint@I@@XZ	rmg	external	masked body (18 bytes, 0 relocations) unique at a census start
-0x0009ad83	0x5b	func	?getTile@type_random_map@@UAE?AUTRmgTerrainTile@@ABV?$TPoint@I@@@Z	rmg	external	masked body (91 bytes, 0 relocations) unique at a census start
-0x0009adde	0x23	func	?getTerrain@type_random_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start
-0x0009ae01	0x23	func	?getFrame@type_random_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start
+0x0009a6f9	0x164	func	?isPlacementBlocked@type_random_map@@QAE_NPAUtype_object_type_link@@Utype_3d_point@@HE@Z	rmg	external	masked body (356 bytes, 4 relocations) unique at a census start
+0x0009a932	0x30	func	?setPathClearance@type_map_square@@QAEXE@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
+0x0009aa63	0x30	func	?setObstacleFill@type_map_square@@QAEXE@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
+0x0009aa93	0x143	func	?canPlaceObject@type_random_map@@QAE_NPAUtype_object_type_link@@Utype_3d_point@@PAVtype_map_zone@@@Z	rmg	external	masked body (323 bytes, 6 relocations) unique at a census start
+0x0009abd6	0xef	func	?place_object@type_random_map@@QAEXPAVtype_object@@Utype_3d_point@@@Z	rmg	external	masked body (239 bytes, 4 relocations) unique at a census start
+0x0009acc5	0x31	func	?setTileInfo@type_random_map@@UAEXABV?$TPoint@I@@ABUTTileInfo@TAbstractMap@TTerrainPlacementOp@@@Z	rmg	external	masked body (49 bytes, 1 relocations) unique at a census start
+0x0009acf6	0x48	func	?set_terrain@type_map_square@@QAEXW4TTerrainType@@H_N1@Z	rmg	external	masked body (72 bytes, 0 relocations) unique at a census start
+0x0009ad3e	0x33	func	?setTileNum@type_random_map@@UAEXABV?$TPoint@I@@I@Z	rmg	external	masked body (51 bytes, 0 relocations) unique at a census start
+0x0009ad71	0x12	func	?getDimensions@type_random_map@@UBE?AV?$TPoint@I@@XZ	rmg	external	masked body (18 bytes, 0 relocations) unique at a census start
+0x0009ad83	0x5b	func	?getTileInfo@type_random_map@@UBE?AUTTileInfo@TAbstractMap@TTerrainPlacementOp@@ABV?$TPoint@I@@@Z	rmg	external	masked body (91 bytes, 0 relocations) unique at a census start
+0x0009adde	0x23	func	?getTileTerrainType@type_random_map@@UBE?AW4TTerrainType@@ABV?$TPoint@I@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start
+0x0009ae01	0x23	func	?getTileNum@type_random_map@@UBEIABV?$TPoint@I@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start
 0x0009ae24	0x1c	func	??_Gtype_road_map@@UAEPAXI@Z	rmg	external	vtable of type_road_map (RTTI) slot 0
 0x0009ae40	0x7	func	??1type_road_map@@UAE@XZ	rmg	external	referenced by ??_Gtype_road_map@@UAEPAXI@Z at +0x4
-0x0009ae47	0x32	func	?setTile@type_road_map@@UAEXABV?$TPoint@I@@ABUTTile@TRoadOp@@@Z	rmg	external	masked body (50 bytes, 1 relocations) unique at a census start
-0x0009ae79	0x4c	func	?setRoad@TRmgMapItem@@QAEXHHEE@Z	rmg	external	masked body (76 bytes, 0 relocations) unique at a census start
-0x0009aec5	0x34	func	?setLineType@type_road_map@@UAEXABV?$TPoint@I@@H@Z	rmg	external	masked body (52 bytes, 0 relocations) unique at a census start
-0x0009aef9	0x24	func	?getSize@type_river_map@@UAE?AV?$TPoint@I@@XZ	rmg	external	masked body (36 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x0009af1d	0x5e	func	?getTile@type_road_map@@UAE?AUTTile@TRoadOp@@ABV?$TPoint@I@@@Z	rmg	external	masked body (94 bytes, 0 relocations) unique at a census start
-0x0009af7b	0x26	func	?getLineType@type_road_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (38 bytes, 0 relocations) unique at a census start
+0x0009ae47	0x32	func	?setTileRoadInfo@type_road_map@@UAEXABV?$TPoint@I@@ABUTTileInfo@TAbstractMap@TRoadOp@@@Z	rmg	external	masked body (50 bytes, 1 relocations) unique at a census start
+0x0009ae79	0x4c	func	?set_road_tile@type_map_square@@QAEXW4TRoadType@@H_N1@Z	rmg	external	masked body (76 bytes, 0 relocations) unique at a census start
+0x0009aec5	0x34	func	?setTileRoadType@type_road_map@@UAEXABV?$TPoint@I@@W4TRoadType@@@Z	rmg	external	masked body (52 bytes, 0 relocations) unique at a census start
+0x0009aef9	0x24	func	?getDimensions@type_river_map@@UBE?AV?$TPoint@I@@XZ	rmg	external	masked body (36 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x0009af1d	0x5e	func	?getTileRoadInfo@type_road_map@@UBE?AUTTileInfo@TAbstractMap@TRoadOp@@ABV?$TPoint@I@@@Z	rmg	external	masked body (94 bytes, 0 relocations) unique at a census start
+0x0009af7b	0x26	func	?getTileRoadType@type_road_map@@UBE?AW4TRoadType@@ABV?$TPoint@I@@@Z	rmg	external	masked body (38 bytes, 0 relocations) unique at a census start
 0x0009afa1	0x1c	func	??_Gtype_river_map@@UAEPAXI@Z	rmg	external	vtable of type_river_map (RTTI) slot 0
 0x0009afbd	0x7	func	??1type_river_map@@UAE@XZ	rmg	external	referenced by ??_Gtype_river_map@@UAEPAXI@Z at +0x4
-0x0009afc4	0x1ac	func	?setTile@type_river_map@@UAEXABV?$TPoint@I@@ABUTTile@TRiverOp@@@Z	rmg	external	masked body (428 bytes, 1 relocations) unique at a census start
-0x0009b170	0x4c	func	?setRiver@TRmgMapItem@@QAEXHHEE@Z	rmg	external	masked body (76 bytes, 0 relocations) unique at a census start
-0x0009b1bc	0x50	func	?setLineType@type_river_map@@UAEXABV?$TPoint@I@@H@Z	rmg	external	masked body (80 bytes, 0 relocations) unique at a census start
-0x0009b20c	0x5e	func	?getTile@type_river_map@@UAE?AUTTile@TRiverOp@@ABV?$TPoint@I@@@Z	rmg	external	masked body (94 bytes, 0 relocations) unique at a census start
-0x0009b26a	0x26	func	?getLineType@type_river_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (38 bytes, 0 relocations) unique at a census start
-0x0009b290	0x26	func	?getTerrain@type_river_map@@UAEHABV?$TPoint@I@@@Z	rmg	external	masked body (38 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x0009b2b6	0x100	func	?write@TRmgMapItem@@QAEXPAVTAbstractFile@@@Z	rmg	external	masked body (256 bytes, 0 relocations) unique at a census start
-0x0009b3c1	0x3a	func	?selectAllowedTown@TRmgTemplateZone@@QAEHXZ	rmg	external	masked body (58 bytes, 1 relocations) unique at a census start
-0x0009b3fb	0x57	func	?findConnection@TRmgTemplateZone@@QAEPAUtype_zone_connection@@H@Z	rmg	external	masked body (87 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x0009b452	0x8f	func	??0TRmgZone@@QAE@PAUTRmgTemplateZone@@@Z	rmg	external	masked body (143 bytes, 2 relocations) unique at a census start
-0x0009b4e1	0x5c	func	?chooseCreatureTownType@TRmgZone@@QAEX_N@Z	rmg	external	masked body (92 bytes, 3 relocations) unique at a census start
-0x0009b53d	0x90	func	?chooseTerrain@TRmgZone@@QAEXXZ	rmg	external	masked body (144 bytes, 2 relocations) unique at a census start
-0x0009b5cd	0x4e	func	??1TRmgZone@@QAE@XZ	rmg	external	masked body (78 bytes, 6 relocations) unique at a census start
-0x0009b6e2	0x8b	func	?canConnect@TRmgZone@@QBE_NPBU1@@Z	rmg	external	masked body (139 bytes, 2 relocations) unique at a census start
+0x0009afc4	0x1ac	func	?setTileRiverInfo@type_river_map@@UAEXABV?$TPoint@I@@ABUTTileInfo@TAbstractMap@TRiverOp@@@Z	rmg	external	masked body (428 bytes, 1 relocations) unique at a census start
+0x0009b170	0x4c	func	?set_river_tile@type_map_square@@QAEXW4TRiverType@@H_N1@Z	rmg	external	masked body (76 bytes, 0 relocations) unique at a census start
+0x0009b1bc	0x50	func	?setTileRiverType@type_river_map@@UAEXABV?$TPoint@I@@W4TRiverType@@@Z	rmg	external	masked body (80 bytes, 0 relocations) unique at a census start
+0x0009b20c	0x5e	func	?getTileRiverInfo@type_river_map@@UBE?AUTTileInfo@TAbstractMap@TRiverOp@@ABV?$TPoint@I@@@Z	rmg	external	masked body (94 bytes, 0 relocations) unique at a census start
+0x0009b26a	0x26	func	?getTileRiverType@type_river_map@@UBE?AW4TRiverType@@ABV?$TPoint@I@@@Z	rmg	external	masked body (38 bytes, 0 relocations) unique at a census start
+0x0009b290	0x26	func	?getTileTerrainType@type_river_map@@UBE?AW4TTerrainType@@ABV?$TPoint@I@@@Z	rmg	external	masked body (38 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x0009b2b6	0x100	func	?write@type_map_square@@QAEXPAVTAbstractFile@@@Z	rmg	external	masked body (256 bytes, 0 relocations) unique at a census start
+0x0009b3c1	0x3a	func	?selectAllowedTown@type_zone_def@@QAEHXZ	rmg	external	masked body (58 bytes, 1 relocations) unique at a census start
+0x0009b3fb	0x57	func	?find_connection@type_zone_def@@QAEPAUtype_zone_connection@@H@Z	rmg	external	masked body (87 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x0009b452	0x8f	func	??0type_map_zone@@QAE@PAVtype_zone_def@@@Z	rmg	external	masked body (143 bytes, 2 relocations) unique at a census start
+0x0009b4e1	0x5c	func	?chooseCreatureTownType@type_map_zone@@QAEX_N@Z	rmg	external	masked body (92 bytes, 3 relocations) unique at a census start
+0x0009b53d	0x90	func	?choose_terrain@type_map_zone@@QAEXXZ	rmg	external	masked body (144 bytes, 2 relocations) unique at a census start
+0x0009b5cd	0x4e	func	??1type_map_zone@@QAE@XZ	rmg	external	masked body (78 bytes, 6 relocations) unique at a census start
+0x0009b6e2	0x8b	func	?canConnect@type_map_zone@@QBE_NPBV1@@Z	rmg	external	masked body (139 bytes, 2 relocations) unique at a census start
 0x0009b76d	0x12f	func	?buildOutline@type_object_type_link@@QAEXXZ	rmg	external	masked body (303 bytes, 9 relocations) unique at a census start
 0x0009b89c	0xc9	func	?buildOverlapPriorities@type_object_type_link@@QAEXXZ	rmg	external	masked body (201 bytes, 4 relocations) unique at a census start
-0x0009b965	0x81	func	??1TRmgTemplate@@QAE@XZ	rmg	external	masked body (129 bytes, 7 relocations) unique at a census start
-0x0009b9e6	0x35	func	?findZone@TRmgTemplate@@QAEPAUTRmgTemplateZone@@H@Z	rmg	external	masked body (53 bytes, 0 relocations) unique at a census start
-0x0009ba1b	0x6e	func	?hasPlayerSlots@TRmgTemplate@@QAE_NHH@Z	rmg	external	masked body (110 bytes, 0 relocations) unique at a census start
+0x0009b965	0x81	func	??1type_map_def@@QAE@XZ	rmg	external	masked body (129 bytes, 7 relocations) unique at a census start
+0x0009b9e6	0x35	func	?find_zone@type_map_def@@QAEPAVtype_zone_def@@H@Z	rmg	external	masked body (53 bytes, 0 relocations) unique at a census start
+0x0009ba1b	0x6e	func	?hasPlayerSlots@type_map_def@@QAE_NHH@Z	rmg	external	masked body (110 bytes, 0 relocations) unique at a census start
 0x0009ba89	0x2a	func	??0type_object@@QAE@PAUtype_object_type_link@@@Z	rmg	external	masked body (42 bytes, 2 relocations) unique at a census start
 0x0009bab3	0x23	func	??_Gtype_object@@UAEPAXI@Z	rmg	external	masked body (35 bytes, 2 relocations) unique at a census start
 0x0009bae3	0x12	func	?clearPlacementMarks@type_object@@QAEXXZ	rmg	external	masked body (18 bytes, 0 relocations) unique at a census start
@@ -2041,45 +2041,45 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009c495	0x5f	func	?write@type_spell_scroll@@UAEXPAVTAbstractFile@@H@Z	rmg	external	masked body (95 bytes, 1 relocations) unique at a census start
 0x0009c4f4	0x2f	func	?write@type_witch_hut@@UAEXPAVTAbstractFile@@H@Z	rmg	external	masked body (47 bytes, 1 relocations) unique at a census start
 0x0009c523	0x27	func	??0type_treasure_def@@QAE@W4TAdventureObjectType@@HHH@Z	rmg	external	masked body (39 bytes, 1 relocations) unique at a census start
-0x0009c54a	0x3	func	?requiresLinkedPlacement@type_treasure_def@@UAE_NXZ	rmg	external	vtable of type_treasure_def (RTTI) slot 2
-0x0009c54d	0x6	func	?getValue@type_treasure_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	rmg	external	vtable of type_treasure_def (RTTI) slot 1
-0x0009c553	0x37	func	?generate@type_treasure_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (55 bytes, 5 relocations) unique at a census start
-0x0009c58a	0x43	func	?generate@type_artifact_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	vtable of type_artifact_def (RTTI) slot 0
+0x0009c54a	0x3	func	?is_linked@type_treasure_def@@UBE_NXZ	rmg	external	vtable of type_treasure_def (RTTI) slot 2
+0x0009c54d	0x6	func	?get_value@type_treasure_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z	rmg	external	vtable of type_treasure_def (RTTI) slot 1
+0x0009c553	0x37	func	?create_object@type_treasure_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (55 bytes, 5 relocations) unique at a census start
+0x0009c58a	0x43	func	?create_object@type_artifact_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	vtable of type_artifact_def (RTTI) slot 0
 0x0009c5cd	0x7e	func	??0type_black_box_creature_def@@QAE@W4TCreatureType@@@Z	rmg	external	masked body (126 bytes, 3 relocations) unique at a census start
-0x0009c64b	0x50	func	?getValue@type_black_box_creature_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	rmg	external	masked body (80 bytes, 1 relocations) unique at a census start
-0x0009c69b	0x47	func	?generate@type_black_box_creature_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (71 bytes, 5 relocations) unique at a census start
-0x0009c6e2	0x41	func	?generate@type_black_box_experience_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (65 bytes, 5 relocations) unique at a census start
-0x0009c723	0x41	func	?generate@type_black_box_gold_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (65 bytes, 5 relocations) unique at a census start
-0x0009c764	0xa2	func	?generate@type_black_box_spells_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (162 bytes, 7 relocations) unique at a census start
-0x0009c806	0x43	func	?generate@type_flaggable_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	vtable of type_map_dwelling_def (RTTI) slot 0
-0x0009c849	0x67	func	?getValue@type_map_dwelling_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	rmg	external	masked body (103 bytes, 2 relocations) unique at a census start
-0x0009c8b0	0x43	func	?generate@type_resource_lump_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	vtable of type_resource_lump_def (RTTI) slot 0
-0x0009c8f3	0x89	func	?generate@type_prison_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (137 bytes, 7 relocations) unique at a census start
-0x0009c97c	0x43	func	?generate@type_scholar_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	vtable of type_scholar_def (RTTI) slot 0
+0x0009c64b	0x50	func	?get_value@type_black_box_creature_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z	rmg	external	masked body (80 bytes, 1 relocations) unique at a census start
+0x0009c69b	0x47	func	?create_object@type_black_box_creature_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (71 bytes, 5 relocations) unique at a census start
+0x0009c6e2	0x41	func	?create_object@type_black_box_experience_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (65 bytes, 5 relocations) unique at a census start
+0x0009c723	0x41	func	?create_object@type_black_box_gold_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (65 bytes, 5 relocations) unique at a census start
+0x0009c764	0xa2	func	?create_object@type_black_box_spells_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (162 bytes, 7 relocations) unique at a census start
+0x0009c806	0x43	func	?create_object@type_flaggable_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	vtable of type_map_dwelling_def (RTTI) slot 0
+0x0009c849	0x67	func	?get_value@type_map_dwelling_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z	rmg	external	masked body (103 bytes, 2 relocations) unique at a census start
+0x0009c8b0	0x43	func	?create_object@type_resource_lump_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	vtable of type_resource_lump_def (RTTI) slot 0
+0x0009c8f3	0x89	func	?create_object@type_prison_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (137 bytes, 7 relocations) unique at a census start
+0x0009c97c	0x43	func	?create_object@type_scholar_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	vtable of type_scholar_def (RTTI) slot 0
 0x0009c9bf	0x24	func	??0type_shrine_def@@QAE@W4TAdventureObjectType@@H@Z	rmg	external	masked body (36 bytes, 1 relocations) unique at a census start
-0x0009c9e3	0x43	func	?generate@type_shrine_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	vtable of type_shrine_def (RTTI) slot 0
+0x0009c9e3	0x43	func	?create_object@type_shrine_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	vtable of type_shrine_def (RTTI) slot 0
 0x0009ca26	0x22	func	??0type_witch_hut_def@@QAE@XZ	rmg	external	masked body (34 bytes, 1 relocations) unique at a census start
-0x0009ca48	0x43	func	?generate@type_witch_hut_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	vtable of type_witch_hut_def (RTTI) slot 0
-0x0009ca8b	0x37	func	?getValue@type_quest_creature_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
-0x0009cac2	0x9e	func	?generate@type_quest_creature_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (158 bytes, 9 relocations) unique at a census start
-0x0009cb60	0x23	func	?getValue@type_quest_experience_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x0009cb83	0x9f	func	?generate@type_quest_experience_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (159 bytes, 9 relocations) unique at a census start
-0x0009cc22	0x9f	func	?generate@type_quest_gold_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (159 bytes, 9 relocations) unique at a census start
+0x0009ca48	0x43	func	?create_object@type_witch_hut_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	vtable of type_witch_hut_def (RTTI) slot 0
+0x0009ca8b	0x37	func	?get_value@type_quest_creature_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
+0x0009cac2	0x9e	func	?create_object@type_quest_creature_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (158 bytes, 9 relocations) unique at a census start
+0x0009cb60	0x23	func	?get_value@type_quest_experience_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z	rmg	external	masked body (35 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x0009cb83	0x9f	func	?create_object@type_quest_experience_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (159 bytes, 9 relocations) unique at a census start
+0x0009cc22	0x9f	func	?create_object@type_quest_gold_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (159 bytes, 9 relocations) unique at a census start
 0x0009ccc1	0x2b	func	??0type_spell_scroll_def@@QAE@HH@Z	rmg	external	masked body (43 bytes, 1 relocations) unique at a census start
-0x0009ccec	0xab	func	?generate@type_spell_scroll_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (171 bytes, 9 relocations) unique at a census start
-0x0009cd97	0x1a	func	?getValue@type_key_tent_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z	rmg	external	masked body (26 bytes, 0 relocations) unique at a census start
-0x0009cdb1	0x53	func	?generate@type_key_tent_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z	rmg	external	masked body (83 bytes, 6 relocations) unique at a census start
-0x0009ce04	0x60	func	??0TRmgTreasureGroup@@QAE@XZ	rmg	external	masked body (96 bytes, 5 relocations) unique at a census start
-0x0009ce64	0x59	func	?reset@TRmgTreasureGroup@@QAEXXZ	rmg	external	masked body (89 bytes, 4 relocations) unique at a census start
-0x0009cebd	0x3e	func	?discard@TRmgTreasureGroup@@QAEXXZ	rmg	external	masked body (62 bytes, 1 relocations) unique at a census start
-0x0009cefb	0x39	func	?markPlacementOutline@TRmgTreasureGroup@@QAEXXZ	rmg	external	masked body (57 bytes, 0 relocations) unique at a census start
-0x0009d2c7	0x19	func	??0TRmgMapPosition@@QAE@HHH@Z	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
-0x0009d2e0	0x191	func	?canFitObject@TRmgTreasureGroup@@QAE_NPAUtype_object_type_link@@UTRmgMapPosition@@@Z	rmg	external	masked body (401 bytes, 10 relocations) unique at a census start
-0x0009d471	0x1eb	func	?tryAddObject@TRmgTreasureGroup@@QAE_NPAVtype_object@@@Z	rmg	external	masked body (491 bytes, 11 relocations) unique at a census start
-0x0009d65c	0x41	func	?objectsAllowEntrances@TRmgTreasureGroup@@QBE_NXZ	rmg	external	masked body (65 bytes, 1 relocations) unique at a census start
-0x0009d69d	0x43	func	?addObject@TRmgTreasureGroup@@QAEXPAVtype_object@@UTRmgPoint@@@Z	rmg	external	masked body (67 bytes, 2 relocations) unique at a census start
-0x0009d6e0	0xe3	func	?updateBounds@TRmgTreasureGroup@@QAEXXZ	rmg	external	masked body (227 bytes, 1 relocations) unique at a census start
-0x0009d7c3	0x151	func	?traceOutline@TRmgTreasureGroup@@QAEXXZ	rmg	external	masked body (337 bytes, 7 relocations) unique at a census start
+0x0009ccec	0xab	func	?create_object@type_spell_scroll_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (171 bytes, 9 relocations) unique at a census start
+0x0009cd97	0x1a	func	?get_value@type_key_tent_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z	rmg	external	masked body (26 bytes, 0 relocations) unique at a census start
+0x0009cdb1	0x53	func	?create_object@type_key_tent_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z	rmg	external	masked body (83 bytes, 6 relocations) unique at a census start
+0x0009ce04	0x60	func	??0type_treasure_block@@QAE@XZ	rmg	external	masked body (96 bytes, 5 relocations) unique at a census start
+0x0009ce64	0x59	func	?clear@type_treasure_block@@QAEXXZ	rmg	external	masked body (89 bytes, 4 relocations) unique at a census start
+0x0009cebd	0x3e	func	?destroy@type_treasure_block@@QAEXXZ	rmg	external	masked body (62 bytes, 1 relocations) unique at a census start
+0x0009cefb	0x39	func	?mark_perimeter@type_treasure_block@@QAEXXZ	rmg	external	masked body (57 bytes, 0 relocations) unique at a census start
+0x0009d2c7	0x19	func	??0type_3d_point@@QAE@HHH@Z	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
+0x0009d2e0	0x191	func	?canFitObject@type_treasure_block@@QAE_NPAUtype_object_type_link@@Utype_3d_point@@@Z	rmg	external	masked body (401 bytes, 10 relocations) unique at a census start
+0x0009d471	0x1eb	func	?place_treasure@type_treasure_block@@QAE_NPAVtype_object@@@Z	rmg	external	masked body (491 bytes, 11 relocations) unique at a census start
+0x0009d65c	0x41	func	?objectsAllowEntrances@type_treasure_block@@QBE_NXZ	rmg	external	masked body (65 bytes, 1 relocations) unique at a census start
+0x0009d69d	0x43	func	?place_object@type_treasure_block@@QAEXPAVtype_object@@Utype_2d_point@@@Z	rmg	external	masked body (67 bytes, 2 relocations) unique at a census start
+0x0009d6e0	0xe3	func	?update_extents@type_treasure_block@@QAEXXZ	rmg	external	masked body (227 bytes, 1 relocations) unique at a census start
+0x0009d7c3	0x151	func	?update_perimeter@type_treasure_block@@QAEXXZ	rmg	external	masked body (337 bytes, 7 relocations) unique at a census start
 0x0009d914	0xd8	func	??0t_abstract_random_generator@@QAE@HHHPAVtype_progress_bar@@HH@Z	rmg	external	masked body (216 bytes, 11 relocations) unique at a census start
 0x0009d9ec	0x1c	func	??_Gt_abstract_random_generator@@UAEPAXI@Z	rmg	external	vtable of t_abstract_random_generator (RTTI) slot 0
 0x0009da08	0x16e	func	?loadObjectPrototypes@t_abstract_random_generator@@QAEXXZ	rmg	external	masked body (366 bytes, 10 relocations) unique at a census start
@@ -2089,72 +2089,72 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009e14d	0x28	func	??0type_obstacle_weight@@QAE@XZ	rmg	external	masked body (40 bytes, 0 relocations) unique at a census start
 0x0009e175	0x36	func	??1type_obstacle_weight@@QAE@XZ	rmg	external	masked body (54 bytes, 5 relocations) unique at a census start
 0x0009e1ab	0x14	func	??_F?$vector@HV?$allocator@H@std@@@std@@QAEXXZ	rmg	external	masked body (20 bytes, 0 relocations) unique at a census start; ICF-folded with 2 identical bodies
-0x0009e6cd	0x33	func	?addObject@t_abstract_random_generator@@UAEXPAVtype_object@@UTRmgMapPosition@@@Z	rmg	external	masked body (51 bytes, 2 relocations) unique at a census start
-0x0009e700	0x46d	func	?decorateMapCell@t_abstract_random_generator@@QAEXUTRmgMapPosition@@H@Z	rmg	external	masked body (1133 bytes, 26 relocations) unique at a census start
-0x0009eb6d	0x20	func	?getMapItem@type_random_map@@QAEPAUTRmgMapItem@@UTRmgMapPosition@@@Z	rmg	external	masked body (32 bytes, 0 relocations) unique at a census start
+0x0009e6cd	0x33	func	?addObject@t_abstract_random_generator@@UAEXPAVtype_object@@Utype_3d_point@@@Z	rmg	external	masked body (51 bytes, 2 relocations) unique at a census start
+0x0009e700	0x46d	func	?decorateMapCell@t_abstract_random_generator@@QAEXUtype_3d_point@@H@Z	rmg	external	masked body (1133 bytes, 26 relocations) unique at a census start
+0x0009eb6d	0x20	func	?get_square@type_random_map@@QBEPAVtype_map_square@@Utype_3d_point@@@Z	rmg	external	masked body (32 bytes, 0 relocations) unique at a census start
 0x0009eb8d	0x165	func	?decorateMap@t_abstract_random_generator@@QAEXXZ	rmg	external	masked body (357 bytes, 4 relocations) unique at a census start
 0x0009ecf2	0x26a	func	??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z	rmg	external	masked body (618 bytes, 22 relocations) unique at a census start
 0x0009ef5c	0x1c	func	??_Gtype_random_map_generator@@UAEPAXI@Z	rmg	external	vtable of type_random_map_generator (RTTI) slot 0
 0x0009ef78	0x155	func	??1type_random_map_generator@@UAE@XZ	rmg	external	masked body (341 bytes, 18 relocations) unique at a census start
 0x0009f0cd	0x228	func	?loadTemplates@type_random_map_generator@@QAEXXZ	rmg	external	masked body (552 bytes, 18 relocations) unique at a census start
-0x0009f2f5	0x4cf	func	?readRmgTemplateZones@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHHH@Z	rmg	internal	masked body (1231 bytes, 25 relocations) unique at a census start
-0x0009f7c4	0x196	func	?readRmgTemplateConnections@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHH@Z	rmg	internal	masked body (406 bytes, 11 relocations) unique at a census start
+0x0009f2f5	0x4cf	func	?readRmgTemplateZones@@YAXPBVTSpreadsheetResource@@PAVtype_map_def@@HHHHH@Z	rmg	internal	masked body (1231 bytes, 25 relocations) unique at a census start
+0x0009f7c4	0x196	func	?readRmgTemplateConnections@@YAXPBVTSpreadsheetResource@@PAVtype_map_def@@HHHH@Z	rmg	internal	masked body (406 bytes, 11 relocations) unique at a census start
 0x0009f95a	0x1da7	func	?initializeObjectGenerators@type_random_map_generator@@QAEXXZ	rmg	external	masked body (7591 bytes, 324 relocations) unique at a census start
-0x000a1967	0x86	func	?countPlacedZoneConnections@type_random_map_generator@@QAEHPBUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 1 relocations) unique at a census start
+0x000a1967	0x86	func	?countPlacedZoneConnections@type_random_map_generator@@QAEHPBVtype_map_zone@@@Z	rmg	external	masked body (134 bytes, 1 relocations) unique at a census start
 0x000a19ed	0xeb	func	?getInitialZoneBounds@type_random_map_generator@@QBEXAAH000@Z	rmg	external	masked body (235 bytes, 0 relocations) unique at a census start
-0x000a1ad8	0x463	func	?filterZonePositions@type_random_map_generator@@QAEXPAUTRmgZone@@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@H@Z	rmg	external	masked body (1123 bytes, 5 relocations) unique at a census start
-0x000a1f3b	0x1ca	func	?positionZone@type_random_map_generator@@QAEXPAUTRmgZone@@H@Z	rmg	external	masked body (458 bytes, 11 relocations) unique at a census start
-0x000a218c	0x287	func	?initializeZones@type_random_map_generator@@QAEXPBUTRmgTemplate@@@Z	rmg	external	masked body (647 bytes, 9 relocations) unique at a census start
-0x000a2413	0x207	func	?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HHH@Z	rmg	external	masked body (519 bytes, 10 relocations) unique at a census start
-0x000a261a	0x15d	func	?drawStraightZoneBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HH@Z	rmg	external	masked body (349 bytes, 3 relocations) unique at a census start
+0x000a1ad8	0x463	func	?filterZonePositions@type_random_map_generator@@QAEXPAVtype_map_zone@@AAV?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@H@Z	rmg	external	masked body (1123 bytes, 5 relocations) unique at a census start
+0x000a1f3b	0x1ca	func	?positionZone@type_random_map_generator@@QAEXPAVtype_map_zone@@H@Z	rmg	external	masked body (458 bytes, 11 relocations) unique at a census start
+0x000a218c	0x287	func	?initializeZones@type_random_map_generator@@QAEXPBVtype_map_def@@@Z	rmg	external	masked body (647 bytes, 9 relocations) unique at a census start
+0x000a2413	0x207	func	?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUtype_2d_point@@0HHH@Z	rmg	external	masked body (519 bytes, 10 relocations) unique at a census start
+0x000a261a	0x15d	func	?drawStraightZoneBoundary@type_random_map_generator@@QAEXUtype_2d_point@@0HH@Z	rmg	external	masked body (349 bytes, 3 relocations) unique at a census start
 0x000a2777	0x3bc	func	?traceZoneBoundary@type_random_map_generator@@QAEXPAUTRmgHalfEdge@@_N@Z	rmg	external	masked body (956 bytes, 20 relocations) unique at a census start
-0x000a2cdc	0x1e7	func	?drawIslandBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HHH@Z	rmg	external	masked body (487 bytes, 10 relocations) unique at a census start
-0x000a3244	0x19	func	?getBoundaryCount@TRmgZone@@QBEHXZ	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
+0x000a2cdc	0x1e7	func	?drawIslandBoundary@type_random_map_generator@@QAEXUtype_2d_point@@0HHH@Z	rmg	external	masked body (487 bytes, 10 relocations) unique at a census start
+0x000a3244	0x19	func	?getBoundaryCount@type_map_zone@@QBEHXZ	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
 0x000a41b4	0x11d	func	?subdivideRmgNoiseRegion@@YAXAAV?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@UTRmgNoiseRegion@@UTRmgNoiseMidpoints@@H@Z	rmg	external	masked body (285 bytes, 4 relocations) unique at a census start
-0x000a4694	0x209	func	?floodWaterZoneDistances@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	rmg	external	masked body (521 bytes, 12 relocations) unique at a census start
-0x000a489d	0x76	func	?insertRmgWorkItem@@YAXAAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@AAV?$vector@HV?$allocator@H@std@@@2@UTRmgMapPosition@@H@Z	rmg	internal	masked body (118 bytes, 2 relocations) unique at a census start
+0x000a4694	0x209	func	?floodWaterZoneDistances@type_random_map_generator@@QAEXUtype_3d_point@@H@Z	rmg	external	masked body (521 bytes, 12 relocations) unique at a census start
+0x000a489d	0x76	func	?insertRmgWorkItem@@YAXAAV?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@AAV?$vector@HV?$allocator@H@std@@@2@Utype_3d_point@@H@Z	rmg	internal	masked body (118 bytes, 2 relocations) unique at a census start
 0x000a4fc5	0x4e2	func	?repairWaterZoneBorders@type_random_map_generator@@QAEXXZ	rmg	external	masked body (1250 bytes, 16 relocations) unique at a census start
-0x000a54a7	0x2c0	func	?addObject@type_random_map_generator@@UAEXPAVtype_object@@UTRmgMapPosition@@@Z	rmg	external	masked body (704 bytes, 15 relocations) unique at a census start
+0x000a54a7	0x2c0	func	?addObject@type_random_map_generator@@UAEXPAVtype_object@@Utype_3d_point@@@Z	rmg	external	masked body (704 bytes, 15 relocations) unique at a census start
 0x000a5767	0x27b	func	?buildZoneConnectionPaths@type_random_map_generator@@QAEXXZ	rmg	external	masked body (635 bytes, 7 relocations) unique at a census start
-0x000a59e2	0x41	func	?setZonePath@TRmgMapItem@@QAEXHHH@Z	rmg	external	masked body (65 bytes, 0 relocations) unique at a census start
-0x000a5c07	0x1fc	func	?createGuard@type_random_map_generator@@QAEPAVtype_object@@HPAUTRmgZone@@@Z	rmg	external	masked body (508 bytes, 14 relocations) unique at a census start
-0x000a5e03	0x70	func	?placeGuard@type_random_map_generator@@QAEXHUTRmgMapPosition@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
-0x000a5e73	0x1f8	func	?placeBorderGuard@type_random_map_generator@@QAEHUTRmgMapPosition@@HPAUTRmgZone@@@Z	rmg	external	masked body (504 bytes, 8 relocations) unique at a census start
-0x000a61bc	0x3e9	func	?createGroundConnection@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUtype_zone_connection@@PAV?$vector@PAUTRmgMapItem@@V?$allocator@PAUTRmgMapItem@@@std@@@std@@PAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@5@@Z	rmg	external	masked body (1001 bytes, 24 relocations) unique at a census start
+0x000a59e2	0x41	func	?setZonePath@type_map_square@@QAEXHHH@Z	rmg	external	masked body (65 bytes, 0 relocations) unique at a census start
+0x000a5c07	0x1fc	func	?createGuard@type_random_map_generator@@QAEPAVtype_object@@HPAVtype_map_zone@@@Z	rmg	external	masked body (508 bytes, 14 relocations) unique at a census start
+0x000a5e03	0x70	func	?placeGuard@type_random_map_generator@@QAEXHUtype_3d_point@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
+0x000a5e73	0x1f8	func	?placeBorderGuard@type_random_map_generator@@QAEHUtype_3d_point@@HPAVtype_map_zone@@@Z	rmg	external	masked body (504 bytes, 8 relocations) unique at a census start
+0x000a61bc	0x3e9	func	?createGroundConnection@type_random_map_generator@@QAE_NPAVtype_map_zone@@PAUtype_zone_connection@@PAV?$vector@PAVtype_map_square@@V?$allocator@PAVtype_map_square@@@std@@@std@@PAV?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@5@@Z	rmg	external	masked body (1001 bytes, 24 relocations) unique at a census start
 0x000a65a5	0x5c	func	?getRmgGuardValue@@YAHHH@Z	rmg	internal	masked body (92 bytes, 4 relocations) unique at a census start
-0x000a6601	0x155	func	?floodConnectionRegion@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (341 bytes, 9 relocations) unique at a census start
-0x000a6795	0x14b	func	?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z	rmg	external	masked body (331 bytes, 4 relocations) unique at a census start
+0x000a6601	0x155	func	?floodConnectionRegion@type_random_map_generator@@QAEXUtype_3d_point@@@Z	rmg	external	masked body (341 bytes, 9 relocations) unique at a census start
+0x000a6795	0x14b	func	?canPlaceShipyard@type_random_map_generator@@QAE_NUtype_3d_point@@@Z	rmg	external	masked body (331 bytes, 4 relocations) unique at a census start
 0x000a68e0	0x8b	func	?floodShipyardWater@type_random_map_generator@@QAEXPAVtype_object@@@Z	rmg	external	masked body (139 bytes, 3 relocations) unique at a census start
-0x000a696b	0x387	func	?createShipyardConnection@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUtype_zone_connection@@@Z	rmg	external	masked body (903 bytes, 18 relocations) unique at a census start
-0x000a6cf2	0x620	func	?createSubterraneanGate@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUtype_zone_connection@@@Z	rmg	external	masked body (1568 bytes, 21 relocations) unique at a census start
-0x000a7312	0x159	func	?placeObjectInZone@type_random_map_generator@@QAE_NPAVtype_object@@PAUTRmgZone@@@Z	rmg	external	masked body (345 bytes, 7 relocations) unique at a census start
-0x000a746b	0x19a	func	?placeMonolithBorderGuard@type_random_map_generator@@QAE_NUTRmgMapPosition@@PAUTRmgZone@@@Z	rmg	external	masked body (410 bytes, 3 relocations) unique at a census start
-0x000a7605	0x39e	func	?createMonolithConnection@type_random_map_generator@@QAEXPAUTRmgZone@@PAUtype_zone_connection@@H@Z	rmg	external	masked body (926 bytes, 28 relocations) unique at a census start
+0x000a696b	0x387	func	?createShipyardConnection@type_random_map_generator@@QAE_NPAVtype_map_zone@@PAUtype_zone_connection@@@Z	rmg	external	masked body (903 bytes, 18 relocations) unique at a census start
+0x000a6cf2	0x620	func	?createSubterraneanGate@type_random_map_generator@@QAE_NPAVtype_map_zone@@PAUtype_zone_connection@@@Z	rmg	external	masked body (1568 bytes, 21 relocations) unique at a census start
+0x000a7312	0x159	func	?placeObjectInZone@type_random_map_generator@@QAE_NPAVtype_object@@PAVtype_map_zone@@@Z	rmg	external	masked body (345 bytes, 7 relocations) unique at a census start
+0x000a746b	0x19a	func	?placeMonolithBorderGuard@type_random_map_generator@@QAE_NUtype_3d_point@@PAVtype_map_zone@@@Z	rmg	external	masked body (410 bytes, 3 relocations) unique at a census start
+0x000a7605	0x39e	func	?createMonolithConnection@type_random_map_generator@@QAEXPAVtype_map_zone@@PAUtype_zone_connection@@H@Z	rmg	external	masked body (926 bytes, 28 relocations) unique at a census start
 0x000a79a3	0x529	func	?connectZones@type_random_map_generator@@QAEXXZ	rmg	external	masked body (1321 bytes, 19 relocations) unique at a census start
 0x000a7ecc	0x210	func	?decorateUnderground@type_random_map_generator@@QAEXXZ	rmg	external	masked body (528 bytes, 11 relocations) unique at a census start
-0x000a80dc	0x184	func	?traceBranchEnd@type_random_map@@QAE?AUTRmgPoint@@U2@0H@Z	rmg	external	masked body (388 bytes, 6 relocations) unique at a census start
-0x000a8bfc	0x19	func	?getEntranceCount@TRmgZone@@QBEHXZ	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
-0x000a8d2c	0x86	func	?placePrimaryTown@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	rmg	external	masked body (134 bytes, 4 relocations) unique at a census start
-0x000a901a	0x388	func	?tryPlaceAdditionalTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HH_NH@Z	rmg	external	masked body (904 bytes, 15 relocations) unique at a census start
-0x000a93a2	0x268	func	?tryPlacePrimaryTown@type_random_map_generator@@QAE_NPAUTRmgZone@@HH_N@Z	rmg	external	masked body (616 bytes, 12 relocations) unique at a census start
-0x000a960a	0x37	func	?getZoneGuardValue@type_random_map_generator@@QBEHPAUTRmgZone@@H@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
-0x000a9911	0x36b	func	?tryPlaceMine@type_random_map_generator@@QAE_NPAUTRmgZone@@H_NH@Z	rmg	external	masked body (875 bytes, 21 relocations) unique at a census start
-0x000a9c7c	0xee	func	?placeExtraMines@type_random_map_generator@@QAEXPAUTRmgZone@@@Z	rmg	external	masked body (238 bytes, 3 relocations) unique at a census start
+0x000a80dc	0x184	func	?traceBranchEnd@type_random_map@@QAE?AUtype_2d_point@@U2@0H@Z	rmg	external	masked body (388 bytes, 6 relocations) unique at a census start
+0x000a8bfc	0x19	func	?getEntranceCount@type_map_zone@@QBEHXZ	rmg	external	masked body (25 bytes, 0 relocations) unique at a census start
+0x000a8d2c	0x86	func	?placePrimaryTown@type_random_map_generator@@QAEXPAVtype_map_zone@@@Z	rmg	external	masked body (134 bytes, 4 relocations) unique at a census start
+0x000a901a	0x388	func	?tryPlaceAdditionalTown@type_random_map_generator@@QAE_NPAVtype_map_zone@@HH_NH@Z	rmg	external	masked body (904 bytes, 15 relocations) unique at a census start
+0x000a93a2	0x268	func	?tryPlacePrimaryTown@type_random_map_generator@@QAE_NPAVtype_map_zone@@HH_N@Z	rmg	external	masked body (616 bytes, 12 relocations) unique at a census start
+0x000a960a	0x37	func	?getZoneGuardValue@type_random_map_generator@@QBEHPAVtype_map_zone@@H@Z	rmg	external	masked body (55 bytes, 1 relocations) unique at a census start
+0x000a9911	0x36b	func	?tryPlaceMine@type_random_map_generator@@QAE_NPAVtype_map_zone@@H_NH@Z	rmg	external	masked body (875 bytes, 21 relocations) unique at a census start
+0x000a9c7c	0xee	func	?placeExtraMines@type_random_map_generator@@QAEXPAVtype_map_zone@@@Z	rmg	external	masked body (238 bytes, 3 relocations) unique at a census start
 0x000a9d6a	0xd6	func	?placeMines@type_random_map_generator@@QAEXXZ	rmg	external	masked body (214 bytes, 2 relocations) unique at a census start
 0x000a9e40	0xdc	func	?selectObjectPrototype@type_random_map_generator@@QAEPAUtype_object_type_link@@HHH@Z	rmg	external	masked body (220 bytes, 7 relocations) unique at a census start
-0x000a9f1c	0x279	func	?createTreasureObject@type_random_map_generator@@QAEPAVtype_object@@PAUTRmgZone@@HHPAH_N22UTRmgMapPosition@@@Z	rmg	external	masked body (633 bytes, 16 relocations) unique at a census start
+0x000a9f1c	0x279	func	?createTreasureObject@type_random_map_generator@@QAEPAVtype_object@@PAVtype_map_zone@@HHPAH_N22Utype_3d_point@@@Z	rmg	external	masked body (633 bytes, 16 relocations) unique at a census start
 0x000aa195	0x46	func	?countRmgOccupiedCells@@YAHPBVTObjectType@@@Z	rmg	internal	masked body (70 bytes, 2 relocations) unique at a census start
-0x000aa354	0x95	func	?assembleTreasureGroup@type_random_map_generator@@QAE_NPAUTRmgZone@@PAUTRmgTreasureGroup@@_NHH@Z	rmg	external	masked body (149 bytes, 9 relocations) unique at a census start
-0x000aad8e	0x44	func	??1TRmgTreasureGroup@@QAE@XZ	rmg	external	masked body (68 bytes, 6 relocations) unique at a census start
+0x000aa354	0x95	func	?assembleTreasureGroup@type_random_map_generator@@QAE_NPAVtype_map_zone@@PAVtype_treasure_block@@_NHH@Z	rmg	external	masked body (149 bytes, 9 relocations) unique at a census start
+0x000aad8e	0x44	func	??1type_treasure_block@@QAE@XZ	rmg	external	masked body (68 bytes, 6 relocations) unique at a census start
 0x000aae2f	0x4c	func	?resetMovementCosts@type_random_map_generator@@QAEXXZ	rmg	external	masked body (76 bytes, 0 relocations) unique at a census start
-0x000aae7b	0x504	func	?buildRoadCostMap@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (1284 bytes, 16 relocations) unique at a census start
-0x000ab37f	0x1ab	func	?paintRoad@type_random_map_generator@@QAE_NUTRmgMapPosition@@H@Z	rmg	external	masked body (427 bytes, 13 relocations) unique at a census start
+0x000aae7b	0x504	func	?buildRoadCostMap@type_random_map_generator@@QAEXUtype_3d_point@@@Z	rmg	external	masked body (1284 bytes, 16 relocations) unique at a census start
+0x000ab37f	0x1ab	func	?paintRoad@type_random_map_generator@@QAE_NUtype_3d_point@@H@Z	rmg	external	masked body (427 bytes, 13 relocations) unique at a census start
 0x000ab52a	0x182	func	?createRoads@type_random_map_generator@@QAEXXZ	rmg	external	masked body (386 bytes, 6 relocations) unique at a census start
-0x000ab6ac	0x359	func	?createRiverToJoin@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (857 bytes, 23 relocations) unique at a census start
-0x000aba05	0x21b	func	?markRiverCoastTarget@type_random_map_generator@@QAEXUTRmgMapPosition@@H@Z	rmg	external	masked body (539 bytes, 11 relocations) unique at a census start
+0x000ab6ac	0x359	func	?createRiverToJoin@type_random_map_generator@@QAEXUtype_3d_point@@@Z	rmg	external	masked body (857 bytes, 23 relocations) unique at a census start
+0x000aba05	0x21b	func	?markRiverCoastTarget@type_random_map_generator@@QAEXUtype_3d_point@@H@Z	rmg	external	masked body (539 bytes, 11 relocations) unique at a census start
 0x000abc20	0x13f	func	?markRiverOutletTargets@type_random_map_generator@@QAEXXZ	rmg	external	masked body (319 bytes, 1 relocations) unique at a census start
-0x000abd5f	0x67f	func	?drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z	rmg	external	masked body (1663 bytes, 50 relocations) unique at a census start
-0x000ac3de	0x1	func	__h3cg$rmg$static_dtor$offsetByDirection	rmg	external	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x409
+0x000abd5f	0x67f	func	?drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z	rmg	external	masked body (1663 bytes, 50 relocations) unique at a census start
+0x000ac3de	0x1	func	__h3cg$rmg$static_dtor$offsetByDirection	rmg	external	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z at +0x409
 0x000ac3df	0xcf	func	?markRiverJoinTargets@type_random_map_generator@@QAEXXZ	rmg	external	masked body (207 bytes, 0 relocations) unique at a census start
 0x000ac4ae	0xa4	func	?createRivers@type_random_map_generator@@QAEXXZ	rmg	external	masked body (164 bytes, 4 relocations) unique at a census start
 0x000ac552	0x305	func	?generate@type_random_map_generator@@QAE_NXZ	rmg	external	masked body (773 bytes, 21 relocations) unique at a census start
@@ -2170,26 +2170,26 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ae0c3	0x5f	func	?resize@?$vector@HV?$allocator@H@std@@@std@@QAEXIABH@Z	rmg	external	referenced by ?readObjectPlacementRules@t_abstract_random_generator@@QAEXXZ at +0x1ef
 0x000ae122	0x33	func	??1?$vector@Utype_obstacle_weight@@V?$allocator@Utype_obstacle_weight@@@std@@@std@@QAE@XZ	rmg	external	referenced by ??1t_abstract_random_generator@@UAE@XZ at +0xb3
 0x000ae155	0x11	func	?push_back@?$vector@Utype_obstacle_weight@@V?$allocator@Utype_obstacle_weight@@@std@@@std@@QAEXABUtype_obstacle_weight@@@Z	rmg	external	referenced by ?readObjectPlacementRules@t_abstract_random_generator@@QAEXXZ at +0x16f
-0x000ae166	0x11	func	?push_back@?$vector@Utype_zone_connection@@V?$allocator@Utype_zone_connection@@@std@@@std@@QAEXABUtype_zone_connection@@@Z	rmg	external	referenced by ?readRmgTemplateConnections@@YAXPBVTSpreadsheetResource@@PAUTRmgTemplate@@HHHH@Z at +0x16b
-0x000ae177	0x18	func	??0?$vector@PAUTRmgTemplateZone@@V?$allocator@PAUTRmgTemplateZone@@@std@@@std@@QAE@ABV?$allocator@PAUTRmgTemplateZone@@@1@@Z	rmg	external	masked body (24 bytes, 0 relocations) unique at a census start
-0x000ae18f	0x5c	func	?resize@?$vector@FV?$allocator@F@std@@@std@@QAEXIABF@Z	rmg	external	referenced by ?initializeDistances@TRmgZone@@QAEXH@Z at +0x1b; ICF-folded with 1 identical bodies
-0x000ae1fd	0x11	func	?push_back@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEXABUTRmgMapPosition@@@Z	rmg	external	referenced by ?tryAddObject@TRmgTreasureGroup@@QAE_NPAVtype_object@@@Z at +0x140
-0x000ae20e	0x30	func	?insert@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEPAUTRmgMapPosition@@PAU3@ABU3@@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x68
-0x000ae23e	0x3e	func	?erase@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEPAUTRmgMapPosition@@PAU3@@Z	rmg	external	masked body (62 bytes, 0 relocations) unique at a census start
-0x000ae27c	0xc	func	?clear@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEXXZ	rmg	external	referenced by ?repairWaterZoneBorders@type_random_map_generator@@QAEXXZ at +0x485
+0x000ae166	0x11	func	?push_back@?$vector@Utype_zone_connection@@V?$allocator@Utype_zone_connection@@@std@@@std@@QAEXABUtype_zone_connection@@@Z	rmg	external	referenced by ?readRmgTemplateConnections@@YAXPBVTSpreadsheetResource@@PAVtype_map_def@@HHHH@Z at +0x16b
+0x000ae177	0x18	func	??0?$vector@PAVtype_zone_def@@V?$allocator@PAVtype_zone_def@@@std@@@std@@QAE@ABV?$allocator@PAVtype_zone_def@@@1@@Z	rmg	external	masked body (24 bytes, 0 relocations) unique at a census start
+0x000ae18f	0x5c	func	?resize@?$vector@FV?$allocator@F@std@@@std@@QAEXIABF@Z	rmg	external	referenced by ?initializeDistances@type_map_zone@@QAEXH@Z at +0x1b; ICF-folded with 1 identical bodies
+0x000ae1fd	0x11	func	?push_back@?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@QAEXABUtype_3d_point@@@Z	rmg	external	referenced by ?place_treasure@type_treasure_block@@QAE_NPAVtype_object@@@Z at +0x140
+0x000ae20e	0x30	func	?insert@?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@QAEPAUtype_3d_point@@PAU3@ABU3@@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x68
+0x000ae23e	0x3e	func	?erase@?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@QAEPAUtype_3d_point@@PAU3@@Z	rmg	external	masked body (62 bytes, 0 relocations) unique at a census start
+0x000ae27c	0xc	func	?clear@?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@QAEXXZ	rmg	external	referenced by ?repairWaterZoneBorders@type_random_map_generator@@QAEXXZ at +0x485
 0x000ae288	0xc	func	?clear@?$vector@W4TTerrainType@@V?$allocator@W4TTerrainType@@@std@@@std@@QAEXXZ	rmg	external	referenced by ?repairWaterZoneBorders@type_random_map_generator@@QAEXXZ at +0x48d
 0x000ae294	0x11	func	?push_back@?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@QAEXABUTRmgNoiseRegion@@@Z	rmg	external	referenced by ?subdivideRmgNoiseRegion@@YAXAAV?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@UTRmgNoiseRegion@@UTRmgNoiseMidpoints@@H@Z at +0x60
-0x000ae2a5	0x2b	func	??1?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE@XZ	rmg	external	masked body (43 bytes, 2 relocations) unique at a census start
-0x000ae2d0	0x38	func	?erase@?$vector@UTRmgVector@@V?$allocator@UTRmgVector@@@std@@@std@@QAEPAUTRmgVector@@PAU3@0@Z	rmg	external	masked body (56 bytes, 0 relocations) unique at a census start
+0x000ae2a5	0x2b	func	??1?$list@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAE@XZ	rmg	external	masked body (43 bytes, 2 relocations) unique at a census start
+0x000ae2d0	0x38	func	?erase@?$vector@Utype_2d_vector@@V?$allocator@Utype_2d_vector@@@std@@@std@@QAEPAUtype_2d_vector@@PAU3@0@Z	rmg	external	masked body (56 bytes, 0 relocations) unique at a census start
 0x000ae308	0x1c7	func	?insert@?$vector@FV?$allocator@F@std@@@std@@QAEXPAFIABF@Z	rmg	external	masked body (455 bytes, 2 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000ae4cf	0x32	func	?erase@?$vector@FV?$allocator@F@std@@@std@@QAEPAFPAF0@Z	rmg	external	masked body (50 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x000ae501	0x29	func	?insert@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEPAUTRmgPoint@@PAU3@ABU3@@Z	rmg	external	referenced by ?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUTRmgPoint@@0HHH@Z at +0x47
-0x000ae52a	0x37	func	?erase@?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@QAEPAUTRmgMapPosition@@PAU3@0@Z	rmg	external	masked body (55 bytes, 0 relocations) unique at a census start
+0x000ae501	0x29	func	?insert@?$vector@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAEPAUtype_2d_point@@PAU3@ABU3@@Z	rmg	external	referenced by ?drawIrregularZoneBoundary@type_random_map_generator@@QAEXUtype_2d_point@@0HHH@Z at +0x47
+0x000ae52a	0x37	func	?erase@?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@QAEPAUtype_3d_point@@PAU3@0@Z	rmg	external	masked body (55 bytes, 0 relocations) unique at a census start
 0x000ae561	0x47	func	?erase@?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@QAEPAUTRmgNoiseRegion@@PAU3@@Z	rmg	external	masked body (71 bytes, 0 relocations) unique at a census start
-0x000ae5a8	0x3e	func	?insert@?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE?AViterator@12@V312@ABUTRmgPoint@@@Z	rmg	external	masked body (62 bytes, 1 relocations) unique at a census start
-0x000ae5e6	0x2e	func	?erase@?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE?AViterator@12@V312@@Z	rmg	external	masked body (46 bytes, 1 relocations) unique at a census start
-0x000ae614	0x38	func	?erase@?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAE?AViterator@12@V312@0@Z	rmg	external	masked body (56 bytes, 1 relocations) unique at a census start
-0x000ae64c	0x24	func	?_Buynode@?$list@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@IAEPAU_Node@12@PAU312@0@Z	rmg	external	masked body (36 bytes, 1 relocations) unique at a census start
+0x000ae5a8	0x3e	func	?insert@?$list@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAE?AViterator@12@V312@ABUtype_2d_point@@@Z	rmg	external	masked body (62 bytes, 1 relocations) unique at a census start
+0x000ae5e6	0x2e	func	?erase@?$list@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAE?AViterator@12@V312@@Z	rmg	external	masked body (46 bytes, 1 relocations) unique at a census start
+0x000ae614	0x38	func	?erase@?$list@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAE?AViterator@12@V312@0@Z	rmg	external	masked body (56 bytes, 1 relocations) unique at a census start
+0x000ae64c	0x24	func	?_Buynode@?$list@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@IAEPAU_Node@12@PAU312@0@Z	rmg	external	masked body (36 bytes, 1 relocations) unique at a census start
 0x000ae670	0x235	func	?insert@?$vector@Utype_obstacle_weight@@V?$allocator@Utype_obstacle_weight@@@std@@@std@@QAEXPAUtype_obstacle_weight@@IABU3@@Z	rmg	external	referenced by ?push_back@?$vector@Utype_obstacle_weight@@V?$allocator@Utype_obstacle_weight@@@std@@@std@@QAEXABUtype_obstacle_weight@@@Z at +0xa
 0x000ae8a5	0x254	func	?insert@?$vector@Utype_zone_connection@@V?$allocator@Utype_zone_connection@@@std@@@std@@QAEXPAUtype_zone_connection@@IABU3@@Z	rmg	external	masked body (596 bytes, 2 relocations) unique at a census start
 0x000aeaf9	0x257	func	?insert@?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@QAEXPAUTRmgNoiseRegion@@IABU3@@Z	rmg	external	masked body (599 bytes, 2 relocations) unique at a census start
@@ -2207,7 +2207,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000af10b	0x57	func	??0type_obstacle_weight@@QAE@ABU0@@Z	rmg	external	masked body (87 bytes, 5 relocations) unique at a census start
 0x000af162	0x12d	func	??4?$vector@HV?$allocator@H@std@@@std@@QAEAAV01@ABV01@@Z	rmg	external	masked body (301 bytes, 2 relocations) unique at a census start
 0x000af642	0x1c	func	??_Gt_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752@@UAEPAXI@Z	random_object_placer	external	vtable of t_random_object_placer@?%C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp2512720752 (RTTI) slot 0
-0x000afaea	0x3d	func	?erase@?$vector@UTRmgPoint@@V?$allocator@UTRmgPoint@@@std@@@std@@QAEPAUTRmgPoint@@PAU3@@Z	rmg	external	masked body (61 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
+0x000afaea	0x3d	func	?erase@?$vector@Utype_2d_point@@V?$allocator@Utype_2d_point@@@std@@@std@@QAEPAUtype_2d_point@@PAU3@@Z	rmg	external	masked body (61 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000b1276	0x16	func	??0TSprites@?1??_getPSprite@TGUITown@?%C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp1359517662@@ABEPBVCSprite@@XZ@QAE@XZ	GUIGameObject	external	masked body (22 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x000b1d30	0x12	func	??0CComboBox@@QAE@XZ	RandomGeneratorPropsDlg	external	referenced by ??0TRandomlyLeveledGeneratorPropsDlg@@QAE@PAVCWnd@@PAVTRandomlyLeveledGenerator@@@Z at +0x187
 0x000b1ebb	0x58	func	??4TRandomlyLeveledGenerator@@QAEAAV0@ABV0@@Z	RandomGeneratorPropsDlg	external	masked body (88 bytes, 4 relocations) unique at a census start
@@ -2323,29 +2323,29 @@ rva	size	kind	name	unit	linkage	evidence
 0x000bac35	0x18	func	__h3cg$rmg_terrain$static_ctor$kRoughTraits	rmg_terrain	external	masked body (24 bytes, 3 relocations) at 4 census starts; its referents agree with retail's at this one only
 0x000bac68	0x18	func	__h3cg$rmg_terrain$static_ctor$kSubterraneanTraits	rmg_terrain	external	masked body (24 bytes, 3 relocations) unique at a census start
 0x000bac9b	0x18	func	__h3cg$rmg_terrain$static_ctor$kLavaTraits	rmg_terrain	external	masked body (24 bytes, 3 relocations) at 4 census starts; its referents agree with retail's at this one only
-0x000bad0f	0x88	func	?setTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@ABUTRmgTerrainTile@@@Z	rmg_terrain	external	masked body (136 bytes, 0 relocations) unique at a census start
+0x000bad0f	0x88	func	?_setTileInfo@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@ABUTTileInfo@TAbstractMap@2@@Z	rmg_terrain	external	masked body (136 bytes, 0 relocations) unique at a census start
 0x000bad97	0x76	func	?initializePackedCell@_TImpl@TTerrainPlacementOp@@ABEXABV?$TPoint@I@@I@Z	rmg_terrain	external	masked body (118 bytes, 0 relocations) unique at a census start
 0x000bb039	0x3c	func	?getTransType@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@YA?AW4TTransType@1@HH@Z	rmg_terrain	external	masked body (60 bytes, 2 relocations) unique at a census start
 0x000bb5cd	0x1	func	__h3cg$rmg_terrain$static_dtor$akFlipped	rmg_terrain	external	referenced by 0x000bb075 at +0x58
-0x000bb5ce	0xae	func	??0_TImpl@TTerrainPlacementOp@@QAE@PAVTAbstractMap@1@HH@Z	rmg_terrain	external	masked body (174 bytes, 6 relocations) unique at a census start
-0x000bb681	0x9a	func	?paintRectangle@_TImpl@TTerrainPlacementOp@@QAEXIIII@Z	rmg_terrain	external	masked body (154 bytes, 4 relocations) unique at a census start
+0x000bb5ce	0xae	func	??0_TImpl@TTerrainPlacementOp@@QAE@PAVTAbstractMap@1@W4TTerrainType@@I@Z	rmg_terrain	external	masked body (174 bytes, 6 relocations) unique at a census start
+0x000bb681	0x9a	func	??R_TImpl@TTerrainPlacementOp@@QAEXIIII@Z	rmg_terrain	external	masked body (154 bytes, 4 relocations) unique at a census start
 0x000bb71b	0x30	func	?getPackedCell@_TImpl@TTerrainPlacementOp@@ABEPBUTRmgPackedTerrainCell@@ABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (48 bytes, 1 relocations) unique at a census start
-0x000bba13	0x23	func	?isInvalidHoriz@_TImpl@TTerrainPlacementOp@@AAE_NABV?$TPoint@I@@@Z	rmg_terrain	external	referenced by ?_placeTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z at +0xa2
-0x000bba36	0x23	func	?isInvalidVert@_TImpl@TTerrainPlacementOp@@AAE_NABV?$TPoint@I@@@Z	rmg_terrain	external	referenced by ?_placeTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z at +0x14e
+0x000bba13	0x23	func	?_isInvalidHoriz@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@@Z	rmg_terrain	external	referenced by ?_placeTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z at +0xa2
+0x000bba36	0x23	func	?_isInvalidVert@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@@Z	rmg_terrain	external	referenced by ?_placeTile@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z at +0x14e
 0x000bba59	0x2a8	func	?_validTilePlaced@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (680 bytes, 22 relocations) unique at a census start
 0x000bbfcc	0x5d7	func	?_processTransitions@_TImpl@TTerrainPlacementOp@@AAEXXZ	rmg_terrain	external	masked body (1495 bytes, 33 relocations) unique at a census start
 0x000bc5f0	0x84	func	?finish@_TImpl@TTerrainPlacementOp@@QAEXXZ	rmg_terrain	external	masked body (132 bytes, 5 relocations) unique at a census start
-0x000bc674	0x6c	func	?wouldBeInvalidHoriz@_TImpl@TTerrainPlacementOp@@AAE_NABV?$TPoint@I@@H@Z	rmg_terrain	external	masked body (108 bytes, 2 relocations) unique at a census start
-0x000bc6e0	0x6c	func	?wouldBeInvalidVert@_TImpl@TTerrainPlacementOp@@AAE_NABV?$TPoint@I@@H@Z	rmg_terrain	external	masked body (108 bytes, 2 relocations) unique at a census start
-0x000bc74c	0x1dc	func	?computeAdjacentSimilar@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@PAE@Z	rmg_terrain	external	masked body (476 bytes, 9 relocations) unique at a census start
-0x000bc928	0x60	func	?hasMultipleAdjSimilarSpans@_TImpl@TTerrainPlacementOp@@AAE_NABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (96 bytes, 1 relocations) unique at a census start
-0x000bc988	0x4f	func	?isInvalid@_TImpl@TTerrainPlacementOp@@AAE_NABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (79 bytes, 5 relocations) unique at a census start
+0x000bc674	0x6c	func	?_wouldBeInvalidHoriz@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@W4TTerrainType@@@Z	rmg_terrain	external	masked body (108 bytes, 2 relocations) unique at a census start
+0x000bc6e0	0x6c	func	?_wouldBeInvalidVert@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@W4TTerrainType@@@Z	rmg_terrain	external	masked body (108 bytes, 2 relocations) unique at a census start
+0x000bc74c	0x1dc	func	?_computeAdjacentSimilar@_TImpl@TTerrainPlacementOp@@ABEXABV?$TPoint@I@@AAY07_N@Z	rmg_terrain	external	masked body (476 bytes, 9 relocations) unique at a census start
+0x000bc928	0x60	func	?_hasMultipleAdjSimilarSpans@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (96 bytes, 1 relocations) unique at a census start
+0x000bc988	0x4f	func	?_isInvalid@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (79 bytes, 5 relocations) unique at a census start
 0x000bc9d7	0x1ba	func	?getTransitions@_TImpl@TTerrainPlacementOp@@AAEXABV?$TPoint@I@@AAY07W4TTransType@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@@Z	rmg_terrain	external	masked body (442 bytes, 17 relocations) unique at a census start
 0x000bcd43	0x129	func	?_isInsideDiag@_TImpl@TTerrainPlacementOp@@ABE_NABV?$TPoint@I@@ABUTFlippedState@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@@Z	rmg_terrain	external	masked body (297 bytes, 16 relocations) unique at a census start
 0x000bce6c	0x1	func	__h3cg$rmg_terrain$static_dtor$akDiagOffset	rmg_terrain	external	referenced by 0x000bcd43 at +0x3d
-0x000bcff5	0x82	func	??0TTerrainPlacementOp@@QAE@PAVTAbstractMap@0@HH@Z	rmg_terrain	external	masked body (130 bytes, 10 relocations) unique at a census start
+0x000bcff5	0x82	func	??0TTerrainPlacementOp@@QAE@PAVTAbstractMap@0@W4TTerrainType@@I@Z	rmg_terrain	external	masked body (130 bytes, 10 relocations) unique at a census start
 0x000bd077	0x5	func	??1TTerrainPlacementOp@@QAE@XZ	rmg_terrain	external	referenced by ?paintZoneTerrain@type_random_map_generator@@QAEXXZ at +0xee
-0x000bd07c	0x1d	func	?changeTerrain@TTerrainPlacementOp@@QAEXHH@Z	rmg_terrain	external	masked body (29 bytes, 1 relocations) unique at a census start
+0x000bd07c	0x1d	func	?reset@TTerrainPlacementOp@@QAEXW4TTerrainType@@I@Z	rmg_terrain	external	masked body (29 bytes, 1 relocations) unique at a census start
 0x000bd099	0x1b	func	??RTTerrainPlacementOp@@QAEXIIII@Z	rmg_terrain	external	masked body (27 bytes, 1 relocations) unique at a census start
 0x000bd0b4	0x1d	func	??1?$auto_ptr@V_TImpl@TTerrainPlacementOp@@@std@@QAE@XZ	rmg_terrain	external	referenced by ??1TTerrainPlacementOp@@QAE@XZ at +0x1
 0x000bd0d1	0x4e	func	??1_TImpl@TTerrainPlacementOp@@QAE@XZ	rmg_terrain	external	masked body (78 bytes, 7 relocations) unique at a census start
@@ -2358,7 +2358,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000bd408	0x16	func	??0?$pair@Viterator@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@_N@std@@QAE@ABViterator@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@1@AB_N@Z	rmg_terrain	external	masked body (22 bytes, 0 relocations) unique at a census start
 0x000bd41e	0x2c2	func	?erase@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@QAE?AViterator@12@V312@@Z	rmg_terrain	external	referenced by ?erase@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@QAE?AViterator@12@V312@0@Z at +0x8a
 0x000bd6e0	0x63	func	?_Erase@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAEXPAU_Node@12@@Z	rmg_terrain	external	referenced by ?erase@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@QAE?AViterator@12@V312@0@Z at +0x3a
-0x000bd743	0x89	func	?_Init@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAEXXZ	rmg_terrain	external	referenced by ??0_TImpl@TTerrainPlacementOp@@QAE@PAVTAbstractMap@1@HH@Z at +0x3a
+0x000bd743	0x89	func	?_Init@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAEXXZ	rmg_terrain	external	referenced by ??0_TImpl@TTerrainPlacementOp@@QAE@PAVTAbstractMap@1@W4TTerrainType@@I@Z at +0x3a
 0x000bd7cc	0x184	func	?_Insert@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAE?AViterator@12@PAU_Node@12@0ABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (388 bytes, 15 relocations) unique at a census start
 0x000bd950	0x57	func	?_Lbound@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IBEPAU_Node@12@ABV?$TPoint@I@@@Z	rmg_terrain	external	masked body (87 bytes, 3 relocations) unique at a census start
 0x000bd9a7	0x5a	func	?_Lrotate@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAEXPAU_Node@12@@Z	rmg_terrain	external	referenced by ?_Insert@?$_Tree@V?$TPoint@I@@V1@U_Kfn@?$set@V?$TPoint@I@@U?$less@V?$TPoint@I@@@std@@V?$allocator@V?$TPoint@I@@@3@@std@@U?$less@V?$TPoint@I@@@4@V?$allocator@V?$TPoint@I@@@4@@std@@IAE?AViterator@12@PAU_Node@12@0ABV?$TPoint@I@@@Z at +0xea
@@ -2451,21 +2451,21 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cc37e	0x18	func	?visit@?$TVictoryConditionRHSEquivalencyTester@VTVCTransportArtifact@@@?%C:\Dev\Heroes 3 Exp 2\Editor\VictoryCondition.cpp3269924907@@UAEXABVTVCTransportArtifact@@@Z	VictoryCondition	external	vtable of ?$TVictoryConditionRHSEquivalencyTester@VTVCTransportArtifact@@@?%C:\Dev\Heroes 3 Exp 2\Editor\VictoryCondition.cpp3269924907 (RTTI) slot 1
 0x000cc396	0x37	func	??8@YA_NABVTVCTransportArtifact@@0@Z	VictoryCondition	external	masked body (55 bytes, 0 relocations) unique at a census start
 0x000cc3cd	0x28	func	?visit@?$TLossConditionRHSEquivalencyTester@VTLCLoseHero@@@?%C:\Dev\Heroes 3 Exp 2\Editor\VictoryCondition.cpp3269924907@@UAEXABVTLCLoseHero@@@Z	VictoryCondition	external	masked body (40 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
-0x000cc5ad	0x2e	func	?length@TRmgVector@@QBEHXZ	rmg_voronoi	external	masked body (46 bytes, 2 relocations) unique at a census start
-0x000cc5db	0x68	func	??0TRmgHalfEdge@@QAE@UTRmgPoint@@PAUTRmgZone@@01@Z	rmg_voronoi	external	masked body (104 bytes, 1 relocations) unique at a census start
+0x000cc5ad	0x2e	func	?length@type_2d_vector@@QBEHXZ	rmg_voronoi	external	masked body (46 bytes, 2 relocations) unique at a census start
+0x000cc5db	0x68	func	??0TRmgHalfEdge@@QAE@Utype_2d_point@@PAVtype_map_zone@@01@Z	rmg_voronoi	external	masked body (104 bytes, 1 relocations) unique at a census start
 0x000cc643	0x2d	func	?splice@TRmgHalfEdge@@QAEXPAU1@@Z	rmg_voronoi	external	masked body (45 bytes, 0 relocations) unique at a census start
 0x000cc670	0x1e	func	?detach@TRmgHalfEdge@@QAEXXZ	rmg_voronoi	external	masked body (30 bytes, 2 relocations) unique at a census start
 0x000cc68e	0x64	func	?flip@TRmgHalfEdge@@QAEXXZ	rmg_voronoi	external	masked body (100 bytes, 3 relocations) unique at a census start
-0x000cc6f2	0x96	func	?isPointOnSegment@TRmgHalfEdge@@QBE_NUTRmgPoint@@@Z	rmg_voronoi	external	masked body (150 bytes, 0 relocations) unique at a census start
+0x000cc6f2	0x96	func	?isPointOnSegment@TRmgHalfEdge@@QBE_NUtype_2d_point@@@Z	rmg_voronoi	external	masked body (150 bytes, 0 relocations) unique at a census start
 0x000cc788	0x196	func	??0TRmgVoronoi@@QAE@XZ	rmg_voronoi	external	masked body (406 bytes, 8 relocations) unique at a census start
 0x000cc91e	0x37	func	??1TRmgVoronoi@@QAE@XZ	rmg_voronoi	external	masked body (55 bytes, 2 relocations) unique at a census start
-0x000cc955	0x77	func	?createEdge@TRmgVoronoi@@QAEPAUTRmgHalfEdge@@UTRmgPoint@@PAUTRmgZone@@01@Z	rmg_voronoi	external	masked body (119 bytes, 7 relocations) unique at a census start
+0x000cc955	0x77	func	?createEdge@TRmgVoronoi@@QAEPAUTRmgHalfEdge@@Utype_2d_point@@PAVtype_map_zone@@01@Z	rmg_voronoi	external	masked body (119 bytes, 7 relocations) unique at a census start
 0x000cc9cc	0x89	func	?removeEdge@TRmgVoronoi@@QAEXPAUTRmgHalfEdge@@@Z	rmg_voronoi	external	masked body (137 bytes, 5 relocations) unique at a census start
-0x000cca55	0xca	func	?locate@TRmgVoronoi@@QAEPAUTRmgHalfEdge@@UTRmgPoint@@@Z	rmg_voronoi	external	masked body (202 bytes, 0 relocations) unique at a census start
+0x000cca55	0xca	func	?locate@TRmgVoronoi@@QAEPAUTRmgHalfEdge@@Utype_2d_point@@@Z	rmg_voronoi	external	masked body (202 bytes, 0 relocations) unique at a census start
 0x000ccb1f	0x45	func	?connectEdges@TRmgVoronoi@@QAEPAUTRmgHalfEdge@@PAU2@0@Z	rmg_voronoi	external	masked body (69 bytes, 3 relocations) unique at a census start
-0x000ccb64	0x116	func	?addSite@TRmgVoronoi@@QAEXUTRmgPoint@@PAUTRmgZone@@@Z	rmg_voronoi	external	masked body (278 bytes, 8 relocations) unique at a census start
+0x000ccb64	0x116	func	?addSite@TRmgVoronoi@@QAEXUtype_2d_point@@PAVtype_map_zone@@@Z	rmg_voronoi	external	masked body (278 bytes, 8 relocations) unique at a census start
 0x000cce95	0x36	func	?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH@Z	rmg	external	masked body (54 bytes, 0 relocations) unique at a census start; ICF-folded with 3 identical bodies
-0x000ccecb	0x1d0	func	?insert@?$vector@HV?$allocator@H@std@@@std@@QAEXPAHIABH@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x37e; ICF-folded with 13 identical bodies
+0x000ccecb	0x1d0	func	?insert@?$vector@HV?$allocator@H@std@@@std@@QAEXPAHIABH@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x37e; ICF-folded with 14 identical bodies
 0x000ce9c2	0xb	func	??0_TMessage@TQuestLocationPropsDlg@@QAE@XZ	QuestLocationPropsDlg	external	referenced by ??0TQuestLocationPropsDlg@@QAE@IPAVCWnd@@PAVTGameMap@@_NIH@Z at +0x5c
 0x000d53d0	0x1f9	func	@deflateInit2_@32	deflate	external	masked body (505 bytes, 6 relocations) unique at a census start
 0x000d55d0	0x6e	func	@deflateReset@4	deflate	external	masked body (110 bytes, 2 relocations) unique at a census start
@@ -2716,8 +2716,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0013046c	0xc	data	_g_disabledArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x22f
 0x00130478	0x24	data	_g_spellGivingArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x24a
 0x001309b0	0x8	data	??_8TBlackBox@@7B@	BlackBox	external	referenced by ??0TBlackBox@@QAE@ABVTObjectType@@@Z at +0x28
-0x00131cc4	0x140	data	?gCreatureGenerator1Types@@3QBW4TCreatureType@@B	creaturetype	external	referenced by ?getValue@type_map_dwelling_def@@UAEHPAUTRmgZone@@PAVtype_random_map_generator@@@Z at +0xa
-0x00134a8c	0x14	data	?_s_kMessage@TAllocationFailure@@2QBDB	error	external	referenced by ??0TTerrainPlacementOp@@QAE@PAVTAbstractMap@0@HH@Z at +0x50
+0x00131cc4	0x140	data	?gCreatureGenerator1Types@@3QBW4TCreatureType@@B	creaturetype	external	referenced by ?get_value@type_map_dwelling_def@@UBEHPAVtype_map_zone@@AAVtype_random_map_generator@@@Z at +0xa
+0x00134a8c	0x14	data	?_s_kMessage@TAllocationFailure@@2QBDB	error	external	referenced by ??0TTerrainPlacementOp@@QAE@PAVTAbstractMap@0@W4TTerrainType@@I@Z at +0x50
 0x00134ac4	0x8	data	??_8TEvent@@7B@	Event	external	referenced by ??0TEvent@@QAE@ABVTObjectType@@@Z at +0x25
 0x001356c8	0x8	data	??_8TGenerator@@7B@	Generator	external	referenced by ??0TGenerator@@QAE@ABVTObjectType@@W4TPlayer@@@Z at +0x29
 0x00135700	0x8	data	??_8TAbstractRandomlyAlignedGenerator@@7B@	Generator	external	referenced by ??0TAbstractRandomlyAlignedGenerator@@QAE@ABVTObjectType@@@Z at +0x1a
@@ -2840,10 +2840,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x00140470	0x8	data	??_8TQuestLocation@@7B@	QuestLocation	external	referenced by ??0TQuestLocation@@QAE@ABVTObjectType@@@Z at +0x29
 0x00140758	0xf0	data	_g_rmgMapObjectLimitOverrides	rmg	internal	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x20a
 0x00140848	0xc0	data	_g_rmgZoneObjectLimitOverrides	rmg	internal	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x229
-0x00140908	0x24	data	_g_rmgTownNativeTerrains	rmg	internal	referenced by ?chooseTerrain@TRmgZone@@QAEXXZ at +0x1a
-0x0014092c	0xb4	data	_g_rmgDecorationTypes	rmg	internal	referenced by ?decorateMapCell@t_abstract_random_generator@@QAEXUTRmgMapPosition@@H@Z at +0x102
-0x001409e0	0x10	data	_g_rmgLandRiverDeltaIndex	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x441
-0x001409f0	0x10	data	_g_rmgSnowRiverDeltaIndex	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x438
+0x00140908	0x24	data	_g_rmgTownNativeTerrains	rmg	internal	referenced by ?choose_terrain@type_map_zone@@QAEXXZ at +0x1a
+0x0014092c	0xb4	data	_g_rmgDecorationTypes	rmg	internal	referenced by ?decorateMapCell@t_abstract_random_generator@@QAEXUtype_3d_point@@H@Z at +0x102
+0x001409e0	0x10	data	_g_rmgLandRiverDeltaIndex	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z at +0x441
+0x001409f0	0x10	data	_g_rmgSnowRiverDeltaIndex	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z at +0x438
 0x00141108	0x8	data	__real@8@3ffe8000000000000000	bitmap24	external	referenced by ?AdjustHSV@TPalette24@@QAEXMMMM@Z at +0x9c
 0x00142070	0x8	data	??_8TSeersHut@@7B@	SeersHut	external	referenced by ??0TSeersHut@@QAE@ABV0@@Z at +0x2a
 0x00142f88	0x180	data	?_s_akTileProps@TRockTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@2QBUTRmgTerrainTransitionEntry@2@B	rmg_terrain	external	referenced by 0x000ba9c8 at +0x1b
@@ -3038,7 +3038,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00176020	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z at +0xda
 0x0017c5a0	0x11	data	??_C@_0BB@NCJF@?$AA?$AB?$AB?$AC?$AB?$AC?$AC?$AD?$AB?$AC?$AC?$AD?$AC?$AD?$AD?$AE?$AA@	objecttype	external	referenced by ?count@?$bitset@$09@std@@QBEIXZ at +0x10
 0x0017c610	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?_Xran@?$bitset@$03@std@@ABEXXZ at +0x24
-0x0017c648	0x4	data	?akAdvObjectTypeTraits@@3PBUTAdvObjectTraits@@B	objnames	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x134
+0x0017c648	0x4	data	?akAdvObjectTypeTraits@@3PBUTAdvObjectTraits@@B	objnames	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x134
 0x0017c6d4	0xd	data	??_C@_0N@CHOD@objnames?4txt?$AA@	objnames	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xeb
 0x0017c7c0	0x3	data	??_C@_02MECO@?$CFd?$AA@	HeroPrototypePropsGeneralPage	external	referenced by ?OnInitDialog@THeroPrototypePropsGeneralPage@@UAEHXZ at +0x36f
 0x0017c7c4	0x2	data	??_C@_01FBAH@1?$AA@	MapSpecsGeneralPage	external	referenced by ?OnLimitHeroLevelCheck@TMapSpecsGeneralPage@@IAEXXZ at +0x3a
@@ -3788,10 +3788,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018db30	0x18	data	?g_rmgGuardThresholdHigh@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x30
 0x0018db48	0x18	data	?g_rmgGuardScaleLow@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x25
 0x0018db60	0x18	data	?g_rmgGuardScaleHigh@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAHA	rmg	external	referenced by ?getRmgGuardValue@@YAHHH@Z at +0x41
-0x0018db78	0x90	data	?g_rmgTerrainTownChoices@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAY03HA	rmg	external	referenced by ?chooseCreatureTownType@TRmgZone@@QAEX_N@Z at +0x15
+0x0018db78	0x90	data	?g_rmgTerrainTownChoices@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAY03HA	rmg	external	referenced by ?chooseCreatureTownType@type_map_zone@@QAEX_N@Z at +0x15
 0x0018dc08	0x20	data	?g_rmgCreatureValueByLevel@@3PAHA	rmg	external	referenced by ??0type_black_box_creature_def@@QAE@W4TCreatureType@@@Z at +0x37
-0x0018dc28	0x100	data	?g_rmgDirectionCosines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPBUTRmgZone@@PAU2@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x57
-0x0018dd28	0x100	data	?g_rmgDirectionSines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPBUTRmgZone@@PAU2@AAV?$vector@UTRmgMapPosition@@V?$allocator@UTRmgMapPosition@@@std@@@std@@@Z at +0x46
+0x0018dc28	0x100	data	?g_rmgDirectionCosines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPBVtype_map_zone@@PAV2@AAV?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@@Z at +0x57
+0x0018dd28	0x100	data	?g_rmgDirectionSines@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PANA	rmg	external	referenced by ?appendZonePositions@type_random_map_generator@@QAEXPBVtype_map_zone@@PAV2@AAV?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@std@@@Z at +0x46
 0x0018de28	0xc	data	_g_rmgWaterNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0xf8
 0x0018de34	0x20	data	_g_rmgPlayerNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x17f
 0x0018de54	0x24	data	_g_rmgTownNames	rmg	internal	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x1e1
@@ -3828,7 +3828,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018f0a0	0x6	data	??_C@_05JKGE@?$CFs?5?$CFs?$AA@	SeersHutPropsDlg	external	referenced by 0x000b76a9 at +0x22
 0x0018f1b8	0xd	data	??_C@_0N@KMFH@skilllev?4txt?$AA@	SkillMasteryTraits	external	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0x3a
 0x0018fa18	0x2b08	data	?g_spellTraitsImp@@3PAUTSpellTraits@@A	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x13
-0x00192520	0x4	data	?akSpellTraits@@3AAY0FB@$$CBUTSpellTraits@@A	spelldefs	external	referenced by ?generate@type_black_box_spells_def@@UAEPAVtype_object@@PAUtype_object_type_link@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z at +0x49
+0x00192520	0x4	data	?akSpellTraits@@3AAY0FB@$$CBUTSpellTraits@@A	spelldefs	external	referenced by ?create_object@type_black_box_spells_def@@UBEPAVtype_object@@PAUtype_object_type_link@@AAVtype_random_map_generator@@PAVtype_map_zone@@@Z at +0x49
 0x00192524	0x9	data	??_C@_08OBBL@Acid?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x2a84
 0x00192530	0xd	data	??_C@_0N@PMGE@Deathstr?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x29fc
 0x00192540	0xd	data	??_C@_0N@CALH@Deathcld?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x2864
@@ -4087,12 +4087,12 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a2368	0x1	data	_?$S137@?1??getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ@4EA	objecttype	internal	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x3
 0x001a2374	0x4	data	?_Nil@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@1PAU_Node@12@A	objecttype	external	referenced by ?erase@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE?AViterator@12@V312@@Z at +0x2e
 0x001a2378	0x4	data	?_Nilrefs@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@1IA	objecttype	external	referenced by ??1?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE@XZ at +0x34
-0x001a2658	0x40	data	?g_rmgDirections@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAUTRmgVector@@A	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUTRmgMapPosition@@_N@Z at +0x175
-0x001a2698	0x20	data	?g_rmgShipyardWaterOffsets@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAUTRmgVector@@A	rmg	external	referenced by ?canPlaceShipyard@type_random_map_generator@@QAE_NUTRmgMapPosition@@@Z at +0x96
-0x001a26c0	0x20	data	_?offsetByDirection@?CF@??drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4QBUTRmgVector@@B	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3f7
+0x001a2658	0x40	data	?g_rmgDirections@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAUtype_2d_vector@@A	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x175
+0x001a2698	0x20	data	?g_rmgShipyardWaterOffsets@?%C:\Dev\Heroes 3 Exp 2\Editor\random_map.cpp2987127697@@3PAUtype_2d_vector@@A	rmg	external	referenced by ?canPlaceShipyard@type_random_map_generator@@QAE_NUtype_3d_point@@@Z at +0x96
+0x001a26c0	0x20	data	_?offsetByDirection@?CF@??drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z@4QBUtype_2d_vector@@B	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z at +0x3f7
 0x001a26e4	0x3a0	data	?g_rmgMapCountLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x203
 0x001a2a8c	0x3a0	data	?g_rmgZoneCountLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x1f7
-0x001a2e34	0x1	data	_?$S64@?CF@??drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z@4EA	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUTRmgMapPosition@@@Z at +0x3e4
+0x001a2e34	0x1	data	_?$S64@?CF@??drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z@4EA	rmg	internal	referenced by ?drawRiverToOutlet@type_random_map_generator@@QAEXUtype_3d_point@@@Z at +0x3e4
 0x001a2ee8	0x50	data	?g_rmgRiverLineTileTraits@@3VTLineTilesetTraits@@A	rmg_river	external	referenced by ?getTilesetTraits@TRiverOp@@EBEABVTLineTilesetTraits@@I@Z at +0x1
 0x001a2f80	0x50	data	?g_rmgRoadLineTileTraits@@3VTLineTilesetTraits@@A	rmg_road	external	referenced by ?getTilesetTraits@TRoadOp@@EBEABVTLineTilesetTraits@@I@Z at +0x1
 0x001a310c	0x1	data	_?$S14@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a

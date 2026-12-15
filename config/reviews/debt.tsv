@@ -279,13 +279,13 @@ bool-returns	src/Game/puzzlewindow.cpp	*mark_AI_puzzle(*	Dreamcast file-static m
 bool-returns	src/Editor/rmg.cpp	*type_random_map::hasConnectedOutline(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map::isPlacementBlocked(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map::canPlaceObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Editor/rmg.cpp	*TRmgZone::canConnect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_map_zone::canConnect(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_key_tent::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*t_quest_artifact::completePlacement(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::objectsAllowEntrances(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::addGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::canFitObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Editor/rmg.cpp	*TRmgTreasureGroup::tryAddObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_treasure_block::objectsAllowEntrances(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_treasure_block::addGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_treasure_block::canFitObject(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg.cpp	*type_treasure_block::place_treasure(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::canPlaceZone(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::createGroundConnection(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::canPlaceShipyard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
@@ -381,7 +381,7 @@ profiles:game_o2_mt_gr_windows_string	config/units.toml	csequence: game_o2_mt_gr
 profiles:game_o2_mt_gr_windows_string	config/units.toml	herodefs: game_o2_mt_gr_windows_string (/FIiostream.h /FIstring)	With the traits headers the first hero guard is 14 in both editors. The game needs 24 or 30. The same prefix as cspriteframe supplies the ten extra declarations for 24. The header identity is provisional (docs/vc6/runtime-link.md).
 profiles:game_o2_mt_gr_windows_string	config/units.toml	cspriteframe: game_o2_mt_gr_windows_string (/FIiostream.h /FIstring)	The editors give the first sprite guard number 15. The game needs 38. The shared prefix supplies 23 declarations and preserves all three images’ blend widths. The header identity is provisional (docs/vc6/runtime-link.md).
 profiles:game_o2_mt_gr_windows_string	config/units.toml	bitmap816: game_o2_mt_gr_windows_string (/FIiostream.h /FIstring)	The game bitmap816 object ends with the std::ctype<wchar_t>::id guard at 0x44fec0. Its shared source includes no STL header and its editor copies lack that guard. The provisional shared stream prefix is described in docs/vc6/runtime-link.md.
-profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg: game_o2_mt_gr_windows_yx (/YX)	The six/four terrain mask initializer split around TRmgTreasureGroup::tryAddObject requires VC6 deferred PCH emission (docs/reference/link-layout.md).
+profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg: game_o2_mt_gr_windows_yx (/YX)	The six/four terrain mask initializer split around type_treasure_block::place_treasure requires VC6 deferred PCH emission (docs/reference/link-layout.md).
 profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg_river: game_o2_mt_gr_windows_yx (/YX)	The game's river object's terrain mask run is deferred to 0x55ef20 after the string guard (docs/reference/link-layout.md).
 profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg_road: game_o2_mt_gr_windows_yx (/YX)	The game's road object's terrain mask run is deferred to 0x55f490 after the string guard (docs/reference/link-layout.md).
 profiles:game_o2_mt_gr_windows_yx	config/units.toml	rmg_voronoi: game_o2_mt_gr_windows_yx (/YX)	Retail's Voronoi terrain mask run at 0x5fdf50 falls in a deferred window distinct from the ordinary include position (docs/reference/link-layout.md).

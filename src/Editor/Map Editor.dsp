@@ -1548,10 +1548,6 @@ SOURCE=..\..\include\Editor\rmg_terrain.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Editor\rmg_terrain_tile.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\RoadToolkit.h
 # End Source File
 # Begin Source File

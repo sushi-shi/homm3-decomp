@@ -57,7 +57,7 @@ victor_o2_ml_gd_windows = [
 # (spelldefs InitializeSpellTraits' seven at their exact lines,
 # ResourceManager::AddToCache, TextResource.h's three accessors, the traits
 # initializers) - while retail has no _assert and no assertion text.
-# /FInew: every game compile sees <new>'s nothrow `operator delete(void*)
+# /FInew: the game needs <new>'s nothrow `operator delete(void*)
 # _THROW0()`. CSpriteFrame.cpp, Bitmap16.cpp, Bitmap24.cpp and Bitmap816.cpp
 # include no standard-library header, yet the game's destructors 0x47c430,
 # 0x44e100, 0x44eec0 and 0x44f9d0 keep no unwind state around their delete
@@ -95,6 +95,24 @@ game_o2_mt_gr_windows_yx = [
   "/DNDEBUG",
   "/D_WINDOWS",
   "/FInew",
+  "/YX",
+]
+
+# The river, road and line walker read LinePlacement.h before the STL.
+# Forcing <new> first moves the filter constructor behind the eraser.
+# See docs/reference/header-boundaries.md.
+game_o2_mt_gr_windows_line = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Ob2",
+  "/Oy-",
+  "/Op",
+  "/MT",
+  "/Gr",
+  "/GX",
+  "/DNDEBUG",
+  "/D_WINDOWS",
   "/YX",
 ]
 
@@ -933,13 +951,13 @@ compare = false
 unit = "rmg_river"
 module = "rmg"
 source = "src/Editor/rmg_river.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_line"
 
 [[unit]]
 unit = "rmg_road"
 module = "rmg"
 source = "src/Editor/rmg_road.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_line"
 
 [[unit]]
 unit = "rmg_voronoi"
@@ -951,7 +969,7 @@ flags = "game_o2_mt_gr_windows_yx"
 unit = "rmg_support"
 module = "rmg"
 source = "src/Editor/rmg_support.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_line"
 
 [[unit]]
 unit = "rmg_terrain"

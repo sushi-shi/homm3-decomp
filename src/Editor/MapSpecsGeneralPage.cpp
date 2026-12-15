@@ -12,7 +12,6 @@
 
 #include "va.h"
 #include "gamecontext.h"
-#include "rmg_terrain_tile.h"
 #include "terrainplacement.h"
 #include "Editor/Clamp.h"
 #include "Editor/Digits.h"
@@ -23,18 +22,18 @@
 
 namespace {
 
-// One layer of the map as the terrain placement's map. getSize and
-// getTile fold onto the map document's repaint adapter (/OPT:ICF).
+// One layer of the map as the terrain placement's map. getDimensions and
+// getTileInfo fold onto the map document's repaint adapter (/OPT:ICF).
 class TTerrainPlacementMapAdapter : public TTerrainPlacementOp::TAbstractMap {
 public:
     TTerrainPlacementMapAdapter(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer) {}
 
-    virtual void setTile(const TTilePoint& loc, const TRmgTerrainTile& tile);
-    virtual void setFrame(const TTilePoint& loc, int frame);
-    virtual TTilePoint getSize();
-    virtual TRmgTerrainTile getTile(const TTilePoint& loc);
-    virtual int getTerrain(const TTilePoint& loc);
-    virtual int getFrame(const TTilePoint& loc);
+    virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
+    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual TTilePoint getDimensions() const;
+    virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
+    virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
+    virtual unsigned int getTileNum(const TTilePoint& loc) const;
 
 private:
     TGameMap* _m_pMap;
@@ -42,45 +41,41 @@ private:
 };
 
 VA(0x00470d91, 0x74)
-void TTerrainPlacementMapAdapter::setTile(const TTilePoint& loc, const TRmgTerrainTile& tile)
+void TTerrainPlacementMapAdapter::setTileInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
     TGameMap* pMap = _m_pMap;
     TGameMap::TLayer* pLayer = pMap->getPLayer(_m_bSecondLayer);
     TGameMap::TLayer::TCell* pCell = pLayer->getPCell(loc.x(), loc.y());
-    pCell->setTerrainType(TTerrainType(tile.m_terrain));
+    pCell->setTerrainType(tile.m_terrain);
     pCell->setTileNum(tile.m_frame);
     pCell->setBHFlipped(tile.m_flipX);
     pCell->setBVFlipped(tile.m_flipY);
 }
 
 VA(0x00470e05, 0x42)
-void TTerrainPlacementMapAdapter::setFrame(const TTilePoint& loc, int frame)
+void TTerrainPlacementMapAdapter::setTileNum(const TTilePoint& loc, unsigned int frame)
 {
     TGameMap* pMap = _m_pMap;
     TGameMap::TLayer* pLayer = pMap->getPLayer(_m_bSecondLayer);
     pLayer->getPCell(loc.x(), loc.y())->setTileNum(frame);
 }
 
-TTilePoint TTerrainPlacementMapAdapter::getSize()
+TTilePoint TTerrainPlacementMapAdapter::getDimensions() const
 {
     return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
 
-TRmgTerrainTile TTerrainPlacementMapAdapter::getTile(const TTilePoint& loc)
+TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementMapAdapter::getTileInfo(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
     const TGameMap::TLayer::TCell& cell = layer.getCell(loc.x(), loc.y());
-    TRmgTerrainTile tile;
-    tile.m_terrain = cell.getTerrainType();
-    tile.m_frame = cell.getTileNum();
-    tile.m_flipX = cell.getBHFlipped();
-    tile.m_flipY = cell.getBVFlipped();
-    return tile;
+    return TTileInfo(cell.getTerrainType(), cell.getTileNum(),
+                     cell.getBHFlipped(), cell.getBVFlipped());
 }
 
 VA(0x00470e47, 0x31)
-int TTerrainPlacementMapAdapter::getTerrain(const TTilePoint& loc)
+TTerrainType TTerrainPlacementMapAdapter::getTileTerrainType(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -88,7 +83,7 @@ int TTerrainPlacementMapAdapter::getTerrain(const TTilePoint& loc)
 }
 
 VA(0x00470e78, 0x34)
-int TTerrainPlacementMapAdapter::getFrame(const TTilePoint& loc)
+unsigned int TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);

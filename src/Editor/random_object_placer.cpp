@@ -54,7 +54,7 @@ public:
     t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress, int version);
     virtual ~t_random_object_placer();
 
-    virtual void addObject(type_object* object, TRmgMapPosition position);
+    virtual void addObject(type_object* object, type_3d_point position);
 
     void placeObjects(bool bReplaceObjects);
 
@@ -82,7 +82,7 @@ private:
 // plain structure filled member by member (no constructor call there). The
 // named entry does not share the dead tile cursor's home (-0x18), which the
 // returned point then takes, as retail has it; a pair temporary took it
-// (99.98%). That body's map queries take the TTilePoint by value and getMapItem
+// (99.98%). That body's map queries take the TTilePoint by value and get_square
 // takes two coordinates. Inlining the properties lookup into new (95.02) or reading
 // the location before the type (93.68) reorders the calls.
 VA(0x004af463, 0x1df)
@@ -94,8 +94,8 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_p
     TTilePoint loc;
     for (loc.y(0); loc.y() < pMap->get_height(); loc.y(loc.y() + 1)) {
         for (loc.x(0); loc.x() < pMap->get_width(); loc.x(loc.x() + 1)) {
-            TRmgMapItem* pItem = m_map.getMapItem(loc.x(), loc.y());
-            pItem->setTerrain(pMap->getTerrain(loc), 0, 0, 0);
+            type_map_square* pItem = m_map.get_square(loc.x(), loc.y());
+            pItem->set_terrain(static_cast<TTerrainType>(pMap->getTerrain(loc)), 0, false, false);
             if (pMap->isClear(loc))
                 pItem->setPathClearance(0);
             if (pMap->isObstacleArea(loc))
@@ -107,7 +107,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_p
     const TObjectType* pObjType;
     type_object_type_link* pProperties;
     TTilePoint objLoc;
-    TRmgMapPosition position;
+    type_3d_point position;
     type_object* object;
     t_map_object entry;
     if (pMap->getFirstObject(&objID)) {
@@ -142,9 +142,9 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
     const TObjectType* prototype = object->get_link()->m_prototype;
     unsigned int col = 0;
     unsigned int row = 0;
-    TRmgMapPosition position = object->getPosition();
-    TRmgMapPosition cell;
-    TRmgMapItem* item;
+    type_3d_point position = object->getPosition();
+    type_3d_point cell;
+    type_map_square* item;
     bool bBlocked = false;
     bool bInArea = false;
     cell.m_z = 0;
@@ -211,7 +211,7 @@ static int getPreferredTerrain(const TObjectType& objType)
 }
 
 VA(0x004af8d5, 0x3b)
-void t_random_object_placer::addObject(type_object* object, TRmgMapPosition position)
+void t_random_object_placer::addObject(type_object* object, type_3d_point position)
 {
     t_abstract_random_generator::addObject(object, position);
     TTilePoint loc(position.m_x, position.m_y);
@@ -226,10 +226,10 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
         while (i--) {
             type_object* object = m_aObject[i].m_object;
             const TObjectType* prototype = object->get_link()->m_prototype;
-            TRmgVector cell;
-            TRmgMapPosition position;
-            TRmgPoint mapPoint;
-            TRmgMapItem* item;
+            type_2d_vector cell;
+            type_3d_point position;
+            type_2d_point mapPoint;
+            type_map_square* item;
             if (!prototype->hasTrigger() && _isInObstacleArea(object)) {
                 std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
                 if (found != m_objects.end())
@@ -247,8 +247,8 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
                             continue;
                         if (prototype->getBCellPassable(cell.m_x, cell.m_y) && !prototype->getBCellTrigger(cell.m_x, cell.m_y))
                             continue;
-                        item = m_map.getMapItem(mapPoint);
-                        item->removeObject(object);
+                        item = m_map.get_square(mapPoint);
+                        item->remove(object);
                     }
                 }
                 delete object;
