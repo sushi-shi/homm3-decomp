@@ -9,8 +9,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00001020	0x15d	func	??0runtime_error@std@@QAE@ABV01@@Z	gzinflatebuf	external	referenced by ?_Doraise@runtime_error@std@@MBEXXZ at +0x9
 0x00001180	0xd	func	?what@logic_error@std@@UBEPBDXZ	gamecontext	external	vtable of out_of_range@std (RTTI) slot 1; ICF-folded with 1 identical bodies
 0x00001190	0x20	func	?_Doraise@runtime_error@std@@MBEXXZ	gzinflatebuf	external	vtable of TAllocationFailure (RTTI) slot 2
-0x000011b0	0xcb	func	??0TReadFailure@TRawIStream@@QAE@H@Z	Army	external	referenced by ?read@TRawIStream@@QAEAAV1@PADI@Z at +0x22
-0x00001280	0xcb	func	??0TWriteFailure@TRawOStream@@QAE@H@Z	Army	external	referenced by ??6@YAAAVTRawOStream@@AAV0@ABVTScenarioPrologue@@@Z at +0x2c
+0x000011b0	0xcb	func	??0TReadFailure@TRawIStream@@AAE@H@Z	Army	external	referenced by ?read@TRawIStream@@QAEAAV1@PADI@Z at +0x22
+0x00001280	0xcb	func	??0TWriteFailure@TRawOStream@@AAE@H@Z	Army	external	referenced by ??6@YAAAVTRawOStream@@AAV0@ABVTScenarioPrologue@@@Z at +0x2c
 0x00001350	0x3e	func	??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ	resourcemanager	external	masked body (62 bytes, 1 relocations) unique at a census start
 0x00001390	0x200	func	?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z	resourcemanager	external	masked body (512 bytes, 20 relocations) unique at a census start
 0x00001590	0x48	func	?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z	resourcemanager	external	masked body (72 bytes, 1 relocations) unique at a census start

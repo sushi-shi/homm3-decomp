@@ -22,8 +22,12 @@ class TRawIStream {
 public:
     // h3ccmped 0x4011b0: the default runtime error, then the count read.
     class TReadFailure : public TRuntimeError {
-    public:
+        // SoD 0x5ce220 puts the count constructor in the private
+        // jump interval. Only the stream constructs the exception.
+        friend class TRawIStream;
         explicit TReadFailure(int nRead) : m_nRead(nRead) {}
+
+    public:
         int m_nRead;
     };
 
@@ -78,8 +82,12 @@ class TRawOStream {
 public:
     // h3ccmped 0x401280: the default runtime error, then the count written.
     class TWriteFailure : public TRuntimeError {
-    public:
+        // SoD 0x5ce380 puts the count constructor in the private
+        // jump interval. Only the stream constructs the exception.
+        friend class TRawOStream;
         explicit TWriteFailure(int nWritten) : m_nWritten(nWritten) {}
+
+    public:
         int m_nWritten;
     };
 

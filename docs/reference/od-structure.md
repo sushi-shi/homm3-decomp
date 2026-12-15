@@ -794,6 +794,36 @@ body constructs the base and assigns the coordinates individually.
 Calling the two-coordinate base constructor in the initializer list
 changes Complete's optimized callers.
 
+### Object types, streams and the briefing window
+
+The object type's default constructor at 0x5c74c0 follows the last
+slot-traits initializer and precedes `setImageName`. This is the
+ordinary source definition that Complete expands in the table loader.
+By contrast, 0x5ca470..0x5ca56f contains the slot-category getter,
+the nested image-info constructor and the type, subtype and underlay
+setters, in that order. Keeping these bodies together in the header
+also moves the first unsigned-long `bitset<48>` constructor to
+0x5c8d20. Both games and the map editor share these definitions.
+
+The raw stream exceptions take their counts through private
+constructors. The private int forms of `TReadFailure` (0x5ce220)
+and `TWriteFailure` (0x5ce380) fall in 4536 and 6418..6420. The
+public forms fall in 3236 and 6207. Both procedures copy a full
+dword to +0x20. The owning stream is a friend and the copy
+constructors remain public. The SoD string length converters at
+0x5ce180 and 0x5ce2e0 still have provisional names and placement.
+The optimized game discarded the corresponding paths. The two
+editors provide evidence for their own versions of the stream API.
+
+The briefing's first pair puts `t_scenario::get_bonus_count`
+(0x4a2200) before the header's `get_scenario` (0x4a2240). The run at
+0x4a5df0..0x4a5fef puts the mutable scenario before the bonus setter,
+the region colour before difficulty and the region map before the two
+strings. The load-error getter reads a dword and `int get_error() const`
+fits 4879..4882. The region description for a right click at 0x4a7520
+fits the no-argument overload of `get_right_click_text`. The two-argument
+overload supplies the bonus description. Both builds use these names.
+
 ### Campaign records and town bodies
 
 In `customcampaign.cpp` and `town.cpp` the SoD frames mostly named plain

@@ -44,13 +44,13 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000234e	0x24	func	??0?$TArray@VTCreatureStack@@$06@@QAE@XZ	Army	external	masked body (36 bytes, 0 relocations) unique at a census start
 0x00002372	0xa	func	??1?$TArray@VTCreatureStack@@$06@@QAE@XZ	Army	external	referenced by ?read@THero@@IAEXPAVTRawIStream@@H@Z at +0x22d
 0x0000237c	0x38	func	??5TRawIStream@@QAEAAV0@AAF@Z	Army	external	referenced by ?read@TCreatureStack@@QAEXPAVTRawIStream@@H@Z at +0x15
-0x000023b4	0x1b	func	??0TReadFailure@TRawIStream@@QAE@H@Z	objecttype	external	referenced by ?read@TRawIStream@@QAEAAV1@PADI@Z at +0x20
+0x000023b4	0x1b	func	??0TReadFailure@TRawIStream@@AAE@H@Z	objecttype	external	referenced by ?read@TRawIStream@@QAEAAV1@PADI@Z at +0x20
 0x000023cf	0x1c	func	??_GTReadFailure@TRawIStream@@UAEPAXI@Z	objecttype	external	vtable of TReadFailure@TRawIStream (RTTI) slot 0
 0x000023eb	0x3d	func	??1TReadFailure@TRawIStream@@UAE@XZ	objecttype	external	referenced by ??_GTReadFailure@TRawIStream@@UAEPAXI@Z at +0x4
 0x00002428	0x39	func	??0TReadFailure@TRawIStream@@QAE@ABV01@@Z	objecttype	external	referenced by __CT??_R0?AVTReadFailure@TRawIStream@@@8??0TReadFailure@TRawIStream@@QAE@ABV01@@Z36 at +0x18
 0x00002461	0x38	func	??5TRawIStream@@QAEAAV0@AAE@Z	Army	external	referenced by ?read@TCreatureStack@@QAEXPAVTRawIStream@@H@Z at +0x27
 0x00002499	0x38	func	??6TRawOStream@@QAEAAV0@ABF@Z	Army	external	referenced by ?write@TCreatureStack@@QBEXPAVTRawOStream@@H@Z at +0x1a
-0x000024d1	0x1b	func	??0TWriteFailure@TRawOStream@@QAE@H@Z	objecttype	external	referenced by ?write@TRawOStream@@QAEAAV1@PBDI@Z at +0x20
+0x000024d1	0x1b	func	??0TWriteFailure@TRawOStream@@AAE@H@Z	objecttype	external	referenced by ?write@TRawOStream@@QAEAAV1@PBDI@Z at +0x20
 0x000024ec	0x1c	func	??_GTWriteFailure@TRawOStream@@UAEPAXI@Z	objecttype	external	vtable of TWriteFailure@TRawOStream (RTTI) slot 0
 0x00002508	0x1c	func	??1TWriteFailure@TRawOStream@@UAE@XZ	Army	external	referenced by ??_GTWriteFailure@TRawOStream@@UAEPAXI@Z at +0x4
 0x00002524	0x39	func	??0TWriteFailure@TRawOStream@@QAE@ABV01@@Z	objecttype	external	referenced by __CT??_R0?AVTWriteFailure@TRawOStream@@@8??0TWriteFailure@TRawOStream@@QAE@ABV01@@Z36 at +0x18

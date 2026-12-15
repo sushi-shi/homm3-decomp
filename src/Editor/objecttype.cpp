@@ -231,6 +231,26 @@ DATA(0x0069cb00) TCategorySlotTraits kSlotTreasuresTraits(eCategoryTreasure);
 
 } // namespace
 
+// SoD 0x5c74c0 places the ordinary constructor after the slot traits
+// and before setImageName. Complete expands it in the table loader.
+// Retail load calls _Tidy for the trigger and both terrain masks. Default
+// construction reproduces that frontier; the flipped passable temporary
+// keeps its explicit unsigned-long zero constructor.
+TObjectType::TObjectType()
+    : _m_imageNum(0),
+      _m_passableMask(~std::bitset<OBJECT_MASK_CELLS>(0)),
+      _m_triggerMask(),
+      _m_terrainMask(),
+      _m_recommendedTerrainMask(),
+      _m_type(NOTHING),
+      _m_extra(0),
+      _m_slotCategory(eCategoryGeneric),
+      _m_bUnderlay(0),
+      _m_bHasTrigger(false),
+      _m_triggerLoc(kMaxObjWidth, kMaxObjHeight)
+{
+}
+
 // Loki's retained _getAImageInfo symbol and class declaration identify this
 // static member; its sole caller is setImageName.
 VA_AT(h3maped, 0x0049062d, 0x3d)
@@ -433,24 +453,6 @@ TObjectType& TObjectType::_setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& 
     } else {
         _m_triggerLoc = TTilePoint(kMaxObjWidth, kMaxObjHeight);
     }
-    return *this;
-}
-
-inline TObjectType& TObjectType::setType(TAdventureObjectType type)
-{
-    _m_type = type;
-    return *this;
-}
-
-inline TObjectType& TObjectType::setExtra(int subtype)
-{
-    _m_extra = subtype;
-    return *this;
-}
-
-inline TObjectType& TObjectType::setBUnderlay(bool underlay)
-{
-    _m_bUnderlay = underlay;
     return *this;
 }
 
