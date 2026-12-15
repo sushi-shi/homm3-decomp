@@ -52,20 +52,17 @@ private:
 
 #include "Editor/RawStreamValue.h"
 
-// A string: its length, then its characters through a 512-byte buffer
-// (h3maped 0x4190cb, cdecl; h3ccmped expands it in the campaign readers).
-// As in the campaign reader, retain the scalar-return helper and save the
-// remaining count before resize. Its returned-value lifetime reproduces the
-// map editor's initial register-held count and all 183 retail bytes.
+// SoD 3.1 at 0x5cb480 uses the same count for resize and the copy loop.
 inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
-    long size = readValue<long>(stream);
-    std::string::size_type remaining = size;
-    value.resize(size);
+    std::string::size_type remaining;
+    readValue(stream, remaining);
+    value.resize(remaining);
     for (std::string::iterator dest = value.begin(); remaining > 0;) {
-        char buffer[512];
-        std::string::size_type count = remaining < sizeof(buffer) ? remaining : sizeof(buffer);
+        const std::string::size_type bufferSize = 512;
+        char buffer[bufferSize];
+        std::string::size_type count = remaining < bufferSize ? remaining : bufferSize;
         stream.read(buffer, count);
         std::copy(buffer, buffer + count, dest);
         dest += count;
@@ -111,15 +108,19 @@ private:
     std::streambuf* m_pStreamBuf;
 };
 
-// A string: its length, then its characters (h3maped 0x428afc, cdecl).
-// The length goes through a long local, as in the campaign editor's copy
-// of this header and Loki's writeContainer (a long count); retail's call
-// target is the int/long writer that ICF folds into one body.
+inline int writeValue(TRawOStream& stream, const std::string::size_type& size)
+{
+    long value = size;
+    stream << value;
+    return 0;
+}
+
+// SoD 3.1 at 0x5cb900 calls size() again for the payload.
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
-    long size = value.size();
-    stream << size;
-    stream.write(value.c_str(), value.length());
+    std::string::size_type size = value.size();
+    writeValue(stream, size);
+    stream.write(value.c_str(), value.size());
     return stream;
 }
 
