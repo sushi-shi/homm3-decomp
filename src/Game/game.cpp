@@ -5139,16 +5139,6 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // begin/end factories, the const_iterator over the hero setups and the one
 // `hr` declared ahead of rumour_list_size are the SoD 3.1 /Od forms
 // (0x547be0).
-//
-// Open: SoD 3.1 /Od 0x547be0 differs in two statements (76.66% there). It
-// assigns `disabledArtifacts = readPackedBits<kNumArtifacts>(mapFile)` with
-// no named copy and clears the skills with std::fill_n(m_ssDisabled, 28,
-// false). With both this body is exact at /Od but 95.83% in Complete
-// (bitset<28>::test stays a call; the assignment alone gives 99.99%, the
-// fill_n alone 95.84%): `vc6 states --knob inline` wants root cost
-// 1474..1488 where the SoD statements give 1438, and no source for the
-// missing cost has been found. Also measured: bracing the eight guarded
-// statements, which Dreamcast 5642/5650/5654/5672 record unbraced (93.59%).
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
@@ -5187,12 +5177,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
         if (sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            // FLAGGED FOR CLEANUP (accepted for 100%): the named copy has no
-            // native support. SoD 3.1 /Od 0x547be0 assigns readPackedBits'
-            // result to disabledArtifacts directly; the copy holds
-            // Complete's inline decisions (see the head comment).
-            std::bitset<kNumArtifacts> serializedArtifacts = readPackedBits<kNumArtifacts>(mapFile);
-            disabledArtifacts = serializedArtifacts;
+            disabledArtifacts = readPackedBits<kNumArtifacts>(mapFile);
         } else {
             for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
                 disabledArtifacts[artifact] =
@@ -5238,13 +5223,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
             m_spellDisabledInfo[spell] =
                 (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
-        // FLAGGED FOR CLEANUP (accepted for 100%): the counted loop has no
-        // native support. SoD 3.1 /Od 0x547be0 calls
-        // std::fill_n(m_ssDisabled, 28, false) here; with it Complete is
-        // 95.83% (see the head comment).
-        for (int skill = 0; skill < kNumSecSkills; ++skill) {
-            m_ssDisabled[skill] = false;
-        }
+        std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
     }
 
     std::copy(m_spellDisabledInfo,
@@ -10130,15 +10109,6 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 // with the values above: the bool tables through the shared bool instance
 // (0x4ae6f0), the obelisks through the char/int one (0x562c30) and the pool
 // map with an unsigned count.
-//
-// Open: SoD passes `~std::bitset<kNumPlayers>()` straight to fill_n with no
-// allPlayers local (temporaries at -0x60/-0x64), so this body is 75.33% at
-// /Od. That form leaves bitset<8>::flip a call in Complete (96.70%):
-// `vc6 states --knob inline` needs root cost 1144..1333 where it gives
-// 1139, and no source for the missing cost has been found. Lead:
-// Dreamcast's game.cpp:11684 calls VictoryConditionStruct's and
-// LossConditionStruct's constructors, which have no written counterpart
-// here.
 VA(0x004cdf20, 0x585)
 DC_ADDRESS(0x0bb62c, 0x6fc)
 MAC_ADDRESS(0x0e5784, 0x97c)  // anchor-global
@@ -10155,12 +10125,8 @@ game::game()
     month = 0;
     std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
 
-    // FLAGGED FOR CLEANUP (accepted for 100%): the named copy has no native
-    // support. SoD 3.1 /Od 0x557c80 passes ~std::bitset<kNumPlayers>()
-    // straight to fill_n; the local holds Complete's inline decisions
-    // (96.70% without it).
-    std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
-    std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]), allPlayers);
+    std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
+                ~std::bitset<kNumPlayers>());
     std::fill_n(artifactAllocInfo, sizeof(artifactAllocInfo), false);
     std::fill_n(reservedArtifactInfo, sizeof(reservedArtifactInfo), false);
     std::fill_n(obeliskPool, sizeof(obeliskPool), 0);

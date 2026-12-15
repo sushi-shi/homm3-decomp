@@ -1443,14 +1443,7 @@ MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
 // Chinese SoD 3.1 /Od (0x4f01c0) copies the sex and the biography through
 // four hero accessors emitted behind clearSpells: hasCustomBiography
 // (0x4f0ef0), setBiography(const char*) (0x4f0f20, flag then text), getSex
-// (0x4f0f60) and setSex (0x4f0f90). getSex, setSex and hasCustomBiography
-// are called here as SoD calls them; the three cost Complete nothing. SoD's
-// `currentHero->setBiography(sourceHero->getBiography())` (with it the
-// SoD body is exact) costs this function its own Complete bytes: the call
-// leaves the root at cb 2027, below the 2035..2059 window (`vc6 states
-// --knob inline`), so the final push_back's _Construct stays a call
-// (96.16%, remeasured 2026-12-14). Until the missing root cost is found,
-// the biography store stays expanded (SoD 87.26%).
+// (0x4f0f60) and setSex (0x4f0f90).
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from t_scenario's 0x487290 map setup
 void t_scenario::initializeCrossoverHero(
@@ -1624,9 +1617,7 @@ void t_scenario::initializeCrossoverHero(
 
     currentHero->setSex(sourceHero->getSex());
     if (sourceHero->hasCustomBiography()) {
-        const char* customName = sourceHero->getBiography();
-        currentHero->m_hasCustomBiography = true;
-        currentHero->m_biography = customName;
+        currentHero->setBiography(sourceHero->getBiography());
     }
 
     currentHero->mana = static_cast<short>(currentHero->GetMaxMana());

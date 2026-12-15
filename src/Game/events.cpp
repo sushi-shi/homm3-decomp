@@ -697,29 +697,9 @@ static void add_reward(std::string& text, const std::string& alternate,
 // two when braced. The reward calls at lines 868, 880, 913, 941, 1002,
 // 1006 and 1024 are unbraced and the join dialog at 1098 is braced; each
 // brace pair is two cb units, so the root landed on 2332 and the body was
-// exact while type_dialog_resource::qualifier was unsigned long. With the
-// member Dreamcast's long, add_reward loses its conversion, the root measures
-// 2331 and the window moves below it: the post-spell erase expands again
-// (99.52%). An unbraced join dialog (root 2329) is exact; braces at the
-// experience reward, the experience grant or the locator update, bool
-// skillGiven, an if (skillGiven) block, function-scope amount or
-// skill/level, for (int i ...), the creature test before the amount read,
-// and seven add_reward spellings (empty(), size(), aggregate init, assign,
-// a braced arm, an unsigned cast, qualifier first) are not.
-// Flat probes at the earlier state: function-wide
-// for (int i ...), split or function-scope skill/level, function-scope
-// amount, operator[] or GetText at every text, DC's mana reload and per-arm
-// amount, bool skillGiven, DC's if (skillGiven) block, true literals; a
-// cached skill level gives 95.22%, !rewards.empty() 97.09%.
-// The SoD 3.1 /Od body (0x517f30) declares i first, converts the bonus
-// before calling GetExperienceBonusFactor, guards the skill reward with
-// `if (skillGiven)` and keeps the creature quantity in its own local; all
-// four are cost-neutral here. Its mana arm re-reads ManaBonus in each test
-// and assigns amount per arm: that body is /Od-exact but its root cost is
-// 2336 unbraced (2338 braced) against retail's 2327..2330 (99.52%).
-// FLAGGED FOR CLEANUP (accepted for 100%): the join dialog's arm is unbraced against Dreamcast's scope depth at line 1098, for the inline budget;
-// with it braced 99.52%. The /Od mana arm is 99.52% too; Complete's body is
-// lighter than SoD's statements by 8..11 tuples somewhere.
+// exact while type_dialog_resource::qualifier was unsigned long.
+// Chinese SoD 3.1 0x517f30 reads the mana reward in each test and
+// assigns the amount separately in each arm.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
@@ -779,15 +759,16 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         }
     }
 
-    long amount = BlackBox->ManaBonus;
-    if (amount != 0) {
-        if (current_hero->mana + amount > 999) {
+    if (BlackBox->ManaBonus != 0) {
+        long amount;
+        if (BlackBox->ManaBonus + current_hero->mana > 999) {
             amount = 999 - current_hero->mana;
-        } else if (current_hero->mana + amount < 0) {
+        } else if (BlackBox->ManaBonus + current_hero->mana < 0) {
             amount = -current_hero->mana;
             alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_MANA_FORMAT],
                                       current_hero->name);
         } else {
+            amount = BlackBox->ManaBonus;
             alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_MANA_FORMAT],
                                       current_hero->name);
         }
@@ -937,8 +918,9 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         if (msg.length() > 0)
             extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     }
-    if (join_dialog_needed)
+    if (join_dialog_needed) {
         do_monster_join_dialog(current_hero, &new_creatures, 0);
+    }
     if (experience_gained > 0)
         current_hero->GiveExperience(experience_gained, 1, true);
     if (human_player)

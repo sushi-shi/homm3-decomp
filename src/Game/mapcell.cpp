@@ -4166,55 +4166,33 @@ std::vector<int> InvalidPlacementList;
 // search is byte-visible: retail starts at size(), tests the pre-decrement
 // value, and leaves the successful index in the decremented counter.
 
-// This is Complete-only source.  The raw Dreamcast NB11 sequence has only
-// $E482..$E485 between loadObjectType and readMapObjects, and neither caller
-// contains the rebuild region.  readMapObjects owns procedure locals
-// int_buffer, numObjects, count, x and i (with v only inside its object-loop
-// block); loadMapObjects owns only int_buffer, count and x.  Consequently no
-// Dreamcast local name or scope can honestly be transferred into this helper.
-// What does transfer is negative revision evidence: do not invent a DC
-// counterpart.  Retail's two calls prove the later helper boundary directly,
-// and fatal caller contracts preserve it against re-inlining.
-
-// Each deserialized type's image name is bound once and compared with every
-// candidate record of the same class and extra value.
-// Mac 0:0x1270c0..0x127278 is the same later helper: it clears 232 per-class
-// lists, scans 0x38-byte types backwards by extra and image name, and has the
-// same two reader calls. Declaration order, equality operand order and
-// signedness of a narrowed index are shared source decisions; differing
-// instruction choices do not establish a platform fork. No DC procedure
-// is claimed for this Complete addition.
+// The map can contain several images for one object class and extra
+// value. Scan the templates backwards to find the matching image name.
 //
-// SoD 3.1 /Od 0x5acc80 has four locals (i, j, the class and the extra), no
-// reference locals, and calls ImageName.compare(ObjectTypes[i].ImageName)
-// inside the while loop. That shape matches SoD exactly but reloads
-// ObjectTypes' first pointer third instead of first at Complete's loop
-// latch (0x504414, 99.89%); `!compare`, `== 0` and the state oracle's
-// handles, phase, color and bins knobs do not move it.
+// Evidence: SoD 3.1 0x5acc80 reuses both loop indices, and calls compare
+// inside the loop. Mac 0x1270c0 has the same two callers and reverse scan.
 VA(0x005042c0, 0x1A5)
 MAC_ADDRESS(0x1270c0, 0x1b8)  // retail body + two callers: readMapObjects/loadMapObjects; no DC roster row
 void NewfullMap::rebuildObjectTypeIndex()
 {
-    for (int objectClass = 0; objectClass < ADVENTURE_OBJECT_TRAIT_COUNT; ++objectClass) {
-        for (int typeIndex = 0;
-             typeIndex < m_objectTypeTemplates[objectClass].size(); ++typeIndex) {
-            m_objectTypeTemplates[objectClass][typeIndex].m_mapTypeId = 0xffff;
-        }
+    int i, j;
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i) {
+        for (j = 0; j < m_objectTypeTemplates[i].size(); ++j)
+            m_objectTypeTemplates[i][j].m_mapTypeId = 0xffff;
     }
 
-    for (int i = 0; i < ObjectTypes.size(); ++i) {
+    for (i = 0; i < ObjectTypes.size(); ++i) {
         int objectClass = ObjectTypes[i].Type;
         int extra = ObjectTypes[i].Extra;
-        const std::string& imageName = ObjectTypes[i].ImageName;
-        int typeIndex = m_objectTypeTemplates[objectClass].size();
-        while (typeIndex--) {
-            CObjectType& candidate = m_objectTypeTemplates[objectClass][typeIndex];
-            if (candidate.Extra == extra
-                && candidate.ImageName == imageName)
+        j = m_objectTypeTemplates[objectClass].size();
+        while (j--) {
+            if (m_objectTypeTemplates[objectClass][j].Extra == extra
+                && m_objectTypeTemplates[objectClass][j].ImageName.compare(
+                       ObjectTypes[i].ImageName) == 0)
                 break;
         }
-        if (typeIndex >= 0)
-            m_objectTypeTemplates[objectClass][typeIndex].m_mapTypeId =
+        if (j >= 0)
+            m_objectTypeTemplates[objectClass][j].m_mapTypeId =
                 static_cast<unsigned short>(i);
     }
 }
