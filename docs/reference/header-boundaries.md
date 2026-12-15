@@ -99,14 +99,13 @@ What follows from it, and what was done:
   vector, in that order. Applied: `rmg_point.h` defines them so (the
   position moved there from `rmg.h`) and `rmg.h` reads it first.
 - **The terrain tile stands ahead of `terrainplacement.h`.** Applied.
-- **`TRmgMapItem` follows the terrain map directly**, and the 20.6 KB of
-  `mapcell.h` that `rmg.h` reads in its middle (between the river map and
-  the placement rules, 108 to 128 K of the tree's stream) are not there in
-  SoD: `type_object`'s accessors lie at most 13 KB behind the terrain
-  map's destructor. Not applied: the include was put there for three
-  bytes of `copy_backward` (link layout, "The generator's map adapters");
-  taking it out is the generator lane's change to measure.
-- **The members of `TRmgMapItem` are not in the tree's order.** SoD's
+- **`TRmgMapItem` follows the terrain map directly.** The 20.6 KB of
+  `mapcell.h` cannot fit here. The first object accessors lie at most
+  13 KB beyond the terrain map destructor. Both trees now read that
+  header in the source after `rmg.h`. Placing the generator before the
+  Windows SDK also recovers the order of the two vector calls in
+  Complete's `copy_backward` (0x54dbc0).
+- **The members of `TRmgMapItem` follow SoD's order.** The observed
   order is `addObject`, two cost getters, `getObject`, the river and road
   frame and type getters, two predicates, the land type, the terrain
   frame, the zone, then the flip getters and predicates, then every
@@ -118,7 +117,7 @@ What follows from it, and what was done:
   0x630170). The class was probably kept in alphabetical order, which
   bounds the original names of the others (the object-entrance pair sorts
   behind `isPassable` and `setTerrainFrame`: `isTrigger`, `setTrigger`).
-  Not applied; a lead for the names lane.
+  The member order is applied. Names without independent evidence remain provisional.
 - **How much stood ahead of the geometry.** The standard headers the
   block needs (`<vector>`, `<bitset>` with `<string>` and `<istream>`)
   are 65.9 K of bodies. SoD has the point at 71.7 to 72.4 K: 5.8 to 6.5 K
@@ -127,16 +126,14 @@ What follows from it, and what was done:
   11.5 K ahead of the geometry: 4.8 to 5.7 K more than SoD had. `<math.h>` is 5.0 K, `platform.h`'s `windows.h` 3.6 K,
   `includes.h`'s own helpers 1.5 K, `rmg_request.h` 1.0 K,
   `exceptions.h` 1.1 K (and one counter number), `abstractfile.h` 0.3 K,
-  `map_io.h` 0.7 K (`cum.py`). The two builds therefore did not read the
-  same list ahead of `rmg.h`: SoD would fit `<math.h>` and one of the
-  1 K headers, Complete that plus `includes.h`. Which headers they were
-  is not decided by any byte. The tree reads `includes.h`,
-  `abstractfile.h`, `map_io.h` and `rmg_request.h` there, a choice that
-  reproduces Complete's first window (below) and takes no counter number
-  (`exceptions.h` would: the `drawRiverToOutlet` guard must stay `$S64`).
-  On this list SoD's bodies still come out about 5 K late; a SoD-only
-  list would be a version hunk on the SoD branch and needs the user's
-  word (a trial with 2.2 K ahead released them early, 842 to 825).
+  `map_io.h` 0.7 K (`cum.py`). These offsets depend on the source
+  functions compiled alongside the header. They do not establish a
+  version difference. The shared source now reads the standard headers,
+  file and army interfaces before `rmg.h`, then the Windows declarations.
+  SoD places the cell zone getter at 0x5ff8f0, the link constructor at
+  0x6011f0 and the map height getter at 0x6012f0. The geometry constructors
+  are still late. Complete's optimized object emits all ten masks ahead
+  of `tryAddObject`, leaving the original four/six split open.
 
 Complete's three order windows in the object, in bytes the named body
 must move in the precompiled stream (`win3.py` on an `/O2` capture):

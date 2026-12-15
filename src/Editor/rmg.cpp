@@ -9,30 +9,12 @@
 // attested by Dreamcast. Calling internal selectors or expanding container
 // bodies had hidden some remaining nested-inline and lifetime differences.
 #include "va.h"
-#include "includes.h"
-
-#if defined(HOMM3_RMG_HOTFIX)
-#include <memory>
-#include "keycolor.h"
-#include "advmgr.h"
-#endif
-
-// VC6 merges precompiled and source bodies by offset. Retail has four
-// terrain masks before tryAddObject and six after it, which fixes the
-// bytes of bodies read ahead of rmg.h's masks to a window of 186. The
-// file and map writers ahead of rmg.h give that split; which of the
-// source's headers stood there is not decided by any byte
-// (docs/reference/header-boundaries.md).
-#include "abstractfile.h"
-#include "map_io.h"
-#include "rmg.h"
-
+#include <math.h>
 #include <algorithm>
 #include <bitset>
 #include <ctype.h>
 #include <functional>
 #include <list>
-#include <math.h>
 #include <set>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,10 +22,26 @@
 #include <string.h>
 #include <time.h>
 
+#if defined(HOMM3_RMG_HOTFIX)
+#include <memory>
+#include "keycolor.h"
+#include "advmgr.h"
+#endif
+
+// SoD 0x5ff250..0x601540 puts the terrain map, cells, object link
+// and map accessors together in the precompiled stream. Read the
+// stream and creature declarations first. The Windows SDK and game
+// map data come after the generator's own vector specializations.
+#include "abstractfile.h"
+#include "map_io.h"
+#include "armygrp.h"
+#include "rmg.h"
+#include "platform.h"
+#include "includes.h"
+
 #include "bitset_iterator.h"
 
 #include "advmgr_objects.h"
-#include "armygrp.h"
 #include "artifact.h"
 #include "hero.h"
 #include "mapcell.h"
@@ -804,7 +802,7 @@ void TRmgMapItem::removeObject(type_object* object)
 MAC_ADDRESS(0x22d308, 0x18)
 int TRmgMapItem::getObjectType() const
 {
-    TObjectType* prototype = m_objects[0]->getProperties()->m_prototype;
+    TObjectType* prototype = m_objects[0]->get_link()->m_prototype;
     return prototype->getType();
 }
 
@@ -1198,7 +1196,7 @@ void type_random_map::markObstacleFillPatch(TRmgMapPosition position)
 // default-constructed at entry and its coordinates stored from the trigger
 // accessors, the zone index through getTemplateZone(), the cell's zone and
 // the zone's terrain through their getters, and the entrance object's type
-// read through getObject(0)->getProperties() into the same type local (the
+// read through getObject(0)->get_link() into the same type local (the
 // /Od body calls no getObjectType here; the editor's /O1 veto refuses the
 // /Od getObjectType body, 10 against 9, where retail expands this chain).
 VA(0x00531CF0, 0x1A5)
@@ -1241,7 +1239,7 @@ bool type_random_map::canPlaceObject(
     if (item->getZone() != zoneIndex)
         return false;
     if (item->isObjectEntrance()) {
-        objectType = item->getObject(0)->getProperties()->m_prototype->getType();
+        objectType = item->getObject(0)->get_link()->m_prototype->getType();
         if (!akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
             return false;
     }
@@ -1250,7 +1248,7 @@ bool type_random_map::canPlaceObject(
     return true;
 }
 
-// SoD 3.1 (0x5f83b0) calls getProperties, setPosition and the cell's
+// SoD 3.1 (0x5f83b0) calls get_link, setPosition and the cell's
 // setters. Both paths pass the object pointer to the cell's addObject
 // (0x5ff250), which takes the address of its argument for push_back.
 // In Complete the expanded call accounts for the pointer at [ebp-4].
@@ -1266,7 +1264,7 @@ void type_random_map::addObject(type_object* object, TRmgMapPosition position)
     TRmgMapPosition nearby;
     TRmgMapItem* item;
     unsigned int x, y;
-    TObjectType* prototype = object->getProperties()->m_prototype;
+    TObjectType* prototype = object->get_link()->m_prototype;
     object->setPosition(position);
     nearby.m_z = position.m_z;
     for (y = 0; y < prototype->getHeight(); ++y) {
@@ -2072,7 +2070,7 @@ MAC_COMPGEN_ADDRESS(0x2515d0, 0x60, IMPLICIT_DTOR, type_monster)
 // order. Both Windows images expand it.
 MAC_ADDRESS(0x230770, 0x68)
 type_town::type_town(type_object_type_link* properties, int player,
-    unsigned char hasFort, int objectId)
+    bool hasFort, int objectId)
     : type_object(properties)
 {
     m_player = player;
@@ -2381,7 +2379,7 @@ MAC_COMPGEN_ADDRESS(0x23119c, 0x60, IMPLICIT_DTOR, type_seer_hut)
 // is released.
 MAC_ADDRESS(0x2315ec, 0x58)
 type_hero::type_hero(type_object_type_link* properties,
-    type_random_map_generator* generator, int heroIndex, int experience,
+    type_random_map_generator* generator, THeroID heroIndex, int experience,
     int objectId)
     : type_object(properties)
 {
@@ -2491,7 +2489,7 @@ MAC_COMPGEN_ADDRESS(0x251308, 0x60, IMPLICIT_DTOR, type_shrine)
 // type_spell_scroll_def::generate stores the vtable before the spell, which
 // a member initializer would precede (the game's /O2 copy is the same either way).
 MAC_ADDRESS(0x231b3c, 0x48)
-type_spell_scroll::type_spell_scroll(type_object_type_link* properties, int spell)
+type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID spell)
     : type_object(properties)
 {
     m_spell = spell;
@@ -2542,12 +2540,12 @@ VA(0x00534160, 0x27)
 MAC_ADDRESS(0x231cec, 0x1c)
 OD_ADDRESS(0x5fbe90, 0x45)
 type_treasure_def::type_treasure_def(
-    int newObjectType, int newSubtype, int newValue, int newDensity)
+    TAdventureObjectType newObjectType, int newSubtype, int newValue, int newWeight)
 {
     m_objectType = newObjectType;
     m_subtype = newSubtype;
     m_value = newValue;
-    m_density = newDensity;
+    m_weight = newWeight;
 }
 
 // Vtable 0x640b64 slot 2 shares the false body at 0x484d50. The quest
@@ -2573,7 +2571,7 @@ type_object* type_treasure_def::generate(type_object_type_link* properties,
 }
 
 MAC_ADDRESS(0x231d68, 0x44)
-type_artifact_def::type_artifact_def(int objectType, int value)
+type_artifact_def::type_artifact_def(TAdventureObjectType objectType, int value)
     : type_treasure_def(objectType, 0, value, 150)
 {
 }
@@ -2589,7 +2587,7 @@ type_object* type_artifact_def::generate(type_object_type_link* properties,
 VA(0x00534250, 0xB5)
 MAC_ADDRESS(0x231dfc, 0x108)
 OD_ADDRESS(0x5fc0d0, 0xdd)
-type_black_box_creature_def::type_black_box_creature_def(int newCreatureType)
+type_black_box_creature_def::type_black_box_creature_def(TCreatureType newCreatureType)
     : type_treasure_def(BLACK_BOX, 0, -1, 3)
 {
     m_creatureType = newCreatureType;
@@ -2634,7 +2632,7 @@ type_object* type_black_box_creature_def::generate(type_object_type_link* proper
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
-    object->setCreatureReward(m_creatureType, m_creatureCount);
+    object->add_creatures(m_creatureType, m_creatureCount);
     return object;
 }
 
@@ -2656,7 +2654,7 @@ type_object* type_black_box_experience_def::generate(type_object_type_link* prop
     type_random_map_generator*, TRmgZone*)
 {
     type_black_box* object = new type_black_box(properties);
-    object->setExperienceReward(m_experience);
+    object->add_experience(m_experience);
     return object;
 }
 
@@ -2679,7 +2677,7 @@ type_object* type_black_box_gold_def::generate(type_object_type_link* properties
 }
 
 MAC_ADDRESS(0x232174, 0x78)
-type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel, int maximumLevel, int schoolMask)
+type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel, int maximumLevel, TSpellSchool schoolMask)
     : type_treasure_def(BLACK_BOX, 0, value, 2)
 {
     this->m_minimumLevel = minimumLevel;
@@ -2688,7 +2686,7 @@ type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel
 }
 
 // SoD 3.1 at 0x5fc600 saves the current spell's traits and checks
-// the exclusion flag, level and school separately before addSpell.
+// the exclusion flag, level and school separately before add_spell.
 VA(0x00534520, 0x267)
 MAC_ADDRESS(0x2321ec, 0xc0) // anchor-vtable 0x640ba0 slot 0; object vptr 0x640ad4; ret 0xc
 OD_ADDRESS(0x5fc600, 0x107)
@@ -2706,7 +2704,7 @@ type_object* type_black_box_spells_def::generate(type_object_type_link* properti
                 continue;
             if (!(traits.m_school & m_schoolMask))
                 continue;
-            object->addSpell(spell);
+            object->add_spell(static_cast<SpellID>(spell));
         }
     }
     return object;
@@ -2715,8 +2713,8 @@ type_object* type_black_box_spells_def::generate(type_object_type_link* properti
 // Mac 0x2322ac forwards r4..r7 to the treasure constructor untouched; its
 // only caller 0x232334 (the dwelling constructor) loads 17, subtype, -1, 40.
 MAC_ADDRESS(0x2322ac, 0x38)
-type_flaggable_def::type_flaggable_def(int objectType, int subtype, int value, int density)
-    : type_treasure_def(objectType, subtype, value, density)
+type_flaggable_def::type_flaggable_def(TAdventureObjectType objectType, int subtype, int value, int weight)
+    : type_treasure_def(objectType, subtype, value, weight)
 {
 }
 
@@ -2762,8 +2760,8 @@ int type_map_dwelling_def::getValue(TRmgZone* zone, type_random_map_generator* g
 }
 
 MAC_ADDRESS(0x232404, 0x38)
-type_resource_lump_def::type_resource_lump_def(int objectType, int subtype, int value, int density)
-    : type_treasure_def(objectType, subtype, value, density)
+type_resource_lump_def::type_resource_lump_def(TAdventureObjectType objectType, int subtype, int value, int weight)
+    : type_treasure_def(objectType, subtype, value, weight)
 {
 }
 
@@ -2796,7 +2794,7 @@ OD_ADDRESS(0x5fcac0, 0xa3)
 type_object* type_prison_def::generate(type_object_type_link* properties,
     type_random_map_generator* generator, TRmgZone*)
 {
-    int heroIndex = generator->selectPrisonHero();
+    THeroID heroIndex = static_cast<THeroID>(generator->selectPrisonHero());
     if (heroIndex == eHeroNone)
         return NULL;
     return new type_hero(properties, generator,
@@ -2821,7 +2819,7 @@ type_object* type_scholar_def::generate(type_object_type_link* properties,
 VA(0x005349D0, 0x29)
 MAC_ADDRESS(0x232600, 0x44)
 OD_ADDRESS(0x5fcc70, 0x35)
-type_shrine_def::type_shrine_def(int newObjectType, int newValue)
+type_shrine_def::type_shrine_def(TAdventureObjectType newObjectType, int newValue)
     : type_treasure_def(newObjectType, 0, newValue, 100)
 {
 }
@@ -2853,7 +2851,7 @@ type_object* type_witch_hut_def::generate(type_object_type_link* properties,
 }
 
 MAC_ADDRESS(0x23272c, 0x50)
-type_quest_creature_def::type_quest_creature_def(int creatureType, int questIndex)
+type_quest_creature_def::type_quest_creature_def(TCreatureType creatureType, int questIndex)
     : type_black_box_creature_def(creatureType)
 {
     m_objectType = SEER;
@@ -2865,7 +2863,7 @@ MAC_ADDRESS(0x23277c, 0x68)
 OD_ADDRESS(0x5fce90, 0x65)
 int type_quest_creature_def::getValue(TRmgZone* zone, type_random_map_generator* generator)
 {
-    if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
+    if (generator->get_seer_hut_index() != m_subtype)
         return RMG_TREASURE_NOT_OFFERED;
     if (generator->isQuestArtifactPoolLow())
         return RMG_TREASURE_NOT_OFFERED;
@@ -2890,7 +2888,7 @@ type_object* type_quest_creature_def::generate(type_object_type_link* properties
     type_seer_hut* seerHut = new type_seer_hut(properties);
     type_object_type_link* artifact = generator->selectObjectPrototype(eTerrainDirt, 0x41, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
-    seerHut->setCreatureReward(m_creatureType, m_creatureCount);
+    seerHut->add_creatures(m_creatureType, m_creatureCount);
     return object;
 }
 
@@ -2908,7 +2906,7 @@ VA(0x00534C80, 0x34)
 MAC_ADDRESS(0x232900, 0x34)
 int type_quest_experience_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
-    if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
+    if (generator->get_seer_hut_index() != m_subtype)
         return RMG_TREASURE_NOT_OFFERED;
     if (generator->isQuestArtifactPoolLow())
         return RMG_TREASURE_NOT_OFFERED;
@@ -2926,7 +2924,7 @@ type_object* type_quest_experience_def::generate(type_object_type_link* properti
     type_seer_hut* seerHut = new type_seer_hut(properties);
     type_object_type_link* artifact = generator->selectObjectPrototype(eTerrainDirt, RANDOM_ARTIFACT, 0);
     t_quest_artifact* object = new t_quest_artifact(artifact, generator, seerHut, this);
-    seerHut->setExperienceReward(m_experience);
+    seerHut->add_experience(m_experience);
     return object;
 }
 
@@ -2940,7 +2938,7 @@ type_quest_gold_def::type_quest_gold_def(int gold, int questIndex)
 MAC_ADDRESS(0x232a48, 0x34)
 int type_quest_gold_def::getValue(TRmgZone*, type_random_map_generator* generator)
 {
-    if (generator->getNextSeerHutPrototypeIndex() != m_subtype)
+    if (generator->get_seer_hut_index() != m_subtype)
         return RMG_TREASURE_NOT_OFFERED;
     if (generator->isQuestArtifactPoolLow())
         return RMG_TREASURE_NOT_OFFERED;
@@ -3002,7 +3000,7 @@ type_object* type_spell_scroll_def::generate(type_object_type_link* properties,
         if (count-- <= 0)
             break;
     }
-    return new type_spell_scroll(properties, spell);
+    return new type_spell_scroll(properties, static_cast<SpellID>(spell));
 }
 
 MAC_ADDRESS(0x232c88, 0x4c)
@@ -3163,7 +3161,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 
     for (index = 0; index < m_objects.size(); ++index) {
         object = m_objects[index];
-        prototype = object->getProperties()->m_prototype;
+        prototype = object->get_link()->m_prototype;
         entrance = object->getPosition();
         triggerCell = prototype->getTriggerLoc();
         entrance.m_x -= triggerCell.x();
@@ -3188,7 +3186,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
         }
     }
 
-    guardProperties = guard->getProperties();
+    guardProperties = guard->get_link();
     index = m_outline.size();
     position.m_z = 0;
     while (index--) {
@@ -3266,7 +3264,7 @@ bool TRmgTreasureGroup::addGuard(type_object* guard)
 // Both Windows builds reproduce the direct-return model. Keep direction<8
 // and direction==8: retail's adjacent shipyard-table symbol in the final
 // CMP is the same address as the one-past-end direction pointer.
-// The neighbour's type is read through getObject(0)->getProperties(), the
+// The neighbour's type is read through getObject(0)->get_link(), the
 // chain the /Od canPlaceObject and canPlaceTreasureGroup spell at their
 // entrance tests; Mac expands it here (its const vector data() call at
 // +0x1b0) where it calls getObjectType out of line elsewhere.
@@ -3306,7 +3304,7 @@ bool TRmgTreasureGroup::canFitObject(type_object_type_link* properties,
         if (!item->isObjectEntrance())
             continue;
         neighbor = item->getObject(0);
-        neighborType = neighbor->getProperties()->m_prototype->getType();
+        neighborType = neighbor->get_link()->m_prototype->getType();
         if (!akAdvObjectTypeTraits[neighborType].m_clearedOnVisit
             || !akAdvObjectTypeTraits[neighborType].m_approachFromAnyDirection)
             return false;
@@ -3350,7 +3348,7 @@ MAC_ADDRESS(0x233a44, 0x2d4) // anchor-callee 0x546680; thiscall, ret 4
 bool TRmgTreasureGroup::tryAddObject(type_object* object)
 {
     TRmgZoneBounds bounds;
-    type_object_type_link* properties = object->getProperties();
+    type_object_type_link* properties = object->get_link();
     TObjectType* prototype = properties->m_prototype;
     int objectType = prototype->getType();
     TRmgVector trigger;
@@ -3373,7 +3371,7 @@ bool TRmgTreasureGroup::tryAddObject(type_object* object)
     std::vector<TRmgMapPosition> candidates;
     for (index = 0; index < m_objects.size(); ++index) {
         existing = m_objects[index];
-        existingPrototype = existing->getProperties()->m_prototype;
+        existingPrototype = existing->get_link()->m_prototype;
         existingType = existingPrototype->getType();
         entrance = existing->getPosition();
         triggerCell = existingPrototype->getTriggerLoc();
@@ -3413,7 +3411,7 @@ bool TRmgTreasureGroup::objectsAllowEntrances() const
     int objectType;
     for (index = 0; index < m_objects.size(); ++index) {
         type_object* object = m_objects[index];
-        objectType = object->getProperties()->m_prototype->getType();
+        objectType = object->get_link()->m_prototype->getType();
         if (!akAdvObjectTypeTraits[objectType].m_clearedOnVisit)
             return false;
     }
@@ -3592,19 +3590,6 @@ void t_abstract_random_generator::loadObjectPrototypes()
     readObjectPlacementRules();
     if (m_progress)
         m_progress->advance(RMG_PROTOTYPE_LOAD_PROGRESS);
-}
-
-// The game loader inlines construction of each reference. Its owned outline
-// vector is constructed before the scalar stores below; the 8x6 priority
-// table is left uninitialized until the lazy builder sets its flag.
-type_object_type_link::type_object_type_link(TObjectType* prototype)
-{
-    m_prototype = prototype;
-    m_placementRule = NULL;
-    m_refCount = 0;
-    m_prototypeIndex = 0;
-    m_preferredTerrain = eTerrainNone;
-    m_prioritiesInitialized = false;
 }
 
 VA(0x005363B0, 0x1A9)
@@ -3985,7 +3970,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
                 wasTouched = object->isAdjacentToCandidate() || object->isBlockedByCandidate()
                     || object->isOverlapsCandidate();
                 if (mark & overlapMark) {
-                    object->getProperties()->buildOverlapPriorities();
+                    object->get_link()->buildOverlapPriorities();
                     objectPriority = object->getOverlapPriority(cell.m_x, cell.m_y);
                     if (objectPriority <= priority)
                         object->setCandidateCovers();
@@ -4010,15 +3995,15 @@ int t_abstract_random_generator::scoreObjectPlacement(
     for (index = 0; index < affected.size(); ++index) {
         object = affected[index];
         if (object->isBlockedByCandidate()) {
-            if (!object->getProperties()->m_placementRule) {
+            if (!object->get_link()->m_placementRule) {
                 score = RMG_PLACEMENT_INVALID;
             } else {
-                ruleIndex = object->getProperties()->m_placementRule->m_index;
+                ruleIndex = object->get_link()->m_placementRule->m_index;
                 score += rule->m_blockedScores[ruleIndex];
             }
         } else if (object->isAdjacentToCandidate()) {
-            if (object->getProperties()->m_placementRule) {
-                ruleIndex = object->getProperties()->m_placementRule->m_index;
+            if (object->get_link()->m_placementRule) {
+                ruleIndex = object->get_link()->m_placementRule->m_index;
                 score += rule->m_adjacentScores[ruleIndex];
             }
         }
@@ -4739,13 +4724,11 @@ void type_random_map_generator::loadTemplates()
 //   (0x604c70) also keeps the first three in one slot ([ebp-0x14]), so they
 //   share one counter `i` here. /Od reuses it for the seer-hut subtype
 //   and skips negative levels with continue in both creature loops.
-// - The game's insert(pos, value) expansion starts one site late at a
-//   root cost of 8010. Reusing the counter alone changes the retained
-//   calls (96.41%), as do the two continues alone (99.77%). Both together
-//   with a reference to the border tent prototypes keep the game's calls
-//   and recover the editor's fourth tent store order (subtype, value,
-//   type, density). Reading size() directly off the indexed vector had
-//   type before value there. Handle and register choices were flat.
+// - SoD 0x605615..0x605641 reads the tent count directly into i.
+//   Both creature scans count down to zero (Mac 0x2377f0, 0x23a96c).
+//   With TCreatureType arguments, testing those counts explicitly
+//   preserves Complete's insert calls and the editor's tent stores.
+//   Naming a reference to the tents added a slot absent at /Od.
 // Both creature loops assign the count with if/else straight into the loop
 // counter: Mac branches to two separate count loads (unlike the dwelling
 // loop's one-armed overwrite), and the retail loop entries (mov/dec/test)
@@ -4755,10 +4738,6 @@ void type_random_map_generator::loadTemplates()
 // Retail calls vector<type_treasure_def*>::insert(pos, n, value) at 0x54d120,
 // the pointer-vector body recruit.cpp labels for widget; `homm3 delink`
 // admits that fold once this caller matches.
-// Open (SoD 0x604c70, 26.88): SoD has no slot for the named tents reference
-// (frame 0x830 against 0x834) and reads m_objectPrototypes[BORDER_TENT] in
-// place; that form costs this body 96.41 in the game and 88.32 in the map
-// editor.
 VA(0x00538B10, 0x2241)
 MAC_ADDRESS(0x2375f0, 0x4880)
 void type_random_map_generator::initializeObjectGenerators()
@@ -4771,11 +4750,11 @@ void type_random_map_generator::initializeObjectGenerators()
         i = kNumCreatureTypes;
     else
         i = kNumRoECreatureTypes;
-    for (; i--;) {
+    while (i-- != 0) {
         if (akCreatureTypeTraits[i].level < 0)
             continue;
         m_objectGenerators.push_back(
-            new type_black_box_creature_def(i));
+            new type_black_box_creature_def(static_cast<TCreatureType>(i)));
     }
 
     m_objectGenerators.push_back(
@@ -4803,10 +4782,9 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
-    const std::vector<type_object_type_link*>& tents = m_objectPrototypes[BORDER_TENT];
-    i = tents.size();
+    i = m_objectPrototypes[BORDER_TENT].size();
     m_disabledKeyTents.resize(i);
-    for (; i--;) {
+    while (i--) {
         m_disabledKeyTents[i] = false;
         m_objectGenerators.push_back(new type_key_tent_def(i, 5000));
         m_objectGenerators.push_back(new type_key_tent_def(i, 7500));
@@ -4833,7 +4811,7 @@ void type_random_map_generator::initializeObjectGenerators()
     i = RMG_DWELLING_SUBTYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
         i = RMG_ROE_DWELLING_SUBTYPE_COUNT;
-    for (; i--;)
+    while (i--)
         m_objectGenerators.push_back(new type_map_dwelling_def(i));
 
     m_objectGenerators.push_back(new type_treasure_def(DEAD_GUY, 0, 500, 100));
@@ -4893,11 +4871,11 @@ void type_random_map_generator::initializeObjectGenerators()
             creature = kNumCreatureTypes;
         else
             creature = kNumRoECreatureTypes;
-        for (; creature--;) {
+        while (creature-- != 0) {
             if (akCreatureTypeTraits[creature].level < 0)
                 continue;
             m_objectGenerators.push_back(
-                new type_quest_creature_def(creature, i));
+                new type_quest_creature_def(static_cast<TCreatureType>(creature), i));
         }
 
         m_objectGenerators.push_back(
@@ -7126,7 +7104,7 @@ OD_ADDRESS(0x610f70, 0x3c2)
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
 {
     t_abstract_random_generator::addObject(object, position);
-    TObjectType* prototype = object->getProperties()->m_prototype;
+    TObjectType* prototype = object->get_link()->m_prototype;
     TAdventureObjectType objectType = prototype->getType();
     ++m_objectCountByType[objectType];
     if (!prototype->hasTrigger())
@@ -8280,7 +8258,7 @@ VA(0x00542930, 0x1C6)
 MAC_ADDRESS(0x245624, 0x24c) // anchor-callee 0x540e81; thiscall, ret 8; retail-only
 bool type_random_map_generator::placeObjectInZone(type_object* object, TRmgZone* zone)
 {
-    type_object_type_link* properties = object->getProperties();
+    type_object_type_link* properties = object->get_link();
     TObjectType* prototype = properties->m_prototype;
     std::vector<TRmgMapPosition> candidates;
     TRmgZoneBounds bounds = zone->getBounds();
@@ -8631,7 +8609,7 @@ void type_random_map_generator::connectZones()
 
         for (i = 0; i < m_objects.size(); ++i) {
             object = m_objects[i];
-            prototype = object->getProperties()->m_prototype;
+            prototype = object->get_link()->m_prototype;
             if (prototype->getType() != SHIPYARD)
                 continue;
             position = object->getPosition();
@@ -9164,16 +9142,16 @@ void type_random_map_generator::placePrimaryTown(TRmgZone* zone)
     int alignment = zone->getAlignment();
     int player = m_playerIndexMap[slot->m_playerIndex + 1];
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] > 0
-        && tryPlacePrimaryTown(zone, alignment, player, 1))
+        && tryPlacePrimaryTown(zone, alignment, player, true))
         return;
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT] > 0
-        && tryPlacePrimaryTown(zone, alignment, player, 0))
+        && tryPlacePrimaryTown(zone, alignment, player, false))
         return;
     if (slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT] > 0
-        && tryPlacePrimaryTown(zone, alignment, RMG_NEUTRAL_PLAYER, 1))
+        && tryPlacePrimaryTown(zone, alignment, RMG_NEUTRAL_PLAYER, true))
         return;
     if (slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT] > 0)
-        tryPlacePrimaryTown(zone, alignment, RMG_NEUTRAL_PLAYER, 0);
+        tryPlacePrimaryTown(zone, alignment, RMG_NEUTRAL_PLAYER, false);
 }
 
 // Retail generation places its primary town before this pass. The first
@@ -9215,7 +9193,7 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
     skipPrimary = true;
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT] > 0) {
         for (i = 1; i < slot->m_townPlacement[RMG_TOWN_PLAYER_CASTLE_COUNT]; ++i)
-            tryPlaceAdditionalTown(zone, alignment, player, 1, RMG_NO_SPACING);
+            tryPlaceAdditionalTown(zone, alignment, player, true, RMG_NO_SPACING);
         skipPrimary = false;
     }
     if (slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT] > 0) {
@@ -9223,7 +9201,7 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
         if (skipPrimary)
             i = 1;
         while (i < slot->m_townPlacement[RMG_TOWN_PLAYER_BASIC_COUNT]) {
-            tryPlaceAdditionalTown(zone, alignment, player, 0, RMG_NO_SPACING);
+            tryPlaceAdditionalTown(zone, alignment, player, false, RMG_NO_SPACING);
             i++;
         }
         skipPrimary = false;
@@ -9233,7 +9211,7 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
         if (skipPrimary)
             i = 1;
         while (i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT]) {
-            tryPlaceAdditionalTown(zone, alignment, -1, 1, RMG_NO_SPACING);
+            tryPlaceAdditionalTown(zone, alignment, -1, true, RMG_NO_SPACING);
             i++;
         }
         skipPrimary = false;
@@ -9243,7 +9221,7 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
         if (skipPrimary)
             i = 1;
         while (i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT]) {
-            tryPlaceAdditionalTown(zone, alignment, -1, 0, RMG_NO_SPACING);
+            tryPlaceAdditionalTown(zone, alignment, -1, false, RMG_NO_SPACING);
             i++;
         }
         skipPrimary = false;
@@ -9290,19 +9268,19 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
         counts[selected] += steps[selected];
         switch (selected) {
         case RMG_TOWN_PLAYER_CASTLE:
-            if (!tryPlaceAdditionalTown(zone, alignment, player, 1, spacing))
+            if (!tryPlaceAdditionalTown(zone, alignment, player, true, spacing))
                 finished[selected] = 1;
             break;
         case RMG_TOWN_PLAYER_BASIC:
-            if (!tryPlaceAdditionalTown(zone, alignment, player, 0, spacing))
+            if (!tryPlaceAdditionalTown(zone, alignment, player, false, spacing))
                 finished[selected] = 1;
             break;
         case RMG_TOWN_NEUTRAL_CASTLE:
-            if (!tryPlaceAdditionalTown(zone, alignment, -1, 1, spacing))
+            if (!tryPlaceAdditionalTown(zone, alignment, -1, true, spacing))
                 finished[selected] = 1;
             break;
         case RMG_TOWN_NEUTRAL_BASIC:
-            if (!tryPlaceAdditionalTown(zone, alignment, -1, 0, spacing))
+            if (!tryPlaceAdditionalTown(zone, alignment, -1, false, spacing))
                 finished[selected] = 1;
             break;
         }
@@ -9333,7 +9311,7 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
-    int alignment, int player, unsigned char hasFort, int spacing)
+    int alignment, int player, bool hasFort, int spacing)
 {
     TRmgTemplateZone* slot = zone->getTemplateZone();
     if ((player == RMG_NEUTRAL_PLAYER && !slot->m_neutralTownsMatchZone)
@@ -9435,7 +9413,7 @@ VA(0x00545250, 0x324)
 MAC_ADDRESS(0x248e00, 0x3b4)
 OD_ADDRESS(0x618a40, 0x373)
 bool type_random_map_generator::tryPlacePrimaryTown(
-    TRmgZone* zone, int alignment, int player, unsigned char hasFort)
+    TRmgZone* zone, int alignment, int player, bool hasFort)
 {
     if (alignment == eTownNeutral)
         return false;
@@ -9536,7 +9514,7 @@ int type_random_map_generator::getZoneGuardValue(TRmgZone* zone, int value) cons
 // the town placers do: the editor then loads the trigger's x before its y
 // (0x4a969d; 98.35 -> 99.19, the game is byte-equal).
 // Written as the /Od SoD 3.1 game has it (0x618f60): locals up front in
-// that frame order, the properties through getProperties(), the bounds
+// that frame order, the properties through get_link(), the bounds
 // through getBounds(), the outline cells through the position-plus-offset
 // operator, one distance local for the squared distance and the cell's
 // score, one index for the outline and the pick. Map editor 99.19 -> 100;
@@ -9553,7 +9531,7 @@ OD_ADDRESS(0x618f60, 0x4a4)
 bool type_random_map_generator::placeMineSite(type_object* object,
     TRmgZone* zone, bool startingMine, int spacing)
 {
-    type_object_type_link* properties = object->getProperties();
+    type_object_type_link* properties = object->get_link();
     TObjectType* prototype = properties->m_prototype;
     std::vector<TRmgMapPosition> candidates;
     TRmgZoneBounds bounds = zone->getBounds();
@@ -9951,7 +9929,7 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
                 bestValuePerCell = valuePerCell;
             }
         }
-        totalWeight += definition->getDensity();
+        totalWeight += definition->get_weight();
         candidates.push_back(definition);
         properties.push_back(candidate);
     }
@@ -9959,7 +9937,7 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
         return NULL;
     totalWeight = rand() % totalWeight;
     for (index = 0; index < candidates.size(); ++index) {
-        totalWeight -= candidates[index]->getDensity();
+        totalWeight -= candidates[index]->get_weight();
         if (totalWeight < 0)
             break;
     }
@@ -10005,7 +9983,7 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
     if (!object)
         return 0;
     TRmgPoint position;
-    TObjectType* prototype = object->getProperties()->m_prototype;
+    TObjectType* prototype = object->get_link()->m_prototype;
     position.m_x = (group->m_map.get_width() + prototype->getWidth()) / 2;
     position.m_y = (group->m_map.get_height() + prototype->getHeight()) / 2;
     group->addObject(object, position);
@@ -10259,7 +10237,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
         workingPosition.m_x += position.m_x;
         workingPosition.m_y += position.m_y;
         workingPosition.m_z = position.m_z;
-        if (m_map.isPlacementBlocked(object->getProperties(), workingPosition, zoneIndex,
+        if (m_map.isPlacementBlocked(object->get_link(), workingPosition, zoneIndex,
                 RMG_REJECT_OBSTACLE_ENTRANCES))
             return false;
     }
@@ -10276,7 +10254,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
                 destination = m_map.getMapItem(scanPosition);
                 if (!destination->isObjectEntrance())
                     continue;
-                if (destination->getObject(0)->getProperties()->m_prototype->getType() == MONSTER)
+                if (destination->getObject(0)->get_link()->m_prototype->getType() == MONSTER)
                     return false;
             }
         }
@@ -10290,7 +10268,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(TRmgTreasureGroup* group,
     int lastDirection = RMG_DIRECTION_COUNT;
     bool waterZone = zone->getTerrain() == eTerrainWater;
     object = group->m_objects.back();
-    prototype = object->getProperties()->m_prototype;
+    prototype = object->get_link()->m_prototype;
     objectType = prototype->getType();
     triggerCell = prototype->getTriggerLoc();
     workingPosition = object->getPosition();
@@ -10605,9 +10583,9 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
             case LITH_ONEWAY_ENTRANCE:
             case LITH_ONEWAY_EXIT:
                 object = mapItem->getObject(0);
-                subtype = object->getProperties()->m_prototype->getExtra();
+                subtype = object->get_link()->m_prototype->getExtra();
                 for (i = 0; i < m_monolithsOneWay.size(); ++i) {
-                    if (m_monolithsOneWay[i]->getProperties()->m_prototype->getExtra() == subtype) {
+                    if (m_monolithsOneWay[i]->get_link()->m_prototype->getExtra() == subtype) {
                         nextPosition = m_monolithsOneWay[i]->getPosition();
                         nextCost = positionCost + RMG_ROAD_MONOLITH_COST;
                         mapItem = m_map.getMapItem(nextPosition);
@@ -10620,9 +10598,9 @@ void type_random_map_generator::buildRoadCostMap(TRmgMapPosition position)
                 break;
             case LITH_TWOWAY:
                 object = mapItem->getObject(0);
-                subtype = object->getProperties()->m_prototype->getExtra();
+                subtype = object->get_link()->m_prototype->getExtra();
                 for (i = 0; i < m_monolithsTwoWay.size(); ++i) {
-                    if (m_monolithsTwoWay[i]->getProperties()->m_prototype->getExtra() == subtype) {
+                    if (m_monolithsTwoWay[i]->get_link()->m_prototype->getExtra() == subtype) {
                         nextPosition = m_monolithsTwoWay[i]->getPosition();
                         nextCost = positionCost + RMG_ROAD_MONOLITH_COST;
                         mapItem = m_map.getMapItem(nextPosition);
@@ -11196,7 +11174,7 @@ void type_random_map_generator::markRiverJoinTargets()
     TRmgMapItem* item;
     for (index = 0; index < m_objects.size(); ++index) {
         object = m_objects[index];
-        prototype = object->getProperties()->m_prototype;
+        prototype = object->get_link()->m_prototype;
         if (prototype->getType() != TERRAIN_MOUNTAIN
             && prototype->getType() != TERRAIN_LAKE
             && (prototype->getType() != MINE || prototype->getExtra() != GEMS))
@@ -11235,7 +11213,7 @@ void type_random_map_generator::createRivers()
     markRiverOutletTargets();
     for (index = 0; index < m_objects.size(); ++index) {
         object = m_objects[index];
-        prototype = object->getProperties()->m_prototype;
+        prototype = object->get_link()->m_prototype;
         if (prototype->getType() != WATER_WHEEL)
             continue;
         trigger = prototype->getTriggerLoc();
@@ -11962,13 +11940,13 @@ bool type_random_map_generator::writeMap(TAbstractFile* outfile)
     write_long(outfile, m_objects.size());
     int objectType;
     for (type = 0; type < m_objects.size(); ++type) {
-        objectType = m_objects[type]->getProperties()->m_prototype->getType();
+        objectType = m_objects[type]->get_link()->m_prototype->getType();
         if (!akAdvObjectTypeTraits[objectType].m_isDecoration)
             continue;
         m_objects[type]->write(outfile, m_mapVersion);
     }
     for (type = 0; type < m_objects.size(); ++type) {
-        objectType = m_objects[type]->getProperties()->m_prototype->getType();
+        objectType = m_objects[type]->get_link()->m_prototype->getType();
         if (akAdvObjectTypeTraits[objectType].m_isDecoration)
             continue;
         m_objects[type]->write(outfile, m_mapVersion);
@@ -12150,37 +12128,14 @@ bool type_random_map_generator::placeQuestGroup(
 // Keep that artifact lifetime: VC6 then reproduces the selection blocks.
 // The origin binds its map cell first, so the zone table loads after the cell
 // address as in retail and the refcount temporary takes ecx.
-// 2026-11-29 (game 94.22 -> 99.05, h3maped 99.88 -> 100.00): three facts that
-// only pay off together.
-// - The group's centre is two statements, x then y. Retail reads the
-//   prototype's width before its height; as constructor arguments VC6
-//   evaluates y first. The map editor's copy is exact with them.
-// - The cell is looked up through object->getPosition() again (Mac
-//   0x2506f8..0x250730 keeps its copies). The direct m_position read scored
-//   higher only while the budget below was wrong.
-// - replaceObjectWithTreasure reads its zone through TRmgMapItem::getZone().
-//   That getter is the free inline site the budget replay asked for after the
-//   helper's getMapItem (`homm3 vc6 predict-inline --tu rmg --filter
-//   placeSeerHutForArtifact --solve`): with it and the two locals (root cb
-//   633 -> 640) retail's nested getMapItem call and the success path's
-//   ~type_random_map expansion both come back.
-// Measured alone: the locals 79.03 (game), getPosition() 78.19, the getter
-// without the locals 94.22, x without y 96.68. Reading the zone through the
-// getter in this function's own origin lookup is byte-flat; a folded
-// m_zones[getMapItem(...)->...] lookup is 94.16 and a named zone index 97.71.
-// Residual (game): the frame is 4 bytes larger than retail's 0x80, and the
-// origin's zone index takes edx where retail keeps it in eax. Drawing the
-// selection into `available` itself is flat; a plain artifact assignment
-// (no chained store) is 93.83 (2026-12-06).
-// 2026-12-10: written as the /Od SoD 3.1 game has it (0x6218f0; byte-equal
-// at /Od but for getPosition(), which the /Od body returns by reference):
-// the disabled test as its own continue, the countdown reusing available,
-// the hut through getSeerHut()/setArtifact(), the property swap through
-// setProperties(), the zone through getZone() into a named index, a TRmgPoint
-// for the hut's anchor, the treasure value through named definition and value
-// locals. Both images 94.77 (from 99.05): the group destructor at the final
-// return expands further than retail's. With the /Od TRmgMapPosition(x, y, z)
-// body the game is exact (see that constructor for what it lowers).
+// SoD 0x6218f0 counts eligible artifacts, reuses the count for the
+// random selection and saves the artifact before scanning prototypes.
+// The setter at 0x621d70 takes TArtifact. With that type the empty-pool
+// test as !available also retains Complete's final group destruction.
+// Writing available == 0 expands the destructor further (94.77%).
+// Compute x then y separately. With constructor arguments VC6 evaluates
+// the height first. The object supplies its position by reference and
+// the cell supplies the zone used for the lookup and the fallback.
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 OD_ADDRESS(0x6218f0, 0x393)
@@ -12188,7 +12143,7 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
 {
     int available = 0;
     int index;
-    type_seer_hut* seerHut = object->getSeerHut();
+    type_seer_hut* seerHut = object->get_seer();
     // Only treasure-class artifacts (retail tests bit 2 at 0x54b4db and
     // 0x54b536).
     for (index = 0; index < kNumArtifacts; ++index) {
@@ -12199,7 +12154,7 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
     }
     if (available < RMG_LOW_QUEST_ARTIFACT_COUNT)
         m_questArtifactPoolLow = true;
-    if (available == 0)
+    if (!available)
         return false;
     available = rand() % available;
     for (index = 0; index < kNumArtifacts; ++index) {
@@ -12209,20 +12164,20 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
             && available-- <= 0)
             break;
     }
-    int artifact = index;
-    seerHut->setArtifact(artifact);
+    TArtifact artifact = static_cast<TArtifact>(index);
+    seerHut->set_artifact(artifact);
     for (index = 0; index < m_objectPrototypes[ARTIFACT].size(); ++index) {
         if (m_objectPrototypes[ARTIFACT][index]->m_prototype->getExtra() == artifact)
             break;
     }
     type_object_type_link* properties = m_objectPrototypes[ARTIFACT][index];
-    object->setProperties(properties);
+    object->set_type(properties);
     TRmgMapItem* item = getMapItem(object->getPosition());
     int zone = item->getZone();
     TRmgZone* origin = m_zones[zone];
     TRmgTreasureGroup group;
     TRmgPoint point;
-    TObjectType* prototype = seerHut->getProperties()->m_prototype;
+    TObjectType* prototype = seerHut->get_link()->m_prototype;
     point.m_x = (group.m_map.get_width() + prototype->getWidth()) / 2;
     point.m_y = (group.m_map.get_height() + prototype->getHeight()) / 2;
     group.addObject(seerHut, point);
@@ -12230,7 +12185,7 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
     group.traceOutline();
     group.markPlacementOutline();
     if (!placeQuestGroup(&group, origin)) {
-        type_treasure_def* definition = object->getDefinition();
+        type_treasure_def* definition = object->get_treasure_ptr();
         int value = definition->getValue(origin, this);
         replaceObjectWithTreasure(object, value);
         return false;
@@ -12255,7 +12210,7 @@ bool type_random_map_generator::placeSeerHutForArtifact(t_quest_artifact* object
 // The origin cell is read through the object's position getter (Mac
 // 0x250958..0x250998 copies the returned position into both nested by-value
 // lookups). Written as the /Od SoD 3.1 game has it (0x621e40): the index
-// declared before the colour, the properties through getProperties(), the
+// declared before the colour, the properties through get_link(), the
 // cell's zone through getZone() into a named index, and the rejection arm
 // (delete the guard) ahead of the placement arm. Game 97.23 -> 99.98; the
 // map editor stays exact. Residual (game): one label only, retail's call of
@@ -12268,7 +12223,7 @@ OD_ADDRESS(0x621e40, 0x382)
 bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxValue)
 {
     unsigned int index;
-    int color = object->getProperties()->m_prototype->getExtra();
+    int color = object->get_link()->m_prototype->getExtra();
     for (index = 0; index < m_objectPrototypes[BORDER_GUARD].size(); ++index) {
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)
             break;
@@ -12329,7 +12284,7 @@ void type_random_map_generator::removeObject(type_object* object)
     TRmgMapItem* item;
     std::vector<type_object*>::iterator found;
 
-    prototype = object->getProperties()->m_prototype;
+    prototype = object->get_link()->m_prototype;
     position = object->getPosition();
     found = std::find(m_objects.begin(), m_objects.end(), object);
 #if defined(HOMM3_RMG_HOTFIX)

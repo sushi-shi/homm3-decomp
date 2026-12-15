@@ -136,7 +136,7 @@ t_random_object_placer::~t_random_object_placer()
 VA(0x004af6db, 0xaa)
 bool t_random_object_placer::_isInObstacleArea(type_object* object)
 {
-    const TObjectType* prototype = object->getProperties()->m_prototype;
+    const TObjectType* prototype = object->get_link()->m_prototype;
     unsigned int col = 0;
     unsigned int row = 0;
     TRmgMapPosition position = object->getPosition();
@@ -212,7 +212,7 @@ void t_random_object_placer::addObject(type_object* object, TRmgMapPosition posi
 {
     t_abstract_random_generator::addObject(object, position);
     TTilePoint loc(position.m_x, position.m_y);
-    m_pMap->placeObject(*object->getProperties()->m_prototype, loc);
+    m_pMap->placeObject(*object->get_link()->m_prototype, loc);
 }
 
 VA(0x004af910, 0x189)
@@ -222,7 +222,7 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
         unsigned int i = m_aObject.size();
         while (i--) {
             type_object* object = m_aObject[i].m_object;
-            const TObjectType* prototype = object->getProperties()->m_prototype;
+            const TObjectType* prototype = object->get_link()->m_prototype;
             TRmgVector cell;
             TRmgMapPosition position;
             TRmgPoint mapPoint;
