@@ -1499,18 +1499,18 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         value = static_cast<long>(
             value + defending_army.get_AI_value()
                     * type_AI_player::get_attack_bonus(defenderPlayer));
+    }
 
-        if (defending_hero) {
-            if (gpGame->sMapHeader.m_victoryCondition.Type
-                    == eVCDefeatHero
-                && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
-                && gpGame->sMapHeader.m_victoryCondition
-                    .applies_to_player(giCurPlayer))
-                value += 5000000;
-            if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
-                && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
-                value += 5000000;
-        }
+    if (defending_hero) {
+        if (gpGame->sMapHeader.m_victoryCondition.Type
+                == eVCDefeatHero
+            && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
+            && gpGame->sMapHeader.m_victoryCondition
+                .applies_to_player(giCurPlayer))
+            value += 5000000;
+        if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
+            && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
+            value += 5000000;
     }
     return value;
 }
