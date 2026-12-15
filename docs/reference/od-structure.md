@@ -1021,6 +1021,32 @@ in both the box and the seer hut. The positions of `get_link`
 accessors at 0x621da0..0x621de0 further constrain their owners. A
 matching name hash narrows the possible spellings without proving one.
 
+The template readers follow `loadTemplates` in SoD. The zone reader
+(0x604070), its field predicate (0x604930) and the connection reader
+(0x604980) have no incremental jumps. Mac also puts the zone reader
+(0x236a28) before the connection reader (0x2370bc), both before the
+coordinator (0x2372ec). Defining the two file-local readers in that
+order works in both Windows builds.
+
+The generated zone's count and position members follow other header
+accessors at their first use. At 0x611430..0x6114ff the tile's distance
+pair precedes the zone's count pair. At 0x60d180 and 0x6179d0 the point
+getter precedes the count. The by-value generator lookup (0x601790)
+comes between the map overloads and the river interface (0x6024d0).
+The two objects sharing the half-edge definition constrain both ends
+of the class. The generator emits next, twin, vertex and zone at
+0x60c1d0..0x60c26f. Voronoi emits the vertex setter (0x7277f0) before
+the computed flag (0x727830).
+
+The terrain repair sets store `TTilePoint` and use the unsigned
+comparison (Complete 0x5b8ca0). No caller uses the earlier reconstruction
+of a signed `TRmgPoint` set or its ordering operator. Position arguments
+already convert to the planar base directly. Removing the unused
+`getPoint()` and signed set leaves the bodies intact. These changes
+and the [shared include order](header-boundaries.md#the-generators-precompiled-part)
+put 899 of 993 SoD generator contributions and 69 of 72 Voronoi
+contributions at their original addresses, up from 835 and 61.
+
 `writeMapHeader` in Complete is sensitive to the unit's handle count.
 `homm3 vc6 states 0x00549cb0 --knob handles` gives exact windows at +6
 to +37 and +41 to +54 handles before `akArtifactTraits`. Removing or

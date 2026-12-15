@@ -2,7 +2,7 @@
 
 // The Dreamcast build has no RMG compiland. Retail's direct caller graph
 // reaches this library from TSingleSelectionWindow::GenerateRandomMap, and
-// the tree node layout proves an eight-byte TRmgPoint value ordered by y, then x.
+// its terrain repair sets use the shared TTilePoint comparison.
 // Container end appends/removals use their public helpers; bound clamps use
 // the shared min/max wrappers or reference selectors. These calls are inferred
 // from retail and established project helpers; no RMG source spelling is
@@ -15,12 +15,12 @@
 #include <ctype.h>
 #include <functional>
 #include <list>
-#include <set>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
 #include <string.h>
 #include <time.h>
+#include <vector>
 
 #if defined(HOMM3_RMG_HOTFIX)
 #include <memory>
@@ -28,13 +28,14 @@
 #include "advmgr.h"
 #endif
 
-// SoD 0x5ff250..0x601540 puts the terrain map, cells, object link
-// and map accessors together in the precompiled stream. Read the
-// stream and creature declarations first. The Windows SDK and game
-// map data come after the generator's own vector specializations.
-#include "abstractfile.h"
-#include "map_io.h"
+// SoD emits point addition (0x5fe410), the ten terrain masks
+// (0x5fe4a0..0x5fe85f), then canFitObject (0x5fe860). The map I/O
+// header's position is inferred. The Windows SDK and game map data
+// follow the generator's own vector specializations.
 #include "armygrp.h"
+#include "rmg_point.h"
+#include "terrain.h"
+#include "map_io.h"
 #include "rmg.h"
 #include "platform.h"
 #include "includes.h"
@@ -378,9 +379,6 @@ enum ERmgQuestZoneScore {
 enum ERmgQuestArtifactPool {
     RMG_LOW_QUEST_ARTIFACT_COUNT = 20
 };
-
-
-typedef std::set<TRmgPoint> TRmgPointSet;
 
 // Retail constructor defaults and overrides; 0x546257 compares map counts,
 // while 0x546270 compares per-zone counts. Names are role-derived and
@@ -1722,51 +1720,6 @@ MAC_ADDRESS(0x22fbd4, 0xa0)
 OD_ADDRESS(0x5f98b0, 0x6e)
 TRmgZone::~TRmgZone()
 {
-}
-
-// Only the generator uses these zone methods. SoD emits each pair or
-// overload after its first caller, which any place ahead of those callers
-// gives. Placement inferred: the four terrain initializers between
-// canFitObject and tryAddObject that this place once reproduced need less
-// IL ahead of tryAddObject than the SoD bodies now carry
-// (docs/reference/link-layout.md, "Measured (lane P15, 2026-12-14)").
-inline int TRmgZone::getObjectCount(TAdventureObjectType objectType) const
-{
-    return m_objectCountByType[objectType];
-}
-
-inline void TRmgZone::setObjectCount(TAdventureObjectType objectType, int count)
-{
-    m_objectCountByType[objectType] = count;
-}
-
-inline void TRmgZone::setLevelPosition(TRmgMapPosition position)
-{
-    m_levelPosition = position;
-}
-
-inline void TRmgZone::setLevelPosition(int x, int y, int level)
-{
-    m_levelPosition.m_x = x;
-    m_levelPosition.m_y = y;
-    m_levelPosition.m_z = level;
-}
-
-// The map editor keeps this accessor out of line right after the island
-// inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
-// it and drops the body. Role-derived name, after getEntranceCount.
-VA_AT(h3maped, 0x004a3244, 0x19)
-inline int TRmgZone::getBoundaryCount() const
-{
-    return m_boundary.size();
-}
-
-// The map editor keeps this accessor out of line right after the junction
-// pass (0x4a8bfc, this in ECX); its only callers are that pass's entry test
-// and loop bound. The game expands every use and drops the body.
-inline int TRmgZone::getEntranceCount() const
-{
-    return m_entrances.size();
 }
 
 // One zone's row of the distance table: every original zone at the unreached
@@ -4334,67 +4287,6 @@ type_random_map_generator::~type_random_map_generator()
         delete m_objectGenerators[i];
 }
 
-// Role-derived ordinary helpers: the retail coordinator snapshots player
-// counts before each pass. Separate lifetimes preserve those parameter values
-// and let VC6 choose the nested findZone/vector call boundaries.
-// One connection record serves every row (Mac keeps it at 0x38(r1)): its
-// address escapes to push_back on an earlier iteration, so each flag store
-// invalidates the field-vector pointer and retail reloads it before every
-// column, exact in the editor. A per-row record keeps the pointer live, and
-// the zone-file field predicate adds null tests retail lacks. Mac 0x237144
-// tests column 76 against ' ' again after column 77's nonempty test; VC6
-// folds that repeated test.
-MAC_ADDRESS(0x2370bc, 0x230)
-static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
-    TRmgTemplate* mapTemplate, int firstRow, int endRow,
-    int humanPlayers, int computerPlayers)
-{
-    int connectionRow;
-    TRmgTemplateZone* first;
-    TRmgTemplateZone* second;
-    type_zone_connection connection;
-    int firstZone;
-    int secondZone;
-    for (connectionRow = firstRow; connectionRow < endRow; ++connectionRow) {
-        const TSpreadsheetResource::TStringVector& fields = sheet->GetRow(connectionRow);
-        if (fields.size() <= RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS)
-            continue;
-        if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0]
-            || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
-            continue;
-        // Retail bug: the second zone's blank test reads the first zone's
-        // column again.
-        if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE][0]
-            || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
-            continue;
-        firstZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE]);
-        secondZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE]);
-        first = mapTemplate->findZone(firstZone);
-        second = mapTemplate->findZone(secondZone);
-        if (!first || !second)
-            continue;
-        connection.m_destination = second;
-        connection.m_value = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_VALUE]);
-        connection.m_unguarded = fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0]
-            && fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0] != ' ';
-        connection.m_placeBorderObjects = fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD][0]
-            && fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD][0] != ' ';
-        connection.m_minimumHumanPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_HUMAN_PLAYERS]);
-        connection.m_maximumHumanPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_HUMAN_PLAYERS]);
-        connection.m_minimumPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_PLAYERS]);
-        connection.m_maximumPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS]);
-        connection.m_connected = false;
-        if (connection.m_minimumHumanPlayers > humanPlayers
-            || connection.m_maximumHumanPlayers < humanPlayers
-            || connection.m_minimumPlayers > computerPlayers + humanPlayers
-            || connection.m_maximumPlayers < computerPlayers + humanPlayers)
-            continue;
-        first->m_connections.push_back(connection);
-        connection.m_destination = first;
-        second->m_connections.push_back(connection);
-    }
-}
-
 #if defined(HOMM3_RMG_HOTFIX)
 void TRmgTemplate::getPlayerSlots(b8* humanSlots, b8* allSlots) const
 {
@@ -4629,6 +4521,67 @@ static void readRmgTemplateZones(
                 RMG_TEMPLATE_COLUMN_TREASURE_DENSITY + RMG_TEMPLATE_TREASURE_COLUMN_COUNT * index]);
         }
         mapTemplate->m_zones.push_back(slot);
+    }
+}
+
+// SoD emits the zone reader at 0x604070 and the connection reader
+// at 0x604980. Mac keeps the same order ahead of loadTemplates.
+// The coordinator snapshots player counts before each pass.
+// One connection record serves every row (Mac keeps it at 0x38(r1)): its
+// address escapes to push_back on an earlier iteration, so each flag store
+// invalidates the field-vector pointer and retail reloads it before every
+// column, exact in the editor. A per-row record keeps the pointer live, and
+// the zone-file field predicate adds null tests retail lacks. Mac 0x237144
+// tests column 76 against ' ' again after column 77's nonempty test; VC6
+// folds that repeated test.
+MAC_ADDRESS(0x2370bc, 0x230)
+static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
+    TRmgTemplate* mapTemplate, int firstRow, int endRow,
+    int humanPlayers, int computerPlayers)
+{
+    int connectionRow;
+    TRmgTemplateZone* first;
+    TRmgTemplateZone* second;
+    type_zone_connection connection;
+    int firstZone;
+    int secondZone;
+    for (connectionRow = firstRow; connectionRow < endRow; ++connectionRow) {
+        const TSpreadsheetResource::TStringVector& fields = sheet->GetRow(connectionRow);
+        if (fields.size() <= RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS)
+            continue;
+        if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0]
+            || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
+            continue;
+        // Retail bug: the second zone's blank test reads the first zone's
+        // column again.
+        if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE][0]
+            || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
+            continue;
+        firstZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE]);
+        secondZone = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE]);
+        first = mapTemplate->findZone(firstZone);
+        second = mapTemplate->findZone(secondZone);
+        if (!first || !second)
+            continue;
+        connection.m_destination = second;
+        connection.m_value = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_VALUE]);
+        connection.m_unguarded = fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0]
+            && fields[RMG_TEMPLATE_COLUMN_CONNECTION_UNGUARDED][0] != ' ';
+        connection.m_placeBorderObjects = fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD][0]
+            && fields[RMG_TEMPLATE_COLUMN_CONNECTION_BORDER_GUARD][0] != ' ';
+        connection.m_minimumHumanPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_HUMAN_PLAYERS]);
+        connection.m_maximumHumanPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_HUMAN_PLAYERS]);
+        connection.m_minimumPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MINIMUM_PLAYERS]);
+        connection.m_maximumPlayers = atoi(fields[RMG_TEMPLATE_COLUMN_CONNECTION_MAXIMUM_PLAYERS]);
+        connection.m_connected = false;
+        if (connection.m_minimumHumanPlayers > humanPlayers
+            || connection.m_maximumHumanPlayers < humanPlayers
+            || connection.m_minimumPlayers > computerPlayers + humanPlayers
+            || connection.m_maximumPlayers < computerPlayers + humanPlayers)
+            continue;
+        first->m_connections.push_back(connection);
+        connection.m_destination = first;
+        second->m_connections.push_back(connection);
     }
 }
 

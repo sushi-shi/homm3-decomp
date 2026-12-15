@@ -15,17 +15,17 @@
 // ten masks, objecttype.h's members behind the masks, the terrain tile
 // ahead of the terrain map's destructor, and the map cell directly behind
 // that. Every object that reads rmg.h runs the ten mask initializers in
-// all three retail images. rmg_request.h ahead of the geometry is an
-// inferred choice: both builds fix how many bytes of bodies stood there,
-// not which headers supplied them.
+// all three retail images. The generator itself reads the geometry and
+// terrain headers before the request.
+#include "abstractfile.h"
 #include "rmg_request.h"
 #include "rmg_point.h"
+#include "rmg_terrain_tile.h"
 #include "terrain.h"
 #include "objecttype.h"
 #include "heroid.h"
 #include "terrain_type.h"
 #include "Point.h"
-#include "rmg_terrain_tile.h"
 #include "terrainplacement.h"
 #include "progress_bar.h"
 
@@ -179,7 +179,6 @@ enum ERmgBranchSeedPattern {
 //   TRoadOp                        was TRmgRoadLinePainter (editor vtable 0x5419d4)
 //   TRoadOp::TAbstractMap          was TRmgRoadMapAdapterInterface (editor vtable 0x53956c)
 //   TRoadPlacementOp               was TRmgRoadPainter (editor vtable 0x5419f4)
-class TAbstractFile;
 class TSpreadsheetResource;
 class type_random_map_generator;
 struct TRmgTemplateZone;
@@ -435,8 +434,8 @@ struct TRmgMapItem {
     // evidence): retail tests the present bit in memory and loads the key
     // colour separately, and the two inline sites are part of the count
     // that leaves its first map lookup a call. Role-derived names.
-    unsigned char isConnectionPresent() const { return m_connection.m_present; }
     int getGuardColor() const { return m_connection.m_guardColor; }
+    unsigned char isConnectionPresent() const { return m_connection.m_present; }
     // CreateRiver's predicate reads shift the high tile bits and test a
     // byte result. These queries recover that boundary; direct field tests
     // instead use dword masks. Names remain provisional without RMG symbols.
@@ -574,6 +573,8 @@ struct TRmgMapItem {
     void setObjectEntrance(bool entrance) { m_tileData.m_objectEntrance = entrance; }
     void setRiverOutletTarget(bool target) { m_tileData.m_riverOutletTarget = target; }
     void setRiverJoinTarget(bool target) { m_tileData.m_riverJoinTarget = target; }
+    // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
+    void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
     // The /Od SoD 3.1 game's setter (0x60b610). Role-derived name.
     void setZone(int zone) { m_zone = zone; }
     void setObjectDistance(int distance) { m_objectDistance = distance; }
@@ -585,8 +586,6 @@ struct TRmgMapItem {
         m_connection.m_present = present;
         m_connection.m_guardColor = guardColor;
     }
-    // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
-    void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
     void setConnectionVisited(bool visited)
     {
         m_tileData.m_connectionVisited = visited;
@@ -851,6 +850,65 @@ public:
         TRmgMapPosition position,
         TRmgZone* zone);
 };
+
+// SoD 3.1 first instantiates the prototype and placement-rule vectors
+// (0x6234b0 and 0x623680), then template connections and zone pointers
+// (0x623820 and 0x6239f0), then the generated zone's distances and points.
+// The generator base owns the first two. Its position overload of
+// getMapItem follows type_random_map's overloads and precedes the
+// river and road interfaces (0x601790, 0x6024d0, 0x602570).
+//
+// Constructor 0x536070 and destructor 0x5363b0 own the prefix through
+// the progress pointer at +0xed4. Their vtable is 0x640c3c; the derived
+// constructor/destructor replace it with 0x640c44. The old flat model hid
+// this retained base boundary. t_abstract_random_generator is a provisional name.
+// Mac's constructor 0x23422c stores the vptr at +0 before the map at +0xc;
+// CodeWarrior places the vptr at the first virtual declaration.
+class t_abstract_random_generator {
+public:
+    virtual ~t_abstract_random_generator();
+    virtual void addObject(type_object* object, TRmgMapPosition position);
+    // time(&m_randomSeed) at 0x536140 proves VC6 time_t (long).
+    long m_randomSeed;                                 // +0x004
+    int m_mapVersion;                                  // +0x008
+    type_random_map m_map;                             // +0x00c
+    // 0x536213 calls TObjectTypeTable::load with this complete member.
+    TObjectTypeTable m_objectsTxt;                     // +0x024
+    std::vector<type_object_type_link*> m_objectPrototypes[232]; // +0x034
+    // Terrain-relation records populated by the loader and used by the scorer.
+    std::vector<type_obstacle_weight> m_placementRules; // +0xeb4
+    std::vector<type_object*> m_objects;             // +0xec4
+    type_progress_bar* m_progress;                          // +0xed4
+    t_abstract_random_generator(int width, int height, int levels,
+        type_progress_bar* progress, int additionalSteps, int version);
+    // Retained 0x536200 loads object records, builds the per-type vectors,
+    // then calls the placement-rule loader. Both bodies are in rmg.cpp.
+    void loadObjectPrototypes();
+    void readObjectPlacementRules();
+    bool canPlaceObstacle(const TObjectType* prototype, TRmgMapPosition position);
+    int scoreObjectPlacement(
+        type_object_type_link* properties, TRmgMapPosition position);
+    void decorateMap();
+    void decorateMapCell(TRmgMapPosition position, int progressSteps);
+    TRmgMapItem* getMapItem(int x, int y, int z)
+    {
+        return m_map.getMapItem(x, y, z);
+    }
+    // Generator-level by-value cell lookup. Mac generator callers copy the
+    // position twice before the map formula, one copy dead: CodeWarrior's
+    // expansion of this nested by-value forwarder, where type_random_map's
+    // own callers copy it once. Role-derived name; the original is unknown.
+    // The two spellings give the same Windows bytes at most sites, so the
+    // Mac copy count decides each one. A scan of the claimed rmg.cpp bodies
+    // for the interleaved double store ahead of the cell formula
+    // (2026-12-06) finds it at this forwarder's callers and at
+    // openConnectionPath's last lookup (Mac 0x2431d4), nowhere else.
+    TRmgMapItem* getMapItem(TRmgMapPosition position)
+    {
+        return m_map.getMapItem(position);
+    }
+};
+SIZE(t_abstract_random_generator, 0xed8);
 
 #include "lineplacement.h"
 
@@ -1380,63 +1438,6 @@ struct TRmgTreasureGroup {
 };
 SIZE(TRmgTreasureGroup, 0x64);
 
-// SoD 3.1 first instantiates the prototype and placement-rule vectors
-// (0x6234b0 and 0x623680), then template connections and zone pointers
-// (0x623820 and 0x6239f0), then the generated zone's distances and points.
-// The generator base owns the first two.
-//
-// Constructor 0x536070 and destructor 0x5363b0 own the prefix through
-// the progress pointer at +0xed4. Their vtable is 0x640c3c; the derived
-// constructor/destructor replace it with 0x640c44. The old flat model hid
-// this retained base boundary. t_abstract_random_generator is a provisional name.
-// Mac's constructor 0x23422c stores the vptr at +0 before the map at +0xc;
-// CodeWarrior places the vptr at the first virtual declaration.
-class t_abstract_random_generator {
-public:
-    virtual ~t_abstract_random_generator();
-    virtual void addObject(type_object* object, TRmgMapPosition position);
-    // time(&m_randomSeed) at 0x536140 proves VC6 time_t (long).
-    long m_randomSeed;                                 // +0x004
-    int m_mapVersion;                                  // +0x008
-    type_random_map m_map;                             // +0x00c
-    // 0x536213 calls TObjectTypeTable::load with this complete member.
-    TObjectTypeTable m_objectsTxt;                     // +0x024
-    std::vector<type_object_type_link*> m_objectPrototypes[232]; // +0x034
-    // Terrain-relation records populated by the loader and used by the scorer.
-    std::vector<type_obstacle_weight> m_placementRules; // +0xeb4
-    std::vector<type_object*> m_objects;             // +0xec4
-    type_progress_bar* m_progress;                          // +0xed4
-    t_abstract_random_generator(int width, int height, int levels,
-        type_progress_bar* progress, int additionalSteps, int version);
-    // Retained 0x536200 loads object records, builds the per-type vectors,
-    // then calls the placement-rule loader. Both bodies are in rmg.cpp.
-    void loadObjectPrototypes();
-    void readObjectPlacementRules();
-    bool canPlaceObstacle(const TObjectType* prototype, TRmgMapPosition position);
-    int scoreObjectPlacement(
-        type_object_type_link* properties, TRmgMapPosition position);
-    void decorateMap();
-    void decorateMapCell(TRmgMapPosition position, int progressSteps);
-    TRmgMapItem* getMapItem(int x, int y, int z)
-    {
-        return m_map.getMapItem(x, y, z);
-    }
-    // Generator-level by-value cell lookup. Mac generator callers copy the
-    // position twice before the map formula, one copy dead: CodeWarrior's
-    // expansion of this nested by-value forwarder, where type_random_map's
-    // own callers copy it once. Role-derived name; the original is unknown.
-    // The two spellings give the same Windows bytes at most sites, so the
-    // Mac copy count decides each one. A scan of the claimed rmg.cpp bodies
-    // for the interleaved double store ahead of the cell formula
-    // (2026-12-06) finds it at this forwarder's callers and at
-    // openConnectionPath's last lookup (Mac 0x2431d4), nowhere else.
-    TRmgMapItem* getMapItem(TRmgMapPosition position)
-    {
-        return m_map.getMapItem(position);
-    }
-};
-SIZE(t_abstract_random_generator, 0xed8);
-
 // Complete's zone-connection records are walked at a 0x1c-byte stride by
 // the connection pass.  The first pointer identifies the opposite template
 // zone; the three adjacent bytes select guard policy and record completion.
@@ -1601,8 +1602,14 @@ struct TRmgZone {
     // The /Od SoD 3.1 game keeps both out of line (0x6114a0, 0x6114d0,
     // emitted behind addObject, their first caller): addObject sets the
     // zone's count to its read count plus one. Role-derived names.
-    int getObjectCount(TAdventureObjectType objectType) const;
-    void setObjectCount(TAdventureObjectType objectType, int count);
+    int getObjectCount(TAdventureObjectType objectType) const
+    {
+        return m_objectCountByType[objectType];
+    }
+    void setObjectCount(TAdventureObjectType objectType, int count)
+    {
+        m_objectCountByType[objectType] = count;
+    }
     // SoD 3.1 at 0x602fa0, called by both dwelling and creature valuations.
     int getCreatureTownType() const { return m_creatureTownType; }
     void chooseCreatureTownType(bool expanded);
@@ -1631,6 +1638,13 @@ struct TRmgZone {
     {
         m_questPlacementScore = score;
     }
+    // propagateZoneDistances bounds its column loop with this count; retail
+    // keeps the nested vector<short>::size() call (0x54c3d0) at that entry,
+    // which a direct size() never does. Role-derived name.
+    int getZoneDistanceCount() const
+    {
+        return m_zoneDistances.size();
+    }
     // Mac propagateZoneDistances reads both distances through 0x23f510 and
     // stores through 0x23f508, the const and non-const vector<short> data()
     // calls CodeWarrior keeps one inline level below an accessor; the
@@ -1644,13 +1658,6 @@ struct TRmgZone {
     void setZoneDistance(int column, int distance)
     {
         m_zoneDistances[column] = distance;
-    }
-    // propagateZoneDistances bounds its column loop with this count; retail
-    // keeps the nested vector<short>::size() call (0x54c3d0) at that entry,
-    // which a direct size() never does. Role-derived name.
-    int getZoneDistanceCount() const
-    {
-        return m_zoneDistances.size();
     }
     // The distance relaxations and joinExtraZones read the template slot
     // through this; Mac expands it at every site. Role-derived name.
@@ -1700,10 +1707,18 @@ struct TRmgZone {
     void setScaledSize(int size) { m_scaledSize = size; }
     // SoD 3.1 emits the by-value setter at 0x60a6d0 after
     // filterZonePositions, the first user of this overload.
-    void setLevelPosition(TRmgMapPosition position);
+    void setLevelPosition(TRmgMapPosition position)
+    {
+        m_levelPosition = position;
+    }
     // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
     // appendZonePositions, its first caller).
-    void setLevelPosition(int x, int y, int level);
+    void setLevelPosition(int x, int y, int level)
+    {
+        m_levelPosition.m_x = x;
+        m_levelPosition.m_y = y;
+        m_levelPosition.m_z = level;
+    }
     // SoD 3.1 passes the position by value at 0x618d3a. The setter at
     // 0x618e90 copies it to +0x30 and sets the flag at +0x3c. Mac
     // 0x2490c8..0x249108 also copies the three words before both stores.
@@ -1726,9 +1741,22 @@ struct TRmgZone {
     // 0x623ef0. It uses the const begin (0x626050), distinct from
     // the mutable begin (0x6289f0) that insert calls twice.
     TRmgPoint getBoundaryPoint(int index) const { return m_boundary[index]; }
-    int getBoundaryCount() const;
+    // The map editor keeps this accessor out of line right after the island
+    // inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
+    // it and drops the body. Role-derived name, after getEntranceCount.
+    VA_AT(h3maped, 0x004a3244, 0x19)
+    int getBoundaryCount() const
+    {
+        return m_boundary.size();
+    }
     TRmgPoint getEntrance(int index) const { return m_entrances[index]; }
-    int getEntranceCount() const;
+    // The map editor keeps this accessor out of line right after the junction
+    // pass (0x4a8bfc, this in ECX); its only callers are that pass's entry test
+    // and loop bound. The game expands every use and drops the body.
+    int getEntranceCount() const
+    {
+        return m_entrances.size();
+    }
     void initializeDistances(int originalZones);
     void extendBounds(TRmgMapPosition position);
     bool canConnect(const TRmgZone* other) const;
@@ -1772,6 +1800,7 @@ struct TRmgHalfEdge {
     void flip();
     bool isPointOnSegment(TRmgPoint point) const;
     bool isRightOf(TRmgPoint point) const;
+    // SoD 0x60c1d0..0x60c26f orders next, twin, vertex and zone.
     // Quad-edge navigation (Graphics Gems IV Sym/Onext/Oprev/Lnext/Lprev,
     // Org2d/Dest2d): these inline accessors are candidate sites for the
     // /Ob2 inliner, and their count is what makes retail refuse the fan
@@ -1779,13 +1808,13 @@ struct TRmgHalfEdge {
     // in removeEdge and the fifth createEdge in the diagram constructor.
     // Site positions return by value: addSite's coincidence test loads both
     // coordinates before comparing, as a copied temporary does.
-    TRmgHalfEdge* getTwin() const
-    {
-        return m_twin;
-    }
     TRmgHalfEdge* getNext() const
     {
         return m_next;
+    }
+    TRmgHalfEdge* getTwin() const
+    {
+        return m_twin;
     }
     TRmgHalfEdge* getPrevious() const
     {
@@ -1807,25 +1836,25 @@ struct TRmgHalfEdge {
     {
         return m_twin->m_sitePosition;
     }
-    TRmgZone* getZone() const
-    {
-        return m_zone;
-    }
-    // Voronoi vertex bookkeeping: the computed flag and the shared vertex.
-    bool isPositionComputed() const
-    {
-        return m_vertexComputed;
-    }
     // The /Od SoD 3.1 game's vertex getter (0x60c210, by value).
     TRmgPoint getPosition() const
     {
         return m_vertex;
+    }
+    TRmgZone* getZone() const
+    {
+        return m_zone;
     }
     // The /Od SoD 3.1 game's setter (0x7277f0) takes the point by value.
     void setPosition(TRmgPoint position)
     {
         m_vertex = position;
         m_vertexComputed = true;
+    }
+    // Voronoi vertex bookkeeping: the computed flag and the shared vertex.
+    bool isPositionComputed() const
+    {
+        return m_vertexComputed;
     }
 };
 SIZE(TRmgHalfEdge, 0x24);
