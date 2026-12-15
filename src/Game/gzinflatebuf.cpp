@@ -117,10 +117,8 @@ TGzDeflateBuf::~TGzDeflateBuf()
     m_crc = crc32(m_crc, _m_zstream.next_in, _m_zstream.avail_in);
 
     int result;
-    for (;;) {
-        result = deflate(&_m_zstream, Z_FINISH);
-        if (result != Z_OK && result != Z_BUF_ERROR)
-            break;
+    while ((result = deflate(&_m_zstream, Z_FINISH)) == Z_OK
+           || result == Z_BUF_ERROR) {
         assert(result == Z_OK
                || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
         _m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out);
@@ -155,28 +153,27 @@ int TGzDeflateBuf::sync()
     _m_zstream.avail_in = pptr() - _m_pInBuf;
     m_crc = crc32(m_crc, _m_zstream.next_in, _m_zstream.avail_in);
 
-    int result = deflate(&_m_zstream, Z_SYNC_FLUSH);
-    while (_m_zstream.avail_in > 0) {
+    int result;
+    while (result = deflate(&_m_zstream, Z_SYNC_FLUSH), _m_zstream.avail_in > 0) {
         assert(result == Z_OK
                || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
         if (_m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out)
                 < GZ_WINDOW_SIZE - _m_zstream.avail_out)
-            return traits_type::eof();
+            return -1;
         _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
         _m_zstream.avail_out = GZ_WINDOW_SIZE;
-        result = deflate(&_m_zstream, Z_SYNC_FLUSH);
     }
     assert(result == Z_OK
            || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
     if (_m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out)
             < GZ_WINDOW_SIZE - _m_zstream.avail_out)
-        return traits_type::eof();
+        return -1;
     _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
     _m_zstream.avail_out = GZ_WINDOW_SIZE;
 
-    if (_m_pDestBuf->pubsync() == traits_type::eof())
-        return traits_type::eof();
-    setp(_m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
+    if (_m_pDestBuf->pubsync() == -1)
+        return -1;
+    setp(_m_pInBuf, _m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
     return 0;
 }
 
@@ -189,8 +186,8 @@ int TGzDeflateBuf::overflow(int c)
         _m_zstream.avail_in = pptr() - _m_pInBuf;
         m_crc = crc32(m_crc, _m_zstream.next_in, _m_zstream.avail_in);
 
-        int result = deflate(&_m_zstream, Z_NO_FLUSH);
-        while (_m_zstream.avail_in > 0) {
+        int result;
+        while (result = deflate(&_m_zstream, Z_NO_FLUSH), _m_zstream.avail_in > 0) {
             assert(result == Z_OK
                    || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
             if (_m_pDestBuf->sputn(_m_pOutBuf, GZ_WINDOW_SIZE - _m_zstream.avail_out)
@@ -198,22 +195,19 @@ int TGzDeflateBuf::overflow(int c)
                 return traits_type::eof();
             _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
             _m_zstream.avail_out = GZ_WINDOW_SIZE;
-            result = deflate(&_m_zstream, Z_NO_FLUSH);
         }
         assert(result == Z_OK
                || (result == Z_BUF_ERROR && _m_zstream.avail_out == 0));
 
-        setp(_m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
-        *_m_pInBuf = static_cast<char>(c);
+        setp(_m_pInBuf, _m_pInBuf, _m_pInBuf + GZ_WINDOW_SIZE);
+        *_m_pInBuf = traits_type::to_char_type(c);
         pbump(1);
     }
     return traits_type::not_eof(c);
 }
 
-// Refill from the source streambuf and return the next byte, as Loki's
-// `Bytef c = *next_in++; int result = c;` capture. SoD 3.1 /Od 0x568a40
-// converts through traits_type::to_int_type on a char temporary; spelled so
-// here, Complete's constructor (which inlines this) drops to 96.84%.
+// SoD 3.1 /Od 0x568a40 passes the next input byte to
+// char_traits<char>::to_int_type before decrementing avail_in.
 VA(0x004d5fd0, 0x74)
 MAC_ADDRESS(0x220a18, 0xb0)
 int TGzInflateBuf::_getC()
@@ -230,8 +224,7 @@ int TGzInflateBuf::_getC()
         if (_m_zstream.avail_in == 0)
             return traits_type::eof();
     }
-    Bytef c = *_m_zstream.next_in++;
-    int result = c;
+    int result = traits_type::to_int_type(*_m_zstream.next_in++);
     --_m_zstream.avail_in;
     return result;
 }
@@ -330,7 +323,7 @@ TGzInflateBuf::TGzInflateBuf(std::streambuf* pSrcBuf)
     setg(_m_pOutBuf,
          _m_pOutBuf,
          _m_pOutBuf);
-    setp(NULL, NULL);
+    setp(NULL, NULL, NULL);
     _m_zstream.next_in = reinterpret_cast<Bytef*>(_m_pInBuf);
     _m_zstream.avail_in = 0;
     _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
@@ -430,8 +423,6 @@ TGzInflateBuf::~TGzInflateBuf()
 // Drain the source into the output half, either through inflate or, for a
 // non-gzip member, by straight copy. Inflate status is dispatched through a
 // switch.
-// The first guard reads `avail_in <= 0` on zlib's unsigned uInt (the same
-// test as `== 0`); the second really is `== 0`.
 // The gzip trailer is two _mustGetLong reads, as Loki h3maped retains
 // TGzInflateBuf::_mustGetLong (four _mustGetC calls summed with shifts
 // 0/8/16/24). Loki's refill also stores next_in before avail_in.
@@ -445,9 +436,7 @@ int TGzInflateBuf::underflow()
     assert(_m_zstream.next_out == reinterpret_cast<Bytef*>(_m_pOutBuf));
     assert(_m_zstream.avail_out == GZ_WINDOW_SIZE);
 
-    while (_m_zstream.avail_out > 0) {
-        if (_m_zstream.avail_in <= 0 && m_sourceEof)
-            break;
+    while (_m_zstream.avail_out > 0 && (_m_zstream.avail_in > 0 || !m_sourceEof)) {
         if (_m_zstream.avail_in == 0) {
             int count = _m_pSrcBuf->sgetn(
                 _m_pInBuf, GZ_WINDOW_SIZE);
@@ -503,9 +492,7 @@ int TGzInflateBuf::underflow()
              + GZ_WINDOW_SIZE - _m_zstream.avail_out);
     _m_zstream.next_out = reinterpret_cast<Bytef*>(_m_pOutBuf);
     _m_zstream.avail_out = GZ_WINDOW_SIZE;
-    if (egptr() > eback())
-        return traits_type::to_int_type(*gptr());
-    return traits_type::eof();
+    return egptr() > eback() ? traits_type::to_int_type(*gptr()) : traits_type::eof();
 }
 
 // TAllocationFailure's constructor (0x4d6b80) falls here in link order: it
