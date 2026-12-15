@@ -2255,7 +2255,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
             // Mac 0x16a2cc initializes both fields to -1, then replaces the ID.
             type_artifact artifact;
             artifact.type = TArtifact(m_value.m_artifact);
-            currentHero->GiveArtifact(artifact, 1, true);
+            currentHero->GiveArtifact(artifact, true, true);
             if (!humanPlayer)
                 AI_equip_artifacts(currentHero);
         }

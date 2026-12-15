@@ -106,7 +106,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
                 for (int i = 0; true; ++i) {
                     if (!components[i])
                         continue;
-                    if (h->HasArtifact(i)) {
+                    if (h->HasArtifact(TArtifact(i))) {
                         if (--remaining == 0) {
                             playerWinner = static_cast<char>(giCurPlayer);
                             GameWon = true;
@@ -466,7 +466,7 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
                 for (int i = 0; true; i++) {
                     if (!components[i])
                         continue;
-                    if (thisHero->HasArtifact(i)) {
+                    if (thisHero->HasArtifact(TArtifact(i))) {
                         if (--remaining == 0) {
                             playerWinner = giCurPlayer;
                             GameWon = true;
@@ -563,7 +563,7 @@ bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
                     g_combinationArtifacts[0].m_components;
                 for (int i = 0; i < kNumArtifacts; ++i) {
                     if (components[i]
-                        && loser->HasArtifact(i))
+                        && loser->HasArtifact(TArtifact(i)))
                         return true;
                 }
             }

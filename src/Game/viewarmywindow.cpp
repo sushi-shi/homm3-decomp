@@ -232,7 +232,7 @@ VA_COMPGEN(0x005f3b20, 0x21, SCALAR_DELETING_DTOR, TViewArmyWindow)
 //    hero::applyCreatureStatBonuses can fold the hero's own attack/defense
 //    and artifacts into the copy without touching the table. Every
 //    "modified" column then reads the copy while its "base" column reads
-//    the table row through the cached pointer.
+//    the original traits row through a const reference.
 //  * ShowingUpgradeButton and ShowingDismissButton are NOT in the mem-init
 //    list - each is set to 1 only inside the branch that creates its
 //    button. Only ShowingOkButton is initialised.
@@ -242,26 +242,26 @@ VA(0x005f3b50, 0x6B2)
 DC_ADDRESS(0x190e78, 0x614)
 MAC_ADDRESS(0x1ffd98, 0x4f8)  // vtable-store + builder call set + describer pair
 DC_LOC(140, 120)
-TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
+TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
                                  const hero* this_hero, const town* this_town,
-                                 int x0, int y0, int upgrade,
+                                 int x0, int y0, TCreatureType upgrade,
                                  bool show_dismiss,
                                  bool show_ok,
-                                 unsigned char hasAngelicAlliance)
+                                 bool hasAngelicAlliance)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
-      ArmyType(group->armies[iarmy]),
-      ArmySize(group->numTroops[iarmy]),
+      ArmyType(group.armies[iarmy]),
+      ArmySize(group.numTroops[iarmy]),
       ShowingOkButton(show_ok)
 {
     if (!show_ok) {
-        upgrade = -1;
+        upgrade = eCreatureNone;
         show_dismiss = false;
     }
     Upgrade = upgrade;
 
-    const TCreatureTypeTraits* typeTraits = &akCreatureTypeTraits[ArmyType];
-    TCreatureTypeTraits traits = *typeTraits;
+    const TCreatureTypeTraits& typeTraits = akCreatureTypeTraits[ArmyType];
+    TCreatureTypeTraits traits = typeTraits;
 
     Widgets.reserve(NWIDGETS);
 
@@ -270,39 +270,35 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
     create_name_widget(GetArmyName(ArmyType, 2));
 
-    // SoD (0x71aac5) passes getAlignment's result straight to the portrait
-    // builder, with no local. Without the local Complete stops expanding
-    // create_luck_widget here (97.43%), so it stays until the inliner state
-    // is recovered.
-    int townType = gpGame->getAlignment(ArmyType);
-    create_portrait_widget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                           group->numTroops[iarmy]);
+    create_portrait_widget(traits.m_sprite_name,
+                           gpGame->get_creature_alignment(ArmyType),
+                           group.numTroops[iarmy]);
 
     if (this_hero)
         this_hero->applyCreatureStatBonuses(ArmyType, &traits);
 
-    create_attack_widget(typeTraits->attackSkill, traits.attackSkill);
-    create_defense_widget(typeTraits->defenseSkill, traits.defenseSkill);
+    create_attack_widget(typeTraits.attackSkill, traits.attackSkill);
+    create_defense_widget(typeTraits.defenseSkill, traits.defenseSkill);
     create_shots_widget(traits, traits.numShots, traits.numShots);
     create_damage_widget(traits, this_hero);
-    create_hitpoints_widget(typeTraits->hitPoints, traits.hitPoints);
-    create_speed_widget(typeTraits->speed, traits.speed);
+    create_hitpoints_widget(typeTraits.hitPoints, traits.hitPoints);
+    create_speed_widget(typeTraits.speed, traits.speed);
 
-    create_morale_widget(group->GetArmyMorale(
+    create_morale_widget(group.GetArmyMorale(
         iarmy, this_hero, this_town, -1, hasAngelicAlliance, false));
-    morale_help = group->get_morale_description(
+    morale_help = group.get_morale_description(
         ArmyType, morale, this_hero, this_town,
         NULL, NULL, -1, hasAngelicAlliance);
 
-    create_luck_widget(group->GetArmyLuck(iarmy, this_hero, this_town, -1, true));
-    luck_help = group->get_luck_description(
+    create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, -1, true));
+    luck_help = group.get_luck_description(
         ArmyType, luck, this_hero, this_town,
         NULL, NULL, -1);
 
     if (show_ok)
         create_ok_widget();
 
-    if (upgrade != -1) {
+    if (upgrade != eCreatureNone) {
         create_upgrade_widget();
         ShowingUpgradeButton = true;
     }
@@ -310,7 +306,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
         create_dismiss_widget();
         ShowingDismissButton = true;
     }
-    if (!show_dismiss && upgrade == -1 && traits.special_ability) {
+    if (!show_dismiss && upgrade == eCreatureNone && traits.special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
@@ -328,10 +324,10 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     }
 
     // The upgrade button greys itself out when the player cannot pay.
-    if (upgrade != -1) {
+    if (upgrade != eCreatureNone) {
         long upgrade_cost[NUM_RESOURCES];
         get_upgrade_cost(ArmyType,
-                         TCreatureType(upgrade), ArmySize, upgrade_cost);
+                         upgrade, ArmySize, upgrade_cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
             if (gpCurPlayer->resources[i] < upgrade_cost[i]) {
                 WidgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
@@ -345,11 +341,11 @@ VA(0x005f4210, 0x3C1)
 DC_ADDRESS(0x19148c, 0x1d2)
 MAC_ADDRESS(0x200290, 0x2a4)
 DC_LOC(274, 40)
-TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
+TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
                                  bool show_ok)
     : CAdvPopup(x0, y0, 298, 311,
                 SAVEBACK | DROP_SHADOW),
-      ArmyType(TCreatureType(army_type)),
+      ArmyType(army_type),
       ShowingUpgradeButton(false),
       ShowingDismissButton(false),
       ShowingOkButton(show_ok)
@@ -364,7 +360,7 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
     create_name_widget(traits->m_plural_name);
 
     create_portrait_widget(traits->m_sprite_name,
-                           static_cast<TTownType>(gpGame->getAlignment(army_type)), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                           gpGame->get_creature_alignment(army_type), 0);
 
     create_attack_widget(traits->attackSkill, traits->attackSkill);
     create_defense_widget(traits->defenseSkill, traits->defenseSkill);
@@ -613,7 +609,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
             case UPGRADE_ID: {
                 long upgrade_cost[NUM_RESOURCES];
                 int amount = 0;
-                get_upgrade_cost(ArmyType, TCreatureType(Upgrade),
+                get_upgrade_cost(ArmyType, Upgrade,
                                  ArmySize, upgrade_cost);
                 int resource;
                 for (resource = 5; resource >= 0; resource--) {

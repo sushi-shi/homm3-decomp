@@ -383,7 +383,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
             gpCurPlayer->resources[resource] -= price;
 
             current_hero->GiveArtifact(
-                type_artifact(artifact_list[bestSlot]), 1, true);
+                type_artifact(artifact_list[bestSlot]), true, true);
             artifact_list[bestSlot] = eArtifactNone;
         }
     } while (bestSlot >= 0);
@@ -608,7 +608,7 @@ static void visit_war_factory(hero* current_hero, TArtifact engine)
     for (int resource = 0; resource < NUM_RESOURCES; resource++)
         gpCurPlayer->resources[resource] -= costs[resource];
 
-    current_hero->GiveArtifact(type_artifact(engine), 1, true);
+    current_hero->GiveArtifact(type_artifact(engine), true, true);
 }
 
 DC_ADDRESS(0x10e22c, 0x6a)
@@ -1428,7 +1428,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
         && current_town->HasBuilding(MAGE_GUILD_ID, true)
         && !current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         type_artifact artifact(eArtifactSpellbook);
-        current_hero->GiveArtifact(artifact, 1, true);
+        current_hero->GiveArtifact(artifact, true, true);
         player->resources[GOLD] -= 500;
     }
     current_town->GiveSpells(current_hero);
@@ -1547,7 +1547,7 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
     for (resource = 0; resource < NUM_RESOURCES; ++resource)
         gpCurPlayer->resources[resource] -= costs[resource];
 
-    current_hero->GiveArtifact(type_artifact(engine), 1, true);
+    current_hero->GiveArtifact(type_artifact(engine), true, true);
 }
 
 VA(0x00525dc0, 0xB1)
@@ -2413,7 +2413,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
                == eVCFlagAllCreatureGenerators
         && !gpGame->OnSameTeam(current_generator.get_owner(),
                                giCurPlayer)
-        && gpGame->getAlignment(current_generator.type[0]) != -1) {
+        && gpGame->get_creature_alignment(current_generator.type[0]) != eTownNeutral) {
         value += 5000000 / gpGame->generatorPool.size();
     }
     return value;

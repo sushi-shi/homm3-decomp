@@ -367,7 +367,7 @@ void t_start_spell_scroll_bonus::give_bonus(int whichPlayer)
         return;
     // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
     type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-    target->GiveArtifact(scroll, 0, false);
+    target->GiveArtifact(scroll, false, false);
 }
 
 // The two campaign tests read the campaign and the map through their
@@ -384,7 +384,7 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
          campaign->get_scenario_id() == GAME_SCENARIO_0) ||
         (campaign->getCurrentCampaign() == CAMPAIGN_GOOD3 &&
          campaign->get_scenario_id() == GAME_SCENARIO_1)) {
-        int faction = gpGame->getAlignment(m_creature);
+        TTownType faction = gpGame->get_creature_alignment(TCreatureType(m_creature));
         for (i = 0; i < player->numTowns; ++i) {
             garrison = gpGame->GetTown(player->towns[i]);
             if (garrison->townType == faction) {
@@ -572,7 +572,7 @@ void t_start_artifact_bonus::give_bonus(int whichPlayer)
     // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
     TArtifact id = static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     type_artifact granted(id);
-    target->GiveArtifact(granted, 0, false);
+    target->GiveArtifact(granted, false, false);
 }
 
 VA(0x004848a0, 0x38)
@@ -1682,7 +1682,7 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
     playerData& recipient = gpGame->player[player];
     for (playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
         hero* target = gpGame->GetHero(recipient.heroes[playerHero]);
-        if (target->GiveArtifact(artifact, 0, false))
+        if (target->GiveArtifact(artifact, false, false))
             break;
     }
 }

@@ -691,7 +691,7 @@ private:
     long value_of_well;
 
 public:
-    unsigned char HasArtifact(int whichArtifact) const;
+    bool HasArtifact(TArtifact whichArtifact) const;
     bool HasSecondarySkill(int iWhich);
     // Complete-only custom-spell setup and campaign carry-over share these
     // clears (name provisional); DC hero::initialize fills them directly.
@@ -892,15 +892,10 @@ public:
     // machine dies.
     void DestroySiegeWeaponArtifact(int creature_type);
     std::string get_backpack_error(TArtifact artifact) const;
-    // Dreamcast's ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z is
-    // (artifact, int bCheckEnd, bool equip_it), with equip_it gating the
-    // equip attempt. Complete always equips first; its byte gates the
-    // combination-assembly offer (announce) and its bool the end-game check
-    // (parameter-differences.tsv). An int moves the body (99.84%): Complete
-    // passes the byte.
-    unsigned char GiveArtifact(const type_artifact& artifact,
-                               unsigned char announce,
-                               bool bCheckEnd);
+    // Dreamcast's (artifact, int bCheckEnd, bool equip_it) returns void.
+    // The Windows game attempts to equip first. The flags control the
+    // assembly offer and the victory check, and the result reports placement.
+    bool GiveArtifact(const type_artifact& artifact, bool announce, bool bCheckEnd);
     // 0x004d92d0 - spends mana and refreshes the local adventure hero
     // locators while that manager is active.
     void UseSpell(int cost);
@@ -910,7 +905,7 @@ public:
     const char* getClassName();
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);
-    unsigned char IsWieldingArtifact(int whichArtifact) const;
+    bool IsWieldingArtifact(TArtifact whichArtifact) const;
     // 0x004e2dd0 - the by-id overload: finds the artifact in the
     // backpack first, then in the equipped slots, and unequips it.
     bool remove_artifact(TArtifact artifact);

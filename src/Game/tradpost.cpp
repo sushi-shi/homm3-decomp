@@ -3612,7 +3612,7 @@ int TBuyArtifactWindow::WindowHandler(message& msg)
                         g_selectedUnits * g_priceRatio;
                     type_artifact artifact(
                         g_availableGoods[g_wantedSelection]);
-                    g_dealHero->GiveArtifact(artifact, 1, true);
+                    g_dealHero->GiveArtifact(artifact, true, true);
                     g_availableGoods[g_wantedSelection] =
                         eArtifactNone;
                 }

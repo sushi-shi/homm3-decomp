@@ -421,13 +421,21 @@ output. The separate behavior table above includes the IFC SDK change. Addresses
 | `overview.cpp` 0x5da430 | SoD uses the map cell directly in the constructor. Complete names a local. |
 | `sacrifice_window.cpp` 0x64c1b0, 0x651ea0 | The altar binds the overloaded backpack handler by cast or by a typed local. The skeleton window uses `push_back` or end insertion. |
 | `singleselectionwindow.cpp` 0x66bb80, 0x679280, 0x6754a0 | Review `GameText` subscripts versus direct `GetText`, the portrait loop and the three map version arms versus a ternary. Both choose 28, 21 or 14 for the same contexts. |
-| `townmgr.cpp` 0x6f3810, `viewarmywindow.cpp` 0x71a9a0 | The tavern recruit uses a saved hero or reloads the global. The portrait uses alignment directly or through a local. |
+| `townmgr.cpp` 0x6f3810 | The tavern recruit uses a saved hero or reloads the global. |
 
 The game-only tree omits editor address claims on shared definitions
 and has its own VC6 workspace, resource script and response file.
 Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
+
+- The army portrait uses `get_creature_alignment(ArmyType)` directly in
+  both trees (SoD 0x71a9a0, Complete 0x5f3b50). The helper returns
+  `eTownNeutral` for a base elemental in a version zero game. The same
+  condition at 0x45cef0 and 0x4c6690 also reproduces `ClaimGenerator`
+  (0x54c820 and 0x4c67b0). The [constructor and artifact types](../reference/od-structure.md#the-army-window-and-artifact-queries)
+  are shared, including the Boolean result of `GiveArtifact`. Its game
+  version check remains a separate behavior difference above.
 
 - `TResourceDisplay::Clear` keeps the same seven resource indices as
   `Update`. Dreamcast names both local arrays `slot_order`. SoD retains

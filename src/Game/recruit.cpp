@@ -335,7 +335,7 @@ void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_
 {
     Widgets.push_back(new bitmapBorder(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
-        CreatureBackgroundNames[gpGame->getAlignment(creature) + 1],
+        CreatureBackgroundNames[gpGame->get_creature_alignment(creature) + 1],
         0x800));
 
     m_creatureWidgets[slot] = new iconWidget(start_x, start_y, 100, 130,
@@ -949,11 +949,11 @@ int recruitUnit::Main(message& msg)
 
                     for (int i = 0; i < numberToBuy; i++) {
                         if (monsterType == eCreatureBallista) {
-                            thisHero->GiveArtifact(eArtifactBallista, 1, true);
+                            thisHero->GiveArtifact(eArtifactBallista, true, true);
                         } else if (monsterType == eCreatureFirstAidTent) {
-                            thisHero->GiveArtifact(eArtifactFirstAidTent, 1, true);
+                            thisHero->GiveArtifact(eArtifactFirstAidTent, true, true);
                         } else if (monsterType == eCreatureAmmoCart) {
-                            thisHero->GiveArtifact(eArtifactAmmoCart, 1, true);
+                            thisHero->GiveArtifact(eArtifactAmmoCart, true, true);
                         }
                     }
                 } else if (currArmyGroup->CanJoin(monsterType)) {
@@ -1237,7 +1237,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
 
     recruitWindow->AddWidget(new bitmapBorder(30, 44, 100, 130,
         RECRUIT_CREATURE_BACKGROUND_0_ID,
-        CreatureBackgroundNames[gpGame->getAlignment(MonType) + 1],
+        CreatureBackgroundNames[gpGame->get_creature_alignment(MonType) + 1],
         0x800), -1);
     recruitWindow->AddWidget(new iconWidget(30, 44, 100, 130,
         RECRUIT_CREATURE_ICON_0_ID,

@@ -303,7 +303,7 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
 
     type_artifact artifact;
     artifact.type = cell->GetArtifactIndex();
-    current_hero->GiveArtifact(artifact, 1, true);
+    current_hero->GiveArtifact(artifact, true, true);
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
@@ -868,7 +868,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     current_hero->name), rewards, RES_ARTIFACT,
                            BlackBox->Artifacts[i]);
             artifact.type = BlackBox->Artifacts[i];
-            current_hero->GiveArtifact(artifact, 1, true);
+            current_hero->GiveArtifact(artifact, true, true);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
             reward_given = true;
@@ -2730,7 +2730,7 @@ void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
                          RES_ARTIFACT, artifact.type,
                          RES_SMALL_GOLD, 1000, -1, 0, -1, 0);
         }
-        current_hero->GiveArtifact(artifact, 1, true);
+        current_hero->GiveArtifact(artifact, true, true);
         current_hero->GiveResource(GOLD, 1000);
         if (!human_player)
             AI_equip_artifacts(current_hero);
@@ -2774,7 +2774,7 @@ void advManager::DoEventSurvivor(hero* current_hero, NewmapCell* cell,
         type_artifact artifact;
         artifact.type = TArtifact(cell->extraInfo);
         artifact.spell = eSpellNone;
-        current_hero->GiveArtifact(artifact, 1, true);
+        current_hero->GiveArtifact(artifact, true, true);
         if (!human_player)
             AI_equip_artifacts(current_hero);
     } else {
@@ -2811,7 +2811,7 @@ void advManager::DoEventSkeleton(hero* current_hero, NewmapCell* cell,
                              RES_ARTIFACT, artifact.type, -1, 0, -1, 0,
                              -1, 0);
             }
-            current_hero->GiveArtifact(artifact, 1, true);
+            current_hero->GiveArtifact(artifact, true, true);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
         } else {
@@ -2959,7 +2959,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             }
-            current_hero->GiveArtifact(artifact, 1, true);
+            current_hero->GiveArtifact(artifact, true, true);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
             EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -2981,7 +2981,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                          RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
         }
     }
-    current_hero->GiveArtifact(artifact, 1, true);
+    current_hero->GiveArtifact(artifact, true, true);
     if (!human_player)
         AI_equip_artifacts(current_hero);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -3018,7 +3018,7 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell,
                      -1, 0, -1, 0, -1, 0);
     }
-    current_hero->GiveArtifact(scroll, 1, true);
+    current_hero->GiveArtifact(scroll, true, true);
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
@@ -3204,7 +3204,7 @@ void advManager::DoEventTreasure(hero* current_hero, NewmapCell* cell,
                              RES_ARTIFACT, artifact.type, -1, 0, -1, 0,
                              -1, 0);
             }
-            current_hero->GiveArtifact(artifact, 1, true);
+            current_hero->GiveArtifact(artifact, true, true);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
         } else {
@@ -3326,7 +3326,7 @@ void advManager::DoEventWagon(hero* current_hero, NewmapCell* cell,
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
                          artifact.type, -1, 0, -1, 0, -1, 0);
         }
-        current_hero->GiveArtifact(artifact, 1, true);
+        current_hero->GiveArtifact(artifact, true, true);
         if (!human_player)
             AI_equip_artifacts(current_hero);
     } else {
@@ -3363,7 +3363,7 @@ void advManager::monsters_give_reward(hero* current_hero, NewmapCell* cell,
             if (human_player)
                 NormalDialog("", NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
                              reward->Artifact, -1, 0, -1, 0, -1, 0);
-            current_hero->GiveArtifact(type_artifact(reward->Artifact), 1,
+            current_hero->GiveArtifact(type_artifact(reward->Artifact), true,
                                        true);
             if (!human_player)
                 AI_equip_artifacts(current_hero);
@@ -3582,7 +3582,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
     return true;
 }
 
-// The Armageddon's Blade content switch is shared with getCreatureAlignment. The
+// The Armageddon's Blade content switch is shared with get_creature_alignment. The
 // upgrade path below still tests base elementals separately because the four
 // base elementals have no upgrade in the older game version.
 VA(0x004a75c0, 0xFD)
@@ -3597,8 +3597,8 @@ int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
     TCreatureType like;
     TCreatureType type;
 
-    int alignment = gpGame->getAlignment(creature);
-    if (alignment == -1) {
+    TTownType alignment = gpGame->get_creature_alignment(creature);
+    if (alignment == eTownNeutral) {
         like = eCreatureNone;
     } else {
         like = gpGame->get_upgraded_creature_type(creature);
@@ -3829,7 +3829,7 @@ void advManager::do_event_warrior_tomb(hero* current_hero, NewmapCell* cell,
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
                          artifact.type, -1, 0, -1, 0, -1, 0);
         }
-        current_hero->GiveArtifact(artifact, 1, true);
+        current_hero->GiveArtifact(artifact, true, true);
         if (!human_player)
             AI_equip_artifacts(current_hero);
         cell->empty_tomb();
@@ -5285,7 +5285,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
 
     for (i = 0; i < bank.artifacts.size(); i++) {
         type_artifact artifact(bank.artifacts[i]);
-        who->GiveArtifact(artifact, 1, true);
+        who->GiveArtifact(artifact, true, true);
     }
 
     for (i = 0; i <= GOLD; i++)

@@ -34,15 +34,14 @@ public:
         DISMISS_ID = 0x7803
     };
 
-    TViewArmyWindow(int army_type, int x0, int y0, bool show_ok);
+    TViewArmyWindow(TCreatureType army_type, int x0, int y0, bool show_ok);
     TViewArmyWindow(const army* this_army, int x0, int y0,
                     bool show_ok);
-    // Complete adds the tenth hasAngelicAlliance argument (ret 0x28) and
-    // uses the mutable group pointer required by GetArmyMorale/GetArmyLuck.
-    TViewArmyWindow(armyGroup* group, int iarmy, const hero* thisHero,
-                    const town* thisTown, int x0, int y0, int upgrade,
-                    bool showDismiss, bool showOk,
-                    unsigned char hasAngelicAlliance);
+    // The tenth argument is new since Dreamcast. SoD still passes the
+    // group by const reference and uses the creature enum for the upgrade.
+    TViewArmyWindow(const armyGroup& group, int iarmy, const hero* thisHero,
+                    const town* thisTown, int x0, int y0, TCreatureType upgrade,
+                    bool showDismiss, bool showOk, bool hasAngelicAlliance);
     virtual ~TViewArmyWindow();
     void DoModal();
     void QuickView();
@@ -106,14 +105,14 @@ private:
     int convertID2HelpID(int id) const;
 
     // Dreamcast ArmyType; DC CodeView proves TCreatureType and retail
-    // keeps this four-byte field at +0x60. Upgrade below is int.
+    // keeps this four-byte field at +0x60.
     TCreatureType ArmyType;
     int ArmySize;
     int morale;
     std::string morale_help;
     int luck;
     std::string luck_help;
-    int Upgrade;
+    TCreatureType Upgrade;
     bool ShowingUpgradeButton;
     bool ShowingDismissButton;
     bool ShowingOkButton;

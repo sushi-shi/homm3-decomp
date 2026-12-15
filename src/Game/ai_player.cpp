@@ -2312,7 +2312,7 @@ void type_AI_creature_swapper::dump_extra_creature()
 // already more than three. Alignment checking admits only a singleton group.
 // normalizeAlignment is inlined here; it keeps the incoming alignment and
 // the first allied alignment it finds in separate locals.
-// Mac expands the same game::getAlignment body here before
+// Mac expands the same game::get_creature_alignment body here before
 // normalizeAlignment.
 // Complete's sole caller supplies the shooter comparison and badMorale bool,
 // and uses the returned signed slot (including -1) without a bool conversion.
@@ -2346,7 +2346,7 @@ long type_AI_creature_swapper::choose_weakest_army(
         const TCreatureTypeTraits& traits = akCreatureTypeTraits[army->armies[slot]];
         if (check_alignments
             && alignments[normalizeAlignment(
-                   gpGame->getAlignment(army->armies[slot])) + 1] != 1)
+                   gpGame->get_creature_alignment(army->armies[slot])) + 1] != 1)
             continue;
 
         if (replaceShooter && !(traits.attributes & creatureShootingArmy))
@@ -2394,13 +2394,13 @@ long type_AI_creature_swapper::value_of_adding_army(
     long newMove;
     long armyValue;
 
-    if (alignments[normalizeAlignment(gpGame->getAlignment(type)) + 1] == 0
+    if (alignments[normalizeAlignment(gpGame->get_creature_alignment(type)) + 1] == 0
         && army->GetNumArmies() > 0) {
-        // getAlignment carries Complete's version-0 elemental exception;
+        // get_creature_alignment carries Complete's version-0 elemental exception;
         // only a Necropolis stack needs the higher morale threshold. The Mac
         // body (0x30354..0x30390) has no game-version arm and re-expands
-        // getCreatureAlignment instead, a platform/edition difference.
-        if (gpGame->getAlignment(type) == eTownNecropolis)
+        // get_creature_alignment instead, a platform/edition difference.
+        if (gpGame->get_creature_alignment(type) == eTownNecropolis)
             minimumMorale = 2;
         else
             minimumMorale = 1;
@@ -5437,8 +5437,8 @@ long type_angelic_alliance_artifact::get_value(
             TCreatureType creature = currentHero->heroArmy.armies[heroSlot];
             if (creature == eCreatureNone)
                 continue;
-            int alignment = gpGame->getAlignment(creature);
-            if (alignment == -1 || !alliedAlignments[alignment])
+            TTownType alignment = gpGame->get_creature_alignment(creature);
+            if (alignment == eTownNeutral || !alliedAlignments[alignment])
                 continue;
             total += akCreatureTypeTraits[creature].AI_value
                      * currentHero->heroArmy.numTroops[heroSlot];
@@ -5454,8 +5454,8 @@ long type_angelic_alliance_artifact::get_value(
             TCreatureType creature = townArmy.armies[townSlot];
             if (creature == eCreatureNone)
                 continue;
-            int alignment = gpGame->getAlignment(creature);
-            if (alignment == -1 || !alliedAlignments[alignment])
+            TTownType alignment = gpGame->get_creature_alignment(creature);
+            if (alignment == eTownNeutral || !alliedAlignments[alignment])
                 continue;
             total += akCreatureTypeTraits[creature].AI_value
                      * townArmy.numTroops[townSlot];

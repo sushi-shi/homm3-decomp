@@ -1045,7 +1045,7 @@ void swapManager::Close()
 {
     if (holding_artifact.type != eArtifactNone)
     {
-        m_heroes[0]->GiveArtifact(holding_artifact, 0, false);
+        m_heroes[0]->GiveArtifact(holding_artifact, false, false);
         holding_artifact.type = eArtifactNone;
     }
     ResourceManager::Dispose(m_border);

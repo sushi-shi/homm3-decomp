@@ -124,7 +124,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 else
                     creature = kNumCreatureTypes;
                 while (creature--) {
-                    if (gpGame->getAlignment(creature) ==
+                    if (gpGame->get_creature_alignment(TCreatureType(creature)) ==
                             gpGame->get_alignment(thisHero->playerOwner) &&
                         (disguiseCreature == eCreatureNone ||
                          akCreatureTypeTraits[creature].AI_value >
