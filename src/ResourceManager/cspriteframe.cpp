@@ -3,6 +3,11 @@
 #include <assert.h>
 #include <limits>
 #include <string.h>
+// The two RLE initializers use numeric_limits<unsigned char>::max.
+// With the standard headers precompiled, SoD emits max at 0x4deb40
+// between DrawAdvObjWithFlagAlpha and DrawAdvObjShadowImpl. Including
+// the sprite definitions in the prefix delays it until after DrawTile.
+#pragma hdrstop
 
 #include "csprite.h"
 #include "pcx.h"
