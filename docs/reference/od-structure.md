@@ -927,15 +927,30 @@ applied.
   None of the jump-table spellings tried (friend or function template,
   reference or value, cdecl) fits the bucket bounds 617..618 and
   4057..4058, so the operator's original declaration is still unknown.
-- `traceZoneBoundary` (0x60b970), `initializeObjectGenerators`
-  (0x604c70) and `tryPlaceAdditionalTown` (0x618390): the SoD forms (no
-  roughness locals and a `min` clamp; no named tents reference;
-  `getNextObjectId()`) cost those Complete bodies (97.10; 96.41 and map
-  editor 88.32; 96.55). Notes beside each.
-- The placer's constructor (0x62deb0) passes the tile point's fields to
-  the map interface and calls the two-coordinate `getMapItem`. The map
-  editor (0x4af463) calls `x()` and `y()` and the three-coordinate
-  lookup. Recorded as an unclassified difference in the version notes.
+- `traceZoneBoundary` (0x60b970) and `tryPlaceAdditionalTown` (0x618390)
+  still differ in source. Removing the roughness locals and using the
+  `min` clamp gave 97.10% in Complete. Passing `getNextObjectId()`
+  directly gave 96.55%.
+- `initializeObjectGenerators` (0x604c70) now shares the direct border
+  tent lookup at 0x605615..0x605641 with Complete. Both creature loops
+  test the count against zero and pass `TCreatureType` to the factories.
+  This preserves the optimized insert calls and the map editor's stores.
+  The seer hut setter at 0x621d70 takes `TArtifact`. Testing the pool
+  with `!available` also preserves Complete's last destructor call.
+- The placer's constructor (0x62deb0) passes a tile point by value and
+  calls the two-coordinate `getMapItem`. The same source reproduces
+  the map editor's optimized constructor at 0x4af463.
+
+SoD's Pandora's Box stores `vector<SpellID>`. The calls at 0x5fad4e,
+0x5fae4e, 0x5faf3b, 0x5faf65, 0x5faf79 and 0x6026c6 reach the same
+constructor, destructor, two size calls, subscript and append functions as
+the game map data. The helper at 0x6026b0 fits `add_spell(SpellID)`.
+The jump positions for the reward pairs at 0x602610 and 0x6026e0
+support `add_experience(long)` and `add_creatures(TCreatureType, int)`
+in both the box and the seer hut. The positions of `get_link`
+(0x601270), `get_weight` (0x61a660) and the quest artifact's three
+accessors at 0x621da0..0x621de0 further constrain their owners. A
+matching name hash narrows the possible spellings without proving one.
 
 `writeMapHeader` in Complete is sensitive to the unit's handle count.
 `homm3 vc6 states 0x00549cb0 --knob handles` gives exact windows at +6

@@ -158,7 +158,7 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg.cpp` | first mask at 80,718 to 80,904 of the precompiled stream (four masks, `tryAddObject`, six) | `includes.h`, `abstractfile.h` and `map_io.h` precede `rmg.h`, which reads `rmg_request.h` and the geometry ahead of `terrain.h` | The geometry's place is SoD 3.1's ([header boundaries](header-boundaries.md#the-generators-precompiled-part)); the headers ahead of it are a choice that gives the window. |
+| `rmg.cpp` | four masks, `tryAddObject`, six | standard headers, `abstractfile.h`, `map_io.h` and `armygrp.h` precede `rmg.h` | The geometry precedes the terrain masks in SoD ([header boundaries](header-boundaries.md#the-generators-precompiled-part)). Complete still emits ten ahead of `tryAddObject`. |
 | `rmg_river.cpp`, `rmg_road.cpp` | the ten masks land after the guard at 0x55ef00 or 0x55f470 | `lineplacement.h` first, then `terrain.h` for the masks and `terrain_type.h` for water and rock | SoD 3.1 emits the line placement header's bodies among the functions, ahead of the guard: the header stood low in the stream. |
 | `rmg_terrain.cpp` | ten masks behind `TTerrainPlacementOp::_TImpl::~_TImpl` (0x5b76f0), ahead of the template tail | placement interface and the tile it exchanges, then `terrain.h` | the point constructor, both destructors and the masks now land in order. The tile type aliases are provisional. |
 | `rmg_voronoi.cpp` | 61,000 to 68,000, with the point operations below 8,000 | `rmg_point.h` before the containers, `terrain.h` through `rmg.h` | the five operators come from the geometry header. The two file-local predicates belong to the Voronoi source |
@@ -226,12 +226,15 @@ are inferred. These conversions explain the field stores at 0x55edc0 and
 records retain the same objects and addresses.
 
 The map comes before its road and river views in SoD 3.1 (0x5f8580..
-0x5f9090) and on Mac (0x22eadc..0x22f3fc). The cell's object vector
-also precedes the prototype outlines and placement rules in the SoD
-template run (0x622e20, 0x623470, 0x623680). Keeping the cell and all
-three maps together ahead of the placement rules lets the latter read
-`mapcell.h` for the object data. Dropping that header in favour of the
-two counts alone changes three bytes of `copy_backward` at 0x54dbc0.
+0x5f9090) and on Mac (0x22eadc..0x22f3fc). SoD first emits the cell's object
+vector at 0x622e20, then the rule's integer vector methods at 0x623110,
+the prototype outline at 0x623210 and the rule vector at 0x623680.
+Defining `type_obstacle_weight` in the source placed the integer methods
+at 0x624930. Its definition belongs between the cell and prototype link
+in the header. The game map format is only needed by the source.
+Reading the Windows SDK after the generator declarations also preserves
+the order of the two calls in `copy_backward` at 0x54dbc0. The earlier
+SDK include reversed them and the comparison (three bytes).
 
 The game now emits `getMapItem` and the river and road deleting
 destructors between `decorateMapCell` and `decorateMap` (0x5378e0,
@@ -319,7 +322,7 @@ virtual setter. Retail has four terrain initializers before
 The post-tested outline walks previously reproduced that order.
 SoD 0x5f9bf0 and 0x5ff480 both count four turns with a test before
 the body. The counted loops also reproduce every named Complete
-function. With the file-local helpers the game object now has a
+function. With the earlier file-local helpers the game object had a
 seven/three mask split and sections 322, 324, 325 put the terrain
 pair first. Reading all the standard headers and shared utilities
 ahead of `rmg.h` gave one/nine and changed the creature quest

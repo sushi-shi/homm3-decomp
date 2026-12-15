@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <math.h>
 
-#include "exceptions.h"
 #include "rmg.h"
 
 VA(0x005fceb0, 0x39)

@@ -402,7 +402,7 @@ reader and the IFC SDK. Addresses in this table refer to Chinese SoD.
 | Source and site | Chinese evidence and remaining difference in Complete |
 | --- | --- |
 | `RawStream.h`, `RawStreamValue.h` | Separate string length helpers convert between `long` and `size_type`. Complete reads a returned long and writes the length directly. |
-| `rmg.cpp` 0x604c70, 0x60b970, 0x618390 | Border tent count initialization, the neighbor minimum in `traceZoneBoundary` and the direct `getNextObjectId()` argument during additional town placement still differ. |
+| `rmg.cpp` 0x60b970, 0x618390 | The neighbor minimum in `traceZoneBoundary` and the direct `getNextObjectId()` argument during additional town placement still differ. |
 | `ai.cpp` 0x448300 | The retreat calculation still uses different quotient expressions. See the shared formula below. |
 | `artifact.cpp` 0x48db00 | The const subscript at 0x48e310 calls 0x48e670. Complete still has the `slotType` copy and `test()`. |
 | `combatwindow.cpp` 0x4cae50, `drawing.cpp` 0x503890 | SoD computes an unused first message index and an unused target creature type. Restoring each affects Complete's inline choices. |

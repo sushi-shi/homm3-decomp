@@ -188,231 +188,6 @@ class TObjectType;
 struct type_object_type_link;
 class type_object;
 
-// Complete's random-map object factories share this five-dword prefix.  The
-// constructor at 0x534160 writes the four fields, while vtable 0x640b64 proves
-// three virtual operations: an object factory taking three arguments, a
-// two-argument value query, and a parameterless boolean property.  The method
-// names remain role descriptions until retail-era source identifies their
-// original spelling; their boundaries and arities are retail-byte facts.
-// CodeWarrior places the vptr at the first virtual declaration: Mac's
-// constructor 0x231cec stores it at +0 and the four fields at +4..+0x10,
-// and createTreasureObject reads m_objectType at +4, so the virtuals are
-// declared before the fields (MSVC's layout is the same either way).
-class type_treasure_def {
-public:
-    type_treasure_def(int objectType, int subtype, int value, int density);
-#if defined(HOMM3_RMG_HOTFIX)
-    // Factories are deleted through this base.
-    virtual ~type_treasure_def() {}
-#endif
-
-    // Shared caller 0x5464cd..0x5464de passes the selected property reference,
-    // generator and zone, then consumes the result as a type_object pointer.
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual bool requiresLinkedPlacement();
-    int getObjectType() const { return m_objectType; }
-    int getSubtype() const { return m_subtype; }
-    int getDensity() const { return m_density; }
-
-    int m_objectType;
-    int m_subtype;
-    int m_value;
-    int m_density;
-};
-
-SIZE(type_treasure_def, 0x14);
-
-// These identities come from the contiguous cross-build vtable roster.  The
-// current-image constructor relocations independently fix each table address.
-class type_shrine_def : public type_treasure_def {
-public:
-    type_shrine_def(int objectType, int value);
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_witch_hut_def : public type_treasure_def {
-public:
-    type_witch_hut_def();
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_spell_scroll_def : public type_treasure_def {
-public:
-    int m_spellLevel;
-
-    type_spell_scroll_def(int spellLevel, int value);
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_black_box_creature_def : public type_treasure_def {
-public:
-    int m_creatureType;
-    int m_creatureCount;
-
-    type_black_box_creature_def(int creatureType);
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-};
-
-// The initializer at 0x538b10 expands these small constructors at their
-// source-level `new` sites on Windows. Retail Mac keeps every one out of line
-// beside its class's methods (0x231d68 .. 0x232c88) and calls them from the
-// roster, so they are ordinary constructors defined in rmg.cpp.
-class type_artifact_def : public type_treasure_def {
-public:
-    type_artifact_def(int objectType, int value);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_black_box_experience_def : public type_treasure_def {
-public:
-    int m_experience;
-
-    type_black_box_experience_def(int experience);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_black_box_gold_def : public type_treasure_def {
-public:
-    int m_gold;
-
-    type_black_box_gold_def(int gold);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_black_box_spells_def : public type_treasure_def {
-public:
-    int m_minimumLevel;
-    int m_maximumLevel;
-    int m_schoolMask;
-
-    type_black_box_spells_def(
-        int value, int minimumLevel, int maximumLevel, int schoolMask);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_key_tent_def : public type_treasure_def {
-public:
-    type_key_tent_def(int subtype, int value);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual bool requiresLinkedPlacement();
-};
-
-// Retail writes both 0x640bac and 0x640bb8 after the retained base call.
-// That is direct evidence for this two-level dwelling hierarchy. The
-// Complete editor's hierarchy descriptor names the intermediate class:
-// type_map_dwelling_def <- type_flaggable_def <- type_treasure_def.
-class type_flaggable_def : public type_treasure_def {
-public:
-    type_flaggable_def(int objectType, int subtype, int value, int density);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_map_dwelling_def : public type_flaggable_def {
-public:
-    type_map_dwelling_def(int subtype);
-
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-};
-
-class type_resource_lump_def : public type_treasure_def {
-public:
-    type_resource_lump_def(
-        int objectType, int subtype, int value, int density);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_prison_def : public type_treasure_def {
-public:
-    int m_experience;
-
-    type_prison_def(int experience, int value);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_scholar_def : public type_treasure_def {
-public:
-    type_scholar_def();
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-};
-
-class type_quest_creature_def : public type_black_box_creature_def {
-public:
-    type_quest_creature_def(int creatureType, int questIndex);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual bool requiresLinkedPlacement();
-};
-
-class type_quest_experience_def : public type_treasure_def {
-public:
-    int m_experience;
-
-    type_quest_experience_def(int experience, int questIndex);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual bool requiresLinkedPlacement();
-};
-
-class type_quest_gold_def : public type_treasure_def {
-public:
-    int m_gold;
-
-    type_quest_gold_def(int gold, int questIndex);
-
-    virtual type_object* generate(type_object_type_link* properties,
-        type_random_map_generator* generator, TRmgZone* zone);
-    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
-    virtual bool requiresLinkedPlacement();
-};
-
-SIZE(type_shrine_def, 0x14);
-SIZE(type_witch_hut_def, 0x14);
-SIZE(type_spell_scroll_def, 0x18);
-SIZE(type_black_box_creature_def, 0x1c);
-SIZE(type_artifact_def, 0x14);
-SIZE(type_black_box_experience_def, 0x18);
-SIZE(type_black_box_gold_def, 0x18);
-SIZE(type_black_box_spells_def, 0x20);
-SIZE(type_key_tent_def, 0x14);
-SIZE(type_flaggable_def, 0x14);
-SIZE(type_map_dwelling_def, 0x14);
-SIZE(type_resource_lump_def, 0x14);
-SIZE(type_prison_def, 0x18);
-SIZE(type_scholar_def, 0x14);
-SIZE(type_quest_creature_def, 0x1c);
-SIZE(type_quest_experience_def, 0x18);
-SIZE(type_quest_gold_def, 0x18);
-
 struct TRmgZoneBounds {
     int m_minimumX;
     int m_minimumY;
@@ -554,28 +329,38 @@ struct TRmgMapItem {
     TRmgGroundTileData m_tileData;          // +0x28
     TRmgBorderConnection m_connection;  // +0x2c
 
-    // SoD 3.1 calls this signed zone getter (0x5ff8f0) from the outline
-    // walk and both footprint checks. Name inferred.
-    int getZone() const { return m_zone; }
-    // The /Od SoD 3.1 game's setter (0x60b610). Role-derived name.
-    void setZone(int zone) { m_zone = zone; }
-    // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
-    int getConnectionZone() const { return m_connectionZone; }
+    TRmgMapItem();
+    // Written out in rmg.cpp, behind the constructor.
+    ~TRmgMapItem();
+    void clear();
+    void write(TAbstractFile* outfile);
 
-    // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
-    // both out of line (0x611430, 0x611460, behind addObject, their first
-    // caller). Role-derived names.
-    unsigned int getObjectDistance() const { return m_objectDistance; }
-    void setObjectDistance(int distance) { m_objectDistance = distance; }
+    // SoD 0x5ff250..0x6011a0 emits the cell operations in header order
+    // between the terrain map and the prototype link constructor.
+    void addObject(type_object* object) { m_objects.push_back(object); }
+    // Drops a removed object from this cell and frees the cell once it is
+    // empty. The game's generator expands it in removeObject (0x54bc50);
+    // the map editor keeps it out of line (h3maped 0x499ee8), called by its
+    // generator's removeObject and by the random object placer.
+    void removeObject(type_object* object);
+    int getObjectType() const;
 
+    // The /Od SoD 3.1 game's zone-crossing reads (path cost 0x5ff420,
+    // direction 0x6130b0, both in createGroundConnection). Role-derived names.
+    unsigned int getZonePathCost() const { return m_zonePathCost; }
     // Routing reads of the /Od SoD 3.1 game (movement cost 0x5ff450, road
     // type 0x5ff800, blocked sides 0x61ec30, predecessor 0x611d20, outlet
     // mark 0x601150). Role-derived names.
     unsigned int getMovementCost() const { return m_cost; }
-    // The /Od SoD 3.1 game's zone-crossing reads (path cost 0x5ff420,
-    // direction 0x6130b0, both in createGroundConnection). Role-derived names.
-    unsigned int getZonePathCost() const { return m_zonePathCost; }
-    unsigned int getConnectionDirection() const { return m_tileData.m_connectionDirection; }
+    // Mac footprint scoring (0x235640) and both monolith arms of the road
+    // flood (0x24be74, 0x24bf94) keep the const vector data() call that
+    // CodeWarrior retains one inline level below a const accessor, as in
+    // getObjectType's expansions; direct subscripts expand it. The /Od
+    // SoD 3.1 game's body (0x5ff740) returns the pointer by value.
+    // Role-derived name.
+    type_object* getObject(int index) const { return m_objects[index]; }
+    // The /Od SoD 3.1 game's object count (0x602310). Role-derived name.
+    int getObjectCount() const { return m_objects.size(); }
     // The map adapters read these fields through separate accessors.
     // SoD 3.1 0x5ff770..0x5ff800, 0x5ff8c0, 0x5ffab0..0x5ffae0
     // and 0x5fff30..0x5fffc0. Names inferred.
@@ -583,111 +368,14 @@ struct TRmgMapItem {
     int getRiverType() const { return m_tile.m_riverType; }
     int getRoadFrame() const { return m_tileData.m_roadFrame; }
     int getRoadType() const { return m_tile.m_roadType; }
-    int getTerrainFrame() const { return m_tile.m_terrainFrame; }
-    bool getTerrainFlipX() const { return m_tileData.m_terrainFlipX != 0; }
-    bool getTerrainFlipY() const { return m_tileData.m_terrainFlipY != 0; }
-    bool getRiverFlipX() const { return m_tileData.m_riverFlipX != 0; }
-    bool getRiverFlipY() const { return m_tileData.m_riverFlipY != 0; }
-    bool getRoadFlipX() const { return m_tileData.m_roadFlipX != 0; }
-    bool getRoadFlipY() const { return m_tileData.m_roadFlipY != 0; }
-    unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
-    TRmgMapPosition getPreviousTile() const { return m_previousTile; }
-    // SoD 3.1 writes individual packed fields at 0x5ffff0, 0x600130, 0x6003c0,
-    // 0x6004d0, 0x6005d0, 0x6010b0, 0x601100, 0x601150 and 0x6011a0.
-    void setCoastal(bool coastal) { m_tileData.m_coastal = coastal; }
-    void setObjectEntrance(bool entrance) { m_tileData.m_objectEntrance = entrance; }
-    void setPassable(bool passable) { m_tileData.m_passable = passable; }
-    void setPlacementOutline(bool outline) { m_tileData.m_placementOutline = outline; }
-    void setNearRiver(bool nearRiver) { m_tileData.m_nearRiver = nearRiver; }
-    void setRiverType(int type) { m_tile.m_riverType = type; }
-    void setRoadType(int type) { m_tile.m_roadType = type; }
-    void setTerrainFrame(int frame) { m_tile.m_terrainFrame = frame; }
-    void setRiverJoinTarget(bool target) { m_tileData.m_riverJoinTarget = target; }
-    // SoD 3.1 at 0x61dc70 marks one of the four cardinal directions.
-    void blockDirection(int direction) { m_tileData.m_blockedDirections |= 1 << direction; }
-    void setRiverOutletTarget(bool target) { m_tileData.m_riverOutletTarget = target; }
 
-    // Connection-mark reads of the path opener (openConnectionPath has the
-    // evidence): retail tests the present bit in memory and loads the key
-    // colour separately, and the two inline sites are part of the count
-    // that leaves its first map lookup a call. Role-derived names.
-    unsigned char isConnectionPresent() const { return m_connection.m_present; }
-    // The /Od SoD 3.1 game's setter (0x611dc0). Role-derived name.
-    void setConnection(bool present, int guardColor)
+    // RepairWaterZoneBorders tests this flag after truncating it to a byte
+    // at 0x53fe30, then isPassable(), whose rock test folds into the
+    // caller's own and leaves the dword bit test.
+    bool hasObstacleFill() const
     {
-        m_connection.m_present = present;
-        m_connection.m_guardColor = guardColor;
+        return m_tileData.m_obstacleFill != 0;
     }
-    int getGuardColor() const { return m_connection.m_guardColor; }
-
-    TRmgMapItem();
-    // Written out in rmg.cpp, behind the constructor.
-    ~TRmgMapItem();
-    void clear();
-    void write(TAbstractFile* outfile);
-    // The editor emits each writer immediately after the adapter's
-    // setTile (0x49acf6, 0x49ae79, 0x49b170). The game expands those
-    // calls. Its retained setTerrain precedes getMapItem at 0x546990.
-    // Mac preserves the road stores at 0x22ed20..0x22ed44 and the river
-    // stores at 0x22ef78..0x22efa4 before the separate join-target update.
-    // SoD 3.1 has setRiver and setRoad together at 0x600410/0x600510,
-    // with setTerrain at 0x601000 in the same run of map-item helpers.
-    void setRiver(int riverType, int frame,
-        unsigned char flipX, unsigned char flipY)
-    {
-        m_tile.m_riverType = riverType;
-        m_tile.m_riverFrame = frame;
-        m_tileData.m_riverFlipX = flipX;
-        m_tileData.m_riverFlipY = flipY;
-    }
-
-    void setRoad(int roadType, int frame,
-        unsigned char flipX, unsigned char flipY)
-    {
-        m_tile.m_roadType = roadType;
-        m_tileData.m_roadFrame = frame;
-        m_tileData.m_roadFlipX = flipX;
-        m_tileData.m_roadFlipY = flipY;
-    }
-
-    VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
-    void setTerrain(int terrain, int frame,
-        unsigned char flipX, unsigned char flipY)
-    {
-        m_tile.m_landType = terrain;
-        m_tile.m_terrainFrame = frame;
-        m_tileData.m_terrainFlipX = flipX;
-        m_tileData.m_terrainFlipY = flipY;
-    }
-
-    // CreateRiver's predicate reads shift the high tile bits and test a
-    // byte result. These queries recover that boundary; direct field tests
-    // instead use dword masks. Names remain provisional without RMG symbols.
-    bool isRiverJoinTarget() const { return m_tileData.m_riverJoinTarget != 0; }
-    bool isRiverOutletTarget() const { return m_tileData.m_riverOutletTarget != 0; }
-    bool isNearRiver() const { return m_tileData.m_nearRiver != 0; }
-
-    // PaintZoneTerrain extracts bit 28 then tests its byte result. The
-    // direct field condition instead folds to a dword mask. The /Od SoD 3.1
-    // game's body (0x60ccd0) converts the bit to bool (neg/sbb/neg), as do
-    // the other flag queries below (0x5ffb70, 0x5ff860, 0x5ff830, 0x61b6c0,
-    // 0x613370); byte-neutral in both images against an unsigned char result.
-    bool shouldPaintZoneTerrain() const
-    {
-        return m_tileData.m_paintZoneTerrain != 0;
-    }
-    // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
-    void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
-
-    // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
-    // test the truncated byte. Direct bitfield conditions fold to a dword
-    // mask; keep this same ordinary query at each recovered boundary.
-    // Evidence: the /Od body (0x5ffb70) converts with an explicit compare.
-    bool isObjectEntrance() const
-    {
-        return m_tileData.m_objectEntrance != 0;
-    }
-
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
     // This byte result preserves that narrow test; a direct bitfield
     // condition instead folds to test dword ptr [item+0x28],imm.
@@ -695,6 +383,16 @@ struct TRmgMapItem {
     {
         return m_tileData.m_pathClearance != 0;
     }
+    int getLandType() const
+    {
+        return m_tile.m_landType;
+    }
+    int getTerrainFrame() const { return m_tile.m_terrainFrame; }
+    // SoD 3.1 calls this signed zone getter (0x5ff8f0) from the outline
+    // walk and both footprint checks. Name inferred.
+    int getZone() const { return m_zone; }
+    bool getTerrainFlipX() const { return m_tileData.m_terrainFlipX != 0; }
+    bool getTerrainFlipY() const { return m_tileData.m_terrainFlipY != 0; }
 
     // Native Mac group callers expand this byte-valued predicate. The
     // ordinary source-defined control retains calls; direct field tests
@@ -711,38 +409,49 @@ struct TRmgMapItem {
     {
         return m_tileData.m_passable && m_tile.m_landType != eTerrainRock;
     }
-
-    // RepairWaterZoneBorders tests this flag after truncating it to a byte
-    // at 0x53fe30, then isPassable(), whose rock test folds into the
-    // caller's own and leaves the dword bit test.
-    bool hasObstacleFill() const
+    // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
+    // test the truncated byte. Direct bitfield conditions fold to a dword
+    // mask; keep this same ordinary query at each recovered boundary.
+    // Evidence: the /Od body (0x5ffb70) converts with an explicit compare.
+    bool isObjectEntrance() const
     {
-        return m_tileData.m_obstacleFill != 0;
+        return m_tileData.m_objectEntrance != 0;
     }
+    bool getRiverFlipX() const { return m_tileData.m_riverFlipX != 0; }
+    bool getRiverFlipY() const { return m_tileData.m_riverFlipY != 0; }
+    bool getRoadFlipX() const { return m_tileData.m_roadFlipX != 0; }
+    bool getRoadFlipY() const { return m_tileData.m_roadFlipY != 0; }
 
-    // Border connections protect their cells from changes to path
-    // reservations. Setting either mark clears the other.
-    void setObstacleFill(unsigned char obstacleFill);
-    void setPathClearance(unsigned char pathClearance);
-
-    void addObject(type_object* object) { m_objects.push_back(object); }
-
-    // Drops a removed object from this cell and frees the cell once it is
-    // empty. The game's generator expands it in removeObject (0x54bc50);
-    // the map editor keeps it out of line (h3maped 0x499ee8), called by its
-    // generator's removeObject and by the random object placer.
-    void removeObject(type_object* object);
-    int getObjectType() const;
-    // Mac footprint scoring (0x235640) and both monolith arms of the road
-    // flood (0x24be74, 0x24bf94) keep the const vector data() call that
-    // CodeWarrior retains one inline level below a const accessor, as in
-    // getObjectType's expansions; direct subscripts expand it. The /Od
-    // SoD 3.1 game's body (0x5ff740) returns the pointer by value.
-    // Role-derived name.
-    type_object* getObject(int index) const { return m_objects[index]; }
-    // The /Od SoD 3.1 game's object count (0x602310). Role-derived name.
-    int getObjectCount() const { return m_objects.size(); }
-
+    // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
+    int getConnectionZone() const { return m_connectionZone; }
+    unsigned int getConnectionDirection() const { return m_tileData.m_connectionDirection; }
+    // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
+    // both out of line (0x611430, 0x611460, behind addObject, their first
+    // caller). Role-derived names.
+    unsigned int getObjectDistance() const { return m_objectDistance; }
+    unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
+    TRmgMapPosition getPreviousTile() const { return m_previousTile; }
+    // Connection-mark reads of the path opener (openConnectionPath has the
+    // evidence): retail tests the present bit in memory and loads the key
+    // colour separately, and the two inline sites are part of the count
+    // that leaves its first map lookup a call. Role-derived names.
+    unsigned char isConnectionPresent() const { return m_connection.m_present; }
+    int getGuardColor() const { return m_connection.m_guardColor; }
+    // CreateRiver's predicate reads shift the high tile bits and test a
+    // byte result. These queries recover that boundary; direct field tests
+    // instead use dword masks. Names remain provisional without RMG symbols.
+    bool isRiverJoinTarget() const { return m_tileData.m_riverJoinTarget != 0; }
+    bool isRiverOutletTarget() const { return m_tileData.m_riverOutletTarget != 0; }
+    bool isNearRiver() const { return m_tileData.m_nearRiver != 0; }
+    // PaintZoneTerrain extracts bit 28 then tests its byte result. The
+    // direct field condition instead folds to a dword mask. The /Od SoD 3.1
+    // game's body (0x60ccd0) converts the bit to bool (neg/sbb/neg), as do
+    // the other flag queries below (0x5ffb70, 0x5ff860, 0x5ff830, 0x61b6c0,
+    // 0x613370); byte-neutral in both images against an unsigned char result.
+    bool shouldPaintZoneTerrain() const
+    {
+        return m_tileData.m_paintZoneTerrain != 0;
+    }
     // Group fit 0x546ed5 shifts bit 23 and tests the byte result.
     bool isPlacementOutline() const
     {
@@ -757,15 +466,23 @@ struct TRmgMapItem {
     {
         return m_tileData.m_connectionVisited != 0;
     }
-    void setConnectionVisited(bool visited)
-    {
-        m_tileData.m_connectionVisited = visited;
-    }
-    int getLandType() const
-    {
-        return m_tile.m_landType;
-    }
 
+    // SoD 3.1 writes individual packed fields at 0x5ffff0, 0x600130, 0x6003c0,
+    // 0x6004d0, 0x6005d0, 0x6010b0, 0x601100, 0x601150 and 0x6011a0.
+    void setCoastal(bool coastal) { m_tileData.m_coastal = coastal; }
+    // Connection-path state: zone path cost, direction and connection zone.
+    // The map editor keeps it out of line in buildZoneConnectionPaths
+    // (h3maped 0x4a59e2, thiscall, ret 0xc) and expands it in both floods
+    // and the island reset; the game expands it everywhere. Retail Mac
+    // expands the same three stores in this order wherever it is used
+    // (0x242a70..0x242a8c, floodWaterZoneDistances 0x241014..0x241024),
+    // so it is an in-class inline.
+    void setZonePath(int cost, int direction, int connectionZone)
+    {
+        m_zonePathCost = cost;
+        m_tileData.m_connectionDirection = direction;
+        m_connectionZone = connectionZone;
+    }
     // Retail road/river relaxation copies the predecessor to a separate
     // parameter home before storing cost and coordinates. The by-value
     // boundary is inferred from those repeated x86 copies; the name is
@@ -782,50 +499,213 @@ struct TRmgMapItem {
         m_cost = cost;
         m_previousTile = previous;
     }
-
-    // Connection-path state: zone path cost, direction and connection zone.
-    // The map editor keeps it out of line in buildZoneConnectionPaths
-    // (h3maped 0x4a59e2, thiscall, ret 0xc) and expands it in both floods
-    // and the island reset; the game expands it everywhere. Retail Mac
-    // expands the same three stores in this order wherever it is used
-    // (0x242a70..0x242a8c, floodWaterZoneDistances 0x241014..0x241024),
-    // so it is an in-class inline.
-    void setZonePath(int cost, int direction, int connectionZone)
+    void setPassable(bool passable) { m_tileData.m_passable = passable; }
+    void setPlacementOutline(bool outline) { m_tileData.m_placementOutline = outline; }
+    void setNearRiver(bool nearRiver) { m_tileData.m_nearRiver = nearRiver; }
+    // The editor emits each writer immediately after the adapter's
+    // setTile (0x49acf6, 0x49ae79, 0x49b170). The game expands those
+    // calls. Its retained setTerrain precedes getMapItem at 0x546990.
+    // Mac preserves the road stores at 0x22ed20..0x22ed44 and the river
+    // stores at 0x22ef78..0x22efa4 before the separate join-target update.
+    // SoD 3.1 has setRiver and setRoad together at 0x600410/0x600510,
+    // with setTerrain at 0x601000 in the same run of map-item helpers.
+    void setRiver(int riverType, int frame,
+        unsigned char flipX, unsigned char flipY)
     {
-        m_zonePathCost = cost;
-        m_tileData.m_connectionDirection = direction;
-        m_connectionZone = connectionZone;
+        m_tile.m_riverType = riverType;
+        m_tile.m_riverFrame = frame;
+        m_tileData.m_riverFlipX = flipX;
+        m_tileData.m_riverFlipY = flipY;
+    }
+    void setRiverType(int type) { m_tile.m_riverType = type; }
+    void setRoad(int roadType, int frame,
+        unsigned char flipX, unsigned char flipY)
+    {
+        m_tile.m_roadType = roadType;
+        m_tileData.m_roadFrame = frame;
+        m_tileData.m_roadFlipX = flipX;
+        m_tileData.m_roadFlipY = flipY;
+    }
+    void setRoadType(int type) { m_tile.m_roadType = type; }
+
+    // Border connections protect their cells from changes to path
+    // reservations. Setting either mark clears the other.
+    // Each path mark is stored as the given byte; setting one clears the other.
+    // Mac commit 0x24abfc..0x24ac24 stores the obstacle fill before clearing the
+    // path clearance, and its copy-back (0x24ac28) inserts the saved byte as the
+    // bit. Retail group commit 0x5469b0 stores both saved bytes the same way.
+    // Mac addGuard (0x2331d8, 0x233504, 0x233648) keeps the same per-setter
+    // store order: the set mark first, then the cleared one.
+    // carveBranchingPaths (Mac 0x247098, 0x247708) keeps the same order.
+    // The map editor's random object placer calls both (h3maped 0x4af463).
+    // A connection cell keeps its marks: the SoD 3.1 /Od setters (0x600660,
+    // 0x600710) return early for it.
+    void setObstacleFill(unsigned char obstacleFill)
+    {
+        if (m_connection.m_present)
+            return;
+        m_tileData.m_obstacleFill = obstacleFill;
+        if (obstacleFill)
+            m_tileData.m_pathClearance = 0;
     }
 
+    void setPathClearance(unsigned char pathClearance)
+    {
+        if (m_connection.m_present)
+            return;
+        m_tileData.m_pathClearance = pathClearance;
+        if (pathClearance)
+            m_tileData.m_obstacleFill = 0;
+    }
+
+    VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
+    void setTerrain(int terrain, int frame,
+        unsigned char flipX, unsigned char flipY)
+    {
+        m_tile.m_landType = terrain;
+        m_tile.m_terrainFrame = frame;
+        m_tileData.m_terrainFlipX = flipX;
+        m_tileData.m_terrainFlipY = flipY;
+    }
+    void setTerrainFrame(int frame) { m_tile.m_terrainFrame = frame; }
+    void setObjectEntrance(bool entrance) { m_tileData.m_objectEntrance = entrance; }
+    void setRiverOutletTarget(bool target) { m_tileData.m_riverOutletTarget = target; }
+    void setRiverJoinTarget(bool target) { m_tileData.m_riverJoinTarget = target; }
+    // The /Od SoD 3.1 game's setter (0x60b610). Role-derived name.
+    void setZone(int zone) { m_zone = zone; }
+    void setObjectDistance(int distance) { m_objectDistance = distance; }
+    // SoD 3.1 at 0x61dc70 marks one of the four cardinal directions.
+    void blockDirection(int direction) { m_tileData.m_blockedDirections |= 1 << direction; }
+    // The /Od SoD 3.1 game's setter (0x611dc0). Role-derived name.
+    void setConnection(bool present, int guardColor)
+    {
+        m_connection.m_present = present;
+        m_connection.m_guardColor = guardColor;
+    }
+    // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
+    void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
+    void setConnectionVisited(bool visited)
+    {
+        m_tileData.m_connectionVisited = visited;
+    }
 };
 
-// Each path mark is stored as the given byte; setting one clears the other.
-// Mac commit 0x24abfc..0x24ac24 stores the obstacle fill before clearing the
-// path clearance, and its copy-back (0x24ac28) inserts the saved byte as the
-// bit. Retail group commit 0x5469b0 stores both saved bytes the same way.
-// Mac addGuard (0x2331d8, 0x233504, 0x233648) keeps the same per-setter
-// store order: the set mark first, then the cleared one.
-// carveBranchingPaths (Mac 0x247098, 0x247708) keeps the same order.
-// The map editor's random object placer calls both (h3maped 0x4af463).
-// A connection cell keeps its marks: the SoD 3.1 /Od setters (0x600660,
-// 0x600710) return early for it.
-inline void TRmgMapItem::setObstacleFill(unsigned char obstacleFill)
-{
-    if (m_connection.m_present)
-        return;
-    m_tileData.m_obstacleFill = obstacleFill;
-    if (obstacleFill)
-        m_tileData.m_pathClearance = 0;
-}
+// The templates follow the cell's object vector (SoD 0x622e20),
+// the rule's vector<int> (0x623110) and the prototype's outline
+// (0x623210), in that order.
+// The rand_trn.txt reader appends 0x4c-byte rows. ScoreObjectPlacement
+// consumes the ten terrain values and the two vectors indexed by rule id.
+// These are Complete-only role names; no Dreamcast RMG records survive.
+struct type_obstacle_weight {
+    int m_index;                         // +0x00
+    int m_terrainScores[kNumTerrainTypes]; // +0x04
+    std::vector<int> m_adjacentScores;    // +0x2c
+    std::vector<int> m_blockedScores;     // +0x3c
+};
 
-inline void TRmgMapItem::setPathClearance(unsigned char pathClearance)
-{
-    if (m_connection.m_present)
-        return;
-    m_tileData.m_pathClearance = pathClearance;
-    if (pathClearance)
-        m_tileData.m_obstacleFill = 0;
-}
+// SoD 0x6011f0..0x6012f0 puts the prototype link constructor and
+// the object's property and position methods before the map accessors.
+// The prototype is the existing objects.txt TObjectType, whose 0x4c layout
+// and masks are independently recovered in the object-type compiland.
+// 0x532c80 owns the outline vector; 0x532e40 lazily fills the 8x6 priorities.
+struct type_object_type_link {
+    TObjectType* m_prototype;              // +0x00
+    // Retail 0x536560 binds the first recommended terrain.
+    int m_preferredTerrain;               // +0x04, rand_trn.txt rule binding
+    unsigned m_refCount;                   // +0x08
+    int m_prototypeIndex;
+    // Lazy builder 0x532c80 owns outline; 0x532e40
+    // initializes overlapPriorities and the +0xe4 flag. +0xe5..e7 aligns the tail.
+    type_obstacle_weight* m_placementRule; // +0x10
+    std::vector<TRmgVector> m_outline;        // +0x14
+    int m_overlapPriorities[8][6];         // +0x24
+    bool m_prioritiesInitialized; // +0xe4
+
+    // The game loader inlines construction of each reference. Its owned outline
+    // vector is constructed before the scalar stores below; the 8x6 priority
+    // table is left uninitialized until the lazy builder sets its flag.
+    type_object_type_link(TObjectType* prototype)
+    {
+        m_prototype = prototype;
+        m_placementRule = NULL;
+        m_refCount = 0;
+        m_prototypeIndex = 0;
+        m_preferredTerrain = eTerrainNone;
+        m_prioritiesInitialized = false;
+    }
+
+    void buildOutline();
+    void buildOverlapPriorities();
+};
+
+// Mac's constructor 0x2303ec stores the vptr at +0 and m_properties at +4;
+// CodeWarrior places the vptr at the first virtual declaration.
+class type_object {
+public:
+    virtual ~type_object();
+    virtual void releaseReservation();
+    // The quest-artifact override at 0x533a50 clears owned state, and its
+    // generator callee replaces this object's property reference. These
+    // mutable operations reject the earlier const receiver placeholder.
+    virtual bool completePlacement();
+    virtual void write(TAbstractFile* outfile, int version);
+
+    type_object_type_link* m_properties; // +0x04
+    TRmgMapPosition m_position;             // +0x08
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_candidateCovers;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_candidateBehind;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_adjacentToCandidate;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_overlapsCandidate;
+    // Placement scorer 0x536bc0 marks this relation.
+    bool m_blockedByCandidate;
+
+    type_object(type_object_type_link* newProperties);
+    // The property reference by value. addObject reads its prototype through
+    // it: retail takes the object, its properties and the prototype through
+    // one register there, an inlined getter's result (rmg.cpp has the
+    // evidence). The get_link jump at 0x601270 has only bucket 1514.
+    type_object_type_link* get_link() const { return m_properties; }
+    // Footprint mask cell (column, row)
+    // lies at position - (column, row): the mask grows west and north from the
+    // object's bottom-right cell P. North is up.
+    //   (2,1) (1,1) (0,1)
+    //   (2,0) (1,0) (0,0)=P
+    // Shipyard water probing copies all three fields from the object before
+    // adding offsets; this value accessor models that copy boundary. The
+    // name is inferred from the Complete-only retail use. Mac retail expands
+    // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
+    // addGuard) where an out-of-line body is called: a header inline.
+    const TRmgMapPosition& getPosition() const { return m_position; }
+    void setPosition(TRmgMapPosition position) { m_position = position; }
+#if defined(HOMM3_RMG_HOTFIX)
+    TRmgMapPosition getEntrance() const;
+#endif
+
+    void clearPlacementMarks();
+
+    // The footprint scorer's marks, each read and set through its own
+    // accessor in the /Od SoD 3.1 game (0x602340..0x6024b0, behind the
+    // scorer). Role-derived names.
+    bool isAdjacentToCandidate() const { return m_adjacentToCandidate; }
+    bool isCandidateBehind() const { return m_candidateBehind; }
+    bool isCandidateCovers() const { return m_candidateCovers; }
+    bool isBlockedByCandidate() const { return m_blockedByCandidate; }
+    bool isOverlapsCandidate() const { return m_overlapsCandidate; }
+    // This object's overlap priority at map cell (x, y) of its footprint.
+    int getOverlapPriority(int x, int y) const
+    {
+        return m_properties->m_overlapPriorities[m_position.m_x - x][m_position.m_y - y];
+    }
+    void setAdjacentToCandidate() { m_adjacentToCandidate = true; }
+    void setCandidateBehind() { m_candidateBehind = true; }
+    void setCandidateCovers() { m_candidateCovers = true; }
+    void setBlockedByCandidate() { m_blockedByCandidate = true; }
+    void setOverlapsCandidate() { m_overlapsCandidate = true; }
+};
 
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
 public:
@@ -881,25 +761,10 @@ public:
     void markCoastalTiles();
     void floodConnectionCosts(TRmgMapPosition position, bool waterZone);
 
-    int get_width() const { return m_mapWidth; }
     int get_height() const { return m_mapHeight; }
+    int get_width() const { return m_mapWidth; }
     int getNumberLevels() const { return m_numberLevels; }
 
-    // Retail keeps this lookup out of line inside nested reset, discard and
-    // outline expansions, so its /Ob2 cost exceeds the free threshold of 40:
-    // the subscript return costs 39 and always expanded. Written as the /Od
-    // SoD 3.1 game has it (0x6014c0: the column added to the base, then the
-    // scaled row), cost 41; the named index it replaces (44) was
-    // replay-neutral and byte-neutral in every rmg unit of both images.
-    // The three-coordinate position overload keeps its direct return
-    // (cost 53): any 55..58 spelling loses connectZones' floodShipyardWater
-    // expansion. Mac retail expands it in canPlaceTreasureGroup and
-    // commitTreasureGroup where the Mac candidate called it: a header inline.
-    VA(0x00546990, 0x1E) // anchor-callee reset expansions; Complete-only helper
-    TRmgMapItem* getMapItem(int x, int y)
-    {
-        return m_mapItems + x + y * m_mapWidth;
-    }
     // Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
     // 0x2335cc before the surface indexing expansion, and expands this
     // point-valued lookup where it calls nothing: a header inline.
@@ -908,12 +773,6 @@ public:
     TRmgMapItem* getMapItem(TRmgPoint point)
     {
         return m_mapItems + point.m_x + point.m_y * m_mapWidth;
-    }
-    // The /Od SoD 3.1 game's body (0x601540): the column added to the
-    // base, then the scaled row of the level.
-    inline TRmgMapItem* getMapItem(int x, int y, int z)
-    {
-        return m_mapItems + x + (y + z * m_mapHeight) * m_mapWidth;
     }
     // Flatten the level, row and column into one cell index. A direct index
     // return preserves all 39 retained bytes and restores
@@ -948,6 +807,27 @@ public:
     TRmgMapItem* getMapItem(TRmgMapPosition point)
     {
         return m_mapItems + point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth;
+    }
+    // Retail keeps this lookup out of line inside nested reset, discard and
+    // outline expansions, so its /Ob2 cost exceeds the free threshold of 40:
+    // the subscript return costs 39 and always expanded. Written as the /Od
+    // SoD 3.1 game has it (0x6014c0: the column added to the base, then the
+    // scaled row), cost 41; the named index it replaces (44) was
+    // replay-neutral and byte-neutral in every rmg unit of both images.
+    // The three-coordinate position overload keeps its direct return
+    // (cost 53): any 55..58 spelling loses connectZones' floodShipyardWater
+    // expansion. Mac retail expands it in canPlaceTreasureGroup and
+    // commitTreasureGroup where the Mac candidate called it: a header inline.
+    VA(0x00546990, 0x1E) // anchor-callee reset expansions; Complete-only helper
+    TRmgMapItem* getMapItem(int x, int y)
+    {
+        return m_mapItems + x + y * m_mapWidth;
+    }
+    // The /Od SoD 3.1 game's body (0x601540): the column added to the
+    // base, then the scaled row of the level.
+    inline TRmgMapItem* getMapItem(int x, int y, int z)
+    {
+        return m_mapItems + x + (y + z * m_mapHeight) * m_mapWidth;
     }
 
     // Complete-only path carving at 0x543e20 calls these retained map
@@ -1008,121 +888,234 @@ public:
     virtual int getTerrain(const TTilePoint& point);
 };
 
-// The generated objects use the game's resource and artifact counts.
-// SoD 3.1 instantiates the cell's object vector (0x622e20) before the
-// prototype outlines (0x623470) and placement rules (0x623680).
-#include "mapcell.h"
+// Generated objects need NUM_RESOURCES, kNumTownTypes and kNumArtifacts.
+// The game map format is read separately by the writer in rmg.cpp.
+#include "armygrp.h"
 
-// The rand_trn.txt reader appends 0x4c-byte rows. ScoreObjectPlacement
-// consumes the ten terrain values and the two vectors indexed by rule id.
-// These are Complete-only role names; no Dreamcast RMG records survive.
-struct type_obstacle_weight {
-    int m_index;                         // +0x00
-    int m_terrainScores[kNumTerrainTypes];             // +0x04
-    std::vector<int> m_adjacentScores;    // +0x2c
-    std::vector<int> m_blockedScores;     // +0x3c
-};
-
-// The prototype is the existing objects.txt TObjectType, whose 0x4c layout
-// and masks are independently recovered in the object-type compiland.
-// 0x532c80 owns the outline vector; 0x532e40 lazily fills the 8x6 priorities.
-struct type_object_type_link {
-    TObjectType* m_prototype;              // +0x00
-    // Retail 0x536560 binds the first recommended terrain.
-    int m_preferredTerrain;               // +0x04, rand_trn.txt rule binding
-    unsigned m_refCount;                   // +0x08
-    int m_prototypeIndex;
-    // Lazy builder 0x532c80 owns outline; 0x532e40
-    // initializes overlapPriorities and the +0xe4 flag. +0xe5..e7 aligns the tail.
-    type_obstacle_weight* m_placementRule; // +0x10
-    std::vector<TRmgVector> m_outline;        // +0x14
-    int m_overlapPriorities[8][6];         // +0x24
-    bool m_prioritiesInitialized; // +0xe4
-
-    type_object_type_link(TObjectType* prototype);
-
-    void buildOutline();
-    void buildOverlapPriorities();
-};
-
-// Mac's constructor 0x2303ec stores the vptr at +0 and m_properties at +4;
-// CodeWarrior places the vptr at the first virtual declaration.
-class type_object {
+// Complete's random-map object factories share this five-dword prefix.  The
+// constructor at 0x534160 writes the four fields, while vtable 0x640b64 proves
+// three virtual operations: an object factory taking three arguments, a
+// two-argument value query, and a parameterless boolean property.  The method
+// names remain role descriptions until retail-era source identifies their
+// original spelling; their boundaries and arities are retail-byte facts.
+// CodeWarrior places the vptr at the first virtual declaration: Mac's
+// constructor 0x231cec stores it at +0 and the four fields at +4..+0x10,
+// and createTreasureObject reads m_objectType at +4, so the virtuals are
+// declared before the fields (MSVC's layout is the same either way).
+class type_treasure_def {
 public:
-    virtual ~type_object();
-    virtual void releaseReservation();
-    // The quest-artifact override at 0x533a50 clears owned state, and its
-    // generator callee replaces this object's property reference. These
-    // mutable operations reject the earlier const receiver placeholder.
-    virtual bool completePlacement();
-    virtual void write(TAbstractFile* outfile, int version);
-
-    type_object_type_link* m_properties; // +0x04
-    TRmgMapPosition m_position;             // +0x08
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_candidateCovers;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_candidateBehind;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_adjacentToCandidate;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_overlapsCandidate;
-    // Placement scorer 0x536bc0 marks this relation.
-    bool m_blockedByCandidate;
-
-    type_object(type_object_type_link* newProperties);
-    // Footprint mask cell (column, row)
-    // lies at position - (column, row): the mask grows west and north from the
-    // object's bottom-right cell P. North is up.
-    //   (2,1) (1,1) (0,1)
-    //   (2,0) (1,0) (0,0)=P
-    // Shipyard water probing copies all three fields from the object before
-    // adding offsets; this value accessor models that copy boundary. The
-    // name is inferred from the Complete-only retail use. Mac retail expands
-    // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
-    // addGuard) where an out-of-line body is called: a header inline.
-    const TRmgMapPosition& getPosition() const { return m_position; }
-    void setPosition(TRmgMapPosition position) { m_position = position; }
-    // The property reference by value. addObject reads its prototype through
-    // it: retail takes the object, its properties and the prototype through
-    // one register there, an inlined getter's result (rmg.cpp has the
-    // evidence). Role-derived name; other property reads stay direct until
-    // measured.
-    type_object_type_link* getProperties() const { return m_properties; }
-    // The /Od SoD 3.1 game's property swap (0x621de0, from
-    // placeSeerHutForArtifact): release the old reference, take the new.
-    // Role-derived name.
-    void setProperties(type_object_type_link* properties)
-    {
-        m_properties->m_refCount--;
-        m_properties = properties;
-        m_properties->m_refCount++;
-    }
+    type_treasure_def(TAdventureObjectType objectType, int subtype, int value, int weight);
 #if defined(HOMM3_RMG_HOTFIX)
-    TRmgMapPosition getEntrance() const;
+    // Factories are deleted through this base.
+    virtual ~type_treasure_def() {}
 #endif
 
-    void clearPlacementMarks();
+    // Shared caller 0x5464cd..0x5464de passes the selected property reference,
+    // generator and zone, then consumes the result as a type_object pointer.
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+    virtual bool requiresLinkedPlacement();
+    int getObjectType() const { return m_objectType; }
+    int getSubtype() const { return m_subtype; }
+    int get_weight() const { return m_weight; }
 
-    // The footprint scorer's marks, each read and set through its own
-    // accessor in the /Od SoD 3.1 game (0x602340..0x6024b0, behind the
-    // scorer). Role-derived names.
-    bool isAdjacentToCandidate() const { return m_adjacentToCandidate; }
-    bool isCandidateBehind() const { return m_candidateBehind; }
-    bool isCandidateCovers() const { return m_candidateCovers; }
-    bool isBlockedByCandidate() const { return m_blockedByCandidate; }
-    bool isOverlapsCandidate() const { return m_overlapsCandidate; }
-    // This object's overlap priority at map cell (x, y) of its footprint.
-    int getOverlapPriority(int x, int y) const
-    {
-        return m_properties->m_overlapPriorities[m_position.m_x - x][m_position.m_y - y];
-    }
-    void setAdjacentToCandidate() { m_adjacentToCandidate = true; }
-    void setCandidateBehind() { m_candidateBehind = true; }
-    void setCandidateCovers() { m_candidateCovers = true; }
-    void setBlockedByCandidate() { m_blockedByCandidate = true; }
-    void setOverlapsCandidate() { m_overlapsCandidate = true; }
+    TAdventureObjectType m_objectType;
+    int m_subtype;
+    int m_value;
+    int m_weight;
 };
+
+SIZE(type_treasure_def, 0x14);
+
+// These identities come from the contiguous cross-build vtable roster.  The
+// current-image constructor relocations independently fix each table address.
+class type_shrine_def : public type_treasure_def {
+public:
+    type_shrine_def(TAdventureObjectType objectType, int value);
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_witch_hut_def : public type_treasure_def {
+public:
+    type_witch_hut_def();
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_spell_scroll_def : public type_treasure_def {
+public:
+    int m_spellLevel;
+
+    type_spell_scroll_def(int spellLevel, int value);
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_black_box_creature_def : public type_treasure_def {
+public:
+    TCreatureType m_creatureType;
+    int m_creatureCount;
+
+    type_black_box_creature_def(TCreatureType creatureType);
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+};
+
+// The initializer at 0x538b10 expands these small constructors at their
+// source-level `new` sites on Windows. Retail Mac keeps every one out of line
+// beside its class's methods (0x231d68 .. 0x232c88) and calls them from the
+// roster, so they are ordinary constructors defined in rmg.cpp.
+class type_artifact_def : public type_treasure_def {
+public:
+    type_artifact_def(TAdventureObjectType objectType, int value);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_black_box_experience_def : public type_treasure_def {
+public:
+    int m_experience;
+
+    type_black_box_experience_def(int experience);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_black_box_gold_def : public type_treasure_def {
+public:
+    int m_gold;
+
+    type_black_box_gold_def(int gold);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_black_box_spells_def : public type_treasure_def {
+public:
+    int m_minimumLevel;
+    int m_maximumLevel;
+    TSpellSchool m_schoolMask;
+
+    type_black_box_spells_def(
+        int value, int minimumLevel, int maximumLevel, TSpellSchool schoolMask);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_key_tent_def : public type_treasure_def {
+public:
+    type_key_tent_def(int subtype, int value);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+    virtual bool requiresLinkedPlacement();
+};
+
+// Retail writes both 0x640bac and 0x640bb8 after the retained base call.
+// That is direct evidence for this two-level dwelling hierarchy. The
+// Complete editor's hierarchy descriptor names the intermediate class:
+// type_map_dwelling_def <- type_flaggable_def <- type_treasure_def.
+class type_flaggable_def : public type_treasure_def {
+public:
+    type_flaggable_def(TAdventureObjectType objectType, int subtype, int value, int weight);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_map_dwelling_def : public type_flaggable_def {
+public:
+    type_map_dwelling_def(int subtype);
+
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+};
+
+class type_resource_lump_def : public type_treasure_def {
+public:
+    type_resource_lump_def(
+        TAdventureObjectType objectType, int subtype, int value, int weight);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_prison_def : public type_treasure_def {
+public:
+    int m_experience;
+
+    type_prison_def(int experience, int value);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_scholar_def : public type_treasure_def {
+public:
+    type_scholar_def();
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+};
+
+class type_quest_creature_def : public type_black_box_creature_def {
+public:
+    type_quest_creature_def(TCreatureType creatureType, int questIndex);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+    virtual bool requiresLinkedPlacement();
+};
+
+class type_quest_experience_def : public type_treasure_def {
+public:
+    int m_experience;
+
+    type_quest_experience_def(int experience, int questIndex);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+    virtual bool requiresLinkedPlacement();
+};
+
+class type_quest_gold_def : public type_treasure_def {
+public:
+    int m_gold;
+
+    type_quest_gold_def(int gold, int questIndex);
+
+    virtual type_object* generate(type_object_type_link* properties,
+        type_random_map_generator* generator, TRmgZone* zone);
+    virtual int getValue(TRmgZone* zone, type_random_map_generator* generator);
+    virtual bool requiresLinkedPlacement();
+};
+
+SIZE(type_shrine_def, 0x14);
+SIZE(type_witch_hut_def, 0x14);
+SIZE(type_spell_scroll_def, 0x18);
+SIZE(type_black_box_creature_def, 0x1c);
+SIZE(type_artifact_def, 0x14);
+SIZE(type_black_box_experience_def, 0x18);
+SIZE(type_black_box_gold_def, 0x18);
+SIZE(type_black_box_spells_def, 0x20);
+SIZE(type_key_tent_def, 0x14);
+SIZE(type_flaggable_def, 0x14);
+SIZE(type_map_dwelling_def, 0x14);
+SIZE(type_resource_lump_def, 0x14);
+SIZE(type_prison_def, 0x18);
+SIZE(type_scholar_def, 0x14);
+SIZE(type_quest_creature_def, 0x1c);
+SIZE(type_quest_experience_def, 0x18);
+SIZE(type_quest_gold_def, 0x18);
 
 // Provisional Complete-only role: createGuard (0x540b20) allocates 0x2c and
 // installs vtable 0x640a84. Slot 3 (0x5331f0) serializes the id, count and
@@ -1148,9 +1141,9 @@ class type_town : public type_object {
 public:
     int m_objectId;
     int m_player;
-    unsigned char m_hasFort;
+    bool m_hasFort;
     type_town(type_object_type_link* properties, int player,
-        unsigned char hasFort, int objectId);
+        bool hasFort, int objectId);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_town, 0x28);
@@ -1189,28 +1182,31 @@ SIZE(type_resource_lump, 0x1c);
 
 // Pandora's Box factories 0x534380/0x534410/0x534490 allocate 0x54 bytes
 // and install vtable 0x640ad4. Writer 0x5336f0 identifies each payload field;
-// the spell factory 0x534520 appends integer spell indices to the vector.
+// the spell factory 0x534520 appends SpellID values. SoD 0x5fad4e and
+// 0x5fae4e use the same vector constructor and destructor as BlackBoxData.
+// The 0x6026c6 call goes to push_back<SpellID> at 0x52a320 and the
+// name add_spell(SpellID) fits the jump at 0x6026b0.
 // The vector begins at +0x44 (its allocator byte), with _First at +0x48.
 // These are provisional Complete-only role names, not Dreamcast identities.
 class type_black_box : public type_object {
 public:
     int m_experience;                  // +0x1c
     int m_resources[NUM_RESOURCES];                // +0x20, gold at +0x38
-    int m_creatureType;                // +0x3c, -1 means no creature reward
+    TCreatureType m_creatureType;      // +0x3c, -1 means no creature reward
     int m_creatureCount;               // +0x40
-    std::vector<int> m_spells;         // +0x44
+    std::vector<SpellID> m_spells;         // +0x44
 
     type_black_box(type_object_type_link* properties);
     // SoD 3.1 emits these four reward helpers together at 0x602610,
     // 0x602640, 0x602670 and 0x6026b0. Names inferred.
-    void setExperienceReward(int experience) { m_experience = experience; }
-    void setCreatureReward(int creatureType, int creatureCount)
+    void add_experience(long experience) { m_experience = experience; }
+    void add_creatures(TCreatureType creatureType, int creatureCount)
     {
         m_creatureType = creatureType;
         m_creatureCount = creatureCount;
     }
     void addResource(int resource, int amount) { m_resources[resource] += amount; }
-    void addSpell(int spell) { m_spells.push_back(spell); }
+    void add_spell(SpellID spell) { m_spells.push_back(spell); }
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_black_box, 0x54);
@@ -1220,20 +1216,20 @@ SIZE(type_black_box, 0x54);
 // Complete-only names are provisional; no Dreamcast RMG class is available.
 class type_seer_hut : public type_object {
 public:
-    int m_artifact;                    // +0x1c, required quest artifact
+    TArtifact m_artifact;              // +0x1c, required quest artifact
     int m_experience;                  // +0x20
     int m_resourceType;                // +0x24, defaults to gold (6)
     int m_resourceCount;               // +0x28
-    int m_creatureType;                // +0x2c, defaults to -1
+    TCreatureType m_creatureType;      // +0x2c, defaults to -1
     int m_creatureCount;               // +0x30
 
     type_seer_hut(type_object_type_link* properties);
     virtual void write(TAbstractFile* outfile, int version);
-    void setArtifact(int artifact) { m_artifact = artifact; }
+    void set_artifact(TArtifact artifact) { m_artifact = artifact; }
     // SoD 3.1 emits the three reward setters at 0x6026e0, 0x602710
     // and 0x602740. The quest artifact setter follows at 0x621d70.
-    void setExperienceReward(int experience) { m_experience = experience; }
-    void setCreatureReward(int creatureType, int creatureCount)
+    void add_experience(long experience) { m_experience = experience; }
+    void add_creatures(TCreatureType creatureType, int creatureCount)
     {
         m_creatureType = creatureType;
         m_creatureCount = creatureCount;
@@ -1260,10 +1256,17 @@ public:
         type_treasure_def* definition);
     virtual ~t_quest_artifact();
     virtual bool completePlacement();
-    // The /Od SoD 3.1 game's getters (0x621dc0, 0x621da0). Role-derived
-    // names.
-    type_seer_hut* getSeerHut() const { return m_seerHut; }
-    type_treasure_def* getDefinition() const { return m_definition; }
+    // SoD 0x621da0, 0x621dc0 and 0x621de0 follow the seer hut's
+    // set_artifact. The set_type jump selects this class, and the
+    // placement of the body after the getters agrees.
+    type_treasure_def* get_treasure_ptr() const { return m_definition; }
+    type_seer_hut* get_seer() { return m_seerHut; }
+    void set_type(type_object_type_link* properties)
+    {
+        m_properties->m_refCount--;
+        m_properties = properties;
+        m_properties->m_refCount++;
+    }
 };
 SIZE(t_quest_artifact, 0x28);
 
@@ -1304,8 +1307,8 @@ SIZE(type_shrine, 0x1c);
 // Writer 0x533ff0 emits that spell as one byte. Original class name unknown.
 class type_spell_scroll : public type_object {
 public:
-    int m_spell; // +0x1c, role-derived name
-    type_spell_scroll(type_object_type_link* properties, int spell);
+    SpellID m_spell; // +0x1c, role-derived name
+    type_spell_scroll(type_object_type_link* properties, SpellID spell);
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_spell_scroll, 0x20);
@@ -1325,11 +1328,11 @@ class type_hero : public type_object {
 public:
     type_random_map_generator* m_generator; // +0x1c
     int m_objectId;                         // +0x20
-    int m_heroIndex;                        // +0x24
+    THeroID m_heroIndex;                    // +0x24
     int m_experience;                       // +0x28, prison definition experience
 
     type_hero(type_object_type_link* properties,
-        type_random_map_generator* generator, int heroIndex, int experience,
+        type_random_map_generator* generator, THeroID heroIndex, int experience,
         int objectId);
 
     virtual void releaseReservation();
@@ -1948,7 +1951,7 @@ public:
     int getNextKeyTentColor() const { return m_nextKeyTentColor; }
     // SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
     int getNextObjectId() { return m_nextObjectId++; }
-    int getNextSeerHutPrototypeIndex() const { return m_nextSeerHutPrototypeIndex; }
+    int get_seer_hut_index() const { return m_nextSeerHutPrototypeIndex; }
     bool isQuestArtifactPoolLow() const { return m_questArtifactPoolLow; }
     void releaseHero(int hero) { m_disabledHeroes[hero] = 0; }
     void loadTemplates();
@@ -1970,7 +1973,7 @@ public:
         bool startingMine, int spacing);
     void placePrimaryTown(TRmgZone* zone);
     bool tryPlacePrimaryTown(TRmgZone* zone, int alignment,
-        int player, unsigned char hasFort);
+        int player, bool hasFort);
     // SoD 3.1 /Od 0x60aae0 indexes the template's zones through the const
     // subscript in both loops.
     void initializeZones(const TRmgTemplate* mapTemplate);
@@ -1988,7 +1991,7 @@ public:
     void drawIslandBoundary(TRmgPoint from, TRmgPoint to, int zoneIndex, int level, int roughness);
     void placeAdditionalTowns(TRmgZone* zone);
     bool tryPlaceAdditionalTown(TRmgZone* zone, int alignment,
-        int player, unsigned char hasFort, int spacing);
+        int player, bool hasFort, int spacing);
     void prepareJunctionZone(TRmgZone* zone);
     void connectJunctionEntrance(TRmgPoint from, TRmgPoint to, TRmgZone* zone);
     void placeZoneTreasures(TRmgZone* zone);
