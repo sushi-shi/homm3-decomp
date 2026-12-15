@@ -1737,19 +1737,23 @@ public:
 // Partial Voronoi topology recovered from TraceZoneBoundary and its caller
 // at 0x53e050. The twin's owning zone identifies the region across an edge;
 // following next traverses a closed polygon. Names are provisional.
-struct TRmgHalfEdge {
+// Both constructor signatures (SoD 0x725650 and 0x725740) and
+// the vector of edge pointers support type_edge as a class. Several
+// spellings fit the reverse link at 0x60c1f0. Its name is provisional.
+class type_edge {
+public:
     // The paired-edge constructor 0x5fcef0
     // copies a by-value point into +0/+4 and its zone into +8.
     // buildVertices 0x5fdb40 subtracts these site coordinates while
     // calculating the boundary point at +0x1c. Role-derived name.
     type_2d_point m_sitePosition;               // +0x00
     type_map_zone* m_zone;                   // +0x08
-    TRmgHalfEdge* m_twin;        // +0x0c
-    TRmgHalfEdge* m_next;        // +0x10
+    type_edge* m_twin;        // +0x0c
+    type_edge* m_next;        // +0x10
     // Constructor 0x5fcef0 initializes both
     // ring links to self; splice 0x5fcf60 swaps next->previous together
     // with next, preserving the backward link. Role-derived name.
-    TRmgHalfEdge* m_previous;     // +0x14
+    type_edge* m_previous;     // +0x14
     // Constructor clears this byte. buildVertices tests it at 0x5fdb7a,
     // writes the computed point, then sets it on three incident edges at
     // 0x5fdc7d/89/9e. +0x19..1b is natural alignment before the point.
@@ -1759,18 +1763,21 @@ struct TRmgHalfEdge {
     // The 0x5fcef0 retained constructor takes two by-value point/zone
     // pairs (ret 0x18), allocating the opposite half-edge at +0x0c.
     // Its expanded twin constructor takes the existing edge pointer.
-    TRmgHalfEdge(type_2d_point sitePosition, type_map_zone* zone,
+    type_edge(type_2d_point sitePosition, type_map_zone* zone,
         type_2d_point twinSitePosition, type_map_zone* twinZone);
-    TRmgHalfEdge(type_2d_point sitePosition, type_map_zone* zone,
-        TRmgHalfEdge* twin);
+protected:
+    type_edge(type_2d_point sitePosition, type_map_zone* zone,
+        type_edge* twin);
     // Role-derived names: 0x5fcf60 exchanges forward/backward ring links;
     // 0x5fcfa0 applies it to each half-edge and its predecessor.
     // Ordinary; both constructors expand it (see rmg_voronoi.cpp).
     void initialize();
-    void splice(TRmgHalfEdge* other);
-    void detach();
+
+public:
+    void splice(type_edge* other);
+    void disconnect();
     void flip();
-    bool isPointOnSegment(type_2d_point point) const;
+    bool point_on_edge(type_2d_point point) const;
     bool isRightOf(type_2d_point point) const;
     // SoD 0x60c1d0..0x60c26f orders next, twin, vertex and zone.
     // Quad-edge navigation (Graphics Gems IV Sym/Onext/Oprev/Lnext/Lprev,
@@ -1780,75 +1787,75 @@ struct TRmgHalfEdge {
     // in removeEdge and the fifth createEdge in the diagram constructor.
     // Site positions return by value: addSite's coincidence test loads both
     // coordinates before comparing, as a copied temporary does.
-    TRmgHalfEdge* getNext() const
+    type_edge* get_next() const
     {
         return m_next;
     }
-    TRmgHalfEdge* getTwin() const
+    type_edge* get_reverse_edge() const
     {
         return m_twin;
     }
-    TRmgHalfEdge* getPrevious() const
+    type_edge* get_previous() const
     {
         return m_previous;
     }
-    TRmgHalfEdge* getLeftNext() const
+    type_edge* getLeftNext() const
     {
         return m_twin->m_previous;
     }
-    TRmgHalfEdge* getLeftPrevious() const
+    type_edge* getLeftPrevious() const
     {
         return m_next->m_twin;
     }
-    type_2d_point getSitePosition() const
+    type_2d_point get_start_point() const
     {
         return m_sitePosition;
     }
-    type_2d_point getOppositeSitePosition() const
+    type_2d_point get_end_point() const
     {
         return m_twin->m_sitePosition;
     }
     // The /Od SoD 3.1 game's vertex getter (0x60c210, by value).
-    type_2d_point getPosition() const
+    type_2d_point get_voronoi_vertex() const
     {
         return m_vertex;
     }
-    type_map_zone* getZone() const
+    type_map_zone* get_zone()
     {
         return m_zone;
     }
     // The /Od SoD 3.1 game's setter (0x7277f0) takes the point by value.
-    void setPosition(type_2d_point position)
+    void set_voronoi_vertex(type_2d_point position)
     {
         m_vertex = position;
         m_vertexComputed = true;
     }
     // Voronoi vertex bookkeeping: the computed flag and the shared vertex.
-    bool isPositionComputed() const
+    bool voronoi_vertex_is_set() const
     {
         return m_vertexComputed;
     }
 };
-SIZE(TRmgHalfEdge, 0x24);
+SIZE(type_edge, 0x24);
 
 // The retained subdivision constructor and destructor own a root edge and
 // a vector of allocated edges. The coordinator inserts zone sites, computes
 // dual vertices, then looks up an edge for each site. All names are provisional.
 class TRmgVoronoi {
 public:
-    TRmgHalfEdge* m_startingEdge;                 // +0x00
-    std::vector<TRmgHalfEdge*> m_edges;  // +0x04
+    type_edge* m_startingEdge;                 // +0x00
+    std::vector<type_edge*> m_edges;  // +0x04
 
     TRmgVoronoi();
     ~TRmgVoronoi();
     // Retained 0x5fd390 creates and owns both halves; two point/zone pairs.
-    TRmgHalfEdge* createEdge(type_2d_point first, type_map_zone* firstZone,
+    type_edge* createEdge(type_2d_point first, type_map_zone* firstZone,
         type_2d_point second, type_map_zone* secondZone);
-    TRmgHalfEdge* connectEdges(TRmgHalfEdge* first,
-        TRmgHalfEdge* second);
-    void removeEdge(TRmgHalfEdge* edge);
+    type_edge* connectEdges(type_edge* first,
+        type_edge* second);
+    void removeEdge(type_edge* edge);
     void addSite(type_2d_point point, type_map_zone* zone);
-    TRmgHalfEdge* locate(type_2d_point point);
+    type_edge* locate(type_2d_point point);
     void buildVertices();
 };
 SIZE(TRmgVoronoi, 0x14);
@@ -2024,7 +2031,7 @@ public:
     // Complete-only 0x53d8e0 propagates each signed-short distance column
     // from one zone through the template connection graph.
     void propagateZoneDistances(type_map_zone* zone);
-    void fillZoneArea(type_map_zone* zone, TRmgHalfEdge* first);
+    void fillZoneArea(type_map_zone* zone, type_edge* first);
     void joinExtraZones(int originalZones, TRmgVoronoi* diagram);
     int countPlacedZoneConnections(const type_map_zone* zone);
     void filterZonePositions(
@@ -2033,7 +2040,7 @@ public:
         type_2d_point from, type_2d_point to, int zoneIndex, int level, int roughness);
     void drawStraightZoneBoundary(
         type_2d_point from, type_2d_point to, int zoneIndex, int level);
-    void traceZoneBoundary(TRmgHalfEdge* first, bool irregular);
+    void traceZoneBoundary(type_edge* first, bool irregular);
     bool createGroundConnection(
         type_map_zone* source,
         type_zone_connection* connection,

@@ -303,7 +303,7 @@ bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::generate(*	no Dreamc
 bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeQuestGroup(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeSeerHutForArtifact(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Editor/rmg.cpp	*type_random_map_generator::placeKeyTentGuard(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	src/Editor/rmg_voronoi.cpp	*TRmgHalfEdge::isPointOnSegment(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Editor/rmg_voronoi.cpp	*type_edge::point_on_edge(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/search.cpp	*check_summon_boat(*	Dreamcast file-static check_summon_boat at 0x12bedc has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/Game/seerhut.cpp	*type_quest::hasExpired(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/seerhut.cpp	*type_experience_quest::isSatisfied(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven

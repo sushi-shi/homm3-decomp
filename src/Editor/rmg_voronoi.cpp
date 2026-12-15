@@ -22,12 +22,12 @@ s32 type_2d_vector::length() const
 VA(0x005fcef0, 0x6c)
 MAC_ADDRESS(0x25c07c, 0x98) // anchor-callee 0x5fd078; Complete-only, ret 0x18
 OD_ADDRESS(0x725650, 0xbd)
-TRmgHalfEdge::TRmgHalfEdge(
+type_edge::type_edge(
     type_2d_point sitePosition, type_map_zone* zone, type_2d_point twinSitePosition, type_map_zone* twinZone)
 {
     m_zone = zone;
     m_sitePosition = sitePosition;
-    m_twin = new TRmgHalfEdge(twinSitePosition, twinZone, this);
+    m_twin = new type_edge(twinSitePosition, twinZone, this);
     initialize();
 }
 
@@ -36,8 +36,8 @@ TRmgHalfEdge::TRmgHalfEdge(
 // Voronoi vertex calculations. Body assignments (cost 81) keep createEdge
 // exact; the initializer-list form costs 70 and loses it.
 MAC_ADDRESS(0x25c114, 0x50)
-TRmgHalfEdge::TRmgHalfEdge(
-    type_2d_point sitePosition, type_map_zone* zone, TRmgHalfEdge* twin)
+type_edge::type_edge(
+    type_2d_point sitePosition, type_map_zone* zone, type_edge* twin)
 {
     m_sitePosition = sitePosition;
     m_zone = zone;
@@ -53,7 +53,7 @@ TRmgHalfEdge::TRmgHalfEdge(
 // written inline in each constructor (costs 157 and 87..135) never spend
 // enough, through 14 constructor spellings.
 MAC_ADDRESS(0x25c164, 0x20)
-void TRmgHalfEdge::initialize()
+void type_edge::initialize()
 {
     m_next = this;
     m_previous = this;
@@ -64,14 +64,14 @@ void TRmgHalfEdge::initialize()
 
 // Fix the successors' back links before exchanging the successors.
 // The SoD 3.1 /Od body (0x725800) uses swap for both pairs and reads both
-// successors as fields (m_next->m_previous), with no getNext call.
+// successors as fields (m_next->m_previous), with no get_next call.
 // Open (Complete state): with the fields the game's TRmgVoronoi
-// constructor expands the diagonal's createEdge call (83.35); the getNext
+// constructor expands the diagonal's createEdge call (83.35); the get_next
 // spelling had kept it, and the editor's fourth splice ahead of the twin
 // load (0x4cc788).
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
-void TRmgHalfEdge::splice(TRmgHalfEdge* other)
+void type_edge::splice(type_edge* other)
 {
     std::swap(m_next->m_previous, other->m_next->m_previous);
     std::swap(m_next, other->m_next);
@@ -80,29 +80,29 @@ void TRmgHalfEdge::splice(TRmgHalfEdge* other)
 VA(0x005fcfa0, 0x61)
 MAC_ADDRESS(0x25c1b8, 0x4c) // anchor-callee addSite 0x5fd790; thiscall, ret 0; Complete-only
 OD_ADDRESS(0x725860, 0x43)
-void TRmgHalfEdge::detach()
+void type_edge::disconnect()
 {
-    TRmgHalfEdge* previous = m_previous;
-    TRmgHalfEdge* twinPrevious = m_twin->m_previous;
+    type_edge* previous = m_previous;
+    type_edge* twinPrevious = m_twin->m_previous;
     splice(previous);
     m_twin->splice(twinPrevious);
 }
 
-// Provisional edge flip: retail saves both predecessors before detach,
+// Provisional edge flip: retail saves both predecessors before disconnect,
 // transfers their opposite sites/zones, and splices into the new rings.
 // Using the opposite-site/zone and left-face accessors throughout this flip,
-// detach and addSite's closing test lowers addSite; the other support
+// disconnect and addSite's closing test lowers addSite; the other support
 // functions remain exact. Preserve the matched helper boundaries.
 // A half-edge member: the map editor, whose free functions take stack
 // arguments, passes the edge in ecx here (0x4cc68e) and in the segment test
 // (0x4cc6f2, ret 8), while its circumcircle test leaves its 32 argument
 // bytes to the caller; Mac 0x25c3ec likewise takes the edge first (r3).
 MAC_ADDRESS(0x25c204, 0xb0)
-void TRmgHalfEdge::flip()
+void type_edge::flip()
 {
-    TRmgHalfEdge* previous = m_previous;
-    TRmgHalfEdge* twinPrevious = m_twin->m_previous;
-    detach();
+    type_edge* previous = m_previous;
+    type_edge* twinPrevious = m_twin->m_previous;
+    disconnect();
     m_zone = previous->m_twin->m_zone;
     m_sitePosition = previous->m_twin->m_sitePosition;
     m_twin->m_zone = twinPrevious->m_twin->m_zone;
@@ -146,14 +146,14 @@ static bool isRmgCounterClockwise(type_2d_point first, type_2d_point second, typ
 // the edge's site, the point and the twin's site: a half-edge member, as
 // the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
 MAC_ADDRESS(0x25c36c, 0x48)
-bool TRmgHalfEdge::isRightOf(type_2d_point point) const
+bool type_edge::isRightOf(type_2d_point point) const
 {
     return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
 
 // addSite keeps its call. carveBranchingPaths squares its offset in place
 // (Mac 0x24761c..0x24763c: x first, no operand copies), not through this body.
-// One expression, no difference locals: the map editor's isPointOnSegment
+// One expression, no difference locals: the map editor's point_on_edge
 // (0x4cc6f2) computes the edge first and forms each endpoint distance at its
 // own test, which VC6 /O1 does only when the whole distance is a single-use
 // expression; with dy and dx locals it kept all four differences ahead of
@@ -200,9 +200,9 @@ static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 // game's addSite 56.93), const distance locals 59.01 (addSite 56.93), an
 // opposite reference 63.54 (addSite 95.22); the origin reference bound
 // first, declarations ahead of the snapshot and the
-// getOppositeSitePosition() snapshot are byte-identical.
+// get_end_point() snapshot are byte-identical.
 MAC_ADDRESS(0x25c3ec, 0xf8)
-bool TRmgHalfEdge::isPointOnSegment(type_2d_point point) const
+bool type_edge::point_on_edge(type_2d_point point) const
 {
     type_2d_point opposite = m_twin->m_sitePosition;
     s32 firstDistance = getRmgSquaredDistance(point, m_sitePosition);
@@ -233,14 +233,14 @@ TRmgVoronoi::TRmgVoronoi()
     type_2d_point second(400, -200);
     type_2d_point third(400, 400);
     type_2d_point fourth(-200, 400);
-    TRmgHalfEdge* firstEdge = createEdge(first, NULL, second, NULL);
-    TRmgHalfEdge* secondEdge = createEdge(second, NULL, third, NULL);
-    TRmgHalfEdge* thirdEdge = createEdge(third, NULL, fourth, NULL);
-    TRmgHalfEdge* fourthEdge = createEdge(fourth, NULL, first, NULL);
-    firstEdge->getTwin()->splice(secondEdge);
-    secondEdge->getTwin()->splice(thirdEdge);
-    thirdEdge->getTwin()->splice(fourthEdge);
-    fourthEdge->getTwin()->splice(firstEdge);
+    type_edge* firstEdge = createEdge(first, NULL, second, NULL);
+    type_edge* secondEdge = createEdge(second, NULL, third, NULL);
+    type_edge* thirdEdge = createEdge(third, NULL, fourth, NULL);
+    type_edge* fourthEdge = createEdge(fourth, NULL, first, NULL);
+    firstEdge->get_reverse_edge()->splice(secondEdge);
+    secondEdge->get_reverse_edge()->splice(thirdEdge);
+    thirdEdge->get_reverse_edge()->splice(fourthEdge);
+    fourthEdge->get_reverse_edge()->splice(firstEdge);
     connectEdges(fourthEdge, thirdEdge);
     m_startingEdge = firstEdge;
 }
@@ -259,28 +259,28 @@ TRmgVoronoi::~TRmgVoronoi()
 VA(0x005fd390, 0x21c)
 MAC_ADDRESS(0x25c758, 0x170) // anchor-callers 0x5fd010/0x5fd790; Complete-only, ret 0x18
 OD_ADDRESS(0x725e60, 0xb9)
-TRmgHalfEdge* TRmgVoronoi::createEdge(type_2d_point first, type_map_zone* firstZone,
+type_edge* TRmgVoronoi::createEdge(type_2d_point first, type_map_zone* firstZone,
     type_2d_point second, type_map_zone* secondZone)
 {
-    TRmgHalfEdge* edge = new TRmgHalfEdge(first, firstZone, second, secondZone);
+    type_edge* edge = new type_edge(first, firstZone, second, secondZone);
     m_edges.push_back(edge);
-    m_edges.push_back(edge->getTwin());
+    m_edges.push_back(edge->get_reverse_edge());
     return edge;
 }
 
 VA(0x005fd5b0, 0xff)
 MAC_ADDRESS(0x25c8c8, 0x100) // anchor-caller 0x5fd790; Complete-only, thiscall ret 4
 OD_ADDRESS(0x725f50, 0xfe)
-void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
+void TRmgVoronoi::removeEdge(type_edge* edge)
 {
-    edge->detach();
+    edge->disconnect();
     u32 index;
     for (index = 0; index < m_edges.size(); ++index) {
         if (m_edges[index] == edge)
             break;
     }
     m_edges.erase(m_edges.begin() + index);
-    TRmgHalfEdge* twin = edge->getTwin();
+    type_edge* twin = edge->get_reverse_edge();
     for (index = 0; index < m_edges.size(); ++index) {
         if (m_edges[index] == twin)
             break;
@@ -293,24 +293,24 @@ void TRmgVoronoi::removeEdge(TRmgHalfEdge* edge)
 VA(0x005fd6b0, 0xd7)
 MAC_ADDRESS(0x25c9c8, 0x124) // anchor-callers 0x53dad0/0x53e050/0x5fd790; ret 8
 OD_ADDRESS(0x726090, 0x115)
-TRmgHalfEdge* TRmgVoronoi::locate(type_2d_point point)
+type_edge* TRmgVoronoi::locate(type_2d_point point)
 {
-    TRmgHalfEdge* edge = m_startingEdge;
+    type_edge* edge = m_startingEdge;
     while (1) {
-        if (point == edge->getSitePosition())
+        if (point == edge->get_start_point())
             return edge;
-        if (point == edge->getOppositeSitePosition())
-            return edge->getTwin();
+        if (point == edge->get_end_point())
+            return edge->get_reverse_edge();
         if (edge->isRightOf(point)) {
-            edge = edge->getTwin();
+            edge = edge->get_reverse_edge();
             continue;
         }
-        TRmgHalfEdge* next = edge->getNext();
+        type_edge* next = edge->get_next();
         if (!next->isRightOf(point)) {
             edge = next;
             continue;
         }
-        TRmgHalfEdge* previous = edge->getTwin()->getPrevious()->getTwin();
+        type_edge* previous = edge->get_reverse_edge()->get_previous()->get_reverse_edge();
         if (previous->isRightOf(point))
             return edge;
         edge = previous;
@@ -324,13 +324,13 @@ TRmgHalfEdge* TRmgVoronoi::locate(type_2d_point point)
 // The SoD 3.1 /Od body (0x7261f0) takes both the zone and the previous
 // edge through the first edge's twin.
 MAC_ADDRESS(0x25caec, 0x94)
-TRmgHalfEdge* TRmgVoronoi::connectEdges(TRmgHalfEdge* first,
-    TRmgHalfEdge* second)
+type_edge* TRmgVoronoi::connectEdges(type_edge* first,
+    type_edge* second)
 {
-    TRmgHalfEdge* edge = createEdge(first->getOppositeSitePosition(),
-        first->getTwin()->getZone(), second->getSitePosition(), second->getZone());
-    edge->splice(first->getTwin()->getPrevious());
-    edge->getTwin()->splice(second);
+    type_edge* edge = createEdge(first->get_end_point(),
+        first->get_reverse_edge()->get_zone(), second->get_start_point(), second->get_zone());
+    edge->splice(first->get_reverse_edge()->get_previous());
+    edge->get_reverse_edge()->splice(second);
     return edge;
 }
 
@@ -366,33 +366,33 @@ VA(0x005fd790, 0x348)
 MAC_ADDRESS(0x25cd44, 0x218) // anchor-caller 0x53e050; Complete-only, thiscall ret 0xc
 void TRmgVoronoi::addSite(type_2d_point point, type_map_zone* zone)
 {
-    TRmgHalfEdge* edge = locate(point);
-    if (point == edge->getSitePosition() || point == edge->getOppositeSitePosition())
+    type_edge* edge = locate(point);
+    if (point == edge->get_start_point() || point == edge->get_end_point())
         return;
-    if (edge->isPointOnSegment(point)) {
-        edge = edge->getPrevious();
-        removeEdge(edge->getNext());
+    if (edge->point_on_edge(point)) {
+        edge = edge->get_previous();
+        removeEdge(edge->get_next());
     }
-    TRmgHalfEdge* base = createEdge(edge->getSitePosition(), edge->getZone(), point, zone);
+    type_edge* base = createEdge(edge->get_start_point(), edge->get_zone(), point, zone);
     base->splice(edge);
     m_startingEdge = base;
     do {
-        base = connectEdges(edge, base->getTwin());
-        edge = base->getPrevious();
-    } while (edge->getTwin()->getPrevious() != m_startingEdge);
+        base = connectEdges(edge, base->get_reverse_edge());
+        edge = base->get_previous();
+    } while (edge->get_reverse_edge()->get_previous() != m_startingEdge);
 
     do {
-        TRmgHalfEdge* previous = edge->getPrevious();
-        TRmgHalfEdge* twinPrevious = edge->getTwin()->getPrevious();
-        if (edge->isRightOf(previous->getOppositeSitePosition())
-            && isRmgPointInsideCircle(edge->getSitePosition(),
-                previous->getOppositeSitePosition(), edge->getOppositeSitePosition(), point)) {
+        type_edge* previous = edge->get_previous();
+        type_edge* twinPrevious = edge->get_reverse_edge()->get_previous();
+        if (edge->isRightOf(previous->get_end_point())
+            && isRmgPointInsideCircle(edge->get_start_point(),
+                previous->get_end_point(), edge->get_end_point(), point)) {
             edge->flip();
-            edge = edge->getPrevious();
+            edge = edge->get_previous();
         } else {
-            if (edge->getNext() == m_startingEdge)
+            if (edge->get_next() == m_startingEdge)
                 return;
-            edge = edge->getNext()->getNext()->getTwin();
+            edge = edge->get_next()->get_next()->get_reverse_edge();
         }
     } while (true);
 }
@@ -401,13 +401,13 @@ void TRmgVoronoi::addSite(type_2d_point point, type_map_zone* zone)
 // 0x5fd091/0x5fd0f6/0x5fd10e/0x5fd15a/0x5fd172/0x5fd1bb/0x5fd1d3.
 // Four-byte elements, ret 8 and the owning m_edges vector identify this
 // ordinary Dinkumware specialization independently of its ICF helper names.
-VA_COMPGEN(0x005fdd60, 0x1b1, VECTOR_INSERT_SINGLE, TRmgHalfEdge)
+VA_COMPGEN(0x005fdd60, 0x1b1, VECTOR_INSERT_SINGLE, type_edge)
 
 // Retail's only callers of the four-byte fill at 0x5fdf20 are
 // TRmgVoronoi::createEdge (0x5fd4b9, 0x5fd53d) and the boundary-vertex insert
-// above (0x5fde8c): it is this unit's vector<TRmgHalfEdge*> _Ufill.
+// above (0x5fde8c): it is this unit's vector<type_edge*> _Ufill.
 // Widget vectors reach the folded copy at 0x48d940 instead.
-VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, TRmgHalfEdge)
+VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, type_edge)
 
 // Each uncomputed interior half-edge identifies an incident triangle. Retail
 // computes its integer circumcenter through canonical point/vector operations,
@@ -458,25 +458,25 @@ MAC_ADDRESS(0x25d144, 0x12c) // anchor-caller 0x53e050; Complete-only, thiscall 
 void TRmgVoronoi::buildVertices()
 {
     unsigned int index;
-    TRmgHalfEdge* edge;
+    type_edge* edge;
     type_2d_point first;
     type_2d_point second;
     type_2d_point third;
     type_2d_point position;
     for (index = 0; index < m_edges.size(); ++index) {
         edge = m_edges[index];
-        if (!edge->getZone())
+        if (!edge->get_zone())
             continue;
-        if (edge->isPositionComputed())
+        if (edge->voronoi_vertex_is_set())
             continue;
-        first = edge->getSitePosition();
-        second = edge->getOppositeSitePosition();
-        third = edge->getNext()->getOppositeSitePosition();
+        first = edge->get_start_point();
+        second = edge->get_end_point();
+        third = edge->get_next()->get_end_point();
         position = computeRmgCircumcenter(first, second, third);
-        edge->setPosition(position);
-        edge = edge->getNext()->getTwin();
-        edge->setPosition(position);
-        edge = edge->getNext()->getTwin();
-        edge->setPosition(position);
+        edge->set_voronoi_vertex(position);
+        edge = edge->get_next()->get_reverse_edge();
+        edge->set_voronoi_vertex(position);
+        edge = edge->get_next()->get_reverse_edge();
+        edge->set_voronoi_vertex(position);
     }
 }
