@@ -30,6 +30,14 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
+// Vector insertion and cleanup in the briefing window identify the two
+// records and the availability byte at +0x4d0.
+struct CampaignScenarioPreview : public NewSMapHeader {
+    SGameSetupOptions m_gameSetup;
+    unsigned char m_available;
+};
+SIZE(CampaignScenarioPreview, 0x4d4);
+
 // The constructor saves its mode separately from bSetupFlash. The handler
 // consumes the latter to start its flash timer on the first update.
 // Dreamcast publishes bSetupFlash as a global (?bSetupFlash@@3_NA).
@@ -801,7 +809,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 }
 
 // Complete retains t_campaign_state::get_file_name (customcampaign.h) and
-// the header's get_name and get_description (campaignbrief.h)
+// the campaign header's get_name and get_description (customcampaign.h)
 // out of line here, adjacent to the campaign constructor.
 
 // Canonical body and VA: include/Game/game.h.

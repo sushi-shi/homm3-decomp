@@ -16,6 +16,8 @@ class CMapHeaderData;
 class NewSMapHeader;
 struct t_hero_placeholder;
 class TAbstractFile;
+class t_scenario;
+class t_campaign_header;
 
 // The two 0x10-byte sub-objects t_campaign_state carries at +0x3c and +0x4c.
 // TCampaignWindow's constructor is the proof: `gpGame->campaign =
@@ -100,8 +102,23 @@ enum ECampaignOrdinal {
     CAMPAIGN_NONE = 21
 };
 
-// t_campaign_state uses TCampaignBrief's two nested file records.
-#include "campaignbrief.h"
+// A scenario's prologue or epilogue: the video, its sound and the subtitle
+// text.
+//
+// Evidence: the SoD 3.1 jumps to its constructor, destructor, read and
+// play (0x4f28f0, 0x4efb20, 0x4ef5e0, 0x4f3d50) fit t_campaign_movie as a
+// global class; it was not nested in TCampaignBrief.
+struct t_campaign_movie {
+    int m_video;
+    int m_audio;
+    std::string m_subtitles;
+
+    // Retail 0x488fb0, the thiscall t_campaign_state::playScenarioPrologue
+    // makes on a scenario's prologue record.
+    void play();
+    void read(TAbstractFile* infile);
+};
+SIZE(t_campaign_movie, 0x18);
 
 class t_campaign_state {
 public:
@@ -636,14 +653,14 @@ SIZE(t_start_hero_options, 0x14);
 // own `dec/je` chain order, is campaignmap.h's TScenarioOptionsType. Zero
 // (and anything past three) leaves the scenario without a record at all.
 
-// TCampaignBrief's two campaign-file records are defined here, behind
+// The scenario and the campaign header are defined here, behind
 // t_campaign_state: the /Od SoD 3.1 game emits t_campaign_state's getters, then the
 // scenario's (0x4a5ea0..0x4a5ee0) and the header's (0x4a5f10..0x4a5fa0)
 // behind the briefing constructor, and retail's run there is
 // get_file_name, get_name, get_description (0x45a3e0..);
 // Dreamcast still defined the header record in campaignbrief.cpp.
 //
-// StartScenario passes this exact nested record to game::NewMap.
+// StartScenario passes this record to game::NewMap.
 class t_scenario {
 public:
     std::string m_name;
