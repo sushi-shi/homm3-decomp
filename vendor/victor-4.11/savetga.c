@@ -33,7 +33,7 @@ typedef struct VictorTgaData {
     int m_bitsPerPixel;
 } VictorTgaData;
 
-// The 18-byte TGA file header.
+// The 18-byte TGA file header and 26-byte TGA 2.0 footer.
 #pragma pack(push, 1)
 typedef struct VictorTgaHeader {
     unsigned char m_idLength;
@@ -49,6 +49,12 @@ typedef struct VictorTgaHeader {
     unsigned char m_depth;
     unsigned char m_descriptor;
 } VictorTgaHeader;
+
+typedef struct VictorTgaFooter {
+    unsigned long m_extensionOffset;
+    unsigned long m_developerOffset;
+    char m_signature[18];
+} VictorTgaFooter;
 #pragma pack(pop)
 
 // Converts pixels of the file's depth to BGR triples; returns the bytes
@@ -56,8 +62,9 @@ typedef struct VictorTgaHeader {
 typedef int (*VictorTgaConvert)(unsigned char* destination,
                                 unsigned char* source, int count);
 
-// TGA 2.0 footer signature and the software name.
-DATA(0x0068d740) char g_victorTgaSignature[18] = "TRUEVISION-XFILE.";
+// Neither optional area is written. SoD 0x73ef3e passes the entire
+// record at 0x8186c8 to _lwrite. The signature starts eight bytes in.
+DATA(0x0068d738) VictorTgaFooter g_victorTgaFooter = { 0, 0, "TRUEVISION-XFILE." };
 DATA(0x0068d754) const char* g_victorSoftwareName =
     DATA_COMPGEN(0x0068d758, victorImageText, "Victor Image");
 
@@ -365,39 +372,37 @@ int _export WINAPI loadtgapalette(const char* fname, RGBQUAD* paltab)
 
 // repfiles98 0x4106b8 (exported): writes a 24-bit image area as a TGA
 // file, run-length encoded when asked, with the TGA 2.0 footer. A failed
-// file is deleted. repfiles98 writes the footer from a 26-byte record (the
-// two zero offsets and the signature); retail's member holds the 18-byte
-// signature alone, so the record is put together here.
+// file is deleted. repfiles98 0x41e778 has the same footer.
+// The range check guards the body in the 4.11 DLL (0x4103bc) and
+// SoD (0x73ea67), with its result kept through the common exit.
 OD_ADDRESS(0x0073ea50, 0x54b)
 int _export WINAPI savetga(const char* fname, imgdes* srcimg, int cmp)
 {
     OFSTRUCT file;
-    char footer[26];
     int status = checkrange_(srcimg);
-    if (status)
-        return status;
-    if (srcimg->bmh->biBitCount != 24)
-        return -26;
-    ENTER_CRITICAL_SECTION(g_victorLock6);
-    g_victorTgaFile = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
-    if (g_victorTgaFile < 0) {
-        status = -10;
-    } else {
-        g_victorTgaColumns = srcimg->endx - srcimg->stx + 1;
-        g_victorTgaRows = srcimg->endy - srcimg->sty + 1;
-        victorTgaWriteHeader(g_victorTgaRows, g_victorTgaColumns, cmp);
-        status = victorTgaWritePixels(srcimg, cmp);
-        if (!status) {
-            memset(footer, 0, 8);
-            memcpy(footer + 8, g_victorTgaSignature, sizeof(g_victorTgaSignature));
-            if (_lwrite(g_victorTgaFile, footer, sizeof(footer)) != sizeof(footer))
-                status = -3;
+    if (!status) {
+        if (srcimg->bmh->biBitCount != 24)
+            return -26;
+        ENTER_CRITICAL_SECTION(g_victorLock6);
+        g_victorTgaFile = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
+        if (g_victorTgaFile < 0) {
+            status = -10;
+        } else {
+            g_victorTgaColumns = srcimg->endx - srcimg->stx + 1;
+            g_victorTgaRows = srcimg->endy - srcimg->sty + 1;
+            victorTgaWriteHeader(g_victorTgaRows, g_victorTgaColumns, cmp);
+            status = victorTgaWritePixels(srcimg, cmp);
+            if (!status) {
+                if (_lwrite(g_victorTgaFile, (char*)&g_victorTgaFooter, sizeof(g_victorTgaFooter))
+                        != sizeof(g_victorTgaFooter))
+                    status = -3;
+            }
+            _lclose(g_victorTgaFile);
+            if (status)
+                OpenFile(fname, &file, OF_DELETE);
         }
-        _lclose(g_victorTgaFile);
-        if (status)
-            OpenFile(fname, &file, OF_DELETE);
+        LEAVE_CRITICAL_SECTION(g_victorLock6);
     }
-    LEAVE_CRITICAL_SECTION(g_victorLock6);
     return status;
 }
 
@@ -408,8 +413,8 @@ static int victorTgaWritePixels(imgdes* image, int compress)
     int bytesPerPixel = image->bmh->biBitCount >> 3;
     int status = 0;
     unsigned int used = 0;
+    unsigned int limit = 0x20000 - g_victorTgaColumns * 3;
     unsigned int rowBytes = g_victorTgaColumns * 3;
-    unsigned int limit = 0x20000 - rowBytes;
     unsigned int size = 0x20000;
     unsigned char* buffer;
     unsigned char* row;
@@ -423,7 +428,7 @@ static int victorTgaWritePixels(imgdes* image, int compress)
     pixels = image->ibuff + image->stx * 3
         + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
     while (g_victorTgaRows--) {
-        if (limit <= used) {
+        if (used >= limit) {
             if (_lwrite(g_victorTgaFile, (char*)buffer, used) != used)
                 goto failed;
             used = 0;
@@ -459,7 +464,12 @@ static void victorTgaWriteHeader(int height, int width, int compress)
 }
 
 // repfiles98 0x4109c0: packs a row as run-length packets of at most 128
-// pixels; runs of one and two pixels stay in literal packets.
+// pixels. A single pixel either starts a literal packet or extends
+// one. It can absorb a pair when another single follows the pair.
+// The 4.11 DLL (0x410741, 0x41075a) and SoD (0x73ed8f, 0x73edc7)
+// take both lookaheads back to the same run test. A separate literal
+// writer as in the BMP encoder changes the expanded body. The second
+// literal copy still differs in its spill and stack slots.
 static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
                             int count, int bytesPerPixel)
 {
@@ -473,20 +483,17 @@ static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
         victorTgaCountRuns(source, runs, chunk, bytesPerPixel);
         literal = 0;
         i = 0;
-        run = runs[0];
-        while (run) {
+        while ((run = runs[i]) != 0) {
             if (run == 1) {
                 ++literal;
                 if (runs[i + 1] == 1) {
                     ++literal;
                     i += 2;
-                    run = runs[i];
                     continue;
                 }
                 if (runs[i + 1] == 2 && runs[i + 2] == 1) {
                     literal += 2;
                     i += 2;
-                    run = runs[i];
                     continue;
                 }
                 *destination++ = (unsigned char)(literal - 1);
@@ -508,7 +515,6 @@ static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
                 source += bytesPerPixel * run;
             }
             ++i;
-            run = runs[i];
         }
         if (literal) {
             *destination++ = (unsigned char)(literal - 1);
@@ -544,7 +550,8 @@ static void victorTgaCountRuns(unsigned char* source, unsigned char* runs, int c
 }
 
 // repfiles98 0x41031c: reads the header and the TGA 2.0 footer; a file of
-// an unknown type must carry the footer's signature.
+// an unknown type must carry the footer's signature. SoD 0x73f01f
+// uses the separate 16-character string at 0x8186f8.
 OD_ADDRESS(0x0073efa0, 0x18a)
 static int victorTgaReadInfo(const char* filename, VictorTgaData* data)
 {
@@ -561,7 +568,7 @@ static int victorTgaReadInfo(const char* filename, VictorTgaData* data)
     _lread(handle, footer, sizeof(footer));
     _lclose(handle);
     if ((header.m_imageType < 1 || header.m_imageType > 11)
-        && memcmp(footer, g_victorTgaSignature, 16))
+        && memcmp(footer, "TRUEVISION-XFILE", 16))
         return -25;
     data->m_idLength = header.m_idLength;
     data->m_colorMapType = header.m_colorMapType;

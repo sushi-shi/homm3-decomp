@@ -201,10 +201,8 @@ typedef struct VictorTiffCompressionOption {
 // Around the lists, per codec 1..12, the writer's and the reader's buffer
 // rows (repfiles98 0x41eacc, 0x41ead8, 0x41eb5c and 0x41eb68, twelve bytes
 // each; retail aligns each to 8) and the record tiffinfo starts from
-// (0x41eb74). The last twelve bytes are zero in retail: four bytes of
-// alignment and the two zero offsets that open the TGA member's footer
-// record, which repfiles98 keeps (0x41e778) and retail's TGA member claims
-// as its signature alone (docs/vc6/victor-library.md).
+// (0x41eb74). The 36-byte record ends at 0x68d734. SoD keeps the
+// "NEW" literal immediately after it (0x8186c4), then the TGA footer.
 typedef struct VictorTiffCodecOptions {
     unsigned char m_writeSlackRows[16];
     unsigned char m_writeExtraRows[16];
@@ -212,7 +210,6 @@ typedef struct VictorTiffCodecOptions {
     unsigned char m_readExtraRows[16];
     unsigned char m_readSlackRows[16];
     VictorTiffData m_defaultData;
-    unsigned char m_tail[12];
 } VictorTiffCodecOptions;
 
 DATA(0x0068d658) VictorTiffCodecOptions g_victorTiffCodecOptions = {
