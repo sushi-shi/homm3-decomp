@@ -6,15 +6,21 @@
 // generator objects; with bReplaceObjects it first removes the objects that
 // lie wholly in the obstacle area, then decorates. Every name here except
 // the RTTI class names is provisional. The generator's headers clash with
-// MFC's CObject, so this object does without stdafx.h; rmg.h reads
-// terrain.h, whose ten terrain masks every editor object initializes.
+// MFC's CObject, so this object does without stdafx.h. The map geometry
+// and request precede the terrain masks in the precompiled header.
 #include <algorithm>
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 #include <utility>
+#include <vector>
 
 #include "va.h"
-#include "objecttype.h"
+#include "platform.h"
 #include "objnames.h"
+#include "rmg_point.h"
+#include "rmg_request.h"
+#include "terrain.h"
 #include "rmg.h"
 #include "Editor/random_object_placer.h"
 
@@ -25,9 +31,6 @@
 // placer's constructor (0x62de40). Debug build only, as rmg.cpp's (no
 // retail image, game or editor, keeps a trace of it). Name ours.
 #ifdef _DEBUG
-#include <stdarg.h>
-#include <stdio.h>
-#include <windows.h>
 namespace {
 void placerTrace(const char* format, ...)
 {

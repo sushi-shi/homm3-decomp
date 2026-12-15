@@ -219,14 +219,16 @@ SoD holds the placer's ten masks at 0x62f800, between
 `allocator<t_map_object>::destroy` and `vector<TObjectType*>::_Ucopy`
 (the object's template tail), and `t_random_object_map`'s two accessors
 behind the guard. The unit is precompiled now and the accessors are
-inline in its header. The masks still come out between `deallocate` and
-`insert`: SoD's stream had 16.1 to 19.7 KB more bodies ahead of
-`terrain.h` than the tree's block (`<algorithm>`, `objecttype.h`,
-`objnames.h`, `rmg.h`). With the generator's findings (geometry and one
-1 K header ahead of the masks, 4.1 K) about 12 to 15 KB remain, the size
-of `includes.h` with `<math.h>` and `windows.h` (10.2 K) or of a game
-header; the tree's copy of the placer's trace reads `windows.h` in the
-middle of the source. Open.
+inline in its header. The trace uses the Windows SDK and the
+variable argument and stdio headers. Reading them with the standard
+headers, then the geometry and request before terrain.h, places all
+ten masks between those two template calls. The generator header
+supplies the object type behind the masks. Reading objecttype.h
+before the generator instead puts the first mask at 0x62fa40.
+Reading the terrain tile before the masks splits the initializers
+around the vector's copy and fill methods. All 79 contributions now
+have their SoD addresses. The placement constrains the contents of
+the precompiled header but leaves the precise include list open.
 
 ## The game's own sources
 

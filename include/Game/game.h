@@ -17,7 +17,6 @@
 #include "hero.h"
 #include "DC_precompiledheaders.h"
 #include "mapcell.h"
-#include "netmsg.h"
 #include "savegame.h"
 #include "secondaryskill.h"
 #include "smackmgr.h"

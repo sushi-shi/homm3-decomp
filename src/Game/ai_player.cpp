@@ -25,6 +25,7 @@
 #include "objnames.h"
 #include "recruit.h"
 #include "remote.h"
+#include "netmsg.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "text.h"

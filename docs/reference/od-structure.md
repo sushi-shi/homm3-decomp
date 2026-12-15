@@ -164,6 +164,35 @@ declared with their defining units, `gbGoSoloTest` with the adventure
 window and `gbInCombat` with kb. Those header homes are inferred from
 ownership. Both compilers now reproduce the function from one body.
 
+### Cursor messages and university visits
+
+In cursor.cpp SoD places `game::GetTeamMask` at 0x4e88f0 and the
+`CMCMoveHero` constructor at 0x4e8990. Including netmsg.h from game.h
+reverses this pair. The Dreamcast cursor line table visits game.h,
+then remote.h and netmsg.h. The game declaration uses no message
+types. Its clients that construct messages read netmsg.h themselves.
+All 54 cursor contributions land at the SoD addresses.
+
+The change also exposed a load-order difference after
+`do_multi_head_attack` in Complete's `army::do_attack` at 0x441610.
+The Dreamcast line table reads terrain.h and struct.h before includes.h
+and the army definition. It then visits the bitmap, sprite frame,
+sprite, hex cell and combat manager headers in that order. Following
+this sequence restores the argument reload before the local reload
+and keeps the SoD function order. No combat statement changed.
+
+The Dreamcast university appraisal (philai.cpp line 3708) predates the
+split into a shared calculation and a map cell adapter. On Mac the
+calculation at 0x13eb18 ends where the adapter starts at 0x13ebfc.
+Both precede the Conflux purchase decision in `buy_special_building`
+(0x13ed50) and the two war factory appraisals (0x13f074 and 0x13f1d4).
+Putting both definitions before that first use removes a forward
+declaration. VC6 emits the calculation with the purchase decision
+(SoD 0x5e5d80, Complete 0x525bf0). In SoD the two helpers first needed
+by `AI_value_of_event` now follow that function in the original order,
+university at 0x5ea010 and war factory at 0x5ea040. Complete expands
+the adapter and retains the war factory helper at 0x5297d0.
+
 ### The army window and artifact queries
 
 The SoD incremental linker places the army group constructor at

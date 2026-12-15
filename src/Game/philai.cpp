@@ -62,9 +62,6 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill);
 
 int AI_resource_cost(const playerData* player, const int* resources);
 int AI_resource_cost(long player_id, const int* resources);
-static long valueOfUniversity(const hero* currentHero,
-                         type_university* university,
-                         bool mustPay);
 static void buy_artifacts(hero* current_hero, town* current_town);
 static void buy_siege_engine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);
@@ -473,6 +470,47 @@ static void buy_artifacts(hero* current_hero, town* current_town)
     }
 
     buy_artifacts(current_hero, gpGame->marketArtifacts, market_count);
+}
+
+VA(0x00525bf0, 0xac)
+MAC_ADDRESS(0x13eb18, 0xe4)
+OD_ADDRESS(0x5e5d80, 0xe7)
+static long valueOfUniversity(const hero* currentHero,
+                              type_university* university,
+                              bool mustPay)
+{
+    int skill;
+    if (currentHero->numSSs >= kNumSecSkillsPerHero)
+        return 0;
+    if (mustPay && gpCurPlayer->resources[GOLD] < 2000)
+        return 0;
+
+    const THeroClassTraits* traits =
+        &akHeroClassTraits[currentHero->hero_class];
+    int i;
+    long total = 0;
+    for (i = 0; i < 4; i++) {
+        skill = university->skills[i];
+        if (!traits->m_gainSecondarySkillChance[skill])
+            continue;
+        if (currentHero->SSLevel[skill] > 0)
+            continue;
+        if (!wants_skill(currentHero, TSecondarySkill(skill), true))
+            continue;
+        total += get_skill_value(currentHero, TSecondarySkill(skill), true);
+    }
+    return total;
+}
+
+// Mac retains this event adapter immediately after valueOfUniversity at
+// code0+0x13ebfc. It calls ExtraInfoUnion::get_university and then the
+// three-argument appraisal with mustPay=1; VC6 expands it in the event arm.
+DC_ADDRESS(0x113c1c, 0xa0)
+MAC_ADDRESS(0x13ebfc, 0x40)
+DC_LOC(3708, 30)
+static long value_of_university(const hero* current_hero, NewmapCell* cell)
+{
+    return valueOfUniversity(current_hero, cell->get_university(), true);
 }
 
 // Inlined into AI_enter_town; Dreamcast records the helper call immediately
@@ -1469,47 +1507,6 @@ void AI_enter_town(hero* current_hero, town* current_town)
         current_town->ApplySpecialBuildingEffect(
             gpGame->GetHero(current_town->occupyingHero));
     }
-}
-
-VA(0x00525bf0, 0xac)
-MAC_ADDRESS(0x13eb18, 0xe4)
-OD_ADDRESS(0x5e5d80, 0xe7)
-static long valueOfUniversity(const hero* currentHero,
-                         type_university* university,
-                         bool mustPay)
-{
-    int skill;
-    if (currentHero->numSSs >= kNumSecSkillsPerHero)
-        return 0;
-    if (mustPay && gpCurPlayer->resources[GOLD] < 2000)
-        return 0;
-
-    const THeroClassTraits* traits =
-        &akHeroClassTraits[currentHero->hero_class];
-    int i;
-    long total = 0;
-    for (i = 0; i < 4; i++) {
-        skill = university->skills[i];
-        if (!traits->m_gainSecondarySkillChance[skill])
-            continue;
-        if (currentHero->SSLevel[skill] > 0)
-            continue;
-        if (!wants_skill(currentHero, TSecondarySkill(skill), true))
-            continue;
-        total += get_skill_value(currentHero, TSecondarySkill(skill), true);
-    }
-    return total;
-}
-
-// Mac retains this event adapter immediately after valueOfUniversity at
-// code0+0x13ebfc. It calls ExtraInfoUnion::get_university and then the
-// three-argument appraisal with mustPay=1; VC6 expands it in the event arm.
-DC_ADDRESS(0x113c1c, 0xa0)
-MAC_ADDRESS(0x13ebfc, 0x40)
-DC_LOC(3708, 30)
-static long value_of_university(const hero* current_hero, NewmapCell* cell)
-{
-    return valueOfUniversity(current_hero, cell->get_university(), true);
 }
 
 VA(0x00525ca0, 0x11e)

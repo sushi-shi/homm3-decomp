@@ -40,6 +40,7 @@
 #include "questlogwindow.h"
 #include "quickherowindow.h"
 #include "remote.h"
+#include "netmsg.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"

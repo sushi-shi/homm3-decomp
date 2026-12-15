@@ -53,6 +53,7 @@
 #include "quicktownwindow.h"
 #include "recruit.h"
 #include "remote.h"
+#include "netmsg.h"
 #include "remotedlg.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
