@@ -856,9 +856,8 @@ informational `data-order` / `data-spacing`, is still open:
 | h3ccmped | 44 | 65 | the MFC member order above, RTTI and EH tables in emission order |
 
 Retail data no candidate contribution covers (beyond padding, the import
-tables and the `__xc` table): in the game a 48-byte table at 0x6422fc
-behind Earthquake's `iOff` (values 0..7..0, unreferenced, absent from
-Dreamcast's spells.obj), a 64-byte byte table at 0x643e38, 123 bytes of
+tables and the `__xc` table): in the game a curve at 0x6422fc
+behind Earthquake's `iOff` (values 0..7..0, unreferenced, see below), a 64-byte byte table at 0x643e38, 123 bytes of
 Victor `.data` at 0x68d2d5, EH tables of 88..160 bytes at 0x64bb58,
 0x64d130, 0x651da8 and 0x657ec8, and small LIBCMT holes at 0x68f6e4..
 0x6911dc; the editors' `.rdata` is about 1 KB and `.data` 2 KB short of
@@ -887,9 +886,21 @@ Open, with what is known:
 - `.data` 0x65f1e8: the `__xc` table is one entry short, cspriteframe's
   ctype guard (see runtime-link; the guard needs `<string>` reached behind
   `DrawSpellEffect`, no native source shows where).
-- (closed in round 2) `.rdata` 0x6422fc: Earthquake's 45 shake amplitudes,
-  now `g_earthquakeShakeAmplitudes`; `.rdata` matches in place up to the
-  exception tables.
+- The unused curve at Complete 0x6422fc and Chinese SoD 0x7ccf00 follows
+  Earthquake's `iOff`. The three passes of 15 frames read only `iOff`, so
+  they do not establish the curve's length. Dreamcast has the same bytes
+  at file offset 0x1a31e4 despite having no named symbol there. Its
+  `spells.obj` section 2 contribution runs from 0x5cd4 to 0x5e18, leaving
+  52 bytes from 0x5de4 to the end, including alignment. Complete's next
+  double is at 0x642330. The original RoE 1.0 US double follows 56 bytes
+  after the curve starts at 0x5b8f18, which rules out 45 even with alignment.
+  In Chinese SoD the next literal `c07spA0.def` is at 0x7ccf74, 388 bytes
+  from the start of the contribution at 0x7ccdf0. The VC6 incremental
+  link adds a fifth of the size and aligns to four. With 272 bytes before
+  the curve, this requires 49–52 samples. The shared definition takes
+  51 by reflecting the seven leading zeroes around the central peak.
+  That bound is inferred. The link still starts this contribution eight
+  bytes early, but the distance to the next literal is now correct.
 - `.data` 0x681718: a dword 1 (and 4 bytes to the next 8-aligned type
   descriptor) between multiplayerwindow's literals and objecttype's RTTI,
   unreferenced: `netmsg` or `newgame` .data (Dreamcast has neither).
