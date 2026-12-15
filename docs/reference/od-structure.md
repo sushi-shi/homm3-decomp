@@ -1329,6 +1329,31 @@ names, not independent source edits or Complete folding decisions.
 The [Complete replay](icf-array.md#file-local-helpers-and-the-voronoi-source)
 still requires 112 winner changes with the provisional moves.
 
+### Custom hero records in the map header
+
+The map is `std::map<THeroID, CMapHeaderData::t_hero_customization>`.
+All 79 SoD jumps for the class and its instantiations fit. The
+destructor at 0x4ab020 and copy at 0x4aafd0 locate the nested
+name. The pair destructor at 0x4aafa0 and construction at 0x4aab80
+also identify the enum key and the class tag. At 0x54ab40 the
+portrait parameter is itself a `THeroID`. The string and eight-player
+mask are passed by value. The map and save readers keep the 0xff
+portrait sentinel and the same on-disk bytes.
+
+`GetDisplayFace` and `GetHeroInPos` at 0x684dc0 and 0x684f60 return
+`THeroID`, as in Dreamcast. Its older `MakeHeroFilter` index was
+an int. The later lookup takes the address of the index as a
+`const THeroID&`, and the selected ID goes straight to the player's
+available heroes. The two games use the same selection code here.
+
+The minute table at 0x641ae8 (SoD 0x7ca930) has eleven entries,
+including the final zero. Using the timer's unsigned long type keeps
+both multiplies in `UpdateTurnDuration` at 0x68103c and 0x68103f.
+In Complete the helper costs 41 instead of 42 in VC6's inline trace.
+The final vector destructor in `BeginNewGame` costs 94 and gets
+exactly 94 instead of 93. The preceding cleanup still calls it.
+This recovers all 31 calls and all 57 relocations at 0x58c570.
+
 ### Campaign scenario records
 
 The briefing record is `struct TCampaignBrief::t_scenario_info`.
@@ -2472,7 +2497,7 @@ the function back its state. Lanes append rows.
 | `TRmgVoronoi::TRmgVoronoi` (game 0x5fd010) | 83.35% | `TRmgHalfEdge::splice` reads both successors as fields, as SoD 0x725800 does (lane P7) | The ctor expands the diagonal's `createEdge` call; the map editor stays exact. |
 | `type_random_map_generator::fillZoneArea` | 100% again | lane P7's SoD forms of the generator passes (row above for 1b337bf68) | The neighbour rows as `item[-m_map.getWidth()]`/`item[m_map.getWidth()]`, as SoD 0x60d200 computes them, give the game back its bytes. |
 | `TSingleSelectionWindow::HandleNetMsg` | 98.48% | SoD/Dreamcast/Mac forms of the helpers it expands: `CHostWaitDlg::Wait`'s while loop, `DeletePlayer` without the record local, `OnPlayerDroppedMsg` calling `remove_player`; then its own SoD form, the lost-session dialog repeated in the transfer case (0x67fbc0 is exact) (lane P4) | Inline budget: `OnPingMsg` is expanded where retail calls it. Root cost 1077..1081 gives 100 (now 1083, 1040 before its own change); branch sequences agree. A member-initializer constructor for `CHostWaitDlg` does not move it and costs the SoD constructor. Probe (era lane R3): declaring one of the three message-cast locals and assigning it afterwards does not move the root cost (still 98.48). |
-| `TSingleSelectionWindow::BeginNewGame` | 95.43% | `UpdateTurnDuration` multiplies by 60 then 1000 as SoD 0x681020 does (lane P4) | Inline budget: root cost 501..524 gives 100 (now 466); the vector destructor is called instead of expanded. |
+| `TSingleSelectionWindow::BeginNewGame` | 95.43%, then 100% | The timer uses two multiplies as in SoD 0x681020. | Resolved with the unsigned long minute table described above. |
 | `TSpellbookWindow::WindowHandler` | 98.77% | `convertID2HelpID` returns through SoD's helpID local (lane P4); the handler itself is in SoD's full form (one-case switch, widget coordinate first; era lane R3) | English SoD 3.2's handler (0x59d340) has Complete's instructions, so this is not a version difference. `vc6 states`: handles +0..+63 and phase 0/1 give one assembly; inline decisions are retail's; the best single colouring (k=3 to esi) reaches 99.44, four together 99.36. Residue: the two `rollover = ""` assigns cross-jump one pair earlier in retail and the rollover widget sits in ESI. |
 | `advManager::monsters_sell_out` | 99.95% | merge of lanes P4 and P10 (2026-12-14) | Was exact after lane P3; moved again with the merged headers. |
 | `army::do_attack(army*, int)` | 99.96%, then 100% again | `CampaignScenarioPreview::isAvailable()`, a dead inferred accessor, leaves game.h (lane R1, e2f30f15d): one declaration fewer in every unit | Exact again once `game::GetTeam` takes its Dreamcast form (next row). `game::TransmitSaveGame` is exact again with the same game.h batch (keywords dropped, `GiveTimeEventReward` by reference). |

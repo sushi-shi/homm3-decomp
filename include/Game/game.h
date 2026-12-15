@@ -523,17 +523,17 @@ public:
     // the first dword to HeroExtra::portraitNumber after testing for -1.
     // The constructor takes the name and the mask by value (SoD 3.1 /Od
     // 0x54ab40).
-    struct type_map_hero_info {
+    class t_hero_customization {
     public:
-        int m_portrait;
+        THeroID m_portrait;
         std::string m_name;
         std::bitset<kNumPlayers> m_players;
         // Map readers supply all three fields below; Dinkumware map insertion
         // copies the supplied value and does not default-construct this record.
         VA(0x004c4cc0, 0x130)
         MAC_ADDRESS(0x0db644, 0x48)
-        type_map_hero_info(int portrait, std::string name,
-                           std::bitset<kNumPlayers> availability)
+        t_hero_customization(THeroID portrait, std::string name,
+                             std::bitset<kNumPlayers> availability)
             : m_portrait(portrait), m_name(name), m_players(availability)
         {
         }
@@ -579,11 +579,11 @@ public:
     // are at mapHeader+0x2d0, +0x2e0 and +0x2f0 (the two strings and the
     // bitset). Modelled on NewSMapHeader instead, the map's ctor call
     // lands in game::game and shifts every construction after it.
-    std::map<int, type_map_hero_info> m_heroPlayerSetups;
+    std::map<THeroID, t_hero_customization> m_heroPlayerSetups;
 
 };
 SIZE(CMapHeaderData, 0x2d0);
-SIZE(CMapHeaderData::type_map_hero_info, 0x18);
+SIZE(CMapHeaderData::t_hero_customization, 0x18);
 SIZE(CMapHeaderData::TPlayerSlotAttributes, 0x44);
 
 // Campaign accessors use CMapHeaderData. In the briefing window VC6

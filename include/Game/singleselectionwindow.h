@@ -204,7 +204,7 @@ public:
     int m_townType;  // +0x24
 
     int m_availableHeroesCount;  // +0x28
-    int m_availableHeroes[16];  // +0x2c
+    THeroID m_availableHeroes[16];  // +0x2c
     int m_startBonusIndex;  // +0x6c
 
     int m_playerPos;  // +0x70
@@ -878,8 +878,8 @@ public:
     bool CanChooseTown(int gamePos);
     bool CanChooseHero(int gamePos);
     bool HasMultipleTowns(int gamePos);
-    int GetDisplayFace(int gamePos);
-    int GetHeroInPos(int gamePos);
+    THeroID GetDisplayFace(int gamePos);
+    THeroID GetHeroInPos(int gamePos);
     // Dreamcast names the enum return, and Complete's inlined nine-town
     // callers retain that enum-typed local and mask lowering.
     TTownType GetDisplayTown(int gamePos);

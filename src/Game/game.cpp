@@ -5256,12 +5256,12 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        for (std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it =
+        for (std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it =
                  sMapHeader.m_heroPlayerSetups.begin();
              it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
             HeroExtra* setupRecord = &heroExtraPool[it->first];
-            const CMapHeaderData::type_map_hero_info* headerRecord = &it->second;
-            if (headerRecord->m_portrait != -1) {
+            const CMapHeaderData::t_hero_customization* headerRecord = &it->second;
+            if (headerRecord->m_portrait != eHeroNone) {
                 setupRecord->bCustomPortraitNumber = true;
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
             }
@@ -6059,21 +6059,21 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         unsigned int numSetups = read_uchar(infile);
         while (numSetups > 0) {
-            int heroKey = read_uchar(infile);
+            THeroID heroKey = static_cast<THeroID>(read_uchar(infile));
 
             // The portrait byte is tested against the 0xff sentinel in
             // place, with no pre-25 remap, so the decode is spelled here.
-            int portrait = read_uchar(infile);
+            THeroID portrait = static_cast<THeroID>(read_uchar(infile));
             if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
-                portrait = -1;
+                portrait = eHeroNone;
 
             std::string heroName = read_string32(infile);
             std::bitset<kNumPlayers> availability = read_bitset<kNumPlayers>(infile);
 
             m_heroPlayerSetups.insert(
-                std::pair<const int, type_map_hero_info>(
+                std::pair<const THeroID, t_hero_customization>(
                     heroKey,
-                    type_map_hero_info(portrait, heroName, availability)));
+                    t_hero_customization(portrait, heroName, availability)));
             --numSetups;
         }
     }
@@ -6103,10 +6103,10 @@ void game::applyMapHeaderAvailability()
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
     }
 
-    for (std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it =
+    for (std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it =
              sMapHeader.m_heroPlayerSetups.begin();
          it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
-        const CMapHeaderData::type_map_hero_info& info = it->second;
+        const CMapHeaderData::t_hero_customization& info = it->second;
         if (info.m_players != ~std::bitset<kNumPlayers>())
             m_heroPoolMap[it->first] = info.m_players;
     }
@@ -6269,7 +6269,7 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
     }
 
     write_uchar(outfile, m_heroPlayerSetups.size());
-    for (std::map<int, type_map_hero_info>::const_iterator it =
+    for (std::map<THeroID, t_hero_customization>::const_iterator it =
              m_heroPlayerSetups.begin();
          it != m_heroPlayerSetups.end(); ++it) {
         write_uchar(outfile, it->first);
@@ -6456,13 +6456,13 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     if (saveVersion >= g_saveVersionCustomHeroSetups) {
         unsigned int setupCount = read_uchar(infile);
         while (setupCount > 0) {
-            int heroKey = read_uchar(infile);
+            THeroID heroKey = static_cast<THeroID>(read_uchar(infile));
 
             // Mac dc60c..dc61c and Windows test the portrait byte against the
             // sentinel in place, as in read(); the >=30 admission has no remap.
-            int portrait = read_uchar(infile);
+            THeroID portrait = static_cast<THeroID>(read_uchar(infile));
             if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
-                portrait = -1;
+                portrait = eHeroNone;
 
             std::string strTemp = read_string32(infile);
             std::bitset<kNumPlayers> availability =
@@ -6471,8 +6471,8 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
                     : ~std::bitset<kNumPlayers>();
 
             m_heroPlayerSetups.insert(
-                std::pair<const int, type_map_hero_info>(
-                    heroKey, type_map_hero_info(portrait, strTemp, availability)));
+                std::pair<const THeroID, t_hero_customization>(
+                    heroKey, t_hero_customization(portrait, strTemp, availability)));
             --setupCount;
         }
     }
@@ -10382,7 +10382,7 @@ MAC_COMPGEN_ADDRESS(0x0d23c8, 0x140, IMPLICIT_DTOR, t_save_game_header)
 VA_COMPGEN(0x004b9230, 0x3E, IMPLICIT_DTOR, Sign)
 MAC_COMPGEN_ADDRESS(0x0e8408, 0x58, IMPLICIT_DTOR, Sign)
 
-VA_COMPGEN(0x004c4df0, 0x3E, PAIR_CONST_INT_DTOR, type_map_hero_info)
+VA_COMPGEN(0x004c4df0, 0x3E, PAIR_CONST_ENUM_DTOR, t_hero_customization)
 
 VA_COMPGEN(0x004caa40, 0x26, IMPLICIT_DTOR, TPickRandomTownName)
 MAC_COMPGEN_ADDRESS(0x0f0ef8, 0x74, IMPLICIT_DTOR, TPickRandomTownName)
@@ -10645,13 +10645,13 @@ VA_COMPGEN(0x004cfe30, 0x8F, VECTOR_ERASE, t_hero_identity)
 
 VA_COMPGEN(0x004cfec0, 0x23, VECTOR_DESTROY, t_hero_identity)
 
-VA_COMPGEN(0x004d2050, 0x32, TREE_MIN, type_map_hero_info)
+VA_COMPGEN(0x004d2050, 0x32, TREE_MIN, t_hero_customization)
 
-VA_COMPGEN(0x004cff50, 0x115, TREE_INSERT, type_map_hero_info)
+VA_COMPGEN(0x004cff50, 0x115, TREE_INSERT, t_hero_customization)
 
-VA_COMPGEN(0x004d1d50, 0x2F9, TREE_NODE_INSERT, type_map_hero_info)
+VA_COMPGEN(0x004d1d50, 0x2F9, TREE_NODE_INSERT, t_hero_customization)
 
-VA_COMPGEN(0x004d27b0, 0xB3, TREE_CONST_ITERATOR_DEC, type_map_hero_info)
+VA_COMPGEN(0x004d27b0, 0xB3, TREE_CONST_ITERATOR_DEC, t_hero_customization)
 
 // COMDAT pairing: std::copy<t_hero_identity>.
 VA_COMPGEN(0x004d2e50, 0x18C, STD_COPY, t_hero_identity)
@@ -10662,7 +10662,7 @@ VA_COMPGEN(0x004d32e0, 0x344, STD_COPY_BACKWARD, town)
 // COMDAT pairing: std::fill<town>.
 VA_COMPGEN(0x004d2fe0, 0x2FC, STD_FILL, town)
 
-VA_COMPGEN(0x0045c200, 0x53E, TREE_ERASE_ITERATOR, type_map_hero_info)
+VA_COMPGEN(0x0045c200, 0x53E, TREE_ERASE_ITERATOR, t_hero_customization)
 
 // COMDAT pairing: bitset<129>::_Xran.
 VA_COMPGEN(0x0048edf0, 0xCB, BITSET_XRAN, Bitset129)
@@ -10709,8 +10709,8 @@ VA_COMPGEN(0x0045fec0, 0x3A, SCALAR_DELETING_DTOR, vector)
 // hero's scalar deleting destructor.
 VA_COMPGEN(0x0045ff00, 0x21, SCALAR_DELETING_DTOR, hero)
 
-// COMDAT pairing: _Tree<int, pair<const int, type_map_hero_info>>::_Erase.
-VA_COMPGEN(0x0045c8b0, 0xAD, TREE_ERASE, type_map_hero_info)
+// COMDAT pairing: _Tree<THeroID, pair<const THeroID, t_hero_customization>>::_Erase.
+VA_COMPGEN(0x0045c8b0, 0xAD, TREE_ERASE, t_hero_customization)
 
 VA_COMPGEN(0x0048d480, 0x28, BITSET_TIDY, Bitset145)
 

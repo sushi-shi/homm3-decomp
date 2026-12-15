@@ -1124,7 +1124,7 @@ DATA(0x00641ae0) static const char g_playerColorLetters[kNumPlayers] = {
 // Eleven rows, one per TurnDurations entry: the last, unlimited, is 0
 // minutes. Retail holds that zero at 0x641b10, ending this object's own
 // .rdata ahead of type_map_creation_bar's vtable (0x641b14).
-DATA(0x00641ae8) static const int g_turnDurationMinutes[11] = {
+DATA(0x00641ae8) static const unsigned long g_turnDurationMinutes[11] = {
     1, 2, 4, 6, 8, 10, 15, 20, 25, 30, 0
 };
 
@@ -4499,7 +4499,7 @@ void TSingleSelectionWindow::MakeHeroFilter()
     CNetPlayerHandlerPlayer* pPlayer;
     int i;
     TTownType town;
-    int hero_id;
+    THeroID hero_id;
 
     if (saveGameMode)
         return;
@@ -4557,13 +4557,13 @@ void TSingleSelectionWindow::MakeHeroFilter()
             break;
         }
         pPlayer->m_availableHeroesCount = 0;
-        for (hero_id = 0; hero_id < kNumHeroes; ++hero_id) {
+        for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
             if (gpGame->heroAllocInfo[hero_id] == -1
                     && (akHeroTraits[hero_id].m_class == heroClass1
                         || akHeroTraits[hero_id].m_class == heroClass2)) {
-                const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+                const std::map<THeroID, CMapHeaderData::t_hero_customization>& setups =
                     gpGame->sMapHeader.m_heroPlayerSetups;
-                std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(hero_id);
+                std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(hero_id);
                 if (it == setups.end() || it->second.m_players[i]) {
                     pPlayer->m_availableHeroes[pPlayer->m_availableHeroesCount] = hero_id;
                     ++pPlayer->m_availableHeroesCount;
@@ -8039,7 +8039,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         pPlayer = &netPlayerHandler.m_humanPlayers[i];
         if (pPlayer->m_playerPos != -1 && pPlayer->m_heroIndex != -1)
             playerHeroFaces[pPlayer->m_playerPos] =
-                THeroID(pPlayer->m_availableHeroes[pPlayer->m_heroIndex]);
+                pPlayer->m_availableHeroes[pPlayer->m_heroIndex];
     }
     gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces,
                    gameVersionClass);
@@ -8271,18 +8271,18 @@ DC_ADDRESS(0x143444, 0x104)
 MAC_ADDRESS(0x1848f0, 0x12c)
 OD_ADDRESS(0x684dc0, 0x144)
 DC_LOC(8107, 34)
-int TSingleSelectionWindow::GetDisplayFace(int gamePos)
+THeroID TSingleSelectionWindow::GetDisplayFace(int gamePos)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     if (!player)
         player = netPlayerHandler.GetCompPlayerInPos(gamePos);
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
-    int heroId;
+    THeroID heroId;
     if (loadMode) {
         if (slotAtt->nonRandomHeroCustomPortrait != eHeroNone)
             return slotAtt->nonRandomHeroCustomPortrait;
-        heroId = gpGame->sSetup.startingHero[gamePos];
+        heroId = THeroID(gpGame->sSetup.startingHero[gamePos]);
     } else if (slotAtt->GenerateHero || slotAtt->hasRandomHero) {
         if (player->m_heroIndex == -1)
             return eHeroNone;
@@ -8290,14 +8290,14 @@ int TSingleSelectionWindow::GetDisplayFace(int gamePos)
     } else {
         if (slotAtt->nonRandomHeroCustomPortrait != eHeroNone)
             return slotAtt->nonRandomHeroCustomPortrait;
-        // The portrait is -1 here (tested above); GetHeroInPos reads
-        // nonRandomHeroId in the same position. Retail.
+        // Retail bug: this returns the absent portrait for a fixed hero.
+        // GetHeroInPos reads nonRandomHeroId in the same position.
         heroId = slotAtt->nonRandomHeroCustomPortrait;
     }
-    const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+    const std::map<THeroID, CMapHeaderData::t_hero_customization>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
-    std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
-    if (it != setups.end() && it->second.m_portrait != -1)
+    std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
+    if (it != setups.end() && it->second.m_portrait != eHeroNone)
         heroId = it->second.m_portrait;
     return heroId;
 }
@@ -8309,7 +8309,7 @@ int TSingleSelectionWindow::GetDisplayFace(int gamePos)
 DC_ADDRESS(0x143548, 0xb0)
 MAC_ADDRESS(0x184a1c, 0xc8)
 DC_LOC(8143, 21)
-inline int TSingleSelectionWindow::GetHeroInPos(int gamePos)
+inline THeroID TSingleSelectionWindow::GetHeroInPos(int gamePos)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     if (!player)
@@ -8362,18 +8362,18 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
             if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
                 return slotAtt->nonRandomHeroCustomName;
         }
-        int heroId = gpGame->sSetup.startingHero[gamePos];
+        THeroID heroId = THeroID(gpGame->sSetup.startingHero[gamePos]);
         if (heroId == eHeroNone)
             return (*GameText)[GENERAL_TEXT_SETUP_NONE];
-        const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+        const std::map<THeroID, CMapHeaderData::t_hero_customization>& setups =
             gpGame->sMapHeader.m_heroPlayerSetups;
-        std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
+        std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
         if (it != setups.end()
                 && !it->second.m_name.empty())
             return it->second.m_name.c_str();
         return gpGame->heroPool[heroId].name;
     }
-    int heroId = GetHeroInPos(gamePos);
+    THeroID heroId = GetHeroInPos(gamePos);
     if (heroId == eHeroNone)
         return (*GameText)[GENERAL_TEXT_SETUP_NONE];
     if (slotAtt->nonRandomHeroId != eHeroNone) {
@@ -8383,9 +8383,9 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     if (slotAtt->nonRandomHeroId != eHeroNone && !slotAtt->GenerateHero
             && !slotAtt->hasRandomHero)
         heroId = slotAtt->nonRandomHeroId;
-    const std::map<int, CMapHeaderData::type_map_hero_info>& setups =
+    const std::map<THeroID, CMapHeaderData::t_hero_customization>& setups =
         gpGame->sMapHeader.m_heroPlayerSetups;
-    std::map<int, CMapHeaderData::type_map_hero_info>::const_iterator it = setups.find(heroId);
+    std::map<THeroID, CMapHeaderData::t_hero_customization>::const_iterator it = setups.find(heroId);
     if (it != setups.end()
             && !it->second.m_name.empty())
         return it->second.m_name.c_str();
@@ -8973,7 +8973,7 @@ VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, t_scenario_state)
 VA_COMPGEN(0x00593f50, 0x259, IMPLICIT_COPY_CTOR, t_save_game_header)
 
 // The _Tree copy ctor NewSMapHeader's own copy calls for heroPlayerSetups.
-VA_COMPGEN(0x0058ff80, 0x31, TREE_CTOR, type_map_hero_info)
+VA_COMPGEN(0x0058ff80, 0x31, TREE_CTOR, t_hero_customization)
 
 VA_COMPGEN(0x0058f750, 0x30A, IMPLICIT_COPY_ASSIGN, playerData)
 
@@ -9053,7 +9053,7 @@ VA_COMPGEN(0x00595e10, 0x204, STD_UNGUARDED_PARTITION,
 //   0x515480  20 B  bitset<4>::operator&=      - ICF-shared with bitset<10>
 //   0x58eae0  14 B  bitset<4>::flip()          - the only 4-bit bitset here
 //   0x58eaf0  21 B  bitset<4>::_Tidy(unsigned long)
-//   0x58eb60  75 B  _Tree<int,type_map_hero_info>::find
+//   0x58eb60  75 B  _Tree<THeroID, t_hero_customization>::find
 //   0x58f0f0  23 B  _Tree<...>::lower_bound
 //   0x58f110  73 B  _Tree<...>::_Lbound
 VA_COMPGEN(0x00515480, 0x14, BITSET_AND_ASSIGN, Bitset4)
@@ -9062,23 +9062,23 @@ VA_COMPGEN(0x0058eae0, 0xE, BITSET_FLIP, Bitset4)
 
 VA_COMPGEN(0x0058eaf0, 0x15, BITSET_TIDY, Bitset4)
 
-VA_COMPGEN(0x0058eb50, 0xF, TREE_CONST_END, type_map_hero_info)
+VA_COMPGEN(0x0058eb50, 0xF, TREE_CONST_END, t_hero_customization)
 
-VA_COMPGEN(0x0058eb60, 0x4B, TREE_FIND, type_map_hero_info)
+VA_COMPGEN(0x0058eb60, 0x4B, TREE_FIND, t_hero_customization)
 
-VA_COMPGEN(0x0058f0f0, 0x17, TREE_LOWER_BOUND, type_map_hero_info)
+VA_COMPGEN(0x0058f0f0, 0x17, TREE_LOWER_BOUND, t_hero_customization)
 
-VA_COMPGEN(0x0058f110, 0x49, TREE_LBOUND, type_map_hero_info)
+VA_COMPGEN(0x0058f110, 0x49, TREE_LBOUND, t_hero_customization)
 
 VA_COMPGEN(0x0058f160, 0x313, STD_COPY, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x004d2c90, 0x1B3, STD_COPY, type_artifact_vector)
 
-VA_COMPGEN(0x0058eb10, 0x36, TREE_COPY_ASSIGN, type_map_hero_info)
+VA_COMPGEN(0x0058eb10, 0x36, TREE_COPY_ASSIGN, t_hero_customization)
 
 VA_COMPGEN(0x0058fa60, 0x1AA, IMPLICIT_COPY_CTOR, NewSMapHeader)
 
-VA_COMPGEN(0x0058ffc0, 0xA8, TREE_INIT, type_map_hero_info)
+VA_COMPGEN(0x0058ffc0, 0xA8, TREE_INIT, t_hero_customization)
 
 VA_COMPGEN(0x00590810, 0x2BD, IMPLICIT_COPY_CTOR, CMapHeaderData)
 

@@ -843,7 +843,7 @@ VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, t_hero_identity)
 // allocator_type&)`, the form the copy path builds through.
 VA_COMPGEN(0x0045bf70, 0xBE, CLASS_CTOR, map)
 
-VA_COMPGEN(0x0045c740, 0x165, TREE_COPY, type_map_hero_info)
+VA_COMPGEN(0x0045c740, 0x165, TREE_COPY, t_hero_customization)
 
 // The scenario vector's own teardown, and the sole caller of the preview
 // destructor claimed above.
@@ -857,9 +857,9 @@ VA_COMPGEN(0x0045cf70, 0x2BE, IMPLICIT_COPY_ASSIGN, TPlayerSlotAttributes)
 
 VA_COMPGEN(0x0045cd10, 0x25A, IMPLICIT_COPY_ASSIGN, NewSMapHeader)
 
-VA_COMPGEN(0x0045d270, 0xFF, TREE_COPY_NODE, type_map_hero_info)
+VA_COMPGEN(0x0045d270, 0xFF, TREE_COPY_NODE, t_hero_customization)
 
-VA_COMPGEN(0x0045D370, 0xA3, TREE_CONST_ITERATOR_INC, type_map_hero_info)
+VA_COMPGEN(0x0045D370, 0xA3, TREE_CONST_ITERATOR_INC, t_hero_customization)
 
 // t_hero_identity's implicit copy-assign, the element operation the
 // map's node copy drives.
@@ -1232,11 +1232,11 @@ VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, t_hero_identity)
 
 VA_COMPGEN(0x0045d700, 0x1D6, STD_CONSTRUCT, t_scenario_info)
 
-// COMDAT pairing: _Tree<int, type_map_hero_info>::erase(first, last).
-VA_COMPGEN(0x0045c070, 0x12B, TREE_ERASE_RANGE, type_map_hero_info)
+// COMDAT pairing: _Tree<THeroID, t_hero_customization>::erase(first, last).
+VA_COMPGEN(0x0045c070, 0x12B, TREE_ERASE_RANGE, t_hero_customization)
 
-// COMDAT pairing: std::_Construct<pair<const int, type_map_hero_info>>.
-VA_COMPGEN(0x0045d590, 0x16E, STD_CONSTRUCT, type_map_hero_info_pair)
+// COMDAT pairing: std::_Construct<pair<const THeroID, t_hero_customization>>.
+VA_COMPGEN(0x0045d590, 0x16E, STD_CONSTRUCT, t_hero_customization_pair)
 
 // The emitted _Refcnt reads the reference-count byte preceding the characters.
 VA_COMPGEN(0x0045c1d0, 0xB, BASIC_STRING_REFCNT, char)
@@ -1249,12 +1249,12 @@ VA_COMPGEN(0x0045da70, 0x21B, IMPLICIT_COPY_CTOR, TPlayerSlotAttributes)
 
 VA_COMPGEN(0x0045dc90, 0xF, CHAR_TRAITS_ASSIGN, char)
 
-// COMDAT pairing: map<int, type_map_hero_info>'s COPY constructor (it calls
+// COMDAT pairing: map<THeroID, t_hero_customization>'s COPY constructor (it calls
 // _Tree::_Copy and _Construct).
 VA_COMPGEN(0x0045dcb0, 0x1E5, CLASS_CTOR, map)
 
-// COMDAT pairing: _Tree<int, type_map_hero_info>::_Buynode.
-VA_COMPGEN(0x0045dea0, 0x1D, TREE_BUYNODE, type_map_hero_info)
+// COMDAT pairing: _Tree<THeroID, t_hero_customization>::_Buynode.
+VA_COMPGEN(0x0045dea0, 0x1D, TREE_BUYNODE, t_hero_customization)
 
 // COMDAT pairing: vector<t_hero_identity>::_Ucopy.
 VA_COMPGEN(0x0045d230, 0x38, VECTOR_UCOPY, t_hero_identity)
