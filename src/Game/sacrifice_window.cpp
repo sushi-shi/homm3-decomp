@@ -493,11 +493,9 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(current_artifact_widget);
     artifact_widgets.push_back(current_artifact_widget);
 
-    // CodeWarrior resolves the overloaded handler name only in an initializer.
-    type_func_button::handler_type emptyBackpackHandler = empty_backpack;
     empty_backpack_button = new type_func_button(
         146, 520, 64, 32, widget_id++, "AltEmBk.def",
-        emptyBackpackHandler, 0, 1);
+        static_cast<type_func_button::handler_type>(empty_backpack), 0, 1);
     empty_backpack_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].Rollover, NULL, true);
     Widgets.push_back(empty_backpack_button);
@@ -1994,9 +1992,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
         gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
-    // DC shows push_back; this is an end insert through a reference.
-    std::vector<widget*>& widgets = Widgets;
-    widgets.insert(widgets.end(), new textWidget(
+    Widgets.push_back(new textWidget(
         25, 21, 257, 18,
         (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_SOURCE_TITLE],
         "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));

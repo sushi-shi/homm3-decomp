@@ -4705,10 +4705,6 @@ void type_random_map_generator::loadTemplates()
 // Retail calls vector<type_treasure_def*>::insert(pos, n, value) at 0x54d120,
 // the pointer-vector body recruit.cpp labels for widget; `homm3 delink`
 // admits that fold once this caller matches.
-// Open (SoD 0x604c70, 26.88): SoD has no slot for the named tents reference
-// (frame 0x830 against 0x834) and reads m_objectPrototypes[BORDER_TENT] in
-// place; that form costs this body 96.41 in the game and 88.32 in the map
-// editor.
 VA(0x00538B10, 0x2241)
 MAC_ADDRESS(0x2375f0, 0x4880)
 void type_random_map_generator::initializeObjectGenerators()
@@ -4753,8 +4749,7 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_black_box_spells_def(15000, 1, 5, eSchoolEarth));
     m_objectGenerators.push_back(new type_black_box_spells_def(30000, 1, 5, eSchoolAll));
 
-    const std::vector<type_object_type_link*>& tents = m_objectPrototypes[BORDER_TENT];
-    i = tents.size();
+    i = m_objectPrototypes[BORDER_TENT].size();
     m_disabledKeyTents.resize(i);
     for (; i--;) {
         m_disabledKeyTents[i] = false;
@@ -5438,17 +5433,10 @@ static TRmgPoint clipRmgBoundaryPoint(
 // compares from's coordinate with the bound (cmpw r4,r7 at 0x23e1c0) and
 // loads from before to in the loop test (0x23e2d0), CodeWarrior's order for
 // fields. getX()/getY() reverse both comparisons.
-// SoD 0x60bd3a calls min(roughness, neighbour->getScaledSize()) directly.
-// That form matches all 1,645 SoD bytes but leaves an extra _Ufill call
-// and changes _Construct and _Destroy in Complete. Naming the two inputs
-// preserves the vector expansions at 0x53c390.
 // Follow the map border clockwise, one corner at a time.
 // North is up:  upperLeft -> upperRight
 //                   ^             v
 //               lowerLeft <- lowerRight
-// Open (SoD 0x60b970, 79.24): SoD has no ownRoughness/neighbourRoughness
-// locals and clamps with roughness = min(roughness,
-// neighbour->getScaledSize()); that form costs this body 97.10 in the game.
 VA(0x0053C390, 0x730)
 MAC_ADDRESS(0x23dd34, 0x614) // caller 0x53e5f4/0x53e602, ret 8; retail-only
 void type_random_map_generator::traceZoneBoundary(
@@ -5515,11 +5503,8 @@ void type_random_map_generator::traceZoneBoundary(
 
         if (!neighbour || neighbour->getTemplateZone()->m_zoneIndex > zoneIndex) {
             int roughness = zone->getScaledSize();
-            if (neighbour) {
-                int ownRoughness = roughness;
-                int neighbourRoughness = neighbour->getScaledSize();
-                roughness = min(ownRoughness, neighbourRoughness);
-            }
+            if (neighbour)
+                roughness = min(roughness, neighbour->getScaledSize());
             if (irregular)
                 drawIrregularZoneBoundary(from, to, zoneIndex, level, roughness);
             else
@@ -9246,16 +9231,11 @@ void type_random_map_generator::placeAdditionalTowns(TRmgZone* zone)
 // through hasPrimaryTown() (0x618a20), locals up front in that frame order,
 // the bounds through getBounds(), the cells through getZone() and
 // getObjectDistance(), separate continue tests, the trigger through x()
-// and y(). SoD calls getNextObjectId() here too (0x618772). The extra
-// inline site leaves 45 for std::copy in clear(), one short of its cost.
-// Complete currently needs the direct increment at this one site.
+// and y(). SoD calls getNextObjectId() here too (0x618772).
 // Mac 0x248924..0x24893c copies only the level of the returned level
 // position into the scan position, scans the trigger's neighbourhood with a
 // whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
 // looks every cell up by position.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the hand-expanded
-// m_nextObjectId++ below. SoD 0x618390 (97.16 with it) takes the object id
-// through getNextObjectId(); that call costs this body 96.55 in the game.
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
@@ -9335,7 +9315,7 @@ bool type_random_map_generator::tryPlaceAdditionalTown(TRmgZone* zone,
     }
     if (candidates.size() == 0)
         return false;
-    object = new type_town(properties, player, hasFort, m_nextObjectId++);
+    object = new type_town(properties, player, hasFort, getNextObjectId());
     selected = rand() % candidates.size();
     position = candidates[selected];
     addObject(object, position);
