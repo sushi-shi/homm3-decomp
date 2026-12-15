@@ -1262,6 +1262,22 @@ in the adventure window at 0x41aeb0 calls the outer destructor at
 Complete's exception descriptor at 0x65f2b0 independently names
 `force_feedback::t_enclosure::t_create_failure`.
 
+The constructors also locate the destructors. SoD emits
+`t_initializer::~t_initializer` at 0x534860 before `initialize` at
+0x534950. The inner enclosure destructor at 0x534fa0 precedes
+`get_boundary` at 0x535020, even though its first use comes much later.
+Both are ordinary out-of-class definitions after the constructors.
+Complete expands them into the exit thunk and the outer destructor.
+Declaring the implementation with the enclosure operations also puts
+the enclosure map at 0x535690 before the mouse and project smart pointers
+at 0x535a30 and 0x535b50, then the inner enclosure pointer at 0x535c50.
+All 131 force feedback contributions now have their SoD addresses.
+
+The initialization exception is a separate question. Using SoD's implicit
+destructor in Complete still gives both exception wrappers checksum
+0x062bff37. Complete's virtual table at 0x63e60c points to a distinct
+wrapper at 0x4b66d0. Its source spelling remains open.
+
 The following SoD addresses and buckets support the reconstructed
 public class and its private nested implementation.
 
@@ -2141,7 +2157,18 @@ constrain the prefix but leave the exact original headers open.
 | --- | --- | --- | --- |
 | `cspriteframe` | The two RLE initializers emit `numeric_limits<unsigned char>::max` at 0x4d9f30. | 0x4deb40, just before `DrawAdvObjShadowImpl` | Keep the game prefix supported by Complete's [static numbering](../vc6/runtime-link.md). The helper still comes two bodies late at 0x4e0960. |
 | `dxplay` | `CreateSession` brings in GUID inequality and equality at 0x50a100 and 0x50a130. | Equality then inequality at 0x50f700 and 0x50f730 | Dreamcast records `objbase.h` before `dxplay.h`. End the precompiled section between them so the GUID comparisons are deferred and CDPlay members can follow their callers. Both comparisons still precede the address-element methods. |
-| `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `reportMissingSample` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. The stream pair is still one function early. Both editors keep their existing `/YX` profile. |
+| `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `reportMissingSample` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. Defining the two-argument sample reporter inline before its caller recovers both placements. Both editors keep their existing `/YX` profile. |
+
+The resource manager reads the font before the bitmap headers and
+the LOD file before the sprite. These positions are inferred. They keep
+Dreamcast's palette, 24-bit bitmap, 16-bit bitmap and sprite order, and
+SoD now emits the bitmap widths after the sprite disposal at 0x644aa0
+and the stream insertion at 0x644ba0. The sprite frame getter falls
+between `pbackfail` and `underflow` at 0x6457b0. Of 231 contributions
+only the palette format setter and `Expunge` are transposed. Native
+addresses are 0x644530 and 0x644570 respectively. Both editor objects
+still place `setf` one function early, before `loadSpreadsheet`, with
+both the previous headers and this order.
 
 ## Jump-table names, lane P18 (2026-12-14)
 
