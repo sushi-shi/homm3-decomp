@@ -3166,9 +3166,9 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
         bSecretActive = false;
 
         memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
-        // Only the seven built-in campaigns are promoted from the legacy
-        // eight-slot array. Chinese: English SoD 3.1, 3.2 and Complete copy
-        // the seven flags as one block (version notes).
+        // Promote the seven built-in campaigns from the old eight-slot array.
+        // SoD keeps the loop at 0x4f5ab0. Complete copies 4 + 2 + 1 bytes
+        // at 0x48a406 from the same loop over the Boolean fields.
         for (i = 0; i < CAMPAIGN_AB; ++i)
             bCampaignCompleted[i] = saved.m_campaignCompleted[i];
 

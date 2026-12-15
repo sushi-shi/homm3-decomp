@@ -387,7 +387,6 @@ mean that the corresponding source has already been recovered.
 | **[Unclassified]** AI garrison valuation | `value_of_garrison` at 0x5ead30 values the computer's own garrison only outside an early campaign (0x5ead62) and returns 0 when its troops cannot be removed (0x5ead8a), as English SoD 3.1 does at 0x529827 and 0x52983e. | 0x528a83 (inside `AI_value_of_event`) tests the removable troops together with the owner, so a fixed garrison reaches the same-team test, which also returns 0. The value is the same; only the order of the tests differs. |
 | **[Chinese]** AI attack boost spells | `type_AI_spellcaster::get_attack_boost_value` at 0x470aa0 multiplies the target's combat value by the duration modifier and then scales that product by `sqrt(increase) - 1`. | The eight expansions in Complete (0x4375a2, 0x4377cc, 0x4379b8, 0x43863d, 0x438771, 0x4388ed, 0x43a0f3 and 0x43a30a) scale by `sqrt(increase) - 1`, then multiply by the combat value and the modifier, as English SoD 3.0 (0x437732), 3.1 (0x437212) and 3.2 (0x4371f2) do. The only difference is the floating-point rounding of the product. |
 | **[Chinese]** Scholar spell exchange message | `exchange_spells` at 0x51b9e0 appends the "from <hero>" fragment (general text 143) at 0x51bd69, ahead of the "learns" fragment (141) at 0x51bdbd and the learned spell names. | 0x4a2940 appends "learns" at 0x4a2c9c, the names, then "from <hero>" at 0x4a2d90, as English SoD 3.0 (0x4a275c, 0x4a2850), 3.1 (0x4a2e7c, 0x4a2f70) and 3.2 (0x4a290c, 0x4a2a00) do. With the fragment moved, the shared source matches the Chinese body exactly. |
-| **[Chinese]** Legacy campaign flags | `SCampaign::load` copies the seven completion flags of a pre-28 save one by one in a loop at 0x4f5ab0. | 0x48a406 copies them as one seven-byte block (dword, word, byte), as English SoD 3.1 (0x48a366) and 3.2 (0x489f46) do. The shared source keeps the copy; the loop is noted at the function. |
 | **[3.1]** Lobby version check | `IsVersionCompatible` at 0x6813a0 accepts an equal version, any version below 1.0, or 1.3 with 3.1. English SoD 3.1 has only the 3.1, 1.3 and 1.0 strings. | 0x589d30 also accepts any mix of 1.4, 3.2 and 4.0, as English SoD 3.2 does (its strings 4.0 and 3.2 beside 3.1 and 1.3). |
 | **[3.1]** Saved campaign icon | In the save and load lists `TSingleSelectionWindow::Update` at 0x67a060 draws each row's version icon from the map format. English SoD 3.0 and 3.1 (0x584d08, 0x584e28) go from the format test straight to the player count. | 0x584718 gives a saved campaign game its campaign's icon (RoE, AB or SoD by campaign), as English SoD 3.2 does at 0x5849e8. |
 | **[Complete]** About box and version | Dialog 103 at 0x845a78 matches English 3.1 at 0x6b18e8 byte for byte. It displays “The Shadow of Death” and “Version 3.1”. Both 3.1 version resources record 3.0.0.0 in the numeric fields and 3.1 in the strings (0x849ed8 and 0x6b5dd8). Only the Chinese copy sets `VS_FF_DEBUG`. | Dialog 103 at 0x6b08e8 displays “Complete” and “Version 4.0” and separates the last trademark notice. The version resource at 0x6b4df8 gives 4.0.0.0 and 4.0. |
@@ -429,6 +428,13 @@ Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 
+- For a save older than version 28, `t_campaign_state::read` clears
+  the completion array and copies the first seven of eight legacy flags.
+  Both trees use the same loop over `bool` elements. The Chinese build
+  keeps the loop at 0x4f5ab0. VC6 optimizes it into four-, two- and
+  one-byte copies at 0x48a406 in Complete. English SoD 3.1 (0x48a366)
+  and 3.2 (0x489f46) have the same block copy. The eighth flag remains
+  clear in every build.
 - The army portrait uses `get_creature_alignment(ArmyType)` directly in
   both trees (SoD 0x71a9a0, Complete 0x5f3b50). The helper returns
   `eTownNeutral` for a base elemental in a version zero game. The same
