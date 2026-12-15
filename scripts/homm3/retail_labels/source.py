@@ -533,7 +533,7 @@ COMPGEN_KINDS = {"STATIC_INIT_DISPATCH", "STATIC_ATEXIT", "STATIC_DTOR",
                  "TREE_CONST_END",
                  "TREE_EQUAL_RANGE", "MAP_INSERT", "MAP_FIND",
                  "STREAMBUF_XSPUTN",
-                 "PAIR_CONST_INT_DTOR", "PAIR_CTOR",
+                 "PAIR_CONST_INT_DTOR", "PAIR_CONST_ENUM_DTOR", "PAIR_CTOR",
                  "STD_CONSTRUCT", "STD_COPY",
                  "STD_DISTANCE", "STD_DISTANCE_TAGGED",
                  "LOCAL_STATIC_DTOR",
@@ -1404,10 +1404,11 @@ def _demangle_key(mangled: str):
             return f"{list_member.group('owner').lower()}@{kind}"
 
     tree_value = re.search(
-        r"\?\$_Tree@H(?:V|U)\?\$pair@\$\$CBH(?:P[AB])?(?:V|U)([A-Za-z_]\w*)@",
+        r"\?\$_Tree@(?P<key>H|W4[A-Za-z_]\w*@@)[VU]\?\$pair@\$\$CB(?P=key)"
+        r"(?:P[AB])?[VU](?P<value>[A-Za-z_]\w*)@",
         mangled)
     # Maps whose key is a class encode that key immediately after `_Tree@`.
-    # Keep the mapped-value key above for the established map<int, T> claims,
+    # Keep the mapped value as owner for maps with int or enum keys,
     # and use the named key as the stable owner for maps such as the resource
     # cache (`_Tree@UTCacheMapKey@ResourceManager@@...`).
     tree_named_owner = re.search(
@@ -1436,7 +1437,7 @@ def _demangle_key(mangled: str):
     tree_owner = ((DEQUE_PRIMITIVE_ELEMENT[tree_set_primitive.group(1)]
                    + "_set") if tree_set_primitive else
                   (tree_set_enum.group(1) + "_set") if tree_set_enum else
-                  tree_value.group(1) if tree_value else
+                  tree_value.group("value") if tree_value else
                   tree_named_owner.group(1) if tree_named_owner else
                   (tree_template_owner.group(1) + '_' +
                    DEQUE_PRIMITIVE_ELEMENT[tree_template_owner.group(2)])
@@ -1444,7 +1445,7 @@ def _demangle_key(mangled: str):
                   tree_pointer_owner.group(1) if tree_pointer_owner else
                   "string" if tree_string_owner else None)
     if mangled.startswith("?_Min@?$_Tree@") and tree_value:
-        return f"{tree_value.group(1).lower()}@tree_min"
+        return f"{tree_value.group('value').lower()}@tree_min"
     if mangled.startswith("?insert@?$_Tree@") and tree_owner:
         return f"{tree_owner.lower()}@tree_insert"
     if mangled.startswith("?_Insert@?$_Tree@") and tree_owner:
@@ -1752,11 +1753,10 @@ def _demangle_key(mangled: str):
         r"\?_Construct@std@@Y[AI]XPAW4([A-Za-z_]\w*)@[A-Za-z_]\w*@@ABW423@@Z", mangled)
     if construct_enum:
         return f"{construct_enum.group(1).lower()}@std_construct"
-    # ...and over a map's value_type, whose element is `pair<const int, T>`.
-    # Keyed on T with a `_pair` suffix, the spelling `pair_const_int_dtor`
-    # already uses for the same shape.
+    # A map with an int or enum key constructs pair<const Key, T>.
+    # Match the mapped type T with the _pair suffix.
     construct_pair = re.match(
-        r"^\?_Construct@std@@YIXPAU\?\$pair@\$\$CBH(?:V|U)([A-Za-z_]\w*)@",
+        r"^\?_Construct@std@@YIXPAU\?\$pair@\$\$CB(?:H|W4[A-Za-z_]\w*@@)[VU]([A-Za-z_]\w*)@",
         mangled)
     if construct_pair:
         return f"{construct_pair.group(1).lower()}_pair@std_construct"
@@ -1887,10 +1887,12 @@ def _demangle_key(mangled: str):
         cls = (owner[2:].split("@", 1)[0] if owner.startswith("?$") else
                owner.split("@@", 1)[0].split("@")[0])
         return f"{cls.lower()}@fctor" if cls else None
-    pair_const_int = re.match(
-        r"^\?\?1\?\$pair@\$\$CBH(?:V|U)([A-Za-z_]\w*)@(?:[A-Za-z_]\w*@)*@@std@@", mangled)
-    if pair_const_int:
-        return f"{pair_const_int.group(1).lower()}@pair_const_int_dtor"
+    pair_dtor = re.match(
+        r"^\?\?1\?\$pair@\$\$CB(H|W4[A-Za-z_]\w*@@)[VU]([A-Za-z_]\w*)@"
+        r"(?:[A-Za-z_]\w*@)*@@std@@", mangled)
+    if pair_dtor:
+        key = "int" if pair_dtor.group(1) == "H" else "enum"
+        return f"{pair_dtor.group(2).lower()}@pair_const_{key}_dtor"
     # ...and the map<string,int> value_type's two-argument constructor,
     # which the generic `??0` arm below reduces to the useless `pair_pair` -
     # a key EVERY pair constructor in a TU shares, including the
@@ -3149,10 +3151,9 @@ def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
             claim_keys.setdefault(
                 f"{owner}@streambuf_xsputn", []).append(row)
             continue
-        if "$pair_const_int_dtor$" in row["name"]:
-            owner = row["name"].rsplit("$", 1)[1].lower()
-            claim_keys.setdefault(
-                f"{owner}@pair_const_int_dtor", []).append(row)
+        if "$pair_const_int_dtor$" in row["name"] or "$pair_const_enum_dtor$" in row["name"]:
+            kind, owner = row["name"].rsplit("$", 2)[-2:]
+            claim_keys.setdefault(f"{owner.lower()}@{kind}", []).append(row)
             continue
         if "$pair_ctor$" in row["name"]:
             owner = row["name"].rsplit("$", 1)[1].lower()
