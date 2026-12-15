@@ -128,12 +128,21 @@ What follows from it, and what was done:
   `exceptions.h` 1.1 K (and one counter number), `abstractfile.h` 0.3 K,
   `map_io.h` 0.7 K (`cum.py`). These offsets depend on the source
   functions compiled alongside the header. They do not establish a
-  version difference. The shared source now reads the standard headers,
-  file and army interfaces before `rmg.h`, then the Windows declarations.
-  SoD places the cell zone getter at 0x5ff8f0, the link constructor at
-  0x6011f0 and the map height getter at 0x6012f0. The geometry constructors
-  are still late. Complete's optimized object emits all ten masks ahead
-  of `tryAddObject`, leaving the original four/six split open.
+  version difference. The generator now reads the creature declarations,
+  geometry and terrain masks before the map file helpers and the main
+  generator declarations. This puts point addition at 0x5fe410 and all
+  ten masks at 0x5fe4a0..0x5fe85f in SoD. The geometry constructors
+  are still late. Complete emits all ten masks before `canFitObject`
+  (sections 301..310, then 311 and 312 for the fit and add methods).
+  Its original four/six split around `tryAddObject` remains open.
+
+The Voronoi unit includes the generator header directly. Reading the
+abstract file interface with the request and the terrain tile with the
+geometry leaves six masks ahead of `fill` (0x7274a0), then the seventh
+ahead of `copy_backward` (0x727540). The eighth and `_Destroy`
+(0x727590) still trade places. The relative order of these headers is
+an inference. In the generator itself the terrain mask definitions have
+already been read at this point.
 
 Complete's three order windows in the object, in bytes the named body
 must move in the precompiled stream (`win3.py` on an `/O2` capture):
