@@ -483,7 +483,7 @@ void TCampaignBrief::update_difficulty()
 // Evidence: the body is the /Od SoD 3.1 one (0x4a3fd0), which it equals:
 // one function-scope i for every index loop but the bonus buttons, the
 // campaign read through get_scenario_id/set_bonus_choice/get_bonus_choice/
-// get_scenario and the load error through getFileError, a dead current-map
+// get_scenario and the load error through get_error, a dead current-map
 // read after the load, the region map in a local, the availability flags
 // read and stored directly, bitMask declared at its fill, the briefing
 // choice read into a local inside the border test, and a widget* w in each
@@ -529,7 +529,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         // Retail's dec/je/dec/jne dispatch proves a sparse switch rather
         // than an if-chain; VC6 sinks these two arms ahead of the shared
         // campaign teardown in reverse case order.
-        switch (m_campaign->getFileError()) {
+        switch (m_campaign->get_error()) {
         case t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
                 format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename).c_str(),
@@ -1027,7 +1027,7 @@ int TCampaignBrief::message_handler(message& msg)
                         // returned region-description temporary, then its dtor.
                         std::string text;
                         text = brief->m_campaign->get_scenario(helpID)
-                                ->getRegionDescription();
+                                ->get_right_click_text();
                         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
                                      -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {

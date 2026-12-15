@@ -75,7 +75,7 @@ public:
     // One image's mask file, cached by image number (Loki's
     // TObjectType::_TImageInfo).
     struct _TImageInfo {
-        _TImageInfo() : _m_width(0), _m_height(0) {}
+        _TImageInfo();
 
         unsigned int _m_width;
         unsigned int _m_height;
@@ -228,25 +228,26 @@ SIZE(TObjectType, 0x4c);
 extern const unsigned int kMaxObjWidth;
 extern const unsigned int kMaxObjHeight;
 
-// Shared header definition for the resize default value. Retail expands
-// this constructor, which does not establish an explicit inline keyword:
-// an ordinary definition in objecttype.cpp was byte-flat.
-// Retail load calls _Tidy for the trigger and both terrain masks. Default
-// construction reproduces that frontier; the flipped passable temporary
-// keeps its explicit unsigned-long zero constructor.
-inline TObjectType::TObjectType()
-    : _m_imageNum(0),
-      _m_passableMask(~std::bitset<OBJECT_MASK_CELLS>(0)),
-      _m_triggerMask(),
-      _m_terrainMask(),
-      _m_recommendedTerrainMask(),
-      _m_type(NOTHING),
-      _m_extra(0),
-      _m_slotCategory(eCategoryGeneric),
-      _m_bUnderlay(0),
-      _m_bHasTrigger(false),
-      _m_triggerLoc(kMaxObjWidth, kMaxObjHeight)
+// SoD 0x5ca470..0x5ca56f emits getSlotCategory, this constructor and
+// the three simple setters together, ahead of the slot traits destructor.
+inline TObjectType::_TImageInfo::_TImageInfo() : _m_width(0), _m_height(0) {}
+
+inline TObjectType& TObjectType::setType(TAdventureObjectType type)
 {
+    _m_type = type;
+    return *this;
+}
+
+inline TObjectType& TObjectType::setExtra(int subtype)
+{
+    _m_extra = subtype;
+    return *this;
+}
+
+inline TObjectType& TObjectType::setBUnderlay(bool underlay)
+{
+    _m_bUnderlay = underlay;
+    return *this;
 }
 
 std::istream& operator>>(std::istream& is, TObjectType& objectType);

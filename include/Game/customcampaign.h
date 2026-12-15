@@ -171,12 +171,6 @@ public:
     // `mov [ecx + 2], byte arg` from an int argument); name inferred.
     void set_scenario(int map) { iCurMap = map; }
     int getCurrentCampaign() const { return iCurrentCampaign; }
-    // The /Od SoD 3.1 game also reads and sets the briefing choice
-    // (0x4a2b70 from oldmain, the campaign brief window and
-    // t_bonus_options::setup_map, 0x4a5e70 from the brief's constructor)
-    // through accessors. Names inferred.
-    int get_bonus_choice() const { return briefing_choice; }
-    void set_bonus_choice(int choice) { briefing_choice = choice; }
     // Scenario code can change carried heroes. It takes a copy of
     // the artifacts from a read-only pool. SoD 3.1 calls 0x4f1920
     // from placement and transfer, and 0x4f1bd0 only from transfer.
@@ -218,6 +212,12 @@ public:
     // SoD 3.1 0x4a5e40 reads the mutable score.
     t_scenario_state& get_scenario(int map) { return m_mapScores[map]; }
     const t_scenario_state& get_scenario(int map) const { return m_mapScores[map]; }
+    // The /Od SoD 3.1 game also reads and sets the briefing choice
+    // (0x4a2b70 from oldmain, the campaign brief window and
+    // t_bonus_options::setup_map, 0x4a5e70 from the brief's constructor)
+    // through accessors. Names inferred.
+    int get_bonus_choice() const { return briefing_choice; }
+    void set_bonus_choice(int choice) { briefing_choice = choice; }
     int get_last_hero_pool_id() const;
     // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
@@ -701,7 +701,8 @@ public:
     // the field directly; no accessor exists. Name inferred.
     t_scenario_start_options* m_options;
 
-    int get_bonus_count() const;
+    // SoD 0x4a2200 precedes the campaign header's get_scenario.
+    int get_bonus_count() const { return m_options->get_bonus_count(); }
     // The /Od SoD 3.1 bonus-icon refresh asks the scenario, which asks
     // its option record (0x4a3d00, 0x4a3d40, 0x4a3d80); names follow
     // the option's own virtuals.
@@ -762,17 +763,19 @@ public:
     bool has_carryover(int player) const;
     // The loader needs the scalar span to advance its stream offset.
     int get_size() const { return m_mapDataSize; }
-    char get_difficulty() const { return m_difficulty; }
-    // Inferred helper; no native record. The briefing constructor's
-    // region loop reads the colour through it (retail's call set).
+    // The briefing reads the region colour before the difficulty in
+    // SoD's header run at 0x4a5ea0 and 0x4a5ec0.
     signed char get_color() const { return m_regionColor; }
+    char get_difficulty() const { return m_difficulty; }
+    // The nullary get_right_click_text fits SoD 0x4a7520. The overload
+    // taking a campaign and an option supplies the bonus description.
     // Mac places this string copy just after CampaignBriefHandler and
     // the quest completion text copy after type_quest_guard::do_event. Each
     // follows its first use in SoD 3.1 too. On Windows they share the
     // body at 0x45bad0. Both read a string at +0x28.
     VA(0x0045bad0, 0x134)
     MAC_ADDRESS(0x068228, 0x24)
-    std::string getRegionDescription() const { return m_regionDesc; }
+    std::string get_right_click_text() const { return m_regionDesc; }
     void set_start(int offset) { m_offset = offset; }
     // Mac repeats this positive-size scenario predicate in the map
     // count, pool query and pruning path. Name/boundary are inferred.
@@ -795,9 +798,6 @@ public:
     };
 
     EFileError m_fileError;
-    // The /Od SoD 3.1 TCampaignBrief constructor reads the load error
-    // through this (0x4a5f10); name inferred.
-    EFileError getFileError() const { return m_fileError; }
 
     std::string m_fileName;
 
@@ -829,6 +829,10 @@ public:
     bool can_change_difficulty() const { return m_variableDifficulty; }
     bool open();
     bool loadScenario(int which, NewSMapHeader* mapHeader);
+    // SoD 0x4a5f10 loads the full error word. The int getter get_error
+    // fits its jump. The region index at 0x4a5f30 precedes both strings.
+    int get_error() const { return m_fileError; }
+    int getRegionMap() const { return m_regionMap; }
     // Header inlines: the /Od SoD 3.1 build emits both as COMDATs in the
     // getter run after TCampaignBrief's constructor (0x4a5f50, 0x4a5fa0).
     // Their jumps fit get_name (2281..2287) and get_description
@@ -851,7 +855,6 @@ public:
     // Windows retains the nested vector query in both expansions; the
     // original helper name and class ownership remain inferred.
     int get_region_count() const { return m_scenarios.size(); }
-    int getRegionMap() const { return m_regionMap; }
     // Mac 0x645b8 (UpdateAllyEnemyFlags) retains the vector storage call
     // one accessor level around operator[] leaves. Name inferred.
     t_scenario* get_scenario(int which) { return m_scenarios[which]; }
@@ -903,11 +906,6 @@ inline bool t_scenario::has_carryover(int player) const
 // register along (regalloc.md 3a-1) in Select (retail EAX),
 // UpdateAllyEnemyFlags (retail ECX) and pruneCrossoverHeroes, all three
 // exact with the direct member.
-inline int t_scenario::get_bonus_count() const
-{
-    return m_options->get_bonus_count();
-}
-
 inline bool t_scenario::bonus_is_bitmap(int which) const
 {
     return m_options->bonus_is_bitmap(which);
