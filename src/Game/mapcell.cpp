@@ -105,7 +105,7 @@ int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
     }
 
     if (mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH) {
-        m_applyToHuman = readValue<char>(infile) != 0;
+        m_applyToHuman = read_char(infile) != 0;
     } else {
         m_applyToHuman = 1;
     }
@@ -180,7 +180,7 @@ int TTimedEvent::Save(TAbstractFile* outfile)
         return -1;
     }
 
-    writeValue<char>(outfile, m_applyToHuman);
+    write_char(outfile, m_applyToHuman);
 
     count = outfile->write(&ApplyToComputer, sizeof(ApplyToComputer));
     if (count < sizeof(ApplyToComputer)) {
@@ -245,7 +245,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
     }
 
     if (saveVersion >= 42) {
-        m_applyToHuman = readValue<char>(infile) != 0;
+        m_applyToHuman = read_char(infile) != 0;
     } else {
         m_applyToHuman = 1;
     }
@@ -772,7 +772,7 @@ MAC_ADDRESS(0x11f798, 0x9c)
 void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 {
     int i;
-    writeValue<unsigned short>(outfile, m_questGuardList.size());
+    write_ushort(outfile, m_questGuardList.size());
     for (i = 0; i < m_questGuardList.size(); ++i)
         m_questGuardList[i].save(outfile);
 }
@@ -804,7 +804,7 @@ void NewfullMap::loadQuestGuardList(
     TAbstractFile* infile, int saveVersion)
 {
     int i;
-    int count = readValue<unsigned short>(infile);
+    int count = read_ushort(infile);
     m_questGuardList.resize(count);
     for (i = 0; i < count; ++i) {
         m_questGuardList[i].load(infile, saveVersion);
@@ -1480,10 +1480,10 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 treasure->Guardians.armies[x] =
-                    static_cast<TCreatureType>(readValue<char>(infile));
+                    static_cast<TCreatureType>(read_char(infile));
             } else {
                 treasure->Guardians.armies[x] = static_cast<TCreatureType>(
-                    readValue<short>(infile));
+                    read_short(infile));
             }
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
@@ -1747,16 +1747,16 @@ MAC_ADDRESS(0x1217a0, 0x6c)
 static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 {
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
-        return static_cast<TCreatureType>(readValue<char>(infile));
-    return static_cast<TCreatureType>(readValue<short>(infile));
+        return static_cast<TCreatureType>(read_char(infile));
+    return static_cast<TCreatureType>(read_short(infile));
 }
 
 MAC_ADDRESS(0x12180c, 0x6c)
 static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 {
     if (saveVersion < 25)
-        return static_cast<TCreatureType>(readValue<char>(infile));
-    return static_cast<TCreatureType>(readValue<short>(infile));
+        return static_cast<TCreatureType>(read_char(infile));
+    return static_cast<TCreatureType>(read_short(infile));
 }
 
 // DC names int count (sp+0x14) and long number (sp+0x20). Lines
@@ -1863,10 +1863,10 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 thisBox.Artifacts[x] =
-                    TArtifact(readValue<char>(infile));
+                    TArtifact(read_char(infile));
             } else {
                 thisBox.Artifacts[x] =
-                    TArtifact(readValue<short>(infile));
+                    TArtifact(read_short(infile));
             }
         }
     }
@@ -2074,7 +2074,7 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData& thisBox)
     if (count < sizeof(char_buffer))
         return -1;
     for (x = 0; x < number; ++x) {
-        writeValue<short>(outfile, thisBox.Creatures.armies[x]);
+        write_short(outfile, thisBox.Creatures.armies[x]);
         short_buffer = thisBox.Creatures.numTroops[x];
         count = outfile->write(&short_buffer, sizeof(short_buffer));
         if (count < sizeof(short_buffer))
@@ -2217,7 +2217,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     number = char_buffer;
     thisBox.Artifacts.resize(number);
     for (x = 0; x < number; ++x) {
-        thisBox.Artifacts[x] = TArtifact(readValue<unsigned char>(infile));
+        thisBox.Artifacts[x] = TArtifact(read_uchar(infile));
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -2638,7 +2638,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
         identifier = 0;
     else
-        identifier = readValue<unsigned int>(infile);
+        identifier = read_ulong(infile);
 
     count = infile->read(&short_buffer, sizeof(short_buffer));
     if (count < sizeof(short_buffer))
@@ -2686,10 +2686,10 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             monster.Artifact =
-                H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
+                H3_ENUM_DECODE(TArtifact, read_char(infile));
         } else {
             monster.Artifact = H3_ENUM_DECODE(
-                TArtifact, readValue<short>(infile));
+                TArtifact, read_short(infile));
         }
 
         if (ListSize < 4000) {
@@ -2821,7 +2821,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
         thisMonster.ResQty[x] = int_buffer;
     }
 
-    thisMonster.Artifact = H3_ENUM_DECODE(TArtifact, readValue<unsigned char>(infile));
+    thisMonster.Artifact = H3_ENUM_DECODE(TArtifact, read_uchar(infile));
     if (thisMonster.Artifact == (eArtifactNone & 0xff))
         thisMonster.Artifact = eArtifactNone;
     return 0;
@@ -2858,7 +2858,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 // custom flags tested through char_buffer, the random-town arms nested as
 // there, m_objRef assigned straight from the reader, the event count read
 // into int_buffer and the loop bounded by numTownEvents, and the alignment
-// byte taken through readValue<char>. Those forms alone leave retail at
+// byte taken through read_char. Those forms alone leave retail at
 // 91.47 (the inline budget needs root cost 1265..1325, ours 1256); each
 // checked read's `return -1;` is braced, as DC's one unrecorded line after
 // every such return records (2817, 2824, 2844, 2856, 2863, 2872, 2881, 2890,
@@ -2887,7 +2887,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
     } else {
-        tempTown.m_objRef = readValue<int>(infile);
+        tempTown.m_objRef = read_ulong(infile);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -2986,7 +2986,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     char alignmentPlayer = -1;
     if (mapVersion >= 28)
-        alignmentPlayer = readValue<char>(infile);
+        alignmentPlayer = read_char(infile);
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
         if (alignmentPlayer == -1
@@ -3069,7 +3069,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 {
     // Dreamcast records thirteen source locals at function scope and reads
     // through shared buffers; the Windows source reads each value through
-    // readValue and keeps block locals for the portrait, the slot count, the
+    // scalar readers and keeps block locals for the portrait, the slot count, the
     // sex and the spell.
     int count;
     char tempText[100] = { 0 };
@@ -3089,18 +3089,18 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA)
         identifier = 0;
     else
-        identifier = readValue<unsigned int>(infile);
+        identifier = read_ulong(infile);
 
-    Owner = readValue<char>(infile);
+    Owner = read_char(infile);
 
     HeroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
     isRandomHero = false;
     if (HeroID == -1)
         isRandomHero = true;
 
-    customName = readValue<char>(infile) != 0;
+    customName = read_char(infile) != 0;
     if (customName) {
-        count = readValue<int>(infile);
+        count = read_long(infile);
         infile->read(tempText, count);
         tempText[count] = 0;
     }
@@ -3111,13 +3111,13 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // all, which is what the gbInCampaign consult is doing on both arms.
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        experience = readValue<int>(infile);
+        experience = read_long(infile);
         customExperience =
             experience != 0 && (!gbInCampaign || experience >= 40);
     } else {
-        customExperience = readValue<char>(infile) != 0;
+        customExperience = read_char(infile) != 0;
         if (customExperience) {
-            experience = readValue<int>(infile);
+            experience = read_long(infile);
             if (gbInCampaign && experience < 40)
                 customExperience = false;
         } else {
@@ -3160,35 +3160,35 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     // A random hero keeps its rolled portrait unless the campaign engine is
     // running, which is the only reader of the flag byte pair.
-    if (readValue<char>(infile)) {
-        unsigned char portrait = readValue<unsigned char>(infile);
+    if (read_char(infile)) {
+        unsigned char portrait = read_uchar(infile);
         if (!isRandomHero || gbInCampaign) {
             hero_data->bCustomPortraitNumber = true;
             hero_data->PortraitNumber = portrait;
         }
     }
 
-    if (readValue<char>(infile)) {
+    if (read_char(infile)) {
         hero_data->bCustomSecondarySkills = true;
-        hero_data->NumSecondarySkills = readValue<int>(infile);
+        hero_data->NumSecondarySkills = read_long(infile);
         for (x = 0; x < hero_data->NumSecondarySkills; ++x) {
-            hero_data->secondarySkill[x] = readValue<char>(infile);
-            hero_data->secondarySkillLevel[x] = readValue<char>(infile);
+            hero_data->secondarySkill[x] = read_char(infile);
+            hero_data->secondarySkillLevel[x] = read_char(infile);
         }
     }
 
-    if (readValue<char>(infile)) {
+    if (read_char(infile)) {
         hero_data->bCustomArmies = true;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             hero_data->armies[x] =
                 readMapCreatureId(infile, mapVersion);
-            hero_data->numTroops[x] = readValue<short>(infile);
+            hero_data->numTroops[x] = read_short(infile);
         }
     }
 
-    hero_data->GroupFormation = readValue<char>(infile) != 0;
+    hero_data->GroupFormation = read_char(infile) != 0;
 
-    if (readValue<char>(infile)) {
+    if (read_char(infile)) {
         hero_data->bCustomArtifacts = true;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
@@ -3198,22 +3198,22 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 hero_data->artifacts[x].type =
-                    H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
+                    H3_ENUM_DECODE(TArtifact, read_char(infile));
             } else {
                 hero_data->artifacts[x].type = H3_ENUM_DECODE(
-                    TArtifact, readValue<short>(infile));
+                    TArtifact, read_short(infile));
             }
         }
 
-        hero_data->numInBackpack = readValue<short>(infile);
+        hero_data->numInBackpack = read_short(infile);
         for (x = 0; x < hero_data->numInBackpack; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 hero_data->backpack[x].type =
-                    H3_ENUM_DECODE(TArtifact, readValue<char>(infile));
+                    H3_ENUM_DECODE(TArtifact, read_char(infile));
             } else {
                 hero_data->backpack[x].type = H3_ENUM_DECODE(
-                    TArtifact, readValue<short>(infile));
+                    TArtifact, read_short(infile));
             }
         }
 
@@ -3222,20 +3222,20 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         hero_data->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
     }
 
-    hero_data->PatrolRadius = readValue<char>(infile);
+    hero_data->PatrolRadius = read_char(infile);
 
     if (gpGame->sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        if (readValue<char>(infile)) {
+        if (read_char(infile)) {
             hero_data->m_hasCustomBiography = true;
-            hero_data->m_biography = readLengthPrefixedString(infile);
+            hero_data->m_biography = read_string32(infile);
         }
 
-        int sex = readValue<char>(infile);
+        int sex = read_char(infile);
         if (sex != -1)
             hero_data->m_sex = sex;
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            int spell = readValue<char>(infile);
+            int spell = read_char(infile);
             if (spell != -2) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
@@ -3252,7 +3252,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                     hero_data->m_spells.set(spell);
             }
         } else {
-            if (readValue<char>(infile)) {
+            if (read_char(infile)) {
                 hero_data->m_customSpells = true;
                 unsigned char spellMask[9];
                 infile->read(spellMask, sizeof(spellMask));
@@ -3262,11 +3262,11 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 }
             }
 
-            if (readValue<char>(infile)) {
+            if (read_char(infile)) {
                 hero_data->m_customPrimarySkills = true;
                 for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
                     hero_data->m_primarySkills[skill] =
-                        readValue<unsigned char>(infile);
+                        read_uchar(infile);
                 }
             }
         }
@@ -3325,7 +3325,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempGarrison.m_removableTroops = 1;
     } else {
-        tempGarrison.m_removableTroops = readValue<unsigned char>(infile) != 0;
+        tempGarrison.m_removableTroops = read_uchar(infile) != 0;
     }
 
     int tx;
@@ -3350,11 +3350,12 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
 // Unreferenced in SoD 3.1 (/Od 0x5aac80, between readGarrisonData and
 // readSeerData) and linked out of Complete: a length-prefixed map string
 // returned by value; it never frees its buffer (NewSMapHeader::readString
-// is what the map readers use). No native body; name ours.
+// is what the map readers use). The cdecl name read_string fits the
+// only possible SoD jump bucket, 3100.
 OD_ADDRESS(0x5aac80, 0x9a)
-std::string readMapString(TAbstractFile* infile)
+std::string read_string(TAbstractFile* infile)
 {
-    int length = readValue<int>(infile);
+    int length = read_long(infile);
     if (length <= 0)
         return std::string("");
     char* buffer = new char[length + 1];
@@ -3401,7 +3402,7 @@ static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempObject->extraInfo = 0xefbf;
     } else {
-        tempObject->extraInfo = readValue<unsigned int>(infile);
+        tempObject->extraInfo = read_ulong(infile);
     }
 }
 
@@ -3411,17 +3412,17 @@ void NewfullMap::readRandomDwellingData(TAbstractFile* infile,
 {
     type_random_generator dwelling;
 
-    dwelling.m_owner = readValue<char>(infile);
+    dwelling.m_owner = read_char(infile);
 
     char padding[3];
     infile->read(padding, 3);
 
-    dwelling.m_linkedTownIdentifier = readValue<int>(infile);
+    dwelling.m_linkedTownIdentifier = read_long(infile);
     if (dwelling.m_linkedTownIdentifier == 0)
-        dwelling.m_factionMask = readValue<short>(infile);
+        dwelling.m_factionMask = read_ushort(infile);
 
-    dwelling.m_minLevel = readValue<char>(infile);
-    dwelling.m_maxLevel = readValue<char>(infile);
+    dwelling.m_minLevel = read_char(infile);
+    dwelling.m_maxLevel = read_char(infile);
 
     dwelling.m_object = object;
     m_randomDwellings.push_back(dwelling);
@@ -3433,14 +3434,14 @@ void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
 {
     type_random_generator dwelling;
 
-    dwelling.m_owner = readValue<char>(infile);
+    dwelling.m_owner = read_char(infile);
 
     char padding[3];
     infile->read(padding, 3);
 
-    dwelling.m_linkedTownIdentifier = readValue<int>(infile);
+    dwelling.m_linkedTownIdentifier = read_long(infile);
     if (dwelling.m_linkedTownIdentifier == 0)
-        dwelling.m_factionMask = readValue<short>(infile);
+        dwelling.m_factionMask = read_ushort(infile);
 
     dwelling.m_minLevel = static_cast<unsigned char>(
         ObjectTypes[object->TypeID].Extra);
@@ -3459,7 +3460,7 @@ void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
 {
     type_random_generator dwelling;
 
-    dwelling.m_owner = readValue<char>(infile);
+    dwelling.m_owner = read_char(infile);
 
     char padding[3];
     infile->read(padding, 3);
@@ -3470,8 +3471,8 @@ void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
         1 << ObjectTypes[object->TypeID].Extra);
     dwelling.m_linkedTownIdentifier = 0;
 
-    dwelling.m_minLevel = readValue<char>(infile);
-    dwelling.m_maxLevel = readValue<char>(infile);
+    dwelling.m_minLevel = read_char(infile);
+    dwelling.m_maxLevel = read_char(infile);
 
     dwelling.m_object = object;
     m_randomDwellings.push_back(dwelling);
@@ -3554,14 +3555,14 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
     t_hero_placeholder placeholder;
     placeholder.m_object = tempObject;
 
-    placeholder.m_owner = readValue<unsigned char>(infile);
+    placeholder.m_owner = read_char(infile);
 
     // Mac 0x125e58 and Windows 0x502fe1 widen the serialized ID unsigned.
-    placeholder.m_heroId = readValue<unsigned char>(infile);
+    placeholder.m_heroId = read_uchar(infile);
     if (placeholder.m_heroId
             == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
         placeholder.m_heroId = -1;
-        placeholder.m_powerRating = readValue<unsigned char>(infile);
+        placeholder.m_powerRating = read_uchar(infile);
     }
 
     m_heroPlaceholders.push_back(placeholder);
@@ -3593,7 +3594,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 // arms. Keep DC's function-scope count and the five separate
 // header-read/result-test statements. SoD 3.1 calls the stream directly
 // for x, y and z (0x5ab50a, 0x5ab535, 0x5ab560). Routing those reads
-// through readValue leaves readWitchHutData out of line once both quest
+// through scalar readers leaves readWitchHutData out of line once both quest
 // readers use get_quest at the test and at the insertion.
 // Failed probe (older pinned model): a second `char entry;` for the switch
 // arms' byte scratch moves the header reads onto retail's [ebp+0xb] but homes

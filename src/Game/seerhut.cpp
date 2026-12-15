@@ -190,7 +190,7 @@ void type_quest::monster_defeated(TQuestPosition where, int player)
 
 // Retail calls the FIRST temporary's _Tidy and expands the other two, while
 // retaining all three string assign calls. Those are the decisions of the
-// /Od SoD 3.1 bodies (0x65d1d0, 0x65d360) once readLengthPrefixedString is
+// /Od SoD 3.1 bodies (0x65d1d0, 0x65d360) once read_string32 is
 // the inline header function it is (map_io.h): C2 budget-tests and charges its
 // body at each of the three reads and still emits the call, and the charges
 // leave exactly retail's split. The closing release check that had stood in
@@ -202,12 +202,12 @@ MAC_ADDRESS(0x164178, 0x134)  // anchor-vtable 0x64174c slot 11 + the chain from
 OD_ADDRESS(0x65d1d0, 0x137)
 void type_quest::load(TAbstractFile* file, int version)
 {
-    m_seerHut = readValue<unsigned char>(file);
-    m_textVariant = readValue<unsigned char>(file);
-    m_limit = readValue<int>(file);
-    m_proposalText = readLengthPrefixedString(file);
-    m_progressText = readLengthPrefixedString(file);
-    m_completionText = readLengthPrefixedString(file);
+    m_seerHut = read_uchar(file);
+    m_textVariant = read_uchar(file);
+    m_limit = read_long(file);
+    m_proposalText = read_string32(file);
+    m_progressText = read_string32(file);
+    m_completionText = read_string32(file);
 }
 
 // Slot 12's base body: the h3m form. Same three strings, but only the
@@ -247,7 +247,7 @@ void type_quest::load(TAbstractFile* file, int version)
 // placed before the first destructor, does not. The body is below the
 // 1000-unit floor, so caller cost (braces, locals) cannot substitute.
 // 2026-12-04: the "three sites of 79..196, one per reader call" are the
-// reader calls themselves if readLengthPrefixedString's body is saved in
+// reader calls themselves if read_string32's body is saved in
 // this unit: C2 budget-tests and charges a saved string-returning body and
 // still emits the call (as it does for getTimeLimitText). Its body costs
 // 193 (182 with a conditional expression; both byte-exact), inside the
@@ -271,10 +271,10 @@ MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from 
 OD_ADDRESS(0x65d360, 0x103)
 void type_quest::loadFromMap(TAbstractFile* file)
 {
-    m_limit = readValue<int>(file);
-    m_proposalText = readLengthPrefixedString(file);
-    m_progressText = readLengthPrefixedString(file);
-    m_completionText = readLengthPrefixedString(file);
+    m_limit = read_long(file);
+    m_proposalText = read_string32(file);
+    m_progressText = read_string32(file);
+    m_completionText = read_string32(file);
 }
 
 // Mac retains this base writer; all nine derived quest writers call it after
@@ -289,12 +289,12 @@ VA(0x0056cf70, 0xCD)
 MAC_ADDRESS(0x16438c, 0x180)  // MAC_ABSTRACTION_FROM(tokens1:f18948c66898,25.7812): the staged deadline local is the canonical by-value little-endian writer (Windows 99.22% -> 100%); CodeWarrior homes the expanded helper's parameter in another slot (20.39% -> 17.79% measured on this tree).
 void type_quest::save(TAbstractFile* file)
 {
-    writeValue<unsigned char>(file, m_seerHut);
-    writeValue<unsigned char>(file, static_cast<unsigned char>(m_textVariant));
-    writeValue<int>(file, m_limit);
-    writeText(file, m_proposalText);
-    writeText(file, m_progressText);
-    writeText(file, m_completionText);
+    write_uchar(file, m_seerHut);
+    write_uchar(file, static_cast<unsigned char>(m_textVariant));
+    write_long(file, m_limit);
+    write_string32(file, m_proposalText);
+    write_string32(file, m_progressText);
+    write_string32(file, m_completionText);
 }
 
 // The base dialog getters append this deadline suffix. Retail reads the
@@ -402,7 +402,7 @@ MAC_ADDRESS(0x1649a0, 0x7c)
 OD_ADDRESS(0x65db70, 0x3c)
 void type_experience_quest::load(TAbstractFile* file, int version)
 {
-    m_requiredLevel = readValue<unsigned short>(file);
+    m_requiredLevel = read_ushort(file);
     type_quest::load(file, version);
 }
 
@@ -412,7 +412,7 @@ VA(0x0056edf0, 0x2B)
 MAC_ADDRESS(0x164a1c, 0x68)
 void type_experience_quest::loadFromMap(TAbstractFile* file)
 {
-    m_requiredLevel = readValue<unsigned int>(file);
+    m_requiredLevel = read_ulong(file);
     type_quest::loadFromMap(file);
 }
 
@@ -420,7 +420,7 @@ VA(0x0056d630, 0xE1)
 MAC_ADDRESS(0x164a84, 0x68)
 void type_experience_quest::save(TAbstractFile* file)
 {
-    writeValue<unsigned short>(file, m_requiredLevel);
+    write_ushort(file, m_requiredLevel);
     type_quest::save(file);
 }
 
@@ -746,11 +746,11 @@ MAC_ADDRESS(0x165794, 0xc0)
 OD_ADDRESS(0x65eb60, 0x6f)
 void type_defeat_hero_quest::load(TAbstractFile* file, int version)
 {
-    m_targetHero = readValue<short>(file);
+    m_targetHero = read_short(file);
     if (version < 30 || (version > 30 && version < 36)) {
         m_satisfiedMask = 0;
     } else {
-        m_satisfiedMask = readValue<unsigned char>(file);
+        m_satisfiedMask = read_uchar(file);
     }
     type_quest::load(file, version);
 }
@@ -760,7 +760,7 @@ void type_defeat_hero_quest::load(TAbstractFile* file, int version)
 MAC_ADDRESS(0x165854, 0x68)
 void type_defeat_hero_quest::loadFromMap(TAbstractFile* file)
 {
-    m_mapHero = readValue<unsigned int>(file);
+    m_mapHero = read_ulong(file);
     type_quest::loadFromMap(file);
 }
 
@@ -769,8 +769,8 @@ MAC_ADDRESS(0x1658bc, 0x8c)
 OD_ADDRESS(0x65ec30, 0x48)
 void type_defeat_hero_quest::save(TAbstractFile* file)
 {
-    writeValue<short>(file, m_targetHero);
-    writeValue<unsigned char>(file, static_cast<unsigned char>(m_satisfiedMask));
+    write_short(file, m_targetHero);
+    write_uchar(file, static_cast<unsigned char>(m_satisfiedMask));
 
     type_quest::save(file);
 }
@@ -889,8 +889,8 @@ OD_ADDRESS(0x65f2f0, 0x63)
 void type_monster_quest::load(TAbstractFile* file, int version)
 {
     file->read(&m_position, sizeof(m_position));
-    m_creatureType = readValue<short>(file);
-    m_defeatedBy = readValue<char>(file);
+    m_creatureType = read_short(file);
+    m_defeatedBy = read_char(file);
     type_quest::load(file, version);
 }
 
@@ -898,7 +898,7 @@ void type_monster_quest::load(TAbstractFile* file, int version)
 MAC_ADDRESS(0x165f38, 0x68)
 void type_monster_quest::loadFromMap(TAbstractFile* file)
 {
-    m_mapMonster = readValue<unsigned int>(file);
+    m_mapMonster = read_ulong(file);
     type_quest::loadFromMap(file);
 }
 
@@ -908,8 +908,8 @@ OD_ADDRESS(0x65f3b0, 0x5c)
 void type_monster_quest::save(TAbstractFile* file)
 {
     file->write(&m_position, sizeof(m_position));
-    writeValue<short>(file, m_creatureType);
-    writeValue<char>(file, m_defeatedBy);
+    write_short(file, m_creatureType);
+    write_char(file, m_defeatedBy);
 
     type_quest::save(file);
 }
@@ -1140,9 +1140,9 @@ OD_ADDRESS(0x660290, 0x76)
 void type_artifact_quest::load(TAbstractFile* file, int version)
 {
     TArtifact artifact;
-    int count = readValue<unsigned char>(file);
+    int count = read_uchar(file);
     for (int i = 0; i < count; i++) {
-        artifact = TArtifact(readValue<short>(file));
+        artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
     }
     type_quest::load(file, version);
@@ -1154,9 +1154,9 @@ OD_ADDRESS(0x660330, 0x81)
 void type_artifact_quest::loadFromMap(TAbstractFile* file)
 {
     TArtifact artifact;
-    int count = readValue<unsigned char>(file);
+    int count = read_uchar(file);
     for (int i = 0; i < count; i++) {
-        artifact = TArtifact(readValue<short>(file));
+        artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
         gpGame->reservedArtifactInfo[artifact] = 1;
     }
@@ -1168,9 +1168,9 @@ MAC_ADDRESS(0x166d48, 0xac)
 OD_ADDRESS(0x6603e0, 0x7c)
 void type_artifact_quest::save(TAbstractFile* file)
 {
-    writeValue<unsigned char>(file, m_artifacts.size());
+    write_uchar(file, m_artifacts.size());
     for (unsigned int i = 0; i < m_artifacts.size(); i++)
-        writeValue<short>(file, m_artifacts[i]);
+        write_short(file, m_artifacts[i]);
 
     type_quest::save(file);
 }
@@ -1368,12 +1368,12 @@ MAC_ADDRESS(0x16797c, 0x138)
 OD_ADDRESS(0x6613d0, 0x8c)
 void type_creature_quest::load(TAbstractFile* file, int version)
 {
-    int i = readValue<unsigned char>(file);
+    int i = read_uchar(file);
     while (i--) {
         int amount;
         TCreatureType creature
-            = TCreatureType(readValue<unsigned short>(file));
-        amount = readValue<unsigned int>(file);
+            = TCreatureType(read_ushort(file));
+        amount = read_ulong(file);
         m_counts.push_back(amount);
         m_types.push_back(creature);
     }
@@ -1385,12 +1385,12 @@ MAC_ADDRESS(0x167ab4, 0x134)
 OD_ADDRESS(0x661480, 0x8d)
 void type_creature_quest::loadFromMap(TAbstractFile* file)
 {
-    int i = readValue<unsigned char>(file);
+    int i = read_uchar(file);
     while (i--) {
         int amount;
         TCreatureType creature
-            = TCreatureType(readValue<unsigned short>(file));
-        amount = readValue<unsigned short>(file);
+            = TCreatureType(read_ushort(file));
+        amount = read_ushort(file);
         m_counts.push_back(amount);
         m_types.push_back(creature);
     }
@@ -1398,16 +1398,16 @@ void type_creature_quest::loadFromMap(TAbstractFile* file)
 }
 
 // Complete-only: the Dreamcast procedure roster has no creature-quest save
-// body. The count goes through the canonical by-value writeValue.
+// body. The count goes through the by-value write_uchar.
 VA(0x00571280, 0x137)
 MAC_ADDRESS(0x167be8, 0xe4)
 OD_ADDRESS(0x661530, 0x9a)
 void type_creature_quest::save(TAbstractFile* file)
 {
-    writeValue<unsigned char>(file, m_types.size());
+    write_uchar(file, m_types.size());
     for (unsigned int i = 0; i < m_types.size(); i++) {
-        writeValue<unsigned short>(file, m_types[i]);
-        writeValue<unsigned int>(file, m_counts[i]);
+        write_ushort(file, m_types[i]);
+        write_ulong(file, m_counts[i]);
     }
 
     type_quest::save(file);
@@ -1680,7 +1680,7 @@ MAC_ADDRESS(0x168a24, 0x7c)
 OD_ADDRESS(0x662660, 0x3a)
 void type_be_hero_quest::load(TAbstractFile* file, int version)
 {
-    m_requiredHero = readValue<short>(file);
+    m_requiredHero = read_short(file);
     type_quest::load(file, version);
 }
 
@@ -1688,7 +1688,7 @@ VA(0x00572230, 0x31)
 MAC_ADDRESS(0x168aa0, 0x64)
 void type_be_hero_quest::loadFromMap(TAbstractFile* file)
 {
-    m_requiredHero = readValue<unsigned char>(file);
+    m_requiredHero = read_uchar(file);
     type_quest::loadFromMap(file);
 }
 
@@ -1698,7 +1698,7 @@ void type_be_hero_quest::loadFromMap(TAbstractFile* file)
 MAC_ADDRESS(0x168b04, 0x68)
 void type_be_hero_quest::save(TAbstractFile* file)
 {
-    writeValue<short>(file, m_requiredHero);
+    write_short(file, m_requiredHero);
     type_quest::save(file);
 }
 
@@ -1791,7 +1791,7 @@ MAC_ADDRESS(0x168f14, 0x74)
 OD_ADDRESS(0x662d00, 0x3c)
 void type_belong_to_player_quest::load(TAbstractFile* file, int version)
 {
-    m_requiredOwner = readValue<unsigned char>(file);
+    m_requiredOwner = read_uchar(file);
     type_quest::load(file, version);
 }
 
@@ -1800,7 +1800,7 @@ void type_belong_to_player_quest::load(TAbstractFile* file, int version)
 MAC_ADDRESS(0x168f88, 0x64)
 void type_belong_to_player_quest::loadFromMap(TAbstractFile* file)
 {
-    m_requiredOwner = readValue<unsigned char>(file);
+    m_requiredOwner = read_uchar(file);
     type_quest::loadFromMap(file);
 }
 
@@ -1809,7 +1809,7 @@ MAC_ADDRESS(0x168fec, 0x64)
 OD_ADDRESS(0x662da0, 0x34)
 void type_belong_to_player_quest::save(TAbstractFile* file)
 {
-    writeValue<unsigned char>(file, m_requiredOwner);
+    write_uchar(file, m_requiredOwner);
     type_quest::save(file);
 }
 
@@ -1968,11 +1968,11 @@ VA(0x00573480, 0x52)
 MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
 void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
 {
-    int questType = readValue<unsigned char>(infile);
+    int questType = read_uchar(infile);
     m_quest = createQuest(questType, false);
     if (m_quest)
         m_quest->load(infile, saveVersion);
-    playerInfo = readValue<unsigned char>(infile);
+    playerInfo = read_uchar(infile);
 }
 
 // The guard's h3m reader and its savegame writer, both reached from
@@ -1984,7 +1984,7 @@ VA(0x005734e0, 0x3B)
 MAC_ADDRESS(0x16996c, 0x80)
 void type_quest_guard::read(TAbstractFile* infile)
 {
-    int questType = readValue<unsigned char>(infile);
+    int questType = read_uchar(infile);
     m_quest = createQuest(questType, false);
     if (m_quest)
         m_quest->loadFromMap(infile);
@@ -1996,13 +1996,13 @@ OD_ADDRESS(0x663ab0, 0x6f)
 void type_quest_guard::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        writeValue<unsigned char>(outfile, 0);
+        write_uchar(outfile, 0);
     } else {
-        writeValue<unsigned char>(outfile, m_quest->questType());
+        write_uchar(outfile, m_quest->questType());
         m_quest->save(outfile);
     }
 
-    writeValue<unsigned char>(outfile, playerInfo);
+    write_uchar(outfile, playerInfo);
 }
 
 // Dreamcast defines this constructor in seerhut.h (line 108). Complete
@@ -2366,23 +2366,23 @@ int TSeerReward::getRewardType()
 
 VA(0x00573fd0, 0x91)
 DC_ADDRESS(0x12d8c0, 0x22)
-MAC_ADDRESS(0x16a588, 0x13c)  // MAC_ABSTRACTION_FROM(tokens1:c67872b5021d,99.0506): the braced staging scalars are the canonical inline writeValue (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
+MAC_ADDRESS(0x16a588, 0x13c)  // MAC_ABSTRACTION_FROM(tokens1:c67872b5021d,99.0506): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 OD_ADDRESS(0x664940, 0xa9)
 DC_LOC(526, 4)
 void TSeerHut::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        writeValue<char>(outfile, 0);
+        write_char(outfile, 0);
     } else {
-        writeValue<char>(outfile, m_quest->questType());
+        write_char(outfile, m_quest->questType());
         m_quest->save(outfile);
     }
 
     outfile->write(&m_reward, sizeof(m_reward));
 
-    writeValue<unsigned char>(outfile, CompletedByPlayer);
-    writeValue<unsigned char>(outfile, playerInfo);
-    writeValue<unsigned char>(outfile, NameIndex);
+    write_uchar(outfile, CompletedByPlayer);
+    write_uchar(outfile, playerInfo);
+    write_uchar(outfile, NameIndex);
 }
 
 // getName (DC SeerHut.h:121) stays the canonical boundary in all three text
@@ -2473,7 +2473,7 @@ MAC_ADDRESS(0x16aa6c, 0x7c)
 type_quest* readQuestFromMap(TAbstractFile* infile, bool seerHut)
 {
     type_quest* quest;
-    int questType = readValue<unsigned char>(infile);
+    int questType = read_uchar(infile);
     quest = createQuest(questType, seerHut);
     if (quest)
         quest->loadFromMap(infile);
@@ -2489,7 +2489,7 @@ void TSeerHut::read(TAbstractFile* infile)
         // and kept for the artifact constructor.
         int artifact;
         int textVariant = rand() % 3;
-        artifact = readValue<char>(infile);
+        artifact = read_char(infile);
         if (artifact == -1) {
             m_quest = NULL;
         } else {
@@ -2501,71 +2501,71 @@ void TSeerHut::read(TAbstractFile* infile)
     }
 
     CompletedByPlayer = 0;
-    m_reward.m_rewardType = readValue<unsigned char>(infile);
+    m_reward.m_rewardType = read_uchar(infile);
 
     switch (m_reward.m_rewardType) {
     case eRewardExperience:
-        m_reward.m_value.m_experience = readValue<int>(infile);
+        m_reward.m_value.m_experience = read_long(infile);
         break;
 
     case eRewardMana:
-        m_reward.m_value.m_mana = readValue<int>(infile);
+        m_reward.m_value.m_mana = read_long(infile);
         break;
 
     case eRewardMorale:
-        m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
+        m_reward.m_value.m_moraleLuck.m_bonus = read_char(infile);
         break;
 
     case eRewardLuck:
-        m_reward.m_value.m_moraleLuck.m_bonus = readValue<char>(infile);
+        m_reward.m_value.m_moraleLuck.m_bonus = read_char(infile);
         break;
 
     case eRewardResource:
         m_reward.m_value.m_resource.m_resourceType =
-            readValue<char>(infile);
+            read_char(infile);
         m_reward.m_value.m_resource.m_quantity =
-            readValue<int>(infile);
+            read_long(infile);
         break;
 
     case eRewardPrimarySkill:
         m_reward.m_value.m_primarySkill.m_skillType =
-            readValue<char>(infile);
-        m_reward.m_value.m_primarySkill.m_bonus = readValue<char>(infile);
+            read_char(infile);
+        m_reward.m_value.m_primarySkill.m_bonus = read_char(infile);
         break;
 
     case eRewardSecondarySkill:
         m_reward.m_value.m_secondarySkill.m_skillType =
-            readValue<char>(infile);
+            read_char(infile);
         m_reward.m_value.m_secondarySkill.m_level =
-            readValue<char>(infile);
+            read_char(infile);
         break;
 
     case eRewardArtifact:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            m_reward.m_value.m_artifact = readValue<unsigned char>(infile);
+            m_reward.m_value.m_artifact = read_uchar(infile);
         } else {
-            m_reward.m_value.m_artifact = readValue<short>(infile);
+            m_reward.m_value.m_artifact = read_short(infile);
         }
         break;
 
     case eRewardSpell:
-        m_reward.m_value.m_spell = readValue<unsigned char>(infile);
+        m_reward.m_value.m_spell = read_uchar(infile);
         break;
 
     case eRewardCreature:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.m_value.m_creature.m_creatureType =
-                readValue<unsigned char>(infile);
+                read_uchar(infile);
         } else {
             m_reward.m_value.m_creature.m_creatureType =
-                readValue<short>(infile);
+                read_short(infile);
         }
         m_reward.m_value.m_creature.m_count =
-            readValue<unsigned short>(infile);
+            read_ushort(infile);
         break;
     }
 
-    readValue<short>(infile);  // reserved bytes
+    read_short(infile);  // reserved bytes
 
     // Original DC TSeerHut::SetRandomName (seerhut.cpp:139, dc 0x12d084) drew
     // from one static TPickANumber(0,47). Complete replaces that body with
@@ -2604,26 +2604,26 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         int intBuffer;
         infile->read(&intBuffer, sizeof(intBuffer));
         infile->read(&m_reward, sizeof(m_reward));
-        bool questCompleted = readValue<unsigned char>(infile) != 0;
-        CompletedByPlayer = readValue<unsigned char>(infile);
-        playerInfo = readValue<unsigned char>(infile);
-        readValue<unsigned char>(infile);  // Dreamcast's playerGivenQuest, dropped
-        int textVariant = readValue<unsigned char>(infile);
-        NameIndex = readValue<unsigned char>(infile);
+        bool questCompleted = read_uchar(infile) != 0;
+        CompletedByPlayer = read_uchar(infile);
+        playerInfo = read_uchar(infile);
+        read_uchar(infile);  // Dreamcast's playerGivenQuest, dropped
+        int textVariant = read_uchar(infile);
+        NameIndex = read_uchar(infile);
         if (questCompleted || intBuffer == -1)
             m_quest = NULL;
         else
             m_quest = new type_artifact_quest(
                 static_cast<TArtifact>(intBuffer), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
     } else {
-        int questType = readValue<unsigned char>(infile);
+        int questType = read_uchar(infile);
         m_quest = createQuest(questType, true);
         if (m_quest)
             m_quest->load(infile, saveVersion);
         infile->read(&m_reward, sizeof(m_reward));
-        CompletedByPlayer = readValue<unsigned char>(infile);
-        playerInfo = readValue<unsigned char>(infile);
-        NameIndex = readValue<unsigned char>(infile);
+        CompletedByPlayer = read_uchar(infile);
+        playerInfo = read_uchar(infile);
+        NameIndex = read_uchar(infile);
     }
 }
 

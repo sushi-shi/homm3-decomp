@@ -20,6 +20,30 @@ void BackupGameHeaders(game* dest, game* src);
 const char* GetResourceBonusCaption(int townType);
 const char* GetResourceBonusDescription(int townType);
 
+// Map and save versions index the installed-game feature table.
+// SoD emits these after SetupAdvancedOptions, between getGameVersion
+// (0x676850) and ResetAdvancedOptions (0x6768f0). The two conversions
+// also serve OnBeginGame and SetNewPlayerSlot.
+inline int mapVersionClass(int mapVersion)
+{
+    if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
+        return 2;
+    else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
+        return 1;
+    else
+        return 0;
+}
+
+inline int savedGameVersionClass(int gameVersion)
+{
+    if (gameVersion == GAME_VERSION_SOD)
+        return 2;
+    else if (gameVersion == GAME_VERSION_AB)
+        return 1;
+    else
+        return 0;
+}
+
 // The sort columns SortMaps' jump table dispatches (`how`), in the file
 // list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
 // Players. These values are carried in RS_SORT_MAPS messages.

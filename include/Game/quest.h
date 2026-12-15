@@ -180,13 +180,6 @@ public:
     // not. `Load` / `LoadFromMap` are provisional names for that split.
     virtual void load(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
-    // Each quest text writes its length, then its current payload.
-    // This repeated operation is expanded three times in Mac base save.
-    static bool writeText(TAbstractFile* file, const std::string& text)
-    {
-        writeValue(file, text.size());
-        return file->write(text.c_str(), text.size()) == text.size();
-    }
     virtual void save(TAbstractFile* file);
     // Slot 14: every leaf back-fills the three
     // strings above from columns 0/1/2 of its own text group, and only

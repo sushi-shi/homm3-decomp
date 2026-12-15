@@ -1,15 +1,20 @@
 #include "va.h"
+#include "includes.h"
 #include "terrain.h"
 #include "struct.h"
 #include "textwdgt.h"
 #include "gamecontext.h"
 #include "game.h"
+#include "map_io.h"
+#include "dxplay.h"
 #include "remote.h"
 #include "singleselectionwindow.h"
+#include "button.h"
+#include "u2dvers.h"
+#include "array.h"
 
 #include <algorithm>
 #include "global.h"
-#include "includes.h"
 #include <bitset>
 #include <direct.h>
 #include <io.h>
@@ -22,11 +27,9 @@
 #include "bitmap816.h"
 #include "border.h"
 #include "autoarrayptr.h"
-#include "button.h"
 #include "campaignbrief.h"
 #include "crt_process.h"
 #include "csprite.h"
-#include "dxplay.h"
 #include "font.h"
 #include "gametypewindow.h"
 #include "iconwdgt.h"
@@ -38,7 +41,6 @@
 #include "netgame.h"
 #include "netmsg.h"
 #include "newgame.h"
-#include "ownership.h"
 #include "progress_bar.h"
 #include "remotedlg.h"
 #include "prefs.h"
@@ -53,7 +55,6 @@
 #include "text.h"
 #include "textntry.h"
 #include "textscroller.h"
-#include "u2dvers.h"
 #include "winmgr.h"
 
 // Mutable path buffer passed to strcpy, strcat and strtok. The next
@@ -1063,8 +1064,8 @@ VA(0x00577880, 0xC2)
 MAC_ADDRESS(0x16e61c, 0xa4)
 bool CGameHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    m_randomMapList = readValue<char>(infile) != 0;
-    m_nbr = readValue<int>(infile);
+    m_randomMapList = read_char(infile) != 0;
+    m_nbr = read_long(infile);
     return m_headerInfo.read(infile);
 }
 
@@ -1073,8 +1074,8 @@ MAC_ADDRESS(0x16e6c0, 0x88)
 OD_ADDRESS(0x669de0, 0x4a)
 bool CGameHeaderInfoMsg::write(TAbstractFile* outfile)
 {
-    writeValue<char>(outfile, m_randomMapList);
-    writeValue<int>(outfile, m_nbr);
+    write_char(outfile, m_randomMapList);
+    write_long(outfile, m_nbr);
     return m_headerInfo.write(outfile);
 }
 
@@ -2299,8 +2300,7 @@ public:
     DC_LOC(1820, 8)
     int OnEnter()
     {
-        int pos;
-        pos = id - TSingleSelectionWindow::PLAYER_NAME_EDIT_1;
+        int pos = id - TSingleSelectionWindow::PLAYER_NAME_EDIT_1;
         hide();
         g_scenarioSelectionWindow->OnNameChange(pos, GetText());
         return 1;
@@ -3720,31 +3720,6 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
         StopMouseThread();
     }
     inScenarioOptions = true;
-}
-
-// The game-version class a map format or a saved game needs, the index
-// into g_gameContextFeatures. SoD 3.1 /Od retains both as cdecl bodies
-// behind SetupAdvancedOptions, their first caller, in this order (0x676870
-// for the map format, 0x6768b0 for the saved game); OnBeginGame and
-// SetNewPlayerSlot call them too.
-inline int mapVersionClass(int mapVersion)
-{
-    if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
-        return 2;
-    else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
-        return 1;
-    else
-        return 0;
-}
-
-inline int savedGameVersionClass(int gameVersion)
-{
-    if (gameVersion == GAME_VERSION_SOD)
-        return 2;
-    else if (gameVersion == GAME_VERSION_AB)
-        return 1;
-    else
-        return 0;
 }
 
 // SoD 3.1 /Od (0x675de0) fixes the source shape: one combined early-return

@@ -718,6 +718,82 @@ spans and 11,711 successors agree, and the end is 6,480 bytes early.
 Only three accumulated addresses agree. This prediction covers game
 contributions and leaves executable identity open.
 
+### Scalar file operations
+
+A function template puts its instances in the closing batch. The thirteen
+`TAbstractFile` scalar operations instead follow their first callers, as
+ordinary header inlines do. For example, the float reader belongs after
+`hero::loadUnversioned` at 0x56b490. The template placed it 83,792 bytes
+later. In the campaign spell bonus, the hero is read before the spell. VC6
+emits the pending unsigned byte reader before the short reader. This
+gives their relative definition order.
+
+The following cdecl names fit **all thirteen** independent jump intervals.
+The four-byte readers return `long` and `unsigned long` (VC6 J and K).
+The writes take values of the corresponding type and return `bool`.
+The argument widths and return instructions resolve collisions among
+some writer hashes. The pattern across the family supplies stronger
+evidence than any single hash.
+
+| Suffix | Reader address | Bucket | Writer address | Bucket |
+| --- | --- | ---: | --- | ---: |
+| `char` | 0x4eddf0 | 6898 | 0x4f49b0 | 4320 |
+| `uchar` | 0x4ec750 | 4121 | 0x4f49f0 | 3937 |
+| `short` | 0x4ec780 | 1079 | 0x4f6a80 | 4231 |
+| `ushort` | 0x4ece50 | 4179 | 0x4f6ac0 | 2370 |
+| `long` | 0x4ede20 | 756 | 0x528430 | 3318 |
+| `ulong` | 0x4ef830 | 6450 | 0x4f4a30 | 508 |
+| `float` | 0x56b490 | 2942 | — | — |
+
+Use `read_` and `write_` before each suffix. The signed and unsigned
+bodies of a given width can be identical. Following the actual SoD jumps
+at all 729 scalar call sites distinguishes ten calls hidden by that
+equivalence. In particular, the campaign map size, days and score
+(0x4f22bf, 0x4f48ac, 0x4f48be) and the town reference (0x5a95c3) call
+`read_ulong`. Completion order, index and placeholder owner (0x4f48d0,
+0x4f48e5, 0x5ab476) call `read_char`. Target distance and both dwelling
+masks (0x56aec5, 0x5aaec5, 0x5aaf85) call `read_ushort`.
+
+The same convention explains the 32-bit length-prefixed string pair.
+`read_string32` (0x4ef6b0) hashes to 332 in 329..334 and
+`write_string32` (0x4f6b00) to 3658 in 3657..3659. The latter is a
+free function used by campaigns, quests, heroes and the map header.
+The uncalled map reader `read_string` (0x5aac80) has a distinct body
+and fits bucket 3100. The bitset templates do occur in the closing
+batch. All ten `read_bitset` and nine `write_bitset` instances fit their
+own jump intervals with those names. These declarations are shared by
+Complete and SoD.
+
+The version checks in `TSingleSelectionWindow::SetupAdvancedOptions`
+give another header boundary. VC6 emits `getGameVersion` at 0x676850,
+the map and save conversions at 0x676870 and 0x6768b0 and
+`ResetAdvancedOptions` at 0x6768f0. Defining both conversions in
+`singleselectionwindow.h` after `game.h` and before the player class
+reproduces the sequence. That interval leaves the exact original
+header open. The window uses the common `includes.h` before the
+Dreamcast header sequence and includes `array.h` for `CAutoArray`.
+That order keeps both Complete name-entry overrides exact and places
+all 458 contributions in SoD at their original addresses. The stack
+slot choice in Complete's `OnKeyPress` depends on the declarations
+already seen by VC6.
+
+### Ordering evidence shared with Complete
+
+The two army methods `WaitSample` (0x478f30) and
+`ComputeDefenderDamageBonuses` (0x4811f0) precede their callers in
+SoD. Ordinary definitions in `army.cpp` reproduce that order and
+Complete still expands both. The sprite and sample specializations of
+`t_resource_ptr` both emit assignment after the conversions. With
+assignment last in the class, all 203 SoD contributions line up.
+
+The random map generator emits the point and position default
+constructors (0x5fd6a0 and 0x5fd6c0) followed by the three-coordinate
+position constructor (0x5fd6f0), before the terrain masks. Keeping
+that constructor in the position class reproduces the order. The
+body constructs the base and assigns the coordinates individually.
+Calling the two-coordinate base constructor in the initializer list
+changes Complete's optimized callers.
+
 ### Campaign records and town bodies
 
 In `customcampaign.cpp` and `town.cpp` the SoD frames mostly named plain
@@ -730,13 +806,9 @@ had a copy. Four findings go beyond one function.
   0x4f6740 writes through 0x4f49f0 (unsigned char), 0x4f49b0 (char),
   0x4f6a80 (short), 0x4f6ac0 (unsigned short) and the string writer at
   0x4f6b00; `CampaignScenarioInfo::write` uses 0x4f4a30 for both four-byte
-  fields. No byte-reversing twin exists, so the campaign code calls
-  `readValue` and `writeValue` directly. The writers return
-  `write(&value, sizeof value) == sizeof value` as `bool` (0x4f4a30,
-  0x528430); with that body four of them are exact. It waits on
-  `TQuestGuard::save`, `TSeerHut::save` and `writeMap`, which return the
-  writer's result in Complete. The first two end on the call at 0x663ab0
-  and 0x664940 with no conversion, as `void` functions do.
+  fields. The writers return a bool for a full write. The quest guard
+  and seer hut save paths at 0x663ab0 and 0x664940 end on the call
+  without converting the result.
 - **A conversion temporary is built before the other arguments.**
   `initializeCrossoverHero` at 0x4f0761 constructs the spellbook artifact
   and only then pushes the slot. `equip_artifact(eArtifactSpellbook, -1)`
@@ -1495,10 +1567,8 @@ exact at `/ZI` and holds Complete):
   jump windows (buckets 3372, 1256 and 983 in 3371..3373, 1255..1257 and
   979..985), where `TQuestGuard` misses all of them; no `read` spelling
   tried fits 7054..7059. The rename touches the map and events units.
-- The scalar stream readers and writers (`readValue`/`writeValue`, one body
-  per type at 0x4ec750..0x56b490 and 0x4f49b0..0x528430) have other SoD
-  names: neither spelling fits any of their thirteen jumps, and no
-  combination of common read/write/value words fits more than two.
+- The scalar stream names were recovered from separate inline bodies.
+  See [Scalar file operations](#scalar-file-operations).
 - The object-type reader's scalar helper (0x5ce180) takes a second
   argument, stores the value through it and returns zero; the editors'
   `readValue(TRawIStream&)` takes one. No spelling tried fits its jump
