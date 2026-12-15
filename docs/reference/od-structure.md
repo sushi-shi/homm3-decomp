@@ -325,6 +325,22 @@ records the figures in `config/od_link_state.tsv`, which the README block
 of `homm3 odbuild score --write-readme` renders. Nothing in the link comes
 from the original's addresses: no `/ORDER` file and no edited object.
 
+### Comparing the archive and call targets
+
+The game links the release build of `gzio` from `zlib.lib`. Its 24
+sections occupy 0x744f70 through 0x745daf, including the NOP alignment
+emitted by VC6. Eleven entry points have neither a direct caller nor a
+jump. The returns and alignment between known entries separate them.
+`homm3 odbuild score gzio` compares the same object that goes into the
+archive, with the padding included. An older debug build of this member
+left 20 functions unpaired and the four called by the game inexact.
+
+The call at 0x59a99e targets the entry of `SetMenus` itself. Its COFF
+REL32 field is a call site even though its destination lies inside the
+body. A local jump to the entry still compares by displacement. At
+0x5bb2c3 the game calls the same CRT function as the other directory
+changes. VC6's `OLDNAMES.LIB` binds `_chdir` to `__chdir` at 0x767590.
+
 ### What the image proves about the link
 
 | Input | Evidence in the original | The link |

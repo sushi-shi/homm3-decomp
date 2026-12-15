@@ -3,6 +3,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from homm3.analysis import od_build
 
@@ -85,7 +86,46 @@ class ListingTests(unittest.TestCase):
         self.assertEqual(od_build.listing(code, {1: "_callee"}), ["call _callee", "ret "])
 
 
+class ReleaseBoundaryTests(unittest.TestCase):
+    def test_uncalled_members_between_two_known_entries(self):
+        # A callee-pop return, then a plain return. Neither following
+        # function needs to be a call target in the incremental link.
+        text = (b"\x55" * 11 + b"\xc2\x04\x00\x90\x90"
+                + b"\x56" * 9 + b"\xc3" + b"\x90" * 6) * 2
+        starts = [0x1000, 0x1030, 0x1040]
+        self.assertEqual(list(od_build._release_boundaries(text, 0x1000, starts)),
+                         [0x1010, 0x1020])
+
+    def test_weak_or_unaligned_padding_does_not_split_a_body(self):
+        for pad in (b"\xc3\x90", b"\xc3\x90\x90\x55", b"\x5d\x90\x90"):
+            text = pad.rjust(16, b"\x55") + b"\x56" * 15 + b"\x90"
+            self.assertEqual(list(od_build._release_boundaries(text, 0, [0, 32])), [])
+
+    def test_incremental_fill_does_not_establish_a_release_run(self):
+        text = b"\x55" * 13 + b"\xc3\x90\x90" + b"\x56" * 12 + b"\xcc" * 4
+        self.assertEqual(list(od_build._release_boundaries(text, 0, [0, 32])), [])
+
+
 class ObjectTests(unittest.TestCase):
+    def test_release_archive_replaces_debug_object_and_convention_names(self):
+        manifest = [{"unit": "game", "source": "src/game.cpp"},
+                    {"unit": "wrapper", "source": "src/wrapper.c", "library": "lib"},
+                    {"unit": "vendor", "source": "vendor/v.c", "library": "lib"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = Path("build/objdiff/base/wrapper.obj")
+            (root / target).parent.mkdir(parents=True)
+            (root / target).write_bytes(b"release")
+            out = root / "obj"
+            out.mkdir()
+            (out / "wrapper.obj").write_bytes(b"debug")
+            (out / "wrapper.names").write_text("stale")
+            with patch("homm3.manifest.units", return_value=manifest), patch("subprocess.run") as run:
+                od_build._stage_archives(root, out, None)
+            run.assert_called_once_with(["ninja", target], cwd=root, check=True)
+            self.assertEqual((out / "wrapper.obj").read_bytes(), b"release")
+            self.assertFalse((out / "wrapper.names").exists())
+
     def test_calls_and_masking(self):
         code = bytes.fromhex("e8" "00000000" "a1" "00000000" "c3")
         data = _coff(code, [("_f", 0, 1, 0x20), ("_callee", 0, 0, 0x20), ("_global", 0, 0, 0)],

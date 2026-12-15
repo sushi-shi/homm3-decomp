@@ -208,7 +208,7 @@ def od_bodies(od, relocs: set[int]) -> dict[int, OdBody]:
             k = address - va
             if mnemonic in ("call", "jmp") and size == 5 and raw[k] in (0xE8, 0xE9):
                 target = address + 5 + struct.unpack_from("<i", raw, k + 1)[0]
-                if not va <= target < f.end:
+                if ob.relocated_branch(mnemonic, target, f):
                     code[k + 1:k + 5] = bytes(4)
                     sites[k + 1] = ("c", od.resolve(target))
         out[va] = OdBody(bytes(code), sites)

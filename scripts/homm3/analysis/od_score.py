@@ -280,10 +280,18 @@ def _od_image(root: Path):
 CRT_ALIASES = {"__strcmpi": "_stricmp", "_strcmpi": "_stricmp"}
 
 
+def paired_alias(symbol: str, target: str, oldnames: dict[str, str]) -> bool:
+    """LINK can bind the OLDNAMES weak reference and the CRT spelling
+    to one address. Compare both names against the library's default.
+    """
+    return oldnames.get(symbol, symbol) == oldnames.get(target, target)
+
+
 def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
     """Score every function our /Od objects define (each key once, from the
     first unit that defines it, as the /Od link kept the first COMDAT)."""
     from homm3.analysis import od_build as ob, od_ours
+    from homm3.build.normalize_objs import oldnames_aliases
     od = _od_image(root)
     ours = ob._cached_ours(root, od, objects, True)
     bodies = _od_bodies(root, od)
@@ -294,6 +302,7 @@ def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
             definers[f.name].append(unit.name)
     exceptions = load_exceptions(EXCEPTIONS if root == ROOT else root / "config/od_exceptions.tsv")
     retail = retail_maxima(root / "config/match_baseline.tsv")
+    oldnames = oldnames_aliases()
 
     def same_callee(symbol: str, va: int) -> bool:
         paired = ours.od_of.get(symbol)
@@ -303,6 +312,8 @@ def measure(root: Path = ROOT, objects: Path = OBJECTS) -> list[Row]:
             return True
         if paired is None and va not in ours.od_name:
             return True             # neither side named (a library body, a label)
+        if paired is None and symbol not in functions and paired_alias(symbol, ours.od_name[va], oldnames):
+            return True
         mine = functions.get(symbol)
         return mine is not None and va in bodies and mine.masked == bodies[va].masked
 
