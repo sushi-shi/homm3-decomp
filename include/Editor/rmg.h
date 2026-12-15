@@ -1404,6 +1404,7 @@ public:
     // then calls the placement-rule loader. Both bodies are in rmg.cpp.
     void loadObjectPrototypes();
     void readObjectPlacementRules();
+    bool canPlaceObstacle(const TObjectType* prototype, TRmgMapPosition position);
     int scoreObjectPlacement(
         type_object_type_link* properties, TRmgMapPosition position);
     void decorateMap();
@@ -1713,9 +1714,12 @@ struct TRmgZone {
     {
         return m_primaryTownEntrance;
     }
-    TRmgPoint getBoundaryPoint(int index) { return m_boundary[index]; }
+    // SoD 0x60d180 and 0x6179d0 both call vector::operator[] at
+    // 0x623ef0. It uses the const begin (0x626050), distinct from
+    // the mutable begin (0x6289f0) that insert calls twice.
+    TRmgPoint getBoundaryPoint(int index) const { return m_boundary[index]; }
     int getBoundaryCount() const;
-    TRmgPoint getEntrance(int index) { return m_entrances[index]; }
+    TRmgPoint getEntrance(int index) const { return m_entrances[index]; }
     int getEntranceCount() const;
     void initializeDistances(int originalZones);
     void extendBounds(TRmgMapPosition position);

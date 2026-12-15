@@ -3802,6 +3802,47 @@ void t_abstract_random_generator::readObjectPlacementRules()
 #endif
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6015c0, unconfirmed in Complete):
+// An obstacle must cover at least one passable tile. Every impassable
+// part of its footprint on the map must fit the terrain and spare paths.
+//
+// The name is provisional. The by-value position follows the prototype
+// in the 16 argument bytes, as in scoreObjectPlacement. The lookup at
+// 0x6016a8 takes the cell by value, after checking against the map at +0xc.
+OD_ADDRESS(0x6015c0, 0x15a)
+bool t_abstract_random_generator::canPlaceObstacle(
+    const TObjectType* prototype, TRmgMapPosition position)
+{
+    unsigned int column = 0;
+    unsigned int row = 0;
+    TRmgMapPosition cell;
+    TRmgMapItem* item;
+    bool coversPassableTile = false;
+
+    cell.m_z = position.m_z;
+    for (row = 0; row < prototype->getHeight(); ++row) {
+        cell.m_y = position.m_y - row;
+        if (cell.m_y < 0 || cell.m_y >= m_map.get_height())
+            continue;
+        for (column = 0; column < prototype->getWidth(); ++column) {
+            cell.m_x = position.m_x - column;
+            if (cell.m_x < 0 || cell.m_x >= m_map.get_width())
+                continue;
+            if (prototype->getBCellPassable(column, row))
+                continue;
+            item = getMapItem(cell);
+            if (!prototype->getTerrainMask()[item->getLandType()])
+                return false;
+            if (item->hasPathClearance())
+                return false;
+            if (!item->isPassable())
+                continue;
+            coversPassableTile = true;
+        }
+    }
+    return coversPassableTile;
+}
+
 // Rank a footprint against terrain and already placed objects. The caller
 // at 0x5375ff keeps only positive scores in its weighted candidate pool.
 // This method temporarily marks affected objects and clears all five marks

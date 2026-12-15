@@ -341,14 +341,14 @@ mean that the corresponding source has already been recovered.
 
 ## Investigated and kept shared
 
-- `town::initialize_spells` at 0x6d0440 declares its guild level, slot,
-  weight and spell counters at the top of the function; ours keeps
-  loop-scoped `level` and `slot` because Complete's 0x5be600 expands
-  `bitset::_Tidy` only with their root inline cost. That is a state lever
-  for Complete's inline budget, not a version difference: nothing shows
-  the Chinese source differed (the English SoD builds are /O2 and say
-  nothing about declaration places). It is flagged at the function and in
-  docs/cleanup/levers.md.
+- `town::initialize_spells` (0x6d0440 and 0x5be600) has four scalars
+  ahead of the bitset. Using a `SpellID` for the spell scan lets Complete
+  inline `bitset::_Tidy` with that same order. The draw reuses the total
+  weight and the final guild scan reuses the level.
+- `town::SwapHeroes` calls `std::swap<THeroID>` at 0x6d02b4. The jump
+  to 0x6d43a0 fits this type, and the int swap already has a separate
+  body at 0x48d220. Both resident hero fields use `THeroID`
+  in both builds. Complete inlines the swap at 0x5be450.
 - `EnumLobbyConnections` at 0x50e680 chooses NULL for `GUID_NULL` and
   the GUID address otherwise (0x50e6c2), stores the choice in a local and
   then passes the address anyway (0x50e6e5). Complete's 0x499900 and

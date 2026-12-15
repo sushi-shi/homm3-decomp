@@ -205,8 +205,8 @@ int town::load(TAbstractFile* infile, int saveVersion)
     if (count < 0)
         return -1;
 
-    garrisonHero = loadHeroId(infile, saveVersion);
-    occupyingHero = loadHeroId(infile, saveVersion);
+    garrisonHero = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+    occupyingHero = static_cast<THeroID>(loadHeroId(infile, saveVersion));
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -565,12 +565,12 @@ town::town()
     mapX = 0;
     mapY = 0;
     mapZ = 0;
-    occupyingHero = -1;
+    occupyingHero = eHeroNone;
     populationMask = bitNumber[HALL_VILLAGE_ID];
     full_building_mask = populationMask;
     mageLevel = 0;
     playerOwner = -1;
-    garrisonHero = -1;
+    garrisonHero = eHeroNone;
     int slot;
     MEMSET(town_army.armies, eCreatureNone, sizeof(town_army.armies), slot);
     builtThisTurn = 0;
@@ -629,7 +629,7 @@ OD_ADDRESS(0x6cfd10, 0x1b7)
 DC_LOC(976, 37)
 void town::GiveSpells(hero* forceHero) const
 {
-    if (!forceHero && occupyingHero == -1 && garrisonHero == -1)
+    if (!forceHero && occupyingHero == eHeroNone && garrisonHero == eHeroNone)
         return;
 
     hero* currentHero = NULL;
@@ -726,7 +726,7 @@ void town::remove_garrison_hero()
         return;
     hero* pGarrisonHero = gpGame->GetHero(garrisonHero);
     occupyingHero = garrisonHero;
-    garrisonHero = -1;
+    garrisonHero = eHeroNone;
     PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
@@ -772,19 +772,10 @@ void town::SwapHeroes()
     PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): loop-scoped level
-// and slot. SoD 3.1 /Od (0x6d0440) declares level, slot, totalWeight and
-// spell ahead of the bitset, draws the roll into totalWeight and walks the
-// guild levels on level. Complete expands bitset::_Tidy only with the root
-// inline cost the loop-scoped declarations add (cb 576; each `for (int ...)`
-// costs 3, the /Od form gives 570). A state lever, not a version difference
-// (docs/cleanup/levers.md, config/od_exceptions.tsv).
-// The array access and the DC-attested bitset reference assignment.
-// One function-scope spell index serves both the prohibition pass and the
-// weighted draw: it is born ahead of the draw's akSpellTraits load, so the
-// draw's level compare addresses [offset + traits] as retail does (99.96 ->
-// 100; regalloc.md 6b lever 4). A fresh index declared in the slot loop,
-// with or without an initializer, keeps the transposed SIB byte.
+// SoD 0x6d0440 puts the four scalar locals before the prohibited mask.
+// The same SpellID indexes the traits and goes into the town's spell
+// array. With an int and casts at the two stores, Complete retains a
+// bitset::_Tidy call that it expands with the SpellID loop.
 VA(0x005be600, 0x32A)
 DC_ADDRESS(0x166950, 0x214)
 MAC_ADDRESS(0x1b3abc, 0x298)
@@ -794,9 +785,9 @@ void town::initialize_spells(const TownExtra* townSetup)
     int level;
     int slot;
     int totalWeight;
-    int spell;
+    SpellID spell;
     std::bitset<kNumSpells> prohibited;
-    for (spell = 0; spell < kNumSpells; ++spell) {
+    for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         // Complete builds this mask one bit at a time with set(position,bool).
         prohibited[spell] =
             SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell];
@@ -804,17 +795,16 @@ void town::initialize_spells(const TownExtra* townSetup)
 
     // DC town.cpp:1192 names reference::operator= at the tail.
     for (level = 1; level <= 5; ++level) {
-        for (slot = 0;
-             slot < gSpellLimits[level - 1] + 1; ++slot) {
+        for (slot = 0; slot < gSpellLimits[level - 1] + 1; ++slot) {
             totalWeight = 0;
-            for (spell = 0; spell < kNumSpells; ++spell) {
+            for (spell = eSpellSummonBoat; spell < kNumSpells;
+                 spell = SpellID(spell + 1)) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
                     totalWeight +=
                         akSpellTraits[spell].m_townGetsItChance[townType];
                     if (townSetup->m_fixedSpells[spell]) {
-                        townSpells[level - 1][slot] =
-                            static_cast<SpellID>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                        townSpells[level - 1][slot] = spell;
                         prohibited[spell] = true;
                         break;
                     }
@@ -828,7 +818,8 @@ void town::initialize_spells(const TownExtra* townSetup)
                 continue;
             }
             totalWeight = Random(1, totalWeight);
-            for (spell = 0; spell < kNumSpells; ++spell) {
+            for (spell = eSpellSummonBoat; spell < kNumSpells;
+                 spell = SpellID(spell + 1)) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
                     totalWeight -= akSpellTraits[spell].m_townGetsItChance[townType];
@@ -836,8 +827,7 @@ void town::initialize_spells(const TownExtra* townSetup)
                         break;
                 }
             }
-            townSpells[level - 1][slot] =
-                static_cast<SpellID>(spell); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            townSpells[level - 1][slot] = spell;
             prohibited[spell] = true;
         }
     }
@@ -850,15 +840,17 @@ void town::initialize_spells(const TownExtra* townSetup)
     set_spells_available();
 }
 
+// SoD puts count at -8 and initializes level at -12 after clearing
+// the array (0x6d0811). Only the loop uses level. Declaring both at
+// function scope makes Complete expand another HasBuilding in BuildBuilding.
 DC_ADDRESS(0x166b64, 0xa4)
 MAC_ADDRESS(0x1b3d54, 0xe8)
 DC_LOC(1206, 14)
 void town::set_spells_available()
 {
     int count;
-    int level;
     memset(maxTownSpellAvailable, 0, sizeof(maxTownSpellAvailable));
-    for (level = 1; level <= mageLevel; level++) {
+    for (int level = 1; level <= mageLevel; level++) {
         count = gSpellLimits[level - 1];
         if (townType == eTownTower && HasBuilding(EXTRA_1_ID, true))
             count++;
@@ -1027,11 +1019,11 @@ type_building_id town::BuildBuilding(int buildingId,
     }
 
     hero* pHero;
-    if (garrisonHero != -1 && apply_special_effect) {
+    if (garrisonHero != eHeroNone && apply_special_effect) {
         pHero = gpGame->GetHero(garrisonHero);
         ApplySpecialBuildingEffect(pHero);
     }
-    if (occupyingHero != -1 && apply_special_effect) {
+    if (occupyingHero != eHeroNone && apply_special_effect) {
         pHero = gpGame->GetHero(occupyingHero);
         ApplySpecialBuildingEffect(pHero);
     }

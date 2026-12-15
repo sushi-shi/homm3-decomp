@@ -2467,10 +2467,10 @@ std::string TSeerHut::get_right_click_text(int player) const
 // (loaded twice).
 //
 // Mac keeps this map-quest loader as a separate body before TSeerHut::read;
-// Complete inlines its sole call.
+// Complete inlines its sole call. The incremental jump to 0x664e60
+// in SoD establishes external linkage.
 MAC_ADDRESS(0x16aa6c, 0x7c)
-static type_quest* readQuestFromMap(TAbstractFile* infile,
-                                    bool seerHut)
+type_quest* readQuestFromMap(TAbstractFile* infile, bool seerHut)
 {
     type_quest* quest;
     int questType = readValue<unsigned char>(infile);

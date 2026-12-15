@@ -270,8 +270,9 @@ static const int g_dialogIconMaxRows = 2;
 
 // The Mac campaign paths retain this no-argument helper at 0x10e810.
 // Complete expands its fixed VideoOpen call at each source site.
+// SoD gives this definition an incremental jump to 0x58ae70.
 MAC_ADDRESS(0x10e810, 0x40)
-static void openCampaignVideo()
+void openCampaignVideo()
 {
     // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
     // locals (0, 370); Complete opens the video at the top (retail

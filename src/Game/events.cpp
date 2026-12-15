@@ -4854,7 +4854,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                           thisTown->playerOwner, thisTown, defender, enemy_army,
                           -1, true, false);
         if (winner == 0) {
-            thisTown->garrisonHero = -1;
+            thisTown->garrisonHero = eHeroNone;
             gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
@@ -4870,7 +4870,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (thisTown->garrisonHero > -1) {
             hero* garrison = gpGame->GetHero(thisTown->garrisonHero);
             HeroLoses(garrison, -1);
-            thisTown->garrisonHero = -1;
+            thisTown->garrisonHero = eHeroNone;
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
         thisTown->destroy_extra_capitol();
