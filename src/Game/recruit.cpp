@@ -690,16 +690,13 @@ void recruitUnit::Update(bool new_monster, long slot)
     g_recruitWindow->BroadcastMessage(msg);
 }
 
-// / :693. Dreamcast and Mac retain both helpers
-// as functions. VC6 expands them into Main and /OPT:REF leaves no standalone
-// recruit-band row. Keeping SetRolloverText inline is a working hypothesis:
-// with its body ordinary and visible here, VC6 retains the call and Main drops
-// from 99.95448% to 87.196785%. The small exit helper needs no inline keyword:
-// VC6 auto-inlines it while Mac retains its call.
+// SoD emits SetRolloverText at 0x6330e0 immediately before Main.
+// An explicit inline definition puts it after Main. Complete expands
+// the ordinary helper in Main (0x550940).
 DC_ADDRESS(0x11a280, 0x74)
 MAC_ADDRESS(0x14fa38, 0xec)
 DC_LOC(666, 25)
-inline void recruitUnit::SetRolloverText(int codeY)
+void recruitUnit::SetRolloverText(int codeY)
 {
     switch (codeY) {
     case RECRUIT_MAXIMUM_ID:

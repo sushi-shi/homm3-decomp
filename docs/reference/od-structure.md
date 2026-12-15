@@ -799,6 +799,23 @@ body constructs the base and assigns the coordinates individually.
 Calling the two-coordinate base constructor in the initializer list
 changes Complete's optimized callers.
 
+### Terrain painter
+
+The base destructor at 0x6ba600 precedes the normal terrain constructor,
+as on Mac. This accounts for Complete's [vtable order](link-layout.md).
+The base constructor follows its caller, then the special-tile check
+at 0x6ba830 and the private range constructor at 0x6ba860. The rock
+trait's tile check follows its destructor at 0x6bae00.
+
+The point queries `getTerrain` and `getPackedCell` appear together
+after `paintRectangle` at 0x6bce40 and 0x6bce80. The horizontal and
+vertical tests follow `_placeTile`. The combined test and the direction
+adapter are ordinary methods, in the same order as Mac at 0x2588c4
+and 0x258a64, between the span test and the transition reader. Both
+optimized Windows builds keep the same function bytes. The two remaining
+interruptions in this run are the unsigned limit (0x6bf5f0) and the
+terrain masks starting at 0x6c0f90. Both are precompiled header bodies.
+
 ### Object types, streams and the briefing window
 
 The object type's default constructor at 0x5c74c0 follows the last

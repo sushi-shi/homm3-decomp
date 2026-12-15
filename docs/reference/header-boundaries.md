@@ -61,11 +61,11 @@ do not; it is also what per-file settings give. Nothing separates the two.
 
 | Unit | Complete | SoD 3.1 | Tree |
 | --- | --- | --- | --- |
-| `objecttype` | masks behind `ctype<char>`'s members, `<iostream>`'s pair behind them (0x516190) | masks behind `basic_streambuf::sbumpc` (0x5ca0b0) | `/YX`; SoD wants at least 240 bytes more ahead of `terrain.h` than the tree reads |
+| `objecttype` | masks behind `ctype<char>`'s members, `<iostream>`'s pair behind them (0x516190) | masks behind `basic_streambuf::sbumpc` (0x5ca0b0) | `/YX`; `<algorithm>` before the masks gives both positions |
 | `rmg` | four masks, `tryAddObject`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX`; Complete's mask split reproduced, see below |
 | `random_object_placer` | no function survives; masks and guard only | masks inside the template tail (0x62f800), the header's accessors behind the guard (0x630150) | `/YX` (was none); the masks come out 16 to 20 KB early |
 | `rmg_river`, `rmg_road` | guard, then masks (0x55ef00, 0x55f470) | `lineplacement.h` bodies among the functions, guard, masks (0x649fc0, 0x64a010) | `/YX`, `lineplacement.h` first |
-| `rmg_terrain` | masks behind `_TImpl::~_TImpl` (0x5b7900) | masks behind `auto_ptr<_TImpl>::get` (0x6c0f90), ahead of the point set's tree | `/YX`; SoD wants about 5 KB less ahead of `terrain.h` |
+| `rmg_terrain` | masks behind `_TImpl::~_TImpl` (0x5b7900) | masks behind `auto_ptr<_TImpl>::get` (0x6c0f90), ahead of the point set's tree | `/YX`; the source needs the standard containers and limits directly. The first SoD mask is still late at 0x6c1260 |
 | `rmg_voronoi` | masks behind the last template body, ahead of the guard (0x5fdf50) | masks between `std::copy` and `std::_Allocate` of the half-edge vector (0x727260) | `/YX`; within two bodies of SoD |
 | `objnames` | the loader's generated functions ahead of the header inlines | no precompiled body visible | `/YX` |
 
