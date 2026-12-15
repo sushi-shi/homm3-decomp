@@ -310,6 +310,58 @@ overview, so `UpdateArtifacts` has no caller there.
 The SoD branch carries the 3.1 body of `artifact_mode_click`; the shared
 source keeps Complete's and the 3.1 `UpdateArtifacts` (dead in Complete).
 
+## Window identity and built-in text [Chinese]
+
+`WinMain` (0x599bd0) uses 魔法门之英雄无敌III for the instance event
+(0x7c6db4). The window class and initial title use the same name at
+0x80eda0 and 0x80edb4. English SoD 3.1 uses "Heroes III" and "Heroes of
+Might and Magic III" at 0x680870 and 0x68087c, as do English 3.0, 3.2 and
+Complete (0x67f820 and 0x67f82c). The title buffer holds MAX_PATH bytes
+in both targets. The debug title in `AppInit` (0x599d30) also contains
+` Jul 18 2000 13:48:09` at 0x7c6dcc. This is the compiler's local clock
+for `__DATE__` and `__TIME__`. At UTC+8 the corresponding 05:48:09 UTC
+falls between the independently dated HeroDefs and SpellDefs objects.
+The kbwin path in `config/od_compile_paths.tsv` is inferred.
+
+The following strings are compiled into the game. The Chinese source
+uses byte escapes for the GBK text. The English columns give the
+corresponding literals for the same events. Addresses within a group
+are representative where several messages share the same operation.
+
+| Trigger and Chinese result | Chinese 3.1 | English 3.1 | Complete |
+| --- | --- | --- | --- |
+| Army luck report, "%s一直交好运" | 0x7b0cbc | 0x661b50 | 0x660b50 |
+| Select campaign, "选择战役" | 0x7bf8c4 | 0x676580 | 0x675580 |
+| Initialization failure and missing file warnings | 0x7c6a6c, 0x7c6aa4 | 0x680658, 0x6806a8 | 0x67f5fc, 0x67f64c |
+| Victory after surviving the monsters | 0x7c6cd8, 0x7c6cf4 | 0x6807e4 | 0x67f798, 0x67f7b8 |
+| Shutdown caption | 0x7c6d2c | 0x680840 | 0x67f7f4 |
+| Already running and 65536-color desktop warnings | 0x7c6d8c, 0x7c6e00 | 0x6809a8, 0x680a08 | 0x67f958, 0x67f9b8 |
+| Kingdom overview labels for golems and elementals | 0x7c7e24, 0x7c7e2c | 0x682898, 0x6828a0 | 0x681848, 0x681850 |
+| Serial, modem, IPX, TCP/IP and MPlayer connection names | 0x7c91bc–0x7c91f0, 0x7c9284 | 0x683bbc, 0x683c74 | 0x682b6c, 0x682c24 |
+| Generated map description | 0x7c8b5c | 0x6838bc | 0x68286c |
+| Seer hut underground location, "地下" | 0x7ca608 | 0x684278 | 0x683228 |
+| Acid breath defense loss, "毒液使%s的防御力降低%i" | 0x7cd054 | 0x689498 | 0x688450 |
+
+The startup error caption, disk and memory warnings also have Chinese
+literals at 0x7c6bac, 0x7c6a7c and 0x7c6d5c (Complete 0x67f728, 0x67f614
+and 0x67f694). The TCP/IP label depends on the address. With an address
+0x639988 still uses "TCP/IP Connection". With a null address 0x6399a3
+uses "TCP/IP连接". The random map writer (0x61f804) writes "随机地图"
+(0x7c8bec) and builds the description with localized options
+(0x7c8390–0x7c8428) and suffixes (0x7c8b08–0x7c8b4c).
+
+## Sound and Credits defaults [Complete]
+
+- The initial format for `soundManager::Open` is 22050 Hz, 16-bit mono
+  in Chinese SoD (0x812da8) and English SoD 3.0, 3.1 and 3.2 (0x684ef0,
+  0x685af0, 0x684af8). Complete starts at 44100 Hz, 16-bit stereo
+  (0x684aa8). These are the defaults before any subsequent overrides.
+- With Bink preferred and an eligible installed game, the Credits
+  descriptor permits Bink in Chinese SoD (row 33, `m_useBink` at
+  0x812304) and English 3.1 and 3.2 (0x684ca4, 0x683cac). Complete
+  clears this flag (0x683c5c) and uses Smacker for Credits. The selection
+  logic at 0x68f300 and 0x5972d0 can stay shared.
+
 ## Other observed differences
 
 These are comparisons of native images. Their presence here does not
@@ -323,9 +375,8 @@ mean that the corresponding source has already been recovered.
 | **[Unclassified]** Normal dialog bounds | In `DoNormalDialog` (0x597e60), a negative x or a right edge at or beyond 800 resets x to 16 and width to 768, independently for the box (0x597fad) and text (0x597fcf). Before quick view the game centers the popup horizontally (0x598f0b). | English SoD 3.0/3.1/3.2 and Complete pass the incoming bounds to the constructors and go straight to quick view (popup branches at 0x4f774e, 0x4f7f8e, 0x4f7b6e and 0x4f74de). The Chinese build uses the debug runtime. These writes change layout, but the available binaries do not distinguish a localization change from a debug-only guard. |
 | **[Chinese]** Monster recruitment | `monsters_sell_out` passes the actual stack count to `GetArmyName` at 0x52125e in the plural dialog. | 0x4a7250 passes 2 for the plural name and reads the plural with no count test (0x4a7360), as English SoD 3.0 (0x4a6e20), 3.1 (0x4a7540) and 3.2 (0x4a6fd0) do. The displayed quantity is still the actual count; a stack of one takes the other dialog, so both builds show the plural name. With the count passed, the shared source matches the Chinese body exactly. |
 | **[Chinese]** Window redraw | `heroWindow::DrawWindow` disables the mouse at 0x72951a and enables it at 0x72961d around the widget walk and screen update. | 0x5ff020 performs the redraw without that pair, as English SoD 3.0 (0x5ffc70), 3.1 (0x5ffc70) and 3.2 (0x5ff5e0) do over all 222 bytes. With the pair added, the shared source matches the Chinese body. |
-| **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return (`DDERR_SURFACEBUSY` operands at 0x72c46c, 0x72c611 and 0x72cb0f). Other failures go through `DDSD`. | The paths in 0x6001d0 return unless the surface was lost. No English SoD 3.0, 3.1 or 3.2 image and no Complete image contains a `DDERR_SURFACEBUSY` operand. The debug traces alone do not establish an edition change. |
+| **[Unclassified]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 report a busy surface and return (`DDERR_SURFACEBUSY` operands at 0x72c46c, 0x72c611 and 0x72cb0f). Other failures go through `DDSD` (lines 576, 456 and 515). | The paths in 0x6001d0 and English 3.1 at 0x600e30 return unless the surface was lost. No English SoD 3.0, 3.1 or 3.2 image and no Complete image contains a `DDERR_SURFACEBUSY` operand. The debug traces alone do not establish an edition change. |
 | **[Chinese]** CD check | `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at 0x5bb373 and 0x5bb3cf where the compiler's `je` instructions belong: after `IsCDDrive` for the registered drive and after `file != -1`. `EarlySetup` at 0x58b410 has `jmp` and `nop` at 0x58b549 where the compiler's `jne` on the CD error belongs, so the video-archive scan never runs. The patched image accepts the registered drive letter without a CD drive or the video archive. The rest of each body matches the shared source; config/od_post_link_edits.tsv reverts the three edits for scoring. | 0x50c1c0 keeps both tests. The GOG image has its own `jmp` edit in `EarlySetup` at 0x4ed9df, which scoring reverts to the linked `jne` (config/retail/post-link-edits.tsv). No source difference: the bytes were patched in the linked image. |
-| **[Chinese]** DirectDraw errors | `DDBlit`, `DDBlitToFront` and `DDBlitFromFront` at 0x72c360, 0x72c510 and 0x72ca10 loop while `Blt` fails: a busy surface is traced and returns, and any other failure goes to `DDSD` (lines 576, 456 and 515). | 0x6001d0, which expands both helpers, returns on every result but a lost surface, as English SoD 3.0 and 3.1 do (0x600e30, all 162 instructions equal with addresses masked). The line numbers of every other `DDSD` call agree, so the shared source keeps Complete's loops and the Chinese ones are a SoD-branch hunk. |
 | **[Unclassified]** AI garrison valuation | `value_of_garrison` at 0x5ead30 values the computer's own garrison only outside an early campaign (0x5ead62) and returns 0 when its troops cannot be removed (0x5ead8a), as English SoD 3.1 does at 0x529827 and 0x52983e. | 0x528a83 (inside `AI_value_of_event`) tests the removable troops together with the owner, so a fixed garrison reaches the same-team test, which also returns 0. The value is the same; only the order of the tests differs. |
 | **[Chinese]** AI attack boost spells | `type_AI_spellcaster::get_attack_boost_value` at 0x470aa0 multiplies the target's combat value by the duration modifier and then scales that product by `sqrt(increase) - 1`. | The eight expansions in Complete (0x4375a2, 0x4377cc, 0x4379b8, 0x43863d, 0x438771, 0x4388ed, 0x43a0f3 and 0x43a30a) scale by `sqrt(increase) - 1`, then multiply by the combat value and the modifier, as English SoD 3.0 (0x437732), 3.1 (0x437212) and 3.2 (0x4371f2) do. The only difference is the floating-point rounding of the product. |
 | **[Chinese]** Scholar spell exchange message | `exchange_spells` at 0x51b9e0 appends the "from <hero>" fragment (general text 143) at 0x51bd69, ahead of the "learns" fragment (141) at 0x51bdbd and the learned spell names. | 0x4a2940 appends "learns" at 0x4a2c9c, the names, then "from <hero>" at 0x4a2d90, as English SoD 3.0 (0x4a275c, 0x4a2850), 3.1 (0x4a2e7c, 0x4a2f70) and 3.2 (0x4a290c, 0x4a2a00) do. With the fragment moved, the shared source matches the Chinese body exactly. |
@@ -338,6 +389,39 @@ mean that the corresponding source has already been recovered.
 | **[3.1]** Combination artifacts | `hero::GiveArtifact` at 0x57c0c0 checks for a completed combination whenever `equip_artifact` succeeds, in any game version, as English SoD 3.0 (0x4e2ef0) and 3.1 (0x4e36f0) do. | English SoD 3.2 (0x4e32e0) and Complete (0x4e3070) test `game::iGameType >= 2` first (0x4e30a6), so a RoE or AB game never offers or marks an assembly. |
 | **[3.1]** Fifth miscellaneous slot | `hero::canEquipArtifactInEmptySlot` at 0x57b200 accepts the nineteenth equipment slot in any game version, as English SoD 3.0 (0x4e23e0) and 3.1 (0x4e2be0) do. | English SoD 3.2 (0x4e27c0) and Complete (0x4e2550) refuse that slot first when `game::iGameType < 2`, so a RoE or AB game cannot fill it. |
 | **[Unclassified]** Bit-set reader | `readBitset` at 0x5cef10 and 0x5cefb0 (the object type's terrain and land masks) assigns each bit through the bitset's subscript proxy, as Loki's RoE map editor does. | The map editor expands `bitset::set` (its `TObjectType` stream reader 0x490a11 matches only with it); the game's bytes are the same either way. The bits read are the same. |
+
+## Source differences still under investigation
+
+The following pairs are open reconstruction work. The Chinese build
+retains calls and locals that Complete can optimize away. A lower
+Complete score after copying a statement does not establish a version
+change. Prefer one implementation that reproduces both compilers'
+output. Keep the behavioral cases above separate, including the bit-set
+reader and the IFC SDK. Addresses in this table refer to Chinese SoD.
+
+| Source and site | Chinese evidence and remaining difference in Complete |
+| --- | --- |
+| `RawStream.h`, `RawStreamValue.h` | Separate string length helpers convert between `long` and `size_type`. Complete reads a returned long and writes the length directly. |
+| `rmg.cpp` 0x604c70, 0x60b970, 0x618390 | Border tent count initialization, the neighbor minimum in `traceZoneBoundary` and the direct `getNextObjectId()` argument during additional town placement still differ. |
+| `ai.cpp` 0x448300 | The retreat calculation still uses different quotient expressions. See the shared formula below. |
+| `artifact.cpp` 0x48db00 | The const subscript at 0x48e310 calls 0x48e670. Complete still has the `slotType` copy and `test()`. |
+| `combatwindow.cpp` 0x4cae50, `drawing.cpp` 0x503890 | SoD computes an unused first message index and an unused target creature type. Restoring each affects Complete's inline choices. |
+| `customcampaign.cpp` 0x4f01c0 | SoD calls `setBiography` during hero crossover. Complete writes the flag and string separately. |
+| `events.cpp` 0x517f30 | The mana adjustment local and join dialog scope in `GiveBlackBoxReward` differ. |
+| `forcefeedback.cpp` 0x5347a0 | SoD uses the implicit initialization failure destructor. Complete spells it out for the virtual table. |
+| `game.cpp` 0x547be0, 0x557c80 | SoD assigns the packed mask directly, calls `fill_n` for skills and passes a temporary player mask to `fill_n`. Complete retains named copies and a counted loop. |
+| `gametypewindow.cpp` 0x5671e0 | SoD iterates widgets directly. Complete still guards the first iterator. |
+| `hero.cpp` 0x56c400 | The two spell flag fills pass `false` in SoD and an unsigned byte zero in Complete. |
+| `mainmenu.cpp` 0x5a1120 | The hover comparison reads the saved ID directly in SoD. Complete binds an alias. |
+| `mapcell.cpp` 0x5acc80 | The object template reindexing loop differs in its index lifetimes, reverse search and string comparison. |
+| `overview.cpp` 0x5da430 | SoD uses the map cell directly in the constructor. Complete names a local. |
+| `sacrifice_window.cpp` 0x64c1b0, 0x651ea0 | The altar binds the overloaded backpack handler by cast or by a typed local. The skeleton window uses `push_back` or end insertion. |
+| `singleselectionwindow.cpp` 0x66bb80, 0x679280, 0x6754a0 | Review `GameText` subscripts versus direct `GetText`, the portrait loop and the three map version arms versus a ternary. Both choose 28, 21 or 14 for the same contexts. |
+| `townmgr.cpp` 0x6f3810, `viewarmywindow.cpp` 0x71a9a0 | The tavern recruit uses a saved hero or reloads the global. The portrait uses alignment directly or through a local. |
+
+The game-only tree omits editor address claims on shared definitions
+and has its own VC6 workspace, resource script and response file.
+Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 

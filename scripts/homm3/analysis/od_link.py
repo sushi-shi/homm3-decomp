@@ -11,9 +11,8 @@ Inputs, in command-line order (docs/reference/od-structure.md, "Linking the
 executable", says which facts are proven and which inferred):
 
   objects   every game unit's /Od /ZI object (`homm3 odbuild compile`,
-            build/od-build/obj), sorted by file name as the VC6 project
-            listed them (the original name where the build knows it, as
-            `random_map.cpp` for rmg), and the game's resource script
+            build/od-build/obj), in the SoD project's response file
+            (where absent, VC6 file-name order), and the game's resource script
             compiled by RC.EXE (its icon staged from the original's own
             resource);
   libraries the Victor archive, the library line of LIBRARIES (the import
@@ -58,9 +57,10 @@ LIBRARY_OBJECTS = ROOT / "build/objdiff/base"
 #: The RTM LINK.EXE of the original (Rich Linker600 8168, MajorLinkerVersion
 #: 6.0): the msvc6-rtm compiler's linker in config/project.toml.
 RTM_LINK_SHA256 = "08d3a4c9701c8f6c871b2c48bd74d07422aa1f86e5d9a4ddb2c9bd6a88b857e7"
-#: The resource script; the original's resources differ from it in four
-#: places (`homm3 odbuild exe-diff` lists them), the version-specific ones.
+#: Each game branch owns its resource script. The Chinese branch also
+#: carries the recovered VC6 project input list, relative to the object folder.
 SCRIPT = ROOT / "src/Game/heroes3.rc"
+PROJECT_OBJECTS = ROOT / "config/od_objects.rsp"
 
 #: The libraries between the archives, in the original's import-descriptor
 #: order (VERSION, WINMM, mss32, smackw32, DDRAW, WSOCK32, KERNEL32, USER32,
@@ -151,6 +151,14 @@ def manifest_units() -> tuple[list[dict], dict[str, list[str]]]:
             libraries.setdefault(unit["library"], []).append(unit["unit"])
         else:
             game.append({**unit, "retail_source": retail.get(unit["unit"])})
+    if PROJECT_OBJECTS.is_file():
+        # LINK reads this response file directly. Its object sequence also
+        # tells exe-diff which object supplies each shared COMDAT.
+        files = PROJECT_OBJECTS.read_text(encoding="ascii").splitlines()
+        by_file = {u["unit"] + ".obj": u for u in game}
+        if sorted(files) != sorted(by_file):
+            die("config/od_objects.rsp must list each game object once")
+        return [by_file[f] for f in files], libraries
     return source_order(game), libraries
 
 
@@ -247,13 +255,20 @@ def link(out: Path = CANDIDATE, extra: list[str] | None = None,
     flags = [f for f in FLAGS if f.upper() not in {w.upper() for w in without or ()}]
     rsp = [f'/OUT:"{winepath_w(out)}"', f'/MAP:"{winepath_w(mapfile)}"', *flags,
            f'/LIBPATH:"{winepath_w(lib_dir)}"', *(extra or [])]
-    rsp += [f'"{winepath_w(p)}"' for p in [*objects, res, *line]]
+    command_dir = work
+    inputs = []
+    if PROJECT_OBJECTS.is_file():
+        command_dir = objects_dir
+        inputs.append(f"@{winepath_w(PROJECT_OBJECTS)}")
+    else:
+        rsp += [f'"{winepath_w(p)}"' for p in objects]
+    rsp += [f'"{winepath_w(p)}"' for p in [res, *line]]
     rsp_path = work / (out.stem + ".rsp")
     rsp_path.write_text("\n".join(rsp) + "\n")
     linker = complete_link.native_crt_linker(link_exe, name="link-rtm-native-crt.exe",
                                              folder=work / "native-crt")
-    output, rc = complete_link.run_wine(["wine", str(linker), f"@{winepath_w(rsp_path)}"],
-                                        work, env=frozen_clock(od_stamp(data)))
+    output, rc = complete_link.run_wine(["wine", str(linker), *inputs, f"@{winepath_w(rsp_path)}"],
+                                        command_dir, env=frozen_clock(od_stamp(data)))
     if not complete_link.runtime_intact():
         die("wine replaced the native linker runtime during the link; relink")
     log = out.with_suffix(".link.log")
