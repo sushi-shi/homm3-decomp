@@ -591,8 +591,47 @@ and the 3.1 version strings. Both menus (110 and 112) spell the Chinese
 labels in GBK. Each byte becomes one WCHAR in the menu. The Help popup
 contains only About, in agreement with `AppCommand` in kbwin.cpp. All
 12 payloads match and VC6 LINK produces an identical 40,960-byte
-`.rsrc` section. The CVTRES in the current overlay records 6/1735 in
-the Rich header, while the original records 6/1720.
+`.rsrc` section.
+
+### Reproducing the resource and runtime inputs
+
+The SP3 overlay supplies CVTRES 5.00.1736 (Rich 6/1735). The original
+records 6/1720. Microsoft's x86 CVTRES 5.00.1720.1 is still on the
+WinCE SDK media in both `WCE200/BIN` and `WCE201/BIN`, SHA-256
+`5e8377423582f57a94432209405fc3a96615e1799cbfab62787bed6ff40f8fe5`.
+For the SoD link use a private copy of the RTM tree. With
+`HOMM3_MSVC6_RTM_DIR` set by the build shell and `media` pointing
+to the project's toolchain media directory, the following keeps the
+installed toolchains unchanged.
+
+```sh
+parent=$(mktemp -d "$PWD/build/link-tools.XXXXXX")
+cp -a "$HOMM3_MSVC6_RTM_DIR/." "$parent/msvc"
+cp "$media/wince-dreamcast/wce21/vcce60/vcce/WCE/WCE200/BIN/cvtres.exe" "$parent/msvc/bin/CVTRES.EXE"
+HOMM3_MSVC6_RTM_DIR="$parent/msvc" homm3 odbuild link
+homm3 odbuild exe-diff
+```
+
+The save check at 0x6694c0 calls the open and close routines at
+0x767f00 and 0x767dd0. Spelling these `_open` and `_close` brings
+both members ahead of `threadex.obj`. Using `access` at 0x680e03
+leaves the direct `_access` reference to winfile.obj and puts the
+body at 0x7689f0 after the sound thread and trigonometry routines.
+All five runtime order breaks from these references disappear and
+all 12,288 import bytes agree, including the KERNEL32 order.
+
+Both images record twelve OLDNAMES members. In addition to `access`,
+the campaign header's `getcwd` at 0x4f3373 and the random map
+filename comparison's `strcmpi` at 0x67e903 account for the three
+previously missing members. The last two sites are inferred. Other
+calls keep direct `_getcwd` and `_strcmpi` references, as required
+by the positions of getcwd.obj and stricmp.obj. Those pairs reach
+the same entries at 0x763290 and 0x767070, so the linker cannot tell
+which of the equivalent callers used each spelling. With these shared
+sources and CVTRES 1720, the entire Rich header and PE header offset
+match. The remaining entry-point displacement is the same 0x180
+bytes seen before the file routines. The virtual data size is now
+32 bytes short, though more initialized bytes agree.
 
 ### First measurement
 

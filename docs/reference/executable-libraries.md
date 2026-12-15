@@ -95,11 +95,11 @@ the build now follows both:
   SP3-compiled objects, including relocations, and carry `@comp.id` 10/8168.
   Retail has no 10/8447 entry. The zlib units name `compiler = "msvc6-rtm"`
   (`homm3.init.vc6_rtm`) and are archived into `zlib.lib`.
-- **The game used 12 old POSIX names.** Retail pulled 12 OLDNAMES aliases:
+- **The game used 12 old POSIX names.** The shared reconstruction uses
   `access chdir close getcwd open read strcmpi stricmp strnicmp strrev strupr
-  write`, exactly the underscore names the game objects reference that have
-  aliases. The source spells them without the underscore, and normalization
-  binds an old name to its CRT function as LINK does.
+  write`. Direct CRT spellings coexist with these aliases. The Chinese
+  [SoD runtime order](od-structure.md#reproducing-the-resource-and-runtime-inputs)
+  distinguishes some callers. Others remain inferred.
 
 What the candidates' Rich headers still lack (fresh links of 2026-12-07):
 

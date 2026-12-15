@@ -300,14 +300,10 @@ bool SavedGameExists(char* filename)
     char tempText[100];
     sprintf(tempText, "%s%s", filename, suffix);
     chdir("games");
-    // open/close through the OLDNAMES aliases, like chdir, as SoD 0x6694c0
-    // calls them (_open/_close symbols). An earlier note held that the
-    // linked image's LIBCMT order wants the CRT's own _open/_close here;
-    // the function bytes are the same either way.
-    int file = open(tempText, 0);
+    int file = _open(tempText, 0);
     chdir("..");
     if (file != -1) {
-        close(file);
+        _close(file);
         return true;
     }
     return false;
@@ -6303,7 +6299,7 @@ static std::string getRandomMapName()
 
     do {
         for (i = 0; i < numNames; ++i) {
-            if (stricmp(names[i], fileinfo.name) == 0) {
+            if (strcmpi(names[i], fileinfo.name) == 0) {
                 times[i] = fileinfo.time_write;
                 break;
             }
@@ -6988,7 +6984,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
                   mapFileNameMsg->m_mapFileName, 0, 0, false) == 0)
 #else
     changeToHeaderDirectory();
-    if (_access(mapFileNameMsg->m_mapFileName, 0) == 0)
+    if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
 #endif
     {
 #if !defined(HOMM3_TARGET_MAC)
