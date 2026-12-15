@@ -764,6 +764,7 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
     int startStrip;
     int length;
     int status = 0;
+    unsigned int size;
     __try {
         g_victorTiffException = 0;
         g_victorTiffBuffer.m_position = 0;
@@ -771,10 +772,9 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
         changes.m_capacity = 0;
         g_victorTiffBuffer.m_limit = 0x18000
             - g_victorTiffCodecOptions.m_writeSlackRows[g_victorTiffCodec - 1] * rowBytes;
-        g_victorTiffBuffer.m_data = (unsigned char*)(calloc(
-            g_victorTiffCodecOptions.m_writeExtraRows[g_victorTiffCodec - 1] * (rowBytes + 4)
-                + 0x18000,
-            1));
+        size = g_victorTiffCodecOptions.m_writeExtraRows[g_victorTiffCodec - 1] * (rowBytes + 4)
+            + 0x18000;
+        g_victorTiffBuffer.m_data = (unsigned char*)calloc(size, 1);
         if (!g_victorTiffBuffer.m_data)
             return -14;
         length = rowBytes;
@@ -788,7 +788,6 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
         }
         row = g_victorTiffBuffer.m_data + 0x18000;
         for (y = 0; y < g_victorTiffRows; ++y) {
-            unsigned char* out;
             startStrip = y % g_victorTiffRowsPerStrip == 0;
             if (startStrip == 1 || g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit) {
                 if (startStrip == 1 && g_victorTiffCodec == 9) {
@@ -813,25 +812,30 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
                         = _llseek(g_victorTiffBuffer.m_file, 0, 1);
                 g_victorTiffBuffer.m_position = 0;
             }
-            out = g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position;
             if (g_victorTiffCodec == 3) {
-                memcpy(out, pixels, rowBytes);
+                memcpy(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                       pixels, rowBytes);
             } else if (g_victorTiffCodec == 4) {
-                memcpy(out, pixels, rowBytes);
-                victorSwapRedBlue(out, g_victorTiffColumns);
+                memcpy(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                       pixels, rowBytes);
+                victorSwapRedBlue(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                                  g_victorTiffColumns);
             } else if (g_victorTiffCodec == 6) {
                 memcpy(row, pixels, rowBytes);
-                length = packbits_(out, row, rowBytes);
+                length = packbits_(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                                   row, rowBytes);
             } else {
                 Align1bppBits_(row, pixels, image->stx, g_victorTiffColumns);
                 if (g_victorTiffCodec == 5)
-                    length = packbits_(out, row, rowBytes);
+                    length = packbits_(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                                       row, rowBytes);
                 else if (g_victorTiffCodec == 8)
                     victorTiffWriteRleRow(row, g_victorTiffColumns);
                 else if (g_victorTiffCodec == 9)
                     victorTiffWriteG4Row(row, g_victorTiffColumns, &changes);
                 else
-                    memcpy(out, row, rowBytes);
+                    memcpy(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                           row, rowBytes);
             }
             pixels -= image->buffwidth;
             g_victorTiffBuffer.m_position += length;
@@ -862,27 +866,31 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
     return status;
 }
 
-// The T.4 code words of one run: extended make-up codes of 2560, a
-// make-up code, then the terminating code. The two row coders expand it.
-static void victorTiffPutRun(unsigned char (*codes)[2], int run)
-{
-    int done = 0;
-    do {
-        unsigned char* code;
-        if (run >= 2560) {
-            code = codes[103];
-            run -= 2560;
-        } else if (run >= 64) {
-            int makeUp = (run - 64) / 64;
-            code = codes[64 + makeUp];
-            run += (-1 - makeUp) * 64;
-        } else {
-            code = codes[run];
-            done = 1;
-        }
-        victorTiffPutBits(code[0], code[1]);
-    } while (!done);
-}
+// Emit the T.4 makeup codes and the terminating code. Both callers
+// pass a local run length, consumed down to the last 0 to 63 pixels.
+// The 4.11 DLL expands this loop in the two separate row writers at
+// 0x411a11 and 0x411b2d. SoD expands both in the strip writer. A
+// function leaves a separate run writer and expands FindChanges.
+#define VICTOR_TIFF_PUT_RUN(color, run) do { \
+    int done = 0; \
+    unsigned char (*codes)[2] = (color) == 1 \
+        ? g_victorCcittWhiteCodes : g_victorCcittBlackCodes; \
+    do { \
+        unsigned char* code; \
+        if ((run) >= 2560) { \
+            code = codes[103]; \
+            (run) -= 2560; \
+        } else if ((run) >= 64) { \
+            int makeUp = ((run) - 64) / 64; \
+            code = codes[64 + makeUp]; \
+            (run) += (-1 - makeUp) * 64; \
+        } else { \
+            code = codes[(run)]; \
+            done = 1; \
+        } \
+        victorTiffPutBits(code[0], code[1]); \
+    } while (!done); \
+} while (0)
 
 // repfiles98 0x411b74: codes one row in T.6 (Group 4) two-dimensional
 // modes against the previous row's changing elements, then makes this
@@ -918,7 +926,7 @@ static void victorTiffWriteG4Row(unsigned char* row, int width,
             current = currentBlack;
         }
         for (; reference < changes->m_referenceCount; reference += 2) {
-            if (changes->m_reference[reference] > a0) {
+            if (a0 < changes->m_reference[reference]) {
                 b1 = changes->m_reference[reference];
                 if (reference + 1 < changes->m_referenceCount)
                     b2 = changes->m_reference[reference + 1];
@@ -926,7 +934,7 @@ static void victorTiffWriteG4Row(unsigned char* row, int width,
             }
         }
         for (; current < changes->m_currentCount; current += 2) {
-            if (changes->m_current[current] > a0) {
+            if (a0 < changes->m_current[current]) {
                 a1 = changes->m_current[current];
                 if (current + 1 < changes->m_currentCount)
                     a2 = changes->m_current[current + 1];
@@ -940,10 +948,7 @@ static void victorTiffWriteG4Row(unsigned char* row, int width,
             referenceBlack = reference;
             currentBlack = current;
         }
-        if (b2 < a1) {
-            victorTiffPutBits(g_victorCcittModeCodes[7][0], g_victorCcittModeCodes[7][1]);
-            a0 = b2;
-        } else {
+        if (b2 >= a1) {
             int offset = b1 - a1;
             if (offset >= -3 && offset <= 3) {
                 victorTiffPutBits(g_victorCcittModeCodes[offset + 3][0],
@@ -951,23 +956,23 @@ static void victorTiffWriteG4Row(unsigned char* row, int width,
                 a0 = a1;
                 color ^= 1;
             } else {
-                int runs = 2;
+                int runs;
                 int run;
-                int next;
                 victorTiffPutBits(g_victorCcittModeCodes[8][0], g_victorCcittModeCodes[8][1]);
+                runs = 2;
                 run = a1 - a0;
                 if (a0 == -1)
                     --run;
-                next = a2 - a1;
                 do {
-                    victorTiffPutRun(color == 1 ? g_victorCcittWhiteCodes
-                                                : g_victorCcittBlackCodes,
-                                     run);
+                    VICTOR_TIFF_PUT_RUN(color, run);
                     color ^= 1;
-                    run = next;
+                    run = a2 - a1;
                 } while (--runs > 0);
                 a0 = a2;
             }
+        } else {
+            victorTiffPutBits(g_victorCcittModeCodes[7][0], g_victorCcittModeCodes[7][1]);
+            a0 = b2;
         }
     }
     memcpy(changes->m_reference, changes->m_current, changes->m_currentCount * 4);
@@ -986,11 +991,13 @@ static void victorTiffWriteRleRow(unsigned char* row, int width)
     while (position < width) {
         int run = victorTiffRunLength(color, position, row, width);
         position += run;
-        victorTiffPutRun(color == 1 ? g_victorCcittWhiteCodes : g_victorCcittBlackCodes, run);
+        VICTOR_TIFF_PUT_RUN(color, run);
         color ^= 1;
     }
     victorTiffPutBits(0, 7);
 }
+
+#undef VICTOR_TIFF_PUT_RUN
 
 // repfiles98 0x411ebc: the two changing-element lists of a Group 4 coder,
 // one row wide (at most 8192), the reference row all white.
@@ -1016,27 +1023,25 @@ static void victorTiffPutBits(unsigned int code, int length)
 {
     unsigned long bits;
     int count;
-    unsigned int bytes;
     if (!length)
         return;
+    bits = ((1 << length) - 1) & code;
     count = length + g_victorTiffBitCount;
-    bits = ((((1 << length) - 1) & code) << (32 - count)) | g_victorTiffBits;
-    if (count >= 8) {
-        bytes = (unsigned int)count >> 3;
-        do {
-            if (g_victorTiffBuffer.m_position >= 0x17ff0) {
-                if (_lwrite(g_victorTiffBuffer.m_file,
-                            (LPCSTR)g_victorTiffBuffer.m_data,
-                            g_victorTiffBuffer.m_position)
-                    != g_victorTiffBuffer.m_position)
-                    RaiseException(0x27, 0, 0, 0);
-                g_victorTiffBuffer.m_position = 0;
-            }
-            g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++]
-                = (unsigned char)(bits >> 24);
-            count -= 8;
-            bits <<= 8;
-        } while (--bytes);
+    bits <<= 32 - count;
+    bits |= g_victorTiffBits;
+    while (count >= 8) {
+        if (g_victorTiffBuffer.m_position >= 0x17ff0) {
+            if (_lwrite(g_victorTiffBuffer.m_file,
+                        (LPCSTR)g_victorTiffBuffer.m_data,
+                        g_victorTiffBuffer.m_position)
+                != g_victorTiffBuffer.m_position)
+                RaiseException(0x27, 0, 0, 0);
+            g_victorTiffBuffer.m_position = 0;
+        }
+        g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++]
+            = (unsigned char)(bits >> 24);
+        bits <<= 8;
+        count -= 8;
     }
     g_victorTiffBits = bits;
     g_victorTiffBitCount = count;
