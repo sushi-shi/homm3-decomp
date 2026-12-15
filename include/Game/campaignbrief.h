@@ -7,8 +7,6 @@
 
 #include "window.h"
 
-struct CampaignScenarioPreview;
-
 class bitmapBorder;
 class button;
 class coloredBorderFrame;
@@ -179,9 +177,11 @@ public:
     };
     enum { NWIDGETS = 80 };
 
+    struct t_scenario_info;
+
     unsigned short* zBuffer;
     int oldVolume;
-    std::vector<CampaignScenarioPreview> m_scenarios;
+    std::vector<t_scenario_info> m_scenarios;
     t_campaign_header* m_campaign;
     int m_field68;
     int m_selectedScenario;

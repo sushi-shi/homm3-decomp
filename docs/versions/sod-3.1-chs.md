@@ -470,7 +470,7 @@ Those differences carry no evidence of a change to the game logic.
   shares its constructors, destructor and helper boundaries. Complete
   folds both derived terrain destructors at 0x5b3850. SoD calls the
   base destructor at 0x6ba600 from each.
-- `CampaignScenarioPreview` uses its implicit default constructor in
+- `TCampaignBrief::t_scenario_info` uses its implicit default constructor in
   the briefing source. SoD calls it at 0x4a6550 and it calls the
   setup constructor at 0x4a65c0. Complete expands the first and keeps
   the second at 0x45ac20. The campaign movie record belongs to the

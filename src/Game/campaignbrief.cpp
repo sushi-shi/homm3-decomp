@@ -32,11 +32,11 @@
 
 // Vector insertion and cleanup in the briefing window identify the two
 // records and the availability byte at +0x4d0.
-struct CampaignScenarioPreview : public NewSMapHeader {
+struct TCampaignBrief::t_scenario_info : public NewSMapHeader {
     SGameSetupOptions m_gameSetup;
     unsigned char m_available;
 };
-SIZE(CampaignScenarioPreview, 0x4d4);
+SIZE(TCampaignBrief::t_scenario_info, 0x4d4);
 
 // The constructor saves its mode separately from bSetupFlash. The handler
 // consumes the latter to start its flash timer on the first update.
@@ -182,7 +182,7 @@ void TCampaignBrief::ClearSelected()
 }
 
 // Complete moves currentTerritory into the window and availability/setup into
-// CampaignScenarioPreview. The constructor still inlines this ordinary
+// t_scenario_info. The constructor still inlines this ordinary
 // helper between the campaign description and selected-map controls (DC
 // line 913).
 DC_ADDRESS(0x058a28, 0x74)
@@ -560,7 +560,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     // uses it.
     int currentMap = gpGame->sCampaign.get_scenario_id();
     if (bViewFromGame) {
-        CampaignScenarioPreview preview;
+        t_scenario_info preview;
         static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
         preview.m_gameSetup = gpGame->sSetup;
         for (i = 0;
@@ -571,7 +571,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         NewSMapHeader mapHeader;
         for (i = 0;
              i < m_campaign->get_region_count(); ++i) {
-            CampaignScenarioPreview preview;
+            t_scenario_info preview;
             t_scenario* scenario = m_campaign->get_scenario(i);
             gpGame->sSetup.bThisFileInitialized = 0;
             if (scenario->valid()) {
@@ -828,8 +828,8 @@ MAC_COMPGEN_ADDRESS(0x067384, 0xac, IMPLICIT_DTOR, NewSMapHeader)
 
 VA_COMPGEN(0x0045ae40, 0x21, SCALAR_DELETING_DTOR, TCampaignBrief)
 
-VA_COMPGEN(0x0045ae70, 0x13E, IMPLICIT_DTOR, CampaignScenarioPreview)
-MAC_COMPGEN_ADDRESS(0x067598, 0xb0, IMPLICIT_DTOR, CampaignScenarioPreview)
+VA_COMPGEN(0x0045ae70, 0x13E, IMPLICIT_DTOR, t_scenario_info)
+MAC_COMPGEN_ADDRESS(0x067598, 0xb0, IMPLICIT_DTOR, t_scenario_info)
 
 VA_COMPGEN(0x0045b140, 0x6E, IMPLICIT_DTOR, map)
 MAC_COMPGEN_ADDRESS(0x0670cc, 0x60, IMPLICIT_DTOR, map)
@@ -847,11 +847,11 @@ VA_COMPGEN(0x0045c740, 0x165, TREE_COPY, type_map_hero_info)
 
 // The scenario vector's own teardown, and the sole caller of the preview
 // destructor claimed above.
-VA_COMPGEN(0x0045c030, 0x3B, VECTOR_DTOR, CampaignScenarioPreview)
+VA_COMPGEN(0x0045c030, 0x3B, VECTOR_DTOR, t_scenario_info)
 
 // push_back on the layout-proven 0x4d4-byte preview retains Dinkumware's
 // three-argument vector::insert specialization in campaignbrief.obj.
-VA_COMPGEN(0x0045c960, 0x3AD, VECTOR_INSERT, CampaignScenarioPreview)
+VA_COMPGEN(0x0045c960, 0x3AD, VECTOR_INSERT, t_scenario_info)
 
 VA_COMPGEN(0x0045cf70, 0x2BE, IMPLICIT_COPY_ASSIGN, TPlayerSlotAttributes)
 
@@ -1230,7 +1230,7 @@ std::string get_campaign_name()
 // COMDAT pairing: std::_Construct<t_hero_identity>.
 VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, t_hero_identity)
 
-VA_COMPGEN(0x0045d700, 0x1D6, STD_CONSTRUCT, CampaignScenarioPreview)
+VA_COMPGEN(0x0045d700, 0x1D6, STD_CONSTRUCT, t_scenario_info)
 
 // COMDAT pairing: _Tree<int, type_map_hero_info>::erase(first, last).
 VA_COMPGEN(0x0045c070, 0x12B, TREE_ERASE_RANGE, type_map_hero_info)
