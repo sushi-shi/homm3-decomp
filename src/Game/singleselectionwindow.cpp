@@ -6679,7 +6679,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
             if (!loadMode) {
                 gpGame->sSetup.startingBonus[i] =
                     static_cast<signed char>(pPlayer->m_startBonusIndex);
-                gpGame->sSetup.startingHero[i] = -1;
+                gpGame->sSetup.startingHero[i] = eHeroNone;
                 if (pPlayer->m_townType != -1)
                     gpGame->sSetup.alignment[i] = TTownType(pPlayer->m_townType);
                 else if (pPlayer->IsHuman())
@@ -8361,7 +8361,7 @@ THeroID TSingleSelectionWindow::GetDisplayFace(int gamePos)
     if (loadMode) {
         if (slotAtt->nonRandomHeroCustomPortrait != eHeroNone)
             return slotAtt->nonRandomHeroCustomPortrait;
-        heroId = THeroID(gpGame->sSetup.startingHero[gamePos]);
+        heroId = gpGame->sSetup.startingHero[gamePos];
     } else if (slotAtt->GenerateHero || slotAtt->hasRandomHero) {
         if (player->m_heroIndex == -1)
             return eHeroNone;
@@ -8441,7 +8441,7 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
             if (strlen(slotAtt->nonRandomHeroCustomName) > 0)
                 return slotAtt->nonRandomHeroCustomName;
         }
-        THeroID heroId = THeroID(gpGame->sSetup.startingHero[gamePos]);
+        THeroID heroId = gpGame->sSetup.startingHero[gamePos];
         if (heroId == eHeroNone)
             return (*GameText)[GENERAL_TEXT_SETUP_NONE];
         const std::map<THeroID, CMapHeaderData::t_hero_customization>& setups =

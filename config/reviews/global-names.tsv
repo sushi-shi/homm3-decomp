@@ -807,13 +807,13 @@ g_townTypeCheckIds	no-native-counterpart		The town-indexed MFC checkbox IDs at 0
 g_treasureResourceControlIds	no-native-counterpart		Each treasure resource has an edit and spin control in the map editor table at 0x53f3e8.
 g_savedCreatureNone	no-native-counterpart		generator::load compares a creature slot's serialized byte with 0xff at 0x4b861c and converts that value to eCreatureNone.
 g_savedMapCoordinateNone	no-native-counterpart		The Grail victory-condition reader compares the separate town X, Y and Z bytes with 0xff at 0x4c338a, 0x4c33b0 and 0x4c33d6 before expanding each missing coordinate to -1.
-g_savedHeroNone	no-native-counterpart		readHeroId and loadHeroId recognize the empty hero byte 0xff at 0x4ba1da and 0x4ba22a before checking legacy roster IDs.
+g_savedHeroNone	no-native-counterpart		read_hero_id and load_hero_id recognize the empty hero byte 0xff at 0x4ba1da and 0x4ba22a before checking legacy roster IDs.
 g_savedConditionNone	no-native-counterpart		NewSMapHeader::Read skips the victory or loss payload when its serialized type byte equals 0xff at 0x4c46e8 or 0x4c4771.
 g_savedHeroPre25First	no-native-counterpart		Both hero readers compare the legacy roster input with 0x80 at 0x4ba1ee and 0x4ba23e before translating Catherine's ID.
 g_savedHeroPre25Second	no-native-counterpart		Both hero readers compare the second legacy input with 0x81 at 0x4ba1ff and 0x4ba24f before returning the Complete-format value 0x9c.
-g_heroPre25SecondRemap	no-native-counterpart		readHeroId and loadHeroId return the literal 0x9c at 0x4ba206 and 0x4ba256 for old hero byte 0x81. This is a conversion result in the file format.
+g_heroPre25SecondRemap	no-native-counterpart		read_hero_id and load_hero_id return the literal 0x9c at 0x4ba206 and 0x4ba256 for old hero byte 0x81. This is a conversion result in the file format.
 g_saveVersionLossHeroCoordinates	no-native-counterpart		The loss-condition loader tests for save revision 16 at 0x4c3de0. This revision stores three coordinates for the loss hero where the other reader path consumes a hero ID.
-g_saveVersionCompleteHeroRoster	no-native-counterpart		loadHeroId compares the save version with 25 at 0x4ba239. Revisions at or above that boundary already use the newer hero IDs.
+g_saveVersionCompleteHeroRoster	no-native-counterpart		load_hero_id compares the save version with 25 at 0x4ba239. Revisions at or above that boundary already use the newer hero IDs.
 g_saveVersionMaxHeroLevel	no-native-counterpart		NewSMapHeader::Load tests for revision 27 at 0x4c5788 before reading the maximum hero level byte.
 g_saveVersionWideAlignments	no-native-counterpart		NewSMapHeader::Load switches each player's allowed castle alignments from a byte to a word at save revision 28, tested at 0x4c585a.
 g_saveVersionCustomHeroSetups	no-native-counterpart		NewSMapHeader::Load compares the save revision with 30 at 0x4c5bbd before reading the count and entries of the custom hero setup list.

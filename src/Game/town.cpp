@@ -208,8 +208,8 @@ int town::load(TAbstractFile* infile, int saveVersion)
     if (count < 0)
         return -1;
 
-    garrisonHero = static_cast<THeroID>(loadHeroId(infile, saveVersion));
-    occupyingHero = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+    garrisonHero = load_hero_id(infile, saveVersion);
+    occupyingHero = load_hero_id(infile, saveVersion);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))

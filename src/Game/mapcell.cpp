@@ -3040,7 +3040,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 // short count is the function's only -1.  Twenty-eight other Reads ignore
 // their result, including every one whose value reaches the record.
 
-// The hero id is resolved in three steps: the stream byte through readHeroId
+// The hero id is resolved in three steps: the stream byte through read_hero_id
 // (0x4ba1c0), then the per-player reservation playerHeroFaces
 // (0x69fb24; CONSUMED on use - the slot is stored -1 again), then
 // get_start_hero as the fallback. Whichever answer wins is also latched
@@ -3094,7 +3094,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     Owner = read_char(infile);
 
-    HeroID = H3_ENUM_DECODE(THeroID, readHeroId(infile, mapVersion));
+    HeroID = read_hero_id(infile, mapVersion);
     isRandomHero = false;
     if (HeroID == -1)
         isRandomHero = true;
@@ -3138,7 +3138,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 Owner, experience);
         }
     }
-    if (gpGame->sSetup.startingHero[Owner] == -1)
+    if (gpGame->sSetup.startingHero[Owner] == eHeroNone)
         gpGame->sSetup.startingHero[Owner] = HeroID;
 
     hero_data = &gpGame->heroExtraPool[HeroID];
@@ -3559,10 +3559,10 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
     placeholder.m_owner = read_char(infile);
 
     // Mac 0x125e58 and Windows 0x502fe1 widen the serialized ID unsigned.
-    placeholder.m_heroId = read_uchar(infile);
+    placeholder.m_heroId = H3_ENUM_DECODE(THeroID, read_uchar(infile));
     if (placeholder.m_heroId
             == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
-        placeholder.m_heroId = -1;
+        placeholder.m_heroId = eHeroNone;
         placeholder.m_powerRating = read_uchar(infile);
     }
 

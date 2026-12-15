@@ -1806,8 +1806,7 @@ int oldmain()
                             .legal_alignments
                         & (1 << alignment[j])) {
                         gpGame->sSetup.alignment[j] = alignment[j];
-                        playerHeroFaces[j] =
-                            THeroID(gpGame->sSetup.startingHero[j]);
+                        playerHeroFaces[j] = gpGame->sSetup.startingHero[j];
                     }
                     strcpy(gpGame->player[j].cName, playerSave[j].cName);
                     gpGame->player[j].isLocal = playerSave[j].isLocal;
@@ -2207,7 +2206,7 @@ static int DoNewGame()
             for (int i = 0; i < kNumPlayers; ++i) {
                 ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
                 gpGame->sSetup.startingBonus[i] = 3;
-                gpGame->sSetup.startingHero[i] = -1;
+                gpGame->sSetup.startingHero[i] = eHeroNone;
             }
             gpGame->sSetup.turnDuration = 10;
             giThisGamePos = 0;

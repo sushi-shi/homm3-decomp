@@ -112,7 +112,7 @@ const int g_savedMapCoordinateNone = 0xff;
 const int g_savedHeroNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
-const int g_heroPre25SecondRemap = 0x9c;
+const THeroID g_heroPre25SecondRemap = kNumHeroes;
 const int g_saveVersionLossHeroCoordinates = 16;
 const int g_saveVersionCompleteHeroRoster = 25;
 const int g_saveVersionMaxHeroLevel = 27;
@@ -1185,11 +1185,11 @@ void playerData::ClearNetInfo()
 VA(0x004ba1c0, 0x50)
 MAC_ADDRESS(0x0cc788, 0x78)
 OD_ADDRESS(0x53bd00, 0x5b)
-int readHeroId(TAbstractFile* infile, int mapVersion)
+THeroID read_hero_id(TAbstractFile* infile, int mapVersion)
 {
-    int heroId = read_uchar(infile);
+    THeroID heroId = H3_ENUM_DECODE(THeroID, read_uchar(infile));
     if (heroId == g_savedHeroNone)
-        return -1;
+        return eHeroNone;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
@@ -1202,11 +1202,11 @@ int readHeroId(TAbstractFile* infile, int mapVersion)
 VA(0x004ba210, 0x50)
 MAC_ADDRESS(0x0cc800, 0x78)
 OD_ADDRESS(0x53bd80, 0x5b)
-int loadHeroId(TAbstractFile* infile, int saveVersion)
+THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
 {
-    int heroId = read_uchar(infile);
+    THeroID heroId = H3_ENUM_DECODE(THeroID, read_uchar(infile));
     if (heroId == g_savedHeroNone)
-        return -1;
+        return eHeroNone;
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
@@ -1255,14 +1255,14 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     numHeroes = char_buffer;
 
-    currHero = loadHeroId(infile, saveVersion);
+    currHero = load_hero_id(infile, saveVersion);
 
     for (x = 0; x < playerData::HERO_SLOT_COUNT; x++) {
-        heroes[x] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+        heroes[x] = load_hero_id(infile, saveVersion);
     }
 
     for (x = 0; x < 2; x++) {
-        recruits[x] = static_cast<THeroID>(loadHeroId(infile, saveVersion));
+        recruits[x] = load_hero_id(infile, saveVersion);
     }
 
     count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
@@ -3162,7 +3162,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     turnDuration = read_char(infile);
 
     for (int i = 0; i < kNumPlayers; ++i)
-        startingHero[i] = loadHeroId(infile, saveVersion);
+        startingHero[i] = load_hero_id(infile, saveVersion);
 
     if (infile->read(startingBonus, sizeof(startingBonus))
         < sizeof(startingBonus))
@@ -3847,7 +3847,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 && playerHeroFaces[i] != eHeroNone) {
                 THeroID HeroID = playerHeroFaces[i];
                 heroAllocInfo[HeroID] = static_cast<signed char>(i);
-                if (gpGame->sSetup.startingHero[i] == -1)
+                if (gpGame->sSetup.startingHero[i] == eHeroNone)
                     gpGame->sSetup.startingHero[i] = HeroID;
             }
         }
@@ -5671,7 +5671,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         break;
 
     case eVCDefeatHero:
-        m_victoryCondition.HeroID = loadHeroId(infile, saveVersion);
+        m_victoryCondition.HeroID = load_hero_id(infile, saveVersion);
         break;
 
     case eVCCaptureTown:
@@ -5872,11 +5872,10 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
     }
 
     int count = infile->read(&hasRandomHero, sizeof(hasRandomHero));
-    nonRandomHeroId = static_cast<THeroID>(readHeroId(infile, mapVersion));
+    nonRandomHeroId = read_hero_id(infile, mapVersion);
     m_numPlaceholders = 0;
     if (nonRandomHeroId != eHeroNone) {
-        nonRandomHeroCustomPortrait =
-            static_cast<THeroID>(readHeroId(infile, mapVersion));
+        nonRandomHeroCustomPortrait = read_hero_id(infile, mapVersion);
         std::string name = read_string32(infile);
         strcpy(nonRandomHeroCustomName, name.c_str());
     } else {
@@ -5892,7 +5891,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
         t_hero_identity identity;
         m_heroes.resize(count);
         for (heroIndex = 0; heroIndex < count; ++heroIndex) {
-            m_heroes[heroIndex].m_heroId = readHeroId(infile, mapVersion);
+            m_heroes[heroIndex].m_heroId = read_hero_id(infile, mapVersion);
             m_heroes[heroIndex].m_name = read_string32(infile);
         }
     }
@@ -6421,12 +6420,10 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
             PlayerSlotAttributes[i].CastleLoc.z = uchar_buffer;
         }
 
-        PlayerSlotAttributes[i].nonRandomHeroId =
-            static_cast<THeroID>(loadHeroId(infile, saveVersion));
+        PlayerSlotAttributes[i].nonRandomHeroId = load_hero_id(infile, saveVersion);
         if (PlayerSlotAttributes[i].nonRandomHeroId != eHeroNone) {
             std::string strTemp;
-            PlayerSlotAttributes[i].nonRandomHeroCustomPortrait =
-                static_cast<THeroID>(loadHeroId(infile, saveVersion));
+            PlayerSlotAttributes[i].nonRandomHeroCustomPortrait = load_hero_id(infile, saveVersion);
             game::loadString(infile, strTemp);
             strcpy(PlayerSlotAttributes[i].nonRandomHeroCustomName,
                    strTemp.c_str());
@@ -8311,7 +8308,7 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
             else
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
-            if (sSetup.startingHero[i] == -1)
+            if (sSetup.startingHero[i] == eHeroNone)
                 sSetup.startingHero[i] = HeroID;
             heroAllocInfo[HeroID] = static_cast<signed char>(i);
             thisTown->PlaceInMap(HeroID, i, true);
