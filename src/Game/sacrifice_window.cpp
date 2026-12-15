@@ -1149,7 +1149,7 @@ void type_sacrifice_window::artifact_click(
                 holding_artifact.type, slot)) {
             if (old_artifact.type != eArtifactNone)
                 current_hero->remove_artifact(slot);
-            current_hero->equip_artifact(holding_artifact, slot);
+            current_hero->equip_artifact(holding_artifact, TArtifactSlot(slot));
             update_slot(slot);
             put_down_artifact(true);
             if (old_artifact.type != eArtifactNone)
@@ -1528,14 +1528,14 @@ void type_sacrifice_window::return_artifact(
     const type_artifact_offering& artifact)
 {
     if (artifact.source < kNumArtifactSlots + 1) {
-        if (current_hero->equip_artifact(artifact, artifact.source))
+        if (current_hero->equip_artifact(artifact, TArtifactSlot(artifact.source)))
             return;
-        if (current_hero->equip_artifact(artifact, -1))
+        if (current_hero->equip_artifact(artifact, eArtifactSlotAny))
             return;
     }
     if (current_hero->add_to_backpack(artifact, -1))
         return;
-    current_hero->equip_artifact(artifact, -1);
+    current_hero->equip_artifact(artifact, eArtifactSlotAny);
 }
 
 // The Dreamcast line map places clear at source line 1521; inlined into

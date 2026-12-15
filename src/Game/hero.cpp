@@ -910,7 +910,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
         return -1;
 
     if (saveVersion >= 25) {
-        m_sex = static_cast<signed char>(read_char(infile));
+        m_sex = TSex(static_cast<signed char>(read_char(infile)));
         m_hasCustomBiography = read_char(infile) != 0;
         m_biography = read_string32(infile);
     }
@@ -1132,7 +1132,7 @@ hero::hero()
 // byte-typed fill values instead compile to lbz and omit the signed conversion.
 // DC hero.cpp:1237/1238 clear both spell tables here, in initialize's own
 // rows with no header inline residue; Mac expands the same two byte-valued
-// fill loops. The project-named clearSpells helper is not evidenced for this
+// fill loops. The clear_spellbook helper is not evidenced for this
 // caller, so the fills are direct.
 // Failed probes (measured before the body matched): skillCount before
 // heroClass and initialSex read directly both lose; int or bool fill values,
@@ -1215,7 +1215,7 @@ void hero::initialize(short index)
     disguiseLevel = eMasteryInvalid;
     dWalkSpellsCast = 0;
     identifyLevel = eMasteryInvalid;
-    m_hasCustomBiography = 0;
+    m_hasCustomBiography = false;
     m_biography = "";
     IsSleeping = 0;
     formation = PlacementFormation;
@@ -1322,7 +1322,7 @@ void hero::initialize_hero(const HeroExtra* setup)
         }
         for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (setup->artifacts[slot].type != eArtifactNone)
-                equip_artifact(setup->artifacts[slot], slot);
+                equip_artifact(setup->artifacts[slot], TArtifactSlot(slot));
         }
         std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
         for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {
@@ -1332,10 +1332,10 @@ void hero::initialize_hero(const HeroExtra* setup)
     }
 
     if (setup->m_sex != -1)
-        m_sex = setup->m_sex;
+        m_sex = TSex(setup->m_sex);
 
     if (setup->m_hasCustomBiography) {
-        m_hasCustomBiography = 1;
+        m_hasCustomBiography = true;
         m_biography = setup->m_biography;
     }
 
@@ -1381,7 +1381,7 @@ const char* hero::getClassName()
 // separate strcmp cursor copy (97.85 -> 98.32%).
 VA(0x004d8fb0, 0xA0)
 MAC_ADDRESS(0x0f4af8, 0xc8)
-const char* hero::getBiography()
+const char* hero::get_biography() const
 {
     if (m_hasCustomBiography)
         return m_biography.c_str();
@@ -1999,7 +1999,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (!gbSurrenderWin)
-        gpGame->SetRandomHeroArmies(id, 0, true);
+        gpGame->SetRandomHeroArmies(id, false, true);
 }
 
 VA(0x004da3a0, 0x76)
@@ -2907,7 +2907,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                 holding_artifact.type, slot)) {
         if (old_artifact.type == eArtifactNone) {
             g_currentHero->equip_artifact(
-                holding_artifact, slot);
+                holding_artifact, TArtifactSlot(slot));
             if (gpGame->iGameType >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
@@ -2920,7 +2920,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
         } else {
             g_currentHero->remove_artifact(TArtifactSlot(slot));
             g_currentHero->equip_artifact(
-                holding_artifact, slot);
+                holding_artifact, TArtifactSlot(slot));
             if (gpGame->iGameType >= 2)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
@@ -3029,7 +3029,7 @@ bool hero::assembleCombinationArtifact(int combination, long slot)
     return equip_artifact(
         // The Complete combination table stores the added artifact ordinal; equip_artifact receives the canonical DC-typed record.
         static_cast<TArtifact>(g_combinationArtifacts[combination].m_artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-        -1);
+        eArtifactSlotAny);
 }
 
 VA(0x004dc070, 0x87)
@@ -3047,7 +3047,7 @@ void hero::disassembleCombinationArtifact(long slot)
         if (components[artifactId]) {
             // Complete enumerates all 144 component bits, beyond DC's 128 artifact ids; each set bit becomes a typed artifact record.
             type_artifact artifact(static_cast<TArtifact>(artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
-            equip_artifact(artifact, -1);
+            equip_artifact(artifact, eArtifactSlotAny);
         }
     }
 }
@@ -3607,10 +3607,10 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // together with the skill popup reading msg.codeY directly, as
 // UpdateHeroScreenStatusBar does, instead of an unevidenced `code` copy, it
 // scores 97.85%. DC 3930 tests the mastery range positively and then
-// breaks. getBiography's direct name reads (Mac) give 98.32%. With
+// breaks. get_biography's direct name reads (Mac) give 98.32%. With
 // g_currentHero a file static the inlined backpack rotations, disassembly
 // and backpack removal keep their `this` copy in a second register, and
-// ViewStat's arguments and the getBiography gpGame load follow. Residual:
+// ViewStat's arguments and the get_biography gpGame load follow. Residual:
 // one SIB operand order ([ecx+eax+0x476] for retail's [eax+ecx+0x476]).
 // Byte-flat (measured before the static): int slot, exitFlag after the base call,
 // a nested `nth < numSSs` block, DC-shaped rotate bodies (if-block,
@@ -3742,7 +3742,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
 
             case PORTRAIT_ID:
                 if (holding_artifact.type == eArtifactNone)
-                    NormalDialog(g_currentHero->getBiography(),
+                    NormalDialog(g_currentHero->get_biography(),
                                  rightMouse ? NORMAL_DIALOG_POPUP
                                             : NORMAL_DIALOG_DEFAULT,
                                  -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -5049,22 +5049,24 @@ bool hero::canReplaceArtifactInSlot(long artifact, long slot)
     try {
         accepted = canEquipArtifactInEmptySlot(artifact, slot);
     } catch (...) {
-        equip_artifact(displaced, slot);
+        equip_artifact(displaced, TArtifactSlot(slot));
         throw;
     }
-    equip_artifact(displaced, slot);
+    equip_artifact(displaced, TArtifactSlot(slot));
     return accepted;
 }
 
-// Complete dereferences the supplied record without a null branch.
+// Dreamcast uses a long slot. The Windows signature with TArtifactSlot
+// fits the only bucket available at SoD 0x57b770.
 VA(0x004e2a00, 0x1C7)
 DC_ADDRESS(0x0d39d8, 0xf6)
 MAC_ADDRESS(0x1035fc, 0x258)
 DC_LOC(4883, 30)
-bool hero::equip_artifact(const type_artifact& artifact, long slot)
+bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
 {
-    if (slot == -1) {
-        for (slot = 0; true; slot++) {
+    if (slot == eArtifactSlotAny) {
+        for (slot = const_first_artifact_slot; true;
+             slot = TArtifactSlot(slot + 1)) {
             if (slot >= kNumArtifactSlots + 1)
                 return false;
             if (canEquipArtifactInEmptySlot(artifact.type, slot))
@@ -5350,7 +5352,7 @@ bool hero::GiveArtifact(const type_artifact& artifact,
                         bool announce, bool bCheckEnd)
 {
     bool placed = false;
-    if (equip_artifact(artifact, -1)) {
+    if (equip_artifact(artifact, eArtifactSlotAny)) {
         placed = true;
         // SoD 3.1 (replaced in Complete): no version test; any game looked
         // for a combination here (English SoD 3.2 added the guard).

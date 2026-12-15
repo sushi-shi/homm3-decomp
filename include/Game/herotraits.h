@@ -74,7 +74,7 @@ public:
     bool m_special;               // +0x3a
     unsigned int m_pad3c;         // +0x3c retail-only field
     // The hero's default name, Dreamcast m_name (+0x3c there; retail's
-    // four-byte insertion above moves it). hero::getBiography strcmp's the
+    // four-byte insertion above moves it). hero::get_biography strcmp's the
     // live hero name against this pointer, and InitializeHeroTraitsTable
     // fills it from hotraits.txt.
     const char* m_name;  // +0x40

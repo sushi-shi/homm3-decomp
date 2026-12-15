@@ -1438,7 +1438,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                 (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else if (old_artifact.type == eArtifactNone) {
-            ourHero->equip_artifact(holding_artifact, slot);
+            ourHero->equip_artifact(holding_artifact, TArtifactSlot(slot));
             if (gpGame->iGameType >= GAME_VERSION_SOD)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact.type = eArtifactNone;
@@ -1447,7 +1447,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
             Reset();
         } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
-            ourHero->equip_artifact(holding_artifact, slot);
+            ourHero->equip_artifact(holding_artifact, TArtifactSlot(slot));
             if (gpGame->iGameType >= GAME_VERSION_SOD)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;

@@ -409,7 +409,6 @@ output. The separate behavior table above includes the IFC SDK change. Addresses
 | `ai.cpp` 0x448300 | The retreat calculation still uses different quotient expressions. See the shared formula below. |
 | `artifact.cpp` 0x48db00 | The const subscript at 0x48e310 calls 0x48e670. Complete still has the `slotType` copy and `test()`. |
 | `combatwindow.cpp` 0x4cae50, `drawing.cpp` 0x503890 | SoD computes an unused first message index and an unused target creature type. Restoring each affects Complete's inline choices. |
-| `customcampaign.cpp` 0x4f01c0 | SoD calls `setBiography` during hero crossover. Complete writes the flag and string separately. |
 | `events.cpp` 0x517f30 | The mana adjustment local and join dialog scope in `GiveBlackBoxReward` differ. |
 | `forcefeedback.cpp` 0x5347a0 | SoD uses the implicit initialization failure destructor. Complete spells it out for the virtual table. |
 | `game.cpp` 0x547be0, 0x557c80 | SoD assigns the packed mask directly, calls `fill_n` for skills and passes a temporary player mask to `fill_n`. Complete retains named copies and a counted loop. |
@@ -428,6 +427,11 @@ Those differences carry no evidence of a change to the game logic.
 
 ## Investigated and kept shared
 
+- A carried hero with a custom biography keeps both its flag and its
+  text. SoD calls `set_custom_bio` at 0x4f0f20 during crossover
+  (0x4f01c0). Complete inlines that same setter in 0x486590. Using
+  [the equipment slot type](../reference/od-structure.md#campaign-heroes-and-artifact-slots)
+  in the loops also reproduces the final hero ID insertion.
 - For a save older than version 28, `t_campaign_state::read` clears
   the completion array and copies the first seven of eight legacy flags.
   Both trees use the same loop over `bool` elements. The Chinese build

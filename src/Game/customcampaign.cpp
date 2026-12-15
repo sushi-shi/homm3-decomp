@@ -1043,7 +1043,7 @@ const hero* t_crossover_options::getFirstCrossoverHero(
 {
     int scenario = m_choices[which].m_scenario;
     int slot = campaign->get_scenario(scenario).m_index;
-    const std::vector<hero>& pool = campaign->getCrossoverHeroes(slot);
+    const std::vector<hero>& pool = campaign->get_hero_pool(slot);
     if (!pool.size())
         return NULL;
     return &pool[0];
@@ -1422,35 +1422,17 @@ void t_campaign_state::DoPreLoadCustomization() const
     }
 }
 
-// Complete-only campaign carry-over expansion. Dreamcast's campaign path has
-// no counterpart, but its debug types still corroborate hero, army and
-// artifact source boundaries. The campaign base is bound before the hero
-// stores. At the final append, use_hero takes the ID by value.
+// Copy a carried hero to the live pool and place it at the placeholder.
+// The scenario controls which skills, creatures, spells and artifacts survive.
 MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
-// Mac retail tests the bonus scenario's campaign and map directly
-// (0x949e0..0x949f4 branches on each field), where a pair-test helper
-// materializes a bool in the Mac candidate; it stores
-// GetMobility's result to both mobility fields from one register
-// (0x94f30). With those two forms the root reaches cb 2038, inside the
-// replay's 2037..2080 window for the final push_back's _Construct, and the
-// function is exact again (lost at 894b545ab when hero::GetPrimarySkill
-// took its if/return floor). Measured before: a short/int local in
-// GetPrimarySkill (97.54/99.26 here, but drops apply() and both bottom-view
-// callers), an else-if chain (97.31), a type_artifact fill value (93.92
-// with the two forms above). Passing currentHero->id straight to
-// vector<THeroID>::push_back loses the temporary (91.76). SoD 3.1
-// retains the missing t_campaign_state call at 0x4f0bee.
-// Chinese SoD 3.1 /Od (0x4f01c0) copies the sex and the biography through
-// four hero accessors emitted behind clearSpells: hasCustomBiography
-// (0x4f0ef0), setBiography(const char*) (0x4f0f20, flag then text), getSex
-// (0x4f0f60) and setSex (0x4f0f90). getSex, setSex and hasCustomBiography
-// are called here as SoD calls them; the three cost Complete nothing. SoD's
-// `currentHero->setBiography(sourceHero->getBiography())` (with it the
-// SoD body is exact) costs this function its own Complete bytes: the call
-// leaves the root at cb 2027, below the 2035..2059 window (`vc6 states
-// --knob inline`), so the final push_back's _Construct stays a call
-// (96.16%, remeasured 2026-12-14). Until the missing root cost is found,
-// the biography store stays expanded (SoD 87.26%).
+// SoD 0x4f01c0 calls both sex accessors and the custom biography setter.
+// All seven equipment loops use the slot passed to the hero methods.
+// Keeping it as TArtifactSlot also expands the final use_hero push_back
+// in Complete. An int slot leaves _Construct out of line (96.16%).
+// A long slot also matched. The accessor signatures favor the enum.
+// Mac 0x949e0 tests the campaign and scenario separately, and 0x94f30
+// stores one GetMobility result to both fields. The final ID is passed
+// by value in both Mac 0x9510c and SoD 0x4f0bee.
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from t_scenario's 0x487290 map setup
 void t_scenario::initializeCrossoverHero(
@@ -1462,7 +1444,7 @@ void t_scenario::initializeCrossoverHero(
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     currentHero->m_mapIdentifier = 0;
     currentHero->id = sourceHero->id;
-    int slot;
+    TArtifactSlot slot;
 
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
         && (currentCampaign->get_scenario_id() == GAME_SCENARIO_0
@@ -1483,16 +1465,18 @@ void t_scenario::initializeCrossoverHero(
                   savedArtifacts + g_crossoverPrimaryArtifactSlots,
                   eArtifactNone);
 
-        for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
-            type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
+        for (slot = const_first_artifact_slot; slot < g_crossoverPrimaryArtifactSlots;
+             slot = TArtifactSlot(slot + 1)) {
+            type_artifact artifact = currentHero->get_artifact(slot);
             if (artifact.type != eArtifactNone) {
                 savedArtifacts[slot] = artifact;
-                currentHero->remove_artifact(TArtifactSlot(slot));
+                currentHero->remove_artifact(slot);
             }
         }
 
-        for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
-            type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
+        for (slot = const_first_artifact_slot; slot < g_crossoverPrimaryArtifactSlots;
+             slot = TArtifactSlot(slot + 1)) {
+            type_artifact artifact = sourceHero->get_artifact(slot);
             if (artifact.type != eArtifactNone)
                 currentHero->equip_artifact(artifact, slot);
         }
@@ -1502,13 +1486,15 @@ void t_scenario::initializeCrossoverHero(
                 index, sourceHero->GetPrimarySkill(index));
         }
 
-        for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
-            type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
+        for (slot = const_first_artifact_slot; slot < g_crossoverPrimaryArtifactSlots;
+             slot = TArtifactSlot(slot + 1)) {
+            type_artifact artifact = currentHero->get_artifact(slot);
             if (artifact.type != eArtifactNone)
-                currentHero->remove_artifact(TArtifactSlot(slot));
+                currentHero->remove_artifact(slot);
         }
 
-        for (slot = 0; slot < g_crossoverPrimaryArtifactSlots; ++slot) {
+        for (slot = const_first_artifact_slot; slot < g_crossoverPrimaryArtifactSlots;
+             slot = TArtifactSlot(slot + 1)) {
             if (savedArtifacts[slot].type != eArtifactNone)
                 currentHero->equip_artifact(savedArtifacts[slot], slot);
         }
@@ -1562,14 +1548,14 @@ void t_scenario::initializeCrossoverHero(
         if (sourceHero->heroArmy.armies[index] != eCreatureNone
             && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
             currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
-                                  sourceHero->heroArmy.numTroops[index], -1);
+                                      sourceHero->heroArmy.numTroops[index], -1);
         }
     }
     if (currentHero->heroArmy.get_creature_total() == 0)
-        gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
+        gpGame->SetRandomHeroArmies(currentHero->id, false, false);
 
     if (m_retainSpellbook) {
-        currentHero->clearSpells();
+        currentHero->clear_spellbook();
         for (int spell = 0; spell < kNumSpells; ++spell) {
             if (sourceHero->is_in_spellbook(SpellID(spell)))
                 currentHero->AddSpell(spell);
@@ -1579,18 +1565,20 @@ void t_scenario::initializeCrossoverHero(
                 == eArtifactSpellbook
             && currentHero->get_artifact(eArtifactSlotSpellbook).type
                 == eArtifactNone) {
-            currentHero->equip_artifact(eArtifactSpellbook, -1);
+            currentHero->equip_artifact(eArtifactSpellbook, eArtifactSlotAny);
         }
     }
 
     if (m_retainArtifacts) {
-        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-            type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
+        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+             slot = TArtifactSlot(slot + 1)) {
+            type_artifact artifact = currentHero->get_artifact(slot);
             if (artifact.type != eArtifactNone)
-                currentHero->remove_artifact(TArtifactSlot(slot));
+                currentHero->remove_artifact(slot);
         }
-        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-            type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
+        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+             slot = TArtifactSlot(slot + 1)) {
+            type_artifact artifact = sourceHero->get_artifact(slot);
             if (artifact.type != eArtifactNone)
                 currentHero->equip_artifact(artifact, slot);
         }
@@ -1603,13 +1591,14 @@ void t_scenario::initializeCrossoverHero(
                 currentHero->add_to_backpack(sourceHero->get_backpack(index), -1);
         }
     } else {
-        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-            type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
+        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+             slot = TArtifactSlot(slot + 1)) {
+            type_artifact artifact = sourceHero->get_artifact(slot);
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
-                type_artifact displaced = currentHero->get_artifact(TArtifactSlot(slot));
+                type_artifact displaced = currentHero->get_artifact(slot);
                 if (displaced.type != eArtifactNone)
-                    currentHero->remove_artifact(TArtifactSlot(slot));
+                    currentHero->remove_artifact(slot);
                 currentHero->equip_artifact(artifact, slot);
             }
         }
@@ -1622,11 +1611,9 @@ void t_scenario::initializeCrossoverHero(
         }
     }
 
-    currentHero->setSex(sourceHero->getSex());
-    if (sourceHero->hasCustomBiography()) {
-        const char* customName = sourceHero->getBiography();
-        currentHero->m_hasCustomBiography = true;
-        currentHero->m_biography = customName;
+    currentHero->set_sex(sourceHero->get_sex());
+    if (sourceHero->has_custom_bio()) {
+        currentHero->set_custom_bio(sourceHero->get_biography());
     }
 
     currentHero->mana = static_cast<short>(currentHero->GetMaxMana());
@@ -1657,7 +1644,7 @@ void t_scenario::initializeCrossoverHero(
 // offer between the search and placeStartingHero. As in campaign
 // completion and pruning, the member indexes its own vector. SoD
 // 0x4f1054, 0x4f4f1e, 0x4f4f92 and 0x4f544e call operator[] at
-// 0x4f7220 directly. The scenario methods call getCrossoverHeroes.
+// 0x4f7220 directly. The scenario methods call get_hero_pool.
 MAC_ADDRESS(0x09514c, 0x64)
 hero* t_campaign_state::find_hero(THeroID heroId)
 {
@@ -1725,7 +1712,7 @@ void t_scenario::placeStartingHero(
     currentHero->mapY = static_cast<short>(triggerY);
     currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
-    gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
+    gpGame->SetRandomHeroArmies(currentHero->id, false, false);
     currentHero->currMobility = currentHero->GetMobility();
     currentHero->maxMobility = currentHero->currMobility;
 
@@ -1809,7 +1796,7 @@ void t_scenario::placeCrossoverHeroes()
               HeroPlaceholderStronger());
 
     if (slot >= 0)
-        heroes = campaign->getCrossoverHeroes(slot);
+        heroes = campaign->get_hero_pool(slot);
 
     for (placeholderIndex = 0; placeholderIndex < placeholders.size();
          ++placeholderIndex) {
@@ -1913,10 +1900,10 @@ void t_scenario::giveCrossoverArtifacts()
     int player = m_options->get_start_position(choice);
     int slot = m_options->get_hero_pool_id(*this, choice);
     if (slot >= 0) {
-        std::vector<hero>& heroes = campaign->getCrossoverHeroes(slot);
+        std::vector<hero>& heroes = campaign->get_hero_pool(slot);
         type_artifact artifact(eArtifactNone);
         unsigned int itemIndex;
-        std::vector<type_artifact> artifacts = campaign->getCrossoverArtifacts(slot);
+        std::vector<type_artifact> artifacts = campaign->get_artifact_pool(slot);
 
         for (itemIndex = 0; itemIndex < heroes.size(); ++itemIndex) {
             hero& carried = heroes[itemIndex];
@@ -3098,7 +3085,7 @@ static void convertLegacyCampaignHero(hero& newHero,
     for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1; ++equippedSlot) {
         type_artifact artifact = oldHero.m_equipped[equippedSlot];
         if (artifact.type != eArtifactNone)
-            newHero.equip_artifact(artifact, equippedSlot);
+            newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
     }
     int index;
     for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
@@ -3134,7 +3121,7 @@ static void convertLegacyCampaignHero(hero& newHero,
 // where this compile loads the first element into ECX and adds the index.
 // One object (99.02): begin() + inner, begin()[inner], inner + begin(), a
 // named hero pointer, reference or iterator, &front(). The accessor written
-// again at the load, getCrossoverHeroes(pool)[inner], scores 99.55 because
+// again at the load, get_hero_pool(pool)[inner], scores 99.55 because
 // its extra scratch register lines up the artifact loop behind it, but it
 // re-indexes the outer vector where retail reads the saved reference; not
 // kept. at() 95.82, an iterator loop 96.70, the accessor at any artifact
