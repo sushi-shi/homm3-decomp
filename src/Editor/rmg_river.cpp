@@ -36,8 +36,13 @@ VA_COMPGEN(0x0055ED70, 0x1D, STATIC_CTOR, g_rmgRiverLineTileTraits)
 
 VA_COMPGEN(0x0055ED90, 0x0A, STATIC_DTOR, g_rmgRiverLineTileTraits)
 
-// The pure destructor's body, the file's first definition: it emits
-// TRiverOp's vtable (0x641174) ahead of TRiverPlacementOp's (0x641190).
+TRiverOp::TRiverOp(TAbstractMap* newAdapter)
+    : TMapLineFilter(newAdapter->getSize()), m_adapter(newAdapter)
+{
+}
+
+// The base constructor emits the first table (0x641174), the painter
+// the second (0x641190).
 // ~TRiverPlacementOp behind the constructor has the same seven bytes; the
 // game keeps this copy, the map editor that one (0x4b3ccb).
 VA(0x0055eda0, 0x07)

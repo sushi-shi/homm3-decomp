@@ -100,9 +100,6 @@ public:
         : m_size(size)
     {
     }
-    unsigned int getWidth() const { return m_size.x(); }
-    unsigned int getHeight() const { return m_size.y(); }
-
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const = 0;
     virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile) = 0;
     virtual void _setCellType(const TTilePoint& point, unsigned int value) = 0;
@@ -113,6 +110,8 @@ public:
     class TCellConstRef;
     class TCellRef;
     TCellRef getCell(const TTilePoint& point);
+    unsigned int getWidth() const;
+    unsigned int getHeight() const;
 };
 
 // Loki's TCellRef constructor at 0x8366660 calls TCellConstRef's at
@@ -125,18 +124,26 @@ protected:
     const TMapLineFilter* m_painter;
     TTilePoint m_point;
 
-    TCellConstRef(const TMapLineFilter& painter, const TTilePoint& point);
+    TCellConstRef(const TMapLineFilter& painter, const TTilePoint& point)
+        : m_painter(&painter), m_point(point) {}
 
 public:
     unsigned char isBlocked() const;
-    void getInfo(TCellInfo* tile) const;
+    void getInfo(TCellInfo* tile) const
+    {
+        m_painter->_getCellInfo(m_point, tile);
+    }
     int getType() const;
 };
 
 class TMapLineFilter::TCellRef : public TMapLineFilter::TCellConstRef {
 public:
-    TCellRef(TMapLineFilter* painter, const TTilePoint& point);
-    void setInfo(const TCellInfo& tile) const;
+    TCellRef(TMapLineFilter* painter, const TTilePoint& point)
+        : TCellConstRef(*painter, point) {}
+    void setInfo(const TCellInfo& tile) const
+    {
+        const_cast<TMapLineFilter*>(m_painter)->_setCellInfo(m_point, tile);
+    }
     void setType(unsigned int value) const;
 };
 SIZE(TMapLineFilter::TCellConstRef, 0x0c);
@@ -176,15 +183,11 @@ public:
 
     TAbstractMap* m_adapter;
 
-    inline TRiverOp(TAbstractMap* newAdapter)
-        : TMapLineFilter(newAdapter->getSize()), m_adapter(newAdapter)
-    {
-    }
+    TRiverOp(TAbstractMap* newAdapter);
     // Retail's table 0x641174 has seven slots and the seventh is _purecall,
     // where the river painter's 0x641190 has its deleting destructor: the
-    // destructor is pure here, as TTerrainTypeTraits's is. Its body is the
-    // first definition of rmg_river.cpp (0x55eda0), which is why this table
-    // precedes the painter's.
+    // destructor is pure here, as TTerrainTypeTraits's is. Its body at
+    // 0x55eda0 follows the base constructor in rmg_river.cpp.
     virtual ~TRiverOp() = 0;
 
     // Private: the SoD 3.1 jumps of all six overrides of both painters fit
@@ -327,12 +330,9 @@ public:
 
     TAbstractMap* m_adapter;
 
-    inline TRoadOp(TAbstractMap* newAdapter)
-        : TMapLineFilter(newAdapter->getSize()), m_adapter(newAdapter)
-    {
-    }
+    TRoadOp(TAbstractMap* newAdapter);
     // Table 0x6411f0's seventh slot is _purecall as well (0x64120c has
-    // ??_GTRoadPlacementOp there); the body opens rmg_road.cpp.
+    // ??_GTRoadPlacementOp there); the body follows the base constructor in rmg_road.cpp.
     virtual ~TRoadOp() = 0;
 
 private:
