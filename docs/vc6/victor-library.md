@@ -2089,3 +2089,24 @@ Complete and the editors discard both functions. The shared source
 preserves the six retained PCX functions in each. All 14 and 20
 relocation targets respectively agree in SoD. The bodies still have
 387 and 809 unequal positions outside those fields.
+
+### TIFF strip reader
+
+The shared VC5 source matches 179 of 191 SoD Victor bodies. The strip
+reader at 0x73bd10 covers 1,984 bytes and 100 relocation fields,
+including the twelve switch cases. All targets agree when resolved at
+the original addresses. The exception table at 0x7d3520 links directly
+to the filter at 0x73c41c and the handler at 0x73c42c.
+
+The 1991 SAVETIF.C supplies `rcode`, `yy`, `cbyts` and `exbuff`.
+The other local names remain inferred. Group 3's 13-bit input, table
+entry and code length at 0x73c299, 0x73c2a6 and 0x73c2b8 share a scope
+with the row position and end-of-line variables. A common run macro
+also lets Group 4 reuse its mode variable for the run lookup. Allocation
+failure branches to cleanup at 0x73bfc2.
+
+With the same 146 game objects the stock incremental link gained 1,421
+matching bytes. Of the reader's 100 fields, 44 match directly and 56
+point eight bytes early into the displaced Victor uninitialized data.
+Both page functions remain open. Complete and the two editors each
+retain one exact function from this member.
