@@ -2110,3 +2110,40 @@ matching bytes. Of the reader's 100 fields, 44 match directly and 56
 point eight bytes early into the displaced Victor uninitialized data.
 Both page functions remain open. Complete and the two editors each
 retain one exact function from this member.
+
+### BMP row decoding and archive visibility
+
+The BMP reader at 0x73f1a0 completes all ten BMP bodies. VC5 now
+matches 180 of 191 Victor bodies in SoD. The reader's 1,236 bytes
+include 41 relocation fields. All resolve to the original targets
+when each symbol is placed at its native address.
+
+MSVIC.LIB publishes `bmpdecomp8_`, `bmpdecomp4_`, `bmpcomp8_`
+and `expand4to8_` in its SAVEBMP.C PUBDEF at file offset 0xaace.
+BCVIC.LIB independently publishes the four at 0xc5b4 through 0xc5f6.
+MSVIC's local records at 0xaa76 and 0xab3d name `ReadBmp`, `WriteBmp`,
+`check_bmp`, `write_palette_data`, `mixed_rec` and `calc_freq`.
+These are DOS names. Their use in Windows remains inferred.
+Making the 8-bit decoder file-local expands it into the reader and
+loses its standalone body. The 4-bit decoder can match either way.
+
+The jump table at 0x73f65c sends the six formats to offsets 0x3f0,
+0x362, 0x2f1, 0x3c5, 0x302 and 0x315 in the reader. Both compressed
+cases share the result check at 0x73f4c3. The packed line size uses
+the file depth before converting four bits to eight for the output.
+The initial height check and the bottom-of-loop test give the short
+exit at 0x73f5d6. A single palette-count assignment joins the two
+paths at 0x73f634, as in the older PCX reader.
+
+Both DOS archives keep the six-byte BMP buffer table private to this
+member (MSVIC 0xab57, BCVIC 0xdad3). The Windows values differ.
+The 1991 SAVEGIF.C uses `Fhandle`, `Cols` and `Rows` for the same
+roles. Their use in SAVEBMP.C and the four BMP-specific names are
+inferred. All 41 accesses to those seven objects agree on their
+positions relative to the lock.
+
+On the same game objects the stock incremental link preserves the
+jump table. Of the reader's 41 fields, 24 match directly and 17 point
+eight bytes early into the displaced Victor uninitialized data.
+All 191 Victor bodies start at their original addresses.
+Complete and each editor retain one exact body from this member.
