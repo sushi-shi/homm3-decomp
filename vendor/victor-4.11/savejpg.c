@@ -18,19 +18,15 @@
 
 #include "victor.h"
 
-// What jpeginfo reports: the frame type (the SOF marker's low nibble), the
-// size, the component count, the sample precision, each component's
-// sampling byte and the matching DIB depth. Type and member names are
-// invented.
-typedef struct VictorJpegData {
-    int m_type;
-    int m_width;
-    int m_height;
-    int m_components;
-    int m_precision;
-    int m_sampling[4];
-    int m_bitsPerPixel;
-} VictorJpegData;
+// JpegData is the public jpeginfo result in Victor's Win32 VICDEFS.H.
+typedef struct {
+    int ftype;
+    unsigned width, length;
+    unsigned comps;
+    unsigned precision;
+    unsigned sampFac[4];
+    int vbitcount;
+} JpegData;
 
 // Layout of the marker segments in a JPEG stream. Multi-byte quantities
 // following the marker are stored most significant byte first.
@@ -298,10 +294,10 @@ static VictorJpegMemoryFile g_victorJpegMemoryFiles[4] = { 0 };
 
 static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image);
 static void victorJpegFreeTables(void);
-static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
+static int victorJpegDecodeImage(imgdes* image, JpegData* data,
                                  unsigned int columns, unsigned int rows);
-static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data);
-static int victorJpegStartScan(VictorJpegData* data);
+static int victorJpegCheckFrame(imgdes* image, JpegData* data);
+static int victorJpegStartScan(JpegData* data);
 static int victorJpegReadHuffmanTables(void);
 static int victorJpegReadQuantTables(void);
 static void victorJpegClearTables(void);
@@ -310,13 +306,13 @@ static long __stdcall victorJpegSeekMemory(int file, long offset, int origin);
 static int __stdcall victorJpegCloseMemory(int file);
 static int victorJpegOpenMemory(unsigned char* buffer, int mode);
 static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
-                                VictorJpegData* data);
+                                JpegData* data);
 static void victorJpegYccToRgb(VictorJpegFrame* frame, VictorJpegColorTables* tables);
 static void victorJpegExpandBlocks(void);
 static void victorJpegInverseDct(unsigned char* pixels, short* coefficients);
 static void victorJpegDequantize(short* quant, short* coefficients);
 static void victorJpegDecodeBlock(short* coefficients, VictorJpegComponent* component);
-static void victorJpegRestart(VictorJpegData* data);
+static void victorJpegRestart(JpegData* data);
 static void victorJpegStoreRgb(imgdes* image, unsigned char* pixels,
                                unsigned int columns, unsigned int rows);
 static void victorJpegStoreGray(imgdes* image, unsigned char* pixels,
@@ -396,7 +392,7 @@ static void victorJpegUseFileInput(void)
 OD_ADDRESS(0x007365c0, 0x4b6)
 static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* image)
 {
-    VictorJpegData data;
+    JpegData data;
     OFSTRUCT file;
     unsigned int rows;
     unsigned int columns;
@@ -419,12 +415,12 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
         }
         if (!status) {
             rows = image->endy - image->sty + 1;
-            if (rows > (unsigned int)data.m_height)
-                rows = data.m_height;
+            if (rows > data.length)
+                rows = data.length;
             columns = image->endx - image->stx + 1;
-            if (columns > (unsigned int)data.m_width)
-                columns = data.m_width;
-            g_colorModel = data.m_components == 1 ? 2 : 0;
+            if (columns > data.width)
+                columns = data.width;
+            g_colorModel = data.comps == 1 ? 2 : 0;
             victorJpegClearTables();
             status = victorJpegReadQuantTables();
             if (!status) {
@@ -467,7 +463,7 @@ static void victorJpegFreeTables(void)
 
 // repfiles98 0x40bfd8: links each component to its tables and lays out
 // the MCU.
-static int victorJpegStartScan(VictorJpegData* data)
+static int victorJpegStartScan(JpegData* data)
 {
     unsigned int i;
     int status;
@@ -476,7 +472,7 @@ static int victorJpegStartScan(VictorJpegData* data)
     g_victorJpegFileBuffer.m_filled = 0;
     g_victorJpegFileBuffer.m_emptyReads = 0;
     g_victorJpegRestartInfo.m_left = g_victorJpegRestartInfo.m_interval;
-    for (i = 0; i < (unsigned int)data->m_components; ++i) {
+    for (i = 0; i < data->comps; ++i) {
         VictorJpegComponent* component = &g_victorJpegComponents[i];
         component->m_quant = (short*)g_victorJpegQuantizers[component->m_quantSelector].m_table;
         component->m_dc = (VictorJpegHuffman*)g_victorJpegHuffDcTables[component->m_dcSelector].m_table;
@@ -484,7 +480,7 @@ static int victorJpegStartScan(VictorJpegData* data)
     }
     status = victorJpegBuildColorTables();
     if (!status)
-        status = victorJpegSetupFrame(data->m_components);
+        status = victorJpegSetupFrame(data->comps);
     return status;
 }
 
@@ -586,7 +582,7 @@ static int victorJpegOpenMemory(unsigned char* buffer, int mode)
 // repfiles98 0x40bc20: decodes the scan MCU by MCU into the bottom-up DIB,
 // clipped to the image area.
 OD_ADDRESS(0x00736a80, 0x333)
-static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
+static int victorJpegDecodeImage(imgdes* image, JpegData* data,
                                  unsigned int columns, unsigned int rows)
 {
     int error;
@@ -616,7 +612,7 @@ static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
             width = g_victorJpegMcuInfo.m_mcuWidth;
             dst = lineStart;
             mcuCol = 0;
-            while (mcuCol < (unsigned int)data->m_width) {
+            while (mcuCol < data->width) {
                 if (g_victorJpegRestartInfo.m_interval) {
                     if (!g_victorJpegRestartInfo.m_left)
                         victorJpegRestart(data);
@@ -651,7 +647,7 @@ static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
 
 // repfiles98 0x40d060: skips to the next restart marker and resets the
 // predictors.
-static void victorJpegRestart(VictorJpegData* data)
+static void victorJpegRestart(JpegData* data)
 {
     unsigned int marker;
     int i;
@@ -664,7 +660,7 @@ static void victorJpegRestart(VictorJpegData* data)
             marker = victorJpegGetBits(8);
         } while (marker == 0xff);
     } while (!marker);
-    for (i = 0; i < data->m_components; ++i)
+    for (i = 0; i < (int)data->comps; ++i)
         g_victorJpegComponents[i].m_predictor = 0;
     g_victorJpegRestartInfo.m_left = g_victorJpegRestartInfo.m_interval;
 }
@@ -778,21 +774,20 @@ static unsigned int victorJpegGetBits(int count)
 // one or three 8-bit components whose tables are all defined, read into
 // an image of the matching depth.
 OD_ADDRESS(0x00737060, 0x169)
-static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
+static int victorJpegCheckFrame(imgdes* image, JpegData* data)
 {
     unsigned short i;
-    if (data->m_type != 0 && data->m_type != 1) {
+    if (data->ftype != 0 && data->ftype != 1) {
         g_victorJpegErrorCode = 0xe000007a;
         return -43;
     }
-    if ((unsigned int)data->m_width >= 0x8000
-        || (unsigned int)data->m_height >= 0x8000 || !data->m_height)
+    if (data->width >= 0x8000 || data->length >= 0x8000 || !data->length)
         return -1;
-    if (data->m_components != 1 && data->m_components != 3) {
+    if (data->comps != 1 && data->comps != 3) {
         g_victorJpegErrorCode = 0xe0000079;
         return -43;
     }
-    if (data->m_precision != 8) {
+    if (data->precision != 8) {
         g_victorJpegErrorCode = 0xe0000070;
         return -43;
     }
@@ -800,7 +795,7 @@ static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
         g_victorJpegErrorCode = 0xe0000077;
         return -43;
     }
-    for (i = 0; i < (unsigned int)data->m_components; ++i) {
+    for (i = 0; i < data->comps; ++i) {
         if (g_victorJpegComponents[i].m_horizontal < 1
             || g_victorJpegComponents[i].m_horizontal > 4
             || g_victorJpegComponents[i].m_vertical < 1
@@ -1349,7 +1344,7 @@ static void victorJpegScaleQuantTable(VictorJpegTable* table, short* quant,
 
 // repfiles98 0x40ec3c (exported)
 OD_ADDRESS(0x00738100, 0x51)
-int _export WINAPI jpeginfo(const char* fname, VictorJpegData* jdat)
+int _export WINAPI jpeginfo(const char* fname, JpegData* jdat)
 {
     int status;
     ENTER_CRITICAL_SECTION(g_victorLock4);
@@ -1360,7 +1355,7 @@ int _export WINAPI jpeginfo(const char* fname, VictorJpegData* jdat)
 
 // repfiles98 0x40ec88 (exported)
 OD_ADDRESS(0x00738160, 0x51)
-int _export WINAPI jpeginfofrombuffer(unsigned char* buff, VictorJpegData* jinfo)
+int _export WINAPI jpeginfofrombuffer(unsigned char* buff, JpegData* jinfo)
 {
     int status;
     ENTER_CRITICAL_SECTION(g_victorLock4);
@@ -1394,7 +1389,7 @@ void __cdecl victorDestroyLock4(void)
 // raw marker, as does the frame type. The second uses the segment view.
 OD_ADDRESS(0x007381e0, 0x99c)
 static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
-                                VictorJpegData* data)
+                                JpegData* data)
 {
     OFSTRUCT reOpenBuff;
     unsigned char* pmark;
@@ -1427,7 +1422,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
         victorJpegUseFileInput();
     }
     memset(data, 0, sizeof(*data));
-    data->m_type = -1;
+    data->ftype = -1;
     memset(g_victorJpegHuffDcTables, 0, sizeof(g_victorJpegHuffDcTables));
     memset(g_victorJpegHuffAcTables, 0, sizeof(g_victorJpegHuffAcTables));
     memset(g_victorJpegQuantizers, 0, sizeof(g_victorJpegQuantizers));
@@ -1465,19 +1460,19 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                         markerlen = victorJpegSegmentLength(&frameptr->m_segment);
                         i = *(unsigned short*)pmark >> 8;
                         if (i >= 0xc0 && i <= 0xcb)
-                            data->m_type = i & 0xf;
-                        data->m_precision = frameptr->m_precision;
-                        data->m_height = victorJpegBigEndian16(frameptr->m_height);
-                        data->m_width = victorJpegBigEndian16(frameptr->m_width);
-                        data->m_components = frameptr->m_components;
-                        data->m_bitsPerPixel = data->m_components == 1 ? 8 : 24;
+                            data->ftype = i & 0xf;
+                        data->precision = frameptr->m_precision;
+                        data->length = victorJpegBigEndian16(frameptr->m_height);
+                        data->width = victorJpegBigEndian16(frameptr->m_width);
+                        data->comps = frameptr->m_components;
+                        data->vbitcount = data->comps == 1 ? 8 : 24;
                         firstcompid = frameptr->m_component[0].m_id != 0;
                         for (i = 0; i < frameptr->m_components; i++) {
                             ident = frameptr->m_component[i].m_id - firstcompid;
                             sample = frameptr->m_component[i].m_sampling;
                             // Retail bug: the sampling is stored before the
                             // identifier is range-checked.
-                            data->m_sampling[ident] = sample;
+                            data->sampFac[ident] = sample;
                             if (ident <= 3) {
                                 g_victorJpegComponents[ident].m_horizontal = (unsigned char)(sample >> 4);
                                 g_victorJpegComponents[ident].m_vertical = (unsigned char)(sample & 0xf);

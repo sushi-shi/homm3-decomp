@@ -2261,6 +2261,20 @@ gains 1,555 identical file bytes. The gain includes eight bytes
 after the body, three in the scope table and three in the relocation
 section, giving 4,350,280 of 4,521,984 without normalization.
 
+### JPEG information record
+
+The 4.11-era and 4.25 Win32 `VICDEFS.H` headers agree on the
+40-byte `JpegData` returned by `jpeginfo`. The dimensions, component
+count, precision and four sampling factors are unsigned. The file
+type and Victor bit depth are signed. SoD initializes `ftype` to
+-1 in the header reader at 0x7381e0.
+
+The restart loop in the decoder uses a signed comparison at
+0x736c29 even though `comps` is unsigned. Converting the count to
+`int` there preserves that branch. The input count comes from a
+single byte in the frame header. The restored declaration leaves
+all 37 JPEG bodies and their 633 reference fields unchanged.
+
 ### JPEG quantizer input
 
 SoD's loader at 0x7365c0 scans the offset fields from 0x83c034
