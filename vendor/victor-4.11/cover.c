@@ -21,47 +21,52 @@ DATA(0x006aad60) static VIC_CRITICAL_SECTION g_victorLock1 = { 0 };
 
 // The threshold and the pixel size of one overlay at a time under the
 // lock.
-static int g_victorCoverThreshold;
+static int Threshold;
 static int g_victorCoverPixelBytes;
 
-// repfiles98 0x403fc0: one row of the overlay: each pixel of the second
-// image brighter than the threshold covers the first's. The archive loads
-// the red byte of the sum first (98.63%, retail's key).
+// Dead in retail (never called, SoD 3.1 /Od 0x7343e0, unconfirmed):
+// The second pixel covers the first when its mean exceeds the threshold.
+//
+// The DOS library names covertwo and Threshold. Its Borland build takes
+// the blue byte first. A local byte pointer as in SAVERGB.C reproduces
+// the Win32 red, green, blue loads (SoD 0x734432, VIC32__.DLL 0x403fe8).
+// Indexing all three from obuff reverses the first two loads in VC5.
 OD_ADDRESS(0x007343e0, 0x92)
-static void victorCoverRow(const unsigned char* first, const unsigned char* second,
-                           unsigned char* destination, unsigned int count)
+static void covertwo(unsigned char* sbuff, unsigned char* obuff,
+                     unsigned char* dbuff, int cols)
 {
-    int pixels = (int)count / g_victorCoverPixelBytes;
-    unsigned int limit = g_victorCoverPixelBytes * g_victorCoverThreshold;
-    while (pixels--) {
+    unsigned int sum;
+    unsigned int limit;
+
+    cols /= g_victorCoverPixelBytes;
+    limit = Threshold * g_victorCoverPixelBytes;
+    while (cols--) {
         if (g_victorCoverPixelBytes == 1) {
-            *destination = *second > (unsigned char)limit ? *second : *first;
+            *dbuff = *obuff > (unsigned char)limit ? *obuff : *sbuff;
         } else {
-            const unsigned char* source;
-            if (second[2] + second[1] + second[0] > limit)
-                source = second;
-            else
-                source = first;
-            memcpy(destination, source, 3);
+            unsigned char* bptr = obuff;
+            sum = *bptr++;
+            sum += bptr[0] + bptr[1];
+            memcpy(dbuff, sum > limit ? obuff : sbuff, 3);
         }
-        first += g_victorCoverPixelBytes;
-        second += g_victorCoverPixelBytes;
-        destination += g_victorCoverPixelBytes;
+        sbuff += g_victorCoverPixelBytes;
+        obuff += g_victorCoverPixelBytes;
+        dbuff += g_victorCoverPixelBytes;
     }
 }
 
 // repfiles98 0x404058 (exported): the second image over the first where it
 // is brighter than the threshold (0..255).
 OD_ADDRESS(0x00734350, 0x8c)
-int _export WINAPI cover(int thres, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
+int _export WINAPI cover(const int thres, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
 {
     int status;
     if (thres < 0 || thres > 255)
         return -5;
     ENTER_CRITICAL_SECTION(g_victorLock1);
-    g_victorCoverThreshold = thres;
+    Threshold = thres;
     g_victorCoverPixelBytes = srcimg->bmh->biBitCount >> 3;
-    status = twoimagefcts_(srcimg, oprimg, desimg, victorCoverRow, 0);
+    status = twoimagefcts_(srcimg, oprimg, desimg, covertwo, 0);
     LEAVE_CRITICAL_SECTION(g_victorLock1);
     return status;
 }

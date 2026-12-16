@@ -20,8 +20,9 @@
 #include "victor.h"
 
 // The user's progress and abort callback: called with a count that rises to
-// 10, it returns nonzero to abort.
-typedef int (__stdcall* VictorPrintCallback)(int progress);
+// 10, it returns nonzero to abort. VICDEFS.H declares the callback
+// without a prototype. VicAbortProc passes the one progress argument.
+typedef int (__stdcall* VictorPrintCallback)();
 
 // The page area in device pixels: the caller's rectangle, in thousandths
 // of an inch until converted, then its size.
@@ -39,7 +40,7 @@ typedef struct VictorPrintBand {
     int m_top;
     int m_rows;
     int m_capacity;
-    int m_rowBytes;
+    unsigned int m_rowBytes;
     int m_errorStride;
     unsigned char* m_bits;
 } VictorPrintBand;
@@ -53,7 +54,7 @@ typedef struct VictorDiffusionTap {
 } VictorDiffusionTap;
 
 // The 8x8 ordered-dither thresholds (a Bayer matrix, times 4).
-DATA(0x00643e38) static const unsigned char g_victorDitherMatrix[64] = {
+DATA(0x00643e38) static const unsigned char Halftone64[64] = {
     112, 40, 72, 104, 144, 176, 208, 136, 88, 8, 16, 48, 192, 232, 240, 168,
     56, 24, 0, 80, 160, 224, 248, 200, 96, 64, 32, 120, 128, 216, 184, 152,
     148, 180, 212, 140, 116, 44, 76, 108, 196, 236, 244, 172, 92, 12, 20, 52,
@@ -168,11 +169,13 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
         ENTER_CRITICAL_SECTION(g_victorLock3);
         CopyRect(&g_victorPrintArea.m_rect, area);
         victorSetPrintArea(printer, &g_victorPrintArea);
-        if (g_victorPrintArea.m_width && g_victorPrintArea.m_height
-            && (unsigned int)frameWidth <= (unsigned int)g_victorPrintArea.m_width
-            && (unsigned int)frameWidth <= (unsigned int)g_victorPrintArea.m_height
-            && g_victorPrintArea.m_width + g_victorPrintArea.m_rect.left <= GetDeviceCaps(printer, HORZRES)
-            && g_victorPrintArea.m_height + g_victorPrintArea.m_rect.top <= GetDeviceCaps(printer, VERTRES)) {
+        if (!g_victorPrintArea.m_width || !g_victorPrintArea.m_height
+            || (unsigned int)frameWidth > (unsigned int)g_victorPrintArea.m_width
+            || (unsigned int)frameWidth > (unsigned int)g_victorPrintArea.m_height
+            || g_victorPrintArea.m_rect.left + g_victorPrintArea.m_width > GetDeviceCaps(printer, HORZRES)
+            || g_victorPrintArea.m_rect.top + g_victorPrintArea.m_height > GetDeviceCaps(printer, VERTRES)) {
+            status = -1;
+        } else {
             g_victorPrintAborted = 0;
             g_victorPrintCallback = callback;
             g_victorPrintProgress = 0;
@@ -180,8 +183,6 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
                 status = victorPrintHalftone(window, printer, mode, image, frameWidth, newPage);
             else
                 status = victorPrintStretched(window, printer, image, frameWidth, newPage);
-        } else {
-            status = -1;
         }
         LEAVE_CRITICAL_SECTION(g_victorLock3);
     }
@@ -192,33 +193,38 @@ static int victorPrintImage(HWND window, HDC printer, int mode,
 // to black and white (ordered dither, or error diffusion in mode 2), sent
 // in bands of up to 24 KB of monochrome bitmap. The band buffer is the
 // largest that can be allocated.
+//
+// VIC32__.DLL 0x406cc9 stores the byte count directly in the band.
+// SoD reloads it at 0x735ae1, 0x735b22 and 0x735bd6. A separate local
+// spills the image width. As in the earlier PRTIMAGE.C, the dimensions
+// and buffer size precede the byte pointers. Declaring the buffer first
+// changes the address calculation at 0x735bda and the CreateBitmap call.
 static int victorPrintHalftone(HWND window, HDC printer, int mode,
                                imgdes* image, int frameWidth, int newPage)
 {
+    int status;
+    int width = image->endx - image->stx + 1;
+    int height = image->endy - image->sty + 1;
+    int scratch;
     unsigned char* buffer = 0;
+    unsigned char* row;
     char title[80];
     VictorPrintBand band;
     VictorScaleMap columns, rows;
     HGDIOBJ previous;
-    int status;
-    int width = image->endx - image->stx + 1;
-    int height = image->endy - image->sty + 1;
-    unsigned int rowBytes = ((g_victorPrintArea.m_width + 15) & 0x7fff0u) >> 3;
-    int scratch;
-    unsigned char* row;
-    band.m_rowBytes = rowBytes;
+    band.m_rowBytes = ((g_victorPrintArea.m_width + 15) & 0x7fff0u) >> 3;
     band.m_dc = CreateCompatibleDC(printer);
     if (!band.m_dc)
         return -14;
     band.m_errorStride = g_victorPrintArea.m_width + 4;
-    scratch = rowBytes + band.m_errorStride;
+    scratch = band.m_errorStride + band.m_rowBytes;
     if (mode == 2)
         scratch += band.m_errorStride * 3;
-    band.m_capacity = 0x6000 / rowBytes + 1;
+    band.m_capacity = 0x6000 / band.m_rowBytes + 1;
     if (band.m_capacity > g_victorPrintArea.m_height)
         band.m_capacity = g_victorPrintArea.m_height + 1;
     while (--band.m_capacity) {
-        buffer = (unsigned char*)(malloc(rowBytes * band.m_capacity + scratch));
+        buffer = (unsigned char*)(malloc(band.m_capacity * band.m_rowBytes + scratch));
         if (buffer)
             break;
     }
@@ -233,11 +239,11 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
         if (status)
             return status;
     }
-    row = buffer + rowBytes + 2;
+    row = buffer + band.m_rowBytes + 2;
     band.m_bits = buffer + scratch;
     band.m_rows = 0;
     band.m_top = g_victorPrintArea.m_rect.top;
-    band.m_bitmap = CreateBitmap(rowBytes * 8, band.m_capacity, 1, 1, 0);
+    band.m_bitmap = CreateBitmap(band.m_rowBytes * 8, band.m_capacity, 1, 1, 0);
     if (!band.m_bitmap) {
         status = -14;
         goto freeBuffer;
@@ -287,8 +293,8 @@ static void victorSetPrintArea(HDC printer, VictorPrintArea* area)
     area->m_height = verticalDpi * height / 1000;
     area->m_rect.left = area->m_rect.left * horizontalDpi / 1000;
     area->m_rect.top = area->m_rect.top * verticalDpi / 1000;
-    area->m_rect.right = area->m_width + area->m_rect.left - 1;
-    area->m_rect.bottom = area->m_height + area->m_rect.top - 1;
+    area->m_rect.right = area->m_rect.left + area->m_width - 1;
+    area->m_rect.bottom = area->m_rect.top + area->m_height - 1;
     Escape(printer, SET_BOUNDS, sizeof(RECT), (LPCSTR)area, 0);
 }
 
@@ -456,7 +462,7 @@ static void victorHalftoneRow(int mode, HDC printer, VictorPrintBand* band,
         if (y < 3)
             return;
     } else {
-        victorDitherRow(bits, row, g_victorPrintArea.m_width, y, g_victorDitherMatrix);
+        victorDitherRow(bits, row, g_victorPrintArea.m_width, y, Halftone64);
     }
     memcpy(band->m_bits + band->m_rows * band->m_rowBytes, bits, band->m_rowBytes);
     if (++band->m_rows >= band->m_capacity) {
@@ -490,21 +496,15 @@ static void victorDrawFrame(HDC printer, RECT* rect, int width)
 // repfiles98 0x407350: the taps' offsets for an error row stride. This and
 // the two row kernels below are external: the DLL's convert8bitto1bit
 // (0x403920) calls them too, with a dither matrix of its own.
+// VIEWMIN.C sets up the same five-by-three stencil. Here the first
+// row is two strides back and the horizontal offsets run right to left.
 OD_ADDRESS(0x007363f0, 0x3f)
 void victorSetupDiffusion(int stride, int step)
 {
-    VictorDiffusionTap* tap = g_victorDiffusionTaps;
-    int start = (step - stride) * 2;
-    int line;
-    for (line = 3; line; --line) {
-        int offset = start;
-        int column;
-        for (column = 5; column; --column) {
-            tap->m_offset = offset;
-            ++tap;
-            offset -= step;
-        }
-        start += stride;
+    int j = 0, xx, yy;
+    for (yy = -2; yy <= 0; ++yy) {
+        for (xx = 2; xx >= -2; --xx)
+            g_victorDiffusionTaps[j++].m_offset = yy * stride + xx * step;
     }
 }
 
