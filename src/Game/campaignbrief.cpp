@@ -34,7 +34,7 @@
 // records and the availability byte at +0x4d0.
 struct TCampaignBrief::t_scenario_info : public NewSMapHeader {
     SGameSetupOptions m_gameSetup;
-    unsigned char m_available;
+    bool m_available;
 };
 SIZE(TCampaignBrief::t_scenario_info, 0x4d4);
 
@@ -586,8 +586,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         }
     }
 
-    unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
-    m_campaign->getAvailableScenarios(bitMask);
+    bool bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
+    m_campaign->compute_scenario_flags(bitMask);
     for (i = 0; i < m_scenarios.size(); ++i) {
         m_scenarios[i].m_available = bitMask[i];
     }
@@ -612,7 +612,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                 MAP_CONQUERED_1_ID + i,
                                 region.m_conqueredImageName[color],
                                 0x800));
-                m_scenarios[i].m_available = 0;
+                m_scenarios[i].m_available = false;
             }
             if (m_scenarios[i].m_available) {
                 Widgets.push_back(new bitmapBorder(
@@ -627,7 +627,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                 0x800));
             }
         } else {
-            m_scenarios[i].m_available = 0;
+            m_scenarios[i].m_available = false;
         }
     }
 

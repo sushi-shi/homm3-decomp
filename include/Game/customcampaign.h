@@ -279,10 +279,10 @@ public:
     void playScenarioEpilogue(t_campaign_header* header);
     void start_scenario(int option);
     void DoPreLoadCustomization() const;
-    // E:\gamedcs\CustomCampaign.h:212, dc 0xe6ef8
-    // DC's older fixed-array body also marks campaignCompleted. Retail's
-    // 67-byte vector scan has no such store; preserve the Complete behavior.
-    bool CampaignComplete();
+    // Dreamcast's SCampaign::CampaignComplete also marks the campaign
+    // complete. The Windows vector scan only reads the scenario scores.
+    // SoD 0x4f4ce8 uses the const subscript. The Windows name is inferred.
+    bool campaign_won() const;
     // Dreamcast declares GetDifficulty between GetExpCap and get_score and
     // never calls it; no native image has a body.
     int GetDifficulty() const;
@@ -680,7 +680,7 @@ public:
     // insert, 0x99fb8 test). VC6's std::vector<bool> is the primary
     // template over one-byte bools (only vector<bool,
     // allocator<unsigned int>> is the packed _Bvector), which is what
-    // GetAvailableScenarios (0x488f00) walks: byte elements at +0x1c
+    // compute_scenario_flags (0x488f00) walks: byte elements at +0x1c
     // and the prologue pointer at +0x3c.
     std::vector<bool> m_prerequisites;
 
@@ -863,7 +863,9 @@ public:
     std::string get_description() const { return m_campaignDesc; }
     std::string get_file_name() const;
     void startMusic();
-    void getAvailableScenarios(unsigned char* available) const;
+    // SoD 0x4f3c58 uses the mutable subscript. Name and bool mask
+    // inferred from the native jump and the briefing window's flags.
+    void compute_scenario_flags(bool* available);
     void start_scenario(int which, int option);
     void show_movie(int which, bool epilogue);
     void close();
