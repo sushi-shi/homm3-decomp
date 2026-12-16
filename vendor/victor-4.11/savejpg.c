@@ -374,6 +374,23 @@ int _export WINAPI loadjpgfrombuffer(unsigned char* buff, imgdes* desimg)
     return victorJpegLoad(0, buff, desimg);
 }
 
+// Reopening the image after reading its header uses the same three
+// callbacks as the first pass. Both passes select them after opening
+// the input, but only the header reader returns immediately on failure.
+static void victorJpegUseMemoryInput(void)
+{
+    g_victorCloseFn = victorJpegCloseMemory;
+    g_victorSeekFn = victorJpegSeekMemory;
+    g_victorReadFn = victorJpegReadMemory;
+}
+
+static void victorJpegUseFileInput(void)
+{
+    g_victorCloseFn = (VictorJpegClose)_lclose;
+    g_victorSeekFn = (VictorJpegSeek)_llseek;
+    g_victorReadFn = (VictorJpegRead)_lread;
+}
+
 // repfiles98 0x40b9f4: reads the header, opens the file again (or the
 // buffer), reads the tables and decodes the scan into the image area.
 OD_ADDRESS(0x007365c0, 0x4b6)
@@ -393,16 +410,12 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
             g_victorJpegFileBuffer.m_file = victorJpegOpenMemory(buffer, 0);
             if (g_victorJpegFileBuffer.m_file < 0)
                 status = -4;
-            g_victorCloseFn = victorJpegCloseMemory;
-            g_victorSeekFn = victorJpegSeekMemory;
-            g_victorReadFn = victorJpegReadMemory;
+            victorJpegUseMemoryInput();
         } else {
             g_victorJpegFileBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
             if (g_victorJpegFileBuffer.m_file < 0)
                 status = -4;
-            g_victorCloseFn = (VictorJpegClose)_lclose;
-            g_victorSeekFn = (VictorJpegSeek)_llseek;
-            g_victorReadFn = (VictorJpegRead)_lread;
+            victorJpegUseFileInput();
         }
         if (!status) {
             rows = image->endy - image->sty + 1;
@@ -1063,59 +1076,65 @@ static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int
 
 
 // repfiles98 0x40e580: copies each block's pixels out of its plane,
-// averaged down by the component's subsampling.
+// averaged down by the component's subsampling. A full-size component
+// needs only a copy. Otherwise each output pixel averages an xfactor by
+// yfactor rectangle, rounded to the nearest byte.
+//
+// The encoder inlines this loop. Both paths count the eight rows in the
+// same slot at EBP-0xa8. Local spellings are inferred from the VC5 frame.
 static void victorJpegReduceBlocks(void)
 {
-    int last = 0xff;
-    unsigned int reduceX;
-    unsigned int reduceY;
-    unsigned int area;
-    unsigned int half;
-    int full;
-    unsigned int block;
-    for (block = 0; block < g_victorJpegMcuInfo.m_blocks; ++block) {
-        unsigned char* destination = g_victorJpegMcuInfo.m_blockPixels[block];
-        unsigned char* source = g_victorJpegMcuInfo.m_blockTargets[block];
-        int index = g_victorJpegMcuInfo.m_blockComponents[block];
-        if (last != index) {
-            VictorJpegComponent* component = &g_victorJpegComponents[index - 1];
-            reduceX = (unsigned short)(g_victorJpegMcuInfo.m_maxHorizontal / component->m_horizontal);
-            reduceY = (unsigned short)(g_victorJpegMcuInfo.m_maxVertical / component->m_vertical);
-            area = reduceY * reduceX;
-            half = area >> 1;
-            full = g_victorJpegMcuInfo.m_maxHorizontal == component->m_horizontal
-                && g_victorJpegMcuInfo.m_maxVertical == component->m_vertical;
-            last = index;
+    unsigned int blk;
+    unsigned char* srcbuf;
+    int index, previndex;
+    VictorJpegComponent* comp;
+    int copyflag;
+    unsigned int xfactor, yfactor;
+    unsigned char* dptr;
+    unsigned char* colptr;
+    unsigned int nPixels;
+    unsigned int xx, yy;
+    unsigned int x, y;
+    unsigned char* rowptr;
+    unsigned int incr;
+    unsigned int sum, rounder;
+    previndex = 0xff;
+    for (blk = 0; blk < g_victorJpegMcuInfo.m_blocks; ++blk) {
+        dptr = g_victorJpegMcuInfo.m_blockPixels[blk];
+        srcbuf = g_victorJpegMcuInfo.m_blockTargets[blk];
+        index = g_victorJpegMcuInfo.m_blockComponents[blk];
+        if (previndex != index) {
+            comp = &g_victorJpegComponents[index - 1];
+            xfactor = g_victorJpegMcuInfo.m_maxHorizontal / comp->m_horizontal;
+            yfactor = g_victorJpegMcuInfo.m_maxVertical / comp->m_vertical;
+            nPixels = yfactor * xfactor;
+            rounder = nPixels >> 1;
+            copyflag = comp->m_horizontal == g_victorJpegMcuInfo.m_maxHorizontal
+                && comp->m_vertical == g_victorJpegMcuInfo.m_maxVertical;
+            previndex = index;
         }
-        if (full) {
-            int row;
-            for (row = 8; row; --row) {
-                memcpy(destination, source, 8);
-                source += g_victorJpegMcuInfo.m_mcuWidth;
-                destination += 8;
+        if (copyflag) {
+            for (yy = 0; yy < 8; ++yy) {
+                memcpy(dptr, srcbuf, 8);
+                srcbuf += g_victorJpegMcuInfo.m_mcuWidth;
+                dptr += 8;
             }
         } else {
-            unsigned int rowStep = g_victorJpegMcuInfo.m_mcuWidth * reduceY;
-            int row;
-            for (row = 8; row; --row) {
-                unsigned char* from = source;
-                int column;
-                for (column = 8; column; --column) {
-                    unsigned int sum = 0;
-                    unsigned char* line = from;
-                    if (reduceY) {
-                        unsigned int y;
-                        for (y = reduceY; y; --y) {
-                            unsigned int x;
-                            for (x = 0; x < reduceX; ++x)
-                                sum += line[x];
-                            line += g_victorJpegMcuInfo.m_mcuWidth;
-                        }
+            incr = g_victorJpegMcuInfo.m_mcuWidth * yfactor;
+            for (yy = 0; yy < 8; ++yy) {
+                colptr = srcbuf;
+                for (xx = 0; xx < 8; ++xx) {
+                    rowptr = colptr;
+                    sum = 0;
+                    for (y = 0; y < yfactor; ++y) {
+                        for (x = 0; x < xfactor; ++x)
+                            sum += rowptr[x];
+                        rowptr += g_victorJpegMcuInfo.m_mcuWidth;
                     }
-                    *destination++ = (unsigned char)((half + sum) / area);
-                    from += reduceX;
+                    *dptr++ = (unsigned char)((rounder + sum) / nPixels);
+                    colptr += xfactor;
                 }
-                source += rowStep;
+                srcbuf += incr;
             }
         }
     }
@@ -1400,16 +1419,12 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
         g_victorJpegFileBuffer.m_file = victorJpegOpenMemory(buffer, 0);
         if (g_victorJpegFileBuffer.m_file < 0)
             return -4;
-        g_victorCloseFn = victorJpegCloseMemory;
-        g_victorSeekFn = victorJpegSeekMemory;
-        g_victorReadFn = victorJpegReadMemory;
+        victorJpegUseMemoryInput();
     } else {
         g_victorJpegFileBuffer.m_file = OpenFile(filename, &reOpenBuff, OF_SHARE_DENY_WRITE);
         if (g_victorJpegFileBuffer.m_file < 0)
             return -4;
-        g_victorCloseFn = (VictorJpegClose)_lclose;
-        g_victorSeekFn = (VictorJpegSeek)_llseek;
-        g_victorReadFn = (VictorJpegRead)_lread;
+        victorJpegUseFileInput();
     }
     memset(data, 0, sizeof(*data));
     data->m_type = -1;
