@@ -4,9 +4,8 @@
 // 4.25 DLLs keep them (docs/vc6/victor-library.md, "Primary Victor sources").
 // The functions stand in the DOS file's order: loadpcx, savepcx, pcxinfo,
 // loadpcxpalette, then the kernels where SAVEPCX.C keeps the C versions of
-// its WRITEPCX.ASM routines. Retail has loadpcx, pcxinfo, the palette
-// reader and the three kernels in that order; savepcx and its helpers have
-// no retail body.
+// its WRITEPCX.ASM routines. Complete keeps loadpcx, pcxinfo, the palette
+// reader and three kernels. SoD also keeps savepcx and its two kernels.
 #include "va.h"
 
 #include <stdlib.h>
@@ -117,10 +116,10 @@ int _export WINAPI loadpcx(const char* fname, imgdes* desimg)
         file = OpenFile(fname, &fileInfo, OF_SHARE_DENY_WRITE);
         if (file < 0)
             return -4;
-        height = desimg->endy - desimg->sty + 1;
+        height = CALC_HEIGHT(desimg);
         if (height > data.length)
             height = data.length;
-        width = desimg->endx - desimg->stx + 1;
+        width = CALC_WIDTH(desimg);
         if (width > data.width)
             width = data.width;
         mode = victorPcxInvalidMode;
@@ -241,29 +240,24 @@ int _export WINAPI loadpcx(const char* fname, imgdes* desimg)
 }
 
 // ---------------------------------------------------------------------------
-// The PCX writer has no retail body: only Bitmap8Bit::exportPCXFile (itself
-// dropped, src/Game/bitmap8.cpp) calls savepcx, so /OPT:REF drops every
-// function from here to pcxinfo (VC5's /O2 implies /Gy). The module stays
-// linked for loadpcx and pcxinfo. The writer's imports (_lwrite) are among
-// the dropped imports of retail's pass-2 KERNEL32 run. Each body is
-// reconstructed from the 1997 Victor build `repfiles98.dll` (addresses
-// below); the two encoding kernels are hand assembly there (the DOS
-// library's packpcx_ and its packet encoder) and are written as C with the
-// same control flow. Internal names are ours.
+// Only Bitmap8Bit::exportPCXFile calls savepcx. Complete discards both
+// with /OPT:REF and drops the writer's _lwrite import. The three helpers
+// called by savepcx have the names recorded in the 1993 DOS object.
+// The repfiles98.dll addresses below refer to the 1997 build.
 
 enum { victorPcxWriteBufferSize = 0x10004, victorPcxExtendedPaletteBytes = 0x301,
        victorPcxMaxPacket = 63 };
 
 // The RLE writer's two kernels are hand assembly, defined with the
 // reader's behind the palette reader.
-static int __cdecl victorEncodePcxRow(unsigned char* destination,
-                                      unsigned char* source, int count);
+static int __cdecl packpcx_(unsigned char* destination,
+                            unsigned char* source, int count);
 static int __cdecl victorPutPcxPacket(unsigned char value, unsigned char count,
                                       unsigned char* destination);
 
 // repfiles98 0x40fa9c: RGBQUAD palette -> PCX red/green/blue triplets.
-static void victorPackPcxPalette(const RGBQUAD* palette,
-                                 unsigned char* triplets, int colors)
+static void victopcx(const RGBQUAD* palette,
+                     unsigned char* triplets, int colors)
 {
     for (; colors > 0; --colors) {
         triplets[0] = palette->rgbRed;
@@ -277,7 +271,7 @@ static void victorPackPcxPalette(const RGBQUAD* palette,
 // repfiles98 0x40fc34: writes the 128-byte header; returns bytes per line.
 // A palette of more than 16 colours is written after the image instead,
 // and a monochrome image's colour count is clamped in the descriptor.
-static int victorWritePcxHeader(imgdes* image, HFILE file, unsigned int width)
+static int write_pcx_header(imgdes* image, HFILE file, unsigned int width)
 {
     unsigned int bytes;
     VictorPcxHeader header;
@@ -308,7 +302,7 @@ static int victorWritePcxHeader(imgdes* image, HFILE file, unsigned int width)
     if (bitsPerPixel == victorMonochrome || image->colors <= victorPcxHeaderColors) {
         if (image->colors > victorPcxHeaderColors)
             image->colors = victorPcxHeaderColors;
-        victorPackPcxPalette(image->palette, header.m_palette, image->colors);
+        victopcx(image->palette, header.m_palette, image->colors);
     }
     _lwrite(file, (const char*)(&header), sizeof(header));
     return bytes;
@@ -316,8 +310,8 @@ static int victorWritePcxHeader(imgdes* image, HFILE file, unsigned int width)
 
 // repfiles98 0x40facc: encodes the image area bottom-up into a 64 KB
 // buffer, flushing it whenever another worst-case row might not fit.
-static int victorWritePcxRows(imgdes* image, int bytesPerLine,
-                              HFILE file, unsigned int width, unsigned int rows)
+static int WritePcxData(imgdes* image, int bytesPerLine,
+                        HFILE file, unsigned int width, unsigned int rows)
 {
     int status = 0;
     unsigned int pending = 0;
@@ -351,7 +345,7 @@ static int victorWritePcxRows(imgdes* image, int bytesPerLine,
         else
             memcpy(row, source, width);
         source -= image->buffwidth;
-        pending += victorEncodePcxRow(buffer + pending, row, bytesPerLine);
+        pending += packpcx_(buffer + pending, row, bytesPerLine);
     }
     if (_lwrite(file, (const char*)buffer, pending) != pending)
         status = -3;
@@ -377,15 +371,15 @@ int _export WINAPI savepcx(const char* fname, imgdes* srcimg)
         file = OpenFile(fname, &fileInfo, OF_CREATE | OF_SHARE_EXCLUSIVE);
         if (file < 0)
             return -10;
-        rows = srcimg->endy - srcimg->sty + 1;
-        width = srcimg->endx - srcimg->stx + 1;
-        bytesPerLine = victorWritePcxHeader(srcimg, file, width);
-        status = victorWritePcxRows(srcimg, bytesPerLine, file, width, rows);
+        rows = CALC_HEIGHT(srcimg);
+        width = CALC_WIDTH(srcimg);
+        bytesPerLine = write_pcx_header(srcimg, file, width);
+        status = WritePcxData(srcimg, bytesPerLine, file, width, rows);
         if (!status && srcimg->colors > victorPcxHeaderColors) {
             unsigned char* palette = (unsigned char*)(calloc(victorPcxExtendedPaletteBytes, 1));
             if (palette) {
                 palette[0] = victorPcxExtendedPaletteMarker;
-                victorPackPcxPalette(srcimg->palette, palette + 1, srcimg->colors);
+                victopcx(srcimg->palette, palette + 1, srcimg->colors);
                 if (_lwrite(file, (const char*)palette,
                             victorPcxExtendedPaletteBytes) != victorPcxExtendedPaletteBytes)
                     status = -3;
@@ -557,8 +551,8 @@ finished:
 // with its arguments pushed by hand and leaves them on the stack, which
 // the frame's epilogue discards.
 OD_ADDRESS(0x007340e0, 0x68)
-static int __cdecl victorEncodePcxRow(unsigned char* destination,
-                                      unsigned char* source, int count)
+static int __cdecl packpcx_(unsigned char* destination,
+                            unsigned char* source, int count)
 {
     int written;
     __asm {

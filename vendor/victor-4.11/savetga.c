@@ -120,10 +120,10 @@ int _export WINAPI loadtga(const char* fname, imgdes* desimg)
             if (g_victorTgaFile < 0) {
                 status = -4;
             } else {
-                g_victorTgaRows = desimg->endy - desimg->sty + 1;
+                g_victorTgaRows = CALC_HEIGHT(desimg);
                 if (g_victorTgaRows > (unsigned int)data.m_height)
                     g_victorTgaRows = data.m_height;
-                g_victorTgaColumns = desimg->endx - desimg->stx + 1;
+                g_victorTgaColumns = CALC_WIDTH(desimg);
                 if (g_victorTgaColumns > (unsigned int)data.m_width)
                     g_victorTgaColumns = data.m_width;
                 status = victorTgaCheck(&data, desimg);
@@ -137,7 +137,7 @@ int _export WINAPI loadtga(const char* fname, imgdes* desimg)
         LEAVE_CRITICAL_SECTION(g_victorLock6);
         if (!status) {
             desimg->colors = desimg->palette ? loadtgapalette(fname, desimg->palette) : 0;
-            desimg->imgtype &= ~1;
+            desimg->imgtype &= ~IMGTYPE_GRAYSCALE;
             if (!desimg->colors)
                 CreateDefaultPalette_(desimg);
             if (desimg->hBitmap)
@@ -385,8 +385,8 @@ int _export WINAPI savetga(const char* fname, imgdes* srcimg, int cmp)
         if (g_victorTgaFile < 0) {
             status = -10;
         } else {
-            g_victorTgaColumns = srcimg->endx - srcimg->stx + 1;
-            g_victorTgaRows = srcimg->endy - srcimg->sty + 1;
+            g_victorTgaColumns = CALC_WIDTH(srcimg);
+            g_victorTgaRows = CALC_HEIGHT(srcimg);
             victorTgaWriteHeader(g_victorTgaRows, g_victorTgaColumns, cmp);
             status = victorTgaWritePixels(srcimg, cmp);
             if (!status) {

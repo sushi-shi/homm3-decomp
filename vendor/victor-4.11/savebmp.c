@@ -80,10 +80,10 @@ int _export WINAPI loadbmp(const char* fname, imgdes* image)
         if (Fhandle < 0) {
             status = -4;
         } else {
-            Rows = image->endy - image->sty + 1;
+            Rows = CALC_HEIGHT(image);
             if (Rows > (unsigned int)header.biHeight)
                 Rows = header.biHeight;
-            Cols = image->endx - image->stx + 1;
+            Cols = CALC_WIDTH(image);
             if (Cols > (unsigned int)header.biWidth)
                 Cols = header.biWidth;
             status = check_bmp(image, &header);
@@ -133,7 +133,7 @@ static int ReadBmp(imgdes* image, BITMAPINFOHEADER* header)
     else
         layout = 1;
     // A four-bit row is packed on disk and expanded to one byte per pixel.
-    lineBytes = ((header->biWidth * header->biBitCount + 31) & ~0x18) >> 3;
+    lineBytes = BUFFER_BYTES(header->biWidth * header->biBitCount);
     bits = header->biBitCount;
     if (bits == 4)
         bits = 8;
@@ -481,8 +481,8 @@ int _export WINAPI savebmp(const char* fname, imgdes* srcimg, int cmp)
     if (Fhandle < 0) {
         status = -10;
     } else {
-        Cols = srcimg->endx - srcimg->stx + 1;
-        Rows = srcimg->endy - srcimg->sty + 1;
+        Cols = CALC_WIDTH(srcimg);
+        Rows = CALC_HEIGHT(srcimg);
         if (cmp && srcimg->bmh->biBitCount != 8) {
             status = -9;
         } else {
@@ -541,7 +541,7 @@ static int WriteBmp(imgdes* image, int compress)
     limit = 0x18000 - rowBytes;
     if (compress)
         limit -= Cols;
-    lineBytes = ((bits * Cols + 31) & ~0x18) >> 3;
+    lineBytes = BUFFER_BYTES(bits * Cols);
     written = lineBytes;
     buffer = (unsigned char*)(calloc(lineBytes + 0x18004, 1));
     if (!buffer)

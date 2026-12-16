@@ -7,8 +7,13 @@
 extern "C" {
 #endif
 
-// Bit definitions for imgtype (VICDEFS.H).
+// Image dimensions and palette classification from VICDEFS.H.
+#define BUFFER_BYTES(bits) ((((bits) + 31) & ~31) >> 3)
+#define CALC_WIDTH(image) ((image)->endx - (image)->stx + 1)
+#define CALC_HEIGHT(image) ((image)->endy - (image)->sty + 1)
 #define IMGTYPE_GRAYSCALE 1
+#define isPaletteColorImage(image) \
+    ((image)->bmh->biBitCount == 8 && ((image)->imgtype & IMGTYPE_GRAYSCALE) == 0)
 
 int _export WINAPI loadpcxpalette(const char* fname, RGBQUAD* paltab);
 // Internal Victor library names are provisional descriptions of the pinned

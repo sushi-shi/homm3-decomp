@@ -1516,9 +1516,9 @@ Per member (keys are `odbuild claims --keys`):
   worker; the halftone loop is an unoptimized frame (it calls
   `victorSetupDiffusion` and `VicAbortProc`), the two row kernels
   assembly. 13/15 exact, 14/15 keys (the worker 0x4f0 against 0x500).
-- `copy`: `copyimagepalette` is the palette code itself, expanded into
-  `copyimage`; the worker comes last, moves rows with `memmove` (a call)
-  and returns one status. 4/4 keys.
+- `copy`: VC5 expands `copy_palette` into `copyimagepalette` and
+  `copyimage`. The worker `copy_bits` comes last, calls `memmove` to
+  move rows and returns one status. 4/4 keys.
 - `victor_mediancut`: the 5-bit components widen by a plain shift (no
   rounding, as the 4.11 DLL); the colour sort's slots. 3/3 keys.
 - `savetga`: archive order; the info reader is one 0x18a body. 9/10 keys
@@ -1905,7 +1905,7 @@ different offsets in the linked image.
 | 0x7363f0 | victorSetupDiffusion | 63 | 1 |
 | 0x736f30 | victorJpegGetBits | 296 | 26 |
 | 0x737e60 | victorJpegPutBits | 218 | 17 |
-| 0x739750 | victorJpegFillBuffer | 155 | 16 |
+| 0x739750 | `GetMoreData` | 155 | 16 |
 | 0x7416c0 | resize | 492 | 14 |
 | 0x741ce0 | victorBuildScaleMap | 147 | 1 |
 | 0x741d80 | victorImageAreasOverlap | 124 | 0 |
@@ -1983,10 +1983,10 @@ the addends. A linked address can still differ if its data moved.
 | --- | --- | ---: | ---: |
 | 0x732c40 | `viewimageex` | 730 | 18 |
 | 0x738080 | `victorJpegScaleQuantTable` | 117 | 0 |
-| 0x738b80 | `victorJpegBuildHuffman` | 436 | 0 |
+| 0x738b80 | `BuildHuffTable` | 436 | 0 |
 | 0x738d40 | `victorJpegWriteHeaders` | 1096 | 51 |
-| 0x739190 | `victorJpegSetupFrame` | 738 | 45 |
-| 0x73aca0 | `victorTiffWriteStrips` | 2562 | 135 |
+| 0x739190 | `InitMcuInfo` | 738 | 45 |
+| 0x73aca0 | `WriteTif` | 2562 | 135 |
 
 The display routine subtracts each scroll origin once and negates a
 negative difference for the screen coordinate. The reduction path
@@ -2349,3 +2349,55 @@ functions. The link gains 412 matching bytes in the body and three
 in the following alignment, with no other changes. The raw total
 is 4,341,217 of 4,521,984. This brings Victor to 186 of 191 exact
 bodies.
+
+### Victor helper names and call boundaries
+
+The DOS MSVIC.LIB local symbols identify the private helpers. The 4.11
+Win32 DLL retains separate calls to them. The Windows private spellings
+are inferred where those call sites and operations agree. The public
+Win32 header supplies `CALC_WIDTH`, `CALC_HEIGHT`, `BUFFER_BYTES` and
+`isPaletteColorImage`. Both games use the same definitions.
+
+- In DOS COPY.C, `copyimage` calls `copy_bits` then `copy_palette`.
+  Each narrower export calls one of them. The DLL calls the palette
+  helper at 0x403d32 and 0x403f8c. VC5 expands it into both SoD
+  bodies at 0x742780 and 0x742830 and retains `copy_bits` at 0x7428b0.
+- DOS SAVEPCX.C calls `write_pcx_header`, `WritePcxData` and `victopcx`
+  at module offsets 0x53d, 0x54d and 0x59f. The DLL repeats the calls
+  at 0x40f70d, 0x40f717 and 0x40f74b. Its header writer also uses
+  `victopcx` at 0x40f9fa. SoD expands all three into 0x733a90 and
+  calls the row encoder `packpcx_` at 0x7340e0.
+- DOS SAVEJPG.C calls `ZeroAllocVars`, `GetQuantTables`, `SetUpHuffTables`,
+  `InitLoadJpeg`, `check_jpeg`, `ReadJpg` and `FreeAll` between offsets
+  0x9f and 0x10b. In the DLL the file and memory entry points share
+  0x40b9b0, which calls `ReadJpg` at 0x40bb21. In SoD the corresponding
+  worker at 0x7365c0 retains that call to 0x736a80. The surrounding
+  table readers and restart logic are partly inlined.
+- DOS SAVETIF.C calls `check_comp_type`, `AllocStrips`, `WriteTif` and
+  `write_tif_header` in that order. The DLL page writer at 0x410968
+  keeps these operations. SoD's writer at 0x73a3c0 calls `WriteTif`
+  at 0x73aca0. Both palette paths use `fix_pal` at 0x73e060.
+  The DOS writer has no equivalent of the Win32 page append path.
+
+DOS TWOIMAGE.C tracks three row positions and shares the second row
+buffer with the result. In the DLL at 0x414d00–0x414d36 all three
+bottom-up row indices are calculated before choosing the temporary
+RGB destination. SoD at 0x74146a uses the original destination's height
+even when the later store uses the RGB copy. On conversion failure
+the row buffer still needs freeing.
+
+The shared source keeps the other affected VC5 bodies and their
+relocations unchanged. In `twoimagefcts_` at 0x741270 the 20 reference
+targets agree in order. Differences in the original 1,098 bytes after
+masking relocations fall from 809 to 525. The new code uses all 1,104
+bytes of the aligned span. The first source address and destination
+bit offset still have different register assignments. Complete drops
+this member. The exact count in SoD remains 186 of 191.
+
+With the same 146 game objects on the SSD before and after this
+change, stock Microsoft LINK.EXE gains 306 matching bytes, from
+4,340,867 to 4,341,173 of 4,521,984. This comparison uses a different
+game snapshot from the previous copy measurement. Only the span
+0x741270–0x7416bf changes. All 20 linked targets match SoD. The first
+12 reference fields now have the original offsets and the last eight
+are six bytes late. `resize` still starts at 0x7416c0.
