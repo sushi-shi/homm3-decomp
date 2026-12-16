@@ -2398,9 +2398,8 @@ void t_campaign_header::startMusic()
     gpSoundManager->StartMP3(name, 0, true);
 }
 
-// Mac retains this shared prerequisite check; both the start-option
-// predicate and getAvailableScenarios inline it. Original method spelling is
-// unproved.
+// Mac retains this prerequisite check. Both the start-option predicate
+// and compute_scenario_flags inline it in Windows. The name is inferred.
 MAC_ADDRESS(0x09758c, 0x90)
 bool t_scenario::available() const
 {
@@ -2411,23 +2410,21 @@ bool t_scenario::available() const
     return true;
 }
 
-// Complete-only. A scenario without map data is marked unavailable and
-// already completed; otherwise every prerequisite scenario must be
-// completed in the running campaign's score table.
+// A scenario without map data counts as completed and stays unavailable.
+// Other scenarios become available once all their prerequisites are complete.
 VA(0x00488f00, 0xAC)
 MAC_ADDRESS(0x09761c, 0xa8)
 OD_ADDRESS(0x4f3c20, 0xa7)
-void t_campaign_header::getAvailableScenarios(
-    unsigned char* available) const
+void t_campaign_header::compute_scenario_flags(bool* available)
 {
     for (unsigned int i = 0; i < m_scenarios.size(); ++i) {
         t_scenario* scenario = m_scenarios[i];
-        available[i] = 1;
+        available[i] = true;
         if (!scenario->valid()) {
-            available[i] = 0;
+            available[i] = false;
             gpGame->sCampaign.get_scenario(i).m_completed = true;
         } else if (!scenario->available())
-            available[i] = 0;
+            available[i] = false;
     }
 }
 
@@ -2763,14 +2760,14 @@ void t_campaign_state::selectCampaign(int campaignIndex, const char* filename)
         m_mapScores.push_back(blank);
 }
 
-// Complete retains this vector scan and oldmain calls it across translation
-// units. The older Dreamcast inline header body scans fixed arrays instead.
+// SoD and Complete retain this query across translation units. The
+// fixed-array Dreamcast predecessor also writes campaignCompleted.
 VA(0x004897d0, 0x43)
 DC_ADDRESS(0x0e6ef8, 0x3a)
 MAC_ADDRESS(0x098448, 0x3c)
 OD_ADDRESS(0x4f4cb0, 0x54)
 DC_LOC(212, 10)  // CustomCampaign.h
-bool t_campaign_state::CampaignComplete()
+bool t_campaign_state::campaign_won() const
 {
     for (unsigned int i = 0; i < m_mapScores.size(); ++i) {
         if (!m_mapScores[i].m_completed)
@@ -2889,7 +2886,7 @@ void t_campaign_state::completeCurrentMap(
 
     carryover_artifact[m_crossoverArrayIndex].clear();
 
-    if (CampaignComplete()) {
+    if (campaign_won()) {
         bCampaignCompleted[iCurrentCampaign] = 1;
         if (iCurrentCampaign >= CAMPAIGN_AB
             && iCurrentCampaign < CAMPAIGN_CRAG && !bIsCheater) {

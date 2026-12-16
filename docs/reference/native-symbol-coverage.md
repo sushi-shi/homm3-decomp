@@ -778,3 +778,24 @@ these cases. The same source preserves Complete's optimized callers.
   and 0x3859c. The protected constructor and protected nonvirtual
   `get_base_value` agree with both SoD jump positions. The slot proves
   the inherited virtual dispatch. The access and helper name are inferred.
+- The campaign header at 0x4f3c20 reads scenario pointers through
+  the mutable subscript at 0x4a7a50. The call at 0x4f3c58 goes
+  through 0x40cac2. The briefing window receives 32 one-byte
+  flags. Mac 0x9761c writes the same true and false values. The
+  older Dreamcast local is an eight-byte `bitMask`. The spelling
+  `compute_scenario_flags(bool*)` fits the native jump order.
+- The campaign state at 0x4f4cb0 scans scores through the const
+  subscript at 0x4f7550. The call at 0x4f4ce8 goes through 0x4066c7.
+  Dreamcast's `SCampaign::CampaignComplete` at 0xe6ef8 also sets a
+  completion flag. The Windows and Mac (0x98448) versions only
+  inspect the vector. `campaign_won() const` fits the Windows jump.
+  Both Windows names and the bool type of the availability flags
+  remain inferences. The call targets distinguish the two vector
+  overloads independently of those names. Complete retains the same
+  code at 0x488f00 and 0x4897d0 with these declarations.
+
+With the same 146 game units and stock two-pass Microsoft link, both
+calls now reach their original functions. The intermediate jump slots
+still differ. Correctly ordered jumps increased from 9,382 to 9,384
+of 10,468. The changed positions of jumps and references cost 921
+raw matches across the executable. All 12,852 game addresses held.

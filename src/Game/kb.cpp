@@ -1005,8 +1005,8 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // pasted new-game bodies incorrectly refreshed on CANCEL and read the
 // maximum player count. Retail +0x679/+0x743 accepts only OK and reads the
 // minimum count, exactly as canonical DoSinglePlayerWindow does.
-// Remaining inline-boundary leads: DoNewGame's multiplayer helper,
-// restart progress drawing and CampaignComplete. The explicit PickLoadGame
+// Remaining inline-boundary leads include DoNewGame's multiplayer helper
+// and restart progress drawing. The explicit PickLoadGame
 // return guards recover its campaign-arm boundary. Restoring the original
 // parameterized campaign operation at DC1732/1744 raises this body to 81.1882%.
 // A byte-formal trial reaches 83.3705% only with the briefing constructor's
@@ -1023,13 +1023,9 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // differences; retail's machine order supports the current arm order.
 // DC1113/1557 retains ResourceManager::Dispose at the bitmap cleanup sites.
 // Restoring that wrapper raises Windows oldmain from 88.0713% to 88.6306%.
-// A signed CampaignComplete index, suggested by DC's older scalar bound,
-// is byte-flat across all 64 header consumers and does not restore its
-// missing retained body. Complete's vector-bound counter type stays unresolved.
-// Moving the pure Complete query to an ordinary cpp definition restores its
-// exact 67-byte retained body and four calls here (81.4021%). That diagnostic
-// does not establish a source-location change from DC's substantive header
-// implementation; keep its positive ownership until stronger evidence emerges.
+// SoD and Complete both retain the campaign_won query. Complete calls
+// the 67-byte body at 0x4897d0 four times here. A signed loop index
+// from the older Dreamcast scan was byte-flat in all 64 consumers.
 // A condition-owned do/while retry makes DoCampaignWindow eligible and
 // recovers the 0x5d18 frame, but duplicates dialog blocks absent from retail
 // (81.1222%, or 80.6745% with a direct cancel return). Bool/byte formals
@@ -1942,9 +1938,9 @@ int oldmain()
                     SaveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
                     if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
-                         && campaign.CampaignComplete())
+                         && campaign.campaign_won())
                         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
-                            && campaign.CampaignComplete())) {
+                            && campaign.campaign_won())) {
                         if (campaign.getCurrentCampaign() == CAMPAIGN_GOOD3)
                             playFramedVideo(
                                 32,
@@ -1972,7 +1968,7 @@ int oldmain()
                 else
                     campaignSet = 2;
 
-                if (campaign.CampaignComplete()
+                if (campaign.campaign_won()
                     && giEndSequence
                            != g_gameResultCampaignMapScored) {
                     ShowCongrats(0);
@@ -1992,7 +1988,7 @@ int oldmain()
                     // retries on the dialog result; the congratulations arm
                     // (custom campaigns included) goes straight on.
                     if (giEndSequence == g_gameResultCampaignMapScored
-                        && campaign.CampaignComplete()) {
+                        && campaign.campaign_won()) {
                         if (campaign.getCurrentCampaign() != CAMPAIGN_CUSTOM) {
                             DoCampaignWindow(false, campaignSet);
                         }
