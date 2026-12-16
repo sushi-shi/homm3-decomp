@@ -1086,7 +1086,7 @@ const char* t_crossover_options::get_bonus_image_name(const t_campaign_state& ca
 // Out of line, as SoD 3.1's /Od object and Mac's `li r3,0; blr` at
 // 0x09391c place it; retail's references land on the out-of-line
 // `xor eax,eax; ret 4` at 0x4ec560 (inputManager::Main), as do
-// t_start_hero_options' and type_quest::getAIPaymentValue's.
+// t_start_hero_options' and type_quest::AI_cost's.
 MAC_ADDRESS(0x09391c, 0x8)
 int t_crossover_options::get_bonus_frame(int which) const
 {
