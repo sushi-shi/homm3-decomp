@@ -2228,3 +2228,35 @@ addresses. On the fixed 17-break game snapshot, the stock
 incremental link changes only the two recovered bodies. It gains
 49 and 908 matching bytes respectively, for 4,346,133 of 4,521,984
 identical file bytes without normalization.
+
+### JPEG encoder and input callbacks
+
+The SoD encoder at 0x737640 inlines the block reduction loop
+visible separately at 0x40e580 in the 4.11 DLL. Its frame takes
+0x228 bytes. Both the copy and subsampling paths count eight rows
+upwards in the same slot at EBP-0xa8. Each component change sets
+the sampling factors and the rounding term. For each reduced
+pixel, the inner loops sum the corresponding rectangle of samples
+and add half the area before dividing by the area. Local names are
+inferred from the operations and the VC5 frame layout.
+
+Both input passes install close, seek and read callbacks together.
+The memory and file sequences start at 0x7382b5 and 0x73830a in
+the header reader and 0x736681 and 0x7366d1 in the loader. VC5
+inlines the two shared helpers. The original helper boundaries
+remain inferred. Factoring these operations preserves the other
+36 JPEG bodies and all 578 of their reference fields, including
+the operand order in quantization and header output.
+
+All 1,782 encoder bytes match after accounting for the 55 reference
+fields. Ten fields match directly in the linked image. The other
+45 refer to the correct JPEG storage eight bytes below its original
+address. The scope table at 0x7d34b8 matches, including both handler
+addresses. The retained cleanup routine remains exact in Complete
+and both editors.
+
+This brings SoD to 184 of 191 exact Victor bodies. With the same
+12 code-order breaks in the game objects, stock incremental linking
+gains 1,555 identical file bytes. The gain includes eight bytes
+after the body, three in the scope table and three in the relocation
+section, giving 4,350,280 of 4,521,984 without normalization.
