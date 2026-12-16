@@ -22,10 +22,10 @@
 #include "bitmap24.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
-#include "lodfile.h"
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "genericresource.h"
+#include "lodfile.h"
 #include "ownership.h"
 #include "resource.h"
 // The game and the editors' Libraries project precompile automatically.
@@ -37,7 +37,6 @@
 #pragma hdrstop
 #include "resourcemanager_archive.h"
 #include "resourcemanager_sprite_headers.h"
-#include "sample.h"
 #include "textresource.h"
 #include "videogamestate.h"
 
@@ -57,8 +56,8 @@ class t_stdio_file_adapter : public TAbstractFile {
 public:
     explicit t_stdio_file_adapter(FILE* value) : m_file(value) {}
 
-    virtual int read(void* data, int size);
-    virtual int write(const void*, int);
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void*, unsigned int);
 
     FILE* m_file;
 };
@@ -67,8 +66,8 @@ class t_lod_file_adapter : public TAbstractFile {
 public:
     explicit t_lod_file_adapter(LODFile* value) : m_lodFile(value) {}
 
-    virtual int read(void* data, int size);
-    virtual int write(const void*, int);
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void*, unsigned int);
 
     LODFile* m_lodFile;
 };
@@ -148,7 +147,7 @@ struct TResourceLODSlot {
 SIZE(TResourceLODSlot, 0x190);
 
 VA(0x005590f0, 0x1D)  // stdio adapter vtable slot 1
-int ResourceManager::t_stdio_file_adapter::read(void* data, int size)
+unsigned int ResourceManager::t_stdio_file_adapter::read(void* data, unsigned int size)
 {
     return fread(data, 1, size, m_file);
 }
@@ -158,14 +157,14 @@ int ResourceManager::t_stdio_file_adapter::read(void* data, int size)
 // 0x63eec0 and 0x63ef00. Complete shares both writes and
 // CHeroWindowEx::OnWidgetDeselect at 0x559140.
 VA(0x00559140, 0x5)
-int ResourceManager::t_stdio_file_adapter::write(const void*, int)
+unsigned int ResourceManager::t_stdio_file_adapter::write(const void*, unsigned int)
 {
     return 0;
 }
 
 VA(0x00559110, 0x21)
 MAC_ADDRESS(0x151ef4, 0x44)  // LOD adapter vtable slot 1
-int ResourceManager::t_lod_file_adapter::read(void* data, int size)
+unsigned int ResourceManager::t_lod_file_adapter::read(void* data, unsigned int size)
 {
     return m_lodFile->read(data, size) ? 0 : size;
 }
@@ -175,7 +174,7 @@ int ResourceManager::t_lod_file_adapter::read(void* data, int size)
 // 0x4dacc0 in the map editor). An in-class definition comes out behind
 // the first function that constructs the adapter, much later at 0x55aa50.
 MAC_ADDRESS(0x151f38, 0x8)  // one Mac vtable names it (1:0x4cc6c), behind the LOD read
-int ResourceManager::t_lod_file_adapter::write(const void*, int)
+unsigned int ResourceManager::t_lod_file_adapter::write(const void*, unsigned int)
 {
     return 0;
 }

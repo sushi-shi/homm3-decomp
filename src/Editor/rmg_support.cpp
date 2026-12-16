@@ -126,7 +126,7 @@ namespace {
 // loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
-                          u32 lineType, bool* abAdjLine)
+                          u32 lineType, bool (&abAdjLine)[TILE_DIR_COUNT])
 {
     bool abAdjDir[TILE_DIR_COUNT];
     computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
@@ -144,7 +144,7 @@ void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
 VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
 void computeLineShape(
-    const bool* neighbours, const TLineTilesetTraits& traits,
+    const bool (&neighbours)[TILE_DIR_COUNT], const TLineTilesetTraits& traits,
     TLineShape* pattern, bool* flipX, bool* flipY)
 {
     if (neighbours[TILE_DIR_NORTH] && neighbours[TILE_DIR_EAST]

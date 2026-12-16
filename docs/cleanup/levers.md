@@ -137,15 +137,6 @@ measured each removal separately against the current source.
   rows unchanged). The `size()` spelling is one candidate (85.52%). The
   Dreamcast block has only its brace line free and the Mac pair is
   unavailable (masked shape identical either way): flagged for cleanup.
-- `game::Save` (game.cpp, adopted 2026-12-05 for 100%): four checks,
-  `outfile != NULL` before the header write, `gpGame == this` before the
-  level count read through the global, `mapExtraSize > 0` and
-  `mapExtra != NULL` before the plane write. They raise the body from
-  1681 to 1711 IL tuples, inside the 1709..1721 window where the packed-bit
-  writer's `fill_n` and the first lith-loop return's destructor expand as
-  in retail (91.77 -> 100%). Only the stream check sits in a Dreamcast gap
-  (3312..3318); the other three share the one unrecorded line 3636, and
-  the count comes from retail's window alone: flagged for cleanup.
 - `type_quest::load` and `type_quest::loadFromMap` (seerhut.cpp, restored
   2026-12-05 for 100%): the closing
   `HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size())`
@@ -338,8 +329,15 @@ as ordinary source. 2026-12-14: SoD 3.1 /Od (0x644460, 0x63f7e0, 0x6430b0)
 writes the step out in every walker (`++archive; --remaining;`); the
 helper is gone and all three stay exact.
 
-`game::Save` uses Dreamcast's unbraced error returns for the eighteen
-scalar and array guards changed in 807cd3b6f (91.77%). The main menu
+The unsigned `TAbstractFile` interface removes all four speculative
+`HOMM3_RELEASE_VERIFY` checks from `game::Save`. The four bool results
+are compared with `false`. All eighteen short-write returns remain
+unbraced as in Dreamcast. This preserves the two out-of-line
+`save_vector<type_point>` calls in Complete, and the same source
+reproduces SoD 0x541900. With all four checks the optimized body scores
+89.63%. The checks have no effect on SoD's instructions.
+
+The main menu
 compares its hovered widget ID directly (93.48%). The selected map header
 supplies its two saved player tables directly in `UpdateGameVars`
 (74.82%). The artificial reference to the menu local and the two
@@ -923,8 +921,9 @@ exact retail function; the retail form stays, flagged at the site.
   to inline into `game::Load` (97.92%). Flagged at the template.
 
   Landed (lane P2, 2026-12-14, the user's native-forms decision): the
-  template reads through the stream and `readValues` is gone; `game::Load`
-  is a recorded state dip in od-structure.md.
+  template reads through the stream and `readValues` is gone. Recovering
+  the unsigned stream counts restores `game::Load` to 100% in Complete
+  with the same direct reads.
 
 ## Native forms landed in the shared headers (lane P2, 2026-12-14)
 

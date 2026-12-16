@@ -16,8 +16,10 @@ public:
     // declaration. Defined only in customcampaign.cpp, it would be called by
     // the two derived destructors instead.
     virtual ~TAbstractFile() {}
-    virtual int read(void* data, int size) = 0;
-    virtual int write(const void* data, int size) = 0;
+    // The SoD jumps for the gzip, network, streambuf, stdio and LOD
+    // adapters agree on unsigned int for both byte counts (VC6 I).
+    virtual unsigned int read(void* data, unsigned int size) = 0;
+    virtual unsigned int write(const void* data, unsigned int size) = 0;
 };
 
 #endif  /* HOMM3_ABSTRACTFILE_H */

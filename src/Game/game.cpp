@@ -3181,12 +3181,10 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // uchar_buffer, short_buffer, ushort_buffer, int_buffer, count,
 // MapExtraSize and i, computes MapExtraSize in its own statement (3637) and
 // leaves the eighteen short-write returns unbraced.
-// FLAGGED FOR CLEANUP (accepted for 100%): four HOMM3_RELEASE_VERIFY checks
-// (outfile, gpGame == this, MapExtraSize > 0, mapExtra). They emit no code,
-// so /Od cannot show them, and only the outfile check sits in a Dreamcast
-// line gap (3312..3318); the other three share the single unrecorded line
-// 3636 and their number comes from Complete's inlining in this body alone
-// (91.77% without them).
+// The four bool writers test for false (DC lines 3521, 3643, 3647
+// and 3655, Mac 0xd2de8, 0xd4210, 0xd42cc and 0xd43cc). With unsigned
+// stream counts, explicit comparisons preserve the two out-of-line
+// save_vector<type_point> calls in Complete. The exact spelling is inferred.
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // t_save_game_header + write/pool callee sequence
@@ -3200,7 +3198,6 @@ int game::Save(TAbstractFile* outfile)
     int int_buffer;
     int count;
     t_save_game_header saved;
-    HOMM3_RELEASE_VERIFY(outfile != NULL);
     saved.reset();
     if (saved.save(outfile) < 0)
         return -1;
@@ -3224,7 +3221,7 @@ int game::Save(TAbstractFile* outfile)
     if (SaveMinePool(outfile) < 0)
         return -1;
 
-    if (!save_object_vector(outfile, generatorPool))
+    if (save_object_vector(outfile, generatorPool) == false)
         return -1;
 
     if (SaveGarrisonPool(outfile) < 0)
@@ -3346,11 +3343,8 @@ int game::Save(TAbstractFile* outfile)
     //
     // Evidence: the SoD 3.1 /Od body (0x541900) multiplies height by width
     // before calling GetNumMapLevels.
-    HOMM3_RELEASE_VERIFY(gpGame == this);
     int MapExtraSize =
         MAP_HEIGHT * MAP_WIDTH * gpGame->GetNumMapLevels();
-    HOMM3_RELEASE_VERIFY(MapExtraSize > 0);
-    HOMM3_RELEASE_VERIFY(mapExtra != NULL);
     count = outfile->write(mapExtra, MapExtraSize * sizeof(unsigned short));
     if (count < MapExtraSize * sizeof(unsigned short))
         return -1;
@@ -3359,11 +3353,11 @@ int game::Save(TAbstractFile* outfile)
     // Only the two lith loops test the result: the last five writes are
     // unchecked.
     for (int i = 0; i < MONOLITH_POOL_COUNT; ++i) {
-        if (!save_vector(outfile, two_way_liths[i]))
+        if (save_vector(outfile, two_way_liths[i]) == false)
             return -1;
     }
     for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
-        if (!save_vector(outfile, lith_exits[i]))
+        if (save_vector(outfile, lith_exits[i]) == false)
             return -1;
     }
     save_vector(outfile, whirlpools);
@@ -3372,7 +3366,7 @@ int game::Save(TAbstractFile* outfile)
     save_vector(outfile, university_pool);
     save_object_vector(outfile, creature_banks);
 
-    if (!save_recorded_events(outfile))
+    if (save_recorded_events(outfile) == false)
         return -1;
 
     return 0;

@@ -630,8 +630,10 @@ the same entries at 0x763290 and 0x767070, so the linker cannot tell
 which of the equivalent callers used each spelling. With these shared
 sources and CVTRES 1720, the entire Rich header and PE header offset
 match. The remaining entry-point displacement is the same 0x180
-bytes seen before the file routines. The virtual data size is now
-32 bytes short, though more initialized bytes agree.
+bytes seen before the file routines. At this point the virtual data
+size was 32 bytes short. With the recovered anonymous scopes and the
+private campaign stream adapter, both virtual sizes are 0x4542c. This
+still leaves individual variable positions to recover.
 
 ### First measurement
 
@@ -2140,7 +2142,7 @@ What the /Od build can say about statements release code drops:
 | `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | removed: the entry guard spelled `background == NULL` keeps `heroWindow::Close`'s call without it |
 | `TCampaignBrief::AddBonusIcons` (0x4a2c10) | `m_startBonusBorders[i]`, `m_difficultyButtons[i]` | not testable | kept; the /Od form (two unused locals, a help-row reference) is exact at /ZI but 97.04% in retail |
 | `game::saveString` (0x53ea20) | `outfile != NULL` | not testable | kept (callers expand without it); exact at /ZI now |
-| `game::Save` (0x541900) | `outfile`, `gpGame == this`, `MapExtraSize > 0`, `mapExtra` | not testable | kept; the /Od statement shapes tried (direct compare of the hero table write, `MAP_HEIGHT * MAP_WIDTH * levels`) reach 92.77% with the checks, 91.77% without |
+| `game::Save` (0x541900) | `outfile`, `gpGame == this`, `MapExtraSize > 0`, `mapExtra` | not testable | removed after recovery of unsigned stream counts and the four comparisons with `false` (0x4be3f0 in Complete) |
 
 ### The 51 asserts in src/Game
 
@@ -2513,27 +2515,46 @@ jumps involved a name containing `?%`. Chinese SoD compiled the game
 from `D:\Source_Code\Game\`. Its RTTI preserves the source path and
 number for ForceFeedback.cpp. CreatureType.cpp, HeroDefs.cpp and
 SpellDefs.cpp each have four jumps whose hash intervals agree on a
-single compile second for that path during the rebuild. The compiler
-now uses these four seconds and the two paths visible in the error
-messages (Remote.cpp and WINGRAPH.CPP). See
+single compile second for that path during the rebuild. Those four seconds and
+the paths in the error messages (Remote.cpp and WINGRAPH.CPP) were
+the first anchors. See
 [the recovered paths](../../config/od_compile_paths.tsv) and
 [VC6 scope numbering](../vc6/anonymous-namespace-names.md).
 
-The path and number in the command line alone do not guarantee
-the linked spelling. CL 12.00.8168 implies `/FC` with `/ZI`. The
-front end uses the case-folded full path in the namespace even when
-the seed used the original spelling. In the current Wine build
-`ForceFeedback.cpp` has the right number but a lower-case path
-in the descriptor at 0x807a78. The original preserves its case.
-Both C1XX 8168 and 8472 do this with `CreatureType.cpp`. Plain `/Zi`
-preserves the case but loses the extra 64 bytes in the original frames.
-The difference remains open.
+The case split comes from the precompiled header. The ordinary
+`/ZI /Yu` compiles preserve the path and the `/ZI /YX` compiles fold
+it after seeding. [The compiler evidence](../vc6/anonymous-namespace-names.md#which-source-path-survives-zi)
+also explains why all ten recovered seconds follow project order.
 
-Other units use the same directory with their Complete basename and
-a fixed timestamp for reproducible objects. Original scope numbers
-remain open for random_object_placer, rmg_terrain, objecttype,
-resourcemanager and rmg_support. A single compatible jump alone
-does not establish the spelling and time.
+**File adapters.** The private `TStreamBufFile` in CustomCampaign.cpp
+uses its own anonymous namespace, just as MapDoc.cpp does in the editor.
+The constructor (0x4f1e50), destructor (0x4f1f90), read (0x4ec4b0)
+and write (0x4ec4f0) fit together at 05:46:43 UTC. For the ResourceManager
+adapters the two constructors and destructors give 05:49:52 UTC.
+Their four virtuals (0x63ee60–0x63ef00), the campaign pair, `TGzFile`
+(0x569a10 and 0x569a40) and `t_net_file` (0x5c47d0 and 0x5c4850)
+all fit `unsigned int` for both return value and byte count. Only this
+pair of types fits all ten with the same three-slot interface. VC6
+would decorate a `size_t` typedef the same way. The ABI is shared by
+both games and both editors. The separate `LODFile::read` at 0x59fad0
+still fits its signed signature.
+
+In Complete, `game::Load` (0x4bcda0) now agrees on all 139 basic
+blocks with direct calls through `infile->read` in `load_vector`.
+`game::Save` (0x4be3f0) compares the four bool save results to
+`false` and drops the four provisional release checks. Neither
+spelling changes SoD's instructions. The two versions share both
+bodies. In ResourceManager, reading the sprite definitions before the
+archive input and relying on resourcemanager.h for sample.h keeps
+`hex` and `setf` at 0x643660 and 0x643690. The inline palette setter
+still comes after `Report` instead of before `Expunge`.
+
+**LinePlacement.cpp.** With the case-folded path at 05:48:14 UTC,
+`recalcLineShape` and `eraseLines` give two independent anchors. The
+neighbour query at 0x59ca50 writes through a reference to eight bools
+(`AAY07_N`), and the shape selection at 0x59cc40 reads them through a
+const array reference (`AAY07$$CB_N`). Both arrays in the callers are
+exactly `TILE_DIR_COUNT` long. The pointer signatures missed both jumps.
 
 Open jump misses after lane P18 (1,906 of 10,162, from 2,428 at its
 start), by blocker: map generator names with no native record (738: rmg
@@ -2559,7 +2580,6 @@ the function back its state. Lanes append rows.
 | `game::TransmitSaveGame` | 99.98% | `hero::set_identify_level` held back alone (a99f3be39); with it restored, the merged round-2/3 headers | |
 | `type_random_map_generator::writeMapHeader` | 99.99% | merged round-2/3 headers; its own SoD writer calls were exact at the map generator lane's tip | Exact windows +6..+37 and +41..+54 handles before `akArtifactTraits`. |
 | `advManager::DoCombat` (0x4ad470) | 99.62% | includes.h's wrappers call the library's `_cpp_max`/`_cpp_min`, `max(double)` moves from army.cpp to includes.h, `homm3_minmax.h` goes (lane P2, min/max commit) | The same commit gives `army::do_attack` and `game::TransmitSaveGame` back their 100%. |
-| `game::Load` (0x4bcda0) | 97.93% | `load_vector` reads its count and payload through `infile->read`, as SoD 0x562230 does (lane P2, abstractfile commit) | VC6 now expands the university reader into `game::Load`. |
 | `initialize_game_data` (0x4eb730) | 96.06% | abstractfile.h: one `readValue`/`writeValue` per type, `writeValue` returns bool (lane P2, abstractfile commit) | Its own source is unchanged. |
 | `AI_enter_town` (0x5253d0) | 99.97% | same commit | |
 | `combatManager::GetCommand` (0x476490) | 99.95% | same commit | |
