@@ -277,8 +277,9 @@ static void victorPackPcxPalette(const RGBQUAD* palette,
 // repfiles98 0x40fc34: writes the 128-byte header; returns bytes per line.
 // A palette of more than 16 colours is written after the image instead,
 // and a monochrome image's colour count is clamped in the descriptor.
-static int victorWritePcxHeader(imgdes* image, HFILE file, int width)
+static int victorWritePcxHeader(imgdes* image, HFILE file, unsigned int width)
 {
+    unsigned int bytes;
     VictorPcxHeader header;
     int bitsPerPixel = image->bmh->biBitCount;
     memset(&header, 0, sizeof(header));
@@ -287,8 +288,8 @@ static int victorWritePcxHeader(imgdes* image, HFILE file, int width)
         header.m_version = victorPcxVersionThree;
     else
         header.m_version = 3;
-    header.m_bitsPerPixel = (unsigned char)bitsPerPixel;
     header.m_encoding = victorPcxRleEncoding;
+    header.m_bitsPerPixel = (unsigned char)bitsPerPixel;
     header.m_minX = (unsigned short)image->stx;
     header.m_minY = (unsigned short)image->sty;
     header.m_maxX = (unsigned short)image->endx;
@@ -298,33 +299,38 @@ static int victorWritePcxHeader(imgdes* image, HFILE file, int width)
     header.m_planes = victorPcxSinglePlane;
     header.m_paletteType = 1;
     if (bitsPerPixel == victorMonochrome)
-        width = (width + 7) >> 3;
-    if (width & 1)
-        ++width;
-    header.m_bytesPerLine = (unsigned short)width;
+        bytes = (width + 7) >> 3;
+    else
+        bytes = width;
+    if (bytes & 1)
+        ++bytes;
+    header.m_bytesPerLine = (unsigned short)bytes;
     if (bitsPerPixel == victorMonochrome || image->colors <= victorPcxHeaderColors) {
         if (image->colors > victorPcxHeaderColors)
             image->colors = victorPcxHeaderColors;
         victorPackPcxPalette(image->palette, header.m_palette, image->colors);
     }
     _lwrite(file, (const char*)(&header), sizeof(header));
-    return width;
+    return bytes;
 }
 
 // repfiles98 0x40facc: encodes the image area bottom-up into a 64 KB
 // buffer, flushing it whenever another worst-case row might not fit.
 static int victorWritePcxRows(imgdes* image, int bytesPerLine,
-                              HFILE file, int width, int rows)
+                              HFILE file, unsigned int width, unsigned int rows)
 {
     int status = 0;
     unsigned int pending = 0;
+    unsigned int bytes;
     unsigned int flushAt;
     unsigned char* buffer;
     unsigned char* row;
     unsigned char* source;
+    // The flush threshold uses bytes. Align1bppBits_ takes the pixel count.
+    bytes = width;
     if (image->bmh->biBitCount == victorMonochrome)
-        width = (width + 7) >> 3;
-    flushAt = (0x8002 - width) * 2;
+        bytes = (bytes + 7) >> 3;
+    flushAt = (0x8002 - bytes) * 2;
     buffer = (unsigned char*)(calloc(bytesPerLine + victorPcxWriteBufferSize + 4, 1));
     if (!buffer)
         return -14;
@@ -362,34 +368,34 @@ int _export WINAPI savepcx(const char* fname, imgdes* srcimg)
     OFSTRUCT fileInfo;
     int status = checkrange1_(srcimg);
     HFILE file;
-    int rows;
-    int width;
+    unsigned int rows;
+    unsigned int width;
     int bytesPerLine;
-    if (status)
-        return status;
-    if (srcimg->bmh->biBitCount == victorTrueColor)
-        return victorUnsupportedBitDepth;
-    file = OpenFile(fname, &fileInfo, OF_CREATE | OF_SHARE_EXCLUSIVE);
-    if (file < 0)
-        return -10;
-    rows = srcimg->endy - srcimg->sty + 1;
-    width = srcimg->endx - srcimg->stx + 1;
-    bytesPerLine = victorWritePcxHeader(srcimg, file, width);
-    status = victorWritePcxRows(srcimg, bytesPerLine, file, width, rows);
-    if (!status && srcimg->colors > victorPcxHeaderColors) {
-        unsigned char* palette = (unsigned char*)(calloc(victorPcxExtendedPaletteBytes, 1));
-        if (palette) {
-            palette[0] = victorPcxExtendedPaletteMarker;
-            victorPackPcxPalette(srcimg->palette, palette + 1, srcimg->colors);
-            if (_lwrite(file, (const char*)palette,
-                        victorPcxExtendedPaletteBytes) != victorPcxExtendedPaletteBytes)
-                status = -3;
-            free(palette);
+    if (!status) {
+        if (srcimg->bmh->biBitCount == victorTrueColor)
+            return victorUnsupportedBitDepth;
+        file = OpenFile(fname, &fileInfo, OF_CREATE | OF_SHARE_EXCLUSIVE);
+        if (file < 0)
+            return -10;
+        rows = srcimg->endy - srcimg->sty + 1;
+        width = srcimg->endx - srcimg->stx + 1;
+        bytesPerLine = victorWritePcxHeader(srcimg, file, width);
+        status = victorWritePcxRows(srcimg, bytesPerLine, file, width, rows);
+        if (!status && srcimg->colors > victorPcxHeaderColors) {
+            unsigned char* palette = (unsigned char*)(calloc(victorPcxExtendedPaletteBytes, 1));
+            if (palette) {
+                palette[0] = victorPcxExtendedPaletteMarker;
+                victorPackPcxPalette(srcimg->palette, palette + 1, srcimg->colors);
+                if (_lwrite(file, (const char*)palette,
+                            victorPcxExtendedPaletteBytes) != victorPcxExtendedPaletteBytes)
+                    status = -3;
+                free(palette);
+            }
         }
+        _lclose(file);
+        if (status)
+            OpenFile(fname, &fileInfo, OF_DELETE);
     }
-    _lclose(file);
-    if (status)
-        OpenFile(fname, &fileInfo, OF_DELETE);
     return status;
 }
 

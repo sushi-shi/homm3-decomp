@@ -1410,8 +1410,9 @@ with retail's key.
 - `twoimage`: the palette helper is expanded into `twoimagefcts_` (the
   archive calls `allocDIB`, `copyimgdes`, `setimagearea` and
   `convertpaltorgb` from the driver itself), defined ahead of it; size and
-  key retail's, bytes 17% (register and slot choices). A failed palette
-  conversion returns without freeing the rows (retail bug).
+  key retail's, bytes 17% (register and slot choices). On a palette
+  conversion error the branch at SoD 0x741464 reaches the common row
+  cleanup at 0x741683. The earlier leak was in the reconstruction.
 - `victor_mediancut`: the histogram and Shell-sort kernels are hand
   assembly, out of line and int3-padded (0x742660, 0x7426b0) like the PCX
   kernels; the histogram kernel is exact, the sort's frame slots differ.
@@ -2074,3 +2075,17 @@ After the clamp, qualities from 50 through 100 use
 double the result, changing the registers in the quantizer loop. The
 source spelling is inferred. Complete and the editors use the same
 source and retain only the lock cleanup from each of these modules.
+
+### PCX row width and two-image cleanup
+
+The PCX writer at 0x733a90 uses the number of bytes to decide when to
+flush, then passes the original width in pixels to `Align1bppBits_` at
+0x733cd5. A 17-pixel bilevel row needs three bytes and the aligner
+receives 17. VIC32__.DLL shows the same distinction at 0x40f7ed and
+0x40f8a0. In `twoimagefcts_`, palette conversion failure frees the
+row allocation independently of the helper's temporary RGB image.
+
+Complete and the editors discard both functions. The shared source
+preserves the six retained PCX functions in each. All 14 and 20
+relocation targets respectively agree in SoD. The bodies still have
+387 and 809 unequal positions outside those fields.
