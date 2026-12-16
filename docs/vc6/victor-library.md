@@ -2311,3 +2311,27 @@ The stock incremental link gains 421 identical bytes, 378 in the
 writer, 37 in the reader and six in the relocation section. The
 raw match is 4,340,802 of 4,521,984. All 191 Victor bodies start at
 their original addresses and 185 match after relocation accounting.
+
+### Copying overlapping image areas
+
+The 4.11 DLL at 0x403db8 and SoD at 0x7428b0 validate the two
+descriptors in sequence and reject a depth mismatch before calling
+`set_rows_cols_`. SoD loads the destination depth into a word
+register for this comparison. Both implementations compare the
+first rows in bottom-up buffer coordinates. If the source row
+number is larger, they start at the opposite ends of both areas.
+For overlapping copies this keeps unread rows intact.
+
+Keeping the two initial coordinates separate from the selected
+starting rows lets VC5 subtract the common height and increment
+each result at 0x742937–0x74293f. Updating the original coordinates
+in place made VC5 compute one minus the height first. The exact
+version keeps the existing signed divisions for horizontal offsets.
+
+All 489 bytes, including the eight calls, match directly in the
+stock SoD link. The other three routines and six reference fields
+in `copy.c` are unchanged. Complete and the editors discard these
+functions. The link gains 412 matching bytes in the body and three
+in the following alignment, with no other changes. The raw total
+is 4,341,217 of 4,521,984. This brings Victor to 186 of 191 exact
+bodies.
