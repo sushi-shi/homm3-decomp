@@ -1964,3 +1964,79 @@ are unchanged.
 These members share one source in both games. Complete and the editors
 retain only a subset of the library. Their retained functions in these
 members still match.
+
+### Restoring the Victor contribution sizes and TIFF storage
+
+Stock VC6 RTM LINK now places all 191 SoD Victor bodies at their original
+starts. All padded spans agree. The VC5 objects match 172 of the 191 bodies
+outside relocations. The six additions cover 5,679 bytes and 249 COFF
+fields. At the original symbol addresses all 249 targets agree, including
+the addends. A linked address can still differ if its data moved.
+
+| SoD address | Function | Bytes | Fields |
+| --- | --- | ---: | ---: |
+| 0x732c40 | `viewimageex` | 730 | 18 |
+| 0x738080 | `victorJpegScaleQuantTable` | 117 | 0 |
+| 0x738b80 | `victorJpegBuildHuffman` | 436 | 0 |
+| 0x738d40 | `victorJpegWriteHeaders` | 1096 | 51 |
+| 0x739190 | `victorJpegSetupFrame` | 738 | 45 |
+| 0x73aca0 | `victorTiffWriteStrips` | 2562 | 135 |
+
+The display routine subtracts each scroll origin once and negates a
+negative difference for the screen coordinate. The reduction path
+computes its color mode before choosing the operation. VICDEFS.H gives
+`setupimgdes` a byte pointer and `calc_DIBcolors_` a mutable header.
+The former still differs by register assignment. Only the latter needs
+a declaration for calls from other reconstructed members.
+
+The JPEG reader uses distinct views of the frame, scan, application,
+restart and generic segments. Its five saved pointers and the two
+table readers' local views restore 48 bytes at 0x7381e0. The body still
+differs. The header writer tests quantization table 0 before table 1.
+Reversing the operands of the OR preserves the instructions but
+exchanges 0x83c038 and 0x83c044 at +0x172 and +0x178. The Huffman builder
+walks the symbol sizes through a terminating zero. Frame setup indexes
+the component descriptors without narrowing the dimensions first.
+
+The TIFF page writer at 0x73a3c0 loses 16 bytes. The page scan owns its
+local count. The delete call at 0x73ac3a uses the path inside the temporary
+file's OFSTRUCT. The reader at 0x73b8c0 loses 32 bytes. It calculates the
+destination byte offset before reading the strip tables. Its palette
+path also runs on BAD_TIFF (-6, 0x73bcbc). The 4.11 DLL at 0x412069
+takes that path only on success. Complete discards this code, so that
+difference cannot establish separate behavior in the two games.
+Both page functions still have code differences.
+
+The strip writer uses `rcode`, `exbuff`, `cbyts` and `yy` for the
+same jobs as Write8Tif in the 1991 SAVETIF.C. The SEH frame puts the
+run encoder's working variables among each row writer's own locals.
+In both the one- and two-dimensional cases, the end flag, makeup index,
+code pointer and table pointer occur in that order. The Group 4 slots
+interleave those four with the changing elements a0, a1, a2, b1 and b2.
+The row and reference indices start in pairs, first white then black.
+The inferred variable names fit the VC5 frame walk. The frame alone
+cannot prove their original spellings.
+
+The 1991 file also supplies eleven static names and `comp_list`.
+The VC5 name walk puts Sctype, StripOffAddrs, RowsPStrip, ColMapVals,
+Sotype, ColMapAddr, Cols, Comp, Rows, MotType and StripCtAddrs in
+exactly that order in SoD. The 4.11 DLL has three adjacent resolution
+fields at 0x41c5b8 and a pair of shorts at 0x41c624. SoD has the
+same groups at 0x83c158 and 0x83c1b0. Two separately declared shorts
+gain two unwanted bytes between them. The 25 field locations relative
+to the start of this member now agree, including both shorts. Its lock
+remains at +0x88. The other private names are hypotheses constrained
+by their uses and the compiler's name walk.
+
+The PageNumber, Predictor and ColorMap defaults are private 12-byte
+IFD entries, packed together in VIC32__.DLL at 0x41d098. VC5 aligns
+each to eight bytes in the archive. The same alignment separates the
+resolution, five compression choices and file header in initialized
+data. The linker supplies the gap before the next aligned contribution.
+The stock link reproduces the entries at 0x7d34e0 and the full initialized
+TIFF block at 0x8182f0. In the comparison with the same 146 game objects
+the raw match rose from 4,293,695 to 4,304,721 of 4,521,984 bytes.
+The whole Victor uninitialized block still stood eight bytes early there,
+including 91 operands in the strip writer. Its other 44 fields matched
+directly. The library uses the same source in both games and the two
+editors.

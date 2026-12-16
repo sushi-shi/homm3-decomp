@@ -55,7 +55,7 @@ void _export WINAPI Align1bppBits_(unsigned char* dbuff,
 // Functions without a retail body (dropped by /OPT:REF) that other members'
 // dropped code calls; reconstructed from repfiles98.dll (addresses at the
 // definitions). Internal names are ours.
-int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr);
+int calc_DIBcolors_(BITMAPINFOHEADER* bmHdr);
 int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg);
 int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg);
 void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg);
