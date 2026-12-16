@@ -40,13 +40,15 @@ void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg)
     if (srcimg->palette && desimg->palette
         && srcimg->bmh->biBitCount <= victorIndexedColor
         && desimg->bmh->biBitCount <= victorIndexedColor) {
+        int sourceType;
         int count = calc_DIBcolors_(desimg->bmh);
         if (srcimg->colors <= count)
             count = srcimg->colors;
         memcpy(desimg->palette, srcimg->palette, count * sizeof(RGBQUAD));
         desimg->colors = count;
-        desimg->imgtype = (desimg->imgtype & ~IMGTYPE_GRAYSCALE)
-            | (srcimg->imgtype & IMGTYPE_GRAYSCALE);
+        sourceType = srcimg->imgtype;
+        desimg->imgtype &= ~IMGTYPE_GRAYSCALE;
+        desimg->imgtype |= sourceType & IMGTYPE_GRAYSCALE;
         if (desimg->hBitmap)
             updatebitmapcolortable(desimg);
     }

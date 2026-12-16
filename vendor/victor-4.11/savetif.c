@@ -1540,12 +1540,11 @@ static void victorTiffSkipEol(int position, VictorTiffChanges* changes)
 OD_ADDRESS(0x0073c4d0, 0x159)
 static void victorTiffFillBuffer(unsigned int rowBytes)
 {
-    int kept = g_victorTiffBuffer.m_filled - g_victorTiffBuffer.m_position;
-    int space;
-    int read;
+    int space, read;
+    int kept;
     int limit;
-    if (kept < 0)
-        kept = 0;
+    kept = g_victorTiffBuffer.m_filled - g_victorTiffBuffer.m_position;
+    kept = kept < 0 ? 0 : kept;
     memcpy(g_victorTiffBuffer.m_data, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
            kept);
     space = 0x18000 - kept;
@@ -1572,10 +1571,10 @@ static void victorTiffFillBuffer(unsigned int rowBytes)
         victorTiffReverseBits(g_victorTiffBuffer.m_data + kept, read);
     limit = g_victorTiffBuffer.m_filled
         - g_victorTiffCodecOptions.m_readSlackRows[g_victorTiffCodec - 1] * rowBytes;
-    if (limit > 0)
-        g_victorTiffBuffer.m_limit = limit;
-    else
+    if (limit <= 0)
         g_victorTiffBuffer.m_limit = g_victorTiffBuffer.m_filled;
+    else
+        g_victorTiffBuffer.m_limit = limit;
     g_victorTiffBuffer.m_position = 0;
 }
 
@@ -1638,7 +1637,7 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
     int count = 0;
     int referenceWhite = 0;
     int referenceBlack = 1;
-    int color;
+    int run, color;
     int a0;
     int position;
     memset(row, 0, (width + 7) / 8);
@@ -1657,7 +1656,6 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
         if (mode == 8) {
             int runs = 2;
             do {
-                int run;
                 victorTiffGetRun(tables, color, &run);
                 if (color)
                     victorSetBits(position, row, run, width);
@@ -1682,7 +1680,7 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
             else
                 referenceBlack = reference;
             if (mode == 7) {
-                int b2, run;
+                int b2;
                 if (reference + 1 < changes->m_referenceCount)
                     b2 = changes->m_reference[reference + 1];
                 else
@@ -1692,7 +1690,6 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                     victorSetBits(position, row, run, width);
                 a0 = b2;
             } else {
-                int run;
                 a0 = b1 - mode + 3;
                 run = a0 - position;
                 if (color)
@@ -1749,8 +1746,9 @@ int _export WINAPI tiffgetpageinfo(const char* fname, int* totalPages, int* page
     link.m_rewrite = 0;
     ENTER_CRITICAL_SECTION(g_victorLock5);
     g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-    status = -4;
-    if (g_victorTiffBuffer.m_file >= 0) {
+    if (g_victorTiffBuffer.m_file < 0) {
+        status = -4;
+    } else {
         status = victorTiffScanPages(totalPages, pageArray, arrayElems, &link);
         _lclose(g_victorTiffBuffer.m_file);
     }
@@ -1869,7 +1867,7 @@ static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int pa
                 break;
             if (status)
                 goto close;
-            if (page == -1 || g_victorTiffPageIndex == page)
+            if (page == -1 || page == g_victorTiffPageIndex)
                 break;
             if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
                 status = -6;
@@ -1877,7 +1875,7 @@ static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int pa
             }
         }
     }
-    if (!status && page != -1 && g_victorTiffPageIndex != page)
+    if (!status && page != -1 && page != g_victorTiffPageIndex)
         status = -51;
 close:
     if (g_victorTiffPageCount == -1)
@@ -1902,8 +1900,7 @@ static int victorTiffReadHeader(void)
         return -6;
     }
     if (header.m_version == 42) {
-        long offset = header.m_firstIfd;
-        if (_llseek(g_victorTiffBuffer.m_file, offset, 0) == offset)
+        if (_llseek(g_victorTiffBuffer.m_file, header.m_firstIfd, 0) == header.m_firstIfd)
             return 0;
     }
     return -6;
@@ -1918,12 +1915,13 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
                              VictorTiffPageLink* link)
 {
     unsigned short count;
-    long position;
-    long valueOffset;
-    int bitsPerPixel;
-    int status = 0;
-    int photometric = 0;
     int size;
+    int offset;
+    int status = 0;
+    long valueOffset;
+    long position;
+    int bitsPerPixel;
+    int photometric = 0;
     unsigned short bytes;
     unsigned char* entries;
     g_victorTiffPredictor = 1;
@@ -1953,7 +1951,6 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
     if (_lread(g_victorTiffBuffer.m_file, entries, bytes) != bytes) {
         status = -6;
     } else {
-        int offset;
         *next = *(long*)(entries + size);
         for (offset = 0; offset < size; offset += 12) {
             VictorTiffEntry* entry = (VictorTiffEntry*)(entries + offset);
@@ -2068,20 +2065,16 @@ static void victorTiffReadValues(long offset, unsigned int type,
 {
     int size = g_victorTiffTypeSizes[type];
     int bytes;
+    unsigned char* value = (unsigned char*)values;
     if (_llseek(g_victorTiffBuffer.m_file, offset, 0) != offset)
         return;
     bytes = size * count;
     if (_lread(g_victorTiffBuffer.m_file, values, bytes) == (UINT)bytes
-        && g_victorTiffMotorola) {
+        && g_victorTiffMotorola && type >= 3) {
         int swaps;
-        unsigned char* value;
-        if (type < 3)
-            return;
-        swaps = count;
         if (type == 5)
-            swaps += swaps;
-        value = (unsigned char*)values;
-        for (; swaps > 0; --swaps) {
+            count <<= 1;
+        for (swaps = count; swaps > 0; --swaps) {
             if (type >= 4)
                 victorSwapLongs(value, size);
             else
@@ -2157,10 +2150,9 @@ int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int pa
     ENTER_CRITICAL_SECTION(g_victorLock5);
     count = victorTiffReadInfo(fname, &data, page);
     if (!count) {
-        int mapped = data.m_photometric == 3 && data.m_samplesPerPixel == 1
+        if ((data.m_photometric == 3 && data.m_samplesPerPixel == 1
             && (int)g_victorTiffColormapSize > 0
-            && (int)g_victorTiffColormapSize <= 0x300 ? 1 : 0;
-        if (!mapped) {
+            && (int)g_victorTiffColormapSize <= 0x300) == 0) {
             count = 0;
         } else {
             g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);

@@ -261,13 +261,12 @@ static int victorBmpUnpackRle8(unsigned char* destination, unsigned char* source
 OD_ADDRESS(0x0073f760, 0x21d)
 int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int count)
 {
-    unsigned char runs[264];
     unsigned char* start = destination;
+    unsigned char runs[264];
+    int i, run, literal;
+    int chunk;
     while (count > 0) {
-        int chunk = count < 0xff ? count : 0xff;
-        int literal;
-        int i;
-        unsigned int run;
+        chunk = count < 0xff ? count : 0xff;
         victorBmpCountRuns(source, runs, chunk);
         literal = 0;
         i = 0;
@@ -277,11 +276,12 @@ int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int cou
                 if (runs[i + 1] == 1) {
                     ++literal;
                     i += 2;
-                    continue;
+                } else {
+                    destination += victorBmpPackLiteral(literal, destination, source);
+                    source += literal;
+                    literal = 0;
+                    ++i;
                 }
-                destination += victorBmpPackLiteral(literal, destination, source);
-                source += literal;
-                literal = 0;
             } else {
                 if (literal) {
                     destination += victorBmpPackLiteral(literal, destination, source);
@@ -291,8 +291,8 @@ int victorBmpPackRle8(unsigned char* destination, unsigned char* source, int cou
                 *destination++ = (unsigned char)run;
                 *destination++ = *source;
                 source += run;
+                ++i;
             }
-            ++i;
         }
         if (literal) {
             destination += victorBmpPackLiteral(literal, destination, source);

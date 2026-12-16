@@ -224,6 +224,7 @@ int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
     int bytesPerPixel;
     unsigned char* from;
     unsigned char* lastRow;
+    unsigned char* base;
     unsigned char* to;
     int rowBytes;
     unsigned char* indices;
@@ -238,11 +239,12 @@ int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
         || desimg->bmh->biBitCount != victorIndexedColor)
         return victorUnsupportedBitDepth;
     bytesPerPixel = srcimg->bmh->biBitCount >> 3;
-    from = srcimg->ibuff + srcimg->stx * bytesPerPixel
-        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
-    lastRow = srcimg->ibuff + srcimg->buffwidth;
-    to = desimg->ibuff + desimg->stx * bytesPerPixel
-        + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
+    base = srcimg->ibuff;
+    from = base + srcimg->stx * bytesPerPixel;
+    from += srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    lastRow = base + srcimg->buffwidth;
+    to = desimg->ibuff + desimg->stx * bytesPerPixel;
+    to += desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
     set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = bytesPerPixel * columns;
     ++rows;

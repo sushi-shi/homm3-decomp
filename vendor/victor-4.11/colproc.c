@@ -116,6 +116,7 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
     int bytesPerPixel;
     unsigned char* from;
     unsigned char* lastRow;
+    unsigned char* base;
     unsigned char* to;
     int rowBytes;
     unsigned char* buffer;
@@ -143,11 +144,12 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
     else
         dither = 0;
     bytesPerPixel = srcimg->bmh->biBitCount >> 3;
-    from = srcimg->ibuff + srcimg->stx * bytesPerPixel
-        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
-    lastRow = srcimg->ibuff + srcimg->buffwidth;
-    to = desimg->ibuff + desimg->stx
-        + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
+    base = srcimg->ibuff;
+    from = base + srcimg->stx * bytesPerPixel;
+    from += srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    lastRow = base + srcimg->buffwidth;
+    to = desimg->ibuff + desimg->stx;
+    to += desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
     set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = bytesPerPixel * columns;
     buffer = (unsigned char*)(calloc((columns * 3 + 6) * 2, 1));
