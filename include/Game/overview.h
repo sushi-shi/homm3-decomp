@@ -100,7 +100,10 @@ enum EOverviewIconId {
 // order. The earlier vector's element stride is independently eight bytes in
 // the retail helper at 0x51e670. Dreamcast only exposes a forward reference
 // for this class; the member names below describe retail-proven roles.
-struct overview_item_record {
+//
+// The inferred type name fits all 21 SoD incremental jumps for the
+// vector and its allocator, including the element construction helpers.
+struct t_generator_info {
     // The category code: a creature-generator subtype (below 80) or an
     // ASCII letter ('R' lighthouse, 'P' elemental and 'Q' golem
     // conflux dwellings, 'S'/'T' garrisons, 'U' abandoned mine, 'W'
@@ -111,7 +114,7 @@ struct overview_item_record {
     // incremented during construction and formatted as "%i".
     int m_count;
 };
-SIZE(overview_item_record, 8);
+SIZE(t_generator_info, 8);
 
 class TOverviewWindow : public CAdvPopup {
 public:
@@ -122,7 +125,7 @@ public:
     void UpdateFlaggableIcons();
 
 private:
-    void addFlaggableItem(int itemType);
+    void add_generator(int itemType);
     void UpdateFlaggableIcon(int i);
     void DoFlaggableButtons(int which);
     void artifact_mode_click(int row, int rowWidgetId, int pageId);
@@ -132,7 +135,7 @@ private:
 
     // The flaggable-object category records, consumed by
     // UpdateFlaggableIcon and the scrolling controls.
-    std::vector<overview_item_record> m_flaggableItems;
+    std::vector<t_generator_info> m_flaggableItems;
     // UpdateFlaggableIcon invokes textWidget's SetText virtual on every
     // element; retail therefore proves the derived pointer type, not the
     // earlier widget* placeholder.

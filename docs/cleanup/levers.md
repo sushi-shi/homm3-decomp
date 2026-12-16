@@ -1115,12 +1115,12 @@ both builds:
   backpack count at function scope, no unread title tables, the skill level
   read from `SSLevel`, the army rows' y as `monsterY[item] + 27 + row * 116`)
   Complete keeps its bytes without them and SoD 0x5d3b00 is exact.
-- **`TOverviewWindow::TOverviewWindow` (overview.cpp)**, newly flagged: the
-  garrison pass's `cell` local. SoD 3.1 /Od (0x5da430) tests
-  `worldMap.cell(...)->objectIndex` directly and is exact so; Complete then
-  falls to 98.99%. `vc6 states --knob inline`: root cost 3593..3606 where
-  the native form gives 3592, or `addFlaggableItem` 1..3 cheaper (aggregate
-  versus field-by-field record initialisation is flat).
+- **`TOverviewWindow::TOverviewWindow` (overview.cpp)** now tests
+  `worldMap.cell(...)->objectIndex` directly in both builds. The single
+  nested test in `add_generator` follows the category search in
+  combatresultswindow.cpp. Wrapping that test in a block adds two to
+  the VC6 inline cost and expands the last shipyard insert. Without
+  the block both Complete 0x51fa40 and Chinese SoD 0x5da430 match.
 - Era review R2's table: the "locals named for register choice" in
   `game::ProcessIconSelect` and `TOverviewWindow::DoRollover` are gone (both
   now follow SoD 0x5d9210 and 0x5dc260, one shared index and no `top`, and

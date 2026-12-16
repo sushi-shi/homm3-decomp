@@ -2004,9 +2004,9 @@ TOverviewWindow::TOverviewWindow()
     for (i = 0; i < gpGame->minePool.size(); ++i) {
         if (gpGame->minePool[i].playerOwner == localPlayer) {
             if (gpGame->minePool[i].is_abandoned) {
-                addFlaggableItem('U');
+                add_generator('U');
             } else if (gpGame->minePool[i].type == mine::MINE_TYPE_LIGHTHOUSE) {
-                addFlaggableItem('R');
+                add_generator('R');
             }
         }
     }
@@ -2028,14 +2028,14 @@ TOverviewWindow::TOverviewWindow()
             if (gpGame->generatorPool[i].genClass = CREATURE_GENERATOR_1)
 #endif
             {
-                addFlaggableItem(gpGame->generatorPool[i].genType);
+                add_generator(gpGame->generatorPool[i].genType);
             } else {
                 switch (gpGame->generatorPool[i].genType) {
                 case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
-                    addFlaggableItem('P');
+                    add_generator('P');
                     break;
                 case CREATURE_GENERATOR_4_GOLEM_FACTORY:
-                    addFlaggableItem('Q');
+                    add_generator('Q');
                     break;
                 }
             }
@@ -2047,16 +2047,16 @@ TOverviewWindow::TOverviewWindow()
             if (gpGame->worldMap.cell(gpGame->garrisonPool[i].mapX,
                                       gpGame->garrisonPool[i].mapY,
                                       gpGame->garrisonPool[i].mapZ)->objectIndex == 0) {
-                addFlaggableItem('S');
+                add_generator('S');
             } else {
-                addFlaggableItem('T');
+                add_generator('T');
             }
         }
     }
 
     playerData& player = gpGame->player[localPlayer];
     for (i = 0; i < player.shipyards.size(); ++i) {
-        addFlaggableItem('W');
+        add_generator('W');
     }
 }
 
@@ -2077,22 +2077,23 @@ TOverviewWindow::~TOverviewWindow()
 }
 
 // Mac retains this method at code 0:139ee4 and the constructor calls it
-// eight times for mine, generator, garrison and shipyard records. Windows
-// expands the lookup and insertion in the constructor.
+// eight times for mine, generator, garrison and shipyard records. Complete
+// expands the lookup and insertion in the constructor. SoD calls 0x5dc090
+// through the jump at 0x408800. Its position and t_generator_info suggest
+// the private method name add_generator.
 // Mac reuses its initial count (r6) for the new index at 0x139f40. A named
 // saved-count hypothesis removes the second size() call but lowers the
 // constructor from 92.03 to 88.69%; native CSE also explains that reuse.
 MAC_ADDRESS(0x139ee4, 0xa0)
-void TOverviewWindow::addFlaggableItem(int itemType)
+void TOverviewWindow::add_generator(int itemType)
 {
     int item = m_flaggableItems.size();
-    while (item--) {
+    while (item--)
         if (m_flaggableItems[item].m_itemType == itemType)
             break;
-    }
     if (item < 0) {
         item = m_flaggableItems.size();
-        overview_item_record record = { itemType, 0 };
+        t_generator_info record = { itemType, 0 };
         m_flaggableItems.push_back(record);
     }
     ++m_flaggableItems[item].m_count;

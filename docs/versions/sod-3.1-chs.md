@@ -430,7 +430,6 @@ output. The separate behavior table above includes the IFC SDK change. Addresses
 | `hero.cpp` 0x56c400 | The two spell flag fills pass `false` in SoD and an unsigned byte zero in Complete. |
 | `mainmenu.cpp` 0x5a1120 | The hover comparison reads the saved ID directly in SoD. Complete binds an alias. |
 | `mapcell.cpp` 0x5acc80 | The object template reindexing loop differs in its index lifetimes, reverse search and string comparison. |
-| `overview.cpp` 0x5da430 | SoD uses the map cell directly in the constructor. Complete names a local. |
 | `sacrifice_window.cpp` 0x64c1b0, 0x651ea0 | The altar binds the overloaded backpack handler by cast or by a typed local. The skeleton window uses `push_back` or end insertion. |
 | `singleselectionwindow.cpp` 0x66bb80, 0x679280, 0x6754a0 | Review `GameText` subscripts versus direct `GetText`, the portrait loop and the three map version arms versus a ternary. Both choose 28, 21 or 14 for the same contexts. |
 | `townmgr.cpp` 0x6f3810 | The tavern recruit uses a saved hero or reloads the global. |
