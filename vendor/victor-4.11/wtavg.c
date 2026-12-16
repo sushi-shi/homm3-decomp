@@ -24,8 +24,8 @@ static int Diff;
 // The 1991 WTAVG.C names the row operation and advances the three
 // pointers separately after storing each pixel.
 OD_ADDRESS(0x007342d0, 0x54)
-static void wtavgtwo(const unsigned char* sbuff, const unsigned char* obuff,
-                     unsigned char* dbuff, unsigned int cols)
+static void wtavgtwo(unsigned char* sbuff, unsigned char* obuff,
+                     unsigned char* dbuff, int cols)
 {
     while (cols--) {
         *dbuff = (unsigned char)((*sbuff * Weight + *obuff * Diff) / 100);
@@ -38,7 +38,7 @@ static void wtavgtwo(const unsigned char* sbuff, const unsigned char* obuff,
 // Dead in retail (never called, SoD 3.1 /Od 0x734240, unconfirmed):
 // Use prct percent of the first image and the balance of the second.
 OD_ADDRESS(0x00734240, 0x83)
-int _export WINAPI wtaverage(int prct, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
+int _export WINAPI wtaverage(const int prct, imgdes* srcimg, imgdes* oprimg, imgdes* desimg)
 {
     int status;
     if (prct < 0 || prct > 100)

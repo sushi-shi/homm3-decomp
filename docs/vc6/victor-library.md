@@ -1880,3 +1880,51 @@ absorbs those 8 bytes. The 17 retained functions stay exact in the
 three images (the editors' lock cleanups read CUR 97.86 until their
 placement tables are regenerated, since VC5's static-symbol suffixes
 moved).
+
+### SoD print, resize, cover and JPEG recovery
+
+The 191 Victor bodies in the Chinese executable include library code
+discarded from Complete by /OPT:REF. Both builds use the same C sources
+and VC5 SP3. The older 187-claim measurements above used an earlier
+inventory. Against the 191 bodies, 147 now agree outside COFF fixups,
+up from 138. All 147 fixups in the nine new matches resolve to the
+expected original targets after applying their addends. This comparison
+uses the original addresses of the targets. Several statics still occupy
+different offsets in the linked image.
+
+| SoD address | Function | Bytes | Fixups |
+| --- | --- | ---: | ---: |
+| 0x7343e0 | covertwo | 146 | 3 |
+| 0x7358c0 | victorPrintImage | 1268 | 69 |
+| 0x7363f0 | victorSetupDiffusion | 63 | 1 |
+| 0x736f30 | victorJpegGetBits | 296 | 26 |
+| 0x737e60 | victorJpegPutBits | 218 | 17 |
+| 0x739750 | victorJpegFillBuffer | 155 | 16 |
+| 0x7416c0 | resize | 492 | 14 |
+| 0x741ce0 | victorBuildScaleMap | 147 | 1 |
+| 0x741d80 | victorImageAreasOverlap | 124 | 0 |
+
+The 1991 PRTIMAGE.C groups the dimensions and scratch count before the
+byte pointers. With that order and the unsigned byte count in the band,
+VC5 keeps the width in EDI until 0x735c3a and emits both address
+calculations at 0x735bda and 0x735bfd. VIC32__.DLL uses the band field
+directly at 0x406cf8, 0x406d14 and 0x406da3. The 64 entries of the
+earlier Halftone64 are identical. The older source supports the grouping
+and table name. The Win32 private declarations remain inferred.
+
+The two JPEG records are inferred from the six consecutive fields at
+0x83bf90 (VIC32__.DLL 0x41c4f0) and the restart counter copies at
+0x736915 and 0x736936 (DLL 0x40bfbd and 0x40bfc3). The reader reserves
+the last 32 bytes only on longer reads. The writer consumes a byte for
+each full group of eight bits. The two records together preserve the
+0x238-byte storage block. Their positions within it still differ.
+
+In a stock incremental SoD link the print worker gains one 16-byte
+alignment interval and resize loses one. Fixing either alone shifts
+later code. Together they restore the entry point and put 162 of the
+191 bodies at their original starts, up from 72. Three span differences
+remain. The JPEG header reader at 0x7381e0 ends 48 bytes early,
+savetifpage at 0x73a3c0 takes 16 extra bytes and loadtifpage at
+0x73b8c0 takes 32 extra bytes. The next 23 bodies after the JPEG reader
+are 48 bytes early and the next six after savetifpage are 32 bytes
+early. The shifts cancel after loadtifpage.

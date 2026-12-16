@@ -105,12 +105,13 @@ void victorDiffuseRow(unsigned char* destination, unsigned char* errors,
 // The row-combining driver of the two-image operations (addimage,
 // wtaverage, cover and the rest): each row of the two sources, palette
 // rows expanded to RGB, goes through the operation into the destination.
-typedef void (*VictorRowOperation)(const unsigned char* first,
-                                   const unsigned char* second,
+// VICDEFS.H gives the callback three mutable byte pointers and an int.
+typedef void (*VictorRowOperation)(unsigned char* first,
+                                   unsigned char* second,
                                    unsigned char* destination,
-                                   unsigned int count);
+                                   int count);
 int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
-                        VictorRowOperation twofct, int allowOneBitFctn);
+                  VictorRowOperation twofct, BOOL allowOneBitFctn);
 
 // Provisional role name. The allocation worker uses the fifth argument to
 // select a DIB section versus a single global-memory allocation.

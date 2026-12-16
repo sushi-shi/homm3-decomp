@@ -99,6 +99,24 @@ typedef struct VictorJpegColorTables {
     long* m_greenFromCb;
 } VictorJpegColorTables;
 
+// The same six fields as the TIFF buffer occupy 24 consecutive bytes
+// in SoD (0x83bf90) and Victor 4.11 (0x41c4f0).
+typedef struct VictorJpegBuffer {
+    unsigned char* m_data;
+    HFILE m_file;
+    unsigned int m_position;
+    unsigned int m_limit;
+    unsigned int m_filled;
+    int m_emptyReads;
+} VictorJpegBuffer;
+
+// The decoder reloads the count from the neighboring interval word
+// in SoD (0x83bfa8, 0x83bfaa) and Victor 4.11 (0x41c4e8, 0x41c4ea).
+typedef struct VictorJpegRestartState {
+    unsigned short m_interval;
+    unsigned short m_left;
+} VictorJpegRestartState;
+
 // A memory file read through the file channel: handles 1..4.
 typedef struct VictorJpegMemoryFile {
     int m_handle;
@@ -211,14 +229,8 @@ static VictorJpegTable g_victorJpegDcTables[4];
 static VictorJpegTable g_victorJpegAcTables[4];
 static long g_victorJpegDataOffset;
 static VictorJpegColorTables g_victorJpegColorTables;
-static unsigned short g_victorJpegRestartInterval;
-static unsigned short g_victorJpegRestartsLeft;
-static unsigned char* g_victorJpegBuffer;
-static int g_victorJpegFile;
-static unsigned int g_victorJpegPosition;
-static unsigned int g_victorJpegEnd;
-static unsigned int g_victorJpegBytesRead;
-static int g_victorJpegEmptyReads;
+static VictorJpegRestartState g_victorJpegRestartState;
+static VictorJpegBuffer g_victorJpegBuffer;
 static unsigned long g_victorJpegError;
 static VictorJpegFrame g_victorJpegFrame;
 static VictorJpegClose g_victorJpegClose;
@@ -333,15 +345,15 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
     status = victorJpegReadHeader(filename, buffer, &data);
     if (!status) {
         if (!filename) {
-            g_victorJpegFile = victorJpegOpenMemory(buffer, 0);
-            if (g_victorJpegFile < 0)
+            g_victorJpegBuffer.m_file = victorJpegOpenMemory(buffer, 0);
+            if (g_victorJpegBuffer.m_file < 0)
                 status = -4;
             g_victorJpegClose = victorJpegCloseMemory;
             g_victorJpegSeek = victorJpegSeekMemory;
             g_victorJpegRead = victorJpegReadMemory;
         } else {
-            g_victorJpegFile = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
-            if (g_victorJpegFile < 0)
+            g_victorJpegBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+            if (g_victorJpegBuffer.m_file < 0)
                 status = -4;
             g_victorJpegClose = (VictorJpegClose)_lclose;
             g_victorJpegSeek = (VictorJpegSeek)_llseek;
@@ -364,14 +376,15 @@ static int victorJpegLoad(const char* filename, unsigned char* buffer, imgdes* i
                     if (!status) {
                         status = victorJpegCheckFrame(image, &data);
                         if (!status) {
-                            g_victorJpegSeek(g_victorJpegFile, g_victorJpegDataOffset, 0);
+                            g_victorJpegSeek(g_victorJpegBuffer.m_file,
+                                             g_victorJpegDataOffset, 0);
                             status = victorJpegDecodeImage(image, &data, columns, rows);
                         }
                     }
                 }
             }
             victorJpegFreeTables();
-            g_victorJpegClose(g_victorJpegFile);
+            g_victorJpegClose(g_victorJpegBuffer.m_file);
             if (g_victorJpegColorMode == 2 && !status)
                 CreateDefaultPalette_(image);
         }
@@ -400,11 +413,11 @@ static int victorJpegStartScan(VictorJpegData* data)
 {
     unsigned int i;
     int status;
-    g_victorJpegPosition = 0;
-    g_victorJpegEnd = 0;
-    g_victorJpegBytesRead = 0;
-    g_victorJpegEmptyReads = 0;
-    g_victorJpegRestartsLeft = g_victorJpegRestartInterval;
+    g_victorJpegBuffer.m_position = 0;
+    g_victorJpegBuffer.m_limit = 0;
+    g_victorJpegBuffer.m_filled = 0;
+    g_victorJpegBuffer.m_emptyReads = 0;
+    g_victorJpegRestartState.m_left = g_victorJpegRestartState.m_interval;
     for (i = 0; i < (unsigned int)data->m_components; ++i) {
         VictorJpegComponent* component = &g_victorJpegComponents[i];
         component->m_quant = (short*)g_victorJpegQuantTables[component->m_quantSelector].m_table;
@@ -548,10 +561,10 @@ static int victorJpegDecodeImage(imgdes* image, VictorJpegData* data,
             dst = lineStart;
             for (mcuCol = 0; mcuCol < (unsigned int)data->m_width;
                  mcuCol += g_victorJpegFrame.m_mcuWidth) {
-                if (g_victorJpegRestartInterval) {
-                    if (!g_victorJpegRestartsLeft)
+                if (g_victorJpegRestartState.m_interval) {
+                    if (!g_victorJpegRestartState.m_left)
                         victorJpegRestart(data);
-                    --g_victorJpegRestartsLeft;
+                    --g_victorJpegRestartState.m_left;
                 }
                 for (blk = 0; blk < g_victorJpegFrame.m_blocks; ++blk) {
                     comp =
@@ -596,7 +609,7 @@ static void victorJpegRestart(VictorJpegData* data)
     } while (!marker);
     for (i = 0; i < data->m_components; ++i)
         g_victorJpegComponents[i].m_predictor = 0;
-    g_victorJpegRestartsLeft = g_victorJpegRestartInterval;
+    g_victorJpegRestartState.m_left = g_victorJpegRestartState.m_interval;
 }
 
 // repfiles98 0x40cac8: copies each block's pixels into its plane,
@@ -690,12 +703,12 @@ static unsigned int victorJpegGetBits(int count)
 {
     do {
         unsigned short value;
-        if (g_victorJpegPosition >= g_victorJpegEnd)
+        if (g_victorJpegBuffer.m_position >= g_victorJpegBuffer.m_limit)
             victorJpegFillBuffer();
-        value = g_victorJpegBuffer[g_victorJpegPosition];
-        ++g_victorJpegPosition;
-        if (value == 0xff && !g_victorJpegBuffer[g_victorJpegPosition])
-            ++g_victorJpegPosition;
+        value = g_victorJpegBuffer.m_data[g_victorJpegBuffer.m_position];
+        ++g_victorJpegBuffer.m_position;
+        if (value == 0xff && !g_victorJpegBuffer.m_data[g_victorJpegBuffer.m_position])
+            ++g_victorJpegBuffer.m_position;
         g_victorJpegBitBuffer <<= 8;
         g_victorJpegBitBuffer |= value;
         g_victorJpegBitCount += 8;
@@ -762,8 +775,8 @@ static void victorJpegReadQuantTable(VictorJpegTable* table, short* quant)
     short* words;
     int i;
     table->m_table = quant;
-    g_victorJpegSeek(g_victorJpegFile, table->m_offset, 0);
-    g_victorJpegRead(g_victorJpegFile, values, sizeof(values));
+    g_victorJpegSeek(g_victorJpegBuffer.m_file, table->m_offset, 0);
+    g_victorJpegRead(g_victorJpegBuffer.m_file, values, sizeof(values));
     bytes = values;
     words = (short*)values;
     for (i = 64; i; --i) {
@@ -784,8 +797,8 @@ static void victorJpegReadHuffmanTable(VictorJpegTable* table, VictorJpegHuffman
 {
     unsigned char values[0x140];
     table->m_table = huffman;
-    g_victorJpegSeek(g_victorJpegFile, table->m_offset, 0);
-    g_victorJpegRead(g_victorJpegFile, values, sizeof(values));
+    g_victorJpegSeek(g_victorJpegBuffer.m_file, table->m_offset, 0);
+    g_victorJpegRead(g_victorJpegBuffer.m_file, values, sizeof(values));
     victorJpegBuildHuffman(values, values + 16, table->m_info,
                            (VictorJpegHuffman*)table->m_table, 1);
 }
@@ -809,8 +822,8 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
     if (status)
         return status;
     ENTER_CRITICAL_SECTION(g_victorLock4);
-    g_victorJpegFile = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
-    if (g_victorJpegFile < 0) {
+    g_victorJpegBuffer.m_file = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
+    if (g_victorJpegBuffer.m_file < 0) {
         status = -10;
     } else {
         int width;
@@ -838,7 +851,7 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
                     if (!status) {
                         status = victorJpegEncodeImage(srcimg, width, height);
                         if (!status
-                            && _lwrite(g_victorJpegFile,
+                            && _lwrite(g_victorJpegBuffer.m_file,
                                        (const char*)g_victorJpegEndOfImage, 2) != 2)
                             status = -3;
                     }
@@ -846,7 +859,7 @@ int _export WINAPI savejpg(const char* fname, imgdes* srcimg, int cmp)
             }
         }
         victorJpegFreeTables();
-        _lclose(g_victorJpegFile);
+        _lclose(g_victorJpegBuffer.m_file);
         if (status)
             OpenFile(fname, &file, OF_DELETE);
     }
@@ -863,7 +876,7 @@ static int victorJpegSetupComponents(unsigned int components)
     unsigned int i;
     memset(g_victorJpegComponents, 0, sizeof(g_victorJpegComponents));
     selector = 0;
-    g_victorJpegPosition = 0;
+    g_victorJpegBuffer.m_position = 0;
     for (i = 0; i < components; i++) {
         if (i == 0 && components > 1)
             sampling = 2;
@@ -991,9 +1004,9 @@ static int victorJpegEncodeImage(imgdes* image, unsigned int width, unsigned int
             begin -= rowStep;
         }
         victorJpegPutBits(0x7f, 7);
-        if (_lwrite(g_victorJpegFile, (const char*)g_victorJpegBuffer,
-                    g_victorJpegPosition)
-            != g_victorJpegPosition)
+        if (_lwrite(g_victorJpegBuffer.m_file, (const char*)g_victorJpegBuffer.m_data,
+                    g_victorJpegBuffer.m_position)
+            != g_victorJpegBuffer.m_position)
             error = -3;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         g_victorJpegError = GetExceptionCode();
@@ -1166,27 +1179,24 @@ static void victorJpegPutBits(unsigned long code, int size)
     count = g_victorJpegBitCount + size;
     bits <<= 32 - count;
     bits |= g_victorJpegBitBuffer;
-    if (count >= 8) {
-        unsigned int bytes = count >> 3;
-        count -= bytes * 8;
-        do {
-            unsigned int value;
-            if (g_victorJpegPosition >= 0xfff0) {
-                if (_lwrite(g_victorJpegFile, (const char*)g_victorJpegBuffer,
-                    g_victorJpegPosition)
-                    != g_victorJpegPosition)
-                    RaiseException(0x27, 0, 0, 0);
-                g_victorJpegPosition = 0;
-            }
-            value = bits >> 24;
-            g_victorJpegBuffer[g_victorJpegPosition] = (unsigned char)value;
-            ++g_victorJpegPosition;
-            if (value == 0xff) {
-                g_victorJpegBuffer[g_victorJpegPosition] = 0;
-                ++g_victorJpegPosition;
-            }
-            bits <<= 8;
-        } while (--bytes);
+    while (count >= 8) {
+        unsigned int value;
+        if (g_victorJpegBuffer.m_position >= 0xfff0) {
+            if (_lwrite(g_victorJpegBuffer.m_file, (const char*)g_victorJpegBuffer.m_data,
+                        g_victorJpegBuffer.m_position)
+                != g_victorJpegBuffer.m_position)
+                RaiseException(0x27, 0, 0, 0);
+            g_victorJpegBuffer.m_position = 0;
+        }
+        value = bits >> 24;
+        g_victorJpegBuffer.m_data[g_victorJpegBuffer.m_position] = (unsigned char)value;
+        ++g_victorJpegBuffer.m_position;
+        if (value == 0xff) {
+            g_victorJpegBuffer.m_data[g_victorJpegBuffer.m_position] = 0;
+            ++g_victorJpegBuffer.m_position;
+        }
+        bits <<= 8;
+        count -= 8;
     }
     g_victorJpegBitBuffer = bits;
     g_victorJpegBitCount = count;
@@ -1339,15 +1349,15 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
     if (!filename) {
         if (IsBadHugeReadPtr(buffer, 100) == 1)
             return -52;
-        g_victorJpegFile = victorJpegOpenMemory(buffer, 0);
-        if (g_victorJpegFile < 0)
+        g_victorJpegBuffer.m_file = victorJpegOpenMemory(buffer, 0);
+        if (g_victorJpegBuffer.m_file < 0)
             return -4;
         g_victorJpegClose = victorJpegCloseMemory;
         g_victorJpegSeek = victorJpegSeekMemory;
         g_victorJpegRead = victorJpegReadMemory;
     } else {
-        g_victorJpegFile = OpenFile(filename, &reOpenBuff, OF_SHARE_DENY_WRITE);
-        if (g_victorJpegFile < 0)
+        g_victorJpegBuffer.m_file = OpenFile(filename, &reOpenBuff, OF_SHARE_DENY_WRITE);
+        if (g_victorJpegBuffer.m_file < 0)
             return -4;
         g_victorJpegClose = (VictorJpegClose)_lclose;
         g_victorJpegSeek = (VictorJpegSeek)_llseek;
@@ -1359,25 +1369,25 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
     memset(g_victorJpegAcTables, 0, sizeof(g_victorJpegAcTables));
     memset(g_victorJpegQuantTables, 0, sizeof(g_victorJpegQuantTables));
     memset(g_victorJpegComponents, 0, sizeof(g_victorJpegComponents));
-    g_victorJpegRestartInterval = 0;
-    g_victorJpegBuffer = (unsigned char*)(malloc(0x10000));
-    if (!g_victorJpegBuffer) {
+    g_victorJpegRestartState.m_interval = 0;
+    g_victorJpegBuffer.m_data = (unsigned char*)(malloc(0x10000));
+    if (!g_victorJpegBuffer.m_data) {
         status = -14;
     } else {
-        g_victorJpegPosition = 0;
-        g_victorJpegEnd = 0;
-        g_victorJpegBytesRead = 0;
-        g_victorJpegEmptyReads = 0;
+        g_victorJpegBuffer.m_position = 0;
+        g_victorJpegBuffer.m_limit = 0;
+        g_victorJpegBuffer.m_filled = 0;
+        g_victorJpegBuffer.m_emptyReads = 0;
         __try {
             for (;;) {
-                if (g_victorJpegPosition >= g_victorJpegEnd)
+                if (g_victorJpegBuffer.m_position >= g_victorJpegBuffer.m_limit)
                     victorJpegFillBuffer();
-                if (g_victorJpegBuffer[g_victorJpegPosition] != 0xff) {
-                    ++g_victorJpegPosition;
+                if (g_victorJpegBuffer.m_data[g_victorJpegBuffer.m_position] != 0xff) {
+                    ++g_victorJpegBuffer.m_position;
                     ++offset;
                     continue;
                 }
-                marker = g_victorJpegBuffer + g_victorJpegPosition;
+                marker = g_victorJpegBuffer.m_data + g_victorJpegBuffer.m_position;
                 if (expectStart == 1) {
                     if (*(unsigned short*)marker != 0xd8ff)
                         break;
@@ -1387,7 +1397,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                 case 0x00ff: case 0x01ff:
                 case 0xd0ff: case 0xd1ff: case 0xd2ff: case 0xd3ff: case 0xd4ff:
                 case 0xd5ff: case 0xd6ff: case 0xd7ff: case 0xd8ff: case 0xffff:
-                    g_victorJpegPosition += 2;
+                    g_victorJpegBuffer.m_position += 2;
                     offset += 2;
                     continue;
                 case 0xc0ff: case 0xc1ff: case 0xc2ff: case 0xc3ff:
@@ -1414,7 +1424,7 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                             g_victorJpegComponents[id].m_quantSelector = marker[i * 3 + 12];
                         }
                     }
-                    g_victorJpegPosition += length + 2;
+                    g_victorJpegBuffer.m_position += length + 2;
                     offset += length + 2;
                     continue;
                 case 0xd9ff:
@@ -1438,12 +1448,12 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                         goto failed;
                     expectJfif = 0;
                     length = victorJpegSegmentLength(marker);
-                    g_victorJpegPosition += length + 2;
+                    g_victorJpegBuffer.m_position += length + 2;
                     offset += length + 2;
                     continue;
                 }
                 length = victorJpegSegmentLength(marker);
-                if (g_victorJpegPosition + length > g_victorJpegEnd)
+                if (g_victorJpegBuffer.m_position + length > g_victorJpegBuffer.m_limit)
                     victorJpegFillBuffer();
                 switch (*(unsigned short*)marker) {
                 case 0xc4ff:
@@ -1453,10 +1463,10 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
                     victorJpegNoteQuantTables(marker, offset);
                     break;
                 case 0xddff:
-                    g_victorJpegRestartInterval = victorJpegRestartLength(marker);
+                    g_victorJpegRestartState.m_interval = victorJpegRestartLength(marker);
                     break;
                 }
-                g_victorJpegPosition += length + 2;
+                g_victorJpegBuffer.m_position += length + 2;
                 offset += length + 2;
             }
             goto done;
@@ -1467,9 +1477,9 @@ static int victorJpegReadHeader(const char* filename, unsigned char* buffer,
             g_victorJpegError = GetExceptionCode();
             status = -43;
         }
-        free(g_victorJpegBuffer);
+        free(g_victorJpegBuffer.m_data);
     }
-    g_victorJpegClose(g_victorJpegFile);
+    g_victorJpegClose(g_victorJpegBuffer.m_file);
     return status;
 }
 
@@ -1637,7 +1647,7 @@ static int victorJpegWriteHeaders(int height, int width)
                                                 | (g_victorJpegComponents[i].m_acSelector & 0xf));
         }
         header[used - 2] = 0x3f;
-        if (_lwrite(g_victorJpegFile, (const char*)header, used) != used)
+        if (_lwrite(g_victorJpegBuffer.m_file, (const char*)header, used) != used)
             status = -3;
         free(header);
     }
@@ -1783,7 +1793,7 @@ static int victorJpegSetupFrame(unsigned int components)
     else
         g_victorJpegFrame.m_fetch =
             g_victorJpegColorMode == 1 ? victorJpegFetchPalette : victorJpegFetchGray;
-    g_victorJpegBuffer = memory;
+    g_victorJpegBuffer.m_data = memory;
     g_victorJpegFrame.m_coefficients = (short*)(memory + 0x10000);
     component = g_victorJpegComponents;
     for (i = 0; i < g_victorJpegFrame.m_components; ++i, ++component) {
@@ -1933,21 +1943,23 @@ OD_ADDRESS(0x00739750, 0x9b)
 static void victorJpegFillBuffer(void)
 {
     int margin;
-    g_victorJpegSeek(g_victorJpegFile, g_victorJpegPosition - g_victorJpegBytesRead, 1);
-    g_victorJpegBytesRead = g_victorJpegRead(g_victorJpegFile, g_victorJpegBuffer, 0x10000);
-    if (g_victorJpegBytesRead == (unsigned int)(-1))
+    g_victorJpegSeek(g_victorJpegBuffer.m_file,
+                     g_victorJpegBuffer.m_position - g_victorJpegBuffer.m_filled, 1);
+    g_victorJpegBuffer.m_filled = g_victorJpegRead(g_victorJpegBuffer.m_file,
+                                                   g_victorJpegBuffer.m_data, 0x10000);
+    if (g_victorJpegBuffer.m_filled == (unsigned int)(-1))
         RaiseException(0xe0000074, 0, 0, 0);
-    if (!g_victorJpegBytesRead) {
-        ++g_victorJpegEmptyReads;
-        if (g_victorJpegEmptyReads >= 4)
+    if (!g_victorJpegBuffer.m_filled) {
+        ++g_victorJpegBuffer.m_emptyReads;
+        if (g_victorJpegBuffer.m_emptyReads >= 4)
             RaiseException(0xe0000071, 0, 0, 0);
     }
-    margin = (int)(g_victorJpegBytesRead - 32);
-    if (margin > 0)
-        g_victorJpegEnd = margin;
+    margin = (int)(g_victorJpegBuffer.m_filled - 32);
+    if (margin <= 0)
+        g_victorJpegBuffer.m_limit = g_victorJpegBuffer.m_filled;
     else
-        g_victorJpegEnd = g_victorJpegBytesRead;
-    g_victorJpegPosition = 0;
+        g_victorJpegBuffer.m_limit = margin;
+    g_victorJpegBuffer.m_position = 0;
 }
 
 // repfiles98 0x40e2cc: level shift, then the 8x8 forward DCT (two passes

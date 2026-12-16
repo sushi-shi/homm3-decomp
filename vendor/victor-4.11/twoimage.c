@@ -41,7 +41,7 @@ static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
 // copy of the destination, reduced back to 256 colours at the end.
 OD_ADDRESS(0x00741270, 0x44a)
 int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
-                        VictorRowOperation twofct, int allowOneBitFctn)
+                  VictorRowOperation twofct, BOOL allowOneBitFctn)
 {
     imgdes rgb;
     imgdes view;
