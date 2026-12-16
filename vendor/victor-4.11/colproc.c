@@ -28,10 +28,10 @@
 typedef int (WINAPI *VictorFindColor)(int red, int green, int blue, void* context);
 
 // A node of the colour octree: a leaf holds a palette colour and its
-// index in m_color[3]. Unused children are -1.
+// index in m_color.rgbReserved. Unused children are -1.
 typedef struct VictorColorNode VictorColorNode;
 struct VictorColorNode {
-    unsigned char m_color[4];
+    RGBQUAD m_color;
     int m_leaf;
     VictorColorNode* m_children[8];
     int m_depth;
@@ -82,7 +82,7 @@ VictorColorNode* WINAPI victorBuildColorTree(RGBQUAD* palette, int colors);
 void __cdecl victorFreeColorTree(void);
 static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root);
 static VictorColorNode* victorCreateColorTree(unsigned int depth);
-static VictorColorNode* victorNewColorNode(const unsigned char* color, int depth);
+static VictorColorNode* victorNewColorNode(const RGBQUAD* color, int depth);
 static int victorWidestAxis(const RGBQUAD* palette, int count);
 static void __cdecl victorSortByKey(unsigned short* order, unsigned int count,
                             const unsigned short* keys);
@@ -603,30 +603,32 @@ OD_ADDRESS(0x00734ff0, 0x121)
 static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root)
 {
     int index;
-    const unsigned char* color = (const unsigned char*)palette;
     for (index = 0; index < count; ++index) {
         int mask = 0x80;
         int level = 0;
         int slot;
         VictorColorNode* parent;
-        VictorColorNode* node = root;
+        VictorColorNode* node;
+        parent = node = root;
         for (;;) {
             while (node != victorNoChild) {
                 ++level;
                 if (node->m_leaf == 1)
                     goto leaf;
-                slot = (((color[2] & mask) == mask) * 2 + ((color[1] & mask) == mask)) * 2
-                    + ((color[0] & mask) == mask);
+                slot = (((palette->rgbRed & mask) == mask) * 2
+                        + ((palette->rgbGreen & mask) == mask)) * 2
+                    + ((palette->rgbBlue & mask) == mask);
                 mask >>= 1;
                 parent = node;
                 node = node->m_children[slot];
             }
-            node = victorNewColorNode(color, level);
+            node = victorNewColorNode(palette, level);
             parent->m_children[slot] = node;
+            parent = node;
         }
     leaf:
-        node->m_color[3] = (unsigned char)index;
-        color += sizeof(RGBQUAD);
+        node->m_color.rgbReserved = (unsigned char)index;
+        ++palette;
     }
 }
 
@@ -634,7 +636,7 @@ static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* ro
 // depth and creates its root.
 static VictorColorNode* victorCreateColorTree(unsigned int depth)
 {
-    unsigned char color[4];
+    RGBQUAD color;
     VictorColorNode* root = 0;
     unsigned int size;
     g_victorColorTreeDepth = depth;
@@ -642,14 +644,14 @@ static VictorColorNode* victorCreateColorTree(unsigned int depth)
     g_victorColorNodes = (VictorColorNode*)(malloc(size));
     if (g_victorColorNodes) {
         g_victorColorNodeTop = (VictorColorNode*)((unsigned char*)g_victorColorNodes + size) - 1;
-        root = victorNewColorNode(color, 0);
+        root = victorNewColorNode(&color, 0);
     }
     return root;
 }
 
 // repfiles98 0x402e48: takes the next node from the pool; a node at the
 // last level is a leaf with the colour.
-static VictorColorNode* victorNewColorNode(const unsigned char* color, int depth)
+static VictorColorNode* victorNewColorNode(const RGBQUAD* color, int depth)
 {
     VictorColorNode* node = 0;
     if (g_victorColorNodeTop >= g_victorColorNodes) {
@@ -658,11 +660,11 @@ static VictorColorNode* victorNewColorNode(const unsigned char* color, int depth
         memset(node->m_children, -1, sizeof(VictorColorNode) - 8);
         node->m_depth = depth;
         node->m_leaf = 0;
-        if ((int)g_victorColorTreeDepth - 1 <= depth) {
+        if (depth >= (int)g_victorColorTreeDepth - 1) {
             node->m_leaf = 1;
-            node->m_color[2] = color[2];
-            node->m_color[1] = color[1];
-            node->m_color[0] = color[0];
+            node->m_color.rgbRed = color->rgbRed;
+            node->m_color.rgbGreen = color->rgbGreen;
+            node->m_color.rgbBlue = color->rgbBlue;
         }
     }
     return node;
