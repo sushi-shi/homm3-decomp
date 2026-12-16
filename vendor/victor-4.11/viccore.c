@@ -583,11 +583,10 @@ void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
 OD_ADDRESS(0x00733240, 0x1e)
 int calc_DIBcolors_(BITMAPINFOHEADER* bmHdr)
 {
-    if (bmHdr->biClrUsed)
-        return bmHdr->biClrUsed;
-    if (bmHdr->biBitCount == victorTrueColor)
-        return 0;
-    return 1 << bmHdr->biBitCount;
+    int colors = bmHdr->biClrUsed;
+    if (!colors)
+        colors = bmHdr->biBitCount == victorTrueColor ? 0 : 1 << bmHdr->biBitCount;
+    return colors;
 }
 
 // The library's version as major (high byte) and minor (low byte), from

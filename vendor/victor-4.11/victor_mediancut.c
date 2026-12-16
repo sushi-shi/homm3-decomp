@@ -73,8 +73,7 @@ int SelectPalette_(imgdes* srcimg, imgdes* desimg,
         goto freeBoxes;
     }
     total = 0;
-    count = 0;
-    for (i = 0; i < victorHistogramColors; ++i) {
+    for (count = i = 0; i < victorHistogramColors; ++i) {
         if (histogram[i]) {
             list[count++] = (unsigned short)i;
             total += histogram[i];
@@ -83,53 +82,48 @@ int SelectPalette_(imgdes* srcimg, imgdes* desimg,
     boxes[0].m_last = count - 1;
     boxes[0].m_pixels = total;
     boxCount = 1;
-    if (palcolors > 1) {
-        VictorColorBox* next = &boxes[1];
-        do {
-            VictorColorBox* box;
-            unsigned int span;
-            const unsigned short* color;
-            unsigned int split;
-            VictorColorBox* added;
-            largest = 0;
-            for (i = 0; i < boxCount; ++i) {
-                if (boxes[i].m_first != boxes[i].m_last && largest < boxes[i].m_pixels) {
-                    largest = boxes[i].m_pixels;
-                    chosen = i;
-                }
+    while (boxCount < palcolors) {
+        VictorColorBox* box;
+        unsigned int span;
+        const unsigned short* color;
+        unsigned int split;
+        VictorColorBox* added;
+        for (largest = i = 0; i < boxCount; ++i) {
+            if (boxes[i].m_first != boxes[i].m_last && boxes[i].m_pixels > largest) {
+                largest = boxes[i].m_pixels;
+                chosen = i;
             }
-            if (!largest)
+        }
+        if (!largest)
+            break;
+        box = &boxes[chosen];
+        span = box->m_last - box->m_first + 1;
+        victorSortBox(box, list);
+        color = list + box->m_first;
+        for (sum = i = 0; i < span - 1; ++i) {
+            if (sum >= box->m_pixels >> 1)
                 break;
-            box = &boxes[chosen];
-            span = box->m_last - box->m_first;
-            victorSortBox(box, list);
-            color = list + box->m_first;
-            sum = 0;
-            for (i = 0; i < span; ++i) {
-                if (sum >= box->m_pixels >> 1)
-                    break;
-                sum += histogram[*color++];
-            }
-            split = box->m_first + i;
-            added = next++;
-            ++boxCount;
-            *added = *box;
-            added->m_first = split;
-            added->m_pixels -= sum;
-            box->m_last = split - 1;
-            box->m_pixels = sum;
-        } while (boxCount < palcolors);
+            sum += histogram[*color++];
+        }
+        split = box->m_first + i;
+        added = &boxes[boxCount++];
+        *added = *box;
+        added->m_first = split;
+        added->m_pixels -= sum;
+        box->m_last = split - 1;
+        box->m_pixels = sum;
     }
     victorAverageBoxes(histogram, list, boxes, boxCount, desimg->palette);
     free(list);
     entry = desimg->palette;
     for (i = 0; i < boxCount; ++i) {
-        entry[i].rgbBlue <<= 3;
-        entry[i].rgbGreen <<= 3;
-        entry[i].rgbRed <<= 3;
+        entry->rgbBlue <<= 3;
+        entry->rgbGreen <<= 3;
+        entry->rgbRed <<= 3;
+        ++entry;
     }
     for (; boxCount < palcolors; ++boxCount)
-        entry[boxCount] = desimg->palette[0];
+        memcpy(entry++, desimg->palette, sizeof(RGBQUAD));
     desimg->colors = boxCount;
 freeBoxes:
     free(boxes);
@@ -145,17 +139,19 @@ static void victorAverageBoxes(const unsigned short* histogram,
                                VictorColorBox* boxes, unsigned int count,
                                RGBQUAD* palette)
 {
-    while (count--) {
+    unsigned int i;
+    for (i = 0; i < count; ++i) {
         const unsigned short* color = colors + boxes->m_first;
         unsigned long pixels = boxes->m_pixels;
         unsigned int n = boxes->m_last - boxes->m_first + 1;
-        unsigned long red = 0, green = 0, blue = 0;
+        unsigned long blue = 0, green = 0, red = 0;
         for (; n; --n) {
-            unsigned short value = *color++;
+            unsigned short value = *color;
             unsigned int weight = histogram[value];
             red += (value >> 10) * weight;
             green += ((value & 0x3e0) >> 5) * weight;
             blue += (value & 0x1f) * weight;
+            ++color;
         }
         palette->rgbRed = (unsigned char)(red / pixels);
         palette->rgbGreen = (unsigned char)(green / pixels);
@@ -173,14 +169,13 @@ static void victorSortBox(VictorColorBox* box, unsigned short* colors)
     unsigned int count = box->m_last - box->m_first + 1;
     int minBlue = 255, minGreen = 255, minRed = 255;
     int maxBlue = 0, maxGreen = 0, maxRed = 0;
-    const unsigned short* color = first;
     unsigned int n;
     int greenSpan;
     int redSpan;
     int blueSpan;
     int axis;
-    for (n = count; n; --n) {
-        unsigned short value = *color++;
+    for (n = 0; n < count; ++n) {
+        unsigned short value = first[n];
         int red = value >> 10;
         int green;
         int blue;
@@ -199,8 +194,8 @@ static void victorSortBox(VictorColorBox* box, unsigned short* colors)
         if (blue < minBlue)
             minBlue = blue;
     }
-    greenSpan = maxGreen - minGreen;
     redSpan = maxRed - minRed;
+    greenSpan = maxGreen - minGreen;
     blueSpan = maxBlue - minBlue;
     if (redSpan > blueSpan)
         axis = (greenSpan <= redSpan) + 1;
