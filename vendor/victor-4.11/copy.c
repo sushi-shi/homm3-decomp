@@ -65,25 +65,28 @@ static int victorCopyImageBits(imgdes* source, imgdes* destination)
     unsigned int rows, columns;
     int sourceStep, destinationStep;
     unsigned char* scratch;
-    int status = checkrange1_(source);
-    unsigned int sourceRow;
-    unsigned int destinationRow;
+    int status;
+    unsigned int firstSource, firstDestination;
+    unsigned int sourceRow, destinationRow;
+    unsigned short destinationDepth;
     unsigned char* from;
     unsigned char* to;
-    if (status == 0)
-        status = checkrange1_(destination);
-    if (status == 0) {
-        if (destination->bmh->biBitCount != source->bmh->biBitCount)
+    if ((status = checkrange1_(source)) == 0 &&
+        (status = checkrange1_(destination)) == 0) {
+        destinationDepth = destination->bmh->biBitCount;
+        if (source->bmh->biBitCount != destinationDepth)
             return victorUnsupportedBitDepth;
         set_rows_cols_(source, destination, &rows, &columns);
-        sourceRow = source->bmh->biHeight - source->sty - 1;
-        destinationRow = destination->bmh->biHeight - destination->sty - 1;
-        if (destinationRow < sourceRow) {
-            sourceRow = sourceRow - rows + 1;
-            destinationRow = destinationRow - rows + 1;
+        firstSource = source->bmh->biHeight - source->sty - 1;
+        firstDestination = destination->bmh->biHeight - destination->sty - 1;
+        if (firstSource > firstDestination) {
+            sourceRow = firstSource - rows + 1;
+            destinationRow = firstDestination - rows + 1;
             sourceStep = source->buffwidth;
             destinationStep = destination->buffwidth;
         } else {
+            sourceRow = firstSource;
+            destinationRow = firstDestination;
             sourceStep = -(int)source->buffwidth;
             destinationStep = -(int)destination->buffwidth;
         }
