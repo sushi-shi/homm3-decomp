@@ -21,7 +21,7 @@ struct type_point;
 // Complete's seer-hut name table replaced Dreamcast's const-char pointer
 // array with Dinkumware strings; TSeerHut::GetName keeps the shared header
 // accessor boundary over the revised storage.
-extern std::vector<std::string>& g_seerHutNameList;
+extern const std::vector<std::string>& g_seerHutNameList;
 
 #pragma pack(push, 1)
 

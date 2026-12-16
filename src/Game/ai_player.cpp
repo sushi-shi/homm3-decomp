@@ -4875,7 +4875,7 @@ type_base_necromancy_artifact::type_base_necromancy_artifact(
 // Mac retains this evaluator as a base-class call from both necromancy
 // artifacts; inlined in their getValue bodies.
 MAC_ADDRESS(0x036f38, 0xfc)
-long type_base_necromancy_artifact::get_value(
+long type_base_necromancy_artifact::get_base_value(
     const hero* owner, bool equipped, bool) const
 {
     long effect = static_cast<long>(
@@ -4916,7 +4916,7 @@ long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool 
 {
     if (owner->SSLevel[eSecSkillNecromancy] == 0)
         return 0;
-    return type_base_necromancy_artifact::get_value(owner, equipped, exact);
+    return get_base_value(owner, equipped, exact);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -5486,8 +5486,7 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
                                                bool exact) const
 {
     if (owner->SSLevel[eSecSkillNecromancy] == eMasteryNone)
-        return type_base_necromancy_artifact::get_value(
-            owner, equipped, exact);
+        return get_base_value(owner, equipped, exact);
 
     TCreatureType creature;
     switch (owner->SSLevel[eSecSkillNecromancy]) {
@@ -5505,9 +5504,7 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
     float skeletonValue = akCreatureTypeTraits[eCreatureSkeleton].AI_value;
     float creatureValue = akCreatureTypeTraits[creature].AI_value;
     float multiplier = (creatureValue - skeletonValue) / skeletonValue;
-    return static_cast<long>(type_base_necromancy_artifact::get_value(
-                                 owner, equipped, exact)
-                             * multiplier);
+    return static_cast<long>(get_base_value(owner, equipped, exact) * multiplier);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete

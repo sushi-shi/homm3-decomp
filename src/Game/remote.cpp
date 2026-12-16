@@ -1194,7 +1194,7 @@ OD_ADDRESS(0x637f30, 0x5b)
 DC_LOC(1331, 11)
 int CChatEdit::OnFunctionKey(message msg, int toWho)
 {
-    if (Text.size() > 0)
+    if (Text.length() > 0)
         SendChat(GetText(), toWho);
     SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
@@ -1209,7 +1209,7 @@ OD_ADDRESS(0x637fb0, 0x59)
 DC_LOC(1345, 11)
 int CChatEdit::OnEnter(message msg)
 {
-    if (Text.size() > 0)
+    if (Text.length() > 0)
         SendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
     SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
@@ -1237,7 +1237,7 @@ OD_ADDRESS(0x638070, 0x28)
 DC_LOC(1367, 3)
 bool CChatEdit::IsOpen()
 {
-    if (Text.size() > 0)
+    if (Text.length() > 0)
         return true;
     return false;
 }

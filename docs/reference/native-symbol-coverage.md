@@ -753,3 +753,28 @@ Leftovers of the same lane (after the scope check):
 - Loki's `computeGroundShape`, `isOutsideDiag`, `isInsideDiag` stay
   Complete's `_TImpl::_computeGroundShape` .. members: their statics'
   decorated names fit the `.bss` walk of six editors and the game.
+
+## Calls distinguished by the Chinese SoD incremental link
+
+VC6 can emit the same instructions for different C++ calls once their
+addresses are set aside. Following the original jumps distinguishes
+these cases. The same source preserves Complete's optimized callers.
+
+- The three chat checks at 0x637f42, 0x637fc2 and 0x638082 and the two
+  cursor assignments at 0x6c9686 and 0x6cadde call `string::length`
+  at 0x468ca0. Dreamcast names `length` in all five callers.
+- The pyramid at 0x547840 uses the same `vector<SpellID>` operations as
+  the event code. Construction, append, size, subscript and destruction
+  reach 0x52a190, 0x52a320, 0x52a2a0, 0x52a2f0 and 0x52a1e0.
+  Its exception cleanup also destroys that vector. The local at EBP-0x20
+  is passed by address and later receives the draw. Dreamcast's older
+  procedure records a local named `spell` of type `SpellID`.
+- The seer name loader appends to the vector itself. Readers see a
+  const reference to it. `TSeerHut::GetName` at 0x663ff0 uses the
+  const subscript at 0x6658e0. The mutable subscript is at 0x52a670.
+- The second slot of the necromancy base vtable at 0x7b06b4 goes to
+  `type_combat_artifact::get_value` at 0x464300. The shared calculation
+  at 0x4647a0 is a separate helper. Mac calls it at 0x370f8, 0x38504
+  and 0x3859c. The protected constructor and protected nonvirtual
+  `get_base_value` agree with both SoD jump positions. The slot proves
+  the inherited virtual dispatch. The access and helper name are inferred.
