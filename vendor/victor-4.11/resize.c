@@ -62,10 +62,10 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
         return status;
     if (srcimg->bmh->biBitCount != desimg->bmh->biBitCount)
         return victorUnsupportedBitDepth;
-    sourceWidth = srcimg->endx - srcimg->stx + 1;
-    sourceHeight = srcimg->endy - srcimg->sty + 1;
-    width = desimg->endx - desimg->stx + 1;
-    height = desimg->endy - desimg->sty + 1;
+    sourceWidth = CALC_WIDTH(srcimg);
+    sourceHeight = CALC_HEIGHT(srcimg);
+    width = CALC_WIDTH(desimg);
+    height = CALC_HEIGHT(desimg);
     if ((width && height) == 0)
         return -1;
     if (srcimg->bmh->biBitCount == victorIndexedColor)

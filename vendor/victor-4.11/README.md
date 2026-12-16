@@ -1,45 +1,32 @@
 # Victor Image Processing Library 4.11
 
-The Victor Image Processing Library (Catenary Systems) is third-party code
-that retail links statically: a Visual C++ 5.0 archive, whose objects sit
-behind the game's own in every image (`HEROES3.EXE` 0x603590..0x604823, and
-both editors). The game reads PCX files through it (`pcxinfo`, `allocimage`,
-`loadpcx`, `flipimage`, `freeimage`).
+The game links Catenary Systems' Victor Image Processing Library
+statically. It uses five entry points to read PCX files, `pcxinfo`,
+`allocimage`, `loadpcx`, `flipimage` and `freeimage`.
 
-No upstream source of the Win32 library is available. Unlike every other
-directory of `vendor/`, the sources here are **reconstructed from the retail
-objects**, as the project's own sources are: they carry `VA()`/`DATA()`
-claims, are compiled with Visual C++ 5.0 SP3 (`compiler = "msvc5.0"` in
-`config/units*.toml`) and are compared with retail byte for byte.
+The Win32 sources here are **reconstructed**. The C files correspond
+to individual library members. They compile with Visual C++ 5.0 SP3
+(`compiler = "msvc5.0"` in `config/units*.toml`). The 1993 DOS library
+supplies module names where known.
 
-The library is C (docs/vc6/victor-library.md, "Primary Victor sources"):
-every member is a `.c` file compiled by VC5's C compiler, one per retail
-object, under the module name the 1993 DOS library gives it where that is
-known.
+- `pcx.h` declares the game's interface. Dreamcast type records name
+  the members of `imgdes` and `PcxData`.
+- `victor.h` contains the other shared declarations and image macros.
+  Public names and calling conventions follow the 4.11 `VICDEFS.H`.
+  The DOS objects name some private helpers. Their Win32 spellings
+  are inferred from the corresponding calls and data flow.
 
-- `pcx.h`: the library's interface as the game sees it (`imgdes`,
-  `PcxData` and five entry points; the Dreamcast type stream names the
-  members).
-- `victor.h`: the rest of what the members share. Names, parameter names
-  and calling conventions follow the library's own header (`VICDEFS.H` of
-  the 4.11 build) where it declares them; the other internal names are ours
-  (`victor...`, `g_victor...`).
-- `viccore.c`, `flip.c`, `savepcx.c`, `onebit.c`: the members with retail
-  code (24 functions).
-- `wtavg.c`, `cover.c`, `colproc.c`, `prtimage.c`, `savejpg.c`,
-  `savetif.c`, `savetga.c`, `savebmp.c`: retail keeps each one's lock and
-  lock cleanup (and tables); the rest of their code is dropped by
-  `/OPT:REF`.
-- `copy.c`, `resize.c`, `rgbtopal.c`, `twoimage.c`, `pack.c`, and
-  `victor_mediancut.c`, `victor_colorreduce.c`, `victor_palconv.c`,
-  `victor_palette.c` (module names unknown): members only dropped code
-  reaches.
-- `tablemod.c`, `usertab.c`: members nothing in the images reaches; LINK
-  never loads them.
+Complete keeps 18 functions from `viccore.c`, `flip.c`, `savepcx.c`
+and `onebit.c`. It also keeps eight lock cleanups and associated data
+from `wtavg.c`, `cover.c`, `colproc.c`, `prtimage.c`, `savejpg.c`,
+`savetif.c`, `savetga.c` and `savebmp.c`. Its linker discards unused
+functions with `/OPT:REF`.
 
-Functions without a retail body are reconstructed from period DLL builds
-of the library (addresses in the comments, mostly of the 4.12 build
-`repfiles98.dll`); they are a version's code, not proven retail bytes.
+Chinese SoD 3.1 retains 191 functions, including code for formats
+the game never opens. Its `OD_ADDRESS` claims give us a direct byte
+comparison for many routines that Complete discards. Period builds
+of the DLL provide additional evidence for helper calls and functions
+neither executable retains.
 
 ## Version
 

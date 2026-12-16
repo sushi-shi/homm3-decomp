@@ -1,10 +1,7 @@
-// Reconstructed Victor image-copy module (Catenary Systems). No retail body:
-// only the print and resize modules' dropped code calls these functions, so
-// /OPT:REF drops every function below (VC5's /O2 implies /Gy). The member
-// is pulled by the print member's dropped code (docs/vc6/victor-library.md,
-// "Period copies of the library"). Each body is reconstructed from the 1997
-// Victor build `repfiles98.dll` (addresses below), where the module stands
-// as one group (0x403d44..0x403fc0). Internal names are ours.
+// Reconstructed Victor image-copy module (Catenary Systems).
+// The print and resize code that calls it is discarded in Complete.
+// SoD retains all four functions. The DOS copy.c names both helpers.
+// The repfiles98.dll addresses below refer to the 1997 build.
 #include "va.h"
 
 #include <stdlib.h>
@@ -12,15 +9,16 @@
 
 #include "victor.h"
 
-static int victorCopyImageBits(imgdes* source, imgdes* destination);
+static int copy_bits(imgdes* source, imgdes* destination);
+static void copy_palette(imgdes* srcimg, imgdes* desimg);
 
 // repfiles98 0x403d44: the image area, then the palette.
 OD_ADDRESS(0x00742780, 0x8c)
 int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg)
 {
-    int status = victorCopyImageBits(srcimg, desimg);
+    int status = copy_bits(srcimg, desimg);
     if (status == 0)
-        copyimagepalette(srcimg, desimg);
+        copy_palette(srcimg, desimg);
     return status;
 }
 
@@ -28,14 +26,18 @@ int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg)
 OD_ADDRESS(0x00742810, 0x15)
 int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg)
 {
-    return victorCopyImageBits(srcimg, desimg);
+    return copy_bits(srcimg, desimg);
 }
 
-// repfiles98 0x403d6c, 0x403fb0: copies as many palette entries as the
-// destination's header describes, with the grey-scale flag, and uploads
-// them to its DDB. copyimage expands it.
 OD_ADDRESS(0x00742830, 0x76)
 void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg)
+{
+    copy_palette(srcimg, desimg);
+}
+
+// Both public copy operations share the palette copy and DDB update.
+// VIC32 4.11 calls this routine at 0x403d32 and 0x403f8c.
+static void copy_palette(imgdes* srcimg, imgdes* desimg)
 {
     if (srcimg->palette && desimg->palette
         && srcimg->bmh->biBitCount <= victorIndexedColor
@@ -60,7 +62,7 @@ void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg)
 // overwritten (and each row moves with memmove, a call in the archive);
 // monochrome rows pass through a left-aligned scratch row.
 OD_ADDRESS(0x007428b0, 0x1e9)
-static int victorCopyImageBits(imgdes* source, imgdes* destination)
+static int copy_bits(imgdes* source, imgdes* destination)
 {
     unsigned int rows, columns;
     int sourceStep, destinationStep;

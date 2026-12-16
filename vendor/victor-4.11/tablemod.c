@@ -25,7 +25,7 @@ static void victorApplyTablesToRow(unsigned int count, int bits, unsigned char* 
 int table_mod_(unsigned char* redtab, unsigned char* grntab, unsigned char* blutab,
                       imgdes* srcimg, imgdes* desimg)
 {
-    int palette = srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1) ? 1 : 0;
+    int palette = isPaletteColorImage(srcimg);
     if (!palette)
         return victorApplyTablesToRows(redtab, grntab, blutab, srcimg, desimg);
     return processPaletteColorImage((int (WINAPI *)())victorApplyTablesToRows,

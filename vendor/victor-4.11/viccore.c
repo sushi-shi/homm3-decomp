@@ -151,7 +151,7 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
         return -1;
     image->colors = bitsPerPixel == victorTrueColor ? 0 : 1 << bitsPerPixel;
     paletteBytes = image->colors * sizeof(RGBQUAD);
-    stride = ((bitsPerPixel * width + 31) >> 3) & ~3;
+    stride = BUFFER_BYTES(bitsPerPixel * width);
     imageBytes = stride * height;
     bytes = sizeof(BITMAPINFOHEADER) + paletteBytes;
     if (!useDibSection)
@@ -284,7 +284,7 @@ int _export WINAPI setupimgdes(unsigned char* dib, imgdes* image)
     image->colors = colors;
     image->endx = header->biWidth - 1;
     image->endy = header->biHeight - 1;
-    image->buffwidth = ((header->biBitCount * header->biWidth + 31) & ~31) >> 3;
+    image->buffwidth = BUFFER_BYTES(header->biBitCount * header->biWidth);
     return 0;
 }
 
@@ -568,10 +568,10 @@ OD_ADDRESS(0x007331f0, 0x4d)
 void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
                                       unsigned int* rows, unsigned int* cols)
 {
-    unsigned int secondWidth = desimg->endx - desimg->stx + 1;
-    unsigned int secondHeight = desimg->endy - desimg->sty + 1;
-    *cols = srcimg->endx - srcimg->stx + 1;
-    *rows = srcimg->endy - srcimg->sty + 1;
+    unsigned int secondWidth = CALC_WIDTH(desimg);
+    unsigned int secondHeight = CALC_HEIGHT(desimg);
+    *cols = CALC_WIDTH(srcimg);
+    *rows = CALC_HEIGHT(srcimg);
     if (*cols > secondWidth)
         *cols = secondWidth;
     if (*rows > secondHeight)

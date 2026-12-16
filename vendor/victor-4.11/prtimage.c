@@ -203,8 +203,8 @@ static int victorPrintHalftone(HWND window, HDC printer, int mode,
                                imgdes* image, int frameWidth, int newPage)
 {
     int status;
-    int width = image->endx - image->stx + 1;
-    int height = image->endy - image->sty + 1;
+    int width = CALC_WIDTH(image);
+    int height = CALC_HEIGHT(image);
     int scratch;
     unsigned char* buffer = 0;
     unsigned char* row;
@@ -318,8 +318,8 @@ static int victorPrintStretched(HWND window, HDC printer, imgdes* image,
 {
     char title[80];
     int status;
-    int width = image->endx - image->stx + 1;
-    int height = image->endy - image->sty + 1;
+    int width = CALC_WIDTH(image);
+    int height = CALC_HEIGHT(image);
     SetAbortProc(printer, (ABORTPROC)VicAbortProc);
     if (newPage == 1) {
         GetWindowText(window, title, sizeof(title));

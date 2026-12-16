@@ -1,18 +1,10 @@
-// Reconstructed Victor TIFF module (Catenary Systems): lock 5 of the
-// library's cleanup table (docs/vc6/victor-library.md, "The cleanup table
-// and the lock members"). Retail links its data and its lock cleanup only:
-// nothing in the images reads or writes TIFF files, so /OPT:REF drops every
-// other function below (VC5's /O2 implies /Gy), and with them the string
-// literal only they name ("NEW"). The bodies are reconstructed from
-// the 1997 Victor build `repfiles98.dll` (addresses below): the module
-// (0x410c4c..0x413dd4) and the LZW codecs (0x414304..0x414e7f). The DLLs
-// keep the codecs in an object of their own, with the flag that unlocks
-// them; retail's .bss has no room for that flag behind the last lock
-// member, where the member would stand (docs/vc6/victor-library.md), and
-// retail's member count none for the member, so they stand here with
-// their caller. The PackBits coder the module calls is pack.c.
-// The module's state is .bss (not claimed). Internal names are
-// ours where VICDEFS.H gives none.
+// Reconstructed Victor TIFF module (Catenary Systems), lock 5 in the
+// cleanup table. Complete keeps the data and lock cleanup. SoD also
+// keeps the reader and writer, including the page append path.
+// The page writer uses the DOS names for shared single-page operations.
+// The 1997 repfiles98.dll has a separate LZW module. The static
+// library has two stubs here instead, visible in SoD at 0x73a380 and
+// 0x73a390. PackBits is in pack.c. See docs/vc6/victor-library.md.
 #include "va.h"
 
 #include <stdlib.h>
@@ -313,7 +305,7 @@ static long ColMapAddr;
 static unsigned long ColMapVals;
 static unsigned RowsPStrip;
 // TIFF PageNumber is a pair of shorts. The in-memory order is the
-// reverse of the two values written to the file by victorTiffWriteIfd.
+// reverse of the two values written to the file by write_tif_header.
 static struct {
     short m_index;
     short m_count;
@@ -344,21 +336,21 @@ int _export WINAPI tiffinfo(const char* fname, TiffData* tdat);
 int _export WINAPI tiffinfopage(const char* fname, TiffData* tdat, int page);
 static int victorTiffCopyFile(HFILE destination, HFILE source);
 static int victorTiffSetPageCount(long ifdOffset);
-static void victorTiffWriteIfd(imgdes* image, long ifdOffset);
-static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
-                                 unsigned int rowBytes);
-static int victorTiffAllocateStrips(void);
+static void write_tif_header(imgdes* image, long ifdOffset);
+static int WriteTif(unsigned char* pixels, imgdes* image,
+                    unsigned int rowBytes);
+static int AllocStrips(void);
 static int victorTiffScanPages(int* pageCount, int* pages, int maxPages,
                                VictorTiffPageLink* link);
-static int victorTiffCodecIndex(int bits, int compression);
+static int check_comp_type(int bits, int compression);
 static void victorTiffPutBits(unsigned int code, int length);
 static void victorTiffWriteG4Row(unsigned char* row, int width,
                                  VictorTiffChanges* changes);
 static void victorTiffWriteRleRow(unsigned char* row, int width);
 static void victorSwapRedBlue(unsigned char* pixels, int count);
 static int victorTiffAllocateChanges(VictorTiffChanges* changes);
-static void victorTiffConvertColormap(int toFile, unsigned short* map,
-                                      RGBQUAD* palette);
+static void fix_pal(int toFile, unsigned short* map,
+                    RGBQUAD* palette);
 static int victorTiffRunLength(int color, int position, unsigned char* row,
                                int width);
 static void victorTiffFindChanges(unsigned char* row, VictorTiffChanges* changes,
@@ -476,7 +468,7 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
         return -9;
     ENTER_CRITICAL_SECTION(g_victorLock5);
     Comp = comp_list[cmprsn];
-    g_victorTiffCodec = victorTiffCodecIndex(srcimg->bmh->biBitCount, Comp);
+    g_victorTiffCodec = check_comp_type(srcimg->bmh->biBitCount, Comp);
     if (g_victorTiffCodec == -9) {
         status = -9;
         goto unlock;
@@ -513,8 +505,8 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
     }
     g_victorTiffPageData.m_index = (short)page;
     ifdOffset = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
-    Cols = srcimg->endx - srcimg->stx + 1;
-    Rows = srcimg->endy - srcimg->sty + 1;
+    Cols = CALC_WIDTH(srcimg);
+    Rows = CALC_HEIGHT(srcimg);
     if (srcimg->bmh->biBitCount == 1)
         rowBytes = (Cols + 7) >> 3;
     else
@@ -531,17 +523,17 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
         stripBytes = RowsPStrip * rowBytes;
         g_victorTiffStripDirectory.m_count = (stripBytes + total - 1) / stripBytes;
     }
-    status = victorTiffAllocateStrips();
+    status = AllocStrips();
     if (status)
         goto close;
     ColMapVals = 0;
-    if (srcimg->palette && srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1))
+    if (srcimg->palette && isPaletteColorImage(srcimg))
         ColMapVals = srcimg->colors * 3;
     _llseek(g_victorTiffDataBuffer.m_file,
             (g_victorTiffStripDirectory.m_count * 2 + 0x44 + ColMapVals) * 4, 1);
     pixels = victorTiffFirstPixel(srcimg);
     if (g_victorTiffCodec != 7 && g_victorTiffCodec != 10) {
-        status = victorTiffWriteStrips(pixels, srcimg, rowBytes);
+        status = WriteTif(pixels, srcimg, rowBytes);
     } else {
         unsigned char* work = (unsigned char*)(calloc(Cols * bytesPerPixel + 0x15000, 1));
         if (!work) {
@@ -554,7 +546,7 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
         }
     }
     if (!status) {
-        victorTiffWriteIfd(srcimg, ifdOffset);
+        write_tif_header(srcimg, ifdOffset);
         g_victorTiffWriteDefaults.m_y = 300;
         g_victorTiffWriteDefaults.m_x = 300;
         g_victorTiffWriteDefaults.m_unit = 2;
@@ -619,7 +611,7 @@ static int victorTiffSetPageCount(long ifdOffset)
 // IFD image, fills the template's fields for this image and writes it at
 // the IFD's offset; the entry after the last one used holds the next-IFD
 // offset, zero.
-static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
+static void write_tif_header(imgdes* image, long ifdOffset)
 {
     VictorTiffEntry* entries = g_victorTiffIfdTemplate.m_ifd.m_entries;
     unsigned int i;
@@ -697,7 +689,7 @@ static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
         entries[count].m_value = position;
         map = (unsigned short*)(malloc(size));
         if (map) {
-            victorTiffConvertColormap(1, map, image->palette);
+            fix_pal(1, map, image->palette);
             _lwrite(g_victorTiffDataBuffer.m_file, (LPCSTR)map, size);
             free(map);
         }
@@ -712,7 +704,7 @@ static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
 
 // repfiles98 0x4118bc: one block for the strips' byte counts and, behind
 // them, their offsets and the end of the last strip.
-static int victorTiffAllocateStrips(void)
+static int AllocStrips(void)
 {
     int errcode = -14;
     if ((g_victorTiffStripDirectory.m_byteCounts = (unsigned long*)calloc(
@@ -726,7 +718,7 @@ static int victorTiffAllocateStrips(void)
 
 // repfiles98 0x411a70: the writer's codec for an image depth and a
 // compression tag; -9 when the depth's list lacks the tag.
-static int victorTiffCodecIndex(int bits, int compression)
+static int check_comp_type(int bits, int compression)
 {
     VictorTiffCompressionOption* option;
     if (bits == 8)
@@ -752,8 +744,8 @@ static int victorTiffCodecIndex(int bits, int compression)
 // compressed length and row counter rcode, exbuff, cbyts and yy. The
 // other local names are inferred from their uses and VC5 frame slots.
 OD_ADDRESS(0x0073aca0, 0xa02)
-static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
-                                 unsigned int rowBytes)
+static int WriteTif(unsigned char* pixels, imgdes* image,
+                    unsigned int rowBytes)
 {
     int rcode = 0;
     VictorTiffChanges ccitt;
@@ -1194,10 +1186,10 @@ int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
         if ((g_victorTiffDataBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE)) < 0) {
             status = -4;
         } else {
-            Rows = desimg->endy - desimg->sty + 1;
+            Rows = CALC_HEIGHT(desimg);
             if (Rows > data.length)
                 Rows = data.length;
-            Cols = desimg->endx - desimg->stx + 1;
+            Cols = CALC_WIDTH(desimg);
             if (Cols > data.width)
                 Cols = data.width;
             pixels = victorTiffFirstPixel(desimg);
@@ -1230,7 +1222,7 @@ closeTiff:
     // SoD 0x73bcbc also sets up the palette for BAD_TIFF (VICDEFS.H).
     if (!status || status == -6) {
         desimg->colors = desimg->palette ? loadtifpalettepage(fname, desimg->palette, page) : 0;
-        desimg->imgtype &= ~1;
+        desimg->imgtype &= ~IMGTYPE_GRAYSCALE;
         if (!desimg->colors)
             CreateDefaultPalette_(desimg);
         if (desimg->hBitmap)
@@ -1290,7 +1282,7 @@ static int victorTiffReadStripTables(void)
 {
     int i, rcode;
     long here, end;
-    if ((rcode = victorTiffAllocateStrips()) == 0) {
+    if ((rcode = AllocStrips()) == 0) {
         here = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
         end = _llseek(g_victorTiffDataBuffer.m_file, 0, 2);
         _llseek(g_victorTiffDataBuffer.m_file, here, 0);
@@ -2166,7 +2158,7 @@ int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int pa
                 map = (unsigned short*)(malloc(ColMapVals * 2));
                 if (map) {
                     _lread(g_victorTiffDataBuffer.m_file, map, ColMapVals * 2);
-                    victorTiffConvertColormap(0, map, paltab);
+                    fix_pal(0, map, paltab);
                     free(map);
                 }
                 _lclose(g_victorTiffDataBuffer.m_file);
@@ -2182,8 +2174,8 @@ int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int pa
 // (all reds, all greens, all blues, 16 bits each). Read back, a value's
 // high byte is the colour: the low byte of an unswapped big-endian value.
 OD_ADDRESS(0x0073e060, 0x130)
-static void victorTiffConvertColormap(int toFile, unsigned short* map,
-                                      RGBQUAD* palette)
+static void fix_pal(int toFile, unsigned short* map,
+                    RGBQUAD* palette)
 {
     int colors = (int)ColMapVals / 3;
     int i;
