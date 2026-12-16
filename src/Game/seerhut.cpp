@@ -135,7 +135,7 @@ type_quest::~type_quest()
 }
 
 // The base bodies of slots 1, 3, 9 and 10 are out-of-line definitions in
-// SoD 3.1's /Od order (getAIPaymentValue between the destructor and
+// SoD 3.1's /Od order (AI_cost between the destructor and
 // hasExpired, the other three behind it), which Mac's object keeps too:
 // `li r3,0; blr` at 0x164104 and three `blr` at 0x16416c. /OPT:ICF folds
 // each with other out-of-line empty bodies and never with an inline one
@@ -146,7 +146,7 @@ type_quest::~type_quest()
 // not the inline _Destroy's 0x404140) for slots 9 and 10. Docs:
 // link-layout.md, "Fold survivors as a link step".
 MAC_ADDRESS(0x164104, 0x8)
-int type_quest::getAIPaymentValue(int player) const
+int type_quest::AI_cost(int player) const
 {
     return 0;
 }
@@ -174,7 +174,7 @@ bool type_quest::hasExpired() const
 // expression lifetimes restore the two-slot layout and cleanup ordering.
 
 MAC_ADDRESS(0x16416c, 0x4)
-void type_quest::takePayment(hero* currentHero)
+void type_quest::complete_quest(hero* currentHero)
 {
 }
 
@@ -200,7 +200,7 @@ void type_quest::monster_defeated(TQuestPosition where, int player)
 VA(0x0056cd00, 0x14F)
 MAC_ADDRESS(0x164178, 0x134)  // anchor-vtable 0x64174c slot 11 + the chain from all eight leaf Loads, retail-only
 OD_ADDRESS(0x65d1d0, 0x137)
-void type_quest::load(TAbstractFile* file, int version)
+void type_quest::read(TAbstractFile* file, int version)
 {
     m_seerHut = read_uchar(file);
     m_textVariant = read_uchar(file);
@@ -215,7 +215,7 @@ void type_quest::load(TAbstractFile* file, int version)
 // which is the split quest.h records between the two loaders.
 // The current expression lifetimes match retail's 0x20 frame and EH states
 // 0/-1/1/-1/2; the first two results reuse one slot and the third uses a
-// second. See Load above for the inline boundaries and the preserved
+// second. See read above for the inline boundaries and the preserved
 // 41.9271% peak from the rejected longer-lived form.
 // C2 measures cb=147, budget=1000 and six root candidates. The first _Tidy
 // gets 200 units for its 152-unit body; the final three-argument assign gets
@@ -251,7 +251,7 @@ void type_quest::load(TAbstractFile* file, int version)
 // this unit: C2 budget-tests and charges a saved string-returning body and
 // still emits the call (as it does for getTimeLimitText). Its body costs
 // 193 (182 with a conditional expression; both byte-exact), inside the
-// window. Defined `inline` in hero.h, load and loadFromMap are both exact
+// window. Defined `inline` in hero.h, read and loadFromMap are both exact
 // and Mac stays exact. Not adopted: an ordinary function is saved only
 // below 175 and only in its own unit, so this needs a header `inline`, and
 // with the body visible everywhere its other callers move: t_campaign_state::read
@@ -303,7 +303,7 @@ void type_quest::save(TAbstractFile* file)
 // constructed from the separator directly.
 VA(0x0056d040, 0x1F7)
 MAC_ADDRESS(0x16450c, 0x108)  // anchor-caller(both base dialog getters) + the row-column-51 read, retail-only
-std::string type_quest::getTimeLimitText()
+std::string type_quest::getTimeLimitText() const
 {
     int days = gpGame->get_current_turn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
@@ -315,7 +315,7 @@ std::string type_quest::getTimeLimitText()
 VA(0x0056d240, 0xCA)
 MAC_ADDRESS(0x164614, 0x78)
 OD_ADDRESS(0x65d680, 0xac)
-std::string type_quest::getProgressDialogText()
+std::string type_quest::get_progress_text() const
 {
     if (m_limit < 0)
         return m_progressText;
@@ -325,7 +325,7 @@ std::string type_quest::getProgressDialogText()
 VA(0x0056d310, 0xCA)
 MAC_ADDRESS(0x1646f4, 0x78)
 OD_ADDRESS(0x65d760, 0xac)
-std::string type_quest::getProposalDialogText()
+std::string type_quest::get_proposal_text() const
 {
     if (m_limit < 0)
         return m_proposalText;
@@ -342,7 +342,7 @@ type_experience_quest::type_experience_quest(bool seerHut)
 VA(0x0056d3e0, 0x2A)
 MAC_ADDRESS(0x1647ac, 0x34)
 OD_ADDRESS(0x65d910, 0x3f)
-std::string type_experience_quest::getRequirementText() const
+std::string type_experience_quest::get_goal_text() const
 {
     return format_string(DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                          m_requiredLevel);
@@ -353,7 +353,7 @@ std::string type_experience_quest::getRequirementText() const
 VA(0x0056d410, 0x72)
 MAC_ADDRESS(0x1647e0, 0x9c)
 OD_ADDRESS(0x65d960, 0x4d)
-std::string type_experience_quest::getQuestDescription()
+std::string type_experience_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
                          m_requiredLevel);
@@ -364,7 +364,7 @@ std::string type_experience_quest::getQuestDescription()
 // 2, 5, 6 and 7 share code with event_record.cpp's out-of-line get_type
 // methods. Defining any of them in the class separates the two groups.
 MAC_ADDRESS(0x16487c, 0x8)
-int type_experience_quest::questType()
+int type_experience_quest::questType() const
 {
     return eQuestAchieveExperienceLevel;
 }
@@ -372,7 +372,7 @@ int type_experience_quest::questType()
 VA(0x0056d490, 0x1A)
 MAC_ADDRESS(0x164884, 0x1c)
 OD_ADDRESS(0x65d9e0, 0x27)
-bool type_experience_quest::isSatisfied(hero* currentHero)
+bool type_experience_quest::can_complete_quest(const hero* currentHero)
 {
     return currentHero->Level >= m_requiredLevel;
 }
@@ -382,7 +382,7 @@ MAC_ADDRESS(0x1648a0, 0x80)
 OD_ADDRESS(0x65da10, 0x8b)
 void type_experience_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(getProgressDialogText().c_str(),
+    NormalDialog(get_progress_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
                  m_requiredLevel, -1, 0, -1, 0, -1, 0);
 }
@@ -392,7 +392,7 @@ MAC_ADDRESS(0x164920, 0x80)
 OD_ADDRESS(0x65dac0, 0x89)
 void type_experience_quest::do_proposal_dialog()
 {
-    NormalDialog(getProposalDialogText().c_str(),
+    NormalDialog(get_proposal_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
                  m_requiredLevel, -1, 0, -1, 0, -1, 0);
 }
@@ -400,10 +400,10 @@ void type_experience_quest::do_proposal_dialog()
 VA(0x0056d5f0, 0x35)
 MAC_ADDRESS(0x1649a0, 0x7c)
 OD_ADDRESS(0x65db70, 0x3c)
-void type_experience_quest::load(TAbstractFile* file, int version)
+void type_experience_quest::read(TAbstractFile* file, int version)
 {
     m_requiredLevel = read_ushort(file);
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 // SoD 3.1 (0x65dbc0) and Mac both place this between load and save.
@@ -451,7 +451,7 @@ type_skill_quest::type_skill_quest(bool seerHut)
 VA(0x0056d960, 0x22)
 MAC_ADDRESS(0x164c84, 0x30)
 OD_ADDRESS(0x65ded0, 0x3b)
-std::string type_skill_quest::getRequirementText() const
+std::string type_skill_quest::get_goal_text() const
 {
     return skillRequirementText(m_requiredSkills);
 }
@@ -464,14 +464,14 @@ MAC_COMPGEN_ADDRESS(0x16b58c, 0x60, IMPLICIT_DTOR, type_skill_quest)
 VA(0x0056d990, 0xD3)
 MAC_ADDRESS(0x164cb4, 0xb8)
 OD_ADDRESS(0x65df20, 0x9e)
-std::string type_skill_quest::getQuestDescription()
+std::string type_skill_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
                          skillRequirementText(m_requiredSkills).c_str());
 }
 
 MAC_ADDRESS(0x164d6c, 0x8)
-int type_skill_quest::questType()
+int type_skill_quest::questType() const
 {
     return eQuestAchievePrimarySkillLevel;
 }
@@ -479,7 +479,7 @@ int type_skill_quest::questType()
 // E:\gamedcs\seerhut.cpp
 VA(0x0056da70, 0x60)
 MAC_ADDRESS(0x164d74, 0xd0)  // anchor-vtable 0x6417c4 slot 2, retail-only
-bool type_skill_quest::isSatisfied(hero* currentHero)
+bool type_skill_quest::can_complete_quest(const hero* currentHero)
 {
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (currentHero->GetPrimarySkill(i) < m_requiredSkills[i])
@@ -556,7 +556,7 @@ void type_skill_quest::do_progress_dialog(const hero* currentHero)
     if (m_progressText.length() > 0) {
         // Windows consumes the returned string directly; Mac 0x165014..0x165028
         // keeps that same temporary alive through the dialog, without a copy.
-        showSkillRequirementsDialog(getProgressDialogText().c_str(), missing);
+        showSkillRequirementsDialog(get_progress_text().c_str(), missing);
     } else {
         std::string requirement = skillRequirementText(missing);
         std::string text = format_string(
@@ -577,16 +577,16 @@ MAC_ADDRESS(0x165154, 0x54)  // anchor-vtable 0x6417c4 slot 5 + dialog picture r
 void type_skill_quest::do_proposal_dialog()
 {
     showSkillRequirementsDialog(
-        getProposalDialogText().c_str(), m_requiredSkills);
+        get_proposal_text().c_str(), m_requiredSkills);
 }
 
 VA(0x0056de60, 0x29)
 MAC_ADDRESS(0x1651a8, 0x6c)
 OD_ADDRESS(0x65e3f0, 0x39)
-void type_skill_quest::load(TAbstractFile* file, int version)
+void type_skill_quest::read(TAbstractFile* file, int version)
 {
     file->read(m_requiredSkills, sizeof(m_requiredSkills));
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 VA(0x0056de90, 0x25)
@@ -648,7 +648,7 @@ std::string type_skill_quest::skillRequirementText(
 // Rejected before that was known: a reference or row local inside
 // questTexts (a shared edit: three exact functions fell), a second
 // file-local copy of questTexts (a lever, removed), a qualified call through
-// getRequirementText (96.81%, leaves the wrapper out of line and Mac falls
+// get_goal_text (96.81%, leaves the wrapper out of line and Mac falls
 // to 48.46%), symmetric assign(...) calls and empty() guards (flat).
 VA(0x0056e0d0, 0x169)
 MAC_ADDRESS(0x165390, 0x144)  // anchor-vtable 0x6417c4 slot 14 + the shared text-table shape, retail-only
@@ -678,7 +678,7 @@ type_defeat_hero_quest::type_defeat_hero_quest(bool seerHut)
 VA(0x0056e240, 0xF2)
 MAC_ADDRESS(0x165520, 0x54)
 OD_ADDRESS(0x65e850, 0x49)
-std::string type_defeat_hero_quest::getRequirementText() const
+std::string type_defeat_hero_quest::get_goal_text() const
 {
     return gpGame->GetHero(m_targetHero)->name;
 }
@@ -691,7 +691,7 @@ MAC_COMPGEN_ADDRESS(0x16b52c, 0x60, IMPLICIT_DTOR, type_defeat_hero_quest)
 VA(0x0056e340, 0x8B)
 MAC_ADDRESS(0x165574, 0xc8)
 OD_ADDRESS(0x65e8b0, 0x5c)
-std::string type_defeat_hero_quest::getQuestDescription()
+std::string type_defeat_hero_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
                          gpGame->GetHero(m_targetHero)->name);
@@ -699,7 +699,7 @@ std::string type_defeat_hero_quest::getQuestDescription()
 
 VA(0x0056e3d0, 0x06)
 MAC_ADDRESS(0x16563c, 0x8)
-int type_defeat_hero_quest::questType()
+int type_defeat_hero_quest::questType() const
 {
     return eQuestDefeatHero;
 }
@@ -707,7 +707,7 @@ int type_defeat_hero_quest::questType()
 VA(0x0056e3e0, 0x29)
 MAC_ADDRESS(0x165644, 0x38)
 OD_ADDRESS(0x65e950, 0x42)
-bool type_defeat_hero_quest::isSatisfied(hero* currentHero)
+bool type_defeat_hero_quest::can_complete_quest(const hero* currentHero)
 {
     if (currentHero->playerOwner < 0)
         return false;
@@ -718,7 +718,7 @@ VA(0x0056e410, 0x99)
 MAC_ADDRESS(0x16567c, 0x74)
 void type_defeat_hero_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(getProgressDialogText().c_str(),
+    NormalDialog(get_progress_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -727,7 +727,7 @@ VA(0x0056e4b0, 0x95)
 MAC_ADDRESS(0x1656f0, 0x74)
 void type_defeat_hero_quest::do_proposal_dialog()
 {
-    NormalDialog(getProposalDialogText().c_str(),
+    NormalDialog(get_proposal_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -744,7 +744,7 @@ void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
 VA(0x0056e580, 0x6E)
 MAC_ADDRESS(0x165794, 0xc0)
 OD_ADDRESS(0x65eb60, 0x6f)
-void type_defeat_hero_quest::load(TAbstractFile* file, int version)
+void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
     m_targetHero = read_short(file);
     if (version < 30 || (version > 30 && version < 36)) {
@@ -752,7 +752,7 @@ void type_defeat_hero_quest::load(TAbstractFile* file, int version)
     } else {
         m_satisfiedMask = read_uchar(file);
     }
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 // The retail slot shares one body with the experience and monster quests:
@@ -813,7 +813,7 @@ type_monster_quest::type_monster_quest(bool seerHut)
 VA(0x0056ea30, 0xF9)
 MAC_ADDRESS(0x165b7c, 0x54)
 OD_ADDRESS(0x65eff0, 0x45)
-std::string type_monster_quest::getRequirementText() const
+std::string type_monster_quest::get_goal_text() const
 {
     return GetArmyName(m_creatureType, 2);
 }
@@ -826,7 +826,7 @@ MAC_COMPGEN_ADDRESS(0x16b4cc, 0x60, IMPLICIT_DTOR, type_monster_quest)
 VA(0x0056eb30, 0x90)
 MAC_ADDRESS(0x165bd0, 0xc8)
 OD_ADDRESS(0x65f050, 0x58)
-std::string type_monster_quest::getQuestDescription()
+std::string type_monster_quest::get_rollover_text() const
 {
     return format_string(
         questTexts().m_descriptionFormat.c_str(),
@@ -835,7 +835,7 @@ std::string type_monster_quest::getQuestDescription()
 
 VA(0x0056ebc0, 0x06)
 MAC_ADDRESS(0x165c98, 0x8)
-int type_monster_quest::questType()
+int type_monster_quest::questType() const
 {
     return eQuestDefeatMonster;
 }
@@ -843,7 +843,7 @@ int type_monster_quest::questType()
 VA(0x0056ebd0, 0x26)
 MAC_ADDRESS(0x165ca0, 0x28)
 OD_ADDRESS(0x65f0e0, 0x39)
-bool type_monster_quest::isSatisfied(hero* currentHero)
+bool type_monster_quest::can_complete_quest(const hero* currentHero)
 {
     int owner = currentHero->playerOwner;
 
@@ -857,7 +857,7 @@ MAC_ADDRESS(0x165cc8, 0x80)
 OD_ADDRESS(0x65f130, 0x8b)
 void type_monster_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(getProgressDialogText().c_str(),
+    NormalDialog(get_progress_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
                  m_creatureType, -1, 0, -1, 0, -1, 0);
 }
@@ -867,7 +867,7 @@ MAC_ADDRESS(0x165d48, 0x80)
 OD_ADDRESS(0x65f1e0, 0x89)
 void type_monster_quest::do_proposal_dialog()
 {
-    NormalDialog(getProposalDialogText().c_str(),
+    NormalDialog(get_proposal_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
                  m_creatureType, -1, 0, -1, 0, -1, 0);
 }
@@ -886,12 +886,12 @@ void type_monster_quest::monster_defeated(TQuestPosition where, int player)
 VA(0x0056ed90, 0x51)
 MAC_ADDRESS(0x165e78, 0xc0)
 OD_ADDRESS(0x65f2f0, 0x63)
-void type_monster_quest::load(TAbstractFile* file, int version)
+void type_monster_quest::read(TAbstractFile* file, int version)
 {
     file->read(&m_position, sizeof(m_position));
     m_creatureType = read_short(file);
     m_defeatedBy = read_char(file);
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 // The experience, defeat-hero and monster slots share this reader.
@@ -1001,7 +1001,7 @@ MAC_COMPGEN_ADDRESS(0x16b450, 0x7c, IMPLICIT_DTOR, type_artifact_quest)
 VA(0x0056f5a0, 0x4C)
 MAC_ADDRESS(0x166540, 0x78)
 OD_ADDRESS(0x65fa30, 0x75)
-int type_artifact_quest::getAIPaymentValue(int player) const
+int type_artifact_quest::AI_cost(int player) const
 {
     int total = 0;
 
@@ -1013,7 +1013,7 @@ int type_artifact_quest::getAIPaymentValue(int player) const
     return total;
 }
 
-// Behind getAIPaymentValue, as the /Od SoD 3.1 game has it (0x65fad0).
+// Behind AI_cost, as the /Od SoD 3.1 game has it (0x65fad0).
 // Both legacy seer-hut readers capture the artifact argument before base/member
 // construction. Retail 0x574610 and 0x574a90 keep the append, text-row
 // override, disabled-artifact store, and direct SetDefaultText call inside the
@@ -1033,7 +1033,7 @@ type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
 VA(0x0056f5f0, 0x136)
 MAC_ADDRESS(0x166670, 0xb4)
 OD_ADDRESS(0x65fba0, 0xe0)
-std::string type_artifact_quest::getRequirementText() const
+std::string type_artifact_quest::get_goal_text() const
 {
     std::vector<std::string> requirements;
     for (unsigned i = 0; i < m_artifacts.size(); ++i)
@@ -1043,14 +1043,14 @@ std::string type_artifact_quest::getRequirementText() const
 
 VA(0x0056f730, 0xCF)
 MAC_ADDRESS(0x166724, 0xc0)
-std::string type_artifact_quest::getQuestDescription()
+std::string type_artifact_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
-                         getRequirementText().c_str());
+                         get_goal_text().c_str());
 }
 
 MAC_ADDRESS(0x1667e4, 0x8)
-int type_artifact_quest::questType()
+int type_artifact_quest::questType() const
 {
     return eQuestBringArtifacts;
 }
@@ -1058,7 +1058,7 @@ int type_artifact_quest::questType()
 VA(0x0056f800, 0x58)
 MAC_ADDRESS(0x1667ec, 0x9c)
 OD_ADDRESS(0x65fda0, 0x75)
-bool type_artifact_quest::isSatisfied(hero* currentHero)
+bool type_artifact_quest::can_complete_quest(const hero* currentHero)
 {
     if (m_artifacts.size() == 0)
         return false;
@@ -1071,7 +1071,7 @@ bool type_artifact_quest::isSatisfied(hero* currentHero)
 VA(0x0056f860, 0x37)
 MAC_ADDRESS(0x166888, 0x74)
 OD_ADDRESS(0x65fe40, 0x53)
-void type_artifact_quest::takePayment(hero* currentHero)
+void type_artifact_quest::complete_quest(hero* currentHero)
 {
     for (unsigned i = 0; i < m_artifacts.size(); ++i)
         currentHero->remove_artifact(m_artifacts[i]);
@@ -1116,7 +1116,7 @@ VA(0x0056fbc0, 0xE6)
 MAC_ADDRESS(0x166ae4, 0x54)  // anchor-vtable 0x641878 slot 5 + artifact picture class, retail-only
 void type_artifact_quest::do_proposal_dialog()
 {
-    showArtifactRequirementsDialog(getProposalDialogText().c_str(), m_artifacts);
+    showArtifactRequirementsDialog(get_proposal_text().c_str(), m_artifacts);
 }
 
 MAC_ADDRESS(0x166b38, 0xa4)
@@ -1137,7 +1137,7 @@ void type_artifact_quest::showArtifactRequirementsDialog(
 VA(0x0056fcb0, 0x1EE)
 MAC_ADDRESS(0x166bdc, 0xac)
 OD_ADDRESS(0x660290, 0x76)
-void type_artifact_quest::load(TAbstractFile* file, int version)
+void type_artifact_quest::read(TAbstractFile* file, int version)
 {
     TArtifact artifact;
     int count = read_uchar(file);
@@ -1145,7 +1145,7 @@ void type_artifact_quest::load(TAbstractFile* file, int version)
         artifact = TArtifact(read_short(file));
         m_artifacts.push_back(artifact);
     }
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 VA(0x0056fea0, 0x1FA)
@@ -1182,7 +1182,7 @@ void type_artifact_quest::update()
 {
     const TSeerHutQuestText& texts = questTexts();
     std::string requirement;
-    requirement = getRequirementText();
+    requirement = get_goal_text();
 
     if (m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
@@ -1208,7 +1208,7 @@ type_creature_quest::type_creature_quest(bool seerHut)
 VA(0x00570480, 0x55)
 MAC_ADDRESS(0x166fe0, 0x100)
 OD_ADDRESS(0x660790, 0x7b)
-int type_creature_quest::getAIPaymentValue(int player) const
+int type_creature_quest::AI_cost(int player) const
 {
     int total = 0;
 
@@ -1220,7 +1220,7 @@ int type_creature_quest::getAIPaymentValue(int player) const
 VA(0x005704e0, 0x1A7)
 MAC_ADDRESS(0x1670e0, 0x12c)
 OD_ADDRESS(0x660830, 0x140)
-std::string type_creature_quest::getRequirementText() const
+std::string type_creature_quest::get_goal_text() const
 {
     std::string requirement;
     std::vector<std::string> requirements;
@@ -1235,14 +1235,14 @@ std::string type_creature_quest::getRequirementText() const
 
 VA(0x00570690, 0xCF)
 MAC_ADDRESS(0x16720c, 0xc0)
-std::string type_creature_quest::getQuestDescription()
+std::string type_creature_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
-                         getRequirementText().c_str());
+                         get_goal_text().c_str());
 }
 
 MAC_ADDRESS(0x1672cc, 0x8)
-int type_creature_quest::questType()
+int type_creature_quest::questType() const
 {
     return eQuestBringCreatures;
 }
@@ -1250,7 +1250,7 @@ int type_creature_quest::questType()
 VA(0x00570760, 0x60)
 MAC_ADDRESS(0x1672d4, 0xa4)
 OD_ADDRESS(0x660aa0, 0x87)
-bool type_creature_quest::isSatisfied(hero* currentHero)
+bool type_creature_quest::can_complete_quest(const hero* currentHero)
 {
     if (m_types.size() == 0)
         return false;
@@ -1263,7 +1263,7 @@ bool type_creature_quest::isSatisfied(hero* currentHero)
 VA(0x005707c0, 0xB3)
 MAC_ADDRESS(0x167378, 0xc0)
 OD_ADDRESS(0x660b50, 0x10b)
-void type_creature_quest::takePayment(hero* currentHero)
+void type_creature_quest::complete_quest(hero* currentHero)
 {
     for (unsigned i = 0; i < m_types.size(); ++i) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -1358,7 +1358,7 @@ void type_creature_quest::do_proposal_dialog()
             textFormat.c_str(),
             joinTextList(requirements).c_str());
     } else {
-        text = getProposalDialogText();
+        text = get_proposal_text();
     }
     extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
 }
@@ -1366,7 +1366,7 @@ void type_creature_quest::do_proposal_dialog()
 VA(0x00570e60, 0x208)
 MAC_ADDRESS(0x16797c, 0x138)
 OD_ADDRESS(0x6613d0, 0x8c)
-void type_creature_quest::load(TAbstractFile* file, int version)
+void type_creature_quest::read(TAbstractFile* file, int version)
 {
     int i = read_uchar(file);
     while (i--) {
@@ -1377,7 +1377,7 @@ void type_creature_quest::load(TAbstractFile* file, int version)
         m_counts.push_back(amount);
         m_types.push_back(creature);
     }
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 VA(0x00571070, 0x20A)
@@ -1418,7 +1418,7 @@ MAC_ADDRESS(0x167ccc, 0x118)
 void type_creature_quest::update()
 {
     if (m_completionText.length() == 0) {
-        std::string requirement = getRequirementText();
+        std::string requirement = get_goal_text();
         std::string text = questTexts().m_completionFormat;
         m_completionText = format_string(text.c_str(),
                                        requirement.c_str());
@@ -1437,7 +1437,7 @@ type_resource_quest::type_resource_quest(bool seerHut)
 VA(0x00571560, 0x12)
 MAC_ADDRESS(0x167e30, 0x2c)
 OD_ADDRESS(0x6617d0, 0x28)
-int type_resource_quest::getAIPaymentValue(int player) const
+int type_resource_quest::AI_cost(int player) const
 {
     return AI_resource_cost(player, m_resources);
 }
@@ -1449,7 +1449,7 @@ MAC_COMPGEN_ADDRESS(0x16b358, 0x60, IMPLICIT_DTOR, type_resource_quest)
 
 VA(0x00571580, 0x15A)
 MAC_ADDRESS(0x167e5c, 0xe0)
-std::string type_resource_quest::getRequirementText() const
+std::string type_resource_quest::get_goal_text() const
 {
     std::vector<std::string> requirements;
     std::string requirement;
@@ -1466,14 +1466,14 @@ std::string type_resource_quest::getRequirementText() const
 
 VA(0x005716e0, 0xCF)
 MAC_ADDRESS(0x167f3c, 0xc0)
-std::string type_resource_quest::getQuestDescription()
+std::string type_resource_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
-                         getRequirementText().c_str());
+                         get_goal_text().c_str());
 }
 
 MAC_ADDRESS(0x167ffc, 0x8)
-int type_resource_quest::questType()
+int type_resource_quest::questType() const
 {
     return eQuestBringResources;
 }
@@ -1482,7 +1482,7 @@ int type_resource_quest::questType()
 // every one of the seven treasury balances must cover the quest price.
 VA(0x005717b0, 0x4B)
 MAC_ADDRESS(0x168004, 0xf0)  // anchor-vtable
-bool type_resource_quest::isSatisfied(hero* currentHero)
+bool type_resource_quest::can_complete_quest(const hero* currentHero)
 {
     int owner = currentHero->playerOwner;
     if (owner < 0)
@@ -1498,7 +1498,7 @@ bool type_resource_quest::isSatisfied(hero* currentHero)
 
 VA(0x00571800, 0x3D)
 MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
-void type_resource_quest::takePayment(hero* currentHero)
+void type_resource_quest::complete_quest(hero* currentHero)
 {
     int owner = currentHero->playerOwner;
     long* playerResource = gpGame->player[owner].resources;
@@ -1563,10 +1563,10 @@ void type_resource_quest::do_proposal_dialog()
 VA(0x00571b80, 0x29)
 MAC_ADDRESS(0x168470, 0x80)
 OD_ADDRESS(0x661f70, 0x39)
-void type_resource_quest::load(TAbstractFile* file, int version)
+void type_resource_quest::read(TAbstractFile* file, int version)
 {
     file->read(m_resources, sizeof(m_resources));
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 VA(0x00571bb0, 0x25)
@@ -1623,7 +1623,7 @@ type_be_hero_quest::type_be_hero_quest(bool seerHut)
 VA(0x00571f00, 0x19)
 MAC_ADDRESS(0x168800, 0x18)
 OD_ADDRESS(0x6623d0, 0x26)
-bool type_be_hero_quest::isSatisfied(hero* currentHero)
+bool type_be_hero_quest::can_complete_quest(const hero* currentHero)
 {
     return currentHero->id == m_requiredHero;
 }
@@ -1637,7 +1637,7 @@ VA(0x00571f20, 0x99)
 MAC_ADDRESS(0x168818, 0x74)
 void type_be_hero_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(getProgressDialogText().c_str(),
+    NormalDialog(get_progress_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1646,7 +1646,7 @@ VA(0x00571fc0, 0x95)
 MAC_ADDRESS(0x16888c, 0x74)
 void type_be_hero_quest::do_proposal_dialog()
 {
-    NormalDialog(getProposalDialogText().c_str(),
+    NormalDialog(get_proposal_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1654,7 +1654,7 @@ void type_be_hero_quest::do_proposal_dialog()
 VA(0x00572060, 0xF2)
 MAC_ADDRESS(0x168900, 0x54)
 OD_ADDRESS(0x662560, 0x49)
-std::string type_be_hero_quest::getRequirementText() const
+std::string type_be_hero_quest::get_goal_text() const
 {
     return gpGame->GetHero(m_requiredHero)->name;
 }
@@ -1662,7 +1662,7 @@ std::string type_be_hero_quest::getRequirementText() const
 VA(0x00572160, 0x8B)
 MAC_ADDRESS(0x168954, 0xc8)
 OD_ADDRESS(0x6625c0, 0x5c)
-std::string type_be_hero_quest::getQuestDescription()
+std::string type_be_hero_quest::get_rollover_text() const
 {
     return format_string(questTexts().m_descriptionFormat.c_str(),
                          gpGame->GetHero(m_requiredHero)->name);
@@ -1670,7 +1670,7 @@ std::string type_be_hero_quest::getQuestDescription()
 
 VA(0x005721f0, 0x06)
 MAC_ADDRESS(0x168a1c, 0x8)
-int type_be_hero_quest::questType()
+int type_be_hero_quest::questType() const
 {
     return eQuestBeASpecificHero;
 }
@@ -1678,10 +1678,10 @@ int type_be_hero_quest::questType()
 VA(0x00572200, 0x30)
 MAC_ADDRESS(0x168a24, 0x7c)
 OD_ADDRESS(0x662660, 0x3a)
-void type_be_hero_quest::load(TAbstractFile* file, int version)
+void type_be_hero_quest::read(TAbstractFile* file, int version)
 {
     m_requiredHero = read_short(file);
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 VA(0x00572230, 0x31)
@@ -1729,7 +1729,7 @@ type_belong_to_player_quest::type_belong_to_player_quest(bool seerHut)
 VA(0x005724f0, 0x1A)
 MAC_ADDRESS(0x168d30, 0x1c)
 OD_ADDRESS(0x662a00, 0x27)
-bool type_belong_to_player_quest::isSatisfied(hero* currentHero)
+bool type_belong_to_player_quest::can_complete_quest(const hero* currentHero)
 {
     return currentHero->playerOwner == m_requiredOwner;
 }
@@ -1743,7 +1743,7 @@ VA(0x00572510, 0x99)
 MAC_ADDRESS(0x168d4c, 0x74)
 void type_belong_to_player_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(getProgressDialogText().c_str(),
+    NormalDialog(get_progress_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1752,7 +1752,7 @@ VA(0x005725b0, 0x95)
 MAC_ADDRESS(0x168dc0, 0x74)
 void type_belong_to_player_quest::do_proposal_dialog()
 {
-    NormalDialog(getProposalDialogText().c_str(),
+    NormalDialog(get_proposal_text().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1760,7 +1760,7 @@ void type_belong_to_player_quest::do_proposal_dialog()
 VA(0x00572650, 0x20)
 MAC_ADDRESS(0x168e34, 0x24)
 OD_ADDRESS(0x662b90, 0x34)
-std::string type_belong_to_player_quest::getRequirementText() const
+std::string type_belong_to_player_quest::get_goal_text() const
 {
     return std::string();
 }
@@ -1768,7 +1768,7 @@ std::string type_belong_to_player_quest::getRequirementText() const
 VA(0x00572670, 0x19D)
 MAC_ADDRESS(0x168e58, 0xb4)
 OD_ADDRESS(0x662be0, 0xc4)
-std::string type_belong_to_player_quest::getQuestDescription()
+std::string type_belong_to_player_quest::get_rollover_text() const
 {
     // Platform difference: Mac lowercases into a stack buffer; Windows keeps
     // a string and calls CRT tolower (update likewise).
@@ -1781,7 +1781,7 @@ std::string type_belong_to_player_quest::getQuestDescription()
 
 VA(0x00572810, 0x06)
 MAC_ADDRESS(0x168f0c, 0x8)
-int type_belong_to_player_quest::questType()
+int type_belong_to_player_quest::questType() const
 {
     return eQuestBelongToASpecificPlayer;
 }
@@ -1789,10 +1789,10 @@ int type_belong_to_player_quest::questType()
 VA(0x00572820, 0x35)
 MAC_ADDRESS(0x168f14, 0x74)
 OD_ADDRESS(0x662d00, 0x3c)
-void type_belong_to_player_quest::load(TAbstractFile* file, int version)
+void type_belong_to_player_quest::read(TAbstractFile* file, int version)
 {
     m_requiredOwner = read_uchar(file);
-    type_quest::load(file, version);
+    type_quest::read(file, version);
 }
 
 // The retail slot shares the one-byte reader with type_be_hero_quest; Mac
@@ -1864,12 +1864,12 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
     if (humanPlayer) {
         if (!PlayerHasInfo(currentHero->playerOwner))
             m_quest->do_proposal_dialog();
-        else if (!m_quest->isSatisfied(currentHero))
+        else if (!m_quest->can_complete_quest(currentHero))
             m_quest->do_progress_dialog(currentHero);
     }
 
     playerInfo |= 1 << giCurPlayer;
-    if (m_quest->isSatisfied(currentHero)) {
+    if (m_quest->can_complete_quest(currentHero)) {
         if (humanPlayer) {
             NormalDialog(m_quest->get_completion_text().c_str(),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1878,7 +1878,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
                 return;
         }
 
-        m_quest->takePayment(currentHero);
+        m_quest->complete_quest(currentHero);
         gpAdvManager->EraseAndFizzle(eventCell, point, 1);
         m_quest = NULL;
     }
@@ -1896,7 +1896,7 @@ std::string type_quest_guard::get_log_text() const
 {
     return format_string(
         m_quest->questTexts().m_questLogFormat.c_str(),
-        m_quest->getRequirementText().c_str());
+        m_quest->get_goal_text().c_str());
 }
 
 VA(0x00572e40, 0x1FF)
@@ -1908,7 +1908,7 @@ std::string type_quest_guard::get_right_click_text(int player) const
 
     if (has_quest(player)) {
         text += DATA_COMPGEN(0x006603b0, questGuardQuickInfoSeparator, "\n\n");
-        text += m_quest->getQuestDescription();
+        text += m_quest->get_rollover_text();
     }
 
     return text;
@@ -1923,7 +1923,7 @@ std::string type_quest_guard::get_rollover_text(int player) const
 
     if (has_quest(player)) {
         text += DATA_COMPGEN(0x00660330, questGuardRolloverSeparator, " ");
-        text += m_quest->getQuestDescription();
+        text += m_quest->get_rollover_text();
     }
 
     return text;
@@ -1971,7 +1971,7 @@ void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
     int questType = read_uchar(infile);
     m_quest = createQuest(questType, false);
     if (m_quest)
-        m_quest->load(infile, saveVersion);
+        m_quest->read(infile, saveVersion);
     playerInfo = read_uchar(infile);
 }
 
@@ -2037,9 +2037,9 @@ int TSeerHut::getValue(hero* currentHero)
 
     if (!m_quest || m_quest->hasExpired())
         return 0;
-    if (!m_quest->isSatisfied(currentHero))
+    if (!m_quest->can_complete_quest(currentHero))
         return 0;
-    return value - m_quest->getAIPaymentValue(currentHero->playerOwner);
+    return value - m_quest->AI_cost(currentHero->playerOwner);
 }
 
 // Dreamcast preserves the public member name and `(hero*, bool)` signature.
@@ -2095,12 +2095,12 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
         if (human_player) {
             if (!PlayerHasInfo(giCurPlayer))
                 m_quest->do_proposal_dialog();
-            else if (!m_quest->isSatisfied(current_hero))
+            else if (!m_quest->can_complete_quest(current_hero))
                 m_quest->do_progress_dialog(current_hero);
         }
 
         playerInfo |= 1 << giCurPlayer;
-        if (m_quest->isSatisfied(current_hero)) {
+        if (m_quest->can_complete_quest(current_hero)) {
             if (human_player) {
                 NormalDialog(m_quest->get_completion_text().c_str(),
                              NORMAL_DIALOG_YESNO, -1, -1,
@@ -2115,7 +2115,7 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
             } else if (getValue(current_hero) <= 0)
                 return;
 
-            m_quest->takePayment(current_hero);
+            m_quest->complete_quest(current_hero);
             m_reward.giveReward(current_hero, human_player);
             m_quest = NULL;
             return;
@@ -2396,7 +2396,7 @@ std::string TSeerHut::get_log_text() const
         m_quest->questTexts().m_questLogFormat;
     return format_string(
         logFormat.c_str(),
-        m_quest->getRequirementText().c_str(),
+        m_quest->get_goal_text().c_str(),
         GetName());
 }
 
@@ -2416,7 +2416,7 @@ std::string TSeerHut::get_rollover_text(int player) const
 
     if (m_quest) {
         text += DATA_COMPGEN(0x00660330, seerHutRolloverSeparator, " ");
-        text += m_quest->getQuestDescription();
+        text += m_quest->get_rollover_text();
     }
 
     return text;
@@ -2436,7 +2436,7 @@ std::string TSeerHut::get_right_click_text(int player) const
 
     if (m_quest) {
         text += DATA_COMPGEN(0x006603b0, seerHutQuickInfoSeparator, "\n\n");
-        text += m_quest->getQuestDescription();
+        text += m_quest->get_rollover_text();
     }
 
     return text;
@@ -2619,7 +2619,7 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         int questType = read_uchar(infile);
         m_quest = createQuest(questType, true);
         if (m_quest)
-            m_quest->load(infile, saveVersion);
+            m_quest->read(infile, saveVersion);
         infile->read(&m_reward, sizeof(m_reward));
         CompletedByPlayer = read_uchar(infile);
         playerInfo = read_uchar(infile);

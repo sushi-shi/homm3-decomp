@@ -1748,8 +1748,8 @@ read.
 | --- | --- | --- |
 | 0x5bc7e0 (`ret 8`, `textWidget::zBufferDraw` and the other out-of-line `zBufferDraw`s) | folds `type_quest::notifyHeroDefeated`, `notifyMonsterDefeated` (every quest vtable's slots 9, 10) into the inline `_Destroy` group at 0x404140 | both out of line; the tree's are in-class in `quest.h` |
 | 0x404140 (`ret 8`, the inline `_Destroy`s) | folds `CSpriteWidget::zBufferDraw`, `CBitmapWidget::zBufferDraw` into 0x5bc7e0 | both in-class (Dreamcast's bodies are at singleselectionpopups.cpp:67 and :99, among the class declarations, so the classes stood in that source); the tree defines them out of line |
-| 0x485d80 (`ret 4`, `t_start_bonus::setTown`) | two groups end there: setTown's (selection 1) and the inline `imbue` group, which holds `t_crossover_options::apply`, `setTown`, `t_start_hero_options::apply`, `setTown` and `type_quest::takePayment`; retail's `imbue` is alone at 0x454270 | the five out of line |
-| 0x4ec560 (`xor eax,eax; ret 4`, `inputManager::Main`) | two groups end there: Main's and the inline one of `type_quest::getAIPaymentValue` and both options' `getIconIndex(int)`; that group's `CNetMsgHandlerPause::HandleNetMsg` is alone at 0x555180 in retail | the three out of line; `HandleNetMsg` inline (Dreamcast: remote.h:659) |
+| 0x485d80 (`ret 4`, `t_start_bonus::setTown`) | two groups end there: setTown's (selection 1) and the inline `imbue` group, which holds `t_crossover_options::apply`, `setTown`, `t_start_hero_options::apply`, `setTown` and `type_quest::complete_quest`; retail's `imbue` is alone at 0x454270 | the five out of line |
+| 0x4ec560 (`xor eax,eax; ret 4`, `inputManager::Main`) | two groups end there: Main's and the inline one of `type_quest::AI_cost` and both options' `getIconIndex(int)`; that group's `CNetMsgHandlerPause::HandleNetMsg` is alone at 0x555180 in retail | the three out of line; `HandleNetMsg` inline (Dreamcast: remote.h:659) |
 | 0x5ff8d0 (`CHeroWindowEx::GetRolloverWidget`) | `t_start_building_bonus::getIconIndex` sits in the inline `showmanyc`/`sync` group (0x454060) | out of line |
 | 0x5b3a40 apart from the `usesBitmapIcon` group (0x484d50) | `TRockTraits::hasSpecialTiles` (rmg_terrain, shared with the map editor) folds into it | in-class |
 | 0x5324b0 and 0x532860 | `type_road_map::getTileTerrainType` and `type_river_map::getTileTerrainType` (rmg, shared) fold | one of the two in-class |
@@ -1758,8 +1758,8 @@ read.
 Mac and SoD 3.1 place every out-of-line body of this table (lane OL4):
 Mac has a gap of the right size and shape at each definition place
 (`li r3,0; blr` or `lwz r3,8(r3); blr`, 8 bytes; `blr`, 4 bytes) and the
-/Od object the body itself: `getAIPaymentValue` between `~type_quest` and
-`hasExpired` (Mac 0x164104), `takePayment`, `notifyHeroDefeated`,
+/Od object the body itself: `AI_cost` between `~type_quest` and
+`hasExpired` (Mac 0x164104), `complete_quest`, `notifyHeroDefeated`,
 `notifyMonsterDefeated` behind `hasExpired` (0x16416c..0x164177); the
 spell and artifact bonuses' `getIconIndex` behind `getIconResourceName`
 (0x09202c, 0x092838), the building bonus's behind `apply` (0x092788);

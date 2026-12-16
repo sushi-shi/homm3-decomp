@@ -395,10 +395,10 @@ bool searchArray::enter_trigger(const hero* current_hero,
             return false;
         if (!guard->PlayerHasInfo(current_hero->playerOwner))
             return true;
-        if (!guard->get_quest()->isSatisfied(const_cast<hero*>(current_hero)))
+        if (!guard->get_quest()->can_complete_quest(current_hero))
             return false;
         cell.barrier_value -=
-            guard->get_quest()->getAIPaymentValue(current_hero->playerOwner);
+            guard->get_quest()->AI_cost(current_hero->playerOwner);
         return true;
     }
     case HERO:

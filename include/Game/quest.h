@@ -40,6 +40,16 @@ typedef type_point TQuestPosition;
 // (questtype.h). The class mapping is independently fixed by the slot-8
 // constants in the nine derived vtables (see the file header).
 
+// Chinese SoD's incremental jumps constrain the name and signature of
+// each slot across the hierarchy. AI_cost and complete_quest fit all four
+// bodies each, can_complete_quest, get_goal_text and get_rollover_text
+// all nine each, and read all ten. The protected const getter signatures
+// fit together at 0x65d680 and 0x65d760. Original spelling is inferred.
+//
+// The const rollover text calls the text selectors and the discriminator.
+// Their const qualification follows that call chain. The names of those
+// helpers and of the map reader remain open.
+//
 // Every derived class reads its own payload at +0x40.
 class type_quest {
 public:
@@ -74,7 +84,7 @@ public:
     // firstVisitText / nextVisitText / completedText order, and slot 14
     // back-fills each one from its own string of the text table when it
     // is empty. The readers confirm the roles: do_proposal_dialog reads the
-    // proposal (through getProposalDialogText), do_progress_dialog the
+    // proposal (through get_proposal_text), do_progress_dialog the
     // progress text, and get_completion_text, for the completion yes/no
     // dialog, the completion text.
 
@@ -105,16 +115,16 @@ public:
 
     // Slot 1: the AI's valuation of the quest for one player. The base body
     // at 0x4ec560 is a bare `xor eax,eax / ret 4`, so the default is 0.
-    virtual int getAIPaymentValue(int player) const;
+    virtual int AI_cost(int player) const;
     // Slot 2 of every quest vtable: does this hero satisfy the quest? It
     // returns a BYTE - the defeat-hero body ends `xor al,al` on its guard
-    // path and the monster body `mov al,dl`. The hero is NOT const: the
-    // artifact and resource leaves call hero::HasArtifact, which is not.
-    virtual bool isSatisfied(hero* currentHero) = 0;
+    // path and the monster body `mov al,dl`. The nine Chinese SoD jumps
+    // all fit a bool result and a pointer to a const hero.
+    virtual bool can_complete_quest(const hero* currentHero) = 0;
     // Slot 3: take the quest's price off the hero. The base body at
     // 0x485d80 is a bare `ret 4`; the artifact leaf removes the artifacts
-    // and the resource leaf debits the player's treasury. Provisional name.
-    virtual void takePayment(hero* currentHero);
+    // and the resource leaf debits the player's treasury.
+    virtual void complete_quest(hero* currentHero);
     bool hasExpired() const;
     // Slots 4 and 5: the family's two dialog
     // entry points. Every leaf body is the same shape - take a string
@@ -123,21 +133,21 @@ public:
     // the only difference between the two slots is which getter and
     // whether the caller passes a hero. Slot 4 takes one; the skill
     // leaf 0x56dad0 is what types it, reading `[arg + 0x476]`, which is
-    // hero::stats. NAMES provisional: no roster row has this arity.
+    // hero::stats.
     // Naming follows Dreamcast TSeerHut::DoSeerEvent (seerhut.cpp:148):
     // DoProposalDialog is the first visit, before the quest is active for
     // the player, and DoProgressDialog the return visit that is not yet
     // complete. Complete's DoSeerEvent and type_quest_guard::do_event call slot 5
     // when the player has no information yet and slot 4, with the hero,
     // when the quest is known but unsatisfied; slot 5 shows the first h3m
-    // string (m_proposalText, via getProposalDialogText 0x56d310) and slot 4
-    // the second (m_progressText, via getProgressDialogText 0x56d240).
+    // string (m_proposalText, via get_proposal_text 0x56d310) and slot 4
+    // the second (m_progressText, via get_progress_text 0x56d240).
     // Complete moved the hero argument to the progress dialog because it
     // lists the requirements this hero still lacks.
     virtual void do_progress_dialog(const hero* currentHero) = 0;
     virtual void do_proposal_dialog() = 0;
     // Slot 6. Pure in the base and overridden everywhere.
-    virtual std::string getRequirementText() const = 0;
+    virtual std::string get_goal_text() const = 0;
     // Slot 7: the second string-returning virtual, and the one the four
     // type_quest_guard / TSeerHut quick-info and rollover builders call on
     // `type_quest_guard::quest` (0x572e40, 0x573040, 0x5741b0 and 0x5743e0 all
@@ -146,15 +156,14 @@ public:
     // at 0x572670 is 413 B against its 32-byte slot-6 sibling, and it
     // indexes the player-name table at 0x6a7df8 with the quest's own
     // `required_owner`, so slot 7 is the long, player-facing description
-    // where slot 6 is the short requirement line. The NAME is provisional.
-    virtual std::string getQuestDescription() = 0;
+    // where slot 6 is the short requirement line.
+    virtual std::string get_rollover_text() const = 0;
     // Slot 8: the quest-type discriminator. Retail's leaf bodies return a
     // bare constant; see the enumeration proof in the file header.
-    virtual int questType() = 0;
+    virtual int questType() const = 0;
     // Slot 9 / slot 10: the "this target was defeated" notifications. Both
     // default to the shared `ret 8` stub at 0x5bc7e0, so both take two dword
-    // arguments and return nothing. The NAMES are provisional inventions -
-    // only the argument shape and the two overriding bodies are attested.
+    // arguments and return nothing.
     virtual void hero_defeated(THeroID heroId, int player);
     // Slot 10's monster override is reconstructed at 0x56ed40; see its
     // compiler-generation residual note in seerhut.cpp.
@@ -166,8 +175,8 @@ public:
     // short hero id, a short level), slot 12 takes no version and reads the
     // h3m encodings (a byte hero id, a dword level). The base bodies agree:
     // 0x56cd00 reads a visited flag and two extra fields that 0x56ce50 does
-    // not. `Load` / `LoadFromMap` are provisional names for that split.
-    virtual void load(TAbstractFile* file, int version);
+    // not. The ten savegame readers all fit read(TAbstractFile*, int).
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     // Slot 14: every leaf back-fills the three
@@ -212,7 +221,7 @@ public:
     // inferred from that cross-TU use; Complete added this interface after
     // the Dreamcast quest representation.
     VA(0x0052e6b0, 0x2E)
-    const TSeerHutTextColumn* getTextColumn()
+    const TSeerHutTextColumn* getTextColumn() const
     {
         if (m_seerHut)
             return &g_seerHutQuestText[m_textVariant];
@@ -223,7 +232,7 @@ public:
     // retained and expanded instances evaluate their operands differently.
     // Return the selected group directly; a redundant reference local changes
     // VC6 nested expansion in the creature and artifact dialogs.
-    const TSeerHutQuestText& questTexts()
+    const TSeerHutQuestText& questTexts() const
     {
         return getTextColumn()->m_quest[questType()];
     }
@@ -239,9 +248,11 @@ public:
         }
     }
 
-    std::string getProgressDialogText();
-    std::string getProposalDialogText();
+protected:
+    std::string get_progress_text() const;
+    std::string get_proposal_text() const;
 
+public:
     // The HD structural twin maps this accessor; its body copies the base's
     // +0x28 completionText member.
     MAC_ADDRESS(0x169418, 0x24)
@@ -249,7 +260,7 @@ public:
     // The exact HD structural twin maps this deadline suffix builder to
     // retail 0x56d040. The two dated dialog getters and the complex skill /
     // creature dialogs are its four callers.
-    std::string getTimeLimitText();
+    std::string getTimeLimitText() const;
 };
 
 class type_experience_quest : public type_quest {
@@ -259,15 +270,15 @@ public:
 public:
     type_experience_quest(bool seerHut);
 
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual std::string getRequirementText() const;
-    virtual void load(TAbstractFile* file, int version);
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual std::string get_goal_text() const;
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
+    virtual std::string get_rollover_text() const;
     virtual void update();
 };
 
@@ -286,15 +297,15 @@ public:
         const signed char (&skills)[4]) const;
     void showSkillRequirementsDialog(const char* text, const signed char* skills);
 
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText() const;
-    virtual void load(TAbstractFile* file, int version);
+    virtual std::string get_goal_text() const;
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
+    virtual std::string get_rollover_text() const;
     virtual void update();
 };
 
@@ -311,16 +322,16 @@ public:
 
     type_defeat_hero_quest(bool seerHut);
 
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
     virtual void hero_defeated(THeroID heroId, int player);
-    virtual void load(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
-    virtual std::string getRequirementText() const;
+    virtual std::string get_rollover_text() const;
+    virtual std::string get_goal_text() const;
     virtual void update();
 };
 
@@ -336,16 +347,16 @@ public:
 
     type_monster_quest(bool seerHut);
 
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual void load(TAbstractFile* file, int version);
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
     virtual void monster_defeated(TQuestPosition where, int player);
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
-    virtual std::string getRequirementText() const;
+    virtual std::string get_rollover_text() const;
+    virtual std::string get_goal_text() const;
     virtual void update();
 };
 
@@ -362,17 +373,17 @@ public:
     type_artifact_quest(bool seerHut);
     type_artifact_quest(TArtifact artifact, int textVariant);
 
-    virtual int getAIPaymentValue(int player) const;
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual void takePayment(hero* currentHero);
+    virtual int AI_cost(int player) const;
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText() const;
+    virtual std::string get_goal_text() const;
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
+    virtual std::string get_rollover_text() const;
     virtual void update();
-    virtual void load(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     void showArtifactRequirementsDialog(const char* text,
                               const std::vector<TArtifact>& artifacts);
@@ -388,17 +399,17 @@ public:
 public:
     type_creature_quest(bool seerHut);
 
-    virtual int getAIPaymentValue(int player) const;
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual void takePayment(hero* currentHero);
+    virtual int AI_cost(int player) const;
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText() const;
+    virtual std::string get_goal_text() const;
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
+    virtual std::string get_rollover_text() const;
     virtual void update();
-    virtual void load(TAbstractFile* file, int version);
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
 };
 
@@ -410,17 +421,17 @@ public:
 public:
     type_resource_quest(bool seerHut);
 
-    virtual int getAIPaymentValue(int player) const;
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual void takePayment(hero* currentHero);
+    virtual int AI_cost(int player) const;
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual void complete_quest(hero* currentHero);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getRequirementText() const;
-    virtual void load(TAbstractFile* file, int version);
+    virtual std::string get_goal_text() const;
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
-    virtual std::string getQuestDescription();
+    virtual std::string get_rollover_text() const;
     virtual void update();
 };
 
@@ -431,15 +442,15 @@ public:
 public:
     type_be_hero_quest(bool seerHut);
 
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual void load(TAbstractFile* file, int version);
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void save(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();
-    virtual std::string getQuestDescription();
-    virtual std::string getRequirementText() const;
+    virtual std::string get_rollover_text() const;
+    virtual std::string get_goal_text() const;
     virtual void update();
 };
 
@@ -450,11 +461,11 @@ public:
 public:
     type_belong_to_player_quest(bool seerHut);
 
-    virtual bool isSatisfied(hero* currentHero);
-    virtual int questType();
-    virtual std::string getRequirementText() const;
-    virtual std::string getQuestDescription();
-    virtual void load(TAbstractFile* file, int version);
+    virtual bool can_complete_quest(const hero* currentHero);
+    virtual int questType() const;
+    virtual std::string get_goal_text() const;
+    virtual std::string get_rollover_text() const;
+    virtual void read(TAbstractFile* file, int version);
     virtual void loadFromMap(TAbstractFile* file);
     virtual void do_progress_dialog(const hero* currentHero);
     virtual void do_proposal_dialog();

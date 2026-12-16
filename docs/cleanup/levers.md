@@ -137,7 +137,7 @@ measured each removal separately against the current source.
   rows unchanged). The `size()` spelling is one candidate (85.52%). The
   Dreamcast block has only its brace line free and the Mac pair is
   unavailable (masked shape identical either way): flagged for cleanup.
-- `type_quest::load` and `type_quest::loadFromMap` (seerhut.cpp, restored
+- `type_quest::read` and `type_quest::loadFromMap` (seerhut.cpp, restored
   2026-12-05 for 100%): the closing
   `HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size())`
   removed in 4cc418e0f. Its two accessor calls are the two free root
