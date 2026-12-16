@@ -25,11 +25,9 @@ int _export WINAPI convertrgbtopal(int palcolors, imgdes* srcimg, imgdes* desimg
 OD_ADDRESS(0x00740b70, 0xbc)
 int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desimg, int mode)
 {
-    int status = checkrange_(srcimg);
-    if (status)
-        return status;
-    status = checkrange_(desimg);
-    if (status)
+    int status;
+    if ((status = checkrange_(srcimg)) != 0
+        || (status = checkrange_(desimg)) != 0)
         return status;
     if (srcimg->bmh->biBitCount != victorTrueColor
         || desimg->bmh->biBitCount != victorIndexedColor)
@@ -52,17 +50,15 @@ int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desi
 OD_ADDRESS(0x00740c30, 0x1a5)
 int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg)
 {
-    unsigned int rows, columns;
-    int status = checkrange_(srcimg);
-    int rowBytes;
+    int status;
     unsigned char* indices;
     unsigned char* rgb;
     unsigned char* from;
     unsigned char* to;
-    if (status)
-        return status;
-    status = checkrange_(desimg);
-    if (status)
+    unsigned int rows, columns;
+    int rowBytes;
+    if ((status = checkrange_(srcimg)) != 0
+        || (status = checkrange_(desimg)) != 0)
         return status;
     if (srcimg->bmh->biBitCount != victorIndexedColor
         || desimg->bmh->biBitCount != victorTrueColor)
@@ -118,44 +114,44 @@ int _cdecl processPaletteColorImage(int (WINAPI *ipfct)(), imgdes* srcimg,
     copyimgdes(srcimg, &whole);
     setimagearea(&whole, 0, 0, srcimg->bmh->biWidth - 1, srcimg->bmh->biHeight - 1);
     status = allocDIB(&rgb, srcimg->bmh->biWidth, srcimg->bmh->biHeight, victorTrueColor);
-    if (status)
-        return status;
-    copyimgdes(&rgb, &rgbArea);
-    setimagearea(&rgbArea, srcimg->stx, srcimg->sty, srcimg->endx, srcimg->endy);
-    status = convertpaltorgb(&whole, &rgb);
-    if (!status) {
-        va_start(marker, szTypes);
-        if (count == 0) {
-            status = (*ipfct)(&rgbArea, &rgbArea);
-        } else if (count == 1) {
-            if (szTypes[0] == 's')
-                status = (*ipfct)(va_arg(marker, unsigned char*), &rgbArea, &rgbArea);
-            else
-                status = (*ipfct)(va_arg(marker, int), &rgbArea, &rgbArea);
-        } else if (count == 2) {
-            int first = va_arg(marker, int);
-            int second = va_arg(marker, int);
-            status = (*ipfct)(first, second, &rgbArea, &rgbArea);
-        } else if (szTypes[0] == 's') {
-            unsigned char* first = va_arg(marker, unsigned char*);
-            unsigned char* second = va_arg(marker, unsigned char*);
-            unsigned char* third = va_arg(marker, unsigned char*);
-            status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
-        } else {
-            int first = va_arg(marker, int);
-            int second = va_arg(marker, int);
-            int third = va_arg(marker, int);
-            status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
-        }
-        va_end(marker);
+    if (status == 0) {
+        copyimgdes(&rgb, &rgbArea);
+        setimagearea(&rgbArea, srcimg->stx, srcimg->sty, srcimg->endx, srcimg->endy);
+        status = convertpaltorgb(&whole, &rgb);
         if (!status) {
-            copyimgdes(desimg, &target);
-            setimagearea(&target, 0, 0, desimg->bmh->biWidth - 1,
-                         desimg->bmh->biHeight - 1);
-            status = convertrgbtopalex(256, &rgb, &target, 2);
-            desimg->colors = target.colors;
+            va_start(marker, szTypes);
+            if (count == 0) {
+                status = (*ipfct)(&rgbArea, &rgbArea);
+            } else if (count == 1) {
+                if (szTypes[0] == 's')
+                    status = (*ipfct)(va_arg(marker, unsigned char*), &rgbArea, &rgbArea);
+                else
+                    status = (*ipfct)(va_arg(marker, int), &rgbArea, &rgbArea);
+            } else if (count == 2) {
+                int first = va_arg(marker, int);
+                int second = va_arg(marker, int);
+                status = (*ipfct)(first, second, &rgbArea, &rgbArea);
+            } else if (szTypes[0] == 's') {
+                unsigned char* first = va_arg(marker, unsigned char*);
+                unsigned char* second = va_arg(marker, unsigned char*);
+                unsigned char* third = va_arg(marker, unsigned char*);
+                status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
+            } else {
+                int first = va_arg(marker, int);
+                int second = va_arg(marker, int);
+                int third = va_arg(marker, int);
+                status = (*ipfct)(first, second, third, &rgbArea, &rgbArea);
+            }
+            va_end(marker);
+            if (!status) {
+                copyimgdes(desimg, &target);
+                setimagearea(&target, 0, 0, desimg->bmh->biWidth - 1,
+                             desimg->bmh->biHeight - 1);
+                status = convertrgbtopalex(256, &rgb, &target, 2);
+                desimg->colors = target.colors;
+            }
         }
+        freeimage(&rgb);
     }
-    freeimage(&rgb);
     return status;
 }

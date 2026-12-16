@@ -1928,3 +1928,39 @@ savetifpage at 0x73a3c0 takes 16 extra bytes and loadtifpage at
 0x73b8c0 takes 32 extra bytes. The next 23 bodies after the JPEG reader
 are 48 bytes early and the next six after savetifpage are 32 bytes
 early. The shifts cancel after loadtifpage.
+
+### TIFF directories, runs, palettes and bit ranges
+
+Nineteen more bodies bring the SoD comparison to 166 of 191. The eight
+affected VC5 members have 68 matching bodies out of 77. All 10,817 bytes
+of the nineteen bodies agree outside the 451 COFF fields. Their targets
+agree at the original addresses, including the directory reader's local
+switch labels. The placements of the three remaining size differences
+are unchanged.
+
+* In SAVETIF.C, the directory count, size, index and status precede the
+  long offsets. The first directory seek compares its return value with
+  the header field itself (SoD 0x73d10e). Both page scanners inline this
+  operation. The value reader swaps twice as many words for rational
+  entries. The refill uses the entire short read. One run length shared
+  by the horizontal, pass and vertical cases in the Group 4 reader
+  accounts for the last two bytes at 0x73cb7b and 0x73cb7d.
+* The 1991 PACK.C allocates 130 bytes for 127 input bytes. A final run at
+  index 126 needs four bytes for the count and terminators. Its loop
+  reads the count once where the literal and repeated paths meet. The
+  RLE8 writer in savebmp.c has the same join at SoD 0x73f8ef and
+  VIC32__.DLL 0x409680. Its run table has 264 bytes.
+* The palette copy saves the source image type before clearing the
+  destination grayscale bit (VIC32__.DLL 0x403d40). The descriptors may
+  alias. The two color reduction loops retain the source base when
+  computing their final row, resolving the earlier register difference.
+  The palette converter checks both ranges before converting rows and
+  the processing callback frees a temporary DIB only after allocation
+  succeeds (0x74103f).
+* The one-bit writer at 0x741160 shifts the first mask by eight minus
+  both the bit position and the run length in that byte. The clearer at
+  0x741210 uses the last bit index for both the byte and the mask.
+
+These members share one source in both games. Complete and the editors
+retain only a subset of the library. Their retained functions in these
+members still match.

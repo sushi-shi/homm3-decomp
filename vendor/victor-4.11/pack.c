@@ -22,37 +22,34 @@ static void calc_freq(unsigned char* source, unsigned char* runs, int count);
 OD_ADDRESS(0x00741e00, 0x1eb)
 int __cdecl packbits_(unsigned char* destination, unsigned char* source, int count)
 {
-    unsigned char runs[128];
     unsigned char* start = destination;
+    // The last run can start at index 126. calc_freq stores it and the
+    // terminating zero bytes together as one int.
+    unsigned char runs[130];
+    int i, run, literal;
+    int chunk;
     while (count) {
-        int chunk = count < 127 ? count : 127;
-        int literal;
-        int i;
-        int run;
+        chunk = count < 127 ? count : 127;
         calc_freq(source, runs, chunk);
         literal = 0;
         i = 0;
-        run = runs[0];
-        while (run) {
+        while ((run = runs[i]) != 0) {
             if (run == 1) {
                 ++literal;
                 if (runs[i + 1] == 1) {
                     ++literal;
                     i += 2;
-                    run = runs[i];
-                    continue;
-                }
-                if (runs[i + 1] == 2 && runs[i + 2] == 1) {
+                } else if (runs[i + 1] == 2 && runs[i + 2] == 1) {
                     literal += 2;
                     i += 2;
-                    run = runs[i];
-                    continue;
+                } else {
+                    *destination++ = (unsigned char)(literal - 1);
+                    memcpy(destination, source, literal);
+                    destination += literal;
+                    source += literal;
+                    literal = 0;
+                    ++i;
                 }
-                *destination++ = (unsigned char)(literal - 1);
-                memcpy(destination, source, literal);
-                destination += literal;
-                source += literal;
-                literal = 0;
             } else {
                 if (literal) {
                     *destination++ = (unsigned char)(literal - 1);
@@ -64,8 +61,8 @@ int __cdecl packbits_(unsigned char* destination, unsigned char* source, int cou
                 *destination++ = (unsigned char)(1 - run);
                 *destination++ = *source;
                 source += run;
+                ++i;
             }
-            run = runs[++i];
         }
         if (literal) {
             *destination++ = (unsigned char)(literal - 1);
@@ -111,8 +108,7 @@ int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int c
         if (count < 0)
             length += count;
         if (repeat) {
-            memset(destination, *source, length);
-            ++source;
+            memset(destination, *source++, length);
         } else {
             memcpy(destination, source, length);
             source += length;

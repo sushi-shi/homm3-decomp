@@ -81,19 +81,19 @@ OD_ADDRESS(0x00741160, 0xa6)
 void victorSetBits(int offset, unsigned char* row, int count, int limit)
 {
     unsigned char* destination;
-    int bit;
-    int first;
-    int bytes;
+    int first, bytes;
+    int bit, shift;
     if (offset + count > limit)
         count = limit - offset;
     destination = row + offset / 8;
     bit = offset & 7;
     first = 8 - bit;
-    if (first > count)
+    if (count < first)
         first = count;
-    *destination |= g_victorLowBitMasks[first] << (8 - bit - first);
+    shift = 8 - first - bit;
+    *destination |= g_victorLowBitMasks[first] << shift;
     count -= first;
-    if (first + bit == 8)
+    if (bit + first == 8)
         ++destination;
     bytes = count / 8;
     if (bytes) {
@@ -111,9 +111,12 @@ void victorSetBits(int offset, unsigned char* row, int count, int limit)
 OD_ADDRESS(0x00741210, 0x5b)
 void victorClearBits(unsigned char* destination, int offset, int count)
 {
+    int last;
     int shift = offset & 7;
-    unsigned char mask = g_victorTrailingBits[(shift + count - 1) & 7];
-    unsigned char saved = destination[(shift + count - 1) / 8] & mask;
+    unsigned char saved, mask;
+    last = shift + count - 1;
+    mask = g_victorTrailingBits[last & 7];
+    saved = destination[last / 8] & mask;
     *destination &= g_victorLeadingBits[shift];
     while (count > 0) {
         count += shift - 8;
