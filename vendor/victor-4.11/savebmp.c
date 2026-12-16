@@ -544,9 +544,11 @@ static int victorBmpWritePixels(imgdes* image, int compress)
     pixels = image->ibuff + ((image->stx * bits) >> 3)
         + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
     while (rows--) {
-        if (limit <= used) {
-            if (_lwrite(g_victorBmpFile, (char*)buffer, used) != used)
-                goto failed;
+        if (used >= limit) {
+            if (_lwrite(g_victorBmpFile, (char*)buffer, used) != used) {
+                status = -3;
+                goto done;
+            }
             used = 0;
         }
         if (!compress) {
@@ -567,8 +569,8 @@ static int victorBmpWritePixels(imgdes* image, int compress)
         used += 2;
     }
     if (_lwrite(g_victorBmpFile, (char*)buffer, used) != used)
-failed:
         status = -3;
+done:
     free(buffer);
     return status;
 }
@@ -578,11 +580,11 @@ failed:
 static int victorBmpWritePalette(imgdes* image, int* colors)
 {
     int count = calc_DIBcolors_(image->bmh);
-    int used = image->colors;
-    if (used >= count)
-        used = count;
-    _lwrite(g_victorBmpFile, (char*)image->palette, used * sizeof(RGBQUAD));
-    *colors = used;
+    if (image->colors > count)
+        *colors = count;
+    else
+        *colors = image->colors;
+    _lwrite(g_victorBmpFile, (char*)image->palette, *colors * sizeof(RGBQUAD));
     return 0;
 }
 

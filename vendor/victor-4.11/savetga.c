@@ -112,40 +112,37 @@ int _export WINAPI loadtga(const char* fname, imgdes* desimg)
     VictorTgaData data;
     OFSTRUCT file;
     int status = checkrange_(desimg);
-    if (status)
-        return status;
-    ENTER_CRITICAL_SECTION(g_victorLock6);
-    status = victorTgaReadInfo(fname, &data);
     if (!status) {
-        g_victorTgaFile = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-        if (g_victorTgaFile < 0) {
-            status = -4;
-        } else {
-            g_victorTgaRows = desimg->endy - desimg->sty + 1;
-            if ((unsigned int)data.m_height < g_victorTgaRows)
-                g_victorTgaRows = data.m_height;
-            g_victorTgaColumns = desimg->endx - desimg->stx + 1;
-            if ((unsigned int)data.m_width < g_victorTgaColumns)
-                g_victorTgaColumns = data.m_width;
-            status = victorTgaCheck(&data, desimg);
-            if (!status) {
-                _llseek(g_victorTgaFile, g_victorTgaDataOffset, 0);
-                status = victorTgaReadPixels(desimg, &data);
+        ENTER_CRITICAL_SECTION(g_victorLock6);
+        status = victorTgaReadInfo(fname, &data);
+        if (!status) {
+            g_victorTgaFile = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
+            if (g_victorTgaFile < 0) {
+                status = -4;
+            } else {
+                g_victorTgaRows = desimg->endy - desimg->sty + 1;
+                if (g_victorTgaRows > (unsigned int)data.m_height)
+                    g_victorTgaRows = data.m_height;
+                g_victorTgaColumns = desimg->endx - desimg->stx + 1;
+                if (g_victorTgaColumns > (unsigned int)data.m_width)
+                    g_victorTgaColumns = data.m_width;
+                status = victorTgaCheck(&data, desimg);
+                if (!status) {
+                    _llseek(g_victorTgaFile, g_victorTgaDataOffset, 0);
+                    status = victorTgaReadPixels(desimg, &data);
+                }
+                _lclose(g_victorTgaFile);
             }
-            _lclose(g_victorTgaFile);
         }
-    }
-    LEAVE_CRITICAL_SECTION(g_victorLock6);
-    if (!status) {
-        if (desimg->palette)
-            desimg->colors = loadtgapalette(fname, desimg->palette);
-        else
-            desimg->colors = 0;
-        desimg->imgtype &= ~1;
-        if (!desimg->colors)
-            CreateDefaultPalette_(desimg);
-        if (desimg->hBitmap)
-            updatebitmapcolortable(desimg);
+        LEAVE_CRITICAL_SECTION(g_victorLock6);
+        if (!status) {
+            desimg->colors = desimg->palette ? loadtgapalette(fname, desimg->palette) : 0;
+            desimg->imgtype &= ~1;
+            if (!desimg->colors)
+                CreateDefaultPalette_(desimg);
+            if (desimg->hBitmap)
+                updatebitmapcolortable(desimg);
+        }
     }
     return status;
 }
@@ -155,6 +152,8 @@ int _export WINAPI loadtga(const char* fname, imgdes* desimg)
 // 1) from the top.
 static int victorTgaReadPixels(imgdes* image, VictorTgaData* data)
 {
+    int margin;
+    unsigned int bytes;
     int consumed = 0;
     unsigned int end = 0;
     unsigned int filled = 0;
@@ -195,17 +194,15 @@ static int victorTgaReadPixels(imgdes* image, VictorTgaData* data)
     destination = image->ibuff + image->stx * 3
         + image->buffwidth * (image->bmh->biHeight - y - 1);
     while (lines) {
-        if (end <= (unsigned int)consumed) {
-            filled -= consumed;
-            if ((int)filled < 0)
-                filled = 0;
+        if ((unsigned int)consumed >= end) {
+            filled = (int)(filled - consumed) < 0 ? 0 : filled - consumed;
             memcpy(buffer, buffer + consumed, filled);
-            filled += _lread(g_victorTgaFile, buffer + filled, 0x20000 - filled);
-            if (!filled)
+            bytes = _lread(g_victorTgaFile, buffer + filled, 0x20000 - filled) + filled;
+            filled = bytes;
+            if (!bytes)
                 break;
-            end = filled - data->m_width * bytesPerPixel * 2;
-            if ((int)end <= 0)
-                end = filled;
+            margin = filled - data->m_width * bytesPerPixel * 2;
+            end = margin <= 0 ? filled : margin;
             consumed = 0;
         }
         if (!compressed) {
@@ -231,7 +228,7 @@ static int victorTgaUnpackRow(unsigned char* destination, unsigned char* source,
                               int count, int bytesPerPixel)
 {
     unsigned char* start = source;
-    unsigned char rest;
+    int rest;
     if (count > 0) {
         do {
             unsigned int packet = *source++;
@@ -239,25 +236,25 @@ static int victorTgaUnpackRow(unsigned char* destination, unsigned char* source,
             count -= pixels;
             if (count < 0) {
                 pixels += count;
-                rest = (unsigned char)((packet & 0x80) | (-1 - count));
+                rest = (packet & 0x80) | (-1 - count);
             }
             if (packet & 0x80) {
                 for (; pixels > 0; --pixels) {
                     memcpy(destination, source, bytesPerPixel);
                     destination += bytesPerPixel;
                 }
-                if (count >= 0) {
-                    source += bytesPerPixel;
-                    continue;
-                }
-            } else {
-                memcpy(destination, source, pixels * bytesPerPixel);
-                destination += pixels * bytesPerPixel;
-                source += pixels * bytesPerPixel;
                 if (count >= 0)
-                    continue;
+                    source += bytesPerPixel;
+                else
+                    *--source = (unsigned char)rest;
+            } else {
+                pixels *= bytesPerPixel;
+                memcpy(destination, source, pixels);
+                destination += pixels;
+                source += pixels;
+                if (count < 0)
+                    *--source = (unsigned char)rest;
             }
-            *--source = rest;
         } while (count > 0);
     }
     return source - start;
@@ -429,8 +426,10 @@ static int victorTgaWritePixels(imgdes* image, int compress)
         + image->buffwidth * (image->bmh->biHeight - image->endy - 1);
     while (g_victorTgaRows--) {
         if (used >= limit) {
-            if (_lwrite(g_victorTgaFile, (char*)buffer, used) != used)
-                goto failed;
+            if (_lwrite(g_victorTgaFile, (char*)buffer, used) != used) {
+                status = -3;
+                goto done;
+            }
             used = 0;
         }
         if (!compress) {
@@ -443,8 +442,8 @@ static int victorTgaWritePixels(imgdes* image, int compress)
         used += rowBytes;
     }
     if (_lwrite(g_victorTgaFile, (char*)buffer, used) != used)
-failed:
         status = -3;
+done:
     free(buffer);
     return status;
 }
@@ -467,19 +466,16 @@ static void victorTgaWriteHeader(int height, int width, int compress)
 // pixels. A single pixel either starts a literal packet or extends
 // one. It can absorb a pair when another single follows the pair.
 // The 4.11 DLL (0x410741, 0x41075a) and SoD (0x73ed8f, 0x73edc7)
-// take both lookaheads back to the same run test. A separate literal
-// writer as in the BMP encoder changes the expanded body. The second
-// literal copy still differs in its spill and stack slots.
+// take both lookaheads back to the same run test, as in PackBits.
 static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
                             int count, int bytesPerPixel)
 {
-    unsigned char runs[132];
     unsigned char* start = destination;
+    unsigned char runs[132];
+    int i, run, literal;
+    int chunk;
     while (count) {
-        int chunk = count < 0x80 ? count : 0x80;
-        int literal;
-        int i;
-        unsigned int run;
+        chunk = count < 0x80 ? count : 0x80;
         victorTgaCountRuns(source, runs, chunk, bytesPerPixel);
         literal = 0;
         i = 0;
@@ -489,18 +485,17 @@ static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
                 if (runs[i + 1] == 1) {
                     ++literal;
                     i += 2;
-                    continue;
-                }
-                if (runs[i + 1] == 2 && runs[i + 2] == 1) {
+                } else if (runs[i + 1] == 2 && runs[i + 2] == 1) {
                     literal += 2;
                     i += 2;
-                    continue;
+                } else {
+                    *destination++ = (unsigned char)(literal - 1);
+                    memcpy(destination, source, bytesPerPixel * literal);
+                    destination += bytesPerPixel * literal;
+                    source += bytesPerPixel * literal;
+                    literal = 0;
+                    ++i;
                 }
-                *destination++ = (unsigned char)(literal - 1);
-                memcpy(destination, source, bytesPerPixel * literal);
-                destination += bytesPerPixel * literal;
-                source += bytesPerPixel * literal;
-                literal = 0;
             } else {
                 if (literal) {
                     *destination++ = (unsigned char)(literal - 1);
@@ -513,8 +508,8 @@ static int victorTgaPackRow(unsigned char* destination, unsigned char* source,
                 memcpy(destination, source, bytesPerPixel);
                 destination += bytesPerPixel;
                 source += bytesPerPixel * run;
+                ++i;
             }
-            ++i;
         }
         if (literal) {
             *destination++ = (unsigned char)(literal - 1);
