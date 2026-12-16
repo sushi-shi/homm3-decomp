@@ -956,10 +956,10 @@ experiments are described in the [link layout reference](link-layout.md#import-l
     true` (Dreamcast compiles the rest out). The game's `.data` holds the
     object's "w" behind its last literal, `GetBackdrop` (0x6830a0; LIBCPMT's
     `fiopen.obj` references the "w" COMDAT, so the first definition stays).
-  - The game: `winfile.cpp`'s `TextFile` (/Od 0x72b570..0x72b8a2, between
+  - The game: `winfile.cpp`'s `CTextFile` (/Od 0x72b570..0x72b8a2, between
     `File::GetLength` and `CFindFile`'s constructor, Dreamcast's unrecorded
-    lines 279..369): `readLine` calls `fgets`, which nothing the game keeps
-    calls (`fgets.obj` is one of the game-only candidates). Its `open` uses
+    lines 279..369): `ReadLine` calls `fgets`, which nothing the game keeps
+    calls (`fgets.obj` is one of the game-only candidates). Its `Open` uses
     "r", "a" and "w": retail's "a" and "r" sit between `window.obj`'s
     `jktext.txt` and `wingraph.obj`'s data (0x68c844, 0x68c848), the
     place of `winfile.obj`, and its "w" is `resourcemanager.obj`'s.

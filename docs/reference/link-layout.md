@@ -830,7 +830,7 @@ with its `SOURCE.txt`); nothing of them was executed.
   and the SH4 arithmetic helpers. No native body names the missing member.
   h3ccmped's one (10/8168, 200 against 199) was not found either.
   **Found (lane OR):** the game's is `fgets.obj`, loaded by `winfile.cpp`'s
-  `TextFile::readLine`, a class Dreamcast does not compile and the /Od SoD
+  `CTextFile::ReadLine`, a class Dreamcast does not compile and the /Od SoD
   3.1 game keeps whole; h3ccmped's is `fprintf.obj`, loaded by
   `ResourceManager::Report`. Both bodies are dropped; retail's "a"/"r" and
   "w" literals in `winfile.obj`'s and `resourcemanager.obj`'s `.data` show

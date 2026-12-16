@@ -97,24 +97,22 @@ private:
 };
 SIZE(File, 268);
 
-// TextFile - a C-library text file of lines. No Dreamcast or Mac record
-// names it; the /Od SoD 3.1 game (v/sod-chs-2000) keeps all seven bodies in
-// winfile.obj between File::GetLength and CFindFile's constructor
-// (0x72b570..0x72b8a2) with their vtable (0x7d23b4: the scalar deleting
-// destructor, open, close, isOpen, readLine, writeLine) and an object of a
-// vtable pointer and the FILE at +4. Complete calls none of them, so /OPT:REF
-// drops them all; readLine's fgets still loads LIBCMT's fgets.obj, the C
-// object retail's Rich header counts (10/8168) and no retained code needs.
-class TextFile {
+// SoD 0x72b570..0x72b8a2 retains the line-oriented stdio wrapper
+// between File::GetLength and CFindFile. The nine jumps, including both
+// deleting destructor names, fit CTextFile and the declarations below.
+// The spelling and WriteLine's mutable parameter are inferred. Its vtable
+// is at 0x7d23b4. Complete drops the unused methods, but ReadLine still
+// brings fgets.obj into the link.
+class CTextFile {
 public:
-    TextFile();
-    virtual ~TextFile();
+    CTextFile();
+    virtual ~CTextFile();
 
-    virtual bool open(const char* fileName, FileMode mode);
-    virtual bool close();
-    virtual bool isOpen();
-    virtual bool readLine(char* buffer, int bufferSize);
-    virtual bool writeLine(const char* line);
+    virtual bool Open(const char* fileName, FileMode mode);
+    virtual bool Close();
+    virtual bool IsOpen();
+    virtual bool ReadLine(char* buffer, int bufferSize);
+    virtual bool WriteLine(char* line);
 
 protected:
     FILE* m_file;

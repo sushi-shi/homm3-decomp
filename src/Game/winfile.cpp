@@ -324,24 +324,24 @@ unsigned long File::GetLength()
     return dLength;
 }
 
-// TextFile (winfile.h): the /Od SoD 3.1 game's bodies 0x72b570..0x72b8a2,
+// CTextFile (winfile.h): the /Od SoD 3.1 game's bodies 0x72b570..0x72b8a2,
 // in this order. Dreamcast's winfile.cpp leaves lines 279..369 between
 // File::GetLength and CFindFile's constructor without a procedure. Retail
 // keeps none of them (/OPT:REF).
-TextFile::TextFile()
+CTextFile::CTextFile()
 {
     m_file = NULL;
 }
 
-TextFile::~TextFile()
+CTextFile::~CTextFile()
 {
-    if (isOpen())
-        close();
+    if (IsOpen())
+        Close();
 }
 
 // The /Od body opens a reading file "r", an existing file for writing "a"
-// and a new one "w", then answers isOpen through the vtable.
-bool TextFile::open(const char* fileName, FileMode mode)
+// and a new one "w", then answers IsOpen through the vtable.
+bool CTextFile::Open(const char* fileName, FileMode mode)
 {
     if (mode == modeRead)
         m_file = fopen(fileName, "r");
@@ -350,12 +350,12 @@ bool TextFile::open(const char* fileName, FileMode mode)
     else
         m_file = fopen(fileName, "w");
 
-    return isOpen();
+    return IsOpen();
 }
 
-bool TextFile::close()
+bool CTextFile::Close()
 {
-    if (!isOpen())
+    if (!IsOpen())
         return false;
 
     fclose(m_file);
@@ -363,15 +363,15 @@ bool TextFile::close()
     return true;
 }
 
-bool TextFile::isOpen()
+bool CTextFile::IsOpen()
 {
     return m_file != NULL;
 }
 
 // fgets keeps the line's newline; the /Od body strips it.
-bool TextFile::readLine(char* buffer, int bufferSize)
+bool CTextFile::ReadLine(char* buffer, int bufferSize)
 {
-    if (!isOpen())
+    if (!IsOpen())
         return false;
 
     if (bufferSize == 0)
@@ -389,11 +389,11 @@ bool TextFile::readLine(char* buffer, int bufferSize)
 
 // The /Od body copies the two-byte "\n" into a local before the open test
 // and writes the line and the newline as one element each.
-bool TextFile::writeLine(const char* line)
+bool CTextFile::WriteLine(char* line)
 {
     char newLine[] = "\n";
 
-    if (!isOpen())
+    if (!IsOpen())
         return false;
 
     fwrite(line, strlen(line), 1, m_file);
