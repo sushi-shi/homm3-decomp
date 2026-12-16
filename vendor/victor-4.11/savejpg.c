@@ -974,7 +974,7 @@ static int victorJpegScaleQuantTables(int quality)
     if (quality < 50)
         scale = 5000 / quality;
     else
-        scale = 200 - quality * 2;
+        scale = 200 - (quality << 1);
     quant = (short*)(calloc(0x80, sizeof(short)));
     if (!quant)
         return -14;

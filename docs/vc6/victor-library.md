@@ -1668,8 +1668,12 @@ The writer's common return for the range check, the buffer limit
 before the row count in bytes (4.11 DLL 0x4104f5..0x410508) and the
 single run test after either lookahead (0x410810) recover the 0x550
 section with 36 relocations. All ten TGA section sizes and relocation
-counts now agree. The writer still has different register spills and
-the loader also remains open.
+counts agree. In the complete writer at SoD 0x73ea50, a failed flush
+and a failed final write each set the status before the shared buffer
+cleanup. The reader at 0x73e2b0 keeps the unconsumed bytes, computes
+the next refill margin as a signed value and truncates a split packet
+header only when it writes the header back. Both bodies match, including
+the targets of the 36 writer and 34 reader relocations.
 
 ### BMP rows and palette conversion
 
@@ -1688,10 +1692,11 @@ retain only the lock cleanup. They use the same archive source.
   test (DLL 0x409680, SoD 0x73f8ef). The DLL adds the number of bytes
   returned by the literal writer to the destination at each call.
 
-Seven bodies match. All ten section sizes and relocation counts
-agree. The RLE8 packer still exchanges the run and lookahead slots
-at ESP+0x10 and ESP+0x18. The two file entry points `loadbmp` and
-`savebmp` still differ in their frames and register allocation.
+The writer at 0x73fc00 stores the capped color count through the
+output pointer before writing the palette. It handles failed writes
+like the TGA writer. All 39 relocation targets agree in the 1,030-byte
+body. Nine of ten bodies match, including the RLE8 packer. All ten
+section sizes agree. The reader at 0x73f1a0 still differs.
 
 ### TIFF strip writer and bit output
 
@@ -2055,3 +2060,17 @@ in its parent at 0x734f6a and updates the parent at 0x734f74. The leaf
 stores its palette index in the fourth byte of the color. An RGBQUAD
 for both the source and the leaf reproduces the two callers' code.
 The original C type spelling remains inferred.
+
+### JPEG quality scale
+
+With both TGA entry points, the BMP writer and the JPEG writer at
+0x737240, VC5 reproduces 178 of the 191 SoD bodies. These four occupy
+4,656 bytes. All 184 COFF fields agree at the original addresses,
+including the addends. The stock link keeps all 191 starts in place.
+
+After the clamp, qualities from 50 through 100 use
+`200 - (quality << 1)`. SoD doubles the quality before subtracting at
+0x73734a. Multiplication by two lets VC5 subtract from 100 first and
+double the result, changing the registers in the quantizer loop. The
+source spelling is inferred. Complete and the editors use the same
+source and retain only the lock cleanup from each of these modules.
