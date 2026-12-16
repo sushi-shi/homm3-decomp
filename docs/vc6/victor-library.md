@@ -2147,3 +2147,26 @@ jump table. Of the reader's 41 fields, 24 match directly and 17 point
 eight bytes early into the displaced Victor uninitialized data.
 All 191 Victor bodies start at their original addresses.
 Complete and each editor retain one exact body from this member.
+
+### JPEG header reader
+
+At 0x7381e0 the first marker dispatch and the frame type read the
+same word from the input. The second dispatch reads the generic
+segment header. An end-of-image marker before the scan returns -43
+through the same cleanup as the failed JFIF check. The two expanded
+refills assign the limit once, reserving 32 bytes when possible.
+The names in the reader and the two expanded table helpers give
+the observed VC5 exception frame. Their spelling remains inferred.
+
+All 2,460 bytes match with the 103 references resolved at the
+original addresses. The scope table at 0x7d34c8 points to the
+filter at 0x738b15 and the handler at 0x738b28. The other 36 bodies
+and their references are unchanged. This brings SoD to 181 of 191
+Victor bodies. The retained lock cleanup in Complete and each editor
+is still exact.
+
+With the same 146 game objects the stock incremental link gains
+31,410 matching bytes, including 29,952 in the relocation section.
+Its directory size now agrees, while the section's virtual size
+is four bytes short. Only 24 reader references match directly.
+The remaining 79 point into the displaced JPEG storage.
