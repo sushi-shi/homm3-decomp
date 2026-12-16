@@ -256,6 +256,76 @@ Observed while fixing the game's objects against retail (2026-12-06):
   no CSprite, so no real include reconciles the two; the text units' 8
   names stay unexplained.
 
+### Automatic header reuse in Chinese SoD 3.1
+
+The original game keeps the same ten terrain masks in the same address
+order in all 90 objects that have them. The order follows the name
+hashes, starting with Lava, Rock and Dirt and ending with Grass and Sand.
+Reading a shared header with `/Yu` instead puts Rock, Water and Lava
+first. The difference is visible even in a unit with a mixed-case source
+path. For example, the original contains `D:\Source_Code\Game\Remote.cpp`
+at 0x7c9208, and the ten stores in that unit address masks laid out in hash order.
+
+VC6 RTM with `/Od /ZI` distinguishes **creating** an automatic header
+from **reusing** it. Creation folds the absolute source path to lower
+case. Reuse preserves the spelling on the command line, including in
+the anonymous namespace of CustomCampaign.cpp. Both keep the hash
+order. A mixed-case path alone therefore does not identify `/Yu`.
+
+The following controls used a common PDB and a common `/Fp` file in
+each object directory. AdventureMapWindow went first, as in the
+response file. The compiler clock followed each source's recorded
+second. Setting `NO_FAKE_STAT=1` kept the headers' file timestamps
+constant across those clock changes. Without it, VC6 rebuilt the
+automatic header when the clock changed.
+
+| Creator | Next compilation | Observed result |
+| --- | --- | --- |
+| `/Ycstring` | `/Yustring` | Mixed case, reversed masks |
+| `/Ycstring` | `/YXstring` | CustomCampaign recreated the file and folded its path. Remote then reused it and kept its case. |
+| `/YXstring` | `/YXstring` | Both kept their case and the mask order |
+| `/YX` with the full leading include blocks | `/YX` | The differing blocks caused both files to rebuild the header and fold their paths |
+
+The shared prefix in this link supplied `<new>` and `<string>`.
+A project header with those includes followed by `#pragma hdrstop`
+in the **source** also worked with plain `/YX`. Putting the pragma
+inside the included file did not stop the scan. A named automatic
+project header also worked, including a variant with `<windows.h>` and
+`<vector>` after `<string>`. The four samples were AdventureMapWindow,
+CustomCampaign, Remote and Artifact. The successful variants kept the
+order, instructions and external references of all 1,597 emitted
+functions. The original boundary, header name and full list remain
+open. In particular `/YXstring` is a way to reproduce the boundary.
+
+For the stock two-pass SoD link, 25 selected units were compiled with
+`/FInew /FIstring /YXstring` and the shared file. All 6,469 emitted
+functions retained their instruction bytes outside relocations, order
+and external references. The other game objects were reused. The link
+kept all 12,852 game addresses and successors, all 1,120 startup
+pointers and the same 1,086 outstanding jump-order differences. The
+15 reversed mask groups in the earlier mixed build all returned to
+hash order. The raw comparison moved from 4,341,217 to 4,341,543 of
+4,521,984 bytes. A separate control changing only AdvMgr had 4,348,273
+equal bytes but still had 14 reversed groups. A downstream address
+moving closer by coincidence can improve the file total.
+
+The first remaining storage discrepancy in this range is in ArmyGrp.
+The Angelic Alliance set belongs at 0x81febc, between the split window
+and the construction guard. In Artifact the namespace containing the
+recipes and traits belongs before the masks. Extrapolating the first eight
+known compile times by response-file position puts Artifact near
+05:45:19 UTC. The nearest candidate seconds on either side, 05:45:15
+and 05:45:32, both reproduce those three arrays and the masks. Neither recovers the
+guard at 0x8212e0 between the two string owners. Both leave the object
+eight bytes short. Neither second is established by this observation.
+
+For comparison, a surviving 3DO Windows project, Army Men, has
+[explicit creation and reuse](https://github.com/OnyeNacho/ArmyMen/blob/1b4b9252f575c87e4fda1a9e281cc55384aac4d2/src/Armymen.mak#L2086-L2104)
+and a [project header](https://github.com/OnyeNacho/ArmyMen/blob/1b4b9252f575c87e4fda1a9e281cc55384aac4d2/src/Stdafx.h#L8-L41)
+covering MFC, DirectX, C headers including `<string.h>`, and game
+declarations. That separate team's use of a project header gives no
+evidence for the C++ `<string>` boundary in Heroes III.
+
 ### h3ccmped: object sizes against retail's spacing (lane FB, 2026-12-07)
 
 An object's `.bss` size follows from its order: a one-byte guard that the
