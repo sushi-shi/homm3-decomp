@@ -799,3 +799,25 @@ calls now reach their original functions. The intermediate jump slots
 still differ. Correctly ordered jumps increased from 9,382 to 9,384
 of 10,468. The changed positions of jumps and references cost 921
 raw matches across the executable. All 12,852 game addresses held.
+
+### Text files
+
+The nine SoD jumps for the line-oriented file class fit `CTextFile`
+with `Open`, `Close`, `IsOpen`, `ReadLine` and `WriteLine`. This
+includes the constructor, destructor and both deleting destructor
+names for the one body at 0x72b5b0. The vtable at 0x7d23b4 points
+through the first of those two jumps. The five other entries point
+to 0x72b650, 0x72b700, 0x72b760, 0x72b790 and 0x72b830.
+
+`WriteLine(char*)` fits the original position where the const pointer
+misses. It leaves the input alone. Both qualifications of `IsOpen`
+fit. The ordinary member follows `File::IsOpen` in the same header.
+These spellings and types are inferred. Complete discards all the
+methods. The recovery preserves all 44 emitted bodies in Complete
+and all 47 in Chinese SoD.
+
+With the campaign changes in place, the stock link gained 245 raw
+matches. The number of jumps in their original relative order rose
+from 9,384 to 9,393. All six vtable entries now use the expected
+jump within each target's group, though their addresses still move
+with the rest of the jump table.
