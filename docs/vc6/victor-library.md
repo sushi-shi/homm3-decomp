@@ -2040,3 +2040,18 @@ The whole Victor uninitialized block still stood eight bytes early there,
 including 91 operands in the strip writer. Its other 44 fields matched
 directly. The library uses the same source in both games and the two
 editors.
+
+### Palette octree
+
+The two remaining color-tree bodies bring the SoD comparison to 174 of
+191. All twelve colproc.c bodies match. The builder at 0x734db0 and the
+insertion routine at 0x734ff0 cover 807 bytes and 20 relocation fields.
+The fields agree at the original addresses, including their addends.
+
+VIC32__.DLL 0x402d24 starts the current node and its parent at the root.
+After allocating a child, insertion continues from the new node. SoD
+keeps both pointers live in the expansion at 0x734f68, stores the child
+in its parent at 0x734f6a and updates the parent at 0x734f74. The leaf
+stores its palette index in the fourth byte of the color. An RGBQUAD
+for both the source and the leaf reproduces the two callers' code.
+The original C type spelling remains inferred.
