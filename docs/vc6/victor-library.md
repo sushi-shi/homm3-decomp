@@ -2199,3 +2199,32 @@ start of the block. The stock incremental link still puts the entire
 block eight bytes early. Of the 103 header reader fields, 24 match
 directly and 79 have this displacement. The same 146 game objects
 give 858 displaced code references across the image, down from 1,129.
+
+### DIB colour count and median cut
+
+The 4.11 DLL's `calc_DIBcolors_` at 0x4156c8 reads `biClrUsed`
+into the result register. Only a zero count needs the fallback
+based on bit depth. Keeping the result in one local gives the
+140-byte expansion in `setupimgdes` at 0x7329a0. Its source call,
+the 30-byte helper and the expansion in `CreateDefaultPalette_`
+are preserved.
+
+The median cut at 0x742210 uses the inclusive colour count to
+sort a box, then leaves its final entry for the second half.
+The decrement at +0x26f follows the sort. Each of the histogram,
+box selection and split loops initializes its counters together.
+The final palette cursor advances once per colour. The four-byte
+copy at +0x415 fills each remaining slot from the first colour,
+as in the DLL at 0x403578. The sorter still receives the colour
+list, count and axis.
+
+All 1,098 bytes of `SelectPalette_` match, including its nine
+calls. The other 23 bodies in these two objects keep their bytes
+and references. All nine retained core routines remain exact in
+Complete and each editor. The median cut is discarded there.
+
+SoD now has 183 of 191 exact Victor bodies at native symbol
+addresses. On the fixed 17-break game snapshot, the stock
+incremental link changes only the two recovered bodies. It gains
+49 and 908 matching bytes respectively, for 4,346,133 of 4,521,984
+identical file bytes without normalization.
