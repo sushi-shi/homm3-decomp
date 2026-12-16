@@ -2260,3 +2260,27 @@ This brings SoD to 184 of 191 exact Victor bodies. With the same
 gains 1,555 identical file bytes. The gain includes eight bytes
 after the body, three in the scope table and three in the relocation
 section, giving 4,350,280 of 4,521,984 without normalization.
+
+### JPEG quantizer input
+
+SoD's loader at 0x7365c0 scans the offset fields from 0x83c034
+in 12-byte steps, ending at 0x83c064. An indexed loop over four
+tables gives VC5 both addresses. The previous pointer loop checked
+the same entries but used the table bases for the induction variable.
+
+The 4.11 DLL at 0x40d29c reserves 136 bytes and requests 128 from
+the read callback. The DOS MSVIC library's reader at module offset
+0x872 also requests 128, with its input at BP-0x8e below six bytes
+of locals. The array bound is inferred from these frames and SoD's
+0x288-byte frame after inlining. The caller still consumes 64 values
+in either precision.
+
+The loader remains partial. Differing positions after masking VC5
+relocations fall from 771 to 469. All 85 targets agree by identity.
+In the stock link, 25 match directly, 59 point eight bytes early,
+and the bit accumulator is at 0x83cc04 instead of 0x83cbf8. The
+other 36 JPEG bodies and their 548 references are unchanged. The
+same source preserves the retained cleanup in Complete and both
+editors. With the game objects held at zero code-order breaks,
+the two-pass link gains 435 identical bytes, reaching 4,340,381
+of 4,521,984 without normalization.

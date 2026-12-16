@@ -535,10 +535,8 @@ static int victorJpegReadQuantTables(void)
     unsigned int tables = 0;
     unsigned int i;
     short* quant;
-    VictorJpegTable* table;
-    for (table = g_victorJpegQuantizers;
-         table < g_victorJpegQuantizers + 4; ++table) {
-        if (!table->m_offset)
+    for (i = 0; i < 4; ++i) {
+        if (!g_victorJpegQuantizers[i].m_offset)
             break;
         ++tables;
     }
@@ -829,13 +827,15 @@ static int victorJpegCheckFrame(imgdes* image, VictorJpegData* data)
 // repfiles98 0x40d2bc: reads one quantization table at its noted offset.
 static void victorJpegReadQuantTable(VictorJpegTable* table, short* quant)
 {
-    unsigned char values[128];
+    // The DOS library and the 4.11 DLL reserve 136 bytes here. The read
+    // always requests 64 words, even for an 8-bit table.
+    unsigned char values[136];
     unsigned char* bytes;
     short* words;
     int i;
     table->m_table = quant;
     g_victorSeekFn(g_victorJpegFileBuffer.m_file, table->m_offset, 0);
-    g_victorReadFn(g_victorJpegFileBuffer.m_file, values, sizeof(values));
+    g_victorReadFn(g_victorJpegFileBuffer.m_file, values, 128);
     bytes = values;
     words = (short*)values;
     for (i = 64; i; --i) {
