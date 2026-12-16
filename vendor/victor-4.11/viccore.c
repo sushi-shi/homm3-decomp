@@ -268,22 +268,23 @@ void _export WINAPI setimagearea(imgdes* image, unsigned int stx, unsigned int s
 
 // repfiles98 0x41596c: describes a packed DIB in an image descriptor.
 OD_ADDRESS(0x007329a0, 0x8c)
-int _export WINAPI setupimgdes(BITMAPINFOHEADER* dib, imgdes* image)
+int _export WINAPI setupimgdes(unsigned char* dib, imgdes* image)
 {
+    BITMAPINFOHEADER* header = (BITMAPINFOHEADER*)dib;
     int colors;
     zeroimgdes(image);
-    image->bmh = dib;
-    if (dib->biBitCount == victorFourBitColor)
+    image->bmh = header;
+    if (header->biBitCount == victorFourBitColor)
         return victorUnsupportedBitDepth;
-    if (dib->biCompression)
+    if (header->biCompression)
         return -12;
-    colors = calc_DIBcolors_(dib);
-    image->palette = (RGBQUAD*)(dib + 1);
-    image->ibuff = (unsigned char*)(dib + 1) + colors * sizeof(RGBQUAD);
+    colors = calc_DIBcolors_(header);
+    image->palette = (RGBQUAD*)(dib + sizeof(BITMAPINFOHEADER));
+    image->ibuff = dib + sizeof(BITMAPINFOHEADER) + colors * sizeof(RGBQUAD);
     image->colors = colors;
-    image->endx = dib->biWidth - 1;
-    image->endy = dib->biHeight - 1;
-    image->buffwidth = ((dib->biBitCount * dib->biWidth + 31) >> 3) & ~3;
+    image->endx = header->biWidth - 1;
+    image->endy = header->biHeight - 1;
+    image->buffwidth = ((header->biBitCount * header->biWidth + 31) & ~31) >> 3;
     return 0;
 }
 
@@ -380,9 +381,10 @@ static int victorReduceForDisplay(HWND window, int x, int y, int left, int top,
     if (!status) {
         if (!reduction && displayBits >= 8)
             status = convertrgbtopalex(256, &area, reduced, 2);
-        else
-            status = (reduction == 2 ? colorscatter : colordither)(&area, reduced,
-                                                                    displayBits >= 8);
+        else {
+            int colorMode = displayBits >= 8;
+            status = (reduction == 2 ? colorscatter : colordither)(&area, reduced, colorMode);
+        }
         if (status)
             freeimage(reduced);
     }
@@ -399,6 +401,10 @@ int _export WINAPI viewimage(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int y
 // repfiles98 0x415cc8: viewimage with a client offset; a true-colour image
 // on an 8-bit display, or a palette image of more than 16 colours on a
 // 16-colour one, is reduced first.
+//
+// VIC32__.DLL 0x4159ea and 0x415a00 subtract once per axis and negate
+// negative differences. SoD computes the color mode before choosing the
+// reduction function (0x732db6) and selects the descriptor at 0x732e61.
 OD_ADDRESS(0x00732c40, 0x2da)
 int _export WINAPI viewimageex(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int ypos,
                           imgdes* image, int scrx, int scry, int colRedMode)
@@ -407,36 +413,36 @@ int _export WINAPI viewimageex(HWND hwnd, HDC hdc, HPALETTE* hPal, int xpos, int
     int status = 0;
     int isReduced = 0;
     int displayBits = GetDeviceCaps(hdc, BITSPIXEL);
-    int sourceX, targetX, sourceY, targetY;
+    int delta;
     WORD bits;
-    if (xpos - scrx < 0) {
-        sourceX = 0;
-        targetX = scrx - xpos;
+    delta = xpos - scrx;
+    if (delta < 0) {
+        xpos = 0;
+        scrx = -delta;
     } else {
-        sourceX = xpos - scrx;
-        targetX = 0;
+        xpos = delta;
+        scrx = 0;
     }
-    if (ypos - scry < 0) {
-        sourceY = 0;
-        targetY = scry - ypos;
+    delta = ypos - scry;
+    if (delta < 0) {
+        ypos = 0;
+        scry = -delta;
     } else {
-        sourceY = ypos - scry;
-        targetY = 0;
+        ypos = delta;
+        scry = 0;
     }
     bits = image->bmh->biBitCount;
     if ((bits == victorTrueColor && displayBits == 8)
         || (displayBits <= 4 && bits >= 8 && (image->colors < 1 || image->colors > 16))) {
-        status = victorReduceForDisplay(hwnd, sourceX, sourceY, targetX, targetY,
+        status = victorReduceForDisplay(hwnd, xpos, ypos, scrx, scry,
                                         displayBits, image, &reduced, colRedMode);
         isReduced = 1;
-        sourceX = 0;
-        sourceY = 0;
+        xpos = 0;
+        ypos = 0;
     }
     if (!status) {
-        if (isReduced)
-            image = &reduced;
-        status = victorDrawImage(hwnd, hdc, hPal, sourceX, sourceY, image, targetX,
-                                 targetY);
+        imgdes* display = isReduced ? &reduced : image;
+        status = victorDrawImage(hwnd, hdc, hPal, xpos, ypos, display, scrx, scry);
     }
     if (isReduced)
         freeimage(&reduced);
@@ -575,7 +581,7 @@ void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
 
 // repfiles98 0x4159e0: colour-table entries a bitmap header describes.
 OD_ADDRESS(0x00733240, 0x1e)
-int calc_DIBcolors_(const BITMAPINFOHEADER* bmHdr)
+int calc_DIBcolors_(BITMAPINFOHEADER* bmHdr)
 {
     if (bmHdr->biClrUsed)
         return bmHdr->biClrUsed;

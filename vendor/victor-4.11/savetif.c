@@ -36,17 +36,6 @@ typedef struct VictorTiffIfd {
 } VictorTiffIfd;
 #pragma pack(pop)
 SIZE(VictorTiffIfd, 0xea);
-// A 16-byte tag row; the last dword is zero in every retail row and its
-// role is unknown. Type and member names are invented.
-typedef struct VictorTiffTagDefault {
-    unsigned short m_tag;
-    unsigned short m_type;
-    unsigned long m_count;
-    unsigned long m_value;
-    unsigned long m_reserved;
-} VictorTiffTagDefault;
-SIZE(VictorTiffTagDefault, 0x10);
-
 
 // The IFD image with its value area. Type and member names are invented.
 #pragma pack(push, 2)
@@ -60,20 +49,17 @@ typedef struct VictorTiffIfdImage {
 #pragma pack(pop)
 SIZE(VictorTiffIfdImage, 0x110);
 
-// What tiffinfo reports: the file's byte order, the image's size, the
-// fields that select a codec and the matching DIB depth. Type and member
-// names are invented.
-typedef struct VictorTiffData {
-    unsigned long m_byteOrder;
-    unsigned long m_width;
-    unsigned long m_length;
-    unsigned long m_bitsPerSample;
-    unsigned long m_compression;
-    unsigned long m_samplesPerPixel;
-    unsigned long m_photometric;
-    unsigned long m_planarConfiguration;
-    int m_bitsPerPixel;
-} VictorTiffData;
+// Public TIFF information record from Victor 4.11 VICDEFS.H.
+typedef struct {
+    unsigned ByteOrder;
+    unsigned width, length;
+    unsigned BitsPSample;
+    unsigned Comp;
+    unsigned SamplesPPixel;
+    unsigned PhotoInt;
+    unsigned PlanarCfg;
+    int vbitcount;
+} TiffData;
 
 // TIFF .rdata: starts 8-byte aligned behind the JPEG member's tables; the two
 // zero bytes after the type sizes are alignment and remain unclaimed.
@@ -82,14 +68,11 @@ typedef struct VictorTiffData {
 DATA(0x006440e8) const unsigned char g_victorTiffTypeSizes[6] = {
     0, 1, 1, 2, 4, 8
 };
-// PageNumber, Predictor and ColorMap tag rows; the IFD template below ends
-// with the same three tags. The writer copies a row's first twelve bytes
-// (one IFD entry) into the template.
-DATA(0x006440f0) const VictorTiffTagDefault g_victorTiffTagDefaults[3] = {
-    { 0x129, 3, 2, 0, 0 },
-    { 0x13d, 3, 1, 1, 0 },
-    { 0x140, 3, 0, 0, 0 }
-};
+// The page, predictor and color map defaults are 12-byte entries.
+// VIC32__.DLL packs them at 0x41d098, 0x41d0a4 and 0x41d0b0.
+DATA(0x006440f0) static const VictorTiffEntry g_victorTiffPageTag = { 0x129, 3, 2, 0 };
+DATA(0x00644100) static const VictorTiffEntry g_victorTiffPredictorTag = { 0x13d, 3, 1, 1 };
+DATA(0x00644110) static const VictorTiffEntry g_victorTiffColormapTag = { 0x140, 3, 0, 0 };
 
 // TIFF .data.
 // ITU T.4 (CCITT Group 3) code words as { code, bit length }: 64 terminating
@@ -166,16 +149,16 @@ DATA(0x0068d518) VictorTiffIfdImage g_victorTiffIfdTemplate = {
     { 8, 8, 8 },
     "Victor"
 };
-// Ten dwords behind the IFD image (0x68d628), copied from retail. The
-// writer's resolution (300 by 300 dots per inch, [0] to [2], which
-// tiffsetxyresolution changes for one save) and, 8-byte aligned at [4] to
-// [8], the TIFF compression tag of each savetif mode 0..4 (none, LZW,
-// PackBits, CCITT RLE, Group 4). [3] and [9] are alignment: repfiles98
-// keeps the same values without them (0x41eaa4, 0x41eab0). The name is
-// invented.
-DATA(0x0068d628) unsigned long g_victorTiffWriteDefaults[10] = {
-    300, 300, 2, 0, 1, 5, 0x8005, 2, 4, 0
-};
+
+typedef struct VictorTiffResolution {
+    unsigned m_x, m_y, m_unit;
+} VictorTiffResolution;
+
+// VIC32__.DLL separates the three resolution fields at 0x41ea4c
+// from the compression choices at 0x41ea58. SAVETIF.C (1991) calls
+// the latter comp_list. VC5 aligns each object to eight bytes.
+DATA(0x0068d628) VictorTiffResolution g_victorTiffWriteDefaults = { 300, 300, 2 };
+DATA(0x0068d638) static unsigned comp_list[] = { 1, 5, 0x8005, 2, 4 };
 // TIFF 6.0 little-endian file header: "II", 42, first IFD at offset 8. The
 // format fixes the header at these eight bytes.
 DATA(0x0068d650) unsigned char g_victorTiffHeader[] = { 'I', 'I', 42, 0, 8, 0, 0, 0 };
@@ -209,7 +192,7 @@ typedef struct VictorTiffCodecOptions {
     VictorTiffCompressionOption m_options[15];
     unsigned char m_readExtraRows[16];
     unsigned char m_readSlackRows[16];
-    VictorTiffData m_defaultData;
+    TiffData m_defaultData;
 } VictorTiffCodecOptions;
 
 DATA(0x0068d658) VictorTiffCodecOptions g_victorTiffCodecOptions = {
@@ -308,40 +291,43 @@ typedef struct VictorTiffHeader {
 // file's resolution, the columns and rows to transfer, the last exception,
 // the CCITT bit accumulator, the buffer and strips, the codec and the
 // fields of the IFD being read or written.
-static unsigned long g_victorTiffXResolution;
-static unsigned long g_victorTiffYResolution;
-static unsigned long g_victorTiffResolutionUnit;
-static unsigned int g_victorTiffColumns;
-static unsigned int g_victorTiffRows;
-static unsigned long g_victorTiffException;
-static unsigned long g_victorTiffBits;
-static int g_victorTiffBitCount;
-static VictorTiffBuffer g_victorTiffBuffer;
-static VictorTiffStrips g_victorTiffStrips;
-static unsigned long g_victorTiffCompression;
+//
+// The 1991 SAVETIF.C gives the names Cols, Rows, Comp, StripOffAddrs,
+// StripCtAddrs, ColMapAddr, ColMapVals, RowsPStrip, Sotype, Sctype and
+// MotType. Their VC5 order agrees with SoD. The other names, including
+// the TIFF tag name FillOrder, are inferred. See docs/vc6/victor-library.md.
+static VictorTiffResolution g_victorTiffResolutionValues;
+static unsigned int Cols;
+static unsigned int Rows;
+static unsigned long g_victorTiffExceptionCode;
+static unsigned long g_tiffBitWord;
+static int g_tiffBitWordLength;
+static VictorTiffBuffer g_victorTiffDataBuffer;
+static VictorTiffStrips g_victorTiffStripDirectory;
+static unsigned long Comp;
 static unsigned short g_victorTiffBitsPerSample;
 static int g_victorTiffCodec;
-static long g_victorTiffStripOffsetsOffset;
-static long g_victorTiffStripByteCountsOffset;
-static long g_victorTiffColormapOffset;
-static unsigned long g_victorTiffColormapSize;
-static unsigned long g_victorTiffRowsPerStrip;
-// Name fits retail's .bss order; no native spelling. (The member's 25
-// uninitialized statics are 130 bytes; retail has 136 ahead of the lock,
-// which leaves no alignment gap in front of either block. Under
-// g_victorTiffPage the strips' block stood four bytes off.)
-static short g_victorTiffPageIndex;
-static short g_victorTiffPageCount;
-static unsigned long g_victorTiffFillOrder;
-static unsigned long g_victorTiffT4Options;
-static unsigned int g_victorTiffStripOffsetsType;
-static unsigned int g_victorTiffStripByteCountsType;
-static int g_victorTiffMotorola;
+static long StripOffAddrs;
+static long StripCtAddrs;
+static long ColMapAddr;
+static unsigned long ColMapVals;
+static unsigned RowsPStrip;
+// TIFF PageNumber is a pair of shorts. The in-memory order is the
+// reverse of the two values written to the file by victorTiffWriteIfd.
+static struct {
+    short m_index;
+    short m_count;
+} g_victorTiffPageData;
+static unsigned FillOrder;
+static unsigned g_group3Options;
+static unsigned int Sotype;
+static unsigned int Sctype;
+static int MotType;
 // The Predictor field, which the LZW decoder reads. The period DLLs keep
 // it among the commons (repfiles98 and 4.11 0x41c018, 4.25 0x41f01c): a
 // tentative definition of the C original (the 1993 DOS library's savetif.c
 // has a communal TIFMark_), which /OPT:REF drops with its readers.
-unsigned long g_victorTiffPredictor;
+unsigned g_victorTiffPredictor;
 
 // Whether LZW may be used: repfiles98's unlockLZW (0x409fb0, the GIF
 // module) sets it through victorUnlockLzw and the codecs refuse
@@ -354,8 +340,8 @@ static int g_victorLzwUnlocked = 0;
 int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, int page);
 int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page);
 int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int page);
-int _export WINAPI tiffinfo(const char* fname, VictorTiffData* tdat);
-int _export WINAPI tiffinfopage(const char* fname, VictorTiffData* tdat, int page);
+int _export WINAPI tiffinfo(const char* fname, TiffData* tdat);
+int _export WINAPI tiffinfopage(const char* fname, TiffData* tdat, int page);
 static int victorTiffCopyFile(HFILE destination, HFILE source);
 static int victorTiffSetPageCount(long ifdOffset);
 static void victorTiffWriteIfd(imgdes* image, long ifdOffset);
@@ -378,10 +364,10 @@ static int victorTiffRunLength(int color, int position, unsigned char* row,
 static void victorTiffFindChanges(unsigned char* row, VictorTiffChanges* changes,
                                   int width);
 static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
-                                unsigned int rowBytes, VictorTiffData* data);
-static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data);
+                                unsigned int rowBytes, TiffData* data);
+static int victorTiffSelectCodec(imgdes* image, TiffData* data);
 static int victorTiffReadStripTables(void);
-static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int page);
+static int victorTiffReadInfo(const char* filename, TiffData* data, int page);
 static void victorInvertBytes(unsigned char* bytes, short count);
 void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                          int width, VictorTiffDecodeTables* tables);
@@ -400,18 +386,18 @@ static void victorTiffGetRun(VictorTiffDecodeTables* tables, int color, int* run
 static void victorTiffSkipEol(int position, VictorTiffChanges* changes);
 static void victorTiffReadValues(long offset, unsigned int type,
                                  unsigned long* values, int count);
-static int victorTiffReadIfd(VictorTiffData* data, long* next,
+static int victorTiffReadIfd(TiffData* data, long* next,
                              VictorTiffPageLink* link);
 static int victorTiffReadHeader(void);
 static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
                                   long position);
-static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value);
+static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned* value);
 static void victorSwapShorts(void* data, int bytes);
 static void victorSwapLongs(void* data, int bytes);
 int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
                            unsigned int rows, int stripCount, unsigned char* pixels,
                            imgdes* image, unsigned long* offsets,
-                           unsigned long* byteCounts, VictorTiffData* data);
+                           unsigned long* byteCounts, TiffData* data);
 int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
                            unsigned int rows, int stripBytes, unsigned char* pixels,
                            imgdes* image, unsigned long* offsets);
@@ -440,7 +426,7 @@ OD_ADDRESS(0x0073a390, 0x3)
 int victorLzwDecode(unsigned char* work, HFILE file, unsigned int columns,
                     unsigned int rows, int stripCount, unsigned char* pixels,
                     imgdes* image, unsigned long* offsets,
-                    unsigned long* byteCounts, VictorTiffData* data)
+                    unsigned long* byteCounts, TiffData* data)
 {
     return 0;
 }
@@ -456,34 +442,35 @@ int _export WINAPI savetif(const char* fname, imgdes* srcimg, int cmp)
 // mode's compression, or, for a page number of zero or more and an existing
 // file, appends it as one more page: the file is copied to a temporary
 // file (GetTempPathA, GetTempFileNameA), the page is written to the copy,
-// the chain and page count are updated and the copy written back. Retail
-// bug: when the file cannot be created it returns with the lock held.
+// the chain and page count are updated and the copy written back.
+// Retail bug: a create failure returns with the lock held. An error
+// opening, copying or scanning the temporary file can reach the delete
+// check with ifdOffset still uninitialized (SoD 0x73a541, 0x73ac4b).
 OD_ADDRESS(0x0073a3c0, 0x8e0)
 int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, int page)
 {
     OFSTRUCT file;
     OFSTRUCT tempFile;
-    char tempName[MAX_PATH];
     char tempPath[MAX_PATH];
+    char tempName[MAX_PATH];
     VictorTiffPageLink link;
-    int pageCount;
     long ifdOffset;
-    unsigned int stripBytes;
+    int stripBytes;
     int rowBytes;
     int total;
     unsigned char* pixels;
-    HFILE temp = 0;
     HFILE handle = 0;
+    HFILE temp = 0;
     int status = checkrange1_(srcimg);
     int bytesPerPixel;
     if (status)
         return status;
     bytesPerPixel = srcimg->bmh->biBitCount >> 3;
-    if (cmprsn < 0 || cmprsn > 4)
+    if (cmprsn < 0 || cmprsn > sizeof(comp_list) / sizeof(comp_list[0]) - 1)
         return -9;
     ENTER_CRITICAL_SECTION(g_victorLock5);
-    g_victorTiffCompression = g_victorTiffWriteDefaults[4 + cmprsn];
-    g_victorTiffCodec = victorTiffCodecIndex(srcimg->bmh->biBitCount, g_victorTiffCompression);
+    Comp = comp_list[cmprsn];
+    g_victorTiffCodec = victorTiffCodecIndex(srcimg->bmh->biBitCount, Comp);
     if (g_victorTiffCodec == -9) {
         status = -9;
         goto unlock;
@@ -491,6 +478,7 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
     if (page >= 0) {
         handle = OpenFile(fname, &file, OF_READWRITE | OF_SHARE_EXCLUSIVE);
         if (handle > 0) {
+            int pageCount;
             GetTempPathA(MAX_PATH, tempPath);
             GetTempFileNameA(tempPath, "NEW", 0, tempName);
             temp = OpenFile(tempName, &tempFile, OF_CREATE | OF_SHARE_EXCLUSIVE);
@@ -501,73 +489,72 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
             status = victorTiffCopyFile(temp, handle);
             if (status)
                 goto close;
-            g_victorTiffBuffer.m_file = temp;
+            g_victorTiffDataBuffer.m_file = temp;
             link.m_rewrite = 0;
             status = victorTiffScanPages(&pageCount, 0, 0, &link);
             if (status)
                 goto close;
-            g_victorTiffPageCount = (short)(pageCount + 1);
+            g_victorTiffPageData.m_count = (short)(pageCount + 1);
         }
     }
     if (handle <= 0) {
         handle = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
         if (handle < 0)
             return -10;
-        g_victorTiffBuffer.m_file = handle;
-        g_victorTiffPageCount = page >= 0;
+        g_victorTiffDataBuffer.m_file = handle;
+        g_victorTiffPageData.m_count = page >= 0;
         _lwrite(handle, (LPCSTR)g_victorTiffHeader, 8);
     }
-    g_victorTiffPageIndex = (short)page;
-    ifdOffset = _llseek(g_victorTiffBuffer.m_file, 0, 1);
-    g_victorTiffColumns = srcimg->endx - srcimg->stx + 1;
-    g_victorTiffRows = srcimg->endy - srcimg->sty + 1;
+    g_victorTiffPageData.m_index = (short)page;
+    ifdOffset = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
+    Cols = srcimg->endx - srcimg->stx + 1;
+    Rows = srcimg->endy - srcimg->sty + 1;
     if (srcimg->bmh->biBitCount == 1)
-        rowBytes = (g_victorTiffColumns + 7) >> 3;
+        rowBytes = (Cols + 7) >> 3;
     else
-        rowBytes = g_victorTiffColumns * bytesPerPixel;
-    total = g_victorTiffRows * rowBytes;
+        rowBytes = Cols * bytesPerPixel;
+    total = Rows * rowBytes;
     if (total <= 0x4000) {
         stripBytes = total;
-        g_victorTiffRowsPerStrip = total / rowBytes;
-        g_victorTiffStrips.m_count = 1;
+        RowsPStrip = total / rowBytes;
+        g_victorTiffStripDirectory.m_count = 1;
     } else {
-        g_victorTiffRowsPerStrip = 0x4000 / rowBytes;
-        if ((int)g_victorTiffRowsPerStrip < 1)
-            g_victorTiffRowsPerStrip = 1;
-        stripBytes = g_victorTiffRowsPerStrip * rowBytes;
-        g_victorTiffStrips.m_count = (total + (int)stripBytes - 1)
-            / (int)stripBytes;
+        RowsPStrip = 0x4000 / rowBytes;
+        if ((int)RowsPStrip < 1)
+            RowsPStrip = 1;
+        stripBytes = RowsPStrip * rowBytes;
+        g_victorTiffStripDirectory.m_count = (stripBytes + total - 1) / stripBytes;
     }
     status = victorTiffAllocateStrips();
     if (status)
         goto close;
-    g_victorTiffColormapSize = 0;
+    ColMapVals = 0;
     if (srcimg->palette && srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1))
-        g_victorTiffColormapSize = srcimg->colors * 3;
-    _llseek(g_victorTiffBuffer.m_file,
-            (g_victorTiffStrips.m_count * 2 + 0x44 + g_victorTiffColormapSize) * 4, 1);
+        ColMapVals = srcimg->colors * 3;
+    _llseek(g_victorTiffDataBuffer.m_file,
+            (g_victorTiffStripDirectory.m_count * 2 + 0x44 + ColMapVals) * 4, 1);
     pixels = srcimg->ibuff + ((srcimg->bmh->biBitCount * srcimg->stx) >> 3)
         + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
     if (g_victorTiffCodec != 7 && g_victorTiffCodec != 10) {
         status = victorTiffWriteStrips(pixels, srcimg, rowBytes);
     } else {
-        unsigned char* work = (unsigned char*)(calloc(g_victorTiffColumns * bytesPerPixel + 0x15000, 1));
+        unsigned char* work = (unsigned char*)(calloc(Cols * bytesPerPixel + 0x15000, 1));
         if (!work) {
             status = -14;
         } else {
-            status = victorLzwEncode(work, g_victorTiffBuffer.m_file, g_victorTiffColumns,
-                                     g_victorTiffRows, stripBytes, pixels, srcimg,
-                                     g_victorTiffStrips.m_offsets);
+            status = victorLzwEncode(work, g_victorTiffDataBuffer.m_file, Cols,
+                                     Rows, stripBytes, pixels, srcimg,
+                                     g_victorTiffStripDirectory.m_offsets);
             free(work);
         }
     }
     if (!status) {
         victorTiffWriteIfd(srcimg, ifdOffset);
-        g_victorTiffWriteDefaults[1] = 300;
-        g_victorTiffWriteDefaults[0] = 300;
-        g_victorTiffWriteDefaults[2] = 2;
+        g_victorTiffWriteDefaults.m_y = 300;
+        g_victorTiffWriteDefaults.m_x = 300;
+        g_victorTiffWriteDefaults.m_unit = 2;
     }
-    free(g_victorTiffStrips.m_byteCounts);
+    free(g_victorTiffStripDirectory.m_byteCounts);
     if (!status && ifdOffset != 8) {
         status = victorTiffSetPageCount(ifdOffset);
         if (!status)
@@ -576,7 +563,7 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
 close:
     if (temp > 0) {
         _lclose(temp);
-        OpenFile(tempName, &tempFile, OF_DELETE);
+        OpenFile(tempFile.szPathName, &tempFile, OF_DELETE);
     }
     _lclose(handle);
     if (status && ifdOffset == 8)
@@ -611,14 +598,14 @@ static int victorTiffSetPageCount(long ifdOffset)
 {
     int pageCount;
     VictorTiffPageLink link;
-    int* pages = (int*)(calloc(g_victorTiffPageCount, 4));
+    int* pages = (int*)(calloc(g_victorTiffPageData.m_count, 4));
     int status;
     if (!pages)
         return -14;
     link.m_nextIfd = ifdOffset;
-    link.m_pageCount = g_victorTiffPageCount;
+    link.m_pageCount = g_victorTiffPageData.m_count;
     link.m_rewrite = 1;
-    status = victorTiffScanPages(&pageCount, pages, g_victorTiffPageCount, &link);
+    status = victorTiffScanPages(&pageCount, pages, g_victorTiffPageData.m_count, &link);
     free(pages);
     return status;
 }
@@ -636,14 +623,15 @@ static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
     unsigned long bits;
     long offsets;
     long byteCounts;
+    unsigned int colormapSize;
     int count;
-    for (i = 0; i < (unsigned int)g_victorTiffStrips.m_count; ++i)
-        g_victorTiffStrips.m_byteCounts[i]
-            = g_victorTiffStrips.m_offsets[i + 1] - g_victorTiffStrips.m_offsets[i];
+    for (i = 0; i < (unsigned int)g_victorTiffStripDirectory.m_count; ++i)
+        g_victorTiffStripDirectory.m_byteCounts[i]
+            = g_victorTiffStripDirectory.m_offsets[i + 1] - g_victorTiffStripDirectory.m_offsets[i];
     position = ifdOffset + 0x110;
-    _llseek(g_victorTiffBuffer.m_file, position, 0);
-    entries[2].m_value = g_victorTiffColumns;
-    entries[3].m_value = g_victorTiffRows;
+    _llseek(g_victorTiffDataBuffer.m_file, position, 0);
+    entries[2].m_value = Cols;
+    entries[3].m_value = Rows;
     samples = 1;
     bits = image->bmh->biBitCount;
     if (image->bmh->biBitCount == 24) {
@@ -652,68 +640,68 @@ static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
     }
     entries[4].m_count = samples;
     entries[4].m_value = bits;
-    entries[5].m_value = g_victorTiffCompression;
+    entries[5].m_value = Comp;
     if (image->bmh->biBitCount == 24)
         entries[6].m_value = 2;
     else if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9)
         entries[6].m_value = 0;
     else
-        entries[6].m_value = g_victorTiffColormapSize ? 3 : 1;
+        entries[6].m_value = ColMapVals ? 3 : 1;
     entries[7].m_value = ifdOffset + 0x100;
-    entries[8].m_count = g_victorTiffStrips.m_count;
-    entries[11].m_count = g_victorTiffStrips.m_count;
-    if (g_victorTiffStrips.m_count == 1) {
-        offsets = g_victorTiffStrips.m_offsets[0];
-        byteCounts = g_victorTiffStrips.m_byteCounts[0];
+    entries[8].m_count = g_victorTiffStripDirectory.m_count;
+    entries[11].m_count = g_victorTiffStripDirectory.m_count;
+    if (g_victorTiffStripDirectory.m_count == 1) {
+        offsets = g_victorTiffStripDirectory.m_offsets[0];
+        byteCounts = g_victorTiffStripDirectory.m_byteCounts[0];
     } else {
         unsigned int size;
         offsets = position;
-        size = g_victorTiffStrips.m_count * 4;
-        _lwrite(g_victorTiffBuffer.m_file,
-                (LPCSTR)g_victorTiffStrips.m_offsets, size);
+        size = g_victorTiffStripDirectory.m_count * 4;
+        _lwrite(g_victorTiffDataBuffer.m_file,
+                (LPCSTR)g_victorTiffStripDirectory.m_offsets, size);
         position += size;
         byteCounts = position;
-        _lwrite(g_victorTiffBuffer.m_file,
-                (LPCSTR)g_victorTiffStrips.m_byteCounts, size);
+        _lwrite(g_victorTiffDataBuffer.m_file,
+                (LPCSTR)g_victorTiffStripDirectory.m_byteCounts, size);
         position += size;
     }
     entries[8].m_value = offsets;
     entries[11].m_value = byteCounts;
     entries[9].m_value = image->bmh->biBitCount == 24 ? 3 : 1;
-    entries[10].m_value = g_victorTiffRowsPerStrip;
-    entries[15].m_value = g_victorTiffWriteDefaults[2];
+    entries[10].m_value = RowsPStrip;
+    entries[15].m_value = g_victorTiffWriteDefaults.m_unit;
     entries[12].m_value = ifdOffset + 0xea;
     entries[13].m_value = ifdOffset + 0xf2;
-    g_victorTiffIfdTemplate.m_xResolution[0] = g_victorTiffWriteDefaults[0];
-    g_victorTiffIfdTemplate.m_yResolution[0] = g_victorTiffWriteDefaults[1];
+    g_victorTiffIfdTemplate.m_xResolution[0] = g_victorTiffWriteDefaults.m_x;
+    g_victorTiffIfdTemplate.m_yResolution[0] = g_victorTiffWriteDefaults.m_y;
     count = 16;
-    if (g_victorTiffPageCount > 0) {
-        memcpy(&entries[16], &g_victorTiffTagDefaults[0], sizeof(VictorTiffEntry));
-        entries[16].m_value = ((long)g_victorTiffPageIndex << 16)
-            | (long)g_victorTiffPageCount;
-        count = 17;
+    if (g_victorTiffPageData.m_count > 0) {
+        entries[count] = g_victorTiffPageTag;
+        entries[count].m_value = ((long)g_victorTiffPageData.m_index << 16)
+            | (long)g_victorTiffPageData.m_count;
+        ++count;
     }
-    if (g_victorTiffCompression == victorTiffLzw)
-        memcpy(&entries[count++], &g_victorTiffTagDefaults[1], sizeof(VictorTiffEntry));
-    if (image->bmh->biBitCount == 8 && g_victorTiffColormapSize) {
-        unsigned int size;
+    if (Comp == victorTiffLzw)
+        entries[count++] = g_victorTiffPredictorTag;
+    colormapSize = ColMapVals;
+    if (image->bmh->biBitCount == 8 && colormapSize) {
+        unsigned int size = colormapSize * 2;
         unsigned short* map;
-        memcpy(&entries[count], &g_victorTiffTagDefaults[2], sizeof(VictorTiffEntry));
-        entries[count].m_count = g_victorTiffColormapSize;
+        entries[count] = g_victorTiffColormapTag;
+        entries[count].m_count = colormapSize;
         entries[count].m_value = position;
-        size = g_victorTiffColormapSize * 2;
         map = (unsigned short*)(malloc(size));
         if (map) {
             victorTiffConvertColormap(1, map, image->palette);
-            _lwrite(g_victorTiffBuffer.m_file, (LPCSTR)map, size);
+            _lwrite(g_victorTiffDataBuffer.m_file, (LPCSTR)map, size);
             free(map);
         }
         ++count;
     }
     *(unsigned long*)(&entries[count]) = 0;
     g_victorTiffIfdTemplate.m_ifd.m_count = (unsigned short)count;
-    _llseek(g_victorTiffBuffer.m_file, ifdOffset, 0);
-    _lwrite(g_victorTiffBuffer.m_file, (LPCSTR)(&g_victorTiffIfdTemplate),
+    _llseek(g_victorTiffDataBuffer.m_file, ifdOffset, 0);
+    _lwrite(g_victorTiffDataBuffer.m_file, (LPCSTR)(&g_victorTiffIfdTemplate),
             0x110);
 }
 
@@ -721,14 +709,14 @@ static void victorTiffWriteIfd(imgdes* image, long ifdOffset)
 // them, their offsets and the end of the last strip.
 static int victorTiffAllocateStrips(void)
 {
-    int status = -14;
-    g_victorTiffStrips.m_byteCounts = (unsigned long*)(calloc(g_victorTiffStrips.m_count * 8 + 4, 1));
-    if (g_victorTiffStrips.m_byteCounts) {
-        g_victorTiffStrips.m_offsets
-            = g_victorTiffStrips.m_byteCounts + g_victorTiffStrips.m_count;
-        status = 0;
+    int errcode = -14;
+    if ((g_victorTiffStripDirectory.m_byteCounts = (unsigned long*)calloc(
+            (2 * g_victorTiffStripDirectory.m_count + 1) * sizeof(long), 1)) != NULL) {
+        g_victorTiffStripDirectory.m_offsets =
+            &g_victorTiffStripDirectory.m_byteCounts[g_victorTiffStripDirectory.m_count];
+        errcode = 0;
     }
-    return status;
+    return errcode;
 }
 
 // repfiles98 0x411a70: the writer's codec for an image depth and a
@@ -753,117 +741,121 @@ static int victorTiffCodecIndex(int bits, int compression)
 // repfiles98 0x411474: codes the rows into strips through a 96 KB buffer
 // and records each strip's offset. The CCITT bit writer raises the
 // exceptions its write errors cause and the Group 4 coder those of an
-// overlong row; both end the save.
+// overlong row. Both errors end the save.
+//
+// Write8Tif in the 1991 SAVETIF.C names the return code, scratch row,
+// compressed length and row counter rcode, exbuff, cbyts and yy. The
+// other local names are inferred from their uses and VC5 frame slots.
 OD_ADDRESS(0x0073aca0, 0xa02)
 static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
                                  unsigned int rowBytes)
 {
-    VictorTiffChanges changes;
-    unsigned char* row;
-    unsigned int y;
-    int startStrip;
-    int length;
-    int status = 0;
-    unsigned int size;
+    int rcode = 0;
+    VictorTiffChanges ccitt;
+    unsigned char* exbuff;
+    int strip_start;
+    unsigned int buffsize;
+    int cbyts;
+    unsigned int yy;
     __try {
-        g_victorTiffException = 0;
-        g_victorTiffBuffer.m_position = 0;
-        g_victorTiffStrips.m_index = 0;
-        changes.m_capacity = 0;
-        g_victorTiffBuffer.m_limit = 0x18000
+        g_victorTiffExceptionCode = 0;
+        g_victorTiffDataBuffer.m_position = 0;
+        g_victorTiffStripDirectory.m_index = 0;
+        ccitt.m_capacity = 0;
+        g_victorTiffDataBuffer.m_limit = 0x18000
             - g_victorTiffCodecOptions.m_writeSlackRows[g_victorTiffCodec - 1] * rowBytes;
-        size = g_victorTiffCodecOptions.m_writeExtraRows[g_victorTiffCodec - 1] * (rowBytes + 4)
+        buffsize = g_victorTiffCodecOptions.m_writeExtraRows[g_victorTiffCodec - 1] * (rowBytes + 4)
             + 0x18000;
-        g_victorTiffBuffer.m_data = (unsigned char*)calloc(size, 1);
-        if (!g_victorTiffBuffer.m_data)
+        g_victorTiffDataBuffer.m_data = (unsigned char*)calloc(buffsize, 1);
+        if (!g_victorTiffDataBuffer.m_data)
             return -14;
-        length = rowBytes;
+        cbyts = rowBytes;
         if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9) {
-            length = 0;
+            cbyts = 0;
             if (g_victorTiffCodec == 9) {
-                status = victorTiffAllocateChanges(&changes);
-                if (status == -14)
+                rcode = victorTiffAllocateChanges(&ccitt);
+                if (rcode == -14)
                     __leave;
             }
         }
-        row = g_victorTiffBuffer.m_data + 0x18000;
-        for (y = 0; y < g_victorTiffRows; ++y) {
-            startStrip = y % g_victorTiffRowsPerStrip == 0;
-            if (startStrip == 1 || g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit) {
-                if (startStrip == 1 && g_victorTiffCodec == 9) {
-                    if (g_victorTiffStrips.m_index) {
+        exbuff = g_victorTiffDataBuffer.m_data + 0x18000;
+        for (yy = 0; yy < Rows; ++yy) {
+            strip_start = yy % RowsPStrip == 0;
+            if (strip_start == 1 || g_victorTiffDataBuffer.m_position >= g_victorTiffDataBuffer.m_limit) {
+                if (strip_start == 1 && g_victorTiffCodec == 9) {
+                    if (g_victorTiffStripDirectory.m_index) {
                         victorTiffPutBits(0x1001, 24);
                         victorTiffPutBits(0, 7);
                     }
-                    g_victorTiffBits = 0;
-                    g_victorTiffBitCount = 0;
-                    changes.m_reference[0] = g_victorTiffColumns;
-                    changes.m_referenceCount = 1;
+                    g_tiffBitWord = 0;
+                    g_tiffBitWordLength = 0;
+                    ccitt.m_reference[0] = Cols;
+                    ccitt.m_referenceCount = 1;
                 }
-                if (_lwrite(g_victorTiffBuffer.m_file,
-                            (LPCSTR)g_victorTiffBuffer.m_data,
-                            g_victorTiffBuffer.m_position)
-                    != g_victorTiffBuffer.m_position) {
-                    status = -3;
+                if (_lwrite(g_victorTiffDataBuffer.m_file,
+                            (LPCSTR)g_victorTiffDataBuffer.m_data,
+                            g_victorTiffDataBuffer.m_position)
+                    != g_victorTiffDataBuffer.m_position) {
+                    rcode = -3;
                     __leave;
                 }
-                if (startStrip == 1)
-                    g_victorTiffStrips.m_offsets[g_victorTiffStrips.m_index++]
-                        = _llseek(g_victorTiffBuffer.m_file, 0, 1);
-                g_victorTiffBuffer.m_position = 0;
+                if (strip_start == 1)
+                    g_victorTiffStripDirectory.m_offsets[g_victorTiffStripDirectory.m_index++]
+                        = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
+                g_victorTiffDataBuffer.m_position = 0;
             }
             if (g_victorTiffCodec == 3) {
-                memcpy(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                memcpy(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
                        pixels, rowBytes);
             } else if (g_victorTiffCodec == 4) {
-                memcpy(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                memcpy(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
                        pixels, rowBytes);
-                victorSwapRedBlue(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
-                                  g_victorTiffColumns);
+                victorSwapRedBlue(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
+                                  Cols);
             } else if (g_victorTiffCodec == 6) {
-                memcpy(row, pixels, rowBytes);
-                length = packbits_(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
-                                   row, rowBytes);
+                memcpy(exbuff, pixels, rowBytes);
+                cbyts = packbits_(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
+                                   exbuff, rowBytes);
             } else {
-                Align1bppBits_(row, pixels, image->stx, g_victorTiffColumns);
+                Align1bppBits_(exbuff, pixels, image->stx, Cols);
                 if (g_victorTiffCodec == 5)
-                    length = packbits_(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
-                                       row, rowBytes);
+                    cbyts = packbits_(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
+                                       exbuff, rowBytes);
                 else if (g_victorTiffCodec == 8)
-                    victorTiffWriteRleRow(row, g_victorTiffColumns);
+                    victorTiffWriteRleRow(exbuff, Cols);
                 else if (g_victorTiffCodec == 9)
-                    victorTiffWriteG4Row(row, g_victorTiffColumns, &changes);
+                    victorTiffWriteG4Row(exbuff, Cols, &ccitt);
                 else
-                    memcpy(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
-                           row, rowBytes);
+                    memcpy(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
+                           exbuff, rowBytes);
             }
             pixels -= image->buffwidth;
-            g_victorTiffBuffer.m_position += length;
+            g_victorTiffDataBuffer.m_position += cbyts;
         }
         if (g_victorTiffCodec == 9) {
             victorTiffPutBits(0x1001, 24);
             victorTiffPutBits(0, 7);
         }
-        if (g_victorTiffBuffer.m_position) {
-            if (_lwrite(g_victorTiffBuffer.m_file,
-                        (LPCSTR)g_victorTiffBuffer.m_data,
-                        g_victorTiffBuffer.m_position)
-                != g_victorTiffBuffer.m_position)
-                status = -3;
+        if (g_victorTiffDataBuffer.m_position) {
+            if (_lwrite(g_victorTiffDataBuffer.m_file,
+                        (LPCSTR)g_victorTiffDataBuffer.m_data,
+                        g_victorTiffDataBuffer.m_position)
+                != g_victorTiffDataBuffer.m_position)
+                rcode = -3;
             else
-                g_victorTiffStrips.m_offsets[g_victorTiffStrips.m_index]
-                    = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+                g_victorTiffStripDirectory.m_offsets[g_victorTiffStripDirectory.m_index]
+                    = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        g_victorTiffException = GetExceptionCode();
-        status = -3;
-        if (g_victorTiffException == 0xe0000063)
-            status = -44;
+        g_victorTiffExceptionCode = GetExceptionCode();
+        rcode = -3;
+        if (g_victorTiffExceptionCode == 0xe0000063)
+            rcode = -44;
     }
-    if (changes.m_capacity)
-        free(changes.m_reference);
-    free(g_victorTiffBuffer.m_data);
-    return status;
+    if (ccitt.m_capacity)
+        free(ccitt.m_reference);
+    free(g_victorTiffDataBuffer.m_data);
+    return rcode;
 }
 
 // Emit the T.4 makeup codes and the terminating code. Both callers
@@ -871,25 +863,30 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
 // The 4.11 DLL expands this loop in the two separate row writers at
 // 0x411a11 and 0x411b2d. SoD expands both in the strip writer. A
 // function leaves a separate run writer and expands FindChanges.
-#define VICTOR_TIFF_PUT_RUN(color, run) do { \
-    int done = 0; \
-    unsigned char (*codes)[2] = (color) == 1 \
+// Both row encoders keep the working variables in the function scope.
+// Their slots interleave with the row indices in the inlined SEH frame.
+#define VICTOR_TIFF_RUN_VARS \
+    int terminating, makeUpIndex; \
+    unsigned char (*codetable)[2]; \
+    unsigned char* codeEntry
+#define VICTOR_TIFF_PUT_RUN(color, length) do { \
+    terminating = 0; \
+    codetable = (color) == 1 \
         ? g_victorCcittWhiteCodes : g_victorCcittBlackCodes; \
     do { \
-        unsigned char* code; \
-        if ((run) >= 2560) { \
-            code = codes[103]; \
-            (run) -= 2560; \
-        } else if ((run) >= 64) { \
-            int makeUp = ((run) - 64) / 64; \
-            code = codes[64 + makeUp]; \
-            (run) += (-1 - makeUp) * 64; \
+        if ((length) >= 2560) { \
+            codeEntry = codetable[103]; \
+            (length) -= 2560; \
+        } else if ((length) >= 64) { \
+            makeUpIndex = ((length) - 64) / 64; \
+            codeEntry = codetable[64 + makeUpIndex]; \
+            (length) += (-1 - makeUpIndex) * 64; \
         } else { \
-            code = codes[(run)]; \
-            done = 1; \
+            codeEntry = codetable[(length)]; \
+            terminating = 1; \
         } \
-        victorTiffPutBits(code[0], code[1]); \
-    } while (!done); \
+        victorTiffPutBits(codeEntry[0], codeEntry[1]); \
+    } while (!terminating); \
 } while (0)
 
 // repfiles98 0x411b74: codes one row in T.6 (Group 4) two-dimensional
@@ -898,76 +895,73 @@ static int victorTiffWriteStrips(unsigned char* pixels, imgdes* image,
 static void victorTiffWriteG4Row(unsigned char* row, int width,
                                  VictorTiffChanges* changes)
 {
-    int referenceWhite;
-    int currentWhite;
-    int referenceBlack;
-    int currentBlack;
-    int color;
-    int a0;
+    VICTOR_TIFF_RUN_VARS;
+    int refwhite, refblack, rowwhite, rowblack;
+    int diff;
+    int iref, icur;
+    int runColor, runLength;
+    int a0, a1, a2, b1, b2;
+    int repeatCount;
     victorTiffFindChanges(row, changes, width);
-    referenceWhite = 0;
-    currentWhite = 0;
-    referenceBlack = 1;
-    currentBlack = 1;
-    color = 1;
+    rowwhite = 0;
+    refwhite = 0;
+    rowblack = 1;
+    refblack = 1;
+    runColor = 1;
     a0 = -1;
     while (a0 < width) {
-        int a2 = g_victorTiffColumns;
-        int a1 = a2;
-        int b2 = a2;
-        int b1 = a2;
-        int reference;
-        int current;
-        if (color == 1) {
-            reference = referenceWhite;
-            current = currentWhite;
+        a2 = Cols;
+        a1 = a2;
+        b2 = a2;
+        b1 = a2;
+        if (runColor == 1) {
+            iref = refwhite;
+            icur = rowwhite;
         } else {
-            reference = referenceBlack;
-            current = currentBlack;
+            iref = refblack;
+            icur = rowblack;
         }
-        for (; reference < changes->m_referenceCount; reference += 2) {
-            if (a0 < changes->m_reference[reference]) {
-                b1 = changes->m_reference[reference];
-                if (reference + 1 < changes->m_referenceCount)
-                    b2 = changes->m_reference[reference + 1];
+        for (; iref < changes->m_referenceCount; iref += 2) {
+            if (a0 < changes->m_reference[iref]) {
+                b1 = changes->m_reference[iref];
+                if (iref + 1 < changes->m_referenceCount)
+                    b2 = changes->m_reference[iref + 1];
                 break;
             }
         }
-        for (; current < changes->m_currentCount; current += 2) {
-            if (a0 < changes->m_current[current]) {
-                a1 = changes->m_current[current];
-                if (current + 1 < changes->m_currentCount)
-                    a2 = changes->m_current[current + 1];
+        for (; icur < changes->m_currentCount; icur += 2) {
+            if (a0 < changes->m_current[icur]) {
+                a1 = changes->m_current[icur];
+                if (icur + 1 < changes->m_currentCount)
+                    a2 = changes->m_current[icur + 1];
                 break;
             }
         }
-        if (color == 1) {
-            referenceWhite = reference;
-            currentWhite = current;
+        if (runColor == 1) {
+            refwhite = iref;
+            rowwhite = icur;
         } else {
-            referenceBlack = reference;
-            currentBlack = current;
+            refblack = iref;
+            rowblack = icur;
         }
         if (b2 >= a1) {
-            int offset = b1 - a1;
-            if (offset >= -3 && offset <= 3) {
-                victorTiffPutBits(g_victorCcittModeCodes[offset + 3][0],
-                                  g_victorCcittModeCodes[offset + 3][1]);
+            diff = b1 - a1;
+            if (diff >= -3 && diff <= 3) {
+                victorTiffPutBits(g_victorCcittModeCodes[diff + 3][0],
+                                  g_victorCcittModeCodes[diff + 3][1]);
                 a0 = a1;
-                color ^= 1;
+                runColor ^= 1;
             } else {
-                int runs;
-                int run;
                 victorTiffPutBits(g_victorCcittModeCodes[8][0], g_victorCcittModeCodes[8][1]);
-                runs = 2;
-                run = a1 - a0;
+                repeatCount = 2;
+                runLength = a1 - a0;
                 if (a0 == -1)
-                    --run;
+                    --runLength;
                 do {
-                    VICTOR_TIFF_PUT_RUN(color, run);
-                    color ^= 1;
-                    run = a2 - a1;
-                } while (--runs > 0);
+                    VICTOR_TIFF_PUT_RUN(runColor, runLength);
+                    runColor ^= 1;
+                    runLength = a2 - a1;
+                } while (--repeatCount > 0);
                 a0 = a2;
             }
         } else {
@@ -984,33 +978,35 @@ static void victorTiffWriteG4Row(unsigned char* row, int width,
 static void victorTiffWriteRleRow(unsigned char* row, int width)
 {
     int position = 0;
-    int color;
-    g_victorTiffBits = 0;
-    g_victorTiffBitCount = 0;
-    color = 1;
+    int runColor, runLength;
+    VICTOR_TIFF_RUN_VARS;
+    g_tiffBitWord = 0;
+    g_tiffBitWordLength = 0;
+    runColor = 1;
     while (position < width) {
-        int run = victorTiffRunLength(color, position, row, width);
-        position += run;
-        VICTOR_TIFF_PUT_RUN(color, run);
-        color ^= 1;
+        runLength = victorTiffRunLength(runColor, position, row, width);
+        position += runLength;
+        VICTOR_TIFF_PUT_RUN(runColor, runLength);
+        runColor ^= 1;
     }
     victorTiffPutBits(0, 7);
 }
 
 #undef VICTOR_TIFF_PUT_RUN
+#undef VICTOR_TIFF_RUN_VARS
 
 // repfiles98 0x411ebc: the two changing-element lists of a Group 4 coder,
 // one row wide (at most 8192), the reference row all white.
 static int victorTiffAllocateChanges(VictorTiffChanges* changes)
 {
-    changes->m_capacity = g_victorTiffColumns + 1;
+    changes->m_capacity = Cols + 1;
     if (changes->m_capacity > 0x2000)
         changes->m_capacity = 0x2000;
     changes->m_reference = (int*)(malloc(changes->m_capacity * 8));
     if (!changes->m_reference)
         return -14;
     changes->m_current = changes->m_reference + changes->m_capacity;
-    changes->m_reference[0] = g_victorTiffColumns;
+    changes->m_reference[0] = Cols;
     changes->m_referenceCount = 1;
     return 0;
 }
@@ -1026,25 +1022,25 @@ static void victorTiffPutBits(unsigned int code, int length)
     if (!length)
         return;
     bits = ((1 << length) - 1) & code;
-    count = length + g_victorTiffBitCount;
+    count = length + g_tiffBitWordLength;
     bits <<= 32 - count;
-    bits |= g_victorTiffBits;
+    bits |= g_tiffBitWord;
     while (count >= 8) {
-        if (g_victorTiffBuffer.m_position >= 0x17ff0) {
-            if (_lwrite(g_victorTiffBuffer.m_file,
-                        (LPCSTR)g_victorTiffBuffer.m_data,
-                        g_victorTiffBuffer.m_position)
-                != g_victorTiffBuffer.m_position)
+        if (g_victorTiffDataBuffer.m_position >= 0x17ff0) {
+            if (_lwrite(g_victorTiffDataBuffer.m_file,
+                        (LPCSTR)g_victorTiffDataBuffer.m_data,
+                        g_victorTiffDataBuffer.m_position)
+                != g_victorTiffDataBuffer.m_position)
                 RaiseException(0x27, 0, 0, 0);
-            g_victorTiffBuffer.m_position = 0;
+            g_victorTiffDataBuffer.m_position = 0;
         }
-        g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++]
+        g_victorTiffDataBuffer.m_data[g_victorTiffDataBuffer.m_position++]
             = (unsigned char)(bits >> 24);
         bits <<= 8;
         count -= 8;
     }
-    g_victorTiffBits = bits;
-    g_victorTiffBitCount = count;
+    g_tiffBitWord = bits;
+    g_tiffBitWordLength = count;
 }
 
 
@@ -1178,62 +1174,60 @@ int _export WINAPI loadtif(const char* fname, imgdes* desimg)
 OD_ADDRESS(0x0073b8c0, 0x44d)
 int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
 {
-    VictorTiffData data;
+    TiffData data;
     OFSTRUCT file;
+    unsigned char* work;
+    unsigned char* pixels;
+    unsigned offset;
     int status = checkrange1_(desimg);
+    unsigned int rowBytes;
     if (status)
         return status;
     ENTER_CRITICAL_SECTION(g_victorLock5);
-    memset(&g_victorTiffBuffer, 0, sizeof(g_victorTiffBuffer));
-    memset(&g_victorTiffStrips, 0, sizeof(g_victorTiffStrips));
-    status = victorTiffReadInfo(fname, &data, page);
-    if (!status) {
-        g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-        if (g_victorTiffBuffer.m_file < 0) {
+    memset(&g_victorTiffDataBuffer, 0, sizeof(g_victorTiffDataBuffer));
+    memset(&g_victorTiffStripDirectory, 0, sizeof(g_victorTiffStripDirectory));
+    if ((status = victorTiffReadInfo(fname, &data, page)) == 0) {
+        if ((g_victorTiffDataBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE)) < 0) {
             status = -4;
         } else {
-            unsigned char* pixels;
-            g_victorTiffRows = desimg->endy - desimg->sty + 1;
-            if (g_victorTiffRows > data.m_length)
-                g_victorTiffRows = data.m_length;
-            g_victorTiffColumns = desimg->endx - desimg->stx + 1;
-            if (g_victorTiffColumns > data.m_width)
-                g_victorTiffColumns = data.m_width;
-            pixels = desimg->ibuff
-                + ((desimg->bmh->biBitCount * desimg->stx) >> 3)
-                + desimg->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
-            status = victorTiffReadStripTables();
-            if (!status) {
-                status = victorTiffSelectCodec(desimg, &data);
-                if (!status) {
-                    unsigned int rowBytes
-                        = (data.m_samplesPerPixel * data.m_width * data.m_bitsPerSample + 7) >> 3;
-                    if (g_victorTiffCodec != 7 && g_victorTiffCodec != 10) {
-                        status = victorTiffReadStrips(pixels, desimg, rowBytes, &data);
-                    } else {
-                        unsigned char* work = (unsigned char*)(malloc((desimg->bmh->biBitCount >> 3) * data.m_width + 0x23000));
+            Rows = desimg->endy - desimg->sty + 1;
+            if (Rows > data.length)
+                Rows = data.length;
+            Cols = desimg->endx - desimg->stx + 1;
+            if (Cols > data.width)
+                Cols = data.width;
+            offset = (desimg->bmh->biBitCount * desimg->stx >> 3)
+                + (desimg->bmh->biHeight - desimg->sty - 1) * desimg->buffwidth;
+            pixels = desimg->ibuff + offset;
+            if ((status = victorTiffReadStripTables()) != 0)
+                goto closeTiff;
+            if ((status = victorTiffSelectCodec(desimg, &data)) == 0) {
+                rowBytes = (data.width * data.SamplesPPixel * data.BitsPSample + 7) >> 3;
+                if (g_victorTiffCodec != 7 && g_victorTiffCodec != 10) {
+                    status = victorTiffReadStrips(pixels, desimg, rowBytes, &data);
+                } else {
+                    unsigned bytesPerPixel = desimg->bmh->biBitCount >> 3;
+                    if ((work = (unsigned char*)malloc(bytesPerPixel * data.width + 0x23000)) == NULL)
                         status = -14;
-                        if (work) {
-                            status = victorLzwDecode(work, g_victorTiffBuffer.m_file,
-                                                     g_victorTiffColumns, g_victorTiffRows,
-                                                     g_victorTiffStrips.m_count, pixels, desimg,
-                                                     g_victorTiffStrips.m_offsets,
-                                                     g_victorTiffStrips.m_byteCounts, &data);
-                            free(work);
-                        }
+                    else {
+                        status = victorLzwDecode(work, g_victorTiffDataBuffer.m_file,
+                                                 Cols, Rows,
+                                                 g_victorTiffStripDirectory.m_count, pixels, desimg,
+                                                 g_victorTiffStripDirectory.m_offsets,
+                                                 g_victorTiffStripDirectory.m_byteCounts, &data);
+                        free(work);
                     }
                 }
-                free(g_victorTiffStrips.m_byteCounts);
             }
-            _lclose(g_victorTiffBuffer.m_file);
+            free(g_victorTiffStripDirectory.m_byteCounts);
+closeTiff:
+            _lclose(g_victorTiffDataBuffer.m_file);
         }
     }
     LEAVE_CRITICAL_SECTION(g_victorLock5);
-    if (!status || status == -62) {
-        if (desimg->palette)
-            desimg->colors = loadtifpalettepage(fname, desimg->palette, page);
-        else
-            desimg->colors = 0;
+    // SoD 0x73bcbc also sets up the palette for BAD_TIFF (VICDEFS.H).
+    if (!status || status == -6) {
+        desimg->colors = desimg->palette ? loadtifpalettepage(fname, desimg->palette, page) : 0;
         desimg->imgtype &= ~1;
         if (!desimg->colors)
             CreateDefaultPalette_(desimg);
@@ -1248,11 +1242,11 @@ int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
 // coding, LZW only with no or horizontal prediction and RGB only as
 // contiguous three-sample pixels. Returns 0, the codec's error, or -26 for
 // a palette image that cannot take the file's depth.
-static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data)
+static int victorTiffSelectCodec(imgdes* image, TiffData* data)
 {
     VictorTiffCompressionOption* option = 0;
     g_victorTiffCodec = -6;
-    if (g_victorTiffStripOffsetsOffset) {
+    if (StripOffAddrs) {
         if (g_victorTiffBitsPerSample == 8)
             option = &g_victorTiffCodecOptions.m_options[8];
         else if (g_victorTiffBitsPerSample == 24)
@@ -1265,24 +1259,21 @@ static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data)
     if (option) {
         g_victorTiffCodec = -9;
         for (; option->m_compression != victorTiffEndOfOptions; ++option) {
-            if (option->m_compression == (int)data->m_compression) {
+            if (option->m_compression == (int)data->Comp) {
                 g_victorTiffCodec = option->m_option;
                 break;
             }
         }
     }
-    if (data->m_compression == 3 && !(g_victorTiffT4Options & 2))
+    if (data->Comp == 3 && !(g_group3Options & 2))
         g_victorTiffCodec = 12;
-    if ((g_victorTiffCodec == 7 || g_victorTiffCodec == 10)
-        && g_victorTiffPredictor != 1 && g_victorTiffPredictor != 2)
-        g_victorTiffCodec = -9;
-    if ((g_victorTiffCodec == 4 || g_victorTiffCodec == 10)
-        && (data->m_samplesPerPixel != 3 || data->m_photometric != 2
-            || data->m_planarConfiguration != 1))
+    if (((g_victorTiffCodec == 7 || g_victorTiffCodec == 10)
+         && g_victorTiffPredictor != 1 && g_victorTiffPredictor != 2)
+        || ((g_victorTiffCodec == 4 || g_victorTiffCodec == 10)
+            && (data->SamplesPPixel != 3 || data->PhotoInt != 2 || data->PlanarCfg != 1)))
         g_victorTiffCodec = -9;
     if (g_victorTiffCodec >= 1 && g_victorTiffCodec <= 12) {
-        unsigned short bits = image->bmh->biBitCount;
-        if (g_victorTiffBitsPerSample != bits && bits == 8
+        if (image->bmh->biBitCount != g_victorTiffBitsPerSample && image->bmh->biBitCount == 8
             && (g_victorTiffBitsPerSample < 4 || g_victorTiffBitsPerSample > 6))
             return -26;
         return 0;
@@ -1295,27 +1286,27 @@ static int victorTiffSelectCodec(imgdes* image, VictorTiffData* data)
 // distances between the offsets and to the end.
 static int victorTiffReadStripTables(void)
 {
-    int status = victorTiffAllocateStrips();
-    if (!status) {
-        long here = _llseek(g_victorTiffBuffer.m_file, 0, 1);
-        long end = _llseek(g_victorTiffBuffer.m_file, 0, 2);
-        _llseek(g_victorTiffBuffer.m_file, here, 0);
-        victorTiffReadValues(g_victorTiffStripOffsetsOffset, g_victorTiffStripOffsetsType,
-                             g_victorTiffStrips.m_offsets, g_victorTiffStrips.m_count);
-        if (g_victorTiffStripByteCountsOffset)
-            victorTiffReadValues(g_victorTiffStripByteCountsOffset,
-                                 g_victorTiffStripByteCountsType,
-                                 g_victorTiffStrips.m_byteCounts, g_victorTiffStrips.m_count);
-        if (g_victorTiffStrips.m_count == 1 || !g_victorTiffStripByteCountsOffset
-            || g_victorTiffStrips.m_byteCounts[0] > (unsigned long)end) {
-            int i;
-            for (i = 0; i < g_victorTiffStrips.m_count - 1; ++i)
-                g_victorTiffStrips.m_byteCounts[i]
-                    = g_victorTiffStrips.m_offsets[i + 1] - g_victorTiffStrips.m_offsets[i];
-            g_victorTiffStrips.m_byteCounts[i] = end - g_victorTiffStrips.m_offsets[i];
+    int i, rcode;
+    long here, end;
+    if ((rcode = victorTiffAllocateStrips()) == 0) {
+        here = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
+        end = _llseek(g_victorTiffDataBuffer.m_file, 0, 2);
+        _llseek(g_victorTiffDataBuffer.m_file, here, 0);
+        victorTiffReadValues(StripOffAddrs, Sotype,
+                             g_victorTiffStripDirectory.m_offsets, g_victorTiffStripDirectory.m_count);
+        if (StripCtAddrs)
+            victorTiffReadValues(StripCtAddrs,
+                                 Sctype,
+                                 g_victorTiffStripDirectory.m_byteCounts, g_victorTiffStripDirectory.m_count);
+        if (g_victorTiffStripDirectory.m_count == 1 || !StripCtAddrs
+            || g_victorTiffStripDirectory.m_byteCounts[0] > (unsigned long)end) {
+            for (i = 0; i < g_victorTiffStripDirectory.m_count - 1; ++i)
+                g_victorTiffStripDirectory.m_byteCounts[i]
+                    = g_victorTiffStripDirectory.m_offsets[i + 1] - g_victorTiffStripDirectory.m_offsets[i];
+            g_victorTiffStripDirectory.m_byteCounts[i] = end - g_victorTiffStripDirectory.m_offsets[i];
         }
     }
-    return status;
+    return rcode;
 }
 
 // repfiles98 0x4124ec: decodes the strips row by row through a 96 KB
@@ -1325,7 +1316,7 @@ static int victorTiffReadStripTables(void)
 // Group 4 rows raise exceptions that end the load.
 OD_ADDRESS(0x0073bd10, 0x7c0)
 static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
-                                unsigned int rowBytes, VictorTiffData* data)
+                                unsigned int rowBytes, TiffData* data)
 {
     VictorTiffChanges changes;
     VictorTiffDecodeTables tables;
@@ -1339,85 +1330,85 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
     __try {
         unsigned int size;
         unsigned int stride;
-        g_victorTiffException = 0;
-        g_victorTiffBitCount = 0;
+        g_victorTiffExceptionCode = 0;
+        g_tiffBitWordLength = 0;
         changes.m_capacity = 0;
-        pixelBytes = (image->bmh->biBitCount >> 3) * g_victorTiffColumns;
+        pixelBytes = (image->bmh->biBitCount >> 3) * Cols;
         stride = rowBytes + 4;
         size = g_victorTiffCodecOptions.m_readExtraRows[g_victorTiffCodec - 1] * stride
             + 0x18000;
         if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9 || g_victorTiffCodec == 12)
             size += 0x4080;
-        g_victorTiffBuffer.m_data = (unsigned char*)(calloc(size, 1));
-        if (!g_victorTiffBuffer.m_data)
+        g_victorTiffDataBuffer.m_data = (unsigned char*)(calloc(size, 1));
+        if (!g_victorTiffDataBuffer.m_data)
             return -14;
-        row = g_victorTiffBuffer.m_data + 0x18000;
-        samples = g_victorTiffBuffer.m_data + stride + 0x18000;
+        row = g_victorTiffDataBuffer.m_data + 0x18000;
+        samples = g_victorTiffDataBuffer.m_data + stride + 0x18000;
         length = rowBytes;
         if (g_victorTiffCodec == 8 || g_victorTiffCodec == 9 || g_victorTiffCodec == 12) {
             length = 0;
             photometric = 0;
             tables.m_white = samples;
-            tables.m_black = g_victorTiffBuffer.m_data + stride + 0x1a000;
+            tables.m_black = g_victorTiffDataBuffer.m_data + stride + 0x1a000;
             victorTiffBuildDecodeTable(g_victorCcittWhiteCodes, tables.m_white, 104, 13);
             victorTiffBuildDecodeTable(g_victorCcittBlackCodes, tables.m_black, 104, 13);
             if (g_victorTiffCodec == 9) {
-                tables.m_mode = g_victorTiffBuffer.m_data + stride + 0x1c000;
+                tables.m_mode = g_victorTiffDataBuffer.m_data + stride + 0x1c000;
                 victorTiffBuildDecodeTable(g_victorCcittModeCodes, tables.m_mode, 9, 7);
                 status = victorTiffAllocateChanges(&changes);
                 if (status == -14)
                     __leave;
             }
         }
-        for (y = 0; y < g_victorTiffRows; ++y) {
-            if (g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit)
+        for (y = 0; y < Rows; ++y) {
+            if (g_victorTiffDataBuffer.m_position >= g_victorTiffDataBuffer.m_limit)
                 victorTiffFillBuffer(rowBytes);
             switch (g_victorTiffCodec) {
             case 4:
-                victorSwapRedBlue(g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
-                                  g_victorTiffColumns);
+                victorSwapRedBlue(g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
+                                  Cols);
                 // fall through
             case 3:
-                memcpy(pixels, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                memcpy(pixels, g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
                        pixelBytes);
                 break;
             case 6:
             case 11:
-                length = unpackbits_(row, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                length = unpackbits_(row, g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
                                      rowBytes);
                 if (g_victorTiffCodec == 11) {
                     memcpy(samples, row, rowBytes);
                     victorTiffUnpackSamples(row, samples, rowBytes, g_victorTiffBitsPerSample,
-                                            g_victorTiffColormapSize);
+                                            ColMapVals);
                 }
                 memcpy(pixels, row, pixelBytes);
                 break;
             case 8:
             case 12:
-                victorTiffReadRleRow(row, data->m_width, &tables, y);
+                victorTiffReadRleRow(row, data->width, &tables, y);
                 goto storeBits;
             case 9:
-                victorTiffReadG4Row(row, &changes, data->m_width, &tables);
+                victorTiffReadG4Row(row, &changes, data->width, &tables);
                 goto storeBits;
             case 5:
-                length = unpackbits_(row, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+                length = unpackbits_(row, g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
                                      rowBytes);
                 goto storeBits;
             case 1:
-                memcpy(row, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position, rowBytes);
+                memcpy(row, g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position, rowBytes);
             storeBits:
-                if (data->m_photometric != photometric)
+                if (data->PhotoInt != photometric)
                     victorInvertBytes(row, (short)rowBytes);
-                Store1bppBits_(pixels, row, image->stx, g_victorTiffColumns);
+                Store1bppBits_(pixels, row, image->stx, Cols);
                 break;
             case 2:
                 length = victorTiffUnpackSamples(row,
-                    g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position, rowBytes,
-                    g_victorTiffBitsPerSample, g_victorTiffColormapSize);
+                    g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position, rowBytes,
+                    g_victorTiffBitsPerSample, ColMapVals);
                 memcpy(pixels, row, pixelBytes);
                 break;
             }
-            g_victorTiffBuffer.m_position += length;
+            g_victorTiffDataBuffer.m_position += length;
             pixels -= image->buffwidth;
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -1427,7 +1418,7 @@ static int victorTiffReadStrips(unsigned char* pixels, imgdes* image,
     }
     if (changes.m_capacity)
         free(changes.m_reference);
-    free(g_victorTiffBuffer.m_data);
+    free(g_victorTiffDataBuffer.m_data);
     return status;
 }
 
@@ -1444,18 +1435,18 @@ static void victorTiffReadRleRow(unsigned char* row, int width,
         for (;;) {
             int length = 12;
             int code;
-            if (g_victorTiffT4Options == 4)
-                length = ((g_victorTiffBitCount + 4) & 7) + 12;
+            if (g_group3Options == 4)
+                length = ((g_tiffBitWordLength + 4) & 7) + 12;
             code = victorTiffPeekBits(length) & 0xfff;
             if (code > 1)
                 break;
             if (!code)
-                --g_victorTiffBitCount;
+                --g_tiffBitWordLength;
             else
-                g_victorTiffBitCount -= length;
+                g_tiffBitWordLength -= length;
         }
-        if (y && !(y % g_victorTiffRowsPerStrip))
-            g_victorTiffBitCount &= 0xfff8;
+        if (y && !(y % RowsPStrip))
+            g_tiffBitWordLength &= 0xfff8;
     }
     while (position < width) {
         int run;
@@ -1466,15 +1457,15 @@ static void victorTiffReadRleRow(unsigned char* row, int width,
         color ^= 1;
     }
     if (g_victorTiffCodec == 8)
-        g_victorTiffBitCount &= 0xfff8;
+        g_tiffBitWordLength &= 0xfff8;
 }
 
 // The next `count` bits of the CCITT stream, read ahead as needed; the
 // row decoders expand it.
 static unsigned int victorTiffPeekBits(int count)
 {
-    return g_victorTiffBitCount >= count
-        ? (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1)
+    return g_tiffBitWordLength >= count
+        ? (g_tiffBitWord >> (g_tiffBitWordLength - count)) & ((1 << count) - 1)
         : victorTiffFillBits(count);
 }
 
@@ -1495,7 +1486,7 @@ static void victorTiffGetRun(VictorTiffDecodeTables* tables, int color, int* run
     for (;;) {
         int index = table[victorTiffPeekBits(13)];
         int length = codes[index][1];
-        g_victorTiffBitCount -= length;
+        g_tiffBitWordLength -= length;
         if (index >= 64)
             *run += (index - 63) << 6;
         else {
@@ -1523,14 +1514,14 @@ static void victorTiffBuildDecodeTable(unsigned char (*codes)[2],
 // bytes, and makes the reference row white.
 static void victorTiffSkipEol(int position, VictorTiffChanges* changes)
 {
-    g_victorTiffBitCount -= 7;
+    g_tiffBitWordLength -= 7;
     if (victorTiffPeekBits(17) != 0x1001 || position != -1)
         RaiseException(0xe0000060, 0, 0, 0);
-    g_victorTiffBitCount -= 17;
-    g_victorTiffBitCount &= 0xfff8;
+    g_tiffBitWordLength -= 17;
+    g_tiffBitWordLength &= 0xfff8;
     while (!victorTiffPeekBits(8))
-        g_victorTiffBitCount -= 8;
-    changes->m_reference[0] = g_victorTiffColumns;
+        g_tiffBitWordLength -= 8;
+    changes->m_reference[0] = Cols;
     changes->m_referenceCount = 1;
 }
 
@@ -1543,39 +1534,39 @@ static void victorTiffFillBuffer(unsigned int rowBytes)
     int space, read;
     int kept;
     int limit;
-    kept = g_victorTiffBuffer.m_filled - g_victorTiffBuffer.m_position;
+    kept = g_victorTiffDataBuffer.m_filled - g_victorTiffDataBuffer.m_position;
     kept = kept < 0 ? 0 : kept;
-    memcpy(g_victorTiffBuffer.m_data, g_victorTiffBuffer.m_data + g_victorTiffBuffer.m_position,
+    memcpy(g_victorTiffDataBuffer.m_data, g_victorTiffDataBuffer.m_data + g_victorTiffDataBuffer.m_position,
            kept);
     space = 0x18000 - kept;
-    if (!g_victorTiffStrips.m_left && g_victorTiffStrips.m_index < g_victorTiffStrips.m_count) {
-        g_victorTiffStrips.m_left = g_victorTiffStrips.m_byteCounts[g_victorTiffStrips.m_index];
-        if (_llseek(g_victorTiffBuffer.m_file,
-                    g_victorTiffStrips.m_offsets[g_victorTiffStrips.m_index], 0)
+    if (!g_victorTiffStripDirectory.m_left && g_victorTiffStripDirectory.m_index < g_victorTiffStripDirectory.m_count) {
+        g_victorTiffStripDirectory.m_left = g_victorTiffStripDirectory.m_byteCounts[g_victorTiffStripDirectory.m_index];
+        if (_llseek(g_victorTiffDataBuffer.m_file,
+                    g_victorTiffStripDirectory.m_offsets[g_victorTiffStripDirectory.m_index], 0)
             != -1)
-            ++g_victorTiffStrips.m_index;
+            ++g_victorTiffStripDirectory.m_index;
     }
-    if (g_victorTiffStrips.m_left - space >= 0) {
-        g_victorTiffStrips.m_left -= space;
+    if (g_victorTiffStripDirectory.m_left - space >= 0) {
+        g_victorTiffStripDirectory.m_left -= space;
     } else {
-        space = g_victorTiffStrips.m_left;
-        g_victorTiffStrips.m_left = 0;
+        space = g_victorTiffStripDirectory.m_left;
+        g_victorTiffStripDirectory.m_left = 0;
     }
-    read = _lread(g_victorTiffBuffer.m_file, g_victorTiffBuffer.m_data + kept, space);
+    read = _lread(g_victorTiffDataBuffer.m_file, g_victorTiffDataBuffer.m_data + kept, space);
     if (read == -1)
         RaiseException(0xe0000061, 0, 0, 0);
-    g_victorTiffBuffer.m_filled = read + kept;
-    if (!g_victorTiffBuffer.m_filled && ++g_victorTiffBuffer.m_emptyReads >= 8)
+    g_victorTiffDataBuffer.m_filled = read + kept;
+    if (!g_victorTiffDataBuffer.m_filled && ++g_victorTiffDataBuffer.m_emptyReads >= 8)
         RaiseException(0xe0000062, 0, 0, 0);
-    if (g_victorTiffFillOrder == 2)
-        victorTiffReverseBits(g_victorTiffBuffer.m_data + kept, read);
-    limit = g_victorTiffBuffer.m_filled
+    if (FillOrder == 2)
+        victorTiffReverseBits(g_victorTiffDataBuffer.m_data + kept, read);
+    limit = g_victorTiffDataBuffer.m_filled
         - g_victorTiffCodecOptions.m_readSlackRows[g_victorTiffCodec - 1] * rowBytes;
     if (limit <= 0)
-        g_victorTiffBuffer.m_limit = g_victorTiffBuffer.m_filled;
+        g_victorTiffDataBuffer.m_limit = g_victorTiffDataBuffer.m_filled;
     else
-        g_victorTiffBuffer.m_limit = limit;
-    g_victorTiffBuffer.m_position = 0;
+        g_victorTiffDataBuffer.m_limit = limit;
+    g_victorTiffDataBuffer.m_position = 0;
 }
 
 // repfiles98 0x413308 (assembly): reverses the bit order of each byte (fill
@@ -1618,13 +1609,13 @@ OD_ADDRESS(0x0073c670, 0x76)
 static unsigned int victorTiffFillBits(int count)
 {
     do {
-        if (g_victorTiffBuffer.m_position >= g_victorTiffBuffer.m_limit)
+        if (g_victorTiffDataBuffer.m_position >= g_victorTiffDataBuffer.m_limit)
             victorTiffFillBuffer(0x20);
-        g_victorTiffBits <<= 8;
-        g_victorTiffBits |= g_victorTiffBuffer.m_data[g_victorTiffBuffer.m_position++];
-        g_victorTiffBitCount += 8;
-    } while (g_victorTiffBitCount <= 24);
-    return (g_victorTiffBits >> (g_victorTiffBitCount - count)) & ((1 << count) - 1);
+        g_tiffBitWord <<= 8;
+        g_tiffBitWord |= g_victorTiffDataBuffer.m_data[g_victorTiffDataBuffer.m_position++];
+        g_tiffBitWordLength += 8;
+    } while (g_tiffBitWordLength <= 24);
+    return (g_tiffBitWord >> (g_tiffBitWordLength - count)) & ((1 << count) - 1);
 }
 
 // repfiles98 0x412c84: decodes one T.6 (Group 4) row against the reference
@@ -1652,7 +1643,7 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
             continue;
         }
         mode = tables->m_mode[bits];
-        g_victorTiffBitCount -= g_victorCcittModeCodes[mode][1];
+        g_tiffBitWordLength -= g_victorCcittModeCodes[mode][1];
         if (mode == 8) {
             int runs = 2;
             do {
@@ -1667,7 +1658,7 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
             } while (--runs);
             a0 = position;
         } else {
-            int b1 = g_victorTiffColumns;
+            int b1 = Cols;
             int reference = color == 1 ? referenceWhite : referenceBlack;
             for (; reference < changes->m_referenceCount; reference += 2) {
                 if (a0 < changes->m_reference[reference]) {
@@ -1684,7 +1675,7 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                 if (reference + 1 < changes->m_referenceCount)
                     b2 = changes->m_reference[reference + 1];
                 else
-                    b2 = g_victorTiffColumns;
+                    b2 = Cols;
                 run = b2 - position;
                 if (color)
                     victorSetBits(position, row, run, width);
@@ -1713,11 +1704,11 @@ void _export WINAPI tiffsetxyresolution(unsigned int xres, unsigned int yres,
                                    unsigned int resUnit)
 {
     if (resUnit >= 1 && resUnit <= 3)
-        g_victorTiffWriteDefaults[2] = resUnit & 0xffff;
+        g_victorTiffWriteDefaults.m_unit = resUnit & 0xffff;
     if (xres < 0x8000)
-        g_victorTiffWriteDefaults[0] = xres & 0xffff;
+        g_victorTiffWriteDefaults.m_x = xres & 0xffff;
     if (yres < 0x8000)
-        g_victorTiffWriteDefaults[1] = yres & 0xffff;
+        g_victorTiffWriteDefaults.m_y = yres & 0xffff;
 }
 
 // repfiles98 0x413558 (exported): the first page's resolution.
@@ -1725,12 +1716,12 @@ OD_ADDRESS(0x0073cc30, 0x7e)
 int _export WINAPI tiffgetxyresolution(const char* fname, unsigned int* xres,
                                   unsigned int* yres, unsigned int* resUnit)
 {
-    VictorTiffData data;
+    TiffData data;
     int status = tiffinfo(fname, &data);
     if (!status) {
-        *resUnit = g_victorTiffResolutionUnit;
-        *xres = g_victorTiffXResolution;
-        *yres = g_victorTiffYResolution;
+        *resUnit = g_victorTiffResolutionValues.m_unit;
+        *xres = g_victorTiffResolutionValues.m_x;
+        *yres = g_victorTiffResolutionValues.m_y;
     }
     return status;
 }
@@ -1745,12 +1736,12 @@ int _export WINAPI tiffgetpageinfo(const char* fname, int* totalPages, int* page
     int status;
     link.m_rewrite = 0;
     ENTER_CRITICAL_SECTION(g_victorLock5);
-    g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-    if (g_victorTiffBuffer.m_file < 0) {
+    g_victorTiffDataBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
+    if (g_victorTiffDataBuffer.m_file < 0) {
         status = -4;
     } else {
         status = victorTiffScanPages(totalPages, pageArray, arrayElems, &link);
-        _lclose(g_victorTiffBuffer.m_file);
+        _lclose(g_victorTiffDataBuffer.m_file);
     }
     LEAVE_CRITICAL_SECTION(g_victorLock5);
     return status;
@@ -1764,64 +1755,64 @@ OD_ADDRESS(0x0073cd60, 0x204)
 static int victorTiffScanPages(int* pageCount, int* pages, int maxPages,
                                VictorTiffPageLink* link)
 {
-    VictorTiffData data;
+    TiffData data;
     long next;
     long here;
     int listed = 0;
-    long saved = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+    long saved = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
     int status;
-    _llseek(g_victorTiffBuffer.m_file, 0, 0);
-    g_victorTiffPageIndex = 0;
-    g_victorTiffPageCount = -1;
+    _llseek(g_victorTiffDataBuffer.m_file, 0, 0);
+    g_victorTiffPageData.m_index = 0;
+    g_victorTiffPageData.m_count = -1;
     status = victorTiffReadHeader();
     if (!status) {
         for (;;) {
             status = victorTiffReadIfd(&data, &next, link);
             if (link->m_rewrite == 1) {
-                here = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+                here = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
                 if (link->m_pageNumberEntry) {
-                    _llseek(g_victorTiffBuffer.m_file, link->m_pageNumberEntry + 8, 0);
-                    _lwrite(g_victorTiffBuffer.m_file,
+                    _llseek(g_victorTiffDataBuffer.m_file, link->m_pageNumberEntry + 8, 0);
+                    _lwrite(g_victorTiffDataBuffer.m_file,
                             (LPCSTR)(&link->m_pageCount), 2);
                 }
                 if (!next) {
-                    _llseek(g_victorTiffBuffer.m_file, link->m_nextIfdPosition, 0);
-                    _lwrite(g_victorTiffBuffer.m_file,
+                    _llseek(g_victorTiffDataBuffer.m_file, link->m_nextIfdPosition, 0);
+                    _lwrite(g_victorTiffDataBuffer.m_file,
                             (LPCSTR)(&link->m_nextIfd), 4);
                 }
-                _llseek(g_victorTiffBuffer.m_file, here, 0);
+                _llseek(g_victorTiffDataBuffer.m_file, here, 0);
             }
-            if (g_victorTiffPageCount == -1)
-                ++g_victorTiffPageIndex;
+            if (g_victorTiffPageData.m_count == -1)
+                ++g_victorTiffPageData.m_index;
             if (!pages || listed >= maxPages || status)
                 break;
-            pages[listed] = g_victorTiffPageIndex;
+            pages[listed] = g_victorTiffPageData.m_index;
             ++listed;
             if (!next)
                 break;
-            if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
+            if (_llseek(g_victorTiffDataBuffer.m_file, next, 0) != next) {
                 status = -6;
                 break;
             }
         }
     }
-    if (g_victorTiffPageCount == -1)
-        g_victorTiffPageCount = g_victorTiffPageIndex;
-    *pageCount = g_victorTiffPageCount;
-    _llseek(g_victorTiffBuffer.m_file, saved, 0);
+    if (g_victorTiffPageData.m_count == -1)
+        g_victorTiffPageData.m_count = g_victorTiffPageData.m_index;
+    *pageCount = g_victorTiffPageData.m_count;
+    _llseek(g_victorTiffDataBuffer.m_file, saved, 0);
     return status;
 }
 
 // repfiles98 0x413598 (exported): the first page's description.
 OD_ADDRESS(0x0073cf70, 0x51)
-int _export WINAPI tiffinfo(const char* fname, VictorTiffData* tdat)
+int _export WINAPI tiffinfo(const char* fname, TiffData* tdat)
 {
     return tiffinfopage(fname, tdat, -1);
 }
 
 // repfiles98 0x413bfc (exported): a page's description (-1 the first).
 OD_ADDRESS(0x0073cfd0, 0x54)
-int _export WINAPI tiffinfopage(const char* fname, VictorTiffData* tdat, int page)
+int _export WINAPI tiffinfopage(const char* fname, TiffData* tdat, int page)
 {
     int status;
     ENTER_CRITICAL_SECTION(g_victorLock5);
@@ -1845,42 +1836,42 @@ void __cdecl victorDestroyLock5(void)
 // repfiles98 0x412b6c: reads the header and the IFDs up to the page asked
 // for (-1 the first), counting pages; -51 when the file has no such page.
 OD_ADDRESS(0x0073d050, 0x16e)
-static int victorTiffReadInfo(const char* filename, VictorTiffData* data, int page)
+static int victorTiffReadInfo(const char* filename, TiffData* data, int page)
 {
     OFSTRUCT file;
     VictorTiffPageLink link;
     long next;
     int status;
-    g_victorTiffBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
-    if (g_victorTiffBuffer.m_file < 0)
+    g_victorTiffDataBuffer.m_file = OpenFile(filename, &file, OF_SHARE_DENY_WRITE);
+    if (g_victorTiffDataBuffer.m_file < 0)
         return -4;
     link.m_rewrite = 0;
-    g_victorTiffPageIndex = 0;
-    g_victorTiffPageCount = -1;
+    g_victorTiffPageData.m_index = 0;
+    g_victorTiffPageData.m_count = -1;
     status = victorTiffReadHeader();
     if (!status) {
         for (;;) {
             status = victorTiffReadIfd(data, &next, &link);
-            if (g_victorTiffPageCount == -1)
-                ++g_victorTiffPageIndex;
+            if (g_victorTiffPageData.m_count == -1)
+                ++g_victorTiffPageData.m_index;
             if (!next)
                 break;
             if (status)
                 goto close;
-            if (page == -1 || page == g_victorTiffPageIndex)
+            if (page == -1 || page == g_victorTiffPageData.m_index)
                 break;
-            if (_llseek(g_victorTiffBuffer.m_file, next, 0) != next) {
+            if (_llseek(g_victorTiffDataBuffer.m_file, next, 0) != next) {
                 status = -6;
                 break;
             }
         }
     }
-    if (!status && page != -1 && page != g_victorTiffPageIndex)
+    if (!status && page != -1 && page != g_victorTiffPageData.m_index)
         status = -51;
 close:
-    if (g_victorTiffPageCount == -1)
-        g_victorTiffPageCount = g_victorTiffPageIndex;
-    _lclose(g_victorTiffBuffer.m_file);
+    if (g_victorTiffPageData.m_count == -1)
+        g_victorTiffPageData.m_count = g_victorTiffPageData.m_index;
+    _lclose(g_victorTiffDataBuffer.m_file);
     return status;
 }
 
@@ -1889,18 +1880,18 @@ close:
 static int victorTiffReadHeader(void)
 {
     VictorTiffHeader header;
-    _lread(g_victorTiffBuffer.m_file, &header, 8);
+    _lread(g_victorTiffDataBuffer.m_file, &header, 8);
     if (header.m_byteOrder == 0x4949) {
-        g_victorTiffMotorola = 0;
+        MotType = 0;
     } else if (header.m_byteOrder == 0x4d4d) {
-        g_victorTiffMotorola = 1;
+        MotType = 1;
         victorSwapShorts(&header.m_version, 2);
         victorSwapLongs(&header.m_firstIfd, 4);
     } else {
         return -6;
     }
     if (header.m_version == 42) {
-        if (_llseek(g_victorTiffBuffer.m_file, header.m_firstIfd, 0) == header.m_firstIfd)
+        if (_llseek(g_victorTiffDataBuffer.m_file, header.m_firstIfd, 0) == header.m_firstIfd)
             return 0;
     }
     return -6;
@@ -1908,10 +1899,10 @@ static int victorTiffReadHeader(void)
 
 // repfiles98 0x413648: reads the IFD at the file position into the
 // description and the module's fields, recording for the page chain where
-// the PageNumber entry and the next-IFD offset lie. Retail bug: a Motorola
-// file's next-IFD offset is used unswapped.
+// the PageNumber entry and the next-IFD offset lie.
+// Retail bug: a Motorola file's next-IFD offset is used unswapped.
 OD_ADDRESS(0x0073d1c0, 0xb6d)
-static int victorTiffReadIfd(VictorTiffData* data, long* next,
+static int victorTiffReadIfd(TiffData* data, long* next,
                              VictorTiffPageLink* link)
 {
     unsigned short count;
@@ -1925,68 +1916,66 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
     unsigned short bytes;
     unsigned char* entries;
     g_victorTiffPredictor = 1;
-    g_victorTiffFillOrder = 1;
-    g_victorTiffT4Options = 0;
-    g_victorTiffStripOffsetsOffset = 0;
-    g_victorTiffStripByteCountsOffset = 0;
-    g_victorTiffColormapOffset = 0;
-    g_victorTiffColormapSize = 0;
-    g_victorTiffXResolution = 0;
-    g_victorTiffYResolution = 0;
-    g_victorTiffResolutionUnit = 2;
+    FillOrder = 1;
+    g_group3Options = 0;
+    StripCtAddrs = StripOffAddrs = 0;
+    ColMapVals = ColMapAddr = 0;
+    g_victorTiffResolutionValues.m_x = 0;
+    g_victorTiffResolutionValues.m_y = 0;
+    g_victorTiffResolutionValues.m_unit = 2;
     link->m_pageNumberEntry = 0;
     g_victorTiffBitsPerSample = 1;
     *data = g_victorTiffCodecOptions.m_defaultData;
-    data->m_byteOrder = g_victorTiffMotorola == 1 ? 0x4d4d : 0x4949;
-    _lread(g_victorTiffBuffer.m_file, &count, 2);
-    if (g_victorTiffMotorola)
+    data->ByteOrder = MotType == 1 ? 0x4d4d : 0x4949;
+    _lread(g_victorTiffDataBuffer.m_file, &count, 2);
+    if (MotType)
         victorSwapShorts(&count, 2);
     size = count * 12;
     bytes = (unsigned short)(size + 4);
     entries = (unsigned char*)(malloc(bytes));
     if (!entries)
         return -14;
-    position = _llseek(g_victorTiffBuffer.m_file, 0, 1);
+    position = _llseek(g_victorTiffDataBuffer.m_file, 0, 1);
     link->m_nextIfdPosition = size + position;
-    if (_lread(g_victorTiffBuffer.m_file, entries, bytes) != bytes) {
+    if (_lread(g_victorTiffDataBuffer.m_file, entries, bytes) != bytes) {
         status = -6;
     } else {
         *next = *(long*)(entries + size);
         for (offset = 0; offset < size; offset += 12) {
             VictorTiffEntry* entry = (VictorTiffEntry*)(entries + offset);
-            if (g_victorTiffMotorola != 0)
+            if (MotType)
                 victorSwapShorts(entry, 2);
             switch (entry->m_tag) {
             case 0x100:
-                status = victorTiffEntryValue(entry, &data->m_width);
+                status = victorTiffEntryValue(entry, &data->width);
                 break;
             case 0x101:
-                status = victorTiffEntryValue(entry, &data->m_length);
+                status = victorTiffEntryValue(entry, &data->length);
                 break;
             case 0x103:
-                status = victorTiffEntryValue(entry, &data->m_compression);
+                status = victorTiffEntryValue(entry, &data->Comp);
                 break;
             case 0x115:
-                status = victorTiffEntryValue(entry, &data->m_samplesPerPixel);
+                status = victorTiffEntryValue(entry, &data->SamplesPPixel);
                 break;
             case 0x116:
-                status = victorTiffEntryValue(entry, &g_victorTiffRowsPerStrip);
+                status = victorTiffEntryValue(entry, &RowsPStrip);
                 break;
             case 0x13d:
                 status = victorTiffEntryValue(entry, &g_victorTiffPredictor);
                 break;
             case 0x106:
-                status = victorTiffEntryValue(entry, &data->m_photometric);
+                status = victorTiffEntryValue(entry, &data->PhotoInt);
                 photometric = 1;
                 break;
             case 0x10a:
-                status = victorTiffEntryValue(entry, &g_victorTiffFillOrder);
+                status = victorTiffEntryValue(entry, &FillOrder);
                 break;
             case 0x124:
-                status = victorTiffEntryValue(entry, &g_victorTiffT4Options);
+                status = victorTiffEntryValue(entry, &g_group3Options);
                 break;
             case 0x11c:
-                status = victorTiffEntryValue(entry, &data->m_planarConfiguration);
+                status = victorTiffEntryValue(entry, &data->PlanarCfg);
                 break;
             case 0x102: {
                 unsigned long bits[3];
@@ -1994,7 +1983,7 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
                 if (entry->m_count <= 3) {
                     victorTiffReadValues(valueOffset, entry->m_type, bits, entry->m_count);
                     g_victorTiffBitsPerSample = (unsigned short)bits[0];
-                    data->m_bitsPerSample = bits[0] & 0xffff;
+                    data->BitsPSample = bits[0] & 0xffff;
                     if (bits[2] == 8 && entry->m_count == 3)
                         g_victorTiffBitsPerSample = 24;
                 } else {
@@ -2003,14 +1992,14 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
                 break;
             }
             case 0x111:
-                victorTiffEntryOffset(entry, &g_victorTiffStripOffsetsOffset, position + offset);
-                g_victorTiffStripOffsetsType = entry->m_type;
-                g_victorTiffStrips.m_count = entry->m_count;
+                victorTiffEntryOffset(entry, &StripOffAddrs, position + offset);
+                Sotype = entry->m_type;
+                g_victorTiffStripDirectory.m_count = entry->m_count;
                 break;
             case 0x117:
-                victorTiffEntryOffset(entry, &g_victorTiffStripByteCountsOffset,
+                victorTiffEntryOffset(entry, &StripCtAddrs,
                                       position + offset);
-                g_victorTiffStripByteCountsType = entry->m_type;
+                Sctype = entry->m_type;
                 break;
             case 0x11a:
             case 0x11b: {
@@ -2018,40 +2007,40 @@ static int victorTiffReadIfd(VictorTiffData* data, long* next,
                 victorTiffEntryOffset(entry, &valueOffset, position + offset);
                 victorTiffReadValues(valueOffset, entry->m_type, resolution, entry->m_count);
                 if (entry->m_tag == 0x11b)
-                    g_victorTiffYResolution = resolution[0];
+                    g_victorTiffResolutionValues.m_y = resolution[0];
                 else
-                    g_victorTiffXResolution = resolution[0];
+                    g_victorTiffResolutionValues.m_x = resolution[0];
                 break;
             }
             case 0x128:
-                status = victorTiffEntryValue(entry, &g_victorTiffResolutionUnit);
+                status = victorTiffEntryValue(entry, &g_victorTiffResolutionValues.m_unit);
                 break;
             case 0x129: {
                 unsigned long pages[2];
                 link->m_pageNumberEntry = position + offset;
                 victorTiffEntryOffset(entry, &valueOffset, link->m_pageNumberEntry);
                 victorTiffReadValues(valueOffset, entry->m_type, pages, entry->m_count);
-                g_victorTiffPageCount = (short)pages[0];
-                g_victorTiffPageIndex = (short)pages[1];
+                g_victorTiffPageData.m_count = (short)pages[0];
+                g_victorTiffPageData.m_index = (short)pages[1];
                 break;
             }
             case 0x140:
-                victorTiffEntryOffset(entry, &g_victorTiffColormapOffset, position + offset);
-                g_victorTiffColormapSize = entry->m_count;
+                victorTiffEntryOffset(entry, &ColMapAddr, position + offset);
+                ColMapVals = entry->m_count;
                 break;
             }
-            if (status != 0)
+            if (status)
                 break;
         }
-        if (data->m_compression == 2 && !photometric)
-            data->m_photometric = 0;
-        if (data->m_bitsPerSample == 1)
+        if (data->Comp == 2 && !photometric)
+            data->PhotoInt = 0;
+        if (data->BitsPSample == 1)
             bitsPerPixel = 1;
-        else if (data->m_bitsPerSample == 8 && data->m_samplesPerPixel == 3)
+        else if (data->BitsPSample == 8 && data->SamplesPPixel == 3)
             bitsPerPixel = 24;
         else
             bitsPerPixel = 8;
-        data->m_bitsPerPixel = bitsPerPixel;
+        data->vbitcount = bitsPerPixel;
     }
     free(entries);
     return status;
@@ -2066,11 +2055,11 @@ static void victorTiffReadValues(long offset, unsigned int type,
     int size = g_victorTiffTypeSizes[type];
     int bytes;
     unsigned char* value = (unsigned char*)values;
-    if (_llseek(g_victorTiffBuffer.m_file, offset, 0) != offset)
+    if (_llseek(g_victorTiffDataBuffer.m_file, offset, 0) != offset)
         return;
     bytes = size * count;
-    if (_lread(g_victorTiffBuffer.m_file, values, bytes) == (UINT)bytes
-        && g_victorTiffMotorola && type >= 3) {
+    if (_lread(g_victorTiffDataBuffer.m_file, values, bytes) == (UINT)bytes
+        && MotType && type >= 3) {
         int swaps;
         if (type == 5)
             count <<= 1;
@@ -2096,7 +2085,7 @@ OD_ADDRESS(0x0073de00, 0x72)
 static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
                                   long position)
 {
-    if (g_victorTiffMotorola) {
+    if (MotType) {
         victorSwapShorts(&entry->m_type, 2);
         victorSwapLongs(&entry->m_count, 4);
     }
@@ -2104,7 +2093,7 @@ static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
         *offset = position + 8;
         return;
     }
-    if (g_victorTiffMotorola)
+    if (MotType)
         victorSwapLongs(&entry->m_value, 4);
     *offset = entry->m_value;
 }
@@ -2112,19 +2101,19 @@ static void victorTiffEntryOffset(VictorTiffEntry* entry, long* offset,
 // repfiles98 0x413ce0: an entry's single SHORT or LONG value (its low
 // sixteen bits); -6 otherwise.
 OD_ADDRESS(0x0073de80, 0x7f)
-static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned long* value)
+static int victorTiffEntryValue(VictorTiffEntry* entry, unsigned* value)
 {
-    if (g_victorTiffMotorola) {
+    if (MotType) {
         victorSwapShorts(&entry->m_type, 2);
         victorSwapLongs(&entry->m_count, 4);
     }
     if (entry->m_count != 1)
         return -6;
     if (entry->m_type == 3) {
-        if (g_victorTiffMotorola)
+        if (MotType)
             victorSwapShorts(&entry->m_value, 2);
     } else if (entry->m_type == 4) {
-        if (g_victorTiffMotorola)
+        if (MotType)
             victorSwapLongs(&entry->m_value, 4);
     } else
         return -6;
@@ -2144,31 +2133,31 @@ int _export WINAPI loadtifpalette(const char* fname, RGBQUAD* paltab)
 OD_ADDRESS(0x0073df20, 0x131)
 int _export WINAPI loadtifpalettepage(const char* fname, RGBQUAD* paltab, int page)
 {
-    VictorTiffData data;
+    TiffData data;
     OFSTRUCT file;
     int count;
     ENTER_CRITICAL_SECTION(g_victorLock5);
     count = victorTiffReadInfo(fname, &data, page);
     if (!count) {
-        if ((data.m_photometric == 3 && data.m_samplesPerPixel == 1
-            && (int)g_victorTiffColormapSize > 0
-            && (int)g_victorTiffColormapSize <= 0x300) == 0) {
+        if ((data.PhotoInt == 3 && data.SamplesPPixel == 1
+            && (int)ColMapVals > 0
+            && (int)ColMapVals <= 0x300) == 0) {
             count = 0;
         } else {
-            g_victorTiffBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
-            if (g_victorTiffBuffer.m_file < 0) {
+            g_victorTiffDataBuffer.m_file = OpenFile(fname, &file, OF_SHARE_DENY_WRITE);
+            if (g_victorTiffDataBuffer.m_file < 0) {
                 count = -4;
             } else {
                 unsigned short* map;
-                _llseek(g_victorTiffBuffer.m_file, g_victorTiffColormapOffset, 0);
-                map = (unsigned short*)(malloc(g_victorTiffColormapSize * 2));
+                _llseek(g_victorTiffDataBuffer.m_file, ColMapAddr, 0);
+                map = (unsigned short*)(malloc(ColMapVals * 2));
                 if (map) {
-                    _lread(g_victorTiffBuffer.m_file, map, g_victorTiffColormapSize * 2);
+                    _lread(g_victorTiffDataBuffer.m_file, map, ColMapVals * 2);
                     victorTiffConvertColormap(0, map, paltab);
                     free(map);
                 }
-                _lclose(g_victorTiffBuffer.m_file);
-                count = (int)g_victorTiffColormapSize / 3;
+                _lclose(g_victorTiffDataBuffer.m_file);
+                count = (int)ColMapVals / 3;
             }
         }
     }
@@ -2183,7 +2172,7 @@ OD_ADDRESS(0x0073e060, 0x130)
 static void victorTiffConvertColormap(int toFile, unsigned short* map,
                                       RGBQUAD* palette)
 {
-    int colors = (int)g_victorTiffColormapSize / 3;
+    int colors = (int)ColMapVals / 3;
     int i;
     unsigned char shift;
     if (toFile == 1) {
@@ -2196,7 +2185,7 @@ static void victorTiffConvertColormap(int toFile, unsigned short* map,
         return;
     }
     memset(palette, 0, colors * sizeof(RGBQUAD));
-    shift = g_victorTiffMotorola ? 0 : 8;
+    shift = MotType ? 0 : 8;
     for (i = 0; i < colors; ++i)
         palette[i].rgbRed = (unsigned char)(*map++ >> shift);
     for (i = 0; i < colors; ++i)

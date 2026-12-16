@@ -226,7 +226,9 @@ g_victorJpegAcLuminanceValues	no-native-counterpart		Windows 0x643f88. The 162-b
 g_victorJpegAcChrominanceBits	no-native-counterpart		Windows 0x644030. The 16-byte table gives the JPEG Annex K AC chrominance code counts by length.
 g_victorJpegAcChrominanceValues	no-native-counterpart		Windows 0x644040. The 162-byte table gives the JPEG Annex K AC chrominance Huffman symbols in code order.
 g_victorTiffTypeSizes	no-native-counterpart		Windows 0x6440e8. The six entries give the widths for TIFF types 0 through 5, including 2-byte SHORT, 4-byte LONG and 8-byte RATIONAL.
-g_victorTiffTagDefaults	no-native-counterpart		Windows 0x6440f0. The three rows are the PageNumber (0x129), Predictor (0x13d) and ColorMap (0x140) defaults in the IFD template.
+g_victorTiffPageTag	no-native-counterpart		Windows 0x6440f0. A twelve-byte PageNumber (0x129) entry copied to the IFD on save. VIC32__.DLL 0x41d098 holds the same fields.
+g_victorTiffPredictorTag	no-native-counterpart		Windows 0x644100. A twelve-byte Predictor (0x13d) entry copied to the IFD on save. VIC32__.DLL 0x41d0a4 holds the same fields.
+g_victorTiffColormapTag	no-native-counterpart		Windows 0x644110. A twelve-byte ColorMap (0x140) entry copied to the IFD on save. VIC32__.DLL 0x41d0b0 holds the same fields.
 g_victorLeadingBits	no-native-counterpart		Windows 0x644120. Insertion uses the eight high-bit masks from 0 to 0xfe to preserve the bits before the destination range.
 g_victorTrailingBits	no-native-counterpart		Windows 0x644128. Insertion uses the eight low-bit masks from 0x7f to 0 to preserve the bits after the destination range.
 g_victorRgbToVgaIndex	no-native-counterpart		Windows 0x644130. The eight RGB bit combinations map to VGA palette indices 0, 12, 10, 14, 9, 13, 11 and 15.
@@ -434,7 +436,7 @@ g_victorCcittWhiteCodes	no-native-counterpart		Windows 0x68d360. The 104 code/le
 g_victorCcittBlackCodes	no-native-counterpart		Windows 0x68d430. The 104 code/length pairs reproduce the T.4 black-run terminating, makeup and extended makeup tables.
 g_victorCcittModeCodes	no-native-counterpart		Windows 0x68d500. The nine two-dimensional T.4 code/length pairs encode the vertical, pass and horizontal modes.
 g_victorTiffIfdTemplate	no-native-counterpart		Windows 0x68d518. The TIFF directory has 19 entries, a zero next-directory pointer and the resolution, sample-depth and document-name value area.
-g_victorTiffWriteDefaults	no-native-counterpart		Windows 0x68d628. The writer's resolution (300, 300 dots per inch) and, 8-byte aligned, the compression tag of each savetif mode (1, 5, 0x8005, 2, 4), as repfiles98's savetifpage and IFD writer read them; the original names are unknown.
+g_victorTiffWriteDefaults	no-native-counterpart		Windows 0x68d628. The writer resets X and Y resolution to 300 and the unit to inches after a successful save. VIC32__.DLL 0x41ea4c has the same three fields directly before the compression table.
 g_victorTiffHeader	no-native-counterpart		Windows 0x68d650. The little-endian II signature, magic 42 and first IFD offset 8 form the eight-byte TIFF header.
 g_victorTiffCodecOptions	no-native-counterpart		Windows 0x68d658. Four sentinel-terminated lists map TIFF compression tags to codec numbers; around them the writer's and reader's buffer rows per codec and the record tiffinfo starts from (repfiles98 0x41eacc..0x41eb98).
 g_victorTgaFooter	no-native-counterpart		Windows 0x68d738. The TGA writer passes the complete 26-byte footer at SoD 0x8186c8. Its two offset fields precede the signature at 0x68d740.
