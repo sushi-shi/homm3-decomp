@@ -63,14 +63,9 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
     unsigned char* secondPixels;
     imgdes* target;
     unsigned char* targetPixels;
-    status = validate(srcimg);
-    if (status)
+    if ((status = validate(srcimg)) != 0)
         return status;
-    status = validate(oprimg);
-    if (status)
-        return status;
-    status = validate(desimg);
-    if (status)
+    if ((status = validate(oprimg)) != 0 || (status = validate(desimg)) != 0)
         return status;
     bits = srcimg->bmh->biBitCount;
     if (bits != desimg->bmh->biBitCount || bits != oprimg->bmh->biBitCount)
@@ -81,10 +76,13 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
         height = otherHeight;
     if (width > otherWidth)
         width = otherWidth;
-    if (srcimg->bmh->biBitCount == 8 && !(srcimg->imgtype & 1))
+    if (srcimg->bmh->biBitCount == 8) {
         palette = 1;
-    else
+        if (srcimg->imgtype & 1)
+            palette = 0;
+    } else {
         palette = 0;
+    }
     bytesPerPixel = srcimg->bmh->biBitCount >> 3;
     if (!bytesPerPixel)
         copy = (width + 7) >> 3;
@@ -97,44 +95,43 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
     if (!row)
         return -14;
     otherRow = row + length;
-    if (palette == 1) {
-        // Retail bug: a failed conversion returns without freeing the rows.
+    if (palette == 1)
         status = victorPaletteImageAsRgb(desimg, &view, &rgb, &area);
-        if (status)
-            return status;
-    }
-    firstPixels = srcimg->ibuff + ((srcimg->bmh->biBitCount * srcimg->stx) >> 3)
-        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
-    secondPixels = oprimg->ibuff + ((oprimg->bmh->biBitCount * oprimg->stx) >> 3)
-        + oprimg->buffwidth * (oprimg->bmh->biHeight - oprimg->sty - 1);
-    target = palette ? &area : desimg;
-    targetPixels = target->ibuff + ((target->bmh->biBitCount * target->stx) >> 3)
-        + target->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
-    while (height--) {
-        if (!bytesPerPixel) {
-            Align1bppBits_(row, firstPixels, srcimg->stx, width);
-            Align1bppBits_(otherRow, secondPixels, oprimg->stx, width);
-        } else {
-            memcpy(row, firstPixels, copy);
-            memcpy(otherRow, secondPixels, copy);
+    if (!status) {
+        firstPixels = srcimg->ibuff + ((srcimg->bmh->biBitCount * srcimg->stx) >> 3)
+            + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+        secondPixels = oprimg->ibuff + ((oprimg->bmh->biBitCount * oprimg->stx) >> 3)
+            + oprimg->buffwidth * (oprimg->bmh->biHeight - oprimg->sty - 1);
+        target = palette ? &area : desimg;
+        targetPixels = target->ibuff + ((target->bmh->biBitCount * target->stx) >> 3)
+            + target->buffwidth * (desimg->bmh->biHeight - desimg->sty - 1);
+        while (height--) {
+            if (!bytesPerPixel) {
+                Align1bppBits_(row, firstPixels, srcimg->stx, width);
+                Align1bppBits_(otherRow, secondPixels, oprimg->stx, width);
+            } else {
+                memcpy(row, firstPixels, copy);
+                memcpy(otherRow, secondPixels, copy);
+            }
+            firstPixels -= srcimg->buffwidth;
+            secondPixels -= oprimg->buffwidth;
+            if (palette == 1) {
+                ConvertPalToRGB_(row, width, srcimg->palette);
+                ConvertPalToRGB_(otherRow, width, oprimg->palette);
+            }
+            twofct(row, otherRow, otherRow, length);
+            if (!bytesPerPixel)
+                Store1bppBits_(targetPixels, otherRow, desimg->stx, width);
+            else
+                memcpy(targetPixels, otherRow, length);
+            targetPixels -= target->buffwidth;
         }
-        firstPixels -= srcimg->buffwidth;
-        secondPixels -= oprimg->buffwidth;
         if (palette == 1) {
-            ConvertPalToRGB_(row, width, srcimg->palette);
-            ConvertPalToRGB_(otherRow, width, oprimg->palette);
+            status = convertrgbtopalex(256, &rgb, &view, 2);
+            freeimage(&rgb);
         }
-        twofct(row, otherRow, otherRow, length);
-        if (!bytesPerPixel)
-            Store1bppBits_(targetPixels, otherRow, desimg->stx, width);
-        else
-            memcpy(targetPixels, otherRow, length);
-        targetPixels -= target->buffwidth;
     }
-    if (palette == 1) {
-        status = convertrgbtopalex(256, &rgb, &view, 2);
-        freeimage(&rgb);
-    }
+    // The row allocation is also released if the palette conversion fails.
     free(row);
     return status;
 }
