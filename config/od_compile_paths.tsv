@@ -3,7 +3,9 @@
 # `homm3 odbuild compile`). VC6 names an anonymous namespace
 # `?%<path><number>@` from the command-line spelling and the compile second
 # (docs/vc6/anonymous-namespace-names.md). /ZI seeds from this spelling.
-# /Yu keeps the path case, /YX folds it for the scope and __FILE__.
+# /Yu and a reused /YX file preserve case in the scope and __FILE__.
+# Creating the automatic header folds case. Only /YX keeps the observed
+# terrain-mask storage order on reuse (docs/vc6/data-layout.md).
 #
 # SoD compiled from `D:\Source_Code\Game\` (the __FILE__ strings
 # D:\Source_Code\Game\Remote.cpp and D:\Source_Code\Game\WINGRAPH.CPP, the
