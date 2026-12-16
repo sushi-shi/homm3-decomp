@@ -2170,3 +2170,32 @@ With the same 146 game objects the stock incremental link gains
 Its directory size now agrees, while the section's virtual size
 is four bytes short. Only 24 reader references match directly.
 The remaining 79 point into the displaced JPEG storage.
+
+### JPEG restart state and file-local storage
+
+MSVIC.LIB's SAVEJPG.C initializes the third word of the restart
+state to RST0 at 0x2c13. Its `FindRestartMarker` compares the
+marker at 0xa67 and advances the expected value at 0xaa4–0xab1.
+The interval, remaining count and expected marker occupy 0x88,
+0x8a and 0x8c. BCVIC.LIB uses 0x0e, 0x10 and 0x12 for the same
+sequence at 0x2a6b–0x2a71, 0x9fe and 0xa2d–0xa3a.
+These are offsets within the DOS member.
+
+SoD leaves four bytes after the two counters, from 0x83bfac to
+the read callback at 0x83bfb0. The DLLs leave the same space after
+the counter pairs at 0x41c4e8 (4.11), 0x41f524 (4.25) and 0x1002e4d8
+(5.11e). None of these Windows builds directly accesses the slot.
+An unused Win32 `int` for the expected marker is inferred from that
+layout and the DOS logic. The Windows decoder still accepts the
+whole range of restart markers.
+
+The private names describe the uses and fit VC5's ordering of
+uninitialized objects. Their original spelling is unknown. With
+these names and only two counters the read callback lands four bytes
+early and the lock eight early. With the third field all 16 objects
+have their observed relative positions within the 0x238 bytes.
+All 294 references in the 34 exact JPEG bodies agree relative to the
+start of the block. The stock incremental link still puts the entire
+block eight bytes early. Of the 103 header reader fields, 24 match
+directly and 79 have this displacement. The same 146 game objects
+give 858 displaced code references across the image, down from 1,129.
