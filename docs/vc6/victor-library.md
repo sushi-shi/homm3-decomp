@@ -2284,3 +2284,30 @@ same source preserves the retained cleanup in Complete and both
 editors. With the game objects held at zero code-order breaks,
 the two-pass link gains 435 identical bytes, reaching 4,340,381
 of 4,521,984 without normalization.
+
+### TIFF page reader and first pixel
+
+The 4.11 DLL computes the same offset in the writer at
+0x410c47–0x410c66 and the reader at 0x411f5e–0x411f7d. Both
+calculate the bottom-up row and the horizontal byte offset
+before adding the buffer address. The shared helper is inferred.
+VC5 expands it in both functions.
+
+The reader at 0x73b8c0 now matches all 1,101 bytes after accounting
+for 60 absolute fields and 12 relative calls. In the linked image,
+23 references match directly and 49 point to Victor data eight
+bytes early. The other 33 routines outside the two page functions
+retain their bytes and all 690 references. The retained cleanup
+still matches in Complete and both editors.
+
+The writer at 0x73a3c0 remains partial. Its differences after masking
+relocations fall from 1,386 to 1,091, but the stack frame grows
+from 0x350 to 0x354. The link still lacks one base relocation.
+After accounting for storage movement, the writer has an extra
+reference to the directory entry base at 0x8184aa and lacks the
+two indexed stores at 0x8184ae and 0x8184b2.
+
+The stock incremental link gains 421 identical bytes, 378 in the
+writer, 37 in the reader and six in the relocation section. The
+raw match is 4,340,802 of 4,521,984. All 191 Victor bodies start at
+their original addresses and 185 match after relocation accounting.

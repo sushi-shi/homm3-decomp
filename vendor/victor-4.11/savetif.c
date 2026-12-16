@@ -437,6 +437,13 @@ int _export WINAPI savetif(const char* fname, imgdes* srcimg, int cmp)
     return savetifpage(fname, srcimg, cmp, -1);
 }
 
+static unsigned char* victorTiffFirstPixel(imgdes* image)
+{
+    unsigned int offset = (image->bmh->biBitCount * image->stx >> 3)
+        + (image->bmh->biHeight - image->sty - 1) * image->buffwidth;
+    return image->ibuff + offset;
+}
+
 // repfiles98 0x410c64 (exported): writes the image area as a file in the
 // mode's compression, or, for a page number of zero or more and an existing
 // file, appends it as one more page: the file is copied to a temporary
@@ -532,8 +539,7 @@ int _export WINAPI savetifpage(const char* fname, imgdes* srcimg, int cmprsn, in
         ColMapVals = srcimg->colors * 3;
     _llseek(g_victorTiffDataBuffer.m_file,
             (g_victorTiffStripDirectory.m_count * 2 + 0x44 + ColMapVals) * 4, 1);
-    pixels = srcimg->ibuff + ((srcimg->bmh->biBitCount * srcimg->stx) >> 3)
-        + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
+    pixels = victorTiffFirstPixel(srcimg);
     if (g_victorTiffCodec != 7 && g_victorTiffCodec != 10) {
         status = victorTiffWriteStrips(pixels, srcimg, rowBytes);
     } else {
@@ -1177,7 +1183,6 @@ int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
     OFSTRUCT file;
     unsigned char* work;
     unsigned char* pixels;
-    unsigned offset;
     int status = checkrange1_(desimg);
     unsigned int rowBytes;
     if (status)
@@ -1195,9 +1200,7 @@ int _export WINAPI loadtifpage(const char* fname, imgdes* desimg, int page)
             Cols = desimg->endx - desimg->stx + 1;
             if (Cols > data.width)
                 Cols = data.width;
-            offset = (desimg->bmh->biBitCount * desimg->stx >> 3)
-                + (desimg->bmh->biHeight - desimg->sty - 1) * desimg->buffwidth;
-            pixels = desimg->ibuff + offset;
+            pixels = victorTiffFirstPixel(desimg);
             if ((status = victorTiffReadStripTables()) != 0)
                 goto closeTiff;
             if ((status = victorTiffSelectCodec(desimg, &data)) == 0) {
