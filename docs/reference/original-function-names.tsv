@@ -2911,7 +2911,6 @@ type_antiluck_artifact	getValue	get_value	0x36c90	renamed	claim	type_antiluck_ar
 type_antimagic_artifact	getValue	get_value	0x36a1c	renamed	claim	type_antimagic_artifact::get_value	src/Game/ai_player.cpp:4719
 type_antimorale_artifact	getValue	get_value	0x36afc	renamed	claim	type_antimorale_artifact::get_value	src/Game/ai_player.cpp:4741
 type_artifact_effect	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/Game/ai_player.h:284
-type_base_necromancy_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/Game/ai_player.h:371
 type_combat_artifact	getValue	get_value	0x362b8	renamed	claim	type_combat_artifact::get_value	src/Game/ai_player.cpp:4539
 type_combat_sub_window	disableAllButtons	DisableAllButtons	0x64f68	renamed	claim	type_combat_sub_window::DisableAllButtons	src/Game/combatcontrolsubwindow.cpp:242
 type_combat_sub_window	setRollover	set_rollover	0x64f60	renamed	claim	type_combat_sub_window::set_rollover	src/Game/combatcontrolsubwindow.cpp:159

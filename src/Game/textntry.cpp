@@ -103,7 +103,7 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
         textWidth = this->width;
         textHeight = this->height;
     }
-    cursorIndex = static_cast<unsigned short>(Text.size());
+    cursorIndex = static_cast<unsigned short>(Text.length());
 }
 
 VA_COMPGEN(0x005ba8f0, 0x21, SCALAR_DELETING_DTOR, textEntryWidget)
@@ -532,7 +532,7 @@ DC_LOC(628, 5)
 void textEntryWidget::SetText(const char* new_text)
 {
     textWidget::SetText(new_text);
-    cursorIndex = static_cast<unsigned short>(Text.size());
+    cursorIndex = static_cast<unsigned short>(Text.length());
 }
 
 VA(0x005bba20, 0x22)

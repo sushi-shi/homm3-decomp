@@ -4290,19 +4290,19 @@ MAC_ADDRESS(0x0d6a2c, 0x118)
 DC_LOC(4753, 12)
 static void randomize_pyramid(NewmapCell* cell)
 {
-    std::vector<int> possibleSpells;
-    int i;
-    for (i = 0; i < kNumSpells; ++i) {
-        if (akSpellTraits[i].m_school != const_invalid_school
-            && akSpellTraits[i].m_level == g_pyramidSpellLevel
-            && !gpGame->m_spellDisabledInfo[i])
-            possibleSpells.push_back(i);
+    std::vector<SpellID> possibleSpells;
+    SpellID spell;
+    for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
+        if (akSpellTraits[spell].m_school != const_invalid_school
+            && akSpellTraits[spell].m_level == g_pyramidSpellLevel
+            && !gpGame->m_spellDisabledInfo[spell])
+            possibleSpells.push_back(spell);
     }
 
     // Mac 0xd6af8 and retail RandomizeEvents both store the drawn spell
-    // back into i's address-taken home before passing it to set_pyramid.
-    i = possibleSpells[Random(0, possibleSpells.size() - 1)];
-    cell->set_pyramid(true, SpellID(i));
+    // back into spell's address-taken home before passing it to set_pyramid.
+    spell = possibleSpells[Random(0, possibleSpells.size() - 1)];
+    cell->set_pyramid(true, spell);
     cell->clear_visited_bits();
 }
 

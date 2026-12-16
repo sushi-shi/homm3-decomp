@@ -371,15 +371,16 @@ public:
                            bool exact) const;
 };
 
-// The recovered Complete type inventory names this no-data base. Mac retains
-// its getValue body at 0:0x36f38 and calls it from both derived classes;
-// retail VC6 expands those calls. Its override occupies the inherited
-// virtual slot and adds no data or vptr.
+// The two necromancy effects share a calculation after checking the
+// owner's mastery. This base inherits type_combat_artifact::get_value.
+//
+// SoD's vtable at 0x7b06b4 points to the combat evaluator at 0x464300.
+// The protected constructor and get_base_value fit the two original
+// jump positions. The helper's spelling and access remain inferred.
 class type_base_necromancy_artifact : public type_combat_artifact {
-public:
+protected:
     type_base_necromancy_artifact(long newBonus);
-    virtual long get_value(const hero* owner, bool equipped,
-                          bool exact) const;
+    long get_base_value(const hero* owner, bool equipped, bool exact) const;
 };
 
 class type_necromancy_artifact : public type_base_necromancy_artifact {

@@ -69,8 +69,9 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
 // Retail's object runs to the guard at 0x56c570: the reference and the
 // entry point below are its last definitions (moved from seerhut.cpp).
 // CRT 0x56c3d0 binds this reference to the text loader's vector.
-// The five other retail references only read the binding.
-DATA(0x0069fab8) std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
+// The five other references only read the binding. SoD's GetName at
+// 0x663ff0 calls the const vector subscript at 0x6658e0.
+DATA(0x0069fab8) const std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
 
 // Pull seerhut.txt out of the resource cache, fill both three-column
 // tables from it, then take every named row from 50 on as a seer name.
