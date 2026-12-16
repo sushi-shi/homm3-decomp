@@ -401,21 +401,21 @@ class TStreamBufFile : public TAbstractFile {
 public:
     TStreamBufFile(std::streambuf* pStreamBuf) : _m_pStreamBuf(pStreamBuf) {}
 
-    virtual int read(void* data, int size);
-    virtual int write(const void* data, int size);
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void* data, unsigned int size);
 
 private:
     std::streambuf* _m_pStreamBuf;
 };
 
 VA(0x0045df7c, 0x13)
-int TStreamBufFile::read(void* data, int size)
+unsigned int TStreamBufFile::read(void* data, unsigned int size)
 {
     return _m_pStreamBuf->sgetn(static_cast<char*>(data), size);
 }
 
 VA(0x0045df8f, 0x13)
-int TStreamBufFile::write(const void* data, int size)
+unsigned int TStreamBufFile::write(const void* data, unsigned int size)
 {
     return _m_pStreamBuf->sputn(static_cast<const char*>(data), size);
 }

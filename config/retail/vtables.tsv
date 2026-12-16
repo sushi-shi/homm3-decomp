@@ -186,7 +186,7 @@ rva	function_count	class
 # retail 0x487ddb: ??_GTAbstractFile@@UAEPAXI@Z stores this vptr
 0x23dac0	3	TAbstractFile
 # retail slots 1/2 -> 0x483f10 read / 0x483f30 write; src/Game/customcampaign.cpp TStreamBufFile
-0x23dacc	3	TStreamBufFile
+0x23dacc	3	TStreamBufFile@?A0x46cd979b4c40b948
 # retail slots 1:0x485a30, 2:0x4854a0, 3:0x4854c0, 5:0x4859b0, 6:0x485530, 7:0x485090, 8:0x485790, 9:0x4857b0, 12:0x4859e0 are the candidate t_crossover_options slot functions; no other census row pairs
 0x23dad8	13	t_crossover_options
 # ??_7 site paired in order: 0x4883d0 ??0TCampaignStartHeroOption@@QAE@XZ

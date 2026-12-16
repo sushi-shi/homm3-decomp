@@ -30,8 +30,8 @@ public:
     };
     TGzFile(const char* path, const char* mode);
     ~TGzFile();
-    virtual int read(void* data, int size);
-    virtual int write(const void* data, int size);
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void* data, unsigned int size);
     void* m_file;  // +0x04, the gzFile handle gzopen returned
 };
 

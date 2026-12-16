@@ -1257,6 +1257,12 @@ def od_presentation(unit: str, complete: str, table: dict[str, tuple[str, int | 
     return ["--retail-source", spelling, "--compiled", str(OD_FIXED_SECOND if second is None else second)]
 
 
+# The first game object in the project builds the common prefix. Its
+# producer is inferred. Under /ZI, /Yu preserves the source path's case
+# while /YX folds it, as the two sets of SoD anonymous scopes require.
+OD_PCH_UNIT = "adventuremapwindow"
+
+
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
     """(unit, source, retail-source arguments, flags) for game units.
     Read configure's inputs directly. A previously generated Ninja graph
@@ -1285,6 +1291,8 @@ def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, 
             raise SystemExit(f"[odbuild] {unit}: a header beside its Complete source has no /Od spelling")
         flags = [DEBUG_RUNTIME.get(f, f) for f in config["flags"][row["flags"]] if f not in DROP_FLAGS]
         flags[2:2] = OD_FLAGS
+        if "/FInew" in flags and "/YX" not in flags:
+            flags.append("/Ycnew" if unit == OD_PCH_UNIT else "/Yunew")
         jobs.append((unit, row["source"], arguments, flags))
     return jobs
 
@@ -1407,11 +1415,20 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
               "compiling with the default VC6 SP3 passes, whose /Od code is the same "
               "but whose objects carry @comp.id 8447 instead of the original's 8168")
 
+    # VC6 permits only one writer at a time to a PDB (C1033). The
+    # __cdecl and /Gr compiles use independent PCH and PDB pairs.
+    from contextlib import nullcontext
+    from threading import Lock
+    writers = {out: Lock(), side: Lock()}
+
     def cl(folder, unit, source, retail, flags):
         obj = folder / f"{unit}.obj"
-        r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
-                            "--src", source, *retail, "--", *flags, f"/Fd{folder / unit}.pdb"],
-                           cwd=root, env=env, capture_output=True, text=True)
+        shared = "/Ycnew" in flags or "/Yunew" in flags
+        pdb = "Heroes3" if shared else unit
+        with writers[folder] if shared else nullcontext():
+            r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
+                                "--src", source, *retail, "--", *flags, f"/Fd{folder / pdb}.pdb"],
+                               cwd=root, env=env, capture_output=True, text=True)
         return r.returncode == 0 and obj.is_file()
 
     def run(job):
@@ -1422,6 +1439,12 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
         for path in side.glob(f"{unit}.*"):
             path.unlink()
         return unit, ok
+
+    if any("/Yunew" in flags for _, _, _, flags in game):
+        producer, = compile_jobs(root, [OD_PCH_UNIT])
+        if not run(producer)[1]:
+            return [OD_PCH_UNIT]
+        game = [job for job in game if job[0] != OD_PCH_UNIT]
     failed = []
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for unit, ok in pool.map(run, game):

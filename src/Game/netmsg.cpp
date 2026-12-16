@@ -35,8 +35,8 @@ public:
     t_net_file();
     t_net_file(CNetMsg* netMsg);
     virtual ~t_net_file();
-    virtual int read(void* data, int size);
-    virtual int write(const void* data, int size);
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void* data, unsigned int size);
 
     // The two accessors send and sendToDPID call in the /Od SoD 3.1 game
     // (0x5c4ae0, 0x5c4b00, behind sendToDPID); Complete expands them. Names
@@ -88,7 +88,7 @@ t_net_file::~t_net_file()
 VA(0x00512b30, 0x43)
 MAC_ADDRESS(0x223270, 0x70)
 OD_ADDRESS(0x5c47d0, 0x64)
-int t_net_file::read(void* data, int size)
+unsigned int t_net_file::read(void* data, unsigned int size)
 {
     if (m_position + size > m_capacity) {
         size = m_capacity - m_position;
@@ -101,7 +101,7 @@ int t_net_file::read(void* data, int size)
 VA(0x00512b80, 0x9D)
 MAC_ADDRESS(0x2232e0, 0xb8)
 OD_ADDRESS(0x5c4850, 0xe8)
-int t_net_file::write(const void* data, int size)
+unsigned int t_net_file::write(const void* data, unsigned int size)
 {
     if (m_position + size > m_capacity) {
         unsigned int grown = m_capacity + 100;

@@ -2522,9 +2522,9 @@ rva	size	kind	name	unit	linkage	evidence
 0x000da720	0x28	func	@inflate_trees_fixed@20	inftrees	external	masked body (40 bytes, 4 relocations) unique at a census start
 0x000da750	0x142	func	@inflate_flush@12	infutil	external	masked body (322 bytes, 0 relocations) unique at a census start
 0x000da8a0	0x3b2	func	@inflate_fast@24	inffast	external	masked body (946 bytes, 8 relocations) unique at a census start
-0x000dac60	0x1b	func	?read@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	resourcemanager	external	masked body (27 bytes, 1 relocations) unique at a census start
-0x000dac80	0x1f	func	?read@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	resourcemanager	external	masked body (31 bytes, 1 relocations) unique at a census start
-0x000daca0	0x5	func	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPBXH@Z	resourcemanager	external	vtable of t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager (RTTI) slot 2; ICF-folded with 1 identical bodies
+0x000dac60	0x1b	func	?read@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEIPAXI@Z	resourcemanager	external	masked body (27 bytes, 1 relocations) unique at a census start
+0x000dac80	0x1f	func	?read@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEIPAXI@Z	resourcemanager	external	masked body (31 bytes, 1 relocations) unique at a census start
+0x000daca0	0x5	func	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEIPBXI@Z	resourcemanager	external	vtable of t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager (RTTI) slot 2; ICF-folded with 1 identical bodies
 0x000dacc0	0x79	func	__h3cg$resourcemanager$static_ctor$g_resourceLodArchives	resourcemanager	external	masked body (121 bytes, 24 relocations) unique at a census start
 0x000dad40	0x17	func	??0TResourceLODSlot@@QAE@PBD@Z	resourcemanager	external	masked body (23 bytes, 1 relocations) unique at a census start
 0x000daec0	0xea	func	__h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles	resourcemanager	external	masked body (234 bytes, 16 relocations) unique at a census start

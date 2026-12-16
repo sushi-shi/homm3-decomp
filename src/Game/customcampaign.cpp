@@ -171,13 +171,17 @@ static const int g_campaignSubtitleColor = 0x11f;
 static const int g_campaignLingerMs = 3000;
 static const int g_campaignVideoLingerMs = 5000;
 
-// The TAbstractFile view of a streambuf: Read is sgetn, Write is sputn.
+namespace {
+
+// The campaign and map editor each wrap a streambuf in a private class.
+// The Chinese SoD jumps for both virtuals and the constructor and destructor
+// all carry CustomCampaign.cpp's anonymous scope. MapDoc.cpp has its own.
 // Size 8 is byte-proven by every stack instance (vftable, streambuf*).
 class TStreamBufFile : public TAbstractFile {
 public:
     TStreamBufFile(std::streambuf* newBuffer) : m_buffer(newBuffer) {}
-    virtual int read(void* data, int size);         // 0x483f10
-    virtual int write(const void* data, int size);  // 0x483f30
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void* data, unsigned int size);
 
     std::streambuf* m_buffer;  // +4
 };
@@ -186,17 +190,19 @@ public:
 // constructor above.
 VA(0x00483f10, 0x17)
 MAC_ADDRESS(0x091bfc, 0x30)
-int TStreamBufFile::read(void* data, int size)
+unsigned int TStreamBufFile::read(void* data, unsigned int size)
 {
     return m_buffer->sgetn(static_cast<char*>(data), size);
 }
 
 VA(0x00483f30, 0x17)
 MAC_ADDRESS(0x091c2c, 0x30)
-int TStreamBufFile::write(const void* data, int size)
+unsigned int TStreamBufFile::write(const void* data, unsigned int size)
 {
     return m_buffer->sputn(static_cast<const char*>(data), size);
 }
+
+}  // namespace
 
 // The primary-total plus 28 secondary-skill sum moved with campaign hero
 // sorting into this TU.

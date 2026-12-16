@@ -128,7 +128,7 @@ namespace {
 VA_AT(h3maped, 0x004587f7, 0x9c)
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
-                          u32 lineType, bool* abAdjLine)
+                          u32 lineType, bool (&abAdjLine)[TILE_DIR_COUNT])
 {
     bool abAdjDir[TILE_DIR_COUNT];
     computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
@@ -147,7 +147,7 @@ VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
 VA_AT(h3maped, 0x00458893, 0x19c)
 void computeLineShape(
-    const bool* neighbours, const TLineTilesetTraits& traits,
+    const bool (&neighbours)[TILE_DIR_COUNT], const TLineTilesetTraits& traits,
     TLineShape* pattern, bool* flipX, bool* flipY)
 {
     if (neighbours[TILE_DIR_NORTH] && neighbours[TILE_DIR_EAST]

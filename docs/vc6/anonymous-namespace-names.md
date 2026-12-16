@@ -10,8 +10,9 @@ The number is neither a checksum of the source text nor of its timestamp.
 Measured with the pinned VC6 SP3 `CL.EXE` under Wine and libfaketime (frozen
 clock, `FAKETIME_DONT_FAKE_MONOTONIC=1`):
 
-- `<path>` is the source path exactly as spelled on the `CL` command line. A
-  relative argument gives a relative path.
+- Without `/FC`, the path keeps the spelling on the CL command line.
+  A relative argument gives a relative path. For `/ZI` the path can
+  change case after the seed is computed (see below).
 - The number depends only on that spelling and on the compiler's wall clock,
   at one-second resolution. File contents and modification time do not change it.
   The same path and the same frozen second always give the same number.
@@ -73,16 +74,39 @@ spellings (compile-paths.tsv), so the strings are retail's in each build.
 The Chinese SoD 3.1 `/Od` game was compiled from `D:\Source_Code\Game\`
 (`D:\Source_Code\Game\Remote.cpp`, `WINGRAPH.CPP` and the type descriptor
 of `t_initialize_failure` with `ForceFeedback.cpp3179019771`) during a
-rebuild shortly before its link (2000-07-18 06:03:59 UTC). Its numbers are
-read from the incremental-link jump of each anonymous name instead of a
-string: LINK's name hash puts each jump in a narrow bucket interval
-(`homm3 odbuild ilt`), and only one second of the build window makes all of
-a unit's names hash into their intervals. `CreatureType.cpp` (05:46:30),
-`ForceFeedback.cpp` (05:47:28, the descriptor's number), `HeroDefs.cpp`
-(05:47:48) and `SpellDefs.cpp` (05:50:41) agree with each other and with the
-link order, as a rebuild of the project in file order would.
-`config/od_compile_paths.tsv` records them; `homm3 odbuild compile` presents
-every other unit as `D:\Source_Code\Game\` plus its file name.
+rebuild shortly before its link (2000-07-18 06:03:59 UTC). For the other
+scopes, each known decorated name places a jump in a narrow hash interval.
+Trying the compile seconds in the rebuild window against several jumps of
+one class recovers both its time and the case VC6 emitted.
+
+### Which source path survives `/ZI`
+
+The VC6 driver passes `-FC` to C1XX with `/ZI`. Compiling an absolute
+path from scratch or creating an automatic precompiled header (`/YX`)
+folds the path to lower case for `__FILE__` and anonymous namespaces.
+Reading a shared precompiled header (`/Yu`) preserves the command-line
+case in both. The seed **always uses the original argument** in these
+compiles. For example, `ObjectType.cpp` at 05:48:45 UTC gives 666525781.
+The jumps for the three slot traits agree on
+`?%d:\source_code\game\objecttype.cpp666525781@`, even though the seed
+used `D:\Source_Code\Game\ObjectType.cpp`.
+
+The two groups in [the SoD compile paths](../../config/od_compile_paths.tsv)
+agree with the split inferred independently from header emission order.
+
+| Compiler input | Evidence in Chinese SoD |
+| --- | --- |
+| Shared header | The three sets of `TAutoStrPtr` methods in CreatureType, HeroDefs and SpellDefs, the campaign stream adapter, the ForceFeedback descriptor at 0x807a78 and the file names at 0x7c9208 and 0x7d23d8 all preserve case. |
+| Automatic header | The terrain and object traits, the four line helpers, the random object placer's three destructor names and the two resource file adapters use lower case after seeding. |
+
+The reconstruction shares the existing forced `<new>` prefix. The first
+object in the SoD response file builds it with `/Ycnew`. The other
+consumers use `/Yunew` and the same compiler database. The creator and
+the full contents of the original header are unknown. This reproduces
+all three literal path spellings while keeping the 64 extra bytes in
+the debug frames and the eleven line variables in WINGRAPH.CPP.
+Ordinary `/Zi` loses both. The times are specific to this build, so
+Complete uses its own paths and clock.
 
 Older editor builds decode the same way. SoD 3.0 shows several incremental build
 sessions between 1999-09 and 2000-02-29. Buka's SP5 rebuild compiled every

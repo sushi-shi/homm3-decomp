@@ -40,14 +40,16 @@ TGzFile::~TGzFile()
 
 VA(0x004d6d80, 0x16)
 MAC_ADDRESS(0x221cd8, 0x24)
-int TGzFile::read(void* data, int size)
+OD_ADDRESS(0x569a10, 0x27)
+unsigned int TGzFile::read(void* data, unsigned int size)
 {
     return gzread(m_file, data, size);
 }
 
 VA(0x004d6da0, 0x16)
 MAC_ADDRESS(0x221cfc, 0x24)
-int TGzFile::write(const void* data, int size)
+OD_ADDRESS(0x569a40, 0x27)
+unsigned int TGzFile::write(const void* data, unsigned int size)
 {
     return gzwrite(m_file, const_cast<void*>(data), size);
 }
