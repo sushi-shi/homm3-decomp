@@ -125,8 +125,8 @@ def patch_c2(data: bytes, pass_index: int, request: int, steps: int = 1) -> byte
     return bytes(image)
 
 
-def toolchain(dest: Path, source: Path, pass_index: int, request: int, steps: int) -> Path:
-    """A private VC5 tree at `dest` whose c2.exe carries the probe."""
+def toolchain(dest: Path, source: Path, patch) -> Path:
+    """A private VC5 tree at `dest` whose c2.exe is `patch(c2.exe's bytes)`."""
     if dest.exists():
         shutil.rmtree(dest)
     (dest / "bin").mkdir(parents=True)
@@ -141,7 +141,7 @@ def toolchain(dest: Path, source: Path, pass_index: int, request: int, steps: in
             (dest / "bin" / entry.name).symlink_to(entry)
     if c2 is None:
         raise FileNotFoundError(f"no c2.exe in {source / 'bin'}")
-    (dest / "bin" / c2.name).write_bytes(patch_c2(c2.read_bytes(), pass_index, request, steps))
+    (dest / "bin" / c2.name).write_bytes(patch(c2.read_bytes()))
     return dest
 
 
@@ -168,8 +168,11 @@ class Probe:
         self.work = Path(tempfile.mkdtemp(prefix=f"od-rotate-{unit}-",
                                           dir=ROOT / "build"))
 
-    def compile(self, msvc: Path, out: Path) -> None:
+    def compile(self, msvc: Path, out: Path, extra: dict[str, str] | None = None) -> None:
+        """Compile the unit with the VC5 tree `msvc`; `extra` adds to the
+        compiler's environment."""
         env = os.environ.copy()
+        env.update(extra or {})
         env.pop("MSVC_DIR", None)
         env["HOMM3_MSVC5_DIR"] = str(msvc)
         env["PYTHONPATH"] = str(ROOT / "scripts") + os.pathsep + env.get("PYTHONPATH", "")
@@ -181,8 +184,11 @@ class Probe:
             raise RuntimeError(f"compile failed:\n{done.stdout[-2000:]}{done.stderr[-2000:]}")
 
     def scores(self, obj: Path) -> dict[str, float | None]:
+        return self.scores_of(obj.read_bytes())
+
+    def scores_of(self, data: bytes) -> dict[str, float | None]:
         from homm3.analysis import od_claims
-        table = od_claims.functions(obj.read_bytes())
+        table = od_claims.functions(data)
         out = {}
         for claim in self.claims:
             r = od_claims.compare(claim, table, self.read)
@@ -192,7 +198,8 @@ class Probe:
 
     def run(self, pass_index: int, request: int, steps: int) -> tuple[bytes, dict]:
         slot = self.work / f"p{pass_index}-r{request}-s{steps}"
-        msvc = toolchain(slot / "msvc", self.vc5, pass_index, request, steps)
+        msvc = toolchain(slot / "msvc", self.vc5,
+                         lambda data: patch_c2(data, pass_index, request, steps))
         obj = slot / f"{self.unit}.obj"
         self.compile(msvc, obj)
         data = obj.read_bytes()
