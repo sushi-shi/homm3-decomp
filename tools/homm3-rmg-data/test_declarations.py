@@ -174,11 +174,11 @@ struct Record { Number value; };
                 declarations.select(name)
 
     def test_request_abi_projection_may_omit_its_constructor(self):
-        declarations = self.declarations('struct TRandomMapRequest { int width; TRandomMapRequest(int); };')
-        declarations.emit(declarations.select('TRandomMapRequest'))
+        declarations = self.declarations('struct type_map_generator { int width; type_map_generator(int); };')
+        declarations.emit(declarations.select('type_map_generator'))
         result = '\n'.join(declarations.output)
         self.assertIn('int width;', result)
-        self.assertNotIn('TRandomMapRequest(int)', result)
+        self.assertNotIn('type_map_generator(int)', result)
 
 
 if __name__ == '__main__':

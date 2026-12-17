@@ -17,15 +17,15 @@ pub use {eLS_e as LINE_END_E, kNumLineShapes as LINE_PATTERN_COUNT, TLineShape a
 mod tests {
     #[test]
     fn request_matches_the_oracle_wire_record() {
-        assert_eq!(std::mem::size_of::<super::TRandomMapRequest>(), 80);
-        assert_eq!(std::mem::align_of::<super::TRandomMapRequest>(), 4);
+        assert_eq!(std::mem::size_of::<super::type_map_generator>(), 80);
+        assert_eq!(std::mem::align_of::<super::type_map_generator>(), 4);
         assert_eq!(
-            std::mem::offset_of!(super::TRandomMapRequest, m_townChoices),
+            std::mem::offset_of!(super::type_map_generator, m_townChoices),
             8
         );
-        assert_eq!(std::mem::offset_of!(super::TRandomMapRequest, m_width), 40);
+        assert_eq!(std::mem::offset_of!(super::type_map_generator, m_width), 40);
         assert_eq!(
-            std::mem::offset_of!(super::TRandomMapRequest, m_mapVersion),
+            std::mem::offset_of!(super::type_map_generator, m_mapVersion),
             76
         );
     }

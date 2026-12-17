@@ -9,7 +9,7 @@ using namespace std;
 #include "va.h"
 #include "Editor/GameMap.h"
 
-// Retail folds this offset-four scalar store onto type_progress_bar::setTotal.
+// Retail folds this offset-four scalar store onto type_progress_bar::set_max_value.
 void TPlayerInfo::setBehaviorType(TBehaviorType newBehaviorType)
 {
     _m_behaviorType = newBehaviorType;

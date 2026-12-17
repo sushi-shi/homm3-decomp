@@ -165,7 +165,7 @@ public:
 
     type_map_creation_bar(int totalSteps);
     virtual ~type_map_creation_bar();
-    virtual void setTotal(int totalSteps);
+    virtual void set_max_value(int totalSteps);
 
     virtual void increment(int amount);
     // The retained progress-bar repaint body.
@@ -270,7 +270,7 @@ void type_map_creation_bar::draw()
 VA(0x00577300, 0x12)
 MAC_ADDRESS(0x16db84, 0x24)
 OD_ADDRESS(0x669440, 0x26)
-void type_map_creation_bar::setTotal(int totalSteps)
+void type_map_creation_bar::set_max_value(int totalSteps)
 {
     m_steps = totalSteps;
     draw();
@@ -278,7 +278,7 @@ void type_map_creation_bar::setTotal(int totalSteps)
 
 // The vtable body and GenerateRandomMap's inlined final step share this
 // operation; this Complete-only class has no Dreamcast source-location
-// evidence. Defined behind setTotal, as Mac (0x16dba8 behind 0x16db84) and
+// evidence. Defined behind set_max_value, as Mac (0x16dba8 behind 0x16db84) and
 // retail (0x577320 behind 0x577300) have it; an in-class body came out
 // behind the constructor.
 VA(0x00577320, 0x31)
@@ -5661,14 +5661,14 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
     StartMouseThread();
 
     {
-        TRandomMapRequest request(m_randomMapOptions.m_mapSize, m_randomMapOptions.m_mapSize,
-                                  m_randomMapOptions.m_mapLevels);
+        type_map_generator request(m_randomMapOptions.m_mapSize, m_randomMapOptions.m_mapSize,
+                                   m_randomMapOptions.m_mapLevels);
         type_map_creation_bar progress(1);
 
         request.setHumanPlayers(humanPlayerCount, humanTeamCount);
         request.setComputerPlayers(computerPlayerCount, computerTeamCount);
         request.setWaterContent(static_cast<ERmgWaterContent>(waterContent));
-        request.setMonsterStrength(monsterStrength);
+        request.set_monster_level(monsterStrength);
         request.setMapVersion(mapVersion);
 
         for (int i = 0; i < kNumPlayers; ++i) {
@@ -5676,8 +5676,8 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
             if (!player)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
             if (player->IsHuman())
-                request.setHumanSeat(i);
-            request.setTownChoice(i, static_cast<TTownType>(player->m_townType));
+                request.set_human(i);
+            request.set_town(i, static_cast<TTownType>(player->m_townType));
         }
 
         std::string path(DATA_COMPGEN(0x006837d4, randomMapsPrefix,

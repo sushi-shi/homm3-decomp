@@ -428,7 +428,7 @@ public:
 
     TMapGenerationProgressDlg(CWnd* pParent);
 
-    virtual void setTotal(int totalSteps);
+    virtual void set_max_value(int totalSteps);
     virtual void increment(int amount);
 
 protected:
@@ -477,9 +477,9 @@ VA_COMPGEN(0x0045e114, 0x1c, SCALAR_DELETING_DTOR, TMapGenerationProgressDlg)
 VA_COMPGEN(0x0045e130, 0x4c, IMPLICIT_DTOR, TMapGenerationProgressDlg)
 
 VA(0x0045e17c, 0x2a)
-void TMapGenerationProgressDlg::setTotal(int totalSteps)
+void TMapGenerationProgressDlg::set_max_value(int totalSteps)
 {
-    type_progress_bar::setTotal(totalSteps);
+    type_progress_bar::set_max_value(totalSteps);
     if (_m_bInitialized)
         _m_progressCtrl.SetRange32(0, totalSteps);
 }
@@ -1517,9 +1517,9 @@ bool TMapDoc::_generateRandomMap()
 {
     const TRandomMapParams* pParams = _m_newMapParams.m_pRandomMapParams.get();
     std::string mapData;
-    TRandomMapRequest request(TGameMap::getDimension(_m_newMapParams.m_size),
-                              TGameMap::getDimension(_m_newMapParams.m_size),
-                              _m_newMapParams.m_bTwoLayer ? 2 : 1);
+    type_map_generator request(TGameMap::getDimension(_m_newMapParams.m_size),
+                               TGameMap::getDimension(_m_newMapParams.m_size),
+                               _m_newMapParams.m_bTwoLayer ? 2 : 1);
     switch (_m_newMapParams.m_version) {
     case GAME_VERSION_ROE:
         request.m_mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;

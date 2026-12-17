@@ -4,7 +4,7 @@
 #include "abstractfile.h"
 #include "rmg_request.h"
 
-typedef char CheckRequestSize[sizeof(TRandomMapRequest) == 80 ? 1 : -1];
+typedef char CheckRequestSize[sizeof(type_map_generator) == 80 ? 1 : -1];
 typedef void (__cdecl *Initializer)();
 #pragma data_seg(".CRT$XCA")
 Initializer g_firstInitializer[] = {0};
@@ -256,7 +256,7 @@ static void traceJob(bool start)
 
 // Both sides enter through this exact call site. An extra wrapper on only
 // one side changes the initial storage of the stack-allocated generator.
-static int callGenerator(TRandomMapRequest* request, TAbstractFile* output,
+static int callGenerator(type_map_generator* request, TAbstractFile* output,
     unsigned long address)
 {
     int result;
@@ -282,10 +282,10 @@ fillStack:
     return result;
 }
 
-static int generate(TRandomMapRequest* request, OutputFile& stream, bool candidate)
+static int generate(type_map_generator* request, OutputFile& stream, bool candidate)
 {
-    ERandomMapResult (TRandomMapRequest::*entry)(TAbstractFile*, type_progress_bar*) =
-        &TRandomMapRequest::generateToFile;
+    ERandomMapResult (type_map_generator::*entry)(TAbstractFile*, type_progress_bar*) =
+        &type_map_generator::generateToFile;
     typedef char CheckMemberPointerSize[sizeof(entry) == sizeof(unsigned long) ? 1 : -1];
     unsigned long address = candidate ? *(unsigned long*)&entry : 0x54bf60;
     int result = callGenerator(request, &stream, address);
@@ -296,7 +296,7 @@ static int generate(TRandomMapRequest* request, OutputFile& stream, bool candida
 // candidate request constructors and compare their complete 80-byte records.
 static bool checkRequestConstructor()
 {
-    TRandomMapRequest candidate(36, 36, 1);
+    type_map_generator candidate(36, 36, 1);
     unsigned long retail[20];
     __asm {
         push 1
@@ -421,7 +421,7 @@ static int execute()
         unsigned short controlWord;
         __asm fnstcw controlWord
         traceJob(true);
-        int result = generate((TRandomMapRequest*)requestBytes, stream, mode[0] == 'c');
+        int result = generate((type_map_generator*)requestBytes, stream, mode[0] == 'c');
         traceJob(false);
         unsigned short finalControlWord;
         __asm fnstcw finalControlWord

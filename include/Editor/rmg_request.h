@@ -23,7 +23,7 @@ enum ERmgPlayerLimits {
 };
 
 // The player a neutral town belongs to: the town placers' player argument
-// (tryPlacePrimaryTown, tryPlaceAdditionalTown).
+// (place_first_town, place_town).
 enum ERmgTownOwner {
     RMG_NEUTRAL_PLAYER = -1
 };
@@ -44,7 +44,10 @@ enum ERmgMapVersion {
 };
 
 // Random-map settings chosen in the lobby and passed to the generator.
-class TRandomMapRequest {
+//
+// Evidence: the class's name fits the SoD 3.1 jump table with three of its
+// setters (set_human, set_town, set_monster_level).
+class type_map_generator {
 public:
     // Lobby human seats are 1; computer seats remain zero.
     b8 m_isHumanSeat[RMG_PLAYER_COUNT];  // +0x00
@@ -68,7 +71,7 @@ public:
     // Map format 0/1/2, using the EGameVersion ordinals.
     ERmgMapVersion m_mapVersion;         // +0x4c
 
-    TRandomMapRequest(s32 width, s32 height, s32 levels);
+    type_map_generator(s32 width, s32 height, s32 levels);
     // SoD 3.1 emits these after the lobby's generateRandomMap, from
     // 0x67ce70 to 0x67cf90. Each player count travels with its team count.
     void setComputerPlayers(int players, int teams)
@@ -82,9 +85,9 @@ public:
         m_humanPlayerCount = players;
         m_humanTeamCount = teams;
     }
-    void setMonsterStrength(int strength) { m_monsterStrength = strength; }
-    void setHumanSeat(int seat) { m_isHumanSeat[seat] = 1; }
-    void setTownChoice(int seat, TTownType town) { m_townChoices[seat] = town; }
+    void set_monster_level(int strength) { m_monsterStrength = strength; }
+    void set_human(int seat) { m_isHumanSeat[seat] = 1; }
+    void set_town(int seat, TTownType town) { m_townChoices[seat] = town; }
     void setWaterContent(ERmgWaterContent water) { m_waterContent = water; }
 
     // The optional progress sink is borrowed. generateToFile changes both
@@ -96,6 +99,6 @@ public:
     bool isSupported() const;
 #endif
 };
-SIZE(TRandomMapRequest, 0x50);
+SIZE(type_map_generator, 0x50);
 
 #endif

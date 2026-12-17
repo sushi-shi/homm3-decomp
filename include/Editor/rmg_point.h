@@ -130,7 +130,7 @@ inline type_2d_vector type_2d_vector::operator/(int divisor) const
 }
 
 // Retail Mac copies the offset before adding it (connectJunctionEntrance
-// 0x247d28..0x247d54, drawStraightZoneBoundary 0x23dc50): a by-value
+// 0x247d28..0x247d54, mark_line 0x23dc50): a by-value
 // operand. The /Od SoD 3.1 game's body (0x60b4f0) takes the point as its
 // first argument, not as this: a free operator.
 inline type_2d_point& operator+=(type_2d_point& point, type_2d_vector offset)
@@ -165,7 +165,7 @@ inline type_2d_vector operator-(type_2d_point left, type_2d_point right)
 // The quarter turn (-y, x) of a displacement. Mac copies the whole vector
 // into an eight-byte temporary and builds the turned one from that copy at
 // all five sites: computeRmgCircumcenter 0x25d054..0x25d06c,
-// drawIrregularZoneBoundary 0x23d978..0x23d998, drawIslandBoundary
+// drawIrregularZoneBoundary 0x23d978..0x23d998, mark_island_edge
 // 0x23e618..0x23e638, carveBranchingPaths 0x2473c0..0x2473e0 and
 // connectJunctionEntrance 0x247c88..0x247ca8: an inline taking its operand
 // by value, like the operators around it. With it CodeWarrior emits

@@ -320,7 +320,7 @@ impl MonsterStrength {
 /// allocation and preserves noncanonical nonzero human-seat bytes verbatim.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
-    original: raw::TRandomMapRequest,
+    original: raw::type_map_generator,
     behavior: Behavior,
     size: MapSize,
     levels: Levels,
@@ -346,7 +346,7 @@ impl Request {
         clippy::missing_panics_doc,
         reason = "conversions follow bounds checks or convert fixed generated constants"
     )]
-    pub fn parse(original: raw::TRandomMapRequest, behavior: Behavior) -> Result<Self, InputError> {
+    pub fn parse(original: raw::type_map_generator, behavior: Behavior) -> Result<Self, InputError> {
         let size = MapSize::parse(original.m_width, original.m_height)?;
         let levels = match original.m_levels {
             1 => Levels::Surface,
@@ -425,13 +425,13 @@ impl Request {
 
     /// Settings as originally supplied, before the minimum-player repair.
     #[must_use]
-    pub const fn original(&self) -> &raw::TRandomMapRequest {
+    pub const fn original(&self) -> &raw::type_map_generator {
         &self.original
     }
 
     /// Post-entry record once request parsing has succeeded and repairs apply.
     #[must_use]
-    pub fn repaired_record(&self) -> raw::TRandomMapRequest {
+    pub fn repaired_record(&self) -> raw::type_map_generator {
         let mut result = self.original;
         result.m_humanPlayerCount = i32::from(self.human_players.get());
         result.m_computerPlayerCount = i32::from(self.computer_players.get());
@@ -506,8 +506,8 @@ impl Request {
     clippy::missing_panics_doc,
     reason = "closed size/level domains and the fixed player count fit i32"
 )]
-pub fn default_record(size: MapSize, levels: Levels) -> raw::TRandomMapRequest {
-    raw::TRandomMapRequest {
+pub fn default_record(size: MapSize, levels: Levels) -> raw::type_map_generator {
+    raw::type_map_generator {
         m_isHumanSeat: [0; PLAYER_COUNT],
         m_townChoices: [raw::eTownNeutral; PLAYER_COUNT],
         m_width: i32::try_from(size.dimension()).unwrap(),
@@ -528,7 +528,7 @@ mod tests {
     use super::*;
     use crate::behavior::RetailProfile;
 
-    fn default() -> raw::TRandomMapRequest {
+    fn default() -> raw::type_map_generator {
         default_record(MapSize::Small, Levels::Surface)
     }
 

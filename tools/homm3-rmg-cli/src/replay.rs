@@ -20,7 +20,7 @@ pub struct Replay {
     /// Runtime semantics and all currently modeled retail residue inputs.
     pub behavior: Behavior,
     /// Original lobby record, before admission and repairs.
-    pub request: raw::TRandomMapRequest,
+    pub request: raw::type_map_generator,
 }
 /// A replay record is missing a field, has an unknown version, or is malformed.
 #[derive(Clone, Copy, Debug)]
@@ -90,7 +90,7 @@ impl Replay {
         Ok(Self {
             seed,
             behavior,
-            request: raw::TRandomMapRequest {
+            request: raw::type_map_generator {
                 m_isHumanSeat: seats,
                 m_townChoices: towns,
                 m_width: width,

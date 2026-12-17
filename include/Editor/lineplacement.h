@@ -378,7 +378,7 @@ public:
         const TTilePoint& start);
     virtual ~TRoadPlacementOp();
 
-    // SoD 3.1 paintRoad calls this operator at 0x61cdc5. At 0x61cee0 it
+    // SoD 3.1 make_road calls this operator at 0x61cdc5. At 0x61cee0 it
     // passes the point to the same walker as the river operator (0x59d900).
     void operator()(const TTilePoint& point) { m_walker(point); }
 

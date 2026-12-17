@@ -21,7 +21,7 @@ use std::{
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
-fn write_request(out: &mut impl Write, request: raw::TRandomMapRequest) -> io::Result<()> {
+fn write_request(out: &mut impl Write, request: raw::type_map_generator) -> io::Result<()> {
     for byte in request.m_isHumanSeat {
         write!(out, "{byte:02x}")?;
     }
@@ -47,7 +47,7 @@ fn write_request(out: &mut impl Write, request: raw::TRandomMapRequest) -> io::R
 fn write_failure(
     destination: &mut impl Write,
     error: &(dyn Error + 'static),
-    output_request: Option<raw::TRandomMapRequest>,
+    output_request: Option<raw::type_map_generator>,
 ) -> io::Result<()> {
     if let Some(failure) = error.downcast_ref::<GenerationFailure>() {
         write!(

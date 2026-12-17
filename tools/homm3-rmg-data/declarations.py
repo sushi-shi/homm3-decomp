@@ -21,7 +21,7 @@ DOMAIN_TYPES = (
     'TGroundShape', 'TTransType',
 )
 RECORDS = (
-    'TRandomMapRequest', 'TRmgTerrainTransitionEntry',
+    'type_map_generator', 'TRmgTerrainTransitionEntry',
     'TAdvObjectNameRow', 'TCreatureTypeTraits', 'TSpellTraits', 'THeroTraits',
     'TCombinationArtifact', 'TArtifactSlotMask',
 )
@@ -212,7 +212,7 @@ class Declarations:
             for child in node.get_children():
                 if child.kind == cx.CursorKind.CXX_BASE_SPECIFIER:
                     raise ValueError(f'{child.location}: plain export record cannot have bases')
-                if child.kind == cx.CursorKind.CONSTRUCTOR and name != 'TRandomMapRequest':
+                if child.kind == cx.CursorKind.CONSTRUCTOR and name != 'type_map_generator':
                     raise ValueError(f'{child.location}: plain export record cannot discard constructors')
                 if child.kind in (cx.CursorKind.CXX_METHOD, cx.CursorKind.DESTRUCTOR) and child.is_virtual_method():
                     raise ValueError(f'{child.location}: plain export record cannot have virtual methods')
