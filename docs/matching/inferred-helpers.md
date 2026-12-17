@@ -51,7 +51,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `TObjectType::getSlotCategory` | Loki `0x8363ad4`, called from the slot-traits `contains` bodies |
 | `TObjectType::getTriggerLoc` | Loki `0x8363b48`; editor `TGameObject::getTriggerLoc` forwards to it |
 | `TObjectImageNameTable::getCount` / `getName` | Loki `TObjectType::getImageName` calls `TUniqueSet<std::string>::numItems` and `get` on `{anonymous}::getImageNameSet()`; replaced by `TUniqueSet<std::string>` (include/Editor/UniqueSet.h) |
-| `TSeerReward::getRewardType` | Mac body `0x16a4c4`; Mac `TSeerHut::do_event` calls it on the reward member |
+| `TSeerData::GetRewardType` | Mac body `0x16a4c4`; Mac `TSeerHut::do_event` calls it on the reward member |
 
 ## Unproven
 
