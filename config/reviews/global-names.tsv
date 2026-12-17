@@ -35,7 +35,7 @@ g_moatHexes	proven	?moatCell@combatManager@@2QBEB
 g_innerMoatHexes	proven	?moat2Cell@combatManager@@2QBEB
 g_castleWallColumns	only-count-differs	
 g_firstColumnHexes	proven	combatManager::leftCell
-g_moatDamage	no-compatible-dc-ref		Complete 0x63bd18 (const int[9]) is referenced by 0x421590 combatManager::markMoat, 0x466290 combatManager::SetupAndLoadObstacles. Per-faction moat damage in the Complete combat-manager table. No matching named data reference in searchArray::FindCombatPath (DC 0xa0b18).
+g_moatDamage	no-compatible-dc-ref		Complete 0x63bd18 (const int[9]) is referenced by 0x421590 combatManager::mark_moats, 0x466290 combatManager::SetupAndLoadObstacles. Per-faction moat damage in the Complete combat-manager table. No matching named data reference in searchArray::FindCombatPath (DC 0xa0b18).
 g_combatDeployHexes	proven	initial_positions
 g_combatDeploySurroundedHexes	proven	surrounded_positions
 g_combatDeploySpreadSlots	proven	spread_rows
@@ -382,7 +382,7 @@ g_difficultyRatingPercent	proven	difficultyRating
 g_fileSpec	no-compatible-dc-ref	
 g_otherImHoverId	proven	lastIMHoverID
 g_lastImHoverId	proven	lastIMHoverID
-g_archiveDriveLetter	no-compatible-dc-ref		SetupCDDrive selects the drive letter at 0x6839b8. getDriveArchivePath 0x597d00 takes it as the first character and decodes the remainder to :heroes3/data/heroes3.vid with Windows separators. Dreamcast SetupCDDrive 0xfe064 returns a fixed drive.
+g_archiveDriveLetter	no-compatible-dc-ref		SetupCDDrive selects the drive letter at 0x6839b8. get_video_file_name 0x597d00 takes it as the first character and decodes the remainder to :heroes3/data/heroes3.vid with Windows separators. Dreamcast SetupCDDrive 0xfe064 returns a fixed drive.
 g_videoDescriptors	proven	SmackManager::SmackOptions	HD Android exports the per-video-id table VideoOpen and VideoPlay index as SmackManager::SmackOptions: 53 RoE rows of 36 bytes opening with the same stems and flag as Complete 0x6839c0 ("win3", ""; "losecstl", "losecslp"). Complete keeps 141 rows of 20 bytes.
 g_soundSampleRate	no-compatible-dc-ref		soundManager::Open 0x5997d0 copies 0x684aa8 (initially 44100) into nSamplesPerSec and halves it on driver-open retries. Dreamcast Open 0x14b240 omits the Miles driver and its sample rate.
 g_soundBitsPerSample	no-compatible-dc-ref		soundManager::Open 0x5997d0 loads the default 16 at 0x684aac into wBitsPerSample and uses it to compute block and byte rates. Dreamcast Open 0x14b240 omits the Windows PCM setup.
@@ -657,7 +657,7 @@ g_directions	proven	?cDirections@@3PAPBDA
 g_campaignDialog	proven	cCampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
 g_rumourTerrainDescriptions	proven	?cRumourTerrainDescriptions@@3PAPBDA
 g_generalText	proven	?GameText@@3PBVTTextResource@@B
-g_moatAttackMessages	no-compatible-dc-ref		Complete 0x6a5d60 (const char *[9]) is referenced by 0x469e50 combatManager::applyMoatDamage, 0x5b9750 InitializeTownText. Complete loads one moat-damage message per faction from ArrayText. No matching named data reference in InitializeTownText (DC 0x16196c). The separate eight-color table is gBorderGuardColors.
+g_moatAttackMessages	no-compatible-dc-ref		Complete 0x6a5d60 (const char *[9]) is referenced by 0x469e50 combatManager::check_moat_damage, 0x5b9750 InitializeTownText. Complete loads one moat-damage message per faction from ArrayText. No matching named data reference in InitializeTownText (DC 0x16196c). The separate eight-color table is gBorderGuardColors.
 g_townCommand	proven	?cTownCommand@@3PAPBDA
 g_tavernInfo	proven	?cTavernInfo@@3PAPBDA
 g_campaignDialogResource	proven	CampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.

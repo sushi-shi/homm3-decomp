@@ -3,6 +3,7 @@
 # (source = the Dreamcast procedure name at dc_offset); loki = an editor function whose Loki h3maped export proves it; hierarchy = an override renamed with the claimed virtual function
 # named by source; overload = an overload sibling of source renamed with it (one identifier in C++). definition = where
 # the definition was at the rename.
+# superseded = renamed again later from stronger native proof (2026-12-17: the SoD 3.1 jump-table fits).
 # census = lane M native census (2026-12-04): the Dreamcast class body or roster names the method and the source spelled it
 # differently without a claim (source names the DC procedure, or the CodeView method when none was emitted).
 scope	former_name	dreamcast_name	dc_offset	status	via	source	definition
@@ -1748,7 +1749,7 @@ combatManager	placeObstacle	place_obstacle	0x60354	renamed	claim	combatManager::
 combatManager	pointToHex	point_to_hex	0x15368c	renamed	claim	combatManager::point_to_hex	src/Game/spells.cpp:2657
 combatManager	powEffect	PowEffect	0x62560	renamed	claim	combatManager::PowEffect	src/Game/cmbtmgr.cpp:3154
 combatManager	raiseDoor	RaiseDoor	0x61034	renamed	claim	combatManager::RaiseDoor	src/Game/cmbtmgr.cpp:2583
-combatManager	raiseSkeletons	RaiseSkeletons	0x6359c	renamed	claim	combatManager::RaiseSkeletons	src/Game/cmbtmgr.cpp:3695
+combatManager	raiseSkeletons	RaiseSkeletons	0x6359c	superseded	claim	combatManager::RaiseSkeletons	src/Game/cmbtmgr.cpp:3695
 combatManager	removeArmyFromGrid	RemoveArmyFromGrid	0x62358	renamed	claim	combatManager::RemoveArmyFromGrid	src/Game/cmbtmgr.cpp:3073
 combatManager	removeCorpse	remove_corpse	0x1565e4,0x15668c	renamed	claim	combatManager::remove_corpse	src/Game/spells.cpp:4141
 combatManager	removeCorpse	remove_corpse	0x1565e4,0x15668c	renamed	claim	combatManager::remove_corpse	src/Game/spells.cpp:4141
@@ -2276,7 +2277,7 @@ TSingleSelectionWindow	setCurrentMap	SetCurrentMap	0x13bc60	renamed	claim	TSingl
 TSingleSelectionWindow	setDifficultyHiLite	SetDifficultyHiLite	0x13c698	renamed	claim	TSingleSelectionWindow::SetDifficultyHiLite	src/Game/singleselectionwindow.cpp:5277
 TSingleSelectionWindow	setFilter	SetFilter	0x13c434	renamed	claim	TSingleSelectionWindow::SetFilter	src/Game/singleselectionwindow.cpp:5221
 TSingleSelectionWindow	setHumanSlot	SetHumanSlot	0x13b22c	renamed	claim	TSingleSelectionWindow::SetHumanSlot	src/Game/singleselectionwindow.cpp:4774
-TSingleSelectionWindow	setNewPlayerSlot	SetNewPlayerSlot	0x13b178	renamed	claim	TSingleSelectionWindow::SetNewPlayerSlot	src/Game/singleselectionwindow.cpp:8713
+TSingleSelectionWindow	setNewPlayerSlot	SetNewPlayerSlot	0x13b178	superseded	claim	TSingleSelectionWindow::SetNewPlayerSlot	src/Game/singleselectionwindow.cpp:8713
 TSingleSelectionWindow	setupAdvancedOptions	SetupAdvancedOptions	0x136388	renamed	claim	TSingleSelectionWindow::SetupAdvancedOptions	src/Game/singleselectionwindow.cpp:3475
 TSingleSelectionWindow	setupLoadGameMode	SetupLoadGameMode	0x13575c	renamed	claim	TSingleSelectionWindow::SetupLoadGameMode	src/Game/singleselectionwindow.cpp:3043
 TSingleSelectionWindow	setupNewGameMode	SetupNewGameMode	0x135aa4	renamed	claim	TSingleSelectionWindow::SetupNewGameMode	src/Game/singleselectionwindow.cpp:3104
@@ -2779,9 +2780,9 @@ hero	isInSpellbook	is_in_spellbook	0x37ddc	renamed	claim	hero::is_in_spellbook	i
 hero	isMale	IsMale	0x1581a0	renamed	claim	hero::IsMale	include/Game/hero.h:1089
 hero	isMobile	IsMobile	0xd5644	renamed	claim	hero::IsMobile	src/Game/hero.cpp:6242
 hero	isWieldingArtifact	IsWieldingArtifact	0xcc26c	renamed	claim	hero::IsWieldingArtifact	src/Game/hero.cpp:1393
-hero	luckIncreaseValue	LuckIncreaseValue	0x111c78	renamed	claim	LuckIncreaseValue	src/Game/philai.cpp:2729
+hero	luckIncreaseValue	LuckIncreaseValue	0x111c78	superseded	claim	LuckIncreaseValue	src/Game/philai.cpp:2729
 hero	modifySpellDamage	modify_spell_damage	0xd53a0	renamed	claim	hero::modify_spell_damage	src/Game/hero.cpp:6097
-hero	moraleIncreaseValue	MoraleIncreaseValue	0x111b7c	renamed	claim	MoraleIncreaseValue	src/Game/philai.cpp:2712
+hero	moraleIncreaseValue	MoraleIncreaseValue	0x111b7c	superseded	claim	MoraleIncreaseValue	src/Game/philai.cpp:2712
 hero	obscureCell	obscure_cell	0x1fd0c	renamed	claim	hero::obscure_cell	include/Game/hero.h:1000
 hero	placeInMap	PlaceInMap	0xcaedc	renamed	claim	hero::PlaceInMap	src/Game/hero.cpp:770
 hero	removeArtifact	remove_artifact	0xd3ad0,0xd3bec	renamed	claim	hero::remove_artifact	src/Game/hero.cpp:4985
