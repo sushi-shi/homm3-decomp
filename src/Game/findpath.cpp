@@ -1049,6 +1049,11 @@ void searchArray::set_moat(const army* current_army)
 // size; DC1143 tests an ordinary army's result vector before the side==-1
 // destination check at 1147. SoD 3.1 /Od (0x52fde0) keeps the opposite
 // direction in a local before stepping back.
+// Evidence: Dreamcast's scopes leave the else-if's return unbraced (one
+// scope at 1147, against two for the braced group-attack arm). That keeps
+// the body at 174 IL tuples, under the auto-inline save limit of 175, so
+// FindCombatPath expands it as the game does (176 and an out-of-line call
+// with the braces, 76.40%).
 DC_ADDRESS(0x0a0970, 0xd4)
 MAC_ADDRESS(0x0c6bd8, 0x170)
 DC_LOC(1136, 30)
@@ -1060,9 +1065,8 @@ bool searchArray::build_combat_path(const army* current_army,
     if (current_army->groupToAttack != -1) {
         if (result.size() == 0)
             return false;
-    } else if (end_hex != destination) {
+    } else if (end_hex != destination)
         return false;
-    }
 
     while (end_hex != start_hex) {
         pathCell* pCell = get_hex(end_hex);
