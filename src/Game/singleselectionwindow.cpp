@@ -4624,7 +4624,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     ResourceManager::Dispose(Resource);
-    for (i = 0; i < kNumHeroPortraits + 1; ++i) {
+    // The final slot holds the random portrait. The loop bound is signed.
+    for (i = 0; i < int(kNumHeroPortraits) + 1; ++i) {
         if (HeroPix[i])
             ResourceManager::Dispose(HeroPix[i]);
     }

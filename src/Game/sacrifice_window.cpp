@@ -494,11 +494,12 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(current_artifact_widget);
     artifact_widgets.push_back(current_artifact_widget);
 
-    // CodeWarrior resolves the overloaded handler name only in an initializer.
-    type_func_button::handler_type emptyBackpackHandler = empty_backpack;
+    // CodeWarrior accepts the overloaded handler name only in an initializer,
+    // so a Mac compile needs a typed local here; both Windows builds cast it
+    // in place (the Chinese /Od body has no slot for it).
     empty_backpack_button = new type_func_button(
         146, 520, 64, 32, widget_id++, "AltEmBk.def",
-        emptyBackpackHandler, 0, 1);
+        static_cast<type_func_button::handler_type>(empty_backpack), 0, 1);
     empty_backpack_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].Rollover, NULL, true);
     Widgets.push_back(empty_backpack_button);

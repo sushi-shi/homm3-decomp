@@ -369,13 +369,12 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                 if (target && spellToCast != eSpellDispel
                         && target->get_owning_side() != currControl
                         && !target->Is(creatureDead)) {
-                    // SoD 3.1 /Od 0x69a89b compares the call's result with
-                    // Random directly. Without the local Complete's /O2 calls
-                    // Random first (99.46%); retail calls the mirror first, as
-                    // English SoD 3.0, 3.1 and 3.2 do (0x59fb51, 0x59fb31,
-                    // 0x59f1da).
-                    long mirrorChance = target->get_backlash_chance();
-                    if (mirrorChance >= Random(1, 100)) {
+                    // The mirror chance is read before Random in every build:
+                    // the Chinese /Od body keeps the result in ESI across the
+                    // call with no stack slot, and English SoD 3.0, 3.1, 3.2
+                    // and Complete call it first. This compile of Complete
+                    // calls Random first (95.96%; a named local, 96.49%).
+                    if (target->get_backlash_chance() >= Random(1, 100)) {
                         TPickANumber picker(0, numArmies[currControl] - 1);
                         int picked;
                         // Both retail builds test creature type (+0x34), not hex (+0x38).
