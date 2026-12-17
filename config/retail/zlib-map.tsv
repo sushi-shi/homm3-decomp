@@ -104,6 +104,7 @@ rva	size	name	unit	kind
 0x24542c	124	_cplext	inftrees	data
 0x2454a8	120	_cpdist	inftrees	data
 0x245520	120	_cpdext	inftrees	data
+0x28d7f0	8	_gz_magic	gzio	data
 0x28d810	40	_z_errmsg	zutil	data
 0x28d8a8	20	_static_l_desc	trees	data
 0x28d8c0	20	_static_d_desc	trees	data
