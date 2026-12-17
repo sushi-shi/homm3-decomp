@@ -186,7 +186,7 @@ int TQuestLogWindow::WindowHandler(message& msg)
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
-    return TrueFalseDialogHandler(&msg);
+    return TrueFalseDialogHandler(msg);
 }
 
 VA(0x0052e430, 0x27E)

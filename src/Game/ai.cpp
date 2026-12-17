@@ -1660,7 +1660,7 @@ VA(0x004213f0, 0xF5)
 DC_ADDRESS(0x0264fc, 0x102)
 MAC_ADDRESS(0x0233c0, 0x160)
 DC_LOC(1822, 36)
-bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
+bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
 {
     DATA(0x0063abe0) static const TWallSection walls[5] = {
         eWallSectionUpperWall, eWallSectionMidUpperWall, eWallSectionGate,
@@ -1672,7 +1672,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
     const army* ourArmy;
     if (!fortificationLevel)
         return false;
-    if (estimate->get_group() != 1)
+    if (estimate.get_group() != 1)
         return false;
     for (i = 0; i < sizeof(walls) / sizeof(walls[0]); i++) {
         target = walls[i];
@@ -1680,10 +1680,10 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
                 && !HexIsBlocked(wallTargets[target].get_blocked_hex()))
             return false;
     }
-    if (!has_ranged_advantage(*estimate))
+    if (!has_ranged_advantage(estimate))
         return false;
-    ourArmy = &Armies[estimate->get_group()][0];
-    for (i = 0; i < numArmies[estimate->get_group()]; i++, ourArmy++) {
+    ourArmy = &Armies[estimate.get_group()][0];
+    for (i = 0; i < numArmies[estimate.get_group()]; i++, ourArmy++) {
         if (ourArmy->Is(creatureDead)
                 || ourArmy->armyType == eCreatureArrowTower)
             continue;
@@ -1819,7 +1819,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     else
         gpSearchArray->SeedCombatPosition(current_army, our_group, budget,
                                           InPlacementPhase, -1);
-    staying_in_castle = should_stay_in_castle(&estimate);
+    staying_in_castle = should_stay_in_castle(estimate);
 
     for (i = 0; i < numArmies[enemy_group]; i++) {
         enemy = &Armies[enemy_group][i];

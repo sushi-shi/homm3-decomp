@@ -5511,7 +5511,7 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
     message msg;
     bool bExitFlag;
     msg.codeY = pMsg->m_widgetId;
-    OnWidgetDeselect(&msg, &bExitFlag, true);
+    OnWidgetDeselect(msg, bExitFlag, true);
     return true;
 }
 
@@ -5708,13 +5708,13 @@ VA(0x005865b0, 0x13EA)
 DC_ADDRESS(0x13c79c, 0x22d4)
 MAC_ADDRESS(0x17e644, 0xd5c)  // anchor-callee WindowHandler's id==0x200/codeX==13 arm calls it (msg, &redraw, 0) - the DC signature exactly; size 0.57x
 DC_LOC(5100, 831)
-int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
-                                              bool* bExitFlag,
+int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
+                                              bool& bExitFlag,
                                               bool remoteClick)
 {
     int r;
     if (gbRemoteOn && !saveGameMode && IsHost()) {
-        switch (msg->codeY) {
+        switch (msg.codeY) {
         case EASY_ID:
         case NORMAL_ID:
         case HARD_ID:
@@ -5777,17 +5777,17 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
         case SSW_RANDOM_MAP_MONSTERS_LAST:
         case SSW_RANDOM_MAP_MONSTERS_ANY:
         case SSW_SHOW_RANDOM_MAPS: {
-            CClickMsg netMsg(msg->codeY);
+            CClickMsg netMsg(msg.codeY);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             break;
         }
         }
     }
 
-    switch (msg->codeY) {
+    switch (msg.codeY) {
     case BACK_ID:
-        msg->codeY = DIALOG_RETURN_CANCEL;
-        *bExitFlag = true;
+        msg.codeY = DIALOG_RETURN_CANCEL;
+        bExitFlag = true;
         if (IsMultiPlayer() && !saveGameMode)
             RemoteCleanup();
         if (saveGameMode)
@@ -5796,11 +5796,11 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
 
     case BEGIN_ID:
         if (saveGameMode) {
-            *bExitFlag = SaveValid(saveGameEdit->GetText());
-            if (*bExitFlag)
+            bExitFlag = SaveValid(saveGameEdit->GetText());
+            if (bExitFlag)
                 gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         } else {
-            *bExitFlag = OnBeginGame();
+            bExitFlag = OnBeginGame();
         }
         break;
 
@@ -5814,7 +5814,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case TOWN_LEFT6_ID:
     case TOWN_LEFT7_ID:
     case TOWN_LEFT8_ID: {
-        int i = msg->codeY - TOWN_LEFT1_ID;
+        int i = msg.codeY - TOWN_LEFT1_ID;
         CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (!pThisPlayer)
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
@@ -5842,7 +5842,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case TOWN_RITE6_ID:
     case TOWN_RITE7_ID:
     case TOWN_RITE8_ID: {
-        int i = msg->codeY - TOWN_RITE1_ID;
+        int i = msg.codeY - TOWN_RITE1_ID;
         CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (!pThisPlayer)
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
@@ -5875,7 +5875,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             CRequestHeroFaceMsg netMsg(-1);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
-            int clickPos = msg->codeY - HERO_LEFT1_ID;
+            int clickPos = msg.codeY - HERO_LEFT1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
             if (pThisPlayer) {
@@ -5900,7 +5900,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
             CRequestHeroFaceMsg netMsg(1);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
-            int clickPos = msg->codeY - HERO_RITE1_ID;
+            int clickPos = msg.codeY - HERO_RITE1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
             if (pThisPlayer) {
@@ -5920,7 +5920,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case EXPERT_ID:
     case IMPOSSIBLE_ID:
         gpGame->sSetup.difficulty =
-            static_cast<signed char>(msg->codeY - EASY_ID);
+            static_cast<signed char>(msg.codeY - EASY_ID);
         lastDiff = gpGame->sSetup.difficulty;
         SetDifficultyHiLite();
         SendSetupInfo(0);
@@ -5982,7 +5982,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SSW_RANDOM_MAP_HUMANS_FIRST + 5:
     case SSW_RANDOM_MAP_HUMANS_FIRST + 6:
     case SSW_RANDOM_MAP_HUMANS_LAST:
-        m_randomMapOptions.m_humanPlayerCount = msg->codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
+        m_randomMapOptions.m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
         refreshRandomMapOptionWidgets();
         rebuildRandomMapPlayerSetup();
         break;
@@ -5999,7 +5999,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 5:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 6:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
-        m_randomMapOptions.m_humanTeamCount = msg->codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
+        m_randomMapOptions.m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
         refreshRandomMapOptionWidgets();
         rebuildRandomMapPlayerSetup();
         break;
@@ -6015,7 +6015,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SSW_RANDOM_MAP_COMPUTERS_FIRST + 5:
     case SSW_RANDOM_MAP_COMPUTERS_FIRST + 6:
     case SSW_RANDOM_MAP_COMPUTERS_LAST:
-        m_randomMapOptions.m_computerPlayerCount = msg->codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
+        m_randomMapOptions.m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
         refreshRandomMapOptionWidgets();
         rebuildRandomMapPlayerSetup();
         break;
@@ -6031,7 +6031,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 4:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 5:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
-        m_randomMapOptions.m_computerTeamCount = msg->codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
+        m_randomMapOptions.m_computerTeamCount = msg.codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
         refreshRandomMapOptionWidgets();
         break;
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY:
@@ -6042,13 +6042,13 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SSW_RANDOM_MAP_WATER_FIRST + 1:
     case SSW_RANDOM_MAP_WATER_FIRST + 2:
     case SSW_RANDOM_MAP_WATER_LAST:
-        m_randomMapOptions.m_waterContent = msg->codeY - SSW_RANDOM_MAP_WATER_FIRST;
+        m_randomMapOptions.m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_FIRST;
         refreshRandomMapOptionWidgets();
         break;
     case SSW_RANDOM_MAP_MONSTERS_FIRST:
     case SSW_RANDOM_MAP_MONSTERS_FIRST + 1:
     case SSW_RANDOM_MAP_MONSTERS_LAST:
-        m_randomMapOptions.m_monsterStrength = msg->codeY - SSW_RANDOM_MAP_MONSTERS_FIRST;
+        m_randomMapOptions.m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_FIRST;
         refreshRandomMapOptionWidgets();
         break;
     case SSW_RANDOM_MAP_MONSTERS_ANY:
@@ -6077,14 +6077,14 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case HANDICAP7_ID:
     case HANDICAP8_ID: {
         if (IsHost() || remoteClick) {
-            int pos = msg->codeY - HANDICAP1_ID;
+            int pos = msg.codeY - HANDICAP1_ID;
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
             if (!player)
                 player = netPlayerHandler.GetCompPlayerInPos(pos);
             if (player) {
                 player->m_handicap =
                     static_cast<signed char>((player->m_handicap + 1) % 3);
-                widget* w = GetWidget(msg->codeY);
+                widget* w = GetWidget(msg.codeY);
                 if (w) {
                     int saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
@@ -6106,7 +6106,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case HERO_SETTING_6_ID:
     case HERO_SETTING_7_ID:
     case HERO_SETTING_8_ID:
-        OnNameClick(msg->codeY - HERO_SETTING_1_ID);
+        OnNameClick(msg.codeY - HERO_SETTING_1_ID);
         break;
 
     case HERO_POSITION_1_ID:
@@ -6117,7 +6117,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case HERO_POSITION_6_ID:
     case HERO_POSITION_7_ID:
     case HERO_POSITION_8_ID:
-        OnPlayerPosClick(msg->codeY - HERO_POSITION_1_ID);
+        OnPlayerPosClick(msg.codeY - HERO_POSITION_1_ID);
         this->Update();
         break;
 
@@ -6158,15 +6158,15 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case SCENARIO_NAME_16_ID:
     case SCENARIO_NAME_17_ID:
     case SCENARIO_NAME_18_ID: {
-        r = currentIndex + (msg->codeY - SCENARIO_NAME_1_ID);
+        r = currentIndex + (msg.codeY - SCENARIO_NAME_1_ID);
         if (saveGameMode) {
-            textIndex = msg->codeY - SCENARIO_NAME_1_ID;
+            textIndex = msg.codeY - SCENARIO_NAME_1_ID;
             SetCurrentMap(textIndex + currentIndex, true);
         } else {
             if (r >= SelectionHeaders.size())
                 break;
             if (GameTime::ElapsedSince(clickTime) < 400) {
-                *bExitFlag = OnBeginGame();
+                bExitFlag = OnBeginGame();
                 break;
             }
             clickTime = GameTime::Get();
@@ -6184,7 +6184,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case RES_LEFT6_ID:
     case RES_LEFT7_ID:
     case RES_LEFT8_ID: {
-        int i = msg->codeY - RES_LEFT1_ID;
+        int i = msg.codeY - RES_LEFT1_ID;
         CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (!pThisPlayer)
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
@@ -6216,7 +6216,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message* msg,
     case RES_RITE6_ID:
     case RES_RITE7_ID:
     case RES_RITE8_ID: {
-        int i = msg->codeY - RES_RITE1_ID;
+        int i = msg.codeY - RES_RITE1_ID;
         CNetPlayerHandlerPlayer* pThisPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (!pThisPlayer)
             pThisPlayer = netPlayerHandler.GetCompPlayerInPos(i);
@@ -6489,7 +6489,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
         } else if (msg.id == MESSAGE_WIDGET) {
             switch (msg.codeX) {
             case widget::WIDGET_DESELECT:
-                OnWidgetDeselect(&msg, &bExitFlag, false);
+                OnWidgetDeselect(msg, bExitFlag, false);
             }
         } else if (msg.id == MESSAGE_MOUSE_MOVE) {
             DATA(0x00683470) static int lastIMHoverID = -1;

@@ -1497,9 +1497,7 @@ public:
     void update_all_slots();
 private:
     void HeroMessageUpdate(char* cText);
-public:
-    void UpdateHeroScreenStatusBar(struct message* msg);
-private:
+    void UpdateHeroScreenStatusBar(struct message& msg);
     void UpdateHeroLocator(int iWhich);
 public:
     void UpdateHeroLocators();

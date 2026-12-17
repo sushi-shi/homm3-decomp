@@ -145,7 +145,7 @@ public:
     int keyCodeType;
     int extendFlag;
     void MakeScanCodeTable();
-    void AsciiConvert(message* msg);
+    void AsciiConvert(message& msg);
     int currWidgetID;
     heroWindow* prevDialog;
 

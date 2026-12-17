@@ -2623,20 +2623,20 @@ VA(0x004db660, 0x728)
 DC_ADDRESS(0x0cd9c4, 0x56c)
 MAC_ADDRESS(0x0f76ac, 0x7b8)
 DC_LOC(2477, 244)
-void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
+void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
 {
     int slot;
     int nth;
     if (holding_artifact.type != eArtifactNone)
         return;
 
-    switch (msg->codeY) {
+    switch (msg.codeY) {
     case PRIMARY_SKILL_0_ID:
     case PRIMARY_SKILL_1_ID:
     case PRIMARY_SKILL_2_ID:
     case PRIMARY_SKILL_3_ID:
         sprintf(gText, cHeroScreen[1],
-                gStatNames[msg->codeY - PRIMARY_SKILL_0_ID]);
+                gStatNames[msg.codeY - PRIMARY_SKILL_0_ID]);
         break;
 
     case PORTRAIT_ID:
@@ -2712,7 +2712,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
     case ARMY_SLOT_4_ID:
     case ARMY_SLOT_5_ID:
     case ARMY_SLOT_6_ID:
-        slot = msg->codeY - ARMY_SLOT_0_ID;
+        slot = msg.codeY - ARMY_SLOT_0_ID;
         if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT) {
             if (g_currentHero->heroArmy.armies[slot] != eCreatureNone)
                 sprintf(gText, cHeroScreen[10],
@@ -2762,7 +2762,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
     case ARTIFACT_SLOT_14_ID: case ARTIFACT_SLOT_15_ID:
     case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
     case ARTIFACT_SLOT_18_ID: {
-        int artifactSlot = msg->codeY - ARTIFACT_SLOT_0_ID;
+        int artifactSlot = msg.codeY - ARTIFACT_SLOT_0_ID;
         g_currentHero->get_artifact(TArtifactSlot(artifactSlot))
             .get_rollover_text(gText);
         break;
@@ -2771,7 +2771,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
     case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
     case BACKPACK_SLOT_2_ID: case BACKPACK_SLOT_3_ID:
     case BACKPACK_SLOT_4_ID: {
-        int backpackSlot = msg->codeY - BACKPACK_SLOT_0_ID;
+        int backpackSlot = msg.codeY - BACKPACK_SLOT_0_ID;
         g_currentHero->get_backpack(backpackSlot).get_rollover_text(gText);
         break;
     }
@@ -2786,19 +2786,19 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message* msg)
         break;
 
     default:
-        if (msg->codeY >= SKILL_ICON_FIRST_ID
-            && msg->codeY <= SKILL_ICON_LAST_ID) {
-            nth = msg->codeY - SKILL_ICON_FIRST_ID;
+        if (msg.codeY >= SKILL_ICON_FIRST_ID
+            && msg.codeY <= SKILL_ICON_LAST_ID) {
+            nth = msg.codeY - SKILL_ICON_FIRST_ID;
             goto showSkill;
         }
-        if (msg->codeY >= SKILL_NAME_FIRST_ID
-            && msg->codeY <= SKILL_NAME_LAST_ID) {
-            nth = msg->codeY - SKILL_NAME_FIRST_ID;
+        if (msg.codeY >= SKILL_NAME_FIRST_ID
+            && msg.codeY <= SKILL_NAME_LAST_ID) {
+            nth = msg.codeY - SKILL_NAME_FIRST_ID;
             goto showSkill;
         }
-        if (msg->codeY >= SKILL_LEVEL_FIRST_ID
-            && msg->codeY <= SKILL_LEVEL_LAST_ID) {
-            nth = msg->codeY - SKILL_LEVEL_FIRST_ID;
+        if (msg.codeY >= SKILL_LEVEL_FIRST_ID
+            && msg.codeY <= SKILL_LEVEL_LAST_ID) {
+            nth = msg.codeY - SKILL_LEVEL_FIRST_ID;
         showSkill:
             if (nth < g_currentHero->numSSs) {
                 int skill = g_currentHero->GetNthSS(nth);
@@ -3655,7 +3655,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
         if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->lastHover = msg.codeY;
-        UpdateHeroScreenStatusBar(&msg);
+        UpdateHeroScreenStatusBar(msg);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -3866,7 +3866,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 }
                 if (!rightMouse) {
                     gpWindowManager->lastHover = -1;
-                    UpdateHeroScreenStatusBar(&msg);
+                    UpdateHeroScreenStatusBar(msg);
                 }
                 break;
 

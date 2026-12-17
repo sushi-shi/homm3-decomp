@@ -120,7 +120,7 @@ public:
     void artifact_click(TArtifactSlot slot, bool right_click);
     void backpack_click(long slot, bool right_click);
     void creature_click(long slot, bool right_click,
-                        unsigned char left_pane);
+                        bool left_pane);
     void offering_click(long slot, bool right_click);
 
     virtual void handle_widget_hover(widget* current_widget);  // slot 4

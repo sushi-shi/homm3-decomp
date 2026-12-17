@@ -1705,7 +1705,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
 
     case TAdventureMapWindow::RADAR_ID:
-        ProcessRadarSelect(&msg);
+        ProcessRadarSelect(msg);
         break;
 
     default:
@@ -1879,9 +1879,9 @@ VA(0x0040a0c0, 0x50D)
 DC_ADDRESS(0x00a168, 0x722)
 MAC_ADDRESS(0x00a240, 0x59c)
 DC_LOC(2307, 118)
-void advManager::ProcessRadarSelect(const message* msg)
+void advManager::ProcessRadarSelect(const message& msg)
 {
-    if (msg->qualifier & MESSAGE_MODIFIER_RIGHT) {
+    if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         NormalDialog((*GameText)[GENERAL_TEXT_WORLD_MAP_HELP],
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
@@ -1907,9 +1907,9 @@ void advManager::ProcessRadarSelect(const message* msg)
     }
 
     int rx = static_cast<int>(
-        (msg->mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
+        (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
     int ry = static_cast<int>(
-        (msg->mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
+        (msg.mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
     map_origin.x = rx - HERO_VIEW_TILE_X;
     map_origin.y = ry - HERO_VIEW_TILE_Y;
 

@@ -149,11 +149,9 @@ DC-supported friendships include
 `textButton` reading private `button::Text`, the high-score free callbacks,
 and `CNewPlayerUpdateProc` reading the lobby version for its outgoing message.
 They are documented at the owning declarations, not placed in an exclusion list.
-The specific `army::range_attack` friend is a separate retail-only hypothesis:
-Complete adds a tower arm calling private `KeepAttack`, absent from DC's caller.
-The call supports this narrowly scoped reconstruction, but cannot distinguish
-friendship from an unrecorded inline wrapper; the owning comment keeps that
-limit explicit.
+Complete's tower arm in `army::range_attack`, absent from DC's caller, calls
+`KeepAttack`, which DC records private; the SoD jump fits it public, so no
+friendship is needed for that call.
 
 Two additional hero boundaries have **provisional names**: `clearSpells` and
 `setPrimarySkills`. The retail campaign reset and network skill copy establish

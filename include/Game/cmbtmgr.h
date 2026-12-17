@@ -1234,19 +1234,14 @@ public:
     void SetCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
                        bool draw_it_now);  // 0x479fc0
     // Complete adds the arrow-tower early return in army::range_attack
-    // (0x440160), directly calling KeepAttack (0x465ad0). DC lacks that
-    // arm but records KeepAttack private. This narrow friendship is a
-    // retail-supported source hypothesis: bytes do not distinguish it from
-    // an unrecorded inline wrapper, and no original friend syntax survives.
-    friend void army::range_attack();
-
-private:
+    // (0x440160), which calls KeepAttack (0x465ad0) directly. Dreamcast lacks
+    // that arm and records KeepAttack private; SoD makes it public.
     // Dreamcast KeepAttack takes TArcherID. Complete instead receives the
     // victim's army slot: retail scales its argument by sizeof(army), while
     // the current army's grid index selects the actual archer.
+    //
+    // Evidence: the SoD jump fits the public spelling.
     void KeepAttack(int iTowerPos);  // 0x465ad0
-
-public:
     void chooseArrowTowerAction();  // 0x465f20
     // The arrow tower's target selector, at the HEAD of ai.obj rather
     // than in cmbtmgr.obj: 0x41e190 is the first ai.cpp body after that
@@ -1387,7 +1382,7 @@ private:
         type_AI_combat_parameters& data);  // 0x420a80
     void place_shooter(const army* current_army);  // 0x422060
     bool should_stay_in_castle(
-        type_AI_combat_parameters* estimate);
+        type_AI_combat_parameters& estimate);
     bool show_creature_spell_error(char* buffer,
                                    const army* current_army);
     void show_eagle_eye(int winning_group, int dialog_timeout);

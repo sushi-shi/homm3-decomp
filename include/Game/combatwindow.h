@@ -85,7 +85,9 @@ public:
     static int convertID2HelpID(int id);
     bool ProcessRightSelect(const message& msg);
     void set_rollover(const char* new_text);
+private:
     void show_messages(long start);
+public:
     void scroll_rollover(long delta);
     static int scroll_up(message& msg);
     static int scroll_down(message& msg);
