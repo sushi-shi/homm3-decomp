@@ -1747,10 +1747,12 @@ def _demangle_key(mangled: str):
     if construct_scalar:
         return (f"{DEQUE_PRIMITIVE_ELEMENT[construct_scalar.group(1)]}"
                 "@std_construct")
-    # For a scoped name like ResourceManager::t_lod_index the
-    # const-reference argument repeats the enum and scope as 2 and 3.
+    # For a scoped enum the const-reference argument repeats the enum and
+    # scope as 2 and 3; ResourceManager's anonymous t_lod_id adds VC6's
+    # `?%` scope between them, repeated as 2, 3 and 4.
     construct_enum = re.fullmatch(
-        r"\?_Construct@std@@Y[AI]XPAW4([A-Za-z_]\w*)@[A-Za-z_]\w*@@ABW423@@Z", mangled)
+        r"\?_Construct@std@@Y[AI]XPAW4([A-Za-z_]\w*)@"
+        r"(?:[A-Za-z_]\w*@@ABW423|\?%[^@]+@[A-Za-z_]\w*@@ABW4234)@@Z", mangled)
     if construct_enum:
         return f"{construct_enum.group(1).lower()}@std_construct"
     # A map with an int or enum key constructs pair<const Key, T>.

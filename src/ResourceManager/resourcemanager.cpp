@@ -188,13 +188,13 @@ unsigned int ResourceManager::t_lod_file_adapter::write(const void*, unsigned in
 // at another second, between RedShift and RedMask). Names fit retail's .bss
 // order; no native spelling (LODPath is Dreamcast's).
 namespace ResourceManager {
-enum t_lod_index {
+namespace {
+enum t_lod_id {
     lodBitmap, lodSprite, lodAbBitmap, lodAbSprite,
     lodPatchBitmap, lodPatchSprite, lodAbPatchBitmap, lodAbPatchSprite,
     lodCount
 };
 
-namespace {
 DATA(0x0069d870)
 TResourceLODSlot g_resourceLodArchives[lodCount] = {
     DATA_COMPGEN(0x00682ef8, resourceBitmapArchiveName, "h3bitmap.lod"),
@@ -735,7 +735,8 @@ void ResourceManager::SaturateGraphics()
 // SoD 3.1 /Od 0x640670 calls a vector specialization of its own: its reserve,
 // empty, back and pop_back (0x646270, 0x6462a0, 0x6462d0) are not
 // vector<int>'s. The elements index the LOD table, so the element type is an
-// enum; its name is ours (docs/reference/od-structure.md). Both walks call
+// enum; SoD's jumps for that specialization fit t_lod_id in
+// ResourceManager's anonymous namespace (14 of 20). Both walks call
 // openArchiveResource (SoD 0x63f670, Mac 0:0x152210), which Complete expands.
 VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
@@ -746,7 +747,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                            t_open_errors* errorCode)
 {
     try {
-        std::vector<t_lod_index> openedArchives;
+        std::vector<t_lod_id> openedArchives;
         openedArchives.reserve(lodCount);
 
         try {
@@ -783,7 +784,7 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
 
         } catch (...) {
             while (!openedArchives.empty()) {
-                t_lod_index archiveIndex = openedArchives.back();
+                t_lod_id archiveIndex = openedArchives.back();
                 openedArchives.pop_back();
                 g_resourceLodArchives[archiveIndex].m_file.clear();
             }

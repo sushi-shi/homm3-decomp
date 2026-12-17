@@ -490,11 +490,12 @@ Five of them now pair through rmg and towngatewindow at their original
 addresses. The distinct specialization also explains
 [four Complete fold inputs](icf-array.md#the-archive-cleanup-vector).
 
-**Open question.** The eight LOD slots supply the meanings for a
-provisional enum, `ResourceManager::t_lod_index`. None of its 20
-decorated library names lands in the observed jump interval. The code
-and call sites support the separate specialization. Its original type,
-scope and spelling remain unknown.
+The eight LOD slots supply the meanings for the enum. Under the
+provisional `ResourceManager::t_lod_index` none of its 20 decorated
+library names landed in the observed jump interval; as `t_lod_id` in
+ResourceManager's anonymous namespace
+(`W4t_lod_id@?%d:\source_code\game\resourcemanager.cpp312454533@ResourceManager@@`)
+14 of the 20 do. The enumerators keep their provisional names.
 
 | Saved Chinese game objects | Before the archive change | With the change | Original |
 | --- | ---: | ---: | ---: |
