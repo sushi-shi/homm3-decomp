@@ -69,7 +69,7 @@ void type_profile_timer::stop()
 struct compare_profile_markers {
     bool operator()(const type_profile_marker* left, const type_profile_marker* right) const
     {
-        return left->get_elapsed() > right->get_elapsed();
+        return left->get_time_total() > right->get_time_total();
     }
 };
 
@@ -81,7 +81,7 @@ void dump_profile_markers()
 #ifdef _DEBUG
     std::sort(g_profileMarkers.begin(), g_profileMarkers.end(), compare_profile_markers());
     for (unsigned int i = 0; i < g_profileMarkers.size(); ++i)
-        debugTrace("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_elapsed(),
+        debugTrace("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_time_total(),
             g_profileMarkers[i]->get_hits(), g_profileMarkers[i]->get_label());
 #endif
 }

@@ -38,11 +38,14 @@ public:
     virtual unsigned int read(void* data, unsigned int size);
     virtual unsigned int write(const void* data, unsigned int size);
 
-    // The two accessors send and transmit call in the /Od SoD 3.1 game
-    // (0x5c4ae0, 0x5c4b00, behind transmit); Complete expands them. Names
-    // ours.
+    // The two accessors both transmits call in the /Od SoD 3.1 game
+    // (0x5c4ae0, 0x5c4b00, behind transmit); Complete expands them. The
+    // buffer starts with the wire message's header.
+    //
+    // Evidence: get_net_message fits the SoD 3.1 jump table; get_size's
+    // name is ours.
     unsigned int get_size() const { return m_position; }
-    char* get_buffer() const { return m_buffer; }
+    CNetMsg* get_net_message() const { return (CNetMsg*)m_buffer; }
 
     bool m_ownsBuffer;  // +0x04
     char* m_buffer;              // +0x08
@@ -147,20 +150,22 @@ bool t_complex_net_message::transmit(
     t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
     write(&outfile);
-    CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.get_buffer()));
+    CNetMsg* wire = outfile.get_net_message();
     wire->m_size = outfile.get_size();
     return TransmitRemoteDataDPID(wire, dpid, compressMsg, guaranteed) != 0;
 }
 
+// Evidence: the player-addressed overload's name and bool result fit the
+// SoD 3.1 jump table.
 VA(0x00512d40, 0xBA)
 MAC_ADDRESS(0x2234a0, 0xb4)
-unsigned char t_complex_net_message::send(
+bool t_complex_net_message::transmit(
     int toWho, bool compressMsg, bool guaranteed)
 {
     t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
     write(&outfile);
-    CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.get_buffer()));
+    CNetMsg* wire = outfile.get_net_message();
     wire->m_size = outfile.get_size();
     return TransmitRemoteData(wire, toWho, compressMsg, guaranteed) != 0;
 }

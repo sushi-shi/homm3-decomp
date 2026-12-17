@@ -35,7 +35,8 @@ public:
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
     void set_text(const char* text);
-    void refresh(int firstLine);
+    // Evidence: the name fits the SoD 3.1 jump table.
+    void scroll_to(int firstLine);
 
     const char* m_fontFilename;
 

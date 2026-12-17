@@ -239,9 +239,9 @@ public:
     virtual bool read(TAbstractFile* infile) = 0;
     virtual bool write(TAbstractFile* outfile) = 0;
     bool receive(CNetMsg* netMsg);
-    unsigned char send(int toWho, bool compressMsg,
+    bool transmit(int toWho, bool compressMsg,
                                     bool guaranteed);
-    // 0x512c80, the DPID-addressed send twin (its args mirror
+    // 0x512c80, the DPID-addressed twin (its args mirror
     // TransmitRemoteDataDPID's tail); CNewPlayerUpdateProc's
     // HandleRequests hands each re-requested header row through it.
     bool transmit(unsigned long dpid, bool compressMsg,

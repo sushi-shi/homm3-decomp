@@ -6201,7 +6201,7 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
     if (rightHero)
         msg.m_rightHeroData = *rightHero;
 
-    result = msg.send(toWhoNetPos, false, true);
+    result = msg.transmit(toWhoNetPos, false, true);
     if (!result)
         ShutDown(NULL);
 }

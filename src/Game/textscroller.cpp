@@ -64,7 +64,7 @@ MAC_ADDRESS(0x25b144, 0x2c)
 OD_ADDRESS(0x6c8690, 0x25)
 void type_text_slider::onValueChanged()
 {
-    m_owner->refresh(currentState);
+    m_owner->scroll_to(currentState);
 }
 
 // x/y/w/h arguments go to the widget base with a literal -1 id
@@ -197,7 +197,7 @@ void type_text_scroller::Draw() const
 VA(0x005BA600, 0xD7)
 MAC_ADDRESS(0x25b7b8, 0x120)
 OD_ADDRESS(0x6c8fc0, 0x112)
-void type_text_scroller::refresh(int firstLine)
+void type_text_scroller::scroll_to(int firstLine)
 {
     m_background->Draw(0, 0, width - 16, height,
                      gpWindowManager->screenBitmap,
