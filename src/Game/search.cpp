@@ -391,7 +391,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
             return false;
         type_quest_guard* guard =
             &gpGame->worldMap.m_questGuardList[mapCell->extraInfo];
-        if (!guard->get_quest() || guard->get_quest()->hasExpired())
+        if (!guard->get_quest() || guard->get_quest()->deadline_expired())
             return false;
         if (!guard->PlayerHasInfo(current_hero->playerOwner))
             return true;

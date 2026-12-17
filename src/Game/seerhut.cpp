@@ -136,7 +136,7 @@ type_quest::~type_quest()
 
 // The base bodies of slots 1, 3, 9 and 10 are out-of-line definitions in
 // SoD 3.1's /Od order (AI_cost between the destructor and
-// hasExpired, the other three behind it), which Mac's object keeps too:
+// deadline_expired, the other three behind it), which Mac's object keeps too:
 // `li r3,0; blr` at 0x164104 and three `blr` at 0x16416c. /OPT:ICF folds
 // each with other out-of-line empty bodies and never with an inline one
 // (LINK compares the COMDAT selection): retail's references land on
@@ -154,7 +154,7 @@ int type_quest::AI_cost(int player) const
 VA(0x0056ccb0, 0x44)
 MAC_ADDRESS(0x16410c, 0x60)
 OD_ADDRESS(0x65d120, 0x39)
-bool type_quest::hasExpired() const
+bool type_quest::deadline_expired() const
 {
     if (m_limit < 0)
         return false;
@@ -249,9 +249,9 @@ void type_quest::read(TAbstractFile* file, int version)
 // 2026-12-04: the "three sites of 79..196, one per reader call" are the
 // reader calls themselves if read_string32's body is saved in
 // this unit: C2 budget-tests and charges a saved string-returning body and
-// still emits the call (as it does for getTimeLimitText). Its body costs
+// still emits the call (as it does for get_deadline_text). Its body costs
 // 193 (182 with a conditional expression; both byte-exact), inside the
-// window. Defined `inline` in hero.h, read and loadFromMap are both exact
+// window. Defined `inline` in hero.h, read and read_definition are both exact
 // and Mac stays exact. Not adopted: an ordinary function is saved only
 // below 175 and only in its own unit, so this needs a header `inline`, and
 // with the body visible everywhere its other callers move: t_campaign_state::read
@@ -269,7 +269,7 @@ void type_quest::read(TAbstractFile* file, int version)
 VA(0x0056ce50, 0x11E)
 MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from all eight leaf LoadFromMaps, retail-only
 OD_ADDRESS(0x65d360, 0x103)
-void type_quest::loadFromMap(TAbstractFile* file)
+void type_quest::read_definition(TAbstractFile* file)
 {
     m_limit = read_long(file);
     m_proposalText = read_string32(file);
@@ -298,12 +298,12 @@ void type_quest::save(TAbstractFile* file)
 }
 
 // The base dialog getters append this deadline suffix. Retail reads the
-// row-wide time-limit column (51), without questType's per-kind offset.
+// row-wide time-limit column (51), without get_type's per-kind offset.
 // This Complete-only caller has no Dreamcast source record; the text is
 // constructed from the separator directly.
 VA(0x0056d040, 0x1F7)
 MAC_ADDRESS(0x16450c, 0x108)  // anchor-caller(both base dialog getters) + the row-column-51 read, retail-only
-std::string type_quest::getTimeLimitText() const
+std::string type_quest::get_deadline_text() const
 {
     int days = gpGame->get_current_turn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
@@ -319,7 +319,7 @@ std::string type_quest::get_progress_text() const
 {
     if (m_limit < 0)
         return m_progressText;
-    return m_progressText + getTimeLimitText();
+    return m_progressText + get_deadline_text();
 }
 
 VA(0x0056d310, 0xCA)
@@ -329,7 +329,7 @@ std::string type_quest::get_proposal_text() const
 {
     if (m_limit < 0)
         return m_proposalText;
-    return m_proposalText + getTimeLimitText();
+    return m_proposalText + get_deadline_text();
 }
 
 MAC_ADDRESS(0x16476c, 0x40)
@@ -364,7 +364,7 @@ std::string type_experience_quest::get_rollover_text() const
 // 2, 5, 6 and 7 share code with event_record.cpp's out-of-line get_type
 // methods. Defining any of them in the class separates the two groups.
 MAC_ADDRESS(0x16487c, 0x8)
-int type_experience_quest::questType() const
+type_quest_type type_experience_quest::get_type() const
 {
     return eQuestAchieveExperienceLevel;
 }
@@ -410,10 +410,10 @@ void type_experience_quest::read(TAbstractFile* file, int version)
 // Complete keeps the identical reader in the monster quest.
 VA(0x0056edf0, 0x2B)
 MAC_ADDRESS(0x164a1c, 0x68)
-void type_experience_quest::loadFromMap(TAbstractFile* file)
+void type_experience_quest::read_definition(TAbstractFile* file)
 {
     m_requiredLevel = read_ulong(file);
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x0056d630, 0xE1)
@@ -471,7 +471,7 @@ std::string type_skill_quest::get_rollover_text() const
 }
 
 MAC_ADDRESS(0x164d6c, 0x8)
-int type_skill_quest::questType() const
+type_quest_type type_skill_quest::get_type() const
 {
     return eQuestAchievePrimarySkillLevel;
 }
@@ -561,7 +561,7 @@ void type_skill_quest::do_progress_dialog(const hero* currentHero)
         std::string requirement = skillRequirementText(missing);
         std::string text = format_string(
             get_quest_text().m_progressFormat.c_str(), requirement.c_str());
-        text += getTimeLimitText();
+        text += get_deadline_text();
         showSkillRequirementsDialog(text.c_str(), missing);
     }
 }
@@ -592,10 +592,10 @@ void type_skill_quest::read(TAbstractFile* file, int version)
 VA(0x0056de90, 0x25)
 MAC_ADDRESS(0x165214, 0x5c)
 OD_ADDRESS(0x65e440, 0x35)
-void type_skill_quest::loadFromMap(TAbstractFile* file)
+void type_skill_quest::read_definition(TAbstractFile* file)
 {
     file->read(m_requiredSkills, sizeof(m_requiredSkills));
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x0056dec0, 0xD7)
@@ -699,7 +699,7 @@ std::string type_defeat_hero_quest::get_rollover_text() const
 
 VA(0x0056e3d0, 0x06)
 MAC_ADDRESS(0x16563c, 0x8)
-int type_defeat_hero_quest::questType() const
+type_quest_type type_defeat_hero_quest::get_type() const
 {
     return eQuestDefeatHero;
 }
@@ -758,10 +758,10 @@ void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 // The retail slot shares one body with the experience and monster quests:
 // each reads a four-byte payload into its first derived field.
 MAC_ADDRESS(0x165854, 0x68)
-void type_defeat_hero_quest::loadFromMap(TAbstractFile* file)
+void type_defeat_hero_quest::read_definition(TAbstractFile* file)
 {
     m_mapHero = read_ulong(file);
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x0056e5f0, 0xF4)
@@ -835,7 +835,7 @@ std::string type_monster_quest::get_rollover_text() const
 
 VA(0x0056ebc0, 0x06)
 MAC_ADDRESS(0x165c98, 0x8)
-int type_monster_quest::questType() const
+type_quest_type type_monster_quest::get_type() const
 {
     return eQuestDefeatMonster;
 }
@@ -896,10 +896,10 @@ void type_monster_quest::read(TAbstractFile* file, int version)
 
 // The experience, defeat-hero and monster slots share this reader.
 MAC_ADDRESS(0x165f38, 0x68)
-void type_monster_quest::loadFromMap(TAbstractFile* file)
+void type_monster_quest::read_definition(TAbstractFile* file)
 {
     m_mapMonster = read_ulong(file);
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x0056ee20, 0xFE)
@@ -1050,7 +1050,7 @@ std::string type_artifact_quest::get_rollover_text() const
 }
 
 MAC_ADDRESS(0x1667e4, 0x8)
-int type_artifact_quest::questType() const
+type_quest_type type_artifact_quest::get_type() const
 {
     return eQuestBringArtifacts;
 }
@@ -1101,9 +1101,9 @@ void type_artifact_quest::do_progress_dialog(const hero* currentHero)
         std::string text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
-        showArtifactRequirementsDialog(text.c_str(), missingArtifacts);
+        do_dialog(text.c_str(), missingArtifacts);
     } else {
-        showArtifactRequirementsDialog(m_progressText.c_str(),
+        do_dialog(m_progressText.c_str(),
                                        missingArtifacts);
     }
 }
@@ -1116,11 +1116,11 @@ VA(0x0056fbc0, 0xE6)
 MAC_ADDRESS(0x166ae4, 0x54)  // anchor-vtable 0x641878 slot 5 + artifact picture class, retail-only
 void type_artifact_quest::do_proposal_dialog()
 {
-    showArtifactRequirementsDialog(get_proposal_text().c_str(), m_artifacts);
+    do_dialog(get_proposal_text().c_str(), m_artifacts);
 }
 
 MAC_ADDRESS(0x166b38, 0xa4)
-void type_artifact_quest::showArtifactRequirementsDialog(
+void type_artifact_quest::do_dialog(
     const char* text, const std::vector<TArtifact>& artifacts)
 {
     std::vector<type_dialog_resource> dialogResources;
@@ -1151,7 +1151,7 @@ void type_artifact_quest::read(TAbstractFile* file, int version)
 VA(0x0056fea0, 0x1FA)
 MAC_ADDRESS(0x166c88, 0xc0)
 OD_ADDRESS(0x660330, 0x81)
-void type_artifact_quest::loadFromMap(TAbstractFile* file)
+void type_artifact_quest::read_definition(TAbstractFile* file)
 {
     TArtifact artifact;
     int count = read_uchar(file);
@@ -1160,7 +1160,7 @@ void type_artifact_quest::loadFromMap(TAbstractFile* file)
         m_artifacts.push_back(artifact);
         gpGame->reservedArtifactInfo[artifact] = 1;
     }
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x005700a0, 0x121)
@@ -1242,7 +1242,7 @@ std::string type_creature_quest::get_rollover_text() const
 }
 
 MAC_ADDRESS(0x1672cc, 0x8)
-int type_creature_quest::questType() const
+type_quest_type type_creature_quest::get_type() const
 {
     return eQuestBringCreatures;
 }
@@ -1353,7 +1353,7 @@ void type_creature_quest::do_proposal_dialog()
     if (m_proposalText.length() == 0) {
         std::string textFormat = get_quest_text().m_proposalFormat;
         if (m_limit >= 0)
-            textFormat += getTimeLimitText();
+            textFormat += get_deadline_text();
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
@@ -1383,7 +1383,7 @@ void type_creature_quest::read(TAbstractFile* file, int version)
 VA(0x00571070, 0x20A)
 MAC_ADDRESS(0x167ab4, 0x134)
 OD_ADDRESS(0x661480, 0x8d)
-void type_creature_quest::loadFromMap(TAbstractFile* file)
+void type_creature_quest::read_definition(TAbstractFile* file)
 {
     int i = read_uchar(file);
     while (i--) {
@@ -1394,7 +1394,7 @@ void type_creature_quest::loadFromMap(TAbstractFile* file)
         m_counts.push_back(amount);
         m_types.push_back(creature);
     }
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 // Complete-only: the Dreamcast procedure roster has no creature-quest save
@@ -1473,7 +1473,7 @@ std::string type_resource_quest::get_rollover_text() const
 }
 
 MAC_ADDRESS(0x167ffc, 0x8)
-int type_resource_quest::questType() const
+type_quest_type type_resource_quest::get_type() const
 {
     return eQuestBringResources;
 }
@@ -1572,10 +1572,10 @@ void type_resource_quest::read(TAbstractFile* file, int version)
 VA(0x00571bb0, 0x25)
 MAC_ADDRESS(0x1684f0, 0x78)
 OD_ADDRESS(0x661fc0, 0x35)
-void type_resource_quest::loadFromMap(TAbstractFile* file)
+void type_resource_quest::read_definition(TAbstractFile* file)
 {
     file->read(m_resources, sizeof(m_resources));
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x00571be0, 0xD7)
@@ -1670,7 +1670,7 @@ std::string type_be_hero_quest::get_rollover_text() const
 
 VA(0x005721f0, 0x06)
 MAC_ADDRESS(0x168a1c, 0x8)
-int type_be_hero_quest::questType() const
+type_quest_type type_be_hero_quest::get_type() const
 {
     return eQuestBeASpecificHero;
 }
@@ -1686,10 +1686,10 @@ void type_be_hero_quest::read(TAbstractFile* file, int version)
 
 VA(0x00572230, 0x31)
 MAC_ADDRESS(0x168aa0, 0x64)
-void type_be_hero_quest::loadFromMap(TAbstractFile* file)
+void type_be_hero_quest::read_definition(TAbstractFile* file)
 {
     m_requiredHero = read_uchar(file);
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 // Mac writes the hero id then calls type_quest::save; the Windows slot folds
@@ -1781,7 +1781,7 @@ std::string type_belong_to_player_quest::get_rollover_text() const
 
 VA(0x00572810, 0x06)
 MAC_ADDRESS(0x168f0c, 0x8)
-int type_belong_to_player_quest::questType() const
+type_quest_type type_belong_to_player_quest::get_type() const
 {
     return eQuestBelongToASpecificPlayer;
 }
@@ -1798,10 +1798,10 @@ void type_belong_to_player_quest::read(TAbstractFile* file, int version)
 // The retail slot shares the one-byte reader with type_be_hero_quest; Mac
 // emits this body on its own.
 MAC_ADDRESS(0x168f88, 0x64)
-void type_belong_to_player_quest::loadFromMap(TAbstractFile* file)
+void type_belong_to_player_quest::read_definition(TAbstractFile* file)
 {
     m_requiredOwner = read_uchar(file);
-    type_quest::loadFromMap(file);
+    type_quest::read_definition(file);
 }
 
 VA(0x00572860, 0xE0)
@@ -1843,7 +1843,7 @@ type_quest_guard::type_quest_guard()
     playerInfo = 0;
 }
 
-// Complete-only caller of the hasExpired expiry test and the row selector;
+// Complete-only caller of the deadline_expired expiry test and the row selector;
 // the predicate is used directly.
 VA(0x00572b60, 0x1FE)
 MAC_ADDRESS(0x1691c8, 0x250)
@@ -1853,7 +1853,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
     if (!m_quest)
         return;
 
-    if (m_quest->hasExpired()) {
+    if (m_quest->deadline_expired()) {
         if (humanPlayer) {
             NormalDialog(m_quest->get_text().m_emptyText.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1982,12 +1982,12 @@ void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
 // it out of the vtable at +0x34 right after writing the type byte.
 VA(0x005734e0, 0x3B)
 MAC_ADDRESS(0x16996c, 0x80)
-void type_quest_guard::read(TAbstractFile* infile)
+void type_quest_guard::read_definition(TAbstractFile* infile)
 {
     int questType = read_uchar(infile);
     m_quest = createQuest(questType, false);
     if (m_quest)
-        m_quest->loadFromMap(infile);
+        m_quest->read_definition(infile);
 }
 
 VA(0x00573520, 0x5E)
@@ -1998,7 +1998,7 @@ void type_quest_guard::save(TAbstractFile* outfile)
     if (!m_quest) {
         write_uchar(outfile, 0);
     } else {
-        write_uchar(outfile, m_quest->questType());
+        write_uchar(outfile, m_quest->get_type());
         m_quest->save(outfile);
     }
 
@@ -2028,14 +2028,14 @@ TSeerHut::TSeerHut()
 
 VA(0x005735a0, 0xC3)
 MAC_ADDRESS(0x169b0c, 0xf0)
-int TSeerHut::getValue(hero* currentHero)
+int TSeerHut::get_AI_value(const hero* currentHero) const
 {
-    int value = m_reward.getValue(currentHero);
+    int value = m_reward.get_AI_value(currentHero);
 
     if (!PlayerHasInfo(currentHero->playerOwner))
         return ::max(value, 20);
 
-    if (!m_quest || m_quest->hasExpired())
+    if (!m_quest || m_quest->deadline_expired())
         return 0;
     if (!m_quest->can_complete_quest(currentHero))
         return 0;
@@ -2081,7 +2081,7 @@ MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admit
 DC_LOC(148, 29)
 void TSeerHut::do_event(hero* current_hero, bool human_player)
 {
-    if (!m_quest || m_quest->hasExpired()) {
+    if (!m_quest || m_quest->deadline_expired()) {
         playerInfo |= 1 << giCurPlayer;
         if (!human_player)
             return;
@@ -2106,19 +2106,19 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             if (human_player) {
                 NormalDialog(m_quest->get_completion_text().c_str(),
                              NORMAL_DIALOG_YESNO, -1, -1,
-                             m_reward.getRewardType(),
-                             m_reward.getRewardExtra(current_hero),
+                             m_reward.GetRewardType(),
+                             m_reward.GetRewardExtra(current_hero),
                              -1, 0, -1, 0, -1, 0);
 
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                     && gpWindowManager->dialogReturn
                            != DIALOG_RETURN_CHOICE_1)
                     return;
-            } else if (getValue(current_hero) <= 0)
+            } else if (get_AI_value(current_hero) <= 0)
                 return;
 
             m_quest->complete_quest(current_hero);
-            m_reward.giveReward(current_hero, human_player);
+            m_reward.GiveReward(current_hero, human_player);
             m_quest = NULL;
             return;
         }
@@ -2128,7 +2128,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
 // Uses the real `AI_get_value_of_artifact(const type_artifact&, long)`.
 VA(0x00573a70, 0x210)
 MAC_ADDRESS(0x169ed0, 0x268)
-int TSeerReward::getValue(const hero* currentHero)
+int TSeerData::get_AI_value(const hero* currentHero) const
 {
     switch (m_rewardType) {
     case eRewardExperience:
@@ -2192,11 +2192,11 @@ int TSeerReward::getValue(const hero* currentHero)
 }
 
 // DC TSeerHut::GiveReward (seerhut.cpp:266) owns the older equivalent
-// switch; Complete moved it to the separate TSeerReward owner (do_event
+// switch; Complete moved it to the separate TSeerData owner (do_event
 // passes this+5).
 VA(0x00573c80, 0x290)
 MAC_ADDRESS(0x16a138, 0x290)
-void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
+void TSeerData::GiveReward(hero* currentHero, bool humanPlayer)
 {
     switch (m_rewardType) {
     case eRewardExperience:
@@ -2289,10 +2289,10 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
 }
 
 // DC TSeerHut::GetRewardExtra (seerhut.cpp:373) queries the same reward
-// domain; the interface moved to TSeerReward.
+// domain; the interface moved to TSeerData.
 VA(0x00573f10, 0xBC)
 MAC_ADDRESS(0x16a3c8, 0xfc)
-int TSeerReward::getRewardExtra(const hero* thisHero)
+int TSeerData::GetRewardExtra(const hero* thisHero)
 {
     switch (m_rewardType) {
     case eRewardExperience:
@@ -2327,7 +2327,7 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
 // GetRewardExtra; its position directly after GetRewardExtra supports an
 // ordinary reward-owned source definition.
 MAC_ADDRESS(0x16a4c4, 0xc4)
-int TSeerReward::getRewardType()
+EGameResource TSeerData::GetRewardType()
 {
     switch (m_rewardType) {
     case eRewardExperience:
@@ -2339,7 +2339,7 @@ int TSeerReward::getRewardType()
     case eRewardLuck:
         return RES_GOOD_LUCK;
     case eRewardResource:
-        return m_value.m_resource.m_resourceType;
+        return EGameResource(m_value.m_resource.m_resourceType);
     case eRewardPrimarySkill:
         switch (m_value.m_primarySkill.m_skillType) {
         case ePriSkillAttack:
@@ -2351,7 +2351,7 @@ int TSeerReward::getRewardType()
         case ePriSkillKnowledge:
             return RES_PRIMARY_SKILL_KNOWLEDGE;
         default:
-            return -1;
+            return const_no_resource;
         }
     case eRewardSecondarySkill:
         return RES_SECONDARY_SKILL;
@@ -2362,7 +2362,7 @@ int TSeerReward::getRewardType()
     case eRewardCreature:
         return RES_MONSTER;
     default:
-        return -1;
+        return const_no_resource;
     }
 }
 
@@ -2376,7 +2376,7 @@ void TSeerHut::save(TAbstractFile* outfile)
     if (!m_quest) {
         write_char(outfile, 0);
     } else {
-        write_char(outfile, m_quest->questType());
+        write_char(outfile, m_quest->get_type());
         m_quest->save(outfile);
     }
 
@@ -2468,7 +2468,7 @@ std::string TSeerHut::get_right_click_text(int player) const
 // name total is the hut list's own size, recomputed from a fresh gpGame
 // (loaded twice).
 //
-// Mac keeps this map-quest loader as a separate body before TSeerHut::read;
+// Mac keeps this map-quest loader as a separate body before TSeerHut::read_definition;
 // Complete inlines its sole call. The incremental jump to 0x664e60
 // in SoD establishes external linkage.
 MAC_ADDRESS(0x16aa6c, 0x7c)
@@ -2478,13 +2478,13 @@ type_quest* readQuestFromMap(TAbstractFile* infile, bool seerHut)
     int questType = read_uchar(infile);
     quest = createQuest(questType, seerHut);
     if (quest)
-        quest->loadFromMap(infile);
+        quest->read_definition(infile);
     return quest;
 }
 
 VA(0x00574610, 0x480)
 MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seerhut..singleselectionpopups
-void TSeerHut::read(TAbstractFile* infile)
+void TSeerHut::read_definition(TAbstractFile* infile)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         // The signed serialized ordinal is promoted before the sentinel guard

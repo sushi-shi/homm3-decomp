@@ -34,7 +34,7 @@ public:
     virtual void visit(const TQuestBelongToASpecificPlayer& quest);
 
 private:
-    void writeType(TQuestType type) { *_m_pOStream << static_cast<signed char>(type); }
+    void writeType(type_quest_type type) { *_m_pOStream << static_cast<signed char>(type); }
 
     TRawOStream* _m_pOStream;
     int _m_version;
@@ -172,7 +172,7 @@ std::auto_ptr<TQuest> TQuestReader::read()
 {
     signed char type;
     *_m_pIStream >> type;
-    TQuestType questType = TQuestType(type);
+    type_quest_type questType = type_quest_type(type);
     if (questType == eQuestNone)
         return std::auto_ptr<TQuest>();
     std::auto_ptr<TQuest> pQuest((this->*_s_apfnRead[questType])());

@@ -55,7 +55,7 @@ public:
     type_quest* get_quest() const { return m_quest; }
     void do_event(hero* currentHero, bool humanPlayer,
                  NewmapCell* eventCell, type_point point);
-    void read(TAbstractFile* infile);
+    void read_definition(TAbstractFile* infile);
     std::string get_right_click_text(int player) const;
     std::string get_rollover_text(int player) const;
     std::string get_log_text() const;
@@ -92,7 +92,10 @@ SIZE(type_quest_guard, 0x5);
 
 // Bytes +5..+0x10 of TSeerHut. The hut initializes the common type
 // word; the remaining eight bytes are the selected reward's payload.
-struct TSeerReward {
+//
+// Evidence: the reward record keeps Dreamcast's name for the reward data,
+// TSeerData; it and its four members fit the SoD 3.1 jump table.
+struct TSeerData {
 public:
     int m_rewardType;
     union {
@@ -126,13 +129,13 @@ public:
         } m_creature;
     } m_value;
 
-    int getValue(const hero* currentHero);
-    void giveReward(hero* currentHero, bool humanPlayer);
-    int getRewardExtra(const hero* thisHero);
-    int getRewardType();
+    int get_AI_value(const hero* currentHero) const;
+    void GiveReward(hero* currentHero, bool humanPlayer);
+    int GetRewardExtra(const hero* thisHero);
+    EGameResource GetRewardType();
 
 };
-SIZE(TSeerReward, 0xc);
+SIZE(TSeerData, 0xc);
 
 // Complete replaces Dreamcast's private TSeerData base. Both SoD 3.1
 // (0x663b4f) and Mac (0x169ad8) call the type_quest_guard constructor on this,
@@ -141,7 +144,7 @@ SIZE(TSeerReward, 0xc);
 class TSeerHut : public type_quest_guard {
     friend class NewfullMap;  // load and save
 
-    TSeerReward m_reward;
+    TSeerData m_reward;
     char NameIndex;
 
     // DC save 0x12d8c0 writes the old object in member order. Retail load
@@ -161,8 +164,8 @@ public:
     //
     // Evidence: the SoD jump fits do_event.
     void do_event(hero* current_hero, bool human_player);
-    int getValue(hero* currentHero);
-    void read(TAbstractFile* infile);
+    int get_AI_value(const hero* currentHero) const;
+    void read_definition(TAbstractFile* infile);
     // The savegame pair, reached from NewfullMap::Load and NewfullMap::Save
     // like the guard's; the writer returns nothing.
     //

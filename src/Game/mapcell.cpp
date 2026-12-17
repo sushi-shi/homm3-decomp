@@ -3367,7 +3367,7 @@ std::string read_string(TAbstractFile* infile)
 
 // SoD 3.1 (0x5aad40) and Mac group this with the quest guard and
 // dwelling readers. Dreamcast read the fixed quest fields here.
-// TSeerHut::read now decodes the quest and reward. The map adds the hut
+// TSeerHut::read_definition now decodes the quest and reward. The map adds the hut
 // to its pool, records its index and registers the polymorphic quest.
 DC_ADDRESS(0x0ef7c8, 0x3f0)
 MAC_ADDRESS(0x1255f0, 0xe8)
@@ -3375,7 +3375,7 @@ DC_LOC(2124, 173)
 int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 {
     TSeerHut SeerData;
-    SeerData.read(infile);
+    SeerData.read_definition(infile);
     SeerHutList.push_back(SeerData);
     seerObject->extraInfo = SeerHutList.size() - 1;
     if (SeerData.get_quest())
@@ -3388,7 +3388,7 @@ MAC_ADDRESS(0x1256d8, 0xe4)
 void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
 {
     type_quest_guard questGuard;
-    questGuard.read(infile);
+    questGuard.read_definition(infile);
     m_questGuardList.push_back(questGuard);
     tempObject->extraInfo = m_questGuardList.size() - 1;
     if (questGuard.get_quest())
@@ -3604,7 +3604,7 @@ void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObj
 // reaches.
 VA(0x00502e00, 0x832)
 DC_ADDRESS(0x0f16c8, 0x454)
-MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + type_quest_guard::read (retail quest path); readHolyGrail/readShrine/readShipyard inlined
+MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + type_quest_guard::read_definition (retail quest path); readHolyGrail/readShrine/readShipyard inlined
 OD_ADDRESS(0x5ab4f0, 0x49c)
 DC_LOC(3290, 150)
 int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,

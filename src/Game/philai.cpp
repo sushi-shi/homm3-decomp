@@ -3993,7 +3993,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             return ValueOfSeaChest(current_hero, cell);
         case SEER: {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[cell->extraInfo];
-            return hut.getValue(const_cast<hero*>(current_hero));
+            return hut.get_AI_value(current_hero);
         }
         case SEPULCHER:
         case SHIPWRECK:
