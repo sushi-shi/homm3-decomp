@@ -136,7 +136,7 @@ private:
         long icon_x, long icon_y, long columns, long rows,
         long item_number, long& widget_id, iconWidget** icon_widgets,
         iconWidget** selection_widgets, textWidget** text_widgets,
-        unsigned char left_pane);
+        bool left_pane);
     void create_creature_widgets(long& widget_id, int cur_player);
     void empty_backpack();
     static int empty_backpack(message& msg);

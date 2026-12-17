@@ -1695,9 +1695,11 @@ public:
 private:
     void CombineGroups(armyGroup* src, armyGroup* dest);
 
-    // Dreamcast's is_surrounded is bool; a bool parameter drops
-    // InitNonVisualVars from 100% to 98.89%, so Complete keeps a byte.
-    void LoadArmies(unsigned char is_surrounded);
+    // Dreamcast's is_surrounded is bool.
+    //
+    // Evidence: the SoD jump fits the bool parameter; InitNonVisualVars
+    // stays exact with it.
+    void LoadArmies(bool is_surrounded);
     void CheckNativeTerrain();
 
 public:

@@ -830,7 +830,7 @@ VA(0x00463600, 0x3D8)
 DC_ADDRESS(0x05e09c, 0x33a)
 MAC_ADDRESS(0x06ec6c, 0x420)  // anchor-callee
 DC_LOC(1004, 138)
-void combatManager::LoadArmies(unsigned char is_surrounded)
+void combatManager::LoadArmies(bool is_surrounded)
 {
     // Dreamcast's four local deployment tables, used as a two-stage lookup:
     // the row tables are indexed [numArmies-1][nth stack placed] and yield a

@@ -557,7 +557,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 // Mac 0x8fc38..0x8fc58 indexes the boat after recording the
                 // hero; DC records no boat local here.
                 gpGame->record_hide_boat(&gpGame->boatPool[destCell->extraInfo],
-                                       1, curr->id);
+                                       true, curr->id);
                 gpGame->record_show_hero(curr, curr->playerOwner,
                                        trigger_point, true);
                 became_boat = true;

@@ -455,7 +455,7 @@ void type_record_claim_town::undo()
 // each snapshot.
 MAC_ADDRESS(0x0bfce0, 0x80)
 type_record_hide_boat::type_record_hide_boat(boat* currentBoat,
-                                                    unsigned char occupied,
+                                                    bool occupied,
                                                     THeroID occupyingHero)
 {
     m_currentBoat = currentBoat;
@@ -570,7 +570,7 @@ MAC_ADDRESS(0x0c0148, 0x94)
 DC_LOC(449, 4)
 type_record_show_boat::type_record_show_boat(boat* _current_boat,
                                              type_point _location)
-    : type_record_hide_boat(_current_boat, 0,
+    : type_record_hide_boat(_current_boat, false,
                             _current_boat->occupying_hero)
 {
     m_previousLocation = _current_boat->get_location();
@@ -1296,7 +1296,7 @@ VA(0x0049c560, 0x1B8)
 DC_ADDRESS(0x08e108, 0x3e)
 MAC_ADDRESS(0x0c1dbc, 0xdc)  // anchor-vtable (constructs 0x63deec)
 DC_LOC(1071, 3)
-void game::record_hide_boat(boat* current_boat, unsigned char occupied,
+void game::record_hide_boat(boat* current_boat, bool occupied,
                             THeroID occupyingHero)
 {
     recorded_events.push_back(new type_record_hide_boat(current_boat, occupied,

@@ -317,7 +317,7 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
     if (!m_lpDP)
         return false;
     m_pConnectionArray = pConnectionArray;
-    m_pConnectionArray->Destroy(1);
+    m_pConnectionArray->Destroy(true);
     m_hRes = m_lpDP->EnumConnections(NULL, EnumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAY);
     if (m_hRes < 0)
@@ -357,7 +357,7 @@ DC_LOC(397, 11)
 bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
-    m_pGroupArray->Destroy(1);
+    m_pGroupArray->Destroy(true);
     m_hRes = m_lpDP->EnumGroups(lpGuidInstance, EnumGroupsCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -372,7 +372,7 @@ DC_LOC(413, 11)
 bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    m_pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(true);
     m_hRes = m_lpDP->EnumPlayers(lpGuidInstance, EnumPlayersCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -387,7 +387,7 @@ DC_LOC(429, 11)
 bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    m_pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(true);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, EnumPlayersCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -403,7 +403,7 @@ bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned lon
     if (!m_lpDP)
         return false;
     m_pSessionArray = pSessionArray;
-    m_pSessionArray->Destroy(1);
+    m_pSessionArray->Destroy(true);
     DPSESSIONDESC2 dpDesc;
     memset(&dpDesc, 0, sizeof(dpDesc));
     dpDesc.dwSize = sizeof(dpDesc);
@@ -1527,7 +1527,7 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     if (!m_lpDP)
         return false;
     m_pConnectionArray = pConnectionArray;
-    m_pConnectionArray->Destroy(1);
+    m_pConnectionArray->Destroy(true);
     // Dead in retail (never used; SoD 3.1 /Od 0x50e6af, unconfirmed in
     // Complete): the application GUID is chosen, NULL for GUID_NULL, but
     // the call passes &m_guid.
@@ -1554,7 +1554,7 @@ DC_LOC(1831, 11)
 bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsigned long dpidParent, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
-    m_pGroupArray->Destroy(1);
+    m_pGroupArray->Destroy(true);
     m_hRes = m_lpDP->EnumGroupsInGroup(dpidParent, NULL, EnumGroupsCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -1569,7 +1569,7 @@ DC_LOC(1847, 11)
 bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    m_pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(true);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, NULL, EnumPlayersCallback, this, dwFlags);
     if (m_hRes < 0)
         return false;
@@ -1584,7 +1584,7 @@ DC_LOC(1863, 13)
 bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    m_pPlayerArray->Destroy(1);
+    m_pPlayerArray->Destroy(true);
     dwFlags |= DPENUMPLAYERS_SESSION;
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, EnumPlayersCallback, this,
                                       dwFlags);
@@ -1601,7 +1601,7 @@ DC_LOC(1881, 8)
 bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlayAddressElement>* pArray)
 {
     m_pAddressArray = pArray;
-    m_pAddressArray->Destroy(1);
+    m_pAddressArray->Destroy(true);
     m_hRes = m_lpLobby->EnumAddress(EnumAddressCallback, pConn, size, this);
     if (m_hRes < 0)
         return false;
@@ -1699,7 +1699,7 @@ VA_COMPGEN(0x00499f00, 0x5B, CLASS_DTOR, CDPlayAddressElement_CAutoArray)
 
 template
 VA(0x00499f60, 0x60)  // anchor-body: ret 4 (deleteData param at [ebp+8]) + Destroy loop, no vtable store; called from CreateTCPIPConnection
-void CAutoArray<CDPlayAddressElement>::Destroy(unsigned char deleteData);
+void CAutoArray<CDPlayAddressElement>::Destroy(bool deleteData);
 
 template
 VA(0x00499fc0, 0x1D)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot2 (Get)
