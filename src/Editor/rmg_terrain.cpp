@@ -5,19 +5,23 @@
 // editor and the unoptimized SoD build retain the terrain trait interfaces.
 #include "va.h"
 
+// The painter uses the map adapter directly. The generator alone chooses
+// a brush strength through rmg_terrain.h. In SoD the unsigned limit falls
+// between finish and _wouldBeInvalidHoriz, and terrain.h's masks appear
+// among the point set methods. See docs/reference/header-boundaries.md.
 #include <vector>
 #include <limits>
+#include "terrainplacement.h"
+#include "terrain.h"
+#pragma hdrstop
+
 #include <set>
 #include <stdlib.h>
 
-// The painter works directly with tiles and the map adapter. Only
-// the generator chooses a brush strength through rmg_terrain.h.
 #include "exceptions.h"
 #include "homm3_bool.h"
 #include "homm3_int.h"
-#include "terrain.h"
 #include "terrain_type.h"
-#include "terrainplacement.h"
 #include "TilePoint.h"
 
 // Loki places TGroundShape, TTransType, TFlippedState and the two
@@ -806,7 +810,7 @@ TTerrainTypeTraits* const g_rmgTerrainRules[kNumTerrainTypes] = {
 //   W  .  E   W  .  E   E  .  W   E  .  W
 //   SW S SE   NW N NE   SE S SW   NE N NW
 DATA(0x00642c00)
-const s32 g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
+const ETileDirection g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
     {
         {TILE_DIR_NORTH, TILE_DIR_NORTHEAST, TILE_DIR_EAST, TILE_DIR_SOUTHEAST,
          TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST, TILE_DIR_WEST, TILE_DIR_NORTHWEST}, // none
@@ -908,15 +912,15 @@ u32 TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(u32 specialTileFrequ
 }
 
 namespace {
-// Loki TerrainPlacement.cpp's file-local getTransType (h3maped
-// 0x817e078): the same three-way answer from the same terrain traits,
+// Loki's file-local getTransType takes two TTerrainType values (h3maped
+// 0x817e078). It gives the same three-way answer from the same terrain traits,
 // with the same shape as SoD 3.1 0x6bbda0: both rules read in the test.
 // Open (Complete state): at this cost (74) getTransitions expands all
 // eight calls; retail (0x5b68a0) calls the last one, which needs a cost
 // of 84..100 (87.59%).
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
-TTransType getTransType(s32 terr1, s32 terr2)
+TTransType getTransType(TTerrainType terr1, TTerrainType terr2)
 {
     if (terr1 == terr2 || terr1 == eTerrainSand)
         return RMG_NEIGHBOUR_NO_EDGE;
@@ -952,7 +956,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
     };
     u32 i;
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
@@ -967,7 +971,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
@@ -983,7 +987,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             if (neighbours[order[TILE_DIR_SOUTHWEST]] != RMG_NEIGHBOUR_HARD_EDGE) {
@@ -1006,7 +1010,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
@@ -1017,7 +1021,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
@@ -1030,7 +1034,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
             *flip = akFlipped[i];
@@ -1067,7 +1071,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
             *flip = akFlipped[i];
@@ -1080,7 +1084,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
             return SHAPE_N_BLEND;
@@ -1099,7 +1103,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
             neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
@@ -1117,7 +1121,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         }
     }
     for (i = 0; i < 4; ++i) {
-        const s32* order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
             *flip = akFlipped[i];
             return SHAPE_SE_BLEND;
@@ -1542,7 +1546,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
 
                 TAbstractMap::TTileInfo tile = _getTileInfo(point);
 
-                s32 newFrame;
+                u32 newFrame;
                 if (groundShape) {
                     newFrame = g_rmgTerrainRules[tile.m_terrain]
                         ->pickTransitionTile(

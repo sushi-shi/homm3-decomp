@@ -1,6 +1,6 @@
 """homm3 odbuild link - link the Chinese SoD 3.1 Heroes3.exe from our /Od objects.
 
-    homm3 odbuild link [--out build/od-build/exe/Heroes3.candidate.exe] [-- FLAGS]
+    homm3 odbuild link [--single-pass] [--out build/od-build/exe/Heroes3.candidate.exe] [-- FLAGS]
 
 The original (versions/sod-chs-2000/Heroes3.exe, 2000-07-18 06:03:59 UTC)
 was linked incrementally by VC6 RTM LINK.EXE 6.00.8168 without debug
@@ -28,8 +28,9 @@ rebuilt from the original's import table with homm3.build.import_libraries
 (hints included); the toolchain supplies the rest. LINK runs against the
 pinned native MSVCRT.DLL (it orders each DLL's thunks with that runtime's
 qsort) with its clock frozen at the original's TimeDateStamp. Any .ilk left
-by a previous run is deleted first: LINK would otherwise patch the old image
-incrementally instead of laying it out afresh.
+by a previous run is discarded. The Chinese project links first with the
+English Halfling luck message and then updates the same image with the
+Chinese armygrp.obj. --single-pass omits the earlier English contribution.
 
 The candidate and its map go to build/od-build/exe; `homm3 odbuild exe-diff`
 compares them with the original.
@@ -44,6 +45,8 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 from homm3.analysis import od_build as ob
@@ -211,8 +214,40 @@ def resources(data: bytes, out: Path) -> Path:
     return res.compile_script(SCRIPT, out / "heroes3.res", res.retail_resources(data))
 
 
+def localized_link(invoke, out: Path, objects: list[Path]):
+    """Rebuild the one changed translation using VC6's own incremental state.
+
+    Only the literal in armygrp.cpp changes. Keep both paths and every
+    other input stable. Never replace an object in the scoring directory.
+    See docs/versions/sod-3.1-chs.md, Halfling luck.
+    """
+    # Keep compiler receipts and the PCH separate from the scored objects.
+    prior = out.parent / "before-localization" / "obj"
+    failed = ob.compile_units(ROOT, prior, ["armygrp"], before_luck_translation=True)
+    if failed:
+        die("could not compile the English first pass: " + ", ".join(failed))
+    localized = ob.OUT / "obj/armygrp.obj"
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        stage = Path(tmp)
+        for obj in objects:
+            shutil.copy2(prior / obj.name if obj == localized else obj, stage / obj.name)
+        first, rc = invoke(stage)
+        if rc or not out.is_file() or not out.with_suffix(".ilk").is_file():
+            return first + "\nNo incremental image for the translation.\n", rc or 1
+        original = out.read_bytes()
+        # LINK compares modification times at one-second resolution.
+        target = stage / localized.name
+        if int(time.time()) == int(target.stat().st_mtime):
+            time.sleep(1)
+        shutil.copyfile(localized, target)
+        second, rc = invoke(stage)
+        if not rc and out.is_file() and out.read_bytes() == original:
+            return first + second + "\nLINK skipped the Chinese translation.\n", 1
+        return first + second, rc
+
+
 def link(out: Path = CANDIDATE, extra: list[str] | None = None,
-         without: list[str] | None = None) -> int:
+         without: list[str] | None = None, *, single_pass: bool = False) -> int:
     from homm3.build import link as complete_link
     from homm3.core.cc_wrap import ensure_wineserver, find_ci, winepath_w
     if shutil.which("wine") is None:
@@ -267,8 +302,21 @@ def link(out: Path = CANDIDATE, extra: list[str] | None = None,
     rsp_path.write_text("\n".join(rsp) + "\n")
     linker = complete_link.native_crt_linker(link_exe, name="link-rtm-native-crt.exe",
                                              folder=work / "native-crt")
-    output, rc = complete_link.run_wine(["wine", str(linker), *inputs, f"@{winepath_w(rsp_path)}"],
-                                        command_dir, env=frozen_clock(od_stamp(data)))
+    command = ["wine", str(linker), *inputs, f"@{winepath_w(rsp_path)}"]
+    env = frozen_clock(od_stamp(data))
+
+    def invoke(folder):
+        return complete_link.run_wine(command, folder, env=env)
+
+    incremental = next((f.upper() for f in reversed([*flags, *(extra or [])])
+                        if f.upper().startswith("/INCREMENTAL:")), "")
+    if PROJECT_OBJECTS.is_file() and not single_pass and incremental == "/INCREMENTAL:YES":
+        # Freeze the PE clock only. The linker must see the changed object.
+        env["NO_FAKE_STAT"] = "1"
+        print("[odbuild link] English first pass, then incremental Chinese armygrp.obj update")
+        output, rc = localized_link(invoke, out, objects)
+    else:
+        output, rc = invoke(command_dir)
     if not complete_link.runtime_intact():
         die("wine replaced the native linker runtime during the link; relink")
     log = out.with_suffix(".link.log")
@@ -292,13 +340,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="homm3 odbuild link", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=CANDIDATE)
+    parser.add_argument("--single-pass", action="store_true",
+                        help="link the current objects without replaying the luck translation")
     parser.add_argument("--without", action="append", default=[], metavar="FLAG",
                         help="leave one of the line's options out (experiments)")
     parser.add_argument("flags", nargs=argparse.REMAINDER,
                         help="extra LINK options after `--` (experiments)")
     args = parser.parse_args(argv)
     extra = args.flags[1:] if args.flags[:1] == ["--"] else args.flags
-    return link(args.out, extra, args.without)
+    return link(args.out, extra, args.without, single_pass=args.single_pass)
 
 
 if __name__ == "__main__":

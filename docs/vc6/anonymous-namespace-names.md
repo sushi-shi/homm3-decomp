@@ -99,10 +99,19 @@ agree with the split inferred independently from header emission order.
 | Shared header | The three sets of `TAutoStrPtr` methods in CreatureType, HeroDefs and SpellDefs, the campaign stream adapter, the ForceFeedback descriptor at 0x807a78 and the file names at 0x7c9208 and 0x7d23d8 all preserve case. |
 | Automatic header | The terrain and object traits, the four line helpers, the random object placer's three destructor names and the two resource file adapters use lower case after seeding. |
 
-The reconstruction shares the existing forced `<new>` prefix. The first
-object in the SoD response file builds it with `/Ycnew`. The other
-consumers use `/Yunew` and the same compiler database. The creator and
-the full contents of the original header are unknown. This reproduces
+The first game object in the SoD response file builds the shared
+header with `/Ycstring`. The consumers use `/Yustring` and the same
+compiler database. We infer the stream boundary from the campaign
+object. VC6 emits `std::_Fputc` at 0x4f8880 before
+`char_traits<char>::not_eof` at 0x4f88c0. With only `<new>`
+precompiled, the pair reverses. Precompiling through `<string>`
+and reading `<fstream>` before the game headers restores both
+positions. Automatic precompilation with the same boundary folds
+the case of all five `TStreamBufFile` names.
+
+The creator and exact prefix remain inferred. In both images only
+`gzfile` and `tiles` lack the stream guard, so those two sources keep
+the forced `<new>` without sharing the stream prefix. This reproduces
 all three literal path spellings while keeping the 64 extra bytes in
 the debug frames and the eleven line variables in WINGRAPH.CPP.
 Ordinary `/Zi` loses both. The times are specific to this build, so

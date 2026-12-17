@@ -1261,6 +1261,12 @@ def od_presentation(unit: str, complete: str, table: dict[str, tuple[str, int | 
 # producer is inferred. Under /ZI, /Yu preserves the source path's case
 # while /YX folds it, as the two sets of SoD anonymous scopes require.
 OD_PCH_UNIT = "adventuremapwindow"
+# Only these two game objects lack the ctype<wchar_t> guard in both images.
+# The shared prefix must reach <istream> before the campaign file buffer.
+# See docs/vc6/anonymous-namespace-names.md.
+OD_NO_STREAM_PREFIX = {"gzfile", "tiles"}
+OD_PCH_CREATE = "/Ycstring"
+OD_PCH_USE = "/Yustring"
 
 
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
@@ -1291,8 +1297,10 @@ def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, 
             raise SystemExit(f"[odbuild] {unit}: a header beside its Complete source has no /Od spelling")
         flags = [DEBUG_RUNTIME.get(f, f) for f in config["flags"][row["flags"]] if f not in DROP_FLAGS]
         flags[2:2] = OD_FLAGS
-        if "/FInew" in flags and "/YX" not in flags:
-            flags.append("/Ycnew" if unit == OD_PCH_UNIT else "/Yunew")
+        if "/FInew" in flags and "/YX" not in flags and unit not in OD_NO_STREAM_PREFIX:
+            if "/FIstring" not in flags:
+                flags.append("/FIstring")
+            flags.append(OD_PCH_CREATE if unit == OD_PCH_UNIT else OD_PCH_USE)
         jobs.append((unit, row["source"], arguments, flags))
     return jobs
 
@@ -1392,11 +1400,13 @@ def _stage_archives(root: Path, out: Path, units: list[str] | None) -> None:
         (out / target.with_suffix(".names").name).unlink(missing_ok=True)
 
 
-def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: int = 8) -> list[str]:
+def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: int = 8,
+                  *, before_luck_translation: bool = False) -> list[str]:
     """Stage archive members and compile game units /Od /ZI and __cdecl
     into out/<unit>.obj. Return the units that failed. Each game unit is
     also compiled /Gr, only for its symbols' names (out/<unit>.names): the
-    pairing speaks of our functions by the names our build gives them."""
+    pairing speaks of our functions by the names our build gives them.
+    The English localization pass needs only the __cdecl objects."""
     import concurrent.futures
     out.mkdir(parents=True, exist_ok=True)
     _stage_archives(root, out, units)
@@ -1405,7 +1415,8 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
         return []
     ensure_od_drive(root)
     side = out.parent / "gr"
-    side.mkdir(parents=True, exist_ok=True)
+    if not before_luck_translation:
+        side.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "PYTHONPATH": str(root / "scripts"), "PYTHONDONTWRITEBYTECODE": "1"}
     rtm = rtm_compiler(root)
     if rtm is not None:
@@ -1423,7 +1434,7 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
 
     def cl(folder, unit, source, retail, flags):
         obj = folder / f"{unit}.obj"
-        shared = "/Ycnew" in flags or "/Yunew" in flags
+        shared = OD_PCH_CREATE in flags or OD_PCH_USE in flags
         pdb = "Heroes3" if shared else unit
         with writers[folder] if shared else nullcontext():
             r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
@@ -1433,14 +1444,20 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
 
     def run(job):
         unit, source, retail, flags = job
-        ok = cl(out, unit, source, retail, [f for f in flags if f != "/Gr"] + CDECL_FLAGS)
+        cdecl = [f for f in flags if f != "/Gr"] + CDECL_FLAGS
+        if before_luck_translation:
+            # The first link only consumes the VC6 game objects, no /Gr names.
+            if unit == "armygrp":
+                cdecl.append("/DHOMM3_BEFORE_LUCK_TRANSLATION")
+            return unit, cl(out, unit, source, retail, cdecl)
+        ok = cl(out, unit, source, retail, cdecl)
         if ok and cl(side, unit, source, retail, flags):
             (out / f"{unit}.names").write_text("\n".join(object_symbols(side / f"{unit}.obj")) + "\n")
         for path in side.glob(f"{unit}.*"):
             path.unlink()
         return unit, ok
 
-    if any("/Yunew" in flags for _, _, _, flags in game):
+    if any(OD_PCH_USE in flags for _, _, _, flags in game):
         producer, = compile_jobs(root, [OD_PCH_UNIT])
         if not run(producer)[1]:
             return [OD_PCH_UNIT]

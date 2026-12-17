@@ -427,7 +427,7 @@ src/Game/sacrifice_window.cpp	bound	5	for (j = 0; j < 5; ++j) {	the five backpac
 src/Game/sacrifice_window.cpp	bound	5	for (i = 0; i < 5; ++i) {	the five backpack slots the altar of sacrifice shows
 src/Game/sacrifice_window.cpp	size	[68]0	*.reserve([68]0);	the widget count the altar reserves up front (retail capacity)
 src/Game/seerhuttext.cpp	bound	*	*	the row and column counts of the Seer's Hut text resource (SEERHUT.TXT) this loader reads
-include/Game/seerhuttext.h	dimension	10	TSeerHutQuestText m_quest[[]10];*	one text set per quest type (retail layout; quest[0] never written)
+include/Game/seerhuttext.h	dimension	10	type_quest_text m_quest[[]10];*	one text set per quest type (retail layout; quest[0] never written)
 src/Game/textntry.cpp	bound	0x100	if (msg->codeX >= 0x100) {	key codes from 0x100 are not characters (the text entry ignores them)
 src/Game/university_window.cpp	bound	4	*i < 4*	a university's four offered secondary skills (skills[4])
 include/Game/university_window.h	dimension	4	type_university_skill skills[[]4];*	a university's four offered secondary skills (retail layout)

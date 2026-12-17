@@ -6,7 +6,7 @@
 #include "va.h"
 #include "rmg_point.h"
 
-#include <algorithm>
+#include <utility>
 #include <math.h>
 
 #include "rmg.h"

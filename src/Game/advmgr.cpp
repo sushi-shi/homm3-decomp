@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "objecttype.h"
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "mousemgr.h"

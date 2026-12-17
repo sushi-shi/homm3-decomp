@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "abstractfile.h"
 #include "armygrp.h"
 
 #include "advmgr.h"
@@ -1437,8 +1438,15 @@ std::string armyGroup::get_luck_description(
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        result += format_string("%s\xd2\xbb\xd6\xb1\xbd\xbb\xba\xc3\xd4\xcb",
-                                GetArmyName(creature, 2));
+        // The incremental localization build first compiles the original
+        // English literal, then updates this object with the Chinese text.
+        result += format_string(
+#if defined(HOMM3_BEFORE_LUCK_TRANSLATION)
+            "%s are always lucky",
+#else
+            "%s\xd2\xbb\xd6\xb1\xbd\xbb\xba\xc3\xd4\xcb",
+#endif
+            GetArmyName(creature, 2));
         currentLuck = 1;
     }
 

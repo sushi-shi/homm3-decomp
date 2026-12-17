@@ -17,28 +17,28 @@
 // Retail runs this table's initializer (0x56bd90) ahead of the
 // constructor at 0x56bde0, and the other table's (0x56c030) and the
 // name list's (0x56c080) behind the destructor at 0x56bf30.
-DATA(0x0069f0e8) TSeerHutTextColumn g_seerHutTextColumns[3];
+DATA(0x0069f0e8) type_quest_text_set g_seerHutTextColumns[3];
 
-VA_COMPGEN(0x0056bde0, 0x5A, CLASS_CTOR, TSeerHutTextColumn)
+VA_COMPGEN(0x0056bde0, 0x5A, CLASS_CTOR, type_quest_text_set)
 
-VA_COMPGEN(0x0056be40, 0x8A, IMPLICIT_DTOR, TSeerHutTextColumn)
+VA_COMPGEN(0x0056be40, 0x8A, IMPLICIT_DTOR, type_quest_text_set)
 
-VA_COMPGEN(0x0056bed0, 0x56, CLASS_CTOR, TSeerHutQuestText)
+VA_COMPGEN(0x0056bed0, 0x56, CLASS_CTOR, type_quest_text)
 
-VA_COMPGEN(0x0056bf30, 0xF4, IMPLICIT_DTOR, TSeerHutQuestText)
+VA_COMPGEN(0x0056bf30, 0xF4, IMPLICIT_DTOR, type_quest_text)
 
 // Retail walks this table first, ahead of g_seerHutTextColumns (266);
 // name chosen for its .bss bucket (183), no native spelling.
-DATA(0x0069e728) TSeerHutTextColumn g_questGuardColumns[3];
+DATA(0x0069e728) type_quest_text_set g_questGuardColumns[3];
 // Initial contents recovered from the pinned Complete image.
 // The quest readers use 52 contiguous strings per column; the loader's
 // aggregate owns their construction. The two cells point to the seer-hut columns and quest-guard columns.
-DATA(0x0068320c) const TSeerHutTextColumn* g_seerHutQuestText = g_seerHutTextColumns;
-DATA(0x00683210) const TSeerHutTextColumn* g_questGuardText = g_questGuardColumns;
+DATA(0x0068320c) const type_quest_text_set* g_seerHutQuestText = g_seerHutTextColumns;
+DATA(0x00683210) const type_quest_text_set* g_questGuardText = g_questGuardColumns;
 
 DATA(0x0069faa8) std::vector<std::string> g_seerHutNames;
 
-// Copy one seerhut.txt column into one TSeerHutTextColumn.
+// Copy one seerhut.txt column into one type_quest_text_set.
 
 // Row 1 goes into `name` before the loop, then nine groups of five rows
 // (2..46) into quest[1..9].text[0..4], then row 47 into `completion`; the
@@ -51,7 +51,7 @@ VA(0x0056c120, 0x2A3)
 MAC_ADDRESS(0x2543f0, 0x1fc)  // anchor-string(seerhut.txt caller 0x56c3e0) + anchor-callee(basic_string::assign) + retail-only
 OD_ADDRESS(0x65c650, 0x172)
 void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
-                           TSeerHutTextColumn* column, int col)
+                           type_quest_text_set* column, int col)
 {
     column->m_emptyText = sheet->GetRow(1)[col];
 

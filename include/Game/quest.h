@@ -47,8 +47,8 @@ typedef type_point TQuestPosition;
 // fit together at 0x65d680 and 0x65d760. Original spelling is inferred.
 //
 // The const rollover text calls the text selectors and the discriminator.
-// Their const qualification follows that call chain. The names of those
-// helpers and of the map reader remain open.
+// Both text selectors return const references. Their names and return
+// types fit the SoD jumps for 0x41f420 and 0x41f460. They remain inferred.
 //
 // Every derived class reads its own payload at +0x40.
 class type_quest {
@@ -221,24 +221,24 @@ public:
     // inferred from that cross-TU use; Complete added this interface after
     // the Dreamcast quest representation.
     VA(0x0052e6b0, 0x2E)
-    const TSeerHutTextColumn* getTextColumn() const
+    const type_quest_text_set& get_text() const
     {
         if (m_seerHut)
-            return &g_seerHutQuestText[m_textVariant];
-        return &g_questGuardText[m_textVariant];
+            return g_seerHutQuestText[m_textVariant];
+        return g_questGuardText[m_textVariant];
     }
     // The five-column text group for this quest type. Keep the selector
     // call and virtual discriminator in the same expression: retail's
     // retained and expanded instances evaluate their operands differently.
     // Return the selected group directly; a redundant reference local changes
     // VC6 nested expansion in the creature and artifact dialogs.
-    const TSeerHutQuestText& questTexts() const
+    const type_quest_text& get_quest_text() const
     {
-        return getTextColumn()->m_quest[questType()];
+        return get_text().m_quest[questType()];
     }
     const std::string& questText(int column)
     {
-        const TSeerHutQuestText& texts = questTexts();
+        const type_quest_text& texts = get_quest_text();
         switch (column) {
         case QUEST_TEXT_PROPOSAL: return texts.m_proposalFormat;
         case QUEST_TEXT_PROGRESS: return texts.m_progressFormat;

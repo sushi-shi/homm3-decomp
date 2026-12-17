@@ -48,11 +48,11 @@
 #include <iostream>
 #include <strstream>
 
-#include "UniqueSet.h"
 #include "resrce.h"
 #if !defined(HOMM3_TARGET_MAC)
 #include "RawStream.h"
 #endif
+#include "UniqueSet.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "exceptions.h"

@@ -86,13 +86,9 @@ public:
             --ReferenceCount;
         return ReferenceCount;
     }
-    // DC resource::GetReferenceCount is public const; retail disposal
-    // callers test the reference-count field through this inline boundary.
-    // Retail dispose paths test this reference-count field.
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // Dreamcast declares this accessor without a source location.
     // @dc-declaration-only: 0x185c
-    int GetReferenceCount() const { return ReferenceCount; }
+    inline int GetReferenceCount() const;
 
 private:
     char Name[13];

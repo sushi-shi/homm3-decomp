@@ -5,14 +5,11 @@
 
 #include "va.h"
 
-// Order: the point, the map position, then the vector. The unoptimized
-// SoD 3.1 generator object emits the point's and the position's default
-// constructors (0x5fd6a0, 0x5fd6c0) ahead of the vector's (0x5fd7f0), all
-// three out of the precompiled header and ahead of the ten terrain masks
-// (0x5fe4a0), so these types were defined in that order and before
-// terrain.h was read.
-// The three names are inferred from the joint SoD jump order, including
-// the shared STL specializations (docs/reference/header-boundaries.md).
+// The SoD generator emits the point and position constructors at
+// 0x5fd6a0 and 0x5fd6c0, then the vector constructors at 0x5fd7f0 and
+// 0x5fd8c0. Their comparison operators follow the class definitions.
+// The inferred names also order their STL specializations in SoD.
+// See docs/reference/header-boundaries.md.
 // The random map generator's signed geometry point. Retail's RMG direction
 // table (cinit at 0x530da0) and the Voronoi code construct it by value,
 // which separates it from the TPoint<int> of the shared placement code
@@ -26,17 +23,8 @@ struct type_2d_point {
     type_2d_point() {}
     type_2d_point(int newX, int newY) : m_x(newX), m_y(newY) {}
 
-    bool operator==(const type_2d_point& other) const
-    {
-        return m_x == other.m_x && m_y == other.m_y;
-    }
-    // Retail Mac sets the result on the first unequal component
-    // (traceZoneBoundary 0x23de2c, 0x23e0e4): an || of two inequalities,
-    // not a negated operator==.
-    bool operator!=(const type_2d_point& other) const
-    {
-        return m_x != other.m_x || m_y != other.m_y;
-    }
+    bool operator==(const type_2d_point& other) const;
+    bool operator!=(const type_2d_point& other) const;
 };
 
 // The native distance callers pass the position's XY subobject as a type_2d_point
@@ -61,6 +49,19 @@ struct type_3d_point : type_2d_point {
     }
 };
 
+inline bool type_2d_point::operator==(const type_2d_point& other) const
+{
+    return m_x == other.m_x && m_y == other.m_y;
+}
+
+// Retail Mac sets the result on the first unequal component
+// (traceZoneBoundary 0x23de2c, 0x23e0e4): an || of two inequalities,
+// not a negated operator==.
+inline bool type_2d_point::operator!=(const type_2d_point& other) const
+{
+    return m_x != other.m_x || m_y != other.m_y;
+}
+
 struct type_2d_vector {
     int m_x;
     int m_y;
@@ -70,12 +71,7 @@ struct type_2d_vector {
 
     int length() const;
     type_2d_vector operator+(type_2d_vector other) const;
-    // The /Od SoD 3.1 game's comparison (0x5fd9d0), the outline walks'
-    // closure test.
-    bool operator!=(const type_2d_vector& other) const
-    {
-        return m_x != other.m_x || m_y != other.m_y;
-    }
+    bool operator!=(const type_2d_vector& other) const;
     type_2d_vector operator*(int scale) const;
     type_2d_vector operator/(int divisor) const;
     // The analogous Graphics Gems vector dot is a tiny header inline. Retail
@@ -92,6 +88,12 @@ struct type_2d_vector {
     }
 };
 
+// SoD tests whether the outline walk has closed at 0x5fd9d0.
+inline bool type_2d_vector::operator!=(const type_2d_vector& other) const
+{
+    return m_x != other.m_x || m_y != other.m_y;
+}
+
 // Voronoi's circumcenter arithmetic separates displacement vectors from
 // positions: vector+vector is a member call, point+vector and point-point
 // are free calls. All carry two signed dwords; names remain provisional.
@@ -102,14 +104,6 @@ VA(0x005FDCB0, 0x1E) // caller 0x5fdc49; thiscall, hidden result + eight-byte op
 inline type_2d_vector type_2d_vector::operator+(type_2d_vector other) const
 {
     return type_2d_vector(m_x + other.m_x, m_y + other.m_y);
-}
-
-// Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
-// and coast (0x24ced0) callers copy both operands. SoD 3.1's free
-// operator (0x5fdc00) calls the three-coordinate constructor.
-inline type_3d_point operator+(type_3d_point position, type_2d_vector offset)
-{
-    return type_3d_point(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
 }
 
 // One expression: Mac stores both products straight into the returned
@@ -144,6 +138,14 @@ inline type_2d_point& operator+=(type_2d_point& point, type_2d_vector offset)
     point.m_x += offset.m_x;
     point.m_y += offset.m_y;
     return point;
+}
+
+// Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
+// and coast (0x24ced0) callers copy both operands. SoD 3.1's free
+// operator (0x5fdc00) calls the three-coordinate constructor.
+inline type_3d_point operator+(type_3d_point position, type_2d_vector offset)
+{
+    return type_3d_point(position.m_x + offset.m_x, position.m_y + offset.m_y, position.m_z);
 }
 
 VA(0x005FDD20, 0x20)

@@ -308,7 +308,7 @@ std::string type_quest::getTimeLimitText() const
     int days = gpGame->get_current_turn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
     days = m_limit - days;
-    text += format_string(getTextColumn()->m_timeLimitFormat.c_str(), days);
+    text += format_string(get_text().m_timeLimitFormat.c_str(), days);
     return text;
 }
 
@@ -355,7 +355,7 @@ MAC_ADDRESS(0x1647e0, 0x9c)
 OD_ADDRESS(0x65d960, 0x4d)
 std::string type_experience_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          m_requiredLevel);
 }
 
@@ -429,7 +429,7 @@ MAC_ADDRESS(0x164aec, 0x14c)
 OD_ADDRESS(0x65dc50, 0x151)
 void type_experience_quest::update()
 {
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     if (m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               m_requiredLevel);
@@ -466,7 +466,7 @@ MAC_ADDRESS(0x164cb4, 0xb8)
 OD_ADDRESS(0x65df20, 0x9e)
 std::string type_skill_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          skillRequirementText(m_requiredSkills).c_str());
 }
 
@@ -521,7 +521,7 @@ void type_skill_quest::showSkillRequirementsDialog(
 //   costs CodeWarrior a four-byte slot among the inlined callees' locals
 //   (frame 0xa0 with `missing` at 0x94 instead of 0x90; 99.32%).
 // - The default template is the group's second string, read through
-//   questTexts() as the description getters read the fourth. A column
+//   get_quest_text() as the description getters read the fourth. A column
 //   accessor with a switch costs CodeWarrior sixteen more frame bytes
 //   (95.61%) and VC6 82 budget units.
 // - Mac 0x164f28..0x164ff4 stores either the required byte or zero in
@@ -560,7 +560,7 @@ void type_skill_quest::do_progress_dialog(const hero* currentHero)
     } else {
         std::string requirement = skillRequirementText(missing);
         std::string text = format_string(
-            questTexts().m_progressFormat.c_str(), requirement.c_str());
+            get_quest_text().m_progressFormat.c_str(), requirement.c_str());
         text += getTimeLimitText();
         showSkillRequirementsDialog(text.c_str(), missing);
     }
@@ -639,15 +639,15 @@ std::string type_skill_quest::skillRequirementText(
 // The requirement list is built once and both assignments are plain
 // operator= statements, as in the other quests. Retail keeps both
 // assign(str, pos, n) calls and the first temporary's _Tidy, and expands
-// the last two cleanups. The floor budget of 1000 less getTextColumn's 51
+// the last two cleanups. The floor budget of 1000 less get_text's 51
 // leaves 949 / 3 = 316 >= 307 at the second assignment, so that assign
 // expands (49.31%) unless 41..645 units are charged before it. The charge is
 // skillRequirementText itself: a saved body (cost 174, see above) is
 // budget-tested and charged at its call although the call stays. Mac
 // 0x165390 retains the same 11 calls as this source.
 // Rejected before that was known: a reference or row local inside
-// questTexts (a shared edit: three exact functions fell), a second
-// file-local copy of questTexts (a lever, removed), a qualified call through
+// get_quest_text (a shared edit: three exact functions fell), a second
+// file-local copy of get_quest_text (a lever, removed), a qualified call through
 // get_goal_text (96.81%, leaves the wrapper out of line and Mac falls
 // to 48.46%), symmetric assign(...) calls and empty() guards (flat).
 VA(0x0056e0d0, 0x169)
@@ -655,7 +655,7 @@ MAC_ADDRESS(0x165390, 0x144)  // anchor-vtable 0x6417c4 slot 14 + the shared tex
 OD_ADDRESS(0x65e610, 0x116)
 void type_skill_quest::update()
 {
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     std::string requirement = skillRequirementText(m_requiredSkills);
 
     if (m_proposalText.length() == 0)
@@ -693,7 +693,7 @@ MAC_ADDRESS(0x165574, 0xc8)
 OD_ADDRESS(0x65e8b0, 0x5c)
 std::string type_defeat_hero_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          gpGame->GetHero(m_targetHero)->name);
 }
 
@@ -780,7 +780,7 @@ MAC_ADDRESS(0x165948, 0x1e4)
 OD_ADDRESS(0x65ec90, 0x1bc)
 void type_defeat_hero_quest::update()
 {
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     hero* targetHero = NULL;
     m_targetHero = kNumHeroes;
     while (--m_targetHero > -1) {
@@ -829,7 +829,7 @@ OD_ADDRESS(0x65f050, 0x58)
 std::string type_monster_quest::get_rollover_text() const
 {
     return format_string(
-        questTexts().m_descriptionFormat.c_str(),
+        get_quest_text().m_descriptionFormat.c_str(),
         GetArmyName(m_creatureType, 2));
 }
 
@@ -930,7 +930,7 @@ void type_monster_quest::update()
 {
     m_position = gpGame->getMonsterLocationByIdentifier(m_mapMonster);
     if (m_position.x >= 0) {
-        const TSeerHutQuestText& texts = questTexts();
+        const type_quest_text& texts = get_quest_text();
         NewmapCell* cell = gpGame->get_cell(m_position);
         m_creatureType = cell->objectIndex;
         const char* monsterName = GetArmyName(m_creatureType, 2);
@@ -1045,7 +1045,7 @@ VA(0x0056f730, 0xCF)
 MAC_ADDRESS(0x166724, 0xc0)
 std::string type_artifact_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          get_goal_text().c_str());
 }
 
@@ -1097,7 +1097,7 @@ void type_artifact_quest::do_progress_dialog(const hero* currentHero)
     }
 
     if (m_progressText.length() == 0) {
-        std::string textFormat = questTexts().m_progressFormat;
+        std::string textFormat = get_quest_text().m_progressFormat;
         std::string text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
@@ -1180,7 +1180,7 @@ MAC_ADDRESS(0x166df4, 0x160)
 OD_ADDRESS(0x660480, 0x143)
 void type_artifact_quest::update()
 {
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     std::string requirement;
     requirement = get_goal_text();
 
@@ -1237,7 +1237,7 @@ VA(0x00570690, 0xCF)
 MAC_ADDRESS(0x16720c, 0xc0)
 std::string type_creature_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          get_goal_text().c_str());
 }
 
@@ -1308,7 +1308,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
     }
 
     if (m_progressText.length() == 0) {
-        std::string textFormat = questTexts().m_progressFormat;
+        std::string textFormat = get_quest_text().m_progressFormat;
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
@@ -1351,7 +1351,7 @@ void type_creature_quest::do_proposal_dialog()
     }
 
     if (m_proposalText.length() == 0) {
-        std::string textFormat = questTexts().m_proposalFormat;
+        std::string textFormat = get_quest_text().m_proposalFormat;
         if (m_limit >= 0)
             textFormat += getTimeLimitText();
         text = format_string(
@@ -1419,7 +1419,7 @@ void type_creature_quest::update()
 {
     if (m_completionText.length() == 0) {
         std::string requirement = get_goal_text();
-        std::string text = questTexts().m_completionFormat;
+        std::string text = get_quest_text().m_completionFormat;
         m_completionText = format_string(text.c_str(),
                                        requirement.c_str());
     }
@@ -1468,7 +1468,7 @@ VA(0x005716e0, 0xCF)
 MAC_ADDRESS(0x167f3c, 0xc0)
 std::string type_resource_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          get_goal_text().c_str());
 }
 
@@ -1532,7 +1532,7 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
     }
 
     if (m_progressText.length() == 0) {
-        std::string textFormat = questTexts().m_progressFormat;
+        std::string textFormat = get_quest_text().m_progressFormat;
         text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
@@ -1588,7 +1588,7 @@ void type_resource_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
-// The canonical questTexts -> getTextColumn chain.
+// The canonical get_quest_text -> get_text chain.
 VA(0x00571cc0, 0x23E)
 MAC_ADDRESS(0x1685e0, 0x1e0)
 void type_resource_quest::update()
@@ -1596,7 +1596,7 @@ void type_resource_quest::update()
     std::vector<std::string> requirements;
     std::string requirement;
     int i;
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     for (i = 0; i <= GOLD; i++) {
         if (m_resources[i] <= 0)
             continue;
@@ -1664,7 +1664,7 @@ MAC_ADDRESS(0x168954, 0xc8)
 OD_ADDRESS(0x6625c0, 0x5c)
 std::string type_be_hero_quest::get_rollover_text() const
 {
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          gpGame->GetHero(m_requiredHero)->name);
 }
 
@@ -1708,7 +1708,7 @@ OD_ADDRESS(0x662750, 0x175)
 void type_be_hero_quest::update()
 {
     hero* requiredHero = gpGame->GetHero(m_requiredHero);
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               requiredHero->name);
@@ -1775,7 +1775,7 @@ std::string type_belong_to_player_quest::get_rollover_text() const
     std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
-    return format_string(questTexts().m_descriptionFormat.c_str(),
+    return format_string(get_quest_text().m_descriptionFormat.c_str(),
                          requirement.c_str());
 }
 
@@ -1813,7 +1813,7 @@ void type_belong_to_player_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
-// The canonical questTexts -> getTextColumn chain.
+// The canonical get_quest_text -> get_text chain.
 VA(0x00572940, 0x204)
 MAC_ADDRESS(0x169050, 0x168)
 OD_ADDRESS(0x662df0, 0x1ac)
@@ -1822,7 +1822,7 @@ void type_belong_to_player_quest::update()
     std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
-    const TSeerHutQuestText& texts = questTexts();
+    const type_quest_text& texts = get_quest_text();
     if (m_proposalText.empty())
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               requirement.c_str());
@@ -1855,7 +1855,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
 
     if (m_quest->hasExpired()) {
         if (humanPlayer) {
-            NormalDialog(m_quest->getTextColumn()->m_emptyText.c_str(),
+            NormalDialog(m_quest->get_text().m_emptyText.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         return;
@@ -1895,7 +1895,7 @@ OD_ADDRESS(0x663300, 0x9f)
 std::string type_quest_guard::get_log_text() const
 {
     return format_string(
-        m_quest->questTexts().m_questLogFormat.c_str(),
+        m_quest->get_quest_text().m_questLogFormat.c_str(),
         m_quest->get_goal_text().c_str());
 }
 
@@ -2393,7 +2393,7 @@ OD_ADDRESS(0x664a20, 0xc2)
 std::string TSeerHut::get_log_text() const
 {
     std::string logFormat =
-        m_quest->questTexts().m_questLogFormat;
+        m_quest->get_quest_text().m_questLogFormat;
     return format_string(
         logFormat.c_str(),
         m_quest->get_goal_text().c_str(),

@@ -66,7 +66,7 @@ public:
     // PlayerHasInfo (0x41f520), just as the Mac code does at 0x3714.
     bool has_log_text() const
     {
-        return m_quest && !m_quest->questTexts().m_questLogFormat.empty();
+        return m_quest && !m_quest->get_quest_text().m_questLogFormat.empty();
     }
 
     // Dreamcast's TSeerHut took a byte. All six SoD 3.1 calls to the new
