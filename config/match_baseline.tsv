@@ -3682,7 +3682,7 @@ sacrifice_window	?all_creatures@type_skeleton_window@@CIHAAUmessage@@@Z	100.0000
 sacrifice_window	?artifact_click@type_sacrifice_window@@QAEXW4TArtifactSlot@@_N@Z	100.0000	100.0000	100.0000	0x1632a0	tokens1:6924f71fb53e
 sacrifice_window	?backpack_click@type_sacrifice_window@@QAEXJ_N@Z	89.0269	89.0269	100.0000	0x1636c0	tokens1:a708a7049de7
 sacrifice_window	?convert_with_commas@@YI?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@J@Z	100.0000	100.0000	100.0000	0x162660	tokens1:28b453246630
-sacrifice_window	?create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z	100.0000	100.0000	100.0000	0x160380	tokens1:5ddb0d3c718f
+sacrifice_window	?create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z	100.0000	100.0000	100.0000	0x160380	tokens1:0f5e751adff0
 sacrifice_window	?create_creature_icons@type_sacrifice_window@@AAEJJJJJJAAJPAPAViconWidget@@1PAPAVtextWidget@@_N@Z	100.0000	100.0000	100.0000	0x161f70	tokens1:9c6f37a5e7df
 sacrifice_window	?create_creature_icons@type_skeleton_window@@AAEXJJJJJJAAJPAPAViconWidget@@1PAPAVtextWidget@@@Z	100.0000	100.0000	100.0000	0x166760	tokens1:5fa2e90d6d00
 sacrifice_window	?create_creature_widgets@type_sacrifice_window@@AAEXAAJH@Z	100.0000	100.0000	100.0000	0x1610f0	tokens1:751b1c2cfd0f
@@ -3948,7 +3948,7 @@ singleselectionwindow	??1CHostWaitDlg@@UAE@XZ	100.0000	100.0000	100.0000	0x18923
 singleselectionwindow	??1CNewMapHeaderInfoMsg@@QAE@XZ	100.0000	100.0000	100.0000	0x18a300	b61fdfca3e91
 singleselectionwindow	??1CNewPlayerUpdateProc@@QAE@XZ	100.0000	100.0000	100.0000	0x183ef0	tokens1:3aecd9205074
 singleselectionwindow	??1GameSelectionHeadersStruct@@QAE@XZ	100.0000	100.0000	100.0000	0x178290	-
-singleselectionwindow	??1TSingleSelectionWindow@@UAE@XZ	100.0000	100.0000	100.0000	0x183b40	tokens1:f075db43f8e7
+singleselectionwindow	??1TSingleSelectionWindow@@UAE@XZ	100.0000	100.0000	100.0000	0x183b40	tokens1:e8191115f721
 singleselectionwindow	??1type_map_creation_bar@@UAE@XZ	100.0000	100.0000	100.0000	0x1770c0	tokens1:972b55f71077
 singleselectionwindow	??4?$_Tree@W4THeroID@@U?$pair@$$CBW4THeroID@@Vt_hero_customization@CMapHeaderData@@@std@@U_Kfn@?$map@W4THeroID@@Vt_hero_customization@CMapHeaderData@@U?$less@W4THeroID@@@std@@V?$allocator@Vt_hero_customization@CMapHeaderData@@@5@@3@U?$less@W4THeroID@@@3@V?$allocator@Vt_hero_customization@CMapHeaderData@@@3@@std@@QAEAAV01@ABV01@@Z	100.0000	100.0000	100.0000	0x18eb10	-
 singleselectionwindow	??4GameSelectionHeadersStruct@@QAEAAU0@ABU0@@Z	100.0000	100.0000	100.0000	0x178440	tokens1:cdd2e43d7112
@@ -4263,7 +4263,7 @@ spells	?HandleCastTeleport@@YIHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1a357
 spells	?HandleCastWallSpell@@YIHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1a3250	tokens1:6d55a6bcce54
 spells	?HandleGetTeleportDestination@@YIHAAUmessage@@@Z	100.0000	100.0000	100.0000	0x1a37d0	tokens1:9f7b73ff954f
 spells	?HasValidSpellTarget@combatManager@@QAE_NW4SpellID@@W4TSkillMastery@@H_NW4TSpellCasterType@1@@Z	100.0000	100.0000	100.0000	0x1a40d0	tokens1:ad6f45c67d12
-spells	?InitiateSpell@combatManager@@QAEXW4SpellID@@W4TSpellCasterType@1@@Z	96.4890	96.4890	100.0000	0x19ec50	tokens1:579b70278d68
+spells	?InitiateSpell@combatManager@@QAEXW4SpellID@@W4TSpellCasterType@1@@Z	95.9593	95.9593	100.0000	0x19ec50	tokens1:b9421bc15074
 spells	?LoadSpellEffect@combatManager@@QAEPAVCSprite@@H@Z	100.0000	100.0000	100.0000	0x1a92f0	tokens1:eb1216407a22
 spells	?MirrorImage@combatManager@@QAEXHH@Z	100.0000	100.0000	100.0000	0x1a6c70	tokens1:c3b7cf2e2007
 spells	?ModifySpellDamage@combatManager@@QBEHHHPBVhero@@0PBVarmy@@_N@Z	100.0000	100.0000	100.0000	0x1a78e0	tokens1:7882cb5891e0

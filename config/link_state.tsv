@@ -22,9 +22,9 @@ bss-misplaced	11
 untranslated	3
 data-absent	8
 padding	16
-code-nonexact	29668
+code-nonexact	29646
 code-nonexact-size	55048
-code-nonexact-aligned	4886
+code-nonexact-aligned	4925
 initializers	20
 retail-code	2328058
 retail-data	358684
@@ -34,7 +34,7 @@ file:headers:same	4090
 file:headers:bytes	4096
 file:headers:size	4096
 file:headers:candidate	4096
-file:.text:same	246927
+file:.text:same	246912
 file:.text:bytes	2330624
 file:.text:size	2330624
 file:.text:candidate	2330624
@@ -62,7 +62,7 @@ file:.idata:same	1839
 file:.idata:bytes	8235
 file:.idata:size	8235
 file:.idata:candidate	8235
-file:file:same	519017
+file:file:same	519002
 file:file:bytes	2732032
 file:file:size	2732032
 file:file:candidate	2732032

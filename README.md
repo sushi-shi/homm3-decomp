@@ -20,19 +20,19 @@ executables.
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,752 exact (99.83%), HIST 4,785 exact (100.00%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,752 exact (99.82%), HIST 4,785 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-17): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
 | `headers`  |       4,090 / 4,096 |    99.85% |            4,096 / 4,096 |                                 |
-| `.text`    | 246,927 / 2,330,624 |    10.59% |    2,330,624 / 2,330,624 | 2,328,058 / 2,329,274 (differs) |
+| `.text`    | 246,912 / 2,330,624 |    10.59% |    2,330,624 / 2,330,624 | 2,328,058 / 2,329,274 (differs) |
 | `.rdata`   |    71,232 / 139,221 |    51.16% |        147,456 / 147,456 |     145,692 / 145,684 (differs) |
 | `.data`    |   158,065 / 212,992 |    74.21% |        212,992 / 212,992 |               323,168 / 323,168 |
 | `.rsrc`    |     36,864 / 36,864 |      100% |          36,864 / 36,864 |                 33,784 / 33,784 |
 | `.idata`   |       1,839 / 8,235 |    22.33% |            8,235 / 8,235 |                                 |
-| whole file | 519,017 / 2,732,032 |    19.00% |    2,732,032 / 2,732,032 |                                 |
+| whole file | 519,002 / 2,732,032 |    19.00% |    2,732,032 / 2,732,032 |                                 |
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
