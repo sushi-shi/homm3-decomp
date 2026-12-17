@@ -218,7 +218,7 @@ int slider::Main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
         && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
-        return Deselect(&msg);
+        return Deselect(msg);
 
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
@@ -302,7 +302,7 @@ int slider::Main(message& msg)
         clickY = msg.codeY - parentWindow->y;
         if (!(status & WIDGET_DIMMED) && clickX >= x && clickY >= y
             && clickX < x + width && clickY < y + height) {
-            Select(&msg, false);
+            Select(msg, false);
             while (msg.id != MESSAGE_LEFT_BUTTON_UP
                    && msg.id != MESSAGE_RIGHT_BUTTON_UP) {
                 PollSound();
@@ -319,7 +319,7 @@ int slider::Main(message& msg)
                         if (clickX >= x + knob_start
                             && clickX < x + width - knob_start
                             && clickY >= y && clickY < y + height)
-                            Select(&msg, true);
+                            Select(msg, true);
                     } else {
                         if (x - clickX < 40 && x - clickX > 0)
                             clickX = x;
@@ -329,14 +329,14 @@ int slider::Main(message& msg)
                         if (clickX >= x && clickY >= y + knob_start
                             && clickX < x + width
                             && clickY < y + height - knob_start)
-                            Select(&msg, true);
+                            Select(msg, true);
                     }
                 }
                 Process1WindowsMessage();
                 msg = gpInputManager->GetEvent();
             }
             if (status & WIDGET_SELECTED) {
-                Deselect(&msg);
+                Deselect(msg);
                 return 2;
             }
             return 1;
@@ -349,7 +349,7 @@ int slider::Main(message& msg)
         if (!(status & WIDGET_DRAWN))
             break;
         if (status & WIDGET_SELECTED)
-            return Deselect(&msg);
+            return Deselect(msg);
         goto passOn;
     }
 
@@ -362,7 +362,7 @@ DC_ADDRESS(0x14a380, 0x188)
 MAC_ADDRESS(0x189f24, 0x264)
 OD_ADDRESS(0x68dfb0, 0x291)
 DC_LOC(477, 64)
-int slider::Select(message* msg, bool dragging)
+int slider::Select(message& msg, bool dragging)
 {
     status |= WIDGET_SELECTED;
 
@@ -399,11 +399,11 @@ int slider::Select(message* msg, bool dragging)
     Draw();
     gpWindowManager->UpdateScreen(
         parentWindow->x + x, parentWindow->y + y, width, height);
-    msg->id = MESSAGE_WIDGET;
-    msg->codeX = WIDGET_SELECT;
-    msg->codeY = id;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = WIDGET_SELECT;
+    msg.codeY = id;
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + 60;
-    iLeftRightSave = msg->qualifier & MESSAGE_MODIFIER_MASK;
+    iLeftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
 
     if (oldState != currentState) {
         oldState = currentState;
@@ -419,7 +419,7 @@ DC_ADDRESS(0x14a508, 0x174)
 MAC_ADDRESS(0x18a188, 0x260)
 OD_ADDRESS(0x68e2f0, 0x29d)
 DC_LOC(545, 54)
-int slider::Deselect(message* msg)
+int slider::Deselect(message& msg)
 {
     if (!(status & WIDGET_SELECTED))
         return 0;
@@ -452,10 +452,10 @@ int slider::Deselect(message* msg)
     Draw();
     gpWindowManager->UpdateScreen(
         parentWindow->x + x, parentWindow->y + y, width, height);
-    msg->id = MESSAGE_WIDGET;
-    msg->codeY = id;
-    msg->codeX = WIDGET_DESELECT;
-    msg->qualifier = iLeftRightSave;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = id;
+    msg.codeX = WIDGET_DESELECT;
+    msg.qualifier = iLeftRightSave;
     iLeftRightSave = 0;
 
     if (oldState != currentState) {

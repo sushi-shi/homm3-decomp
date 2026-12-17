@@ -670,7 +670,7 @@ public:
                         type_point& trigger_point, NewmapCell*& peventCell);
     int ProcessKeyPress(const message& msg, bool& exitFlag,
                         type_point& trigger_point, NewmapCell*& peventCell);
-    void ProcessRadarSelect(const message* msg);
+    void ProcessRadarSelect(const message& msg);
     void ProcessMapSelect(const message& msg, type_point& trigger_point,
                           NewmapCell*& peventCell);
     void EraseObj(NewmapCell* thisCell, type_point point,

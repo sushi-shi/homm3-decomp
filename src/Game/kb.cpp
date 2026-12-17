@@ -2829,9 +2829,9 @@ DC_ADDRESS(0x0e225c, 0x10)
 MAC_ADDRESS(0x112660, 0x20)
 OD_ADDRESS(0x590300, 0x1c)
 DC_LOC(2630, 2)
-int TrueFalseDialogHandler(message* msg)
+int TrueFalseDialogHandler(message& msg)
 {
-    return EventWindowHandler(*msg);
+    return EventWindowHandler(msg);
 }
 
 VA(0x004f11a0, 0x2bc)

@@ -226,7 +226,7 @@ bool type_artifact_offering_widget::handle_click(
 class type_army_slot_widget : public iconWidget {
 public:
     long m_slot;
-    unsigned char m_leftPane;
+    bool m_leftPane;
 
     type_army_slot_widget(long new_x, long new_y, long new_w, long new_h,
                           long new_slot, long new_id, const char* image,
@@ -238,13 +238,10 @@ SIZE(type_army_slot_widget, 0x50);
 
 // Inlined at both calls in create_creature_icons.
 // Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
-// and creature_click's left_pane. The stored m_leftPane and creature_click's
-// parameter stay unsigned char: with the whole chain bool, VC6 inlined
-// vector::push_back in create_creature_icons (97.15%) where retail calls it
-// (config/reviews/bool-literals.tsv).
+// and creature_click's left_pane.
 //
-// Evidence: the SoD jumps fit the bool parameter here and in
-// create_creature_icons.
+// Evidence: the SoD jumps fit the bool parameter here, in
+// create_creature_icons and in creature_click.
 DC_ADDRESS(0x1240ec, 0x80)
 MAC_ADDRESS(0x1555f8, 0x7c)
 DC_LOC(263, 4)
@@ -1738,7 +1735,7 @@ DC_ADDRESS(0x1270f0, 0x29e)
 MAC_ADDRESS(0x15b2a4, 0x374)
 DC_LOC(1721, 69)
 void type_sacrifice_window::creature_click(
-    long slot, bool right_click, unsigned char left_pane)
+    long slot, bool right_click, bool left_pane)
 {
     if (right_click || slot == current_creature.m_group || slot < 0) {
         if (slot < 0)

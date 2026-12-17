@@ -224,7 +224,7 @@ message inputManager::GetEvent()
         iHead++;
         iHead %= MAX_NUM_MESSAGES;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
-            AsciiConvert(&localEvent);
+            AsciiConvert(localEvent);
     }
     return localEvent;
 }
@@ -245,7 +245,7 @@ message inputManager::PeekEvent()
         localEvent = iBuffer[iHead];
         iHead = iHead % MAX_NUM_MESSAGES;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
-            AsciiConvert(&localEvent);
+            AsciiConvert(localEvent);
     }
     return localEvent;
 }
@@ -287,37 +287,37 @@ DC_ADDRESS(0x0ddd60, 0x114)
 MAC_ADDRESS(0x10e55c, 0xc)
 OD_ADDRESS(0x5895d0, 0x248)
 DC_LOC(991, 47)
-void inputManager::AsciiConvert(message* msg)
+void inputManager::AsciiConvert(message& msg)
 {
-    if ((msg->codeX >= KEYCODE_F1 && msg->codeX <= KEYCODE_F10)
-        || msg->codeX == KEYCODE_F11 || msg->codeX == KEYCODE_F12)
-        msg->codeX = scanCodeTable[msg->codeX];
+    if ((msg.codeX >= KEYCODE_F1 && msg.codeX <= KEYCODE_F10)
+        || msg.codeX == KEYCODE_F11 || msg.codeX == KEYCODE_F12)
+        msg.codeX = scanCodeTable[msg.codeX];
     else
-        msg->codeX = scanCodeTable[msg->codeX] & 0xff;
-    if ((msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
-        if (msg->codeX > '@' && msg->codeX < '[')
-            msg->codeX += 'a' - 'A';
+        msg.codeX = scanCodeTable[msg.codeX] & 0xff;
+    if ((msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) == 0) {
+        if (msg.codeX > '@' && msg.codeX < '[')
+            msg.codeX += 'a' - 'A';
     }
-    if (msg->qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) {
-        switch (msg->codeX) {
-        case '1': msg->codeX = '!'; break;
-        case '2': msg->codeX = '@'; break;
-        case '3': msg->codeX = '#'; break;
-        case '4': msg->codeX = '$'; break;
-        case '5': msg->codeX = '%'; break;
-        case '6': msg->codeX = '^'; break;
-        case '7': msg->codeX = '&'; break;
-        case '8': msg->codeX = '*'; break;
-        case '9': msg->codeX = '('; break;
-        case '0': msg->codeX = ')'; break;
-        case '-': msg->codeX = '_'; break;
-        case '=': msg->codeX = '+'; break;
-        case '\\': msg->codeX = '|'; break;
-        case ';': msg->codeX = ':'; break;
-        case '\'': msg->codeX = '"'; break;
-        case ',': msg->codeX = '<'; break;
-        case '.': msg->codeX = '>'; break;
-        case '/': msg->codeX = '?'; break;
+    if (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) {
+        switch (msg.codeX) {
+        case '1': msg.codeX = '!'; break;
+        case '2': msg.codeX = '@'; break;
+        case '3': msg.codeX = '#'; break;
+        case '4': msg.codeX = '$'; break;
+        case '5': msg.codeX = '%'; break;
+        case '6': msg.codeX = '^'; break;
+        case '7': msg.codeX = '&'; break;
+        case '8': msg.codeX = '*'; break;
+        case '9': msg.codeX = '('; break;
+        case '0': msg.codeX = ')'; break;
+        case '-': msg.codeX = '_'; break;
+        case '=': msg.codeX = '+'; break;
+        case '\\': msg.codeX = '|'; break;
+        case ';': msg.codeX = ':'; break;
+        case '\'': msg.codeX = '"'; break;
+        case ',': msg.codeX = '<'; break;
+        case '.': msg.codeX = '>'; break;
+        case '/': msg.codeX = '?'; break;
         }
     }
 }

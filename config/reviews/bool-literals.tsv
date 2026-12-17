@@ -3,5 +3,4 @@
 # disagreement. Columns (tab-separated): qualified name, position (parameter
 # number from 1, or `return`/`type`), reason. docs/cleanup/bool-literals.md.
 name	position	reason
-type_sacrifice_window::creature_click	3	DC ..._N; type_army_slot_widget::handle_click passes the byte m_leftPane here without normalization; with this, m_leftPane and the constructor and create_creature_icons parameters all bool, VC6 inlined vector::push_back in create_creature_icons (97.15%) where retail calls it
 notifyNoSaved	type	DC ?notifyNoSaved@@3_NA; as bool, setMapHeaders, WindowHandler and OnSetAsHostMsg drop from 100% (99.98/99.98/99.99%) (lane TN)

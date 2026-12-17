@@ -88,8 +88,8 @@ public:
     // Dreamcast declares get_state after get_maximum and never calls it; no
     // native image has a body.
     int get_state() const;
-    int Select(message* msg, bool dragging);
-    int Deselect(message* msg);
+    int Select(message& msg, bool dragging);
+    int Deselect(message& msg);
     void KeyAccel(int x1, int x2, int x3, int x4, int key);
 
 protected:

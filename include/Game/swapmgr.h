@@ -267,9 +267,9 @@ private:
     void UpdateSlot(int iHero, TArtifactSlot slot);
 public:
     void updateAllSlots();
+private:
     void UpdateBackpackItem(int iHero, int i);
     void UpdateBackpack(int iHero);
-private:
     // Original AAAXHHH_N / AAAXJJ_N publics prove private Boolean flags.
     void HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
     void handle_artifact_click(long side, long id, bool right_click);
