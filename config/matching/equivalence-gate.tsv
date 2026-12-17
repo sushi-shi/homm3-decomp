@@ -9,7 +9,7 @@
 image	unit	function
 game	viewarmywindow	??0TViewArmyWindow@@QAE@PBVarmy@@HH_N@Z
 game	army	?do_attack@army@@AAE_NPAV1@H@Z
-game	customcampaign	?pruneCrossoverHeroes@t_campaign_state@@QAEXPBVt_campaign_header@@@Z
+game	customcampaign	?trim_hero_pools@t_campaign_state@@IAEXABVt_campaign_header@@@Z
 game	game	?LoadMap@game@@QAE_NPAVTAbstractFile@@@Z
 game	townmgr	?BuyBuild@townManager@@QAEHHHH@Z
 game	campaignbrief	?UpdateAllyEnemyFlags@TCampaignBrief@@QAEXXZ

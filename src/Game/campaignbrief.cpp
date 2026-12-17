@@ -219,7 +219,7 @@ int playerSlot;
 // the positions the scenario leaves empty.
 
 // Evidence: the body equals the /Od SoD 3.1 one (0x4a29d0): the player
-// slot through the header's forwarding getStartOptionPlayer with the choice
+// slot through the header's forwarding get_starting_position with the choice
 // from get_bonus_choice, an empty position skipped with `continue`, and
 // each flag id computed at both GetWidget calls (no id local; Mac's single
 // r25 at 0x6468c/0x646c8 is CodeWarrior's common subexpression). The Mac
@@ -233,7 +233,7 @@ DC_LOC(481, 36)
 void TCampaignBrief::UpdateAllyEnemyFlags()
 {
     playerSlot =
-        m_campaign->getStartOptionPlayer(m_selectedScenario,
+        m_campaign->get_starting_position(m_selectedScenario,
             gpGame->sCampaign.get_bonus_choice());
     int enemyFlag = 0;
     int allyFlag = 0;
@@ -575,7 +575,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             t_scenario* scenario = m_campaign->get_scenario(i);
             gpGame->sSetup.bThisFileInitialized = 0;
             if (scenario->valid()) {
-                m_campaign->loadScenario(i, &mapHeader);
+                m_campaign->get_map_header(i, mapHeader);
                 gpGame->SetupOrigData();
                 gpGame->InitNewGame(
                     scenario->get_difficulty(), i, &mapHeader, NULL);
@@ -1064,7 +1064,7 @@ int TCampaignBrief::message_handler(message& msg)
                 IncProgressBar(true);
 
                 NewSMapHeader mapHeader;
-                brief->m_campaign->loadScenario(selected, &mapHeader);
+                brief->m_campaign->get_map_header(selected, mapHeader);
                 gpGame->ResetGame(difficulty, selected, &mapHeader);
                 gpGame->sCampaign.start_scenario(choice);
                 memset(ArtifactGoldResource, NEW_MAP_BONUS_RANDOM,
@@ -1072,7 +1072,7 @@ int TCampaignBrief::message_handler(message& msg)
                 IncProgressBar(true);
 
                 int gamePos =
-                    brief->m_campaign->getStartOptionPlayer(selected, choice);
+                    brief->m_campaign->get_starting_position(selected, choice);
                 strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
                 giThisGamePos = gamePos;
                 brief->m_campaign->start_scenario(selected, choice);

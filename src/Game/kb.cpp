@@ -1076,9 +1076,9 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // (`predict-inline --cost`), but the saved budget then expands the second
 // ShowProgressBar's GetMap, which retail calls; no byte-identical heavier
 // DrawProgressCount spelling is known. DC 240..247 shows only the guard,
-// the loop and the Draw row. The existing t_campaign_state::getCurrentScenario()
+// the loop and the Draw row. The existing t_campaign_state::get_scenario()
 // at the runGame map-score test is 89.13 -> 89.07%, so that site stays a
-// direct read (placeCrossoverHeroes takes the helper, byte-flat).
+// direct read (convert_placeholders takes the helper, byte-flat).
 // 2026-12-03 solver window: the eleven free sites must fall after the
 // scored-map ShowProgressBar and before the scoring path's ~string (retail
 // expands that _Tidy). Every call there matches retail, Mac and DC 1557..1690,
@@ -1124,7 +1124,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // /Od SoD 3.1 build (`PBD0`) and is declared so again (lane FS, 2026-12-12:
 // byte-flat in game, kb and singleselectionwindow once game is delinked).
 // Unbacked `char*` for playFramedVideo (-2) and a non-const
-// completeCurrentMap (-1) reach 2980; real C2 is 91.16 over 2960..2990,
+// set_won (-1) reach 2980; real C2 is 91.16 over 2960..2990,
 // so types cannot supply the ~95..125 tuples.
 // 2026-12-11 free sites: the solver also fits 2 more cb <= 40 root sites
 // anywhere after the restart arm's last IncProgressBar. Diagnostic inline
@@ -1152,7 +1152,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // g_runStartEventsOnEntry = 1), and so do Mac and Dreamcast.
 // 2026-12-11 lane OM: the callees oldmain expands and the kb ones it
 // retains now equal their /Od SoD 3.1 bodies (DoCampaignWindow's bool,
-// openCampaignVideo's origin locals, getStartOptionPlayer's direct index,
+// openCampaignVideo's origin locals, get_starting_position's direct index,
 // the DoMultiPlayerWindow and PickLoadGame switches, LostGame and
 // playFramedVideo's message and loop, ShowCongrats, ShutDown), except the
 // large CreditsWait/CongratsWait and NormalDialog's Complete frame size:
@@ -1789,7 +1789,7 @@ int oldmain()
                 // the /Od SoD 3.1 build asks the header in one call
                 // (0x4a2b90), as CampaignBriefHandler does.
                 int playerPos =
-                    campaignBrief.getStartOptionPlayer(currentMap, briefingChoice);
+                    campaignBrief.get_starting_position(currentMap, briefingChoice);
                 gpGame->player[playerPos].isHuman = true;
                 gpGame->player[playerPos].isLocal = true;
                 giThisGamePos = playerPos;
@@ -1934,7 +1934,7 @@ int oldmain()
                     campaignBrief.open();
                     // Complete reloads gpGame here (+0x1572), after the
                     // header load; the following epilogue keeps cached ESI.
-                    gpGame->sCampaign.completeCurrentMap(&campaignBrief);
+                    gpGame->sCampaign.set_won(campaignBrief);
                     SaveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
                     if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
