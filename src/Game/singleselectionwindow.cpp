@@ -8047,7 +8047,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
         // The player-recipient overload with toWho=0 (Mac uses the DPID
         // overload).
-        int iReturn = mapHeaderMsg.send(0, false, true);
+        int iReturn = mapHeaderMsg.transmit(0, false, true);
         if (!SendPlayerPositions(0))
             return false;
         g_playerTurn = giCurPlayer;
