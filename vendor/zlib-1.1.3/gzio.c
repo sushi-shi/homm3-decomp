@@ -11,6 +11,8 @@
 
 #include "zutil.h"
 
+int errno = 0;
+
 struct internal_state {int dummy;}; /* for buggy compilers */
 
 #ifndef Z_BUFSIZE

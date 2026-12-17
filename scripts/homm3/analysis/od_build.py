@@ -1379,7 +1379,7 @@ def ensure_od_drive(root: Path) -> None:
 
 def _stage_archives(root: Path, out: Path, units: list[str] | None) -> None:
     """Use exactly the objects odbuild link archives. The game comparison
-    includes project sources such as src/zlib/gzio.c by default. Vendor
+    includes project sources by default. Vendor
     members can also be requested by name. Neither needs a /Gr side build.
     """
     from homm3 import manifest

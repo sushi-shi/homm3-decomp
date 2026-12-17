@@ -1417,9 +1417,10 @@ name a bucket can choose:
   collide with LIBCMT's. The Rich block equals retail's (10/8168, the C
   compiler, 178 objects with the fourteen zlib members), so retail had no
   extra member either. One of the fourteen carried the definition.
-  `src/zlib/gzio.c` includes the pristine 1.1.3 source and defines the cell
-  with an explicit zero. The choice of gzio is an inference from its four
-  uses and the absence of uses in the other members. The image proves the
+  NWC's `vendor/zlib-1.1.3/gzio.c` defines the cell with an explicit zero
+  (recorded in `gzio.c.patch`). The choice of gzio is an inference from its
+  four uses, the absence of uses in the other members, and NWC's other
+  edit of the same file. The image proves the
   library boundary but does not distinguish the member. This removes the
   four bytes between the game objects and their effect on alignment.
   The first hero mask now follows the displacement of the preceding game
