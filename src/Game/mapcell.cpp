@@ -4230,6 +4230,15 @@ void NewfullMap::rebuildObjectTypeIndex()
 // vector<int>::push_back(const int&). Both count reads use int_buffer, then
 // copy to numObjects; count owns read lengths and object-reader status, and
 // int v scans invalid placements.
+//
+// Evidence: Dreamcast's CodeView scopes v to the object loop's block, and
+// SoD 3.1 /Od 0x5ace50 frames it last, after oldSprites; it is declared at
+// the head of that block rather than in its for (Dreamcast leaves two
+// lines, 3900..3901, between the loop and its first statement). With the
+// stream's unsigned byte counts converted into count, that body costs 940
+// IL tuples, inside the 940..942 for which the game's inline decisions
+// hold (943 with v declared in the for: one more size() expanded in the
+// sprite resize and oldSprites' _Destroy kept a call, 90.80%).
 VA(0x00504470, 0x5C9)
 DC_ADDRESS(0x0f2c20, 0x3f6)
 MAC_ADDRESS(0x127278, 0x440)  // order-map: calls readObject 0x502e00 + readObjectType 0x503780 + GetSprite 0x55c7b0 + Random x2 (CObject ctor inlined) + progress-bar helpers; $E482-$E485 pair sits just before at 0x104260/0x104290 matching DC link order; EH-bearing
@@ -4294,12 +4303,13 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     numObjects = int_buffer;
     Objects.resize(numObjects);
     for (x = 0; x < Objects.size(); ++x) {
+        int v;
+
         count = readObject(infile, Objects[x], mapVersion);
         if (count < 0)
             return -1;
 
-        for (int v = 0; v < InvalidPlacementList.size();
-             ++v) {
+        for (v = 0; v < InvalidPlacementList.size(); ++v) {
             if (Objects[x].TypeID == InvalidPlacementList[v]) {
                 sprintf(gText,
                         DATA_COMPGEN(0x0067fb48, readMapObjectsInvalidObject,
