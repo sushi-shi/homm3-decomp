@@ -42,7 +42,7 @@ DC_LOC(40, 10)
 Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
                        const TPalette24& p24, int csize)
     : resource(name, RType_bitmap),
-      ImageSize(w * h), Width(w), Height(h), palette(&p24)
+      ImageSize(w * h), Width(w), Height(h), palette(p24)
 {
     DataSize = csize ? csize : ImageSize;
     map = new unsigned char[DataSize];

@@ -207,10 +207,10 @@ DC_ADDRESS(0x10a854, 0x4a)
 MAC_ADDRESS(0x13ba10, 0x68)
 OD_ADDRESS(0x5dfaf0, 0x48)
 DC_LOC(189, 3)
-TPalette16::TPalette16(const TPalette16* copy)
+TPalette16::TPalette16(const TPalette16& copy)
     : resource(NULL, RType_null)
 {
-    memcpy(Palette, copy->Palette, sizeof(Palette));
+    memcpy(Palette, copy.Palette, sizeof(Palette));
 }
 
 VA(0x00522910, 0x21)
@@ -218,11 +218,11 @@ DC_ADDRESS(0x10a8a0, 0x40)
 MAC_ADDRESS(0x13ba78, 0x48)
 OD_ADDRESS(0x5dfb50, 0x3b)
 DC_LOC(194, 7)
-TPalette16* TPalette16::operator=(const TPalette16* from)
+TPalette16& TPalette16::operator=(const TPalette16& from)
 {
-    if (this != from)
-        memcpy(Palette, from->Palette, sizeof(Palette));
-    return this;
+    if (this != &from)
+        memcpy(Palette, from.Palette, sizeof(Palette));
+    return *this;
 }
 
 VA(0x00522940, 0xB)
@@ -614,10 +614,10 @@ DC_ADDRESS(0x10ba3c, 0x4a)
 MAC_ADDRESS(0x13c3b8, 0x68)
 OD_ADDRESS(0x5e10e0, 0x48)
 DC_LOC(635, 3)
-TPalette24::TPalette24(const TPalette24* copy)
+TPalette24::TPalette24(const TPalette24& copy)
     : resource(NULL, RType_null)
 {
-    memcpy(Palette, copy->Palette, sizeof(Palette));
+    memcpy(Palette, copy.Palette, sizeof(Palette));
 }
 
 VA(0x00522f30, 0x21)

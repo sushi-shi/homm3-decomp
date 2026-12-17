@@ -49,7 +49,7 @@ public:
     // DC LF_MEMBER Palette at +0x1c, type 0x1a26: unsigned char[768].
     // Retail copies the same 0x300-byte payload; preserve the native array.
     unsigned char Palette[768];
-    TPalette24(const TPalette24* copy);
+    TPalette24(const TPalette24& copy);
     TPalette24& operator=(const TPalette24& from);
     // NO exception specification: Bitmap816::~Bitmap816's retail unwind map
     // keeps a {p16, resource} cleanup chain across the ~TPalette24 call,
@@ -107,7 +107,7 @@ private:
     static unsigned int blue_mask;
 
 public:
-    TPalette16(const TPalette16* copy);
+    TPalette16(const TPalette16& copy);
 
     // Retail 0x522940 reinstalls the TPalette16 vptr and tail-calls the
     // resource destructor. Keeping this out-of-line declaration is also
@@ -116,7 +116,7 @@ public:
 
     virtual int get_memory_usage() const;
 
-    TPalette16* operator=(const TPalette16* from);
+    TPalette16& operator=(const TPalette16& from);
     void Cycle(int begin, int end, int step);
     void Colorize(float hue, float saturation);
     void Gray();

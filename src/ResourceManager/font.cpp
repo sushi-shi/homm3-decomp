@@ -111,7 +111,7 @@ void font::SetPalette(const TPalette16& new_palette)
 {
     // DC82 calls the reference copy assignment; Complete calls the pointer
     // assignment, which copies palette data through that canonical overload.
-    Palette = &new_palette;
+    Palette = new_palette;
 }
 
 VA(0x004b51a0, 0xA9)

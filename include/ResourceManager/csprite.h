@@ -368,7 +368,7 @@ public:
     {
         if (p)
             delete p;
-        p = new TPalette16(&pal);
+        p = new TPalette16(pal);
     }
 
     // The 24-bit twin; ResourceManager::GetSprite installs both palettes
@@ -383,7 +383,7 @@ public:
     {
         if (p24)
             delete p24;
-        p24 = new TPalette24(&pal);
+        p24 = new TPalette24(pal);
     }
     void ResetPalette();
     unsigned short* GetPalette();
