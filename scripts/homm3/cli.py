@@ -125,7 +125,7 @@ Subcommands
         each build; Dreamcast lines, Mac offsets, SoD 3.1 and Complete
         addresses per definition; writes docs/reference/placement-evidence.md.
 
-  odbuild <compile|score|addresses|structure|layout|link|exe-diff|pair|ours|compare|sites|frames|diff|lacking|helpers|show|disasm|unreferenced|claims|rotate|ilt> ...
+  odbuild <compile|score|addresses|structure|layout|link|exe-diff|pair|ours|compare|sites|frames|diff|lacking|helpers|show|disasm|unreferenced|claims|rotate|color-trace|ilt> ...
         The unoptimized (/Od) Simplified Chinese SoD 3.1 game
         (homm3.analysis.od_build): our units compiled /Od /ZI as it was,
         paired body by body; call lists, frame slots and bodies compared;
@@ -500,6 +500,8 @@ def _dispatch(argv: list[str]) -> int:
             return run_module("homm3.analysis.od_claims", *argv[2:])
         if argv[1:2] == ["rotate"]:
             return run_module("homm3.analysis.od_rotate", *argv[2:])
+        if argv[1:2] == ["color-trace"]:
+            return run_module("homm3.analysis.od_colors", *argv[2:])
         if argv[1:2] == ["score"]:
             return run_module("homm3.analysis.od_score", *argv[2:])
         if argv[1:2] == ["structure"]:

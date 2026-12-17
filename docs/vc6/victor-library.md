@@ -1781,6 +1781,54 @@ hooked as the VC6 shim does (`shim/register_trace.c`, about a hundred
 hook offsets in `inline_trace.c`), which is not a bounded port. The open
 keys are worked by hand.
 
+### The VC5 colour trace (2026-12-17)
+
+`homm3 [--image IMAGE] odbuild color-trace UNIT [--function NAME]` shows
+VC5's global register colouring, as `homm3 vc6 color-trace` does for VC6.
+VC5's `c2.exe` has the VC6 routines in an older build
+([regalloc.md, 3b](regalloc.md#3b-global-assignment-uses-register-costs-2026-09-07)):
+
+| | VC6 `C2.DLL` (RVA) | VC5 `c2.exe` |
+| --- | --- | --- |
+| colouring routine (group in ECX, class in EDX) | `0x245c3` | `0x41b785` |
+| cost array, nine dwords | `0x9d868` | `0x4931d8` |
+| register order table, by class | `0xa0a14` | `0x4931d0` |
+| chosen register in EDI | `0x24748` | `0x41b8fb` |
+| candidate-set membership test | `0x19b5` | `0x40181e` |
+| driver takes the list head | | `0x4171fd` |
+| the driver's only call of the routine | | `0x4171cf` |
+
+The group fields are at the same offsets: priority `+0x0c`, handle `+0x1c`,
+candidate set `+0x20`, preferences `+0x34`, weight `+0x3c`, tie key `+0x40`.
+The driver skips a group whose weight is not positive. A group that gets
+no register can come back later in the pass under the same handle with
+other flags and another priority.
+
+The tool adds a section to a private copy of `c2.exe` (source in
+`scripts/homm3/analysis/od_colors.asm`) and patches three sites. It logs
+through the C runtime the compiler already imports. Each row is one group:
+decision number, priority, tie key, weight, handle, flags, the register
+chosen, the eligible registers and their non-zero costs. A row without a
+decision number is a group the driver took and gave no register.
+
+C2 names neither the function of a pass nor the variable of a group.
+`--function NAME` finds the pass by forcing one decision and looking at
+which function's bytes move. `--force N=REG` forces decision `N` and prints
+the changed instructions, which identify the group.
+
+Worked case, SoD's `savepcx` at 0x733a90 (Complete discards it). With the
+row-byte count written as `if (bits == 1) ... else ...` in `WritePcxData`,
+the constant `1` has four uses that a register would shorten and gets weight
+1 and priority -24. The file handle returned by OpenFile, carried to the
+header's `_lwrite`, has priority -26. Both can only take EBX. The constant
+is coloured first, and the handle is then reloaded from the stack. SoD
+keeps the handle in EBX and compares with the immediate. With a `switch`
+on the bit count the constant has three uses and weight 0, the driver skips
+it, and every register of the function agrees with SoD. Two instruction
+groups remain: the `switch` itself, and the first-pixel sum, which SoD
+forms in EAX and copies to EDI. The natural source that keeps the handle
+ahead of the constant is not found.
+
 ### What the 4.11 DLL says about helpers
 
 Call sequences of the full 4.11 DLL against retail's retained functions
