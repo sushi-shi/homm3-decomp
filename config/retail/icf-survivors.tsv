@@ -30,7 +30,7 @@ retail	module	symbol	size	relocs
 0x4504b0	border.obj	?GetRealHeight@bitmapBorder@@UBEHXZ	16	0
 0x454050	bottomviewsubwindow.obj	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	16	0
 0x454060	bottomviewsubwindow.obj	?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	16	0
-0x45b140	campaignbrief.obj	??1?$map@HUtype_map_hero_info@CMapHeaderData@@U?$less@H@std@@V?$allocator@Utype_map_hero_info@CMapHeaderData@@@4@@std@@QAE@XZ	112	9
+0x45b140	campaignbrief.obj	??1?$map@W4THeroID@@Vt_hero_customization@CMapHeaderData@@U?$less@W4THeroID@@@std@@V?$allocator@Vt_hero_customization@CMapHeaderData@@@5@@std@@QAE@XZ	112	9
 0x45bad0	campaignbrief.obj	?get_right_click_text@t_scenario@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	320	12
 0x4601f0	campaignwindow.obj	??4?$vector@Utype_artifact@@V?$allocator@Utype_artifact@@@std@@@std@@QAEAAV01@ABV01@@Z	432	2
 0x46a650	cmbtmgr.obj	??1?$vector@_NV?$allocator@_N@std@@@std@@QAE@XZ	48	1
@@ -45,8 +45,8 @@ retail	module	symbol	size	relocs
 0x484d50	customcampaign.obj	?bonus_is_bitmap@t_start_resource_bonus@@UBE_NXZ	16	0
 0x485340	customcampaign.obj	??_Gt_start_spell_bonus@@UAEPAXI@Z	48	2
 0x485370	customcampaign.obj	??1t_start_spell_bonus@@UAE@XZ	16	1
-0x485a30	customcampaign.obj	?usesBitmapIcon@t_start_hero_options@@UBE_NH@Z	16	0
-0x485d80	customcampaign.obj	?setTown@t_start_hero_options@@UAEXPAVCMapHeaderData@@@Z	16	0
+0x485a30	customcampaign.obj	?bonus_is_bitmap@t_start_hero_options@@UBE_NH@Z	16	0
+0x485d80	customcampaign.obj	?update@t_start_hero_options@@UAEXAAVNewSMapHeader@@@Z	16	0
 0x487e00	customcampaign.obj	??1TStreamBufFile@?%C:\Dev\Heroes 3 Exp 2\Game\CustomCampaign.cpp24815661@@UAE@XZ	16	1
 0x48b440	customcampaign.obj	?size@?$vector@Ut_scenario_state@@V?$allocator@Ut_scenario_state@@@std@@@std@@QBEIXZ	48	0
 0x48b4a0	customcampaign.obj	?clear@?$vector@PAVt_scenario@@V?$allocator@PAVt_scenario@@@std@@@std@@QAEXXZ	64	0
