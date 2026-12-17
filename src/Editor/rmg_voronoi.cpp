@@ -88,7 +88,7 @@ void type_edge::disconnect()
     m_twin->splice(twinPrevious);
 }
 
-// Provisional edge flip: retail saves both predecessors before disconnect,
+// The edge flip: retail saves both predecessors before disconnect,
 // transfers their opposite sites/zones, and splices into the new rings.
 // Using the opposite-site/zone and left-face accessors throughout this flip,
 // disconnect and addSite's closing test lowers addSite; the other support
@@ -97,8 +97,10 @@ void type_edge::disconnect()
 // arguments, passes the edge in ecx here (0x4cc68e) and in the segment test
 // (0x4cc6f2, ret 8), while its circumcircle test leaves its 32 argument
 // bytes to the caller; Mac 0x25c3ec likewise takes the edge first (r3).
+//
+// Evidence: the SoD jump fits this spelling.
 MAC_ADDRESS(0x25c204, 0xb0)
-void type_edge::flip()
+void type_edge::rotate()
 {
     type_edge* previous = m_previous;
     type_edge* twinPrevious = m_twin->m_previous;
@@ -146,7 +148,7 @@ static bool isRmgCounterClockwise(type_2d_point first, type_2d_point second, typ
 // the edge's site, the point and the twin's site: a half-edge member, as
 // the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
 MAC_ADDRESS(0x25c36c, 0x48)
-bool type_edge::isRightOf(type_2d_point point) const
+bool type_edge::point_is_right(type_2d_point point) const
 {
     return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
@@ -178,7 +180,7 @@ static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 // calls like retail; a TRmgLine constructor/evaluate pair is refused at
 // that budget too, so the equation stays inline; an orientation call here
 // is lower than the accessor form. The line origin is bound by reference to the site field, the
-// way the flip helper reads it: retail loads org.x once into ecx and spills
+// way the rotate helper reads it: retail loads org.x once into ecx and spills
 // dx/dy to [ebp-8]/[ebp-0xc] for the four products, which only this binding
 // reproduces; a by-value type_2d_point copy through the accessor re-reads the
 // field and keeps dx in a register. The edge's own fields, not its
@@ -301,17 +303,17 @@ type_edge* TRmgVoronoi::locate(type_2d_point point)
             return edge;
         if (point == edge->get_end_point())
             return edge->get_reverse_edge();
-        if (edge->isRightOf(point)) {
+        if (edge->point_is_right(point)) {
             edge = edge->get_reverse_edge();
             continue;
         }
         type_edge* next = edge->get_next();
-        if (!next->isRightOf(point)) {
+        if (!next->point_is_right(point)) {
             edge = next;
             continue;
         }
         type_edge* previous = edge->get_reverse_edge()->get_previous()->get_reverse_edge();
-        if (previous->isRightOf(point))
+        if (previous->point_is_right(point))
             return edge;
         edge = previous;
     }
@@ -383,10 +385,10 @@ void TRmgVoronoi::addSite(type_2d_point point, type_map_zone* zone)
     do {
         type_edge* previous = edge->get_previous();
         type_edge* twinPrevious = edge->get_reverse_edge()->get_previous();
-        if (edge->isRightOf(previous->get_end_point())
+        if (edge->point_is_right(previous->get_end_point())
             && isRmgPointInsideCircle(edge->get_start_point(),
                 previous->get_end_point(), edge->get_end_point(), point)) {
-            edge->flip();
+            edge->rotate();
             edge = edge->get_previous();
         } else {
             if (edge->get_next() == m_startingEdge)

@@ -54,9 +54,11 @@ public:
     t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress, int version);
     virtual ~t_random_object_placer();
 
-    virtual void addObject(type_object* object, type_3d_point position);
+protected:
+    virtual void place_object(type_object* object, type_3d_point position);
+public:
 
-    void placeObjects(bool bReplaceObjects);
+    void place_objects(bool bReplaceObjects);
 
 private:
     type_object_type_link* _getProperties(const TObjectType& objType);
@@ -119,7 +121,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_p
             position.m_z = 0;
             pProperties = _getProperties(*pObjType);
             object = new type_object(pProperties);
-            t_abstract_random_generator::addObject(object, position);
+            t_abstract_random_generator::place_object(object, position);
             entry.m_id = objID;
             entry.m_object = object;
             m_aObject.push_back(entry);
@@ -142,7 +144,7 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
     const TObjectType* prototype = object->get_link()->m_prototype;
     unsigned int col = 0;
     unsigned int row = 0;
-    type_3d_point position = object->getPosition();
+    type_3d_point position = object->get_location();
     type_3d_point cell;
     type_map_square* item;
     bool bBlocked = false;
@@ -211,15 +213,15 @@ static int getPreferredTerrain(const TObjectType& objType)
 }
 
 VA(0x004af8d5, 0x3b)
-void t_random_object_placer::addObject(type_object* object, type_3d_point position)
+void t_random_object_placer::place_object(type_object* object, type_3d_point position)
 {
-    t_abstract_random_generator::addObject(object, position);
+    t_abstract_random_generator::place_object(object, position);
     TTilePoint loc(position.m_x, position.m_y);
     m_pMap->placeObject(*object->get_link()->m_prototype, loc);
 }
 
 VA(0x004af910, 0x189)
-void t_random_object_placer::placeObjects(bool bReplaceObjects)
+void t_random_object_placer::place_objects(bool bReplaceObjects)
 {
     if (bReplaceObjects) {
         unsigned int i = m_aObject.size();
@@ -236,7 +238,7 @@ void t_random_object_placer::placeObjects(bool bReplaceObjects)
                     m_objects.erase(found);
                 m_pMap->eraseObject(m_aObject[i].m_id);
                 m_aObject.erase(m_aObject.begin() + i);
-                position = object->getPosition();
+                position = object->get_location();
                 for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
                     mapPoint.m_y = position.m_y - cell.m_y;
                     if (mapPoint.m_y < 0 || mapPoint.m_y >= m_map.get_height())
@@ -265,5 +267,5 @@ void placeRandomObjects(t_random_object_map* pMap, bool bReplaceObjects, type_pr
                         ERmgMapVersion version)
 {
     t_random_object_placer placer(pMap, pProgress, version);
-    placer.placeObjects(bReplaceObjects);
+    placer.place_objects(bReplaceObjects);
 }
