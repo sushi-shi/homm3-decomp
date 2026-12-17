@@ -38,7 +38,7 @@ DC_LOC(79, 41)
 Bitmap816::Bitmap816(const char* name, int w, int h, unsigned char* data,
                      const TPalette16& p16, int csize)
     : resource(name, RType_bitmap),
-      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(&p16)
+      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(p16)
 {
     DataSize = csize ? csize : ImageSize;
     map = new unsigned char[DataSize];
@@ -112,7 +112,7 @@ void Bitmap816::import(int w, int h, unsigned char* data,
     // (0x495330) assigns from the unnamed temporary and allocates the map
     // unconditionally. This import overload has no proven retained Complete
     // counterpart.
-    Palette = &TPalette16(&p16);
+    Palette = TPalette16(p16);
 }
 
 DC_ADDRESS(0x053d60, 0x90)
