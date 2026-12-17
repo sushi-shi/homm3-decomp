@@ -504,7 +504,7 @@ functions is not a gate, per the brief).
 | `hero.h` | `hero::EHeroFlags` covers the whole flag word: the visit marks (`HERO_FLAG_VISITED_*`, `_EMPTY_*`, the idol, temple and fountain variants), `HERO_FLAG_FLED_TO_TAVERN`, the three cheats | the event handler that sets each bit, `ApplyBattleWinTemps`, the morale and luck descriptions, the cheat handler, `deallocate`, `PerDay`/`PerWeek`/`nextPlayer`; no native enumerator exists |
 | `winmgr.h` | `DIALOG_RETURN_CLOSE = 0x7800`; `DIALOG_RETURN_SPLIT_ACCEPT` and armygrp_split.h's `TSplitDialogReturn` retire into `DIALOG_RETURN_CLOSE/CANCEL/OK` | the split dialog's names had spread as the generic OK id of four other windows |
 | `recruit.h` | `ERecruitWidgetId` names every constructor id | constructor, `open`, `update`, quick view |
-| `smackmgr.h` | `VIDEO_ID_PAGE_TURN_LEFT/RIGHT`, `VIDEO_ID_PROGRESS_BAR` | rows 36, 37 and 63 of `g_videoDescriptors` |
+| `smackmgr.h` | `VIDEO_ID_PAGE_TURN_LEFT/RIGHT`, `VIDEO_ID_PROGRESS_BAR` | rows 36, 37 and 63 of `SmackManager::SmackOptions` |
 | `armygrp.h`, `spelldefs.h` | `ESpellTargetFlags`/`ESpellTraitFlags` move beside `TSpellTraits`; new `SPELL_FLAG_DAMAGE = 0x200` | most readers of `akSpellTraits` include armygrp.h only; the spell book prints damage for such a spell |
 | `armygrp.h` | `g_ctaUndead/SiegeWeapon/NoMorale/Alive` removed | duplicates of `creature_flags.h`, which armygrp.h includes; the TU-local `g_ctaShooter/Flying/NoMeleePenalty/DoubleRangedValue` copies go too |
 | `hiscore.h` | `CHSInputDlg::BACKGROUND_ID`, `STANDARD_CREATURE_1_ID`, `CAMPAIGN_CREATURE_1_ID` | Dreamcast enumerators for 500, 1004 and 1015 |
