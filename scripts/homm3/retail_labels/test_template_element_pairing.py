@@ -211,9 +211,6 @@ class TemplateDtorOwnerTest(unittest.TestCase):
                              "auto_ptr_auto_ptr@dtor")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class SetElementPairingTest(unittest.TestCase):
     """HeroPropsGeneralPage.obj's two `~set` jumps are the same five bytes."""
@@ -240,3 +237,34 @@ class SetElementPairingTest(unittest.TestCase):
 
     def test_a_plain_set_owner_keeps_the_old_key(self):
         self.assertIsNone(source._template_dtor_owner("set"))
+
+
+class ClassNamedLikeATemplateTest(unittest.TestCase):
+    """seerhuttext's `type_quest_text_set` ends in `_set` but is a class,
+    not `std::set<type_quest_text>`: its implicit destructor's claim must
+    take the class's own `??1` group, which the base object emits."""
+
+    OWN = "??1type_quest_text_set@@QAE@XZ"
+
+    def join(self, groups, owner):
+        row = claim(0x16be40, owner, 0x8a, "seerhuttext")
+        original = source._base_authority_scan
+        source._base_authority_scan = lambda unit: (groups, {})
+        try:
+            source.join_unit("seerhuttext", [row])
+        finally:
+            source._base_authority_scan = original
+        return row.get("joined")
+
+    def test_the_class_takes_its_own_destructor(self):
+        groups = {source._demangle_key(self.OWN): [(self.OWN, 0x8a)]}
+        self.assertEqual(self.join(groups, "type_quest_text_set"), self.OWN)
+
+    def test_an_element_owner_still_keys_the_template_group(self):
+        views = SetElementPairingTest.VIEWS
+        groups = {source._demangle_key(views): [(views, 5)]}
+        self.assertEqual(self.join(groups, "TMapView_set"), views)
+
+
+if __name__ == "__main__":
+    unittest.main()
