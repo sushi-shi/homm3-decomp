@@ -418,7 +418,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00025230	0x1e	func	??_GTGzDeflateBuf@@UAEPAXI@Z	gzinflatebuf	external	vtable of TGzDeflateBuf (RTTI) slot 0
 0x00025250	0x123	func	??1TGzDeflateBuf@@UAE@XZ	gzinflatebuf	external	masked body (291 bytes, 14 relocations) unique at a census start
 0x00025380	0x124	func	?_putLong@TGzDeflateBuf@@AAEXK@Z	gzinflatebuf	external	masked body (292 bytes, 0 relocations) unique at a census start
-0x000254b0	0xe8	func	?sync@TGzDeflateBuf@@MAEHXZ	gzinflatebuf	external	masked body (232 bytes, 3 relocations) unique at a census start
+0x000254b0	0xe8	func	?sync@TGzDeflateBuf@@EAEHXZ	gzinflatebuf	external	masked body (232 bytes, 3 relocations) unique at a census start
 0x000255a0	0xce	func	?overflow@TGzDeflateBuf@@MAEHH@Z	gzinflatebuf	external	masked body (206 bytes, 3 relocations) unique at a census start
 0x00025670	0x6d	func	?_getC@TGzInflateBuf@@AAEHXZ	gzinflatebuf	external	masked body (109 bytes, 0 relocations) unique at a census start
 0x000256e0	0x11	func	?_putBackC@TGzInflateBuf@@AAEXD@Z	gzinflatebuf	external	masked body (17 bytes, 0 relocations) unique at a census start
