@@ -203,15 +203,16 @@ int font::get_memory_usage() const
     return m_dataSize + sizeof(font);
 }
 
+// Evidence: the unsigned-char text fits the SoD 3.1 jump table.
 VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)
 OD_ADDRESS(0x5326d0, 0x396)
 DC_LOC(138, 106)
-void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
-                             int x, int y, font::TColor color_scheme, int clipX,
-                             int clipY, int clipWidth, int clipHeight,
-                             int cursorPos)
+void font::DrawStringExecute(const unsigned char* text, int count,
+                             Bitmap16Bit* bitmap, int x, int y,
+                             font::TColor color_scheme, int clipX, int clipY,
+                             int clipWidth, int clipHeight, int cursorPos)
 {
     // The localizer left timing calls on two GB2312 strings ("player"
     // and "this morning") and on some strings starting with a lead byte.
@@ -304,7 +305,8 @@ DC_LOC(246, 3)
 void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       int x, int y, TColor color)
 {
-    DrawStringExecute(text, strlen(text), bitmap, x, y, color,
+    DrawStringExecute(reinterpret_cast<const unsigned char*>(text), strlen(text),
+                      bitmap, x, y, color,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
@@ -418,7 +420,8 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             currX = boxWidth - width;
             break;
         }
-        DrawStringExecute(str + lineStart, pos - lineStart, bitmap, currX + x,
+        DrawStringExecute(reinterpret_cast<const unsigned char*>(str + lineStart),
+                          pos - lineStart, bitmap, currX + x,
                           currY + y, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
         currY += fs.height;
@@ -647,15 +650,17 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
 // E:\gamedcs\font.cpp - font.obj's tail, and the only member that
 // produces text rather than measuring it: it word-wraps `str` into
 // `result` at `boxWidth` pixels; the space width is `fs.abc[' ']`. NH3API
-// corroborates the name and the parameter shape only. Line width is added
+// corroborates the parameter shape. Line width is added
 // before word width is subtracted, and pending spaces count down. The
 // declarations follow the SoD 3.1 /Od frame (0x533b60): the blank and the
 // characters of a long word share one width local.
+//
+// Evidence: wrap_text fits the SoD 3.1 jump table.
 VA(0x004b5b90, 0x3A5)
 MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
 OD_ADDRESS(0x533b60, 0x2b9)
-void font::fillLinesVector(const char* str, int boxWidth,
-                           std::vector<std::string>& result)
+void font::wrap_text(const char* str, int boxWidth,
+                     std::vector<std::string>& result)
 {
     std::string line;
     const char* p;

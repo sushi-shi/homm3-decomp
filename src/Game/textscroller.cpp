@@ -39,7 +39,7 @@ public:
                      int newId, int num, EGraphics graphics, int page,
                      bool hotKey);
 
-    virtual void onValueChanged();  // slot 16, retail 0x5b9fa0
+    virtual void on_state_change();  // slot 16, retail 0x5b9fa0
 };
 SIZE(type_text_slider, 0x6c);
 
@@ -62,7 +62,7 @@ type_text_slider::type_text_slider(type_text_scroller* scroller,
 VA(0x005B9FA0, 0xD)
 MAC_ADDRESS(0x25b144, 0x2c)
 OD_ADDRESS(0x6c8690, 0x25)
-void type_text_slider::onValueChanged()
+void type_text_slider::on_state_change()
 {
     m_owner->scroll_to(currentState);
 }
@@ -83,11 +83,11 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
     textWidget* lineWidget;
     int visibleLines;
     m_background = NULL;
-    textFont->fillLinesVector(text, width - 24, m_textLines);
+    textFont->wrap_text(text, width - 24, m_textLines);
 
     visibleLines = height / textFont->fs.height;
     if (m_textLines.size() <= visibleLines) {
-        textFont->fillLinesVector(text, width - 3, m_textLines);
+        textFont->wrap_text(text, width - 3, m_textLines);
         for (i = m_textLines.size(); i < visibleLines; i++)
             m_textLines.push_back(std::string(""));
     }
@@ -228,11 +228,11 @@ void type_text_scroller::set_text(const char* text)
     font* textFont = ResourceManager::GetFont(m_fontFilename);
     unsigned int i;
     m_textLines.clear();
-    textFont->fillLinesVector(text, width - 24, m_textLines);
+    textFont->wrap_text(text, width - 24, m_textLines);
 
     if (m_textLines.size() <= m_lineWidgets.size()) {
         m_textLines.clear();
-        textFont->fillLinesVector(text, width - 3, m_textLines);
+        textFont->wrap_text(text, width - 3, m_textLines);
         for (i = m_textLines.size(); i < m_lineWidgets.size(); i++)
             m_textLines.push_back(std::string(""));
         m_textSlider->SetState(0);

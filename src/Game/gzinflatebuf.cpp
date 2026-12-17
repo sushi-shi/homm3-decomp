@@ -40,7 +40,10 @@
 #include "exceptions.h"
 
 class TGzInflateBuf::TDataError : public std::runtime_error {
-public:
+    // Only the owning buffer throws one.
+    friend class TGzInflateBuf;
+
+private:
     // The message-less form; std::runtime_error's inline string constructor is
     // inlined into it. An in-class body: all three objects emit it directly
     // behind TGzInflateBuf's constructor, its first caller, and ahead of

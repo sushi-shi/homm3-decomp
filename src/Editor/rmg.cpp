@@ -5350,7 +5350,7 @@ void type_random_map_generator::drawIrregularZoneBoundary(
             from = to;
             continue;
         }
-        perpendicular = getRmgPerpendicular(to - from);
+        perpendicular = rotate_left(to - from);
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length, roughness);
@@ -5647,7 +5647,7 @@ void type_random_map_generator::mark_island_edge(type_2d_point from, type_2d_poi
             from = to;
             continue;
         }
-        perpendicular = getRmgPerpendicular(to - from);
+        perpendicular = rotate_left(to - from);
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length / 2, roughness);
@@ -7095,7 +7095,7 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
 {
     t_abstract_random_generator::place_object(object, position);
     TObjectType* prototype = object->get_link()->m_prototype;
-    TAdventureObjectType objectType = prototype->getType();
+    TAdventureObjectType objectType = TAdventureObjectType(prototype->getType());
     ++m_objectCountByType[objectType];
     if (!prototype->hasTrigger())
         return;
@@ -8869,7 +8869,7 @@ void type_random_map_generator::carveBranchingPaths()
                     m_map.clear_point(first.m_x, first.m_y, level);
                     continue;
                 }
-                perpendicular = getRmgPerpendicular(last - first);
+                perpendicular = rotate_left(last - first);
                 length = perpendicular.length();
                 if (length > 1) {
                     displacement = rand() % length - length / 2;
@@ -8977,7 +8977,7 @@ void type_random_map_generator::connectJunctionEntrance(type_2d_point from, type
             from = to;
             continue;
         }
-        perpendicular = getRmgPerpendicular(to - from);
+        perpendicular = rotate_left(to - from);
         length = perpendicular.length();
         if (length > 1) {
             displacement = min(length, roughness);
@@ -12268,7 +12268,7 @@ void type_random_map_generator::remove_object(type_object* object)
         type_map_zone* zone;
         int zoneIndex;
         int count;
-        TAdventureObjectType objectType = prototype->getType();
+        TAdventureObjectType objectType = TAdventureObjectType(prototype->getType());
         item = m_map.get_square(position.m_x - trigger.x(),
             position.m_y - trigger.y(), position.m_z);
         zoneIndex = item->get_zone_number();

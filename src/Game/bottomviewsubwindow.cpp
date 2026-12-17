@@ -216,7 +216,7 @@ OD_ADDRESS(0x498000, 0x3cd)
 DC_LOC(146, 38)
 TBottomViewResourceMessage::TBottomViewResourceMessage(
     heroWindow* parent, int res, int quantity,
-    const std::string* message)
+    const std::string& message)
     : type_bottom_view_window(parent)
 {
     Widgets.reserve(5);
@@ -224,7 +224,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", 0x800));
     Widgets.push_back(new textWidget(10, 10, 156, 146,
-        message->c_str(), "smalfont.fnt", font::WHITE, BOTTOM_VIEW_TEXT_ID,
+        message.c_str(), "smalfont.fnt", font::WHITE, BOTTOM_VIEW_TEXT_ID,
         font::CENTER_JUSTIFIED, 0, 8));
 
     if (res >= 0) {
@@ -285,13 +285,15 @@ VA_COMPGEN(0x00451770, 0x21, SCALAR_DELETING_DTOR, TBottomViewResourceMessage)
 VA_COMPGEN(0x004517a0, 0x78, IMPLICIT_DTOR, TBottomViewResourceMessage)
 MAC_COMPGEN_ADDRESS(0x062838, 0x60, IMPLICIT_DTOR, TBottomViewResourceMessage)
 
+// Evidence: both bottom-view message constructors fit the SoD 3.1 jump table
+// taking the text by const reference.
 VA(0x00451820, 0x1DC)
 DC_ADDRESS(0x055768, 0x140)
 MAC_ADDRESS(0x05fbc0, 0x214)
 OD_ADDRESS(0x498850, 0x184)
 DC_LOC(197, 13)
 TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
-                                       const std::string* message)
+                                       const std::string& message)
     : type_bottom_view_window(parent)
 {
     Widgets.reserve(2);
@@ -299,7 +301,7 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", 0x800));
     Widgets.push_back(new textWidget(
-        10, 10, 148, 146, message->c_str(), "smalfont.fnt", font::WHITE,
+        10, 10, 148, 146, message.c_str(), "smalfont.fnt", font::WHITE,
         BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED, 0, 8));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -315,7 +317,6 @@ VA_COMPGEN(0x00451a00, 0x21, SCALAR_DELETING_DTOR, TBottomViewMessage)
 VA_COMPGEN(0x00451a30, 0x78, IMPLICIT_DTOR, TBottomViewMessage)
 MAC_COMPGEN_ADDRESS(0x0627d8, 0x60, IMPLICIT_DTOR, TBottomViewMessage)
 
-// E:\gamedcs\bottomviewsubwindow.cpp:222
 // The hero banner: the acting player's current hero with portrait, name,
 // the four primary skills, spell points, morale, luck and army stacks.
 //
@@ -441,7 +442,6 @@ VA_COMPGEN(0x00452140, 0x21, SCALAR_DELETING_DTOR, TBottomViewHero)
 VA_COMPGEN(0x00452170, 0x78, IMPLICIT_DTOR, TBottomViewHero)
 MAC_COMPGEN_ADDRESS(0x062778, 0x60, IMPLICIT_DTOR, TBottomViewHero)
 
-// E:\gamedcs\bottomviewsubwindow.cpp:352
 // The town banner: the acting player's current town with portrait, name,
 // hall and fort levels, garrison-hero marker, silo resources, gold income
 // and garrison stacks. The widget ids are the values of Dreamcast's

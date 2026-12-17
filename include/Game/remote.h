@@ -15,7 +15,7 @@ class CNetMsg;
 class CNetMsgHandler;
 class textWidget;
 class sample;
-class ds_memsample;
+struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
 
 // DC's nested char[21][8] type gives this class its complete 0xac-byte
 // layout. Retail OnOK independently proves the same 21-byte stride and the
@@ -221,7 +221,7 @@ public:
     // Retail PC adds the live Miles handle that AddChat/TurnDurationMsg
     // reuse. The DC record lacks it: isSysMsg moves from +0x25 to
     // +0x2c, and the five resource pointers move by eight bytes.
-    ds_memsample* m_chatMemSample;  // +0x28
+    _SAMPLE* m_chatMemSample;  // +0x28
 
     // The PC isSysMsg byte moves to +0x2c after the new handle.
 

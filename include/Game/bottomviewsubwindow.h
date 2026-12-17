@@ -105,8 +105,10 @@ public:
     TBottomViewEnemyTurn(heroWindow* parent);
     virtual void animate();
 
+private:
     // dc 0x56bbc, :646. No retail body: /Ob2 expands it into both of
-    // its call sites and the unreferenced copy is dropped.
+    // its call sites and the unreferenced copy is dropped. Private: the SoD
+    // 3.1 jump table fits it so.
     long sum_mobility(long player_id);
 };
 SIZE(TBottomViewEnemyTurn, 0x74);
@@ -147,13 +149,13 @@ SIZE(TBottomViewNewTurn, 0x48);
 class TBottomViewResourceMessage : public type_bottom_view_window {
 public:
     TBottomViewResourceMessage(heroWindow* parent, int res,
-                               int quantity, const std::string* message);
+                               int quantity, const std::string& message);
 };
 SIZE(TBottomViewResourceMessage, 0x34);
 
 class TBottomViewMessage : public type_bottom_view_window {
 public:
-    TBottomViewMessage(heroWindow* parent, const std::string* message);
+    TBottomViewMessage(heroWindow* parent, const std::string& message);
 };
 SIZE(TBottomViewMessage, 0x34);
 

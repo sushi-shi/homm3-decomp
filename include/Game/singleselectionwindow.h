@@ -23,7 +23,7 @@ const char* GetResourceBonusDescription(int townType);
 // Map and save versions index the installed-game feature table.
 // SoD emits these after SetupAdvancedOptions, between getGameVersion
 // (0x676850) and ResetAdvancedOptions (0x6768f0). The two conversions
-// also serve OnBeginGame and SetNewPlayerSlot.
+// also serve OnBeginGame and add_new_player.
 inline int mapVersionClass(int mapVersion)
 {
     if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
@@ -315,7 +315,7 @@ public:
 SIZE(CSingleSelectionNetMsgHandler, 0x10);
 
 // Complete-only random-map generator options (window +0x18a0). Role-derived
-// names: generateRandomMap (0x5860e0) consumes them for the generator
+// names: make_random_map (0x5860e0) consumes them for the generator
 // request and updateRandomMapOptionWidgets selects one button per field.
 // -1 selects "random" for the counts and the strength.
 struct RandomMapOptions {
@@ -485,7 +485,7 @@ public:
         HERO_POSITION_7_ID = 269,
         HERO_POSITION_8_ID = 270,
         SSW_GENERATE_RANDOM_MAP = 279,
-        // The random-map pane (createRandomMapOptionWidgets): map size,
+        // The random-map pane (create_random_map_widgets): map size,
         // underground, then the human/human-team/computer/computer-team counts
         // (each with a trailing random button), water, monster strength and the
         // generated-map list button. The 306 label is the computer row's caption.
@@ -676,8 +676,8 @@ public:
     bool inAdvancedOptions;  // 0x37c
     bool inScenarioOptions;  // 0x37d
     // The third right-panel mode byte of the run: the random-map options
-    // pane (retail-only - no DC counterpart). toggleRandomMapOptions raises
-    // it and hideRandomMapOptions clears it; Update draws the general-text
+    // pane (retail-only - no DC counterpart). setup_random_map raises
+    // it and turn_off_random_map clears it; Update draws the general-text
     // 739/740 title pair ("Random Map Setup") under it and the option-widget
     // refresh (0x57ef70) returns early without it.
     bool m_inRandomMapOptions;  // 0x37e
@@ -805,7 +805,7 @@ public:
     // aggregate lower rebuildRandomMapPlayerSetup from 97.69% to 94.97%; an
     // array or a nested struct both keep it, so the names live in a struct.
     RandomMapOptions m_randomMapOptions;  // 0x18a0
-    // Complete-only random-map option rows. createRandomMapOptionWidgets
+    // Complete-only random-map option rows. create_random_map_widgets
     // constructs each family explicitly, then walks these contiguous pointer
     // arrays to select the disabled/highlight frames and register them with
     // the window. The six loop bases and counts in retail prove every
@@ -855,7 +855,11 @@ public:
     void DrawBasicMapInfo();
     bool OnGameTransmitInitMsg(CNetMsg* pNetMsg);
     void updateRandomMapOptionWidgets();
-    void refreshRandomMapOptionWidgets();
+
+private:
+    void update_random_map();
+
+public:
     void toggleGeneratedMapList();
     // Retail 0x584c40 (no DC row proven): the post-join roster
     // re-seat OnNewPlayerMsg's non-advanced arm runs. Ordinal name.
@@ -889,22 +893,25 @@ public:
     bool HighlightFile(char* filename);
     void OnNameClick(int pos);
     bool IsVersionCompatible(const char* otherVersion);
-    // Complete-only random-map helpers at 0x5879a0 and 0x5860e0. Their
-    // provisional role names describe the byte-decoded caller contract.
-    bool generateRandomMap(const char* name);
+    // Complete-only random-map helpers at 0x5879a0 and 0x5860e0.
+
+private:
+    bool make_random_map(const char* name);
+
+public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     void SetCurrentMap(int map, bool bUpdate);
     void DrawHeroAdvancedOption(int playerPos, bool update,
                                 int position);
     void OnDeleteFile();
-    bool assignPlayerToOpenHumanSlot(unsigned long dpid);
+    bool SetNewPlayerSlot(unsigned long dpid);
     bool OnNewPlayerMsg(CNetMsg* pNetMsg);
     // DC ordinary member, source line 6937.
     bool OnPlayerDroppedMsg(CNetMsg* pNetMsg);
     // DC ordinary member, source line 6968.
     bool OnNewMapHeaderInfo(CNetMsg* pNetMsg);
     bool OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
-    void onRandomMapHeaderInfoInitMsg(CNetMsg* netMsg);
+    void receive_map_list(CNetMsg* netMsg);
     void MakeHeroFilter();
     void SortMaps(int how, bool sendSortMsg, bool bUpdate);
     bool OnSetAsHostMsg(CNetMsg* pNetMsg);
@@ -941,7 +948,7 @@ public:
     void OnTownUpdateMsg(CNetMsg* pNetMsg, bool inPopup);
     void UpdateNameLists();
     void UpdateTown(int pos, TTownType town, bool inPopup);
-    void SetNewPlayerSlot(CNetPlayerInfo* playerInfo);
+    void add_new_player(CNetPlayerInfo* playerInfo);
     void remove_player(unsigned long dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
@@ -964,16 +971,16 @@ public:
     int GetFileSpecNbr();
     char* getHeaderDirectory();
     void changeToHeaderDirectory();
-    std::vector<GameSelectionHeadersStruct>* getSourceHeaders();
-    void GetHeaders(std::vector<GameSelectionHeadersStruct>* headers);
+    std::vector<GameSelectionHeadersStruct>& get_header_list();
+    void GetHeaders(std::vector<GameSelectionHeadersStruct>& headers);
     void setMapHeaders(
         std::vector<GameSelectionHeadersStruct>* list);
-    int GetHeader(char* dir, char* cFilename,
+    int GetHeader(const char* dir, const char* cFilename,
                   GameSelectionHeadersStruct* pHeader);
     void SetupScenarioOptions(bool randomMaps);
     void SetupAdvancedOptions();
-    void toggleRandomMapOptions();
-    void createRandomMapOptionWidgets();
+    void setup_random_map();
+    void create_random_map_widgets();
     // Complete-only member at 0x580430. Its body rebuilds the map header and
     // player slots from m_randomMapOptions, redraws, and broadcasts the
     // resulting setup. The role name is provisional.
@@ -984,7 +991,7 @@ public:
     void SendPlayerFaces();
     bool IsMultiPlayer();
     void ShowWidget(int id);
-    void hideRandomMapOptions();
+    void turn_off_random_map();
     int CalcPosition(int playerPos);
 
 private:

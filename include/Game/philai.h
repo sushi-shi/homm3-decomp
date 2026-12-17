@@ -37,7 +37,7 @@ public:
 // Complete's computer-owner purchase wrapper, defined at 0x526d20 in
 // philai.cpp. town::buy_building calls it before charging the resource row.
 // No original name is known.
-void tradePlayerResources(int playerId, int* costs, int number);
+void AI_trade_resources(int playerId, const int* costs, int number);
 
 long AI_get_spell_value(const hero* our_hero, SpellID spell);
 
@@ -45,6 +45,9 @@ long AI_get_spell_value(const hero* our_hero, SpellID spell);
 // move-cost parameter in the decorated name (`AAJ`) as well as the local and
 // statement records. Complete retains the same register/stack ABI at
 // 0x528040.
+// Dreamcast and the SoD 3.1 jump table return long; Complete keeps int: as
+// long, VC6 expands ValueOfPowerSchool into it (root inline cost 1878,
+// retail needs 1851..1872) and AI_value_of_event drops to 98.48%.
 int AI_value_of_event(const hero* current_hero, type_point point,
                       long& move_cost);
 long AI_value_of_event(const hero* current_hero, type_point point);

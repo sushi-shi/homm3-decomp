@@ -103,6 +103,9 @@ private:
     void create_dismiss_widget();
     void create_rollover_widget();
     int convertID2HelpID(int id) const;
+    // The Faerie Dragon's in-combat cast button handler (retail 0x5f5030):
+    // it turns the button's click into a CAST_SPELL_ID widget message.
+    static int cast_spell(message& msg);
 
     // Dreamcast ArmyType; DC CodeView proves TCreatureType and retail
     // keeps this four-byte field at +0x60.

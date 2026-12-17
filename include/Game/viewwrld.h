@@ -47,11 +47,11 @@ private:
     type_point origin;
     int viewable_width;
     int viewable_height;
-    // Complete's two level callbacks (0x5fbdf0 / 0x5fbec0) are free
-    // functions the constructor hands to the level buttons; they read
+    // Complete's two level callbacks (0x5fbdf0 / 0x5fbec0) are static
+    // members the constructor hands to the level buttons; they read
     // and write origin and the extents directly.
-    friend int viewWorldSurfaceHandler(message& msg);
-    friend int viewWorldUndergroundHandler(message& msg);
+    static int show_surface(message& msg);
+    static int show_underground(message& msg);
     // advManager::ViewWorld reads origin and both extents straight out of
     // its stack-constructed window to feed VWCompleteDraw's five
     // arguments, so the owner of that entry sees the same private tail the
@@ -72,9 +72,6 @@ private:
     void update_view_world(message& msg);
 };
 SIZE(TViewWorldWindow, 0x78);
-
-int viewWorldSurfaceHandler(message& msg);
-int viewWorldUndergroundHandler(message& msg);
 
 // The "adventure repaint suppressed" latch (Dreamcast gbInViewWorld),
 // defined in advmgr.cpp. advManager::ViewWorld raises it on entry and

@@ -46,7 +46,7 @@ public:
     textEntryWidget();
     textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
                     char* text, char* fontName,
-                    font::TColor color, unsigned justification,
+                    int color, unsigned justification,
                     char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
                     int textEntryWidgetStyle, int readType, int insetX, int insetY);
     virtual ~textEntryWidget();

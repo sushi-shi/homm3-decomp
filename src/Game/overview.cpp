@@ -1821,7 +1821,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
 // Isolated -toc_data off reproduces all 68 native bytes while preserving
 // the static scalar declaration; default on emits its direct TD load.
-// This is not an engine flag: off breaks font::fillLinesVector (100 ->17%).
+// This is not an engine flag: off breaks font::wrap_text (100 ->17%).
 // Scalar storage/profile provenance remains open; no linkage workaround.
 VA(0x0051fa20, 0x1C)
 DC_ADDRESS(0x1084a0, 0x50)

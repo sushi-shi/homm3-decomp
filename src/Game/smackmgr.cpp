@@ -27,7 +27,7 @@
 #include "winmgr.h"
 
 // The drive letter of the install disc: the install scan in misc.cpp writes
-// each candidate here and opens what getDriveArchivePath returns. It starts
+// each candidate here and opens what get_video_file_name returns. It starts
 // as 'd'.
 DATA(0x006839b8) char g_archiveDriveLetter = 'd';
 // SoD permits Bink for Credits (row 33) when the player's settings allow it.
@@ -604,9 +604,11 @@ void VideoShutDown()
 // g_archiveDriveLetter, and open()s what this function returns; smackmgr's
 // own two loaders then open their third archive from it, the sound loader
 // after swapping the extension for .snd.
+//
+// Evidence: get_video_file_name fits the SoD 3.1 jump table.
 VA(0x00597d00, 0x50E)
 OD_ADDRESS(0x68fdf0, 0x3fb)
-std::string getDriveArchivePath()
+std::string get_video_file_name()
 {
     std::string path;
     path = g_archiveDriveLetter;
@@ -672,7 +674,7 @@ bool LoadAnimHeaders()
 {
     DWORD nread;
 
-    AnimFile = CreateFileA(getDriveArchivePath().c_str(), GENERIC_READ,
+    AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
         FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (AnimFile != INVALID_HANDLE_VALUE) {
@@ -768,7 +770,7 @@ bool LoadSoundHeaders()
         ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
     }
 
-    strcpy(path, getDriveArchivePath().c_str());
+    strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
     g_discSoundFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,

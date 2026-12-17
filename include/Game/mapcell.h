@@ -524,6 +524,18 @@ public:
 };
 SIZE(type_university_info, 4);
 
+// The sea chest's reward selector, enumerator NAMES the Dreamcast's own
+// (NB11 enum records, enum SeaChestRewardTypes). The domain is
+// closed by construction: DoEventSeaChest (0x4a5030) switches over it with
+// the decrement chain and sends anything else straight to the pick-up. It
+// lives here, as ArtifactPrices does, because it is the return type of
+// ExtraInfoUnion::GetSeaChestReward.
+enum SeaChestRewardTypes {
+    const_sea_chest_nothing = 0,
+    const_sea_chest_gold = 1,
+    const_sea_chest_artifact = 2
+};
+
 // The sea chest's arm. advManager::DoEventSeaChest (0x4a5030) reads a
 // SIGNED three-bit reward kind at bits 0..2 (`shl edi,0x1d / sar
 // edi,0x1d`) and a SIGNED ten-bit artifact at bits 3..12 (`shl eax,0x13 /
@@ -614,7 +626,7 @@ public:
     SpellID GetScholarSpell() const;
     void SetScholar(ScholarAwards award, TPrimarySkill primary,
                     TSecondarySkill secondary, SpellID spell);
-    int GetSeaChestReward() const;
+    SeaChestRewardTypes GetSeaChestReward() const;
     TArtifact GetSeaChestArtifact() const;
     SpellID GetShrineSpell() const;
     bool SkeletonHasTreasure() const;
@@ -1164,14 +1176,14 @@ public:
     //
     // 0x4fd950, `ret 8`. One of the four retail-only rows this compiland's
     // span audit already flags as having no Dreamcast counterpart.
-    void loadQuestGuardList(TAbstractFile* infile, int saveVersion);
+    void load_quest_guards(TAbstractFile* infile, int saveVersion);
     // 0x5042c0, nullary. Reached by BOTH readMapObjects and loadMapObjects,
     // right after the object-type list is deserialized. It rebuilds the
     // per-class object-type index: the 232-entry array of vectors at +0xdc.
     // This role-based name is provisional: the Dreamcast roster has no
     // corresponding procedure between loadObjectType and readMapObjects.
     void rebuildObjectTypeIndex();
-    void resolveRandomDwellings();
+    void update_random_generators();
     void initializeShipyardBoatPositions();
     int readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
     int saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
@@ -1207,7 +1219,7 @@ public:
     int loadMonsterList(TAbstractFile* infile);
     int LoadSeerList(TAbstractFile* infile, int saveVersion);
     int SaveSeerList(TAbstractFile* outfile);
-    void saveQuestGuardList(TAbstractFile* outfile);
+    void save_quest_guards(TAbstractFile* outfile);
     // `ret 8`: NewfullMap::Read's map format version rides along to
     // TTimedEvent::Read.
     int readTimedEventList(TAbstractFile* infile, int mapVersion);
@@ -1244,11 +1256,11 @@ public:
     int readMonsterData(TAbstractFile* infile, CObject* monsterObject);
     int readScholarData(TAbstractFile* infile, CObject* scholarObject);
     int readSeerData(TAbstractFile* infile, CObject* seerObject);
-    void readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObject);
-    void readRandomDwellingData(TAbstractFile* infile, CObject* object);
-    void readRandomDwellingLevelData(TAbstractFile* infile, CObject* object);
-    void readRandomDwellingFactionData(TAbstractFile* infile, CObject* object);
-    void readQuestGuardData(TAbstractFile* infile, CObject* tempObject);
+    void read_hero_placeholder(TAbstractFile* infile, CObject* tempObject);
+    void read_random_generator(TAbstractFile* infile, CObject* object);
+    void read_randomly_aligned_generator(TAbstractFile* infile, CObject* object);
+    void read_randomly_leveled_generator(TAbstractFile* infile, CObject* object);
+    void read_quest_guard(TAbstractFile* infile, CObject* tempObject);
     // The map-object dispatcher. `ret 0xc`: three arguments, and the third
     // is the map version every version-sensitive reader below takes - it is
     // forwarded verbatim to readTownData, readHeroData, readEventData,
@@ -1602,11 +1614,16 @@ inline void ExtraInfoUnion::SetSkeleton(int id, bool has_treasure, TArtifact art
     skeleton_info.artifact = artifact;
 }
 
-// DC MapCell.h:1111/1116. The original return domains
-// are SeaChestRewardTypes / TArtifact; retain the existing int-wide reads.
+// DC MapCell.h:1111/1116. The original return domains are
+// SeaChestRewardTypes / TArtifact.
+//
+// Evidence: the SeaChestRewardTypes return fits the SoD 3.1 jump table.
 DC_ADDRESS(0x09c918, 0xc)
 DC_LOC(1111, 2)
-inline int ExtraInfoUnion::GetSeaChestReward() const { return sea_chest_info.reward; }
+inline SeaChestRewardTypes ExtraInfoUnion::GetSeaChestReward() const
+{
+    return SeaChestRewardTypes(sea_chest_info.reward);
+}
 
 DC_ADDRESS(0x09c924, 0xa)
 DC_LOC(1116, 2)

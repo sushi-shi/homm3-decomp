@@ -1579,14 +1579,14 @@ VA(0x00601820, 0x70)
 DC_ADDRESS(0x19a440, 0x4)
 OD_ADDRESS(0x72ecf0, 0xba)
 DC_LOC(1882, 30)  // DC stub
-int AppPaint(void* hwnd, void* hdc)
+int AppPaint(HWND hwnd, HDC hdc)
 {
     PAINTSTRUCT ps;
     RECT clientRect;
 
-    hdc = BeginPaint(static_cast<HWND>(hwnd), &ps);
+    hdc = BeginPaint(hwnd, &ps);
     if (!ps.rcPaint.right || !ps.rcPaint.bottom) {
-        GetClientRect(static_cast<HWND>(hwnd), &clientRect);
+        GetClientRect(hwnd, &clientRect);
         ps.rcPaint = clientRect;
     }
     if (ps.rcPaint.right - ps.rcPaint.left > 0
@@ -1601,7 +1601,7 @@ int AppPaint(void* hwnd, void* hdc)
 #endif
         RobAppBlit(&ps.rcPaint);
     }
-    EndPaint(static_cast<HWND>(hwnd), &ps);
+    EndPaint(hwnd, &ps);
     return 1;
 }
 

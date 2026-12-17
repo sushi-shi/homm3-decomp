@@ -104,10 +104,15 @@ public:
     // restore_flag - which is what proves the facing is forwarded here.
     type_record_teleport(hero* who, type_point _destination);
 
+protected:
+    // Evidence: the protected default constructors of the teleport,
+    // claim-town and show-boat records fit the SoD 3.1 jump table; only
+    // their static create() calls them.
     DC_ADDRESS(0x08ed18, 0x3c)
     DC_LOC(108, 1)
     type_record_teleport() {}
 
+public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -144,10 +149,12 @@ class type_record_claim_town : public type_record_claim_mine {
 public:
     type_record_claim_town(long _id, char _new_owner);
 
+protected:
     DC_ADDRESS(0x08ee28, 0x3c)
     DC_LOC(149, 1)
     type_record_claim_town() {}
 
+public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -205,10 +212,12 @@ public:
     virtual void undo() OVERRIDE;
     type_record_show_boat(boat* _current_boat, type_point _location);
 
+protected:
     DC_ADDRESS(0x08ef38, 0x6c)
     DC_LOC(190, 1)
     type_record_show_boat() {}
 
+public:
     type_point m_location;           // +0x18 - replay destination
     type_point m_previousLocation;  // +0x1c - restored by undo
 };

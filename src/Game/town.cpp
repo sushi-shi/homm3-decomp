@@ -1071,7 +1071,7 @@ bool town::buy_building(type_building_id building)
     int resource;
     playerData* player = &gpGame->player[playerOwner];
     if (!player->IsHuman()) {
-        tradePlayerResources(playerOwner, costs, 1);
+        AI_trade_resources(playerOwner, costs, 1);
         if (builtThisTurn)
             return false;
     }
@@ -1198,10 +1198,12 @@ long town::get_horde_bonus(long dwelling) const
     return bonus;
 }
 
-// Mac getAssembledLegionBonus calls get_castle_growth_bonus; inlined here.
+// Mac get_statue_of_legion_bonus calls get_castle_growth_bonus; inlined here.
+//
+// Evidence: get_statue_of_legion_bonus fits the SoD 3.1 jump table.
 VA(0x005bf810, 0xE2)
 MAC_ADDRESS(0x1b5060, 0xc0)
-long town::getAssembledLegionBonus(long dwelling) const
+long town::get_statue_of_legion_bonus(long dwelling) const
 {
     long bonus = 0;
     if (playerOwner >= 0 && gpGame->player[playerOwner].hasGivenArtifact(eArtifactStatueOfLegion)) {
@@ -1313,7 +1315,7 @@ short town::get_growth_rate(short dwelling) const
     growth += get_castle_growth_bonus(creature);
 
     if (playerOwner >= 0) {
-        growth += getAssembledLegionBonus(dwelling);
+        growth += get_statue_of_legion_bonus(dwelling);
         growth += get_legion_bonus(dwelling);
     }
 
@@ -1763,14 +1765,16 @@ bool town::can_build(short building_id) const
 // Dreamcast town.cpp:2141/2147 calls is_legal_building and CanBuildDock.
 // Complete reads the full dword parameter and its exact symbol encodes int;
 // Dreamcast's older interface records short building_id.
+//
+// Evidence: the type_building_id parameter fits the SoD 3.1 jump table.
 VA(0x005c0e60, 0xC0)
 DC_ADDRESS(0x16865c, 0xb6)
 MAC_ADDRESS(0x1b6994, 0xf8)
 OD_ADDRESS(0x6d3710, 0xdd)
 DC_LOC(2139, 21)
-bool town::can_ever_build(int building_id) const
+bool town::can_ever_build(type_building_id building_id) const
 {
-    if (!is_legal_building(type_building_id(building_id)))
+    if (!is_legal_building(building_id))
         return false;
     if (building_id == DOCK_ID)
         return CanBuildDock();
@@ -1827,12 +1831,14 @@ int* town::get_build_cost_array(type_building_id building) const
     return DwellingCosts[townType][building - DWELLING_0_ID];
 }
 
+// Evidence: the array parameters of both get_build_cost overloads fit the SoD
+// 3.1 jump table.
 VA(0x005c10f0, 0x8A)
 DC_ADDRESS(0x1688f0, 0x1e)
 MAC_ADDRESS(0x1b6c74, 0x40)
 OD_ADDRESS(0x6d3af0, 0x36)
 DC_LOC(2212, 5)
-void town::get_build_cost(type_building_id building, int* resources) const
+void town::get_build_cost(type_building_id building, int resources[]) const
 {
     const int* costs = get_build_cost_array(building);
     memcpy(resources, costs, NUM_RESOURCES * sizeof(int));
@@ -1843,8 +1849,8 @@ DC_ADDRESS(0x168910, 0x5e)
 MAC_ADDRESS(0x1b6cb4, 0xb4)
 OD_ADDRESS(0x6d3b40, 0x98)
 DC_LOC(2224, 16)
-short town::get_build_cost(type_building_id building, EGameResource* types,
-                         int* amounts) const
+short town::get_build_cost(type_building_id building, EGameResource types[],
+                         int amounts[]) const
 {
     short resource;
     short count = 0;

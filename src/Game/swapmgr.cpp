@@ -83,7 +83,7 @@ public:
     DC_LOC(192, 2)
     CSwapManagerChatEdit(
         int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
-        font::TColor color, font::EJustify justification, char* backgroundIcon,
+        int color, font::EJustify justification, char* backgroundIcon,
         int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
         int insetY)
         : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -118,12 +118,14 @@ MAC_COMPGEN_ADDRESS(0x1a9fc8, 0x80, IMPLICIT_DTOR, CSwapManagerChatEdit)
 // late-owned controls, then register every non-null widget in vector order.
 // Complete adds the SoD background and artifact slots plus the network
 // arrow split.
+//
+// Evidence: the array parameter fits the SoD 3.1 jump table.
 VA(0x005aaa80, 0x38E9)
 DC_ADDRESS(0x159328, 0x2ff8)
 MAC_ADDRESS(0x19be6c, 0x9d30)
 OD_ADDRESS(0x6ab3b0, 0x5ed4)
 DC_LOC(210, 245)
-TSwapWindow::TSwapWindow(hero** heroes)
+TSwapWindow::TSwapWindow(hero* heroes[])
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                  BACKDROP)
 {

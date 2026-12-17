@@ -671,9 +671,12 @@ SIZE(CMCMoveHero, 0x1b);
 // Dreamcast's teleport payload is char+padding+point; Windows widens the id
 // to the dword ProcessMapChangeNew reads at +0x14, leaving the packed point at
 // +0x18 and the same 0x1c wire extent.
+//
+// Evidence: the three hero map changes' constructors fit the SoD 3.1 jump
+// table with a THeroID id.
 class CMCTeleportHero : public CMapChange {
 public:
-    int m_heroId;
+    THeroID m_heroId;
     type_point m_point;
 
     // Inlined in advManager::TeleportTo, the only constructor site. DC
@@ -683,7 +686,7 @@ public:
     // Complete widened it with the field.
     DC_ADDRESS(0x023170, 0x54)
     DC_LOC(563, 4)
-    CMCTeleportHero(int id, type_point location)
+    CMCTeleportHero(THeroID id, type_point location)
         : CMapChange(RS_TELEPORT_HERO, 0x1c)
     {
         m_heroId = id;
@@ -818,14 +821,14 @@ SIZE(CMCEraseObject, 0x18);
 // signed char: retail copies the whole dword out of hero::id.
 class CMCDeadHero : public CMapChange {
 public:
-    int m_heroId;
+    THeroID m_heroId;
     type_point m_point;
 
     // DC 0xd597e default-constructs m_point before id/location assignment.
     // Dreamcast's id is signed char; that moves hero::Deallocate (99.83%).
     DC_ADDRESS(0x0d5964, 0x54)
     DC_LOC(675, 4)
-    CMCDeadHero(int id, type_point location)
+    CMCDeadHero(THeroID id, type_point location)
         : CMapChange(RS_DEAD_HERO, sizeof(CMCDeadHero))
     {
         m_heroId = id;
@@ -836,7 +839,7 @@ SIZE(CMCDeadHero, 0x1c);
 
 class CMCRecruitHero : public CMapChange {
 public:
-    int m_heroId;
+    THeroID m_heroId;
     type_point m_point;
     int m_playerPos;
 
@@ -845,7 +848,7 @@ public:
     // and DoEventPrison (98.68%).
     DC_ADDRESS(0x09cc1c, 0x5c)
     DC_LOC(690, 5)
-    CMCRecruitHero(int id, type_point location, int player)
+    CMCRecruitHero(THeroID id, type_point location, int player)
         : CMapChange(RS_RECRUIT_HERO, sizeof(CMCRecruitHero))
     {
         m_heroId = id;

@@ -316,7 +316,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             msg.extra = 0;
         else if (state == -1)
             msg.extra = 1;
-        else if (currTown->can_ever_build(g_hallMenuSlots[i]))
+        else if (currTown->can_ever_build((type_building_id) g_hallMenuSlots[i]))
             msg.extra = 2;
         else
             msg.extra = 3;
@@ -426,7 +426,7 @@ int THallWindow::WindowHandler(message& msg)
                 else if (building == DOCK_ID
                          && !gpTownManager->currTown->CanBuildDock())
                     strcpy(gText, cHallInfo[1]);
-                else if (!gpTownManager->currTown->can_ever_build(building))
+                else if (!gpTownManager->currTown->can_ever_build((type_building_id) building))
                     strcpy(gText, cHallInfo[2]);
                 else
                     sprintf(gText, cHallInfo[5],

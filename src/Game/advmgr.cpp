@@ -1217,7 +1217,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
     }
 
     case ADV_COMMAND_SELECT_HERO: {
-        SetHeroContext(GetCell(get_mouse_map_point())->extraInfo, 0,
+        SetHeroContext(THeroID(GetCell(get_mouse_map_point())->extraInfo), 0,
                        !gpCurPlayer->IsLocalHuman(), true);
         break;
     }
@@ -1429,7 +1429,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (currHero && !waitingPlayer) {
             if (!bCurHeroMobile) {
                 HideRoute(1, 0, 1);
-                SetHeroContext(player->currHero, 0, waitingPlayer, true);
+                SetHeroContext(THeroID(player->currHero), 0, waitingPlayer, true);
             }
 
             NewmapCell* standingOn = GetCell(currHero->get_location());
@@ -1592,7 +1592,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             } else {
                 if (!waitingPlayer)
                     HideRoute(1, 0, 1);
-                SetHeroContext(player->currHero, 0, waitingPlayer, true);
+                SetHeroContext(THeroID(player->currHero), 0, waitingPlayer, true);
             }
         }
         break;
@@ -1669,7 +1669,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         int pos = msg.codeY - TAdventureMapWindow::HERO_0_ID;
         if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
             pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
-        int hero_id = thisPlayer->heroes[advWindow->topHero + pos];
+        THeroID hero_id = thisPlayer->heroes[advWindow->topHero + pos];
         if (pos >= thisPlayer->numHeroes)
             break;
         if (hero_id == thisPlayer->currHero) {
@@ -2089,7 +2089,7 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                     DoAdvCommand(trigger_point);
                 } else if (localPlayer == gpGame->GetHero(tempId)->playerOwner) {
                     bool waiting = !gpCurPlayer->IsLocalHuman();
-                    SetHeroContext(tempId, 0, waiting, true);
+                    SetHeroContext(THeroID(tempId), 0, waiting, true);
                 }
             }
 
@@ -7264,7 +7264,7 @@ bool advManager::UpdBottomViewResMsg(bool force_update)
     CurrentBottomView = BVTYPE_RESOURCE_MESSAGE;
     advWindow->set_bottom_view(new TBottomViewResourceMessage(
         advWindow, BottomViewResource, BottomViewResourceQty,
-        &BottomViewText));
+        BottomViewText));
     return true;
 }
 
@@ -7293,7 +7293,7 @@ bool advManager::UpdBottomViewMessage(bool force_update)
     ClearBottomView();
     CurrentBottomView = BVTYPE_MESSAGE;
     advWindow->set_bottom_view(
-        new TBottomViewMessage(advWindow, &BottomViewText));
+        new TBottomViewMessage(advWindow, BottomViewText));
     return true;
 }
 
@@ -7700,7 +7700,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
         return;
 
     if (player->currHero == -1) {
-        int hID = player->NextHero();
+        THeroID hID = player->NextHero();
         int tID = player->NextTown();
 
         if (hID != -1)
@@ -7708,7 +7708,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
         else if (tID != -1)
             SetTownContext(tID, waitingPlayer, draw_changes);
     } else {
-        SetHeroContext(player->currHero, bInMove, waitingPlayer,
+        SetHeroContext(THeroID(player->currHero), bInMove, waitingPlayer,
                        draw_changes);
     }
 }
@@ -7816,12 +7816,14 @@ void advManager::SetTownContext(int townId, bool waitingPlayer, bool update)
 // hero. DC 9571 nests get_location and GetCell.
 // Dreamcast proves the named hero::get_target boundary before SeedTo; DC
 // lines 9648/9671 also retain Reseed(0, 0) and get_map_center.
+//
+// Evidence: the THeroID parameter fits the SoD 3.1 jump table.
 VA(0x00417b20, 0x63E)
 DC_ADDRESS(0x01a878, 0x5c0)
 MAC_ADDRESS(0x018220, 0x594)  // anchor-global
 OD_ADDRESS(0x43cf60, 0x57f)
 DC_LOC(9544, 142)
-void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, bool draw_changes)
+void advManager::SetHeroContext(THeroID heroId, int bInMove, bool waitingPlayer, bool draw_changes)
 {
     if (heroId == -1)
         return;

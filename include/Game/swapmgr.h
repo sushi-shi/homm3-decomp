@@ -32,7 +32,7 @@ public:
     button* m_receiveButton;        // +0x5c
     int m_field60;       // +0x60  Complete-only tail (allocation extent proof)
 
-    TSwapWindow(hero** heroes);
+    TSwapWindow(hero* heroes[]);
     virtual ~TSwapWindow();
     void UpdateArrows();
 

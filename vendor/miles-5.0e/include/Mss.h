@@ -1466,8 +1466,7 @@ typedef struct _DIG_DRIVER FAR * HDIGDRIVER;    // Handle to digital driver
 
 typedef struct _MDI_DRIVER FAR * HMDIDRIVER;    // Handle to XMIDI driver
 
-// The shipped game exposes Miles samples through this C++ class tag.
-typedef class ds_memsample FAR * HSAMPLE;         // Handle to sample
+typedef struct _SAMPLE FAR * HSAMPLE;           // Handle to sample
 
 typedef struct _SEQUENCE FAR * HSEQUENCE;       // Handle to sequence
 
@@ -1751,7 +1750,7 @@ typedef struct _ADPCMDATATAG
   U16 moresamples[16];
 } ADPCMDATA;
 
-typedef class ds_memsample              // Sample instance
+typedef struct _SAMPLE           // Sample instance
 {
    char       tag[4];            // HSAM
 

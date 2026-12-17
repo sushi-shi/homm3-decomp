@@ -3,7 +3,7 @@
 
 #include "resource.h"
 
-class ds_memsample;
+struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
 
 // Dreamcast sample owns MemorySampleStructure memSample (types 0x1c9a /
 // 0x51ce). The DC structure has four words; the PC version adds data and
@@ -13,7 +13,7 @@ class ds_memsample;
 // its byte count at +0x24, and clears the handle at +0x1c.
 struct MemorySampleStructure {
     // Miles handle assigned by soundManager::MemorySample.
-    ds_memsample* memHSample;
+    _SAMPLE* memHSample;
     void* m_data;
     // NH3API size (size_t); retail get_memory_usage 0x566e90 adds this byte count
     // to sizeof(sample).
@@ -30,7 +30,7 @@ public:
     // Original Dreamcast/NH3API member memSample; PC resource base is 0x1c.
     MemorySampleStructure memSample;
 
-    sample(const char* newName, const void* src, int len,
+    sample(const char* newName, char* src, int len,
            long channel, long volume, long loop);
     // DC records an ordinary destructor. Complete resource's virtual
     // destructor requires this override; slot 0 of 0x6416d0 proves it.

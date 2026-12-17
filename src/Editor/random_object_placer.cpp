@@ -29,10 +29,13 @@
 // The placer's own copy of the debugger trace (debugTrace's body), which
 // nothing here calls: the unoptimized SoD 3.1 game keeps it ahead of the
 // placer's constructor (0x62de40). Debug build only, as rmg.cpp's (no
-// retail image, game or editor, keeps a trace of it). Name ours.
+// retail image, game or editor, keeps a trace of it).
+//
+// Evidence: debug_out fits the SoD 3.1 jump table (the placer spelling the
+// fit review confirms).
 #ifdef _DEBUG
 namespace {
-void placerTrace(const char* format, ...)
+void debug_out(const char* format, ...)
 {
     va_list args;
     char buffer[4096];

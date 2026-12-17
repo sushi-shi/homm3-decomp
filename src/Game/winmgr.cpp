@@ -256,7 +256,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
     try {
         gbInDialog = 1;
         try {
-            sleepAllWindows(true);
+            SleepAllWindows(true);
             try {
                 lastHover = -1;
                 if (dialogWindow)
@@ -303,10 +303,10 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                 if (dialogWindow)
                     RemoveWindow(dialogWindow);
             } catch (...) {
-                sleepAllWindows(false);
+                SleepAllWindows(false);
                 throw;
             }
-            sleepAllWindows(false);
+            SleepAllWindows(false);
         } catch (...) {
             gbInDialog = 0;
             throw;
@@ -343,7 +343,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
     try {
         gbInDialog = 1;
         try {
-            sleepAllWindows(true);
+            SleepAllWindows(true);
             try {
                 lastHover = -1;
                 if (dialogWindow)
@@ -397,10 +397,10 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     RemoveWindow(dialogWindow);
                 gpInputManager->Flush();
             } catch (...) {
-                sleepAllWindows(false);
+                SleepAllWindows(false);
                 throw;
             }
-            sleepAllWindows(false);
+            SleepAllWindows(false);
         } catch (...) {
             gbInDialog = 0;
             throw;
@@ -424,7 +424,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
 {
     gpMouseManager->HidePointer();
     try {
-        sleepAllWindows(true);
+        SleepAllWindows(true);
         try {
             if (window)
                 AddWindow(window, -1, true);
@@ -456,10 +456,10 @@ void heroWindowManager::DoQuickView(heroWindow* window)
             if (window)
                 RemoveWindow(window);
         } catch (...) {
-            sleepAllWindows(false);
+            SleepAllWindows(false);
             throw;
         }
-        sleepAllWindows(false);
+        SleepAllWindows(false);
     } catch (...) {
         gpMouseManager->ShowPointer(false);
         throw;
@@ -1033,8 +1033,10 @@ void heroWindowManager::FadeFromBlack(int speed)
 // Mac retains this shared window-state helper; DoDialog, DoDialogDraw and
 // DoQuickView call it for the initial sleep and both normal and exception
 // cleanup paths, and Windows inlines it there.
+//
+// Evidence: SleepAllWindows, private, fits the SoD 3.1 jump table.
 MAC_ADDRESS(0x20ece4, 0x70)
-void heroWindowManager::sleepAllWindows(bool sleep)
+void heroWindowManager::SleepAllWindows(bool sleep)
 {
     heroWindow* window;
     if (sleep) {

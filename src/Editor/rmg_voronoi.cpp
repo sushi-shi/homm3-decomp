@@ -440,18 +440,20 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, type_edge)
 // named sum ahead of the halving flat, the game's buildVertices 89.08.
 // SoD 0x726730 has an incremental jump entry. The two file-local
 // predicates above are called directly.
+//
+// Evidence: circumcenter fits the SoD 3.1 jump table.
 MAC_ADDRESS(0x25cf5c, 0x1e8)
-type_2d_point computeRmgCircumcenter(type_2d_point origin, type_2d_point second, type_2d_point third)
+type_2d_point circumcenter(type_2d_point origin, type_2d_point second, type_2d_point third)
 {
     type_2d_vector axis = second - origin;
-    type_2d_vector perpendicular = getRmgPerpendicular(axis);
+    type_2d_vector perpendicular = rotate_left(axis);
     type_2d_vector secondSide = third - second;
     type_2d_vector thirdSide = origin - third;
     return origin + (axis + perpendicular * secondSide.dot(thirdSide)
         / perpendicular.dot(thirdSide)) / 2;
 }
 
-// The game inlines computeRmgCircumcenter. The map editor calls it out of line.
+// The game inlines circumcenter. The map editor calls it out of line.
 VA(0x005FDB40, 0x16E)
 MAC_ADDRESS(0x25d144, 0x12c) // anchor-caller 0x53e050; Complete-only, thiscall ret 0
 void TRmgVoronoi::buildVertices()
@@ -471,7 +473,7 @@ void TRmgVoronoi::buildVertices()
         first = edge->get_start_point();
         second = edge->get_end_point();
         third = edge->get_next()->get_end_point();
-        position = computeRmgCircumcenter(first, second, third);
+        position = circumcenter(first, second, third);
         edge->set_voronoi_vertex(position);
         edge = edge->get_next()->get_reverse_edge();
         edge->set_voronoi_vertex(position);

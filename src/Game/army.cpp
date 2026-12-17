@@ -3771,7 +3771,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     gpCombatManager->ResetLimitCreature();
     gpCombatManager->MarkCreatureEffect(group, index);
     gpCombatManager->ComputeMaxExtent();
-    ds_memsample* shoot_sample =
+    HSAMPLE shoot_sample =
         gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
 
     const int numFrames = sMonFrameInfo.iAttackFrames > 0
@@ -3786,7 +3786,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
                                            missileIcon);
-    ds_memsample* hit_sample = gpSoundManager->MemorySample(sample2b);
+    HSAMPLE hit_sample = gpSoundManager->MemorySample(sample2b);
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0

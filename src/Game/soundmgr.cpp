@@ -389,7 +389,7 @@ DC_ADDRESS(0x14b2c0, 0x18)
 MAC_ADDRESS(0x218968, 0x50)
 OD_ADDRESS(0x692af0, 0x58)
 DC_LOC(556, 14)
-void soundManager::StopSample(ds_memsample* inSample)
+void soundManager::StopSample(HSAMPLE inSample)
 {
     if (gbNoSound || !ds || !inSample)
         return;
@@ -403,7 +403,7 @@ DC_ADDRESS(0x14b2d8, 0xa4)
 MAC_ADDRESS(0x2189b8, 0x90)
 OD_ADDRESS(0x692b60, 0x63)
 DC_LOC(572, 20)
-void soundManager::WaitSample(ds_memsample* sample, int time)
+void soundManager::WaitSample(HSAMPLE sample, int time)
 {
     if (time < 0)
         time = 4000;
@@ -420,7 +420,7 @@ DC_ADDRESS(0x14b37c, 0xb0)
 MAC_ADDRESS(0x218a48, 0x100)
 OD_ADDRESS(0x692be0, 0x10b)
 DC_LOC(597, 55)
-void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long value)
+void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
 {
     if (gbNoSound)
         return;
@@ -458,7 +458,7 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
 VA(0x0059a030, 0x87)
 MAC_ADDRESS(0x218b48, 0xac)
 OD_ADDRESS(0x692d30, 0x9b)
-int soundManager::DigitalReport(ds_memsample* inSample, short operation)
+long soundManager::DigitalReport(HSAMPLE inSample, short operation)
 {
     if (gbNoSound)
         return 0;
@@ -467,7 +467,7 @@ int soundManager::DigitalReport(ds_memsample* inSample, short operation)
     if (!inSample)
         return 0;
 
-    int result = 0;
+    long result = 0;
     EnterCriticalSection(&section_sound_call);
     switch (operation) {
     case SAMPLE_INFO_VOLUME:
@@ -488,7 +488,7 @@ OD_ADDRESS(0x692e00, 0xbc)
 DC_LOC(691, 39)
 void soundManager::AdjustSoundVolumes()
 {
-    ds_memsample* handle;
+    HSAMPLE handle;
     if (gbNoSound)
         return;
     if (!ds)
@@ -536,10 +536,10 @@ DC_ADDRESS(0x14b528, 0x11c)
 MAC_ADDRESS(0x218d54, 0x194)
 OD_ADDRESS(0x692f90, 0x214)
 DC_LOC(759, 99)
-ds_memsample* soundManager::MemorySample(sample* sPtr)
+HSAMPLE soundManager::MemorySample(sample* sPtr)
 {
     MemorySampleStructure* memSample;
-    ds_memsample* handle;
+    HSAMPLE handle;
     SoundChannelRange* range;
     int slot;
 
@@ -930,7 +930,9 @@ void soundManager::ResumeStream()
     }
 }
 
-void saveStreamPosition()
+// Evidence: SaveMP3Position fits the SoD 3.1 jump table. Its restoring twin
+// keeps our name: its lone fit, GetMP3Position, is counted doubtful.
+void SaveMP3Position()
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
@@ -1030,7 +1032,7 @@ void soundManager::ThreadStopMP3()
     EnterCriticalSection(&section_MP3_change);
     EnterCriticalSection(&section_sound_call);
     if (MP3stream && MP3Playing && !bInShutDown) {
-        saveStreamPosition();
+        SaveMP3Position();
 
         float originalVolume =
             static_cast<float>(AIL_stream_volume(MP3stream));

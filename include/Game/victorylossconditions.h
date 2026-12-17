@@ -107,7 +107,7 @@ public:
     bool CheckForArtifactTransportWin(const hero* thisHero,
                                       const type_point town_loc);
     bool IsGrailTarget(town* thisTown);
-    bool checkForTimeSurvival();
+    bool check_time_limit();
     bool CheckForArtifactWin();
     bool CheckForGrailBuildingWin();
 };

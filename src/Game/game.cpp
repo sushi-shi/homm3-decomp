@@ -232,13 +232,14 @@ bool InitializeRandomTavernText()
     return true;
 }
 
+// Evidence: initialize(THeroID) fits the SoD 3.1 jump table.
 VA(0x004b8450, 0xF7)
 MAC_ADDRESS(0x0ca048, 0xd4)
 OD_ADDRESS(0x538f00, 0x109)
-void HeroExtra::reset(int heroId)
+void HeroExtra::initialize(THeroID heroId)
 {
     Owner = -1;
-    id = static_cast<THeroID>(heroId);
+    id = heroId;
     m_objRef = 0;
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;
@@ -1219,10 +1220,13 @@ THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
 // The short reader follows the byte reader in both Mac and SoD 3.1.
 // SoD 0x53be00 has its own incremental-link jump. Complete expands it
 // into NewSMapHeader::loadLossCondition.
+//
+// Evidence: load_hero_short_id, returning THeroID, fits the SoD 3.1 jump
+// table.
 MAC_ADDRESS(0x0cc878, 0x74)
-int loadHeroIdShort(TAbstractFile* infile, int saveVersion)
+THeroID load_hero_short_id(TAbstractFile* infile, int saveVersion)
 {
-    int heroId = read_short(infile);
+    THeroID heroId = H3_ENUM_DECODE(THeroID, read_short(infile));
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
@@ -1598,12 +1602,13 @@ int playerData::FindTown(int id) const
     return -1;
 }
 
+// Evidence: the THeroID return fits the SoD 3.1 jump table.
 VA(0x004baa40, 0xFA)
 DC_ADDRESS(0x0a5d10, 0xfc)
 MAC_ADDRESS(0x0cd64c, 0x128)
 OD_ADDRESS(0x53ccf0, 0xf0)
 DC_LOC(1802, 26)
-int playerData::NextHero()
+THeroID playerData::NextHero()
 {
     int i;
     int start = FindHero(currHero);
@@ -1618,7 +1623,7 @@ int playerData::NextHero()
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[i];
     }
-    return -1;
+    return eHeroNone;
 }
 
 VA(0x004bab40, 0x43)
@@ -1692,12 +1697,13 @@ int playerData::BuildingsOwned(int townType, int buildingId, int mageLevel)
     return count;
 }
 
+// Evidence: the TArtifact parameter fits the SoD 3.1 jump table.
 VA(0x004babd0, 0xDC)
 DC_ADDRESS(0x0a5ff0, 0x122)
 MAC_ADDRESS(0x0cd95c, 0x120)
 OD_ADDRESS(0x53d090, 0x120)
 DC_LOC(1900, 36)
-int playerData::NumOfGivenArtifact(int iWhichArtifact) const
+int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
 {
     int iCount = 0;
     int iHero;
@@ -3503,7 +3509,7 @@ void game::SetupOrigData()
                 ~std::bitset<kNumPlayers>());
 
     for (i = 0; i < kNumHeroes; ++i) {
-        heroExtraPool[i].reset(i);
+        heroExtraPool[i].initialize(THeroID(i));
         heroPool[i].initialize(i);
     }
 
@@ -5771,7 +5777,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
             m_lossCondition.HeroY = read_uchar(infile);
             m_lossCondition.HeroZ = read_uchar(infile);
         } else {
-            m_lossCondition.HeroID = loadHeroIdShort(infile, saveVersion);
+            m_lossCondition.HeroID = load_hero_short_id(infile, saveVersion);
         }
         break;
 
@@ -5808,10 +5814,12 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // later holds the hero total, and the hero list read in an if-block. The
 // feature table is const (gamecontext.h), which gives that operator[] from
 // a plain index.
+//
+// Evidence: read fits the SoD 3.1 jump table.
 VA(0x004c3ef0, 0x498)
 MAC_ADDRESS(0x0da6b4, 0x478)  // sole NewSMapHeader::Read caller + slot stride/layout
 OD_ADDRESS(0x549b90, 0x3fa)
-void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
+void CMapHeaderData::TPlayerSlotAttributes::read(
     TAbstractFile* infile, int mapVersion)
 {
     CanBeHuman = read_uchar(infile) != 0;
@@ -5954,7 +5962,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     std::string strTemp;
 
     for (int player = 0; player < kNumPlayers; ++player) {
-        PlayerSlotAttributes[player].readMapPlayerSlot(infile, iVersion);
+        PlayerSlotAttributes[player].read(infile, iVersion);
         if (PlayerSlotAttributes[player].CanBeHuman
             && !PlayerSlotAttributes[player].CanBeComputer)
             ++minNumHumanPlayers;
@@ -8012,12 +8020,14 @@ void game::SetRandomHeroArmies(int iHero, bool bCheat, bool minimal)
 
 // SoD 3.1 /Od 0x550f50 form: the hole arm passes objType, which retail
 // folds to TERRAIN_HOLE.
+//
+// Evidence: the TAdventureObjectType parameter fits the SoD 3.1 jump table.
 VA(0x004c9890, 0xFD)
 DC_ADDRESS(0x0b52fc, 0x1fc)
 MAC_ADDRESS(0x0e0ad4, 0x114)
 OD_ADDRESS(0x550f50, 0xd0)
 DC_LOC(9146, 47)
-void game::InsertObject(int x, int y, int z, int objType, int objectIndex, int extraInfo)
+void game::InsertObject(int x, int y, int z, TAdventureObjectType objType, int objectIndex, int extraInfo)
 {
     if (objType == RANDOM_MONSTER)
         objType = MONSTER;
@@ -9426,7 +9436,7 @@ void game::DoNewTurn()
 {
     char cTemp[50];
     char cSample[13];
-    int new_hero;
+    THeroID new_hero;
 
     if (!gpCurPlayer->IsHuman()) {
         CheckForTimeEvent();
@@ -9438,7 +9448,7 @@ void game::DoNewTurn()
 
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
     sMapHeader.m_victoryCondition.CheckForTotalResources();
-    sMapHeader.m_victoryCondition.checkForTimeSurvival();
+    sMapHeader.m_victoryCondition.check_time_limit();
     CheckEndGame(0);
     CheckForTimeEvent();
     CheckForTownEvent();
@@ -9624,6 +9634,7 @@ void game::SetMarketArtifacts()
     marketArtifacts[6] = GetRandomArtifactId(ArtifactClassMajor);
 }
 
+// Evidence: the public member fits the SoD 3.1 jump table.
 DC_ADDRESS(0x0b9cac, 0xaa)
 MAC_ADDRESS(0x0e4488, 0xe4)
 DC_LOC(11252, 19)
@@ -10433,7 +10444,7 @@ VA_COMPGEN(0x004cfa60, 0x63, BITSET_SET, Bitset145)
 
 VA_COMPGEN(0x004cfad0, 0x37, BITSET_TEST, Bitset145)
 
-// readMapPlayerSlot's expanded resize reaches this three-argument insert.
+// TPlayerSlotAttributes::read's expanded resize reaches this three-argument insert.
 VA_COMPGEN(0x004cfb10, 0x31C, VECTOR_INSERT, t_hero_identity)
 
 VA_COMPGEN(0x004cfef0, 0x34, BITSET_TEST, Bitset8)

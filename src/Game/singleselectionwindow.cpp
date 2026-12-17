@@ -1050,10 +1050,12 @@ public:
 // The host's notice that it is generating a random map: a bare 1082 header.
 // The /Od SoD 3.1 game keeps its constructor behind OnBeginGame (0x683e50),
 // the only user.
-class CRandomMapGeneratingMsg : public CNetMsg {
+//
+// Evidence: the class name fits the SoD 3.1 jump table (its constructor).
+class t_generating_map_message : public CNetMsg {
 public:
-    CRandomMapGeneratingMsg()
-        : CNetMsg(RS_RANDOM_MAP_GENERATING, sizeof(CRandomMapGeneratingMsg))
+    t_generating_map_message()
+        : CNetMsg(RS_RANDOM_MAP_GENERATING, sizeof(t_generating_map_message))
     {
     }
 };
@@ -1952,9 +1954,11 @@ public:
         m_procs[index]->Go();
     }
 
-    // Provisional Complete-only transfer owner, inferred from HandleNetMsg's
-    // retained t_map_list_update ctor and the NewPlayer slot protocol.
-    void requestRandomMapHeaders(unsigned long dpid)
+    // Complete-only transfer owner, inferred from HandleNetMsg's retained
+    // t_map_list_update ctor and the NewPlayer slot protocol.
+    //
+    // Evidence: send_map_list fits the SoD 3.1 jump table.
+    void send_map_list(unsigned long dpid)
     {
         int index = GetFirstAvailable();
         if (index == -1)
@@ -2210,7 +2214,7 @@ public:
     DC_LOC(1741, 3)
     CSingleSelectionChatEdit(
         int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-        char* fontName, font::TColor color,
+        char* fontName, int color,
         font::EJustify justification,
         char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int readType, int insetX, int insetY)
@@ -2265,7 +2269,7 @@ public:
     DC_LOC(1805, 3)
     CEnterNameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                    char* text, char* fontName,
-                   font::TColor color, font::EJustify justification,
+                   int color, font::EJustify justification,
                    char* backgroundIcon, int backgroundFrame, int textWidgetId,
                    int textWidgetStyle, int readType, int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -2328,7 +2332,7 @@ public:
     DC_LOC(1887, 3)
     CSaveGameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                   char* text, char* fontName,
-                  font::TColor color, unsigned justification,
+                  int color, font::EJustify justification,
                   char* backgroundIcon, int backgroundFrame, int textWidgetId,
                   int textWidgetStyle, int readType, int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -2811,7 +2815,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
 
     if ((!loadMode && !saveGameMode) || (loadMode && IsMultiPlayer())) {
-        createRandomMapOptionWidgets();
+        create_random_map_widgets();
         if (loadMode)
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
@@ -2928,7 +2932,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if ((loadMode && !gbRemoteOn) || saveGameMode) {
         SetupScenarioOptions(false);
     } else {
-        hideRandomMapOptions();
+        turn_off_random_map();
         TurnOffScenarioOptions();
         TurnOffAdvancedOptions();
     }
@@ -3004,14 +3008,16 @@ void TSingleSelectionWindow::changeToHeaderDirectory()
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
 MAC_COMPGEN_ADDRESS(0x186970, 0x60, SCALAR_DELETING_DTOR, CEnterNameEdit)
 
-// Complete-only random-map option widgets; these desktop helpers retain
-// provisional semantic names. The one-statement Widgets.push_back(new ...)
+// Complete-only random-map option widgets. The one-statement
+// Widgets.push_back(new ...)
 // form is the Dreamcast constructor's own (lines 2087-2105);
 // set_disabled_frame is button's public setter (Dreamcast button record
 // 0x2474 declares every data member private).
+//
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x0057D170, 0x1DF7)
 MAC_ADDRESS(0x1756bc, 0x1c50)
-void TSingleSelectionWindow::createRandomMapOptionWidgets()
+void TSingleSelectionWindow::create_random_map_widgets()
 {
     m_randomMapOptions.m_mapSize = MAP_DIMENSION_MEDIUM;
     m_randomMapOptions.m_mapLevels = 2;
@@ -3298,7 +3304,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
     if (gbRemoteOn) {
         GetWidget(SCENARIO_DESC_ID)->hide();
         if (IsHost()) {
-            SetNewPlayerSlot(&gsThisNetPlayerInfo);
+            add_new_player(&gsThisNetPlayerInfo);
         } else {
             gpGame->SetupOrigData();
             scenarioOptionsStarted = true;
@@ -3319,14 +3325,14 @@ void TSingleSelectionWindow::SetupLoadGameMode()
                     continue;
                 int version = *reinterpret_cast<int*>(versionData.get());
                 CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
-                SetNewPlayerSlot(&player);
+                add_new_player(&player);
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
         for (int i = 0; i < pHotSeatMan->playerCount; ++i) {
             CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1,
                                   g_installedGameContext);
-            SetNewPlayerSlot(&player);
+            add_new_player(&player);
         }
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
@@ -3337,11 +3343,11 @@ void TSingleSelectionWindow::SetupLoadGameMode()
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
         gsThisNetPlayerInfo.m_version = g_installedGameContext;
-        SetNewPlayerSlot(&gsThisNetPlayerInfo);
+        add_new_player(&gsThisNetPlayerInfo);
     }
 
     if (IsHost()) {
-        GetHeaders(&m_fileHeaders);
+        GetHeaders(m_fileHeaders);
         scenarioOptionsStarted = true;
         HighlightFile(g_newGameFileName);
         SetCurrentMap(currentMap, false);
@@ -3364,7 +3370,7 @@ void TSingleSelectionWindow::SetupNewGameMode()
     if (gbRemoteOn) {
         GetWidget(SCENARIO_DESC_ID)->hide();
         if (IsHost()) {
-            SetNewPlayerSlot(&gsThisNetPlayerInfo);
+            add_new_player(&gsThisNetPlayerInfo);
         } else {
             gpGame->SetupOrigData();
             scenarioOptionsStarted = true;
@@ -3385,14 +3391,14 @@ void TSingleSelectionWindow::SetupNewGameMode()
                     continue;
                 int version = *reinterpret_cast<int*>(versionData.get());
                 CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
-                SetNewPlayerSlot(&player);
+                add_new_player(&player);
             }
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
         for (int i = 0; i < pHotSeatMan->playerCount; ++i) {
             CNetPlayerInfo player(pHotSeatMan->GetName(i), i + 1,
                                   g_installedGameContext);
-            SetNewPlayerSlot(&player);
+            add_new_player(&player);
         }
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
@@ -3403,11 +3409,11 @@ void TSingleSelectionWindow::SetupNewGameMode()
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
         gsThisNetPlayerInfo.m_version = g_installedGameContext;
-        SetNewPlayerSlot(&gsThisNetPlayerInfo);
+        add_new_player(&gsThisNetPlayerInfo);
     }
 
     if (IsHost()) {
-        GetHeaders(&m_fileHeaders);
+        GetHeaders(m_fileHeaders);
         scenarioOptionsStarted = true;
         HighlightFile(g_mapFileName);
         SetCurrentMap(currentMap, false);
@@ -3448,15 +3454,16 @@ void TSingleSelectionWindow::UpdateMainWindow()
         GetWidget(BEGIN_ID)->enable(false);
 }
 
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x0057FEB0, 0x57A)
 MAC_ADDRESS(0x1780e4, 0x5ec)  // Complete-only random-map option control builder
-void TSingleSelectionWindow::toggleRandomMapOptions()
+void TSingleSelectionWindow::setup_random_map()
 {
     if (loadMode || saveGameMode)
         return;
 
     if (m_inRandomMapOptions) {
-        hideRandomMapOptions();
+        turn_off_random_map();
         return;
     }
 
@@ -3465,7 +3472,7 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->show();
     // Dead in retail (debug build only; SoD 3.1 /Od 0x674e40, unconfirmed
-    // in Complete): the generate button createRandomMapOptionWidgets makes.
+    // in Complete): the generate button create_random_map_widgets makes.
 #ifdef _DEBUG
     GetWidget(SSW_GENERATE_RANDOM_MAP)->show();
 #endif
@@ -3643,7 +3650,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
         return;
     }
 
-    hideRandomMapOptions();
+    turn_off_random_map();
     TurnOffAdvancedOptions();
     m_randomMapSelected = false;
 
@@ -3652,7 +3659,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
         if (m_randomMapMode) {
             if (m_randomMapHeaders.size() == 0) {
                 if (!gbRemoteOn || IsHost()) {
-                    GetHeaders(&m_randomMapHeaders);
+                    GetHeaders(m_randomMapHeaders);
                 } else {
                     CNetMsg msg(RS_RANDOM_MAP_HEADERS_REQUEST, sizeof(CNetMsg));
                     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -3694,7 +3701,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
         this->Update();
         inScenarioOptions = true;
         if (IsHost() || saveGameMode)
-            GetHeaders(&m_fileHeaders);
+            GetHeaders(m_fileHeaders);
         else
             gpGame->SetupOrigData();
         scenarioOptionsStarted = true;
@@ -3757,7 +3764,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     }
 
     TurnOffScenarioOptions();
-    hideRandomMapOptions();
+    turn_off_random_map();
 
     durationSlider->show();
     if (!loadMode)
@@ -3942,12 +3949,14 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     inAdvancedOptions = false;
 }
 
-// Complete-only random-map pane teardown; the source name is provisional.
+// Complete-only random-map pane teardown.
 // SetupAdvancedOptions calls it after TurnOffScenarioOptions, and the
 // constructor calls it too; Dreamcast has no random-map panel state.
+//
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x00581D80, 0x550)
 MAC_ADDRESS(0x179aa8, 0x5b4)  // anchor-callee SetupAdvancedOptions + ctor; Complete-only random-map pane
-void TSingleSelectionWindow::hideRandomMapOptions()
+void TSingleSelectionWindow::turn_off_random_map()
 {
     if (saveGameMode || (loadMode && !IsMultiPlayer()))
         return;
@@ -4240,12 +4249,13 @@ int TSingleSelectionWindow::GetFileSpecNbr()
     return (loadMode || saveGameMode) + campaignMode;
 }
 
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x00582B40, 0x345)
 DC_ADDRESS(0x137da8, 0x916)
 MAC_ADDRESS(0x17a914, 0x204)  // anchor-global dir ternary m_randomMapMode/64/65 over "random_maps"(0x6836ac)/"maps"(0x6772d0)/"games"(0x677d70) + _chdir - the directory-scan opener; order-map GetHeaders..MakeHeroFilter onto 0x582b40..0x583890 (GetFileSpecNbr excluded by arity below), size 0.36x
 DC_LOC(3475, 261)
 void TSingleSelectionWindow::GetHeaders(
-    std::vector<GameSelectionHeadersStruct>* headers)
+    std::vector<GameSelectionHeadersStruct>& headers)
 {
     _finddata_t* mapNames = new _finddata_t[5000];
     int count = 0;
@@ -4260,18 +4270,18 @@ void TSingleSelectionWindow::GetHeaders(
     }
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
 
-    headers->clear();
+    headers.clear();
     GameSelectionHeadersStruct mapHeader;
     char* pszDir = getHeaderDirectory();
     for (int x = 0; x < count; ++x) {
         if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
             if (!IsMultiPlayer()
                     || mapHeader.m_header.maxNumHumanPlayers >= 2)
-                headers->push_back(mapHeader);
+                headers.push_back(mapHeader);
         }
     }
     delete[] mapNames;
-    setMapHeaders(headers);
+    setMapHeaders(&headers);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x678480, unconfirmed in Complete):
@@ -4315,11 +4325,13 @@ void TSingleSelectionWindow::setMapHeaders(
     receivedMaps = true;
 }
 
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x00583170, 0x40E)
 DC_ADDRESS(0x1386c0, 0x9d0)
 MAC_ADDRESS(0x17ac88, 0x428)
 DC_LOC(3739, 130)
-int TSingleSelectionWindow::GetHeader(char* dir, char* cFilename, GameSelectionHeadersStruct* pHeader)
+int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
+                                      GameSelectionHeadersStruct* pHeader)
 {
     int gameFileProblem = 0;
 
@@ -4945,8 +4957,11 @@ void TSingleSelectionWindow::DoModal(bool fade)
 
 // Mac retains this seat assignment; the newer helper name is unknown.
 // Inlined in the advanced-options arm.
+//
+// Evidence: SetNewPlayerSlot fits the SoD 3.1 jump table here; the
+// CNetPlayerInfo overload we called SetNewPlayerSlot fits add_new_player.
 MAC_ADDRESS(0x17c8f0, 0xc0)
-bool TSingleSelectionWindow::assignPlayerToOpenHumanSlot(unsigned long dpid)
+bool TSingleSelectionWindow::SetNewPlayerSlot(unsigned long dpid)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(dpid);
     if (!player)
@@ -5132,7 +5147,7 @@ void TSingleSelectionWindow::OnSortMaps(int how)
 // gives 90.68%: it over-expands clear's _Destroy. The name/version
 // predicate constructor's member-order assignments then put the shared zero
 // in retail's ESI and make this byte-exact (92.73 -> 100%). Resetting the
-// indices before getSourceHeaders (90.24%), erase(begin, end) for clear
+// indices before get_header_list (90.24%), erase(begin, end) for clear
 // (86.21%) and one hoisted byFileName flag (73.14%) are worse; a vector
 // reference, mem-initializers and unbraced cases are byte-identical.
 // DC uses qsort and an index array; Complete's vector/functor details
@@ -5152,41 +5167,41 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                                       bool bUpdate)
 {
     int x;
-    std::vector<GameSelectionHeadersStruct>* src = getSourceHeaders();
+    std::vector<GameSelectionHeadersStruct>& src = get_header_list();
     currentIndex = 0;
     currentMap = 0;
     switch (how) {
     case SORT_MAPS_BY_NAME: {
-        std::sort(src->begin(), src->end(),
+        std::sort(src.begin(), src.end(),
                   TSortMapsByName(sortDirection, saveGameMode || loadMode));
         break;
     }
     case SORT_MAPS_BY_PLAYERS:
-        std::sort(src->begin(), src->end(),
+        std::sort(src.begin(), src.end(),
                   TSortMapsByPlayers(sortDirection));
         break;
     case SORT_MAPS_BY_VERSION: {
-        std::sort(src->begin(), src->end(),
+        std::sort(src.begin(), src.end(),
                   TSortMapsByVersion(sortDirection, saveGameMode || loadMode));
         break;
     }
     case SORT_MAPS_BY_SIZE:
-        std::sort(src->begin(), src->end(),
+        std::sort(src.begin(), src.end(),
                   TSortMapsBySize(sortDirection));
         break;
     case SORT_MAPS_BY_VICTORY:
-        std::sort(src->begin(), src->end(),
+        std::sort(src.begin(), src.end(),
                   TSortMapsByVictory(sortDirection));
         break;
     case SORT_MAPS_BY_LOSS:
-        std::sort(src->begin(), src->end(),
+        std::sort(src.begin(), src.end(),
                   TSortMapsByLoss(sortDirection));
         break;
     }
     SelectionHeaders.clear();
-    for (x = 0; x < src->size(); ++x) {
-        if (filterSize == 0 || filterSize == (*src)[x].m_header.Size) {
-            SelectionHeaders.push_back((*src)[x]);
+    for (x = 0; x < src.size(); ++x) {
+        if (filterSize == 0 || filterSize == src[x].m_header.Size) {
+            SelectionHeaders.push_back(src[x]);
         }
     }
     if (gbRemoteOn != 0 && IsHost() && sendSortMsg != 0) {
@@ -5422,12 +5437,13 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
     }
 }
 
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 MAC_ADDRESS(0x17db20, 0x1c)
-std::vector<GameSelectionHeadersStruct>* TSingleSelectionWindow::getSourceHeaders()
+std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list()
 {
     if (m_randomMapMode)
-        return &m_randomMapHeaders;
-    return &m_fileHeaders;
+        return m_randomMapHeaders;
+    return m_fileHeaders;
 }
 
 VA(0x00585d90, 0x2C5)
@@ -5436,14 +5452,14 @@ MAC_ADDRESS(0x17db3c, 0x258)
 DC_LOC(5000, 62)
 void TSingleSelectionWindow::SetFilter(int size)
 {
-    std::vector<GameSelectionHeadersStruct>* src = getSourceHeaders();
+    std::vector<GameSelectionHeadersStruct>& src = get_header_list();
     filterSize = size;
     currentIndex = 0;
     currentMap = 0;
     SelectionHeaders.clear();
-    for (unsigned int i = 0; i < src->size(); ++i) {
-        if (filterSize == 0 || filterSize == (*src)[i].m_header.Size) {
-            SelectionHeaders.push_back((*src)[i]);
+    for (unsigned int i = 0; i < src.size(); ++i) {
+        if (filterSize == 0 || filterSize == src[i].m_header.Size) {
+            SelectionHeaders.push_back(src[i]);
         }
     }
     if (SelectionHeaders.size() > 0) {
@@ -5530,10 +5546,12 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 // than per switch arm - worth 80.8024 -> 91.9718 on the brace alone.
 // Mac 0:0x17df38 and 0:0x17e114 expand isHuman's byte result;
 // its team bounds are independent checks, not else-if arms.
+//
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x005860E0, 0x4CC)
 MAC_ADDRESS(0x17dee0, 0x428)
 OD_ADDRESS(0x67c8a0, 0x4a6)
-bool TSingleSelectionWindow::generateRandomMap(const char* name)
+bool TSingleSelectionWindow::make_random_map(const char* name)
 {
     int humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
     int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
@@ -5650,8 +5668,10 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
 }
 
 // Mac retains this three-call helper; Windows inlines it in the random-map option arms.
+//
+// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 MAC_ADDRESS(0x17e308, 0x5c)
-void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
+void TSingleSelectionWindow::update_random_map()
 {
     updateRandomMapOptionWidgets();
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -5660,10 +5680,13 @@ void TSingleSelectionWindow::refreshRandomMapOptionWidgets()
 
 // Dreamcast kept these ordinary helpers in newgame.cpp; Windows inlines both
 // in OnWidgetDeselect. Complete uses the nine-town alignment mask for both.
+//
+// Evidence: both fit the SoD 3.1 jump table with an unsigned mask (the
+// previous-alignment jump also fits unsigned char; the pair is taken alike).
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
 DC_LOC(355, 8)  // newgame.cpp
-TTownType pick_prev_alignment(int legal_alignments, TTownType type)
+TTownType pick_prev_alignment(unsigned legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type - 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -5676,7 +5699,7 @@ TTownType pick_prev_alignment(int legal_alignments, TTownType type)
 DC_ADDRESS(0x10380c, 0x16)
 MAC_ADDRESS(0x17e394, 0x30)
 DC_LOC(368, 8)  // newgame.cpp
-TTownType pick_next_alignment(int legal_alignments, TTownType type)
+TTownType pick_next_alignment(unsigned legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -5939,14 +5962,14 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         this->Update();
         break;
     case SSW_RANDOM_MAP_OPTIONS:
-        toggleRandomMapOptions();
+        setup_random_map();
         updateRandomMapOptionWidgets();
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
 
     case SSW_GENERATE_RANDOM_MAP: {
-        if (generateRandomMap(getRandomMapName().c_str()))
+        if (make_random_map(getRandomMapName().c_str()))
             NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
@@ -5955,23 +5978,23 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 
     case SSW_RANDOM_MAP_SIZE_SMALL:
         m_randomMapOptions.m_mapSize = MAP_DIMENSION_SMALL;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_SIZE_MEDIUM:
         m_randomMapOptions.m_mapSize = MAP_DIMENSION_MEDIUM;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_SIZE_LARGE:
         m_randomMapOptions.m_mapSize = MAP_DIMENSION_LARGE;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_SIZE_XLARGE:
         m_randomMapOptions.m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_UNDERGROUND:
         m_randomMapOptions.m_mapLevels = 3 - m_randomMapOptions.m_mapLevels;  // 1 <-> 2
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
 
     case SSW_RANDOM_MAP_HUMANS_FIRST:
@@ -5983,12 +6006,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_HUMANS_FIRST + 6:
     case SSW_RANDOM_MAP_HUMANS_LAST:
         m_randomMapOptions.m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_HUMANS_ANY:
         m_randomMapOptions.m_humanPlayerCount = -1;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST:
@@ -6000,12 +6023,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 6:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
         m_randomMapOptions.m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_HUMAN_TEAMS_ANY:
         m_randomMapOptions.m_humanTeamCount = -1;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_COMPUTERS_FIRST:
     case SSW_RANDOM_MAP_COMPUTERS_FIRST + 1:
@@ -6016,12 +6039,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_COMPUTERS_FIRST + 6:
     case SSW_RANDOM_MAP_COMPUTERS_LAST:
         m_randomMapOptions.m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_COMPUTERS_ANY:
         m_randomMapOptions.m_computerPlayerCount = -1;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST:
@@ -6032,28 +6055,28 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 5:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
         m_randomMapOptions.m_computerTeamCount = msg.codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY:
         m_randomMapOptions.m_computerTeamCount = -1;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_WATER_FIRST:
     case SSW_RANDOM_MAP_WATER_FIRST + 1:
     case SSW_RANDOM_MAP_WATER_FIRST + 2:
     case SSW_RANDOM_MAP_WATER_LAST:
         m_randomMapOptions.m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_FIRST;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_MONSTERS_FIRST:
     case SSW_RANDOM_MAP_MONSTERS_FIRST + 1:
     case SSW_RANDOM_MAP_MONSTERS_LAST:
         m_randomMapOptions.m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_FIRST;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_RANDOM_MAP_MONSTERS_ANY:
         m_randomMapOptions.m_monsterStrength = -1;
-        refreshRandomMapOptionWidgets();
+        update_random_map();
         break;
     case SSW_SHOW_RANDOM_MAPS:
         toggleGeneratedMapList();
@@ -6687,7 +6710,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         break;
     case RS_RANDOM_MAP_HEADERS_REQUEST:
         if (IsHost())
-            pNewPlayerUpdateMan->requestRandomMapHeaders(pNetMsg->m_dpidFrom);
+            pNewPlayerUpdateMan->send_map_list(pNetMsg->m_dpidFrom);
         break;
     case RS_GAME_TRANSMIT_INIT: {
         receivedMaps = true;
@@ -6744,7 +6767,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         }
         break;
     case RS_RANDOM_MAP_HEADER_INFO_INIT:
-        onRandomMapHeaderInfoInitMsg(pNetMsg);
+        receive_map_list(pNetMsg);
         break;
     case RS_SORT_MAPS: {
         CSortMapsMsg* pMsg = static_cast<CSortMapsMsg*>(pNetMsg);
@@ -7162,13 +7185,13 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
         }
     }
     if (!netPlayerHandler.GetPlayer(pMsg->m_playerInfo.dpid))
-        SetNewPlayerSlot(&pMsg->m_playerInfo);
+        add_new_player(&pMsg->m_playerInfo);
     if (chatShowing)
         TurnChatOn(true);
     if (IsHost()) {
         pNewPlayerUpdateMan->NewPlayer(pNetMsg->m_dpidFrom);
         if (inAdvancedOptions) {
-            if (assignPlayerToOpenHumanSlot(pNetMsg->m_dpidFrom)) {
+            if (SetNewPlayerSlot(pNetMsg->m_dpidFrom)) {
                 DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
                 this->Update();
@@ -7292,10 +7315,11 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
     return true;
 }
 
+// Evidence: receive_map_list fits the SoD 3.1 jump table.
 VA(0x0058A780, 0x2BA)
 MAC_ADDRESS(0x181ecc, 0x98)  // anchor-callee the 1083 arm's single call
 OD_ADDRESS(0x681f50, 0x14d)
-void TSingleSelectionWindow::onRandomMapHeaderInfoInitMsg(CNetMsg* netMsg)
+void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
 {
     CRandomMapHeaderInfoInitMsg* msg =
         static_cast<CRandomMapHeaderInfoInitMsg*>(netMsg);
@@ -7764,7 +7788,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
         if (pMsg->m_netPlayer[i].IsHuman()) {
             p = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
             if (!p) {
-                SetNewPlayerSlot(&pMsg->m_netPlayer[i]);
+                add_new_player(&pMsg->m_netPlayer[i]);
                 UpdateNameLists();
                 p = netPlayerHandler.GetPlayer(pMsg->m_netPlayer[i].dpid);
             }
@@ -7845,10 +7869,10 @@ bool TSingleSelectionWindow::OnBeginGame()
     if (m_randomMapSelected) {
         std::string name = getRandomMapName();
         if (gbRemoteOn) {
-            CRandomMapGeneratingMsg msg;
+            t_generating_map_message msg;
             TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
-        if (!generateRandomMap(name.c_str()))
+        if (!make_random_map(name.c_str()))
             return false;
         if (GetHeader(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"),
                       const_cast<char*>(name.c_str()), &m_localHeader))
@@ -8853,7 +8877,7 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 
 // Retail 0x58e700, the seat-assignment entry the nine OnNewPlayerMsg /
 // OnUpdatePlayerPosMsg sites reach. Complete-only in this shape: DC's
-// SetNewPlayerSlot takes a dpid and returns a byte, retail's takes the
+// add_new_player takes a dpid and returns a byte, retail's takes the
 // CNetPlayerInfo record and returns nothing (no exit sets a result).
 
 // It seats the player, recomputes the shared game-context level through
@@ -8868,11 +8892,14 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 // HasRandomAlignment test across the GetDisplayTown boundary, and the reset
 // at +0x278 is UpdateTown expanded with CheckFaces still called. Mac computes
 // the 2/1/0 version index, then calls bitset<4>::test.
+//
+// Evidence: add_new_player fits the SoD 3.1 jump table. Dreamcast names this
+// body SetNewPlayerSlot; SoD gives that name to the dpid overload instead.
 VA(0x0058e700, 0x2F9)
 DC_ADDRESS(0x13b178, 0xb4)
 MAC_ADDRESS(0x186224, 0x1e8)  // header-declared identity + anchor-callee AddNewPlayer/TurnOffAdvancedOptions, retail-only
 DC_LOC(4446, 22)
-void TSingleSelectionWindow::SetNewPlayerSlot(CNetPlayerInfo* playerInfo)
+void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
 {
     netPlayerHandler.AddNewPlayer(playerInfo);
 
@@ -9088,7 +9115,7 @@ VA_COMPGEN(0x00594220, 0x6C, VECTOR_COPY_CTOR, type_artifact_vector)
 
 VA_COMPGEN(0x0045c1a0, 0x28, BITSET_TIDY, Bitset156)
 
-// Retail readMapPlayerSlot and SetNewPlayerSlot (0x58e700) share the
+// Retail TPlayerSlotAttributes::read and add_new_player (0x58e700) share the
 // four-bit feature test at 0x4cf960. The game TU expands it; this consumer
 // retains the native 52-byte body and its call to _Xran at 0x4d1850.
 // The same throw helper is called by SetupAdvancedOptions, OnBeginGame

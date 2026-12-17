@@ -92,8 +92,10 @@ private:
 
     Bitmap16Bit* bmpFizzleSource;
 
+private:
+    void SleepAllWindows(bool sleep);
+
 public:
-    void sleepAllWindows(bool sleep);
     // DC winmgr.cpp:844 and :856.
     // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
     // that translates its combat viewport. Windows has one 800x600 client

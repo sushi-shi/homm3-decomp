@@ -169,7 +169,7 @@ DATA(0x006994e0) extern inputManager* gpInputManager;
 
 // The Windows-message bridges (inputmgr.cpp bodies; kbwin's
 // AppWndProc forwards the keyboard/mouse arms through them).
-int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam);  // 0x4ec0e0
-int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam);     // 0x4ec290
+int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);  // 0x4ec0e0
+int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);     // 0x4ec290
 
 #endif  /* HOMM3_INPUTMGR_H */

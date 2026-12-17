@@ -126,7 +126,7 @@ void slider::SetState(int state)
 
 // Retail vtable 0x641d50 slot 16 is the shared empty return at 0x5bc690.
 // The scenario text slider overrides this optional change notification.
-void slider::onValueChanged()
+void slider::on_state_change()
 {
 }
 
@@ -164,7 +164,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 
     if (oldState != currentState) {
         oldState = currentState;
-        onValueChanged();
+        on_state_change();
         if (sliderFunction)
             sliderFunction(currentState, parentWindow);
     }
@@ -197,7 +197,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
 
     if (oldState != currentState) {
         oldState = currentState;
-        onValueChanged();
+        on_state_change();
         if (sliderFunction)
             sliderFunction(currentState, parentWindow);
     }
@@ -407,7 +407,7 @@ int slider::Select(message& msg, bool dragging)
 
     if (oldState != currentState) {
         oldState = currentState;
-        onValueChanged();
+        on_state_change();
         if (sliderFunction)
             sliderFunction(currentState, parentWindow);
     }
@@ -460,7 +460,7 @@ int slider::Deselect(message& msg)
 
     if (oldState != currentState) {
         oldState = currentState;
-        onValueChanged();
+        on_state_change();
         if (sliderFunction)
             sliderFunction(currentState, parentWindow);
     }

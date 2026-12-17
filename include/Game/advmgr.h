@@ -20,7 +20,7 @@ class BlackBoxData;
 class CNetMsgHandler;
 class resource;
 class sample;
-class ds_memsample;
+struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
 class TreasureData;
 struct ExtraInfoUnion;
 struct type_creature_bank;
@@ -143,7 +143,7 @@ enum EAdvCommand {
 
 // Shared adventure state. Original names and retail evidence live beside
 // the owning definitions; configuration fields are accessed through gConfig.
-extern ds_memsample* hWalkSample;
+extern _SAMPLE* hWalkSample;
 extern sample* newWalkSample;
 // Retail-only byte cleared after animate_move; original name and role unknown.
 extern unsigned char g_unnamed6968e8;
@@ -1112,7 +1112,7 @@ public:
                         bool update);
     void MobilizeCurrHero(int bInMove, bool waitingPlayer,
                           bool draw_changes);
-    void SetHeroContext(int heroId, int bInMove,
+    void SetHeroContext(THeroID heroId, int bInMove,
                         bool waitingPlayer,
                         bool draw_changes);
     void DrawRolloverText(char* text);

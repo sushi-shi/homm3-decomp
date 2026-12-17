@@ -1376,10 +1376,10 @@ TViewWorldWindow::TViewWorldWindow()
 
     m_undergroundButton = new type_func_button(
         686, 538, 32, 32, -1, "iam010.def",
-        viewWorldUndergroundHandler, 0, 1);
+        show_underground, 0, 1);
     m_surfaceButton = new type_func_button(
         686, 538, 32, 32, -1, "iam003.def",
-        viewWorldSurfaceHandler, 0, 1);
+        show_surface, 0, 1);
     // The level controls are Complete-only; Dreamcast 0x1952b8 proves the
     // surrounding append family uses push_back, with the two widget::hide
     // header-helper calls below.
@@ -1447,7 +1447,7 @@ TViewWorldWindow::~TViewWorldWindow()
 VA(0x005fbdf0, 0xC6)
 MAC_ADDRESS(0x208e58, 0xe4)
 OD_ADDRESS(0x723d90, 0xc6)
-int viewWorldSurfaceHandler(message& msg)
+int TViewWorldWindow::show_surface(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -1470,7 +1470,7 @@ int viewWorldSurfaceHandler(message& msg)
 VA(0x005fbec0, 0xD0)
 MAC_ADDRESS(0x208f3c, 0xe4)
 OD_ADDRESS(0x723e90, 0xc9)
-int viewWorldUndergroundHandler(message& msg)
+int TViewWorldWindow::show_underground(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {

@@ -26,7 +26,6 @@ public:
 
 private:
     virtual int sync();
-protected:
     virtual int overflow(int c);
 
 private:
@@ -55,13 +54,20 @@ class TGzInflateBuf : public std::streambuf {
 public:
     TGzInflateBuf(std::streambuf* source);  // 0x4d6050
     virtual ~TGzInflateBuf();               // 0x4d6820
+
+private:
     virtual int underflow();                // 0x4d6920
+
+public:
 
     // Thrown out of the constructor and out of underflow whenever the gzip
     // member is malformed. Retail's throw record names it
     // `.?AVTDataError@TGzInflateBuf@@` over `.?AVruntime_error@std@@` over
     // `.?AVexception@@`, which is what makes the 0x63e704 vftable a
     // three-slot copy of Dinkumware's {deleting dtor, what, _Doraise}.
+    //
+    // Evidence: the SoD 3.1 jump table fits underflow and TGzDeflateBuf's
+    // overflow as private virtuals and TDataError's constructor as private.
     class TDataError;
 
     // Original member, parameter and helper spellings: Loki h3maped's

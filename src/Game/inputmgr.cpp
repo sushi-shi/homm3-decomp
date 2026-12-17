@@ -26,7 +26,7 @@ DATA(0x00699224) int iLastBWOnScreenCheck;
 VA(0x004ec0e0, 0x1AB)
 DC_ADDRESS(0x0dc894, 0x20c)
 DC_LOC(48, 138)
-int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
+int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     message* e;
 
@@ -74,7 +74,7 @@ int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
 VA(0x004ec290, 0x1CC)
 DC_ADDRESS(0x0dcaa0, 0x1ac)
 DC_LOC(190, 80)
-int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
+int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     BOOL released;
     message* e;

@@ -29,11 +29,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The Faerie Dragon's in-combat cast button handler, retail 0x5f5030
-// (0x2b bytes, defined below): it turns the button's click into a
-// CAST_SPELL_ID widget message.
-int viewArmyCastSpellHandler(message& msg);
-
 // The two rows of convertID2HelpID's compact 0..15 domain that
 // WindowHandler builds text for instead of reading HELP.TXT.
 const int g_moraleHelpIndex = 9;
@@ -203,7 +198,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         Widgets.push_back(new type_func_button(
             75, 237, 48, 36, CAST_SPELL_ID,
             DATA_COMPGEN(0x0066ffd4, viewArmyCastButton, "icm005.def"),
-            viewArmyCastSpellHandler, 0, 1));
+            cast_spell, 0, 1));
     } else if (stackTraits->special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
@@ -709,10 +704,13 @@ int TViewArmyWindow::WindowHandler(message& msg)
 
 // Complete-only Faerie Dragon cast-button callback, the battle
 // constructor's handler.
+//
+// Evidence: cast_spell, a private static member, fits the SoD 3.1 jump
+// table, as do TViewWorldWindow's two level callbacks.
 VA(0x005f5030, 0x2B)
 MAC_ADDRESS(0x201078, 0x40)  // Complete-only callback: address taken by battle constructor
 OD_ADDRESS(0x71c280, 0x4f)
-int viewArmyCastSpellHandler(message& msg)
+int TViewArmyWindow::cast_spell(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
             && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {

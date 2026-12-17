@@ -501,8 +501,8 @@ public:
     // mine-guard mode. DoEventMine passes 1 when the owner visits his own
     // mine (the title becomes GENERAL_TEXT_LEAVE_GUARDS); the creature
     // joins pass 0.
-    type_monster_join_window(hero* inHero, armyGroup* monsters,
-                             unsigned char leaveGuards);
+    type_monster_join_window(hero* inHero, armyGroup& monsters,
+                             bool leaveGuards);
 
     // Implicit destructor; CodeView dc 0x181638 compgenx.
 };

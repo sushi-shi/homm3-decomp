@@ -194,6 +194,14 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24)
 // The pointer-taking copy constructor, and the payload-only assignment behind
 // it - both the TPalette24 shapes with the 0x200-byte table in place of the
 // 0x300-byte one, and the assignment keeps the resource identity.
+//
+// The SoD 3.1 jump table fits both, and TPalette24's copy constructor, taking
+// a const reference (true copy members); Complete keeps the pointers. Each
+// reference form drops the implicit copy member it replaces from every unit
+// that includes palette.h, and the handle period then moves an exact
+// function: with all three as references CEnterNameEdit::OnKillFocus
+// (singleselectionwindow) 99.87%, with two type_sacrifice_window::
+// create_artifact_widgets 99.59%, with one game::TransmitSaveGame 99.98%.
 VA(0x005228e0, 0x30)
 DC_ADDRESS(0x10a854, 0x4a)
 MAC_ADDRESS(0x13ba10, 0x68)

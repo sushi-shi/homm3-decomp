@@ -24,7 +24,7 @@ class sample;
 // AIL_end_sample, so it is typed as the handle here.
 struct SAMPLE2 {
     sample* resSample;
-    ds_memsample* playSample;
+    HSAMPLE playSample;
 };
 
 // The 12-byte packet launch_sample heap-allocates (`new`, push 0xc) and
@@ -99,7 +99,7 @@ public:
     int m_mssHandle;
     HDIGDRIVER ds;
     int m_samples;
-    ds_memsample* m_sampleHandles[14];
+    HSAMPLE m_sampleHandles[14];
     int m_sampleNum;
     // NH3API currentTerrainMusic; retail ReceiveSaveGame 0x4cbdb7 reads
     // +80 with MOVSX byte and later restores it through SwitchAmbientMusic.
@@ -136,13 +136,13 @@ public:
     // DigitalReport callers are WaitEndSample, CampaignWait and
     // CChatManager::PlayChatSound, ours' counterparts.
     void AllocateSampleHandles();
-    ds_memsample* MemorySample(sample* sPtr);
-    int DigitalReport(ds_memsample* inSample, short operation);
+    HSAMPLE MemorySample(sample* sPtr);
+    long DigitalReport(HSAMPLE inSample, short operation);
     void SwitchAmbientMusic(int newMusicFileId);
     void StopAllSamples(int bStopMusicToo);
-    void StopSample(ds_memsample* inSample);
-    void WaitSample(ds_memsample* sample, int time);
-    void ModifySample(ds_memsample* inSample, short sFunction, long value);
+    void StopSample(HSAMPLE inSample);
+    void WaitSample(HSAMPLE sample, int time);
+    void ModifySample(HSAMPLE inSample, short sFunction, long value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
     int MusicPlaying();
