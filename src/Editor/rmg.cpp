@@ -10,11 +10,8 @@
 // bodies had hidden some remaining nested-inline and lifetime differences.
 #include "va.h"
 #include <math.h>
-#include <algorithm>
 #include <bitset>
 #include <ctype.h>
-#include <functional>
-#include <list>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
@@ -34,10 +31,16 @@
 // follow the generator's own vector specializations.
 #include "armygrp.h"
 #include "rmg_point.h"
+
+#include <algorithm>
+#include <functional>
+#include <list>
+
 #include "terrain.h"
 #include "rmg_request.h"
 #include "objecttype.h"
 #include "map_io.h"
+#include "progress_bar.h"
 #include "rmg.h"
 #include "platform.h"
 #include "includes.h"
@@ -4203,6 +4206,41 @@ void t_abstract_random_generator::decorateMap()
             }
         }
     }
+}
+
+// Only this source uses these six helpers. SoD emits them together
+// at 0x6033a0..0x6034a0, after decorateMap and before the derived
+// constructor. The total zone count at 0x603000 stays in the class.
+// Definition placement is inferred from this order.
+inline int type_random_map_generator::getPrimaryTownZoneCount(int alignment) const
+{
+    return m_primaryTownZoneCountsByAlignment[alignment];
+}
+
+inline int type_random_map_generator::getNextKeyTentColor() const
+{
+    return m_nextKeyTentColor;
+}
+
+// SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
+inline int type_random_map_generator::getNextObjectId()
+{
+    return m_nextObjectId++;
+}
+
+inline int type_random_map_generator::get_seer_hut_index() const
+{
+    return m_nextSeerHutPrototypeIndex;
+}
+
+inline bool type_random_map_generator::isQuestArtifactPoolLow() const
+{
+    return m_questArtifactPoolLow;
+}
+
+inline void type_random_map_generator::releaseHero(int hero)
+{
+    m_disabledHeroes[hero] = 0;
 }
 
 // Retail-only constructor: base and member initialization precede template

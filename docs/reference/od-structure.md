@@ -301,7 +301,31 @@ seerhut.h. The text joiner is local to seerhut.cpp. Removing their
 unused declarations lets the quest vectors precede the string vector,
 giving the 220 bodies in seerhut their original addresses. In
 advspells.cpp the point definition precedes `<limits>` in the stream.
-The two fizzle wrappers still have opposite orders.
+
+Both rectangle overloads in `winmgr.h` are first needed by
+`advManager::SummonBoat`. Chinese SoD's call at 0x445cee reaches
+the save at 0x730c00, and the call at 0x445da2 reaches the fade at
+0x730db0. Defining `SaveFizzleSourceX` before `FizzleForwardX`
+reproduces the sequence at 0x445cc0, 0x445d10, 0x445d40 and 0x445d70
+with `Width` and `Height` between the wrappers. Dreamcast's WinMgr.h
+lines 193 and 198 put the two definitions in the opposite order.
+Complete's optimized advspells, command and spells objects are
+byte-identical with either order.
+
+The object types in `objecttype.h` bring in the 48-cell masks. SoD
+instantiates `bitset<48>` before the resource pointer vector in
+advmgr.cpp and before `bitset<144>` in customcampaign.cpp. Reading
+the object types ahead of the manager and hero headers reproduces
+both sequences. The inclusion route is inferred.
+
+The pre-v28 campaign record owns sixteen old heroes. SoD emits the
+conversion at 0x4f63e0 before the record constructors at 0x4f6670
+and 0x4f66b0. All three are needed by `t_campaign_state::read`.
+Keeping the conversion by the hero record ahead of the enclosing save
+reproduces that order. Complete expands it and Mac retains it at
+0x98cb0. The [shared stream prefix](../vc6/anonymous-namespace-names.md#which-source-path-survives-zi)
+also recovers `std::_Fputc` and `char_traits<char>::not_eof` at
+0x4f8880 and 0x4f88c0 while preserving the mixed-case adapter names.
 
 ### Startup order as a second view of the objects
 
@@ -502,6 +526,69 @@ every detail row to `build/od-build/exe/exe-diff.txt`. `--write-state`
 records the figures in `config/od_link_state.tsv`, which the README block
 of `homm3 odbuild score --write-readme` renders. Nothing in the link comes
 from the original's addresses: no `/ORDER` file and no edited object.
+
+### Incremental Chinese translation
+
+The [Halfling luck message](../versions/sod-3.1-chs.md#window-identity-and-built-in-text-chinese)
+fits a two-pass link. An English first pass followed by a Chinese update
+puts the following artifact table at 0x7b0cd4. Only the 17 bytes at
+0x7b0cbe through 0x7b0cce change during the update. A fresh Chinese link
+instead starts the table at 0x7b0ccc. The publishing sequence remains
+unknown.
+
+The Chinese project's `homm3 odbuild link` runs both passes by default.
+It builds the earlier English literal from the same SoD source with
+`HOMM3_BEFORE_LUCK_TRANSLATION` defined only for `armygrp.cpp`. The
+English object and its compiler receipts live under
+`build/od-build/exe/before-localization/`. Both links use the same
+temporary directory. The second replaces only its local `armygrp.obj`
+and preserves the first executable and `.ilk` for LINK to update.
+The regular objects stay Chinese.
+
+To reproduce the two passes independently from Complete's source, run
+`homm3 odbuild link --single-pass` in the Chinese tree for the clean
+comparison. Set `ENGLISH_ARMYGRP` to the absolute path of a second
+`armygrp.obj`. Compile it from Complete's
+`src/Game/armygrp.cpp` **with the SoD flags and headers**. One way is to
+use `homm3 odbuild compile armygrp` in a separate SoD worktree with just
+that source file taken from Complete. Verify the only source difference
+is the message. Keep the Chinese object in the main SoD build. From its
+root, under the same Wine environment as the clean link, run this Bash
+block. The response file changes only the two output names. Both passes
+use that same file, the project object list and the original LINK.EXE.
+
+```bash
+set -eu
+od="$PWD/build/od-build"
+exe="$od/exe"
+run=$(mktemp -d "$exe/translation.XXXXXX")
+echo "$run"
+cp config/od_objects.rsp "$run/objects.rsp"
+while read -r obj || [ -n "$obj" ]; do
+    cp -p "$od/obj/$obj" "$run/"
+done < "$run/objects.rsp"
+cp "$ENGLISH_ARMYGRP" "$run/armygrp.obj"
+sed -e 's|^/OUT:.*|/OUT:Heroes3.exe|' -e 's|^/MAP:.*|/MAP:Heroes3.map|' \
+    "$exe/Heroes3.candidate.rsp" > "$run/options.rsp"
+(
+    cd "$run"
+    stock_link() {
+        LD_PRELOAD="$HOMM3_FAKETIME_LIB" FAKETIME='2000-07-18 06:03:59' \
+            TZ=UTC NO_FAKE_STAT=1 FAKETIME_DONT_FAKE_MONOTONIC=1 \
+            wine "$exe/native-crt/link-rtm-native-crt.exe" @objects.rsp @options.rsp
+    }
+    stock_link
+    sleep 2
+    cp "$od/obj/armygrp.obj" armygrp.obj
+    stock_link
+)
+homm3 odbuild exe-diff --candidate "$run/Heroes3.exe"
+```
+
+The two-second interval gives the replacement a distinct file timestamp
+even at VC6's resolution. Both links see the original link clock and
+real input modification times. The independent directory keeps the
+clean link available for comparison.
 
 ### Comparing the archive and call targets
 
@@ -1061,9 +1148,17 @@ The length converters and bulk transfers occupy function template
 positions at 0x5ce180, 0x5ce1b0, 0x5ce2e0 and 0x5ce310. The two
 failure copy constructors then land at 0x5cf790 and 0x5cf7e0. The
 names `readAs` and `writeAs`, the file type's signedness and the
-return type remain provisional. The running order still puts the
-string reader after the tree erase at 0x5cb480. The original puts it
-before that erase, leaving four of the unit's 407 addresses open.
+return type remain provisional.
+
+SoD places the reader between the tree's `end` and `erase` at
+0x5cb440 and 0x5cb660. The writer sits between the vector's
+`_Destroy` and the allocator's `deallocate` at 0x5cb8b0 and 0x5cb960.
+Two changes jointly recover all 407 addresses. The resource header
+declares `GetReferenceCount` and its inline body accompanies the
+only caller in `resourcemanager.cpp`. The object registry reads
+`RawStream.h` before `UniqueSet.h`. Either change alone still puts
+the reader after `erase`. The header order and definition site
+are inferred.
 
 The map editor's Army.obj puts both failure copies behind its short
 operators (0x402428 and 0x402524). Making its bulk transfers templates
@@ -2429,7 +2524,7 @@ constrain the prefix but leave the exact original headers open.
 | Unit | First-use emission without precompilation | Native SoD placement | Current reconstruction |
 | --- | --- | --- | --- |
 | `cspriteframe` | The two RLE initializers emit `numeric_limits<unsigned char>::max` at 0x4d9f30. | 0x4deb40, just before `DrawAdvObjShadowImpl` | Keep the game prefix supported by Complete's [static numbering](../vc6/runtime-link.md). End automatic precompilation after the standard headers. Reading csprite.h in the source restores all 41 addresses. |
-| `dxplay` | `CreateSession` brings in GUID inequality and equality at 0x50a100 and 0x50a130. | Equality then inequality at 0x50f700 and 0x50f730 | Dreamcast records `objbase.h` before `dxplay.h`. End the precompiled section between them so the GUID comparisons are deferred and CDPlay members can follow their callers. Both comparisons still precede the address-element methods. |
+| `dxplay` | `CreateSession` brings in GUID inequality and equality at 0x50a100 and 0x50a130. | Equality then inequality at 0x50f700 and 0x50f730 | Dreamcast records `objbase.h` before `dxplay.h`. End the precompiled section between them so the GUID comparisons are deferred and CDPlay members can follow their callers. Reading `<limits>` and `<vector>` before `objbase.h` places both comparisons after the address-element destructor. This prefix also preserves all 41 `cspriteframe` positions. The exact headers remain inferred. |
 | `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `reportMissingSample` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. Defining the two-argument sample reporter inline before its caller recovers both placements. Both editors keep their existing `/YX` profile. |
 
 The first two sprite frame initializers use the same unsigned byte
@@ -2441,16 +2536,32 @@ needed. The first local static guard is still `$S38` for the game
 and `$S15` for the editors. These constraints locate the boundary
 between groups of headers. They do not prove an original pragma.
 
-The resource manager reads the font before the bitmap headers and
-the LOD file before the sprite. These positions are inferred. They keep
+The Dreamcast class record declares `resource::GetReferenceCount`
+without a body location. SoD puts its body at 0x644720 between
+`ResourceManager::Report` at 0x644620 and `resource::Dispose` at
+0x644740. Only the unused report calls it. Keeping the inline
+definition there preserves Complete's expansion and also recovers
+the string reader in ObjectType. The resource manager reads the
+generic resource before the font and bitmaps, keeping the sprite
+format setter behind `underflow`. These placements keep
 Dreamcast's palette, 24-bit bitmap, 16-bit bitmap and sprite order, and
 SoD now emits the bitmap widths after the sprite disposal at 0x644aa0
 and the stream insertion at 0x644ba0. The sprite frame getter falls
-between `pbackfail` and `underflow` at 0x6457b0. Of 231 contributions
-only the palette format setter and `Expunge` are transposed. Native
-addresses are 0x644530 and 0x644570 respectively. Both editor objects
-still place `setf` one function early, before `loadSpreadsheet`, with
-both the previous headers and this order.
+between `pbackfail` and `underflow` at 0x6457b0.
+
+The resource manager reads `resrce.h` directly, followed by the string,
+platform and palette headers before the container and stream headers.
+The sprite frame and DEF records precede the sprite class. The archive
+and ownership helpers follow the precompiled group. This inferred order
+puts the palette setter at 0x644530 before `Expunge` at 0x644570 and
+keeps `underflow` at 0x6457f0 before the sprite setter at 0x645920.
+The stock SoD link places all 231 contributions at their original
+addresses. In Complete, the 199 bodies and relocation targets are
+unchanged. The `ios_base` constructor and `TAbstractFile` deleting
+destructor move within the object. Earlier copies come from ObjectType
+and CustomCampaign respectively. Both editors previously placed `setf`
+one function early, before `loadSpreadsheet`. The current order has
+only been checked in the game.
 
 ## Jump-table names, lane P18 (2026-12-14)
 
@@ -2544,10 +2655,9 @@ blocks with direct calls through `infile->read` in `load_vector`.
 `game::Save` (0x4be3f0) compares the four bool save results to
 `false` and drops the four provisional release checks. Neither
 spelling changes SoD's instructions. The two versions share both
-bodies. In ResourceManager, reading the sprite definitions before the
-archive input and relying on resourcemanager.h for sample.h keeps
-`hex` and `setf` at 0x643660 and 0x643690. The inline palette setter
-still comes after `Report` instead of before `Expunge`.
+bodies. In ResourceManager, the header order described above keeps
+`hex` and `setf` at 0x643660 and 0x643690 after `reportMissingSample`
+and places the inline palette setter immediately before `Expunge`.
 
 **LinePlacement.cpp.** With the case-folded path at 05:48:14 UTC,
 `recalcLineShape` and `eraseLines` give two independent anchors. The

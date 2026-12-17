@@ -886,13 +886,13 @@ with no MAX change.
   map's `ObjectTypes` (0xffff until it is added), now `m_mapTypeId`.
 
 #### Seer huts and quests
-- **`TSeerHutQuestText::m_text0..4`:** every role is now proven.
+- **`type_quest_text::m_text0..4`:** every role is now proven.
   - `setDefaultText` fills the proposal, progress and completion texts.
   - `getQuestDescription` reads the description.
   - The quest-log builders read the log line.
   - Now `m_proposalFormat`, `m_progressFormat`, `m_completionFormat`,
     `m_descriptionFormat` and `m_questLogFormat`.
-- **`TSeerHutTextColumn::m_name`/`m_completion`:**
+- **`type_quest_text_set::m_name`/`m_completion`:**
   - Row 1 is shown by `DoEmptyDialog` and by an expired guard; it is
     not a name.
   - Row 47 is `getTimeLimitText`'s deadline format.

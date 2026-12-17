@@ -81,6 +81,50 @@ struct LegacyCampaignHero : public type_obscuring_object {
 };
 SIZE(LegacyCampaignHero, 0x462);
 
+// Mac retains this pre-v28 conversion at 0x98cb0. Complete expands it
+// into t_campaign_state::read. Chinese SoD at 0x4f63e0 reuses one loop
+// index for the backpack, spells and primary skills. Its body precedes
+// the two record constructors at 0x4f6670 and 0x4f66b0.
+MAC_ADDRESS(0x098cb0, 0x218)
+static void convertLegacyCampaignHero(hero& newHero,
+                                      const LegacyCampaignHero& oldHero)
+{
+    newHero.id = oldHero.m_id;
+    newHero.playerOwner = oldHero.m_owner;
+    strcpy(newHero.name, oldHero.m_name);
+    newHero.hero_class = oldHero.m_heroClass;
+    newHero.portrait = oldHero.m_portrait;
+    newHero.last_magic_school_level = oldHero.m_lastMagicSchoolLevel;
+    newHero.experience = oldHero.m_experience;
+    newHero.Level = oldHero.m_level;
+    newHero.iLevelSeed = oldHero.m_levelSeed;
+    newHero.lastWisdom = oldHero.m_lastWisdom;
+    newHero.heroArmy = oldHero.m_army;
+    memcpy(newHero.SSLevel, oldHero.m_skillLevel,
+           sizeof(newHero.SSLevel));
+    memcpy(newHero.SSOrder, oldHero.m_skillOrder,
+           sizeof(newHero.SSOrder));
+    newHero.numSSs = oldHero.m_skillCount;
+
+    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1; ++equippedSlot) {
+        type_artifact artifact = oldHero.m_equipped[equippedSlot];
+        if (artifact.type != eArtifactNone)
+            newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
+    }
+    int index;
+    for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
+        type_artifact artifact = oldHero.m_backpack[index];
+        if (artifact.type != eArtifactNone)
+            newHero.add_to_backpack(artifact, index);
+    }
+    for (index = 0; index < kNumSpells; ++index) {
+        if (oldHero.m_inSpellbook[index])
+            newHero.AddSpell(index);
+    }
+    for (index = 0; index < kNumPrimarySkills; ++index)
+        newHero.SetPrimarySkill(index, oldHero.m_stats[index]);
+}
+
 // Dreamcast CodeView TCarryOverPoolNumber, spelling and values.
 enum TCarryOverPoolNumber {
     e_pool_1 = 0,

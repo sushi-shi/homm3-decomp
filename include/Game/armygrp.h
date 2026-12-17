@@ -3,7 +3,6 @@
 
 #include "va.h"
 
-#include "abstractfile.h"
 #include "artifact_type.h"
 #include "creature_flags.h"
 #include "spellschool.h"
@@ -12,6 +11,8 @@
 #include "struct.h"
 #include "terrain_type.h"
 #include "town_type.h"
+
+class TAbstractFile;
 
 // DC LF_ENUM `EGameResource` (T_INT4, 37 enumerators). The first seven
 // resources name the columns of every cost row. get_gold_income reads GOLD

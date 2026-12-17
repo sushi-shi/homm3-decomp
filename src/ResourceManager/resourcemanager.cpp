@@ -1,44 +1,39 @@
-#include "va.h"
+#include "resrce.h"
+#include <string>
+#include "platform.h"
+#include "palette.h"
 
 #include <assert.h>
 #include <map>
 #include <memory>
+#include <sstream>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string>
 #include <string.h>
 #include <utility>
-#include <sstream>
-#include "platform.h"
-#if defined(_MSC_VER)
-#include <yvals.h>
-#endif
+#include <vector>
 
-#include "palette.h"
 #include "resourcemanager.h"
-
+#include "lodfile.h"
 #include "abstractfile.h"
+#include "genericresource.h"
 #include "font.h"
 #include "bitmap24.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
-#include "csprite.h"
 #include "cspriteframe.h"
-#include "genericresource.h"
-#include "lodfile.h"
-#include "ownership.h"
-#include "resource.h"
-// The game and the editors' Libraries project precompile automatically.
-// In SoD the archive initializers precede the loaders. The stream
-// manipulators appear late, after reportMissingSample (0x643660 and
-// 0x643690). Precompiling every header puts the editors' setf after
-// GetSoundFile. Stopping at resourcemanager.h puts it after
-// reportMissingTypedResource. The precise boundary remains inferred.
+#include "resourcemanager_sprite_headers.h"
+#include "csprite.h"
+
+// SoD puts the palette setter between ReadFromBitmapResource and
+// Expunge, and the frame getter and sprite setter on either side of
+// underflow. The archive initializers precede the loaders. These
+// sequences constrain the automatic precompiled header boundary.
 #pragma hdrstop
 #include "resourcemanager_archive.h"
-#include "resourcemanager_sprite_headers.h"
-#include "textresource.h"
+#include "ownership.h"
 #include "videogamestate.h"
+#include "textresource.h"
 
 namespace ResourceManager {
 
@@ -2063,6 +2058,15 @@ bool ResourceManager::Report(const char* filename)
 
     fclose(file);
     return true;
+}
+
+// Dead in retail (never called; SoD 3.1 /Od 0x644720, unconfirmed in Complete):
+// Only the unused cache report reads the count. SoD puts this accessor
+// between Report and Dispose. Its source file is inferred.
+OD_ADDRESS(0x644720, 0x19)
+inline int resource::GetReferenceCount() const
+{
+    return ReferenceCount;
 }
 
 VA(0x0055d0f0, 0xA1)

@@ -821,3 +821,22 @@ matches. The number of jumps in their original relative order rose
 from 9,384 to 9,393. All six vtable entries now use the expected
 jump within each target's group, though their addresses still move
 with the rest of the jump table.
+
+### Quest text
+
+The constructor and destructor at 0x65c390 and 0x65c450 fit
+`type_quest_text`, one quest's five strings. The pair at 0x65c250
+and 0x65c300 fit `type_quest_text_set`, a whole spreadsheet column.
+Two more jumps support the same names independently.
+
+- `type_quest::get_text() const` at 0x41f460 selects the seer or guard
+  table and advances by 0x340 bytes per variant. A const reference
+  to `type_quest_text_set` fits the jump position. The earlier pointer
+  declaration gives the same instructions but misses this position.
+- `type_quest::get_quest_text() const` at 0x41f420 calls the selector
+  and adds 0x50 bytes per quest type. Its result is a const reference
+  to `type_quest_text`.
+
+The names and return types are inferred. Complete retains the selector
+at 0x52e6b0. The spreadsheet loader at 0x56c120 (SoD 0x65c650) keeps
+its provisional name.

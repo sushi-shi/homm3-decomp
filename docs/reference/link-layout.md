@@ -252,8 +252,10 @@ The tile pickers' defaults survive in Loki's function strings (0x365940,
 0x365ac0, 0x365fa0, 0x366100). SoD 3.1 calls the unsigned maximum at
 0x6bf5f0 in all four tests of the previous tile number and at both calls
 which omit it (0x6bb9e4, 0x6c0bdf). The two transition routines take
-references to eight entries. Complete takes terrain numbers from the
-packed cell, so `getTransType` still receives integer arguments.
+references to eight entries. The cache getter converts the packed
+terrain field to `TTerrainType`. Both arguments to `getTransType`
+have that type in Loki (0x817e078). Using it here preserves the
+Windows bodies at 0x5b3e40 and 0x6bbda0 and the caller's code.
 
 With the limit supplied by `<limits>`, the ten masks start at 0x5b7900
 in both links. Loki's older placement code reads the editor's `GameMap.h`
@@ -374,7 +376,7 @@ header. The map editor expands orientation everywhere.
 ## Seer hut: two objects
 
 - Object A, 0x56bd90..0x56c58f, no mask run: the `g_seerHutTextColumns`
-  initializer (0x56bd90), `TSeerHutTextColumn`'s and `TSeerHutQuestText`'s
+  initializer (0x56bd90), `type_quest_text_set`'s and `type_quest_text`'s
   members, the `g_questGuardTextColumns` (0x56c030) and `g_seerHutNames` (0x56c080)
   initializers, `loadSeerHutTextColumn` (0x56c120), the `g_seerHutNameList`
   reference initializer (0x56c3d0), `InitializeSeerHutText` (0x56c3e0),

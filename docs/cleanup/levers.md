@@ -43,7 +43,7 @@ the current dispositions follow the inventory.
   `get_generator_bonus()`; `townmgr.cpp:7033` omits Dreamcast's
   `del_Spr_from_Cache()` (console addition not proven).
 - **Duplicated helper bodies** (2): `seerhut.cpp:599` (second
-  `questTexts`), `town.cpp:957` (second `update_full_building_mask`).
+  `get_quest_text`), `town.cpp:957` (second `update_full_building_mask`).
 - **Header inline placed in a .cpp** (1): the resource overload of
   `ExtraInfoUnion::SetWagon` was originally reconstructed in `game.cpp`.
   See the measured caller and placement below.
@@ -282,7 +282,7 @@ historical. The retained versus expanded string and allocator calls are
 still open. On 2026-12-05 the base quest loaders' check was restored
 because it makes both exactly 100% (see the release-check list above).
 
-The skill quest now reads its text row through the same `questTexts()`
+The skill quest now reads its text row through the same `get_quest_text()`
 member as the other quests. Its `setDefaultText` measures 49.31%. The
 earlier duplicate added two locals to change the inline decision at the
 second string assignment. Mac's counterpart at 0x165390 and the Windows

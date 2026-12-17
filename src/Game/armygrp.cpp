@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "abstractfile.h"
 #include "armygrp.h"
 
 #include "advmgr.h"

@@ -17,7 +17,11 @@
 // the lobby non-virtual member set, exactly as retail did.
 #include "va.h"
 
+// The standard header prefix is inferred from the GUID operators'
+// position after the address element destructor in Chinese SoD.
 #include <string>
+#include <limits>
+#include <vector>
 #include <objbase.h>
 // SoD 0x50f700 and 0x50f730 place the GUID comparisons in the
 // precompiled part. CDPlay's inline members follow their first callers.

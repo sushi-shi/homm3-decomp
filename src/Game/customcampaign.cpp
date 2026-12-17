@@ -1,20 +1,22 @@
 // 11 functions in the Dreamcast roster; 20 compiler-generated $-thunks
 // omitted. The older-revision carcass is not claimed from roster order
 // alone.
-#include "text.h"
 #include "va.h"
+
+#include <fstream>
+#include "text.h"
 
 #include <algorithm>
 #ifdef _WIN32
 #include <direct.h>
 #endif
-#include <fstream>
 #include <string.h>
 #include <strstream>
 
 #include "includes.h"
 #include "bitset_iterator.h"
 #include "terrain.h"
+#include "objecttype.h"
 #include "hero.h"
 #include "customcampaign.h"
 
@@ -3055,54 +3057,6 @@ void t_campaign_state::playScenarioEpilogue(t_campaign_header* header)
 // Retail's count loads mask to 8/16 bits and keep signed int loop bounds.
 // Artifact fields sign-extend two-byte reads into the shared TArtifact type.
 // The legacy secret flag is reset after assigning the campaign filename.
-
-// Mac retains this pre-v28 per-hero conversion at code 0:0x98cb0 and calls it
-// from t_campaign_state::read. VC6 expands the helper at that same source call and
-// changes the surrounding vector inlining. Its original spelling is unproved.
-// Chinese SoD 3.1 /Od (0x4f63e0) keeps one index for the backpack, spell and
-// primary skill loops. Expanded into Complete's t_campaign_state::read, that index
-// costs the caller its hero-load receiver (99.02%; the state oracle finds
-// every inline decision retail's and no single rotation, colouring or
-// priority state that restores it); recorded as a Complete state dip.
-MAC_ADDRESS(0x098cb0, 0x218)
-static void convertLegacyCampaignHero(hero& newHero,
-                                      const LegacyCampaignHero& oldHero)
-{
-    newHero.id = oldHero.m_id;
-    newHero.playerOwner = oldHero.m_owner;
-    strcpy(newHero.name, oldHero.m_name);
-    newHero.hero_class = oldHero.m_heroClass;
-    newHero.portrait = oldHero.m_portrait;
-    newHero.last_magic_school_level = oldHero.m_lastMagicSchoolLevel;
-    newHero.experience = oldHero.m_experience;
-    newHero.Level = oldHero.m_level;
-    newHero.iLevelSeed = oldHero.m_levelSeed;
-    newHero.lastWisdom = oldHero.m_lastWisdom;
-    newHero.heroArmy = oldHero.m_army;
-    memcpy(newHero.SSLevel, oldHero.m_skillLevel,
-           sizeof(newHero.SSLevel));
-    memcpy(newHero.SSOrder, oldHero.m_skillOrder,
-           sizeof(newHero.SSOrder));
-    newHero.numSSs = oldHero.m_skillCount;
-
-    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1; ++equippedSlot) {
-        type_artifact artifact = oldHero.m_equipped[equippedSlot];
-        if (artifact.type != eArtifactNone)
-            newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
-    }
-    int index;
-    for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
-        type_artifact artifact = oldHero.m_backpack[index];
-        if (artifact.type != eArtifactNone)
-            newHero.add_to_backpack(artifact, index);
-    }
-    for (index = 0; index < kNumSpells; ++index) {
-        if (oldHero.m_inSpellbook[index])
-            newHero.AddSpell(index);
-    }
-    for (index = 0; index < kNumPrimarySkills; ++index)
-        newHero.SetPrimarySkill(index, oldHero.m_stats[index]);
-}
 
 // Before pool-query recovery, 99.0228%: record readers, score ownership and shared
 // inner counter recover every retail call decision, stack home and the

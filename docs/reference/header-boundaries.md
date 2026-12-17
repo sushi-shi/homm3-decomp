@@ -62,13 +62,29 @@ the same order.
 | Unit | Complete | SoD 3.1 | Tree |
 | --- | --- | --- | --- |
 | `objecttype` | masks behind `ctype<char>`'s members, `<iostream>`'s pair behind them (0x516190) | masks behind `basic_streambuf::sbumpc` (0x5ca0b0) | `/YX`; `<algorithm>` before the masks gives both positions |
-| `rmg` | four masks, `place_treasure`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX`; Complete's mask split reproduced, see below |
+| `rmg` | four masks, `place_treasure`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX` gives all 993 SoD contributions in order. Complete's ten masks still precede `canFitObject` |
 | `random_object_placer` | no function survives; masks and guard only | masks inside the template tail (0x62f800), the header's accessors behind the guard (0x630150) | `/YX` (was none); the masks come out 16 to 20 KB early |
 | `rmg_support` | `getCell` at 0x4fa050 | cell constructors after the shape calculation (0x59d010) | `/YX`, `lineplacement.h` first |
 | `rmg_river`, `rmg_road` | guard, then masks (0x55ef00, 0x55f470) | `lineplacement.h` bodies among the functions, guard, masks (0x649fc0, 0x64a010) | `/YX`, `lineplacement.h` first |
-| `rmg_terrain` | masks behind `_TImpl::~_TImpl` (0x5b7900) | masks behind `auto_ptr<_TImpl>::get` (0x6c0f90), ahead of the point set's tree | `/YX`; the source needs the standard containers and limits directly. The first SoD mask is still late at 0x6c1260 |
-| `rmg_voronoi` | masks behind the last template body, ahead of the guard (0x5fdf50) | masks between `std::copy` and `std::_Allocate` of the half-edge vector (0x727260) | `/YX`; within two bodies of SoD |
+| `rmg_terrain` | masks behind `_TImpl::~_TImpl` (0x5b7900) | masks behind `auto_ptr<_TImpl>::get` (0x6c0f90), ahead of the point set's tree | `/YX` through `terrain.h`, with the placement interface before it and `<set>` after it. All 245 SoD contributions are at their original addresses |
+| `rmg_voronoi` | masks behind the last template body, ahead of the guard (0x5fdf50) | masks between `std::copy` and `std::_Allocate` of the half-edge vector (0x727260) | `/YX` with `<utility>` for `std::swap`, exact SoD order |
 | `objnames` | the loader's generated functions ahead of the header inlines | no precompiled body visible | `/YX` |
+
+The terrain painter reads `<vector>`, `<limits>`, `terrainplacement.h`
+and `terrain.h` in the precompiled part. The point set and the exception
+classes follow the boundary. In SoD the unsigned maximum at 0x6bf5f0
+lies between `finish` and `_wouldBeInvalidHoriz`. Three terrain masks
+follow `auto_ptr<_TImpl>::get` at 0x6c0f70. Two follow the set
+constructor at 0x6c10b0. The remaining five follow `end`, `empty`,
+`insert`, `erase` and `find`, one apiece. In Complete the destructors
+of the smart pointer and the painter implementation at 0x5b76d0
+and 0x5b76f0 precede the ten consecutive masks at 0x5b7900..0x5b7c70.
+The optimized object previously emitted the cache vector destructor
+between masks six and seven. It now follows the tenth. The two
+`TAllocationFailure` destructor bodies also move ahead of the
+`runtime_error` bodies within the object. All 152 bodies and their
+relocation targets are unchanged after accounting for the new
+`getTransType` signature and the initializer numbers.
 
 ### The generator's precompiled part
 
@@ -99,14 +115,36 @@ What follows from it, and what was done:
 - **The geometry types stand ahead of `terrain.h`**, point, map position,
   vector, in that order. Applied: `rmg_point.h` defines them so (the
   position moved there from `rmg.h`) and `rmg.h` reads it first.
+  The point comparisons follow the derived 3D point and precede the
+  vector class. Vector inequality follows that class. The generator
+  reads `<string>` before the geometry and `<algorithm>`, `<functional>`
+  and `<list>` after it. The stock SoD link
+  places the point constructors at 0x5fd6a0, 0x5fd6c0 and 0x5fd6f0
+  before the key tent constructor at 0x5fd740. The vector constructors
+  at 0x5fd7f0 and 0x5fd8c0 bracket the key tent's `create_object` at
+  0x5fd810. Vector inequality at 0x5fd9d0 follows the treasure block
+  constructor. These header positions are inferred. The earlier order
+  with `<list>` and `<string>` together kept the two loads at 0x54a134
+  in Complete's `writeMapHeader` with the old class definitions. With
+  the map and edge definitions below, that order reverses the loads.
+  The current order preserves them in the shared source.
+- The army header needs only a forward declaration of `TAbstractFile`
+  for its save and load parameters. The implementation and the derived
+  gzip stream include `abstractfile.h` directly. This lets the generator
+  see the stream definition through `map_io.h` after the geometry.
+  Reading it through `armygrp.h` put the 3D constructors too late.
 - The main generator uses the request and object headers before
   map_io.h. Its trigger test at 0x5fec00 and location at 0x5fec20
   sit between the initial fit check and the attempted placement.
   The terrain tile constructor is at 0x5ff110. The terrain map
-  destructor follows at 0x5ff160. Its deleting destructor still
-  precedes the block's insertion method where SoD has it after. The generator header only declares writes through
-  file pointers. The request header already declares the file class,
-  so it does not need the file destructor before the terrain masks.
+  destructor follows at 0x5ff160. The request header declares both
+  `TAbstractFile` and `type_progress_bar`. The generator header needs
+  only pointers to them. The progress bar definition belongs with its
+  implementation in `rmg.cpp`, after `map_io.h` and before `rmg.h`.
+  The point and terrain types already come from `terrainplacement.h`.
+  With these includes the stock SoD link puts `place_object` at
+  0x5ff190, the map's deleting destructor at 0x5ff200, `add_object`
+  at 0x5ff250 and `update_extents` at 0x5ff280, in native order.
 - **The terrain tile constructor precedes the map destructor.** The
   SoD jump order locates the tile inside the map class. The earlier
   inference of a separate tile header was too strong.
@@ -122,7 +160,62 @@ What follows from it, and what was done:
   map adapters. Earlier names derived from the editor were useful for
   identifying the operations. For the generator's own class the SoD
   jump order supports names such as `get_river_type`, `get_tile_number`
-  and `set_terrain`. Other names remain provisional.
+  and `set_terrain`. Other names remain provisional. Grouping the
+  connection queries with movement cost puts `get_object` after
+  `update_perimeter` at 0x5ff740. The zone and connection flags
+  precede the river flip queries at 0x5fff30.
+- **The map writers follow the treasure factory interface.** Declaring
+  the cell, placement rule, prototype link and base factory together
+  leaves the inline tile writers and link constructor in native order.
+  The generator destructor at 0x6001d0 precedes `setNearRiver`. The two
+  link destructors at 0x600610 and 0x6006e0 bracket `setObstacleFill`.
+  The rules reader at 0x600790 precedes `set_terrain` at 0x601000.
+- **The four map lookups form one inline group.** The edge class comes
+  before the map. The definitions of `get_square` follow the map and
+  generator base declarations. SoD puts the two point overloads and
+  the two coordinate overloads at 0x601330, 0x601400, 0x6014c0 and
+  0x601540. The obstacle weight constructor, destructor and vector
+  helpers alternate with them. The generator's position forwarder
+  first appears at 0x601790. The four edge queries the boundary walk
+  uses follow the zone class. This preserves `addBoundaryPoint` and
+  `get_size` at 0x60c180 and 0x60c1b0 ahead of the four queries at
+  0x60c1d0..0x60c26f. Keeping all edge bodies together before the map
+  reversed those groups.
+- **The river and road interfaces precede the reward setters.** Reading
+  `lineplacement.h` after the generated object classes puts the river
+  tile constructor at 0x6024d0 after `scoreObjectPlacement` at 0x6017e0.
+  Its road counterpart follows at 0x602570. The four box and three seer
+  reward operations then appear together at 0x602610..0x602740.
+- **Zone queries follow cell decoration.** Grouping the boundary and
+  entrance readers with their append operations and putting the
+  primary town entrance before the template and terrain queries puts
+  `addObject` at 0x602770 and `decorateMapCell` at 0x6027d0. The stock
+  SoD link then emits `getCreatureTownType`, non-const `get_definition`
+  and `get_terrain` at 0x602fa0, 0x602fc0 and 0x602fe0. The const
+  overload at 0x609d60 still precedes the coordinate setter at
+  0x609d80. Placement of members first called later is inferred.
+- **The two zone counts bracket map decoration.** The total at
+  0x603000 is an in-class query. The alignment overload and the next
+  five helpers are used only by `rmg.cpp`. Their inline definitions
+  open the derived generator's implementation. With both overloads
+  in the class, all six helpers preceded `decorateMap`. The stock SoD
+  link now places `decorateMap` at 0x603030, `getNumberLevels` at
+  0x603380 and the six helpers at 0x6033a0..0x6034a0, immediately
+  before the constructor at 0x6034d0. Complete keeps the same bodies
+  and relocation targets. This placement is inferred.
+
+The stock two-pass SoD link places all 993 generator contributions at
+their original addresses. The Voronoi and random object placer units
+also retain all 72 and 79 original addresses respectively. These
+interleavings constrain the header layout without uniquely determining
+it. In Complete, the 635 bodies
+and relocation targets across the generator, Voronoi and random object
+placer are unchanged. The river deleting destructor now follows
+`scoreObjectPlacement` and the retained 3D lookup, ahead of the road
+deleting destructor. The lookup and both destructors still precede
+`addObject` and `decorateMapCell` in the object. Complete has all three
+after `decorateMapCell` at 0x5378e0, 0x537910 and 0x537940.
+
 - **How much stood ahead of the geometry.** The standard headers the
   block needs (`<vector>`, `<bitset>` with `<string>` and `<istream>`)
   are 65.9 K of bodies. SoD has the point at 71.7 to 72.4 K: 5.8 to 6.5 K
@@ -135,17 +228,20 @@ What follows from it, and what was done:
   functions compiled alongside the header. They do not establish a
   version difference. The generator now reads the creature declarations,
   geometry and terrain masks before the map file helpers and the main
-  generator declarations. This puts point addition at 0x5fe410 and all
-  ten masks at 0x5fe4a0..0x5fe85f in SoD. The geometry constructors
-  are still late. Complete emits all ten masks before `canFitObject`
-  (sections 301..310, then 311 and 312 for the fit and add methods).
+  generator declarations. Defining the two free additions together
+  after the vector arithmetic puts the 3D addition at 0x5fdc00.
+  The 2D addition still falls at 0x5fe410 and all
+  ten masks at 0x5fe4a0..0x5fe85f in SoD. Complete emits all ten
+  masks before `canFitObject` (sections 301..310, then 311 and 312
+  for `canFitObject` and `place_treasure`).
   Its original four/six split around `place_treasure` remains open.
 
 The Voronoi unit reads the geometry header before the generator
-header. Six terrain masks precede `fill` (0x7274a0). The object emits
-`copy_backward` ahead of the seventh mask where SoD has it after the
-mask (0x727540). Both resume at `_Destroy` (0x727590). The three
-displaced bodies account for all of this unit's address differences.
+header. VC6 supplies `std::swap` through `<utility>`. With that header,
+six terrain masks precede `fill` (0x7274a0), the seventh falls before
+`copy_backward` (0x727540) and `_Destroy` follows at 0x727590. The
+broader `<algorithm>` put the seventh mask after `copy_backward`.
+All SoD contributions now follow native order in this object.
 
 Complete's three order windows in the object, in bytes the named body
 must move in the precompiled stream (`win3.py` on an `/O2` capture):
@@ -248,13 +344,22 @@ also takes the computed index. VC6 requires access to the nested
 type in the out-of-class return declaration. The implementation
 class itself remains private.
 
-The painter includes the map interface and tile definitions directly.
-The generator's brush strength belongs to its caller. The exception
-class and terrain masks are read before the adapter. This grouping
-recovers all ten initializer pairs. Exact header order is open.
-The first mask still lands at 0x6c1260 versus 0x6c0f90 in SoD.
-The ten masks and the numeric limit account for the remaining
-interleaving differences in this unit.
+The reflected neighbour table maps tile directions to tile directions.
+Each search uses a constant pointer to one row. Both paths through
+`_processTransitions` keep the unsigned frame returned by the picker.
+Loki's `getTransType` at 0x817e078 takes two `TTerrainType` values,
+as supplied by the cache getter. With these types and the header
+boundary above, VC6 places the first mask wrapper 462 bytes before
+the set constructor in its expression stream. The ten wrappers are
+158 bytes apart. The fifth must precede `begin` and the sixth must
+follow `end`, bounding that lead to 450..468 bytes. These offsets
+constrain the reconstruction without identifying a unique spelling.
+
+The two-pass SoD link with stock `LINK.EXE` recovers all ten
+initializer pairs and places the first at 0x6c0f90. Splitting each
+row selection across two lines changes the VC6 offsets and loses
+seven pairings. Check the pairings as well as the order of the
+identified bodies.
 
 The edge and cache declarations together moved the stock link from
 9,154 to 9,218 jumps in native relative order. The number of
@@ -376,8 +481,9 @@ at 0x5cae50 and 0x5caf00. Complete retains its masks and both
 destructors before `flip`. The table loader uses `TRuntimeError`, so
 `exceptions.h` stays with the other load dependencies. The resource
 base comes before the stream operators. The full adventure object
-header is unnecessary. The remaining tree and string ordering is
-[open](od-structure.md#object-types-streams-and-the-briefing-window).
+header is unnecessary. Reading `RawStream.h` before `UniqueSet.h` and
+keeping the count accessor with the cache report recovers the
+[string operator order](od-structure.md#object-types-streams-and-the-briefing-window).
 
 ## The forced-header stand-in
 

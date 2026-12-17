@@ -179,23 +179,23 @@ public:
     heroWindow* activeWindow;
 };
 
-// DC WinMgr.h:193..200 proves the const-reference
-// rectangle overloads and their Width/Height calls. Complete uses the X
-// pixel path at the adventure-spell sites as well as in combat drawing.
-DC_ADDRESS(0x070af0, 0x50)
-DC_LOC(193, 3)
-inline void heroWindowManager::FizzleForwardX(const SLimitData& limits, int fadeTime)
-{
-    FizzleForwardX(limits.iMinX, limits.iMinY,
-                   limits.Width(), limits.Height(), fadeTime);
-}
-
+// Chinese SoD emits the save at 0x445cc0 before the fade at 0x445d70.
+// Dreamcast WinMgr.h:193..200 has the same rectangle overloads and
+// Width/Height calls in the opposite definition order.
 DC_ADDRESS(0x070b40, 0x48)
 DC_LOC(198, 3)
 inline void heroWindowManager::SaveFizzleSourceX(const SLimitData& limits)
 {
     SaveFizzleSourceX(limits.iMinX, limits.iMinY,
                       limits.Width(), limits.Height());
+}
+
+DC_ADDRESS(0x070af0, 0x50)
+DC_LOC(193, 3)
+inline void heroWindowManager::FizzleForwardX(const SLimitData& limits, int fadeTime)
+{
+    FizzleForwardX(limits.iMinX, limits.iMinY,
+                   limits.Width(), limits.Height(), fadeTime);
 }
 
 // Retail .bss 0x699280, defined in kb.cpp.
