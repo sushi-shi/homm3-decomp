@@ -22,9 +22,9 @@ bss-misplaced	11
 untranslated	3
 data-absent	8
 padding	16
-code-nonexact	29684
-code-nonexact-size	63073
-code-nonexact-aligned	4902
+code-nonexact	29668
+code-nonexact-size	55048
+code-nonexact-aligned	4886
 initializers	20
 retail-code	2328058
 retail-data	358684
