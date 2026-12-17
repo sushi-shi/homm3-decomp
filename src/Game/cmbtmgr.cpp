@@ -1581,7 +1581,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
 
 VA(0x00464d40, 0x20D)
 MAC_ADDRESS(0x0707b0, 0x208)
-bool combatManager::applyAzureDragonFear(army* selected)
+bool combatManager::check_fear(army* selected)
 {
     if (selected->Is(creatureNoMorale))
         return false;
@@ -1706,7 +1706,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                     && !in_second_phase) {
                     if (CheckApplyBadMorale(best->group, best->index))
                         continue;
-                    if (applyAzureDragonFear(best))
+                    if (check_fear(best))
                         continue;
                 }
                 SetNextArmy(best->group, best->index);
@@ -1823,10 +1823,10 @@ void combatManager::SetNextArmy(int group, int index)
             }
             break;
         case eCreatureFaerieDragon:
-            stack->chooseFaerieDragonSpell();
+            stack->set_dragon_spell();
             break;
         case eCreatureEnchanter:
-            if (m_turnSinceLastEnchanter[currControl] > 2 && stack->castEnchanterSpell())
+            if (m_turnSinceLastEnchanter[currControl] > 2 && stack->cast_enchanter_spell())
                 m_turnSinceLastEnchanter[currControl] = 0;
             break;
         }
@@ -3204,7 +3204,7 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
     } else {
         view->DoModal();
         if (gpWindowManager->dialogReturn == TViewArmyWindow::CAST_SPELL_ID) {
-            InitiateSpell(thisArmy->getFaerieDragonSpell(), 1);
+            InitiateSpell(thisArmy->get_dragon_spell(), 1);
             if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                 giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
         }
@@ -3467,11 +3467,11 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 VA(0x004693a0, 0x9F)
 MAC_ADDRESS(0x075a1c, 0xc0)
 OD_ADDRESS(0x4bbdd0, 0xba)
-void combatManager::cheatKillSide(int side)
+void combatManager::kill_side(int side)
 {
     gpGame->bIsCheater = 1;
     if (gbInCampaign)
-        gpGame->sCampaign.setCheater(true);
+        gpGame->sCampaign.set_cheated(true);
     TurnOffHighlighter(true);
 
     army* stack = &Armies[side][0];

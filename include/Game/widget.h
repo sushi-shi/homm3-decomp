@@ -174,7 +174,7 @@ public:
     void set_help_text(const char* text, const char* rclick, bool copyText);
     void set_visible(bool arg);
     void sleep(bool go_to_sleep);
-    bool isAsleep() const;
+    bool is_asleep() const;
     int send_message(widget::ECommands command, int extra);
     static void clear_hover_widget();
 
@@ -269,7 +269,7 @@ inline void widget::sleep(bool go_to_sleep)
 // The sleep-count test of the widget Main bodies. Evidence: SoD 3.1 /Od
 // border, button and text-entry Main call it (its copy at 0x496310 lies
 // behind border::Main, its first caller).
-inline bool widget::isAsleep() const
+inline bool widget::is_asleep() const
 {
     return m_sleepCount > 0;
 }

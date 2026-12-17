@@ -183,7 +183,7 @@ DATA(0x0063d570) const TCreatureType gCreatureGenerator1Types[80] = { eCreatureB
 // Retail places this table right behind akCreatureTypeTraits' reference
 // cell in creaturetype.obj's .data, in the game (0x6747b4) and in both
 // editors (h3maped 0x58129c, h3ccmped 0x4b6884), which link no town.cpp;
-// IsBaseCreature, UpgradedCreatureType and downgradedCreatureType read it.
+// IsBaseCreature, UpgradedCreatureType and get_base_creature read it.
 // Original gDwellingType has fourteen entries per town; Complete adds Conflux.
 DATA(0x006747b4) TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS] = {
     { TCreatureType(0), TCreatureType(2), TCreatureType(4), TCreatureType(6), TCreatureType(8), TCreatureType(10), TCreatureType(12),
@@ -209,14 +209,13 @@ DATA(0x006747b4) TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS]
 static void InitializeCreatureTypeTraits(int id,
     const std::vector<char*, std::allocator<char*> >& resource);
 
-// Provisional name: Mac retains this source helper immediately before
-// IsBaseCreature, and all three following queries call it there; inlined
-// on Windows. It has external linkage.
+// Mac retains this source helper immediately before IsBaseCreature, and
+// all three following queries call it there; inlined on Windows. It has
+// external linkage.
 //
-// Evidence: SoD 0x4d6130 has an incremental jump (slot 1527, buckets
-// 1176..1178). This name hashes to 3952, so the original spelling differs.
+// Evidence: the SoD jump fits this spelling.
 MAC_ADDRESS(0x0888d0, 0x70)
-int getCreatureDwellingIndex(TCreatureType type)
+int get_dwelling_number(TCreatureType type)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[type];
     int townType = traits.townType;
@@ -239,7 +238,7 @@ OD_ADDRESS(0x4d61d0, 0x3e)
 DC_LOC(213, 11)
 bool IsBaseCreature(TCreatureType monType)
 {
-    int creatureIndex = getCreatureDwellingIndex(monType);
+    int creatureIndex = get_dwelling_number(monType);
     return creatureIndex >= 0 && creatureIndex < TOWN_DWELLING_COUNT;
 }
 
@@ -268,7 +267,7 @@ OD_ADDRESS(0x4d6260, 0x52)
 DC_LOC(246, 5)
 TCreatureType UpgradedCreatureType(TCreatureType type)
 {
-    int creatureIndex = getCreatureDwellingIndex(type);
+    int creatureIndex = get_dwelling_number(type);
     if (creatureIndex < 0 || creatureIndex >= TOWN_DWELLING_COUNT)
         return eCreatureNone;
     int townType = akCreatureTypeTraits[type].townType;
@@ -279,9 +278,9 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
 VA(0x0047B220, 0x6D)
 MAC_ADDRESS(0x088a0c, 0x64)
 OD_ADDRESS(0x4d62d0, 0x4c)
-TCreatureType downgradedCreatureType(TCreatureType type)
+TCreatureType get_base_creature(TCreatureType type)
 {
-    int creatureIndex = getCreatureDwellingIndex(type);
+    int creatureIndex = get_dwelling_number(type);
     if (creatureIndex < TOWN_DWELLING_COUNT)
         return eCreatureNone;
     int townType = akCreatureTypeTraits[type].townType;

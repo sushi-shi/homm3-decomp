@@ -28,7 +28,7 @@ public:
     enum EWidgetIDs {
         UPGRADE_ID = 300,
         // The battle view's Faerie Dragon cast button (icm005.def);
-        // combatManager casts getFaerieDragonSpell when the dialog returns it.
+        // combatManager casts get_dragon_spell when the dialog returns it.
         CAST_SPELL_ID = 301,
         ACCEPT_ID = 0x7802,
         DISMISS_ID = 0x7803

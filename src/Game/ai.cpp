@@ -1517,7 +1517,7 @@ bool combatManager::chooseFaerieDragonSpellTarget(
             continue;
         value = caster.getFaerieDragonSpellValue(
                 hex, currentArmy->numTroops * 5,
-                currentArmy->getFaerieDragonSpell());
+                currentArmy->get_dragon_spell());
         if (value > 0 && (bestHex < 0 || value > bestValue)) {
             bestValue = value;
             bestHex = hex;

@@ -826,8 +826,8 @@ public:
     // immediately after army(). Its body owns the member cleanup; callers
     // such as get_cure_value keep the call. DC attributes it to an ai.cpp use site.
     ~army();
-    void chooseFaerieDragonSpell();
-    bool castEnchanterSpell();
+    void set_dragon_spell();
+    bool cast_enchanter_spell();
     bool check_obstacle_attacks(bool is_walking);
     void clear_AI_values();
     void consider_attack(const army* enemy, long value,
@@ -858,8 +858,10 @@ public:
     int get_controlling_side() const;
     // SoD 3.1 /Od 0x44c6b0: a 28-byte getter for the Faerie Dragon's
     // stored spell, called from ViewArmy, ProcessCombatMsg and
-    // chooseFaerieDragonSpellTarget; name ours.
-    SpellID getFaerieDragonSpell() const { return SpellID(m_faerieDragonSpell); }
+    // chooseFaerieDragonSpellTarget.
+    //
+    // Evidence: the SoD jump fits this spelling.
+    SpellID get_dragon_spell() const { return SpellID(m_faerieDragonSpell); }
     hero* get_owner() const;
     hero* get_controller() const;
     inline double get_defense_damage_modifier(

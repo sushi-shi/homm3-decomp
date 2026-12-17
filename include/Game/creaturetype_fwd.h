@@ -13,6 +13,6 @@ const int g_creatureTypeLast = 0x96;
 bool IsBaseCreature(TCreatureType monType);
 bool IsSiegeWeapon(TCreatureType creature);
 TCreatureType UpgradedCreatureType(TCreatureType type);
-TCreatureType downgradedCreatureType(TCreatureType type);
+TCreatureType get_base_creature(TCreatureType type);
 
 #endif  /* HOMM3_CREATURETYPE_FWD_H */

@@ -1120,7 +1120,7 @@ public:
     int viewFrame;
 
     NewfullMap* GetWorldMapData();
-    type_point getMonsterLocationByIdentifier(int identifier);
+    type_point find_monster(int identifier);
     THeroID GetStartingHeroId(TTownType alignment, int playerPos,
                           int mapPosition);  // 0x4bb400
     int Scan(signed char* whichList, int start, int length);
@@ -1275,7 +1275,7 @@ private:
     int LoadMinePool(TAbstractFile* infile, int saveVersion);
 
 public:
-    void recordMonsterIdentifier(int identifier, type_point point);
+    void add_monster(int identifier, type_point point);
 
 private:
     int LoadGarrisonPool(TAbstractFile* infile, int saveVersion);
@@ -1422,7 +1422,7 @@ public:
         return ::UpgradedCreatureType(creature);
     }
     // Mac get_like_modifier expands this counterpart before calling the
-    // retained global downgradedCreatureType at 0:0xb44b4.
+    // retained global get_base_creature at 0:0xb44b4.
     TCreatureType get_base_creature_type(TCreatureType creature) const
     {
         if (iGameType == 0
@@ -1431,7 +1431,7 @@ public:
                 || creature == eCreatureMagmaElemental
                 || creature == eCreatureEnergyElemental))
             return eCreatureNone;
-        return ::downgradedCreatureType(creature);
+        return ::get_base_creature(creature);
     }
 
     // Dreamcast's four game records put these two declarations immediately

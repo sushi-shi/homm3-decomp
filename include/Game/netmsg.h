@@ -238,13 +238,13 @@ public:
     t_complex_net_message(eRS_Messages subType);
     virtual bool read(TAbstractFile* infile) = 0;
     virtual bool write(TAbstractFile* outfile) = 0;
-    bool readMessage(CNetMsg* netMsg);
+    bool receive(CNetMsg* netMsg);
     unsigned char send(int toWho, bool compressMsg,
                                     bool guaranteed);
     // 0x512c80, the DPID-addressed send twin (its args mirror
     // TransmitRemoteDataDPID's tail); CNewPlayerUpdateProc's
     // HandleRequests hands each re-requested header row through it.
-    bool sendToDPID(unsigned long dpid, bool compressMsg,
+    bool transmit(unsigned long dpid, bool compressMsg,
                                     bool guaranteed);
 
     // The received header. ReceiveHeroTownData reads the sender through it.

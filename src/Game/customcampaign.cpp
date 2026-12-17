@@ -1987,7 +1987,7 @@ int t_scenario::getMaxCrossoverHeroes() const
 }
 
 // Mac places this map-header transfer between getMaxCrossoverHeroes and
-// usesCrossoverPool, among the scenario's own members, and calls it with
+// uses_pool, among the scenario's own members, and calls it with
 // the scenario in r3 and the caller's header in r4; Windows inlines it in
 // t_campaign_header::open. The original name is unknown. The SoD 3.1
 // /Od body (0x4f2150) stores the placeholder counts directly; Mac expands
@@ -2002,10 +2002,12 @@ void t_scenario::update(NewSMapHeader& mapHeader)
             mapHeader.PlayerSlotAttributes[slotIndex].m_numPlaceholders;
 }
 
-// The original name is unknown; it returns the virtual pool query directly,
-// or false from the absent-map arm.
+// It returns the virtual pool query directly, or false from the absent-map
+// arm.
+//
+// Evidence: the SoD jump fits this spelling.
 MAC_ADDRESS(0x096060, 0x50)
-bool t_scenario::usesCrossoverPool(int pool) const
+bool t_scenario::uses_pool(int pool) const
 {
     if (!valid())
         return false;
@@ -2969,8 +2971,8 @@ void t_campaign_state::pruneCrossoverHeroes(const t_campaign_header* header)
             if (m_mapScores[index].m_completed)
                 continue;
             // Mac 0x98a1c tests the caller's size before 0x98a30 calls
-            // usesCrossoverPool, whose own 0x96074 guard remains distinct.
-            if (!scenario->valid() || !scenario->usesCrossoverPool(pool))
+            // uses_pool, whose own 0x96074 guard remains distinct.
+            if (!scenario->valid() || !scenario->uses_pool(pool))
                 continue;
             keepCount = max(keepCount, scenario->getMaxCrossoverHeroes());
         }

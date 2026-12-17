@@ -1255,7 +1255,7 @@ public:
     // ChooseBallistaTarget with these three parameters.
     int ChooseBallistaTarget(int target_group, int attack_skill,
                              int average_damage);
-    void cheatKillSide(int side);  // 0x4693a0
+    void kill_side(int side);  // 0x4693a0
     void checkRebirth();  // 0x469440
     bool can_cast_spells(long side, bool hero_spell) const;  // 0x41f890
     long compute_fire_shield_damage(long damage, const army* attacker,
@@ -1699,7 +1699,7 @@ private:
     void CheckNativeTerrain();
 
 public:
-    bool applyAzureDragonFear(army* selected);
+    bool check_fear(army* selected);
     unsigned char actsBefore(const army* incumbent, const army* candidate);
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
@@ -1715,7 +1715,7 @@ public:
     // Dreamcast declares DoLoseWindow here and never calls it; no native image has
     // a body.
     void DoLoseWindow();
-    void finishCreaturePlacement();
+    void end_placement();
     void ResetRound();
     // Dreamcast declares these two here and never calls them; no native image has
     // a body.

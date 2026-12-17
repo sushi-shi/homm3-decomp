@@ -328,7 +328,7 @@ int textEntryWidget::Main(message& msg)
 {
     short hitX;
     short hitY;
-    if (isAsleep())
+    if (is_asleep())
         return 0;
 
     bool disabled = false;
