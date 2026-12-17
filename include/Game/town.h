@@ -488,20 +488,20 @@ protected:
     __int64 legal_buildings;
 
 public:
-    long getAssembledLegionBonus(long dwelling) const;
+    long get_statue_of_legion_bonus(long dwelling) const;
     town();
     // Preserve retail parameter ABI: native can_ever_build used an older short.
     bool can_build(short building_id) const;
-    bool can_ever_build(int building_id) const;
+    bool can_ever_build(type_building_id building_id) const;
     // 0x5bfe50.
     void change_generator_bonus(TCreatureType creature, long change);
     // 0x5be930. Installs the requested building and returns the resulting ID.
     type_building_id create_building(type_building_id building);
     bool buy_building(type_building_id building);
     void destroy_extra_capitol();
-    void get_build_cost(type_building_id building, int* resources) const;
-    short get_build_cost(type_building_id building, EGameResource* types,
-                         int* amounts) const;
+    void get_build_cost(type_building_id building, int resources[]) const;
+    short get_build_cost(type_building_id building, EGameResource types[],
+                         int amounts[]) const;
     int* get_build_cost_array(type_building_id building) const;
     __int64 get_buildable_mask() const;
     // 0x5bfb60. Weekly base, castle, artifact, horde, generator, and Grail

@@ -937,7 +937,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            ds_memsample* place_sample;
+            HSAMPLE place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 
@@ -994,7 +994,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             if (hex < 0)
                 break;
 
-            ds_memsample* place_sample;
+            HSAMPLE place_sample;
             if (!IsQuickCombat())
                 place_sample = gpSoundManager->MemorySample(sample2b);
 

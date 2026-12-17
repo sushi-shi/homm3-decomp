@@ -717,7 +717,7 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
     if (count < 0)
         return -1;
 
-    resolveRandomDwellings();
+    update_random_generators();
 
     placeObjects();
 
@@ -770,7 +770,7 @@ int NewfullMap::LoadSeerList(TAbstractFile* infile, int saveVersion)
 // Inlined in save; Mac retains it. The count is narrowed at the
 // serialization boundary.
 MAC_ADDRESS(0x11f798, 0x9c)
-void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
+void NewfullMap::save_quest_guards(TAbstractFile* outfile)
 {
     int i;
     write_ushort(outfile, m_questGuardList.size());
@@ -798,10 +798,13 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 // increments an index and compares against the unchanged count.
 // Both _Ufill calls reach 0x48d940. LINK folds the pointer specialization
 // with the campaign's four-byte hero ID specialization.
+//
+// Evidence: load_quest_guards, save_quest_guards, read_quest_guard and
+// read_hero_placeholder fit the SoD 3.1 jump table.
 VA(0x004fd950, 0x268)
 MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; type_quest_guard ctor/load + vector resize/push_back
 OD_ADDRESS(0x5a3fe0, 0xac)
-void NewfullMap::loadQuestGuardList(
+void NewfullMap::load_quest_guards(
     TAbstractFile* infile, int saveVersion)
 {
     int i;
@@ -877,7 +880,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
         return -1;
 
     if (saveVersion >= 25)
-        loadQuestGuardList(infile, saveVersion);
+        load_quest_guards(infile, saveVersion);
 
     count = loadTimedEventList(infile, saveVersion);
     if (count < 0)
@@ -934,7 +937,7 @@ int NewfullMap::Save(TAbstractFile* outfile, int size, bool two_layers)
     count = SaveSeerList(outfile);
     if (count < 0)
         return -1;
-    saveQuestGuardList(outfile);
+    save_quest_guards(outfile);
 
     count = saveTimedEventList(outfile);
     if (count < 0)
@@ -3385,7 +3388,7 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 
 // Mac retains these map-object readers. Windows inlines them in readObject.
 MAC_ADDRESS(0x1256d8, 0xe4)
-void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
+void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
 {
     type_quest_guard questGuard;
     questGuard.read_definition(infile);
@@ -3408,7 +3411,7 @@ static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 }
 
 MAC_ADDRESS(0x125830, 0x134)
-void NewfullMap::readRandomDwellingData(TAbstractFile* infile,
+void NewfullMap::read_random_generator(TAbstractFile* infile,
                                          CObject* object)
 {
     type_random_generator dwelling;
@@ -3430,7 +3433,7 @@ void NewfullMap::readRandomDwellingData(TAbstractFile* infile,
 }
 
 MAC_ADDRESS(0x125964, 0x110)
-void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
+void NewfullMap::read_randomly_aligned_generator(TAbstractFile* infile,
                                               CObject* object)
 {
     type_random_generator dwelling;
@@ -3456,7 +3459,7 @@ void NewfullMap::readRandomDwellingLevelData(TAbstractFile* infile,
 }
 
 MAC_ADDRESS(0x125a74, 0x104)
-void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
+void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
                                                 CObject* object)
 {
     type_random_generator dwelling;
@@ -3479,9 +3482,13 @@ void NewfullMap::readRandomDwellingFactionData(TAbstractFile* infile,
     m_randomDwellings.push_back(dwelling);
 }
 
+// Evidence: update_random_generators and the three readers above it
+// (read_random_generator, read_randomly_aligned_generator,
+// read_randomly_leveled_generator) fit the SoD 3.1 jump table; the readers are
+// named for what they leave random.
 VA(0x00502b60, 0x29B)
 MAC_ADDRESS(0x125b78, 0x280)
-void NewfullMap::resolveRandomDwellings()
+void NewfullMap::update_random_generators()
 {
     int i;
     int x;
@@ -3551,7 +3558,7 @@ void NewfullMap::resolveRandomDwellings()
 }
 
 MAC_ADDRESS(0x125df8, 0xc4)
-void NewfullMap::readHeroPlaceholderData(TAbstractFile* infile, CObject* tempObject)
+void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObject)
 {
     t_hero_placeholder placeholder;
     placeholder.m_object = tempObject;
@@ -3681,7 +3688,7 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case HERO_PLACEHOLDER:
-        readHeroPlaceholderData(infile, &tempObject);
+        read_hero_placeholder(infile, &tempObject);
         break;
 
     case SPELL_SCROLL:
@@ -3745,19 +3752,19 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         break;
 
     case RANDOM_DWELLING:
-        readRandomDwellingData(infile, &tempObject);
+        read_random_generator(infile, &tempObject);
         break;
 
     case RANDOM_DWELLING_LVL:
-        readRandomDwellingLevelData(infile, &tempObject);
+        read_randomly_aligned_generator(infile, &tempObject);
         break;
 
     case RANDOM_DWELLING_FACTION:
-        readRandomDwellingFactionData(infile, &tempObject);
+        read_randomly_leveled_generator(infile, &tempObject);
         break;
 
     case QUEST_GUARD:
-        readQuestGuardData(infile, &tempObject);
+        read_quest_guard(infile, &tempObject);
         break;
 
     case WITCH_HUT:
@@ -4801,8 +4808,7 @@ void NewfullMap::loadObjectTypeTemplates()
         DATA_COMPGEN(0x0067fb84, objectTypeTableFilename, "objects.txt"));
 
     for (unsigned int i = 0; i < objectTypeTable.m_objectTypes.size(); ++i) {
-        TAdventureObjectType objectType =
-            objectTypeTable.m_objectTypes[i].getType();
+        int objectType = objectTypeTable.m_objectTypes[i].getType();
         m_objectTypeTemplates[objectType].push_back(
             CObjectType(objectTypeTable.m_objectTypes[i]));
     }
@@ -4935,7 +4941,7 @@ CObjectType::CObjectType(const TObjectType& source)
     for (pos = 0; pos < kNumTerrainTypes; pos++)
         m_recommendedTerrainMask[pos] = source.getRecommendedTerrainMask()[pos];
 
-    Type = source.getType();
+    Type = TAdventureObjectType(source.getType());
     Extra = source.getExtra();
     IsUnderlay = source.getBUnderlay();
 }

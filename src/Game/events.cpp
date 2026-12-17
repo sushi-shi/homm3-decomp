@@ -621,7 +621,7 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
     }
 }
 
-void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards);
+void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
 
 // DC and Mac
 // place show_rewards before add_reward and GiveBlackBoxReward. Restoring
@@ -943,7 +943,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     }
     if (join_dialog_needed)
-        do_monster_join_dialog(current_hero, &new_creatures, 0);
+        do_monster_join_dialog(current_hero, new_creatures, false);
     if (experience_gained > 0)
         current_hero->GiveExperience(experience_gained, 1, true);
     if (human_player)
@@ -2197,7 +2197,7 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
     int owner = current_mine->playerOwner;
     if (gpGame->OnSameTeam(owner, giCurPlayer)) {
         if (owner == giCurPlayer && human)
-            do_monster_join_dialog(current_hero, &current_mine->m_guards, 1);
+            do_monster_join_dialog(current_hero, current_mine->m_guards, true);
         return;
     }
 
@@ -2408,7 +2408,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     animCtrPaused = OldAnimCtrPaused;
     ColorCyclingEnabled = OldColorCycling;
 
-    SendMapChange(&CMCRecruitHero(heroID, point, giCurPlayer));
+    SendMapChange(&CMCRecruitHero(static_cast<THeroID>(heroID), point, giCurPlayer));
     advWindow->UpdateHeroLocators(-1, true, true);
 }
 
@@ -2712,7 +2712,7 @@ DC_LOC(2918, 41)
 void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
-    int reward;
+    SeaChestRewardTypes reward;
     type_artifact artifact;
     reward = cell->GetSeaChestReward();
     if (reward == const_sea_chest_artifact

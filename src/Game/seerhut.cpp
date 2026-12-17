@@ -259,7 +259,7 @@ void type_quest::read(TAbstractFile* file, int version)
 // game::readMapHeroSetups 100 -> 92.49 (at most 154), NewSMapHeader::Read
 // 100 -> 94.46 (one more site divides its bitset copy's budget),
 // t_scenario::read 95.83 -> 52.84, against t_campaign_header::open
-// 88.80 -> 93.15 and readMapPlayerSlot 96.59 -> 97.93 (whose call
+// 88.80 -> 93.15 and TPlayerSlotAttributes::read 96.59 -> 97.93 (whose call
 // differences close completely at a cost of 60..158 and 41..177). All 19
 // Mac sites call the one shared reader, and Windows passes it the result in
 // ECX and the file in EDX (a free or static function, not a file member).
@@ -1957,7 +1957,7 @@ type_quest* createQuest(int questType, bool seerHut)
     return NULL;
 }
 
-// The savegame reader returns nothing: its one caller, loadQuestGuardList
+// The savegame reader returns nothing: its one caller, load_quest_guards
 // (0x4fd950), ignores it, as TSeerHut::load's does. Retail reads the quest
 // type into the dword at [ebp+8] and the visited byte into [ebp+0xb], both
 // in the dead infile argument home; two scoped reader temporaries share that

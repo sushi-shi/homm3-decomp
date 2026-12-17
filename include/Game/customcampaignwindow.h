@@ -32,16 +32,20 @@ public:
     int m_firstVisible;  // +0xec
     int m_selectedRow;  // +0xf0
     unsigned long m_lastClickTime;  // +0xf4
-    // LoadCampaignList binds insert's const T& straight to its
+    // read_headers binds insert's const T& straight to its
     // t_campaign_header* local (address-taken, memory-homed), which a
     // void* element would have copied through a temporary first.
     std::vector<t_campaign_header*> m_campaignHeaders;  // +0xf8
 
     t_custom_campaign_window();
     virtual ~t_custom_campaign_window();
+
+protected:
     virtual int OnWidgetDeselect(int id, bool& exitFlag);
-    void loadCampaignList();
-    void updateList();
+    void read_headers();
+    void update_list();
+
+public:
     bool acceptSelection();
 
 protected:

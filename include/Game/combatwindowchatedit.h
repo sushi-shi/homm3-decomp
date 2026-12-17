@@ -11,7 +11,7 @@
 class CCombatChatEdit : public CGameChatEdit {
 public:
     CCombatChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                    char* fontName, font::TColor color,
+                    char* fontName, int color,
                     font::EJustify justification, char* backgroundIcon,
                     int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                     int insetX, int insetY);

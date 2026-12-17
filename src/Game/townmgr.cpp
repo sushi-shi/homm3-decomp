@@ -783,8 +783,8 @@ long AI_approximate_strength(const hero* current_hero,
 // The scoreboard's statistics pair, defined (with their claims) after
 // SetupThievesGuild in link order; declared here so the builder above
 // them can call both.
-void GetCategoryStats(int whichCat, long* value, signed char* index);
-void SortStats(long* value, signed char* index);
+void GetCategoryStats(int whichCat, long value[], signed char index[]);
+void SortStats(long value[], signed char index[]);
 
 // Shared state of the tavern chooser. DoTavern selects a recruit into the
 // hero pointer; the flag distinguishes map-object hiring from town hiring.
@@ -1599,7 +1599,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
             }
 
             if (currTown->playerOwner >= 0) {
-                long legionBonus = currTown->getAssembledLegionBonus(slot);
+                long legionBonus = currTown->get_statue_of_legion_bonus(slot);
                 if (legionBonus > 0) {
                     right_text += format_string(
                         DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
@@ -4028,7 +4028,10 @@ int type_garrison_base_window::WindowHandler(message& msg)
 // DC line 5149 names GetArmyName. With no occupied slot the scan ends at
 // i == 7 and the title reads one slot past both arrays (retail).
 
-// The third parameter is a byte: the mine-guard mode (see townmgr.h).
+// The third parameter is the mine-guard mode (see townmgr.h).
+//
+// Evidence: the armyGroup reference and the bool mode fit the SoD 3.1 jump
+// table, for this constructor and for do_monster_join_dialog below.
 
 VA(0x005d0b40, 0x21F)
 DC_ADDRESS(0x172f34, 0x184)
@@ -4036,9 +4039,9 @@ MAC_ADDRESS(0x1ccb80, 0x284)  // anchor-vtable 0x643854 + ??_G call edge + arity
 OD_ADDRESS(0x6e9990, 0x1bc)
 DC_LOC(5136, 21)
 type_monster_join_window::type_monster_join_window(hero* inHero,
-                                                   armyGroup* monsters,
-                                                   unsigned char leaveGuards)
-    : type_garrison_base_window(inHero, inHero->playerOwner, *monsters)
+                                                   armyGroup& monsters,
+                                                   bool leaveGuards)
+    : type_garrison_base_window(inHero, inHero->playerOwner, monsters)
 {
     widget* new_widget;
     std::string title;
@@ -4048,13 +4051,13 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     } else {
         int i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            if (monsters->armies[i] != eCreatureNone)
+            if (monsters.armies[i] != eCreatureNone)
                 break;
         }
 
         title = format_string(
             (*GameText)[GENERAL_TEXT_JOIN_MAKE_ROOM_FORMAT],
-            GetArmyName(monsters->armies[i], monsters->numTroops[i]));
+            GetArmyName(monsters.armies[i], monsters.numTroops[i]));
     }
 
     new_widget = new textWidget(0, 20, width, 30, title.c_str(),
@@ -4126,7 +4129,7 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount)
     monsters.Initialize();
     monsters.Add(type, amount, -1);
 
-    type_monster_join_window monster_window(inHero, &monsters, 0);
+    type_monster_join_window monster_window(inHero, monsters, false);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
     monster_window.DoModal(false);
@@ -4137,7 +4140,7 @@ DC_ADDRESS(0x1732a8, 0x3e)
 MAC_ADDRESS(0x1cd214, 0x84)
 OD_ADDRESS(0x6ea010, 0x82)
 DC_LOC(5201, 7)
-void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int leaveGuards)
+void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
 {
     type_monster_join_window monster_window(inHero, monsters, leaveGuards);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -8506,7 +8509,7 @@ VA(0x005dee70, 0x2F0)
 DC_ADDRESS(0x1810b0, 0x29e)
 MAC_ADDRESS(0x1e2d84, 0x3e0)
 DC_LOC(9597, 93)
-void GetCategoryStats(int whichCat, long* value, signed char* index)
+void GetCategoryStats(int whichCat, long value[], signed char index[])
 {
     int i;
     int j;
@@ -8585,7 +8588,7 @@ DC_ADDRESS(0x181350, 0xb4)
 MAC_ADDRESS(0x1e3164, 0xa4)
 OD_ADDRESS(0x6fffa0, 0xd0)
 DC_LOC(9698, 24)
-void SortStats(long* value, signed char* index)
+void SortStats(long value[], signed char index[])
 {
     int j;
     int i;

@@ -28,7 +28,7 @@ DATA(0x0063d6dc) static const int g_scrollDelayValues[5] = { 100, 50, 50, 50, 10
 // The walk sound: StopCursor stops and clears the playback handle and the
 // queued sample resource. cursor.obj's in Dreamcast (.data, zeros) and in
 // retail, behind the walk-ordered .bss, ahead of the byte below.
-DATA(0x006968e0) ds_memsample* hWalkSample = NULL;
+DATA(0x006968e0) HSAMPLE hWalkSample = NULL;
 DATA(0x006968e4) sample* newWalkSample = NULL;
 
 // Retail-only byte: animate_move clears it (retail relocation 0x805af); no retail read or
@@ -925,7 +925,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
     if (currentHero->get_location() != change->m_point)
         return;
 
-    gpAdvManager->SetHeroContext(change->m_heroId, 0, false, true);
+    gpAdvManager->SetHeroContext(THeroID(change->m_heroId), 0, false, true);
     type_point trigger_point;
     int dummy1;
     int dummy2;

@@ -54,7 +54,7 @@ private:
     LODHeader header;
 
     void Find(unsigned begin, unsigned end, const char* item_name);
-    void* getDataPtr(const char* item_name);
+    FILE* getDataPtr(const char* item_name);
 
 public:
     enum EError {

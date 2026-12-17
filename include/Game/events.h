@@ -471,16 +471,6 @@ enum EFountainLuck {
 // decrement chain and sends anything else straight to the experience
 // award, which is why the count enumerator has no arm of its own.
 
-// The sea chest's reward selector, enumerator NAMES the Dreamcast's own
-// (NB11 enum records, enum SeaChestRewardTypes). The domain is
-// closed by construction: DoEventSeaChest (0x4a5030) switches over it with
-// the decrement chain and sends anything else straight to the pick-up.
-enum SeaChestRewardTypes {
-    const_sea_chest_nothing = 0,
-    const_sea_chest_gold = 1,
-    const_sea_chest_artifact = 2
-};
-
 // The scholar's award selector enum ScholarAwards lives in mapcell.h
 // (the one copy; DoEventScholar 0x4a4dc0 tests the three values in the
 // order 2, 1, 0 and lets anything else fall through unrewarded).

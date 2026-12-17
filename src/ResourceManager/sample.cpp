@@ -7,11 +7,13 @@
 
 // Mac embeds a native sound owner that decodes RIFF/WAVE or AIFF/AIFC
 // before playback; Windows Miles receives the copied file bytes directly.
+//
+// Evidence: the writable char* source fits the SoD 3.1 jump table.
 VA(0x00566da0, 0x8E)
 DC_ADDRESS(0x129b3c, 0xe)
 MAC_ADDRESS(0x15da8c, 0x84)
 DC_LOC(55, 18)
-sample::sample(const char* newName, const void* src, int len,
+sample::sample(const char* newName, char* src, int len,
                long channel, long volume, long loop)
     : resource(newName, RType_sfx)
 {

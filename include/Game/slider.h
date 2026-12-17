@@ -78,7 +78,9 @@ protected:
 public:
     // Retail-only slot 16. The vtable points at the same empty `ret` body as
     // widget::Close (0x5bc690); no independent source body is claimable.
-    virtual void onValueChanged();
+    //
+    // Evidence: on_state_change fits the SoD 3.1 jump table.
+    virtual void on_state_change();
 
     // The last state: Dreamcast (0x1285a8) and the /Od SoD 3.1 copy
     // (0x651440) both subtract the one here, not in the callers.

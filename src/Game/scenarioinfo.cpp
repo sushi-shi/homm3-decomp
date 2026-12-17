@@ -78,13 +78,15 @@ public:
     // arguments before storing position/name/handicap/type/panel/flag/town/
     // bonus/sprite/hero. The following portrait branch reads the stored hero.
     // This inferred setter restores the Windows 0xa78 frame and argument
-    // homes; direct caller assignments miss that capture boundary. Original
-    // method name and parameter spellings are unknown; Complete inlines it,
-    // SoD 3.1 keeps it (0x658310), taking the hero before the bonus.
-    void setPlayerInfo(int rowIndex, const char* playerName,
-                       const char* handicapText, const char* playerTypeText,
-                       Bitmap816* panel, Bitmap816* flag, int townType,
-                       CSprite* bonusSprite, hero* startingHero, int startingBonus)
+    // homes; direct caller assignments miss that capture boundary. Parameter
+    // spellings are unknown; Complete inlines it, SoD 3.1 keeps it
+    // (0x658310), taking the hero before the bonus.
+    //
+    // Evidence: Setup fits the SoD 3.1 jump table.
+    void Setup(int rowIndex, const char* playerName,
+               const char* handicapText, const char* playerTypeText,
+               Bitmap816* panel, Bitmap816* flag, int townType,
+               CSprite* bonusSprite, hero* startingHero, int startingBonus)
     {
         m_rowIndex = rowIndex;
         m_playerName = playerName;
@@ -439,7 +441,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
-        row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
+        row->Setup(rowPosition, gpGame->player[i].cName,
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
             Panels[i], Flags[i], gpGame->sSetup.alignment[i],
             bonusSprite, startingHero, gpGame->sSetup.startingBonus[i]);

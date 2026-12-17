@@ -87,7 +87,7 @@ SIZE(t_hero_placeholder, 0x10);
 struct type_random_generator {
 public:
     // The linked town's map object identifier (TownExtra::m_objRef), 0 for
-    // none; resolveRandomDwellings searches townExtraPool for it. Not a
+    // none; update_random_generators searches townExtraPool for it. Not a
     // town id or an index.
     int m_linkedTownIdentifier;
     // SoD_transformRandomDwellings sign-extends all four values before
@@ -163,7 +163,7 @@ struct HeroExtra {
     unsigned char m_primarySkills[kNumPrimarySkills];  // +0x32d, class trails to 0x334
 
     // Implicit default constructor; CodeView dc 0xbd5f4 compgenx.
-    void reset(int heroId);
+    void initialize(THeroID heroId);
 };
 #pragma pack(pop)
 SIZE(HeroExtra, 0x334);
@@ -404,9 +404,9 @@ public:
     // both.
     bool add_garrison_hero(town* our_town);
     bool HasMobileHero();
-    int NextHero();
+    THeroID NextHero();
     int NextTown();
-    int NumOfGivenArtifact(int iWhichArtifact) const;
+    int NumOfGivenArtifact(TArtifact iWhichArtifact) const;
     int FindHero(int id) const;
     int FindTown(int id) const;
     int BuildingsOwned(int townType, int buildingId, int mageLevel);
@@ -428,7 +428,7 @@ public:
 SIZE(playerData, 360);
 
 // Retail's player-slot destructor walks these records at a 0x14 stride and
-// destroys the Dinkumware string at +0x4. readMapPlayerSlot reads a hero ID
+// destroys the Dinkumware string at +0x4. read reads a hero ID
 // byte (0xff -> -1) and that hero's name into this vector. NH3API calls the
 // owning vector TPlayerSlotAttributes::heroes, but its shared HeroIdentity
 // facade labels the first word portrait. This player's hero roster instead
@@ -514,7 +514,7 @@ public:
         // passes the stream plus map-format version (`ret 8`).  Dreamcast
         // keeps the equivalent logic in the parent reader, so the role name
         // is provisional.
-        void readMapPlayerSlot(TAbstractFile* infile, int mapVersion);
+        void read(TAbstractFile* infile, int mapVersion);
     };
 
     // The editor's TGameMapHeader also declares TCustomHero after the
@@ -881,7 +881,7 @@ inline int* t_save_game_header::getHumanPlayers() { return m_humanPlayer; }
 
 // The four field getters the /Od SoD 3.1 game keeps out of line: version
 // (0x5414a0, game::Load and TSingleSelectionWindow::GetHeader), game
-// version (0x676850; SetupAdvancedOptions, OnBeginGame, SetNewPlayerSlot),
+// version (0x676850; SetupAdvancedOptions, OnBeginGame, add_new_player),
 // map header and setup (0x678b80, 0x678ba0; GetHeader).
 inline int t_save_game_header::get_version() { return version; }
 inline int t_save_game_header::getGameVersion() { return m_gameVersion; }
@@ -1164,7 +1164,7 @@ public:
                                const hero* whichHero);  // 0x4ca3b0
     void SetupTowns();
     void CheckHeroConsistency();
-    void InsertObject(int x, int y, int z, int objType,
+    void InsertObject(int x, int y, int z, TAdventureObjectType objType,
                       int objectIndex, int extraInfo);  // 0x4c9890
     void SetupNetPlayerNames();
     void SetupDynamicStuff(int bUpdate, int bForceUpdate);  // 0x51bd50
@@ -1374,11 +1374,8 @@ public:
     void ConvertObject(NewmapCell* tempCell);
 
     void SetMarketArtifacts();
-
-private:
     void SetSummoningGenerators();
 
-public:
     // The four remaining recorders, all located by the same vtable-store
     // evidence as their claimed siblings: each expands `new type_record_X`
     // in line and the class it constructs is named by the derived vftable

@@ -1,6 +1,7 @@
 #ifndef HOMM3_HISCORE_H
 #define HOMM3_HISCORE_H
 
+#include "armygrp.h"
 #include "basemgr.h"
 #include "bitmap16.h"
 #include "textntry.h"
@@ -42,7 +43,7 @@ struct HighScoreRec {
     void ViewHiScore();
     int AddScoreToHighScore(int iScore, int iDays, int iDiffRating,
                             int iHighScoreType, const char* cLand);
-    static int GetMonType(int iScore, int iScoreType);
+    static TCreatureType GetMonType(int iScore, int iScoreType);
 };
 SIZE(highScoreManager::HighScoreRec, 0x64);
 SIZE(highScoreManager, 0x8d4);

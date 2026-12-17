@@ -81,7 +81,7 @@ public:
     DC_LOC(78, 1)
     void SetText(const char* new_text) { Text = new_text; }
     // The later private highlight frame has no Dreamcast field; its outside
-    // writer (TSingleSelectionWindow::createRandomMapOptionWidgets) takes the same
+    // writer (TSingleSelectionWindow::create_random_map_widgets) takes the same
     // setter form beside set_disabled_frame.
     //
     // Evidence: the SoD jump fits this spelling.

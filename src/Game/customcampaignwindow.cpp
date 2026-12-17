@@ -111,7 +111,7 @@ t_custom_campaign_window::t_custom_campaign_window()
     m_firstVisible = 0;
     m_selectedRow = 0;
     AddWidgetsToMessageStream();
-    loadCampaignList();
+    read_headers();
     m_lastClickTime = GameTime::Get();
 }
 
@@ -126,9 +126,11 @@ t_custom_campaign_window::~t_custom_campaign_window()
     delete_widgets();
 }
 
+// Evidence: read_headers and update_list fit the SoD 3.1 jump table as
+// protected members, and OnWidgetDeselect as a protected virtual.
 VA(0x00482fd0, 0x264)
 MAC_ADDRESS(0x21f6b0, 0x1d4)
-void t_custom_campaign_window::loadCampaignList()
+void t_custom_campaign_window::read_headers()
 {
     _finddata_t fileInfo;
     char currentDirectory[100];
@@ -173,13 +175,13 @@ void t_custom_campaign_window::loadCampaignList()
         m_campaignSlider->SetResolution(
             m_campaignHeaders.size() - (CAMPAIGN_LIST_ROWS - 1));
     }
-    updateList();
+    update_list();
 }
 
 // An inline member: VC6 emits an inline body behind the first function that
 // calls it out of line. Complete (/O2) expands the sort into
-// loadCampaignList, which calls the predicate, so its copy follows
-// loadCampaignList (0x483240); SoD 3.1 (/Od) expands nothing and first calls
+// read_headers, which calls the predicate, so its copy follows
+// read_headers (0x483240); SoD 3.1 (/Od) expands nothing and first calls
 // it from std::_Unguarded_insert (0x4ebcf0 behind 0x4ebc80). An ordinary
 // member fitted Complete only.
 VA(0x00483240, 0xEA)
@@ -195,9 +197,9 @@ inline bool CampaignHeaderPointerLess::operator()(
 // the list, and mirrors the selection into the name text and the
 // description scroller.
 VA(0x00483330, 0x281)
-MAC_ADDRESS(0x21f884, 0x21c)  // LoadCampaignList's tail callee, retail-only
+MAC_ADDRESS(0x21f884, 0x21c)  // read_headers's tail callee, retail-only
 OD_ADDRESS(0x4eaa80, 0x2d7)
-void t_custom_campaign_window::updateList()
+void t_custom_campaign_window::update_list()
 {
     int i;
     t_campaign_header* header;
@@ -258,7 +260,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
             }
         }
         m_lastClickTime = GameTime::Get();
-        updateList();
+        update_list();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
     }
@@ -332,7 +334,7 @@ void t_custom_campaign_window::slider_change(int state, heroWindow* window)
     t_custom_campaign_window* campaignWindow =
         static_cast<t_custom_campaign_window*>(window);
     campaignWindow->m_firstVisible = state;
-    campaignWindow->updateList();
+    campaignWindow->update_list();
     campaignWindow->DrawWindow(true,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

@@ -422,9 +422,10 @@ bool VictoryConditionStruct::CheckForFlaggedMineWin()
     return false;
 }
 
+// Evidence: check_time_limit fits the SoD 3.1 jump table.
 VA(0x005f2810, 0x45)
 MAC_ADDRESS(0x1feb34, 0x6c)  // hd-crossbuild
-bool VictoryConditionStruct::checkForTimeSurvival()
+bool VictoryConditionStruct::check_time_limit()
 {
     if (Type != eVCSurviveTime)
         return false;

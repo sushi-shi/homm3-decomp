@@ -60,7 +60,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill skill,
                                 bool complex_choice);
 static long get_school_value(const hero* our_hero, TSecondarySkill skill);
 
-int AI_resource_cost(const playerData* player, const int* resources);
+int AI_resource_cost(const playerData* player, const int resources[]);
 int AI_resource_cost(long player_id, const int* resources);
 static void buy_artifacts(hero* current_hero, town* current_town);
 static void buy_siege_engine(hero* current_hero, town* current_town,
@@ -1613,7 +1613,7 @@ VA(0x00526c70, 0x48)
 DC_ADDRESS(0x10f22c, 0xca)
 MAC_ADDRESS(0x140d40, 0x78)  // paired native overload; claim owns the definition
 DC_LOC(1319, 8)
-int AI_resource_cost(const playerData* player, const int* resources)
+int AI_resource_cost(const playerData* player, const int resources[])
 {
     int value = 0;
     for (int resource = 0; resource < NUM_RESOURCES; resource++)
@@ -1637,7 +1637,7 @@ int AI_resource_cost(long player_id, const int* resources)
 VA(0x00526d20, 0x1e)
 MAC_ADDRESS(0x140df0, 0x2c)  // anchor-callee type_AI_player::trade_resources + sole caller town::buy_building 0x5bf3c0
 OD_ADDRESS(0x5e7630, 0x2c)
-void tradePlayerResources(int playerId, int* costs, int number)
+void AI_trade_resources(int playerId, const int* costs, int number)
 {
     AI_player[playerId].trade_resources(costs, number);
 }
@@ -1866,7 +1866,7 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     return 1;
 }
 
-// E:\gamedcs\philai.cpp:1610. Dreamcast preserves this helper boundary,
+// Dreamcast preserves this helper boundary,
 // its one type_creature_value local, the seven-slot scan, push_back and the
 // descending sort; inlined into the constructor.
 DC_ADDRESS(0x10fc6c, 0x84)
@@ -2126,7 +2126,7 @@ static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestTyp
 // DC records the Arena, MapArtifact, BlackBox and Bank appraisals as static
 // philai.cpp procedures. Mac retains their bodies in that order at code0+
 // 0x141f14, 0x142010, 0x1422c4 and 0x14259c, called by its event dispatcher.
-// E:\gamedcs\philai.cpp:1854. Dreamcast preserves this source-real helper
+// Dreamcast preserves this source-real helper
 // boundary and its two calls; Complete keeps the same four-block body but
 // expands it into AI_value_of_event's ARENA arm. The retail arm calls
 // VisitedArena, returns zero on the visited edge, then doubles the level
@@ -2159,7 +2159,7 @@ static long value_of_custom_item(const hero* current_hero, NewmapCell* cell, lon
     return item_value;
 }
 
-// E:\gamedcs\philai.cpp:1883. Dreamcast preserves the complete helper:
+// Dreamcast preserves the complete helper:
 // backpack capacity, artifact appraisal and minimum-value clamp, customized
 // and defended early returns, then the six MapArtifactInfo price cases.
 // Complete expands this helper into AI_value_of_event's ARTIFACT arm and
@@ -2243,7 +2243,7 @@ static long value_of_learning(const hero* current_hero, SpellID spell)
     return ValueOfSpell(current_hero, spell);
 }
 
-// E:\gamedcs\philai.cpp:1972. The Dreamcast line table recovers this
+// The Dreamcast line table recovers this
 // appraisal in source order: guardians, experience/resources, primary and
 // secondary skills, artifacts, spells, then joinable creatures. Line 2006
 // holds both skill-vector reads, 2012..2017 the if / else / nested-if bodies,
@@ -2350,7 +2350,7 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// E:\gamedcs\philai.cpp:2115. Dreamcast gives one size statement and
+// Dreamcast gives one size statement and
 // one value statement, with the size reused in the gold and special-resource
 // terms. Complete expands the two cell accessors and this helper into
 // AI_value_of_event's CAMPFIRE arm; retail proves the 100-gold unit and the
@@ -2438,7 +2438,7 @@ void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
                           hasAngelicAlliance);
 }
 
-// E:\gamedcs\philai.cpp:2194. The recovered helper rejects a Defense
+// The recovered helper rejects a Defense
 // Tower already visited by this hero, then prices one experience increment
 // through the hero's turn ratio. Complete expands the helper and the no-arg
 // experience accessor into the DEFENSE_TOWER arm.
@@ -2473,7 +2473,7 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
         gpCurPlayer->resources, hasAngelicAlliance);
 }
 
-// E:\gamedcs\philai.cpp:2220. Dreamcast recovers the GetGarrison helper,
+// Dreamcast recovers the GetGarrison helper,
 // the local creature swapper, the same-owner and same-team arms, and the
 // combat fallback. Complete adds the removable-troops and early-campaign
 // gates plus the Angelic Alliance input used by its widened swapper method.
@@ -2557,7 +2557,7 @@ static long value_of_idol(const hero* current_hero, long move_cost)
         + AI_value_of_luck(current_hero->GetLuck(NULL, false, true), 1) / 2);
 }
 
-// E:\gamedcs\philai.cpp:2274. Dreamcast recovers this as one expression
+// Dreamcast recovers this as one expression
 // with two resource-value products and one sum. Complete expands it into the
 // FLOTSAM arm; retail's literal pool fixes the expected haul at 175 gold and
 // five wood.
@@ -2571,7 +2571,7 @@ static int ValueOfFlotsam(playerData* player)
         + 5.0 * player->ai.resource_value[WOOD]);
 }
 
-// E:\gamedcs\philai.cpp:2283. A visited Garden of Revelation is worth
+// A visited Garden of Revelation is worth
 // nothing; otherwise its one knowledge point is worth the hero's cached
 // knowledge value. Complete expands both the helper and accessor.
 DC_ADDRESS(0x111004, 0x24)
@@ -2584,7 +2584,7 @@ static int ValueOfGarden(const hero* current_hero, NewmapCell* cell)
     return current_hero->get_value_of_knowledge();
 }
 
-// E:\gamedcs\philai.cpp:2294. The recovered helper tests the item's
+// The recovered helper tests the item's
 // visit bit in the player's Lean-To flags and prices an unvisited cache as
 // three average resource units. Complete expands the helper and GetItemId
 // into the event arm without changing that shape.
@@ -2673,7 +2673,7 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     return townValue;
 }
 
-// E:\gamedcs\philai.cpp:2392. Dreamcast recovers the complete meeting
+// Dreamcast recovers the complete meeting
 // helper, including its two locals and the split between enemy and friendly
 // heroes. Complete expands it into AI_value_of_event and adds the Angelic
 // Alliance input to both creature-swap appraisals. Retail also confirms the
@@ -2745,7 +2745,7 @@ static long value_of_hero_event(const hero* current_hero,
     return 0;
 }
 
-// E:\gamedcs\philai.cpp:2465. Dreamcast proves the two seven-resource
+// Dreamcast proves the two seven-resource
 // locals, the seven army-slot walk, upgrade lookup/cost calls, affordability
 // test, provisional-funds debit, and final movement/army-strength gate.
 // Complete expands the helper into AI_value_of_event and routes the upgrade
@@ -2840,7 +2840,7 @@ void AI_visit_hill_fort(hero* current_hero)
     }
 }
 
-// E:\gamedcs\philai.cpp:2550. Dreamcast recovers both early returns and
+// Dreamcast recovers both early returns and
 // the exact value ingredients. Complete expands the helper and its two hero
 // value accessors into the event arm: a qualifying unvisited hero receives
 // two power values, two knowledge values, and one tenth of the army value,
@@ -2861,7 +2861,7 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
         + current_hero->get_value_of_knowledge() * 2;
 }
 
-// E:\gamedcs\philai.cpp:2567. The source helper indexes the lighthouse's
+// The source helper indexes the lighthouse's
 // mine record, tests its owner through OnSameTeam, and returns 1,000 only
 // for an enemy lighthouse. Complete expands the vector access but retains
 // the same OnSameTeam boundary.
@@ -2909,7 +2909,7 @@ static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
         - 1000.0 * player->ai.resource_value[GOLD]);
 }
 
-// E:\gamedcs\philai.cpp:2615. An already visited Mercenary Camp is
+// An already visited Mercenary Camp is
 // worthless; otherwise it grants one level increment, converted through the
 // hero's current experience-to-resource ratio. Complete expands the helper
 // and retains the static experience accessor call.
@@ -3072,7 +3072,7 @@ static int value_of_obelisk(NewmapCell* cell, long player_id)
     return value / gpGame->numObelisks;
 }
 
-// E:\gamedcs\philai.cpp:2775. Dreamcast preserves this one-statement
+// Dreamcast preserves this one-statement
 // helper and the tiny type_AI_player accessor beneath it. Complete expands
 // both boundaries into AI_value_of_event's HUT_OF_MAGI arm.
 DC_ADDRESS(0x111e18, 0x1c)
@@ -3255,7 +3255,7 @@ static int ValueOfSeaChest(const hero* current_hero, NewmapCell* cell)
     return static_cast<int>(1200.0 * player->ai.resource_value[GOLD]);
 }
 
-// E:\gamedcs\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
+// Dreamcast recovers the item-id visit bit,
 // owner-player lookup, backpack-capacity branch, and the two value sources.
 // Complete expands the helper into AI_value_of_event's DEAD_GUY arm; retail
 // fixes the later constants as one fifth of an average artifact, or 200 gold
@@ -3305,7 +3305,7 @@ static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// E:\gamedcs\philai.cpp:2997. The helper reads the shrine spell through
+// The helper reads the shrine spell through
 // its named packed-cell accessor and prices learning it. Complete expands
 // the helper/accessor but retains value_of_learning as a real call.
 DC_ADDRESS(0x1125ec, 0x1e)

@@ -65,7 +65,8 @@ VA(0x0054e750, 0x64)
 DC_ADDRESS(0x118adc, 0x5a)
 MAC_ADDRESS(0x14d19c, 0x70)
 DC_LOC(157, 11)
-void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount, long* cost)
+void get_upgrade_cost(TCreatureType creature, TCreatureType upgrade, long amount,
+                      long (&cost)[NUM_RESOURCES])
 {
     short i;
     const int* toCost = akCreatureTypeTraits[upgrade].cost;
@@ -84,7 +85,7 @@ DC_ADDRESS(0x118b38, 0x30)
 MAC_ADDRESS(0x14d20c, 0x7c)
 OD_ADDRESS(0x630620, 0x48)
 DC_LOC(172, 7)
-void GetMonsterCost(int monId, int* resCost)
+void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES])
 {
     int resource;
     MEMCPY(resCost, akCreatureTypeTraits[monId].cost,

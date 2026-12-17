@@ -1430,12 +1430,14 @@ void DoFreelancersGuild(hero* inHero)
 
 // DC DoFreelancersGuild() reads the displayed town globally. Complete
 // passes that town explicitly; the hero overload above is the map-object path.
+//
+// Evidence: the const town fits the SoD 3.1 jump table.
 VA(0x005e9ea0, 0x13b)
 DC_ADDRESS(0x188518, 0x126)
 MAC_ADDRESS(0x1f4d28, 0x120)
 OD_ADDRESS(0x70ded0, 0xb4)
 DC_LOC(648, 17)
-void DoFreelancersGuild(town* currentTown)
+void DoFreelancersGuild(const town* currentTown)
 {
     if (currentTown->occupyingHero == -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],

@@ -244,7 +244,7 @@ void THillFortWindow::DoModal()
 DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
 DC_LOC(192, 7)
-bool CanAfford(const long* cost, const long* playerRes)
+bool CanAfford(const long cost[], const long playerRes[])
 {
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > playerRes[i])

@@ -68,10 +68,12 @@ int LODFile::create(const char* filename)
 
 // DC's getDataPtr is an ordinary helper called at pointAt line 431. The PC
 // version seeks the archive stream before returning its handle.
+//
+// Evidence: the FILE* return fits the SoD 3.1 jump table.
 DC_ADDRESS(0x0e9100, 0x54)
 MAC_ADDRESS(0x11b5f4, 0x8c)
 DC_LOC(72, 14)
-void* LODFile::getDataPtr(const char* item_name)
+FILE* LODFile::getDataPtr(const char* item_name)
 {
     if (!opened)
         return NULL;

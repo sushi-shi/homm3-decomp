@@ -287,7 +287,7 @@ void DoTradingPost();
 void DoMarketplace();
 void DoArtifactMerchants();
 void DoFreelancersGuild(hero* inHero);
-void DoFreelancersGuild(town* currentTown);
+void DoFreelancersGuild(const town* currentTown);
 void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 
 // Retail .data 0x678344. The public retail name carries this spelling;

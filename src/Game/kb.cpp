@@ -3760,7 +3760,7 @@ static void InitVars()
     // the cast our typed handle needs (SoD 3.1 /Od 0x592e60 reloads it).
     NULL_SAMPLE2.resSample = NULL;
     NULL_SAMPLE2.playSample =
-        reinterpret_cast<ds_memsample*>(NULL_SAMPLE2.resSample);
+        reinterpret_cast<HSAMPLE>(NULL_SAMPLE2.resSample);
     gGameCommand = -1;
     gPalette = NULL;
     gpGame->viewFrame = 0;

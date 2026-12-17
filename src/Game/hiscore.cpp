@@ -236,13 +236,12 @@ public:
     CHighScoreEdit* m_nextEdit;
     CHighScoreEdit* m_prevEdit;
 
-    // DC takes a writable text pointer and font::EJustify. Retail takes
-    // font::TColor where the Dreamcast constructor takes int.
+    // DC takes a writable text pointer, an int colour and font::EJustify.
     VA(0x004e96a0, 0x62)
     DC_ADDRESS(0x0d8d2c, 0xa0)
     DC_LOC(179, 4)
     CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-        char* text, char* fontName, font::TColor color,
+        char* text, char* fontName, int color,
         font::EJustify justification, char* backgroundIcon, int backgroundFrame,
         int textWidgetId, int textWidgetStyle, int iReadType, int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -609,21 +608,22 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
 
 VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
 
+// Evidence: the TCreatureType return fits the SoD 3.1 jump table.
 VA(0x004e9830, 0x48)
 DC_ADDRESS(0x0d7e0c, 0x2e)
 MAC_ADDRESS(0x10afd0, 0x54)
 OD_ADDRESS(0x585060, 0x57)
 DC_LOC(837, 12)
-int highScoreManager::GetMonType(int iScore, int iScoreType)
+TCreatureType highScoreManager::GetMonType(int iScore, int iScoreType)
 {
     if (!iScoreType)
         iScore /= 5;
 
-    int monsterType;
+    TCreatureType monsterType;
     int i = 0;
     while (iScore > g_highScoreCreatureTable[i][0])
         ++i;
-    monsterType = g_highScoreCreatureTable[i][1];
+    monsterType = TCreatureType(g_highScoreCreatureTable[i][1]);
     return monsterType;
 }
 

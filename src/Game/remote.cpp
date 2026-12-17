@@ -1114,8 +1114,7 @@ CChatEdit::CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int 
     char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
     int iReadType, int textInsetX, int textInsetY)
     : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName,
-          static_cast<font::TColor>(colorIndex),
-          justification, backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
+          colorIndex, justification, backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
           iReadType, textInsetX, textInsetY)
 {
 }

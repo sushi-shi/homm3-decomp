@@ -192,7 +192,7 @@ DATA(0x00692950) type_AI_player AI_player[kNumPlayers];
 // AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
 // CanBuy (below) is castle.h's free checker.
 int AI_resource_cost(long player_id, const int* resources);
-int AI_resource_cost(const playerData* player, const int* resources);
+int AI_resource_cost(const playerData* player, const int resources[]);
 long AI_get_spell_value(const hero* our_hero, SpellID spell);
 static bool consider_hiring(long player_id, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
@@ -1701,7 +1701,6 @@ void type_AI_player::do_resource_trade(int* supply)
 // rescans from zero. Returns the chain, or 0 when a link is not legal
 // here. Single call site - no retail body.
 
-// E:\gamedcs\ai_player.cpp:1686
 // Prices every candidate building in every town: value_of_building seeds
 // basic_value/extra_costs per building, get_requirements resolves the
 // build chain, get_full_cost adds the chain's resource bill, and

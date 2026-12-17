@@ -142,15 +142,14 @@ public:
                     bool highlighted);
 
 private:
-    void DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
+    void DrawStringExecute(const unsigned char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
 
 public:
     // Retail 0x4b5b90, font.obj's tail. The `fs.abc[' ']` triple it reads
     // at this+0x1bc/0x1c0/0x1c4 is what types the receiver as a font and
-    // the second parameter as a pixel box width; NH3API corroborates the
-    // name and the three-parameter shape only.
-    void fillLinesVector(const char* str, int boxWidth,
-                         std::vector<std::string>& result);
+    // the second parameter as a pixel box width.
+    void wrap_text(const char* str, int boxWidth,
+                   std::vector<std::string>& result);
 
 private:
     // Original GetColor, font.cpp:56; ordinary member.

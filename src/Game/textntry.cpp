@@ -72,10 +72,11 @@ MAC_ADDRESS(0x1af7b0, 0x174)
 OD_ADDRESS(0x6c9500, 0x1af)
 DC_LOC(92, 37)
 textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
-    char* text, char* fontName, font::TColor color,
+    char* text, char* fontName, int color,
     unsigned justification, char* backgroundIcon, int backgroundFrame,
     int textEntryWidgetId, int textEntryWidgetStyle, int iReadType, int insetX, int insetY)
-    : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
+    : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName,
+                 static_cast<font::TColor>(color), textEntryWidgetId, justification, 0, 0x100)
 {
     cursorIndex = 0;
     autoDraw = false;

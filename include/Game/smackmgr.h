@@ -100,7 +100,7 @@ extern SVideoDescriptor SmackOptions[];   // .data 0x6839c0
 // The drive letter of the selected install disc (misc.cpp's install scan
 // writes it) and the path of the base video archive on that drive.
 extern char g_archiveDriveLetter;
-std::string getDriveArchivePath();
+std::string get_video_file_name();
 
 // Video ids as the wrappers dispatch them. Names are bootstrap ROLE
 // inventions (no DC/NH3API roster survives for the numeric ids): ids

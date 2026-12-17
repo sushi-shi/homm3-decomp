@@ -79,7 +79,7 @@ struct type_2d_vector {
     // body; the by-value operand also recovers that caller's register homes.
     // Mac multiplies the x components first in both circumcenter products
     // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
-    // images once the perpendicular is getRmgPerpendicular's; with the
+    // images once the perpendicular is rotate_left's; with the
     // constructed perpendicular, x first lowered the game's buildVertices
     // 96.19 -> 90.92.
     int dot(type_2d_vector other) const
@@ -107,7 +107,7 @@ inline type_2d_vector type_2d_vector::operator+(type_2d_vector other) const
 }
 
 // One expression: Mac stores both products straight into the returned
-// vector (computeRmgCircumcenter 0x25d078..0x25d084); a result local adds
+// vector (circumcenter 0x25d078..0x25d084); a result local adds
 // a second pair of stores there. Byte-neutral on Windows, the retained
 // body included.
 VA(0x005FDCD0, 0x1D) // caller 0x5fdc2f; thiscall, ret 8
@@ -164,21 +164,21 @@ inline type_2d_vector operator-(type_2d_point left, type_2d_point right)
 
 // The quarter turn (-y, x) of a displacement. Mac copies the whole vector
 // into an eight-byte temporary and builds the turned one from that copy at
-// all five sites: computeRmgCircumcenter 0x25d054..0x25d06c,
+// all five sites: circumcenter 0x25d054..0x25d06c,
 // drawIrregularZoneBoundary 0x23d978..0x23d998, mark_island_edge
 // 0x23e618..0x23e638, carveBranchingPaths 0x2473c0..0x2473e0 and
 // connectJunctionEntrance 0x247c88..0x247ca8: an inline taking its operand
 // by value, like the operators around it. With it CodeWarrior emits
-// computeRmgCircumcenter's 488 bytes word for word and the map editor's
+// circumcenter's 488 bytes word for word and the map editor's
 // body is exact (90.29 -> 100); the three exact path callers stay exact in
 // both images and the game's carveBranchingPaths gains (99.12 -> 99.26).
 // Measured alternatives in the circumcenter: a const-reference operand
 // (editor 55.06, no Mac copy), a const member (editor flat, the game's
 // buildVertices 83.15, no Mac copy), the constructor written in place (the
 // former form: editor 90.29). SoD 3.1 retains the operation at 0x60b580.
-// The helper's name and whether it was a free function or a static
-// member remain uncertain.
-inline type_2d_vector getRmgPerpendicular(type_2d_vector vector)
+//
+// Evidence: rotate_left, a free function, fits the SoD 3.1 jump table.
+inline type_2d_vector rotate_left(type_2d_vector vector)
 {
     return type_2d_vector(-vector.m_y, vector.m_x);
 }

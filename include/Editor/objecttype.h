@@ -117,7 +117,7 @@ private:
     TAdventureObjectType _m_type;
     int _m_extra;
     TSlotCategory _m_slotCategory;
-    unsigned char _m_bUnderlay;
+    bool _m_bUnderlay;
     bool _m_bHasTrigger;
     TTilePoint _m_triggerLoc;
 
@@ -174,23 +174,28 @@ public:
     }
     // Mac conversion 0x128d7c..0x128d94 reads this metadata after the
     // masks. These read-only counterparts of the existing fluent setters
-    // have inferred names and boundaries; preserve each stored type.
-    TAdventureObjectType getType() const { return _m_type; }
+    // have inferred names and boundaries.
+    //
+    // Evidence: getType's int result and getBUnderlay's bool result fit the
+    // SoD 3.1 jump table, as do setType's int parameter and _getBitPos as a
+    // private static.
+    int getType() const { return _m_type; }
     int getExtra() const { return _m_extra; }
-    // Evidence: the SoD jump fits a bool result. Complete keeps the byte: as
-    // bool, CObjectType's constructor (98.78%) and writeRmgObjectPrototype
-    // (99.28%) drop.
-    unsigned char getBUnderlay() const { return _m_bUnderlay; }
+    bool getBUnderlay() const { return _m_bUnderlay; }
     // CObjectType's conversion loads each dimension as a dword before
     // narrowing it to char. Direct field access folds those into byte
     // loads in VC6; ordinary integer accessors retain the observed boundary.
     // Loki h3maped gives both accessors an unsigned return, matching the fields.
     unsigned int getWidth() const { return _m_width; }
     unsigned int getHeight() const { return _m_height; }
+
+private:
     static unsigned _getBitPos(unsigned x, unsigned y)
     {
         return (OBJECT_MASK_HEIGHT - y) * OBJECT_MASK_WIDTH - x - 1;
     }
+
+public:
     // Retail 0x514610 and 0x514a60, both in the same Complete-only
     // compiland and both returning *this - the per-row `>>` at 0x514b80
     // chains them off each other's result. setImageName resolves the
@@ -212,14 +217,14 @@ private:
 public:
     TObjectType& setTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
     TObjectType& setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
-    TObjectType& setType(TAdventureObjectType type);
+    TObjectType& setType(int type);
     TObjectType& setExtra(int subtype);
     TObjectType& setSlotCategory(TSlotCategory newSlotCategory);
     TObjectType& setBUnderlay(bool underlay);
 
     // Loki h3maped getSlotCategory and getTriggerLoc (0x8363ad4, 0x8363b48).
     TSlotCategory getSlotCategory() const { return _m_slotCategory; }
-    // Loki h3maped TObjectType::hasTrigger; the stored byte type matches
+    // Loki h3maped TObjectType::hasTrigger; its stored type matches
     // getBUnderlay's.
     bool hasTrigger() const { return _m_bHasTrigger; }
     const TTilePoint& getTriggerLoc() const { return _m_triggerLoc; }
@@ -237,9 +242,9 @@ extern const unsigned int kMaxObjHeight;
 // the three simple setters together, ahead of the slot traits destructor.
 inline TObjectType::_TImageInfo::_TImageInfo() : _m_width(0), _m_height(0) {}
 
-inline TObjectType& TObjectType::setType(TAdventureObjectType type)
+inline TObjectType& TObjectType::setType(int type)
 {
-    _m_type = type;
+    _m_type = TAdventureObjectType(type);
     return *this;
 }
 

@@ -64,7 +64,7 @@ public:
     DC_LOC(141, 2)
     CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
                            char* text, char* fontName,
-                           font::TColor color, unsigned justification,
+                           int color, font::EJustify justification,
                            char* backgroundIcon, int backgroundFrame,
                            int textWidgetId, int textWidgetStyle, int readType, int insetX,
                            int insetY)
@@ -170,8 +170,8 @@ public:
     OD_ADDRESS(0x5c19e0, 0x7d)
     DC_LOC(263, 4)
     CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-            char* fontName, font::TColor color,
-            unsigned justification, char* backgroundIcon,
+            char* fontName, int color,
+            font::EJustify justification, char* backgroundIcon,
             int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
             int insetX, int insetY)
         : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
@@ -268,8 +268,8 @@ public:
     OD_ADDRESS(0x5c1950, 0x69)
     DC_LOC(383, 2)
     CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                 char* fontName, font::TColor color,
-                 unsigned justification, char* backgroundIcon,
+                 char* fontName, int color,
+                 font::EJustify justification, char* backgroundIcon,
                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
                  int insetX, int insetY)
         : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
@@ -290,8 +290,8 @@ public:
 class CHotSeatEdit : public CMPEdit {
 public:
     CHotSeatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                 char* fontName, font::TColor color,
-                 unsigned justification, char* backgroundIcon,
+                 char* fontName, int color,
+                 font::EJustify justification, char* backgroundIcon,
                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
                  int insetX, int insetY)
         : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
@@ -361,9 +361,9 @@ public:
                                            "MuDialog.pcx", 0x800));
 
         field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
-                                  font::WHITE, 0, NULL, 0, FIELD1_ID, 0x100, 0, 7, 5);
+                                  font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, FIELD1_ID, 0x100, 0, 7, 5);
         field2 = new CMPInputEdit(17, 115, 198, 23, maxChars2, "", "smalfont.fnt",
-                                  font::WHITE, 0, NULL, 0, FIELD2_ID, 0x100, 0, 7, 5);
+                                  font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, FIELD2_ID, 0x100, 0, 7, 5);
         field1->SetNextEdit(field2);
         field2->SetNextEdit(field1);
         field1->SetPrevEdit(field2);
@@ -559,7 +559,7 @@ public:
         int sy = 178;
         for (i = 0; i < kNumPlayers; i++) {
             edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
-                                       "smalfont.fnt", font::WHITE, 0, NULL, 0,
+                                       "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED, NULL, 0,
                                        EDIT_0 + i, 0x100, 0, 7, 5);
             edit[i]->set_help_text(gMPHelp[1].Rollover, gMPHelp[1].RightClick, false);
             Widgets.push_back(edit[i]);
@@ -801,7 +801,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     font::CENTER_JUSTIFIED, 0, 8);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
                                             gConfig.cNetName, "smalfont.fnt",
-                                            font::WHITE, 0, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
+                                            font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
                                             7, 5);
 
     if (hotSeat)

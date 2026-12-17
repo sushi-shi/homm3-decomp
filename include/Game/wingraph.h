@@ -37,7 +37,7 @@ inline unsigned RGBto16(int r, int g, int b)
 // AppCommand fullscreen arm, AppExit, WM_PAINT and WinMain).
 bool SetFullScreenStatus(int bFullScreenOn);    // 0x6019a0
 void CleanUpWinGraphics();                               // 0x601890
-int AppPaint(void* hwnd, void* hdc);                     // 0x601820
+int AppPaint(HWND hwnd, HDC hdc);                        // 0x601820
 void InitGraphics();
 int GetDesktopWidth();                                   // 0x6014c0
 int GetDesktopHeight();                                  // 0x6014d0

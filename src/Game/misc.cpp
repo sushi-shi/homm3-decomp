@@ -815,7 +815,7 @@ int SetupCDDrive()
         g_archiveDriveLetter = gcRegCDRomPath[0];
         drive = toupper(g_archiveDriveLetter) - 'A';
         if ((drives & (1 << drive)) && IsCDDrive(drive)) {
-            file = open(getDriveArchivePath().c_str(), _O_BINARY);
+            file = open(get_video_file_name().c_str(), _O_BINARY);
             if (file != -1) {
                 close(file);
                 return CD_ROM_READY;
@@ -852,7 +852,7 @@ int SetupCDDrive()
                 mciResult = mciSendStringA(command, result, 255, NULL);
             }
             g_archiveDriveLetter = static_cast<char>(cdDrives[drive] + 'A');
-            file = open(getDriveArchivePath().c_str(), _O_BINARY);
+            file = open(get_video_file_name().c_str(), _O_BINARY);
             if (file == -1)
                 continue;
             long position = _lseek(file, 0, SEEK_END);

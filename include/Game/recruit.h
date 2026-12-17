@@ -18,9 +18,9 @@ class recruitUnit;
 class slider;
 class town;
 
-void GetMonsterCost(int monId, int* resCost);
+void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES]);
 void get_upgrade_cost(enum TCreatureType creature, enum TCreatureType upgrade,
-    long amount, long* cost);
+    long amount, long (&cost)[NUM_RESOURCES]);
 TCreatureType siege_artifact_to_creature(TArtifact engine);
 void QuickViewRecruit(town* newTown, int newDwellingIndex);
 void QuickViewRecruit(enum TCreatureType MonType, short* numMon);

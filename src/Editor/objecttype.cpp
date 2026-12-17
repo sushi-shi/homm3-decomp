@@ -245,7 +245,7 @@ TObjectType::TObjectType()
       _m_type(NOTHING),
       _m_extra(0),
       _m_slotCategory(eCategoryGeneric),
-      _m_bUnderlay(0),
+      _m_bUnderlay(false),
       _m_bHasTrigger(false),
       _m_triggerLoc(kMaxObjWidth, kMaxObjHeight)
 {
@@ -253,16 +253,19 @@ TObjectType::TObjectType()
 
 // Loki's retained _getAImageInfo symbol and class declaration identify this
 // static member; its sole caller is setImageName.
+//
+// Evidence: the local's name aImageInfo fits the SoD 3.1 jump table (its
+// destructor helper).
 VA_AT(h3maped, 0x0049062d, 0x3d)
 inline std::vector<TObjectType::_TImageInfo>& TObjectType::_getAImageInfo()
 {
-    DATA_COMPGEN_GUARD(0x006aba7d, imageCacheGuard, imageCache)
+    DATA_COMPGEN_GUARD(0x006aba7d, aImageInfoGuard, aImageInfo)
     DATA(0x006aba80)
-    static std::vector<TObjectType::_TImageInfo> imageCache;
-    return imageCache;
+    static std::vector<TObjectType::_TImageInfo> aImageInfo;
+    return aImageInfo;
 }
 
-VA_COMPGEN(0x00514930, 0x2A, LOCAL_STATIC_DTOR, imageCache)
+VA_COMPGEN(0x00514930, 0x2A, LOCAL_STATIC_DTOR, aImageInfo)
 
 VA_COMPGEN(0x00517b50, 0x14, STD_CONSTRUCT, _TImageInfo)
 
@@ -497,7 +500,7 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
     objectType.setImageName(imageName)._setPassableMask(passable)
         ._setTriggerMask(trigger).setTerrainMask(terrainRead.to_ulong())
         .setRecommendedTerrainMask(recommendedRead.to_ulong())
-        .setType(TAdventureObjectType(typeRead)).setExtra(subtype)
+        .setType(typeRead).setExtra(subtype)
         .setSlotCategory(TSlotCategory(slotCategory)).setBUnderlay(underlay != 0);
     return is;
 }
@@ -558,7 +561,7 @@ TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType)
         ._setTriggerMask(triggerMask)
         .setTerrainMask(terrainMask.to_ulong())
         .setRecommendedTerrainMask(recommendedTerrainMask.to_ulong())
-        .setType(TAdventureObjectType(type))
+        .setType(type)
         .setExtra(extra)
         .setSlotCategory(TSlotCategory(slotCategory))
         .setBUnderlay(bUnderlay != 0);

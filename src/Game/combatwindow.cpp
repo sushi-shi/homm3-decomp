@@ -167,7 +167,7 @@ DC_ADDRESS(0x06a3ec, 0x98)
 DC_LOC(139, 2)
 inline CCombatChatEdit::CCombatChatEdit(
     int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
-    font::TColor color, font::EJustify justification, char* backgroundIcon,
+    int color, font::EJustify justification, char* backgroundIcon,
     int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
     int insetY)
     : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
@@ -639,5 +639,5 @@ VA_COMPGEN(0x004734f0, 0x87, BASIC_STRING_FIND, char)
 VA_COMPGEN(0x00473580, 0x76, BASIC_STRING_FREEZE, char)
 
 // COMDAT pairing: vector<std::string*>::insert, reached from
-// TCombatWindow::combat_message and t_custom_campaign_window's LoadCampaignList.
+// TCombatWindow::combat_message and t_custom_campaign_window's read_headers.
 VA_COMPGEN(0x00473600, 0x209, VECTOR_INSERT, string_ptr)
