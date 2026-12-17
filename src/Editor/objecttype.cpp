@@ -302,13 +302,13 @@ TObjectType& TObjectType::setImageName(
             unsigned char placedBits[6];
             unsigned char shadowBits[6];
 
-            ResourceManager::ReadFromBitmapResource(
+            ResourceManager::ReadFromResource(
                 maskFile, &width, sizeof(width));
-            ResourceManager::ReadFromBitmapResource(
+            ResourceManager::ReadFromResource(
                 maskFile, &height, sizeof(height));
-            ResourceManager::ReadFromBitmapResource(
+            ResourceManager::ReadFromResource(
                 maskFile, placedBits, sizeof(placedBits));
-            ResourceManager::ReadFromBitmapResource(
+            ResourceManager::ReadFromResource(
                 maskFile, shadowBits, sizeof(shadowBits));
             imageInfo._m_width = width;
             imageInfo._m_height = height;
