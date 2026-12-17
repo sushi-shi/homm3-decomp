@@ -378,7 +378,8 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                     // the Chinese /Od body keeps the result in ESI across the
                     // call with no stack slot, and English SoD 3.0, 3.1, 3.2
                     // and Complete call it first. This compile of Complete
-                    // calls Random first (95.96%; a named local, 96.49%).
+                    // calls Random first and keeps the target in EDI across it
+                    // (99.46% with find_spell_target called as retail calls it).
                     if (target->get_backlash_chance() >= Random(1, 100)) {
                         TPickANumber picker(0, numArmies[currControl] - 1);
                         int picked;
@@ -699,7 +700,6 @@ void combatManager::shoot_magic_arrow(int x, int y, const army* target)
 // Retail reuses [ebp-0x5c] for all four obstacles; [ebp-0x90] is the picker.
 // Do not introduce an extra obstacle lifetime to explain the frame residual.
 //
-// The ordinary find_spell_target calls still expand where retail retains them.
 // Switch arm order is already correct; reordered cases and moving Fire Wall's
 // local out of its loop did not recover the remaining shared-tail differences.
 // Preserve ResourceManager::Dispose (DC 860/936, expanded on Complete Mac)
@@ -2297,6 +2297,12 @@ static int HandleGetTeleportDestination(message& msg)
 // (2621), Animate Dead (2625), and the default GetArmy (2629); every arm's
 // result goes through one named result with a final return. SoD 3.1 /Od
 // 0x6a0e50 declares that result without an initializer.
+// The hex test's body and both Sacrifice arms are braced: Dreamcast gives
+// each of them its own lexical scope (2607, 2615, 2617) and leaves the
+// closing brace at 2608 unrecorded. With them the body costs 179 tuples,
+// past the auto-inline save limit (175), so every caller calls it as the game
+// does (ValidSpellTarget 72.65% -> 100%, CastSpell 97.59% -> 99.99%,
+// InitiateSpell 95.96% -> 99.46%).
 VA(0x005a3950, 0x68)
 DC_ADDRESS(0x152dec, 0xee)
 MAC_ADDRESS(0x194120, 0xd8)
@@ -2305,15 +2311,17 @@ army* combatManager::find_spell_target(SpellID spell, long side, long hex,
                                      bool first_target,
                                      TSpellCasterType creature_spell)
 {
-    if (!ValidHex(hex))
+    if (!ValidHex(hex)) {
         return NULL;
+    }
     army* target;
     switch (spell) {
     case eSpellSacrifice:
-        if (first_target)
+        if (first_target) {
             target = find_resurrection_target(side, hex, creature_spell);
-        else
+        } else {
             target = cell[hex].get_army();
+        }
         break;
     case eSpellResurrection:
         target = find_resurrection_target(side, hex, creature_spell);
