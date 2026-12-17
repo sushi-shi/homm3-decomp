@@ -143,9 +143,11 @@ public:
                                searchArray* search_data,
                                const type_AI_combat_parameters& data);
     bool find_attack_hex();
+protected:
     // dc 0x3d154. Inlined into check_adjacent_hexes and carrying no
     // retail body of its own.
     long get_attack_time(const pathCell* cell) const;
+public:
 
     // DC ai_tactical.h:471..482 returns best_attack_time, best_hex and
     // best_value.

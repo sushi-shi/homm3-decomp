@@ -24,8 +24,9 @@ public:
                   int strategy = Z_DEFAULT_STRATEGY);
     virtual ~TGzDeflateBuf();
 
-protected:
+private:
     virtual int sync();
+protected:
     virtual int overflow(int c);
 
 private:

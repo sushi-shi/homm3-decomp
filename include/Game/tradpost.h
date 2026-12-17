@@ -170,7 +170,9 @@ class TTradeResourceWindow : public CAdvPopup {
 public:
     TTradeResourceWindow(int x2, int y2);
     void Update(bool bUpdate);
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TTradeResourceWindow();
 };
@@ -201,7 +203,9 @@ public:
 
     TGiveResourceWindow(int x2, int y2);
     void Update(bool bUpdate);
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TGiveResourceWindow();
 };
@@ -220,7 +224,9 @@ class TBuyArtifactWindow : public CAdvPopup {
 public:
     TBuyArtifactWindow(int x2, int y2);
     void Update(bool bUpdate);
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TBuyArtifactWindow();
 };
@@ -244,7 +250,9 @@ private:
 public:
     TSellArtifactWindow(int x2, int y2);
     void Update(bool bUpdate);
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TSellArtifactWindow();
 };
@@ -265,7 +273,9 @@ private:
 public:
     TSellCreatureWindow(int x2, int y2);
     void Update(bool bUpdate);
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg);   // slot 9
     virtual ~TSellCreatureWindow();
 };

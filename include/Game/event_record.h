@@ -81,9 +81,11 @@ public:
     // hero's own map point into source and the caller's into destination.
     type_record_move_hero(hero* who, char _direction, type_point _destination);
 
+protected:
     DC_ADDRESS(0x08ec60, 0x6c)
     DC_LOC(85, 1)
     type_record_move_hero() {}
+public:
 
     hero* m_currentHero;          // +0x08
     type_point m_source;           // +0x0c - hero position before the move
@@ -125,9 +127,11 @@ public:
 
     type_record_claim_mine(long _id, char _owner);
 
+protected:
     DC_ADDRESS(0x08eda0, 0x3c)
     DC_LOC(128, 1)
     type_record_claim_mine() {}
+public:
 
     int m_id;                 // +0x08
     signed char m_newOwner;  // +0x0c
@@ -169,9 +173,11 @@ public:
     type_record_hide_boat(boat* currentBoat, unsigned char occupied,
                           THeroID occupyingHero);
 
+protected:
     DC_ADDRESS(0x08eeb0, 0x3c)
     DC_LOC(169, 1)
     type_record_hide_boat() {}
+public:
 
     boat* m_currentBoat;      // +0x08
     // Replay 0x49ae80 installs the caller's new occupancy/hero pair;
@@ -246,9 +252,11 @@ public:
     // HD Android: type_record_hide_hero(hero*, char, bool).
     type_record_hide_hero(hero* who, char newOwner, bool townGarrison);
 
+protected:
     DC_ADDRESS(0x08f090, 0x3c)
     DC_LOC(238, 1)
     type_record_hide_hero() {}
+public:
 
     hero* m_currentHero;          // +0x08
     signed char m_newOwner;       // +0x0c
@@ -270,9 +278,11 @@ public:
     type_record_show_hero(hero* _hero, char _owner, type_point _location,
                           bool _is_boat);
 
+protected:
     DC_ADDRESS(0x08f118, 0x6c)
     DC_LOC(262, 1)
     type_record_show_hero() {}
+public:
 
     type_point m_location;          // +0x10 - replay destination
     type_point m_previousLocation; // +0x14 - restored by undo
@@ -288,9 +298,11 @@ public:
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
 
+protected:
     DC_ADDRESS(0x08f1d0, 0x3c)
     DC_LOC(286, 1)
     type_record_player_death() {}
+public:
     type_record_player_death(char _player_id);
     virtual void undo() OVERRIDE;
 

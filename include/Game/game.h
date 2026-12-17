@@ -1218,9 +1218,11 @@ public:
     void clear_event_records(char player_id);
     type_point get_underground_gate_exit(const NewmapCell* cell) const;
     bool get_random_lith_exit(long color, type_point& result) const;
+private:
     bool get_random_lith(const std::vector<type_point>& points,
                                   type_point& result, long cell_type,
                                   long excluded) const;  // 0x4cdb80
+public:
     bool get_random_lith(long color, long excluded,
                                   type_point& result) const;
     bool get_random_whirlpool(long excluded, type_point& result) const;
@@ -1364,17 +1366,16 @@ public:
     int ComputeDailyGold(int iWhichPlayer, bool include_silo);
     void CancelComputerScreen();
 
-private:
     void SetupNewRumour();
 
-public:
     void MakeTerrainVisible(int whichPlayer, unsigned short visMask);
     // 0x4c9990. town::destroy_extra_capitol calls it, and
     // ProcessRandomObjects calls it once per random-object case.
     void ConvertObject(NewmapCell* tempCell);
 
-private:
     void SetMarketArtifacts();
+
+private:
     void SetSummoningGenerators();
 
 public:

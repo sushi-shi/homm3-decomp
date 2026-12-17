@@ -255,7 +255,9 @@ protected:
     sample* g_sysMsgSample;  // +0x38
     sample* g_turnDurSample;  // +0x3c
     sample* g_playerEnterSample;  // +0x40
+public:
     void PlayChatSound(sample* preferred);
+protected:
     // remote.cpp:1060/1065, DC 0x11c71c/0x11c738; the publics prove
     // protected access. AddChat calls the first canonical helper, while
     // KillOldChat calls the second. Retail expands these source calls.
@@ -554,8 +556,9 @@ SIZE(CNetMsgHandlerPause, 0x10);
 // m_inPopup byte through IsInPopup; the DC roster supplies the class and
 // method names but no additional data members.
 class CAdvMgrNetMsgHandler : public CNetMsgHandler {
-protected:
+public:
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);
+protected:
     void HandleGiftRequestMsg(CNetMsg* pNetMsg);
     virtual void HandleGiftMsg(CNetMsg* pNetMsg);
     void HandleTradeRequestMsg(CNetMsg* pNetMsg);
