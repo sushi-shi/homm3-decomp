@@ -17,6 +17,7 @@
 
 #include <set>
 #include <stdlib.h>
+#include <assert.h>
 
 #include "exceptions.h"
 #include "homm3_bool.h"
@@ -919,13 +920,16 @@ namespace {
 // Loki's file-local getTransType takes two TTerrainType values (h3maped
 // 0x817e078). It gives the same three-way answer from the same terrain traits,
 // with the same shape as SoD 3.1 0x6bbda0: both rules read in the test.
-// Open (Complete state): at this cost (74) _getTransitions expands all
-// eight calls; retail (0x5b68a0) calls the last one, which needs a cost
-// of 84..100 (87.59%).
+// Loki asserts both terrains in range first (TerrainPlacement.cpp:900-901).
+// The release build compiles the asserts out, but each still costs the
+// inliner two tuples: with them the body costs 84, so _getTransitions
+// (0x5b68a0) calls the eighth query as the game does (87.59% without).
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
 TTransType getTransType(TTerrainType terr1, TTerrainType terr2)
 {
+    assert(terr1 >= 0 && terr1 < kNumTerrainTypes);
+    assert(terr2 >= 0 && terr2 < kNumTerrainTypes);
     if (terr1 == terr2 || terr1 == eTerrainSand)
         return RMG_NEIGHBOUR_NO_EDGE;
     if (!g_rmgTerrainRules[terr1]->m_blendsWithOtherTerrain
