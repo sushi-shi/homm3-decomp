@@ -17,6 +17,8 @@
 #include "smackmgr.h"
 #include "terrain.h"
 
+// SoD 3.1 (replaced in Complete): the first format is 22050 Hz mono;
+// Complete starts at 44100 Hz stereo.
 DATA(0x00684aa8) int g_soundSampleRate = 22050;
 DATA(0x00684aac) int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
 DATA(0x00684ab0) int g_soundOutputChannels = 1;

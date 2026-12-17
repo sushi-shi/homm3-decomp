@@ -702,9 +702,32 @@ static void add_reward(std::string& text, const std::string& alternate,
 // two when braced. The reward calls at lines 868, 880, 913, 941, 1002,
 // 1006 and 1024 are unbraced and the join dialog at 1098 is braced; each
 // brace pair is two cb units, so the root landed on 2332 and the body was
-// exact while type_dialog_resource::qualifier was unsigned long.
-// Chinese SoD 3.1 0x517f30 reads the mana reward in each test and
-// assigns the amount separately in each arm.
+// exact while type_dialog_resource::qualifier was unsigned long. With the
+// member Dreamcast's long, add_reward loses its conversion, the root measures
+// 2331 and the window moves below it: the post-spell erase expands again
+// (99.52%). An unbraced join dialog (root 2329) is exact; braces at the
+// experience reward, the experience grant or the locator update, bool
+// skillGiven, an if (skillGiven) block, function-scope amount or
+// skill/level, for (int i ...), the creature test before the amount read,
+// and seven add_reward spellings (empty(), size(), aggregate init, assign,
+// a braced arm, an unsigned cast, qualifier first) are not.
+// Flat probes at the earlier state: function-wide
+// for (int i ...), split or function-scope skill/level, function-scope
+// amount, operator[] or GetText at every text, DC's mana reload and per-arm
+// amount, bool skillGiven, DC's if (skillGiven) block, true literals; a
+// cached skill level gives 95.22%, !rewards.empty() 97.09%.
+// The Chinese build's /Od body declares i first, converts the bonus
+// before calling GetExperienceBonusFactor, guards the skill reward with
+// `if (skillGiven)` and keeps the creature quantity in its own local; all
+// four are cost-neutral in Complete. Its mana arm re-reads ManaBonus in
+// each test and assigns amount per arm, and it braces the join dialog;
+// English SoD 3.1 has Complete's instructions. In Complete that mana arm
+// costs a root of 2336 unbraced (2338 braced) against retail's 2327..2330
+// (99.52%), and Complete's body is lighter than those statements by 8..11
+// tuples somewhere.
+// FLAGGED FOR CLEANUP (accepted for 100%): Complete's mana local and its
+// unbraced join dialog arm (against Dreamcast's scope depth at line 1098),
+// for the inline budget; with the arm braced 99.52%.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text

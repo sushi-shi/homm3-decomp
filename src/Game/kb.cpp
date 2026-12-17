@@ -276,9 +276,9 @@ static const int g_dialogIconMaxRows = 2;
 MAC_ADDRESS(0x10e810, 0x40)
 void openCampaignVideo()
 {
-    // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
-    // locals (0, 370); Complete opens the video at the top (retail
-    // +0x484 pushes 0).
+    // SoD 3.1 (replaced in Complete): the video opens 370 pixels down, as
+    // in English SoD 3.1 and 3.2; Complete opens it at the top. The /Od
+    // SoD 3.1 build keeps the origin in two constant locals.
     const int x = 0;
     const int y = 370;
     VideoOpen(33, x, y, 800, 600, 1, false, true);
@@ -1633,8 +1633,8 @@ int oldmain()
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
-            // Complete plays the framed intro 30 (introrim.pcx) after
-            // both videos (version notes).
+            // SoD 3.1 (replaced in Complete): no framed intro 30
+            // (introrim.pcx) after the two videos.
             if (VideoPlay(28, 0, 0, 800, 600))
                 VideoPlay(29, 0, 0, 800, 600);
         }
@@ -5308,7 +5308,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     giNormalDialogMBType = dialog_info.iMBType;
     g_normalDialogReturnValue = -1;
 
-    // The Chinese SoD 3.1 executable fits the dialog and text separately.
+    // The Chinese SoD 3.1 executable fits the dialog and text separately;
+    // Complete and the English builds pass the incoming bounds through.
     if (dialog_info.x + dialog_info.width >= WINDOW_SCREEN_WIDTH || dialog_info.x < 0) {
         dialog_info.x = 16;
         dialog_info.width = WINDOW_SCREEN_WIDTH - 32;
@@ -5566,6 +5567,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
         gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler, 0);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
+        // Chinese: the popup is centred horizontally before quick view.
         g_normalDialogWindow->x = (WINDOW_SCREEN_WIDTH - g_normalDialogWindow->width) / 2;
         gpWindowManager->DoQuickView(g_normalDialogWindow);
     } else {

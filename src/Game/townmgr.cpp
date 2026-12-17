@@ -6792,8 +6792,18 @@ void TTavernWindow::SetRolloverText(int codeY)
 // const hero receiver for the artifact counts (DC current_hero at line 7962).
 // Selection-scope count locals and successive count accumulation are byte-flat;
 // the remaining getHero expansion differs in its result-register choice.
-// Chinese SoD 3.1 counts both the backpack and equipped artifacts
-// through the saved hero pointer at 0x6f3a60.
+// The Chinese build's /Od body counts both the backpack and the equipped
+// artifacts through current_hero, and English SoD 3.1 has Complete's
+// instructions.
+// FLAGGED FOR CLEANUP (accepted for 100%): Complete's backpack count goes
+// through g_tavernRecruit. Through current_hero it gives 99.19% in Complete
+// (const or non-const receiver alike), the state oracle naming only a
+// register-colouring tie (group k=6 on ECX) with every inline decision
+// already retail's. The rest of the /Od body is this source.
+// Chained initialization with g_tavernRecruit and predeclaring the DC const
+// receiver are byte-flat. The punctuation references gText-2/-1 at
+// 0x6973d6/0x6973d7; retail labels those same addresses as the adjacent
+// gcBotViewText+0x96/+0x97. Preserve the formatted-buffer indexing.
 VA(0x005d7b30, 0x2E1)
 DC_ADDRESS(0x17aa28, 0x314)
 MAC_ADDRESS(0x1d5870, 0x3a4)  // anchor-vtable 0x643980 slot 9 + anchor-callee(SetRolloverText 0x5d7920 + TThievesGuildWindow ctor) + arity(ret 4)

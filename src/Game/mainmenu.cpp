@@ -153,7 +153,29 @@ void TMainMenu::DoModal()
 // VideoNeedsUpdate at 276; the exit flag is its r9 and has no recorded name.
 // These forms are byte-identical to the earlier `confirmed` flag and
 // early-return tail under VC6 (93.48%).
-// The SoD 3.1 handler at 0x5a1120 compares hoverID directly.
+// The Chinese build's /Od handler compares hoverID directly. Without
+// Complete's lever, Complete keeps both format_string temporaries in one
+// slot ([ebp-0x20], frame 0x14) and drops both destructors' _Tidy zeroing
+// stores, while this source gets two slots (frame 0x24), keeps the zeroing
+// stores of the generic arm and caches zero in ESI. VC6 gives the last-created
+// stack-memory local its own bin (docs/vc6/regalloc.md): any later local
+// whose address is taken, such as a pointer or reference bound to helpID,
+// hoverID, id or w, makes the two temporaries share and the function exact,
+// with no other byte moving. Neither Dreamcast nor Mac shows such a local,
+// so Complete's reference bound to hoverID is a lever (LEVER: eec66f3a9),
+// not recovered source. With Mac's unformatted generic
+// arm compiled for Mac, its frame (0xe0) and the one temporary's slot (0xa8)
+// equal retail's, so the Mac build has no further memory local and the
+// missing one is in Windows-only code. Not triggers: unused locals,
+// the static locals, the address of a flag or of fill, named strings
+// (90.3%), braces, else-if nesting (91.7%), a switch on the drive (86.5%),
+// ternaries (78.4..91.6%), an inline const-reference dialog wrapper.
+// FLAGGED FOR CLEANUP (accepted for 100%): the hoverRef reference bound to
+// hoverID, the later address-taken local described above (93.48% without);
+// the /Od SoD 3.1 body (0x5a1120) has no such local (frame 4 bytes smaller,
+// hoverID compared directly). English SoD 3.0 (0x4fb980), 3.1 (0x4fc1c0)
+// and 3.2 (0x4fbda0) have Complete's frame and instructions, so the plain
+// source built the shared slot and nothing was added in Complete.
 // Evidence: the /Od body stores dialogReturn before setting done in both the
 // low-disk and the button arms.
 VA(0x004fb710, 0x484)

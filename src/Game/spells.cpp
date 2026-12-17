@@ -86,8 +86,9 @@ SpellID combatManager::ViewSpells() const
     if (!Heroes[currControl])
         return eSpellNone;
 
-    // SoD 3.1 opens the book after a cast this round; English 3.2 and
-    // Complete return -1 first unless the debug spell limit is off.
+    // SoD 3.1 (replaced in Complete): no already-cast test; the book opens
+    // after a cast this round. English 3.2 and Complete return -1 first
+    // unless the debug spell limit is off.
     if (OnAntiMagicGarrison) {
         NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
@@ -262,8 +263,8 @@ MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
 DC_LOC(176, 335)
 void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell)
 {
-    // SoD 3.1 has no already-cast test; English 3.2 and Complete return
-    // first unless the debug spell limit is off.
+    // SoD 3.1 (replaced in Complete): no already-cast test. English 3.2 and
+    // Complete return first unless the debug spell limit is off.
     if (spellToCast == -1)
         return;
 

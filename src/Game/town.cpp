@@ -649,8 +649,10 @@ void town::GiveSpells(hero* forceHero) const
         if (!HasBuilding(MAGE_GUILD_ID, true))
             continue;
         if (townType == eTownConflux && HasBuilding(HOLY_GRAIL_ID, true)) {
-            // Both English and Chinese SoD 3.1 check only the disabled
-            // mask here. The extra restrictions appear in English 3.2.
+            // SoD 3.1 (replaced in Complete): the Conflux grail taught every
+            // enabled spell. English 3.2 and Complete add the wisdom level
+            // bound and the Titan's Lightning Bolt exclusion: the two tests
+            // behind the disabled-mask one. The rest is the SoD body.
             for (int spell = 0; spell < kNumSpells; ++spell) {
                 if (SpellDisabledMask[spell])
                     continue;

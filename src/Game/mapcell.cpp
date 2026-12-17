@@ -3243,9 +3243,13 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (spell != -2) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
-                // SoD 3.1 stores every value but -2, so -1 (no spell)
-                // reaches the range error; English 3.2 and Complete skip -1
-                // and call set() (version notes, Map hero records).
+                // SoD 3.1 (replaced in Complete): every value but -2 is
+                // stored, so -1 (no spell) reaches the range error;
+                //     hero_data->m_spells[spell] = true;
+                // English 3.2 and Complete skip -1 and call set(): English
+                // SoD 3.1's optimized body keeps the assign call in the mask
+                // loop's range error and Complete expands it, which the
+                // guarded subscript does not reproduce and set() does.
                 hero_data->m_spells[spell] = true;
             }
         } else {
@@ -4177,9 +4181,21 @@ std::vector<int> InvalidPlacementList;
 
 // The map can contain several images for one object class and extra
 // value. Scan the templates backwards to find the matching image name.
+// The helper has no Dreamcast counterpart: the raw Dreamcast NB11 sequence
+// has only $E482..$E485 between loadObjectType and readMapObjects, and
+// neither caller contains the rebuild region, so no Dreamcast local name or
+// scope transfers here. Mac 0:0x1270c0..0x127278 is the same helper: it
+// clears 232 per-class lists, scans 0x38-byte types backwards by extra and
+// image name, and has the same two reader calls.
 //
-// Evidence: SoD 3.1 0x5acc80 reuses both loop indices, and calls compare
-// inside the loop. Mac 0x1270c0 has the same two callers and reverse scan.
+// The Chinese build's /Od body reuses i and j in both loops, keeps the
+// class and the extra in locals, has no reference locals and calls
+// ImageName.compare(ObjectTypes[i].ImageName) inside the while loop;
+// English SoD 3.1 has Complete's instructions. Written that way Complete
+// reloads ObjectTypes' first pointer third instead of first at the loop
+// latch (99.89%); `!compare`, `== 0` and the state oracle's handles, phase,
+// color and bins knobs do not move it. Complete binds the image name and
+// the candidate record to references instead.
 VA(0x005042c0, 0x1A5)
 MAC_ADDRESS(0x1270c0, 0x1b8)  // retail body + two callers: readMapObjects/loadMapObjects; no DC roster row
 void NewfullMap::rebuildObjectTypeIndex()

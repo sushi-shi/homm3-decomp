@@ -2414,8 +2414,19 @@ public:
 // Byte-flat and kept as they are: the DC local spellings w/tempText/t, DC's
 // headerFont local, in- or out-of-class header sound-service definitions.
 // Rejected: DC-ordered function-scope declarations (96.07%).
-// Chinese SoD 3.1 at 0x66bb80 calls the text resource subscript for
-// all twenty labels. It forwards each request to GetText.
+// The Chinese build's /Od body calls the text resource subscript for all
+// twenty labels (it forwards each request to GetText), and English SoD 3.1
+// has Complete's instructions.
+// FLAGGED (kept for 100%): Complete's twenty text lookups call GetText.
+// With operator[] (its GetText forwarder nested) the player Init loop and
+// the hero-portrait load take the other SIB order (99.997%); any ten or
+// more GetText sites restore retail. Exact at ce6b7776a with GetText, lost
+// when 2cd606bc8 changed them.
+// 2026-12-11 (lane OG2): with operator[] at all twenty, `vc6 states` finds
+// no state: every inline decision is already retail's (root cb 9229), and
+// rotate, color, handles (any shift) and addr leave 99.99. The two residues
+// are operand orders: the Init loop's `[eax + esi + d]` (retail esi first)
+// and the portrait load's `[edi + edx + d]` (retail edx first).
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
@@ -3550,8 +3561,18 @@ void TSingleSelectionWindow::setup_random_map()
 // every seat's hero/town choice, redraws, and mirrors the new positions to
 // the other machines through SendPlayerPositions. Mac 0x178a08/0x178a30
 // address the member directly; avoid an inferred cached local-header reference.
-// The Chinese SoD 3.1 body at 0x6754a0 and Mac at 0x178800..0x178834
-// assign each map version in its own branch.
+// This restores Windows's local-header frame and destructor frontier (97.69%).
+// Retail keeps the header's ~vector<THeroID> as a call, and the inline replay
+// fits only root cb 753..758. Two `for (int ...)` loops gave 764: each
+// declaration-initializer costs three tuples more than an assignment to a
+// function-scope index. One `int i` shared by both loops, as MakeHeroFilter
+// and its neighbours declare theirs, gives 758 and every retail byte (100%;
+// separate function-scope i and j do too, a second loop reusing a
+// for-scoped i does not).
+// The Chinese build's /Od body and Mac store the version in three if/else
+// arms; English SoD 3.0, 3.1 and 3.2 have Complete's conditional-expression
+// code. Complete picks 21 or 14 with a ternary: the three arms give 97.69%
+// in Complete.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
@@ -4858,7 +4879,6 @@ int TSingleSelectionWindow::Update()
                 mp = &SelectionHeaders[i + currentIndex].m_header;
                 vc = &mp->m_victoryCondition;
                 lc = &mp->m_lossCondition;
-                // In SoD 3.1 even saved campaign games use the map format.
                 int frame;
                 switch (mp->iVersion) {
                 case MAP_FORMAT_RESTORATION_OF_ERATHIA:
@@ -4874,6 +4894,9 @@ int TSingleSelectionWindow::Update()
                     frame = -1;
                     break;
                 }
+                // SoD 3.1 (replaced in Complete): a saved campaign shows the
+                // map format's icon; English SoD 3.2 and Complete show its
+                // campaign's version icon.
                 sprintf(text,
                         DATA_COMPGEN(0x00679dc8, mapPlayersFormat,
                                      "%d/%d"),
@@ -7140,7 +7163,8 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// SoD 3.1 recognizes one pair of compatible releases, 1.3 and 3.1.
+// SoD 3.1 (replaced in Complete): the 1.4/3.2/4.0 group is later; the
+// Chinese build and English SoD 3.1 accept just 1.3 with 3.1.
 VA(0x00589D30, 0x265)
 DC_ADDRESS(0x1409d4, 0xa0)
 MAC_ADDRESS(0x18154c, 0x148)

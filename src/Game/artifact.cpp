@@ -324,8 +324,24 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // constructed ends the map editor's out-of-line find_if result shares the
 // spent traits sheet's slot (retail's 0x28 frame; a named end gave 0x30).
 // Game and h3ccmped, which expand find_if, keep their bytes.
-// SoD 3.1 0x48e310 searches by slot directly through the const bitset
-// subscript at 0x48e670.
+// The slot-class search: the Chinese build's /Od body tests
+// `aArtifactSlotMasks[mask][slot]` through the const subscript with no
+// copy, and English SoD 3.1 has Complete's instructions.
+// LEVER (flagged; it makes the map editor's body exact, 99.97 -> 100, and
+// keeps the game and h3ccmped exact): Complete tests the copy `slotType`,
+// which neither SoD's /Od body nor Mac has. Without it h3maped
+// tests [word + mask] where retail has [mask + word]: the operand-rank tie
+// at that address (HOMM3_VC6_RANK_TRACE, docs/vc6/behavior-catalog.md D29)
+// is decided by the two value symbols' hashes, (key & 0x3ff) << 6, and the
+// hoisted word offset's value number is 0x3e9 against the mask pointer's
+// 0x680, so the word leads. Retail needs the word's number past 0x3ff (any
+// 23..383 more value-numbered expressions ahead of it); the copy moves it to
+// 0x4e5 (pointer 0x68b). The source those numbers come from is open: every
+// SoD restoration above, a separate naming-loop counter, a for-loop search,
+// a hoisted mask, const [] and a slot-traits reference leave 0x3e9.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): Complete's slotType
+// copy and test() call. The Chinese form makes the SoD body exact and keeps
+// h3maped, but the game falls to 93.09% and h3ccmped to 97.15%.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA(0x0044cd50, 0x5E8)

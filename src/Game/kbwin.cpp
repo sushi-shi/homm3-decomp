@@ -298,8 +298,10 @@ void Process1WindowsMessage()
     insideProcessMessage = false;
 }
 
-// The Chinese release handles About and Full Screen here. It has no
-// help command or help file. The About template is resource 0x67.
+// homm2 lineage kept the three non-size menu commands; the About
+// template is the ordinal 0x67 (homm2 passed the string "HEROES"). The
+// Chinese build handles only About and Full Screen: it has no help
+// command or help file.
 VA(0x004f8060, 0xD4)
 DC_ADDRESS(0x0e8014, 0x4)
 DC_LOC(648, 29)  // DC stub
@@ -523,8 +525,11 @@ bool bWasInactive = false;
 DATA(0x0067f820)
 char g_windowClassName[] = "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III";
 
-// The Chinese menu status table follows the title by MAX_PATH bytes.
-// Its class name occupies 20 bytes (12 in Complete).
+// A MAX_PATH buffer: retail's next object, g_menuEnableStatus, starts
+// 0x104 bytes after it. kbwin's .data section holds exactly g_windowClassName,
+// g_windowTitle and g_menuEnableStatus, and only the 260-byte buffer places the
+// third at retail's +0x110 from the first (a 30-byte title placed it at
+// +0x30). The Chinese class name occupies 20 bytes (12 in Complete).
 DATA(0x0067f82c)
 char g_windowTitle[MAX_PATH] = "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III";
 

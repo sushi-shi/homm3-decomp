@@ -2056,9 +2056,13 @@ void combatManager::KeepAttack(int iTowerPos)
     skill = tower->sMonInfo.attackSkill;
     for (int shot = 0; shot < numArchers; shot++)
         damage += SRandom(2, 4);
-    // Every SoD build divides the summed damage by the target's reduction
-    // factor, so a shield or Stone raised the tower's damage; Complete
-    // multiplies (version notes, Arrow towers).
+    // SoD 3.1 (replaced in Complete): every SoD build divides the summed
+    // damage by the target's reduction factor, so a shield or Stone raised
+    // the tower's damage; Complete multiplies.
+    // Complete names the converted damage, so it is loaded ahead of the
+    // reduction call as SoD's left operand was; without the local this
+    // compile calls first (98.28%). Platform difference in this caller:
+    // Mac divides by that multiplier, Windows multiplies it.
     damage = static_cast<int>(damage
         / target->ComputeDefenderDamageReduction(true));
     if (damage <= 0)

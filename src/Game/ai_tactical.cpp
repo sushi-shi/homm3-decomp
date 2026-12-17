@@ -1052,9 +1052,11 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     }
     if (new_damage <= old_damage)
         return 0;
-    // Chinese SoD 3.1 (/Od 0x470aa0) folds the modifier into total before
-    // the square root. English SoD 3.0, 3.1 and 3.2 and Complete scale by
-    // sqrt(increase) - 1 first (English 3.1 0x437212). See the version notes.
+    // Chinese build: the combat value stays in a long and the modifier is
+    // folded into the total before the square root. English SoD 3.0, 3.1
+    // and 3.2 and Complete scale sqrt(increase) - 1 by the value and then
+    // by the modifier; written the Chinese way, Complete's valuers that
+    // expand this helper drop to 95-97%.
     double modifier = get_duration(duration, our_army->Is(creatureDone));
     long value = our_army->get_total_combat_value(estimate.lowest_attack,
                                                   estimate.lowest_defense);

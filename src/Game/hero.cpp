@@ -1140,8 +1140,10 @@ hero::hero()
 // Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
 // the unread class-traits reference. The hero-traits reference (for the sex),
 // `short i` first and the aggression expression's operand order are /Od's
-// form. Both spell tables call fill_n<bool*, unsigned int, bool>.
-// The byte overload is absent from the Chinese executable.
+// form. The Chinese build's two spell-table fills call fill_n<bool*,
+// unsigned int, bool> (its executable has no byte overload), and English
+// SoD 3.1 has Complete's instructions; Complete's fills pass a byte zero
+// (`false` measures 95.88% there).
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
@@ -4943,15 +4945,16 @@ void hero::TransferArtifacts(hero* src)
 // class and locked count; a false result moves on to the next slot.
 //
 // Evidence: SoD 3.1 /Od 0x57b200 is this body (the counters and bitsets in
-// this declaration order, the slot advance in the do/while condition).
-// SoD 3.1 allows the nineteenth slot in every game. English SoD 3.2 and
-// Complete restrict it to the newer game types.
+// this declaration order, the slot advance in the do/while condition), less
+// English SoD 3.2's version guard. Complete's retail bytes match it too.
 // can_equip_artifact, const with the artifact and slot enums, fits the SoD 3.1
 // jump table.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
 bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
 {
+    // SoD 3.1 (replaced in Complete): no version test; the nineteenth slot
+    // was open in any game (English SoD 3.2 added the guard).
     unsigned long remaining = 1;
     if (slot == eArtifactSlotAny) {
         slot = const_first_artifact_slot;
@@ -5339,9 +5342,10 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // its row without the negative-owner branch in hero::get_player. The human
 // test at 0x103f74 reads that row's byte directly. Windows too omits a call;
 // playerData::IsHuman has its retained out-of-line body in game.cpp.
-// SoD 3.1 checks for completed combinations in every game after the
-// hero equips an artifact. English SoD 3.2 and Complete add a version
-// test here.
+// The body is SoD 3.1 /Od 0x57c0c0's, `placed = false` included, plus
+// Complete's version guard; that guard reads m_gameVersion directly, as
+// the rest of this file does (the accessor call costs the caller the
+// tuples that move the first bitset<12>::_Xran out of its inline budget).
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
@@ -5352,6 +5356,8 @@ bool hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, eArtifactSlotAny)) {
         placed = true;
+        // SoD 3.1 (replaced in Complete): no version test; any game looked
+        // for a combination here (English SoD 3.2 added the guard).
         int targetCombo =
             akArtifactTraits[artifact.type].m_targetCombo;
         if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers

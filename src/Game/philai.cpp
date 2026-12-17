@@ -2478,10 +2478,11 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
 // combat fallback. Complete adds the removable-troops and early-campaign
 // gates plus the Angelic Alliance input used by its widened swapper method.
 //
-// SoD 3.1 tests the early campaign before the removable troops of the
-// owner's own garrison. Complete tests the removable troops with the
-// owner, so a fixed garrison falls through to the same-team test, which
-// also returns 0.
+// SoD 3.1 (replaced in Complete): the owner's own garrison first returns 0
+// in an early campaign, then returns 0 when its troops are not removable.
+// English SoD 3.2 and Complete test the removable troops with the owner, so
+// a fixed garrison falls through to the same-team test, which also returns
+// 0.
 //
 // Evidence: Chinese SoD 3.1 /Od 0x5ead62..0x5ead9d and English SoD 3.1
 // 0x529827..0x529843 test the campaign before the troops; Complete
