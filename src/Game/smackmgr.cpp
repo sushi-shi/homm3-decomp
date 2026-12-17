@@ -33,7 +33,11 @@ DATA(0x006839b8) char g_archiveDriveLetter = 'd';
 // Initial contents recovered from the pinned Complete image.
 // Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
 // and H3x2_HSc, as the image has them.
-DATA(0x006839c0) SVideoDescriptor g_videoDescriptors[141] = {
+//
+// Evidence: the HD Edition names the per-video table VideoOpen and VideoPlay
+// index SmackManager::SmackOptions. Its 53 RoE rows of 36 bytes open with the
+// same stems and flag ("win3", ""; "losecstl", "losecslp").
+DATA(0x006839c0) SVideoDescriptor SmackManager::SmackOptions[141] = {
     { "Win3", "", 1, 0, 0, 0, { 0 } },
     { "LoseCstl", "LoseCslp", 1, 0, 0, 0, { 0 } },
     { "rtstart", "rtloop", 1, 0, 0, 0, { 0 } },
@@ -316,7 +320,7 @@ DC_LOC(130, 3)  // DC stub
 int VideoPlay(int id, int x, int y, int w, int h)
 {
     if (id < VIDEO_ID_FIRST_TABLED
-        || (g_videoDescriptors[id].m_useBink && gConfig.PreferBink
+        || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS
                 || g_installedGameContext == GAME_CONTEXT_SOD
                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)))
@@ -336,7 +340,7 @@ void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
     if (id < VIDEO_ID_FIRST_TABLED
-        || (g_videoDescriptors[id].m_useBink && gConfig.PreferBink
+        || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS
                 || g_installedGameContext == GAME_CONTEXT_SOD
                 || g_installedGameContext == GAME_CONTEXT_COMPLETE)))
@@ -938,7 +942,7 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
 
     unsigned long trackMask = bSmackSound ? SMACKTRACKS : 0;
     unsigned long videoMode =
-        g_videoDescriptors[SmackManager::bSmackNum].m_noFrameSkip
+        SmackManager::SmackOptions[SmackManager::bSmackNum].m_noFrameSkip
             ? SMACKPRELOADALL : 0;
 
     SmackManager::g_playingSmackState.m_bufferFlags = (GreenBits == VIDEO_PIXEL_FORMAT_RGB565)
@@ -950,8 +954,8 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
 
     // Retail bug: compares the stem's address with ""'s, which holds only
     // because the compiler pools the table's empty literals.
-    if (g_videoDescriptors[id].m_loopStem != "") {
-        SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(g_videoDescriptors[id].m_loopStem,
+    if (SmackManager::SmackOptions[id].m_loopStem != "") {
+        SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(SmackManager::SmackOptions[id].m_loopStem,
             trackMask, SMACKPRELOADALL);
         if (!SmackManager::g_playingSmackState.m_smack2) {
             VideoClose();
@@ -965,7 +969,7 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmackState.m_bufferFlags);
     }
 
-    SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(g_videoDescriptors[id].m_smkStem,
+    SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(SmackManager::SmackOptions[id].m_smkStem,
         trackMask, videoMode);
     if (!SmackManager::g_playingSmackState.m_smack) {
         VideoClose();
@@ -1044,13 +1048,13 @@ void NextSmackerFrame()
             SmackNextFrame(smk);
         } else if (SmackManager::g_playingSmackState.m_loop) {
             if (SmackManager::g_playingSmackState.m_smack && SmackManager::g_playingSmackState.m_smack2) {
-                if (g_videoDescriptors[SmackManager::g_playingSmackState.m_id].m_fadeOut)
+                if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeOut)
                     gpWindowManager->FadeScreen(1, 4, false);
                 gpSoundManager->service_sounds();
                 SmackClose(SmackManager::g_playingSmackState.m_smack);
                 SmackManager::g_playingSmackState.m_smack = NULL;
                 smk = SmackManager::g_playingSmackState.m_smack2;
-                if (g_videoDescriptors[SmackManager::g_playingSmackState.m_id].m_fadeInSecondTrack) {
+                if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeInSecondTrack) {
                     SmackDoFrame(smk);
                     gpWindowManager->FadeScreen(0, 4, false);
                 }
@@ -1059,7 +1063,7 @@ void NextSmackerFrame()
             }
         } else {
             CloseSmacker();
-            if (g_videoDescriptors[SmackManager::g_playingSmackState.m_id].m_fadeOut)
+            if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeOut)
                 gpWindowManager->FadeScreen(1, 4, false);
             else
                 gpWindowManager->UpdateScreen(0, 0, 800, 600);
@@ -1156,7 +1160,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             VideoDrawRects();
     }
     SmackManager::CloseSmacker();
-    if (aborted && g_videoDescriptors[id].m_fadeOut)
+    if (aborted && SmackManager::SmackOptions[id].m_fadeOut)
         gpWindowManager->FadeScreen(1, 4, false);
     else
         gpWindowManager->UpdateScreen(x, y, w, h);

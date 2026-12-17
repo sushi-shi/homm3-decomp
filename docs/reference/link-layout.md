@@ -1300,7 +1300,7 @@ rmg_road keep their bytes).
 | --- | --- | --- | --- | --- |
 | newgame | five unread dwords behind Rock, Snow, Swamp, Water, Grass | 207..242, 263..466, 529..793, 833..951, 953..990 | `g_newGameUnreadStatus` (238), `..Type` (437), `..Index` (694), `..Mode` (866), `..Timer` (964) | no native name; /Od SoD 3.1 has the gaps |
 | campaignwindow | Dreamcast's `x`, `q` | 263..466, 529..793 | reconstructed at function scope, keys 349 and 544 | The [Windows member name](#campaign-handler-statics-in-the-incremental-link) also accounts for the two SoD gaps |
-| mainmenu | the open-menu pointer | 529..793 | `g_activeMainMenu` (537) | Dreamcast's `mainMenu` (295) is kb.obj's |
+| mainmenu | the open-menu pointer | 529..793 | `MainMenu` (717) | the HD Edition's name; Dreamcast's `mainMenu` (295) is kb.obj's |
 | cmbtmgr | unread dword Grass..Sand; one behind the walk | 953..990; explicit zero | `g_combatUnreadTime` (975); `g_combatUnreadZero = 0` | Dreamcast has the first, unnamed |
 | advmgr | unread dwords Rough..Swamp, Subterranean..USMsg | 468..527, 795..826 | `g_advManagerUnreadFlag` (478), `g_advManagerUnreadOffset` (808) | Dreamcast's `long XInc` (471) would reach the first but is 127 in its `.data` |
 | game | two walked, four zeros ahead of `gbGameOver` | 263..466, 529..771; zeros | `g_gameUnreadValue` (325), Dreamcast's `saveBuffer2` (540); zeros Dreamcast's `bMapInitialized`, `saveBuffer`, then `g_gameUnreadZeroFirst`/`Second` | now beside `gArtifactSpritePrefix` as in Dreamcast, with `TransmitSaveGame` exact after recovering the shared quest base and Complete widget IDs |

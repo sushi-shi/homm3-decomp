@@ -163,18 +163,18 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
 
     // Retail bug: compares the stem's address with ""'s, which holds only
     // because the compiler pools the table's empty literals.
-    if (g_videoDescriptors[id].m_loopStem != "") {
+    if (SmackManager::SmackOptions[id].m_loopStem != "") {
         playingBINK.bink2 = BinkManager::GetBinkFilePtr(
-            g_videoDescriptors[id].m_loopStem, BINKNOSKIP);
+            SmackManager::SmackOptions[id].m_loopStem, BINKNOSKIP);
         if (!playingBINK.bink2) {
             BinkManager::CloseBink();
             return;
         }
     }
 
-    int binkOptions = g_videoDescriptors[id].m_noFrameSkip ? BINKNOSKIP : 0;
+    int binkOptions = SmackManager::SmackOptions[id].m_noFrameSkip ? BINKNOSKIP : 0;
     playingBINK.bink = BinkManager::GetBinkFilePtr(
-        g_videoDescriptors[id].m_smkStem, binkOptions);
+        SmackManager::SmackOptions[id].m_smkStem, binkOptions);
     if (!playingBINK.bink) {
         BinkManager::CloseBink();
         return;
@@ -258,13 +258,13 @@ void BinkManager::NextBinkFrame()
         if (video->FrameNum == video->Frames) {
             if (playingBINK.loop) {
                 if (playingBINK.bink && playingBINK.bink2) {
-                    if (g_videoDescriptors[playingBINK.id].m_fadeOut)
+                    if (SmackManager::SmackOptions[playingBINK.id].m_fadeOut)
                         gpWindowManager->FadeScreen(1, 4, false);
                     gpSoundManager->service_sounds();
                     BinkClose(playingBINK.bink);
                     playingBINK.bink = NULL;
                     video = playingBINK.bink2;
-                    if (g_videoDescriptors[playingBINK.id].m_fadeInSecondTrack) {
+                    if (SmackManager::SmackOptions[playingBINK.id].m_fadeInSecondTrack) {
                         BinkDoFrame(video);
                         BinkCopyToBuffer(video, playingBINK.screen,
                             playingBINK.pitch, playingBINK.height, 0, 0,
@@ -277,7 +277,7 @@ void BinkManager::NextBinkFrame()
             } else {
                 BinkGetSummary(video, &BinkSummary);
                 BinkManager::CloseBink();
-                if (g_videoDescriptors[playingBINK.id].m_fadeOut)
+                if (SmackManager::SmackOptions[playingBINK.id].m_fadeOut)
                     gpWindowManager->FadeScreen(1, 4, false);
                 else
                     gpWindowManager->UpdateScreen();
@@ -387,7 +387,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
             VideoDrawRects();
     }
     BinkManager::CloseBink();
-    if (aborted && g_videoDescriptors[id].m_fadeOut)
+    if (aborted && SmackManager::SmackOptions[id].m_fadeOut)
         gpWindowManager->FadeScreen(1, 4, false);
     else
         gpWindowManager->UpdateScreen(x, y, w, h);

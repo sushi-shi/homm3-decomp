@@ -93,7 +93,9 @@ struct SVideoDescriptor {
     bool m_noFrameSkip;               // +0x0b
     char m_padC[8];              // 20-byte stride
 };
-extern SVideoDescriptor g_videoDescriptors[];   // .data 0x6839c0
+namespace SmackManager {
+extern SVideoDescriptor SmackOptions[];   // .data 0x6839c0
+}
 
 // The drive letter of the selected install disc (misc.cpp's install scan
 // writes it) and the path of the base video archive on that drive.
@@ -111,7 +113,7 @@ enum EVideoId {
     VIDEO_ID_FIRST_TABLED = 0x1c,
     VIDEO_ID_OVERLAY_BLIT = 0x1d,
     VIDEO_ID_CREDITS = 0x21,
-    // Rows of g_videoDescriptors by their file stems: the spell book's
+    // Rows of SmackManager::SmackOptions by their file stems: the spell book's
     // two page turns ("PgTrnLft", "PgTrnRgh") and the game-transfer
     // animation ("ProgressBar").
     VIDEO_ID_PAGE_TURN_LEFT = 0x24,

@@ -383,7 +383,7 @@ g_fileSpec	no-compatible-dc-ref
 g_otherImHoverId	proven	lastIMHoverID
 g_lastImHoverId	proven	lastIMHoverID
 g_archiveDriveLetter	no-compatible-dc-ref		SetupCDDrive selects the drive letter at 0x6839b8. getDriveArchivePath 0x597d00 takes it as the first character and decodes the remainder to :heroes3/data/heroes3.vid with Windows separators. Dreamcast SetupCDDrive 0xfe064 returns a fixed drive.
-g_videoDescriptors	no-compatible-dc-ref		Complete 0x6839c0 stores 141 records of codec stems and playback flags consumed by VideoPlay 0x5972d0 and both decoders. Dreamcast CampaignSmacks 0x1bc104 starts with the integers 7, 78 and 81. Its records do not contain these filename pairs.
+g_videoDescriptors	proven	SmackManager::SmackOptions	HD Android exports the per-video-id table VideoOpen and VideoPlay index as SmackManager::SmackOptions: 53 RoE rows of 36 bytes opening with the same stems and flag as Complete 0x6839c0 ("win3", ""; "losecstl", "losecslp"). Complete keeps 141 rows of 20 bytes.
 g_soundSampleRate	no-compatible-dc-ref		soundManager::Open 0x5997d0 copies 0x684aa8 (initially 44100) into nSamplesPerSec and halves it on driver-open retries. Dreamcast Open 0x14b240 omits the Miles driver and its sample rate.
 g_soundBitsPerSample	no-compatible-dc-ref		soundManager::Open 0x5997d0 loads the default 16 at 0x684aac into wBitsPerSample and uses it to compute block and byte rates. Dreamcast Open 0x14b240 omits the Windows PCM setup.
 g_soundOutputChannels	no-compatible-dc-ref		soundManager::Open 0x5997d0 takes its PCM channel count and block-width multiplier from 0x684ab0 (initially 2). Dreamcast Open 0x14b240 has no wave-format channels.
