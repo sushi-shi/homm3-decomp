@@ -174,7 +174,7 @@ struct LegacyCampaignSave {
     // scenarioDays/scenarioScores/legacyCampaignScenarioIndices at
     // 0x48a465 - i.e. it is currentCampaign.
     signed char m_currentCampaign;              // +0x0001
-    unsigned char m_isCheater;                  // +0x0002
+    bool m_isCheater;                  // +0x0002
     unsigned char m_secretActive;
     unsigned char m_customCampaign;
     int m_numScenarios;                         // +0x0005

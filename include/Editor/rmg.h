@@ -334,7 +334,7 @@ public:
     //
     // Evidence: is_connected returning bool fits the SoD jump.
     int getGuardColor() const { return m_connection.m_guardColor; }
-    bool is_connected() const { return m_connection.m_present != 0; }
+    bool is_connected() const { return static_cast<bool>(m_connection.m_present); }
     // Mac footprint scoring (0x235640) and both monolith arms of the road
     // flood (0x24be74, 0x24bf94) keep the const vector data() call that
     // CodeWarrior retains one inline level below a const accessor, as in
