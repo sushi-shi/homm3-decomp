@@ -2697,6 +2697,9 @@ int t_save_game_header::save(TAbstractFile* outfile)
 
 // Complete reads versioned nested records through the abstract stream;
 // Dreamcast uses gzread directly and records the checked ID-read count.
+//
+// Evidence: the owned stream is held as the gzip file it opens; the five
+// members of auto_ptr<TGzFile> fit the SoD 3.1 jump table.
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
@@ -2706,14 +2709,14 @@ int t_save_game_header::load(TAbstractFile* infile)
 {
     std::string openedName;
     bool inputWasProvided = infile != NULL;
-    std::auto_ptr<TAbstractFile> ownedInput;
+    std::auto_ptr<TGzFile> ownedInput;
     int count;
 
     if (!inputWasProvided) {
         openedName = gpGame->sSetup.cFilename;
         chdir("games");
         try {
-            ownedInput = std::auto_ptr<TAbstractFile>(
+            ownedInput = std::auto_ptr<TGzFile>(
                 new TGzFile(openedName.c_str(), "rb"));
         }
         catch (const TGzFile::TOpenFailure&) {
@@ -3871,7 +3874,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         gpGame->sCampaign.DoPreLoadCustomization();
     ProcessOnMapHeroes();
     if (campaignContext != NULL)
-        campaignContext->placeCrossoverHeroes();
+        campaignContext->convert_placeholders();
     CreateTownHeroes(playerHeroFaces);
 
     for (i = 0; i < worldMap.m_mapObjectData.size(); ++i)
@@ -3997,7 +4000,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     }
 
     if (campaignContext != NULL)
-        campaignContext->giveCrossoverArtifacts();
+        campaignContext->setup_map();
 
     SetupAdjacentMons();
     SetupNewRumour();

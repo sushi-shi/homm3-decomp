@@ -63,7 +63,7 @@ SIZE(t_scenario_state, 0x14);
 // DC GetExpCap (CustomCampaign.h:225, dc 0xd5944) indexed that table; retail
 // hero::GiveExperience (0x4e33b0) reads NewSMapHeader::m_maxHeroLevel and converts
 // the level through getExperience. DC game::mark_campaign_map_won (0xbc384)
-// wrote three fixed progress arrays. Complete's t_campaign_state::completeCurrentMap
+// wrote three fixed progress arrays. Complete's t_campaign_state::set_won
 // (0x489820) owns the dynamic scenario record, completion order and crossover
 // pools, and is called directly by oldmain. These retired interfaces are
 // recorded individually in config/source/dc_only.tsv.
@@ -208,7 +208,7 @@ public:
     }
     // Dead in retail (never called; SoD 3.1, confirmed in Complete):
     // appends an empty carry-over hero pool and returns its index.
-    // completeCurrentMap appends the hero and artifact pools itself.
+    // set_won appends the hero and artifact pools itself.
     //
     // Evidence: only the template emission order of the units that read
     // this header shows it. Its pool count and its temporary hero vector
@@ -245,8 +245,10 @@ public:
     void set_cheated(bool cheater);
     // The high score table asks the campaign for the flag through this
     // (/Od 0x584820, `mov al, [ecx]`, from
-    // highScoreManager::AddScoreToHighScore); name inferred.
-    unsigned char isCheater() const { return bIsCheater; }
+    // highScoreManager::AddScoreToHighScore).
+    //
+    // Evidence: is_cheater returning bool fits the SoD 3.1 jump table.
+    bool is_cheater() const { return bIsCheater; }
 
     std::vector<t_scenario_state> m_mapScores;
 
@@ -272,12 +274,17 @@ public:
     // epilogue record; oldmain's end-of-campaign arm calls the two
     // Complete-only members below on gpGame->campaign, 0x489820 before
     // SaveGame(1) and this one after it. 0x489e20 is 0x489820's own tail
-    // call. All three names are role-based and provisional: the Dreamcast
-    // customcampaign.obj roster stops before them.
-    void completeCurrentMap(const t_campaign_header* header);
+    // call.
+    //
+    // Evidence: set_won, trim_hero_pools (protected) and get_pool_scenario
+    // fit the SoD 3.1 jump table; the Dreamcast customcampaign.obj roster
+    // stops before them.
+    void set_won(const t_campaign_header& header);
+protected:
     // Completion and pruning only query the supplied campaign header.
-    void pruneCrossoverHeroes(const t_campaign_header* header);
-    int findLatestCrossoverScenario(int slot) const;
+    void trim_hero_pools(const t_campaign_header& header);
+public:
+    int get_pool_scenario(int slot) const;
     void playScenarioEpilogue(t_campaign_header* header);
     void start_scenario(int option);
     void DoPreLoadCustomization() const;
@@ -290,7 +297,7 @@ public:
     int GetDifficulty() const;
     int get_score() const;
     int get_total_time() const;
-    // Provisional name; PlaceCrossoverHeroes retains this lookup's nested
+    // Provisional name; convert_placeholders retains this lookup's nested
     // vector::size calls while expanding the ordinary member itself.
     hero* find_hero(THeroID heroId);
     void write(TAbstractFile* outfile);
@@ -298,10 +305,12 @@ public:
     // stream and save version and the callee reads both.
     void read(TAbstractFile* infile, int saveVersion);
 
+    // Evidence: the nullary get_scenario returning the reference fits the
+    // SoD 3.1 jump table.
     VA(0x0057C780, 0x0E)  // hd-crossbuild masked identity + sole retail caller
-    t_scenario_state* getCurrentScenario()
+    t_scenario_state& get_scenario()
     {
-        return &m_mapScores[iCurMap];
+        return m_mapScores[iCurMap];
     }
 };
 SIZE(t_campaign_state, 0x7c);
@@ -671,7 +680,7 @@ public:
 
 private:
     // Stored map-data span, not inflated output size: Mac 0x97310 adds
-    // this field to the underlying stream offset before loadMapHeader
+    // this field to the underlying stream offset before get_map_header
     // opens the next inflater. Retail tests it with signed jle.
     // t_scenario::read owns its only write; callers query the span
     // or hasMap. The original name is unknown.
@@ -731,8 +740,11 @@ public:
     const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const;
     // Forwards to the owned option record like get_bonus_count and
     // get_right_click_text. UpdateAllyEnemyFlags' evaluation order needs the
-    // choice as this query's argument; the name is inferred.
-    int getStartOptionPlayer(int choice) const;
+    // choice as this query's argument.
+    //
+    // Evidence: the name fits the SoD 3.1 jump table, as the campaign
+    // header's forwarder does.
+    int get_starting_position(int choice) const;
 
     t_scenario();
     // Retail 0x487e40 (`ret 0xc`): reads one scenario record out of
@@ -759,27 +771,29 @@ public:
     void placeStartingHero(t_hero_placeholder* placeholder);
     // Retail 0x487290, game::NewMap's second campaign callee: the map's
     // hero placeholders are sorted by power rating and handed the
-    // scenario's carried heroes, strongest first. Name provisional.
-    void placeCrossoverHeroes();
+    // scenario's carried heroes, strongest first.
+    //
+    // Evidence: convert_placeholders, setup_map, start, get_map_header and
+    // get_reserved_heroes fit the SoD 3.1 jump table.
+    void convert_placeholders();
     // Retail 0x487900, game::NewMap's third campaign callee: every
     // artifact the scenario's carry-over pool still holds is offered to
-    // the option's player, and the option's own Apply runs last. Name
-    // provisional.
-    void giveCrossoverArtifacts();
+    // the option's player, and the option's own Apply runs last.
+    void setup_map();
     // Complete-only retained wrapper at 0x4884c0.  The campaign-header
     // wrapper below is its sole direct caller.
-    void startScenario(std::streambuf* stream, int option);
+    void start(std::streambuf& stream, int option);
     void show_movie(bool epilogue);
     bool available() const;
     std::string get_right_click_text(t_campaign_header& campaign, int option) const;
     ~t_scenario();
-    void loadMapHeader(std::streambuf* stream, NewSMapHeader* mapHeader,
-                       int which);
+    void get_map_header(std::streambuf& stream, NewSMapHeader& mapHeader,
+                        int which);
     // This output plane is only cleared, set and tested for membership.
     // Bool is inferred from those uses; native bytes prove width only.
     // Const: SoD 3.1 /Od 0x4f1fc0 indexes the placeholders through the
     // const vector subscript (0x4f76a0).
-    void markCrossoverHeroes(bool* wanted) const;
+    void get_reserved_heroes(bool* wanted) const;
     bool has_carryover(int player) const;
     // The loader needs the scalar span to advance its stream offset.
     int get_size() const { return m_mapDataSize; }
@@ -848,7 +862,9 @@ public:
     // flag through this getter.
     bool can_change_difficulty() const { return m_variableDifficulty; }
     bool open();
-    bool loadScenario(int which, NewSMapHeader* mapHeader);
+    // Evidence: this, get_reserved_heroes and get_starting_position fit the
+    // SoD 3.1 jump table.
+    bool get_map_header(int which, NewSMapHeader& mapHeader);
     // SoD 0x4a5f10 loads the full error word. The int getter get_error
     // fits its jump. The region index at 0x4a5f30 precedes both strings.
     int get_error() const { return m_fileError; }
@@ -872,7 +888,7 @@ public:
     void show_movie(int which, bool epilogue);
     void close();
     int get_valid_scenario_count() const;
-    void markRequiredCampaignHeroes(bool* wanted) const;
+    void get_reserved_heroes(bool* wanted) const;
     // Signed count boundary shared by briefing selection and pool pruning.
     // Windows retains the nested vector query in both expansions; the
     // original helper name and class ownership remain inferred.
@@ -881,7 +897,7 @@ public:
     // one accessor level around operator[] leaves. Name inferred.
     t_scenario* get_scenario(int which) { return m_scenarios[which]; }
     // SoD 3.1 /Od 0x4f57f0 calls the vector's const subscript in the
-    // scenario scan in pruneCrossoverHeroes.
+    // scenario scan in trim_hero_pools.
     const t_scenario* get_scenario(int which) const { return m_scenarios[which]; }
     // The player slot a scenario's start option hands the briefing choice
     // to. CampaignBriefHandler's OK arm asks the header in one call:
@@ -890,9 +906,9 @@ public:
     // between the map header's constructor and destructor. The /Od
     // SoD 3.1 body (0x4a2b90) calls the vector's const subscript
     // at 0x4a7a20 directly. The mutable subscript is at 0x4a7a50.
-    int getStartOptionPlayer(int which, int choice) const
+    int get_starting_position(int which, int choice) const
     {
-        return m_scenarios[which]->getStartOptionPlayer(choice);
+        return m_scenarios[which]->get_starting_position(choice);
     }
 
     void clear();
@@ -926,7 +942,7 @@ inline bool t_scenario::has_carryover(int player) const
 // and inline placement are inferred. Both read m_options themselves: through
 // getStartOptions() the extra inline level moves the scenario pointer one
 // register along (regalloc.md 3a-1) in Select (retail EAX),
-// UpdateAllyEnemyFlags (retail ECX) and pruneCrossoverHeroes, all three
+// UpdateAllyEnemyFlags (retail ECX) and trim_hero_pools, all three
 // exact with the direct member.
 inline bool t_scenario::bonus_is_bitmap(int which) const
 {
@@ -944,7 +960,7 @@ inline const char* t_scenario::get_bonus_image_name(
     return m_options->get_bonus_image_name(campaign, which);
 }
 
-inline int t_scenario::getStartOptionPlayer(int choice) const
+inline int t_scenario::get_starting_position(int choice) const
 {
     return m_options->get_start_position(choice);
 }

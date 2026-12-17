@@ -1898,7 +1898,7 @@ inline NewmapCell* game::get_cell(type_point point)
 }
 
 // Game.h:1390 in the DC roster; inlined at every game.obj call site.
-// DC and Mac completeCurrentMap preserve day + (week - 1) * 7 +
+// DC and Mac set_won preserve day + (week - 1) * 7 +
 // (month - 1) * 28 before the signed-short return.
 DC_ADDRESS(0x0bd05c, 0x44)
 DC_LOC(1390, 3)

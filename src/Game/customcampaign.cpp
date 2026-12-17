@@ -1100,11 +1100,11 @@ int t_crossover_options::get_bonus_frame(int which) const
 // the map name itself is only available after re-opening the campaign file
 // and inflating that scenario's header.
 // Mac +0x93974 calls the retained campaign score scan at +0x98b7c, and
-// +0x93a58 calls t_campaign_header::loadScenario (+0x96c64), ignoring
-// its result. Complete expands both; the retained Windows loadScenario
-// body (0x488810) is exact and its expansion calls loadMapHeader.
+// +0x93a58 calls t_campaign_header::get_map_header (+0x96c64), ignoring
+// its result. Complete expands both; the retained Windows get_map_header
+// body (0x488810) is exact and its expansion calls the scenario's.
 // Sharing the choice-to-score lookup with the icon and get_hero_pool_id callers restores
-// the retained loadMapHeader call and all 19 retail blocks: 75.24 -> 92.51%.
+// the retained get_map_header call and all 19 retail blocks: 75.24 -> 92.51%.
 // Remaining named differences are map/_Tree destruction and a retained
 // vector<THeroID>::_Destroy; preserve the complete canonical helper path.
 // Native +0x93a64..+0x93a8c obtains the map-name pointer before the text
@@ -1112,17 +1112,17 @@ int t_crossover_options::get_bonus_frame(int which) const
 // A named string result adds two CodeWarrior copies absent from that body.
 // The old flattened source gave 86.04%, but omitted both Mac helpers.
 // 2026-11-28: retail expands ~CMapHeaderData's vector<THeroID>::_Destroy
-// here, which the replay admits with findLatestCrossoverScenario at cost
+// here, which the replay admits with get_pool_scenario at cost
 // 106..124 (141 before) or the root at cb 509..510; a free getCrossoverSlot
 // overshoots and moves eleven decisions. Mac's scan addresses each score
 // element once (0x98b9c), so findLatest binds it to a reference. Cost
 // 125 + getCrossoverSlot 50 reproduces retail's call set: 92.53 -> 95.31%.
 // Heavier: a for-scoped index (+3), nested ifs (+7..+10), a continue
 // guard (+7); const findLatest (+3). The residual is scheduling: the
-// source -1 store, the gpGame reload, loadScenario's scenario pointer
+// source -1 store, the gpGame reload, get_map_header's scenario pointer
 // through EAX and the GameText register. t_campaign_header::open
 // expands the same _Destroy.
-// 2026-12-06 (95.31 -> 98.71): loadScenario reaches its scenario through
+// 2026-12-06 (95.31 -> 98.71): get_map_header reaches its scenario through
 // getScenario(which). Retail forms the pointer in EAX and moves it to ECX
 // (0x4856d5..0x4856e6), an inlined getter's result, and the GameText
 // register follows; the retained 0x488810 body stays exact. Left: the
@@ -1150,7 +1150,7 @@ int t_crossover_options::get_bonus_frame(int which) const
 // scan's /Od shape, which had only been tried without the cost it needs:
 // the scenario named and reused for the result, the slot read through
 // get_scenario (no getCrossoverSlot here; Mac expands that lookup too) and
-// findLatestCrossoverScenario as SoD 3.1 wrote it, at cost 163 (its note).
+// get_pool_scenario as SoD 3.1 wrote it, at cost 163 (its note).
 // The body is byte-equal to od 0x4eefd0 at /ZI.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(t_campaign_header::Load 0x488880), retail-only
@@ -1161,10 +1161,10 @@ std::string t_crossover_options::get_right_click_text(t_campaign_header& campaig
     t_campaign_state* currentCampaign = &gpGame->sCampaign;
     int scenario = m_choices[which].m_scenario;
     int slot = currentCampaign->get_scenario(scenario).m_index;
-    scenario = currentCampaign->findLatestCrossoverScenario(slot);
+    scenario = currentCampaign->get_pool_scenario(slot);
 
     NewSMapHeader mapHeader;
-    campaign.loadScenario(scenario, &mapHeader);
+    campaign.get_map_header(scenario, mapHeader);
     return format_string(
         (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT],
         mapHeader.Name.c_str());
@@ -1779,13 +1779,13 @@ struct HeroPlaceholderStronger {
 // at 0x4f1678.
 VA(0x00487290, 0x664)
 MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::NewMap +0x7ce), retail-only
-void t_scenario::placeCrossoverHeroes()
+void t_scenario::convert_placeholders()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
     int choice = campaign->get_bonus_choice();
     int player = m_options->get_start_position(choice);
     int slot = m_options->get_hero_pool_id(*this, choice);
-    campaign->getCurrentScenario()->m_index = slot;
+    campaign->get_scenario().m_index = slot;
 
     std::vector<hero> heroes;
     std::vector<t_hero_placeholder> placeholders =
@@ -1901,7 +1901,7 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
 // constructor.
 VA(0x00487900, 0x2CD)
 MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::NewMap +0x5cb), retail-only
-void t_scenario::giveCrossoverArtifacts()
+void t_scenario::setup_map()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
     int choice = campaign->get_bonus_choice();
@@ -1937,13 +1937,13 @@ void t_scenario::giveCrossoverArtifacts()
 VA(0x00487d30, 0x96)
 MAC_ADDRESS(0x095d28, 0x9c)
 OD_ADDRESS(0x4f1d70, 0xb1)
-void t_scenario::loadMapHeader(
-    std::streambuf* stream, NewSMapHeader* mapHeader, int which)
+void t_scenario::get_map_header(
+    std::streambuf& stream, NewSMapHeader& mapHeader, int which)
 {
-    stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
-    TGzInflateBuf inflateBuf(stream);
+    stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
+    TGzInflateBuf inflateBuf(&stream);
     TStreamBufFile file(&inflateBuf);
-    mapHeader->Read(&file, which);
+    mapHeader.Read(&file, which);
 }
 
 VA_COMPGEN(0x00487dd0, 0x23, SCALAR_DELETING_DTOR, TAbstractFile)
@@ -1954,14 +1954,14 @@ MAC_COMPGEN_ADDRESS(0x095dc4, 0x54, IMPLICIT_DTOR, TStreamBufFile)
 VA(0x00487e10, 0x2D)
 MAC_ADDRESS(0x095e74, 0x34)
 OD_ADDRESS(0x4f1fc0, 0x51)
-void t_scenario::markCrossoverHeroes(bool* wanted) const
+void t_scenario::get_reserved_heroes(bool* wanted) const
 {
     for (unsigned int placeholderIndex = 0;
          placeholderIndex < m_heroPlaceholders.size(); ++placeholderIndex)
         wanted[m_heroPlaceholders[placeholderIndex]] = true;
 }
 
-// Mac places this scenario-owned query after markCrossoverHeroes; member
+// Mac places this scenario-owned query after get_reserved_heroes; member
 // ownership and constness follow this read-only query. The accumulated
 // result is initialized before the empty-scenario guard, and the two
 // getCount calls own distinct values.
@@ -2168,12 +2168,12 @@ MAC_COMPGEN_ADDRESS(0x099b40, 0x7c, IMPLICIT_DTOR, t_start_hero_options)
 
 VA(0x004884c0, 0x103)
 MAC_ADDRESS(0x0967f8, 0x13c)  // t_campaign_header::StartScenario sole caller
-void t_scenario::startScenario(
-    std::streambuf* stream, int option)
+void t_scenario::start(
+    std::streambuf& stream, int option)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x4f2c6e, unconfirmed in Complete):
     t_campaign_state* campaign = &gpGame->sCampaign;
-    int position = getStartOptionPlayer(option);
+    int position = get_starting_position(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
 
@@ -2183,8 +2183,8 @@ void t_scenario::startScenario(
     playerHeroFaces[position] = m_options->get_start_hero(option);
     gpGame->SetupFirstPlayer();
 
-    stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
-    TGzInflateBuf inflateBuf(stream);
+    stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
+    TGzInflateBuf inflateBuf(&stream);
     TStreamBufFile file(&inflateBuf);
     gpGame->NewMap(&file, playerHeroFaces, this, -1);
 }
@@ -2246,27 +2246,27 @@ void t_campaign_header::close()
 
 VA(0x00488810, 0x32)
 MAC_ADDRESS(0x096c64, 0x74)
-bool t_campaign_header::loadScenario(
-    int which, NewSMapHeader* mapHeader)
+bool t_campaign_header::get_map_header(
+    int which, NewSMapHeader& mapHeader)
 {
     if (!open())
         return false;
     t_scenario* scenario = m_scenarios[which];
-    scenario->loadMapHeader(m_stream, mapHeader, which);
+    scenario->get_map_header(*m_stream, mapHeader, which);
     return true;
 }
 
 // It clears the caller's wanted array, then visits this header's scenarios.
-// Header ownership, constness and the descriptive name are inferred;
-// inlined in pruneCrossoverHeroes (Mac retains the call).
+// Header ownership and constness are inferred; inlined in trim_hero_pools
+// (Mac retains the call).
 MAC_ADDRESS(0x096cd8, 0x8c)
-void t_campaign_header::markRequiredCampaignHeroes(
+void t_campaign_header::get_reserved_heroes(
     bool* wanted) const
 {
     memset(wanted, 0, kNumHeroes);
     for (unsigned int mapIndex = 0; mapIndex < m_scenarios.size(); ++mapIndex) {
         if (!gpGame->sCampaign.get_scenario(mapIndex).m_completed)
-            m_scenarios[mapIndex]->markCrossoverHeroes(wanted);
+            m_scenarios[mapIndex]->get_reserved_heroes(wanted);
     }
 }
 
@@ -2384,7 +2384,7 @@ bool t_campaign_header::open()
         if (!scenario->valid())
             continue;
         mapOffset += scenario->get_size();
-        scenario->loadMapHeader(m_stream, &mapHeader, i);
+        scenario->get_map_header(*m_stream, mapHeader, i);
         scenario->update(mapHeader);
     }
     return true;
@@ -2688,7 +2688,7 @@ void t_campaign_header::start_scenario(
     int which, int option)
 {
     t_scenario* scenario = m_scenarios[which];
-    scenario->startScenario(m_stream, option);
+    scenario->start(*m_stream, option);
 }
 
 MAC_ADDRESS(0x097e50, 0x20)
@@ -2787,7 +2787,7 @@ bool t_campaign_state::campaign_won() const
 // Both empty pool vectors have separate full-expression lifetimes at native
 // 0x98520..0x9857c; retain their push_back calls and temporary destruction.
 // The entry's current-map score lookup at 0x984a0..0x984b0 is the canonical
-// getCurrentScenario operation; keep that accessor as well.
+// get_scenario operation; keep that accessor as well.
 // One signed index serves the score, excluded-hero, player-hero and town
 // loops. Retain the native heroId/pool acquisition order.
 // Every guarded statement is braced; the unbraced spelling leaves the
@@ -2795,8 +2795,8 @@ bool t_campaign_state::campaign_won() const
 // line, unlike retail.
 VA(0x00489820, 0x600)
 MAC_ADDRESS(0x098484, 0x4b0)  // anchor-caller(oldmain end-of-campaign arm), retail-only
-void t_campaign_state::completeCurrentMap(
-    const t_campaign_header* header)
+void t_campaign_state::set_won(
+    const t_campaign_header& header)
 {
     t_scenario_state& scenario = m_mapScores[iCurMap];
 
@@ -2894,7 +2894,7 @@ void t_campaign_state::completeCurrentMap(
         bCampaignCompleted[iCurrentCampaign] = 1;
         if (iCurrentCampaign >= CAMPAIGN_AB
             && iCurrentCampaign < CAMPAIGN_CRAG && !bIsCheater) {
-            // Mac completeCurrentMap +0x480 calls the retained get_score
+            // Mac set_won +0x480 calls the retained get_score
             // body, then compares its result with 350.
             if (get_score() >= 350) {
                 bSecretActive = 1;
@@ -2902,7 +2902,7 @@ void t_campaign_state::completeCurrentMap(
         }
     }
 
-    pruneCrossoverHeroes(header);
+    trim_hero_pools(header);
 }
 
 // CompleteCurrentMap's tail call flags heroes requested by unfinished
@@ -2942,14 +2942,14 @@ void t_campaign_state::completeCurrentMap(
 // SoD 3.1 passes index zero to operator[] at 0x4f562e for the push,
 // then calls begin() at 0x4f5645 for the erase.
 VA(0x00489e20, 0x450)
-MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(CompleteCurrentMap +0x5e8), retail-only
-void t_campaign_state::pruneCrossoverHeroes(const t_campaign_header* header)
+MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(set_won +0x5e8), retail-only
+void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
 {
     bool wanted[kNumHeroes];
     int pool;
     int index;
     int keepCount;
-    header->markRequiredCampaignHeroes(wanted);
+    header.get_reserved_heroes(wanted);
 
     pool = carryover_pool.size();
     while (pool--) {
@@ -2965,9 +2965,9 @@ void t_campaign_state::pruneCrossoverHeroes(const t_campaign_header* header)
         }
 
         keepCount = 0;
-        for (index = 0; index < header->get_region_count(); ++index) {
+        for (index = 0; index < header.get_region_count(); ++index) {
             const t_scenario* scenario =
-                header->get_scenario(index);
+                header.get_scenario(index);
             if (m_mapScores[index].m_completed)
                 continue;
             // Mac 0x98a1c tests the caller's size before 0x98a30 calls
@@ -2993,17 +2993,16 @@ void t_campaign_state::pruneCrossoverHeroes(const t_campaign_header* header)
     }
 }
 
-// Mac +0x98b7c retains this scan between pruneCrossoverHeroes and the
+// Mac +0x98b7c retains this scan between trim_hero_pools and the
 // epilogue wrapper. Its sole direct caller is getText at +0x93974; the
-// Windows caller expands the same loop. The provisional name describes
-// the returned score-table index.
+// Windows caller expands the same loop. It returns a score-table index.
 // The body is the /Od SoD 3.1 one (od 0x4f5820, byte-equal at /ZI): a const
 // member that indexes m_mapScores at every use, a completed test around an
 // index `continue` and an order `continue`, the index signed. Its caller
 // t_crossover_options::get_right_click_text (od 0x4eefd0) reads the choice's score
 // through get_scenario in place. Written so, getText is 100% once this body
 // costs 161..174 tuples (`vc6 states --knob inline`: at 157..160 retail's
-// loadMapHeader call is expanded and ~CMapHeaderData's _Destroy is not,
+// get_map_header call is expanded and ~CMapHeaderData's _Destroy is not,
 // 76.55%; that is the 75.91 once read as "Complete reworked this code").
 // FLAGGED FOR CLEANUP (accepted for 100%): `long source` (2026-12-11). With
 // an int result the body costs 160; the long's two conversions bring it to
@@ -3011,7 +3010,7 @@ void t_campaign_state::pruneCrossoverHeroes(const t_campaign_header* header)
 // declaration types here (an unsigned index is 157, an unsigned char
 // completed flag one less).
 MAC_ADDRESS(0x098b7c, 0x74)
-int t_campaign_state::findLatestCrossoverScenario(int slot) const
+int t_campaign_state::get_pool_scenario(int slot) const
 {
     int score;
     long source = -1;

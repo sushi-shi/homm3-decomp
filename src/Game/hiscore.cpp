@@ -562,7 +562,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     HighScoreRec* scores = m_highScores[iHighScoreType];
     m_highScoreType = iHighScoreType;
 
-    if (!iHighScoreType && gpGame->sCampaign.isCheater())
+    if (!iHighScoreType && gpGame->sCampaign.is_cheater())
         cheater = true;
 
     if (cheater) {

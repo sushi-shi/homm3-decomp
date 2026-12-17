@@ -2868,7 +2868,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     // button-construction source family. Keep the header accessor inline:
     // this large caller naturally retains the call and emits its exact COMDAT.
     if (gbInCampaign) {
-        if (!gpGame->sCampaign.getCurrentScenario()->m_completed) {
+        if (!gpGame->sCampaign.get_scenario().m_completed) {
             Widgets.push_back(new button(
                 584, 535, 166, 40, BACK_ID, "scnrback.def",
                 0, 1, false, 1, 2));
