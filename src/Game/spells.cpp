@@ -368,8 +368,11 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                 if (target && spellToCast != eSpellDispel
                         && target->get_owning_side() != currControl
                         && !target->Is(creatureDead)) {
-                    // Chinese SoD 3.1 at 0x69a89b keeps the result in ESI
-                    // across Random, with no stack slot for the chance.
+                    // The mirror chance is read before Random in every build:
+                    // the Chinese /Od body keeps the result in ESI across the
+                    // call with no stack slot, and English SoD 3.0, 3.1, 3.2
+                    // and Complete call it first. This compile of Complete
+                    // calls Random first (95.96%; a named local, 96.49%).
                     if (target->get_backlash_chance() >= Random(1, 100)) {
                         TPickANumber picker(0, numArmies[currControl] - 1);
                         int picked;

@@ -30,7 +30,9 @@
 // each candidate here and opens what get_video_file_name returns. It starts
 // as 'd'.
 DATA(0x006839b8) char g_archiveDriveLetter = 'd';
-// SoD permits Bink for Credits (row 33) when the player's settings allow it.
+// Initial contents recovered from the pinned Complete image.
+// SoD 3.1 (replaced in Complete): row 33 (Credits) permits Bink when the
+// player's settings allow it; Complete clears the flag.
 // Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
 // and H3x2_HSc, as the image has them.
 //
@@ -71,7 +73,7 @@ DATA(0x006839c0) SVideoDescriptor SmackManager::SmackOptions[141] = {
     { "H3Intro", "", 1, 0, 1, 0, { 0 } },
     { "H3x1intr", "", 1, 0, 1, 0, { 0 } },
     { "Endgame", "", 1, 0, 0, 0, { 0 } },
-    { "Credits", "", true, false, false, false, { 0 } },
+    { "Credits", "", 1, 0, 0, 0, { 0 } },
     { "LoseGame", "", 0, 0, 0, 0, { 0 } },
     { "hsAnim", "hsloop", 0, 0, 0, 0, { 0 } },
     { "PgTrnLft", "", 0, 0, 0, 0, { 0 } },

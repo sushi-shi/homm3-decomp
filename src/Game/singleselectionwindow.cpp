@@ -4637,6 +4637,20 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
         delete saveHeader;
         saveHeader = NULL;
     }
+
+    // Dreamcast line 4069 is `if (!saveGameMode) del_Spr_from_Cache();`, its
+    // sprite-cache sweep. No Windows build has the sweep: the /Od SoD 3.1
+    // game has neither the function nor a call, and its destructor
+    // (0x679280) ends at the saveHeader block. An `if` whose statement is
+    // empty compiles to nothing at /Od and still counts here: with it the
+    // member destructors are expanded as in retail (100%), without it they
+    // are not (96.94%). So the statement stood in the Windows source with
+    // the sweep compiled away; how that was spelled is not known.
+    // FLAGGED FOR CLEANUP (accepted for 100%): an empty statement kept for
+    // its inline cost; the Windows spelling of the compiled-away sweep is
+    // not recovered.
+    if (!saveGameMode)
+        ;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:1553.
