@@ -1195,7 +1195,7 @@ customcampaign	??0locale@std@@QAE@XZ	100.0000	100.0000	100.0000	0x88e60	-
 customcampaign	??0out_of_range@std@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x4700	-
 customcampaign	??0out_of_range@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	100.0000	100.0000	100.0000	0x87bd0	-
 customcampaign	??0t_campaign_header@@QAE@PBD@Z	100.0000	100.0000	100.0000	0x885d0	tokens1:9b6d29f1bd41
-customcampaign	??0t_campaign_state@@QAE@XZ	100.0000	100.0000	100.0000	0x89500	tokens1:568c4519e532
+customcampaign	??0t_campaign_state@@QAE@XZ	100.0000	100.0000	100.0000	0x89500	tokens1:eab062b85aa5
 customcampaign	??0t_scenario@@QAE@XZ	100.0000	100.0000	100.0000	0x85f50	tokens1:a93ef3be4f0f
 customcampaign	??0t_start_hero_options@@QAE@XZ	100.0000	100.0000	100.0000	0x883d0	tokens1:d440e4e34fc4
 customcampaign	??1?$basic_filebuf@DU?$char_traits@D@std@@@std@@UAE@XZ	100.0000	100.0000	100.0000	0x8bd50	-

@@ -2730,7 +2730,7 @@ OD_ADDRESS(0x4f4a70, 0xe6)
 DC_LOC(199, 6)  // CustomCampaign.h
 t_campaign_state::t_campaign_state()
 {
-    bIsCheater = 0;
+    bIsCheater = false;
     bSecretActive = 0;
     iCurMap = -1;
     NumMapRegions = -1;

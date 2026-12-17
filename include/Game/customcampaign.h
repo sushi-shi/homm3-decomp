@@ -138,7 +138,7 @@ public:
         // Both starting-hero paths in Dragon's Blood add five to Mutare's level.
         MUTARE_START_LEVEL_BONUS = 5
     };
-    unsigned char bIsCheater;
+    bool bIsCheater;
     unsigned char bSecretActive;
     // Dreamcast types it char; Complete's DoCampaignWindow is exact only with
     // signed char (99.89% as char).
