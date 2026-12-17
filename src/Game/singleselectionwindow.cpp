@@ -7660,15 +7660,20 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
 }
 
 // DC line 7324..7333 proves the pPlayer local and the early return on the
-// then-arm (only the GetPlayer path stores pPlayer).
+// then-arm (only the GetPlayer path stores pPlayer). The early return is
+// braced: Dreamcast gives it its own lexical scope (7326) inside the test's
+// (7324) and leaves 7325 and 7327 unrecorded. The braces make this body two
+// tuples heavier, so HandleNetMsg calls OnPingMsg as the game does (98.48%
+// with the return unbraced).
 DC_ADDRESS(0x141a14, 0x60)
 MAC_ADDRESS(0x182c14, 0x44)
 DC_LOC(7323, 12)
 CNetPlayerHandlerPlayer* TSingleSelectionWindow::GetThisPlayer()
 {
     CNetPlayerHandlerPlayer* pPlayer;
-    if (iMPNetProtocol == MP_HOTSEAT)
+    if (iMPNetProtocol == MP_HOTSEAT) {
         return &netPlayerHandler.m_humanPlayers[0];
+    }
     pPlayer = netPlayerHandler.GetPlayer(gsThisNetPlayerInfo.dpid);
     return pPlayer;
 }
