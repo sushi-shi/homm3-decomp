@@ -612,7 +612,12 @@ void type_AI_player::calculate_demand()
 }
 
 // Evidence: Dreamcast ai_player.cpp:452 (dc 0x2e7d8) calls
-// town::HasBuilding(MARKETPLACE_ID, true) for the marketplace gate.
+// town::HasBuilding(MARKETPLACE_ID, true) for the marketplace gate. Its
+// scopes give the town loop an unbraced body (two scopes where the test
+// opens, against three in the braced gift loops) and the gate's arm a
+// braced one. Unbraced, the body costs 691 IL tuples, inside the 646..692
+// for which the resource warning's string append stays a call as in the
+// game (693 with the braces, 77.00%).
 VA(0x00428dd0, 0x33E)
 DC_ADDRESS(0x02e7d8, 0x248)
 MAC_ADDRESS(0x02bba4, 0x3a8)
@@ -639,12 +644,11 @@ void type_AI_player::end_turn()
     calculate_demand();
 
     bool hasMarket = false;
-    for (i = 0; i < player->numTowns; i++) {
+    for (i = 0; i < player->numTowns; i++)
         if (gpGame->GetTown(player->towns[i])->HasBuilding(MARKETPLACE_ID, true)) {
             hasMarket = true;
             break;
         }
-    }
 
     if (hasMarket) {
         for (i = 0; i < kNumPlayers; i++) {
