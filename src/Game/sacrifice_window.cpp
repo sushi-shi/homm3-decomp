@@ -649,7 +649,7 @@ void type_sacrifice_window::create_creature_widgets(
     creature_widgets.push_back(current_creature.m_creatureCountText);
 
     current_creature.m_sourceIconWidget = new type_army_slot_widget(
-        149, 421, 58, 64, -1, widget_id++, "Twcrport.def", 1);
+        149, 421, 58, 64, -1, widget_id++, "Twcrport.def", true);
     current_creature.m_sourceIconWidget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_SOURCE_CREATURE].Rollover,
         NULL, true);
@@ -667,7 +667,7 @@ void type_sacrifice_window::create_creature_widgets(
     creature_widgets.push_back(current_creature.m_experienceText);
 
     current_creature.m_offeringIconWidget = new type_army_slot_widget(
-        395, 421, 58, 64, -2, widget_id++, "TwCrPort.def", 0);
+        395, 421, 58, 64, -2, widget_id++, "TwCrPort.def", false);
     current_creature.m_offeringIconWidget->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_CREATURE].Rollover,
         NULL, true);
