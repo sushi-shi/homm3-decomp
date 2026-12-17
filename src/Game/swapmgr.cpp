@@ -972,7 +972,7 @@ int swapManager::Open(int newPriority)
 
         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT],
                 m_heroes[hero]->name, m_heroes[hero]->Level,
-                m_heroes[hero]->getClassName());
+                m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = hero + 87;
         msg.extra = reinterpret_cast<int>(gText);
@@ -2093,7 +2093,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                 m_heroes[codeY - kSwapRolloverHeroLeft]->name,
-                m_heroes[codeY - kSwapRolloverHeroLeft]->getClassName());
+                m_heroes[codeY - kSwapRolloverHeroLeft]->get_class_name());
         break;
 
     case kSwapRolloverMoraleLeft: case kSwapRolloverMoraleRight:

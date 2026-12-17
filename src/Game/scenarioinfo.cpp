@@ -628,7 +628,7 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
             dlg.CreateWin(row->m_heroPortrait, startingHero->name,
                           heroSpecificAbility, heroId,
                           startingHero->GetSpecificAbilityTextShort(),
-                          startingHero->getClassName());
+                          startingHero->get_class_name());
             dlg.DoModal(false);
         }
     }

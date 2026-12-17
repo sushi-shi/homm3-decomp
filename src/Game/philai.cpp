@@ -210,7 +210,7 @@ void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
     if (gbInCampaign && gpGame->sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
         return;
 
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
@@ -1074,20 +1074,22 @@ static void move_all_heroes(long player_id, long* danger_zones)
     gpAdvManager->DemobilizeCurrHero(false, true);
 }
 
+// Evidence: get_value_of_skill with the skill and mastery enums fits the SoD
+// 3.1 jump table.
 VA(0x00524630, 0x60)
 MAC_ADDRESS(0x13ea7c, 0x9c)
-int hero::getSeerSkillRewardValue(int skill, int level) const
+long hero::get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const
 {
     if (SSLevel[skill] >= level)
         return 0;
     if (SSLevel[skill] == 0) {
         if (numSSs >= kNumSecSkillsPerHero)
             return 0;
-        if (!wants_skill(this, TSecondarySkill(skill), true))
+        if (!wants_skill(this, skill, true))
             return 0;
     }
     return get_skill_value(
-        this, TSecondarySkill(skill), true);
+        this, skill, true);
 }
 
 // Map factors AI_examine_map fills and get_skill_value reads: per Pathfinding
@@ -1411,7 +1413,7 @@ void consider_garrisoning(hero* current_hero, town* current_town)
         return;
 
     current_hero->currMobility = 0;
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
@@ -1560,13 +1562,13 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero)
     secondSkill = second_hero->get_primary_skill_total();
 
     if (currentSkill > secondSkill) {
-        unsigned char hasAngelicAlliance =
+        bool hasAngelicAlliance =
             gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         swapper.do_swap(current_hero, &second_hero->heroArmy, second_hero,
                         hasAngelicAlliance);
     } else if (secondSkill > currentSkill) {
-        unsigned char hasAngelicAlliance =
+        bool hasAngelicAlliance =
             gpGame->player[second_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         swapper.do_swap(second_hero, &current_hero->heroArmy, current_hero,
@@ -1836,7 +1838,7 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     const TSpellTraits* traits = &akSpellTraits[spell];
     int mastery = our_hero->get_spell_level(spell);
     long timesCastable;
-    int cost = our_hero->GetManaCost(spell, NULL, -1);
+    int cost = our_hero->GetManaCost(spell, NULL, MAGIC_TERRAIN_INVALID);
     if (cost > mana)
         return 0;
 
@@ -2073,10 +2075,12 @@ void philAI::GetTurnAIVars(int whichPlayer)
 }
 
 // Mac retains this member wrapper's call to value_of_learning.
+//
+// Evidence: get_value_of_spell, returning long, fits the SoD 3.1 jump table.
 VA(0x00527aa0, 0x56)
 MAC_ADDRESS(0x1422a4, 0x20)
 OD_ADDRESS(0x5e88c0, 0x25)
-int hero::valueOfSpell(SpellID spell) const
+long hero::get_value_of_spell(SpellID spell) const
 {
     return value_of_learning(this, spell);
 }
@@ -2390,7 +2394,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     type_AI_creature_purchaser purchaser(current_hero->playerOwner,
                                           &current_generator);
     long purchaseValue;
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     purchaseValue = purchaser.get_purchase_value(
@@ -2425,7 +2429,7 @@ void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
 {
     type_AI_creature_purchaser purchaser(current_hero->playerOwner,
                                          current_generator);
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     purchaser.do_purchase(&current_hero->heroArmy,
@@ -2460,7 +2464,7 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
 {
     type_AI_creature_purchaser purchaser(
         current_hero->playerOwner, creature, &amount, false);
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     return purchaser.get_purchase_value(
@@ -2494,7 +2498,7 @@ static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
         if (!currentGarrison->m_removableTroops)
             return 0;
 
-        unsigned char hasAngelicAlliance =
+        bool hasAngelicAlliance =
             gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         type_AI_creature_swapper swapper;
@@ -2714,7 +2718,7 @@ static long value_of_hero_event(const hero* current_hero,
     currentSkill = current_hero->get_primary_skill_total();
     secondSkill = second_hero->get_primary_skill_total();
     if (currentSkill > secondSkill) {
-        unsigned char hasAngelicAlliance =
+        bool hasAngelicAlliance =
             gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         value = swapper.get_swap_value(
@@ -2727,7 +2731,7 @@ static long value_of_hero_event(const hero* current_hero,
         return value;
     }
     if (secondSkill > currentSkill) {
-        unsigned char hasAngelicAlliance =
+        bool hasAngelicAlliance =
             gpGame->player[second_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         return swapper.get_swap_value(
@@ -2977,11 +2981,13 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
 
 // DC MoraleIncreaseValue(const hero*, int), philai.cpp:2692, becomes this
 // hero member.
+//
+// Evidence: get_value_of_morale, returning long, fits the SoD 3.1 jump table.
 VA(0x00527cf0, 0x89)
 DC_ADDRESS(0x111b7c, 0xc6)
 MAC_ADDRESS(0x143fc8, 0xd8)
 DC_LOC(2692, 11)
-int hero::MoraleIncreaseValue(int value) const
+long hero::get_value_of_morale(int value) const
 {
     if (heroArmy.HasAllUndead())
         return 0;
@@ -2989,7 +2995,7 @@ int hero::MoraleIncreaseValue(int value) const
     double value_added = AI_value_of_morale(GetMorale(NULL, false, true), value);
     value_added *= heroArmy.get_AI_value()
                    * (get_primary_skill_total() + 40) / 40;
-    return static_cast<int>(value_added);
+    return static_cast<long>(value_added);
 }
 
 // Mac retains this ordinary helper at 0:0x1440a0 at all three event sites;
@@ -3011,16 +3017,18 @@ static int value_of_move_source(const hero* current_hero, long flag,
         move_cost = 0;
         return 10000;
     }
-    return current_hero->MoraleIncreaseValue(1);
+    return current_hero->get_value_of_morale(1);
 }
 
 // DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
 // member.
+//
+// Evidence: get_value_of_luck, returning long, fits the SoD 3.1 jump table.
 VA(0x00527d80, 0x90)
 DC_ADDRESS(0x111c78, 0xf0)
 MAC_ADDRESS(0x144104, 0xdc)
 DC_LOC(2728, 18)
-int hero::LuckIncreaseValue(int value) const
+long hero::get_value_of_luck(int value) const
 {
     int luck = GetLuck(NULL, false, true);
     if (value + luck > 3) {
@@ -3032,7 +3040,7 @@ int hero::LuckIncreaseValue(int value) const
     double value_added = AI_value_of_luck(luck, value);
     value_added *= heroArmy.get_AI_value()
                    * (get_primary_skill_total() + 40) / 40;
-    return static_cast<int>(value_added);
+    return static_cast<long>(value_added);
 }
 
 VA(0x0052a2b0, 0xc5)
@@ -3194,7 +3202,7 @@ void AI_RecruitRefugees(hero* current_hero, TCreatureType type, short& number)
 {
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, type, &number,
                                          false);
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     purchaser.do_purchase(&current_hero->heroArmy,
@@ -3396,7 +3404,7 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
     if (current_town->garrisonHero >= 0)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     swapValue = purchaser.get_swap_value(
@@ -3806,7 +3814,7 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // scopes. The body is the SoD 3.1 /Od one (od 0x5e90e0): cell declared ahead
 // of player, the switch under `if (cell->is_trigger)`, a named seer hut, its
 // own SHIPWRECK_SURVIVOR arm and the `knows || full` tomb test. Complete
-// passes the hero in ECX at the MoraleIncreaseValue/LuckIncreaseValue sites
+// passes the hero in ECX at the get_value_of_morale/get_value_of_luck sites
 // (Dreamcast's free functions became hero members).
 //
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-10: the `int` return type
@@ -3850,7 +3858,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
-            return current_hero->MoraleIncreaseValue(1);
+            return current_hero->get_value_of_morale(1);
         case CAMPFIRE:
             return ValueOfCampfire(player, cell);
         case CLOVER_FIELD:
@@ -3861,7 +3869,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost + 200 < current_hero->currMobility)
                 return 0;
             move_cost = max(move_cost, current_hero->currMobility);
-            return current_hero->LuckIncreaseValue(2);
+            return current_hero->get_value_of_luck(2);
         case CREATURE_BANK:
             return value_of_bank(current_hero, cell);
         case CREATURE_GENERATOR_1:
@@ -3880,7 +3888,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
-            return current_hero->LuckIncreaseValue(1);
+            return current_hero->get_value_of_luck(1);
         case FLOTSAM:
             return ValueOfFlotsam(player);
 
@@ -3942,7 +3950,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost > current_hero->currMobility)
                 return 0;
             return
-                current_hero->LuckIncreaseValue(1);
+                current_hero->get_value_of_luck(1);
         case MINE:
             return ValueOfMine(current_hero, cell);
         case MONSTER:
@@ -4022,7 +4030,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost > current_hero->currMobility)
                 return 0;
             return
-                current_hero->MoraleIncreaseValue(2);
+                current_hero->get_value_of_morale(2);
         case TOWN:
             return value_of_town(
                 current_hero, point.x, point.y, point.z,
@@ -4149,7 +4157,7 @@ void AI_join_decision(hero* current_hero, TCreatureType creature,
 {
     type_AI_creature_purchaser purchaser(current_hero->playerOwner, creature,
                                          &amount, true);
-    unsigned char hasAngelicAlliance =
+    bool hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     purchaser.do_purchase(&current_hero->heroArmy,

@@ -428,7 +428,7 @@ void type_garrison_purchaser::mark_town(town* our_town) const
 {
     type_AI_creature_purchaser purchaser(current_player_id, our_town);
     playerData* player = &gpGame->player[current_player_id];
-    unsigned char hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
+    bool hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.set_subtract_mode(false);
     purchaser.do_purchase(&our_town->get_army(), 3, NULL, player->resources,
                           true, hasAngelicAlliance);
@@ -1501,7 +1501,7 @@ DC_ADDRESS(0x0304cc, 0xe6)
 MAC_ADDRESS(0x02e438, 0x148)
 OD_ADDRESS(0x4595e0, 0x145)
 DC_LOC(1446, 19)
-void type_AI_player::trade_resources(const int* cost, long number)
+void type_AI_player::trade_resources(const int cost[], long number)
 {
     int supply[NUM_RESOURCES];
     std::vector<long> trade_qty;
@@ -1617,7 +1617,7 @@ VA(0x0042ab40, 0xD1)
 DC_ADDRESS(0x0309d4, 0x9a)
 MAC_ADDRESS(0x02e9a4, 0x124)  // MAC_ABSTRACTION_FROM(tokens1:fd4723e15545,94.1781): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 DC_LOC(1587, 26)
-bool type_AI_player::build_markets(int* supply)
+bool type_AI_player::build_markets(int supply[])
 {
     int townIndex;
     playerData* player = &gpGame->player[team];
@@ -1877,7 +1877,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
     if (current_town->garrisonHero > -1)
         garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
-    unsigned char alliance = gpGame->player[current_hero->playerOwner]
+    bool alliance = gpGame->player[current_hero->playerOwner]
         .hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.do_swap(current_hero, &current_town->get_army(),
                      garrisonHero, alliance);
@@ -2057,7 +2057,7 @@ type_AI_creature_swapper::type_AI_creature_swapper()
     army_value_increase = 0;
 }
 
-// Mac retains this Complete-era helper before update_alignments; VC6 inlines it
+// Mac retains this Complete-era helper before compute_alignments; VC6 inlines it
 // at its three call sites. The older DC build has no corresponding named
 // helper, so the original spelling is unknown.
 MAC_ADDRESS(0x02f990, 0x78)
@@ -2077,13 +2077,15 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
 }
 
 // Refills alignments and alignment_count from the army, counting the
-// Angelic Alliance's alignments as one. Returns nothing; no native name.
+// Angelic Alliance's alignments as one. Returns nothing.
+//
+// Evidence: compute_alignments, protected, fits the SoD 3.1 jump table.
 VA(0x0042c060, 0xC3)
 MAC_ADDRESS(0x02fa08, 0xc8)
 OD_ADDRESS(0x45c320, 0xc3)
-void type_AI_creature_swapper::update_alignments()
+void type_AI_creature_swapper::compute_alignments()
 {
-    alignment_count = army->GetAlignments(alignments);
+    alignment_count = army->GetAlignments(&alignments);
     if (m_hasAngelicAlliance) {
         for (int alignment = 0; alignment < kNumTownTypes; ++alignment) {
             if (alignments[alignment + 1] == 0)
@@ -2140,7 +2142,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
     long reducedValue;
     TCreatureType type;
     short count;
-    update_alignments();
+    compute_alignments();
 
     for (source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
         if (adjacent_army->armies[source] != eCreatureNone) {
@@ -2209,7 +2211,7 @@ DC_LOC(2187, 15)
 void type_AI_creature_swapper::do_swap(hero* current_hero,
                                       armyGroup* source_army,
                                       hero* second_hero,
-                                      unsigned char newHasAngelicAlliance)
+                                      bool newHasAngelicAlliance)
 {
     m_hasAngelicAlliance = newHasAngelicAlliance;
     army = &current_hero->heroArmy;
@@ -2239,7 +2241,7 @@ OD_ADDRESS(0x45ca10, 0xca)
 DC_LOC(2209, 18)
 long type_AI_creature_swapper::get_swap_value(
     const hero* current_hero, const armyGroup* source_army,
-    const hero* second_hero, unsigned char newHasAngelicAlliance)
+    const hero* second_hero, bool newHasAngelicAlliance)
 {
     long value = 0;
     long swapValue;
@@ -2291,7 +2293,7 @@ void type_AI_creature_swapper::dump_extra_creature()
 
         count = army->numTroops[slot];
         army->Dismiss(slot);
-        update_alignments();
+        compute_alignments();
 
         if (value_of_adding_army(type, count, addSlot, false) <= 0) {
             adjacent_army->Add(type, count, -1);
@@ -2584,7 +2586,7 @@ long type_AI_creature_purchaser::do_best_purchase(
 
     bestSource = -1;
     best_slot = -1;
-    update_alignments();
+    compute_alignments();
     for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {
         type = creatures[sourceIndex].type;
         if (creatures[sourceIndex].number <= 0)
@@ -2647,7 +2649,7 @@ DC_LOC(2626, 21)
 void type_AI_creature_purchaser::do_purchase(
     armyGroup* new_army, short new_morale, armyGroup* new_adjacent_army,
     long* const new_funds, bool allow_trade,
-    unsigned char newHasAngelicAlliance)
+    bool newHasAngelicAlliance)
 {
     army = new_army;
     adjacent_army = new_adjacent_army;
@@ -2681,7 +2683,7 @@ DC_LOC(2657, 29)
 long type_AI_creature_purchaser::get_purchase_value(
     const armyGroup* new_army, short new_morale,
     const armyGroup* new_adjacent_army, const long* const new_funds,
-    unsigned char newHasAngelicAlliance)
+    bool newHasAngelicAlliance)
 {
     armyGroup local_army(*new_army);
     armyGroup local_adjacent_army;
@@ -3909,7 +3911,7 @@ static bool attempt_teleport(hero* current_hero,
         return false;
     if (!current_hero->SpellIsAvailable(eSpellDimensionDoor))
         return false;
-    if (current_hero->getSpecialTerrainObjectType() == CURSED_GROUND)
+    if (current_hero->get_special_terrain() == CURSED_GROUND)
         return false;
 
     mana_cost = current_hero->GetManaCost(eSpellDimensionDoor);
@@ -4206,7 +4208,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
     memcpy(population, current_town->population, sizeof(population));
     player->resources[GOLD] -= gHeroGoldCost;
 
-    unsigned char hasAlliance =
+    bool hasAlliance =
         candidate->IsWieldingArtifact(eArtifactAngelicAlliance)
         || player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.do_swap(candidate, &town_army, NULL, hasAlliance);
@@ -5685,8 +5687,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
     long replacedValue;
     bool first;
     for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-        if (const_cast<hero*>(our_hero)->canEquipArtifactInEmptySlot(
-                artifact.type, slot)) {
+        if (our_hero->can_equip_artifact(artifact.type, TArtifactSlot(slot))) {
             break;
         }
     }
@@ -5754,7 +5755,7 @@ static long get_full_value(const hero* our_hero)
     long luck;
     int i;
     TCreatureType creature;
-    unsigned char hasAlliance;
+    bool hasAlliance;
     int slot;
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -5769,9 +5770,9 @@ static long get_full_value(const hero* our_hero)
                 eArtifactAngelicAlliance);
 
         morale = our_hero->heroArmy.GetArmyMorale(
-            i, our_hero, NULL, -1, hasAlliance, true);
+            i, our_hero, NULL, MAGIC_TERRAIN_INVALID, hasAlliance, true);
         luck = our_hero->heroArmy.GetArmyLuck(
-            i, our_hero, NULL, -1, true);
+            i, our_hero, NULL, MAGIC_TERRAIN_INVALID, true);
         value += akCreatureTypeTraits[creature].AI_value
                  * our_hero->heroArmy.numTroops[i]
                  * (AI_value_of_morale(0, morale) + 1.0)

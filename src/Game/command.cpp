@@ -291,7 +291,7 @@ int combatManager::Main(message& msg)
     if (!InPlacementPhase && giNextAction == 0 && gbThisNetHasControl) {
         automaticTurn = automate_first_aid_tent();
 
-        automaticTurn |= automateTower();
+        automaticTurn |= CheckCastleAttack();
         automaticTurn |= automate_catapult();
     }
 
@@ -877,7 +877,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         0);
                     break;
                 }
-                InitiateSpell(ViewSpells(), 0);
+                InitiateSpell(ViewSpells(), eCasterHero);
                 ResetMouse();
                 break;
 
@@ -1102,7 +1102,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             if (currentArmy->armyType != eCreatureFaerieDragon
                     || !currentArmy->sMonInfo.m_numSpells)
                 break;
-            InitiateSpell(currentArmy->get_dragon_spell(), 1);
+            InitiateSpell(currentArmy->get_dragon_spell(), eCasterCreature);
             if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                 giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
             break;
@@ -1612,7 +1612,7 @@ void combatManager::DoCommand(int command)
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-            InitiateSpell(spell, 0);
+            InitiateSpell(spell, eCasterHero);
             ResetMouse();
         }
         break;
@@ -1831,7 +1831,7 @@ void combatManager::DoVictory(int winningGroup)
         if (!IsLocalHuman[winningGroup])
             Heroes[winningGroup]->GiveExperience(
                 iExperience, !IsLocalHuman[winningGroup], true);
-        RaiseSkeletons(winningGroup);
+        RaiseUndead(winningGroup);
         LearnSpellFromEagleEye(winningGroup);
         LootDeadHero(winningGroup, looted_artifacts);
     }
@@ -2057,8 +2057,11 @@ void combatManager::TurnOffHighlighter(bool draw_it)
 // Complete-only bool is inferred from exclusively 0/1 returns. Mac retains
 // this tower-turn helper; its sole caller is main, which inlines it (hence
 // the inline definition). It exits early on a false computer-action policy.
+//
+// Evidence: Dreamcast names CheckCastleAttack (command.cpp:2992); the public
+// spelling fits the SoD 3.1 jump table.
 MAC_ADDRESS(0x08627c, 0x10c)
-inline bool combatManager::automateTower()
+inline bool combatManager::CheckCastleAttack()
 {
     if (fortificationLevel < eFortificationCitadel)
         return false;
@@ -2475,7 +2478,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         // The pending-action payload is an int slot (DC CCombatMainMsg
         // giNextActionExtra) crossing into CastSpell's DC-proven SpellID.
         CastSpell(static_cast<SpellID>(giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-                  giNextActionGridIndex, 0, giNextActionGridIndex2, eMasteryNone, 3);
+                  giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
         if (currentArmy->numTroops <= 0)
             iReturn = 1;
         ResetCycleTimers();

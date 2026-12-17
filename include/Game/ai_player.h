@@ -85,13 +85,13 @@ public:
     bool hire_heroes();
     void start_turn();  // 0x4297c0
     void reset_magus_hut_value();  // 0x429ab0
-    void trade_resources(const int* cost, long number);
+    void trade_resources(const int cost[], long number);
 
     static void set_attack_bonuses(float computer_bonus,
                                    float human_bonus);
 
 protected:
-    bool build_markets(int* supply);
+    bool build_markets(int supply[]);
     void calculate_reserve();  // 0x429ad0
     bool can_trade_resources(const int* const cost, int* const supply,
                              std::vector<long>& trade_qty);
@@ -171,14 +171,14 @@ class type_AI_creature_swapper {
 protected:
     armyGroup* army;
     armyGroup* adjacent_army;
-    unsigned char m_hasAngelicAlliance;
+    bool m_hasAngelicAlliance;
     short morale;
     short alignment_count;
     unsigned char alignments[kNumTownTypes + 1];
     long army_value_increase;
     short improvement;
     int normalizeAlignment(int alignment) const;
-    void update_alignments();
+    void compute_alignments();
 
 public:
     type_AI_creature_swapper();
@@ -192,17 +192,14 @@ protected:
                               short& slot, bool must_replace_creature);
 
 public:
-    // Evidence: the SoD jumps fit a bool alliance flag in both. Complete
-    // keeps the byte: as bool, the callers' byte arguments are normalized
-    // and they drop (do_swap: AI_enter_garrison 84.55%, value_of_hiring
-    // 96.97%; get_swap_value: value_of_reinforcing 96.39%).
+    // Evidence: the SoD jumps fit a bool alliance flag in both.
     void do_swap(hero* current_hero, armyGroup* source_army,
                  hero* second_hero,
-                 unsigned char newHasAngelicAlliance);
+                 bool newHasAngelicAlliance);
     long get_swap_value(const hero* current_hero,
                         const armyGroup* source_army,
                         const hero* second_hero,
-                        unsigned char newHasAngelicAlliance);
+                        bool newHasAngelicAlliance);
 
     DC_ADDRESS(0x114bd8, 0x4)
     DC_LOC(307, 2)  // DC stub
@@ -234,14 +231,12 @@ public:
     void do_purchase(armyGroup* new_army, short new_morale,
                      armyGroup* new_adjacent_army, long* const new_funds,
                      bool allow_trade,
-                     unsigned char newHasAngelicAlliance);
-    // Evidence: the SoD jump fits a bool alliance flag. Complete keeps the
-    // byte: as bool, ValueOfGenerator (98.34%) and value_of_recruiting
-    // (97.73%) drop.
+                     bool newHasAngelicAlliance);
+    // Evidence: the SoD jump fits a bool alliance flag.
     long get_purchase_value(const armyGroup* new_army, short new_morale,
                             const armyGroup* new_adjacent_army,
                             const long* const new_funds,
-                            unsigned char newHasAngelicAlliance);
+                            bool newHasAngelicAlliance);
 
     DC_ADDRESS(0x037e20, 0x6)
     DC_LOC(313, 2)

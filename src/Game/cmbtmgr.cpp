@@ -1006,7 +1006,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         } else {
             IsHuman[i] = 0;
             IsLocalHuman[i] = 0;
-            m_hasAngelicAlliance[i] = 0;
+            m_hasAngelicAlliance[i] = false;
         }
         m_artifactCastPending[i] = 1;
         bSpellsCast[i] = 0;
@@ -1618,10 +1618,11 @@ bool combatManager::check_fear(army* selected)
     return true;
 }
 
+// Evidence: moves_first and its bool result fit the SoD 3.1 jump table.
 VA(0x00464f50, 0x123)
 MAC_ADDRESS(0x0709b8, 0x1bc)
 OD_ADDRESS(0x4b61b0, 0x163)
-unsigned char combatManager::actsBefore(
+bool combatManager::moves_first(
     const army* incumbent, const army* candidate)
 {
     if (incumbent->Is(creatureMorale) != (candidate->Is(creatureMorale)))
@@ -1692,7 +1693,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
                         continue;
                     if (InPlacementPhase && stack->Is(creatureSiegeWeapon))
                         continue;
-                    if (best && actsBefore(best, stack))
+                    if (best && moves_first(best, stack))
                         continue;
                     best = stack;
                 }
@@ -1771,19 +1772,19 @@ void combatManager::SetNextArmy(int group, int index)
             if (castingHero) {
                 if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
-                    if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellPrayer, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 10);
+                    if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, eCasterArtifact))
+                        CastSpell(eSpellPrayer, -1, eCasterArtifact, -1, eMasteryExpert, 10);
                 }
                 if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
-                    if (HasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellSlow, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
-                    if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellCurse, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
-                    if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellWeakness, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
-                    if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, 2))
-                        CastSpell(eSpellMisfortune, -1, SPELL_CASTER_ARTIFACT, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, eCasterArtifact))
+                        CastSpell(eSpellSlow, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, eCasterArtifact))
+                        CastSpell(eSpellCurse, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, eCasterArtifact))
+                        CastSpell(eSpellWeakness, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, eCasterArtifact))
+                        CastSpell(eSpellMisfortune, -1, eCasterArtifact, -1, eMasteryExpert, 50);
                 }
             }
             m_artifactCastPending[currControl] = 0;
@@ -3204,7 +3205,7 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
     } else {
         view->DoModal();
         if (gpWindowManager->dialogReturn == TViewArmyWindow::CAST_SPELL_ID) {
-            InitiateSpell(thisArmy->get_dragon_spell(), 1);
+            InitiateSpell(thisArmy->get_dragon_spell(), eCasterCreature);
             if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                 giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
         }
@@ -3401,7 +3402,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             if (stack->iPostPowSpellToCast != eSpellNone) {
                 if (stack->numTroops > 0)
                     CastSpell(stack->iPostPowSpellToCast, stack->gridIndex,
-                              1, -1, eMasteryNone, 3);
+                              eCasterCreature, -1, eMasteryNone, 3);
                 stack->iPostPowSpellToCast = eSpellNone;
             }
         }
@@ -3764,10 +3765,12 @@ bool combatManager::IsInMoat(int hex, int* index)
     return false;
 }
 
+// Evidence: check_moat_damage, private with a long hex, fits the SoD 3.1 jump
+// table.
 VA(0x00469e50, 0xC1)
 MAC_ADDRESS(0x076598, 0x144)
-bool combatManager::applyMoatDamage(
-    int hex, army* stack, bool isWalking)
+bool combatManager::check_moat_damage(
+    long hex, army* stack, bool isWalking)
 {
     if (gpGame->iGameType < 2)
         return false;
@@ -3789,11 +3792,13 @@ bool combatManager::applyMoatDamage(
     return true;
 }
 
+// Evidence: Dreamcast spells it RaiseSkeletons; RaiseUndead fits the SoD 3.1
+// jump table.
 VA(0x00469f20, 0xBA)
 DC_ADDRESS(0x06359c, 0xac)
 MAC_ADDRESS(0x0766dc, 0x114)
 DC_LOC(4826, 29)
-void combatManager::RaiseSkeletons(int side)
+void combatManager::RaiseUndead(int side)
 {
     if (SkeletonsCreated <= 0) {
         SkeletonsCreated = 0;
@@ -3929,9 +3934,12 @@ bool combatManager::IsQuickCombat() const
     return false;
 }
 
+// Evidence: init_move fits the SoD 3.1 jump table as protected, one of eight
+// protected retry fits (about one such fit is expected by chance); public,
+// it does not fit.
 VA(0x0046a520, 0x44)
 MAC_ADDRESS(0x076c74, 0x7c)
-void combatManager::beginObstacleTraversal(army* stack)
+void combatManager::init_move(army* stack)
 {
     memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
     int hex = stack->gridIndex;
@@ -3958,7 +3966,7 @@ bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
             attacked = true;
         if (check_landmine(hex, thisArmy, isWalking))
             attacked = true;
-        if (applyMoatDamage(hex, thisArmy, isWalking)) {
+        if (check_moat_damage(hex, thisArmy, isWalking)) {
             attacked = true;
             moatAttacked = true;
         }
@@ -3973,7 +3981,7 @@ bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
             if (check_landmine(secondHex, thisArmy, isWalking))
                 attacked = true;
             if (!moatAttacked
-                    && applyMoatDamage(secondHex, thisArmy, isWalking))
+                    && check_moat_damage(secondHex, thisArmy, isWalking))
                 attacked = true;
         }
     }

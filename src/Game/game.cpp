@@ -8668,7 +8668,7 @@ void game::ProcessOnMapHeroes()
             }
 
             currHero = GetHero(heroExtra->id);
-            currHero->initialize_hero(heroExtra);
+            currHero->initialize(heroExtra);
 
             if (heroAllocInfo[heroExtra->id]
                 != hero::HERO_AVAILABILITY_PRISON) {
@@ -8681,7 +8681,7 @@ void game::ProcessOnMapHeroes()
             }
         } else {
             currHero = GetHero(heroExtra->id);
-            currHero->initialize_hero(heroExtra);
+            currHero->initialize(heroExtra);
         }
     }
 }

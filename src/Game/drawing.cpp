@@ -62,7 +62,7 @@ static void get_creature_spell_message(char* buffer,
     switch (current_army->armyType) {
     case eCreatureArchangel:
         targetArmy = gpCombatManager->find_resurrection_target(
-            currentSide, current_hex, 1);
+            currentSide, current_hex, combatManager::eCasterCreature);
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
         break;
     case eCreatureMasterGenie:

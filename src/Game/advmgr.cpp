@@ -2135,7 +2135,7 @@ void set_hero_help(char* buffer, const NewmapCell* cell)
     hero* current_hero = gpGame->GetHero(cell->extraInfo);
     sprintf(buffer,
             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-            current_hero->name, current_hero->getClassName());
+            current_hero->name, current_hero->get_class_name());
 }
 
 DC_ADDRESS(0x00b2b8, 0x104)

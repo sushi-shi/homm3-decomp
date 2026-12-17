@@ -522,7 +522,7 @@ Each literal below now spells the name its position's domain gives it:
 - **Primary skills:** `GetPrimarySkill(0..3)` takes
   `ePriSkillAttack`..`ePriSkillKnowledge`.
 - **Facing:** `FACING_RIGHT`.
-- **Artifact auto-casts:** `SPELL_CASTER_ARTIFACT`.
+- **Artifact auto-casts:** `combatManager::eCasterArtifact`.
 - **Dialog pictures:** `RES_SECONDARY_SKILL`, `RES_ARTIFACT` and
   `NORMAL_DIALOG_YESNO`.
 - **Market tabs:** `SPECIAL_BUILDING_ID` and `EXTRA_0_ID`.

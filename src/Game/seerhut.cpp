@@ -2139,13 +2139,13 @@ int TSeerData::get_AI_value(const hero* currentHero) const
         return currentHero->get_value_of_knowledge() * m_value.m_mana / 20;
 
     case eRewardMorale:
-        return currentHero->MoraleIncreaseValue(
+        return currentHero->get_value_of_morale(
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardLuck:
         // Retail bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
-        currentHero->LuckIncreaseValue(
+        currentHero->get_value_of_luck(
             m_value.m_moraleLuck.m_bonus);
 
     case eRewardResource:
@@ -2170,8 +2170,9 @@ int TSeerData::get_AI_value(const hero* currentHero) const
         break;
 
     case eRewardSecondarySkill:
-        return currentHero->getSeerSkillRewardValue(
-            m_value.m_secondarySkill.m_skillType, m_value.m_secondarySkill.m_level);
+        return currentHero->get_value_of_skill(
+            TSecondarySkill(m_value.m_secondarySkill.m_skillType),
+            TSkillMastery(m_value.m_secondarySkill.m_level));
 
     case eRewardArtifact: {
         if (currentHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
@@ -2182,7 +2183,7 @@ int TSeerData::get_AI_value(const hero* currentHero) const
     }
 
     case eRewardSpell:
-        return currentHero->valueOfSpell(SpellID(m_value.m_spell));
+        return currentHero->get_value_of_spell(SpellID(m_value.m_spell));
 
     case eRewardCreature:
         return akCreatureTypeTraits[m_value.m_creature.m_creatureType].AI_value

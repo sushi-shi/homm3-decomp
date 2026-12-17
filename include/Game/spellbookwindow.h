@@ -4,6 +4,7 @@
 #include "va.h"
 
 #include "advmgr_popup.h"
+#include "armygrp.h"
 #include "spell_type.h"
 #include "herospec.h"
 #include "spellschool.h"
@@ -108,7 +109,7 @@ public:
     };
 
     TSpellbookWindow(const hero& h, const armyGroup* g,
-                     TSpellContext context, int magicTerrain);
+                     TSpellContext context, TSpecialTerrainType magicTerrain);
     virtual ~TSpellbookWindow();
     virtual int Open(int newPriority, bool update);
     virtual void Close(bool update);
@@ -175,7 +176,7 @@ private:
     // The battlefield's magic terrain kind, combatManager::m_magicTerrain,
     // handed to the mana-cost and spell-level queries. Dreamcast's byte here
     // was the OnMagicPlains flag; Complete widened it to the terrain kind.
-    int m_magicTerrain;                         // +0x6c
+    TSpecialTerrainType m_magicTerrain;         // +0x6c
     TSpellSchool School;                      // +0x70
     unsigned ContextMask;                     // +0x74
     int Page;                                 // +0x78

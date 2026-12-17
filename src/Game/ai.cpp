@@ -865,7 +865,7 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
                                             Heroes[1 - side], our_army,
                                             false);
                 damage = static_cast<long>(damage
-                    * SpellCastWorkChance(spell, side, our_army, false, true, 0));
+                    * SpellCastWorkChance(spell, side, our_army, false, true, eCasterHero));
                 if (damage > worst_damage)
                     worst_damage = damage;
             }
@@ -1501,10 +1501,12 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
 // bestValue is stored before bestHex on acceptance.
 // SoD 3.1 /Od 0x44c520 form: value and hex declared ahead of the caster,
 // the spell read through army's getter as the call's argument.
+//
+// Evidence: choose_dragon_spell fits the SoD 3.1 jump table.
 VA(0x00420f00, 0xFB)
 MAC_ADDRESS(0x022e64, 0x130)
 OD_ADDRESS(0x44c520, 0x135)
-bool combatManager::chooseFaerieDragonSpellTarget(
+bool combatManager::choose_dragon_spell(
         const army* currentArmy, long& bestValue,
         type_AI_combat_parameters& estimate)
 {
@@ -1581,12 +1583,12 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
                 continue;
         } else {
             if (find_resurrection_target(
-                    estimate.get_group(), hex, 1) != target) {
+                    estimate.get_group(), hex, eCasterCreature) != target) {
                 if (!target->Is(creatureDoubleWide))
                     continue;
                 hex = target->get_second_grid_index();
                 if (find_resurrection_target(
-                        estimate.get_group(), hex, 1) != target)
+                        estimate.get_group(), hex, eCasterCreature) != target)
                     continue;
             }
         }
@@ -1643,7 +1645,7 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
             return true;
         break;
     case eCreatureFaerieDragon:
-        if (chooseFaerieDragonSpellTarget(current_army, best_value, estimate))
+        if (choose_dragon_spell(current_army, best_value, estimate))
             return true;
         break;
     }
@@ -1693,7 +1695,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
     return true;
 }
 
-// Retail bug (here and in markMoat): lowest_attack is passed as both the
+// Retail bug (here and in mark_moats): lowest_attack is passed as both the
 // attack and the defence floor of get_loss_combat_value.
 VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)
@@ -1720,10 +1722,12 @@ void combatManager::mark_firewalls(const army* current_army, long* enemy_attacks
     }
 }
 
+// Evidence: mark_moats, private with the parameters by reference, fits the SoD
+// 3.1 jump table.
 VA(0x00421590, 0xE1)
 MAC_ADDRESS(0x0235fc, 0x128)
-void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
-                         type_AI_combat_parameters* estimate)
+void combatManager::mark_moats(const army* currentArmy, long* enemyAttacks,
+                           type_AI_combat_parameters& estimate)
 {
     if (!bMoatOn)
         return;
@@ -1735,8 +1739,8 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
             continue;
         long damage = g_moatDamage[combatTown->townType];
         damage = currentArmy->get_loss_combat_value(
-                estimate->lowest_attack, estimate->lowest_attack, false,
-                damage, estimate->kills_only);
+                estimate.lowest_attack, estimate.lowest_attack, false,
+                damage, estimate.kills_only);
         enemyAttacks[hex] -= damage;
     }
 
@@ -1747,8 +1751,8 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
                 continue;
             long damage = g_moatDamage[combatTown->townType];
             damage = currentArmy->get_loss_combat_value(
-                    estimate->lowest_attack, estimate->lowest_attack, false,
-                    damage, estimate->kills_only);
+                    estimate.lowest_attack, estimate.lowest_attack, false,
+                    damage, estimate.kills_only);
             enemyAttacks[hex] -= damage;
         }
     }
@@ -1804,7 +1808,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
 
     mark_firewalls(current_army, enemy_attacks, estimate);
     if (gpGame->iGameType >= 2)
-        markMoat(current_army, enemy_attacks, &estimate);
+        mark_moats(current_army, enemy_attacks, estimate);
     if (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
         mark_enemy_attacks(current_army, enemy_attacks, marked_enemies,
                            estimate);

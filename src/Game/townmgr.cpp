@@ -6721,7 +6721,7 @@ void TTavernWindow::SetRolloverText(int codeY)
                     gText[0] = 0;
                 else
                     sprintf(gText, cTavernInfo[3], gpGame->GetHero(selected)->name,
-                            gpGame->GetHero(selected)->getClassName());
+                            gpGame->GetHero(selected)->get_class_name());
             }
         }
         break;
@@ -6849,7 +6849,7 @@ int TTavernWindow::WindowHandler(message& msg)
                                   + current_hero->get_equipped_artifacts(false);
                     sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
                             g_tavernRecruit->name, g_tavernRecruit->Level,
-                            g_tavernRecruit->getClassName(), numArts);
+                            g_tavernRecruit->get_class_name(), numArts);
                     if (numArts == 1) {
                         int end = strlen(gText);
                         gText[end - 2] = '.';
@@ -6993,7 +6993,7 @@ static bool DoTavern()
         int total = g_tavernRecruit->get_number_in_backpack(false)
                   + g_tavernRecruit->get_equipped_artifacts(false);
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT], g_tavernRecruit->name,
-                g_tavernRecruit->Level, g_tavernRecruit->getClassName(), total);
+                g_tavernRecruit->Level, g_tavernRecruit->get_class_name(), total);
         if (total == 1) {
             int len = strlen(gText);
             gText[len - 2] = '.';

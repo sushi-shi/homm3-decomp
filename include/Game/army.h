@@ -819,7 +819,11 @@ public:
     void cast_caliph_spell(long hex);
     void cast_resurrect(long hex);
     void cast_demonic_resurrect(long hex);
-    void castFaerieDragonSpell(long hex);
+
+private:
+    void cast_dragon_spell(long hex);
+
+public:
     bool check_special_attack(army* target);
     void cast_spell(long hex);
     // Complete retains this ordinary destructor in Army code at 0x43d400,
@@ -858,7 +862,7 @@ public:
     int get_controlling_side() const;
     // SoD 3.1 /Od 0x44c6b0: a 28-byte getter for the Faerie Dragon's
     // stored spell, called from ViewArmy, ProcessCombatMsg and
-    // chooseFaerieDragonSpellTarget.
+    // choose_dragon_spell.
     //
     // Evidence: the SoD jump fits this spelling.
     SpellID get_dragon_spell() const { return SpellID(m_faerieDragonSpell); }
@@ -973,16 +977,16 @@ public:
     bool was_reset_this_round() const { return reset_this_round; }
     void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
-                 const armyGroup* otherGroup, int magicTerrain);
+                 const armyGroup* otherGroup, TSpecialTerrainType magicTerrain);
     int GetLuck(bool apply_limits) const;
     void SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
-                   const armyGroup* otherGroup, int magicTerrain,
-                   unsigned char hasAngelicAlliance);
+                   const armyGroup* otherGroup, TSpecialTerrainType magicTerrain,
+                   bool hasAngelicAlliance);
     int GetMorale(bool apply_limits) const;
     int GetSpeed() const;
 
-    int getMagicMirrorChance() const;
+    long get_backlash_chance() const;
 
     // Complete's NextArmy directly combines the private reset latch with the
     // shared IsIncapacitated helper. The exact retail lowering proves that

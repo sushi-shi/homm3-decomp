@@ -700,17 +700,19 @@ bool armyGroup::IsMember(TCreatureType monType) const
 
 // The creature is named once, through get_creature_alignment. Its ten byte
 // stores use counted std::fill_n (the older DC body calls memset).
+//
+// Evidence: the pointer to the ten-count array fits the SoD 3.1 jump table.
 VA(0x0044abb0, 0x97)
 DC_ADDRESS(0x04ebf0, 0xa6)
 MAC_ADDRESS(0x05828c, 0x17c)
 DC_LOC(706, 33)
-int armyGroup::GetAlignments(unsigned char* alignments) const
+int armyGroup::GetAlignments(unsigned char (*alignments)[kNumTownTypes + 1]) const
 {
     int i;
     unsigned char local[kNumTownTypes + 1];
     if (!alignments)
-        alignments = local;
-    unsigned char* counts = alignments;
+        alignments = &local;
+    unsigned char* counts = *alignments;
     std::fill_n(counts, sizeof(local), 0);
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         TCreatureType creature = armies[i];
@@ -931,7 +933,7 @@ DC_LOC(977, 45)
 int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
                          const hero* otherHero, const armyGroup* otherGroup,
                          bool on_cursed_ground,
-                         unsigned char hasAngelicAlliance,
+                         bool hasAngelicAlliance,
                          bool apply_limits) const
 {
     if (on_cursed_ground)
@@ -940,7 +942,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
     if (ownerHero)
         morale += ownerHero->GetMorale(otherHero, on_cursed_ground, false);
     unsigned char alignments[kNumTownTypes + 1];
-    int numAlignments = GetAlignments(alignments);
+    int numAlignments = GetAlignments(&alignments);
     if (hasAngelicAlliance) {
         int grouped = 0;
         for (int a = -1; a < kNumTownTypes; ++a) {
@@ -980,8 +982,9 @@ DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)
 DC_LOC(1030, 33)
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
-                             const town* ownerTown, int magicTerrain,
-                             unsigned char hasAngelicAlliance,
+                             const town* ownerTown,
+                             TSpecialTerrainType magicTerrain,
+                             bool hasAngelicAlliance,
                              bool apply_limits) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
@@ -1047,7 +1050,7 @@ VA(0x0044b3c0, 0xED)
 DC_ADDRESS(0x04f2e8, 0x3e)
 MAC_ADDRESS(0x058f48, 0x178)
 DC_LOC(1113, 2)
-int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int magicTerrain, bool apply_limits) const
+int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, TSpecialTerrainType magicTerrain, bool apply_limits) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
@@ -1249,8 +1252,8 @@ DC_LOC(1347, 105)
 std::string armyGroup::get_morale_description(
     TCreatureType creature, int morale, const hero* ownerHero,
     const town* ownerTown, const hero* other_hero,
-    const armyGroup* other_group, int magicTerrain,
-    unsigned char hasAngelicAlliance) const
+    const armyGroup* other_group, TSpecialTerrainType magicTerrain,
+    bool hasAngelicAlliance) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return cMoraleInfo[27];
@@ -1290,7 +1293,7 @@ std::string armyGroup::get_morale_description(
 
     int numAlignments;
     unsigned char alignments[kNumTownTypes + 1];
-    numAlignments = GetAlignments(alignments);
+    numAlignments = GetAlignments(&alignments);
     if (hasAngelicAlliance) {
         int grouped = 0;
         for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
@@ -1390,7 +1393,7 @@ DC_LOC(1464, 44)
 std::string armyGroup::get_luck_description(
     TCreatureType creature, int luck, const hero* our_hero,
     const town* our_town, const hero* enemy_hero,
-    const armyGroup* enemy_group, int magicTerrain) const
+    const armyGroup* enemy_group, TSpecialTerrainType magicTerrain) const
 {
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return cLuckInfo[22];

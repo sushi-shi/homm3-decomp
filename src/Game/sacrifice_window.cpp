@@ -1125,7 +1125,7 @@ void type_sacrifice_window::artifact_click(
         if (old_artifact.type == eArtifactSpellbook) {
             TSpellbookWindow spell_book_window(
                 *current_hero, NULL, TSpellbookWindow::eContextNeither,
-                current_hero->get_special_terrain());
+                current_hero->get_location_special_terrain());
             spell_book_window.DoModal(false);
             return;
         }
