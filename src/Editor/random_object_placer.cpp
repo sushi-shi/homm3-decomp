@@ -257,7 +257,7 @@ void t_random_object_placer::place_objects(bool bReplaceObjects)
             }
         }
     }
-    decorateMap();
+    place_obstacles();
 }
 
 }  // namespace

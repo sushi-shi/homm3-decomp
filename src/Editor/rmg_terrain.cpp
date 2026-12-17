@@ -227,7 +227,8 @@ private:
     void _computeAdjacentSimilar(
         const TTilePoint& point, bool (&matches)[TILE_DIR_COUNT]) const;
 
-    void getTransitions(const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]);
+    // Evidence: the leading underscore and const fit the SoD 3.1 jump.
+    void _getTransitions(const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]) const;
     static TGroundShape _computeGroundShape(
         const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip);
     bool _isOutsideDiag(
@@ -915,7 +916,7 @@ namespace {
 // Loki's file-local getTransType takes two TTerrainType values (h3maped
 // 0x817e078). It gives the same three-way answer from the same terrain traits,
 // with the same shape as SoD 3.1 0x6bbda0: both rules read in the test.
-// Open (Complete state): at this cost (74) getTransitions expands all
+// Open (Complete state): at this cost (74) _getTransitions expands all
 // eight calls; retail (0x5b68a0) calls the last one, which needs a cost
 // of 84..100 (87.59%).
 VA(0x005b3e40, 0x38)
@@ -1164,7 +1165,7 @@ inline TTerrainType TTerrainPlacementOp::_TImpl::_getTileTerrainType(const TTile
 // keeps the call; the map editor is insensitive to it. This painter is
 // not uniformly accessor-based: the same conversion lowers _placeTile's
 // neighbour offset (99.62 -> 90.42), _validateTile's probes (h3maped
-// 100 -> 98.48) and getTransitions (100 -> 87.59), and is neutral in
+// 100 -> 98.48) and _getTransitions (100 -> 87.59), and is neutral in
 // _setTileInfo, the dimension accessors and the invalid-span tests.
 VA(0x005b48d0, 0x8d)  // repeated caller identity in 0x5b3dd0..0x5b76f0
 inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TImpl::_getTileCache(
@@ -1526,7 +1527,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
         for (point.x(0); point.x() < m_size.x(); point.x(point.x() + 1)) {
             if (edgeCounts[point.y() * m_size.x() + point.x()] > 0) {
                 TTransType neighbours[TILE_DIR_COUNT];
-                getTransitions(point, neighbours);
+                _getTransitions(point, neighbours);
 
                 TFlippedState flip;
                 TGroundShape groundShape = _computeGroundShape(neighbours, &flip);
@@ -1641,7 +1642,7 @@ bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidVert(
 // (0x204, 0x1f8, 0x1ec, ...). The editor is exact in this form.
 // The game is exact too since the cell lookup reads the point through its
 // accessors: its east query then keeps retail's retained lookup call.
-// SoD 3.1 0x6bf810 (and getTransitions, 0x6bfde0) read the point and the
+// SoD 3.1 0x6bf810 (and _getTransitions, 0x6bfde0) read the point and the
 // size through x() and y() as well.
 // (Two corner points feeding the diagonals and one reused cardinal point
 // moved through its setters had reproduced all 714 bytes, but that shape
@@ -1717,7 +1718,7 @@ bool TTerrainPlacementOp::_TImpl::_hasMultipleAdjSimilarSpans(const TTilePoint& 
 }
 
 // SoD 0x6bfcf0 and 0x6bfd80 and Mac 0x2588c4 and 0x258a64 place
-// these two methods between _hasMultipleAdjSimilarSpans and getTransitions.
+// these two methods between _hasMultipleAdjSimilarSpans and _getTransitions.
 // The repeated repair predicate has no Dreamcast counterpart. Loki's
 // isInvalid combines the two gap checks; the editor likewise sends both
 // successes to one byte-return block. This matches all 79 editor bytes and
@@ -1749,8 +1750,8 @@ void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
 
 VA(0x005b68a0, 0x2ff)
 MAC_ADDRESS(0x258aa0, 0x478)
-void TTerrainPlacementOp::_TImpl::getTransitions(
-    const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT])
+void TTerrainPlacementOp::_TImpl::_getTransitions(
+    const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]) const
 {
     TTerrainType terrain = _getTileTerrainType(point);
     u32 north = point.y() > 0 ? point.y() - 1 : point.y();
