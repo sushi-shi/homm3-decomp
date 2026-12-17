@@ -14,7 +14,9 @@
 // A named int reference emits exactly that eleven-byte store/return in VC6;
 // a pointer initializer is static data, and a literal-bound const reference
 // emits an additional backing-value store. All reviewed consumers load the
-// binding before reading its int; none rebind it.
+// binding before reading its int; none rebind it. SoD 3.1 (replaced in
+// Complete): it starts at 2 and the Armageddon's Blade file probe
+// (initLogFile below) raises it to 3.
 DATA(0x0067f554)
 static int g_defaultGameContext = 3;
 

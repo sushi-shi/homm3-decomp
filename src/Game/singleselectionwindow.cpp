@@ -2414,11 +2414,14 @@ public:
 // Byte-flat and kept as they are: the DC local spellings w/tempText/t, DC's
 // headerFont local, in- or out-of-class header sound-service definitions.
 // Rejected: DC-ordered function-scope declarations (96.07%).
-// FLAGGED (kept for 100%): the twenty text lookups call GetText. The /Od
-// SoD 3.1 body calls operator[] at all twenty, but with operator[] (its
-// GetText forwarder nested) the player Init loop and the hero-portrait load
-// take the other SIB order (99.9948%); any ten or more GetText sites restore
-// retail. Exact at ce6b7776a with GetText, lost when 2cd606bc8 changed them.
+// The Chinese build's /Od body calls the text resource subscript for all
+// twenty labels (it forwards each request to GetText), and English SoD 3.1
+// has Complete's instructions.
+// FLAGGED (kept for 100%): Complete's twenty text lookups call GetText.
+// With operator[] (its GetText forwarder nested) the player Init loop and
+// the hero-portrait load take the other SIB order (99.997%); any ten or
+// more GetText sites restore retail. Exact at ce6b7776a with GetText, lost
+// when 2cd606bc8 changed them.
 // 2026-12-11 (lane OG2): with operator[] at all twenty, `vc6 states` finds
 // no state: every inline decision is already retail's (root cb 9229), and
 // rotate, color, handles (any shift) and addr leave 99.99. The two residues
@@ -3565,12 +3568,11 @@ void TSingleSelectionWindow::setup_random_map()
 // function-scope index. One `int i` shared by both loops, as MakeHeroFilter
 // and its neighbours declare theirs, gives 758 and every retail byte (100%;
 // separate function-scope i and j do too, a second loop reusing a
-// for-scoped i does not). Mac 0x178800..0x178834 stores the version in
-// three arms, but an if / else if / else here is 90.63%: retail needs the
-// 21/14 ternary, as English SoD 3.0, 3.1 and 3.2 have (0x580b89, 0x580ca9,
-// 0x580869).
-// SoD 3.1 (replaced in Complete): the Chinese /Od body (0x6754a0) stores
-// the version in three if/else arms.
+// for-scoped i does not).
+// The Chinese build's /Od body and Mac store the version in three if/else
+// arms; English SoD 3.0, 3.1 and 3.2 have Complete's conditional-expression
+// code. Complete picks 21 or 14 with a ternary: the three arms give 97.69%
+// in Complete.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
@@ -4890,10 +4892,9 @@ int TSingleSelectionWindow::Update()
                     frame = -1;
                     break;
                 }
-                // A saved campaign shows its campaign's version icon. SoD 3.1
-                // has no such override: the Chinese /Od body (0x67a060) and
-                // English SoD 3.0 and 3.1 go from the format switch straight to
-                // the player count; English SoD 3.2 has it.
+                // SoD 3.1 (replaced in Complete): a saved campaign shows the
+                // map format's icon; English SoD 3.2 and Complete show its
+                // campaign's version icon.
                 if ((saveGameMode != 0 || loadMode != 0)
                         && SelectionHeaders[i + currentIndex].m_saved.m_campaignGame != 0) {
                     switch (SelectionHeaders[i + currentIndex].m_saved.m_campaign.iCurrentCampaign) {
@@ -7192,8 +7193,7 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 }
 
 // SoD 3.1 (replaced in Complete): the 1.4/3.2/4.0 group is later; the
-// Chinese /Od body (0x6813a0) and English SoD 3.1 (strings 3.1, 1.3, 1.0
-// only) accept just 1.3 with 3.1.
+// Chinese build and English SoD 3.1 accept just 1.3 with 3.1.
 VA(0x00589D30, 0x265)
 DC_ADDRESS(0x1409d4, 0xa0)
 MAC_ADDRESS(0x18154c, 0x148)

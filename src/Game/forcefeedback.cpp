@@ -229,7 +229,8 @@ private:
 // offset copy is what goes into the map. The three wall properties apply to
 // both wall pairs (top/bottom, left/right); the two flags select the inner
 // and outer walls of the stiffness mask. Parameter names follow the IFC
-// 2.0.3 CImmEnclosure::Initialize(LPCRECT, ...) formals they feed.
+// CImmEnclosure::Initialize(LPCRECT, ...) formals they feed, the same
+// rectangle overload in both SDKs.
 VA(0x004b6a50, 0x185)
 force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness,
                                             unsigned long wallWidth,

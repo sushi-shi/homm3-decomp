@@ -323,11 +323,11 @@ bool combatManager::show_creature_spell_error(
     return false;
 }
 
-// SoD 3.1 /Od 0x503890 also keeps the target's creature type in an unread
-// int between targetArmy and highPriority (zeroed, then set with the
-// target). Restoring it moves Complete's inlining here (GetArmyName
-// expanded, a string _Tidy kept out of line; 96.02%), so Complete's form
-// stays without it.
+// The Chinese build's /Od body also keeps the target's creature type in an
+// unread int between targetArmy and highPriority (zeroed, then set with the
+// target), and English SoD 3.1 has Complete's instructions. Restoring it
+// moves Complete's inlining here (GetArmyName expanded, a string _Tidy kept
+// out of line; 96.02%), so Complete's form stays without it.
 VA(0x00492840, 0xB8E)
 DC_ADDRESS(0x0838f0, 0x4c0)
 MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape

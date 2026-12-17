@@ -199,6 +199,8 @@ void textWidget::Draw() const
             drawX, drawY, width, height,
             gGamePalette->Palette[BackColor]);
     }
+    // Chinese: a label reaching the right edge is bounded by the width it
+    // would have centred on the screen. Complete passes the widget's width.
     int colorScheme;
     if (status & WIDGET_DIMMED)
         colorScheme = Color + 2;

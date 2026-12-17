@@ -1140,8 +1140,10 @@ hero::hero()
 // Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
 // the unread class-traits reference. The hero-traits reference (for the sex),
 // `short i` first and the aggression expression's operand order are /Od's
-// form; SoD's two spell-table fills are bool fill_n where ours are byte
-// (`false` measured 95.88% in retail).
+// form. The Chinese build's two spell-table fills call fill_n<bool*,
+// unsigned int, bool> (its executable has no byte overload), and English
+// SoD 3.1 has Complete's instructions; Complete's fills pass a byte zero
+// (`false` measures 95.88% there).
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout

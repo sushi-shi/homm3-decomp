@@ -6792,9 +6792,11 @@ void TTavernWindow::SetRolloverText(int codeY)
 // const hero receiver for the artifact counts (DC current_hero at line 7962).
 // Selection-scope count locals and successive count accumulation are byte-flat;
 // the remaining getHero expansion differs in its result-register choice.
-// FLAGGED FOR CLEANUP (accepted for 100%): the backpack count goes through
-// g_tavernRecruit. The SoD 3.1 /Od body (0x6f3810, 0x6f3a60) counts it
-// through current_hero like the equipped count; that gives 99.19% here
+// The Chinese build's /Od body counts both the backpack and the equipped
+// artifacts through current_hero, and English SoD 3.1 has Complete's
+// instructions.
+// FLAGGED FOR CLEANUP (accepted for 100%): Complete's backpack count goes
+// through g_tavernRecruit. Through current_hero it gives 99.19% in Complete
 // (const or non-const receiver alike), the state oracle naming only a
 // register-colouring tie (group k=6 on ECX) with every inline decision
 // already retail's. The rest of the /Od body is this source.

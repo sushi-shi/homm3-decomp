@@ -2613,6 +2613,9 @@ MAC_ADDRESS(0x13ac30, 0x74)
 void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 {
     if (giOverviewType == 0) {
+        // SoD 3.1 (replaced in Complete): both page buttons select the
+        // equipped page and the row is redrawn in place; only the button
+        // highlight follows the one pressed.
         if (pageId == OVERVIEW_HERO_EQUIPPED_PAGE_ID)
             g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row] =
                 OVERVIEW_HERO_EQUIPPED_PAGE;

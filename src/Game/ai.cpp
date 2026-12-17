@@ -36,10 +36,12 @@
 // where Windows multiplies (DC ai.cpp:61/89 calls __muld).
 //
 // SoD 3.1 (replaced in Complete): both scans divide the ballista's damage
-// by the target's reduction factor, as the arrow towers' KeepAttack does
-//     hits = static_cast<long>(
-//         damage / currentArmy->ComputeDefenderDamageReduction(true));
+// by the target's reduction factor, as the arrow towers' KeepAttack does,
 // so a protected stack looks more profitable to shoot; Complete multiplies.
+// Complete converts the damage into the double `damage` first. English SoD
+// 3.1 converts it before the call for its division, and Complete's multiply
+// keeps that order; this compile does so only through the local (96.40%
+// with `average_damage *` written directly, or with an explicit cast).
 //
 // Evidence: Chinese SoD 3.1 /Od 0x447ca9 and its second scan use fdivr, as
 // English SoD 3.0 (0x41e4b3, 0x41e5ef), 3.1 (0x41e203, 0x41e33f) and 3.2
@@ -194,17 +196,18 @@ bool combatManager::failed_siege()
 // one value serving every loop and the town bonus scaling iSideFV[side]
 // itself. Mac's census loop has no numTowns guard either.
 //
-// Open (SoD 95.49%): the /Od body divides the two converted sums with no
-// call (`fild; fild; fdivp`), the form checked_quotient gives. With it the
-// SoD body is exact and Complete falls to 99.56%: the fight-value multiply
-// keeps numTroops in ECX (`imul eax, ecx`) where the game reuses EAX
-// (`imul eax, [edi+0x64]`). The state oracle (rotate, color, priority,
-// handles, bins) restores that only with phase 0 (docs/vc6/phase-flag.md),
-// which a unit's third function does not receive. Until the source for that
-// is found the ratio goes through the quotient template, which no SoD body
-// has. Measured for the ratio in Complete: tested inline 97.99, `return
-// ratio < threshold` 79.02, a double ratio 98.74, a named float numerator
-// 98.93, `ratio = ...; ratio /= ...` 98.92 (Dreamcast 324 is one statement).
+// The ratio: the Chinese build's /Od body divides the two converted sums
+// with no call (`fild; fild; fdivp`), the form checked_quotient gives, and
+// English SoD 3.1 has Complete's instructions. Open: Complete goes through
+// the quotient template, which no SoD body has. With checked_quotient
+// Complete falls to 99.56%: the fight-value multiply keeps numTroops in ECX
+// (`imul eax, ecx`) where the game reuses EAX (`imul eax, [edi+0x64]`). The
+// state oracle (rotate, color, priority, handles, bins) restores that only
+// with phase 0 (docs/vc6/phase-flag.md), which a unit's third function does
+// not receive. Measured for the ratio in Complete: tested inline 97.99,
+// `return ratio < threshold` 79.02, a double ratio 98.74, a named float
+// numerator 98.93, `ratio = ...; ratio /= ...` 98.92 (Dreamcast 324 is one
+// statement).
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege

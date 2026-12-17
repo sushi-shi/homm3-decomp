@@ -276,9 +276,9 @@ static const int g_dialogIconMaxRows = 2;
 MAC_ADDRESS(0x10e810, 0x40)
 void openCampaignVideo()
 {
-    // The /Od SoD 3.1 build (0x58ae70) keeps the origin in two constant
-    // locals (0, 370); Complete opens the video at the top (retail
-    // +0x484 pushes 0).
+    // SoD 3.1 (replaced in Complete): the video opens 370 pixels down, as
+    // in English SoD 3.1 and 3.2; Complete opens it at the top. The /Od
+    // SoD 3.1 build keeps the origin in two constant locals.
     const int x = 0;
     const int y = 0;
     VideoOpen(33, x, y, 800, 600, 1, false, true);
@@ -1512,7 +1512,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // 2026-12-12 lane FS (forward from SoD): with Complete's two additions
 // reverted and `gbInCampaign = gbGameOver = false;` this body and every
 // callee it expands equal the /Od SoD 3.1 build but for the localizer's
-// two translated "Initialization failed!" literals. The earlier notes'
+// two translated initialization errors. The earlier notes'
 // char-typed gbInCampaign is not needed: VC6 (RTM and SP3) truncates
 // instead of normalizing when the chained value is a bool constant
 // (`mov cl, byte ptr [gbGameOver]; mov byte ptr [gbInCampaign], cl`),
@@ -1630,6 +1630,8 @@ int oldmain()
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
+            // SoD 3.1 (replaced in Complete): no framed intro 30
+            // (introrim.pcx) after the two videos.
             if (VideoPlay(28, 0, 0, 800, 600)
                 && VideoPlay(29, 0, 0, 800, 600)) {
                 playFramedVideo(
@@ -5019,6 +5021,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         }
     }
 
+    // Chinese: the box keeps NormalDialog's 612-pixel start width here;
+    // Complete and the English builds restart from 40.
     dialog_info.width = 40;
     if (numIcons > 0) {
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
@@ -5030,9 +5034,12 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     }
 
     font* currentFont = medFont;
+    // Chinese: no 60-pixel frame allowance (Complete and English: 60).
     int boxHeight = 60;
     int lines;
     dialog_info.m_textExpansion = false;
+    // Chinese: the text column and the box are at least 612 pixels wide
+    // (Complete and English: 256).
     dialog_info.text_widget_width = max(
         256, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
     int maximum_width =
@@ -5087,6 +5094,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
     dialog_info.height = (boxHeight + 63) & ~63;
+    // Chinese: at least 356 pixels high (Complete and English: 128).
     dialog_info.height = max(dialog_info.height, 128);
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Quirk: the off-screen tests use the last pixel, so a box that ends
@@ -5235,6 +5243,7 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     dialog_info.dialog_text = cText;
     dialog_info.x = x;
     dialog_info.y = y;
+    // Chinese: Complete and the English builds start from 256 by 128.
     dialog_info.width = 256;
     dialog_info.height = 128;
     dialog_info.text_widget_x = 20;
@@ -5302,6 +5311,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     giNormalDialogMBType = dialog_info.iMBType;
     g_normalDialogReturnValue = -1;
 
+    // The Chinese SoD 3.1 executable fits the dialog and text separately;
+    // Complete and the English builds pass the incoming bounds through.
     g_normalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
         dialog_info.width, dialog_info.height,
@@ -5549,6 +5560,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
         gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler, 0);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
+        // Chinese: the popup is centred horizontally before quick view.
         gpWindowManager->DoQuickView(g_normalDialogWindow);
     } else {
         gpWindowManager->DoDialog(
@@ -5630,6 +5642,7 @@ void extended_dialog(const char* text,
         dialog_info.timeout = timeout;
         dialog_info.x = x;
         dialog_info.y = y;
+        // Chinese: Complete and the English builds start from 256 by 128.
         dialog_info.width = 256;
         dialog_info.height = 128;
         dialog_info.text_widget_x = 25;

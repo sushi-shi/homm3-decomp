@@ -2096,6 +2096,9 @@ THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 
 // Complete adds the player lookup and preferredClass to the Dreamcast
 // interface.
+// SoD 3.1 (replaced in Complete): the pool mask is tested with the player
+// index directly; English 3.2 and Complete accept every hero for player -1
+// first.
 //
 // Evidence: Dreamcast game.cpp:2300-2301 assigns the hero's class to the
 // function-scope hero_class before counting it. Mac 0xce398 makes five
@@ -5147,15 +5150,16 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // `hr` declared ahead of rumour_list_size are the SoD 3.1 /Od forms
 // (0x547be0).
 //
-// Open: SoD 3.1 /Od 0x547be0 differs in two statements (76.66% there). It
-// assigns `disabledArtifacts = read_bitset<kNumArtifacts>(mapFile)` with
-// no named copy and clears the skills with std::fill_n(m_ssDisabled, 28,
-// false). With both this body is exact at /Od but 95.83% in Complete
-// (bitset<28>::test stays a call; the assignment alone gives 99.99%, the
-// fill_n alone 95.84%): `vc6 states --knob inline` wants root cost
-// 1474..1488 where the SoD statements give 1438, and no source for the
-// missing cost has been found. Also measured: bracing the eight guarded
-// statements, which Dreamcast 5642/5650/5654/5672 record unbraced (93.59%).
+// Open: the Chinese build's /Od body assigns `disabledArtifacts =
+// read_bitset<kNumArtifacts>(mapFile)` with no named copy and clears the
+// skills with std::fill_n(m_ssDisabled, 28, false); Complete's form scores
+// 76.66% there, and English SoD 3.1 has Complete's instructions. With both
+// SoD statements Complete is 95.83% (bitset<28>::test stays a call; the
+// assignment alone gives 99.99%, the fill_n alone 95.84%): `vc6 states
+// --knob inline` wants root cost 1474..1488 where the SoD statements give
+// 1438, and no source for the missing cost has been found. Also measured:
+// bracing the eight guarded statements, which Dreamcast 5642/5650/5654/5672
+// record unbraced (93.59%).
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
@@ -10140,11 +10144,12 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 // (0x4ae6f0), the obelisks through the char/int one (0x562c30) and the pool
 // map with an unsigned count.
 //
-// Open: SoD passes `~std::bitset<kNumPlayers>()` straight to fill_n with no
-// allPlayers local (temporaries at -0x60/-0x64), so this body is 75.33% at
-// /Od. That form leaves bitset<8>::flip a call in Complete (96.70%):
-// `vc6 states --knob inline` needs root cost 1144..1333 where it gives
-// 1139, and no source for the missing cost has been found. Lead:
+// Open: the Chinese build passes `~std::bitset<kNumPlayers>()` straight to
+// fill_n with no allPlayers local (temporaries at -0x60/-0x64); Complete's
+// form scores 75.33% there, and English SoD 3.1 has Complete's
+// instructions. That form leaves bitset<8>::flip a call in Complete
+// (96.70%): `vc6 states --knob inline` needs root cost 1144..1333 where it
+// gives 1139, and no source for the missing cost has been found. Lead:
 // Dreamcast's game.cpp:11684 calls VictoryConditionStruct's and
 // LossConditionStruct's constructors, which have no written counterpart
 // here.

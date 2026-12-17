@@ -716,15 +716,18 @@ static void add_reward(std::string& text, const std::string& alternate,
 // amount, operator[] or GetText at every text, DC's mana reload and per-arm
 // amount, bool skillGiven, DC's if (skillGiven) block, true literals; a
 // cached skill level gives 95.22%, !rewards.empty() 97.09%.
-// The SoD 3.1 /Od body (0x517f30) declares i first, converts the bonus
+// The Chinese build's /Od body declares i first, converts the bonus
 // before calling GetExperienceBonusFactor, guards the skill reward with
 // `if (skillGiven)` and keeps the creature quantity in its own local; all
-// four are cost-neutral here. Its mana arm re-reads ManaBonus in each test
-// and assigns amount per arm: that body is /Od-exact but its root cost is
-// 2336 unbraced (2338 braced) against retail's 2327..2330 (99.52%).
-// FLAGGED FOR CLEANUP (accepted for 100%): the join dialog's arm is unbraced against Dreamcast's scope depth at line 1098, for the inline budget;
-// with it braced 99.52%. The /Od mana arm is 99.52% too; Complete's body is
-// lighter than SoD's statements by 8..11 tuples somewhere.
+// four are cost-neutral in Complete. Its mana arm re-reads ManaBonus in
+// each test and assigns amount per arm, and it braces the join dialog;
+// English SoD 3.1 has Complete's instructions. In Complete that mana arm
+// costs a root of 2336 unbraced (2338 braced) against retail's 2327..2330
+// (99.52%), and Complete's body is lighter than those statements by 8..11
+// tuples somewhere.
+// FLAGGED FOR CLEANUP (accepted for 100%): Complete's mana local and its
+// unbraced join dialog arm (against Dreamcast's scope depth at line 1098),
+// for the inline budget; with the arm braced 99.52%.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
@@ -1842,6 +1845,8 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     taughtIconCount = max(taughtIconCount, maxIcons - spells_learned.size());
 
     if (spells_learned.size() > 0) {
+        // Chinese: "from <hero>" leads the learned spells; Complete and the
+        // English builds append it after the list.
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         for (i = 0; i < spells_learned.size(); i++) {
             if (i < learnedIconCount) {

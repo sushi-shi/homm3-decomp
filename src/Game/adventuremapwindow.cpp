@@ -276,7 +276,9 @@ public:
     {
     }
 
-    // In single-player games, the adventure chat handler scans the line for cheats.
+    // The adventure chat handler scans the line for cheats. Complete and the
+    // English builds skip the scan in multiplayer games; the Chinese build
+    // scans every line.
     // The handler itself checks for "gosolo" and enables unattended play -
     // auto creatures, auto spells and all three war machines on, combat speed 2,
     // both walk speeds 4 - and latches the local player position so the adventure

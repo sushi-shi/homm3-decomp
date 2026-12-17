@@ -2479,14 +2479,10 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
 // gates plus the Angelic Alliance input used by its widened swapper method.
 //
 // SoD 3.1 (replaced in Complete): the owner's own garrison first returns 0
-// in an early campaign, then returns 0 when its troops are not removable
-//     if (currentGarrison->playerOwner == current_hero->playerOwner) {
-//         if (gbInCampaign && ...getCurrentCampaign() < CAMPAIGN_AB)
-//             return 0;
-//         if (!currentGarrison->m_removableTroops)
-//             return 0;
-// Complete tests the removable troops with the owner, so a fixed garrison
-// falls through to the same-team test, which also returns 0.
+// in an early campaign, then returns 0 when its troops are not removable.
+// English SoD 3.2 and Complete test the removable troops with the owner, so
+// a fixed garrison falls through to the same-team test, which also returns
+// 0.
 //
 // Evidence: Chinese SoD 3.1 /Od 0x5ead62..0x5ead9d and English SoD 3.1
 // 0x529827..0x529843 test the campaign before the troops; Complete
