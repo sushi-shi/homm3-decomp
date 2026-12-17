@@ -179,6 +179,14 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 // SoD 3.1 /Od 0x7201c0 keeps every edge sum in one scratch int declared
 // ahead of the pointers and adds the row offset to the GetMap call in one
 // expression.
+//
+// Evidence: the /Od frame puts the two loop counters after screenY, and
+// Dreamcast leaves one unrecorded line there (189) before the first test,
+// so they are declared together ahead of the loops rather than in each
+// for. That body costs 369 IL tuples (375 with for-scoped counters), which
+// leaves VWDrawRiver and VWDrawRoad the budget to expand
+// VWScaleToScreenBuffer's last GetMap as the game does (97.92 and 97.99
+// with the counters in the for statements).
 DC_ADDRESS(0x1968d0, 0x148)
 DC_LOC(166, 57)
 inline void VWClipScaleToScreenBuffer(int destX, int destY)
@@ -202,6 +210,7 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
 
     int screenX = destX;
     int screenY = destY;
+    int y, x;
     if (screenX < ADVENTURE_VIEW_LEFT)
         screenX = ADVENTURE_VIEW_LEFT;
     else if (screenX > ADVENTURE_VIEW_RIGHT)
@@ -215,14 +224,14 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
         gpWindowManager->screenBitmap->GetMap(screenX, screenY);
     sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
-    for (int y = 0; y < giViewWorldScale; ++y) {
+    for (y = 0; y < giViewWorldScale; ++y) {
         pos = destY + y;
         if (pos < ADVENTURE_VIEW_TOP || pos >= ADVENTURE_VIEW_BOTTOM)
             continue;
 
         sourceBuffer = sourceBufferLineStart;
         screenBuffer = screenBufferLineStart;
-        for (int x = 0; x < giViewWorldScale; ++x) {
+        for (x = 0; x < giViewWorldScale; ++x) {
             pos = destX + x;
             if (pos >= ADVENTURE_VIEW_LEFT && pos < ADVENTURE_VIEW_RIGHT) {
                 sourcePixel = sourceBuffer + scaleLine[x];
@@ -239,8 +248,11 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
 
 // This is the caller-facing half of the same source boundary; inlined into
 // VWDrawAdvObj, including the nested clipped helper above.
-// VWDrawRoad's residual (99.54%) is this row-offset product's operand
-// registers; swapping the factors here is byte-flat in every expansion.
+//
+// Evidence: SoD 3.1 /Od 0x720010 frames the loop counters after Swidth,
+// where Dreamcast leaves one unrecorded line (243) before the first
+// GetMap; they are declared there, as in the clipped twin. Swapping the
+// row-offset product's factors is byte-flat in every expansion.
 DC_ADDRESS(0x196a18, 0x100)
 DC_LOC(226, 34)
 inline void VWScaleToScreenBuffer(int destX, int destY)
@@ -261,13 +273,14 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
 
     int Mwidth = memoryBuffer->GetWidth();
     int Swidth = gpWindowManager->screenBitmap->GetWidth();
+    int y, x;
     screenBufferLineStart = gpWindowManager->screenBitmap->GetMap(destX, destY);
     sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
-    for (int y = 0; y < giViewWorldScale; ++y) {
+    for (y = 0; y < giViewWorldScale; ++y) {
         sourceBuffer = sourceBufferLineStart;
         screenBuffer = screenBufferLineStart;
-        for (int x = 0; x < giViewWorldScale; ++x) {
+        for (x = 0; x < giViewWorldScale; ++x) {
             sourcePixel = sourceBuffer + scaleLine[x];
             if (*sourcePixel)
                 *screenBuffer = *sourcePixel;
