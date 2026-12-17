@@ -63,9 +63,6 @@ void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
 void GetBackdrop24(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
-void AddToCache(resource* r);
-// Dreamcast resourcemanager.cpp:2377; expanded by Complete's cache getters.
-resource* GetFromCache(const char* name);
 
 // SoD 3.1 /Od 0x426790 dispatches virtually for all resources, including
 // sprites and samples. Its single incremental jump fits the resource*
@@ -78,7 +75,7 @@ inline void Dispose(resource* kill) { kill->Dispose(); }
 LODFile* PointToSpriteResource(const char* name);
 LODFile* PointToBitmapResource(const char* name);
 
-int ReadFromBitmapResource(LODFile* resource, void* data, int numBytes);
+int ReadFromResource(LODFile* resource, void* data, int numBytes);
 // Retail 0x55d070 walks the active context's bitmap LOD list until
 // getItemIndex finds the named entry, then returns that entry's +0x14 size.
 int GetBitmapResourceSize(const char* name);

@@ -3910,14 +3910,14 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
             return -1;
     }
 
-    ResourceManager::ReadFromBitmapResource(maskFile, &char_buffer,
+    ResourceManager::ReadFromResource(maskFile, &char_buffer,
                                             sizeof(char_buffer));
     tempObjectType.Width = char_buffer;
-    ResourceManager::ReadFromBitmapResource(maskFile, &char_buffer,
+    ResourceManager::ReadFromResource(maskFile, &char_buffer,
                                             sizeof(char_buffer));
     tempObjectType.Height = char_buffer;
 
-    ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
+    ResourceManager::ReadFromResource(maskFile, packed, sizeof(packed));
     for (x = 0; x < sizeof(packed) * 8; ++x) {
         tempObjectType.PlacementMask[x] =
             (packed[x / 8] & (1 << (x % 8))) != 0;
@@ -3931,7 +3931,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
             (packed[x / 8] & (1 << (x % 8))) != 0;
     }
 
-    ResourceManager::ReadFromBitmapResource(maskFile, packed, sizeof(packed));
+    ResourceManager::ReadFromResource(maskFile, packed, sizeof(packed));
     for (x = 0; x < sizeof(packed) * 8; ++x) {
         tempObjectType.ShadowMask[x] =
             (packed[x / 8] & (1 << (x % 8))) != 0;

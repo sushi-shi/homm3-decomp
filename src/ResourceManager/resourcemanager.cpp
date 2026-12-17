@@ -25,7 +25,7 @@
 #include "resourcemanager_sprite_headers.h"
 #include "csprite.h"
 
-// SoD puts the palette setter between ReadFromBitmapResource and
+// SoD puts the palette setter between ReadFromResource and
 // Expunge, and the frame getter and sprite setter on either side of
 // underflow. The archive initializers precede the loaders. These
 // sequences constrain the automatic precompiled header boundary.
@@ -67,56 +67,65 @@ public:
     LODFile* m_lodFile;
 };
 
-}  // namespace
-
-// Dreamcast resourcemanager.cpp:121/126 proves the class, constructor and
-// const operator< (original field: name). Retail 0x55ac20 copies twelve
-// bytes and terminates byte 12; 0x55ebd0 compares these keys with _stricmp.
-// Complete's map node has its key at +0xc and resource* at +0x1c. The
-// editor's /Ob1 build expands the constructor at every use (h3maped
-// 0x4db0a4), so it is an inline member, and calls operator< out of line with
-// both keys on the stack and caller cleanup (0x4dafb0 from 0x4de3d9), a
-// __cdecl member. The /Od SoD 3.1 game reads the name through an accessor
-// (0x63f440, `return this`) in operator< (0x63f400, both keys) and in
-// Report; the name of the accessor is not recorded.
-class TCacheMapKey {
+// The resource cache's key: a resource name of up to twelve characters.
+// Retail 0x55ac20 copies twelve bytes and terminates byte 12; 0x55ebd0
+// compares these keys with _stricmp. Complete's map node has its key at
+// +0xc and resource* at +0x1c. The editor's /Ob1 build expands the
+// constructor at every use (h3maped 0x4db0a4), so it is an inline member,
+// and calls operator< out of line with both keys on the stack and caller
+// cleanup (0x4dafb0 from 0x4de3d9), a __cdecl function. The /Od SoD 3.1 game
+// reads the name through the conversion (0x63f440, `return this`) in
+// operator< (0x63f400, both keys) and in Report.
+//
+// Evidence: the class, its constructor, the conversion operator and the free
+// operator< fit the SoD 3.1 jump table (69 jumps, the std::map
+// instantiations over the key among them). Dreamcast resourcemanager.cpp:121/126
+// has the older ResourceManager::TCacheMapKey with a const member operator<
+// (field: name).
+class t_resource_name {
 public:
     char name[13];
     VA(0x0055ac20, 0x20)
     DC_ADDRESS(0x122bd0, 0x28)
     OD_ADDRESS(0x63f5c0, 0x31)
     DC_LOC(121, 1)
-    TCacheMapKey(const char* n)
+    t_resource_name(const char* n)
     {
         strncpy(name, n, 12);
         name[12] = 0;
     }
-    const char* getName() const { return name; }
-    bool __cdecl operator<(const TCacheMapKey& y) const;
+    operator const char*() const { return name; }
 };
 
-typedef std::map<TCacheMapKey, resource*> TCacheMap;
-SIZE(TCacheMapKey, 13);
+bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y);
+
+typedef std::map<t_resource_name, resource*> TCacheMap;
+SIZE(t_resource_name, 13);
 SIZE(TCacheMap, 16);
 
-TGenericResource* loadGenericResource(const char* name);
-TGenericResource* loadGenericResourceData(const char* name, TAbstractFile* stream,
-                                          int fileSize);
-Bitmap16Bit* loadBitmap16(const char* name);
-TPalette16* loadPalette(const char* name);
-TPalette16* loadPaletteData(const char* name, TAbstractFile* stream);
-TPalette24* GetPalette24(const char* name);
-TPalette24* loadPalette24Data(const char* name, TAbstractFile* stream);
-font* loadFont(const char* name);
-font* loadFontData(const char* name, TAbstractFile* stream, int fileSize);
-TTextResource* loadText(const char* name);
-TTextResource* loadTextData(const char* name, TAbstractFile* stream,
-                            int fileSize);
+resource* get_from_cache(const char* name);
+void add_to_cache(resource* r);
+TGenericResource* find_and_load_generic_resource(const char* name);
+TGenericResource* load_generic_resource(const char* name, TAbstractFile& stream,
+                                        int fileSize);
+Bitmap16Bit* find_and_load_bitmap16(const char* name);
+TPalette16* find_and_load_palette(const char* name);
+TPalette16* load_palette(const char* name, TAbstractFile& stream);
+TPalette24* load_palette24(const char* name, TAbstractFile& stream);
+font* find_and_load_font(const char* name);
+font* load_font(const char* name, TAbstractFile& stream, int fileSize);
+TTextResource* find_and_load_text(const char* name);
+TTextResource* load_text(const char* name, TAbstractFile& stream,
+                         int fileSize);
 
-TSpreadsheetResource* loadSpreadsheet(const char* name);
-TSpreadsheetResource* loadSpreadsheetData(const char* name,
-                                          TAbstractFile* stream,
-                                          int fileSize);
+TSpreadsheetResource* find_and_load_spreadsheet(const char* name);
+TSpreadsheetResource* load_spreadsheet(const char* name,
+                                       TAbstractFile& stream,
+                                       int fileSize);
+
+}  // namespace
+
+TPalette24* GetPalette24(const char* name);
 
 }
 
@@ -306,11 +315,15 @@ VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveProfiles)
 // Dreamcast defines the comparison behind the key class (line 126); the
 // editors' definition-order build keeps it at h3maped 0x4dafb0, behind
 // the archive tables' initializers and ahead of the cache's (0x4dafe0).
+namespace ResourceManager {
+namespace {
 DC_ADDRESS(0x122bf8, 0x1c)
 DC_LOC(126, 2)
-bool __cdecl ResourceManager::TCacheMapKey::operator<(const TCacheMapKey& y) const
+bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
 {
-    return stricmp(getName(), y.getName()) < 0;
+    return stricmp(x, y) < 0;
+}
+}
 }
 
 namespace ResourceManager {
@@ -329,13 +342,19 @@ VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 // std::map lookup below.
 // Dreamcast resourcemanager.cpp:2377/2380/2382/2391: one map lookup, end
 // test, resource extraction and AddRef; inlined in the getters. It is
-// defined right ahead of AddToCache: the editors keep it out of line there
+// defined right ahead of add_to_cache: the editors keep it out of line there
 // (h3ccmped 0x4445a0, h3maped 0x4db090, behind the cache map's destructor),
-// as Mac does (0x152194, AddToCache 0x1521d0).
+// as Mac does (0x152194, add_to_cache 0x1521d0).
+//
+// Evidence: get_from_cache and add_to_cache fit the SoD 3.1 jump table in
+// ResourceManager's anonymous namespace; Dreamcast has the older public
+// GetFromCache and AddToCache.
+namespace ResourceManager {
+namespace {
 DC_ADDRESS(0x122928, 0x5c)
 MAC_ADDRESS(0x152194, 0x3c)
 DC_LOC(2377, 17)
-resource* ResourceManager::GetFromCache(const char* name)
+resource* get_from_cache(const char* name)
 {
     TCacheMap::iterator found = g_resourceCacheMap.find(name);
     if (found == g_resourceCacheMap.end())
@@ -345,18 +364,20 @@ resource* ResourceManager::GetFromCache(const char* name)
     return value;
 }
 
-// The pair's conversion constructs TCacheMapKey from getName(), retaining
+// The pair's conversion constructs t_resource_name from the name, retaining
 // DC 0x1229a0. Mac's backend is a hash/pointer array instead of the tree.
 VA(0x005594b0, 0x40)
 DC_ADDRESS(0x122984, 0x72)
 MAC_ADDRESS(0x1521d0, 0x40)
 OD_ADDRESS(0x63f600, 0x52)
 DC_LOC(2397, 5)
-void ResourceManager::AddToCache(resource* r)
+void add_to_cache(resource* r)
 {
     assert(*r->get_Name() != 0);
     g_resourceCacheMap.insert(std::make_pair(r->get_Name(), r));
     r->AddRef();
+}
+}
 }
 
 // The three archive helpers stand here, behind AddToCache and ahead of the
@@ -632,7 +653,7 @@ void ResourceManager::RemapGraphics()
         switch (value->get_resType()) {
         case RType_bitmap16: {
             Bitmap16Bit* bitmap = static_cast<Bitmap16Bit*>(value);
-            std::auto_ptr<Bitmap16Bit> loaded(loadBitmap16(bitmap->get_Name()));
+            std::auto_ptr<Bitmap16Bit> loaded(find_and_load_bitmap16(bitmap->get_Name()));
             if (loaded.get()) {
                 loaded->Draw(0, 0, loaded->GetWidth(), loaded->GetHeight(),
                              bitmap, 0, 0, false);
@@ -655,7 +676,7 @@ void ResourceManager::RemapGraphics()
             break;
 
         case RType_font: {
-            std::auto_ptr<TPalette16> palette(loadPalette(
+            std::auto_ptr<TPalette16> palette(find_and_load_palette(
                 DATA_COMPGEN(0x0067f780, resourceGamePaletteName,
                              "game.pal")));
             if (palette.get())
@@ -664,7 +685,7 @@ void ResourceManager::RemapGraphics()
         }
 
         case RType_palette: {
-            std::auto_ptr<TPalette16> loaded(loadPalette(value->get_Name()));
+            std::auto_ptr<TPalette16> loaded(find_and_load_palette(value->get_Name()));
             if (loaded.get())
                 memcpy(static_cast<TPalette16*>(value)->Palette,
                        loaded->Palette, sizeof(loaded->Palette));
@@ -691,7 +712,7 @@ void ResourceManager::SaturateGraphics()
         switch (value->get_resType()) {
         case RType_bitmap16: {
             Bitmap16Bit* bitmap = static_cast<Bitmap16Bit*>(value);
-            std::auto_ptr<Bitmap16Bit> loaded(loadBitmap16(bitmap->get_Name()));
+            std::auto_ptr<Bitmap16Bit> loaded(find_and_load_bitmap16(bitmap->get_Name()));
             if (loaded.get()) {
                 loaded->Draw(0, 0, loaded->GetWidth(), loaded->GetHeight(),
                              bitmap, 0, 0, false);
@@ -718,14 +739,14 @@ void ResourceManager::SaturateGraphics()
             break;
 
         case RType_font: {
-            std::auto_ptr<TPalette16> palette(loadPalette("game.pal"));
+            std::auto_ptr<TPalette16> palette(find_and_load_palette("game.pal"));
             if (palette.get())
                 static_cast<font*>(value)->SetPalette(*palette);
             break;
         }
 
         case RType_palette: {
-            std::auto_ptr<TPalette16> loaded(loadPalette(value->get_Name()));
+            std::auto_ptr<TPalette16> loaded(find_and_load_palette(value->get_Name()));
             if (loaded.get())
                 memcpy(static_cast<TPalette16*>(value)->Palette,
                        loaded->Palette, sizeof(loaded->Palette));
@@ -904,16 +925,22 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
 // from every Complete image, but they are the one reference to
 // TGenericResource: the editors' Libraries archive loads genericresource for
 // them.
-TGenericResource* ResourceManager::loadGenericResourceData(const char* name,
-                                                           TAbstractFile* stream,
-                                                           int fileSize)
+//
+// Evidence: each loader family's reader (load_X, overloads taking the open
+// stream) and loader (find_and_load_X) fit the SoD 3.1 jump table in
+// ResourceManager's anonymous namespace.
+namespace ResourceManager {
+namespace {
+TGenericResource* load_generic_resource(const char* name,
+                                        TAbstractFile& stream,
+                                        int fileSize)
 {
     TAutoArrayPtr<char> data(new char[fileSize]);
-    stream->read(data.get(), fileSize);
+    stream.read(data.get(), fileSize);
     return new TGenericResource(name, fileSize, data.get());
 }
 
-TGenericResource* ResourceManager::loadGenericResource(const char* name)
+TGenericResource* find_and_load_generic_resource(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
@@ -925,7 +952,7 @@ TGenericResource* ResourceManager::loadGenericResource(const char* name)
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            result = loadGenericResourceData(name, &stream, fileSize);
+            result = load_generic_resource(name, stream, fileSize);
         }
         catch (...) {
             fclose(file);
@@ -941,22 +968,24 @@ TGenericResource* ResourceManager::loadGenericResource(const char* name)
         LODEntry* entry = lodFile->getItemIndex(name);
         int fileSize = entry->size;
         t_lod_file_adapter stream(lodFile);
-        return loadGenericResourceData(name, &stream, fileSize);
+        return load_generic_resource(name, stream, fileSize);
     }
     return NULL;
+}
+}
 }
 
 DC_ADDRESS(0x121a2c, 0x9c)
 DC_LOC(438, 98)
 TGenericResource* ResourceManager::GetResource(const char* name)
 {
-    TGenericResource* cached = static_cast<TGenericResource*>(GetFromCache(name));
+    TGenericResource* cached = static_cast<TGenericResource*>(get_from_cache(name));
     if (cached)
         return cached;
 
-    TGenericResource* loaded = loadGenericResource(name);
+    TGenericResource* loaded = find_and_load_generic_resource(name);
     if (loaded)
-        AddToCache(loaded);
+        add_to_cache(loaded);
     else
         reportMissingTypedResource("GetResource", RType_data, name);
     return loaded;
@@ -980,7 +1009,7 @@ OD_ADDRESS(0x6410b0, 0x36e)
 DC_LOC(729, 77)
 Bitmap816* ResourceManager::GetBitmap816(const char* name)
 {
-    Bitmap816* result = static_cast<Bitmap816*>(GetFromCache(name));
+    Bitmap816* result = static_cast<Bitmap816*>(get_from_cache(name));
     if (result)
         return result;
 
@@ -993,7 +1022,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
             GreenBits, GreenShift,
             BlueBits, BlueShift);
         if (result)
-            AddToCache(result);
+            add_to_cache(result);
         return result;
     }
 
@@ -1050,7 +1079,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     }
 
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
 
     return result;
 }
@@ -1060,7 +1089,7 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
 // in all three images. Its loose-file path follows the Windows siblings.
 Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 {
-    Bitmap24Bit* result = static_cast<Bitmap24Bit*>(GetFromCache(name));
+    Bitmap24Bit* result = static_cast<Bitmap24Bit*>(get_from_cache(name));
     if (result)
         return result;
 
@@ -1069,7 +1098,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
         fclose(file);
         result = new Bitmap24Bit(name, LODPath.c_str());
         if (result)
-            AddToCache(result);
+            add_to_cache(result);
         return result;
     } else {
         LODFile* lodFile = findBitmapResource(name);
@@ -1093,14 +1122,16 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
                                  data.get(), header.DataSize);
     }
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
+namespace ResourceManager {
+namespace {
 VA(0x0055ac40, 0x388)
 MAC_ADDRESS(0x152fc8, 0x1b4)
 OD_ADDRESS(0x6417c0, 0x3e5)
-Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
+Bitmap16Bit* find_and_load_bitmap16(const char* name)
 {
     Bitmap16Bit* result;
     FILE* file = fopen((LODPath + name).c_str(), "rb");
@@ -1157,9 +1188,11 @@ Bitmap16Bit* ResourceManager::loadBitmap16(const char* name)
         return result;
     }
 }
+}
+}
 
 // This getter family is one retail template: only the load callee and
-// result type differ, and AddToCache takes the std::pair conversion. One
+// result type differ, and add_to_cache takes the std::pair conversion. One
 // local holds the cached and then the loaded resource, as the /Od SoD 3.1
 // bodies (0x641ca0...) keep a single slot for both.
 // Complete removes ignore_cache: the body always performs the shared cache
@@ -1169,27 +1202,27 @@ MAC_ADDRESS(0x153204, 0x54)
 OD_ADDRESS(0x641ca0, 0x4e)
 Bitmap16Bit* ResourceManager::GetBitmap16(const char* name)
 {
-    Bitmap16Bit* result = static_cast<Bitmap16Bit*>(GetFromCache(name));
+    Bitmap16Bit* result = static_cast<Bitmap16Bit*>(get_from_cache(name));
     if (result)
         return result;
 
-    result = loadBitmap16(name);
+    result = find_and_load_bitmap16(name);
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
-// Mac retains this reader before loadPalette; Complete inlines it in both
-// its loose-file and archive paths. The helper name is inferred from the
-// neighboring loadPalette24Data operation.
+// Mac retains this reader before find_and_load_palette; Complete inlines it
+// in both its loose-file and archive paths.
+namespace ResourceManager {
+namespace {
 MAC_ADDRESS(0x153258, 0x104)
-TPalette16* ResourceManager::loadPaletteData(const char* name,
-                                             TAbstractFile* stream)
+TPalette16* load_palette(const char* name, TAbstractFile& stream)
 {
     char header[24];
     TRGBA paletteData[256];
-    stream->read(header, sizeof(header));
-    stream->read(paletteData, sizeof(paletteData));
+    stream.read(header, sizeof(header));
+    stream.read(paletteData, sizeof(paletteData));
     TPalette24 palette24(paletteData);
     if (ResourceManager::SaturatedGraphicsEasterEgg)
         palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
@@ -1202,7 +1235,7 @@ TPalette16* ResourceManager::loadPaletteData(const char* name,
 VA(0x0055b060, 0x377)
 MAC_ADDRESS(0x15335c, 0x84)  // public GetPalette callee + retail conversion tuple
 OD_ADDRESS(0x641eb0, 0x188)
-TPalette16* ResourceManager::loadPalette(const char* name)
+TPalette16* find_and_load_palette(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
@@ -1210,7 +1243,7 @@ TPalette16* ResourceManager::loadPalette(const char* name)
         TPalette16* result;
         try {
             t_stdio_file_adapter stream(file);
-            result = loadPaletteData(name, &stream);
+            result = load_palette(name, stream);
         }
         catch (...) {
             fclose(file);
@@ -1241,7 +1274,9 @@ TPalette16* ResourceManager::loadPalette(const char* name)
     }
 
     t_lod_file_adapter stream(lodFile);
-    return loadPaletteData(name, &stream);
+    return load_palette(name, stream);
+}
+}
 }
 
 // Like GetBitmap16, Complete always consults the cache and removes the
@@ -1253,38 +1288,41 @@ OD_ADDRESS(0x6420a0, 0x4e)
 DC_LOC(1027, 97)
 TPalette16* ResourceManager::GetPalette(const char* name)
 {
-    TPalette16* result = static_cast<TPalette16*>(GetFromCache(name));
+    TPalette16* result = static_cast<TPalette16*>(get_from_cache(name));
     if (result)
         return result;
 
-    result = loadPalette(name);
+    result = find_and_load_palette(name);
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
 // The retained Mac helper owns the header/RGBA buffers, reads both from the
 // common stream, constructs a palette and applies saturation; its first
 // argument is unused.
+namespace ResourceManager {
+namespace {
 MAC_ADDRESS(0x153434, 0xa8)
-TPalette24* ResourceManager::loadPalette24Data(const char* name,
-                                               TAbstractFile* stream)
+TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 {
     char header[24];
     TRGBA rgba[256];
-    stream->read(header, sizeof(header));
-    stream->read(rgba, sizeof(rgba));
+    stream.read(header, sizeof(header));
+    stream.read(rgba, sizeof(rgba));
 
     TPalette24* result = new TPalette24(rgba);
     if (ResourceManager::SaturatedGraphicsEasterEgg)
         result->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
     return result;
 }
+}
+}
 
 // Mac's archive-only port calls findBitmapResource for the requested name
-// and default.pal, then loadPalette24Data through an 8-byte LOD stream
+// and default.pal, then load_palette24 through an 8-byte LOD stream
 // adapter; Complete also opens loose FILE resources and reports missing
-// resources. Both helpers are inlined here; loadPalette24Data owns the
+// resources. Both helpers are inlined here; load_palette24 owns the
 // header/RGBA locals recorded in Dreamcast's older direct-reader function.
 VA(0x0055b470, 0x2D1)
 DC_ADDRESS(0x121ec8, 0xe4)
@@ -1297,7 +1335,7 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
         TPalette24* result;
         try {
             t_stdio_file_adapter stream(file);
-            result = loadPalette24Data(name, &stream);
+            result = load_palette24(name, stream);
         }
         catch (...) {
             fclose(file);
@@ -1329,25 +1367,26 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
     // Complete routes Dreamcast's two direct LODFile::read calls through the
     // t_lod_file_adapter::Read receiver.
     t_lod_file_adapter stream(lodFile);
-    return loadPalette24Data(name, &stream);
+    return load_palette24(name, stream);
 }
 
 // Dreamcast's older GetFont body records a TFontSpec local and calls the
 // reference-taking font::SetPalette; *palette is passed directly. The
 // palette goes through auto_ptr's operator->, which SoD 3.1 /Od calls
 // (0x6465b0, itself calling get at 0x647f70).
+namespace ResourceManager {
+namespace {
 VA(0x0055b750, 0x17A)
 MAC_ADDRESS(0x153560, 0x260)
 OD_ADDRESS(0x642430, 0x202)
-font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
-                                    int fileSize)
+font* load_font(const char* name, TAbstractFile& stream, int fileSize)
 {
     font::TFontSpec spec;
-    stream->read(&spec, sizeof(spec));
+    stream.read(&spec, sizeof(spec));
 
     int dataSize = fileSize - sizeof(spec);
     TAutoArrayPtr<unsigned char> data(new unsigned char[dataSize]);
-    stream->read(data.get(), dataSize);
+    stream.read(data.get(), dataSize);
 
     std::auto_ptr<font> result(
         new font(name, spec, dataSize, data.get()));
@@ -1369,12 +1408,12 @@ font* ResourceManager::loadFontData(const char* name, TAbstractFile* stream,
 }
 
 // Mac's archive-only port calls findBitmapResource for name/default.fnt
-// before getItemIndex(name) and loadFontData; Complete also opens loose
+// before getItemIndex(name) and load_font; Complete also opens loose
 // FILE resources. Both findBitmapResource calls are inlined here.
 VA(0x0055b8d0, 0x229)
 MAC_ADDRESS(0x1538a8, 0x9c)
 OD_ADDRESS(0x6426c0, 0x1db)
-font* ResourceManager::loadFont(const char* name)
+font* find_and_load_font(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
@@ -1386,7 +1425,7 @@ font* ResourceManager::loadFont(const char* name)
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            result = loadFontData(name, &stream, fileSize);
+            result = load_font(name, stream, fileSize);
         }
         catch (...) {
             fclose(file);
@@ -1417,7 +1456,9 @@ font* ResourceManager::loadFont(const char* name)
     LODEntry* entry = lodFile->getItemIndex(name);
     int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    return loadFontData(name, &stream, fileSize);
+    return load_font(name, stream, fileSize);
+}
+}
 }
 
 VA(0x0055bb00, 0x8A)
@@ -1427,32 +1468,33 @@ OD_ADDRESS(0x642920, 0x4e)
 DC_LOC(1221, 125)
 font* ResourceManager::GetFont(const char* name)
 {
-    font* result = static_cast<font*>(GetFromCache(name));
+    font* result = static_cast<font*>(get_from_cache(name));
     if (result)
         return result;
 
-    result = loadFont(name);
+    result = find_and_load_font(name);
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
-// Mac retains this reader before loadText; Complete inlines it in its file
-// and archive branches.
+// Mac retains this reader before find_and_load_text; Complete inlines it in
+// its file and archive branches.
+namespace ResourceManager {
+namespace {
 MAC_ADDRESS(0x153998, 0xb4)
-TTextResource* ResourceManager::loadTextData(const char* name,
-                                             TAbstractFile* stream,
-                                             int fileSize)
+TTextResource* load_text(const char* name, TAbstractFile& stream,
+                         int fileSize)
 {
     TAutoArrayPtr<char> data(new char[fileSize]);
-    stream->read(data.get(), fileSize);
+    stream.read(data.get(), fileSize);
     return new TTextResource(name, fileSize, data.get());
 }
 
 VA(0x0055bb90, 0x240)
 MAC_ADDRESS(0x153a4c, 0x8c)
 OD_ADDRESS(0x642a90, 0x1b1)
-TTextResource* ResourceManager::loadText(const char* name)
+TTextResource* find_and_load_text(const char* name)
 {
     FILE* file = fopen(
         (LODPath + name).c_str(),
@@ -1466,7 +1508,7 @@ TTextResource* ResourceManager::loadText(const char* name)
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            result = loadTextData(name, &stream, fileSize);
+            result = load_text(name, stream, fileSize);
         }
         catch (...) {
             fclose(file);
@@ -1488,7 +1530,9 @@ TTextResource* ResourceManager::loadText(const char* name)
     LODEntry* entry = lodFile->getItemIndex(name);
     int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    return loadTextData(name, &stream, fileSize);
+    return load_text(name, stream, fileSize);
+}
+}
 }
 
 VA(0x0055bdd0, 0x8A)
@@ -1498,30 +1542,32 @@ OD_ADDRESS(0x642cb0, 0x4e)
 DC_LOC(1356, 95)
 TTextResource* ResourceManager::GetText(const char* name)
 {
-    TTextResource* result = static_cast<TTextResource*>(GetFromCache(name));
+    TTextResource* result = static_cast<TTextResource*>(get_from_cache(name));
     if (result)
         return result;
 
-    result = loadText(name);
+    result = find_and_load_text(name);
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
 // Mac retains the corresponding spreadsheet reader.
+namespace ResourceManager {
+namespace {
 MAC_ADDRESS(0x153b2c, 0xb4)
-TSpreadsheetResource* ResourceManager::loadSpreadsheetData(
-    const char* name, TAbstractFile* stream, int fileSize)
+TSpreadsheetResource* load_spreadsheet(
+    const char* name, TAbstractFile& stream, int fileSize)
 {
     TAutoArrayPtr<char> data(new char[fileSize]);
-    stream->read(data.get(), fileSize);
+    stream.read(data.get(), fileSize);
     return new TSpreadsheetResource(name, fileSize, data.get());
 }
 
 VA(0x0055be60, 0x240)
 MAC_ADDRESS(0x153be0, 0x8c)
 OD_ADDRESS(0x642e20, 0x1b1)
-TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
+TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 {
     FILE* file = fopen((LODPath + name).c_str(), "rb");
 
@@ -1533,7 +1579,7 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
             fseek(file, 0, SEEK_SET);
 
             t_stdio_file_adapter stream(file);
-            result = loadSpreadsheetData(name, &stream, fileSize);
+            result = load_spreadsheet(name, stream, fileSize);
         }
         catch (...) {
             fclose(file);
@@ -1556,7 +1602,9 @@ TSpreadsheetResource* ResourceManager::loadSpreadsheet(const char* name)
     LODEntry* entry = lodFile->getItemIndex(name);
     int fileSize = entry->size;
     t_lod_file_adapter stream(lodFile);
-    return loadSpreadsheetData(name, &stream, fileSize);
+    return load_spreadsheet(name, stream, fileSize);
+}
+}
 }
 
 VA(0x0055c0a0, 0x8A)
@@ -1566,13 +1614,13 @@ OD_ADDRESS(0x643040, 0x4e)
 DC_LOC(1461, 96)
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 {
-    TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(GetFromCache(name));
+    TSpreadsheetResource* result = static_cast<TSpreadsheetResource*>(get_from_cache(name));
     if (result)
         return result;
 
-    result = loadSpreadsheet(name);
+    result = find_and_load_spreadsheet(name);
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
@@ -1621,12 +1669,14 @@ bool ResourceManager::GetSoundFile(const char* localName,
 }
 
 namespace ResourceManager {
-sample* loadSample(const char* name);
+namespace {
+sample* find_and_load_sample(const char* name);
+}
 }
 
 // Evidence: SoD emits this helper at 0x643630, immediately after its
 // only caller and before the delayed stream manipulators. An ordinary
-// definition after loadSample came out behind both. The inline definition
+// definition after find_and_load_sample came out behind both. The inline definition
 // also keeps "GetSample" (0x683078) ahead of "sfx" (0x683084) in Complete.
 inline void reportMissingSample(const char* context, const char* name)
 {
@@ -1634,10 +1684,12 @@ inline void reportMissingSample(const char* context, const char* name)
         context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
 }
 
+namespace ResourceManager {
+namespace {
 VA(0x0055c3c0, 0x356)
 MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
 OD_ADDRESS(0x643300, 0x28d)
-sample* ResourceManager::loadSample(const char* name)
+sample* find_and_load_sample(const char* name)
 {
     FILE* file = fopen(
         (LODPath + name).c_str(),
@@ -1678,6 +1730,8 @@ sample* ResourceManager::loadSample(const char* name)
 
     return new sample(name, data.get(), size, 0, 127, 1);
 }
+}
+}
 
 VA(0x0055c720, 0x8A)
 DC_ADDRESS(0x1222e0, 0x40)
@@ -1686,13 +1740,13 @@ OD_ADDRESS(0x6436f0, 0x4e)
 DC_LOC(1606, 86)
 sample* ResourceManager::GetSample(const char* name)
 {
-    sample* result = static_cast<sample*>(GetFromCache(name));
+    sample* result = static_cast<sample*>(get_from_cache(name));
     if (result)
         return result;
 
-    result = loadSample(name);
+    result = find_and_load_sample(name);
     if (result)
-        AddToCache(result);
+        add_to_cache(result);
     return result;
 }
 
@@ -1714,7 +1768,7 @@ OD_ADDRESS(0x643760, 0x931)
 DC_LOC(1888, 182)
 CSprite* ResourceManager::GetSprite(const char* name)
 {
-    CSprite* sprite = static_cast<CSprite*>(GetFromCache(name));
+    CSprite* sprite = static_cast<CSprite*>(get_from_cache(name));
     if (sprite)
         return sprite;
 
@@ -1851,7 +1905,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
             }
 
             CSpriteFrame* frame = NULL;
-            frame = static_cast<CSpriteFrame*>(GetFromCache(
+            frame = static_cast<CSpriteFrame*>(get_from_cache(
                 sequences[sequenceIndex].m_frameNames[frameIndex]));
 
             if (!frame) {
@@ -1882,7 +1936,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         croppedHeader.m_encoding);
                 }
 
-                AddToCache(frame);
+                add_to_cache(frame);
             }
 
             added = sprite->AddFrame(sequenceNumber, frame);
@@ -1912,7 +1966,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
     sprite->SetPalette(palette24);
 
     delete[] fileData;
-    AddToCache(sprite);
+    add_to_cache(sprite);
     return sprite;
 }
 
@@ -2004,14 +2058,14 @@ DC_ADDRESS(0x1224cc, 0x18)
 MAC_ADDRESS(0x154728, 0x20)  // caller-family merge + explicit LOD receiver/ret 4
 OD_ADDRESS(0x644500, 0x20)
 DC_LOC(2125, 2)
-int ResourceManager::ReadFromBitmapResource(LODFile* resource, void* data,
-                                             int numBytes)
+int ResourceManager::ReadFromResource(LODFile* resource, void* data,
+                                       int numBytes)
 {
     return resource->read(data, numBytes);
 }
 
 // Expunge and Report stand behind the bitmap-resource helpers, as Mac has
-// Expunge (0x154748, behind ReadFromBitmapResource's 0x154728) and the map
+// Expunge (0x154748, behind ReadFromResource's 0x154728) and the map
 // editor's Libraries object does (h3maped 0x4dd340, behind 0x4dd320).
 DC_ADDRESS(0x1228ac, 0x7c)
 MAC_ADDRESS(0x154748, 0x7c)
@@ -2053,7 +2107,7 @@ bool ResourceManager::Report(const char* filename)
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
-        fprintf(file, "%13s: %13s 0x%08x %d\n", position->first.getName(),
+        fprintf(file, "%13s: %13s 0x%08x %d\n", (const char*)position->first,
                 value->get_Name(), value->get_resType(), value->GetReferenceCount());
     }
 
@@ -2142,17 +2196,17 @@ void CSprite::Dispose()
 
 VA_COMPGEN(0x0055D2C0, 0xBE, CLASS_CTOR, map)
 
-VA_COMPGEN(0x0055d380, 0x2C, MAP_INSERT, TCacheMapKey)
+VA_COMPGEN(0x0055d380, 0x2C, MAP_INSERT, t_resource_name)
 
-VA_COMPGEN(0x0055d3b0, 0x56, MAP_FIND, TCacheMapKey)
+VA_COMPGEN(0x0055d3b0, 0x56, MAP_FIND, t_resource_name)
 
-VA_COMPGEN(0x0055e330, 0x56, TREE_FIND, TCacheMapKey)
+VA_COMPGEN(0x0055e330, 0x56, TREE_FIND, t_resource_name)
 
-VA_COMPGEN(0x0055dbc0, 0x12D, TREE_INSERT, TCacheMapKey)
+VA_COMPGEN(0x0055dbc0, 0x12D, TREE_INSERT, t_resource_name)
 
-VA_COMPGEN(0x0055e7e0, 0x301, TREE_NODE_INSERT, TCacheMapKey)
+VA_COMPGEN(0x0055e7e0, 0x301, TREE_NODE_INSERT, t_resource_name)
 
-VA_COMPGEN(0x0055ec30, 0xB3, TREE_CONST_ITERATOR_DEC, TCacheMapKey)
+VA_COMPGEN(0x0055ec30, 0xB3, TREE_CONST_ITERATOR_DEC, t_resource_name)
 
 VA_COMPGEN(0x0055d410, 0x117, CLASS_CTOR, basic_ostringstream)
 
@@ -2160,17 +2214,17 @@ VA_COMPGEN(0x0055d630, 0x1AD, STRINGBUF_OVERFLOW, char)
 
 VA_COMPGEN(0x0055db40, 0x7D, IMPLICIT_DTOR, basic_stringbuf)
 
-// The resource cache's own map teardown helper (keyed on TCacheMapKey), and
+// The resource cache's own map teardown helper (keyed on t_resource_name), and
 // the two remaining stringbuf members.
-VA_COMPGEN(0x0055e760, 0x7E, TREE_ERASE, TCacheMapKey)
+VA_COMPGEN(0x0055e760, 0x7E, TREE_ERASE, t_resource_name)
 
 VA_COMPGEN(0x0055eaf0, 0xDC, STRINGBUF_INIT, char)
 
-VA_COMPGEN(0x0055E390, 0xA3, TREE_CONST_ITERATOR_INC, TCacheMapKey)
+VA_COMPGEN(0x0055E390, 0xA3, TREE_CONST_ITERATOR_INC, t_resource_name)
 
-VA_COMPGEN(0x0055e740, 0x17, TREE_LOWER_BOUND, TCacheMapKey)
+VA_COMPGEN(0x0055e740, 0x17, TREE_LOWER_BOUND, t_resource_name)
 
-VA_COMPGEN(0x0055ebd0, 0x5A, TREE_LBOUND, TCacheMapKey)
+VA_COMPGEN(0x0055ebd0, 0x5A, TREE_LBOUND, t_resource_name)
 
 // COMDAT pairing: basic_ostringstream::_G?$basic_ostringstream.
 VA_COMPGEN(0x0055dae0, 0x30, SCALAR_DELETING_DTOR, basic_ostringstream)
@@ -2190,10 +2244,10 @@ VA_COMPGEN_AT(h3ccmped, 0x00445ec0, 0xf, IMPLICIT_DTOR, basic_ostream)
 // destructor: streambuf vptr, locale reference release, and _Lockit pair.
 VA_COMPGEN_AT(h3ccmped, 0x00415930, 0x4d, IMPLICIT_DTOR, basic_streambuf)
 
-VA_COMPGEN(0x0055dcf0, 0x50F, TREE_ERASE_ITERATOR, TCacheMapKey)
+VA_COMPGEN(0x0055dcf0, 0x50F, TREE_ERASE_ITERATOR, t_resource_name)
 
-// COMDAT pairing: _Tree<TCacheMapKey, resource*>::erase(first, last).
-VA_COMPGEN(0x0055e200, 0x121, TREE_ERASE_RANGE, TCacheMapKey)
+// COMDAT pairing: _Tree<t_resource_name, resource*>::erase(first, last).
+VA_COMPGEN(0x0055e200, 0x121, TREE_ERASE_RANGE, t_resource_name)
 
 // COMDAT pairing: str on the char instantiation.
 VA_COMPGEN(0x0055e570, 0x1C5, STRINGBUF_STR, char)

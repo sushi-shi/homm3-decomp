@@ -113,7 +113,7 @@ t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
         int size = ResourceManager::GetBitmapResourceSize(
             DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr"));
         project = TAutoArrayPtr<char>(new char[size]);
-        ResourceManager::ReadFromBitmapResource(resource, project.get(), size);
+        ResourceManager::ReadFromResource(resource, project.get(), size);
     }
 
     std::auto_ptr<CImmProject> immProject(new CImmProject);
