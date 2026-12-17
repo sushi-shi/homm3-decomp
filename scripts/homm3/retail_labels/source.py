@@ -2904,8 +2904,10 @@ def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
             # template group, exactly as the `??1` branch below does:
             # `_demangle_key`'s ??_G arm keeps only the stable template
             # name, so every instantiation a TU emits lands in one group.
+            # A class whose own name ends in a template's spelling is not
+            # that template's element when the base emits its own ??_G.
             split = _template_dtor_owner(owner)
-            if split is not None:
+            if split is not None and f"{owner}_{owner}@gdtor" not in authority:
                 template = split[1]
                 claim_keys.setdefault(f"{template}_{template}@gdtor",
                                       []).append(row)
@@ -3197,9 +3199,12 @@ def join_unit(unit: str, rows: list[dict], taken: set | None = None) -> None:
             # single-argument class template whose `??1` mangling keys to
             # the shared `<template>_<template>@dtor` group; it keys there
             # too, and `_template_element_pairing` reads the element back
-            # out of the owner.
+            # out of the owner. A class whose own name ends in a template's
+            # spelling (seerhuttext's `type_quest_text_set`) is not that
+            # template's element: when the base emits the owner's own
+            # `??1`, that group takes the claim.
             split = _template_dtor_owner(owner)
-            if split is not None:
+            if split is not None and f"{owner}_{owner}@dtor" not in authority:
                 template = split[1]
                 claim_keys.setdefault(f"{template}_{template}@dtor",
                                       []).append(row)
