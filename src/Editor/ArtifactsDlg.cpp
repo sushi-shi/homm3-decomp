@@ -12,7 +12,7 @@
 #include <functional>
 
 #include "artifact.h"
-#include "const_bitset_iterator.h"
+#include "Editor/BitsetIterator.h"
 #include "exceptions.h"
 #include "va.h"
 #include "Editor/ArtifactsDlg.h"

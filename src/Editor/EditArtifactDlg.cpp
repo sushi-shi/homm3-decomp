@@ -11,7 +11,7 @@
 #include <functional>
 
 #include "artifact.h"
-#include "const_bitset_iterator.h"
+#include "Editor/BitsetIterator.h"
 #include "va.h"
 #include "Editor/EditArtifactDlg.h"
 #include "Editor/GameMap.h"

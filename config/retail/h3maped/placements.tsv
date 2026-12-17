@@ -76,7 +76,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00003b89	0x4d	func	?set@?$bitset@$0JA@@std@@QAEAAV12@I_N@Z	rmg	external	masked body (77 bytes, 1 relocations) unique at a census start
 0x00003bd6	0x5a	func	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x3f4
 0x00003c30	0x5a	func	?_Xran@?$bitset@$0JA@@std@@ABEXXZ	rmg	external	referenced by ?set@?$bitset@$0JA@@std@@QAEAAV12@I_N@Z at +0x11
-0x00003c8a	0x35	func	?find_if@std@@YA?AV?$TConstBitsetIterator@$0JA@@@V2@0V?$binder2nd@U?$not_equal_to@_N@std@@@1@@Z	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2ac
+0x00003c8a	0x35	func	?find_if@std@@YA?AV?$bitset_const_iterator_type@$0JA@@@V2@0V?$binder2nd@U?$not_equal_to@_N@std@@@1@@Z	artifact	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2ac
 0x00004700	0x39	func	?getMessage@TArtifactPropsGeneralPage@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	ArtifactPropsSheet	external	masked body (57 bytes, 3 relocations) unique at a census start
 0x00004ae0	0x52	func	??0TArtifactContainer@THeroPrototype@@QAE@XZ	Hero	external	referenced by 0x0004a8b5 at +0x255
 0x00004b4e	0x2d	func	??1TArtifactContainer@THeroPrototype@@QAE@XZ	GameMap	external	referenced by ?_readHeroSettings@_TImpl@TGameMap@@QAEXPAVTRawIStream@@H@Z at +0x11d
@@ -2193,12 +2193,12 @@ rva	size	kind	name	unit	linkage	evidence
 0x000ae670	0x235	func	?insert@?$vector@Utype_obstacle_weight@@V?$allocator@Utype_obstacle_weight@@@std@@@std@@QAEXPAUtype_obstacle_weight@@IABU3@@Z	rmg	external	referenced by ?push_back@?$vector@Utype_obstacle_weight@@V?$allocator@Utype_obstacle_weight@@@std@@@std@@QAEXABUtype_obstacle_weight@@@Z at +0xa
 0x000ae8a5	0x254	func	?insert@?$vector@Utype_zone_connection@@V?$allocator@Utype_zone_connection@@@std@@@std@@QAEXPAUtype_zone_connection@@IABU3@@Z	rmg	external	masked body (596 bytes, 2 relocations) unique at a census start
 0x000aeaf9	0x257	func	?insert@?$vector@UTRmgNoiseRegion@@V?$allocator@UTRmgNoiseRegion@@@std@@@std@@QAEXPAUTRmgNoiseRegion@@IABU3@@Z	rmg	external	masked body (599 bytes, 2 relocations) unique at a census start
-0x000aed50	0x39	func	?transform@std@@YA?AV?$bitset_iterator@$0JM@@@PAE0V2@U?$logical_not@E@1@@Z	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x729
+0x000aed50	0x39	func	?transform@std@@YA?AV?$bitset_iterator_type@$0JM@@@PAE0V2@U?$logical_not@E@1@@Z	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x729
 0x000aed89	0x70	func	?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0JM@@std@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
-0x000aedf9	0x39	func	?transform@std@@YA?AV?$bitset_iterator@$0IA@@@PAE0V2@U?$logical_not@E@1@@Z	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x765
+0x000aedf9	0x39	func	?transform@std@@YA?AV?$bitset_iterator_type@$0IA@@@PAE0V2@U?$logical_not@E@1@@Z	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x765
 0x000aee32	0x6f	func	?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0IA@@std@@@Z	rmg	external	masked body (111 bytes, 1 relocations) unique at a census start
 0x000aeea1	0x71	func	?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0JA@@std@@@Z	rmg	external	masked body (113 bytes, 1 relocations) unique at a census start
-0x000aef12	0x4c	func	?copy@std@@YA?AV?$bitset_iterator@$0IB@@@V?$bitset_iterator@$0JA@@@0V2@@Z	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x870
+0x000aef12	0x4c	func	?copy@std@@YA?AV?$bitset_iterator_type@$0IB@@@V?$bitset_iterator_type@$0JA@@@0V2@@Z	rmg	external	referenced by ?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z at +0x870
 0x000aef5e	0x70	func	?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0IB@@std@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
 0x000aefce	0x69	func	?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0EG@@std@@@Z	rmg	external	masked body (105 bytes, 1 relocations) unique at a census start
 0x000af037	0x65	func	?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0BM@@std@@@Z	rmg	external	masked body (101 bytes, 1 relocations) unique at a census start

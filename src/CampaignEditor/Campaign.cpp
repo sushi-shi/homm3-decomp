@@ -17,7 +17,7 @@
 // set ahead of the creature plane's (0x40f4e0 before 0x40f550, 0x40f940
 // before 0x40f9a0). Read behind it, the creature plane's came first.
 #include "artifact.h"
-#include "bitset_iterator.h"
+#include "CampaignEditor/BitsetIterator.h"
 #include "campaignmap.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
@@ -255,7 +255,7 @@ public:
     // (0x408250) ends its old-artifact copy at begin + kNumOldArtifacts: retail
     // keeps the copy in the frame (pointer and position 0 stored at 0x40836d,
     // the pointer read back at 0x40837b, the end position folded to 0x81).
-    // The game's bitset_iterator has the same operator from Mac
+    // The game's bitset_iterator_type has the same operator from Mac
     // (include/Game/bitset_iterator.h). Its cost is pinned by that function's
     // budget: 41..44 tuples (this form is 41); the by-value form is 33 and a
     // member 45 or more.

@@ -451,13 +451,13 @@ bool InitializeArtifactTraitsTable()
             aArtifactTraitsImp[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
-        TConstBitsetIterator<kNumArtifacts> current = bitset_begin(combination.m_components);
+        bitset_const_iterator_type<kNumArtifacts> current = begin(combination.m_components);
         for (;;) {
-            current = std::find_if(current, bitset_end(combination.m_components),
+            current = std::find_if(current, end(combination.m_components),
                                    std::bind2nd(std::not_equal_to<bool>(), false));
-            if (current == bitset_end(combination.m_components))
+            if (current == end(combination.m_components))
                 break;
-            int component = current - bitset_begin(combination.m_components);
+            int component = current - begin(combination.m_components);
             TArtifactTraits& componentTraits = aArtifactTraitsImp[component];
             componentTraits.m_targetCombo = combo;
             assembled.m_cost += componentTraits.m_cost;

@@ -10,14 +10,14 @@
 // this two-word adapter where a run of bits is traversed as a range; its
 // pointer/offset layout is also the layout of bitset<N>::reference.
 template <size_t N>
-class bitset_iterator {
+class bitset_iterator_type {
 public:
-    bitset_iterator()
+    bitset_iterator_type()
         : m_bits(0), m_position(0)
     {
     }
 
-    bitset_iterator(std::bitset<N>& bits, size_t position = 0)
+    bitset_iterator_type(std::bitset<N>& bits, size_t position = 0)
         : m_bits(&bits), m_position(position)
     {
     }
@@ -26,7 +26,7 @@ public:
     // before copying its result into the fill range. SoD 3.1 /Od 0x563260
     // copies the iterator it is given by reference into a local, advances
     // the copy through this operator+= (0x565e70) and returns it.
-    bitset_iterator& operator+=(size_t offset)
+    bitset_iterator_type& operator+=(size_t offset)
     {
         m_position += offset;
         return *this;
@@ -35,16 +35,16 @@ public:
     // SoD 3.1 /Od emits each instance's members as constructor, operator+=,
     // operator++, operator* (0x565e30, 0x565e70, 0x565ea0, 0x565ed0 for 145
     // bits; the 128- and 156-bit runs likewise).
-    bitset_iterator& operator++()
+    bitset_iterator_type& operator++()
     {
         ++m_position;
         return *this;
     }
 
     // Windows retains this dereference body; the Mac caller inlines it.
-    // VA instance: bitset_iterator<144>::operator*
+    // VA instance: bitset_iterator_type<144>::operator*
     VA(0x0048eb40, 0x14)
-    // VA instance: bitset_iterator<145>::operator*
+    // VA instance: bitset_iterator_type<145>::operator*
     VA(0x004d4ca0, 0x14)
     typename std::bitset<N>::reference operator*() const
     {
@@ -60,9 +60,9 @@ public:
 // Both positions follow from free templates. In-class friend definitions
 // emitted them with the class instead.
 template <size_t N>
-inline bitset_iterator<N> operator+(const bitset_iterator<N>& it, size_t offset)
+inline bitset_iterator_type<N> operator+(const bitset_iterator_type<N>& it, size_t offset)
 {
-    bitset_iterator<N> result = it;
+    bitset_iterator_type<N> result = it;
     result += offset;
     return result;
 }
@@ -73,33 +73,34 @@ inline bitset_iterator<N> operator+(const bitset_iterator<N>& it, size_t offset)
 // SoD 3.1 /Od 0x4feda0 form: operator!= calls this operator== (0x4ff310,
 // owner then position) and negates it; both are free functions there.
 template <size_t N>
-inline bool operator==(const bitset_iterator<N>& left,
-                       const bitset_iterator<N>& right)
+inline bool operator==(const bitset_iterator_type<N>& left,
+                       const bitset_iterator_type<N>& right)
 {
     return left.m_bits == right.m_bits && left.m_position == right.m_position;
 }
 
 template <size_t N>
-inline bool operator!=(const bitset_iterator<N>& left,
-                       const bitset_iterator<N>& right)
+inline bool operator!=(const bitset_iterator_type<N>& left,
+                       const bitset_iterator_type<N>& right)
 {
     return !(left == right);
 }
 
 // SoD 3.1 /Od 0x4fd040 / 0x4fd080 / 0x4fd0c0 form: the range factories
 // game::LoadMap's legacy-artifact copy and transform take their iterators
-// from (each builds the iterator in a local and returns it). The names are
-// inferred; no native declaration survives.
+// from (each builds the iterator in a local and returns it).
+//
+// Evidence: the SoD jumps fit these spellings.
 template <size_t N>
-inline bitset_iterator<N> bitset_begin(std::bitset<N>& bits)
+inline bitset_iterator_type<N> begin(std::bitset<N>& bits)
 {
-    return bitset_iterator<N>(bits, 0);
+    return bitset_iterator_type<N>(bits, 0);
 }
 
 template <size_t N>
-inline bitset_iterator<N> bitset_end(std::bitset<N>& bits)
+inline bitset_iterator_type<N> end(std::bitset<N>& bits)
 {
-    return bitset_iterator<N>(bits, N);
+    return bitset_iterator_type<N>(bits, N);
 }
 
 #endif

@@ -10,7 +10,7 @@
 #include <algorithm>
 
 #include "va.h"
-#include "bitset_iterator.h"
+#include "CampaignEditor/BitsetIterator.h"
 #include "CampaignEditor/RawStream.h"
 #include "conditiontype.h"
 #include "CampaignEditor/GameMapHeader.h"

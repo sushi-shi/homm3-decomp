@@ -19,7 +19,6 @@
 #include "artifact.h"
 #include "herotraits.h"
 #include "Editor/BitsetIterator.h"
-#include "const_bitset_iterator.h"
 #include "conditiontype.h"
 #include "Editor/GameMapHeader.h"
 #include "Editor/RawStream.h"
@@ -422,7 +421,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 // straight into the stream (Loki GameMap.cpp 2373-2378): that form measures
 // 91.05%, and 90.71% with the advanced ends below.
 // The older editions' narrowing copies end at begin + n
-// (TConstBitsetIterator::operator+, include/Game/const_bitset_iterator.h): retail
+// (TConstBitsetIterator::operator+, include/Editor/BitsetIterator.h): retail
 // stores the copied iterator's position 0 to the frame beside a pointer word
 // it never writes (0x43b7c7, 0x43b9c9; frame 0x28). Ends constructed at
 // their position give 98.42% (frame 0x2c, no store); naming the first, last

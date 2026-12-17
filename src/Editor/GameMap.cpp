@@ -19,7 +19,6 @@
 #include "herotraits.h"
 #include "Editor/Array.h"
 #include "Editor/BitsetIterator.h"
-#include "const_bitset_iterator.h"
 #include "Editor/BlackBox.h"
 #include "Editor/Event.h"
 #include "Editor/GameMap.h"
