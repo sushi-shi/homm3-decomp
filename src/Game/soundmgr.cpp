@@ -99,7 +99,13 @@ void soundManager::SetMusicVolume()
     LeaveCriticalSection(&section_MP3_change);
 }
 
-// SoD 3.1 /Od 0x692040 reads gConfig's music and sound settings in place.
+// Evidence: SoD 3.1 /Od 0x692040 reads gConfig's music and sound settings
+// in place. Dreamcast's line table and scopes show every single-statement
+// if body braced (soundmgr.cpp:128-133, 140-145, 146-149, 151-154: the
+// brace lines unrecorded, two scopes per body). The braces bring the body
+// to 178 IL tuples, past the auto-inline save limit of 175, so the game
+// calls it out of line from SetMusicVolume, ModifySample, MemorySample and
+// ProcessStopAndPlayMP3.
 VA(0x005996c0, 0x97)
 DC_ADDRESS(0x14b170, 0x7c)
 MAC_ADDRESS(0x218434, 0xdc)
@@ -110,20 +116,24 @@ int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
     if (iVolumeType == VOLUME_TYPE_MUSIC) {
         if (gConfig.musicOn >= 1 && gConfig.musicOn <= 10) {
             result = iVolumeValue * (gConfig.musicOn + 1) / 10;
-            if (result < 1)
+            if (result < 1) {
                 result = 1;
+            }
         }
     } else {
         if (gConfig.soundOn >= 1 && gConfig.soundOn <= 10) {
             result = iVolumeValue * (gConfig.soundOn + 1) / 10;
-            if (result < 1)
+            if (result < 1) {
                 result = 1;
+            }
         }
     }
-    if (result < 0)
+    if (result < 0) {
         result = 0;
-    if (result > 127)
+    }
+    if (result > 127) {
         result = 127;
+    }
     return result;
 }
 
