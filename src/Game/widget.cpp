@@ -155,7 +155,7 @@ OD_ADDRESS(0x727f60, 0x421)
 DC_LOC(249, 222)
 int widget::Main(message& msg)
 {
-    if (isAsleep())
+    if (is_asleep())
         return 0;
     switch (msg.id) {
     case MESSAGE_WIDGET:

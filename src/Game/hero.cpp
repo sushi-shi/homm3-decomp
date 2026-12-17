@@ -6479,12 +6479,13 @@ void hero::WalkOnWater(int level)
     waterWalkLevel = static_cast<TSkillMastery>(level);
 }
 
-// Complete adds the Rogue-aware identify-level getter; its original name is
-// unknown.
+// Complete adds the Rogue-aware identify-level getter.
+//
+// Evidence: the SoD jump for 0x57f230 fits this spelling.
 VA(0x004e5de0, 0x2D)
 MAC_ADDRESS(0x106ce0, 0x54)
 OD_ADDRESS(0x57f230, 0x46)
-TSkillMastery hero::getIdentifyLevel() const
+TSkillMastery hero::get_identify_level() const
 {
     if (identifyLevel < eMasteryExpert
         && heroArmy.get_creature_total(eCreatureRogue) != 0)
@@ -6502,7 +6503,7 @@ OD_ADDRESS(0x57f290, 0xa8)
 DC_LOC(6385, 14)
 bool hero::IsInIdentifyRange(const type_point& location) const
 {
-    TSkillMastery identifyMastery = getIdentifyLevel();
+    TSkillMastery identifyMastery = get_identify_level();
     int range = GetPrimarySkill(ePriSkillPower)
         * akSpellTraits[eSpellVisions].m_mastery_bonus[identifyMastery];
     const int minRange = 3;

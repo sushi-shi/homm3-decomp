@@ -2566,7 +2566,7 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
                 break;
 
             case RS_COMBAT_INIT:
-                m_combatInitMsg.readMessage(netMsg);
+                m_combatInitMsg.receive(netMsg);
                 m_combatInitMsgReceived = true;
                 return ExitDialog(msg);
 

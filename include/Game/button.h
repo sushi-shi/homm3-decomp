@@ -82,8 +82,10 @@ public:
     void SetText(const char* new_text) { Text = new_text; }
     // The later private highlight frame has no Dreamcast field; its outside
     // writer (TSingleSelectionWindow::createRandomMapOptionWidgets) takes the same
-    // setter form beside set_disabled_frame. Project name.
-    void setHighlightFrame(long frame) { m_highlightedFrame = frame; }
+    // setter form beside set_disabled_frame.
+    //
+    // Evidence: the SoD jump fits this spelling.
+    void set_highlighted_frame(long frame) { m_highlightedFrame = frame; }
     virtual int Main(message& msg);  // slot 2, retail 0x456190
 
     virtual int GetRealWidth() const;  // slot 6, folded retail 0x4eab20

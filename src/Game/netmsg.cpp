@@ -38,8 +38,8 @@ public:
     virtual unsigned int read(void* data, unsigned int size);
     virtual unsigned int write(const void* data, unsigned int size);
 
-    // The two accessors send and sendToDPID call in the /Od SoD 3.1 game
-    // (0x5c4ae0, 0x5c4b00, behind sendToDPID); Complete expands them. Names
+    // The two accessors send and transmit call in the /Od SoD 3.1 game
+    // (0x5c4ae0, 0x5c4b00, behind transmit); Complete expands them. Names
     // ours.
     unsigned int get_size() const { return m_position; }
     char* get_buffer() const { return m_buffer; }
@@ -141,7 +141,7 @@ t_complex_net_message::t_complex_net_message(eRS_Messages subType)
 VA(0x00512c80, 0xBA)
 MAC_ADDRESS(0x2233ec, 0xb4)
 OD_ADDRESS(0x5c4a00, 0xaf)
-bool t_complex_net_message::sendToDPID(
+bool t_complex_net_message::transmit(
     unsigned long dpid, bool compressMsg, bool guaranteed)
 {
     t_net_file outfile;
@@ -168,7 +168,7 @@ unsigned char t_complex_net_message::send(
 VA(0x00512e00, 0xBF)
 MAC_ADDRESS(0x223554, 0x84)
 OD_ADDRESS(0x5c4c00, 0x9d)
-bool t_complex_net_message::readMessage(CNetMsg* netMsg)
+bool t_complex_net_message::receive(CNetMsg* netMsg)
 {
     t_net_file infile(netMsg);
     infile.read(&m_netmsg, sizeof(CNetMsg));

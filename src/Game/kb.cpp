@@ -4309,8 +4309,8 @@ static bool LoadGameData()
 }
 
 // SoD 3.1 /Od 0x594cf0 form: each cheat sets gpGame's cheater byte in place
-// and the campaign's through t_campaign_state::setCheater (the chat handlers and
-// cheatKillSide do the same; SoD has no free marking helper); one int
+// and the campaign's through t_campaign_state::set_cheated (the chat handlers and
+// kill_side do the same; SoD has no free marking helper); one int
 // counter serves the resource and spell loops, and the army cheat takes
 // GetCurrHero()'s army (DC kb.cpp:4665 too).
 VA(0x004f4350, 0x7F2)
@@ -4335,7 +4335,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_FORCE_VICTORY:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         CheckEndGame(END_GAME_FORCE_VICTORY);
         break;
 
@@ -4346,7 +4346,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_TOGGLE_VIEW_ALL:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         gpAdvManager->DebugViewAll = !gpAdvManager->DebugViewAll;
         if (gpAdvManager->DebugViewAll)
             CheckMenuItem(hmnuApp, APP_MENU_TOGGLE_VIEW_ALL, MF_CHECKED);
@@ -4357,7 +4357,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_CHEAT_REVEAL: {
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         for (int level = 0; level < gpGame->GetNumMapLevels(); level++) {
             gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
                                   APP_MENU_REVEAL_COORDINATE, level,
@@ -4374,7 +4374,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_CHEAT_MOVEMENT:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         if (currentHero)
             currentHero->currMobility = APP_MENU_MOVEMENT_BONUS;
         break;
@@ -4382,7 +4382,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_CHEAT_RESOURCES: {
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         for (i = 0; i < NUM_RESOURCES; i++) {
             gpCurPlayer->resources[i] +=
                 i == GOLD ? APP_MENU_GOLD_BONUS
@@ -4396,7 +4396,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugNoSpellLimit = !gpCombatManager->DebugNoSpellLimit;
         if (gpCombatManager->DebugNoSpellLimit)
             CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_CHECKED);
@@ -4406,18 +4406,18 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
         if (gpCombatManager)
-            gpCombatManager->cheatKillSide(1 - gpCombatManager->currControl);
+            gpCombatManager->kill_side(1 - gpCombatManager->currControl);
         break;
 
     case APP_MENU_COMBAT_DESTROY_ACTING_ARMY:
         if (gpCombatManager)
-            gpCombatManager->cheatKillSide(gpCombatManager->currControl);
+            gpCombatManager->kill_side(gpCombatManager->currControl);
         break;
 
     case APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowHiddenObjects = !gpCombatManager->DebugShowHiddenObjects;
         if (gpCombatManager->DebugShowHiddenObjects)
             CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_HIDDEN_OBJECTS, MF_CHECKED);
@@ -4429,7 +4429,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_COMBAT_SHOW_BLOCKED_HEXES:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         gpCombatManager->DebugShowBlockedHexes = !gpCombatManager->DebugShowBlockedHexes;
         if (gpCombatManager->DebugShowBlockedHexes)
             CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_CHECKED);
@@ -4445,7 +4445,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_COMBAT_REBUILD_OBSTACLES:
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
         gpCombatManager->PlaceAllObstacles();
         gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
@@ -4454,7 +4454,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         if (idItem >= APP_MENU_ARMY_FIRST && idItem < APP_MENU_ARMY_LAST) {
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
-                gpGame->sCampaign.setCheater(true);
+                gpGame->sCampaign.set_cheated(true);
             if (gpGame->GetCurrHeroId() != -1) {
                 gpGame->GiveArmy(&gpGame->GetCurrHero()->heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
@@ -4467,7 +4467,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                 && idItem < APP_MENU_SECONDARY_LAST) {
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
-                gpGame->sCampaign.setCheater(true);
+                gpGame->sCampaign.set_cheated(true);
             if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
                 currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
             if (currentHero) {
@@ -4483,7 +4483,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                 && idItem < APP_MENU_ARTIFACT_LAST) {
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
-                gpGame->sCampaign.setCheater(true);
+                gpGame->sCampaign.set_cheated(true);
             type_artifact artifact(
                 TArtifact(idItem - APP_MENU_ARTIFACT_FIRST));
             if (currentHero)
@@ -4498,7 +4498,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                 type_artifact artifact(eArtifactNone);
                 gpGame->bIsCheater = 1;
                 if (gbInCampaign)
-                    gpGame->sCampaign.setCheater(true);
+                    gpGame->sCampaign.set_cheated(true);
                 if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
                     artifact.type = TArtifact(eArtifactSpellbook);
                     currentHero->GiveArtifact(artifact, true, true);

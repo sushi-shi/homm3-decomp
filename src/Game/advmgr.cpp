@@ -7360,10 +7360,10 @@ static TSkillMastery get_identify_level(type_point point)
 
     for (i = 0; i < player.numHeroes; i++) {
         hero* const this_hero = gpGame->GetHero(player.heroes[i]);
-        if (this_hero->getIdentifyLevel() <= result)
+        if (this_hero->get_identify_level() <= result)
             continue;
         if (this_hero->IsInIdentifyRange(point))
-            result = this_hero->getIdentifyLevel();
+            result = this_hero->get_identify_level();
     }
     return result;
 }
@@ -7582,7 +7582,7 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
     TQuickCreatureWindow* infowin;
     if (currHero
         && ((is_in_identify_range
-             && currHero->getIdentifyLevel() != eMasteryInvalid)
+             && currHero->get_identify_level() != eMasteryInvalid)
             || DebugViewAll)) {
         int like_modifier = get_like_modifier(currHero, id);
         const int diplomacy = currHero->SSLevel[eSecSkillDiplomacy];

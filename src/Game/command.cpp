@@ -245,7 +245,7 @@ void combatManager::do_animations()
 // ResetRound; Dreamcast's older source has the equivalent statements at
 // those call sites.
 MAC_ADDRESS(0x082384, 0x78)
-void combatManager::finishCreaturePlacement()
+void combatManager::end_placement()
 {
     if (InPlacementPhase) {
         InPlacementPhase = false;
@@ -333,7 +333,7 @@ int combatManager::Main(message& msg)
             }
 
             case RS_COMBAT_END_PLACEMENT:
-                finishCreaturePlacement();
+                end_placement();
                 NextArmy(true);
                 break;
 
@@ -914,7 +914,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                         iCombatControlNetPos[1 - currControl],
                         false, true);
                 }
-                finishCreaturePlacement();
+                end_placement();
                 NextArmy(true);
                 bBackgroundDrawn = 0;
                 DrawFrame(true, false, false, 0, true, false);
@@ -1102,7 +1102,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             if (currentArmy->armyType != eCreatureFaerieDragon
                     || !currentArmy->sMonInfo.m_numSpells)
                 break;
-            InitiateSpell(currentArmy->getFaerieDragonSpell(), 1);
+            InitiateSpell(currentArmy->get_dragon_spell(), 1);
             if (giNextAction == COMBAT_ACTION_CAST_SPELL)
                 giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
             break;
@@ -1141,7 +1141,7 @@ void combatManager::ResetRound()
     turn_number++;
     if (InPlacementPhase && is_computer_action()
             && (!any_action_taken || turn_number >= 3)) {
-        finishCreaturePlacement();
+        end_placement();
 
         if (gbRemoteOn)
             TransmitRemoteData(&CEndPlacementPhaseMsg(),

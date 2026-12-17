@@ -4339,7 +4339,7 @@ static const int g_faerieDragonSpells[] = {
 VA(0x00447510, 0x1A8)
 MAC_ADDRESS(0x053a3c, 0x18c)
 OD_ADDRESS(0x485d50, 0x17f)
-void army::chooseFaerieDragonSpell()
+void army::set_dragon_spell()
 {
     long total = 0;
     const int* p = g_faerieDragonSpells;
@@ -4655,7 +4655,7 @@ static int g_enchanterSpells[] = {
 VA(0x00447fe0, 0x27E)
 MAC_ADDRESS(0x054700, 0x1f4)
 OD_ADDRESS(0x486ae0, 0x1d9)
-bool army::castEnchanterSpell()
+bool army::cast_enchanter_spell()
 {
     if (!gpCombatManager->can_cast_spells(gpCombatManager->currControl,
                                           false))

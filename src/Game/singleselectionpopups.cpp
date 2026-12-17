@@ -181,7 +181,7 @@ MAC_ADDRESS(0x16bab8, 0x1a4)  // anchor-vtable CHotspotWidget vtbl 0x6419a4 slot
 DC_LOC(124, 81)
 int CHotspotWidget::Main(message& msg)
 {
-    if (isAsleep())
+    if (is_asleep())
         return 0;
 
     if (!(status & WIDGET_ACTIVE))

@@ -32,7 +32,7 @@ DATA(0x00695000) static TCombatWindow* g_combatWindow = NULL;
 
 // DC records only the TCheatCode local, and DC line93 records text-resource
 // indexing followed by string assignment; the cheater flags follow the
-// assignment (SoD 3.1 /Od 0x4c9720: the campaign's through setCheater).
+// assignment (SoD 3.1 /Od 0x4c9720: the campaign's through set_cheated).
 VA(0x00472010, 0x1C0)
 DC_ADDRESS(0x069638, 0x218)
 MAC_ADDRESS(0x07fef4, 0x198)  // anchor-caller SendChat + three cheat arms
@@ -52,10 +52,10 @@ void CheckCombatCheatCode(std::string& chatString)
 
     if (code.compare(bluePillCode)) {
         recognized = true;
-        gpCombatManager->cheatKillSide(gpCombatManager->currControl);
+        gpCombatManager->kill_side(gpCombatManager->currControl);
     } else if (code.compare(redPillCode)) {
         recognized = true;
-        gpCombatManager->cheatKillSide(1 - gpCombatManager->currControl);
+        gpCombatManager->kill_side(1 - gpCombatManager->currControl);
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
@@ -73,7 +73,7 @@ void CheckCombatCheatCode(std::string& chatString)
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
     }
 }
 

@@ -1137,7 +1137,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 VA(0x004fe6c0, 0x254)
 MAC_ADDRESS(0x1203e8, 0x2d8)  // caller loadMapLayer; v25 gate + seven-arm bitfield upgrade
 OD_ADDRESS(0x5a4e70, 0x4cc)
-void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
+void convert_extra_info(NewmapCell* cell, int saveVersion)
 {
     if (saveVersion >= 25)
         return;
@@ -1302,7 +1302,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
                     return -1;
             }
 
-            upgradeCellExtraInfo(c, saveVersion);
+            convert_extra_info(c, saveVersion);
             ++c;
         }
     }
@@ -2720,7 +2720,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
     type_point point(monsterObject->x, monsterObject->y,
                      monsterObject->z);
-    gpGame->recordMonsterIdentifier(identifier, point);
+    gpGame->add_monster(identifier, point);
     return 0;
 }
 

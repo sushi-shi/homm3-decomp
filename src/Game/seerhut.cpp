@@ -928,7 +928,7 @@ VA(0x0056ef20, 0x57C)
 MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster pool
 void type_monster_quest::update()
 {
-    m_position = gpGame->getMonsterLocationByIdentifier(m_mapMonster);
+    m_position = gpGame->find_monster(m_mapMonster);
     if (m_position.x >= 0) {
         const type_quest_text& texts = get_quest_text();
         NewmapCell* cell = gpGame->get_cell(m_position);
@@ -2042,7 +2042,7 @@ int TSeerHut::getValue(hero* currentHero)
     return value - m_quest->AI_cost(currentHero->playerOwner);
 }
 
-// Dreamcast preserves the public member name and `(hero*, bool)` signature.
+// Dreamcast preserves the public `(hero*, bool)` signature, as DoSeerEvent.
 // Retail's much larger Complete-era body independently proves the split
 // quest/reward model: it drives the same quest slots as type_quest_guard::do_event,
 // prices the reward for the AI, and consumes the quest only after payment and
@@ -2073,11 +2073,13 @@ int TSeerHut::getValue(hero* currentHero)
 // separate body exists; Mac 0x169bfc calls rand, format_string and
 // NormalDialog directly (+0x64, +0xc0, +0x120) where CodeWarrior would keep
 // a call to an ordinary member.
+//
+// Evidence: the SoD jump fits do_event.
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
 DC_LOC(148, 29)
-void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
+void TSeerHut::do_event(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
         playerInfo |= 1 << giCurPlayer;
@@ -2190,7 +2192,7 @@ int TSeerReward::getValue(const hero* currentHero)
 }
 
 // DC TSeerHut::GiveReward (seerhut.cpp:266) owns the older equivalent
-// switch; Complete moved it to the separate TSeerReward owner (DoSeerEvent
+// switch; Complete moved it to the separate TSeerReward owner (do_event
 // passes this+5).
 VA(0x00573c80, 0x290)
 MAC_ADDRESS(0x16a138, 0x290)
@@ -2321,7 +2323,7 @@ int TSeerReward::getRewardExtra(const hero* thisHero)
     }
 }
 
-// Mac DoSeerEvent passes hut+5, the same reward receiver used by
+// Mac do_event passes hut+5, the same reward receiver used by
 // GetRewardExtra; its position directly after GetRewardExtra supports an
 // ordinary reward-owned source definition.
 MAC_ADDRESS(0x16a4c4, 0xc4)

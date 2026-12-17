@@ -63,7 +63,7 @@ int border::Main(message& msg)
 {
     short mouseX;
     short mouseY;
-    if (isAsleep())
+    if (is_asleep())
         return 0;
 
     if (!(status & WIDGET_ACTIVE)) {
@@ -220,7 +220,7 @@ OD_ADDRESS(0x4967a0, 0xe5)
 DC_LOC(221, 45)
 int coloredBorderFrame::Main(message& msg)
 {
-    if (isAsleep())
+    if (is_asleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
@@ -367,7 +367,7 @@ OD_ADDRESS(0x496da0, 0xeb)
 DC_LOC(355, 39)
 int bitmapBorder::Main(message& msg)
 {
-    if (isAsleep())
+    if (is_asleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
@@ -497,7 +497,7 @@ OD_ADDRESS(0x4972b0, 0xba)
 DC_LOC(449, 33)
 int bitmapBorder16::Main(message& msg)
 {
-    if (isAsleep())
+    if (is_asleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)

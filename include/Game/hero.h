@@ -820,7 +820,7 @@ private:
     bool can_land() const;
 
 public:
-    TSkillMastery getIdentifyLevel() const;
+    TSkillMastery get_identify_level() const;
     // The Visions spell's setter, also called by the daily reset.
     //
     // Evidence: SoD 0x446df0 stores its argument at +0x129, called from

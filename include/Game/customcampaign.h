@@ -239,8 +239,10 @@ public:
     int get_last_hero_pool_id() const;
     // Every cheat sets the campaign's flag through this (/Od 0x41d3f0,
     // `mov [ecx], byte arg`, from CheckAdvCheatCode, CheckCombatCheatCode,
-    // cheatKillSide and twelve menu cheats); name inferred.
-    void setCheater(bool cheater);
+    // kill_side and twelve menu cheats).
+    //
+    // Evidence: the SoD jump fits this spelling.
+    void set_cheated(bool cheater);
     // The high score table asks the campaign for the flag through this
     // (/Od 0x584820, `mov al, [ecx]`, from
     // highScoreManager::AddScoreToHighScore); name inferred.
@@ -801,7 +803,7 @@ public:
     bool valid() const { return m_mapDataSize > 0; }
     int getMaxCrossoverHeroes() const;
     void update(NewSMapHeader& mapHeader);
-    bool usesCrossoverPool(int pool) const;
+    bool uses_pool(int pool) const;
 };
 SIZE(t_scenario, 0xa8);
 
@@ -905,7 +907,7 @@ inline int t_campaign_state::get_last_hero_pool_id() const
 
 // Defined after the class: inside it, the extra in-class body moves
 // t_crossover_options::get_right_click_text (customcampaign) off its exact form.
-inline void t_campaign_state::setCheater(bool cheater)
+inline void t_campaign_state::set_cheated(bool cheater)
 {
     bIsCheater = cheater;
 }

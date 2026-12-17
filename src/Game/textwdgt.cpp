@@ -90,7 +90,7 @@ int textWidget::Main(message& msg)
 {
     short mouseX;
     short mouseY;
-    if (isAsleep())
+    if (is_asleep())
         return 0;
 
     if (!(status & WIDGET_ACTIVE)) {

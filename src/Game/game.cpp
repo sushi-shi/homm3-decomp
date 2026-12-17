@@ -10374,7 +10374,7 @@ void game::ResetGame(int difficulty, int campaignMap,
 VA(0x004ced40, 0x1D0)
 MAC_ADDRESS(0x0e7118, 0x3c)  // sole caller 0x5013b0 + game+0x4e7bc vector layout
 OD_ADDRESS(0x558d30, 0x3b)
-void game::recordMonsterIdentifier(int identifier, type_point point)
+void game::add_monster(int identifier, type_point point)
 {
     MonsterIdentifier record;
     record.m_identifier = identifier;
@@ -10387,7 +10387,7 @@ void game::recordMonsterIdentifier(int identifier, type_point point)
 VA(0x004cef10, 0x68)
 MAC_ADDRESS(0x0e7154, 0x78)  // sole semantic caller 0x56ef20 + reverse 8-byte walk
 OD_ADDRESS(0x558db0, 0x88)
-type_point game::getMonsterLocationByIdentifier(int identifier)
+type_point game::find_monster(int identifier)
 {
     for (unsigned int i = m_monsterIdentifiers.size(); i-- != 0;) {
         if (m_monsterIdentifiers[i].m_identifier == identifier)

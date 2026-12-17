@@ -155,9 +155,12 @@ class TSeerHut : public type_quest_guard {
 public:
     // E:\gamedcs\SeerHut.h:108; the body is out of line in seerhut.cpp.
     TSeerHut();
-    // Dreamcast supplies the surviving public name/signature; retail's
-    // Complete-era body replaces the monolith with the virtual quest family.
-    void DoSeerEvent(hero* current_hero, bool human_player);
+    // Dreamcast's older build has this public signature as DoSeerEvent;
+    // retail's Complete-era body replaces the monolith with the virtual
+    // quest family.
+    //
+    // Evidence: the SoD jump fits do_event.
+    void do_event(hero* current_hero, bool human_player);
     int getValue(hero* currentHero);
     void read(TAbstractFile* infile);
     // The savegame pair, reached from NewfullMap::Load and NewfullMap::Save

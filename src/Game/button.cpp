@@ -150,7 +150,7 @@ int button::Main(message& msg)
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
         && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
         return Deselect(msg);
-    if (isAsleep())
+    if (is_asleep())
         return 0;
     if (!(status & WIDGET_ACTIVE)) {
         if (msg.id == MESSAGE_WIDGET)
@@ -509,7 +509,7 @@ DC_LOC(574, 10)
 int type_func_button::Main(message& msg)
 {
     int result = button::Main(msg);
-    if (result == 1 || !(status & WIDGET_ACTIVE) || isAsleep()
+    if (result == 1 || !(status & WIDGET_ACTIVE) || is_asleep()
         || msg.id != MESSAGE_WIDGET || msg.codeY != id)
         return result;
     msg.window = parentWindow;

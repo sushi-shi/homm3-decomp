@@ -4501,7 +4501,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case SEER: {
         TSeerHut& seerHut = map->SeerHutList[cell->extraInfo];
-        seerHut.DoSeerEvent(current_hero, human_player);
+        seerHut.do_event(current_hero, human_player);
         break;
     }
     case SEPULCHER:
@@ -5670,7 +5670,7 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
     signed char iWinner;
 
     CCombatInitMsg combatInitMsg;
-    combatInitMsg.readMessage(netMsg);
+    combatInitMsg.receive(netMsg);
 
     if (IsIconic(hwndApp))
         ShowWindow(hwndApp, SW_RESTORE);

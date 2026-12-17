@@ -247,7 +247,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
-            gpGame->sCampaign.setCheater(true);
+            gpGame->sCampaign.set_cheated(true);
     }
 }
 

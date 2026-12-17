@@ -81,10 +81,10 @@ static void get_creature_spell_message(char* buffer,
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         if (!targetArmy) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_FORMAT],
-                    akSpellTraits[current_army->getFaerieDragonSpell()].m_name);
+                    akSpellTraits[current_army->get_dragon_spell()].m_name);
         } else {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT],
-                    akSpellTraits[current_army->getFaerieDragonSpell()].m_name,
+                    akSpellTraits[current_army->get_dragon_spell()].m_name,
                     targetArmy->GetName());
         }
         break;

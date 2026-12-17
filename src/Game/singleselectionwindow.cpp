@@ -1708,7 +1708,7 @@ protected:
                 row = &g_scenarioSelectionWindow->m_fileHeaders[m_requests[i].m_number];
             CGameHeaderInfoMsg msg(m_requests[i].m_randomMapList,
                                    m_requests[i].m_number, row);
-            msg.sendToDPID(m_dpid, true, true);
+            msg.transmit(m_dpid, true, true);
         }
         m_requests.clear();
     }
@@ -1836,7 +1836,7 @@ void CNewPlayerUpdateProc::Tick()
                 CGameHeaderInfoMsg msg(
                     false, m_nextHeader,
                     &g_scenarioSelectionWindow->m_fileHeaders[m_nextHeader]);
-                msg.sendToDPID(m_dpid, true, true);
+                msg.transmit(m_dpid, true, true);
             } else {
                 GameSelectionHeadersStruct& header =
                     g_scenarioSelectionWindow->m_fileHeaders[m_nextHeader];
@@ -3078,7 +3078,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         326, 153, 55, 32, SSW_RANDOM_MAP_HUMANS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     int i;
     for (i = 0; i < SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1; ++i) {
-        m_humanPlayerButtons[i]->setHighlightFrame(2);
+        m_humanPlayerButtons[i]->set_highlighted_frame(2);
         m_humanPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanPlayerButtons[i]);
     }
@@ -3105,7 +3105,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_humanTeamButtons[8] = new button(
         326, 219, 55, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1; ++i) {
-        m_humanTeamButtons[i]->setHighlightFrame(2);
+        m_humanTeamButtons[i]->set_highlighted_frame(2);
         m_humanTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanTeamButtons[i]);
     }
@@ -3132,7 +3132,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_computerPlayerButtons[8] = new button(
         326, 285, 55, 32, SSW_RANDOM_MAP_COMPUTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1; ++i) {
-        m_computerPlayerButtons[i]->setHighlightFrame(2);
+        m_computerPlayerButtons[i]->set_highlighted_frame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerPlayerButtons[i]);
     }
@@ -3157,7 +3157,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_computerTeamButtons[7] = new button(
         326, 351, 55, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1; ++i) {
-        m_computerTeamButtons[i]->setHighlightFrame(2);
+        m_computerTeamButtons[i]->set_highlighted_frame(2);
         m_computerTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerTeamButtons[i]);
     }
@@ -3174,7 +3174,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_waterContentButtons[3] = new button(
         326, 419, 55, 32, SSW_RANDOM_MAP_WATER_LAST, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1; ++i) {
-        m_waterContentButtons[i]->setHighlightFrame(2);
+        m_waterContentButtons[i]->set_highlighted_frame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_waterContentButtons[i]);
     }
@@ -3191,7 +3191,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_monsterStrengthButtons[3] = new button(
         326, 485, 55, 32, SSW_RANDOM_MAP_MONSTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1; ++i) {
-        m_monsterStrengthButtons[i]->setHighlightFrame(2);
+        m_monsterStrengthButtons[i]->set_highlighted_frame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_monsterStrengthButtons[i]);
     }
@@ -7294,7 +7294,7 @@ DC_LOC(6968, 10)
 bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
 {
     CNewMapHeaderInfoMsg pMsg;
-    pMsg.readMessage(pNetMsg);
+    pMsg.receive(pNetMsg);
     gpGame->SetupOrigData();
     return true;
 }
@@ -7397,7 +7397,7 @@ DC_LOC(7077, 15)
 bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
 {
     CGameHeaderInfoMsg pMsg;
-    pMsg.readMessage(pNetMsg);
+    pMsg.receive(pNetMsg);
     logFile.Log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
                              "Rec'd game header [%d]"),
                 pMsg.m_nbr);

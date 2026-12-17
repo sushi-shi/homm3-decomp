@@ -1063,7 +1063,7 @@ SIZE(MonsterData, 0x30);
 
 // A free function, so /Gr makes it __fastcall - which is what retail emits:
 // the cell in ECX, the save version in EDX.
-void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion);
+void convert_extra_info(NewmapCell* cell, int saveVersion);
 
 // Retail .rdata 0x660428 stores a pointer to sixteen bytes per adventure-
 // object type. can_land proves byte zero as the trigger-object landing veto;
