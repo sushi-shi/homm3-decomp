@@ -1490,12 +1490,18 @@ public:
     widget* m_field64;
     THeroScreenWindow();
     virtual ~THeroScreenWindow();
+private:
     virtual int WindowHandler(struct message& msg);
+public:
     void update_slot(TArtifactSlot slot);
     void update_all_slots();
+private:
     void HeroMessageUpdate(char* cText);
+public:
     void UpdateHeroScreenStatusBar(struct message* msg);
+private:
     void UpdateHeroLocator(int iWhich);
+public:
     void UpdateHeroLocators();
     // 0x4e1a50, thiscall with no arguments and NOT virtual (absent from
     // vtable 0x63eae8). It dereferences no THeroScreenWindow member at

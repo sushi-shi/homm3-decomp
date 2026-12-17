@@ -262,8 +262,10 @@ public:
     int ExitSwapManager(message& msg);
     void swap_side();
     void OnChatUpdate();
+private:
     void update_artifact_widget(long id, TArtifact artifact);
     void UpdateSlot(int iHero, TArtifactSlot slot);
+public:
     void updateAllSlots();
     void UpdateBackpackItem(int iHero, int i);
     void UpdateBackpack(int iHero);
@@ -276,7 +278,9 @@ private:
 public:
     void SwapMons();
     void ViewMon();
+private:
     void SetRolloverText(int codeY);
+public:
     void Update();
     void HandleHeroUpdateMsg(CNetMsg* pNetMsg);
     void OnWidgetDeselect(message& msg, int& exitFlag);

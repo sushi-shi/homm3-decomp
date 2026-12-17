@@ -102,6 +102,7 @@ public:
     TRecruitWindow(int x2, int y2, int altResource,
                    recruitUnit* recruit_info);
     virtual ~TRecruitWindow();
+private:
     void add_creature_widgets(long start_x, long start_y, long name_y,
                               TCreatureType creature, long slot);
 };

@@ -1066,8 +1066,10 @@ public:
     void LootDeadHero(int side,
                       std::vector<type_artifact>& looted_artifacts);
     void CalculateGainedExperience(int side, int* experience_gained);
+private:
     bool check_fire_wall(long hex, army* current_army, bool is_walking);
     bool check_landmine(long hex, army* current_army, bool is_walking);
+public:
     bool should_lower_door(army* this_army, long hex) const;
     int CheckApplyBadMorale(int group, int index);
     void CheckApplyGoodMorale(int group, int index);

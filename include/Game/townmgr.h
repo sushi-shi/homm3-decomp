@@ -377,11 +377,13 @@ public:
     TResourceDisplay* m_resourceDisplay;
     TThievesGuildWindow(int num_guilds);
     virtual ~TThievesGuildWindow();
+private:
     // Retail 0x5dda10, the compiland's second largest body and the
     // constructor's last statement.
     void SetupThievesGuild(int iThievesGuilds);
     // Retail 0x5c9710 (dc 0x16e2f4). The page's rollover line.
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5c9930
 
 };
@@ -414,7 +416,9 @@ class TMageGuildWindow : public CAdvPopup {
 public:
     TMageGuildWindow();
     virtual ~TMageGuildWindow();
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5ce370
 };
 
@@ -473,9 +477,9 @@ public:
                               armyGroup& garrison_army);
     virtual ~type_garrison_base_window();
 
-protected:
     void ViewArmy();
 
+protected:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d0910
     // Retail 0x5d05f0 (dc 0x172af0). The dialog's status line, and the
     // town page's pending command with it.
@@ -530,8 +534,10 @@ public:
 
     TBlacksmithWindow(int heroID, int townType);
     virtual ~TBlacksmithWindow();
+private:
     void SetRightClickText(int codeY);
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d1c60
 };
 
@@ -551,7 +557,9 @@ public:
     TShipWindow(int townType);
     virtual ~TShipWindow();
     void SetRightClickText(int codeY);
+private:
     void SetRolloverText(int codeY);
+public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d25a0
 };
 
@@ -573,8 +581,10 @@ public:
 
     TBuyBuildWindow(int x2, int y2, int Id);
     virtual ~TBuyBuildWindow();
+private:
     void SetRolloverText(int codeY);
     void SetRightClickText(int codeY);
+public:
     void set_prerequisite_text(const town* current_town, type_building_id building);
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d6810
 };

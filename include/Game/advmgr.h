@@ -1117,7 +1117,9 @@ public:
                         bool draw_changes);
     void DrawRolloverText(char* text);
     void SetRolloverText(NewmapCell* testCell, int rx, int ry);
+private:
     void EventSound(NewmapCell* cell);
+public:
     void EventSound(int eventID, int extraInfo);
     // Dreamcast declares EventWindow here and never calls it; no native image has a
     // body.
