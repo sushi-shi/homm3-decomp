@@ -1869,7 +1869,7 @@ VA_COMPGEN(0x00512540, 0x21, SCALAR_DELETING_DTOR, CHotSeatDlg)
 // definition is in array.h.
 template
 VA(0x00512570, 0x53)  // exact selected COMDAT
-void CAutoArray<CDPlaySession>::Destroy(unsigned char deleteData);
+void CAutoArray<CDPlaySession>::Destroy(bool deleteData);
 
 // E:\gamedcs\array.h:113,127. These selected CAutoArray<CDPlaySession>
 // COMDATs physically occupy multiplayerwindow.obj and DC records the same

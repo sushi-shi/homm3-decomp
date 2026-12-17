@@ -170,7 +170,7 @@ public:
     // The +0xc/+0x10 pair is the state replay installs and comes from the
     // caller; the +0xd/+0x14 pair is the boat's CURRENT state, snapshotted
     // here for undo.
-    type_record_hide_boat(boat* currentBoat, unsigned char occupied,
+    type_record_hide_boat(boat* currentBoat, bool occupied,
                           THeroID occupyingHero);
 
 protected:

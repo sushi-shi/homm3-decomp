@@ -1957,7 +1957,7 @@ bool HandleMPlayerLaunch()
                 && sessions.GetCount() > 0) {
                 CDPlaySession* session = sessions.Get(0);
                 if (!pDPlay->JoinSession(&session->guidInstance, NULL)) {
-                    sessions.Destroy(1);
+                    sessions.Destroy(true);
                     return false;
                 }
                 connected = true;
@@ -1965,7 +1965,7 @@ bool HandleMPlayerLaunch()
             }
             Sleep(1000);
         }
-        sessions.Destroy(1);
+        sessions.Destroy(true);
 
         if (!connected) {
             NormalDialog((*GameText)[GENERAL_TEXT_HOST_CONNECT_FAILED],
@@ -2162,7 +2162,7 @@ void UpdateCurrentPlayers()
     }
 
     giNumHumanPlayers = playerArray.GetCount();
-    playerArray.Destroy(1);
+    playerArray.Destroy(true);
 }
 
 VA(0x00556430, 0x1A1)

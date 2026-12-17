@@ -177,6 +177,9 @@ public:
     // have inferred names and boundaries; preserve each stored type.
     TAdventureObjectType getType() const { return _m_type; }
     int getExtra() const { return _m_extra; }
+    // Evidence: the SoD jump fits a bool result. Complete keeps the byte: as
+    // bool, CObjectType's constructor (98.78%) and writeRmgObjectPrototype
+    // (99.28%) drop.
     unsigned char getBUnderlay() const { return _m_bUnderlay; }
     // CObjectType's conversion loads each dimension as a dword before
     // narrowing it to char. Direct field access folds those into byte

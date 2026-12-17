@@ -1384,7 +1384,7 @@ public:
     // in line and the class it constructs is named by the derived vftable
     // it stores last (0x63deec / 0x63df34 / 0x63de8c / 0x63dea4). Arity is
     // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8.
-    void record_hide_boat(boat* current_boat, unsigned char occupied,
+    void record_hide_boat(boat* current_boat, bool occupied,
                           THeroID occupyingHero);  // 0x49c560
     void record_move(hero* current_hero, int direction,
                      type_point destination);  // 0x49cd50

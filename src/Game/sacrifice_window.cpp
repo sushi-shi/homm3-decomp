@@ -230,7 +230,7 @@ public:
 
     type_army_slot_widget(long new_x, long new_y, long new_w, long new_h,
                           long new_slot, long new_id, const char* image,
-                          unsigned char _left_pane);
+                          bool _left_pane);
 
     virtual bool handle_click(bool down_click, bool right_click);
 };
@@ -238,15 +238,19 @@ SIZE(type_army_slot_widget, 0x50);
 
 // Inlined at both calls in create_creature_icons.
 // Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
-// and creature_click's left_pane; the chain stays unsigned char here because
-// bool lets VC6 inline vector::push_back in create_creature_icons (97.15%)
-// where retail calls it (config/reviews/bool-literals.tsv).
+// and creature_click's left_pane. The stored m_leftPane and creature_click's
+// parameter stay unsigned char: with the whole chain bool, VC6 inlined
+// vector::push_back in create_creature_icons (97.15%) where retail calls it
+// (config/reviews/bool-literals.tsv).
+//
+// Evidence: the SoD jumps fit the bool parameter here and in
+// create_creature_icons.
 DC_ADDRESS(0x1240ec, 0x80)
 MAC_ADDRESS(0x1555f8, 0x7c)
 DC_LOC(263, 4)
 type_army_slot_widget::type_army_slot_widget(
     long new_x, long new_y, long new_w, long new_h, long new_slot,
-    long new_id, const char* image, unsigned char _left_pane)
+    long new_id, const char* image, bool _left_pane)
     : iconWidget(new_x, new_y, new_w, new_h, new_id, image,
                  0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN)
 {
@@ -607,7 +611,7 @@ void type_sacrifice_window::create_creature_widgets(
             const_creature_sources[defIndex].y,
             const_source_sizes[defIndex].x,
             const_source_sizes[defIndex].y, itemNumber, widget_id,
-            new_icon_widgets, selection_frames, new_text_widgets, 1);
+            new_icon_widgets, selection_frames, new_text_widgets, true);
         for (i = 0; i < count; ++i) {
             creature_offerings[itemNumber + i].m_sourceIconWidget =
                 new_icon_widgets[i];
@@ -626,7 +630,7 @@ void type_sacrifice_window::create_creature_widgets(
             const_creature_offerings[defIndex].y,
             const_source_sizes[defIndex].x,
             const_source_sizes[defIndex].y, itemNumber, widget_id,
-            new_icon_widgets, selection_frames, new_text_widgets, 0);
+            new_icon_widgets, selection_frames, new_text_widgets, false);
         for (i = 0; i < count; ++i) {
             creature_offerings[itemNumber + i].m_offeringIconWidget = new_icon_widgets[i];
             creature_offerings[itemNumber + i].m_experienceText = new_text_widgets[i];
@@ -715,7 +719,7 @@ long type_sacrifice_window::create_creature_icons(
     long icon_x, long icon_y, long columns, long rows, long item_number,
     long& widget_id, iconWidget** icon_widgets,
     iconWidget** selection_widgets, textWidget** text_widgets,
-    unsigned char left_pane)
+    bool left_pane)
 {
     long textX;
     long text_y;

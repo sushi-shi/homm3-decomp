@@ -192,6 +192,10 @@ protected:
                               short& slot, bool must_replace_creature);
 
 public:
+    // Evidence: the SoD jumps fit a bool alliance flag in both. Complete
+    // keeps the byte: as bool, the callers' byte arguments are normalized
+    // and they drop (do_swap: AI_enter_garrison 84.55%, value_of_hiring
+    // 96.97%; get_swap_value: value_of_reinforcing 96.39%).
     void do_swap(hero* current_hero, armyGroup* source_army,
                  hero* second_hero,
                  unsigned char newHasAngelicAlliance);
@@ -231,6 +235,9 @@ public:
                      armyGroup* new_adjacent_army, long* const new_funds,
                      bool allow_trade,
                      unsigned char newHasAngelicAlliance);
+    // Evidence: the SoD jump fits a bool alliance flag. Complete keeps the
+    // byte: as bool, ValueOfGenerator (98.34%) and value_of_recruiting
+    // (97.73%) drop.
     long get_purchase_value(const armyGroup* new_army, short new_morale,
                             const armyGroup* new_adjacent_army,
                             const long* const new_funds,

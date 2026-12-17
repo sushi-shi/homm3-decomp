@@ -50,7 +50,7 @@ public:
     DC_LOC(46, 3)
     virtual ~CAutoArray()
     {
-        Destroy(1);
+        Destroy(true);
     }
 
     DC_ADDRESS(0x08bfac, 0x64)
@@ -60,7 +60,7 @@ public:
     DC_ADDRESS(0x08c180, 0x64)
     DC_ADDRESS(0x149718, 0x88)
     DC_LOC(51, 15)
-    void Destroy(unsigned char deleteData = 1)
+    void Destroy(bool deleteData = true)
     {
         for (unsigned long i = 0; i < size; ++i) {
             T* element = Get(i);
