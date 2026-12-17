@@ -2055,7 +2055,7 @@ bool t_scenario::usesCrossoverPool(int pool) const
 // remains unfinished.
 // The /Od SoD 3.1 body (0x4f2250), statement for statement: the option
 // switch in place, m_options tested and called directly, the legacy copy
-// through the bitset_begin/bitset_end factories (0x4fd040..0x4fd0c0), the size
+// through the begin/end factories (0x4fd040..0x4fd0c0), the size
 // read through read_ulong (0x4ef830). Its frame (/ZI declaration order)
 // puts one more local between prereq and flags: the prerequisite flag is a
 // named bool, and a function-scope one. As a loop-body local (or a temporary)
@@ -2130,8 +2130,8 @@ void t_scenario::read(TAbstractFile* infile,
         m_crossoverArtifacts = read_bitset<kNumArtifacts>(infile);
     } else {
         std::bitset<kNumABArtifacts> legacyArtifacts = read_bitset<kNumABArtifacts>(infile);
-        std::copy(bitset_begin(legacyArtifacts), bitset_end(legacyArtifacts),
-                  bitset_begin(m_crossoverArtifacts));
+        std::copy(begin(legacyArtifacts), end(legacyArtifacts),
+                  begin(m_crossoverArtifacts));
     }
 
     switch (read_uchar(infile)) {

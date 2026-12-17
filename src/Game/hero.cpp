@@ -1683,7 +1683,7 @@ void hero::update_spell_list()
                 std::bitset<kNumSpells> granted = markArtifactSpells(current.type);
                 std::transform(available_spells,
                                available_spells + kNumSpells,
-                               bitset_begin(granted),
+                               begin(granted),
                                available_spells, std::logical_or<bool>());
             }
             int comboType = akArtifactTraits[current.type].m_comboType;
@@ -1696,7 +1696,7 @@ void hero::update_spell_list()
                         std::bitset<kNumSpells> granted = markArtifactSpells(component);
                         std::transform(available_spells,
                                        available_spells + kNumSpells,
-                                       bitset_begin(granted),
+                                       begin(granted),
                                        available_spells,
                                        std::logical_or<bool>());
                     }

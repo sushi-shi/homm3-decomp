@@ -11683,14 +11683,14 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     if (m_mapVersion >= 1) {
         std::bitset<kNumHeroes> availableHeroes;
         std::transform(m_disabledHeroes, m_disabledHeroes + kNumHeroes,
-            bitset_begin(availableHeroes),
+            begin(availableHeroes),
             std::logical_not<unsigned char>());
 
         write_bitset(outfile, availableHeroes);
     } else {
         std::bitset<kNumRoEHeroes> availableHeroes;
         std::transform(m_disabledHeroes, m_disabledHeroes + kNumRoEHeroes,
-            bitset_begin(availableHeroes),
+            begin(availableHeroes),
             std::logical_not<unsigned char>());
 
         write_bitset(outfile, availableHeroes);
@@ -11722,9 +11722,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     } else if (m_mapVersion >= 1) {
         std::bitset<kNumABArtifacts> legacyDisabledArtifacts;
         std::copy(
-            bitset_begin(disabledArtifacts),
-            bitset_begin(disabledArtifacts) + kNumABArtifacts,
-            bitset_begin(legacyDisabledArtifacts));
+            begin(disabledArtifacts),
+            begin(disabledArtifacts) + kNumABArtifacts,
+            begin(legacyDisabledArtifacts));
 
         write_bitset(outfile, legacyDisabledArtifacts);
     }

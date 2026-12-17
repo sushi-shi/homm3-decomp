@@ -5185,13 +5185,13 @@ bool game::LoadMap(TAbstractFile* mapFile)
             }
 
             std::bitset<kNumABArtifacts> serializedArtifacts = read_bitset<kNumABArtifacts>(mapFile);
-            std::copy(bitset_begin(serializedArtifacts),
-                      bitset_end(serializedArtifacts),
-                      bitset_begin(disabledArtifacts));
+            std::copy(begin(serializedArtifacts),
+                      end(serializedArtifacts),
+                      begin(disabledArtifacts));
         }
 
         std::transform(reservedArtifactInfo, reservedArtifactInfo + kNumArtifacts,
-                       bitset_begin(disabledArtifacts),
+                       begin(disabledArtifacts),
                        reservedArtifactInfo, std::logical_or<bool>());
     }
 
@@ -5881,8 +5881,8 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 // The body is the /Od SoD 3.1 one (0x54a0c0): every stream read's byte count
 // stored in count before its test (the shape DC records for the string
 // reads), the old-format label through assign, the slots indexed by player,
-// char condition and team bytes, the RoE copy through the bitset_begin/
-// bitset_end factories, the hero mask assigned straight from its reader, the
+// char condition and team bytes, the RoE copy through the begin/end
+// factories, the hero mask assigned straight from its reader, the
 // placeholder count in count, and the padding declared last.
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
@@ -6025,9 +6025,9 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         m_availableHeroes.reset();
         std::bitset<kNumRoEHeroes> AvailableHeroesMask =
             read_bitset<kNumRoEHeroes>(infile);
-        std::copy(bitset_begin(AvailableHeroesMask),
-                  bitset_end(AvailableHeroesMask),
-                  bitset_begin(m_availableHeroes));
+        std::copy(begin(AvailableHeroesMask),
+                  end(AvailableHeroesMask),
+                  begin(m_availableHeroes));
 
         if (!gbInCampaign) {
             for (int i = eHeroPasis; i <= eHeroGrindan; ++i)
@@ -7762,8 +7762,8 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     monsterOk.set();
 
     if (!iGameType) {
-        std::fill(bitset_begin(monsterOk) + eCreaturePixie,
-                  bitset_end(monsterOk), false);
+        std::fill(begin(monsterOk) + eCreaturePixie,
+                  end(monsterOk), false);
     } else {
         monsterOk[eCreatureAzureDragon] = false;
         monsterOk[eCreatureCrystalDragon] = false;
