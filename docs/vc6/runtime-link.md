@@ -32,9 +32,10 @@ function bodies byte identical.
 
 The zlib objects legitimately use `/ML`. Their four retail references at
 0x6063f3, 0x6065e8, 0x60669c and 0x606768 address the global `errno` at 0x6ab15c,
-between Victor's last and LIBCPMT's first uninitialized data. The zlib
-project supplies that definition in [gzio.c](../../src/zlib/gzio.c), the
-only member that uses it. The upstream file stays pristine. The game uses
+between Victor's last and LIBCPMT's first uninitialized data. NWC's
+[gzio.c](../../vendor/zlib-1.1.3/gzio.c), the only member that uses it,
+carries that definition (`gzio.c.patch` records it beside their other
+edit of the file). The game uses
 LIBCMT's separate thread-local `_errno()` through the usual `/MT` headers.
 
 ## Source and data validation

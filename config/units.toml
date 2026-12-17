@@ -202,9 +202,9 @@ library = "zlib"
 
 [[unit]]
 unit = "gzio"
-source = "src/zlib/gzio.c"
-# Retail zlib 1.1.3 with its errno definition (src/zlib: vendor/ stays
-# pristine); still part of the zlib module.
+source = "vendor/zlib-1.1.3/gzio.c"
+# NWC's copy: the signed header length and the errno definition
+# (vendor/zlib-1.1.3/gzio.c.patch).
 module = "zlib-1.1.3"
 flags = "zlib_o2_ml_gr_c_windows"
 compiler = "msvc6-rtm"
