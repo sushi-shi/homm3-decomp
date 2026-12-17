@@ -64,9 +64,11 @@ requested font and record its data size.
 
 The loader at 0x5863b0 opens the file by name and reads the entire file.
 If opening fails it displays “Init Font Error” and returns with a null
-data pointer. The name `HzkFont` is inferred from the files and the
-object's place between `hiscore` and `iconwdgt`. Neither English image
-contains the two file names or the error message.
+data pointer. The class is `CHZFont`: its constructor, taking a `char*`
+file name, and its destructor both fit their slots in the Chinese build's
+jump table under that name. The object sits between `hiscore` and
+`iconwdgt`. Neither English image contains the two file names or the
+error message.
 
 **[Chinese] Drawing.** `DrawCharacter` at 0x532230 takes a pointer.
 For a lead byte at least 0xa0 it reads both bytes, indexes a 94-column

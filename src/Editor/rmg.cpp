@@ -807,7 +807,7 @@ MAC_ADDRESS(0x22d308, 0x18)
 TAdventureObjectType type_map_square::get_trigger_type() const
 {
     TObjectType* prototype = m_objects[0]->get_link()->m_prototype;
-    return prototype->getType();
+    return TAdventureObjectType(prototype->getType());
 }
 
 // The one-level view constructor is written out, ahead of the allocating

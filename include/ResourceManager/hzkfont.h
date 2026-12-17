@@ -3,10 +3,10 @@
 
 // Simplified Chinese SoD stores 94 glyphs per row of character codes.
 // The second byte selects the column. Each bitmap row uses whole bytes.
-class HzkFont {
+class CHZFont {
 public:
-    HzkFont(const char* filename, unsigned width, unsigned height);
-    virtual ~HzkFont();
+    CHZFont(char* filename, unsigned width, unsigned height);
+    virtual ~CHZFont();
 
     const unsigned char* glyph(const unsigned char* code) const
     {

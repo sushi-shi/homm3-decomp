@@ -12,9 +12,9 @@
 #include "platform.h"
 
 static int g_cachedDataSize;
-static HzkFont* g_hzk12;
-static HzkFont* g_hzk16;
-static HzkFont* g_hzk24;
+static CHZFont* g_hzk12;
+static CHZFont* g_hzk16;
+static CHZFont* g_hzk24;
 static unsigned char* g_cachedData;
 static font::TFontSpec* g_cachedSpec;
 static int g_hzkLoaded;
@@ -39,9 +39,9 @@ font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
     : resource(name, RType_font), fs(fontspec)
 {
     if (!g_hzkLoaded) {
-        g_hzk12 = new HzkFont("HZK12", 12, 12);
-        g_hzk16 = new HzkFont("HZK12", 12, 12);
-        g_hzk24 = new HzkFont("HZK24h", 24, 24);
+        g_hzk12 = new CHZFont("HZK12", 12, 12);
+        g_hzk16 = new CHZFont("HZK12", 12, 12);
+        g_hzk24 = new CHZFont("HZK24h", 24, 24);
         g_hzkLoaded = 1;
     }
 
@@ -216,17 +216,17 @@ void font::DrawStringExecute(const unsigned char* text, int count,
 {
     // The localizer left timing calls on two GB2312 strings ("player"
     // and "this morning") and on some strings starting with a lead byte.
-    if (strstr(text, "\xcd\xe6\xbc\xd2"))
+    if (strstr((const char*)text, "\xcd\xe6\xbc\xd2"))
         GetTickCount();
-    if (strstr(text, "\xbd\xf1\xcc\xec\xd4\xe7\xc9\xcf"))
+    if (strstr((const char*)text, "\xbd\xf1\xcc\xec\xd4\xe7\xc9\xcf"))
         GetTickCount();
-    if (static_cast<unsigned char>(*text) > 0xa0 && strlen(text) != 12)
+    if (*text > 0xa0 && strlen((const char*)text) != 12)
         GetTickCount();
 
     y += fs.baseyoffset;
-    if (static_cast<unsigned char>(*text) && static_cast<unsigned char>(*text) < 0xa0
-        && fs.abc[static_cast<unsigned char>(*text)].abcA < 0)
-        x -= fs.abc[static_cast<unsigned char>(*text)].abcA;
+    if (*text && *text < 0xa0
+        && fs.abc[*text].abcA < 0)
+        x -= fs.abc[*text].abcA;
 
     if (y < clipY)
         return;
@@ -234,7 +234,7 @@ void font::DrawStringExecute(const unsigned char* text, int count,
         return;
 
     while (count > 0 && x + 1 < clipX) {
-        if (static_cast<unsigned char>(*text) < 0xa0) {
+        if (*text < 0xa0) {
             x += GetCharacterWidth(*text);
         } else {
             x += GetCharacterWidth(*text);
@@ -285,7 +285,7 @@ void font::DrawStringExecute(const unsigned char* text, int count,
             }
             x += GetCharacterWidth(c);
         }
-        if (static_cast<unsigned char>(*text) >= 0xa0) {
+        if (*text >= 0xa0) {
             text++;
             count--;
             currPos++;
