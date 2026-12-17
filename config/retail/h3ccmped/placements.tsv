@@ -261,7 +261,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00010e90	0x1e	func	??_GTStrGzInflateBufBase@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@UAEPAXI@Z	CampaignDoc	external	vtable of TStrGzInflateBufBase@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197 (RTTI) slot 0
 0x00010eb0	0x1e	func	??_GTStrGzInflateBuf@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@UAEPAXI@Z	CampaignDoc	external	vtable ??_7TStrGzInflateBuf@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@6BTStrGzInflateBufBase@1@@ stored by 0x00010d70 slot 0
 0x00010ed0	0x55	func	??1TStrGzInflateBuf@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@UAE@XZ	CampaignDoc	external	masked body (85 bytes, 7 relocations) unique at a census start
-0x00011ae0	0x17	func	??0TAllocationFailure@@QAE@XZ	gzinflatebuf	external	referenced by ?underflow@TGzInflateBuf@@UAEHXZ at +0x23d
+0x00011ae0	0x17	func	??0TAllocationFailure@@QAE@XZ	gzinflatebuf	external	referenced by ?underflow@TGzInflateBuf@@EAEHXZ at +0x23d
 0x00011b00	0x12	func	??0TScenarioHeroBonus@@QAE@H@Z	CampaignDoc	external	masked body (18 bytes, 1 relocations) unique at a census start
 0x000134f0	0x10e	func	??1TScenarioRecord@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@QAE@XZ	CampaignDoc	external	masked body (270 bytes, 11 relocations) unique at a census start
 0x00014000	0x1e	func	??_GTCampaignDocInvalidFileVersion@@UAEPAXI@Z	CampaignDoc	external	vtable of TCampaignDocInvalidFileVersion (RTTI) slot 1; ICF-folded with 1 identical bodies
@@ -419,16 +419,16 @@ rva	size	kind	name	unit	linkage	evidence
 0x00025250	0x123	func	??1TGzDeflateBuf@@UAE@XZ	gzinflatebuf	external	masked body (291 bytes, 14 relocations) unique at a census start
 0x00025380	0x124	func	?_putLong@TGzDeflateBuf@@AAEXK@Z	gzinflatebuf	external	masked body (292 bytes, 0 relocations) unique at a census start
 0x000254b0	0xe8	func	?sync@TGzDeflateBuf@@EAEHXZ	gzinflatebuf	external	masked body (232 bytes, 3 relocations) unique at a census start
-0x000255a0	0xce	func	?overflow@TGzDeflateBuf@@MAEHH@Z	gzinflatebuf	external	masked body (206 bytes, 3 relocations) unique at a census start
+0x000255a0	0xce	func	?overflow@TGzDeflateBuf@@EAEHH@Z	gzinflatebuf	external	masked body (206 bytes, 3 relocations) unique at a census start
 0x00025670	0x6d	func	?_getC@TGzInflateBuf@@AAEHXZ	gzinflatebuf	external	masked body (109 bytes, 0 relocations) unique at a census start
 0x000256e0	0x11	func	?_putBackC@TGzInflateBuf@@AAEXD@Z	gzinflatebuf	external	masked body (17 bytes, 0 relocations) unique at a census start
 0x00025700	0x5a7	func	??0TGzInflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z	gzinflatebuf	external	masked body (1447 bytes, 111 relocations) unique at a census start
-0x00025cb0	0xba	func	??0TDataError@TGzInflateBuf@@QAE@XZ	gzinflatebuf	external	masked body (186 bytes, 11 relocations) unique at a census start
+0x00025cb0	0xba	func	??0TDataError@TGzInflateBuf@@AAE@XZ	gzinflatebuf	external	masked body (186 bytes, 11 relocations) unique at a census start
 0x00025d70	0x4b	func	??1TAllocationFailure@@UAE@XZ	gzinflatebuf	external	referenced by ??_GTAllocationFailure@@UAEPAXI@Z at +0x4; ICF-folded with 8 identical bodies
 0x00025dc0	0x15a	func	??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z	gzinflatebuf	external	referenced by __CT??_R0?AVTDataError@TGzInflateBuf@@@8??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z28 at +0x18
 0x00025f20	0x1e	func	??_GTGzInflateBuf@@UAEPAXI@Z	gzinflatebuf	external	vtable of TGzInflateBuf (RTTI) slot 0
 0x00025f40	0xfb	func	??1TGzInflateBuf@@UAE@XZ	gzinflatebuf	external	masked body (251 bytes, 10 relocations) unique at a census start
-0x00026040	0x25a	func	?underflow@TGzInflateBuf@@UAEHXZ	gzinflatebuf	external	masked body (602 bytes, 29 relocations) unique at a census start
+0x00026040	0x25a	func	?underflow@TGzInflateBuf@@EAEHXZ	gzinflatebuf	external	masked body (602 bytes, 29 relocations) unique at a census start
 0x000262a0	0x29	func	?_mustGetC@TGzInflateBuf@@AAEHXZ	gzinflatebuf	external	masked body (41 bytes, 4 relocations) unique at a census start
 0x000262d0	0x58	func	?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ	gzinflatebuf	external	masked body (88 bytes, 0 relocations) unique at a census start
 0x00026360	0x6c	func	?InitializeHeroTraitsTable@@YA_NXZ	herodefs	external	masked body (108 bytes, 3 relocations) unique at a census start
@@ -755,7 +755,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00049bd0	0x7	func	?get_memory_usage@Bitmap16Bit@@UBEHXZ	bitmap16	external	vtable of Bitmap16Bit (RTTI) slot 2
 0x00049be0	0x13a	func	?Draw@Bitmap16Bit@@QBEXHHHHPAGHHHHH_N@Z	bitmap16	external	masked body (314 bytes, 0 relocations) unique at a census start
 0x00049d20	0x70	func	?clear@LODFile@@QAEXXZ	lodfile	external	masked body (112 bytes, 2 relocations) unique at a census start
-0x00049d90	0x5f	func	?getDataPtr@LODFile@@AAEPAXPBD@Z	lodfile	external	masked body (95 bytes, 2 relocations) unique at a census start
+0x00049d90	0x5f	func	?getDataPtr@LODFile@@AAEPAU_iobuf@@PBD@Z	lodfile	external	masked body (95 bytes, 2 relocations) unique at a census start
 0x00049df0	0x41	func	?getItemIndex@LODFile@@QAEPAULODEntry@@PBD@Z	lodfile	external	masked body (65 bytes, 1 relocations) unique at a census start
 0x00049e40	0x13d	func	?Find@LODFile@@AAEXIIPBD@Z	lodfile	external	masked body (317 bytes, 3 relocations) unique at a census start
 0x00049f80	0x13	func	??0LODEntry@@QAE@XZ	lodfile	external	masked body (19 bytes, 0 relocations) unique at a census start
@@ -4192,7 +4192,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c36d4	0x4	data	_g_defaultGameContext	gamecontext	internal	referenced by __h3cg$gamecontext$static_ctor$g_installedGameContext at +0x6
 0x000c5548	0x30	data	_g_victorPcxDefaultPalette	savepcx	external	referenced by _loadpcx@8 at +0x42e
 0x000c5578	0x5	data	_g_victorPcxScratchRows	savepcx	external	referenced by _loadpcx@8 at +0x137
-0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x45
+0x000c5a28	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ??0TDataError@TGzInflateBuf@@AAE@XZ at +0x45
 0x000c5a30	0x3c	data	?aArtifactSlotMasks@@3QBUTArtifactSlotMask@@B	artifact	external	referenced by __h3cg$artifact$static_ctor$aArtifactSlotMasks at +0x1a
 0x000c5a6c	0x1	data	_?$S20@?7??InitializeArtifactTraitsTable@@YA_NXZ@4EA	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0xb6
 0x000c5a70	0x8	data	_?pAutoStringBuffer@?CL@??InitializeArtifactTraitsTable@@YA_NXZ@4V?$TAutoArrayPtr@D@@A	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x410

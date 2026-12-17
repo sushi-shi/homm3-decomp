@@ -31,7 +31,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00001f7f	0x1c	func	??_Gruntime_error@std@@UAEPAXI@Z	rmg_support	external	vtable of runtime_error@std (RTTI) slot 0
 0x00001f9b	0x5d	func	??0runtime_error@std@@QAE@ABV01@@Z	rmg_support	external	referenced by ?_Doraise@runtime_error@std@@MBEXXZ at +0xb
 0x00001ff8	0x5d	func	??0TRuntimeError@@QAE@XZ	objecttype	external	referenced by ?load@TObjectTypeTable@@QAEXPBD@Z at +0x31
-0x00002055	0x64	func	??0runtime_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	objecttype	external	referenced by ??0TDataError@TGzInflateBuf@@QAE@XZ at +0x2e
+0x00002055	0x64	func	??0runtime_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	objecttype	external	referenced by ??0TDataError@TGzInflateBuf@@AAE@XZ at +0x2e
 0x000020b9	0x1c	func	??_GTRuntimeError@@UAEPAXI@Z	rmg_support	external	vtable of TRuntimeError (RTTI) slot 0
 0x000020d5	0x3d	func	??1TRuntimeError@@UAE@XZ	rmg_support	external	referenced by ??_GTRuntimeError@@UAEPAXI@Z at +0x4
 0x00002112	0x1c	func	??_GTAllocationFailure@@UAEPAXI@Z	rmg_support	external	vtable of TAllocationFailure (RTTI) slot 0
@@ -1427,17 +1427,17 @@ rva	size	kind	name	unit	linkage	evidence
 0x000493a2	0xbf	func	??1TGzDeflateBuf@@UAE@XZ	gzinflatebuf	external	masked body (191 bytes, 12 relocations) unique at a census start
 0x00049461	0x3e	func	?_putLong@TGzDeflateBuf@@AAEXK@Z	gzinflatebuf	external	masked body (62 bytes, 4 relocations) unique at a census start
 0x0004949f	0xbe	func	?sync@TGzDeflateBuf@@EAEHXZ	gzinflatebuf	external	masked body (190 bytes, 3 relocations) unique at a census start
-0x0004955d	0xb2	func	?overflow@TGzDeflateBuf@@MAEHH@Z	gzinflatebuf	external	masked body (178 bytes, 3 relocations) unique at a census start
+0x0004955d	0xb2	func	?overflow@TGzDeflateBuf@@EAEHH@Z	gzinflatebuf	external	masked body (178 bytes, 3 relocations) unique at a census start
 0x0004960f	0x54	func	?_getC@TGzInflateBuf@@AAEHXZ	gzinflatebuf	external	masked body (84 bytes, 0 relocations) unique at a census start
 0x00049663	0x2ae	func	??0TGzInflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z	gzinflatebuf	external	masked body (686 bytes, 51 relocations) unique at a census start
-0x00049911	0x55	func	??0TDataError@TGzInflateBuf@@QAE@XZ	gzinflatebuf	external	masked body (85 bytes, 7 relocations) unique at a census start
+0x00049911	0x55	func	??0TDataError@TGzInflateBuf@@AAE@XZ	gzinflatebuf	external	masked body (85 bytes, 7 relocations) unique at a census start
 0x00049966	0x1c	func	??_GTDataError@TGzInflateBuf@@UAEPAXI@Z	gzinflatebuf	external	vtable of TDataError@TGzInflateBuf (RTTI) slot 0
 0x00049982	0x3d	func	??1TDataError@TGzInflateBuf@@UAE@XZ	gzinflatebuf	external	referenced by ??_GTDataError@TGzInflateBuf@@UAEPAXI@Z at +0x4
 0x000499bf	0x28	func	?_mustGetC@TGzInflateBuf@@AAEHXZ	gzinflatebuf	external	masked body (40 bytes, 4 relocations) unique at a census start
 0x000499e7	0x18	func	??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z	gzinflatebuf	external	referenced by __CT??_R0?AVTDataError@TGzInflateBuf@@@8??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z28 at +0x18
 0x000499ff	0x1c	func	??_GTGzInflateBuf@@UAEPAXI@Z	gzinflatebuf	external	vtable of TGzInflateBuf (RTTI) slot 0
 0x00049a1b	0x9b	func	??1TGzInflateBuf@@UAE@XZ	gzinflatebuf	external	masked body (155 bytes, 8 relocations) unique at a census start
-0x00049ab6	0x168	func	?underflow@TGzInflateBuf@@UAEHXZ	gzinflatebuf	external	masked body (360 bytes, 12 relocations) unique at a census start
+0x00049ab6	0x168	func	?underflow@TGzInflateBuf@@EAEHXZ	gzinflatebuf	external	masked body (360 bytes, 12 relocations) unique at a census start
 0x00049c1e	0x32	func	?_mustGetLong@TGzInflateBuf@@AAEKXZ	gzinflatebuf	external	masked body (50 bytes, 4 relocations) unique at a census start
 0x00049c50	0xe	func	??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAE@XZ	objecttype	external	referenced by ?_generateRandomMap@TMapDoc@@AAE_NXZ at +0x1e3
 0x00049c5e	0x6	func	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 1; ICF-folded with 1 identical bodies
@@ -1828,7 +1828,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00090366	0x82	func	??0TObjectType@@QAE@XZ	objecttype	external	masked body (130 bytes, 9 relocations) unique at a census start
 0x000903e8	0x227	func	?setImageName@TObjectType@@QAEAAV1@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	objecttype	external	masked body (551 bytes, 33 relocations) unique at a census start
 0x0009060f	0x1e	func	??0_TImageInfo@TObjectType@@QAE@XZ	objecttype	external	masked body (30 bytes, 2 relocations) unique at a census start
-0x0009066a	0xa	func	?imageCache@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@$AV23@A	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x1d
+0x0009066a	0xa	func	?aImageInfo@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@$AV23@A	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x1d
 0x00090674	0x5d	func	?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	objecttype	external	masked body (93 bytes, 10 relocations) unique at a census start
 0x000906d1	0xd	func	__h3cg$objecttype$static_dtor$kEmptyName	objecttype	external	referenced by ?getImageName@TObjectType@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ at +0x2b
 0x000906de	0x1d	func	?setTerrainMask@TObjectType@@QAEAAV1@ABV?$bitset@$09@std@@@Z	objecttype	external	masked body (29 bytes, 1 relocations) unique at a census start
@@ -2633,7 +2633,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000e3cb0	0x5d	func	?set@?$bitset@$03@std@@QAEAAV12@I_N@Z	gamecontext	external	masked body (93 bytes, 1 relocations) unique at a census start
 0x000e3d10	0xe0	func	?_Xran@?$bitset@$03@std@@ABEXXZ	gamecontext	external	referenced by __h3cg$gamecontext$static_ctor$g_gameContextFeatures at +0xc5
 0x000e3e20	0x70	func	?clear@LODFile@@QAEXXZ	lodfile	external	masked body (112 bytes, 2 relocations) unique at a census start
-0x000e3e90	0x5f	func	?getDataPtr@LODFile@@AAEPAXPBD@Z	lodfile	external	masked body (95 bytes, 2 relocations) unique at a census start
+0x000e3e90	0x5f	func	?getDataPtr@LODFile@@AAEPAU_iobuf@@PBD@Z	lodfile	external	masked body (95 bytes, 2 relocations) unique at a census start
 0x000e3ef0	0x41	func	?getItemIndex@LODFile@@QAEPAULODEntry@@PBD@Z	lodfile	external	masked body (65 bytes, 1 relocations) unique at a census start
 0x000e3f40	0x13d	func	?Find@LODFile@@AAEXIIPBD@Z	lodfile	external	masked body (317 bytes, 3 relocations) unique at a census start
 0x000e4080	0x13	func	??0LODEntry@@QAE@XZ	lodfile	external	masked body (19 bytes, 0 relocations) unique at a census start
@@ -4169,7 +4169,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x001aa5d8	0x1c	data	_g_victorLock6$S22027	savetga	internal	referenced by _victorDestroyLock6 at +0x1
 0x001aa618	0x1c	data	_g_victorLock7$S22015	savebmp	internal	referenced by _victorDestroyLock7 at +0x1
 0x001aa634	0x1	data	?$S135@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@4EA	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x3
-0x001aa640	0x10	data	?imageCache@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@4V34@A	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x16
+0x001aa640	0x10	data	?aImageInfo@?1??_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ@4V34@A	objecttype	external	referenced by ?_getAImageInfo@TObjectType@@CAAAV?$vector@U_TImageInfo@TObjectType@@V?$allocator@U_TImageInfo@TObjectType@@@std@@@std@@XZ at +0x16
 0x001aa670	0x4	data	?_Stz@?$fpos@H@std@@0HA	resourcemanager	external	referenced by ?seekoff@TMFCFileBuf@@MAE?AV?$fpos@H@std@@JW4seekdir@ios_base@3@H@Z at +0xa6
 0x001aa70c	0x4	data	_g_victorDibMode	viccore	external	referenced by _allocimage@16 at +0x1
 0x001aa710	0x4	data	_g_victorCreateDibSection	viccore	external	referenced by _victorAllocateImage at +0x162
