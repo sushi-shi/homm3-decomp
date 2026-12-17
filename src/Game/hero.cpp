@@ -1531,6 +1531,10 @@ bool hero::HasArtifact(TArtifact whichArtifact) const
 // Complete returns in AL at 0x004d9252; the recursive call tests AL at 0x004d9244.
 // The older Dreamcast interface uses int for both types. The SoD jump
 // to 0x56d4e0 fits the bool result and TArtifact argument together.
+// Dreamcast braces the slot loop's return (hero.cpp:1455-1458: the brace
+// lines unrecorded, two scopes on the return). The body then costs 150 IL
+// tuples, so GetLuck's town test and get_morale_description's string
+// expansions keep the game's inline decisions (148 without the braces).
 VA(0x004d91f0, 0x70)
 DC_ADDRESS(0x0cc26c, 0x3c)
 MAC_ADDRESS(0x0f4dfc, 0xc4)
@@ -1541,8 +1545,9 @@ bool hero::IsWieldingArtifact(TArtifact whichArtifact) const
         return equipped[eArtifactSlotSpellbook].type == whichArtifact;
     } else {
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            if (equipped[slot].type == whichArtifact)
+            if (equipped[slot].type == whichArtifact) {
                 return true;
+            }
         }
     }
     return akArtifactTraits[whichArtifact].m_targetCombo != -1
