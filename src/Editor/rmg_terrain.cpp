@@ -108,7 +108,7 @@ struct TFlippedState {
 // as the /Od SoD 3.1 game's copy has it (0x6c4a50: each arm's reference in
 // its own temporary).
 template <class T>
-inline const T& clampToRange(const T& minimum, const T& value,
+inline const T& clamp(const T& minimum, const T& value,
                              const T& maximum)
 {
     return value < minimum ? minimum : value > maximum ? maximum : value;
@@ -1790,7 +1790,7 @@ void TTerrainPlacementOp::_TImpl::getTransitions(
 //   e C ?
 //   o ? ?
 // Written as the /Od SoD 3.1 game has it (0x6c0110, byte-equal at /Od): the
-// table index in a local, the clamp limits from m_size. With clampToRange
+// table index in a local, the clamp limits from m_size. With clamp
 // in its /Od form as well, the map editor's table stores follow (97.34 ->
 // 100); the game stays exact.
 VA(0x005b6ba0, 0x24c)
@@ -1817,15 +1817,15 @@ bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
     s32 index = (flip.m_flipY << 1) | flip.m_flipX;
     const TPoint<int>* pair = aakDiagOffset[index];
     TTilePoint nearby(
-        clampToRange(
+        clamp(
             0, static_cast<s32>(point.x()) + pair[0].x(), static_cast<s32>(m_size.x()) - 1),
-        clampToRange(
+        clamp(
             0, static_cast<s32>(point.y()) + pair[0].y(), static_cast<s32>(m_size.y()) - 1));
     if (_getTileTerrainType(nearby) == terrain)
         return true;
-    nearby.x(clampToRange(
+    nearby.x(clamp(
         0, static_cast<s32>(point.x()) + pair[1].x(), static_cast<s32>(m_size.x()) - 1));
-    nearby.y(clampToRange(
+    nearby.y(clamp(
         0, static_cast<s32>(point.y()) + pair[1].y(), static_cast<s32>(m_size.y()) - 1));
     return _getTileTerrainType(nearby) == terrain;
 }
@@ -1854,11 +1854,11 @@ bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
     s32 index = (flip.m_flipY << 1) | flip.m_flipX;
     const TPoint<int>& offset = akDiagOffset[index];
     TTilePoint nearby(
-        clampToRange(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(m_size.x()) - 1), point.y());
+        clamp(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(m_size.x()) - 1), point.y());
     if (_getTileTerrainType(nearby) != terrain)
         return true;
     nearby.x(point.x());
-    nearby.y(clampToRange(0, static_cast<s32>(point.y()) + offset.y(), static_cast<s32>(m_size.y()) - 1));
+    nearby.y(clamp(0, static_cast<s32>(point.y()) + offset.y(), static_cast<s32>(m_size.y()) - 1));
     return _getTileTerrainType(nearby) != terrain;
 }
 

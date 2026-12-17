@@ -150,7 +150,7 @@ const char* GetResourceBonusDescription(int townType)
 
 // The modal progress bar retail raises around the generator run.  Vtable
 // 0x641b14 names three of its four bodies outright (0x577090 scalar deleting
-// destructor, 0x577300 SetTotal, 0x577320 Advance); the constructor 0x576f00
+// destructor, 0x577300 SetTotal, 0x577320 increment); the constructor 0x576f00
 // and the repaint 0x577180 reach the rest.  Ordinal name.
 // Mac RTTI names this class type_map_creation_bar (type_info of vtable data+0x4f340); formerly TRandomMapProgress.
 class type_map_creation_bar : public type_progress_bar {
@@ -167,9 +167,11 @@ public:
     virtual ~type_map_creation_bar();
     virtual void setTotal(int totalSteps);
 
-    virtual void advance(int amount);
-    // Descriptive name inferred from the retained progress-bar repaint body.
-    void updateProgressBar();  // retail 0x577180
+    virtual void increment(int amount);
+    // The retained progress-bar repaint body.
+    //
+    // Evidence: the SoD jump fits this spelling.
+    void draw();  // retail 0x577180
 };
 // The known fields fill 0x28 bytes. This extent reproduces the caller's
 // 0xa0 frame and progress receiver at ebp-0x5c (retail 0x5862ef); the
@@ -207,7 +209,7 @@ type_map_creation_bar::type_map_creation_bar(int totalSteps)
     for (unsigned int i = 0; i < m_widgets.size(); i++)
         m_window->AddWidget(m_widgets[i], -1);
     gpWindowManager->AddWindow(m_window, -1, true);
-    updateProgressBar();
+    draw();
     gpWindowManager->UpdateScreen();
 }
 
@@ -229,7 +231,7 @@ type_map_creation_bar::~type_map_creation_bar()
 
 VA(0x00577180, 0x17F)
 MAC_ADDRESS(0x16d988, 0x1fc) // MAC_ABSTRACTION_FROM(tokens1:adf3e602a908,33.7891): restore both CSprite bitmap-overload calls; native 0x16da90/0x16db18 expands the same map/width/height/pitch forwarding.
-void type_map_creation_bar::updateProgressBar()
+void type_map_creation_bar::draw()
 {
     int i;
     int position;
@@ -271,7 +273,7 @@ OD_ADDRESS(0x669440, 0x26)
 void type_map_creation_bar::setTotal(int totalSteps)
 {
     m_steps = totalSteps;
-    updateProgressBar();
+    draw();
 }
 
 // The vtable body and GenerateRandomMap's inlined final step share this
@@ -282,10 +284,10 @@ void type_map_creation_bar::setTotal(int totalSteps)
 VA(0x00577320, 0x31)
 MAC_ADDRESS(0x16dba8, 0x58)
 OD_ADDRESS(0x669470, 0x3c)
-void type_map_creation_bar::advance(int amount)
+void type_map_creation_bar::increment(int amount)
 {
     m_done = min(m_done + amount, m_steps);
-    updateProgressBar();
+    draw();
 }
 
 // DC retains the tempText[100] declaration and SaveValid's call at line249,
@@ -5683,7 +5685,7 @@ bool TSingleSelectionWindow::generateRandomMap(const char* name)
         path += name;
 
         result = request.generate(path.c_str(), &progress);
-        progress.advance(1);
+        progress.increment(1);
     }
 
     StopMouseThread();

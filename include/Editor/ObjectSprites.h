@@ -49,7 +49,7 @@ public:
     }
     // ~TObjectSpritePtr's body is the same and folds into this one.
     // Former residual (99.17%, exact now) was a label: retail calls the ICF-folded bare `ret`
-    // at 0x40ed06 (labelled type_object::releaseReservation). The fold of
+    // at 0x40ed06 (labelled type_object::destroy). The fold of
     // _unlockSprite onto it was held while ten of the other 28 bare-`ret`
     // bodies were unidentified twins: 0x4ac3de (drawRiverToOutlet's
     // offsetByDirection cleanup, registered at 0x4ac168), 0x4cde2a, 0x4f5e3f

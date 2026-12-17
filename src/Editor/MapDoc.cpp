@@ -429,7 +429,7 @@ public:
     TMapGenerationProgressDlg(CWnd* pParent);
 
     virtual void setTotal(int totalSteps);
-    virtual void advance(int amount);
+    virtual void increment(int amount);
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -485,7 +485,7 @@ void TMapGenerationProgressDlg::setTotal(int totalSteps)
 }
 
 VA(0x0045e1a6, 0x4c)
-void TMapGenerationProgressDlg::advance(int amount)
+void TMapGenerationProgressDlg::increment(int amount)
 {
     m_done = clamp<long>(0, m_done + amount, m_steps);
     if (_m_bInitialized)

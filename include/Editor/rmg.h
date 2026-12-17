@@ -291,7 +291,7 @@ public:
     // Written out in rmg.cpp, behind the constructor.
     ~type_map_square();
     void clear();
-    void write(TAbstractFile* outfile);
+    void save(TAbstractFile* outfile);
 
     // SoD 0x5ff250..0x6011a0 emits the cell operations in header order
     // between the terrain map and the prototype link constructor.
@@ -308,17 +308,21 @@ public:
     unsigned int get_distance_to_border() const { return m_zonePathCost; }
     // Routing reads of the /Od SoD 3.1 game (movement cost 0x5ff450, road
     // type 0x5ff800, blocked sides 0x61ec30, predecessor 0x611d20, outlet
-    // mark 0x601150). Role-derived names.
+    // mark 0x601150). Role-derived names, except the predecessor's.
+    //
+    // Evidence: the SoD jump fits get_previous_point.
     unsigned int getMovementCost() const { return m_cost; }
     // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
     int getConnectionZone() const { return m_connectionZone; }
     unsigned int getConnectionDirection() const { return m_tileData.m_connectionDirection; }
     // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
     // both out of line (0x611430, 0x611460, behind add_object, their first
-    // caller). Role-derived names.
-    unsigned int getObjectDistance() const { return m_objectDistance; }
+    // caller). The setter's name is role-derived.
+    //
+    // Evidence: the SoD jump fits get_distance_to_trigger.
+    unsigned int get_distance_to_trigger() const { return m_objectDistance; }
     unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
-    type_3d_point getPreviousTile() const { return m_previousTile; }
+    type_3d_point get_previous_point() const { return m_previousTile; }
     // Connection-mark reads of the path opener (openConnectionPath has the
     // evidence): retail tests the present bit in memory and loads the key
     // colour separately, and the two inline sites are part of the count
@@ -373,7 +377,7 @@ public:
         return m_tileData.m_paintZoneTerrain != 0;
     }
     // Group fit 0x546ed5 shifts bit 23 and tests the byte result.
-    bool isPlacementOutline() const
+    bool is_perimeter() const
     {
         return m_tileData.m_placementOutline != 0;
     }
@@ -402,7 +406,7 @@ public:
     // The /Od SoD 3.1 game's body (0x5ffb10) reads the land type field
     // directly, with no get_terrain() call. That costs 44 (not free, against
     // 39 through the getter): placeMineSite then keeps retail's third clear()
-    // a call (98.38 -> 100 with the direct-return getLevelPosition), and the
+    // a call (98.38 -> 100 with the direct-return get_center), and the
     // /Od-shaped decorateMapCell and buildRoadCostMap need their braced
     // bodies (rmg.cpp has the measurements).
     bool is_passable() const
@@ -413,7 +417,7 @@ public:
     // test the truncated byte. Direct bitfield conditions fold to a dword
     // mask; keep this same ordinary query at each recovered boundary.
     // Evidence: the /Od body (0x5ffb70) converts with an explicit compare.
-    bool isObjectEntrance() const
+    bool is_trigger() const
     {
         return m_tileData.m_objectEntrance != 0;
     }
@@ -431,8 +435,10 @@ public:
     }
     // CreateRiver's predicate reads shift the high tile bits and test a
     // byte result. These queries recover that boundary; direct field tests
-    // instead use dword masks. Names remain provisional without RMG symbols.
-    bool isRiverJoinTarget() const { return m_tileData.m_riverJoinTarget != 0; }
+    // instead use dword masks. The other names remain provisional.
+    //
+    // Evidence: the SoD jump fits is_water_source.
+    bool is_water_source() const { return m_tileData.m_riverJoinTarget != 0; }
     bool isRiverOutletTarget() const { return m_tileData.m_riverOutletTarget != 0; }
     bool isNearRiver() const { return m_tileData.m_nearRiver != 0; }
     bool getRiverFlipX() const { return m_tileData.m_riverFlipX != 0; }
@@ -474,9 +480,9 @@ public:
         m_previousTile = previous;
     }
     void set_passable(bool passable) { m_tileData.m_passable = passable; }
-    void setPlacementOutline(bool outline) { m_tileData.m_placementOutline = outline; }
+    void set_perimeter(bool outline) { m_tileData.m_placementOutline = outline; }
     void setObjectDistance(int distance) { m_objectDistance = distance; }
-    inline void setNearRiver(bool nearRiver);
+    inline void set_river_adjacent(bool nearRiver);
     inline void set_river_tile(TRiverType riverType, int frame,
         bool flipX, bool flipY);
     inline void set_river_type(TRiverType type);
@@ -488,9 +494,9 @@ public:
     inline void set_terrain(TTerrainType terrain, int frame,
         bool flipX, bool flipY);
     inline void set_tile(int frame);
-    inline void setObjectEntrance(bool entrance);
+    inline void set_trigger(bool entrance);
     inline void setRiverOutletTarget(bool target);
-    inline void setRiverJoinTarget(bool target);
+    inline void set_water_source(bool target);
 };
 
 // The templates follow the cell's object vector (SoD 0x622e20),
@@ -569,7 +575,7 @@ SIZE(type_treasure_def, 0x14);
 // and the two prototype link destructors. The factory interface above
 // and the inline definitions below reproduce that order. Their exact
 // location in the original headers is inferred.
-inline void type_map_square::setNearRiver(bool nearRiver)
+inline void type_map_square::set_river_adjacent(bool nearRiver)
 {
     m_tileData.m_nearRiver = nearRiver;
 }
@@ -616,7 +622,7 @@ inline void type_map_square::set_road_type(TRoadType type)
 // Mac commit 0x24abfc..0x24ac24 stores the obstacle fill before clearing the
 // path clearance, and its copy-back (0x24ac28) inserts the saved byte as the
 // bit. Retail group commit 0x5469b0 stores both saved bytes the same way.
-// Mac addGuard (0x2331d8, 0x233504, 0x233648) keeps the same per-setter
+// Mac place_monster (0x2331d8, 0x233504, 0x233648) keeps the same per-setter
 // store order: the set mark first, then the cleared one.
 // carveBranchingPaths (Mac 0x247098, 0x247708) keeps the same order.
 // The map editor's random object placer calls both (h3maped 0x4af463).
@@ -655,7 +661,7 @@ inline void type_map_square::set_tile(int frame)
     m_tile.m_terrainFrame = frame;
 }
 
-inline void type_map_square::setObjectEntrance(bool entrance)
+inline void type_map_square::set_trigger(bool entrance)
 {
     m_tileData.m_objectEntrance = entrance;
 }
@@ -665,7 +671,7 @@ inline void type_map_square::setRiverOutletTarget(bool target)
     m_tileData.m_riverOutletTarget = target;
 }
 
-inline void type_map_square::setRiverJoinTarget(bool target)
+inline void type_map_square::set_water_source(bool target)
 {
     m_tileData.m_riverJoinTarget = target;
 }
@@ -688,11 +694,11 @@ inline type_object_type_link::type_object_type_link(TObjectType* prototype)
 class type_object {
 public:
     virtual ~type_object();
-    virtual void releaseReservation();
+    virtual void destroy();
     // The quest-artifact override at 0x533a50 clears owned state, and its
     // generator callee replaces this object's property reference. These
     // mutable operations reject the earlier const receiver placeholder.
-    virtual bool completePlacement();
+    virtual bool finalize();
     virtual void write(TAbstractFile* outfile, int version);
 
     type_object_type_link* m_properties; // +0x04
@@ -709,7 +715,7 @@ public:
     bool m_blockedByCandidate;
 
     type_object(type_object_type_link* newProperties);
-    // The property reference by value. addObject reads its prototype through
+    // The property reference by value. place_object reads its prototype through
     // it: retail takes the object, its properties and the prototype through
     // one register there, an inlined getter's result (rmg.cpp has the
     // evidence). The get_link jump at 0x601270 has only bucket 1514.
@@ -720,12 +726,14 @@ public:
     //   (2,1) (1,1) (0,1)
     //   (2,0) (1,0) (0,0)=P
     // Shipyard water probing copies all three fields from the object before
-    // adding offsets; this value accessor models that copy boundary. The
-    // name is inferred from the Complete-only retail use. Mac retail expands
-    // it in every caller (createMonolithConnection, placeSeerHutForArtifact,
-    // addGuard) where an out-of-line body is called: a header inline.
-    const type_3d_point& getPosition() const { return m_position; }
-    void setPosition(type_3d_point position) { m_position = position; }
+    // adding offsets; this value accessor models that copy boundary. Mac
+    // retail expands it in every caller (createMonolithConnection,
+    // placeSeerHutForArtifact, place_monster) where an out-of-line body is
+    // called: a header inline.
+    //
+    // Evidence: the SoD jumps fit get_location and set_location.
+    const type_3d_point& get_location() const { return m_position; }
+    void set_location(type_3d_point position) { m_position = position; }
 #if defined(HOMM3_RMG_HOTFIX)
     type_3d_point getEntrance() const;
 #endif
@@ -734,8 +742,10 @@ public:
 
     // The footprint scorer's marks, each read and set through its own
     // accessor in the /Od SoD 3.1 game (0x602340..0x6024b0, behind the
-    // scorer). Role-derived names.
-    bool isAdjacentToCandidate() const { return m_adjacentToCandidate; }
+    // scorer). Role-derived names, except the adjacency pair's.
+    //
+    // Evidence: the SoD jumps fit is_adjacent and set_adjacent.
+    bool is_adjacent() const { return m_adjacentToCandidate; }
     bool isCandidateBehind() const { return m_candidateBehind; }
     bool isCandidateCovers() const { return m_candidateCovers; }
     bool isBlockedByCandidate() const { return m_blockedByCandidate; }
@@ -745,7 +755,7 @@ public:
     {
         return m_properties->m_overlapPriorities[m_position.m_x - x][m_position.m_y - y];
     }
-    void setAdjacentToCandidate() { m_adjacentToCandidate = true; }
+    void set_adjacent() { m_adjacentToCandidate = true; }
     void setCandidateBehind() { m_candidateBehind = true; }
     void setCandidateCovers() { m_candidateCovers = true; }
     void setBlockedByCandidate() { m_blockedByCandidate = true; }
@@ -794,9 +804,9 @@ protected:
 public:
     void splice(type_edge* other);
     void disconnect();
-    void flip();
+    void rotate();
     bool point_on_edge(type_2d_point point) const;
-    bool isRightOf(type_2d_point point) const;
+    bool point_is_right(type_2d_point point) const;
     // SoD 0x60c1d0..0x60c26f orders next, twin, vertex and zone.
     // Quad-edge navigation (Graphics Gems IV Sym/Onext/Oprev/Lnext/Lprev,
     // Org2d/Dest2d): these inline accessors are candidate sites for the
@@ -895,12 +905,12 @@ public:
 
     void clear();
     void place_object(type_object* object, type_3d_point position);
-    void markCoastalTiles();
+    void mark_beach();
     void floodConnectionCosts(type_3d_point position, bool waterZone);
 
     int get_height() const { return m_mapHeight; }
     int get_width() const { return m_mapWidth; }
-    int getNumberLevels() const { return m_numberLevels; }
+    int get_levels() const { return m_numberLevels; }
 
     inline type_map_square* get_square(type_2d_point point) const;
     inline type_map_square* get_square(type_3d_point point) const;
@@ -939,7 +949,9 @@ public:
 class t_abstract_random_generator {
 public:
     virtual ~t_abstract_random_generator();
-    virtual void addObject(type_object* object, type_3d_point position);
+protected:
+    virtual void place_object(type_object* object, type_3d_point position);
+public:
     // time(&m_randomSeed) at 0x536140 proves VC6 time_t (long).
     long m_randomSeed;                                 // +0x004
     int m_mapVersion;                                  // +0x008
@@ -987,7 +999,7 @@ SIZE(t_abstract_random_generator, 0xed8);
 // The definitions follow both classes in this header. See
 // docs/reference/header-boundaries.md for the placement evidence.
 //
-// Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
+// Mac place_monster copies a complete XY argument at 0x233228, 0x233490 and
 // 0x2335cc before the surface indexing expansion, and expands this
 // point-valued lookup where it calls nothing: a header inline.
 // The /Od SoD 3.1 game's body (0x601330) is the scalar lookup's own
@@ -1018,7 +1030,7 @@ inline type_map_square* type_random_map::get_square(type_2d_point point) const
 //
 // Evidence: the SoD 3.1 /Od body (0x601400) has the three-coordinate
 // overload's shape. Mac also scales the column and the row index
-// separately and adds the base last (addObject 0x242708..0x24271c:
+// separately and adds the base last (place_object 0x242708..0x24271c:
 // mulli x,44; mulli rows,44; add; add).
 // Probe (PR #285, 2026-12-14): `m_mapItems + (x + rows * width)` is exact
 // at /Od as well and gives the game's scoreObjectPlacement,
@@ -1372,7 +1384,7 @@ public:
         type_random_map_generator* generator, type_seer_hut* seerHut,
         const type_treasure_def* definition);
     virtual ~t_quest_artifact();
-    virtual bool completePlacement();
+    virtual bool finalize();
     // SoD 0x621da0, 0x621dc0 and 0x621de0 follow the seer hut's
     // set_artifact. The set_type jump selects this class, and the
     // placement of the body after the getters agrees.
@@ -1405,7 +1417,7 @@ public:
 
     type_key_tent(type_object_type_link* properties,
         type_random_map_generator* generator, int value);
-    virtual bool completePlacement();
+    virtual bool finalize();
 };
 SIZE(type_key_tent, 0x24);
 
@@ -1458,7 +1470,7 @@ public:
         type_random_map_generator* generator, THeroID heroIndex, int experience,
         int objectId);
 
-    virtual void releaseReservation();
+    virtual void destroy();
     virtual void write(TAbstractFile* outfile, int version);
 };
 SIZE(type_hero, 0x2c);
@@ -1558,10 +1570,10 @@ public:
     TRmgZoneBounds m_bounds;                // +0x18
     std::vector<type_object*> m_objects;    // +0x28
     std::vector<type_2d_vector> m_outline;          // +0x38
-    // addGuard 0x535575 sets this flag with the guard's local coordinates;
+    // place_monster 0x535575 sets this flag with the guard's local coordinates;
     // canPlaceTreasureGroup checks them.
     bool m_hasGuard;                        // +0x48, cleared by clear()
-    // addGuard stores x/y at 0x53556f.
+    // place_monster stores x/y at 0x53556f.
     // canPlaceTreasureGroup reads x/y
     // from +0x4c/+0x50 before translating the guard's neighborhood.
     type_2d_vector m_guardPosition;                // +0x4c
@@ -1575,8 +1587,8 @@ public:
     void destroy();
     void unusedMember();
     void mark_perimeter();
-    bool addGuard(type_object* guard);
-    bool canFitObject(type_object_type_link* properties, type_3d_point position);
+    bool place_monster(type_object* guard);
+    bool object_fits(type_object_type_link* properties, type_3d_point position);
     bool place_treasure(type_object* object);
     bool objectsAllowEntrances() const;
     void place_object(type_object* object, type_2d_point point);
@@ -1751,7 +1763,7 @@ public:
     type_map_zone(type_zone_def* slot);
     ~type_map_zone();
     // The /Od SoD 3.1 game keeps both out of line (0x6114a0, 0x6114d0,
-    // emitted behind addObject, their first caller): addObject sets the
+    // emitted behind place_object, their first caller): place_object sets the
     // zone's count to its read count plus one. Role-derived names.
     int get_object_count(TAdventureObjectType objectType) const
     {
@@ -1761,39 +1773,45 @@ public:
     {
         m_objectCountByType[objectType] = count;
     }
-    void addBoundaryPoint(type_2d_point point) { m_boundary.push_back(point); }
+    void add_vertex(type_2d_point point) { m_boundary.push_back(point); }
     // Mac copies each entrance into a temporary of its own before the
     // out-of-line push_back (createMonolithConnection 0x245dd4, 0x245ff0,
-    // 0x246198, 0x246280): an expanded by-value parameter. Role-derived
-    // name; the ground, shipyard and gate connections call it too.
-    void addEntrance(type_2d_point point) { m_entrances.push_back(point); }
+    // 0x246198, 0x246280): an expanded by-value parameter. The ground,
+    // shipyard and gate connections call it too.
+    //
+    // Evidence: the SoD jump fits this spelling.
+    void add_connection(type_2d_point point) { m_entrances.push_back(point); }
     // SoD 0x60d180 and 0x6179d0 both call vector::operator[] at
     // 0x623ef0. It uses the const begin (0x626050), distinct from
     // the mutable begin (0x6289f0) that insert calls twice.
-    type_2d_point getBoundaryPoint(int index) const { return m_boundary[index]; }
+    type_2d_point get_vertex(int index) const { return m_boundary[index]; }
     // The map editor keeps this accessor out of line right after the island
     // inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
-    // it and drops the body. Role-derived name, after getEntranceCount.
+    // it and drops the body.
+    //
+    // Evidence: the SoD jump fits this spelling.
     VA_AT(h3maped, 0x004a3244, 0x19)
-    int getBoundaryCount() const
+    int get_vertex_count() const
     {
         return m_boundary.size();
     }
-    type_2d_point getEntrance(int index) const { return m_entrances[index]; }
+    type_2d_point get_connection(int index) const { return m_entrances[index]; }
     // The map editor keeps this accessor out of line right after the junction
     // pass (0x4a8bfc, this in ECX); its only callers are that pass's entry test
     // and loop bound. The game expands every use and drops the body.
-    int getEntranceCount() const
+    int get_connection_count() const
     {
         return m_entrances.size();
     }
     // Quest distance relaxation and placement read and store +0x40 through
-    // these; see calculateQuestZoneDistances. Role-derived names.
-    int getQuestPlacementScore() const
+    // these; see calculateQuestZoneDistances.
+    //
+    // Evidence: the SoD jumps fit this pair of spellings.
+    int get_zone_distance() const
     {
         return m_questPlacementScore;
     }
-    void setQuestPlacementScore(int score)
+    void set_zone_distance(int score)
     {
         m_questPlacementScore = score;
     }
@@ -1808,7 +1826,7 @@ public:
     // stores through 0x23f508, the const and non-const vector<short> data()
     // calls CodeWarrior keeps one inline level below an accessor; the
     // distance check in joinExtraZones (0x23f858, 0x23f870) reads the same
-    // way, while initializeDistances' own subscripts expand. Role-derived.
+    // way, while init_zone_distances' own subscripts expand. Role-derived.
     // The /Od SoD 3.1 game's body (0x60dac0) sign-extends into an int result.
     int get_zone_distance(int column) const
     {
@@ -1821,7 +1839,7 @@ public:
     // SoD 3.1 passes the position by value at 0x618d3a. The setter at
     // 0x618e90 copies it to +0x30 and sets the flag at +0x3c. Mac
     // 0x2490c8..0x249108 also copies the three words before both stores.
-    void setPrimaryTownEntrance(type_3d_point position)
+    void set_town_location(type_3d_point position)
     {
         m_primaryTownEntrance = position;
         m_hasPrimaryTown = true;
@@ -1832,11 +1850,11 @@ public:
     // instead consumes the entrance XY components directly (Mac
     // 0x2492a4/0x2492b0). An assigned local result shifts the writer's stack
     // homes; keep the direct member result for these whole-value reads.
-    type_3d_point getPrimaryTownEntrance() const
+    type_3d_point get_town_location() const
     {
         return m_primaryTownEntrance;
     }
-    // Only generate's debug trace reads it (the /Od SoD 3.1 game's body
+    // Only make_map's debug trace reads it (the /Od SoD 3.1 game's body
     // 0x60c1b0 returns the member). Role-derived name.
     int get_size() const
     {
@@ -1848,7 +1866,7 @@ public:
     }
     // Both the level-occupancy pass and the bounds pass in
     // FilterZonePositions copy the whole coordinate before selecting a
-    // component; no DC name is known. Retail Mac expands it in
+    // component. Retail Mac expands it in
     // joinExtraZones (0x23f578, 0x23f5b0) where an ordinary member would
     // stay a call, so it is an in-class inline. The /Od SoD 3.1 game's body
     // (0x609ab0) returns the member directly, Mac's single copy. With the
@@ -1856,11 +1874,13 @@ public:
     // createSubterraneanGate, decorateMapCell, placeGuard and buildRoadCostMap
     // every game RMG function exact before stays exact (joinExtraZones
     // 93.94 -> 100); an owned result copy lowers those reshaped callers.
-    type_3d_point getLevelPosition() const
+    //
+    // Evidence: the SoD jump fits this spelling.
+    type_3d_point get_center() const
     {
         return m_levelPosition;
     }
-    // The /Od SoD 3.1 game's body (0x609af0, emitted right behind getLevelPosition)
+    // The /Od SoD 3.1 game's body (0x609af0, emitted right behind get_center)
     // returns the member; createGuard reads the zone's alignment through it.
     // Role-derived name.
     int getAlignment() const
@@ -1884,7 +1904,7 @@ public:
     {
         return m_templateZone;
     }
-    void chooseCreatureTownType(bool expanded);
+    void choose_dwelling_type(bool expanded);
     void choose_terrain();
     // The /Od SoD 3.1 game's getter (0x618a20). Role-derived name.
     bool has_town() const { return m_hasPrimaryTown; }
@@ -1895,26 +1915,26 @@ public:
     }
     // SoD 3.1 emits the by-value setter at 0x60a6d0 after
     // filterZonePositions, the first user of this overload.
-    void setLevelPosition(type_3d_point position)
+    void set_location(type_3d_point position)
     {
         m_levelPosition = position;
     }
     // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
     // appendZonePositions, its first caller).
-    void setLevelPosition(int x, int y, int level)
+    void set_location(int x, int y, int level)
     {
         m_levelPosition.m_x = x;
         m_levelPosition.m_y = y;
         m_levelPosition.m_z = level;
     }
-    void initializeDistances(int originalZones);
-    void extendBounds(type_3d_point position);
+    void init_zone_distances(int originalZones);
+    void update_extent(type_3d_point position);
     bool canConnect(const type_map_zone* other) const;
 };
 
 // These are the four edge queries used by the zone boundary walk.
 // SoD emits them together at 0x60c1d0..0x60c26f after the zone's
-// addBoundaryPoint and get_size. The subdivision also uses this header.
+// add_vertex and get_size. The subdivision also uses this header.
 inline type_edge* type_edge::get_next() const
 {
     return m_next;
@@ -2089,7 +2109,7 @@ public:
         int& maximumY, int& maximumX) const;
     void paintZoneTerrain();
     void calculateZoneBounds();
-    void recenterZone(type_map_zone* zone);
+    void compute_center(type_map_zone* zone);
     void insetIslandZone(type_map_zone* zone);
     // Complete-only 0x53cf50 marks the inset island interior; provisional name.
     void fillIslandInterior(type_map_zone* zone);
@@ -2112,15 +2132,17 @@ public:
         type_3d_point position, type_map_zone* zone);
     void commitTreasureGroup(type_treasure_block* group, type_3d_point position);
     void decorateUnderground();
-    bool generate();
-    bool writeMap(TAbstractFile* outfile);
+    bool make_map();
+    bool save(TAbstractFile* outfile);
     virtual ~type_random_map_generator();
-    virtual void addObject(type_object* object, type_3d_point position);
+protected:
+    virtual void place_object(type_object* object, type_3d_point position);
+public:
 
     void initializeObjectGenerators();
     int selectPrisonHero();
     bool canPlaceZone(type_map_zone* zone);
-    void buildZoneBoundaries(type_map_def* mapTemplate, int level);
+    void create_zones(type_map_def* mapTemplate, int level);
     // Complete-only 0x53d8e0 propagates each signed-short distance column
     // from one zone through the template connection graph.
     void propagateZoneDistances(type_map_zone* zone);
@@ -2199,8 +2221,10 @@ public:
     bool hasPlayerTowns() const;
 #endif
     // SoD 3.1 emits both setters immediately after generateToFile
-    // at 0x622d00 and 0x622d30. Names inferred.
-    void setHumanPlayer(int seat)
+    // at 0x622d00 and 0x622d30. The town setter's name is inferred.
+    //
+    // Evidence: the SoD jump fits set_human.
+    void set_human(int seat)
     {
         m_fixedHumanPlayers[seat] = 1;
     }

@@ -3,7 +3,7 @@
 // derive from it).
 // Retail constructor 0x530e20 stores vtable 0x6409c0, the step total at +4,
 // and zero at +8. The vtable holds a scalar deleting destructor at 0x530e40,
-// SetTotal at 0x530e80, and _purecall in the Advance slot.
+// SetTotal at 0x530e80, and _purecall in the increment slot.
 #ifndef HOMM3_PROGRESS_BAR_H
 #define HOMM3_PROGRESS_BAR_H
 
@@ -19,7 +19,7 @@ public:
     // SoD 3.1 0x5ff9e2 reads the total through 0x5ffa90 before setTotal.
     int getTotal() const { return m_steps; }
     virtual void setTotal(int totalSteps);
-    virtual void advance(int amount) = 0;
+    virtual void increment(int amount) = 0;
 };
 SIZE(type_progress_bar, 0xc);
 
