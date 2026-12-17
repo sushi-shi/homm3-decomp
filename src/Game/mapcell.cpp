@@ -573,7 +573,7 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
 VA(0x004fcf40, 0x112)
 MAC_ADDRESS(0x11e7f8, 0x88)  // hd-crossbuild, anchor-callee
 OD_ADDRESS(0x5a3130, 0x140)
-int NewmapCell::getMagicTerrainType()
+TSpecialTerrainType NewmapCell::getMagicTerrainType()
 {
     TAdventureObjectType terrain = get_special_terrain();
     switch (terrain) {

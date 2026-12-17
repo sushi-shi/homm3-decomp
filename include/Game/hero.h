@@ -285,7 +285,7 @@ public:
     };
     // The nineteenth equipped position - the one Shadow of Death added on
     // top of the Dreamcast TArtifactSlot roster's eighteen.
-    // hero::canEquipArtifactInEmptySlot (0x4e2550) refuses it outright while the
+    // hero::can_equip_artifact (0x4e2550) refuses it outright while the
     // engine gate reports a pre-SoD game.
     enum { EQUIPPED_SLOT_SOD_MISC = kNumArtifactSlots };
     // game::heroAllocInfo's ownerless rungs (-1 is the free pool, which
@@ -333,7 +333,7 @@ public:
     // (0x1a6e/0x4d63/0x6311/0x71dc). The enum's underlying int and the
     // Windows town callers' dword loads agree with this packed offset.
     THeroID id;  // +0x1a
-    // +0x1e. The map object identifier: hero::initialize_hero copies the
+    // +0x1e. The map object identifier: hero::initialize copies the
     // setup record's m_objRef (readHeroData's leading identifier, absent on
     // Restoration of Erathia maps) in here, and type_defeat_hero_quest's
     // update finds its target by matching it with m_mapHero. The
@@ -343,7 +343,7 @@ public:
     // `movsx edx, byte [gpGame + 1170*id + 0x21642]` before comparing
     // it against the acting-player id. Name provisional.
     signed char playerOwner;  // +0x22
-    // +0x23. hero::initialize_hero copies exactly thirteen bytes of the setup
+    // +0x23. hero::initialize copies exactly thirteen bytes of the setup
     // record's name here; SetRolloverText passes this band to sprintf.
     char name[13];
     // Original hero_class is THeroClass in all four complete DC hero records
@@ -586,7 +586,7 @@ public:
     // locked by assembled combination artifacts. Equipping a combination
     // counts one position for every component except the first one of the
     // assembled artifact's own class; remove_artifact uncounts the same.
-    // canEquipArtifactInEmptySlot refuses a class whose free positions the
+    // can_equip_artifact refuses a class whose free positions the
     // locks fill, and update_slot and swapManager::UpdateSlot draw that many
     // empty positions of the class with the lock (artifact frame 0x91).
     // Project spelling (retail-only member; was m_artifactSlotCounts).
@@ -614,11 +614,11 @@ public:
     TSex m_sex;  // +0x3d5 (DC trait name)
 
     // The custom BIOGRAPHY flag and text: get_biography returns the text,
-    // and hero::initialize_hero fills the pair from
+    // and hero::initialize fills the pair from
     // HeroExtra::m_hasCustomBiography/m_biography.
     bool m_hasCustomBiography;  // +0x3d9
     // Dinkumware std::string object, not merely its internal +4 pointer.
-    // hero::initialize_hero assigns the shared empty string through the normal
+    // hero::initialize assigns the shared empty string through the normal
     // operator= path, which proves the full 16-byte object at +0x3da.
     std::string m_biography;  // +0x3da
 
@@ -757,7 +757,7 @@ public:
     void CheckLevel();
     // Map/scenario setup application. Complete moved DC initialize_hero
     // (game.cpp:9912, dc 0xb6c84) to this member, retail 0x4d8b30, ret 4.
-    void initialize_hero(const struct HeroExtra* setup);
+    void initialize(const struct HeroExtra* setup);
     // The hero screen's yes/no prompt for taking a combination artifact
     // apart: it builds `<artifact description>\n\n<general text 734>`
     // and returns the dialog reply.
@@ -783,8 +783,8 @@ public:
     // 0x4e2550, RETAIL-ONLY (no DC row), `ret 8`: the placement test
     // hero::canReplaceArtifactInSlot wraps. It changes nothing: it answers
     // whether `artifact` fits `slot` (any slot for -1), counting the
-    // positions combination artifacts lock. Name provisional.
-    bool canEquipArtifactInEmptySlot(long artifact, long slot);
+    // positions combination artifacts lock.
+    bool can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const;
     // 0x4e2840, RETAIL-ONLY (no DC row), `ret 8`: decides whether the
     // artifact being dragged may drop into an equipment slot.
     // THeroScreenWindow::update_slot calls it THISCALL on gpCurrentHero
@@ -844,7 +844,7 @@ public:
     // 0x4e4390 - Estates gold per day, the int twin of the five
     // specialty-factor getters.
     int GetEstatesBonus() const;
-    long get_hit_point_bonus(int creatureType) const;
+    long get_hit_point_bonus(TCreatureType creatureType) const;
     // The three backpack primitives at 0x004dbd90 / 0x004dbdb0 /
     // 0x004dbe10; all three walk `backpack` above.
     long get_last_backpack_index() const;
@@ -898,7 +898,7 @@ public:
     // 0x004d7890 - consumes this hero from one player's tavern offers,
     // charges the standard gold cost and places the hero on the map.
     void hire(int iPlayer, type_point point);
-    const char* getClassName();
+    const char* get_class_name() const;
     bool VisitedArena(const NewmapCell* cell) const;
     void SetVisitedArena(const NewmapCell* cell);
     bool IsWieldingArtifact(TArtifact whichArtifact) const;
@@ -914,7 +914,7 @@ public:
     bool IsMobile() const;
     const char* GetSpecificAbilityText();
     const char* GetSpecificAbilityTextShort();
-    int valueOfSpell(SpellID spell) const;
+    long get_value_of_spell(SpellID spell) const;
     // hero.obj OWNS both definitions (0x4dcac0 / 0x4dc320).
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         get_luck_description() const;
@@ -924,9 +924,9 @@ public:
                 bool apply_limits) const;
     int GetMorale(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const;
-    int MoraleIncreaseValue(int value) const;
-    int LuckIncreaseValue(int value) const;
-    int getSeerSkillRewardValue(int skill, int level) const;
+    long get_value_of_morale(int value) const;
+    long get_value_of_luck(int value) const;
+    long get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const;
     void reset_artifacts();
     int GiveRandomArtifact();
     int GetSpellDurationBonus() const;
@@ -945,7 +945,7 @@ public:
     // with a single-precision fmul.
     float GetExperienceBonusFactor() const;
     int GetMysticismBonus() const;
-    TAdventureObjectType getSpecialTerrainObjectType();
+    TAdventureObjectType get_special_terrain() const;
     long get_combat_speed_bonus() const;
 
     void obscure_cell();
@@ -981,7 +981,7 @@ public:
     // Dreamcast declares IsDisguised here and never calls it; no native image has a
     // body.
     bool IsDisguised() const;
-    int get_special_terrain() const;
+    TSpecialTerrainType get_location_special_terrain() const;
     // Claimed in src/Game/hero.cpp (0x4e5760 / 0x4e5ff0); declared here so
     // ai_combat's inlined get_spell_damage / get_resurrection_value can
     // call them.
@@ -998,7 +998,8 @@ public:
     const type_artifact& get_artifact(TArtifactSlot slot) const;
 
     const type_artifact& get_backpack(long slot) const;
-    TSkillMastery get_spell_level(SpellID spell, int magicTerrain) const;
+    TSkillMastery get_spell_level(SpellID spell,
+                                  TSpecialTerrainType magicTerrain) const;
 
     TSkillMastery get_spell_level(SpellID spell) const;
 
@@ -1023,17 +1024,20 @@ public:
     void set_value_of_spring(long arg);
 
     void set_value_of_well(long arg);
-    TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask,
-                                      int magicTerrain) const;
 
+private:
+    TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask,
+                                      TSpecialTerrainType magicTerrain) const;
+
+public:
     TSkillMastery GetSpellSchoolLevel(TSpellSchool school_mask) const;
     TSpellSchool GetHighestSchool(TSpellSchool school_mask) const;
 
     bool SpellIsAvailable(int spell) const;
-    int GetManaCost(int iWhichSpell, const class armyGroup* enemy,
-                    int magicTerrain) const;
+    int GetManaCost(SpellID iWhichSpell, const class armyGroup* enemy,
+                    TSpecialTerrainType magicTerrain) const;
 
-    int GetManaCost(int iWhichSpell) const;
+    int GetManaCost(SpellID iWhichSpell) const;
     float get_combat_value_modifier() const;
 
     bool HasArmy(TCreatureType type) const;
@@ -1180,11 +1184,11 @@ inline bool hero::HasArmy(TCreatureType type) const
 
 DC_ADDRESS(0x023058, 0x34)
 DC_LOC(707, 2)
-inline int hero::GetManaCost(int iWhichSpell) const
+inline int hero::GetManaCost(SpellID iWhichSpell) const
 {
     return GetManaCost(
         iWhichSpell, NULL,
-        get_special_terrain());
+        get_location_special_terrain());
 }
 
 // Complete's two-argument member accepts the terrain id so the four
@@ -1193,14 +1197,14 @@ DC_ADDRESS(0x0d5914, 0x30)
 DC_LOC(712, 2)
 inline TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask) const
 {
-    return GetSpellSchoolLevel(school_mask, get_special_terrain());
+    return GetSpellSchoolLevel(school_mask, get_location_special_terrain());
 }
 
 DC_ADDRESS(0x02308c, 0x30)
 DC_LOC(718, 2)
 inline TSkillMastery hero::get_spell_level(SpellID spell) const
 {
-    return get_spell_level(spell, get_special_terrain());
+    return get_spell_level(spell, get_location_special_terrain());
 }
 
 // Dreamcast retains this header helper as a

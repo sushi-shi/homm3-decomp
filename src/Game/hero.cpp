@@ -895,7 +895,7 @@ void hero::loadUnversioned(TAbstractFile* infile)
 //   >= 25  the sex byte, the custom-name flag and the name itself;
 //   <= 30  only EIGHTEEN equipped slots on the wire, after which the
 //          nineteenth - the one Shadow of Death added, and the one
-//          hero::canEquipArtifactInEmptySlot refuses in a pre-SoD game - is cleared here
+//          hero::can_equip_artifact refuses in a pre-SoD game - is cleared here
 //          by hand. Independent corroboration of that slot's identity;
 //   >= 32  the per-class artifact counts.
 // Only type_obscuring_object::load's result is checked; every scalar Read
@@ -1245,18 +1245,19 @@ void hero::initialize(short index)
 // Copies one map/scenario setup record into the hero; its single caller
 // walks the 156 records.
 
-// Original: initialize_hero.
-// Complete moved map-hero setup from the game.cpp free function into this
-// hero member. The expanded HeroExtra adds primary skills, spells, custom
-// name and sex; fixed DC campaign-trait carryover is handled by Complete's
-// campaign owner. DC records one function-scope long i. The start-level
-// campaign test reads the campaign and the map through their getters (SoD
-// 3.1 /Od 0x56c9e0 calls both).
+// Complete moved map-hero setup from the game.cpp free function
+// initialize_hero into this hero member. The expanded HeroExtra adds primary
+// skills, spells, custom name and sex; fixed DC campaign-trait carryover is
+// handled by Complete's campaign owner. DC records one function-scope long
+// i. The start-level campaign test reads the campaign and the map through
+// their getters (SoD 3.1 /Od 0x56c9e0 calls both).
+//
+// Evidence: the member's name initialize fits the SoD 3.1 jump table.
 VA(0x004d8b30, 0x434)
 DC_ADDRESS(0x0b6c84, 0x57e)
 MAC_ADDRESS(0x0f454c, 0x528)  // Complete member interface, ret 4
 DC_LOC(9912, 143)  // game.cpp
-void hero::initialize_hero(const HeroExtra* setup)
+void hero::initialize(const HeroExtra* setup)
 {
     long i;
     m_mapIdentifier = setup->m_objRef;
@@ -1360,10 +1361,12 @@ void hero::initialize_hero(const HeroExtra* setup)
 
 // Returns the campaign override (hero id 0x1b under scenario 0xf) or
 // akHeroClassTraits[hero_class].m_name.
+//
+// Evidence: get_class_name, const, fits the SoD 3.1 jump table.
 VA(0x004d8f70, 0x3E)
 MAC_ADDRESS(0x0f4a74, 0x84)
 OD_ADDRESS(0x56d010, 0x63)
-const char* hero::getClassName()
+const char* hero::get_class_name() const
 {
     if (id == eHeroGem && gbInCampaign &&
         gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_GEM)
@@ -2644,7 +2647,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
     case PORTRAIT_ID:
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                g_currentHero->name, g_currentHero->getClassName());
+                g_currentHero->name, g_currentHero->get_class_name());
         break;
 
     case MORALE_ID:
@@ -2780,7 +2783,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
 
     case DISMISS_ID:
         sprintf(gText, cHeroScreen[16],
-                g_currentHero->name, g_currentHero->getClassName());
+                g_currentHero->name, g_currentHero->get_class_name());
         break;
 
     case EXIT_ID:
@@ -2884,7 +2887,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             } else if (slot == eArtifactSlotSpellbook) {
                 TSpellbookWindow spell_book_window(
                     *g_currentHero, NULL, TSpellbookWindow::eContextNeither,
-                    g_currentHero->get_special_terrain());
+                    g_currentHero->get_location_special_terrain());
                 spell_book_window.DoModal(false);
             } else if (slot == eArtifactSlotWarMachine4) {
                 NormalDialog(
@@ -3465,7 +3468,7 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // units: this function's bytes are IDENTICAL on both sides (it is absent
 // from build/vc6/fe-generation-verdicts.tsv, which lists every function
 // that differs at all), and hero.obj's five functions that DO differ
-// (hero::canEquipArtifactInEmptySlot, equip_artifact, remove_artifact,
+// (hero::can_equip_artifact, equip_artifact, remove_artifact,
 // THeroScreenWindow::update_slot, update_spell_list) are all back-end-only
 // jb/jl loop-guard twins that move AWAY from retail. The captured IL is
 // byte-identical between the two front ends apart from its own two-byte
@@ -4600,7 +4603,7 @@ void THeroScreenWindow::SetupHeroView()
 
     sprintf(gText,
             (*GameText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
-            g_currentHero->Level, g_currentHero->getClassName());
+            g_currentHero->Level, g_currentHero->get_class_name());
     msg.codeY = 0x8c;
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
@@ -4944,9 +4947,11 @@ void hero::TransferArtifacts(hero* src)
 // Evidence: SoD 3.1 /Od 0x57b200 is this body (the counters and bitsets in
 // this declaration order, the slot advance in the do/while condition), less
 // English SoD 3.2's version guard. Complete's retail bytes match it too.
+// can_equip_artifact, const with the artifact and slot enums, fits the SoD 3.1
+// jump table.
 VA(0x004e2550, 0x2EC)
 MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
-bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
+bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
 {
     // SoD 3.1 (replaced in Complete): no version test; the nineteenth slot
     // was open in any game (English SoD 3.2 added the guard).
@@ -4954,14 +4959,14 @@ bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
         return false;
 
     unsigned long remaining = 1;
-    if (slot == -1) {
-        slot = 0;
+    if (slot == eArtifactSlotAny) {
+        slot = const_first_artifact_slot;
         remaining = kNumArtifactSlots + 1;
     }
 
     do {
         if (equipped[slot].type == eArtifactNone
-            && artifactAllowedInSlot(TArtifact(artifact), TArtifactSlot(slot))) {
+            && artifactAllowedInSlot(artifact, slot)) {
             int slotClass = akArtifactSlotTraits[slot].m_type;
             unsigned int locked = m_lockedSlotCounts[slotClass];
             if (locked > 0) {
@@ -5019,12 +5024,12 @@ bool hero::canEquipArtifactInEmptySlot(long artifact, long slot)
             if (slotFits)
                 return true;
         }
-    } while (++slot, --remaining > 0);
+    } while (slot = TArtifactSlot(slot + 1), --remaining > 0);
     return false;
 }
 
 // The wrapper: it validates the physical slot against the artifact's
-// allowable-slot class, then hands the real work to hero::canEquipArtifactInEmptySlot -
+// allowable-slot class, then hands the real work to hero::can_equip_artifact -
 // but when the slot is already occupied it SAVES the displaced record,
 // removes it, runs the attempt, and puts the displaced artifact back
 // whatever the answer was. The restore runs on BOTH paths: the image's EH
@@ -5041,13 +5046,13 @@ bool hero::canReplaceArtifactInSlot(long artifact, long slot)
         return false;
 
     if (equipped[slot].type == eArtifactNone)
-        return canEquipArtifactInEmptySlot(artifact, slot);
+        return can_equip_artifact(TArtifact(artifact), TArtifactSlot(slot));
 
     type_artifact displaced = equipped[slot];
     remove_artifact(TArtifactSlot(slot));
     bool accepted;
     try {
-        accepted = canEquipArtifactInEmptySlot(artifact, slot);
+        accepted = can_equip_artifact(TArtifact(artifact), TArtifactSlot(slot));
     } catch (...) {
         equip_artifact(displaced, TArtifactSlot(slot));
         throw;
@@ -5069,10 +5074,10 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
              slot = TArtifactSlot(slot + 1)) {
             if (slot >= kNumArtifactSlots + 1)
                 return false;
-            if (canEquipArtifactInEmptySlot(artifact.type, slot))
+            if (can_equip_artifact(artifact.type, slot))
                 break;
         }
-    } else if (!canEquipArtifactInEmptySlot(artifact.type, slot)) {
+    } else if (!can_equip_artifact(artifact.type, slot)) {
         return false;
     }
 
@@ -6062,9 +6067,13 @@ int hero::GetSpellDurationBonus() const
     return bonus;
 }
 
+// Evidence: get_special_terrain, const, fits the SoD 3.1 jump table; the
+// Dreamcast body of that name (hero.cpp:5962) is this one.
 VA(0x004e4ec0, 0xD6)
+DC_ADDRESS(0x0d4df0, 0x5a)
 MAC_ADDRESS(0x105cac, 0x1b0)
-TAdventureObjectType hero::getSpecialTerrainObjectType()
+DC_LOC(5962, 9)
+TAdventureObjectType hero::get_special_terrain() const
 {
     type_point point = get_location();
 
@@ -6075,12 +6084,13 @@ TAdventureObjectType hero::getSpecialTerrainObjectType()
     return cell->get_special_terrain();
 }
 
+// Complete's copy of get_special_terrain that answers the cell's magic
+// terrain instead of its object type. The name is ours: the SoD 3.1 jump
+// table fits none of the fifty proposed for it.
 VA(0x004e4fa0, 0xD7)
-DC_ADDRESS(0x0d4df0, 0x5a)
 MAC_ADDRESS(0x105e5c, 0x1b0)
 OD_ADDRESS(0x57e330, 0x63)
-DC_LOC(5962, 9)
-inline int hero::get_special_terrain() const
+inline TSpecialTerrainType hero::get_location_special_terrain() const
 {
     type_point location = get_location();
     if (location == type_point(-1, -1, -1))
@@ -6094,7 +6104,8 @@ DC_ADDRESS(0x0d4e4c, 0x1c)
 MAC_ADDRESS(0x10600c, 0x84)
 OD_ADDRESS(0x57e3b0, 0x58)
 DC_LOC(5977, 2)
-TSkillMastery hero::get_spell_level(SpellID spell, int magicTerrain) const
+TSkillMastery hero::get_spell_level(SpellID spell,
+                                    TSpecialTerrainType magicTerrain) const
 {
     if (spell == eSpellArmageddon
         && IsWieldingArtifact(eArtifactArmageddonsBlade))
@@ -6108,7 +6119,7 @@ MAC_ADDRESS(0x106090, 0xf8)
 OD_ADDRESS(0x57e420, 0x142)
 DC_LOC(5987, 29)
 TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
-                                        int magicTerrain) const
+                                        TSpecialTerrainType magicTerrain) const
 {
     TSpellSchool terrainSchool = const_invalid_school;
     switch (magicTerrain) {
@@ -6191,12 +6202,12 @@ DC_ADDRESS(0x0d4f64, 0x7a)
 MAC_ADDRESS(0x10621c, 0xec)
 OD_ADDRESS(0x57e6d0, 0xc3)
 DC_LOC(6071, 23)
-int hero::GetManaCost(int iWhichSpell, const armyGroup* enemy,
-    int magicTerrain) const
+int hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
+    TSpecialTerrainType magicTerrain) const
 {
     if (iWhichSpell == eSpellTitansLightningBolt)
         return 0;
-    TSkillMastery mastery = this->get_spell_level(SpellID(iWhichSpell), magicTerrain);
+    TSkillMastery mastery = this->get_spell_level(iWhichSpell, magicTerrain);
     int cost = akSpellTraits[iWhichSpell].m_manaCost[mastery];
     if (enemy) {
         if (enemy->IsMember(eCreaturePegasus)
@@ -6429,11 +6440,12 @@ long hero::get_combat_speed_bonus() const
     return bonus;
 }
 
+// Evidence: the TCreatureType parameter fits the SoD 3.1 jump table.
 VA(0x004e5b80, 0x15C)
 DC_ADDRESS(0x0d5508, 0x40)
 MAC_ADDRESS(0x106abc, 0xdc)
 DC_LOC(6336, 13)
-long hero::get_hit_point_bonus(int creatureType) const
+long hero::get_hit_point_bonus(TCreatureType creatureType) const
 {
     long bonus = 0;
     if (IsWieldingArtifact(eArtifactRingOfVitality))
@@ -6647,7 +6659,7 @@ void hero::applyCreatureStatBonuses(int creatureType,
 
     if (!(traits->attributes & creatureSiegeWeapon))
         traits->speed += get_combat_speed_bonus();
-    traits->hitPoints += get_hit_point_bonus(creatureType);
+    traits->hitPoints += get_hit_point_bonus(TCreatureType(creatureType));
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x57f980, unconfirmed in

@@ -148,7 +148,8 @@ VA(0x0059bdf0, 0xAC9)
 DC_ADDRESS(0x14be88, 0x9dc)
 MAC_ADDRESS(0x18b0ac, 0x1424)  // anchor-bracket: immediately precedes scalar-del-dtor 0x59c8c0; EH, ret 0x10 = 4 args; spelback.pcx setup;
 DC_LOC(180, 286)
-TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context, int magicTerrain)
+TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context,
+                                   TSpecialTerrainType magicTerrain)
     : CAdvPopup(90, 2, 620, 595,
                 SAVEBACK | DROP_SHADOW),
       AllowedContext(context),

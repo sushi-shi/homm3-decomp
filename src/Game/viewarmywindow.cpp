@@ -151,7 +151,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     armyGroup* group = gpCombatManager->ArmyGroups[side];
     armyGroup* enemies = gpCombatManager->ArmyGroups[1 - side];
     const town* ourTown = NULL;
-    unsigned char hasAngelicAlliance = gpCombatManager->m_hasAngelicAlliance[side];
+    bool hasAngelicAlliance = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
         ourTown = gpCombatManager->combatTown;
     // The owner, both groups, the town and the alignment byte are declared
@@ -285,15 +285,15 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
     create_speed_widget(typeTraits.speed, traits.speed);
 
     create_morale_widget(group.GetArmyMorale(
-        iarmy, this_hero, this_town, -1, hasAngelicAlliance, false));
+        iarmy, this_hero, this_town, MAGIC_TERRAIN_INVALID, hasAngelicAlliance, false));
     morale_help = group.get_morale_description(
         ArmyType, morale, this_hero, this_town,
-        NULL, NULL, -1, hasAngelicAlliance);
+        NULL, NULL, MAGIC_TERRAIN_INVALID, hasAngelicAlliance);
 
-    create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, -1, true));
+    create_luck_widget(group.GetArmyLuck(iarmy, this_hero, this_town, MAGIC_TERRAIN_INVALID, true));
     luck_help = group.get_luck_description(
         ArmyType, luck, this_hero, this_town,
-        NULL, NULL, -1);
+        NULL, NULL, MAGIC_TERRAIN_INVALID);
 
     if (show_ok)
         create_ok_widget();

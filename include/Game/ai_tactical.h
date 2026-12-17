@@ -285,7 +285,7 @@ protected:
     long get_blind_value(const army* enemy, type_enchant_data caster) const;
     long get_cancel_value(army& current_army, bool bad_spells_only) const;
     long get_chain_lightning_value(long power, TSkillMastery mastery,
-                                   army* target) const;
+                                   const army* target) const;
     long get_clone_value(const army* our_army, type_enchant_data caster) const;
     long get_counterstroke_value(const army* our_army, type_enchant_data caster) const;
     long get_cure_value(const army* our_army, type_enchant_data caster) const;

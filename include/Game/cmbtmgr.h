@@ -560,6 +560,30 @@ public:
         eArcherUpperTower = 2,
         kNumArchers = 3
     };
+    // WHO casts a combat spell: the spell entry points take it, and
+    // ShowSpellMessage's body (0x5a8950) is a three-way `dec eax / je`
+    // chain on it, each value picking a different NOUN for the message's
+    // subject:
+    //   1 names the acting stack, out of armies[actingSide][actingSlot];
+    //   2 names an ARTIFACT, out of akArtifactTraits;
+    //   everything else names the casting hero, heroes[currentSide].
+    // 1 is corroborated from outside this body - retail's ResetRound
+    // calls 0x5a8950 with exactly (1, eSpellPoison, this) - and 2 by
+    // combatManager::SetNextArmy (0x465330), whose two auto-cast
+    // artifacts are precisely the two rows the 2-arm special-cases.
+    // Dreamcast's parameters (`bIsMonsterSpell`, `creature_spell`) are bool;
+    // Complete widened them to this enum for the artifact caster. The
+    // enumerator names are ours, in the style of the neighbouring nested
+    // enums; no native spelling survives.
+    //
+    // Evidence: the type name fits the SoD 3.1 jump table in twelve
+    // combatManager members (CastSpell, InitiateSpell, ShowSpellMessage,
+    // the spell-target and work-chance family, find_resurrection_target).
+    enum TSpellCasterType {
+        eCasterHero = 0,
+        eCasterCreature = 1,
+        eCasterArtifact = 2
+    };
     // Dreamcast TArcherTraits (0x4321). Complete retains its
     // flat 0x20-byte row and adds the ninth faction at 0x63cf88.
     struct TArcherTraits {
@@ -656,7 +680,7 @@ public:
     // can_cast_spells (0x41f890) refuses a CREATURE cast (hero_spell
     // clear) while this word reads 2, and refuses every cast at all
     // while the byte below is set. Both names await a writer.
-    int m_magicTerrain;  // +0x53c0
+    TSpecialTerrainType m_magicTerrain;  // +0x53c0
     bool OnAntiMagicGarrison;  // +0x53c4
     bool IsSurrounded;  // +0x53c5
     // GetBackgroundName selects CmBkDeck.pcx while this byte is set.
@@ -751,7 +775,7 @@ public:
     // not attested by the available symbols. SetupCombat (0x4639f0)
     // sets it from hasGivenArtifact(0x81), Angelic Alliance; this
     // role-derived name records the exact artifact test.
-    unsigned char m_hasAngelicAlliance[NUM_SIDES];  // +0x54b2
+    bool m_hasAngelicAlliance[NUM_SIDES];  // +0x54b2
     // Per-side "this side's hero has already cast this round" latch:
     // DoCommand (0x476bd0) refuses to open the spell book, and shows
     // genrltxt entry 129 instead, while the acting side's word is set
@@ -763,7 +787,7 @@ public:
     // set_melee_enemies 0x43bf20).
     int numArmies[NUM_SIDES];  // +0x54bc
     // The two persistent army groups combat was initialized from.
-    // RaiseSkeletons indexes this pair by side and tries to merge the
+    // RaiseUndead indexes this pair by side and tries to merge the
     // post-combat raised stack into the selected group.
     armyGroup* ArmyGroups[NUM_SIDES];  // +0x54c4
     army Armies[NUM_SIDES][21];  // +0x54cc
@@ -927,7 +951,7 @@ public:
     // Set to 3 by InitNonVisualVars, out of the same register as
     // field_5418.
     int winner;  // +0x13d48
-    // Pending post-combat raised stack. RaiseSkeletons first attempts
+    // Pending post-combat raised stack. RaiseUndead first attempts
     // this pair unchanged, then promotes the creature and converts the
     // count at a two-for-three ratio if the destination group is full.
     int SkeletonsCreated;  // +0x13d4c
@@ -973,7 +997,7 @@ private:
 
     // The round's wait phase. NextArmy raises it once every stack that
     // did not wait has acted, clearing each creatureWaiting flag; Open
-    // and ResetRound lower it. While it is set actsBefore orders by
+    // and ResetRound lower it. While it is set moves_first orders by
     // ascending speed (find_move_order's AI prediction negates the speed
     // for the same reason), new_turn and bad morale are skipped, and
     // SetNextArmy skips the Wraith drain. Byte width is proven by the
@@ -1053,10 +1077,19 @@ public:
     void RemoveArmyFromGrid(const army& a);
     void PlaceArmyInGrid(const army& a, int hex);
     // Retail 0x59ec50 extends Dreamcast's one-argument spells.cpp:176
-    // routine with the creature-cast selector passed by command.cpp.
-    void InitiateSpell(SpellID spellToCast, int creatureSpell);
+    // routine with the caster selector passed by command.cpp.
+    void InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell);
     bool place_obstacle(int obstacle_id);
-    void beginObstacleTraversal(army* stack);  // 0x46a520
+
+protected:
+    // Clears the per-move obstacle-visited mask and seeds the moving
+    // stack's footprint. army::simple_move calls it, so the protected
+    // member needs the army friendship below (the access is the jump
+    // table's; see the definition).
+    void init_move(army* stack);  // 0x46a520
+    friend class army;
+
+public:
     bool check_obstacle_attacks(army* thisArmy, bool isWalking);
 
     void Close();
@@ -1123,12 +1156,13 @@ private:
     void FreeIcons();
     bool DoorCanBeLowered() const;
 
-public:
+private:
     // Complete-only moat damage worker; its sole caller passes the entered
     // hex, the moving stack and its isWalking: a walking stack's walk
     // sample stops for the hit, as in check_fire_wall and check_landmine.
-    bool applyMoatDamage(int hex, army* stack,
-                                bool isWalking);
+    bool check_moat_damage(long hex, army* stack, bool isWalking);
+
+public:
     int Open(int newPriority);
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
@@ -1149,7 +1183,7 @@ public:
     int PlaceLargeObstacle(unsigned terrain_mask,
                            unsigned specialTerrainMask);
     static bool LoadWallTraitsTable();
-    void RaiseSkeletons(int side);
+    void RaiseUndead(int side);
     void LearnSpellFromEagleEye(int side);
     void ResetLimitCreature();
     void SetupGridForArmy(const army* thisArmy);
@@ -1278,10 +1312,10 @@ private:
     bool move_toward(const army* current_army, long target_hex,
                               const long* enemy_attacks,
                               bool consider_waiting);  // 0x41f580
+    void mark_moats(const army* currentArmy, long* enemyAttacks,
+                    type_AI_combat_parameters& estimate);  // 0x421590
 
 public:
-    void markMoat(const army* currentArmy, long* enemyAttacks,
-                   type_AI_combat_parameters* estimate);  // 0x421590
     bool choose_cyclops_action(long best_value, long side,
                                         type_AI_combat_parameters& estimate);  // 0x41eea0
 
@@ -1321,7 +1355,7 @@ private:
     // one creatureType 0x86 (Faerie Dragon) takes. The address is fixed
     // independently by that switch; the HD/cross-build symbol can then
     // supply the otherwise unattested private bool/reference declarator.
-    bool chooseFaerieDragonSpellTarget(
+    bool choose_dragon_spell(
         const army* currentArmy, long& bestValue,
         type_AI_combat_parameters& estimate);  // 0x420f00
 
@@ -1424,12 +1458,10 @@ public:
     void demonic_resurrection(const army* caster, army* target);
     void remove_corpse(army* corpse);
     void remove_corpse(hexcell& hex, long group, long index);  // 0x5a7320
-    // Dreamcast types creatureSpell bool; Complete keeps it integral for
-    // the artifact caster value 2.
     bool HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                              int casting_side,
                              bool first_target,
-                             long creature_spell);  // 0x5a40d0
+                             TSpellCasterType creature_spell);  // 0x5a40d0
     // 0x5a39c0 and its 0x5a40d0 driver. HasValidSpellTarget sweeps the
     // 187-cell grid and answers whether ANY cell passes ValidSpellTarget;
     // the two share every parameter but the cell index, which is what
@@ -1441,7 +1473,7 @@ public:
     bool ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                           int targetIndex, int casting_side,
                           bool first_target,
-                          long creature_spell);  // 0x5a39c0
+                          TSpellCasterType creature_spell);  // 0x5a39c0
     // Retained resurrection body 0x5a7560, also called by Archangels.
     void Resurrect(army* target_army, long hit_points_resurrected,
                    bool temporary);
@@ -1483,16 +1515,16 @@ public:
     // 0x5a66d0, the mass-spell applier ClearEffects (0x5a66b0) clears
     // `effected` for. It rolls SpellCastWorkChance separately per stack
     // on both sides and records which ones took the spell.
-    void SetMassSpellInfluence(const hero* casting_hero, int spell,
+    void SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
                                TSkillMastery level, int power,
                                int casting_side,
-                               long creature_spell);  // 0x5a66d0
+                               TSpellCasterType creature_spell);  // 0x5a66d0
     // 0x5a4970, the spells.obj body every AREA damage spell runs
     // through: play the spell's own sprite effect over the centre hex,
     // collect the stacks the area covers, roll each one separately and
     // damage the ones that take it. The DC prototype (spells.cpp:3324)
     // supplies the four parameter names.
-    void AreaEffect(int targetCell, int iSpellType, TSkillMastery mastery,
+    void AreaEffect(int targetCell, SpellID iSpellType, TSkillMastery mastery,
                     int power);  // 0x5a4970
     // 0x5a4bc0, the field-wide burn. The DC prototype (spells.cpp:3389)
     // supplies both parameter names; `level` is what indexes the spell's
@@ -1542,8 +1574,7 @@ public:
     // 0x59fde0 (68 B), the Enchanter's shot resolution army::
     // animate_missile hands its volley to instead of a missile flight
     // (three stack arguments: the launch point and the target stack).
-    // Name provisional - no roster row reaches it.
-    void animateMagicArrow(int x, int y, army* target);
+    void shoot_magic_arrow(int x, int y, const army* target);
 
     void mark_area_effect(long target_hex, long radius,
                           bool include_center,
@@ -1579,27 +1610,25 @@ public:
     // body of its own.
     void mark_wall_area_effect(long target_hex, TSkillMastery mastery,
                                std::vector<long>& result);
-    // Dreamcast types creatureSpell bool; Complete's is an integer: cast_spell also forwards the
-    // artifact caster value 2, and SpellCastWorkChance distinguishes == 1.
-    bool ValidSpellTargetArmy(int spellId, int casting_side,
+    bool ValidSpellTargetArmy(SpellID spellId, int casting_side,
                               const army* targetArmy,
                               bool first_target,
-                              long creature_spell) const;  // 0x5a3c80
+                              TSpellCasterType creature_spell) const;  // 0x5a3c80
     // DC CastSpell declares monster_skill as TSkillMastery. Creature and
     // artifact callers supply the same mastery domain as hero spell levels.
     void CastSpell(SpellID spellId, int targetIndex,
-                   int bIsMonsterSpell, int secondaryIndex,
+                   TSpellCasterType bIsMonsterSpell, int secondaryIndex,
                    TSkillMastery monster_skill, long monster_power);
-    float SpellCastWorkChance(int spell, int side, const army* target,
+    float SpellCastWorkChance(SpellID spell, int side, const army* target,
                               bool redirected,
                               bool first_target,
-                              long creature_spell) const;
-    bool SpellCastWorks(int spell, int side,
+                              TSpellCasterType creature_spell) const;
+    bool SpellCastWorks(SpellID spell, int side,
                         const army* target,
                         bool redirected,
-                        long creature_spell) const;  // 0x5a8640
+                        TSpellCasterType creature_spell) const;  // 0x5a8640
     army* find_resurrection_target(int side, int hex,
-                                   long creature_spell);
+                                   TSpellCasterType creature_spell);
     army* find_animate_dead_target(int iArmyGroup, int targetIndex);
 
 private:
@@ -1611,28 +1640,9 @@ private:
     // class because this run of spells.obj leaves is already unconditional.
     army* find_spell_target(SpellID spell, long side, long hex,
                           bool first_target,
-                          long creature_spell);  // 0x5a3950
+                          TSpellCasterType creature_spell);  // 0x5a3950
 
 public:
-    // WHO cast the spell ShowSpellMessage is about to announce. The DC
-    // roster calls the parameter `bIsMonsterSpell`, but retail's body
-    // (0x5a8950) is a three-way `dec eax / je` chain, not a bool test,
-    // and each value picks a different NOUN for the message's subject:
-    //   1 names the acting stack, out of armies[actingSide][actingSlot];
-    //   2 names an ARTIFACT, out of akArtifactTraits;
-    //   everything else names the casting hero, heroes[currentSide].
-    // 1 is corroborated from outside this body - retail's ResetRound
-    // calls 0x5a8950 with exactly (1, eSpellPoison, this) - and 2 by
-    // combatManager::SetNextArmy (0x465330), whose two auto-cast
-    // artifacts are precisely the two rows the 2-arm special-cases.
-    // The parameter keeps its int width and its roster name; the enum
-    // exists so the arms can be spelled as what they are.
-    enum ESpellCaster {
-        SPELL_CASTER_HERO = 0,
-        SPELL_CASTER_CREATURE = 1,
-        SPELL_CASTER_ARTIFACT = 2
-    };
-
     static bool InCombatArea(int x, int y);
 
     army* get_current_army();
@@ -1643,11 +1653,11 @@ public:
     // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
     // The enum uses the same int-wide retail argument slot.
     void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
-    void ShowSpellMessage(int bIsMonsterSpell, int spellId,
+    void ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spellId,
                           army* targetArmy);  // 0x5a8950
 
     army* find_resurrection_target(SpellID spell, long group, long hex,
-                                   long creature_spell);
+                                   TSpellCasterType creature_spell);
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
     // Dreamcast spells.cpp:5041 emits this inline helper separately;
@@ -1699,7 +1709,7 @@ private:
 
 public:
     bool check_fear(army* selected);
-    unsigned char actsBefore(const army* incumbent, const army* candidate);
+    bool moves_first(const army* incumbent, const army* candidate);
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
     int ProcessNextAction(message& msg, bool automaticTurn);
@@ -1746,7 +1756,11 @@ private:
                                  long skill) const;
     void auto_resolve_combat();
     bool automate_first_aid_tent();
-    bool automateTower();
+
+public:
+    bool CheckCastleAttack();
+
+private:
     void process_first_aid(army* current_army);
     bool process_move_then_attack(message& msg);
 };
@@ -1762,13 +1776,13 @@ inline bool combatManager::ValidHex(int iHex)
 }
 
 // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-// Complete's three-argument leaf retains its wider creature-spell domain,
-// and so does this forwarder: the SoD 3.1 /Od body (0x475200) passes its
-// creature-spell argument on unconverted, where Dreamcast's took a byte.
+// Complete's three-argument leaf takes the caster type, and so does this
+// forwarder: the SoD 3.1 /Od body (0x475200) passes its caster argument on
+// unconverted, where Dreamcast's took a byte.
 DC_ADDRESS(0x042a3c, 0x38)
 DC_LOC(1466, 3)
 inline army* combatManager::find_resurrection_target(SpellID spell, long group, long hex,
-                               long creature_spell)
+                               TSpellCasterType creature_spell)
 {
     if (spell == eSpellAnimateDead)
         return find_animate_dead_target(group, hex);

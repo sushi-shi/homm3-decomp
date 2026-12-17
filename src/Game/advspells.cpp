@@ -43,12 +43,12 @@ void advManager::CheckCastSpell()
     {
         TSpellbookWindow spell_book_window(*currentHero, NULL,
                                    TSpellbookWindow::eContextAdventure,
-                                   currentHero->get_special_terrain());
+                                   currentHero->get_location_special_terrain());
         spell_book_window.DoModal(false);
     }
 
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
-        TAdventureObjectType objectType = currentHero->getSpecialTerrainObjectType();
+        TAdventureObjectType objectType = currentHero->get_special_terrain();
         if (objectType == CURSED_GROUND) {
             if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
                 NormalDialog(
@@ -75,7 +75,7 @@ void advManager::CheckCastSpell()
 // game::GetCurrHero. The mastery is looked up with the hero's terrain read
 // into a local first, and the two ViewWorld arms pass the spell parameter.
 //
-// Evidence: SoD 0x445290 calls get_special_terrain (0x4452b3) and the
+// Evidence: SoD 0x445290 calls get_location_special_terrain (0x4452b3) and the
 // two-argument get_spell_level, with level at [ebp-0xc] ahead of the
 // terrain at [ebp-0x10]; both ViewWorld arms push [ebp+8].
 VA(0x0041c490, 0x404)
@@ -89,7 +89,7 @@ void advManager::CastSpell(SpellID whichSpell)
         return;
 
     TSkillMastery level;
-    int terrain = who->get_special_terrain();
+    TSpecialTerrainType terrain = who->get_location_special_terrain();
     level = who->get_spell_level(whichSpell, terrain);
 
     switch (whichSpell) {

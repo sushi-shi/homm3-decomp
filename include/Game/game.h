@@ -111,7 +111,7 @@ class town;
 // padding outside that band. The complete record occupies 0x334 bytes.
 #pragma pack(push, 8)
 struct HeroExtra {
-    // +0x00..+0x67 decoded by hero::initialize_hero, which reads every
+    // +0x00..+0x67 decoded by hero::initialize, which reads every
     // field here. Names are the Dreamcast HeroExtra roster's: from DC
     // offset 8 onward all sixteen of its members land on retail at
     // DC + 4, in order and without exception, which is what identifies
@@ -119,7 +119,7 @@ struct HeroExtra {
     // for are the dword at +0x08 and the flag at +0x1a.
     // Dreamcast HeroExtra::Owner is plain char.
     // The five bCustom flags are bool: Dreamcast's CodeView types them plain
-    // char, but the /Od SoD 3.1 hero::initialize_hero (0x56c9e0)
+    // char, but the /Od SoD 3.1 hero::initialize (0x56c9e0)
     // zero-extends each one where it sign-extends Owner, PatrolRadius and
     // the secondary skills, and it zero-extends m_primarySkills as well.
     char Owner;  // +0x00
@@ -147,13 +147,13 @@ struct HeroExtra {
     type_point location;  // +0x301 - unaligned, hence the band
     char PatrolRadius;  // +0x305 - sign gates the patrol XY
     // The custom BIOGRAPHY: readHeroData and readMapHeroSetups read the
-    // flag and text from the map's biography slot, and hero::initialize_hero
+    // flag and text from the map's biography slot, and hero::initialize
     // copies them into the hero's biography pair (see hero::getBiography).
     // Complete-only; the Dreamcast HeroExtra has neither.
     bool m_hasCustomBiography;  // +0x306
 #pragma pack(pop)
     std::string m_biography;
-    // +0x318 is the hero's SEX, not experience: hero::initialize_hero gates it
+    // +0x318 is the hero's SEX, not experience: hero::initialize gates it
     // on `!= -1` and stores it into hero::sex at +0x3d5. The real
     // Experience is the dword at +0x1c above.
     int m_sex;

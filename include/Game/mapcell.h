@@ -1011,7 +1011,7 @@ public:
     TAdventureObjectType get_special_terrain() const;
     // Implicit destructor; CodeView dc 0xf4bdc compgenx.
     const bool HasTriggerableEvent() const;
-    int getMagicTerrainType();
+    TSpecialTerrainType getMagicTerrainType();
     TArtifact GetArtifactIndex() const;
     NewmapCell* get_trigger_cell();
     bool is_diggable() const;

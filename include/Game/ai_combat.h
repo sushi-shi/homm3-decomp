@@ -135,7 +135,7 @@ public:
     // m_magicTerrain: set from the cell's special terrain and passed with
     // it to hero::get_spell_level and GetManaCost. Dreamcast's byte here was
     // on_magic_plains; Complete widened it to the terrain kind.
-    long m_magicTerrain;  // +0x10
+    TSpecialTerrainType m_magicTerrain;  // +0x10
 
     type_AI_combat_data(const hero* new_hero, const armyGroup* new_army,
                         double base_modifier, const hero* _enemy_hero,

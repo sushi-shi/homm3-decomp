@@ -4073,7 +4073,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                 dlg.CreateWin(HeroPix[displayFace], faceName,
                               heroSpecificAbility, heroId,
                               theHero->GetSpecificAbilityTextShort(),
-                              theHero->getClassName());
+                              theHero->get_class_name());
                 dlg.DoModal(false);
             }
         } else {
@@ -4108,7 +4108,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
                                   GetHeroName(id - FACE_ID_1),
                                   heroSpecificAbility, heroNbr,
                                   theHero->GetSpecificAbilityTextShort(),
-                                  theHero->getClassName());
+                                  theHero->get_class_name());
                     dlg.DoModal(false);
                 }
             }

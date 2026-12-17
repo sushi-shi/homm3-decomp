@@ -811,7 +811,8 @@ long type_AI_spellcaster::get_damage_value(SpellID spell, long base_damage, cons
         return 0;
     long damage = gpCombatManager->ModifySpellDamage(base_damage, spell, current_hero,
                                                      target_hero, target, false);
-    long creatureCast = is_creature_spell != 0;
+    combatManager::TSpellCasterType creatureCast =
+        combatManager::TSpellCasterType(is_creature_spell != 0);
     damage = static_cast<long>(damage
         * gpCombatManager->SpellCastWorkChance(spell, our_group, target, false, true,
                                                creatureCast));
@@ -941,7 +942,8 @@ VA(0x00437190, 0x17D)
 DC_ADDRESS(0x03dcc4, 0x124)
 MAC_ADDRESS(0x03ede8, 0x148)
 DC_LOC(1059, 29)
-long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery mastery, army* target) const
+long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery mastery,
+                                                    const army* target) const
 {
     // Dreamcast's local static: chain lightning bounces by mastery.
     DATA(0x0063b7c8) static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
@@ -986,7 +988,8 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
     army* target;
     for (long i = 0; i < gpCombatManager->numArmies[targetSide]; ++i) {
         target = &gpCombatManager->Armies[targetSide][i];
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         if (target->Is(creatureDead)
                 || !gpCombatManager->ValidSpellTargetArmy(eSpellChainLightning,
                                                     our_group, target, true,
@@ -1222,7 +1225,8 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (increase == 0.0)
         return 0;
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         increase = increase * gpCombatManager->SpellCastWorkChance(eSpellSorrow, our_group, enemy,
                                                                false, true, creatureCast);
     }
@@ -1351,7 +1355,8 @@ long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data
                                                estimate.lowest_defense);
     value = static_cast<long>((value - value * 0.9) * caster.duration);
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<long>(
             value
             * gpCombatManager->SpellCastWorkChance(eSpellWeakness, our_group, enemy, false, true,
@@ -1475,7 +1480,7 @@ long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_encha
     const army* our_army = gpCombatManager->Armies[our_group];
     long bonus;
     long value;
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     if (estimate.kills_only)
         return 0;
     for (i = 0; i < gpCombatManager->numArmies[our_group]; i++, our_army++) {
@@ -1489,7 +1494,7 @@ long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_encha
                                           estimate.lowest_defense);
     value = static_cast<long>(value - value * sqrt(1.0 - bonus * 0.05));
     if (caster.check_resistance) {
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<long>(value
             * gpCombatManager->SpellCastWorkChance(eSpellDisruptingRay, our_group, enemy, false, true,
                                                    creatureCast));
@@ -1537,7 +1542,8 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (increase == 0.0)
         return 0;
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         increase = increase * gpCombatManager->SpellCastWorkChance(eSpellMisfortune, our_group, enemy,
                                                                false, true, creatureCast);
     }
@@ -1569,7 +1575,8 @@ long type_AI_spellcaster::get_blind_value(const army* enemy, type_enchant_data c
             combat_value * get_duration(caster.duration, enemy->Is(creatureDone)));
     }
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         combat_value = static_cast<long>(
             combat_value
             * gpCombatManager->SpellCastWorkChance(eSpellBlind, our_group, enemy, false, true,
@@ -1658,7 +1665,8 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
         }
     }
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         combat_value = static_cast<long>(combat_value
             * gpCombatManager->SpellCastWorkChance(eSpellSlow, our_group, enemy, false, true,
                                                    creatureCast));
@@ -1788,11 +1796,12 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         if (!enemy_hero->SpellIsAvailable(i))
             continue;
-        if (!gpCombatManager->ValidSpellTargetArmy(i, enemy_group, our_army, true, 0))
+        if (!gpCombatManager->ValidSpellTargetArmy(SpellID(i), enemy_group, our_army, true,
+                                                   combatManager::eCasterHero))
             continue;
         enemy_mastery = enemy_hero->get_spell_level(SpellID(i), gpCombatManager->m_magicTerrain);
         manaCost = enemy_hero->GetManaCost(
-            i, enemy_army_group, gpCombatManager->m_magicTerrain);
+            SpellID(i), enemy_army_group, gpCombatManager->m_magicTerrain);
         if (manaCost > enemy_hero->mana)
             continue;
         damage = akSpellTraits[i].m_mastery_bonus[enemy_mastery]
@@ -1808,7 +1817,8 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         damage -= reduction;
         damage = static_cast<long>(damage
-            * gpCombatManager->SpellCastWorkChance(i, enemy_group, our_army, false, true, 0));
+            * gpCombatManager->SpellCastWorkChance(SpellID(i), enemy_group, our_army, false, true,
+                                                   combatManager::eCasterHero));
         loss = our_army->get_loss_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense,
                                                ranged, damage, false);
@@ -2177,12 +2187,12 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
     type_enchant_func value_func = get_enchantment_function(choice.spell);
     long value;
     const army* best = NULL;
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     for (i = 0; i < gpCombatManager->numArmies[group]; i++) {
         target = &gpCombatManager->Armies[group][i];
         if (target->cannot_attack())
             continue;
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
                                              creatureCast))
             continue;
@@ -2192,7 +2202,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
         if (target->get_spell_time(eSpellMagicMirror)
                 && group != our_group && value > 0
                 && choice.spell != eSpellDispel)
-            value = value * (100 - target->getMagicMirrorChance() * 2) / 100;
+            value = value * (100 - target->get_backlash_chance() * 2) / 100;
         if (value > choice.value) {
             choice.value = value;
             choice.target_hex = target->gridIndex;
@@ -2243,7 +2253,8 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
             continue;
         if (target->get_spell_time(choice.spell))
             continue;
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
                                              creatureCast))
             continue;
@@ -2284,13 +2295,13 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
     long gain;
     long old_value;
     bool moved = false;
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     ourArmy = gpCombatManager->Armies[our_group];
     i = gpCombatManager->numArmies[our_group];
     for (; i-- > 0; ++ourArmy) {
         if (ourArmy->Is(creatureDead) || ourArmy->Is(creatureDone))
             continue;
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(eSpellTeleport, our_group, ourArmy, true,
                                              creatureCast))
             continue;
@@ -2350,24 +2361,24 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
     long count = gpCombatManager->numArmies[our_group];
     long value;
     long hex;
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     long hit_points;
     long healable;
     long dead;
     for (; count-- > 0; ++ourArmy) {
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, ourArmy, true,
                                              creatureCast))
             continue;
         hex = ourArmy->gridIndex;
         if (gpCombatManager->find_resurrection_target(
-                choice.spell, our_group, hex, false)
+                choice.spell, our_group, hex, combatManager::eCasterHero)
                 != ourArmy) {
             if (!ourArmy->Is(creatureDoubleWide))
                 continue;
             hex = ourArmy->get_second_grid_index();
             if (gpCombatManager->find_resurrection_target(
-                    choice.spell, our_group, hex, false)
+                    choice.spell, our_group, hex, combatManager::eCasterHero)
                     != ourArmy)
                 continue;
         }
@@ -2427,14 +2438,14 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
     army* target = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     long value;
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     long hit_points;
     long resurrected;
     long missing;
     for (; count-- > 0; ++target) {
         if (target->Is(creatureDead) || target == healed_army)
             continue;
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, false,
                                              creatureCast))
             continue;
@@ -2481,22 +2492,22 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
     const army* candidateHealedArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     long candidateTargetHex;
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     for (; count-- > 0; ++candidateHealedArmy) {
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(
                 choice.spell, our_group, candidateHealedArmy, true, creatureCast))
             continue;
 
         candidateTargetHex = candidateHealedArmy->gridIndex;
         if (gpCombatManager->find_resurrection_target(
-                choice.spell, our_group, candidateTargetHex, false)
+                choice.spell, our_group, candidateTargetHex, combatManager::eCasterHero)
                 != candidateHealedArmy) {
             if (!candidateHealedArmy->Is(creatureDoubleWide))
                 continue;
             candidateTargetHex = candidateHealedArmy->get_second_grid_index();
             if (gpCombatManager->find_resurrection_target(
-                    choice.spell, our_group, candidateTargetHex, false)
+                    choice.spell, our_group, candidateTargetHex, combatManager::eCasterHero)
                     != candidateHealedArmy)
                 continue;
         }
@@ -2546,7 +2557,8 @@ long type_AI_spellcaster::get_curse_value(const army* enemy, type_enchant_data c
     value = static_cast<long>(value - value * sqrt(decrease));
     value = static_cast<long>(value * get_duration(caster.duration, enemy->Is(creatureDone)));
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<long>(
             value
             * gpCombatManager->SpellCastWorkChance(eSpellCurse, our_group, enemy, false, true,
@@ -2574,7 +2586,8 @@ long type_AI_spellcaster::get_forgetfulness_value(const army* enemy, type_enchan
                                    / enemy->sMonInfo.hitPoints);
     value = static_cast<long>(value * get_duration(caster.duration, enemy->Is(creatureDone)));
     if (caster.check_resistance) {
-        long creatureCast = is_creature_spell != 0;
+        combatManager::TSpellCasterType creatureCast =
+            combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<long>(
             value
             * gpCombatManager->SpellCastWorkChance(eSpellForgetfulness, our_group, enemy,
@@ -3030,7 +3043,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
     type_spell_choice choice(spell,
                               mastery, power, power);
     army* target = gpCombatManager->cell[hex].get_army();
-    long creatureCast;
+    combatManager::TSpellCasterType creatureCast;
     long baseDamage;
     switch (spell) {
     case eSpellMagicArrow:
@@ -3044,7 +3057,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
     case eSpellChainLightning:
         if (!target)
             return 0;
-        creatureCast = is_creature_spell != 0;
+        creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (target->Is(creatureDead)
                 || !gpCombatManager->ValidSpellTargetArmy(
                     eSpellChainLightning, our_group, target, true,
@@ -3160,7 +3173,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         }
         mastery = current_hero->get_spell_level(
             SpellID(spell), gpCombatManager->m_magicTerrain);
-        spell_cost = current_hero->GetManaCost(spell, enemy_army_group,
+        spell_cost = current_hero->GetManaCost(SpellID(spell), enemy_army_group,
                                           gpCombatManager->m_magicTerrain);
         if (spell_cost > current_hero->mana)
             continue;

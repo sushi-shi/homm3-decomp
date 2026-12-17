@@ -1372,7 +1372,7 @@ static void show_artifact(hero* currHero,
     if (artifact.type == eArtifactSpellbook) {
         TSpellbookWindow spell_book_window(
             *currHero, NULL, TSpellbookWindow::eContextNeither,
-            currHero->get_special_terrain());
+            currHero->get_location_special_terrain());
         spell_book_window.DoModal(false);
     } else if (artifact.type != eArtifactNone) {
         NormalDialog(
@@ -2184,7 +2184,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        currHero->name, currHero->getClassName());
+                        currHero->name, currHero->get_class_name());
                 break;
 
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID:
@@ -2327,7 +2327,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     sprintf(gText,
                             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                             currHero->name,
-                            currHero->getClassName());
+                            currHero->get_class_name());
                 }
                 break;
 
@@ -2337,7 +2337,7 @@ void TOverviewWindow::DoRollover(int codeY)
                     sprintf(gText,
                             (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                             currHero->name,
-                            currHero->getClassName());
+                            currHero->get_class_name());
                 }
                 break;
 

@@ -877,7 +877,7 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
                     // Dreamcast adventuremapwindow.cpp:733 names operator[].
                     sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                        mapHero->name, mapHero->getClassName());
+                        mapHero->name, mapHero->get_class_name());
                     rolloverText = gText;
                 }
                 break;

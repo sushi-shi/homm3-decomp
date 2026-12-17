@@ -571,13 +571,18 @@ extern const TSpellTraits (&akSpellTraits)[81];
 
 bool SpellTargetsASingleArmy(int spell, int sslevel);
 
-// The special-ground MODE GetArmyMorale/GetArmyLuck dispatch on (the
-// dword param with sentinels 2..5): cursed ground zeroes the stat,
-// holy ground/evil fog swing morale by town alignment, the clover
-// field lifts neutral-town luck. NH3API terrain.hpp EMagicTerrain
-// spellings. NewmapCell::get_magic_terrain_type (0x4fcf40) proves the
-// remaining return values against its five-way special-terrain switch.
-enum EMagicTerrain {
+// The battlefield's special (magic) terrain, which GetArmyMorale/GetArmyLuck
+// dispatch on: cursed ground zeroes the stat, holy ground/evil fog swing
+// morale by town alignment, the clover field lifts neutral-town luck.
+// NewmapCell::getMagicTerrainType (0x4fcf40) proves the remaining values
+// against its five-way special-terrain switch. The enumerators keep NH3API
+// terrain.hpp's EMagicTerrain spellings; no native enumerator name survives.
+//
+// Evidence: the type name fits the SoD 3.1 jump table in ten members that
+// take it (hero get_spell_level, GetSpellSchoolLevel and GetManaCost,
+// armyGroup GetArmyLuck, GetArmyMorale and both descriptions, army SetLuck
+// and SetMorale, the TSpellbookWindow constructor).
+enum TSpecialTerrainType {
     MAGIC_TERRAIN_INVALID = -1,
     MAGIC_TERRAIN_COAST = 0,
     MAGIC_TERRAIN_MAGIC_PLAINS = 0x1,
@@ -689,7 +694,7 @@ public:
     int numTroops[ARMY_GROUP_SLOT_COUNT];
     void Initialize();
     void DamageGroup(float casualtyRate);
-    int GetAlignments(unsigned char* alignments) const;
+    int GetAlignments(unsigned char (*alignments)[kNumTownTypes + 1]) const;
     long get_AI_value() const;
     int get_creature_total() const;
     int get_creature_total(TCreatureType monType) const;
@@ -710,8 +715,8 @@ public:
     TTerrainType GetNativeTerrain() const;
     // Original DC GetLuck/GetMorale publics end in _N3@Z: both the
     // cursed-ground and apply-limits flags are bool, despite CodeView's
-    // lowered unsigned-char display. Complete's added grouping byte is
-    // independent of those two native flags.
+    // lowered unsigned-char display. Complete's added Angelic Alliance flag
+    // is bool as well (the SoD 3.1 jump fits GetMorale's _N33@Z).
     int GetLuck(const class hero* ownerHero, const class town* ownerTown,
                 const class hero* otherHero, const armyGroup* otherGroup,
                 bool on_cursed_ground,
@@ -719,25 +724,27 @@ public:
     int GetMorale(const class hero* ownerHero, const class town* ownerTown,
                   const class hero* otherHero, const armyGroup* otherGroup,
                   bool on_cursed_ground,
-                  unsigned char hasAngelicAlliance,
+                  bool hasAngelicAlliance,
                   bool apply_limits) const;
     int GetArmyMorale(int index, const class hero* ownerHero,
-                      const class town* ownerTown, int magicTerrain,
-                      unsigned char hasAngelicAlliance,
+                      const class town* ownerTown,
+                      TSpecialTerrainType magicTerrain,
+                      bool hasAngelicAlliance,
                       bool apply_limits) const;
     int GetArmyLuck(int index, const class hero* ownerHero,
-                    const class town* ownerTown, int magicTerrain,
+                    const class town* ownerTown,
+                    TSpecialTerrainType magicTerrain,
                     bool apply_limits) const;
     // The older DC description publics also use _N for cursed ground.
-    // Complete replaces it with the multi-valued magicTerrain argument.
+    // Complete replaces it with the battlefield's special terrain.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         get_morale_description(TCreatureType creature, int morale,
                                const class hero* ownerHero,
                                const class town* ownerTown,
                                const class hero* otherHero,
                                const armyGroup* otherGroup,
-                               int magicTerrain,
-                               unsigned char hasAngelicAlliance) const;
+                               TSpecialTerrainType magicTerrain,
+                               bool hasAngelicAlliance) const;
     // Retail Complete added CREATURE and widened the final magic-terrain
     // parameter relative to the older Dreamcast prototype. The body indexes
     // creature traits from the first argument and returns with `ret 20h`.
@@ -747,7 +754,7 @@ public:
                              const class town* ourTown,
                              const class hero* enemyHero,
                              const armyGroup* enemyGroup,
-                             int magicTerrain) const;
+                             TSpecialTerrainType magicTerrain) const;
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
     int Add(int armyType, int newNumTroops, int newIndex);
