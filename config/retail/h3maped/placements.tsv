@@ -3038,7 +3038,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00176020	0x10	data	__TI1?AW4t_open_errors@ResourceManager@@	resourcemanager	external	referenced by ?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z at +0xda
 0x0017c5a0	0x11	data	??_C@_0BB@NCJF@?$AA?$AB?$AB?$AC?$AB?$AC?$AC?$AD?$AB?$AC?$AC?$AD?$AC?$AD?$AD?$AE?$AA@	objecttype	external	referenced by ?count@?$bitset@$09@std@@QBEIXZ at +0x10
 0x0017c610	0x1b	data	??_C@_0BL@HMNC@invalid?5bitset?$DMN?$DO?5position?$AA@	gamecontext	external	referenced by ?_Xran@?$bitset@$03@std@@ABEXXZ at +0x24
-0x0017c648	0x4	data	?akAdvObjectTypeTraits@@3PBUTAdvObjectTraits@@B	objnames	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x134
+0x0017c648	0x4	data	?akAdvObjectTypeTraits@@3PBUTAdvObjectTypeTraits@@B	objnames	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x134
 0x0017c6d4	0xd	data	??_C@_0N@CHOD@objnames?4txt?$AA@	objnames	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xeb
 0x0017c7c0	0x3	data	??_C@_02MECO@?$CFd?$AA@	HeroPrototypePropsGeneralPage	external	referenced by ?OnInitDialog@THeroPrototypePropsGeneralPage@@UAEHXZ at +0x36f
 0x0017c7c4	0x2	data	??_C@_01FBAH@1?$AA@	MapSpecsGeneralPage	external	referenced by ?OnLimitHeroLevelCheck@TMapSpecsGeneralPage@@IAEXXZ at +0x3a
@@ -4009,7 +4009,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00197de8	0x30	data	_g_victorPcxDefaultPalette	savepcx	external	referenced by _loadpcx@8 at +0x42e
 0x00197e18	0x5	data	_g_victorPcxScratchRows	savepcx	external	referenced by _loadpcx@8 at +0x137
 0x001982f8	0x1	data	??_C@_00A@?$AA@	gzio	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x51
-0x00198300	0xe80	data	?aAdvObjectTypeTraitsImp@?%C:\Dev\Heroes 3 Exp 2\Game\AdvObjectTypeTraits.cpp3219119440@@3PAUTAdvObjectTraits@@A	objnames	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x3c
+0x00198300	0xe80	data	?aAdvObjectTypeTraitsImp@?%C:\Dev\Heroes 3 Exp 2\Game\AdvObjectTypeTraits.cpp3219119440@@3PAUTAdvObjectTypeTraits@@A	objnames	external	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x3c
 0x00199180	0x8	data	_?pAutoNameBuf@?1??InitializeAdvObjectTypeTraitsTable@@YAXXZ@4V?$TAutoArrayPtr@D@@A	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x29
 0x00199188	0x1	data	_?$S15@?1??InitializeAdvObjectTypeTraitsTable@@YAXXZ@4EA	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x12
 0x00199190	0x120	data	_kCombinationArtifacts	artifact	internal	referenced by __h3cg$artifact$static_ctor$kCombinationArtifacts at +0x3a
