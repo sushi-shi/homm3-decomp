@@ -8320,7 +8320,8 @@ void game::MakeTerrainVisible(int whichPlayer, unsigned short visMask)
     }
 }
 
-// SoD 3.1 /Od 0x551f70 reuses the first loop's i for the empty-slot scan.
+// Dreamcast reuses iPos (sp+0 at 0xb6086 and 0xb60c8) for both slot
+// searches. SoD 3.1 /Od 0x551f70 also uses one counter.
 VA(0x004ca340, 0x6F)
 DC_ADDRESS(0x0b6054, 0xbe)
 OD_ADDRESS(0x551f70, 0xbb)
@@ -8332,16 +8333,17 @@ void game::GiveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
         thisMonInfo->numTroops[slot] = iMonNum;
         return;
     }
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        if (thisMonInfo->armies[i] == iMonType) {
-            thisMonInfo->numTroops[i] += iMonNum;
+    int iPos;
+    for (iPos = 0; iPos < armyGroup::ARMY_GROUP_SLOT_COUNT; iPos++) {
+        if (thisMonInfo->armies[iPos] == iMonType) {
+            thisMonInfo->numTroops[iPos] += iMonNum;
             return;
         }
     }
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        if (thisMonInfo->armies[i] < 0) {
-            thisMonInfo->armies[i] = static_cast<TCreatureType>(iMonType);
-            thisMonInfo->numTroops[i] = iMonNum;
+    for (iPos = 0; iPos < armyGroup::ARMY_GROUP_SLOT_COUNT; iPos++) {
+        if (thisMonInfo->armies[iPos] < 0) {
+            thisMonInfo->armies[iPos] = static_cast<TCreatureType>(iMonType);
+            thisMonInfo->numTroops[iPos] = iMonNum;
             return;
         }
     }
@@ -8818,8 +8820,9 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
 
     // DC 10269 initializes pConfirmMsg before msg; 10274 saves iReturn.
     // Dead in retail (never read; SoD 3.1 /Od 0x55364e, unconfirmed in
-    // Complete): the confirmation loop declares a pConfirmMsg of its own
-    // (-0x3d4 beside this one's -0x2ec).
+    // Complete): pConfirmMsg at -0x2ec is separate from the loop's pNetMsg
+    // at -0x3d4. Dreamcast puts pNetMsg in the loop at 0xb7d2e..0xb850a
+    // and a second msg in the resend block at 0xb8174..0xb81b2.
     // The later destroy-player sends (10418/10437) each construct their
     // message in the transmit call's full expression, after ClearNetInfo.
     CNetMsg* pConfirmMsg = NULL;
@@ -8841,7 +8844,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
 
     CGameTransferSmack smack;
     CGameTransferSmack* pSmack = NULL;
-    CGameTransferDlg dlg(1);
+    CGameTransferDlg dlg(true);
     if (inGame) {
         smack.Setup(622, 403, true, true);
         smack.SaveScreen();
@@ -8913,10 +8916,10 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     while (!done) {
         PollSound();
         CheckDoMain(0, 1);
-        CNetMsg* pConfirmMsg = GetRemoteData(true, NULL);
-        CMessageKill kill(pConfirmMsg);
+        CNetMsg* pNetMsg = GetRemoteData(true, NULL);
+        CMessageKill kill(pNetMsg);
 
-        if (!pConfirmMsg && GameTime::ElapsedSince(dataTimeOutStart)
+        if (!pNetMsg && GameTime::ElapsedSince(dataTimeOutStart)
                 > GAME_TRANSMIT_TIMEOUT) {
             ++retryCount;
             logFile.Log(DATA_COMPGEN(
@@ -8963,19 +8966,19 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             for (int i = 0; i < kNumPlayers; ++i) {
                 if (player[i].IsHuman() && !playerDone[i]
                         && i != gpGame->GetLocalPlayerGamePos()) {
-                    CGameTransmitEndMsg resendEnd(
+                    CGameTransmitEndMsg msg(
                         giMonthType, giMonthTypeExtra,
                         giWeekType, giWeekTypeExtra, diffSize);
-                    TransmitRemoteData(&resendEnd, i, false, true);
+                    TransmitRemoteData(&msg, i, false, true);
                 }
             }
         }
-        if (pConfirmMsg) {
+        if (pNetMsg) {
             dataTimeOutStart = GameTime::Get();
-            switch (pConfirmMsg->m_subType) {
+            switch (pNetMsg->m_subType) {
             case RS_GAME_TRANSMIT_REQ: {
                 CGameTransmitReqMsg* pMsg =
-                    static_cast<CGameTransmitReqMsg*>(pConfirmMsg);
+                    static_cast<CGameTransmitReqMsg*>(pNetMsg);
                 pGameTransmitMainMsg->m_blockNbr = pMsg->m_blockNbr;
                 current = data + pMsg->m_blockNbr
                     * GAME_TRANSMIT_PAYLOAD_SIZE;
@@ -9004,13 +9007,13 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 break;
 
             case RS_PLAYER_DROPPED:
-                if (GetGamePosFromDPID(pConfirmMsg->m_dpidFrom) == iToWho) {
-                    HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
+                if (GetGamePosFromDPID(pNetMsg->m_dpidFrom) == iToWho) {
+                    HandlePlayerDrop(pNetMsg->m_dpidFrom);
                     gbPlayerDrop = true;
                     delete[] data;
                     return 0;
                 }
-                HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
+                HandlePlayerDrop(pNetMsg->m_dpidFrom);
                 // A dropped broadcast peer owes no end confirmation;
                 // share the confirmation tail exactly as the retail switch does.
 
@@ -9018,11 +9021,11 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 logFile.Log(DATA_COMPGEN(
                                 0x00677ed4, xferConfirmLog,
                                 "Received game transmit end verification from [%d]"),
-                            pConfirmMsg->m_dpidFrom);
+                            pNetMsg->m_dpidFrom);
                 pSmack->SetPercentage(1.0f);
                 done = true;
                 if (iToWho == NET_MESSAGE_RECIPIENT_ALL) {
-                    playerDone[pConfirmMsg->m_from] = 1;
+                    playerDone[pNetMsg->m_from] = 1;
                     for (int i = 0; i < kNumPlayers; ++i) {
                         if (player[i].IsHuman() && !playerDone[i]
                                 && i != gpGame->GetLocalPlayerGamePos()) {
@@ -9034,7 +9037,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 break;
 
             case RS_CHAT_MSG: {
-                CChatMsg* pMsg = static_cast<CChatMsg*>(pConfirmMsg);
+                CChatMsg* pMsg = static_cast<CChatMsg*>(pNetMsg);
                 ReceiveChat(pMsg->m_sMsg, pMsg->m_from);
                 if (inGame) {
                     gpAdvManager->CompleteDraw(false);
@@ -9069,11 +9072,11 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         gpAdvManager->BVMessage((*GameText)[GENERAL_TEXT_RECEIVING_GAME]);
 
     int iLastDataReceiveTime = GameTime::Get();
-    char soundWasEnabled = gpSoundManager->m_playSounds;
+    signed char bSChangeSounds = gpSoundManager->m_playSounds;
     int changeSounds = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->m_playSounds = 1;
     gpSoundManager->SwitchAmbientMusic(-1);
-    gpSoundManager->m_playSounds = soundWasEnabled;
+    gpSoundManager->m_playSounds = bSChangeSounds;
 
     unsigned char* data = new unsigned char[iFileSize];
     CNetMsg* pNetMsg = NULL;
@@ -9094,7 +9097,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     CGameTransferSmack smack;
     CGameTransferSmack* pSmack = NULL;
-    CGameTransferDlg dlg(0);
+    CGameTransferDlg dlg(false);
     unsigned long diffSize = 0;
 
     if (iFromWho >= kNumPlayers || iFromWho < 0)
@@ -9171,10 +9174,9 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             case RS_GAME_TRANSMIT_MAIN: {
                 CGameTransmitMainMsg* pMsg =
                     static_cast<CGameTransmitMainMsg*>(pNetMsg);
-                unsigned char* blockData = data + pMsg->m_blockNbr
-                                                 * GAME_TRANSMIT_PAYLOAD_SIZE;
-                memcpy(blockData,
-                       pMsg->GetData(), pMsg->m_blockSize);
+                unsigned char* temp = data
+                    + pMsg->m_blockNbr * GAME_TRANSMIT_PAYLOAD_SIZE;
+                memcpy(temp, pMsg->GetData(), pMsg->m_blockSize);
 
                 if (!waitingForRetransmit) {
                     pSmack->SetPercentage(
@@ -9399,10 +9401,10 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     }
 
     if (changeSounds != -1) {
-        soundWasEnabled = gpSoundManager->m_playSounds;
+        bSChangeSounds = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
         gpSoundManager->SwitchAmbientMusic(changeSounds);
-        gpSoundManager->m_playSounds = soundWasEnabled;
+        gpSoundManager->m_playSounds = bSChangeSounds;
     }
 
     if (inGame && playerDead[giCurPlayer])
