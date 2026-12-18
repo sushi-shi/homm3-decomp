@@ -2164,8 +2164,8 @@ static bool isLevelUpCampaignOverride(const hero* currentHero)
 
 // The level-up loop. Three TLevelUpWindow locals live in three mutually
 // exclusive arms; getLevel is inlined at the top and get_skill_award stays a
-// call. The magic-school test on skills[0] really is made twice - once
-// before skills[1] is drawn and again inside the two-entry loop. The inner
+// call. The magic-school test on iSSSkillChoice[0] really is made twice - once
+// before iSSSkillChoice[1] is drawn and again inside the two-entry loop. The inner
 // braces in the third arm matter: that window's destructor runs before the
 // dialogReturn chain, where the second arm's GiveSS runs inside its window's
 // lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
@@ -3110,98 +3110,98 @@ OD_ADDRESS(0x571790, 0x586)
 DC_LOC(2849, 165)
 std::string hero::get_morale_description() const
 {
-    int morale = 0;
+    int tracked_bonus = 0;
     std::string result;
 
     if (flags & HERO_FLAG_CHEAT_MORALE) {
         result = (*GameText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:2857 adds the override to the tracked bonus.
-        morale += 500;
+        tracked_bonus += 500;
     }
 
     if (this->IsWieldingArtifact(eArtifactPendantOfCourage)) {
         result += cMoraleInfo[26];
-        morale += 3;
+        tracked_bonus += 3;
     }
     if (this->IsWieldingArtifact(eArtifactStillEyeOfTheDragon)) {
         result += cMoraleInfo[4];
-        morale++;
+        tracked_bonus++;
     }
     if (this->IsWieldingArtifact(eArtifactBadgeOfCourage)) {
         result += cMoraleInfo[5];
-        morale++;
+        tracked_bonus++;
     }
     if (this->IsWieldingArtifact(eArtifactCrestOfValor)) {
         result += cMoraleInfo[6];
-        morale++;
+        tracked_bonus++;
     }
     if (this->IsWieldingArtifact(eArtifactGlyphOfGallantry)) {
         result += cMoraleInfo[7];
-        morale++;
+        tracked_bonus++;
     }
 
     if (flags & HERO_FLAG_IDOL_MORALE) {
         result += cMoraleInfo[8];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_BUOY) {
         result += cMoraleInfo[9];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_OASIS) {
         result += cMoraleInfo[10];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_TEMPLE) {
         result += cMoraleInfo[11];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_TEMPLE_SUNDAY) {
         result += cMoraleInfo[12];
-        morale += 2;
+        tracked_bonus += 2;
     }
     if (flags & HERO_FLAG_EMPTY_SEPULCHER) {
         result += cMoraleInfo[13];
-        morale--;
+        tracked_bonus--;
     }
     if (flags & HERO_FLAG_EMPTY_SHIPWRECK) {
         result += cMoraleInfo[14];
-        morale--;
+        tracked_bonus--;
     }
     if (flags & HERO_FLAG_VISITED_WATERING_HOLE) {
         result += cMoraleInfo[15];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_EMPTY_DERELICT_SHIP) {
         result += cMoraleInfo[16];
-        morale--;
+        tracked_bonus--;
     }
     if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
         result += cMoraleInfo[17];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
         result += cMoraleInfo[18];
-        morale++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_WARRIOR_TOMB) {
         result += cMoraleInfo[19];
-        morale -= 3;
+        tracked_bonus -= 3;
     }
 
     // DC hero.cpp:2962/2968/2974 reload the leadership byte directly (no
     // Hero.h GetSecondarySkill row).
     if (SSLevel[eSecSkillLeadership] == eMasteryBasic) {
         result += cMoraleInfo[20];
-        morale++;
+        tracked_bonus++;
     }
     if (SSLevel[eSecSkillLeadership] == eMasteryAdvanced) {
         result += cMoraleInfo[21];
-        morale += 2;
+        tracked_bonus += 2;
     }
     if (SSLevel[eSecSkillLeadership] == eMasteryExpert) {
         result += cMoraleInfo[22];
-        morale += 3;
+        tracked_bonus += 3;
     }
 
     if (playerOwner >= 0) {
@@ -3218,17 +3218,17 @@ std::string hero::get_morale_description() const
                 result += format_string(
                     "\x0A%s +2",
                     GetBuildingName(eTownCastle, HOLY_GRAIL_ID));
-                morale += 2;
+                tracked_bonus += 2;
                 break;
             }
         }
     }
 
     int effectiveMorale = this->GetMorale(NULL, false, false);
-    if (effectiveMorale - morale < 0)
-        result += format_string(cMoraleInfo[24], abs(effectiveMorale - morale));
-    else if (effectiveMorale - morale > 0)
-        result += format_string(cMoraleInfo[25], abs(effectiveMorale - morale));
+    if (effectiveMorale - tracked_bonus < 0)
+        result += format_string(cMoraleInfo[24], abs(effectiveMorale - tracked_bonus));
+    else if (effectiveMorale - tracked_bonus > 0)
+        result += format_string(cMoraleInfo[25], abs(effectiveMorale - tracked_bonus));
 
     return result;
 }
@@ -3249,91 +3249,91 @@ MAC_ADDRESS(0x0f8ea8, 0x5d4)  // anchor-caller (armyGroup::get_luck_description)
 DC_LOC(3021, 152)
 std::string hero::get_luck_description() const
 {
-    int luck = 0;
+    int tracked_bonus = 0;
     std::string result;
 
     if (flags & HERO_FLAG_CHEAT_LUCK) {
         // Dreamcast hero.cpp:3028 names TTextResource::operator[].
         result = (*GameText)[GENERAL_TEXT_CHEAT_MAXIMUM];
         // Dreamcast hero.cpp:3029 adds the override to tracked_bonus.
-        luck += 500;
+        tracked_bonus += 500;
     }
 
     if (this->IsWieldingArtifact(eArtifactPendantOfCourage)) {
         result += cLuckInfo[21];
-        luck += 3;
+        tracked_bonus += 3;
     }
     if (this->IsWieldingArtifact(eArtifactStillEyeOfTheDragon)) {
         result += cLuckInfo[4];
-        luck++;
+        tracked_bonus++;
     }
     if (this->IsWieldingArtifact(eArtifactCloverOfFortune)) {
         result += cLuckInfo[5];
-        luck++;
+        tracked_bonus++;
     }
     if (this->IsWieldingArtifact(eArtifactCardsOfProphecy)) {
         result += cLuckInfo[6];
-        luck++;
+        tracked_bonus++;
     }
     if (this->IsWieldingArtifact(eArtifactLadybirdOfLuck)) {
         result += cLuckInfo[7];
-        luck++;
+        tracked_bonus++;
     }
 
     if (flags & HERO_FLAG_VISITED_CLOVER_FIELD) {
         result += cLuckInfo[8];
-        luck += 2;
+        tracked_bonus += 2;
     }
     if (flags & HERO_FLAG_IDOL_LUCK) {
         result += cLuckInfo[9];
-        luck++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
         result += format_string(cLuckInfo[10], "-1");
-        luck--;
+        tracked_bonus--;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
         result += format_string(cLuckInfo[10], "+1");
-        luck++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
         result += format_string(cLuckInfo[10], "+2");
-        luck += 2;
+        tracked_bonus += 2;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
         result += format_string(cLuckInfo[10], "+3");
-        luck += 3;
+        tracked_bonus += 3;
     }
     if (flags & HERO_FLAG_EMPTY_PYRAMID) {
         result += cLuckInfo[11];
-        luck -= 2;
+        tracked_bonus -= 2;
     }
     if (flags & HERO_FLAG_VISITED_FAERIE_RING) {
         result += cLuckInfo[12];
-        luck++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_MERMAID) {
         result += cLuckInfo[13];
-        luck++;
+        tracked_bonus++;
     }
     if (flags & HERO_FLAG_VISITED_RALLY_FLAG) {
         result += cLuckInfo[14];
-        luck++;
+        tracked_bonus++;
     }
 
     // DC reads the luck byte directly (no Hero.h row), as in
     // get_morale_description.
     if (SSLevel[eSecSkillLuck] == eMasteryBasic) {
         result += cLuckInfo[15];
-        luck++;
+        tracked_bonus++;
     }
     if (SSLevel[eSecSkillLuck] == eMasteryAdvanced) {
         result += cLuckInfo[16];
-        luck += 2;
+        tracked_bonus += 2;
     }
     if (SSLevel[eSecSkillLuck] == eMasteryExpert) {
         result += cLuckInfo[17];
-        luck += 3;
+        tracked_bonus += 3;
     }
 
     if (playerOwner >= 0) {
@@ -3349,17 +3349,17 @@ std::string hero::get_luck_description() const
                 result += format_string(
                     "\x0A%s +2",
                     GetBuildingName(eTownRampart, HOLY_GRAIL_ID));
-                luck += 2;
+                tracked_bonus += 2;
                 break;
             }
         }
     }
 
     int effectiveLuck = this->GetLuck(NULL, false, false);
-    if (effectiveLuck - luck < 0)
-        result += format_string(cLuckInfo[19], abs(effectiveLuck - luck));
-    else if (effectiveLuck - luck > 0)
-        result += format_string(cLuckInfo[20], abs(effectiveLuck - luck));
+    if (effectiveLuck - tracked_bonus < 0)
+        result += format_string(cLuckInfo[19], abs(effectiveLuck - tracked_bonus));
+    else if (effectiveLuck - tracked_bonus > 0)
+        result += format_string(cLuckInfo[20], abs(effectiveLuck - tracked_bonus));
 
     return result;
 }
@@ -3623,7 +3623,7 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // ViewStat's arguments and the get_biography gpGame load follow. Residual:
 // one SIB operand order ([ecx+eax+0x476] for retail's [eax+ecx+0x476]).
 // Byte-flat (measured before the static): int slot, exitFlag after the base call,
-// a nested `nth < numSSs` block, DC-shaped rotate bodies (if-block,
+// a nested `skillIndex < numSSs` block, DC-shaped rotate bodies (if-block,
 // `temp`, loop on `last`), ViewStat without its statValue local, a positive
 // DC 3661 guard around ViewStat, and `!strcmp`; inlining comboType into its
 // test costs 97.75%, and indexing disassembly's components per iteration
@@ -3632,7 +3632,7 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // difference at root cost 2422); the nested frontiers above are history and
 // the SIB order is the one instruction difference left.
 // 2026-12-10: exact in the /Od build's shape (od 0x5726d0): its frame
-// declares exitFlag, slot, slotCreature (a dead read), rightMouse and nth
+// declares exitFlag, slot, slotCreature (a dead read), rightMouse and skillIndex
 // ahead of result; the shift keys are a two-case switch under each key
 // test, the widget dispatch sits under `if (msg.id == MESSAGE_WIDGET)`,
 // the deselect switch under `if (!rightMouse)`, each guarded arm positive
