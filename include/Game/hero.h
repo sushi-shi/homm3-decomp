@@ -336,10 +336,9 @@ public:
     // (0x1a6e/0x4d63/0x6311/0x71dc). The enum's underlying int and the
     // Windows town callers' dword loads agree with this packed offset.
     THeroID id;  // +0x1a
-    // +0x1e. The map object identifier: hero::initialize copies the
-    // setup record's m_objRef (readHeroData's leading identifier, absent on
-    // Restoration of Erathia maps) in here. A defeat-hero quest matches it
-    // against its own map identifier. Custom campaign setup clears it.
+    // hero::initialize copies the identifier from HeroExtra. Defeat-hero
+    // quests use it to identify their target. Restoration of Erathia maps
+    // lack this field, and campaign setup clears it for crossover heroes.
     int m_mapIdentifier;  // +0x1e
     // Owning player. SIGNED char: town::View widens it with
     // `movsx edx, byte [gpGame + 1170*id + 0x21642]` before comparing

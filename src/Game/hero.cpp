@@ -1258,7 +1258,7 @@ DC_LOC(9912, 143)  // game.cpp
 void hero::initialize(const HeroExtra* setup)
 {
     long i;
-    m_mapIdentifier = setup->m_objRef;
+    m_mapIdentifier = setup->m_mapIdentifier;
     mapX = setup->location.x;
     mapY = setup->location.y;
     mapZ = setup->location.z;
