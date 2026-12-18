@@ -2457,13 +2457,13 @@ rva	size	kind	name	unit	linkage	evidence
 0x000cc670	0x1e	func	?disconnect@type_edge@@QAEXXZ	rmg_voronoi	external	masked body (30 bytes, 2 relocations) unique at a census start
 0x000cc68e	0x64	func	?rotate@type_edge@@QAEXXZ	rmg_voronoi	external	masked body (100 bytes, 3 relocations) unique at a census start
 0x000cc6f2	0x96	func	?point_on_edge@type_edge@@QBE_NUtype_2d_point@@@Z	rmg_voronoi	external	masked body (150 bytes, 0 relocations) unique at a census start
-0x000cc788	0x196	func	??0TRmgVoronoi@@QAE@XZ	rmg_voronoi	external	masked body (406 bytes, 8 relocations) unique at a census start
-0x000cc91e	0x37	func	??1TRmgVoronoi@@QAE@XZ	rmg_voronoi	external	masked body (55 bytes, 2 relocations) unique at a census start
-0x000cc955	0x77	func	?createEdge@TRmgVoronoi@@QAEPAVtype_edge@@Utype_2d_point@@PAVtype_map_zone@@01@Z	rmg_voronoi	external	masked body (119 bytes, 7 relocations) unique at a census start
-0x000cc9cc	0x89	func	?removeEdge@TRmgVoronoi@@QAEXPAVtype_edge@@@Z	rmg_voronoi	external	masked body (137 bytes, 5 relocations) unique at a census start
-0x000cca55	0xca	func	?locate@TRmgVoronoi@@QAEPAVtype_edge@@Utype_2d_point@@@Z	rmg_voronoi	external	masked body (202 bytes, 0 relocations) unique at a census start
-0x000ccb1f	0x45	func	?connectEdges@TRmgVoronoi@@QAEPAVtype_edge@@PAV2@0@Z	rmg_voronoi	external	masked body (69 bytes, 3 relocations) unique at a census start
-0x000ccb64	0x116	func	?addSite@TRmgVoronoi@@QAEXUtype_2d_point@@PAVtype_map_zone@@@Z	rmg_voronoi	external	masked body (278 bytes, 8 relocations) unique at a census start
+0x000cc788	0x196	func	??0type_triangle_map@@QAE@XZ	rmg_voronoi	external	masked body (406 bytes, 8 relocations) unique at a census start
+0x000cc91e	0x37	func	??1type_triangle_map@@QAE@XZ	rmg_voronoi	external	masked body (55 bytes, 2 relocations) unique at a census start
+0x000cc955	0x77	func	?create_edge@type_triangle_map@@IAEPAVtype_edge@@Utype_2d_point@@PAVtype_map_zone@@01@Z	rmg_voronoi	external	masked body (119 bytes, 7 relocations) unique at a census start
+0x000cc9cc	0x89	func	?delete_edge@type_triangle_map@@IAEXPAVtype_edge@@@Z	rmg_voronoi	external	masked body (137 bytes, 5 relocations) unique at a census start
+0x000cca55	0xca	func	?locate_edge@type_triangle_map@@QAEPAVtype_edge@@Utype_2d_point@@@Z	rmg_voronoi	external	masked body (202 bytes, 0 relocations) unique at a census start
+0x000ccb1f	0x45	func	?connect@type_triangle_map@@IAEPAVtype_edge@@PAV2@0@Z	rmg_voronoi	external	masked body (69 bytes, 3 relocations) unique at a census start
+0x000ccb64	0x116	func	?insert@type_triangle_map@@QAEXUtype_2d_point@@PAVtype_map_zone@@@Z	rmg_voronoi	external	masked body (278 bytes, 8 relocations) unique at a census start
 0x000cce95	0x36	func	?erase@?$vector@HV?$allocator@H@std@@@std@@QAEPAHPAH@Z	rmg	external	masked body (54 bytes, 0 relocations) unique at a census start; ICF-folded with 3 identical bodies
 0x000ccecb	0x1d0	func	?insert@?$vector@HV?$allocator@H@std@@@std@@QAEXPAHIABH@Z	rmg	external	referenced by ?floodConnectionCosts@type_random_map@@QAEXUtype_3d_point@@_N@Z at +0x37e; ICF-folded with 14 identical bodies
 0x000ce9c2	0xb	func	??0_TMessage@TQuestLocationPropsDlg@@QAE@XZ	QuestLocationPropsDlg	external	referenced by ??0TQuestLocationPropsDlg@@QAE@IPAVCWnd@@PAVTGameMap@@_NIH@Z at +0x5c
