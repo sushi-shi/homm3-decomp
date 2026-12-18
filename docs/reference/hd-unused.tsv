@@ -136,5 +136,5 @@ hd:bMapInitialized	data	platform	A latch the port's game::SetMapSize sets; no Dr
 hd:RatTransColor	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
 hd:tew	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
 hd:gcCurMapName	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
-hd:bStopOnTrigger	data	represented	Complete folds the table into TAdvObjectTraits::m_stopOnTrigger, filled from g_stopOnTriggerIds (objnames).
-hd:bApproachFromAnyDirection	data	represented	Complete folds the table into TAdvObjectTraits::m_approachFromAnyDirection, filled from g_approachFromAnyDirectionIds (objnames).
+hd:bStopOnTrigger	data	represented	Complete folds the table into TAdvObjectTypeTraits::m_stopOnTrigger, filled from g_stopOnTriggerIds (objnames).
+hd:bApproachFromAnyDirection	data	represented	Complete folds the table into TAdvObjectTypeTraits::m_approachFromAnyDirection, filled from g_approachFromAnyDirectionIds (objnames).

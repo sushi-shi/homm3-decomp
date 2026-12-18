@@ -624,7 +624,7 @@ Itanium mangles none for non-template functions), and `native-types
 Applied: `soundManager::AllocateSampleHandles`, `DigitalReport`,
 `PauseSamples`, `ResumeSamples` and `CChatManager::PlayChatSound` (paired by
 callers and calls), `TAdventureMapWindow::SleepAllWidgets`
-(Dreamcast and HD, corroborated by the SoD jump table), `TAdvObjectTraits::m_stopOnTrigger`/
+(Dreamcast and HD, corroborated by the SoD jump table), `TAdvObjectTypeTraits::m_stopOnTrigger`/
 `m_approachFromAnyDirection` (HD's `bStopOnTrigger[165]`/
 `bApproachFromAnyDirection[165]` hold exactly the loader's id lists), the
 `bool` hide-hero flag, and `army::SetSpellInfluence(..., TSkillMastery, ...)`
