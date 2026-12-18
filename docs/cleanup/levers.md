@@ -1146,3 +1146,14 @@ builds compile the Complete bytes, so no version difference):
 Complete over all 1,373 instructions), `TSingleSelectionWindow`'s
 constructor (SoD's twenty `(*GameText)[...]` lookups give 99.997%: one SIB
 operand order in the portrait loop; `vc6 states` phase 1 restores it).
+
+## Voronoi ring check (2026-12-18)
+
+`type_edge::splice` checks both successors' back links before swapping
+them. Each half-edge starts as its own ring and the two swaps preserve
+the invariant. No assertion text survives. SoD 3.1 at 0x725800 reads both
+links directly and calls swap twice. Keep those field reads. Without
+the check VC6 expands the diagonal's `createEdge` in the Complete
+constructor (0x5fd010, 83.35%). With it the constructor matches exactly.
+Named reverse-edge locals and alternative swap spellings did not recover
+the call. Revisit the check if more evidence of the original source appears.
