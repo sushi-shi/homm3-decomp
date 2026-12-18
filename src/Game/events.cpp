@@ -4186,7 +4186,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                  ADV_EVENT_TEXT_DERELICT_SHIP_EMPTY],
                              (*AdventureEventText)[
                                  ADV_EVENT_TEXT_DERELICT_SHIP_TREASURE],
-                             0x800, point);
+                             hero::HERO_FLAG_EMPTY_DERELICT_SHIP, point);
         break;
     case DRAGON_CITY:
         do_event_dragon_city(current_hero, cell, point, human_player);
@@ -4471,7 +4471,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                  ADV_EVENT_TEXT_SEPULCHER_EMPTY],
                              (*AdventureEventText)[
                                  ADV_EVENT_TEXT_SEPULCHER_TREASURE],
-                             0x400, point);
+                             hero::HERO_FLAG_EMPTY_SEPULCHER, point);
         break;
     case SHIPWRECK:
         do_event_undead_lair(current_hero, cell,
@@ -4481,7 +4481,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                  ADV_EVENT_TEXT_SHIPWRECK_EMPTY],
                              (*AdventureEventText)[
                                  ADV_EVENT_TEXT_SHIPWRECK_TREASURE],
-                             0x200, point);
+                             hero::HERO_FLAG_EMPTY_SHIPWRECK, point);
         break;
     case SHIPWRECK_SURVIVOR:
         DoEventSurvivor(current_hero, cell, point, human_player);
