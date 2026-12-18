@@ -1174,9 +1174,14 @@ Both helpers return zero. The reader resizes and counts down with the
 same variable. The writer takes the size a second time for the bytes.
 The length converters and bulk transfers occupy function template
 positions at 0x5ce180, 0x5ce1b0, 0x5ce2e0 and 0x5ce310. The two
-failure copy constructors then land at 0x5cf790 and 0x5cf7e0. The
-names `readAs` and `writeAs`, the file type's signedness and the
-return type remain provisional.
+failure copy constructors then land at 0x5cf790 and 0x5cf7e0.
+
+At 0x5ce180 and 0x5ce2e0 the converters call the scalar stream operators
+through 0x406249 and 0x4056af. These jumps resolve to 0x5cf050 and
+0x5cedf0. Of `int`, `unsigned int`, `long` and `unsigned long`, only
+signed `long` fits both operators' jump intervals (3195–3196 and
+2898–2903). The reader alone also admits `unsigned int`. The converters'
+own return type and the names `readAs` and `writeAs` remain provisional.
 
 SoD places the reader between the tree's `end` and `erase` at
 0x5cb440 and 0x5cb660. The writer sits between the vector's
