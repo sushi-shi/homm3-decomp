@@ -22,8 +22,10 @@
 
 #include "gamecontext.h"
 #include "includes.h"
-#include "hero.h"
 #include "mapcell.h"
+#include "hero.h"
+#include "town.h"
+#include "victorylossconditions.h"
 #include "customcampaign.h"
 #include "game.h"
 
@@ -49,7 +51,6 @@
 #include "netplayer.h"
 #include "puzzlewindow.h"
 #include "quest.h"
-#include "quicktownwindow.h"
 #include "recruit.h"
 #include "remote.h"
 #include "netmsg.h"
@@ -57,13 +58,10 @@
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
 #include "savegame.h"
-#include "smackmgr.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "timer.h"
-#include "townmgr.h"
 #include "townmgr_globals.h"
-#include "turn_update_msg.h"
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
@@ -100,7 +98,6 @@ DATA(0x00697284) static int g_gameUnreadValue;
 DATA(0x00697294) const TTextResource* RandomTavernText;
 
 const int g_savedCreatureNone = 0xff;
-const int g_savedMapCoordinateNone = 0xff;
 // The on-disk hero-id domain playerData::load reads. 0xff is the "no
 // hero" sentinel the roster stores as -1. Restoration of Erathia maps and
 // saves older than version 25 spell two heroes 0x80/0x81, which the
@@ -111,7 +108,6 @@ const int g_savedMapCoordinateNone = 0xff;
 const int g_savedHeroNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
-const THeroID g_heroPre25SecondRemap = kNumHeroes;
 const int g_saveVersionLossHeroCoordinates = 16;
 const int g_saveVersionCompleteHeroRoster = 25;
 const int g_saveVersionMaxHeroLevel = 27;
@@ -158,18 +154,10 @@ const int g_allRandomArtifactClasses = ArtifactClassTreasure
 
 const int g_campaignPopulationEventDay = 36;
 
-const int g_specialRumourFirstCategory = TG_STAT_ARTIFACTS;
 const int g_specialRumourLastCategory = 9;
 const int g_specialRumourAttempts = 200;
 const int g_specialRumourChance = 80;
 const int g_specialRumourLocationChance = 50;
-
-// The map's full obelisk roster and the puzzle it uncovers are the same
-// 48: game::obeliskPool is 0x30 entries, puzzlePiecesRemoved is a
-// std::bitset<48>, and GetNumObelisks scans exactly 48. The placement
-// loop works over the 47 pieces below the last one.
-const int g_obeliskCount = 48;
-const int g_puzzlePlaceablePieces = 47;
 
 // Random-map placeholder domains recovered from RandomizeEvents' retail
 // switch. They are source-local because no cross-TU enum identity survives.
@@ -1193,7 +1181,7 @@ THeroID read_hero_id(TAbstractFile* infile, int mapVersion)
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
-            return g_heroPre25SecondRemap;
+            return kNumHeroes;
     }
     return heroId;
 }
@@ -1210,7 +1198,7 @@ THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
-            return g_heroPre25SecondRemap;
+            return kNumHeroes;
     }
     return heroId;
 }
@@ -1229,7 +1217,7 @@ THeroID load_hero_short_id(TAbstractFile* infile, int saveVersion)
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
-            return g_heroPre25SecondRemap;
+            return kNumHeroes;
     }
     return heroId;
 }
@@ -1654,6 +1642,8 @@ bool playerData::HasMobileHero()
     return NextHero() != -1;
 }
 
+// One flag byte per puzzle piece. The pool, the removal mask and this
+// scan all cover the full board of 48 pieces.
 VA(0x004baba0, 0x29)
 DC_ADDRESS(0x0a5ee8, 0x48)
 MAC_ADDRESS(0x0cd834, 0x128)
@@ -1664,7 +1654,7 @@ int GetNumObelisks(int whichPlayer)
     int i;
     int numFound = 0;
 
-    for (i = 0; i < g_obeliskCount; i++) {
+    for (i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; i++) {
         if (gpGame->obeliskPool[i] & (1 << whichPlayer))
             numFound++;
     }
@@ -1863,7 +1853,7 @@ int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
     long j;
 
     iPiecesRemoved = GetNumObelisks(whichPlayer);
-    iExtraPieces = g_obeliskCount - numObelisks;
+    iExtraPieces = TPuzzleWindow::PUZZLE_PIECE_COUNT - numObelisks;
     fPercentObelisksFound =
         (static_cast<float>(GetNumObelisks(whichPlayer))) /
         (static_cast<float>(numObelisks));
@@ -1872,17 +1862,17 @@ int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
     iPiecesRemoved = static_cast<int>(
         iPiecesRemoved + iExtraPieces * fPercentExtraPieces);
     if (GetNumObelisks(whichPlayer) == numObelisks)
-        iPiecesRemoved = g_obeliskCount;
+        iPiecesRemoved = TPuzzleWindow::PUZZLE_PIECE_COUNT;
 
     iPiecesRemoved += player[whichPlayer].extraPuzzlePieces;
-    if (iPiecesRemoved > g_obeliskCount)
-        iPiecesRemoved = g_obeliskCount;
+    if (iPiecesRemoved > TPuzzleWindow::PUZZLE_PIECE_COUNT)
+        iPiecesRemoved = TPuzzleWindow::PUZZLE_PIECE_COUNT;
     if (!numObelisks)
         iPiecesRemoved = 0;
     if (countOnly)
         return iPiecesRemoved;
 
-    if (iPiecesRemoved == g_obeliskCount) {
+    if (iPiecesRemoved == TPuzzleWindow::PUZZLE_PIECE_COUNT) {
         puzzlePiecesRemoved.set();
         return iPiecesRemoved;
     }
@@ -1890,17 +1880,19 @@ int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
 
     SRand(whichPlayer * 424909 + 423869);
 
+    // Leave the last piece covered until the whole puzzle is revealed.
     // Dreamcast names SRandom at game.cpp:2051/2052; Mac calls it at
     // 0:0xcdf30/0:0xcdf50. Its VC6 body aliases retail Random at 0x50b230.
     for (i = 0; i < iPiecesRemoved; i++) {
-        for (piece = 0; piece < g_puzzlePlaceablePieces;
+        for (piece = 0; piece < TPuzzleWindow::PUZZLE_PIECE_COUNT - 1;
              piece += SRandom(1, 5)) {
             if (!puzzlePiecesRemoved[piece])
                 break;
         }
-        if (piece >= g_puzzlePlaceablePieces) {
-            j = SRandom(1, g_puzzlePlaceablePieces - i);
-            for (piece = 0; piece < g_puzzlePlaceablePieces; piece++) {
+        if (piece >= TPuzzleWindow::PUZZLE_PIECE_COUNT - 1) {
+            j = SRandom(1, TPuzzleWindow::PUZZLE_PIECE_COUNT - 1 - i);
+            for (piece = 0; piece < TPuzzleWindow::PUZZLE_PIECE_COUNT - 1;
+                 piece++) {
                 if (!puzzlePiecesRemoved[piece]) {
                     if (--j == 0)
                         break;
@@ -4942,7 +4934,7 @@ void game::RandomizeEvents()
                 case OBELISK:
                     {
                         // DC 5410 stores the obelisk index; 5411 advances it.
-                        if (gpGame->numObelisks < g_obeliskCount) {
+                        if (gpGame->numObelisks < TPuzzleWindow::PUZZLE_PIECE_COUNT) {
                             tempCell->extraInfo = gpGame->numObelisks;
                             gpGame->numObelisks++;
                         }
@@ -5424,13 +5416,13 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 
     case eVCBuildHolyGrailStruct: {
         m_victoryCondition.TownX = read_uchar(infile);
-        if (m_victoryCondition.TownX == g_savedMapCoordinateNone)
+        if (m_victoryCondition.TownX == NO_MAP_COORDINATE)
             m_victoryCondition.TownX = -1;
         m_victoryCondition.TownY = read_uchar(infile);
-        if (m_victoryCondition.TownY == g_savedMapCoordinateNone)
+        if (m_victoryCondition.TownY == NO_MAP_COORDINATE)
             m_victoryCondition.TownY = -1;
         m_victoryCondition.TownZ = read_uchar(infile);
-        if (m_victoryCondition.TownZ == g_savedMapCoordinateNone)
+        if (m_victoryCondition.TownZ == NO_MAP_COORDINATE)
             m_victoryCondition.TownZ = -1;
         break;
     }
@@ -5638,13 +5630,13 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
 
     case eVCBuildHolyGrailStruct:
         m_victoryCondition.TownX = read_uchar(infile);
-        if (m_victoryCondition.TownX == g_savedMapCoordinateNone)
+        if (m_victoryCondition.TownX == NO_MAP_COORDINATE)
             m_victoryCondition.TownX = -1;
         m_victoryCondition.TownY = read_uchar(infile);
-        if (m_victoryCondition.TownY == g_savedMapCoordinateNone)
+        if (m_victoryCondition.TownY == NO_MAP_COORDINATE)
             m_victoryCondition.TownY = -1;
         m_victoryCondition.TownZ = read_uchar(infile);
-        if (m_victoryCondition.TownZ == g_savedMapCoordinateNone)
+        if (m_victoryCondition.TownZ == NO_MAP_COORDINATE)
             m_victoryCondition.TownZ = -1;
         break;
 
@@ -9755,13 +9747,12 @@ void game::SetSpecialRumour()
 
         iRetries = 0;
         while (iRetries++ < g_specialRumourAttempts) {
-            int iRoll2 = Random(g_specialRumourFirstCategory,
-                                  g_specialRumourLastCategory);
+            int iRoll2 = Random(TG_STAT_ARTIFACTS, g_specialRumourLastCategory);
             GetCategoryStats(iRoll2, value, index);
             SortStats(value, index);
 
             if (value[0] != value[1]) {
-                if (iRoll2 == g_specialRumourFirstCategory) {
+                if (iRoll2 == TG_STAT_ARTIFACTS) {
                     sprintf(cCurRumour,
                             (*GameText)[
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT],

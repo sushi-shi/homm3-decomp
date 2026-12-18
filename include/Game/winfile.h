@@ -80,7 +80,7 @@ protected:
     char sLastError[256];
     unsigned char open;
 
-    void UpdateError(char* errorText);  // dc 0x1984d8, no retail body
+    void UpdateError(char* sError);  // dc 0x1984d8, no retail body
 
 private:
 
@@ -130,7 +130,7 @@ class CFindFile {
 public:
     CFindFile();                              // dc 0x198748
     ~CFindFile();                             // dc 0x198768
-    bool FindFile(const char* fileName);  // dc 0x198778
+    bool FindFile(const char* sFile);  // dc 0x198778
     bool FindNext();                 // dc 0x19877c
     void Close();                             // dc 0x198798
     unsigned long GetLength();                // dc 0x1987bc

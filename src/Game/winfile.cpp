@@ -81,9 +81,9 @@ char* File::GetLastError()
 
 DC_ADDRESS(0x1984d8, 0x12)
 DC_LOC(65, 3)
-void File::UpdateError(char* errorText)
+void File::UpdateError(char* sError)
 {
-    strcpy(sLastError, errorText);
+    strcpy(sLastError, sError);
 }
 
 // inlined into Delete and Open below, so the
@@ -312,16 +312,16 @@ OD_ADDRESS(0x72b500, 0x50)
 DC_LOC(265, 14)
 unsigned long File::GetLength()
 {
-    unsigned long dPosition;
-    unsigned long dLength;
+    unsigned long savedPosition;
+    unsigned long length;
 
     if (!m_hFile)
         return 0;
 
-    dPosition = GetPosition();
-    dLength = SeekEnd();
-    Seek(dPosition, 0);
-    return dLength;
+    savedPosition = GetPosition();
+    length = SeekEnd();
+    Seek(savedPosition, 0);
+    return length;
 }
 
 // CTextFile (winfile.h): the /Od SoD 3.1 game's bodies 0x72b570..0x72b8a2,
