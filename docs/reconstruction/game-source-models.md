@@ -1472,7 +1472,7 @@ ordinary declarations using the PC `TAbstractFile` stream. DC 0xed984,
 returns; DC readObject calls them at source lines 3350/3379/3388/3406.
 Retail's corresponding arms prove their inline expansions, field layout and
 character conversions. Complete defers the old shipyard terrain scan to
-`initializeShipyardBoatPositions`. Grail/shrine retain their final short-read checks in the
+`update_shipyards`. Grail/shrine retain their final short-read checks in the
 helper; the caller discards status, so those final comparisons disappear
 naturally in the retail expansion.
 

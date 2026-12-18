@@ -639,7 +639,7 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
 {
     int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     int monsterType = highScoreManager::GetMonType(score, scoreType);
-    CObjectType* type = gpGame->worldMap.findObjectType(MONSTER, monsterType);
+    CObjectType* type = gpGame->worldMap.get_type(MONSTER, monsterType);
     return type->ImageName.c_str();
 }
 

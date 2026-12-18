@@ -1039,7 +1039,7 @@ public:
     TAdventureObjectType get_special_terrain() const;
     // Implicit destructor; CodeView dc 0xf4bdc compgenx.
     const bool HasTriggerableEvent() const;
-    TSpecialTerrainType getMagicTerrainType();
+    TSpecialTerrainType get_special_magic_terrain() const;
     TArtifact GetArtifactIndex() const;
     NewmapCell* get_trigger_cell();
     bool is_diggable() const;
@@ -1153,7 +1153,7 @@ private:
 
 public:
     // objects.txt's object-type templates per object class, which
-    // findObjectType and setObjectType search by subtype and terrain.
+    // get_type and setObjectType search by subtype and terrain.
     std::vector<CObjectType> m_objectTypeTemplates[232];
     // DC records this public const MapCell.h accessor; retail callers
     // read the same size member used by zCell's row and level strides.
@@ -1186,6 +1186,7 @@ private:
     // `ret 4`: ONE argument, unlike readMapObjects' two - the save stream
     // carries no map version.
     int loadMapObjects(TAbstractFile* infile);
+    void update_shipyards();
 
 public:
     // Load reaches it, and only when the save version is at least 25.
@@ -1200,7 +1201,6 @@ public:
     // corresponding procedure between loadObjectType and readMapObjects.
     void rebuildObjectTypeIndex();
     void update_random_generators();
-    void initializeShipyardBoatPositions();
     int readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
     int saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
     int loadObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
@@ -1316,14 +1316,9 @@ public:
     // setObjectType describes its retail role.
     void setObjectType(CObject* object, int objectType,
                                int objectIndex, int terrain);
-    // Used by ConvertObject and hiscore. It scans
-    // m_objectTypeTemplates[objectType] backwards for a matching extra and
-    // returns its address.
-    //
-    // Retail-only helper at 0x505ea0. The array is a Complete addition
-    // absent in CodeView NewfullMap type 0x3450. No surviving symbol names
-    // the helper; findObjectType is a provisional role-based name.
-    CObjectType* findObjectType(int objectType, int extra);
+    // ConvertObject and the high score window look up the object template
+    // by its adventure object class and extra value.
+    CObjectType* get_type(TAdventureObjectType objectType, int extra);
     NewfullMap();
     ~NewfullMap();
     void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objCell);

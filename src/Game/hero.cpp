@@ -6103,7 +6103,7 @@ TSpecialTerrainType hero::get_location_special_terrain() const
     if (location == type_point(-1, -1, -1))
         return MAGIC_TERRAIN_INVALID;
     NewmapCell* cell = gpGame->get_cell(location);
-    return cell->getMagicTerrainType();
+    return cell->get_special_magic_terrain();
 }
 
 VA(0x004e5080, 0x7D)
