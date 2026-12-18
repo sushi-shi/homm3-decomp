@@ -122,9 +122,15 @@ Dreamcast procedures are paired by their actual `DC_ADDRESS` claims,
 including paired interfaces with one matching implementation. Parameter
 evidence uses the position after removing implicit `this` and the hidden
 structure result. A local must have a unique spelling in both the paired
-procedure and our body to qualify automatically. If that token denotes
-a different record and another native local matches the authored record
-or pointer type, that declaration requires review. In Dreamcast
+procedure and our body to qualify automatically. A conflicting built-in
+scalar type or a change between an array and a single value requires
+review. CodeView can lower a C++ bool to an unsigned byte. For example,
+the Dreamcast first-aid routine at 0x6f824 calls its message string
+`result`. The amount healed cannot inherit that evidence.
+
+A record or pointer also needs review when the matching token denotes
+a different record and another native local has the authored type.
+In Dreamcast
 `OnRequestHeroFaceMsg` at 0x14196c, `pMsg` points to the request and
 `msg` is the reply. The token `msg` alone would attest the wrong variable.
 
