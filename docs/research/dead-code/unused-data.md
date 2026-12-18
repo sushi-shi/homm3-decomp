@@ -20,7 +20,7 @@ game indexes them.
 | **Three placeholder artifacts** 141 Diplomat's Suit, 142 Mired in Neutrality, 143 Ironfist of the Ogre: description "This is a kick-ass artifact." | artraits.txt rows 141-143; `g_disabledArtifacts` 0x63b98c in `InitializeArtifactTraitsTable` 0x44cd50 | cut combination artifacts | high |
 | **Four empty creature slots** 122, 124, 126, 128 ("NOT USED (1)".."(4)", sprites `bad1`..`bad4`, level -1) between the Conflux upgraded elementals | CRTRAITS rows 122-128; `g_creatureTypeTraitsStorage` 0x6703b8 | placeholders | high (meaning: likely) |
 | **A tenth town's building text** ("Level 1 Creature Horde", "Level 1 Creature Generator", ... "Grail", "Resource Silo") is loaded for a faction that does not exist | BldgSpec rows 99-109, Dwelling rows 126-139; `InitializeSpecialBuildingText` 0x5b94e0, `InitializeDwellingText` 0x5b9570 | template/placeholder data | high |
-| **Unused hero biographies**: "Sir Christian is a notorious sissy boy...", Ordwald the old warlock; General Morgan Kendal (a cut RoE hero) only appears for a campaign's custom portrait | HeroBios rows 156-162; `hero::getBiography` 0x4d8fb0 | joke/cut text | high |
+| **Unused hero biographies**: "Sir Christian is a notorious sissy boy...", Ordwald the old warlock; General Morgan Kendal (a cut RoE hero) only appears for a campaign's custom portrait | HeroBios rows 156-162; `hero::get_biography` 0x4d8fb0 | joke/cut text | high |
 | **Guarded and for-sale map artifacts** (hermit wants Wisdom, soldier wants Leadership, leprechaun sells for 2000-3000 gold, Cerberi guard it) cannot occur in Complete | advevent 3-7, 9-10; `RandomizeArtifact` (inlined in RandomizeEvents) always sets the price to free | SoD feature removed in Complete (see item 4) | high |
 | The six Armageddon's Blade neutrals (Azure/Crystal/Faerie/Rust Dragon, Enchanter, Sharpshooter) are never chosen for a random monster | `game::GetRandomMonster` 0x4c92c0 | design rule (data the roll cannot produce) | high |
 
@@ -143,9 +143,11 @@ game indexes them.
 ## Heroes (HOTRAITS, HeroBios, HeroSpec)
 
 - **HeroBios rows 156-162** are loaded (`InitializeHeroBioText` 0x5b9680
-  reads 163) beside 156 heroes. `hero::getBiography` (0x4d8fb0) indexes the
+  reads 163) beside 156 heroes. `hero::get_biography` (0x4d8fb0) indexes the
   table by hero id (< 156), plus row 156 for a campaign hero whose portrait is
-  `CAMPAIGN_BIOGRAPHY_PORTRAIT` (= 156). So:
+  `GENERAL_KENDAL_PORTRAIT` (= 156). EVIL1.H3C map 3 assigns that portrait
+  to Gen. Kendal. Dragon’s Blood maps 3 and 4 assign portrait 158 to
+  Ordwald. The campaign uses that portrait in `hero::Deallocate`.
   - 156 "General Morgan Kendal ... the only ruler of Erathia who allowed the
     capitol city of Steadwick to be captured" is shown only in that campaign
     case. The Dreamcast hero enum had `eHeroGeneralKendal = 129` (`kNumHeroBios
