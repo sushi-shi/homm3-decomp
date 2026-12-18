@@ -680,7 +680,7 @@ ones other lanes asked about:
 | `creaturetype_fwd.h` | prototypes kept apart from `GetArmyName`'s inline | **Unknown, removable.** Prototypes leave no trace; Dreamcast's `CreatureType.h` is a line-table file, so the header that declares the creature queries exists and has that name |
 | mid-file includes of `game.h` (`customcampaign.h` at 410, `gameversion.h` at 671, `adventure_info.h` at 955) | declaration order for the counter and the template order | **Consistent** for `customcampaign.h` (Dreamcast's `CustomCampaign.h` is a line-table file of `game`, `hero`, `kb`, `customcampaign`; where `game.h` read it is not recorded), **unknown** for the other two |
 | `game.cpp`'s include order | the natural order compiles every function alike and moves 954 symbol-table lines of template instances | **Consistent.** The order of template instances is link evidence (first copies and fold survivors); keep the order until a link shows the natural one equal |
-| `resourcemanager_archive.h`, `resourcemanager_sprite_headers.h` | declarations split out of `resourcemanager.h` | **Unknown.** Dreamcast's `resourcemanager` module emits code of `resrce.h`, `Palette.h`, `Bitmap24.h`, `Bitmap16.h`, `CSprite.h` only; fold both back |
+| `resourcemanager_archive.h`, `resourcemanager_sprite_headers.h` | declarations split out of `resourcemanager.h` | **Inferred.** The private archive records belong in the resource manager with their tables. Only the sound directory and its globals cross to the movie and audio loader. Dreamcast 0x289c gives the bitmap readers a local anonymous record. The original location of the shared sprite declarations is open. |
 | `hsv.h` (`THueSector`) | the palette's colour conversion | **Unknown.** Dreamcast's `Palette.h` is the natural home |
 | `TAdventureMapWindow` in `adventuremapwindow.h` | `advmgr.h` needs only a pointer | **Restored.** Dreamcast's `game.obj` records `AdventureMapWindow.h` for the inline animation setter. The class now lives with that setter. See [the SoD order evidence](od-structure.md#adventure-manager-and-event-handlers). |
 | `savepcx` declared in `bitmap8.cpp` | holds Victor's handle numbering | **Fitted**, with no header evidence; Dreamcast has no Victor. Listed for cleanup |
@@ -695,6 +695,18 @@ the defining files (`philai.cpp`, `ai_player.cpp`, `game.cpp`) and that
 `ai_player.h` and `game.h` exist; the declarations belong in the header
 paired with the defining source by convention. Moving them is free of
 byte risk only where the reader already includes that header.
+
+The sound archive reader and normal dialog interface both affect
+`campaignbrief.cpp`. Moving the three-argument archive helper out of the
+public resource API by itself changes the reload at 0x4597ed. In
+`kb.h`, `TNormalDialogInfo` is the argument to `DoNormalDialog`, and
+`TrueFalseDialogHandler` delegates to `EventWindowHandler`. All three
+handlers and the driver have external definitions on Android (0x17ab55,
+0x17afd9 and 0x17b0e5 for the three moved declarations). Declaring
+the driver with the dialog API and the two callbacks with the existing
+handler restores the whole briefing object. The header sites remain
+inferred. The combination with the multiplayer connection prototypes
+also recovered the briefing but changed `army::do_attack`.
 
 ## First users
 

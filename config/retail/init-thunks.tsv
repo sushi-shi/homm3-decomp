@@ -1233,7 +1233,7 @@ rva	slot
 # element constructors/destructors agree, including each element stride.
 # game: CRT registration 0x4ca9e0, nine TPickRandomTownName elements.
 0xcaa20	-
-# resourcemanager: CRT registration 0x559150, eight TResourceLODSlot elements.
+# resourcemanager: CRT registration 0x559150, eight t_lod_traits elements.
 0x159200	-
 # Local-static atexit callbacks: a claimed parent registers each address
 # with _atexit; local_cleanups pairs the site with the parent's current

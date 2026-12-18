@@ -3,8 +3,6 @@
 
 #include "va.h"
 
-#include <memory>
-
 #include "resource.h"
 #include "sample.h"
 
@@ -23,7 +21,6 @@ class TPalette16;
 class TSpreadsheetResource;
 class TTextResource;
 class TGenericResource;
-template<class T> class TAutoArrayPtr;
 
 namespace ResourceManager {
 // Claimed by resourcemanager.obj; the adventure-map phisher-price command
@@ -57,7 +54,6 @@ TPalette16* GetPalette(const char* name);
 // sibling immediately after the two TPalette16 loads (retail 0x55b470).
 TPalette24* GetPalette24(const char* name);
 sample* GetSample(const char* name);
-bool GetSoundFile(const char* localName, TAutoArrayPtr<char>& data, int* size);
 // Retail body 0x55a800 (bitmapBorder::SetImage's loader).
 Bitmap816* GetBitmap816(const char* name);
 Bitmap24Bit* GetBitmap24(const char* name);

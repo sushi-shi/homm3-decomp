@@ -217,6 +217,7 @@ DATA(0x0067f558) extern float diffPercent[];
 int HandleAppSpecificMenuCommands(int idItem);           // 0x4f4350
 void CleanUpMenus();                                     // 0x4f4b50
 int GetNextHumanPlayer(int start);                       // 0x4f4ba0
+void DoNormalDialog(TNormalDialogInfo dialog_info);      // 0x4f6990
 void NormalDialog(const char* cText, int iMBType, int x, int y,
     int iResType1, int iResExtra1, int iResType2, int iResExtra2,
     int iSpecial, int iTimeout, int iResType3, int iResExtra3);  // 0x4f6570
@@ -256,6 +257,8 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck);
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck);
+int NormalDialogHandler(message& msg);
+int EventWindowHandler(message& msg);
 int TrueFalseDialogHandler(message& msg);
 
 // kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;

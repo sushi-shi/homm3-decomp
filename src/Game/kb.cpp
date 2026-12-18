@@ -67,8 +67,6 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-void DoNormalDialog(TNormalDialogInfo dialog_info);              // 0x4f6990
-int EventWindowHandler(message& msg);
 TDialogBox* GetCurrentNormalDialog();
 
 // Initial contents recovered from the pinned Complete image.
@@ -3626,8 +3624,6 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
     return false;
 }
 
-void PlayerDead(int gamePos);
-
 // Dead in retail (never read; SoD 3.1 /Od 0x592580, unconfirmed in Complete):
 // the unread remoteOn copy of gbRemoteOn. The int handled flag set from both
 // checks is /Od's form.
@@ -5244,8 +5240,6 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
 DATA(0x00699254)
 static int gbFunctionComplete;
 
-void PollSound();
-int NormalDialogHandler(message& msg);
 static int WaitHandler(message& msg);
 
 // The implicit copy constructor of type_dialog_icon: DoNormalDialog takes

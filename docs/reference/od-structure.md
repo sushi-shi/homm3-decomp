@@ -1802,9 +1802,13 @@ The shared Windows helper dispatches through virtual slot 1. Its callers
 still distinguish a helper call from a direct virtual release. For example,
 `advManager::Close` releases the monster attack sprite directly at
 `0x42626b` and uses the helper for samples at `0x4263c8` and `0x426566`.
-The original header boundary remains inferred. The shared header now
-declares `GetSoundFile` with `GetSample` and declares `GetFromCache` once.
-The briefing window uses neither API. The eight previously omitted
+The original header boundary remains inferred. Dreamcast, Loki h3maped
+and Android retain a four-argument `GetSoundFile`. In Chinese SoD the
+two calls in the sample reader (0x6434ab and 0x6434da) pass a name,
+an owning array and a size reference to 0x6430b0. The private
+`ResourceManager` spelling `load_sample_data` fits the call and the
+incremental jump interval (3139 within 3137 to 3140). Only `GetSample`
+belongs in the public sample API. The briefing window uses neither API. The eight previously omitted
 `eRS_Messages` enumerators come from Dreamcast CodeView.
 
 Both map readers keep the old sprite pointers in `vector<resource*>`.

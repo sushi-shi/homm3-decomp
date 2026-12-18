@@ -127,27 +127,6 @@ TSpreadsheetResource* load_spreadsheet(const char* name,
 
 }
 
-// ResourceManager's retail archive pool is eight interleaved 0x190-byte
-// slots. Open proves the leading dword is the archive pathname and every
-// resource lookup independently proves the LODFile subobject at +4.
-struct TResourceLODSlot {
-    const char* m_archiveName;
-    LODFile m_file;
-
-    // Defined in the class: retail emits it (0x5591e0) between the slot
-    // table's initializer (0x559150) and that initializer's cleanup stub
-    // (0x559200), where VC6 puts an in-class body behind its first caller;
-    // the implicit destructor (0x559220) follows the stub. Both editors keep
-    // the same order.
-    VA(0x005591e0, 0x1A)
-    OD_ADDRESS(0x63eff0, 0x2b)
-    TResourceLODSlot(const char* name)
-        : m_archiveName(name)
-    {
-    }
-};
-SIZE(TResourceLODSlot, 0x190);
-
 VA(0x005590f0, 0x1D)  // stdio adapter vtable slot 1
 unsigned int ResourceManager::t_stdio_file_adapter::read(void* data, unsigned int size)
 {
@@ -184,7 +163,7 @@ unsigned int ResourceManager::t_lod_file_adapter::write(const void*, unsigned in
 // Definition order from retail's initializer table: the LOD slots (0x559150),
 // the resource path (0x559230), the sound descriptors (0x5592b0), the archive
 // contexts (0x559320) and the cache (0x559400) follow the two adapter reads,
-// with TResourceLODSlot's in-class constructor (0x5591e0) emitted behind the
+// with the t_lod_traits constructor (0x5591e0) emitted behind the
 // slot table's initializer. Both
 // editors keep the same order (h3maped 0x4dacc0, 0x4dadb0, 0x4dae40, 0x4daec0,
 // 0x4dafe0).
@@ -202,8 +181,32 @@ enum t_lod_id {
     lodCount
 };
 
+// One path and its open archive per slot. The file follows the name
+// pointer at +4, repeated every 0x190 bytes.
+//
+// Evidence: the Chinese SoD constructor (0x63eff0) and destructor
+// (0x63f090) both admit t_lod_traits here, at buckets 4215 and 6218.
+// The anonymous namespace also contains t_lod_id and the file adapters.
+struct t_lod_traits {
+    const char* m_archiveName;
+    LODFile m_file;
+
+    // Defined in the class: retail emits it (0x5591e0) between the slot
+    // table's initializer (0x559150) and that initializer's cleanup stub
+    // (0x559200), where VC6 puts an in-class body behind its first caller;
+    // the implicit destructor (0x559220) follows the stub. Both editors keep
+    // the same order.
+    VA(0x005591e0, 0x1A)
+    OD_ADDRESS(0x63eff0, 0x2b)
+    t_lod_traits(const char* name)
+        : m_archiveName(name)
+    {
+    }
+};
+SIZE(t_lod_traits, 0x190);
+
 DATA(0x0069d870)
-TResourceLODSlot g_resourceLodArchives[lodCount] = {
+t_lod_traits g_resourceLodArchives[lodCount] = {
     DATA_COMPGEN(0x00682ef8, resourceBitmapArchiveName, "h3bitmap.lod"),
     DATA_COMPGEN(0x00682ee8, resourceSpriteArchiveName, "h3sprite.lod"),
     DATA_COMPGEN(0x00682ed8, resourceAbBitmapArchiveName, "h3ab_bmp.lod"),
@@ -215,9 +218,9 @@ TResourceLODSlot g_resourceLodArchives[lodCount] = {
 };
 
 // The archive-array cleanup takes this implicit destructor's address.
-VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
-VA_COMPGEN_AT(h3maped, 0x004dad90, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
-VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, TResourceLODSlot)
+VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, t_lod_traits)
+VA_COMPGEN_AT(h3maped, 0x004dad90, 0x8, IMPLICIT_DTOR, t_lod_traits)
+VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, t_lod_traits)
 }
 }
 
@@ -259,12 +262,31 @@ DATA(0x0069e5ac) int g_discSoundEntryCount = 0;
 // Retail CRT 0x5592b0 binds the disc, installed and expansion sound archives in that order.
 namespace ResourceManager {
 namespace {
+// Each entry refers to the variables filled by LoadSoundHeaders. The
+// directories, counts and file handles change after this table is built.
+//
+// Evidence: the Chinese SoD constructor at 0x63f250 takes the addresses
+// of all three variables. The const references with this name give bucket
+// 1652 (1650..1652). The map editor expands it at 0x4dae40.
+struct t_sound_file_traits {
+    t_sound_file_traits(SoundHeaderStruct* const& sounds, const int& count,
+                        HANDLE const& file)
+        : m_sounds(sounds), m_count(count), m_file(file)
+    {
+    }
+
+    SoundHeaderStruct* const& m_sounds;
+    const int& m_count;
+    HANDLE const& m_file;
+};
+SIZE(t_sound_file_traits, 0x0c);
+
 DATA(0x0069e500)
-TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
-    TSoundHeaderDescriptor(&g_discSoundHeaders, &g_discSoundEntryCount,
-                           &g_discSoundFile),
-    TSoundHeaderDescriptor(&SoundHeader, &numSound, &SoundFile),
-    TSoundHeaderDescriptor(&SoundHeaderCD, &numSoundCD, &SoundFileCD)
+t_sound_file_traits g_soundHeaderDescriptors[3] = {
+    t_sound_file_traits(g_discSoundHeaders, g_discSoundEntryCount,
+                        g_discSoundFile),
+    t_sound_file_traits(SoundHeader, numSound, SoundFile),
+    t_sound_file_traits(SoundHeaderCD, numSoundCD, SoundFileCD)
 };
 // The Libraries archive's CRT slot jumps over padding to this initializer.
 VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
@@ -290,6 +312,36 @@ DATA(0x00641084) static const int g_completeSoundArchives[2] = { 1, 0 };
 
 namespace ResourceManager {
 namespace {
+// The four state-selected rows at retail 0x69e538 contain three
+// (count, LOD-index-list) pairs. The first serves sprites, the second
+// bitmaps, and the final pair serves the sound-header archives.
+struct TResourceArchiveList {
+    int m_count;
+    const int* m_indices;
+};
+
+// Defined in the class: the map editor's /Ob1 Libraries build still expands
+// the constructor into the table's static initializer (h3maped 0x4daec0),
+// which only a declared-inline body allows.
+struct TResourceArchiveContext {
+    TResourceArchiveContext(int spriteCount, const int* sprites,
+                            int bitmapCount, const int* bitmaps,
+                            int soundCount, const int* sounds)
+    {
+        m_sprites.m_count = spriteCount;
+        m_sprites.m_indices = sprites;
+        m_bitmaps.m_count = bitmapCount;
+        m_bitmaps.m_indices = bitmaps;
+        m_sounds.m_count = soundCount;
+        m_sounds.m_indices = sounds;
+    }
+
+    TResourceArchiveList m_sprites;
+    TResourceArchiveList m_bitmaps;
+    TResourceArchiveList m_sounds;
+};
+SIZE(TResourceArchiveContext, 0x18);
+
 DATA(0x0069e538)
 TResourceArchiveContext g_resourceArchiveProfiles[4] = {
     TResourceArchiveContext(2, g_roeSpriteArchives, 2, g_roeBitmapArchives,
@@ -402,7 +454,7 @@ bool open_lod(t_lod_id archiveIndex)
 // count down, true while archives remain.
 //
 // Evidence: SoD 3.1 /Od has no body for it and expands the same step at all
-// six walks (both searches, Open's two loops, GetSoundFile,
+// six walks (both searches, Open's two loops, load_sample_data,
 // GetBitmapResourceSize); the macro compiles byte-identically in the game,
 // both editors and SoD.
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
@@ -1108,7 +1160,11 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
             }
         }
 
-        TBitmapResourceHeader bmpHeader;
+        struct {
+            int DataSize;
+            int Width;
+            int Height;
+        } bmpHeader;
         lodFile->read(&bmpHeader, sizeof(bmpHeader));
         TAutoArrayPtr<unsigned char> data(new unsigned char[bmpHeader.DataSize]);
         lodFile->read(data.get(), bmpHeader.DataSize);
@@ -1164,7 +1220,11 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
             }
         }
 
-        TBitmapResourceHeader bmpHeader;
+        struct {
+            int DataSize;
+            int Width;
+            int Height;
+        } bmpHeader;
         lodFile->read(&bmpHeader, sizeof(bmpHeader));
         TAutoArrayPtr<unsigned char> data(
             new unsigned char[bmpHeader.DataSize]);
@@ -1618,16 +1678,21 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
     return result;
 }
 
-// The direct Win32 file read replaces Dreamcast's separate data/header
-// outputs. The buffer is a TAutoArrayPtr<char> and the walk names the
-// archive index before its descriptor, as SoD 3.1 /Od (0x6430b0) has them.
+namespace ResourceManager {
+namespace {
+// Read a sample from the first matching sound archive.
+//
+// Evidence: Dreamcast 0x1221fc, Loki h3maped and Android 0x1bfec5
+// retain the public GetSoundFile with four parameters ending in int&. The
+// three-argument Windows helper at Chinese SoD 0x6430b0 has a single
+// caller. Its private name and int& output give bucket 3139 in
+// 3137..3140. The data assignment uses TAutoArrayPtr<char> at 0x6431de.
 VA(0x0055c130, 0x28F)
 DC_ADDRESS(0x1221fc, 0xe4)
-MAC_ADDRESS(0x153cc0, 0x144)  // dc GetSoundFile + caller/record layout
+MAC_ADDRESS(0x153cc0, 0x144)
+OD_ADDRESS(0x6430b0, 0x1d4)
 DC_LOC(1566, 37)
-bool ResourceManager::GetSoundFile(const char* localName,
-                                   TAutoArrayPtr<char>& data,
-                                   int* size)
+bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& size)
 {
     std::string soundName = localName;
     std::string::size_type extension = soundName.find('.');
@@ -1641,20 +1706,20 @@ bool ResourceManager::GetSoundFile(const char* localName,
 
     do {
         int archiveIndex = *archive;
-        TSoundHeaderDescriptor& descriptor =
+        t_sound_file_traits& descriptor =
             g_soundHeaderDescriptors[archiveIndex];
-        for (int x = 0; x < *descriptor.m_count; ++x) {
-            if (stricmp((*descriptor.m_sounds)[x].filename,
+        for (int x = 0; x < descriptor.m_count; ++x) {
+            if (stricmp(descriptor.m_sounds[x].filename,
                         soundName.c_str()))
                 continue;
 
-            SoundHeaderStruct& header = (*descriptor.m_sounds)[x];
-            *size = header.size;
-            data = TAutoArrayPtr<char>(new char[*size]);
-            SetFilePointer(*descriptor.m_file, header.offset, NULL,
+            SoundHeaderStruct& header = descriptor.m_sounds[x];
+            size = header.size;
+            data = TAutoArrayPtr<char>(new char[size]);
+            SetFilePointer(descriptor.m_file, header.offset, NULL,
                            FILE_BEGIN);
             DWORD bytesRead;
-            ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
+            ReadFile(descriptor.m_file, data.get(), size, &bytesRead, NULL);
             return true;
         }
     } while (NEXT_ARCHIVE(archive, remaining));
@@ -1662,8 +1727,6 @@ bool ResourceManager::GetSoundFile(const char* localName,
     return false;
 }
 
-namespace ResourceManager {
-namespace {
 sample* find_and_load_sample(const char* name);
 
 // Evidence: SoD emits this helper at 0x643630, immediately after its
@@ -1677,7 +1740,7 @@ inline void report_missing_sound_resource(const char* context, const char* name)
 }
 
 VA(0x0055c3c0, 0x356)
-MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
+MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee and default.wav fallback
 OD_ADDRESS(0x643300, 0x28d)
 sample* find_and_load_sample(const char* name)
 {
@@ -1705,12 +1768,12 @@ sample* find_and_load_sample(const char* name)
 
     TAutoArrayPtr<char> data;
     int size;
-    if (!GetSoundFile(name, data, &size)) {
+    if (!load_sample_data(name, data, size)) {
         report_missing_sound_resource(
             DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
             name);
         DATA(0x006410dc) static const char fallbackName[] = "default.wav";
-        if (!GetSoundFile(fallbackName, data, &size)) {
+        if (!load_sample_data(fallbackName, data, size)) {
             report_missing_sound_resource(
                 DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
                 fallbackName);
