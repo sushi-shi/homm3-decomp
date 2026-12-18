@@ -32,19 +32,14 @@ enum TSkillMastery {
     kNumMasteries = 4
 };
 
-// The hero-specialty record. akHeroSpecificAbilities is a REFERENCE to
-// const THeroSpecificAbility[128], which is exactly how
-// retail addresses it: `mov edx,[0x679c80]` loads the storage cell and
-// then indexes it (the akHeroTraits reference-global precedent).
-// The 40-byte stride is byte-proven by the five factor getters'
-// `lea r,[id + 4*id]` / `lea r,[base + 8*r]` chain, and both modeled
-// fields come from the same bodies: +0x00 is the specialty KIND (all
-// five require it to be 0, the "secondary skill" kind) and +0x04 the
-// TSecondarySkill it names. The remaining 32 bytes stay a pad.
-// The kinds hero.obj's readers actually discriminate. Kept as plain
-// ints in the record (retail reads a full dword either way) so a
-// consumer can compare `type` against whichever domain the kind
-// selects for `skill`.
+// The first four bytes of a specialty record select the meaning of the
+// subject at +0x04. Depending on the kind, that subject identifies a
+// secondary skill, creature, resource or spell.
+//
+// Dreamcast's akHeroSpecificAbilities referred to 128 heroes. Complete
+// extends the table to all 156 heroes. The getters load the reference
+// at 0x679c80 and multiply the hero ID by 40. The remaining fields
+// hold the stat adjustments, upgrade subjects and three text columns.
 enum THeroAbilityKind {
     // Byte-proven by all eight specialty getters in hero.obj: each one
     // requires kind 0 and then matches the record's second dword
@@ -64,30 +59,18 @@ enum THeroAbilityKind {
     // subject dword equal to the spell being cast selects the whole
     // per-spell bonus switch - the SPELL specialty.
     eHeroAbilitySpell = 3,
-    // The SPEED specialty: hero::get_combat_speed_bonus (0x4e5aa0) adds
-    // +2 speed to every creature for kind 5 and does not look at the
-    // subject dword at all. Its one table row is Sir Mullich's (hero 144),
-    // whose specialty is +2 speed to all units. Project spelling (was the
-    // ordinal eHeroAbilityKind5).
-    eHeroAbilitySpeed = 5
-    ,
-    // Two more kinds, both byte-proven by hero::applyCreatureStatBonuses
-    // (0x4e6120), and both needed there as CASE LABELS - which is the
-    // only reason they exist. Kind 4 shares kind 1's creature-match path
-    // but takes the FLAT-bonus arm (+attack/+defense/+damage out of the
-    // record's +0x08/+0x0c/+0x10) where kind 1 takes the scaled one;
-    // kind 7 skips the creature match entirely and gates on the target's
-    // own dragon attribute bit. NH3API spells them
-    // SPECIALITY_CREATURE_UNIVERSAL and SPECIALITY_DRAGONS; only the
-    // SPELLINGS are borrowed - the values and the behaviour are retail's.
+    // Sir Mullich (hero 144) grants every creature two extra points
+    // of speed. get_combat_speed_bonus (0x4e5aa0) ignores the subject.
+    eHeroAbilitySpeed = 5,
+    // applyCreatureStatBonuses (0x4e6120) checks the creature as for
+    // kind 1, then adds the fixed attack, defense and damage bonuses
+    // at +0x08, +0x0c and +0x10. Kind 7 checks the dragon attribute.
+    // NH3API calls these SPECIALITY_CREATURE_UNIVERSAL and
+    // SPECIALITY_DRAGONS.
     eHeroAbilityCreatureUniversal = 4,
-    // Byte-proven by game::ViewArmy (0x4c6c50), which is the only body
-    // in this tree that reaches kind 6: it requires the record's type to
-    // be 6, matches the viewed stack against BOTH creature subjects
-    // (+0x04 and +0x14) and against each one's UpgradedCreatureType, and
-    // on a hit takes the upgrade target out of +0x18. That is the
-    // creature-UPGRADE specialty - the hero who upgrades one ladder into
-    // another for free.
+    // game::ViewArmy (0x4c6c50) checks the two subjects at +0x04 and
+    // +0x14 and each one's upgraded creature. Any of them can upgrade
+    // directly to the result at +0x18.
     eHeroAbilityCreatureUpgrade = 6,
     eHeroAbilityDragons = 7
 };

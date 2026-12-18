@@ -915,7 +915,7 @@ void type_monster_quest::save(TAbstractFile* file)
 
 // Slot 14 does more than the other default-text initializers because a map
 // stores this quest's target as an editor object reference. Retail first
-// resolves that reference through game::monsterIdentifiers, rejects the
+// resolves that reference through game::find_monster, rejects the
 // all-minus-one point, reads the creature type from the referenced map cell,
 // and describes the point by map third (plus an underground suffix). Those
 // two strings are the varargs for each of the three localized text columns.
