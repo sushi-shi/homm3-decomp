@@ -2311,10 +2311,8 @@ including ones which worsen the result on their own.
 The replay checks pass-one ownership, live code, relocation targets and
 possible fold changes. A later SELECT_ANY copy and its associated funclets
 can appear or disappear if every choice retains the earlier external
-SELECT_ANY winner. For example, armygrp supplies the two bitset<9> proxy
-operations before objecttype. Changing their presence in objecttype has
-no effect on the input array. A possible change of first owner still
-requires a new capture. A discarded function can change the sort even with no change
+SELECT_ANY winner. A possible change of first owner still requires a new
+capture. A discarded function can change the sort even with no change
 to a retained instruction. The TSV gives each swap as
 `address:selected->needed` using the original snapshot indices. Two
 one-swap rows can concern different addresses. Reachability, library loads
@@ -2324,3 +2322,14 @@ With the five-swap snapshot, the force feedback prefix alone needs two
 swaps and the spreadsheet edit alone needs four. Both edits together
 leave only `0x45b140:1397->1380`. The five-, two- and one-swap results
 also agree with separate stock links.
+
+In the 8,901-entry game capture, the map editor's bitset setter in the
+game reader would remove four object sections. Two are copies of
+`bitset<9>` proxy operations already selected from armygrp. Only the two
+`bitset<48>` sections in objecttype enter the sort. Both the replay
+and an unmodified LINK put the campaign fold back between the correct
+neighbours and create 118 other crossings. Chinese SoD at 0x5cef10 and
+0x5cefb0 and the Loki and campaign-editor readers retain the proxy.
+The game keeps that source. Moving only the loop index declaration out
+of the for statement shortens the discarded object reader from 928
+bytes and 54 relocations to 880 and 52. The executable stays identical.
