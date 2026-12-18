@@ -2767,15 +2767,12 @@ int t_save_game_header::load(TAbstractFile* infile)
     return 0;
 }
 
-// Complete reading belongs to t_save_game_header::load. The caller tests
-// its result before restoring any game state and retains the snapshot for
-// later version tests. This ordinary application phase owns the stores
-// below. Its name is ours.
+// The caller checks the result of load before restoring game state and
+// retains the snapshot for later version checks.
 //
-// Evidence: SoD 3.1 /Od 0x53fe60 takes the snapshot in ECX and no stack
-// argument, right behind t_save_game_header::load in the object, so it is a
-// member of the snapshot; its jump lies in ILT bucket 3726, which no
-// natural spelling tried fits uniquely. Mac (0x0cffd8) keeps the boundary.
+// Chinese SoD 3.1 at 0x53fe60 takes the snapshot in ECX and no stack
+// arguments. The non-const setup method fits the only possible jump
+// bucket (3726). Mac at 0x0cffd8 also keeps this operation separate.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
 void t_save_game_header::setup()
 {
