@@ -1925,14 +1925,13 @@ long combatManager::get_surrender_cost()
     return cost;
 }
 
-// Keep the Dreamcast-proven helper boundary:
-// Complete expands this sole caller into ProcessCombatMsg and therefore has
-// no standalone retail body. Complete also omits the older port's FullUpdate
+// Complete expands DoSurrender in ProcessCombatMsg, its sole caller.
+// Complete also omits the older port's FullUpdate
 // after the modal dialog, as it does in the neighbouring retreat path.
 DC_ADDRESS(0x06e990, 0x80)
 MAC_ADDRESS(0x085c98, 0xd4)
 DC_LOC(2800, 9)
-inline int combatManager::DoSurrender()
+int combatManager::DoSurrender()
 {
     g_surrenderCost = get_surrender_cost();
     sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT],
@@ -2055,13 +2054,13 @@ void combatManager::TurnOffHighlighter(bool draw_it)
 }
 
 // Complete-only bool is inferred from exclusively 0/1 returns. Mac retains
-// this tower-turn helper; its sole caller is main, which inlines it (hence
-// the inline definition). It exits early on a false computer-action policy.
+// this tower-turn helper. Complete expands it in Main, its only caller.
+// It exits early on a false computer-action policy.
 //
 // Evidence: Dreamcast names CheckCastleAttack (command.cpp:2992); the public
 // spelling fits the SoD 3.1 jump table.
 MAC_ADDRESS(0x08627c, 0x10c)
-inline bool combatManager::CheckCastleAttack()
+bool combatManager::CheckCastleAttack()
 {
     if (fortificationLevel < eFortificationCitadel)
         return false;

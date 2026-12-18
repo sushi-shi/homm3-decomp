@@ -904,8 +904,8 @@ public:
     bool ValidPath(int destIndex, bool bLiteralTest);
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int ValidRange(int destIndex);
-    inline long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
-                            bool bIsShot);
+    long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
+                     bool bIsShot);
     int Damage(int damage);
     int ComputeBaseDamage(bool simulate_only) const;
     int ComputeAttackerDamageBonuses(int base_damage,
@@ -932,7 +932,7 @@ public:
     void SetupAnimation();
     unsigned long Strength();
     bool IsActive() const;
-    inline void CheckLuck();
+    void CheckLuck();
     void SetSpellInfluence(int spell, int power, TSkillMastery mastery,
                            const hero* casting_hero);
     void CancelIndividualSpell(int spell);

@@ -7452,23 +7452,21 @@ void TSingleSelectionWindow::OnNameSlider(int newIndex)
 {
 }
 
-// Dreamcast retains this member boundary; inlined in the chat slider wrapper
-// below.
+// Complete expands this method in the chat slider callback.
 DC_ADDRESS(0x141450, 0x68)
 MAC_ADDRESS(0x18266c, 0x38)
 DC_LOC(7143, 4)
-inline void TSingleSelectionWindow::OnChatWindowSlider(int newIndex)
+void TSingleSelectionWindow::OnChatWindowSlider(int newIndex)
 {
     chatMan.SetPosition(newIndex);
     DisplayChat();
 }
 
-// Dreamcast retains this member boundary; inlined in the file-slider
-// callback below.
+// Complete expands this method in the file slider callback.
 DC_ADDRESS(0x1414b8, 0x2a)
 MAC_ADDRESS(0x1826a4, 0x2c)
 DC_LOC(7149, 5)
-inline void TSingleSelectionWindow::OnFileMenuSlider(int newIndex)
+void TSingleSelectionWindow::OnFileMenuSlider(int newIndex)
 {
     currentIndex = newIndex;
     SetCurrentMap(currentMap, true);
@@ -7479,7 +7477,7 @@ inline void TSingleSelectionWindow::OnFileMenuSlider(int newIndex)
 DC_ADDRESS(0x1414e4, 0xc4)
 MAC_ADDRESS(0x1826d0, 0xa0)
 DC_LOC(7156, 20)
-inline void TSingleSelectionWindow::OnDurationSlider(int newIndex)
+void TSingleSelectionWindow::OnDurationSlider(int newIndex)
 {
     // Dead in retail (never used; SoD 3.1 /Od 0x6825b0, unconfirmed in
     // Complete): the message Dreamcast's Update(message&) took.
@@ -7499,7 +7497,7 @@ inline void TSingleSelectionWindow::OnDurationSlider(int newIndex)
 DC_ADDRESS(0x1415a8, 0xf4)
 MAC_ADDRESS(0x182770, 0x138)
 DC_LOC(7178, 32)
-inline void TSingleSelectionWindow::SendChat(
+void TSingleSelectionWindow::SendChat(
     unsigned long dpid, const char* cChat)
 {
     if (stricmp(cChat,
@@ -8375,7 +8373,7 @@ THeroID TSingleSelectionWindow::GetDisplayFace(int gamePos)
 DC_ADDRESS(0x143548, 0xb0)
 MAC_ADDRESS(0x184a1c, 0xc8)
 DC_LOC(8143, 21)
-inline THeroID TSingleSelectionWindow::GetHeroInPos(int gamePos)
+THeroID TSingleSelectionWindow::GetHeroInPos(int gamePos)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     if (!player)
@@ -8759,7 +8757,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 DC_ADDRESS(0x145008, 0xa0)
 MAC_ADDRESS(0x185cbc, 0x58)
 DC_LOC(8643, 16)
-inline int TSingleSelectionWindow::CalcPosition(int playerPos)
+int TSingleSelectionWindow::CalcPosition(int playerPos)
 {
     int nextColor = 0;
     for (int i = 0; i < playerPos; ++i) {
@@ -8838,7 +8836,7 @@ static int Update(message& msg)
 DC_ADDRESS(0x14514c, 0x52)
 MAC_ADDRESS(0x186028, 0x40)
 DC_LOC(8758, 4)
-inline CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
+CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
 {
     m_wasCompressed = false;
 }

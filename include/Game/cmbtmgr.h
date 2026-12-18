@@ -1480,8 +1480,8 @@ public:
     // Dreamcast spells.cpp:4984. Complete has no separate retail body:
     // VC6 expands this source helper into CastSpell's shared
     // Resurrection/Animate Dead arm.
-    inline void Resurrect(SpellID spell, int target_hex, int power,
-                          TSkillMastery mastery, const hero* casting_hero);
+    void Resurrect(SpellID spell, int target_hex, int power,
+                   TSkillMastery mastery, const hero* casting_hero);
     int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
                            const hero* casting_hero, const hero* targetHero,
                            const army* target,
@@ -1660,10 +1660,10 @@ public:
                                    TSpellCasterType creature_spell);
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
-    // Dreamcast spells.cpp:5041 emits this inline helper separately;
+    // Dreamcast spells.cpp:5041 emits this helper separately.
     // Complete VC6 expands its only surviving call into CastSpell's
     // failure path at +0x2159.
-    inline void ShowSpellCastFailure(army* targetArmy, int spellId);
+    void ShowSpellCastFailure(army* targetArmy, int spellId);
 
     static int GetHexIndex(int x, int y);
 

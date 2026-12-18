@@ -1116,10 +1116,17 @@ trait's tile check follows its destructor at 0x6bae00.
 
 The point queries `_getTileTerrainType` and `_getTileCache` appear together
 after `operator()` at 0x6bce40 and 0x6bce80. The horizontal and
-vertical tests follow `_placeTile`. The combined test and the direction
-adapter are ordinary methods, in the same order as Mac at 0x2588c4
-and 0x258a64, between the span test and the transition reader. Both
-optimized Windows builds keep the same function bytes. The two remaining
+vertical tests follow `_placeTile`. The combined test and direction
+adapter follow the span test and precede the transition reader, as on
+Mac at 0x2588c4 and 0x258a64. Loki's older layer-based functions are
+weak at 0x836cde8, 0x836ce34, 0x836ce80 and 0x836cf20. On Windows the
+painter owns the cache. Mac expands the frame and tile reads but retains
+eight calls to the combined test. An ordinary `_isInvalid` and inline
+`_computeAdjacentDirs`, `_getTileInfo` and `_getTileNum` reproduce the
+Windows game and editor calls and improve the stock fold order in Complete
+and the SoD 3.2 replay. The frame getter belongs after its user at 0x6c08f0.
+Putting it next to the terrain getter brings the precompiled unsigned
+limit ahead of `finish` in the debug object. The two remaining
 interruptions in this run are the unsigned limit (0x6bf5f0) and the
 terrain masks starting at 0x6c0f90. Both are precompiled header bodies.
 

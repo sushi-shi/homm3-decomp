@@ -1125,6 +1125,9 @@ void type_AI_combat_data::do_melee_combat(
     defender.inflict_damage(ourAttack, 0);
 }
 
+// The single Dreamcast line is also choose_melee's closing line. Moving
+// this body below choose_melee reverses the SoD copy and destructor
+// (0x4546b0 and 0x454780), even though both still match individually.
 // DC's class record marks the copy constructor explicit (attributes 0x003),
 // unlike its compiler-generated assignment and destructor; a memberwise
 // source boundary. The vector member keeps its own copy constructor.

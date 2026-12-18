@@ -2744,7 +2744,7 @@ void CGameTransferSmack::SetPercentage(float pct)
 DC_ADDRESS(0x11ede8, 0x4)
 MAC_ADDRESS(0x2152b8, 0x24)
 DC_LOC(2784, 3)  // DC stub
-inline void CGameTransferSmack::DrawCurrentFrame()
+void CGameTransferSmack::DrawCurrentFrame()
 {
     SmackManager::DrawCurrentSmackFrame();
 }

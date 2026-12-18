@@ -4328,14 +4328,13 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
     DrawFrame(true, false, false, 0, true, false);
 }
 
-// Dreamcast's helper boundary and nine-statement body are preserved here;
-// inlined into CastSpell.
+// Complete expands this overload in CastSpell. Dreamcast keeps it separate.
 DC_ADDRESS(0x156a68, 0x84)
 MAC_ADDRESS(0x198aa0, 0xd8)
 DC_LOC(4984, 22)
-inline void combatManager::Resurrect(SpellID spell, int target_hex,
-                                     int power, TSkillMastery mastery,
-                                     const hero* casting_hero)
+void combatManager::Resurrect(SpellID spell, int target_hex,
+                              int power, TSkillMastery mastery,
+                              const hero* casting_hero)
 {
     army* targetArmy =
         find_resurrection_target(spell, currControl, target_hex, eCasterHero);
@@ -4351,15 +4350,15 @@ inline void combatManager::Resurrect(SpellID spell, int target_hex,
     Resurrect(targetArmy, hitPointsResurrected, temporary);
 }
 
-// Dreamcast emits this inline helper separately and CastSpell calls it at
-// line 1713; Complete inlines it. The unused spellId parameter is kept
+// Dreamcast calls this method from CastSpell at line 1713. Complete
+// expands it. The unused spellId parameter is kept
 // because CodeView and the decorated Dreamcast signature both prove it.
 // Retail loads the singular/plural noun in two branch arms (cast_spell
 // +0x2178), so the ternary selects between two GetText calls.
 DC_ADDRESS(0x156aec, 0xa8)
 MAC_ADDRESS(0x198b78, 0x144)
 DC_LOC(5041, 13)
-inline void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
+void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
 {
     if (IsQuickCombat())
         return;

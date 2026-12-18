@@ -2145,3 +2145,61 @@ gives 5,500 ordered bodies before the provisional moves, 5,507 after
 the twelve campaign moves and 5,508 with the RMG assumption. The
 conditional minimum stays at 112. SoD incremental jumps and Complete
 folding decisions measure different properties of the same input.
+
+### Recovering ordinary functions from the shared source
+
+At 346417fa1, stock LINK needed at least 126 different survivors to
+match Complete's map. The link still used the retail object and library
+order. Restoring ordinary definitions in six units, the debug guard on
+the adventure map scan and three inline terrain helpers brought that
+minimum to **five**. The resulting 8,901 inputs pivot on
+`TPalette16::get_memory_usage` with key (16, 0). An unmodified
+6.00.8447 link selected all 211 predicted winners. Its image still
+differs from the reference.
+
+The HD Android 1.1.6 dynamic symbols give strong definitions for all
+19 methods below. Dreamcast, Mac and the Chinese SoD image place the
+definitions or their first users. Complete expands calls even to later
+ordinary definitions. Only `IsLeftHero` retains a standalone body in
+the final image. VC6 still writes the other 18 ordinary definitions in
+the objects, so they participate in sorting.
+
+| Unit | Ordinary definitions | Independent evidence |
+| --- | --- | --- |
+| army | `CheckLuck`, `DamageEnemy` | Android 0xc48f9, 0xc9b75 |
+| command | `DoSurrender`, `CheckCastleAttack` | SoD 0x4d1660, 0x4d1c10 and Mac 0x85c98, 0x8627c |
+| remote | `CGameTransferSmack::DrawCurrentFrame` | SoD 0x63bff0 between `SetPercentage` and `Stop` |
+| singleselectionwindow | `OnChatWindowSlider`, `OnFileMenuSlider`, `OnDurationSlider`, `SendChat`, `GetHeroInPos`, `CalcPosition`, `CSingleSelectionNetMsgHandler` constructor | SoD 0x682520 through 0x682660, then 0x684f60, 0x686560 and 0x686970 |
+| spells | `Resurrect(SpellID, ...)`, `ShowSpellCastFailure` | Dreamcast lines 4984 and 5041, Android 0x1ea5dd and 0x1e82bd |
+| swapmgr | `ExitSwapManager`, `OnChatUpdate`, `IsLeftHero`, `IsRightHero`, `GetOtherHero` | Dreamcast lines 1660, 2140, 2231, 2241 and 2251, SoD 0x6b5e80 through 0x6b6f60 and the two following methods |
+
+The Chinese debug build has a hero location logger at 0x427c90 and
+the first `CLogFile::Log` at 0x427ef0. Mac and Dreamcast keep
+`advManager::Main` adjacent to `ProcessKeyPress`. Both release builds
+first emit `Log` in the combat command code. Dreamcast places it in
+command.obj at 0x70ac4 and Mac puts it immediately after
+`combatManager::Main` at 0x82798. Guarding the scan with `_DEBUG`
+preserves the debug code and recovers that first release copy.
+
+In TerrainPlacement.cpp, making the two cache readers `_getTileNum`
+and `_getTileInfo` and the direction adapter `_computeAdjacentDirs`
+inline leaves the combined gap test `_isInvalid` ordinary. All 83
+game and 83 editor bodies still match, as do the 246 paired debug
+bodies. The distinction between the last two getters and the gap test
+is supported by the [painter evidence](od-structure.md) and by a second
+replay. Replacing the discarded tile read with the ordinary gap test at
+its native position takes Complete from 17 swaps to five. In an English
+SoD 3.2 replay the same change reduces the number of incompatible choices
+among 157 tracked groups from 38 to 11. That replay uses the SoD game
+context and campaign video changes, including the additional cleanup
+and different sizes of `oldmain` and `DoCampaignWindow`. It only
+constrains the shared source.
+
+The five crossings are the exception wrapper at 0x41bed0, campaign
+map destructor at 0x45b140, bitset intersection at 0x515480 and the
+deleting destructors at 0x533590 and 0x571530. Moving the failure
+destructor in front of or behind its wrapper demonstrates a limit of
+a fixed-group replay. The implicit destructor's order would remove three
+crossings, but LINK merges its wrapper into 0x41bed0 and loses the
+[separate entry at 0x4b66d0](link-layout.md#the-last-three-code-spans).
+Check the fold groups after a change to generated code.

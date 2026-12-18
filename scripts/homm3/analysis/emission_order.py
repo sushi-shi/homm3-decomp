@@ -774,22 +774,6 @@ class UnitOrder:
             cache[token] = self.misplaced(build, order)
         return "differs" if name in cache[token] else "fits"
 
-    def expanded_everywhere(self) -> dict[str, tuple]:
-        """{name key: key of its first /Od caller} for the file-static and
-        inline bodies written here that the /O2 object no longer holds:
-        Complete expanded every call."""
-        if not self.rt:
-            return {}
-        kept = {name_key(b.name) for b in self.rt}
-        callers: dict[str, tuple] = {}
-        for b in self.od:
-            for r in b.refs:
-                k = name_key(r)
-                callers[k] = min(callers.get(k, self.keys[b.name]), self.keys[b.name])
-        return {name_key(b.name): callers[name_key(b.name)] for b in self.od
-                if b.linkage in ("static", "inline") and self.written(b, self.keys)
-                and name_key(b.name) not in kept and name_key(b.name) in callers}
-
     @staticmethod
     def first_users(bodies: list[Body], order: list[str]) -> dict[str, str]:
         by_name = {name_key(b.name): b for b in bodies}
@@ -929,7 +913,6 @@ def check(order: UnitOrder) -> tuple[list[Placement], dict]:
         if r.name in moves and r.name not in accepted:
             alone[r.name] = {build: order.predicted(build, dict(accepted, **{r.name: moves[r.name]}))
                              for build in base}
-    expanded = order.expanded_everywhere()
     for r in rows:
         views = alone.get(r.name, predicted)
         outcome = []
@@ -937,11 +920,8 @@ def check(order: UnitOrder) -> tuple[list[Placement], dict]:
             fit = order.fit(build, order_, r.name)
             if fit:
                 outcome.append(f"{'SoD' if build == 'sod' else 'Complete'} {fit}")
-        if r.name in moves and r.name in expanded and moves[r.name] > expanded[r.name]:
-            # /O2 expands only a body it has read: one Complete expands at
-            # every call must stay ahead of its first caller
-            outcome.append("Complete differs (expanded at every call, so defined ahead of them)")
-            accepted.pop(r.name, None)
+        # An absent /O2 body puts no upper bound on the definition's
+        # line. /Ob2 can expand a later definition (swapmgr's Main).
         r.hypothesis = ", ".join(outcome)
         r.verdict = verdict(r, r.name in accepted)
     return rows, summary
