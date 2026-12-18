@@ -2162,7 +2162,7 @@ support the change. The lower count depends on the rest of the array.
 The [SoD jump table](od-structure.md#file-local-helpers-and-the-map-generator)
 identifies a jump for `computeRmgCircumcenter` at 0x726730. With external
 linkage its Complete object contributes one additional unplaced entry.
-The two file-local predicates keep their positions behind `addSite`.
+The two file-local predicates keep their positions behind `insert`.
 
 Using the same 1,400 library entries, the 8,860 inputs allow 5,500
 increasing addresses before sorting. The twelve provisional campaign

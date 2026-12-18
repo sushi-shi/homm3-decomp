@@ -852,7 +852,7 @@ class type_edge {
 public:
     // The paired-edge constructor 0x5fcef0
     // copies a by-value point into +0/+4 and its zone into +8.
-    // buildVertices 0x5fdb40 subtracts these site coordinates while
+    // compute_voronoi_vertices 0x5fdb40 subtracts these site coordinates while
     // calculating the boundary point at +0x1c. Role-derived name.
     type_2d_point m_sitePosition;               // +0x00
     type_map_zone* m_zone;                   // +0x08
@@ -862,7 +862,7 @@ public:
     // ring links to self; splice 0x5fcf60 swaps next->previous together
     // with next, preserving the backward link. Role-derived name.
     type_edge* m_previous;     // +0x14
-    // Constructor clears this byte. buildVertices tests it at 0x5fdb7a,
+    // Constructor clears this byte. compute_voronoi_vertices tests it at 0x5fdb7a,
     // writes the computed point, then sets it on three incident edges at
     // 0x5fdc7d/89/9e. +0x19..1b is natural alignment before the point.
     bool m_vertexComputed;  // +0x18
@@ -891,9 +891,9 @@ public:
     // Quad-edge navigation (Graphics Gems IV Sym/Onext/Oprev/Lnext/Lprev,
     // Org2d/Dest2d): these inline accessors are candidate sites for the
     // /Ob2 inliner, and their count is what makes retail refuse the fan
-    // splices, distance and orientation calls in addSite, the twin splice
-    // in removeEdge and the fifth createEdge in the diagram constructor.
-    // Site positions return by value: addSite's coincidence test loads both
+    // splices, distance and orientation calls in insert, the twin splice
+    // in delete_edge and the fifth create_edge in the diagram constructor.
+    // Site positions return by value: insert's coincidence test loads both
     // coordinates before comparing, as a copied temporary does.
     inline type_edge* get_next() const;
     inline type_edge* get_reverse_edge() const;
@@ -2027,27 +2027,27 @@ inline type_map_zone* type_edge::get_zone()
     return m_zone;
 }
 
-// The retained subdivision constructor and destructor own a root edge and
-// a vector of allocated edges. The coordinator inserts zone sites, computes
-// dual vertices, then looks up an edge for each site. All names are provisional.
-class TRmgVoronoi {
+// SoD 3.1's jumps for both special members and all six operations
+// support type_triangle_map. The generator inserts zone centers and
+// reads the dual vertices. Only the subdivision edits its edge pairs.
+class type_triangle_map {
 public:
-    type_edge* m_startingEdge;                 // +0x00
+    type_edge* m_startingEdge;        // +0x00
     std::vector<type_edge*> m_edges;  // +0x04
 
-    TRmgVoronoi();
-    ~TRmgVoronoi();
-    // Retained 0x5fd390 creates and owns both halves; two point/zone pairs.
-    type_edge* createEdge(type_2d_point first, type_map_zone* firstZone,
-        type_2d_point second, type_map_zone* secondZone);
-    type_edge* connectEdges(type_edge* first,
-        type_edge* second);
-    void removeEdge(type_edge* edge);
-    void addSite(type_2d_point point, type_map_zone* zone);
-    type_edge* locate(type_2d_point point);
-    void buildVertices();
+    type_triangle_map();
+    ~type_triangle_map();
+    void insert(type_2d_point point, type_map_zone* zone);
+    type_edge* locate_edge(type_2d_point point);
+    void compute_voronoi_vertices();
+
+protected:
+    type_edge* create_edge(type_2d_point first, type_map_zone* firstZone,
+                           type_2d_point second, type_map_zone* secondZone);
+    void delete_edge(type_edge* edge);
+    type_edge* connect(type_edge* first, type_edge* second);
 };
-SIZE(TRmgVoronoi, 0x14);
+SIZE(type_triangle_map, 0x14);
 
 SIZE(type_zone_connection, 0x1c);
 SIZE(TRmgZoneBounds, 0x10);
@@ -2242,7 +2242,7 @@ protected:
     void update_zone_distances(type_map_zone* zone);
 public:
     void fillZoneArea(type_map_zone* zone, type_edge* first);
-    void joinExtraZones(int originalZones, TRmgVoronoi* diagram);
+    void joinExtraZones(int originalZones, type_triangle_map* diagram);
     int countPlacedZoneConnections(const type_map_zone* zone);
     void filterZonePositions(
         type_map_zone* zone, std::vector<type_3d_point>& candidates, int mapSize);

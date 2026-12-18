@@ -353,7 +353,7 @@ keeps the unresolved destructor order explicit.
 
 ### The Voronoi source
 
-Retail keeps the point and vector operators behind `buildVertices`
+Retail keeps the point and vector operators behind `compute_voronoi_vertices`
 (0x5fdcb0 through 0x5fdd40) and the terrain masks behind the final
 template body. The operators must be visible early enough to be
 emitted with their caller. Two readings can explain the offsets.
@@ -386,7 +386,7 @@ The two predicates have stronger evidence. Mac puts orientation
 (0x25c2b4) and squared distance (0x25c3b4) before `isPointOnSegment`
 (0x25c3ec). Both have direct calls and no incremental jump in SoD.
 Defining them as file-local functions in the Voronoi source lets
-VC6 expand the early uses and retain both bodies after `addSite`
+VC6 expand the early uses and retain both bodies after `insert`
 at 0x5fdae0 and 0x5fdb10. That order previously looked like evidence
 for header inlines. Only the operators still need the early geometry
 header. The map editor expands orientation everywhere.
@@ -1905,7 +1905,7 @@ or to the generator's mask split:
 | ---: | --- | --- |
 | 380 | 0x535bb0..0x535d2f | four `rmg` masks emitted ahead of `tryAddObject` ([measured below](#shared-resource-and-generator-definitions)); the candidate's copies are the 384 unplaced bytes |
 | 858 code, 429 data | 0x62b8d0..0x62bc2a, 0x64d1a8, 0x64d1d4 | `game::Load` (97.93%): its 78 unwind funclets, FuncInfo and 612-byte unwind map |
-| 55 code, 8 data | 0x6382d0..0x638306, 0x659cb8 | `TRmgVoronoi::TRmgVoronoi` (83.35%): five funclets and its FuncInfo |
+| 55 code, 8 data | 0x6382d0..0x638306, 0x659cb8 | `type_triangle_map::type_triangle_map` (83.35%): five funclets and its FuncInfo |
 | 56 | 0x5b3e40 | `getTransType`, which `getTransitions` (87.59%) now expands at all eight calls |
 | 40 | 0x5b8cd0 | the tree set's `_Distance`, which `changeTerrain` (81.30%) now expands |
 
@@ -2821,7 +2821,7 @@ have the same neighbours in independent builds.
 | `computeAdjacentLines` | Between `pickRandom` and `computeLineShape` | 0x59ca50 | 0x2223a0 | 0x4587f7 |
 | `TObjectType` setters | Terrain, recommended terrain, slot category, passable mask, trigger mask | 0x5c7b70..0x5c7c70 | 0x223e4c..0x223f44 | Trigger mask at 0x4906fb |
 | `TRmgHalfEdge::flip` | After initialization and before the orientation and segment tests | 0x7258c0 | 0x25c204 | 0x4cc68e |
-| `connectEdges` | After `locate` | 0x7261f0 | 0x25caec | 0x4ccb1f |
+| `connect` | After `locate_edge` | 0x7261f0 | 0x25caec | 0x4ccb1f |
 | `type_quest_gold_def::getValue` | After its constructor | 0x5fd2e0 | 0x232a48 | |
 | `make_monster(int, type_3d_point)` | Before `placeBorderGuard` | 0x612220 | 0x243498 | 0x4a5e03 |
 | `resetMovementCosts` | Between `countPrimaryTownZones` and `buildRoadCostMap` | 0x61c160 | 0x24bb68 | 0x4aae2f |

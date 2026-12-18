@@ -33,7 +33,7 @@ type_edge::type_edge(
 
 // The retained paired constructor expands this ordinary twin constructor
 // into the successful allocation arm. The same site/zone fields feed the
-// Voronoi vertex calculations. Body assignments (cost 81) keep createEdge
+// Voronoi vertex calculations. Body assignments (cost 81) keep create_edge
 // exact; the initializer-list form costs 70 and loses it.
 MAC_ADDRESS(0x25c114, 0x50)
 type_edge::type_edge(
@@ -47,7 +47,7 @@ type_edge::type_edge(
 
 // Both constructors start a half-edge as its own ring with no vertex. The
 // ordinary helper is expanded in both; its /Ob2 cost of 60 is spent twice
-// inside createEdge's paired-constructor expansion (126 + 60 + 81 + 60),
+// inside create_edge's paired-constructor expansion (126 + 60 + 81 + 60),
 // which is what leaves the second insert's count-insert body a budget of
 // 34 and keeps its first size() call as retail does. The same stores
 // written inline in each constructor (costs 157 and 87..135) never spend
@@ -74,7 +74,7 @@ void type_edge::splice(type_edge* other)
 }
 
 VA(0x005fcfa0, 0x61)
-MAC_ADDRESS(0x25c1b8, 0x4c) // anchor-callee addSite 0x5fd790; thiscall, ret 0; Complete-only
+MAC_ADDRESS(0x25c1b8, 0x4c) // anchor-callee insert 0x5fd790; thiscall, ret 0; Complete-only
 OD_ADDRESS(0x725860, 0x43)
 void type_edge::disconnect()
 {
@@ -87,7 +87,7 @@ void type_edge::disconnect()
 // The edge flip: retail saves both predecessors before disconnect,
 // transfers their opposite sites/zones, and splices into the new rings.
 // Using the opposite-site/zone and left-face accessors throughout this flip,
-// disconnect and addSite's closing test lowers addSite; the other support
+// disconnect and insert's closing test lowers insert; the other support
 // functions remain exact. Preserve the matched helper boundaries.
 // A half-edge member: the map editor, whose free functions take stack
 // arguments, passes the edge in ecx here (0x4cc68e) and in the segment test
@@ -109,7 +109,7 @@ void type_edge::rotate()
     m_twin->splice(twinPrevious->m_twin->m_previous);
 }
 
-// Complete-only Voronoi addSite 0x5fd790 passes whole site positions to
+// Complete-only Voronoi insert 0x5fd790 passes whole site positions to
 // retained integer predicates. Aggregate-by-value arguments occupy the
 // stack under /Gr: orientation 0x5fdae0 returns with ret 0x18, distance
 // 0x5fdb10 with ret 0x10. Names describe the proven geometry operations.
@@ -122,24 +122,24 @@ static int getRmgPointOrientation(type_2d_point first, type_2d_point second, typ
         - (second.m_y - first.m_y) * (third.m_x - first.m_x);
 }
 
-// Provisional shared edge-side predicate, used by locate and legalization.
+// Provisional shared edge-side predicate, used by locate_edge and legalization.
 // docs/reference/rmg-voronoi-provenance.md records the adaptation evidence and its
 // limits; this resemblance does not establish an original name/declaration.
 // Graphics Gems IV delaunay/quadedge.C's RightOf(x, e) is ccw(x, Dest, Org)
 // over TriArea; Complete uses integer by-value type_2d_point and the canonical
 // orientation below in the same cyclic order. The ccw layer is ordinary:
-// addSite expands RightOf with a nested budget of 54, expands ccw (cost 31)
-// and refuses the orientation call as retail does at 0x5fdfa7; locate's
-// budgets expand all three. locate, addSite, removeEdge and the circle test
+// insert expands RightOf with a nested budget of 54, expands ccw (cost 31)
+// and refuses the orientation call as retail does at 0x5fdfa7; locate_edge's
+// budgets expand all three. locate_edge, insert, delete_edge and the circle test
 // are written as the /Od SoD 3.1 game has them (byte-equal at /Od /ZI;
-// addSite keeps its unread twin-predecessor local); both images stay exact.
+// insert keeps its unread twin-predecessor local); both images stay exact.
 MAC_ADDRESS(0x25c304, 0x68)
 static bool isRmgCounterClockwise(type_2d_point first, type_2d_point second, type_2d_point third)
 {
     return getRmgPointOrientation(first, second, third) > 0;
 }
 
-// Mac 0x25c36c keeps this test out of line for addSite and locate. It
+// Mac 0x25c36c keeps this test out of line for insert and locate_edge. It
 // takes the edge in r3 and the point in r4/r5, then calls the ccw test with
 // the edge's site, the point and the twin's site: a half-edge member, as
 // the /Od SoD 3.1 game's body (0x725990, thiscall, ret 8) is.
@@ -149,17 +149,17 @@ bool type_edge::point_is_right(type_2d_point point) const
     return isRmgCounterClockwise(m_sitePosition, point, m_twin->m_sitePosition);
 }
 
-// addSite keeps its call. carveBranchingPaths squares its offset in place
+// insert keeps its call. carveBranchingPaths squares its offset in place
 // (Mac 0x24761c..0x24763c: x first, no operand copies), not through this body.
 // One expression, no difference locals: the map editor's point_on_edge
 // (0x4cc6f2) computes the edge first and forms each endpoint distance at its
 // own test, which VC6 /O1 does only when the whole distance is a single-use
 // expression; with dy and dx locals it kept all four differences ahead of
-// the edge (59.01). The retained game body and addSite's three calls are
+// the edge (59.01). The retained game body and insert's three calls are
 // byte-identical either way, and Mac 0x25c3b4 adds the x square to the y
 // square as written here; the y term first lowers the retained body (99.71).
 VA(0x005FDB10, 0x21)
-MAC_ADDRESS(0x25c3b4, 0x38) // anchor-callee addSite; Complete-only, ret 0x10
+MAC_ADDRESS(0x25c3b4, 0x38) // anchor-callee insert; Complete-only, ret 0x10
 OD_ADDRESS(0x725b80, 0x30)
 static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 {
@@ -171,7 +171,7 @@ static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 // the opposite endpoint, calls the three squared distances, rejects a site
 // beyond either endpoint, then evaluates the implicit line a*x + b*y + c
 // (a = dy, b = -dx, c = -(a*org.x + b*org.y)) and materializes the zero
-// test as a byte. Inside addSite this expansion gets a nested budget of 33
+// test as a byte. Inside insert this expansion gets a nested budget of 33
 // (908 - 174 over 22 remaining sites), which refuses all three distance
 // calls like retail; a TRmgLine constructor/evaluate pair is refused at
 // that budget too, so the equation stays inline; an orientation call here
@@ -181,22 +181,22 @@ static int getRmgSquaredDistance(type_2d_point first, type_2d_point second)
 // reproduces; a by-value type_2d_point copy through the accessor re-reads the
 // field and keeps dx in a register. The edge's own fields, not its
 // accessors, keep this ordinary member's cost (185 with them) under C1XX's
-// 175 auto-inline save limit, so the game's addSite still expands it.
+// 175 auto-inline save limit, so the game's insert still expands it.
 // Statement order is GG's t1, t2, t3 as Mac 0x25c3ec has it: both endpoint
-// distances, then the edge, then the two compares. The game's addSite
+// distances, then the edge, then the two compares. The game's insert
 // proves it: its expansion keeps the three distance calls in that order
 // (point-origin, point-opposite, origin-opposite) and compares only after
 // the third. The editor's expansion computes the edge first and each
 // endpoint distance at its test; forming the distances in the tests after
 // an edge local reproduces that (editor 87.12) but calls the edge first in
-// the game, so addSite fell to 95.43 (5bef41cd9, 070c3cd92).
+// the game, so insert fell to 95.43 (5bef41cd9, 070c3cd92).
 // The editor's schedule comes from the distance helper, not from this
 // body: written as one expression (rmg.h) each endpoint distance is
 // forward-substituted into its test and the editor is exact. Measured here
 // while the helper still had dy and dx locals (editor 59.01): reversed
 // compares (edge < first) 56.66, two separate if statements 51.74 (and the
-// game's addSite 56.93), const distance locals 59.01 (addSite 56.93), an
-// opposite reference 63.54 (addSite 95.22); the origin reference bound
+// game's insert 56.93), const distance locals 59.01 (insert 56.93), an
+// opposite reference 63.54 (insert 95.22); the origin reference bound
 // first, declarations ahead of the snapshot and the
 // get_end_point() snapshot are byte-identical.
 MAC_ADDRESS(0x25c3ec, 0xf8)
@@ -216,30 +216,30 @@ bool type_edge::point_on_edge(type_2d_point point) const
 }
 
 // Starts as a large square split by a diagonal. North is up (y down); 1-4 are
-// firstEdge..fourthEdge and 5 the connectEdges diagonal from first to third.
+// firstEdge..fourthEdge and 5 the connect diagonal from first to third.
 //   first --1--> second
 //     ^  \         |
 //     4    5       2
 //     |      \     v
 //   fourth <-3-- third
 VA(0x005fd010, 0x316)
-MAC_ADDRESS(0x25c4e4, 0x14c) // anchor-caller 0x53e050 and five createEdge expansions/calls
+MAC_ADDRESS(0x25c4e4, 0x14c) // anchor-caller 0x53e050 and five create_edge expansions/calls
 OD_ADDRESS(0x725bc0, 0x17a)
-TRmgVoronoi::TRmgVoronoi()
+type_triangle_map::type_triangle_map()
 {
     type_2d_point first(-200, -200);
     type_2d_point second(400, -200);
     type_2d_point third(400, 400);
     type_2d_point fourth(-200, 400);
-    type_edge* firstEdge = createEdge(first, NULL, second, NULL);
-    type_edge* secondEdge = createEdge(second, NULL, third, NULL);
-    type_edge* thirdEdge = createEdge(third, NULL, fourth, NULL);
-    type_edge* fourthEdge = createEdge(fourth, NULL, first, NULL);
+    type_edge* firstEdge = create_edge(first, NULL, second, NULL);
+    type_edge* secondEdge = create_edge(second, NULL, third, NULL);
+    type_edge* thirdEdge = create_edge(third, NULL, fourth, NULL);
+    type_edge* fourthEdge = create_edge(fourth, NULL, first, NULL);
     firstEdge->get_reverse_edge()->splice(secondEdge);
     secondEdge->get_reverse_edge()->splice(thirdEdge);
     thirdEdge->get_reverse_edge()->splice(fourthEdge);
     fourthEdge->get_reverse_edge()->splice(firstEdge);
-    connectEdges(fourthEdge, thirdEdge);
+    connect(fourthEdge, thirdEdge);
     m_startingEdge = firstEdge;
 }
 
@@ -248,7 +248,7 @@ TRmgVoronoi::TRmgVoronoi()
 VA(0x005fd330, 0x58)
 MAC_ADDRESS(0x25c6b4, 0xa4) // anchor-callee 0x53e685; thiscall, ret 0
 OD_ADDRESS(0x725da0, 0x8f)
-TRmgVoronoi::~TRmgVoronoi()
+type_triangle_map::~type_triangle_map()
 {
     unsigned int index;
     for (index = 0; index < m_edges.size(); ++index)
@@ -258,7 +258,8 @@ TRmgVoronoi::~TRmgVoronoi()
 VA(0x005fd390, 0x21c)
 MAC_ADDRESS(0x25c758, 0x170) // anchor-callers 0x5fd010/0x5fd790; Complete-only, ret 0x18
 OD_ADDRESS(0x725e60, 0xb9)
-type_edge* TRmgVoronoi::createEdge(const type_2d_point first, type_map_zone* const firstZone,
+type_edge* type_triangle_map::create_edge(
+    const type_2d_point first, type_map_zone* const firstZone,
     const type_2d_point second, type_map_zone* const secondZone)
 {
     type_edge* const edge = new type_edge(first, firstZone, second, secondZone);
@@ -270,7 +271,7 @@ type_edge* TRmgVoronoi::createEdge(const type_2d_point first, type_map_zone* con
 VA(0x005fd5b0, 0xff)
 MAC_ADDRESS(0x25c8c8, 0x100) // anchor-caller 0x5fd790; Complete-only, thiscall ret 4
 OD_ADDRESS(0x725f50, 0xfe)
-void TRmgVoronoi::removeEdge(type_edge* edge)
+void type_triangle_map::delete_edge(type_edge* edge)
 {
     edge->disconnect();
     u32 index;
@@ -292,7 +293,7 @@ void TRmgVoronoi::removeEdge(type_edge* edge)
 VA(0x005fd6b0, 0xd7)
 MAC_ADDRESS(0x25c9c8, 0x124) // anchor-callers 0x53dad0/0x53e050/0x5fd790; ret 8
 OD_ADDRESS(0x726090, 0x115)
-type_edge* TRmgVoronoi::locate(type_2d_point point)
+type_edge* type_triangle_map::locate_edge(type_2d_point point)
 {
     type_edge* edge = m_startingEdge;
     while (1) {
@@ -318,15 +319,14 @@ type_edge* TRmgVoronoi::locate(type_2d_point point)
 
 // Quad-edge Connect(a, b): a new edge from first's destination to second's
 // origin, spliced into first's left face and second's origin ring. Ordinary
-// and shared; retail expands it in the constructor (0x5fd2c3) and addSite
-// (0x5fd72a) while calling createEdge and the fan splices inside it.
+// and shared; retail expands it in the constructor (0x5fd2c3) and insert
+// (0x5fd72a) while calling create_edge and the fan splices inside it.
 // The SoD 3.1 /Od body (0x7261f0) takes both the zone and the previous
 // edge through the first edge's twin.
 MAC_ADDRESS(0x25caec, 0x94)
-type_edge* TRmgVoronoi::connectEdges(type_edge* first,
-    type_edge* second)
+type_edge* type_triangle_map::connect(type_edge* first, type_edge* second)
 {
-    type_edge* edge = createEdge(first->get_end_point(),
+    type_edge* edge = create_edge(first->get_end_point(),
         first->get_reverse_edge()->get_zone(), second->get_start_point(), second->get_zone());
     edge->splice(first->get_reverse_edge()->get_previous());
     edge->get_reverse_edge()->splice(second);
@@ -339,7 +339,7 @@ type_edge* TRmgVoronoi::connectEdges(type_edge* first,
 // lengths as their own 64-bit locals after the areas, each multiplied in
 // place, are the /Od SoD 3.1 game's (0x726520) and keep it exact. Squares embedded in the determinant kept the
 // 0x18 frame but loaded first.x/first.y into other registers. The game's
-// addSite expansion is identical either way.
+// insert expansion is identical either way.
 MAC_ADDRESS(0x25cb80, 0x1c4)
 static bool isRmgPointInsideCircle(type_2d_point first, type_2d_point second,
     type_2d_point third, type_2d_point point)
@@ -362,20 +362,20 @@ static bool isRmgPointInsideCircle(type_2d_point first, type_2d_point second,
 
 VA(0x005fd790, 0x348)
 MAC_ADDRESS(0x25cd44, 0x218) // anchor-caller 0x53e050; Complete-only, thiscall ret 0xc
-void TRmgVoronoi::addSite(type_2d_point point, type_map_zone* zone)
+void type_triangle_map::insert(type_2d_point point, type_map_zone* zone)
 {
-    type_edge* edge = locate(point);
+    type_edge* edge = locate_edge(point);
     if (point == edge->get_start_point() || point == edge->get_end_point())
         return;
     if (edge->point_on_edge(point)) {
         edge = edge->get_previous();
-        removeEdge(edge->get_next());
+        delete_edge(edge->get_next());
     }
-    type_edge* base = createEdge(edge->get_start_point(), edge->get_zone(), point, zone);
+    type_edge* base = create_edge(edge->get_start_point(), edge->get_zone(), point, zone);
     base->splice(edge);
     m_startingEdge = base;
     do {
-        base = connectEdges(edge, base->get_reverse_edge());
+        base = connect(edge, base->get_reverse_edge());
         edge = base->get_previous();
     } while (edge->get_reverse_edge()->get_previous() != m_startingEdge);
 
@@ -402,7 +402,7 @@ void TRmgVoronoi::addSite(type_2d_point point, type_map_zone* zone)
 VA_COMPGEN(0x005fdd60, 0x1b1, VECTOR_INSERT_SINGLE, type_edge)
 
 // Retail's only callers of the four-byte fill at 0x5fdf20 are
-// TRmgVoronoi::createEdge (0x5fd4b9, 0x5fd53d) and the boundary-vertex insert
+// type_triangle_map::create_edge (0x5fd4b9, 0x5fd53d) and the boundary-vertex insert
 // above (0x5fde8c): it is this unit's vector<type_edge*> _Ufill.
 // Widget vectors reach the folded copy at 0x48d940 instead.
 VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, type_edge)
@@ -417,7 +417,7 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, type_edge)
 // not reproduce the retained call sequence. No inline-depth pin is needed.
 // The tiny by-value vector dot lives in the header, matching the analogous
 // explicitly-inline Graphics Gems helper. Both calls expand; ordinary and
-// in-class definitions produce the same buildVertices bytes, while the member
+// in-class definitions produce the same compute_voronoi_vertices bytes, while the member
 // ownership is what restores retail's arithmetic allocation. Preserve its
 // y-before-x products and the left-operand receivers below.
 
@@ -433,8 +433,8 @@ VA_COMPGEN(0x005fdf20, 0x26, VECTOR_UFILL, type_edge)
 // Measured with the perpendicular constructed in place (editor 90.29):
 // a named scaled vector (perpendicular * dot) 87.35; a named offset
 // (scaled / denominator), a named numerator: flat; a named denominator
-// 57.55, both named 80.49 (buildVertices in the game 83.46 with either); a
-// named sum ahead of the halving flat, the game's buildVertices 89.08.
+// 57.55, both named 80.49 (compute_voronoi_vertices in the game 83.46 with either); a
+// named sum ahead of the halving flat, the game's compute_voronoi_vertices 89.08.
 // SoD 0x726730 has an incremental jump entry. The two file-local
 // predicates above are called directly.
 //
@@ -453,7 +453,7 @@ type_2d_point circumcenter(type_2d_point origin, type_2d_point second, type_2d_p
 // The game inlines circumcenter. The map editor calls it out of line.
 VA(0x005FDB40, 0x16E)
 MAC_ADDRESS(0x25d144, 0x12c) // anchor-caller 0x53e050; Complete-only, thiscall ret 0
-void TRmgVoronoi::buildVertices()
+void type_triangle_map::compute_voronoi_vertices()
 {
     unsigned int index;
     type_edge* edge;
