@@ -1187,18 +1187,16 @@ inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TIm
 
 // SoD 3.1 0x6bccc0 and Mac 0x255ea4 finish the pending work, store both
 // values and return nothing.
-// Open (Complete state): at this body's cost 43 the brush wrapper
-// (0x5b7520) gives finish 957 units and the erase(key) body 234, so the
-// tagged four-argument _Distance expands where retail calls it (81.30%).
-// Any cost from 53 up restores the call (the provisional return of the old
-// terrain, which neither SoD nor Mac has, cost 54). finish itself is rigid:
-// size()/empty()/!= 0/> 0/this-> spellings all cost 169 and one object,
-// set aliases cost 171 and change bytes, direct-initialized or
-// iterator-local copies drop its body-saved flag, and moving
-// _processTransitions() into both callers lowers the brush destructor.
+// Loki TerrainPlacement.cpp:1575,1577-1578 checks the map, terrain
+// and frequency when setting up a brush. The same checks on reset
+// are inferred. Together with the two checks in finish they keep
+// erase(key)'s _Distance out of line at 0x5b7520 as in Complete.
 MAC_ADDRESS(0x255ea4, 0x4c)
 void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, u32 strength)
 {
+    assert(m_adapter != NULL);
+    assert(terrain >= 0 && terrain < kNumTerrainTypes);
+    assert(strength <= s_kMaxSpecialTileFrequency);
     finish();
     m_paintTerrain = terrain;
     m_transitionStrength = strength;
@@ -1603,22 +1601,26 @@ TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl::_getTi
                            cell.m_flipX != 0, cell.m_flipY != 0);
 }
 
-// The same primary/secondary worklist appears in the brush's terrain change
-// and destructor. Preserve one ordinary completion helper and the canonical
-// set erase(key); its distance walk expands only at the change site.
+// Finish the pending repairs before changing the brush or destroying it.
+//
+// Loki TerrainPlacement.cpp:1592,1602 retains both point names and
+// checks in the destructor. Mac 0x257f68 shares this work between
+// the destructor and reset. Erase testPt before checking its terrain.
 MAC_ADDRESS(0x257f68, 0xd4)
 void TTerrainPlacementOp::_TImpl::finish()
 {
     do {
         while (!m_repairPoints.empty()) {
-            TTilePoint point = *m_repairPoints.begin();
-            _validateTile(point);
+            TTilePoint invalidPt = *m_repairPoints.begin();
+            assert(_isInvalid(invalidPt));
+            _validateTile(invalidPt);
         }
         while (!m_otherTerrainPoints.empty()) {
-            TTilePoint point = *m_otherTerrainPoints.begin();
-            m_otherTerrainPoints.erase(point);
-            if (_isInvalid(point))
-                _placeTile(point);
+            TTilePoint testPt = *m_otherTerrainPoints.begin();
+            m_otherTerrainPoints.erase(testPt);
+            assert(_getTileTerrainType(testPt) != m_paintTerrain);
+            if (_isInvalid(testPt))
+                _placeTile(testPt);
         }
     } while (!m_repairPoints.empty());
     _processTransitions();
