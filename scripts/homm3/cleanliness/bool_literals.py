@@ -709,6 +709,9 @@ def extract_image(root: Path, image: str, jobs: int, only=(), tool: Tool = BOOL)
     if profiles.mirror is None:
         sys.exit("VC6 header mirror unavailable; run a build first")
     skip = [str(profiles.mirror), str(root / "vendor"), str(root / "build")]
+    # The include directory has a stable path when its VC6 compatibility
+    # patches change. The project include closure cannot see those changes.
+    mirror_stamp = (profiles.mirror / ".mirror-stamp").read_text()
     names = tool.names(root)
     names_hash = hashlib.sha256("\n".join(sorted(names)).encode()).hexdigest()
     cache: dict = {}
@@ -718,7 +721,7 @@ def extract_image(root: Path, image: str, jobs: int, only=(), tool: Tool = BOOL)
         if only and Path(source).stem not in only:
             continue
         arguments = [*profiles.for_source(root / source), "-fsyntax-only", "-ferror-limit=0"]
-        text = (f"{tool.version}\0{names_hash}\0{' '.join(map(str, arguments))}\0"
+        text = (f"{tool.version}\0{mirror_stamp}\0{names_hash}\0{' '.join(map(str, arguments))}\0"
                 f"{closure_hash(root, source, cache, hashes)}")
         mark = hashlib.sha256(text.encode()).hexdigest()
         out = _cache_path(root, image, source, tool.cache)
