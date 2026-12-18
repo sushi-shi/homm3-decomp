@@ -1475,6 +1475,35 @@ while keeping the cursor's order. Both units had seen these declarations
 through the game header. Their direct include is inferred. Neither
 unit constructs a message to prove where those declarations came from.
 
+### Campaign and map declarations in Complete (2026-12-18)
+
+The deleting destructor of `hero` at 0x45ff00 calls the ordinary one
+at 0x45fc90. Reading `netmsg.h` after `game.h` in the campaign window
+restores that order. The network records contain two heroes. Without
+those declarations the first use of `__fltused` by hero construction
+is late enough to enter the preceding vector assignment's
+[checksum](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12).
+The 432 bytes and both relocations already agree. The checksum changes
+from 0x4eef5698 to 0x6699f8c3 and LINK merges the secondary-skill
+assignment from mapcell with the artifact assignment at 0x4601f0.
+
+The other three include paths are inferred from the order of instantiation.
+
+* In customcampaign, the picker in `includes.h` introduces the boolean
+  vector before the campaign types. Its insertion, copy and construction
+  then fall at 0x48bf00, 0x48db40 and 0x48e9d0. Reading the sound manager
+  here keeps the source size call first in both comparisons at 0x487290.
+* The map cell reads `objecttype.h` before terrain. The 48-bit object
+  mask's `set` precedes the ten-bit terrain mask's `_Tidy` at 0x506780
+  and 0x506880. The ten terrain initializers keep their places.
+* The selection window reads `customcampaign.h` before `game.h`.
+  The hero vector copy at 0x58fef0 now precedes the hero setup tree
+  copy and initialization at 0x58ff80 and 0x58ffc0.
+
+The four units retain all their Complete function matches and all
+1,696 paired Chinese SoD matches. The resulting Complete link has
+equal section sizes and two remaining order breaks in the generator.
+
 ### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
 
 The facts round 4 found and left out, applied with the functions they moved

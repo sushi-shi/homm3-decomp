@@ -7,6 +7,7 @@
 #include "button.h"
 #include "font.h"
 #include "game.h"
+#include "netmsg.h"
 #include "kb.h"
 #include "message.h"
 #include "smackmgr.h"

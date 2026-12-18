@@ -5,6 +5,7 @@
 #include "struct.h"
 #include "textwdgt.h"
 #include "gamecontext.h"
+#include "customcampaign.h"
 #include "game.h"
 #include "map_io.h"
 #include "dxplay.h"
