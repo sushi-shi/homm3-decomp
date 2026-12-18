@@ -7,8 +7,6 @@
 #include <set>
 #include <stdio.h>
 
-#include "command.h"
-
 #include "hero.h"
 #include "cmbtmgr.h"
 #include "netmsg.h"
@@ -19,11 +17,13 @@
 #include "combatoptionswindow.h"
 #include "combatresultswindow.h"
 #include "combatwindow.h"
+#include "command.h"
 #include "creaturetype.h"
 #include "drawing.h"
 #include "findpath.h"
 #include "game.h"
 #include "advmgr.h"
+#include "ai_combat.h"
 #include "herospec.h"
 #include "includes.h"
 #include "inputmgr.h"
@@ -299,13 +299,6 @@ int combatManager::Main(message& msg)
 
     if (!IsQuickCombat()
             && !automaticTurn) {
-        // The retail command header retains the Dreamcast two-argument
-        // prototype even though remote.cpp's Complete wrapper ignores the
-        // compression out-parameter.
-        CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
-                               bool* wasCompressed);
-        void ReceiveChat(char* chat, int fromWho);
-
         CNetMsg* netMsg = GetRemoteData(true, NULL);
         if (netMsg) {
             CMessageKill msgKill(netMsg);
@@ -1190,13 +1183,6 @@ OD_ADDRESS(0x4cf370, 0x167)
 DC_LOC(1826, 26)
 void combatManager::auto_resolve_combat()
 {
-    // ai_combat.cpp's free function is __fastcall; its one-use declaration
-    // stays at block scope (a file-scope declarator changes command.obj's
-    // GetCommand).
-    void AI_auto_combat(hero* attacking_hero, hero* defending_hero,
-                        armyGroup& attacking_army, armyGroup& defending_army,
-                        const town* defending_town, NewmapCell* cell);
-
     armyGroup local_armies[NUM_SIDES];
     int side;
     for (side = 0; side < NUM_SIDES; side++)
