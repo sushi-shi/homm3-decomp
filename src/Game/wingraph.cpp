@@ -1481,7 +1481,8 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     if (!gbClosingApp) {
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
             || savedBlue != Bitmap16Bit::blue_mask) {
-            saved_bitmap.Remap(savedGreen == GREEN_MASK_565
+            // Bitmap16Bit::Remap tests the same RGB 565 mask in its assertions.
+            saved_bitmap.Remap(savedGreen == 0x7e0
                                   ? BITMAP_GREEN_BITS_565
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
