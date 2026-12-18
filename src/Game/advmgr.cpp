@@ -1607,7 +1607,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         && gpGame->GetCurrHeroId() != -1) {
         // DC1892 records a const pointer in this movement scope. Complete
         // also writes the path target, so its pointee must remain mutable.
-        hero* const walker = gpGame->GetCurrHero();
+        hero* const curr_hero = gpGame->GetCurrHero();
         if (ValidMove(gpGame->GetCurrHero(), iMoveDir, 0, true)) {
             int bNoMove;
             int bFoughtBattle;
@@ -1616,9 +1616,9 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
             HideRoute(1, 1, 1);
 
             gpMouseManager->HidePointer();
-            walker->targetX = walker->mapX + normalDirTable[iMoveDir].m_x;
-            walker->targetY = walker->mapY + normalDirTable[iMoveDir].m_y;
-            walker->targetZ = walker->mapZ;
+            curr_hero->targetX = curr_hero->mapX + normalDirTable[iMoveDir].m_x;
+            curr_hero->targetY = curr_hero->mapY + normalDirTable[iMoveDir].m_y;
+            curr_hero->targetZ = curr_hero->mapZ;
 
             peventCell = MoveHero(iMoveDir, true, trigger_point, &bNoMove, false,
                                    &bFoughtBattle, false);
@@ -2063,9 +2063,9 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                 advCommand = ADV_COMMAND_VIEW_HERO;
                 DoAdvCommand(trigger_point);
             } else {
-                const pathCell* const pathAt =
+                const pathCell* const pc =
                     gpSearchArray->get_cell(last_map_hover, false);
-                if (gpCurPlayer->IsLocalHuman() && pathAt && pathAt->visited
+                if (gpCurPlayer->IsLocalHuman() && pc && pc->visited
                     && (!bIsMobile
                         || (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)
                         || (gConfig.ShowRoute
@@ -2123,10 +2123,10 @@ MAC_ADDRESS(0x00ae24, 0x6c)
 DC_LOC(2708, 7)
 void set_town_help(char* buffer, const NewmapCell* cell)
 {
-    const town* mapTown = gpGame->GetTown(cell->extraInfo);
+    town* current_town = gpGame->GetTown(cell->extraInfo);
     sprintf(buffer, DATA_COMPGEN(
         0x0065f3d4, rolloverTownFormat, "%s, %s"),
-        mapTown->cName.c_str(),
+        current_town->cName.c_str(),
         townManager::GetTownTypeName(cell->objectIndex));
 }
 
@@ -2777,14 +2777,14 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
         int owner = this_generator.get_owner();
         // DC3324/3345 records int.
-        int generatorType = this_generator.genType;
+        int type = this_generator.genType;
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
-                gCreatureGenerator1Names[generatorType],
+                gCreatureGenerator1Names[type],
                 gOwnedByColor[owner]);
         } else {
-            strcpy(gText, gCreatureGenerator1Names[generatorType]);
+            strcpy(gText, gCreatureGenerator1Names[type]);
         }
         break;
     }
@@ -2793,14 +2793,14 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         generator& this_generator = gpGame->generatorPool[testCell->extraInfo];
         int owner = this_generator.get_owner();
         // DC3324/3345 records int.
-        int generatorType = this_generator.genType;
+        int type = this_generator.genType;
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
-                gCreatureGenerator4Names[generatorType],
+                gCreatureGenerator4Names[type],
                 gOwnedByColor[owner]);
         } else {
-            strcpy(gText, gCreatureGenerator4Names[generatorType]);
+            strcpy(gText, gCreatureGenerator4Names[type]);
         }
         break;
     }
@@ -3617,9 +3617,9 @@ DC_LOC(4514, 11)
 type_adventure_cursor advManager::get_garrison_cursor(NewmapCell* currCell)
 {
     if (currCell->is_trigger) {
-        garrison& mapGarrison = *gpGame->GetGarrison(currCell->extraInfo);
-        if (!gpGame->OnSameTeam(mapGarrison.playerOwner, giCurPlayer)
-            && mapGarrison.garrisonArmy.HasCreatures())
+        const garrison* this_garrison = gpGame->GetGarrison(currCell->extraInfo);
+        if (!gpGame->OnSameTeam(this_garrison->playerOwner, giCurPlayer)
+            && this_garrison->garrisonArmy.HasCreatures())
             return ADV_SWORD_POINTER;
     }
     return get_normal_cursor(currCell);
@@ -5167,7 +5167,7 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
     int arrow;
     int baseX;
     int baseY;
-    NewmapCell* cell;
+    NewmapCell* thisCell;
     int tilex;
     int tiley;
     int tilew;
@@ -5182,7 +5182,7 @@ void advManager::DrawArrowShadow(int srcX, int srcY, int z, int destX,
 
     baseX = destX * 32 + scrollX;
     baseY = destY * 32 + scrollY;
-    cell = GetCell(type_point(srcX, srcY, z));
+    thisCell = GetCell(type_point(srcX, srcY, z));
     tilex = 0;
     tiley = 0;
     tilew = 32;
@@ -5223,7 +5223,7 @@ void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
     int arrow;
     int baseX;
     int baseY;
-    NewmapCell* cell;
+    NewmapCell* thisCell;
     int tilex;
     int tiley;
     int tilew;
@@ -5236,7 +5236,7 @@ void advManager::DrawArrow(int srcX, int srcY, int z, int destX, int destY)
     if (!arrow)
         return;
 
-    cell = GetCell(type_point(srcX, srcY, z));
+    thisCell = GetCell(type_point(srcX, srcY, z));
     baseX = destX * 32 + scrollX;
     baseY = destY * 32 + scrollY;
     tilex = 0;
@@ -5281,9 +5281,9 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     int baseX;
     int baseY;
-    NewmapCell* cell = GetCell(type_point(srcX, srcY, z));
+    NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
     int iCloudType = 0;
-    bool bDraw = false;
+    bool bCloudCover = false;
     bool bCloudFlip = false;
 
     baseX = destX * 32 + scrollX;
@@ -5311,7 +5311,7 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     if (gbAllBlack || !(GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)) {
-        bDraw = true;
+        bCloudCover = true;
         if (gbAllBlack)
             iCloudType = 0;
         else
@@ -5333,9 +5333,9 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         if (iCloudType == CLOUD_DRAW_FRAME_3 && (srcY & 1))
             ++iCloudType;
     } else {
-        bDraw = false;
+        bCloudCover = false;
     }
-    if (bDraw)
+    if (bCloudCover)
         cloudIcons->DrawShroudTile(
             iCloudType - 1, tilex, tiley, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8, bCloudFlip, false);
@@ -7572,7 +7572,7 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
     const int count = cell->extraInfo & 0xfff;
 
     playerData* player = gpGame->GetLocalPlayer();
-    int playerPos = gpGame->GetLocalPlayerGamePos();
+    int iPlayer = gpGame->GetLocalPlayerGamePos();
     hero* const currHero = gpGame->GetHero(player->currHero);
     // The cell position is a temporary argument: Dreamcast records the
     // type_point constructor and this call in one row (advmgr.cpp:9301)
@@ -8754,10 +8754,10 @@ void advManager::SetInitialMapOrigin()
     lastHoverX = lastHoverY = 0;
 
     if (gpCurPlayer->IsLocalHuman() && gpGame->GetCurrTownId() != -1) {
-        town* startTown = gpGame->GetCurrTown();
-        map_origin.x = startTown->mapX - HERO_VIEW_TILE_X;
-        map_origin.y = startTown->mapY - HERO_VIEW_TILE_Y;
-        map_origin.z = startTown->mapZ;
+        town* curr = gpGame->GetCurrTown();
+        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
+        map_origin.z = curr->mapZ;
     } else if (gpCurPlayer->IsLocalHuman()) {
         MobilizeCurrHero(0, false, false);
     } else {
@@ -8776,10 +8776,10 @@ void advManager::SetInitialMapOrigin()
             map_origin.z = currHero->mapZ;
         } else if (usePlayer->numTowns > 0) {
             // The town pool is indexed without a guard too.
-            town* startTown = &gpGame->townPool[usePlayer->towns[0]];
-            map_origin.x = startTown->mapX - HERO_VIEW_TILE_X;
-            map_origin.y = startTown->mapY - HERO_VIEW_TILE_Y;
-            map_origin.z = startTown->mapZ;
+            town* currTown = &gpGame->townPool[usePlayer->towns[0]];
+            map_origin.x = currTown->mapX - HERO_VIEW_TILE_X;
+            map_origin.y = currTown->mapY - HERO_VIEW_TILE_Y;
+            map_origin.z = currTown->mapZ;
         } else {
             map_origin.x = 0;
             map_origin.y = 0;
@@ -9202,9 +9202,9 @@ void advManager::ViewPuzzle()
 {
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     DemobilizeCurrHero(false, true);
-    int pos = gpGame->GetLocalPlayerGamePos();
-    gpGame->SetupPuzzlePieces(pos, 0);
-    TPuzzleWindow puzzle_window(gpGame->get_alignment(pos));
+    int iPlayer = gpGame->GetLocalPlayerGamePos();
+    gpGame->SetupPuzzlePieces(iPlayer, 0);
+    TPuzzleWindow puzzle_window(gpGame->get_alignment(iPlayer));
     SAMPLE2 sample2 = LoadPlaySample("Obelisk.wav");
     puzzle_window.UpdatePuzzle(1);
     DrawAdventureMapGems();
