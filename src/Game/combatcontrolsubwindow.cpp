@@ -296,7 +296,7 @@ DC_LOC(282, 27)
 TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     : type_combat_sub_window(parent, "CoPlacbr.pcx")
 {
-    std::vector<widget*> buttons;
+    std::vector<widget*> new_widgets;
 
     // The two ids are TCombatWindow's placement commands. 0x7802 equals
     // winmgr.h's DIALOG_RETURN_OK, but nothing here proves this id is that
@@ -306,7 +306,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
         0, 1, false, 0x39, 2);
     new_widget->set_help_text(gCombatWindowHelp[9].Rollover,
         gCombatWindowHelp[9].RightClick, true);
-    buttons.push_back(new_widget);
+    new_widgets.push_back(new_widget);
 
     new_widget = new button(419, 4, 198, 36,
 
@@ -314,9 +314,9 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
         0, 1, false, 0x1c, 2);
     new_widget->set_help_text(gCombatWindowHelp[10].Rollover,
         gCombatWindowHelp[10].RightClick, true);
-    buttons.push_back(new_widget);
+    new_widgets.push_back(new_widget);
 
-    for (widget** it = buttons.begin(); it != buttons.end(); ++it) {
+    for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         widget* w = *it;
         if (w) {
             Widgets.push_back(w);
