@@ -83,17 +83,12 @@ measured each removal separately against the current source.
   constructor that retail expands. The alternative byte and bool
   spellings of `bShowedEndMessage` give the same result. The surviving
   source lines do not identify the wording of either check.
-- `TSingleSelectionWindow::~TSingleSelectionWindow`
-  (singleselectionwindow.cpp, flagged 2026-12-14 by the era review; the
-  statement is older): `if (!saveGameMode) ;` at the end of the destructor,
-  where Dreamcast line 4069 has `if (!saveGameMode) del_Spr_from_Cache();`.
-  No Windows build has the sweep or a call (the /Od SoD body 0x679280 ends
-  at the saveHeader block), and an empty statement compiles to nothing at
-  /Od, but without it Complete does not expand the member destructors
-  (96.94%). One candidate is the same call through a macro or inline that
-  is empty on Windows (`ResourceManager::del_Spr_from_Cache` is such an
-  empty inline in resourcemanager.h with no caller); it would show as a
-  call at /Od unless Complete added it after SoD. Not measured.
+- `TSingleSelectionWindow::~TSingleSelectionWindow` now tests `pDPlay`
+  inside the network-mode block and braces the widget deletion loop, as
+  Dreamcast lines 4013..4016 and 4057..4060 show. The nested guard alone
+  restores Complete's member destructor expansions (96.94% to 100%).
+  The trailing empty `if` is gone. SoD 3.1 at 0x679280 and Mac at
+  0x17b504 both end the teardown after the save header.
 - `heroWindow::RestoreBackground` (window.cpp, adopted 2026-12-05 for
   100%, removed 2026-12-14 by the era review):
   `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete raised the
