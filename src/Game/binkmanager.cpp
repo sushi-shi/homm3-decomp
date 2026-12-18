@@ -355,7 +355,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
         w = playingBINK.bink->Width;
     if (h < 0)
         h = playingBINK.bink->Height;
-    if (id != VIDEO_ID_OVERLAY_BLIT) {
+    if (id != VIDEO_ID_NWC_LOGO) {
         x = playingBINK.x = x + (w - playingBINK.bink->Width) / 2;
         y = playingBINK.y = y + (h - playingBINK.bink->Height) / 2;
     } else {

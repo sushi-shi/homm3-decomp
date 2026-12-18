@@ -57,16 +57,6 @@ public:
         CAMPAIGN_SET_SOD = 2
     };
 
-    // The one campaign row that unlocks only when every other row on its
-    // page is finished: the constructor seeds it available with the rest
-    // of the Armageddon's Blade page and then clears it on the first
-    // incomplete sibling, skipping itself in that test. Its state also
-    // gates camp1fwX.pcx, the locked overlay for Foolhardy Waywardness.
-    // The filename table selects fool.h3c at the same index.
-    enum ECampaignRows {
-        CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS = 11
-    };
-
     // The handler dispatches on the escape key (KEYCODE_ESCAPE) with a
     // switch: retail's `mov eax,[esi+4]; dec eax` is a switch selector
     // load, not a `cmp mem,1`, and keeping it a switch is what stops VC6
