@@ -204,6 +204,32 @@ presented as the checkout under `C:\Dev\Heroes 3 Exp 2\`. The clock
 defaults to 2000-09-01T00:00:00Z. The optional `compiled` column records
 inferred seconds in the same format as the proven ones.
 
+### The game copies of the shared resources and the obstacle tool
+
+The game compiles the resource sources in its alphabetical object list.
+The two editors link a separate copy from the ResourceManager library. The Chinese
+game's jumps identify `Game\ResourceManager.cpp` and
+`Game\random_object_placer.cpp`. Its campaign editor has
+`ResourceManager\ResourceManager.cpp` in the same file adapter descriptors.
+The Complete editors prove `Libraries\ResourceManager\ResourceManager.cpp`
+and `Editor\random_object_placer.cpp`. In the Complete game the corresponding
+paths under `Game` are inferred. Dreamcast keeps fourteen resource file
+stems together with the other game sources. The context unit's file name
+is still provisional. Its startup routines place it between inputmgr and kb.
+
+The Chinese game groups its private archive and cache data between BlueMask
+at 0x82bec0 and BlueShift at 0x82cbf0. In Complete these data fall between
+RedShift at 0x69d868 and RedMask at 0x69e598. The game spelling with the
+default reproducible second hashes to bucket 158, inside the Complete
+interval 154–183. There is no unique time. Even within the inferred
+random_map to SpellDefs window ten seconds work. The separate editor's
+name hashes to 203, outside the interval.
+
+Both the default and an estimate of 01:28:50 UTC give identical unmodified
+LINK output. All sixteen path trials preserve the order, sizes and
+relocation counts of the game's code contributions. The anonymous names
+change in the two units. No time is assigned to either unit on this evidence.
+
 ### What retail's order of such statics can and cannot confirm
 
 Retail's `.bss` order of a unit's anonymous-namespace statics is evidence

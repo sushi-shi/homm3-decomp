@@ -2,7 +2,7 @@
 # is known although its own path is not proven (homm3.core.retail_source,
 # homm3.core.cc_wrap). Proven units are in source-paths.tsv; a unit in
 # neither table is compiled from the checkout presented under retail's
-# project root, `C:\Dev\Heroes 3 Exp 2\<tree path>` (Libraries, Victor and
+# project root, `C:\Dev\Heroes 3 Exp 2\<tree path>` (Victor and
 # zlib sources, whose retail directories are not known).
 #
 # Empty compiled fields use retail_source.FIXED_SECOND (2000-09-01T00:00:00Z)
@@ -144,3 +144,19 @@ netmsg	C:\Dev\Heroes 3 Exp 2\Game\netmsg.cpp		inferred: retail's game directory,
 campaign	C:\Dev\Heroes 3 Exp 2\Game\campaign.cpp		inferred: retail's game directory, proven by Game\ForceFeedback.cpp (type descriptor 0x6778c0) and the __FILE__ strings Game\Remote.cpp (0x682bb8) and Game\WINGRAPH.CPP (0x68c87c); the file name is the tree's
 campaignmusic	C:\Dev\Heroes 3 Exp 2\Game\campaignmusic.cpp		inferred: retail's game directory, proven by Game\ForceFeedback.cpp (type descriptor 0x6778c0) and the __FILE__ strings Game\Remote.cpp (0x682bb8) and Game\WINGRAPH.CPP (0x68c87c); the file name is the tree's
 tiles	C:\Dev\Heroes 3 Exp 2\Game\tiles.cpp		inferred: retail's game directory, proven by Game\ForceFeedback.cpp (type descriptor 0x6778c0) and the __FILE__ strings Game\Remote.cpp (0x682bb8) and Game\WINGRAPH.CPP (0x68c87c); the file name is the tree's
+resource	C:\Dev\Heroes 3 Exp 2\Game\resource.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+textresource	C:\Dev\Heroes 3 Exp 2\Game\TextResource.cpp		inferred: Loki editor file name, Dreamcast game stem and the separate game compilation of ResourceManager.cpp
+sample	C:\Dev\Heroes 3 Exp 2\Game\sample.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+font	C:\Dev\Heroes 3 Exp 2\Game\Font.cpp		inferred: Loki editor file name, Dreamcast game stem and the separate game compilation of ResourceManager.cpp
+resourcemanager	C:\Dev\Heroes 3 Exp 2\Game\ResourceManager.cpp		inferred: Chinese SoD game scope in config/od_compile_paths.tsv and Complete game directory, case corroborated by the Windows editor
+genericresource	C:\Dev\Heroes 3 Exp 2\Game\genericresource.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+bitmap16	C:\Dev\Heroes 3 Exp 2\Game\Bitmap16.cpp		inferred: Loki editor file name, Dreamcast game stem and the separate game compilation of ResourceManager.cpp
+bitmap24	C:\Dev\Heroes 3 Exp 2\Game\Bitmap24.cpp		inferred: Loki editor file name, Dreamcast game stem and the separate game compilation of ResourceManager.cpp
+lodfile	C:\Dev\Heroes 3 Exp 2\Game\lodfile.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+csprite	C:\Dev\Heroes 3 Exp 2\Game\csprite.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+palette	C:\Dev\Heroes 3 Exp 2\Game\palette.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+cspriteframe	C:\Dev\Heroes 3 Exp 2\Game\CSpriteFrame.cpp		inferred: Loki editor file name, Dreamcast game stem and the separate game compilation of ResourceManager.cpp
+csequence	C:\Dev\Heroes 3 Exp 2\Game\csequence.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+bitmap816	C:\Dev\Heroes 3 Exp 2\Game\bitmap816.cpp		inferred: Dreamcast game stem and game project directory, case inferred
+random_object_placer	C:\Dev\Heroes 3 Exp 2\Game\random_object_placer.cpp		inferred: Chinese SoD game scope in config/od_compile_paths.tsv and Complete game directory, case corroborated by the Windows editor
+gamecontext	C:\Dev\Heroes 3 Exp 2\Game\gamecontext.cpp		inferred: separate game unit at 0x4eccf0 between inputmgr and kb, provisional file name
