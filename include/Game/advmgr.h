@@ -145,8 +145,6 @@ enum EAdvCommand {
 // the owning definitions; configuration fields are accessed through gConfig.
 extern _SAMPLE* hWalkSample;
 extern sample* newWalkSample;
-// Retail-only byte cleared after animate_move; original name and role unknown.
-extern unsigned char g_unnamed6968e8;
 extern int gbHitEvent;
 extern int gbLowMemory;
 
@@ -405,11 +403,6 @@ class textEntryWidget;
 class NewfullMap;
 class NewmapCell;
 class CSprite;
-
-// Retail's public .data symbol at 0x65f694. The relocation and final byte
-// load in GetCloudLookup prove a 256-entry lookup indexed by the eight
-// surrounding-cell bits.
-extern unsigned char g_cloudType[256];
 
 // Retail .bss 0x69ccbc. GetCloudLookup tests this byte against the low byte
 // of every GetMapExtra result. Its role is proved by those xrefs; no public

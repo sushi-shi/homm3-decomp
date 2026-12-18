@@ -31,11 +31,13 @@ DATA(0x0063d6dc) static const int g_scrollDelayValues[5] = { 100, 50, 50, 50, 10
 DATA(0x006968e0) HSAMPLE hWalkSample = NULL;
 DATA(0x006968e4) sample* newWalkSample = NULL;
 
-// Retail-only byte: animate_move clears it (retail relocation 0x805af); no retail read or
-// surviving DC name establishes its role. Keep the uncertainty explicit.
-// Defined with a zero: retail lays it out behind hWalkSample and
-// newWalkSample, in the zero run.
-DATA(0x006968e8) unsigned char g_unnamed6968e8 = 0;
+// animate_move clears this byte beside bHeroMoving. No read establishes
+// its meaning.
+//
+// Evidence: Complete 0x4805af addresses the byte after newWalkSample.
+// Android HD 0xffe3e clears bHeroMoving, then 0xffe42..0xffe44 clears
+// the private byte at 0x2a2f84, between the two exported walk handles.
+DATA(0x006968e8) static unsigned char g_unnamed6968e8 = 0;
 
 DC_ADDRESS(0x079a48, 0x3c)
 MAC_ADDRESS(0x08e514, 0x60)
