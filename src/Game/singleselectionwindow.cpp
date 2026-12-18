@@ -2410,19 +2410,17 @@ public:
 // Byte-flat and kept as they are: the DC local spellings w/tempText/t, DC's
 // headerFont local, in- or out-of-class header sound-service definitions.
 // Rejected: DC-ordered function-scope declarations (96.07%).
-// The Chinese build's /Od body calls the text resource subscript for all
-// twenty labels (it forwards each request to GetText), and English SoD 3.1
-// has Complete's instructions.
-// FLAGGED (kept for 100%): Complete's twenty text lookups call GetText.
-// With operator[] (its GetText forwarder nested) the player Init loop and
-// the hero-portrait load take the other SIB order (99.997%); any ten or
-// more GetText sites restore retail. Exact at ce6b7776a with GetText, lost
-// when 2cd606bc8 changed them.
-// 2026-12-11 (lane OG2): with operator[] at all twenty, `vc6 states` finds
-// no state: every inline decision is already retail's (root cb 9229), and
-// rotate, color, handles (any shift) and addr leave 99.99. The two residues
-// are operand orders: the Init loop's `[eax + esi + d]` (retail esi first)
-// and the portrait load's `[edi + edx + d]` (retail edx first).
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): Complete uses GetText directly
+// for twenty labels. Chinese SoD at 0x66bb80 calls operator[] for all of
+// them. VC6 expands both forms. With the subscripts the portrait load at
+// +0x2ade uses [edi + edx + 0x30] instead of [edx + edi + 0x30]. Only its
+// address byte at +0x2ae0 changes (99.99738%, 2026-12-18).
+// The player Init loop matches in both forms. A separate portrait index
+// also changes the player loop's address byte. Rewriting the traits access
+// with pointer arithmetic or spelling out the signed count in either loop
+// leaves the portrait byte unchanged.
+// See docs/vc6/regalloc.md for the two operand ranks.
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
