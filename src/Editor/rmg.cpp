@@ -2000,7 +2000,7 @@ void type_object::write(TAbstractFile* outfile, type_release_version version)
 }
 
 // Retail Mac keeps the guard constructor out of line before its writer
-// (0x2305c4); createGuard (0x243470) passes the count, disposition 3 and
+// (0x2305c4); make_monster (0x243470) passes the count, disposition 3 and
 // the post-incremented object id in r5..r7, stored in that order. Both
 // Windows images expand it.
 MAC_ADDRESS(0x2305c4, 0x68)
@@ -7394,6 +7394,11 @@ void type_random_map_generator::openConnectionPath(
     }
 }
 
+// Chinese SoD 0x612288 passes its value and the tile's zone to
+// 0x611e20. Both positions support protected make_monster overloads.
+// The zone signature hashes to 935 in 934..937 and the position
+// signature to 3651 in 3650..3651. The spelling is inferred.
+//
 // Zone restrictions select a creature, the requested value determines its
 // count, and the result is a newly allocated guarded object (vtbl 0x640a84).
 // Retail fills 145 prototype indices, filters creature traits in reverse,
@@ -7410,7 +7415,7 @@ void type_random_map_generator::openConnectionPath(
 VA(0x00540B20, 0x240)
 MAC_ADDRESS(0x243208, 0x290) // anchor-callee 0x54203b; thiscall, ret 8; retail-only
 OD_ADDRESS(0x611e20, 0x333)
-type_object* type_random_map_generator::createGuard(int value, type_map_zone* zone)
+type_object* type_random_map_generator::make_monster(int value, type_map_zone* zone)
 {
     type_zone_def* templateZone;
     int eligibleCount;
@@ -7486,7 +7491,7 @@ type_object* type_random_map_generator::createGuard(int value, type_map_zone* zo
 // The incoming value is r4 and the copied position is r5/r6/r7; preserve
 // that argument order. The corrected signature is Windows byte-flat.
 MAC_ADDRESS(0x243498, 0xd4)
-void type_random_map_generator::placeGuard(int value, type_3d_point position)
+void type_random_map_generator::make_monster(int value, type_3d_point position)
 {
 #if defined(HOMM3_RMG_HOTFIX)
     if (position.m_x < 0 || position.m_x >= m_map.m_mapWidth
@@ -7502,7 +7507,7 @@ void type_random_map_generator::placeGuard(int value, type_3d_point position)
     type_map_zone* zone = m_zones[zoneIndex];
     if (item->get_object_count() > 0)
         return;
-    type_object* guard = createGuard(value, zone);
+    type_object* guard = make_monster(value, zone);
     if (!guard)
         return;
     place_object(guard, position);
@@ -7623,7 +7628,7 @@ void type_random_map_generator::markBorderObjectArea(
 // (99.03 -> 95.87): the 39 and 40 stay literals.
 // The editor is exact. Game residual (99.03%): both expanded guard
 // placements keep the zone in EDX and load the guard value before pushing
-// either createGuard argument, where retail keeps the zone in ECX and
+// either make_monster argument, where retail keeps the zone in ECX and
 // pushes it first (+0x580, +0x5e1); and one reload at the scan loop's
 // latch. Lower controls: a separate scan position copy, caller-side
 // copy/+= for either addition, entrance or guard-input locals, returning
@@ -7632,7 +7637,7 @@ void type_random_map_generator::markBorderObjectArea(
 // direction getter (game 94.84, editor 98.79), the other position formed
 // from the copied position (89.77) and a direction reference (98.46).
 // 2026-12-06: single accessor/field toggles of the template, terrain,
-// level-position, zone and lookup reads here and in placeGuard are flat or
+// level-position, zone and lookup reads here and in make_monster are flat or
 // lower in the game (the editor loses its exact state with most), and one
 // function-scope cell pointer for the scan and the crossings is byte-equal.
 // Keep the canonical helper calls.
@@ -7738,9 +7743,9 @@ bool type_random_map_generator::createGroundConnection(
         }
         if (guardValue > 0) {
             if (!(rand() & 1))
-                placeGuard(guardValue, position);
+                make_monster(guardValue, position);
             else
-                placeGuard(guardValue, other);
+                make_monster(guardValue, other);
         }
     }
     return true;
@@ -7926,7 +7931,7 @@ void type_random_map_generator::mark_shipyard_connection(type_object* shipyard)
 // entrance passed as the position itself. Exact in the game; the editor
 // residual above is unchanged. (The /Od build passes both guard inputs as
 // fields, the editor's form.)
-// 2026-12-10: under the /Od type_3d_point(x, y, z) and placeGuard the
+// 2026-12-10: under the /Od type_3d_point(x, y, z) and make_monster the
 // strength and value locals above (a budget fit; the /Od SoD 3.1 body,
 // 0x613900, passes both straight from their fields) drop the game copy to
 // 99.63; the direct call is exact in both images.
@@ -8013,7 +8018,7 @@ bool type_random_map_generator::createShipyardConnection(
         nearby = position;
         nearby.m_x -= trigger.x();
         ++nearby.m_y;
-        placeGuard(guardValue, nearby);
+        make_monster(guardValue, nearby);
     }
     return true;
 }
@@ -8074,10 +8079,10 @@ bool type_random_map_generator::createShipyardConnection(
 // +0x1d1 (98.72 -> 98.99; the editor is byte-equal either way).
 // Retail keeps clear()'s erase out of line in the game; its nested budget
 // without the closing check is 70 against cb 69, and the solver's only
-// source-level fit is two or three free sites behind the last placeGuard.
+// source-level fit is two or three free sites behind the last make_monster.
 // The closing release check supplies two (get_definition() twice): game
 // 98.99 -> 100, the editor stays exact. Not evidence: Mac 0x245600 goes
-// from the second placeGuard straight to the vector's destructor. Three
+// from the second make_monster straight to the vector's destructor. Three
 // free sites (a terrain test added) and a terrain pair fit too; one site
 // does not. Failed probes: a
 // getLevel() wrapper around get_center().m_z at any of the six level
@@ -8089,7 +8094,7 @@ bool type_random_map_generator::createShipyardConnection(
 // lower.
 // Inline replay (2026-11-29): clear()'s erase needs 68..213 less budget at
 // its site; spending that before clear() keeps push_back's insert, both
-// placeGuard lookups and the final destructor as retail has them. A static
+// make_monster lookups and the final destructor as retail has them. A static
 // chooseRandomPrototype(vector&) for the gate pick does this (game 99.52%,
 // all 23 calls agree), but the map editor's /O1 veto rejects its body (16/9)
 // and keeps a call its retail image lacks, so it is not adopted. A bounds
@@ -8232,8 +8237,8 @@ bool type_random_map_generator::createSubterraneanGate(
     // Retail quirk: one guard value serves both entrances, so a border guard
     // on either side leaves neither entrance guarded.
     if (guardValue > 0) {
-        placeGuard(guardValue, position);
-        placeGuard(guardValue, otherPosition);
+        make_monster(guardValue, position);
+        make_monster(guardValue, otherPosition);
     }
     return true;
 }
@@ -8362,7 +8367,7 @@ bool type_random_map_generator::placeMonolithBorderGuard(
 // clear, no else jump); game bytes are unchanged by that spelling. Its
 // second two-way push_back stays a call there, so end insertion in that
 // registry is not used.
-// placeGuard looks its cell up through the generator's by-value get_terrain_ptr
+// make_monster looks its cell up through the generator's by-value get_terrain_ptr
 // forwarder (nested one level deeper), which keeps the map-position call
 // out of line and expands the object-count test as retail does (89.3 ->
 // 95.1; also lifts the ground, gate and mine callers).
@@ -8433,7 +8438,7 @@ void type_random_map_generator::createMonolithConnection(
             && placeMonolithBorderGuard(object->get_location(), destination))
             guardValue = 0;
         if (guardValue > 0)
-            placeGuard(guardValue, object->get_location() + type_2d_vector(0, 1));
+            make_monster(guardValue, object->get_location() + type_2d_vector(0, 1));
     }
     object = new type_object(properties);
     if (!place_object(object, destination)) {
@@ -8448,7 +8453,7 @@ void type_random_map_generator::createMonolithConnection(
             && placeMonolithBorderGuard(object->get_location(), source))
             guardValue = 0;
         if (guardValue > 0)
-            placeGuard(guardValue, object->get_location() + type_2d_vector(0, 1));
+            make_monster(guardValue, object->get_location() + type_2d_vector(0, 1));
     }
     if (!exitProperties)
         return;
@@ -9625,7 +9630,7 @@ bool type_random_map_generator::place_mine(type_object* object,
 // Mac 0x249a5c..0x249a74 reloads the mine position into the entrance's own
 // slot for the resource strip bounds, and scans the strip with a separate
 // position whose level comes from it (0x249b34..0x249b40).
-// Every retail placeGuard expansion (ground x2, monolith x2, gate x2, here)
+// Every retail make_monster expansion (ground x2, monolith x2, gate x2, here)
 // keeps get_square(type_3d_point) out of line; place_obstacle,
 // openConnectionPath and the seer-hut placement also retain one.
 VA(0x00545990, 0x466)
@@ -9679,7 +9684,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     entrance.m_y = entrance.m_y + 1 - trigger.y();
     m_map.get_square(entrance)->set_should_be_passable(true);
     if (value > 0)
-        placeGuard(value, entrance);
+        make_monster(value, entrance);
     TRmgZoneBounds bounds;
     int placed = 0;
     type_3d_point position;
@@ -10035,7 +10040,7 @@ bool type_random_map_generator::assembleTreasureGroup(type_map_zone* zone,
         return false;
     int guardValue = get_guard_value(zone, value);
     if (guardValue > 0) {
-        type_object* guard = createGuard(guardValue, zone);
+        type_object* guard = make_monster(guardValue, zone);
         if (guard && !group->place_monster(guard)) {
             group->destroy();
             delete guard;

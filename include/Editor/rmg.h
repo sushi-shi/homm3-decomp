@@ -1331,7 +1331,7 @@ SIZE(type_quest_creature_def, 0x1c);
 SIZE(type_quest_experience_def, 0x18);
 SIZE(type_quest_gold_def, 0x18);
 
-// Provisional Complete-only role: createGuard (0x540b20) allocates 0x2c and
+// Provisional Complete-only role: make_monster (0x540b20) allocates 0x2c and
 // installs vtable 0x640a84. Slot 3 (0x5331f0) serializes the id, count and
 // disposition below; +0x28 is neither initialized nor read by those bodies.
 class type_monster : public type_object {
@@ -1940,7 +1940,7 @@ public:
     // stay a call, so it is an in-class inline. The /Od SoD 3.1 game's body
     // (0x609ab0) returns the member directly, Mac's single copy. With the
     // /Od shapes of add_locations, fillZoneArea, joinExtraZones,
-    // createSubterraneanGate, place_obstacle, placeGuard and mark_road_distances
+    // createSubterraneanGate, place_obstacle, make_monster and mark_road_distances
     // every game RMG function exact before stays exact (joinExtraZones
     // 93.94 -> 100); an owned result copy lowers those reshaped callers.
     //
@@ -1950,7 +1950,7 @@ public:
         return m_levelPosition;
     }
     // The /Od SoD 3.1 game's body (0x609af0, emitted right behind get_center)
-    // returns the member; createGuard reads the zone's alignment through it.
+    // returns the member; make_monster reads the zone's alignment through it.
     //
     // Evidence: get_town, set_town_type and get_dwelling_type, all typed
     // TTownType, fit the SoD 3.1 jumps.
@@ -2287,12 +2287,10 @@ public:
     void markBorderObjectArea(type_3d_point position, int color);
     int placeBorderGuard(
         type_3d_point position, int count, type_map_zone* zone);
-    type_object* createGuard(int value, type_map_zone* zone);
 protected:
+    type_object* make_monster(int value, type_map_zone* zone);
     bool place_object(type_object* object, type_map_zone* zone);
-public:
-    void placeGuard(int value, type_3d_point position);
-protected:
+    void make_monster(int value, type_3d_point position);
     int get_guard_value(type_map_zone* zone, int value);
 public:
     // Complete-only prototype/subtype/terrain filter at retail 0x546040.
