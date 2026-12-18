@@ -69,18 +69,18 @@ private:
     std::auto_ptr<_TImpl> m_painter;
 
 public:
-    TTerrainPlacementOp(TAbstractMap* map, TTerrainType terrain, u32 strength);
+    TTerrainPlacementOp(TAbstractMap* pMap, TTerrainType terrainType, u32 specialTileFrequency);
     ~TTerrainPlacementOp();
     void reset(TTerrainType terrain, u32 strength);
     // Loki exports __cl__19TTerrainPlacementOpUiUiUiUi. Complete forwards
     // all four coordinates to its painter, as the line operations do.
     void operator()(
-        u32 x, u32 y,
+        u32 left, u32 top,
         u32 rectangleWidth, u32 rectangleHeight);
 
     // The map editor's Tools menu repaint (Loki's
     // TTerrainPlacementOp::repaintMap, one map layer here).
-    static void repaintMap(TAbstractMap* map, u32 specialTileFrequency);
+    static void repaintMap(TAbstractMap* pMap, u32 specialTileFrequency);
 };
 
 #endif  // HOMM3_TERRAINPLACEMENT_H

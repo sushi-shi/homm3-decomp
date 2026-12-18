@@ -13,7 +13,8 @@
 // the mask builder below, which clears exactly the three entries whose dy is
 // -1 on the top row, the three whose dy is +1 on the bottom row, the three
 // whose dx is -1 in column zero and the three whose dx is +1 in the last
-// column. The enumerator names are descriptive; Loki indexes by literal.
+// column. The direction names are descriptive. Loki TerrainPlacement.cpp
+// line 1882 checks startDir < kNumDirs (0x8181803 compares against 7).
 enum ETileDirection {
     TILE_DIR_NORTH = 0,
     TILE_DIR_NORTHEAST = 1,
@@ -23,12 +24,12 @@ enum ETileDirection {
     TILE_DIR_SOUTHWEST = 5,
     TILE_DIR_WEST = 6,
     TILE_DIR_NORTHWEST = 7,
-    TILE_DIR_COUNT = 8
+    kNumDirs = 8
 };
 
 // The eight neighbour offsets, clockwise from north (0, -1). Loki preserves
 // the name and the const element type.
-extern const TPoint<int> akAdjOffset[TILE_DIR_COUNT];
+extern const TPoint<int> akAdjOffset[kNumDirs];
 
 // Clears abDir[i] for each neighbour akAdjOffset[i] that falls off a
 // width x height map at (x, y). Each image uses its ordinary calling
@@ -36,6 +37,6 @@ extern const TPoint<int> akAdjOffset[TILE_DIR_COUNT];
 // call is cdecl.
 void computeAdjacentDirs(unsigned int width, unsigned int height,
                          unsigned int x, unsigned int y,
-                         bool (&abDir)[TILE_DIR_COUNT]);
+                         bool (&abDir)[kNumDirs]);
 
 #endif  /* HOMM3_TILEPOINT_H */

@@ -79,7 +79,7 @@ TLineTilesetTraits::~TLineTilesetTraits()
 //   W  .  E   W  .  E   E  .  W   E  .  W
 //   SW S SE   NW N NE   SE S SW   NE N NW
 DATA(0x0063fe9c)
-static const s32 g_rmgLineReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
+static const s32 g_rmgLineReflectedNeighbours[2][2][kNumDirs] = {
     {
         {TILE_DIR_NORTH, TILE_DIR_NORTHEAST, TILE_DIR_EAST, TILE_DIR_SOUTHEAST,
          TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST, TILE_DIR_WEST, TILE_DIR_NORTHWEST}, // none
@@ -126,12 +126,12 @@ namespace {
 // loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
-                          u32 lineType, bool (&abAdjLine)[TILE_DIR_COUNT])
+                          u32 lineType, bool (&abAdjLine)[kNumDirs])
 {
-    bool abAdjDir[TILE_DIR_COUNT];
+    bool abAdjDir[kNumDirs];
     computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
                         point.x(), point.y(), abAdjDir);
-    for (u32 dir = 0; dir < TILE_DIR_COUNT; ++dir) {
+    for (u32 dir = 0; dir < kNumDirs; ++dir) {
         if (abAdjDir[dir]) {
             TTilePoint adjLoc = TPoint<int>(point) + akAdjOffset[dir];
             abAdjLine[dir] = pMapFilter->getCell(adjLoc).getType() == lineType;
@@ -144,7 +144,7 @@ void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
 VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
 void computeLineShape(
-    const bool (&neighbours)[TILE_DIR_COUNT], const TLineTilesetTraits& traits,
+    const bool (&neighbours)[kNumDirs], const TLineTilesetTraits& traits,
     TLineShape* pattern, bool* flipX, bool* flipY)
 {
     if (neighbours[TILE_DIR_NORTH] && neighbours[TILE_DIR_EAST]
@@ -231,7 +231,7 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = painter->getCell(point);
     u32 oldType = tile.getType();
-    bool matches[TILE_DIR_COUNT];
+    bool matches[kNumDirs];
     computeAdjacentLines(painter, point, oldType, matches);
     const TLineTilesetTraits& traits = painter->getTilesetTraits(oldType);
     TLineShape selected;
@@ -391,10 +391,10 @@ void TLinePlacementOp::_placeLine(const TTilePoint& point)
     tile.setType(_m_lineType);
     recalcLineShape(_m_pMapFilter, point);
 
-    bool matches[TILE_DIR_COUNT];
+    bool matches[kNumDirs];
     computeAdjacentLines(_m_pMapFilter, point, _m_lineType, matches);
     u32 direction;
-    for (direction = 0; direction < TILE_DIR_COUNT; ++direction) {
+    for (direction = 0; direction < kNumDirs; ++direction) {
         if (matches[direction]) {
             TTilePoint adjacent(TPoint<int>(point) + akAdjOffset[direction]);
             recalcLineShape(_m_pMapFilter, adjacent);
