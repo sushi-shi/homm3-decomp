@@ -9,7 +9,6 @@
 #include "csprite.h"
 #include "findpath.h"
 #include "game.h"
-#include "homm3_quotient.h"
 #include "misc.h"
 #include "sample.h"
 #include "spells.h"
@@ -1100,13 +1099,9 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
 // duration; the mastery bonus never enters the price.
 //
 // Evidence: Dreamcast CodeView records the locals enemy, our_hits,
-// enemy_hits and increase (a lower bound). The dividend goes through
-// homm3_quotient.h's checked operand; Complete 0x4375d0 loads it before the
-// divisor is converted.
-// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-14: the compiled-out
-// check on the dividend (HOMM3_CHECKED_OPERAND) has no native evidence; SoD
-// 3.1 /Od 0x470d94 divides plainly (fild; fidiv) and Mac 0x3f554 divides
-// with no helper. It holds Complete's dividend-first x87 order.
+// enemy_hits and increase (a lower bound). SoD 3.1 /Od 0x470d94 uses
+// fidiv on the integer divisor. Parenthesizing the converted sum also
+// gives Complete's x87 load before the divisor conversion (98.98% without).
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
@@ -1133,8 +1128,7 @@ long type_AI_spellcaster::get_frenzy_value(const army* our_army, type_enchant_da
     newDamage = AI_get_attack_damage(*our_army, our_hits, *enemy, ranged, 0);
     if (ranged && our_army->Is(creatureTwoAttacks))
         newDamage /= 2;
-    increase = HOMM3_CHECKED_OPERAND(static_cast<double>(newDamage + oldDamage))
-        / static_cast<double>(oldDamage);
+    increase = (static_cast<double>(newDamage + oldDamage)) / oldDamage;
     value = get_attack_boost_value(our_army, enemy, caster.duration, increase);
     return value;
 }
