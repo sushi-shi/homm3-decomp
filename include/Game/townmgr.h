@@ -180,10 +180,10 @@ public:
     // stores that value in dialogReturn to leave the screen and its
     // handlers switch on it.
     enum {
-        // Widget 50: townManager::SetCommandAndText's 0x32 arm reads a
-        // rollover cell for it, but no admitted town-screen constructor
-        // creates the id and the DC EWidgetIDs roster below starts at
-        // 100 - domain unresolved, neutral ordinal name.
+        // SetCommandAndText copies an empty rollover string for widget 50.
+        // TCommand.txt row 25 is empty in both US SoD 3.0 and Complete.
+        // No known constructor identifies the control. Dreamcast's
+        // EWidgetIDs start at 100.
         TOWN_WIDGET_50_ID = 0x32,
         // The failed hotspot remap's sentinel: SetCommandAndText's
         // switch carries it as a real case (the -1-biased dispatch
@@ -655,12 +655,12 @@ public:
         ROW_FRAME_ID = 0x11,
         // The six stat-column captions, top to bottom (gpGeneralText
         // 191 / 192 / 200 / ... at x = 300 and 694).
-        ROW_STAT_LABEL_1_ID = 0x39,
-        ROW_STAT_LABEL_2_ID = 0x41,
-        ROW_STAT_LABEL_3_ID = 0x49,
-        ROW_STAT_LABEL_4_ID = 0x51,
-        ROW_STAT_LABEL_5_ID = 0x59,
-        ROW_STAT_LABEL_6_ID = 0x61,
+        ROW_ATTACK_LABEL_ID = 0x39,
+        ROW_DEFENSE_LABEL_ID = 0x41,
+        ROW_DAMAGE_LABEL_ID = 0x49,
+        ROW_HEALTH_LABEL_ID = 0x51,
+        ROW_SPEED_LABEL_ID = 0x59,
+        ROW_GROWTH_LABEL_ID = 0x61,
         // The eighth member of every family - the summoning portal row,
         // which recruits through the generic dialog instead of ::Recruit.
         ROW_SUMMONING_OFFSET = 7
