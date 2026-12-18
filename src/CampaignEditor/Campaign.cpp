@@ -19,6 +19,7 @@
 #include "artifact.h"
 #include "CampaignEditor/BitsetIterator.h"
 #include "campaignmap.h"
+#include "campaignmusic.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
 // The stream header is read behind the campaign's own header. Its string
@@ -478,7 +479,7 @@ void TScenarioOptionsStartingHero::removeChoice(int index)
 
 VA(0x00405ce0, 0x195)
 TCampaign::_TImpl::_TImpl(int type)
-    : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
+    : m_type(type), m_bDifficultyChoice(false), m_music(CAMPAIGN_MUSIC_DEFAULT_CUE)
 {
     // Retail indexes the traits with the parameter, still in EAX from the
     // m_type store (0x405d54: shl eax, 4). getNumScenarios() reloads m_type

@@ -174,7 +174,8 @@ BOOL TScenarioPropsProloguePageBase::OnInitDialog()
         _m_previewBitmap.CreateCompatibleBitmap(&dc, rect.Width(), rect.Height());
     }
     _m_previewStatic.SetBitmap(_m_previewBitmap);
-    unsigned int numMovies = _m_campaignVersion >= eCampaignVersionShadowOfDeath ? CAMPAIGN_MOVIE_COUNT : 57;
+    unsigned int numMovies = _m_campaignVersion >= eCampaignVersionShadowOfDeath
+        ? CAMPAIGN_MOVIE_COUNT : CAMPAIGN_MOVIE_COUNT_AB;
     unsigned int movie;
     for (movie = 0; movie < numMovies; movie++)
         _m_movieCombo.SetItemData(_m_movieCombo.AddString(g_campaignMovieTraits[movie].m_name), movie);
