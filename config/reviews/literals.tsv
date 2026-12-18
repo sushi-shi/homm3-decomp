@@ -237,15 +237,12 @@ src/Game/spells.cpp	bound	11	for (int distance = 1; distance < 11; distance++) {
 src/Game/spells.cpp	bound	16	for (int frame = 0; frame < 16; frame++) {	the Magic Mirror animation's sixteen frames (animation tuning)
 include/Game/terrain.h	template	10	static std::bitset<10> k*Mask = std::bitset<10>(1) << *	the ten terrain types (kNumTerrainTypes names the value): terrain.h includes only va.h and <bitset>, and its include set is phase-flag sensitive (comment above the guard)
 include/Game/customcampaign_legacy.h	*	*	*// +0x*	a retail save-record extent, fixed by the layout offsets in its comment (legacy campaign record: eight campaigns of up to 32 maps)
-include/Game/town.h	dimension	14	short population[[]14];	TOWN_DWELLING_SLOTS names the value, but ETownConstants follows the class (retail layout)
-include/Game/town.h	dimension	14	long generator_bonus[[]14];	TOWN_DWELLING_SLOTS names the value, but ETownConstants follows the class (retail layout)
 include/Game/town.h	dimension	[56]	SpellID townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
 include/Game/town.h	dimension	5	signed char maxTownSpellAvailable[[]5];	one entry per mage guild level (five levels); no named count
 include/Game/town.h	dimension	4	extern const char* gTownSizeNames[[]4];	the four town hall levels (village, town, city, capitol); text.cpp owns the definition
 include/Game/town.h	dimension	5	extern signed char gSpellLimits[[]5];	one spell count per mage guild level (five levels); no named count
 src/Game/town.cpp	bound	4	for (i = 0; i < 4; ++i) {	a creature generator's four creature slots (generator::type[4])
 src/Game/town.cpp	bound	4	for (int tier = 0; tier < 4; tier++) {	the four tiers of a neutral town's starting garrison (initialize_army::probability[4])
-src/Game/town.cpp	bound	9	for (int special = 0; special < 9; ++special) {	the nine special buildings of a town's cost table (s_specialBuildingCosts[..][9])
 src/Game/town.cpp	bound	5	for (int level = 1; level <= 5; ++level) {	the mage guild's five levels (in a non-exact function: left to the matching lane)
 include/Game/castle.h	dimension	10	extern const char* cHallInfo[[]10];	the hall screen's ten info strings (retail data 0x6a7428..0x6a744c)
 src/Game/castle.cpp	dimension	8	static const int g_hallHelpIndices[[]8] = *	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
@@ -493,10 +490,6 @@ src/Game/creature_bank.cpp	bound	13	*GetNumberOfRows() < 13*	the row count of th
 include/Game/cmbtmgr.h	dimension	25	short blockedSquares[[]25];	the capacity of an obstacle's blocked-hex list (Dreamcast type 0x4328: 25 entries)
 include/Game/cmbtmgr.h	dimension	5	const char* filenames[[]5];	the five wall-damage images of a wall section's traits (retail layout); see MAX_WALL_LEVELS (lane M)
 include/Game/hero.h	dimension	15	unsigned char m_lockedSlotCounts[[]15];*	one count per artifact slot class (retail layout at +0x1c5); no named class count
-include/Game/town.h	dimension	4	static type_horde_effect const_horde_effects[[]kNumTownTypes][[]4];	TOWN_HORDE_SLOTS names the value, but ETownConstants follows the class
-include/Game/town.h	dimension	14	static int DwellingCosts[[]kNumTownTypes][[]14][[]NUM_RESOURCES];	TOWN_DWELLING_SLOTS names the value (the definition in town.cpp spells it), but ETownConstants follows the class
-include/Game/town.h	dimension	9	static int SpecialBuildingCosts[[]kNumTownTypes][[]9][[]NUM_RESOURCES];	the nine special buildings of a town's cost table (BUILDING.TXT rows); no named count
-src/Game/town.cpp	dimension	9	int town::SpecialBuildingCosts[[]kNumTownTypes][[]9][[]NUM_RESOURCES];	the nine special buildings of a town's cost table (BUILDING.TXT rows); no named count
 src/Game/remote.cpp	size	127	*.sText, chatText, 127);	the chat message text's capacity less its terminator (sText[128])
 src/Game/ai.cpp	bound	2000	&& Heroes[[]currControl]->experience < 2000)	Low hero XP and low artifact value jointly rule out retreat. 2000 is the XP cutoff for this valuation.
 src/Game/ai_player.cpp	bound	3	valuableCreature < 3 && valuableCreature < creatures.size();	Only the top three sorted creature purchases count toward projected resource demand.

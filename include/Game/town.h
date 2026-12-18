@@ -16,6 +16,21 @@ struct TownExtra;  // canonical definition in Game.h
 // The retail town-event building tables contain 41 entries per faction.
 enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
 
+enum ETownConstants {
+    // The Rust map generator imports this alias of TTownType's count.
+    TOWN_TYPE_COUNT = kNumTownTypes,
+    // Restoration of Erathia has the first eight towns.
+    TOWN_TYPE_ROE_COUNT = eTownConflux,
+    // Room for two horde buildings and their upgrades per faction.
+    TOWN_HORDE_SLOTS = 4,
+    // The seven base dwellings precede the corresponding upgrades in
+    // gDwellingType, population, generator_bonus and DwellingCosts.
+    TOWN_DWELLING_COUNT = 7,
+    TOWN_DWELLING_SLOTS = 2 * TOWN_DWELLING_COUNT,
+    // BUILDING.TXT gives each faction nine special cost rows.
+    TOWN_SPECIAL_BUILDING_COST_ROWS = 9
+};
+
 // Building ids. DC LF_ENUM `type_building_id` (T_INT4, 245 enumerators:
 // these 45 canonical slots plus 200 per-town alias spellings such as
 // const_griffin_horde = 18). Transcribed from the Dreamcast CodeView
@@ -396,7 +411,7 @@ public:
     // BuildBuilding re-reads it with movsx at both spell-count loops
     // and guards them with `cmp cl,1 / jl`.
     signed char mageLevel;
-    short population[14];
+    short population[TOWN_DWELLING_SLOTS];
     signed char bIsGrouped;
     // bool: the /Od SoD 3.1 town::load (0x6ce2f0) stores `(char_buffer & 1)
     // != 0` here (neg/sbb/neg; VC6 emits none for a bare `& 1`, whatever the
@@ -477,7 +492,7 @@ protected:
     armyGroup town_army;
 
     // DC town records generator_bonus as long[14] (at +0x10c there).
-    long generator_bonus[14];
+    long generator_bonus[TOWN_DWELLING_SLOTS];
 
     // DC town records prove these protected __int64 fields, originally
     // populationMask, full_building_mask and legal_buildings. Retail reads
@@ -622,8 +637,8 @@ protected:
     // 0x6887a0, nine 4-entry rows of 8 bytes (0x6887a0..0x6888c0);
     // initialize_hordes walks it with a 0x10 (two-entry) inner step
     // nine times, which is what pins the row count at 9.
-    static type_horde_effect const_horde_effects[kNumTownTypes][4];
-    static int DwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
+    static type_horde_effect const_horde_effects[kNumTownTypes][TOWN_HORDE_SLOTS];
+    static int DwellingCosts[kNumTownTypes][TOWN_DWELLING_SLOTS][NUM_RESOURCES];
     // The three build-cost tables get_build_cost_array switches
     // between, all DC-attested town statics whose retail .bss extents
     // CHAIN EXACTLY, which is what fixes both their bounds and their
@@ -640,7 +655,7 @@ protected:
     // NeutralBuildingCosts' leading bound is the only soft number: the
     // 17 rows the band uses end 8 bytes short of SpecialBuildingCosts.
     static int NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
-    static int SpecialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
+    static int SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
 };
 SIZE(town, 360);
 
@@ -674,32 +689,6 @@ extern const char* gTownSizeNames[4];
 // The town-name table InitializeTownNameText fills (text.cpp) and
 // GetRandomTownName (game.cpp) reads.
 extern const char* gTownNames[kNumTownTypes][16];
-
-enum ETownConstants {
-    // The "no dock site" sentinel CanBuildDock tests for.
-    TOWN_DOCK_SITE_NONE = 0xff,
-    // The town-type count is TTownType's kNumTownTypes and the building
-    // row width type_building_id's MAX_BUILDING_TYPE (nine town types x 44
-    // building-id slots, byte-derived from initialize_game_data's mask
-    // walks: 0x160 row stride, rows 0..8). This second name of the count
-    // stays only for tools/homm3-rmg-data, which exports it to the Rust
-    // generator by name; the sources spell kNumTownTypes.
-    TOWN_TYPE_COUNT = kNumTownTypes,
-    // Restoration of Erathia has the first eight; Conflux came later.
-    TOWN_TYPE_ROE_COUNT = eTownConflux,
-    // The four horde columns of a const_horde_effects row - also the
-    // length of gHordeBuildings, which get_horde_effect scans.
-    TOWN_HORDE_SLOTS = 4,
-    // Base and upgraded dwelling slots per town - the width of a
-    // DwellingCosts row and of a gTownDwellingCreatures row, and the
-    // +7 UpgradedDwellingID adds.
-    TOWN_DWELLING_COUNT = 7,
-    // Both halves together - the row width of gTownDwellingCreatures
-    // (initialize_hordes steps its creature base by 14 per town) and
-    // the extent of town::generatorBonus (change_generator_bonus scans
-    // 0..13 and stops at 14).
-    TOWN_DWELLING_SLOTS = 2 * TOWN_DWELLING_COUNT
-};
 
 // The h3m editor's 41-slot building column order, one row per town
 // type (retail .data 0x6888c0, nine 41-int rows): row content maps the

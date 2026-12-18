@@ -299,7 +299,7 @@ int textEntryWidget::OnKeyPress(message& msg)
                     strcat(cTemp, &cCore[cursorIndex]);
                     strcpy(cCore, cTemp);
                     cursorIndex++;
-                    if (type != FIELD_68_SCROLLED) {
+                    if (type != DISPLAY_TYPE_SCROLLED) {
                         // Chinese SoD cancels the two extra lines returned
                         // by its font. English SoD and Complete use the count directly.
                         int lines = Font->LineLength(Text.c_str(), textWidth) - 2;
@@ -449,7 +449,7 @@ void textEntryWidget::Draw() const
                 parentWindow->x + x, parentWindow->y + y, false);
     }
 
-    if (type == FIELD_68_SCROLLED) {
+    if (type == DISPLAY_TYPE_SCROLLED) {
         char shown[600];
         strcpy(shown, Text.substr(displayOffset).c_str());
         int len = strlen(shown);
@@ -498,7 +498,7 @@ void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorInd
     if (strlen(cCore) > inCursorIndex)
         Text.append(cCore + inCursorIndex);
 
-    if (type == FIELD_68_SCROLLED) {
+    if (type == DISPLAY_TYPE_SCROLLED) {
         int changed = 1;
         char cDisplay[300];
         while (changed) {
