@@ -208,18 +208,18 @@ for the methods whose linkage changed.
 | src/Game/singleselectionwindow.cpp | CNewMapHeaderInfoMsg::CNewMapHeaderInfoMsg | inline | 783 | - | - | `0x681a30` after TSingleSelectionWindow::OnNewMapHeaderInfo | - | SoD fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | CRandomMapHeaderInfoInitMsg::CRandomMapHeaderInfoInitMsg | inline | 1043 | - | - | `0x66a9c0` after t_map_list_update::Go | - | SoD fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | CRandomMapGeneratingMsg::CRandomMapGeneratingMsg | inline | 1055 | - | - | `0x683e50` after TSingleSelectionWindow::OnBeginGame | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByVictory::TSortMapsByVictory | inline | 1218 | - | - | `0x67b5a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByVictory::operator() | inline | 1224 | - | - | `0x68acd0` after std::_Unguarded_insert | `0x591cb0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByLoss::TSortMapsByLoss | inline | 1236 | - | - | `0x67b5d0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByLoss::operator() | inline | 1242 | - | - | `0x68b030` after std::_Unguarded_insert | `0x592030` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsBySize::TSortMapsBySize | inline | 1254 | - | - | `0x67b600` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsBySize::operator() | inline | 1263 | - | - | `0x68a980` after std::_Unguarded_insert | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByPlayers::TSortMapsByPlayers | inline | 1274 | - | - | `0x67b630` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByPlayers::operator() | inline | 1280 | - | - | `0x68a290` after std::_Unguarded_insert | `0x590e00` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByName::TSortMapsByName | inline | 1301 | - | - | `0x67b660` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByName::operator() | inline | 1311 | - | - | `0x689e10` after std::_Unguarded_insert | `0x5903b0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByVersion::TSortMapsByVersion | inline | 1344 | - | - | `0x67b6a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| src/Game/singleselectionwindow.cpp | TSortMapsByVersion::operator() | inline | 1351 | - | - | `0x68a610` after std::_Unguarded_insert | `0x591190` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_victory_compare::f_victory_compare | inline | 1239 | - | - | `0x67b5a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_victory_compare::operator() | inline | 1243 | - | - | `0x68acd0` after std::_Unguarded_insert | `0x591cb0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_loss_compare::f_loss_compare | inline | 1259 | - | - | `0x67b5d0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_loss_compare::operator() | inline | 1263 | - | - | `0x68b030` after std::_Unguarded_insert | `0x592030` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_size_compare::f_size_compare | inline | 1279 | - | - | `0x67b600` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_size_compare::operator() | inline | 1286 | - | - | `0x68a980` after std::_Unguarded_insert | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_number_compare::f_number_compare | inline | 1301 | - | - | `0x67b630` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_number_compare::operator() | inline | 1305 | - | - | `0x68a290` after std::_Unguarded_insert | `0x590e00` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_alpha_compare::f_alpha_compare | inline | 1329 | - | - | `0x67b660` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_alpha_compare::operator() | inline | 1337 | - | - | `0x689e10` after std::_Unguarded_insert | `0x5903b0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_version_compare::f_version_compare | inline | 1371 | - | - | `0x67b6a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| src/Game/singleselectionwindow.cpp | f_version_compare::operator() | inline | 1378 | - | - | `0x68a610` after std::_Unguarded_insert | `0x591190` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | CNewPlayerUpdateProc::CNewPlayerUpdateProc | inline | 1653 | - | - | `0x680710` after t_map_list_update::t_map_list_update | - | SoD fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | CNewPlayerUpdateProc::HeaderRequested | inline | 1672 | - | - | `0x6809b0` after CNewPlayerUpdateMan::HeaderRequested | - | SoD fits | **unknown** |
 | src/Game/singleselectionwindow.cpp | t_map_list_update::t_map_list_update | inline | 1730 | - | - | `0x6806d0` after CNewPlayerUpdateMan::requestRandomMapHeaders | `0x589240` after TSingleSelectionWindow::HandleNetMsg | SoD fits, Complete fits | **unknown** |
@@ -966,18 +966,18 @@ for the methods whose linkage changed.
 | CRandomMapHeaderInfoInitMsg::CRandomMapHeaderInfoInitMsg | inline | 1043 | - | - | `0x66a9c0` after t_map_list_update::Go | - | SoD fits | **unknown** |
 | CRandomMapGeneratingMsg::CRandomMapGeneratingMsg | inline | 1055 | - | - | `0x683e50` after TSingleSelectionWindow::OnBeginGame | - | SoD fits | **unknown** |
 | CBadVersionMsg::CBadVersionMsg | inline | 1152 | 773 | - | `0x6816a0` after TSingleSelectionWindow::OnNewPlayerMsg | - | SoD fits | **proven** |
-| TSortMapsByVictory::TSortMapsByVictory | inline | 1218 | - | - | `0x67b5a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| TSortMapsByVictory::operator() | inline | 1224 | - | - | `0x68acd0` after std::_Unguarded_insert | `0x591cb0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| TSortMapsByLoss::TSortMapsByLoss | inline | 1236 | - | - | `0x67b5d0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| TSortMapsByLoss::operator() | inline | 1242 | - | - | `0x68b030` after std::_Unguarded_insert | `0x592030` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| TSortMapsBySize::TSortMapsBySize | inline | 1254 | - | - | `0x67b600` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| TSortMapsBySize::operator() | inline | 1263 | - | - | `0x68a980` after std::_Unguarded_insert | - | SoD fits | **unknown** |
-| TSortMapsByPlayers::TSortMapsByPlayers | inline | 1274 | - | - | `0x67b630` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| TSortMapsByPlayers::operator() | inline | 1280 | - | - | `0x68a290` after std::_Unguarded_insert | `0x590e00` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| TSortMapsByName::TSortMapsByName | inline | 1301 | - | - | `0x67b660` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| TSortMapsByName::operator() | inline | 1311 | - | - | `0x689e10` after std::_Unguarded_insert | `0x5903b0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
-| TSortMapsByVersion::TSortMapsByVersion | inline | 1344 | - | - | `0x67b6a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
-| TSortMapsByVersion::operator() | inline | 1351 | - | - | `0x68a610` after std::_Unguarded_insert | `0x591190` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| f_victory_compare::f_victory_compare | inline | 1239 | - | - | `0x67b5a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| f_victory_compare::operator() | inline | 1243 | - | - | `0x68acd0` after std::_Unguarded_insert | `0x591cb0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| f_loss_compare::f_loss_compare | inline | 1259 | - | - | `0x67b5d0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| f_loss_compare::operator() | inline | 1263 | - | - | `0x68b030` after std::_Unguarded_insert | `0x592030` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| f_size_compare::f_size_compare | inline | 1279 | - | - | `0x67b600` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| f_size_compare::operator() | inline | 1286 | - | - | `0x68a980` after std::_Unguarded_insert | - | SoD fits | **unknown** |
+| f_number_compare::f_number_compare | inline | 1301 | - | - | `0x67b630` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| f_number_compare::operator() | inline | 1305 | - | - | `0x68a290` after std::_Unguarded_insert | `0x590e00` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| f_alpha_compare::f_alpha_compare | inline | 1329 | - | - | `0x67b660` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| f_alpha_compare::operator() | inline | 1337 | - | - | `0x689e10` after std::_Unguarded_insert | `0x5903b0` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
+| f_version_compare::f_version_compare | inline | 1371 | - | - | `0x67b6a0` after TSingleSelectionWindow::SortMaps | - | SoD fits | **unknown** |
+| f_version_compare::operator() | inline | 1378 | - | - | `0x68a610` after std::_Unguarded_insert | `0x591190` after std::_Sort_0 | SoD fits, Complete fits | **unknown** |
 | SliderChatWindow | file-static | 1371 | 985 | `0x16ec50` | `0x6704a0` after TSingleSelectionWindow::TSingleSelectionWindow | `0x57c7d0` after TSingleSelectionWindow::TSingleSelectionWindow | SoD fits, Complete fits | **proven** |
 | SliderDuration | file-static | 1381 | 989 | `0x16ec78` | `0x6704d0` after TSingleSelectionWindow::TSingleSelectionWindow | `0x57c7f0` after TSingleSelectionWindow::TSingleSelectionWindow | SoD fits, Complete fits | **proven** |
 | SliderFileMenu | file-static | 1391 | 994 | `0x16eca0` | `0x670500` after TSingleSelectionWindow::TSingleSelectionWindow | `0x57c990` after TSingleSelectionWindow::TSingleSelectionWindow | SoD fits, Complete fits | **proven** |

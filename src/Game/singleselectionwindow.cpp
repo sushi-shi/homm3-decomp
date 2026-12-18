@@ -1222,21 +1222,25 @@ bool InitializeTurnDurationText()
 // Dreamcast puts its qsort comparisons between the description loaders
 // and slider callbacks (lines 890..948). Complete uses six std::sort
 // predicates. SortMaps passes saveGameMode || loadMode for the name and
-// version comparisons. The class names are provisional.
+// version comparisons.
 //
-// SoD 3.1 emits each operator after its _Unguarded_insert at 0x689e10,
-// 0x68a290, 0x68a610, 0x68a980, 0x68acd0 and 0x68b030. Complete keeps
-// five operators in template order and expands the size comparison
-// at every call.
+// Each class fits eight Chinese SoD algorithm jumps in the same private
+// namespace. The constructors at 0x67b5a0..0x67b6a0 take bool arguments.
+// The six non-const call operators at 0x689e10, 0x68a290, 0x68a610,
+// 0x68a980, 0x68acd0 and 0x68b030 each take two const references.
+// Complete expands the size comparison at every call.
+namespace {
 
-struct TSortMapsByVictory {
-    unsigned char m_direction;  // +0
-    TSortMapsByVictory(unsigned char dir) { m_direction = dir; }
+class f_victory_compare {
+    bool m_direction;  // +0
+
+public:
+    f_victory_compare(bool dir) { m_direction = dir; }
 
     VA(0x00591cb0, 0x33)
     OD_ADDRESS(0x68acd0, 0x4e)
     bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const
+                    const GameSelectionHeadersStruct& b)
     {
         int typeA = a.m_header.m_victoryCondition.Type;
         int typeB = b.m_header.m_victoryCondition.Type;
@@ -1247,14 +1251,16 @@ struct TSortMapsByVictory {
     }
 };
 
-struct TSortMapsByLoss {
-    unsigned char m_direction;  // +0
-    TSortMapsByLoss(unsigned char dir) { m_direction = dir; }
+class f_loss_compare {
+    bool m_direction;  // +0
+
+public:
+    f_loss_compare(bool dir) { m_direction = dir; }
 
     VA(0x00592030, 0x33)
     OD_ADDRESS(0x68b030, 0x4e)
     bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const
+                    const GameSelectionHeadersStruct& b)
     {
         int typeA = a.m_header.m_lossCondition.Type;
         int typeB = b.m_header.m_lossCondition.Type;
@@ -1265,9 +1271,11 @@ struct TSortMapsByLoss {
     }
 };
 
-struct TSortMapsBySize {
-    unsigned char m_direction;  // +0
-    TSortMapsBySize(unsigned char dir) { m_direction = dir; }
+class f_size_compare {
+    bool m_direction;  // +0
+
+public:
+    f_size_compare(bool dir) { m_direction = dir; }
 
     // BY_SIZE has NO out-of-line row: retail expands `header.Size` (+0x18) at
     // every site, including the two inside _Sort_0 BY_SIZE (0x591310).
@@ -1275,7 +1283,7 @@ struct TSortMapsBySize {
     // Named values preserve that source evaluation order and close the three
     // size-sort algorithms without changing their library bodies.
     bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const
+                    const GameSelectionHeadersStruct& b)
     {
         int sizeA = a.m_header.Size;
         int sizeB = b.m_header.Size;
@@ -1285,14 +1293,16 @@ struct TSortMapsBySize {
     }
 };
 
-struct TSortMapsByPlayers {
-    unsigned char m_direction;  // +0
-    TSortMapsByPlayers(unsigned char dir) { m_direction = dir; }
+class f_number_compare {
+    bool m_direction;  // +0
+
+public:
+    f_number_compare(bool dir) { m_direction = dir; }
 
     VA(0x00590e00, 0x4F)
     OD_ADDRESS(0x68a290, 0x68)
     bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const
+                    const GameSelectionHeadersStruct& b)
     {
         int rankA = a.m_header.numPlayers * 10 + a.m_header.maxNumHumanPlayers;
         int rankB = b.m_header.numPlayers * 10 + b.m_header.maxNumHumanPlayers;
@@ -1309,12 +1319,13 @@ struct TSortMapsByPlayers {
 // and [ebp-0x204] for b.
 // VC6 schedules the second member store first in SortMaps (0x5850b4).
 // Assigning byFileName first in the source leaves both loads late.
-struct TSortMapsByName {
-    unsigned char m_direction;  // +0
-    // Kept a byte (with `byFileName`): as bool the by-name
-    // _Unguarded_partition drops.
-    unsigned char m_byFileName;  // +1
-    TSortMapsByName(unsigned char dir, unsigned char byFileName)
+class f_alpha_compare {
+protected:
+    bool m_direction;  // +0
+    bool m_byFileName;  // +1
+
+public:
+    f_alpha_compare(bool dir, bool byFileName)
     {
         m_direction = dir;
         m_byFileName = byFileName;
@@ -1323,7 +1334,7 @@ struct TSortMapsByName {
     VA(0x005903b0, 0x13D)
     OD_ADDRESS(0x689e10, 0x134)
     bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const
+                    const GameSelectionHeadersStruct& b)
     {
         const char* sa = a.m_title;
         const char* sb = b.m_title;
@@ -1353,26 +1364,29 @@ struct TSortMapsByName {
 
 // For equal versions, _Median, _Unguarded_partition and _Unguarded_insert
 // call the name comparison with the address of the version predicate
-// itself. This identifies TSortMapsByName as the base class.
-struct TSortMapsByVersion : public TSortMapsByName {
-    TSortMapsByVersion(unsigned char dir, unsigned char byFileName)
-        : TSortMapsByName(dir, byFileName)
+// itself. This identifies f_alpha_compare as the base class.
+class f_version_compare : public f_alpha_compare {
+public:
+    f_version_compare(bool dir, bool byFileName)
+        : f_alpha_compare(dir, byFileName)
     {
     }
 
     VA(0x00591190, 0x180)
     OD_ADDRESS(0x68a610, 0x62)
     bool operator()(const GameSelectionHeadersStruct& a,
-                    const GameSelectionHeadersStruct& b) const
+                    const GameSelectionHeadersStruct& b)
     {
         if (a.m_header.iVersion == b.m_header.iVersion)
-            return TSortMapsByName::operator()(a, b);
+            return f_alpha_compare::operator()(a, b);
 
         if (m_direction)
             return b.m_header.iVersion < a.m_header.iVersion;
         return a.m_header.iVersion < b.m_header.iVersion;
     }
 };
+
+}  // namespace
 
 // The three slider callbacks sit here in Dreamcast (lines 985..994, ahead
 // of CNetPlayerHandler) and Mac. VC6 defers each file-static body until
@@ -2490,7 +2504,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     nameList2 = NULL;
     mapChanged = true;
     chatEdit = NULL;
-    sortDirection = 0;
+    sortDirection = false;
     sortWhich = SORT_MAPS_BY_NAME;
     filterSize = 0;
     pNewPlayerUpdateMan = NULL;
@@ -4355,7 +4369,7 @@ void TSingleSelectionWindow::setMapHeaders(
     if (SelectionHeaders.size() == 0 && loadMode)
         notifyNoSaved = true;
 
-    sortDirection = 0;
+    sortDirection = false;
     sortWhich = SORT_MAPS_BY_SIZE;
     SortMaps(SORT_MAPS_BY_VERSION, false, false);
 
@@ -5194,9 +5208,9 @@ void TSingleSelectionWindow::OnSortMaps(int how)
     if (pNewPlayerUpdateMan && pNewPlayerUpdateMan->IsSendingHeaders())
         return;
     if (sortWhich == how)
-        sortDirection = sortDirection ^ 1;
+        sortDirection ^= true;
     else {
-        sortDirection = 0;
+        sortDirection = false;
         sortWhich = how;
     }
     SortMaps(how, true, true);
@@ -5240,29 +5254,29 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
     switch (how) {
     case SORT_MAPS_BY_NAME: {
         std::sort(src.begin(), src.end(),
-                  TSortMapsByName(sortDirection, saveGameMode || loadMode));
+                  f_alpha_compare(sortDirection, saveGameMode || loadMode));
         break;
     }
     case SORT_MAPS_BY_PLAYERS:
         std::sort(src.begin(), src.end(),
-                  TSortMapsByPlayers(sortDirection));
+                  f_number_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VERSION: {
         std::sort(src.begin(), src.end(),
-                  TSortMapsByVersion(sortDirection, saveGameMode || loadMode));
+                  f_version_compare(sortDirection, saveGameMode || loadMode));
         break;
     }
     case SORT_MAPS_BY_SIZE:
         std::sort(src.begin(), src.end(),
-                  TSortMapsBySize(sortDirection));
+                  f_size_compare(sortDirection));
         break;
     case SORT_MAPS_BY_VICTORY:
         std::sort(src.begin(), src.end(),
-                  TSortMapsByVictory(sortDirection));
+                  f_victory_compare(sortDirection));
         break;
     case SORT_MAPS_BY_LOSS:
         std::sort(src.begin(), src.end(),
-                  TSortMapsByLoss(sortDirection));
+                  f_loss_compare(sortDirection));
         break;
     }
     SelectionHeaders.clear();
@@ -7744,7 +7758,7 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
         GetWidget(CHAT_TEXT_ID)->hide();
     currentIndex = 0;
     currentMap = 0;
-    sortDirection = 1;
+    sortDirection = true;
     sortWhich = SORT_MAPS_BY_NAME;
     TurnOffScenarioOptions();
     TurnOffAdvancedOptions();
@@ -9074,69 +9088,69 @@ VA_COMPGEN(0x00591650, 0x318, STD_COPY_BACKWARD, gameselectionheadersstruct)
 // functors' operator()s.
 
 VA_COMPGEN(0x00590070, 0x331, STD_SORT_0,
-           gameselectionheadersstruct_tsortmapsbyname)  // SortMaps arm 0
+           gameselectionheadersstruct_f_alpha_compare)  // SortMaps arm 0
 VA_COMPGEN(0x00590ad0, 0x324, STD_SORT_0,
-           gameselectionheadersstruct_tsortmapsbyplayers)  // SortMaps arm 1
+           gameselectionheadersstruct_f_number_compare)  // SortMaps arm 1
 VA_COMPGEN(0x00590e50, 0x331, STD_SORT_0,
-           gameselectionheadersstruct_tsortmapsbyversion)  // SortMaps arm 2
+           gameselectionheadersstruct_f_version_compare)  // SortMaps arm 2
 VA_COMPGEN(0x00591310, 0x335, STD_SORT_0,
-           gameselectionheadersstruct_tsortmapsbysize)  // SortMaps arm 3
+           gameselectionheadersstruct_f_size_compare)  // SortMaps arm 3
 VA_COMPGEN(0x00591970, 0x332, STD_SORT_0,
-           gameselectionheadersstruct_tsortmapsbyvictory)  // SortMaps arm 4
+           gameselectionheadersstruct_f_victory_compare)  // SortMaps arm 4
 VA_COMPGEN(0x00591cf0, 0x332, STD_SORT_0,
-           gameselectionheadersstruct_tsortmapsbyloss)  // SortMaps arm 5
+           gameselectionheadersstruct_f_loss_compare)  // SortMaps arm 5
 
 VA_COMPGEN(0x00592090, 0x14E, STD_SORT,
-           gameselectionheadersstruct_tsortmapsbyname)  // self-recursive
+           gameselectionheadersstruct_f_alpha_compare)  // self-recursive
 VA_COMPGEN(0x005921e0, 0x38C, STD_UNGUARDED_INSERT,
-           gameselectionheadersstruct_tsortmapsbyname)
+           gameselectionheadersstruct_f_alpha_compare)
 VA_COMPGEN(0x00592570, 0x14E, STD_SORT,
-           gameselectionheadersstruct_tsortmapsbyplayers)  // self-recursive
+           gameselectionheadersstruct_f_number_compare)  // self-recursive
 VA_COMPGEN(0x005926c0, 0x2D6, STD_UNGUARDED_INSERT,
-           gameselectionheadersstruct_tsortmapsbyplayers)
+           gameselectionheadersstruct_f_number_compare)
 VA_COMPGEN(0x005929a0, 0x14E, STD_SORT,
-           gameselectionheadersstruct_tsortmapsbyversion)  // self-recursive
+           gameselectionheadersstruct_f_version_compare)  // self-recursive
 VA_COMPGEN(0x00592af0, 0x2C5, STD_UNGUARDED_INSERT,
-           gameselectionheadersstruct_tsortmapsbyversion)
+           gameselectionheadersstruct_f_version_compare)
 VA_COMPGEN(0x00592dc0, 0x14E, STD_SORT,
-           gameselectionheadersstruct_tsortmapsbysize)  // self-recursive
+           gameselectionheadersstruct_f_size_compare)  // self-recursive
 VA_COMPGEN(0x00592f10, 0x2B6, STD_UNGUARDED_INSERT,
-           gameselectionheadersstruct_tsortmapsbysize)
+           gameselectionheadersstruct_f_size_compare)
 VA_COMPGEN(0x005931d0, 0x14E, STD_SORT,
-           gameselectionheadersstruct_tsortmapsbyvictory)  // self-recursive
+           gameselectionheadersstruct_f_victory_compare)  // self-recursive
 VA_COMPGEN(0x00593320, 0x2B8, STD_UNGUARDED_INSERT,
-           gameselectionheadersstruct_tsortmapsbyvictory)
+           gameselectionheadersstruct_f_victory_compare)
 VA_COMPGEN(0x005935e0, 0x14E, STD_SORT,
-           gameselectionheadersstruct_tsortmapsbyloss)  // self-recursive
+           gameselectionheadersstruct_f_loss_compare)  // self-recursive
 VA_COMPGEN(0x00593730, 0x2BB, STD_UNGUARDED_INSERT,
-           gameselectionheadersstruct_tsortmapsbyloss)
+           gameselectionheadersstruct_f_loss_compare)
 
 VA_COMPGEN(0x005939f0, 0x551, STD_MEDIAN,
-           gameselectionheadersstruct_tsortmapsbyname)  // 1st call in _Sort
+           gameselectionheadersstruct_f_alpha_compare)  // 1st call in _Sort
 VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, t_scenario_state)
 
 VA_COMPGEN(0x00594320, 0x3B8, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_tsortmapsbyname)  // 2nd call in _Sort
+           gameselectionheadersstruct_f_alpha_compare)  // 2nd call in _Sort
 VA_COMPGEN(0x005946e0, 0x321, STD_MEDIAN,
-           gameselectionheadersstruct_tsortmapsbyplayers)
+           gameselectionheadersstruct_f_number_compare)
 VA_COMPGEN(0x00594a10, 0x20E, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_tsortmapsbyplayers)
+           gameselectionheadersstruct_f_number_compare)
 VA_COMPGEN(0x00594c20, 0x2FD, STD_MEDIAN,
-           gameselectionheadersstruct_tsortmapsbyversion)
+           gameselectionheadersstruct_f_version_compare)
 VA_COMPGEN(0x00594f20, 0x21B, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_tsortmapsbyversion)
+           gameselectionheadersstruct_f_version_compare)
 VA_COMPGEN(0x00595140, 0x2E0, STD_MEDIAN,
-           gameselectionheadersstruct_tsortmapsbysize)
+           gameselectionheadersstruct_f_size_compare)
 VA_COMPGEN(0x00595420, 0x213, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_tsortmapsbysize)
+           gameselectionheadersstruct_f_size_compare)
 VA_COMPGEN(0x00595640, 0x2DC, STD_MEDIAN,
-           gameselectionheadersstruct_tsortmapsbyvictory)
+           gameselectionheadersstruct_f_victory_compare)
 VA_COMPGEN(0x00595920, 0x201, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_tsortmapsbyvictory)
+           gameselectionheadersstruct_f_victory_compare)
 VA_COMPGEN(0x00595b30, 0x2DF, STD_MEDIAN,
-           gameselectionheadersstruct_tsortmapsbyloss)
+           gameselectionheadersstruct_f_loss_compare)
 VA_COMPGEN(0x00595e10, 0x204, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_tsortmapsbyloss)
+           gameselectionheadersstruct_f_loss_compare)
 
 //   0x515480  20 B  bitset<4>::operator&=      - ICF-shared with bitset<10>
 //   0x58eae0  14 B  bitset<4>::flip()          - the only 4-bit bitset here
