@@ -686,15 +686,6 @@ SIZE(TreasureData, 0x4c);
 // DC CodeView names every field in the derived record. Retail independently
 // proves their +4-shifted offsets (its Dinkumware string/vector objects are
 // four bytes wider than STLport's) through BlackBoxData's destructor.
-// Preserve the CodeView TSecondarySkill/TSkillMastery member types.
-// loadBlackBox widens each serialized byte into its four-byte enum slot.
-struct SecondarySkillData {
-public:
-    TSecondarySkill type;
-    TSkillMastery level;
-};
-SIZE(SecondarySkillData, 8);
-
 class BlackBoxData : public TreasureData {
 public:
     typedef std::vector<SecondarySkillData> TSecSkillList;

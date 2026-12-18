@@ -899,11 +899,12 @@ with no MAX change.
   - Now `m_emptyText` and `m_timeLimitFormat`.
   - Locals holding a column record are `column`, not `row`.
   - `textRow` is `textVariant`: it picks a spreadsheet column.
-- **The secondary-skill reward's `m_bonus`:** Dreamcast's
-  `SecondarySkillData` is `{type, level}`, and the reward raises the
-  skill to that level. Now `m_level`.
-- **`m_signedLow`:** Dreamcast's `MoraleBonus`/`LuckBonus` byte, now
-  `m_moraleLuck`.
+- **Seer rewards.** Dreamcast `TSeerData` (0x266a) names ten alternatives
+  sharing one payload. The PC record omits the original `QuestArtifact`.
+  SoD 0x664940 saves the remaining twelve bytes. `SecondarySkillReward`
+  and `BlackBoxData` use the same `SecondarySkillData` pair `{type, level}`.
+  A Seer raises the skill to that mastery. `MoraleBonus` and `LuckBonus`
+  are signed eight-bit fields at the same offset.
 - **`type_defeat_hero_quest::m_defeatedHero`:** it is the hero to defeat;
   who won is `m_satisfiedMask`. Now `m_targetHero`.
 - **`type_monster_quest::m_monsterId`:** a creature type, now

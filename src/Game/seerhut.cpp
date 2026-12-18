@@ -2018,7 +2018,7 @@ OD_ADDRESS(0x663b40, 0x46)
 DC_LOC(108, 2)  // seerhut.h
 TSeerHut::TSeerHut()
 {
-    m_reward.m_rewardType = 0;
+    m_reward.RewardType = eRewardNone;
     m_quest = NULL;
     playerInfo = 0;
     NameIndex = 0;
@@ -2129,64 +2129,60 @@ VA(0x00573a70, 0x210)
 MAC_ADDRESS(0x169ed0, 0x268)
 int TSeerData::get_AI_value(const hero* currentHero) const
 {
-    switch (m_rewardType) {
+    switch (RewardType) {
     case eRewardExperience:
-        return static_cast<int>(m_value.m_experience
+        return static_cast<int>(ExperienceBonus
             * currentHero->turnExperienceToRVRatio);
 
     case eRewardMana:
-        return currentHero->get_value_of_knowledge() * m_value.m_mana / 20;
+        return currentHero->get_value_of_knowledge() * ManaBonus / 20;
 
     case eRewardMorale:
-        return currentHero->get_value_of_morale(
-            m_value.m_moraleLuck.m_bonus);
+        return currentHero->get_value_of_morale(MoraleBonus);
 
     case eRewardLuck:
         // Retail bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
-        currentHero->get_value_of_luck(
-            m_value.m_moraleLuck.m_bonus);
+        currentHero->get_value_of_luck(LuckBonus);
 
     case eRewardResource:
         return static_cast<int>(currentHero->get_player()
-                ->ai.resource_value[m_value.m_resource.m_resourceType]
-            * m_value.m_resource.m_quantity);
+                ->ai.resource_value[ResourceReward.resType]
+            * ResourceReward.resQty);
 
     case eRewardPrimarySkill:
-        switch (m_value.m_primarySkill.m_skillType) {
+        switch (PrimarySkillReward.skillType) {
         case ePriSkillAttack:
         case ePriSkillDefense:
             return static_cast<int>(currentHero->GetExperienceIncrement()
                 * currentHero->turnExperienceToRVRatio
-                * m_value.m_primarySkill.m_bonus);
+                * PrimarySkillReward.bonus);
         case ePriSkillPower:
             return currentHero->get_value_of_power()
-                * m_value.m_primarySkill.m_bonus;
+                * PrimarySkillReward.bonus;
         case ePriSkillKnowledge:
             return currentHero->get_value_of_knowledge()
-                * m_value.m_primarySkill.m_bonus;
+                * PrimarySkillReward.bonus;
         }
         break;
 
     case eRewardSecondarySkill:
         return currentHero->get_value_of_skill(
-            TSecondarySkill(m_value.m_secondarySkill.m_skillType),
-            TSkillMastery(m_value.m_secondarySkill.m_level));
+            SecondarySkillReward.type, SecondarySkillReward.level);
 
     case eRewardArtifact: {
         if (currentHero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
         return AI_get_value_of_artifact(
-            type_artifact(static_cast<TArtifact>(m_value.m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
-            currentHero->playerOwner);
+            type_artifact(ArtifactReward), currentHero->playerOwner);
     }
 
     case eRewardSpell:
-        return currentHero->get_value_of_spell(SpellID(m_value.m_spell));
+        return currentHero->get_value_of_spell(SpellReward);
 
     case eRewardCreature:
-        return akCreatureTypeTraits[m_value.m_creature.m_creatureType].AI_value
-            * m_value.m_creature.m_count;
+        return akCreatureTypeTraits[CreatureReward.Creature].AI_value
+            * CreatureReward.numTroops;
     }
     return 0;
 }
@@ -2196,92 +2192,92 @@ int TSeerData::get_AI_value(const hero* currentHero) const
 // passes this+5).
 VA(0x00573c80, 0x290)
 MAC_ADDRESS(0x16a138, 0x290)
-void TSeerData::GiveReward(hero* currentHero, bool humanPlayer)
+void TSeerData::GiveReward(hero* current_hero, bool human_player)
 {
-    switch (m_rewardType) {
+    switch (RewardType) {
     case eRewardExperience:
-        currentHero->GiveExperience(static_cast<int>(
-            m_value.m_experience * currentHero->GetExperienceBonusFactor()),
+        current_hero->GiveExperience(static_cast<int>(
+            ExperienceBonus * current_hero->GetExperienceBonusFactor()),
             1, true);
         break;
 
     case eRewardMana:
     {
         int amount;
-        if (m_value.m_mana + currentHero->mana > 999)
-            amount = 999 - currentHero->mana;
+        if (ManaBonus + current_hero->mana > 999)
+            amount = 999 - current_hero->mana;
         // Retail bug: a reward that would take the mana below zero adds the
         // hero's mana instead of subtracting it, doubling it.
-        else if (m_value.m_mana + currentHero->mana < 0)
-            amount = currentHero->mana;
+        else if (ManaBonus + current_hero->mana < 0)
+            amount = current_hero->mana;
         else
-            amount = m_value.m_mana;
-        currentHero->mana += amount;
+            amount = ManaBonus;
+        current_hero->mana += amount;
         break;
     }
 
     case eRewardMorale:
-        currentHero->moraleBonus += m_value.m_moraleLuck.m_bonus;
+        current_hero->moraleBonus += MoraleBonus;
         break;
 
     case eRewardLuck:
-        currentHero->luckBonus += m_value.m_moraleLuck.m_bonus;
+        current_hero->luckBonus += LuckBonus;
         break;
 
     case eRewardResource:
-        currentHero->GiveResource(m_value.m_resource.m_resourceType,
-                                  m_value.m_resource.m_quantity);
+        current_hero->GiveResource(ResourceReward.resType,
+                                   ResourceReward.resQty);
         break;
 
     case eRewardPrimarySkill:
-        currentHero->AdjustPrimarySkill(m_value.m_primarySkill.m_skillType,
-                                        m_value.m_primarySkill.m_bonus);
+        current_hero->AdjustPrimarySkill(PrimarySkillReward.skillType,
+                                         PrimarySkillReward.bonus);
         break;
 
     case eRewardSecondarySkill:
     {
-        int skill = m_value.m_secondarySkill.m_skillType;
-        int level = m_value.m_secondarySkill.m_level;
+        TSecondarySkill skill = SecondarySkillReward.type;
+        TSkillMastery level = SecondarySkillReward.level;
         // SoD 3.1 /Od 0x664417..0x664489 reads the level bytes directly.
-        if (currentHero->SSLevel[skill] == 0
-            && currentHero->numSSs < kNumSecSkillsPerHero)
-            currentHero->GiveSS(skill, level);
-        else if (currentHero->SSLevel[skill] > 0
-                 && currentHero->SSLevel[skill] < level)
-            currentHero->GiveSS(skill, level - currentHero->SSLevel[skill]);
+        if (current_hero->SSLevel[skill] == 0
+            && current_hero->numSSs < kNumSecSkillsPerHero)
+            current_hero->GiveSS(skill, level);
+        else if (current_hero->SSLevel[skill] > 0
+                 && current_hero->SSLevel[skill] < level)
+            current_hero->GiveSS(skill, level - current_hero->SSLevel[skill]);
         break;
     }
 
     case eRewardArtifact:
-        if (currentHero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
+        if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
             // Mac 0x16a2cc initializes both fields to -1, then replaces the ID.
             type_artifact artifact;
-            artifact.type = TArtifact(m_value.m_artifact);
-            currentHero->GiveArtifact(artifact, true, true);
-            if (!humanPlayer)
-                AI_equip_artifacts(currentHero);
+            artifact.type = ArtifactReward;
+            current_hero->GiveArtifact(artifact, true, true);
+            if (!human_player)
+                AI_equip_artifacts(current_hero);
         }
         break;
 
     case eRewardSpell:
-        if (currentHero->IsWieldingArtifact(eArtifactSpellbook)
-            && akSpellTraits[m_value.m_spell].m_level
-                <= currentHero->SSLevel[eSecSkillWisdom] + 2
-            && !currentHero->is_in_spellbook(SpellID(m_value.m_spell)))
-            currentHero->AddSpell(m_value.m_spell);
+        if (current_hero->IsWieldingArtifact(eArtifactSpellbook)
+            && akSpellTraits[SpellReward].m_level
+                <= current_hero->SSLevel[eSecSkillWisdom] + 2
+            && !current_hero->is_in_spellbook(SpellReward))
+            current_hero->AddSpell(SpellReward);
         break;
 
     case eRewardCreature:
-        if (!currentHero->heroArmy.Add(m_value.m_creature.m_creatureType,
-                                   m_value.m_creature.m_count, -1)) {
-            if (humanPlayer) {
-                do_monster_join_dialog(currentHero,
-                    TCreatureType(m_value.m_creature.m_creatureType),
-                    m_value.m_creature.m_count);
+        if (!current_hero->heroArmy.Add(CreatureReward.Creature,
+                                        CreatureReward.numTroops, -1)) {
+            if (human_player) {
+                do_monster_join_dialog(current_hero,
+                    CreatureReward.Creature,
+                    CreatureReward.numTroops);
             } else {
-                AI_join_decision(currentHero,
-                    TCreatureType(m_value.m_creature.m_creatureType),
-                    m_value.m_creature.m_count);
+                AI_join_decision(current_hero,
+                    CreatureReward.Creature,
+                    CreatureReward.numTroops);
             }
         }
         break;
@@ -2292,32 +2288,32 @@ void TSeerData::GiveReward(hero* currentHero, bool humanPlayer)
 // domain; the interface moved to TSeerData.
 VA(0x00573f10, 0xBC)
 MAC_ADDRESS(0x16a3c8, 0xfc)
-int TSeerData::GetRewardExtra(const hero* thisHero)
+int TSeerData::GetRewardExtra(const hero* this_hero)
 {
-    switch (m_rewardType) {
+    switch (RewardType) {
     case eRewardExperience:
         return static_cast<int>(
-            m_value.m_experience * thisHero->GetExperienceBonusFactor());
+            ExperienceBonus * this_hero->GetExperienceBonusFactor());
     case eRewardMana:
-        return m_value.m_mana;
+        return ManaBonus;
     case eRewardMorale:
-        return m_value.m_moraleLuck.m_bonus;
+        return MoraleBonus;
     case eRewardLuck:
-        return m_value.m_moraleLuck.m_bonus;
+        return LuckBonus;
     case eRewardResource:
-        return m_value.m_resource.m_quantity;
+        return ResourceReward.resQty;
     case eRewardPrimarySkill:
-        return m_value.m_primarySkill.m_bonus;
+        return PrimarySkillReward.bonus;
     case eRewardSecondarySkill:
-        return m_value.m_secondarySkill.m_skillType * 3
-            + m_value.m_secondarySkill.m_level + 2;
+        return SecondarySkillReward.type * 3
+            + SecondarySkillReward.level + 2;
     case eRewardArtifact:
-        return m_value.m_artifact;
+        return ArtifactReward;
     case eRewardSpell:
-        return m_value.m_spell;
+        return SpellReward;
     case eRewardCreature:
-        return static_cast<unsigned short>(m_value.m_creature.m_creatureType)
-            | (static_cast<unsigned short>(m_value.m_creature.m_count) << 16);
+        return static_cast<unsigned short>(CreatureReward.Creature)
+            | (static_cast<unsigned short>(CreatureReward.numTroops) << 16);
     default:
         return -1;
     }
@@ -2329,7 +2325,7 @@ int TSeerData::GetRewardExtra(const hero* thisHero)
 MAC_ADDRESS(0x16a4c4, 0xc4)
 EGameResource TSeerData::GetRewardType()
 {
-    switch (m_rewardType) {
+    switch (RewardType) {
     case eRewardExperience:
         return RES_EXPERIENCE;
     case eRewardMana:
@@ -2339,9 +2335,9 @@ EGameResource TSeerData::GetRewardType()
     case eRewardLuck:
         return RES_GOOD_LUCK;
     case eRewardResource:
-        return EGameResource(m_value.m_resource.m_resourceType);
+        return ResourceReward.resType;
     case eRewardPrimarySkill:
-        switch (m_value.m_primarySkill.m_skillType) {
+        switch (PrimarySkillReward.skillType) {
         case ePriSkillAttack:
             return RES_PRIMARY_SKILL_ATTACK;
         case ePriSkillDefense:
@@ -2503,67 +2499,69 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     }
 
     CompletedByPlayer = 0;
-    m_reward.m_rewardType = read_uchar(infile);
+    m_reward.RewardType =
+        H3_ENUM_DECODE(TSeerRewardType, read_uchar(infile));
 
-    switch (m_reward.m_rewardType) {
+    switch (m_reward.RewardType) {
     case eRewardExperience:
-        m_reward.m_value.m_experience = read_long(infile);
+        m_reward.ExperienceBonus = read_long(infile);
         break;
 
     case eRewardMana:
-        m_reward.m_value.m_mana = read_long(infile);
+        m_reward.ManaBonus = read_long(infile);
         break;
 
     case eRewardMorale:
-        m_reward.m_value.m_moraleLuck.m_bonus = read_char(infile);
+        m_reward.MoraleBonus = read_char(infile);
         break;
 
     case eRewardLuck:
-        m_reward.m_value.m_moraleLuck.m_bonus = read_char(infile);
+        m_reward.LuckBonus = read_char(infile);
         break;
 
     case eRewardResource:
-        m_reward.m_value.m_resource.m_resourceType =
-            read_char(infile);
-        m_reward.m_value.m_resource.m_quantity =
-            read_long(infile);
+        m_reward.ResourceReward.resType =
+            H3_ENUM_DECODE(EGameResource, read_char(infile));
+        m_reward.ResourceReward.resQty = read_long(infile);
         break;
 
     case eRewardPrimarySkill:
-        m_reward.m_value.m_primarySkill.m_skillType =
-            read_char(infile);
-        m_reward.m_value.m_primarySkill.m_bonus = read_char(infile);
+        m_reward.PrimarySkillReward.skillType =
+            H3_ENUM_DECODE(TPrimarySkill, read_char(infile));
+        m_reward.PrimarySkillReward.bonus = read_char(infile);
         break;
 
     case eRewardSecondarySkill:
-        m_reward.m_value.m_secondarySkill.m_skillType =
-            read_char(infile);
-        m_reward.m_value.m_secondarySkill.m_level =
-            read_char(infile);
+        m_reward.SecondarySkillReward.type =
+            H3_ENUM_DECODE(TSecondarySkill, read_char(infile));
+        m_reward.SecondarySkillReward.level =
+            H3_ENUM_DECODE(TSkillMastery, read_char(infile));
         break;
 
     case eRewardArtifact:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            m_reward.m_value.m_artifact = read_uchar(infile);
+            m_reward.ArtifactReward =
+                H3_ENUM_DECODE(TArtifact, read_uchar(infile));
         } else {
-            m_reward.m_value.m_artifact = read_short(infile);
+            m_reward.ArtifactReward =
+                H3_ENUM_DECODE(TArtifact, read_short(infile));
         }
         break;
 
     case eRewardSpell:
-        m_reward.m_value.m_spell = read_uchar(infile);
+        m_reward.SpellReward =
+            H3_ENUM_DECODE(SpellID, read_uchar(infile));
         break;
 
     case eRewardCreature:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            m_reward.m_value.m_creature.m_creatureType =
-                read_uchar(infile);
+            m_reward.CreatureReward.Creature =
+                H3_ENUM_DECODE(TCreatureType, read_uchar(infile));
         } else {
-            m_reward.m_value.m_creature.m_creatureType =
-                read_short(infile);
+            m_reward.CreatureReward.Creature =
+                H3_ENUM_DECODE(TCreatureType, read_short(infile));
         }
-        m_reward.m_value.m_creature.m_count =
-            read_ushort(infile);
+        m_reward.CreatureReward.numTroops = read_ushort(infile);
         break;
     }
 

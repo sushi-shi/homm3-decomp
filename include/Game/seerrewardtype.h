@@ -2,7 +2,7 @@
 #define HOMM3_SEERREWARDTYPE_H
 
 // The kind of a Seer's Hut reward: the type byte of the h3m reward record,
-// which the game's TSeerData::m_rewardType and the map editor's reward
+// which the game's TSeerData::RewardType and the map editor's reward
 // reader and writer (SeersHut.cpp) carry. The editor's reward dialog lists
 // its radios and pages in the same order (EditRewardDlg.cpp).
 //
