@@ -162,28 +162,28 @@ DC_ADDRESS(0x0833b4, 0x196)
 MAC_ADDRESS(0x0a3d7c, 0x208)
 OD_ADDRESS(0x504570, 0x244)
 DC_LOC(145, 26)
-static std::string get_estimated_damage(const army* currentArmy,
-                                        army* targetArmy,
+static std::string get_estimated_damage(const army* currArmy,
+                                        army* target,
                                         bool ranged,
                                         long distance)
 {
-    long low = currentArmy->sMonInfo.damageLowBound * currentArmy->numTroops;
-    long high = currentArmy->sMonInfo.damageHighBound * currentArmy->numTroops;
+    long low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
+    long high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
     std::string result;
 
-    if (currentArmy->spellInfluence[eSpellBless]
-        || currentArmy->spellInfluence[eSpellCurse]) {
-        low = high = currentArmy->ComputeBaseDamage(true);
-    } else if (currentArmy->armyType == eCreatureBallista) {
-        hero* controller = currentArmy->get_controller();
+    if (currArmy->spellInfluence[eSpellBless]
+        || currArmy->spellInfluence[eSpellCurse]) {
+        low = high = currArmy->ComputeBaseDamage(true);
+    } else if (currArmy->armyType == eCreatureBallista) {
+        hero* controller = currArmy->get_controller();
         low *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
         high *= controller->GetPrimarySkill(ePriSkillAttack) + 1;
     }
 
-    low = currentArmy->adjust_damage(targetArmy, low, ranged, true,
-                                     distance, NULL);
-    high = currentArmy->adjust_damage(targetArmy, high, ranged, true,
-                                      distance, NULL);
+    low = currArmy->adjust_damage(target, low, ranged, true,
+                                  distance, NULL);
+    high = currArmy->adjust_damage(target, high, ranged, true,
+                                   distance, NULL);
     if (low == high) {
         result = format_rounded(high, high);
     } else {
@@ -1249,23 +1249,23 @@ MAC_ADDRESS(0x0a6cfc, 0x1bc)
 OD_ADDRESS(0x5070f0, 0x11a)
 DC_LOC(1661, 28)
 int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
-                              int x, int y, SLimitData* limits,
+                              int x, int y, SLimitData* psLimitData,
                               bool isFlipped,
                               bool colorRow)
 {
     SLimitData temp_limit_data;
-    if (!limits)
-        limits = &temp_limit_data;
+    if (!psLimitData)
+        psLimitData = &temp_limit_data;
 
     if (SaveBiggestExtent || LimitToExtent) {
-        ComputeExtent(sprite, sequence, frame, x, y, limits, isFlipped,
+        ComputeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
                       SaveBiggestExtent);
         if (ComputeExtentOnly)
             return 0;
     }
 
     if (LimitToExtent) {
-        if (!limits->Intersects(Extent))
+        if (!psLimitData->Intersects(Extent))
             return 0;
     }
 
