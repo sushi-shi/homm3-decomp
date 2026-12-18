@@ -1475,7 +1475,7 @@ void t_scenario::initializeCrossoverHero(
     currentHero->mapX = static_cast<short>(triggerX);
     currentHero->mapY = static_cast<short>(triggerY);
     currentHero->mapZ = object->z;
-    currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
+    currentHero->playerOwner = placeholder->m_owner;
     currentHero->hero_class = sourceHero->hero_class;
     currentHero->patrolRadius = -1;
     currentHero->patrolX = hero::kPatrolNone;
@@ -1649,7 +1649,7 @@ MAC_ADDRESS(0x095254, 0x300)  // anchor-caller(0x487290's two placeholder loops)
 void t_scenario::placeStartingHero(
     t_hero_placeholder* placeholder)
 {
-    int owner = static_cast<signed char>(placeholder->m_owner);
+    int owner = placeholder->m_owner;
     THeroID heroId = placeholder->m_heroId;
     if (heroId == eHeroNone) {
         heroId = gpGame->GetStartingHeroId(
@@ -1672,7 +1672,7 @@ void t_scenario::placeStartingHero(
     currentHero->mapX = static_cast<short>(triggerX);
     currentHero->mapY = static_cast<short>(triggerY);
     currentHero->mapZ = object->z;
-    currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
+    currentHero->playerOwner = placeholder->m_owner;
     gpGame->SetRandomHeroArmies(currentHero->id, false, false);
     currentHero->currMobility = currentHero->GetMobility();
     currentHero->maxMobility = currentHero->currMobility;
@@ -1706,8 +1706,7 @@ struct HeroPlaceholderStronger {
     bool operator()(const t_hero_placeholder& left,
                     const t_hero_placeholder& right) const
     {
-        return static_cast<signed char>(left.m_powerRating)
-            > static_cast<signed char>(right.m_powerRating);
+        return left.m_powerRating > right.m_powerRating;
     }
 };
 
@@ -1783,7 +1782,7 @@ void t_scenario::convert_placeholders()
             placeholder = &placeholders[placeholderIndex];
             if (placeholder->m_heroId != eHeroNone)
                 continue;
-            if (static_cast<signed char>(placeholder->m_owner) != player)
+            if (placeholder->m_owner != player)
                 continue;
             initializeCrossoverHero(placeholder, &heroes[0]);
             heroes.erase(heroes.begin());
