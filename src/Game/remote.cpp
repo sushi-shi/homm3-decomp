@@ -1952,15 +1952,16 @@ bool HandleMPlayerLaunch()
         bool connected = false;
         CAutoArray<CDPlaySession> sessions;
         for (int attempt = 0; attempt < 3; ++attempt) {
-            if (pDPlay->EnumSessions(&sessions, 0, 2)
-                && sessions.GetCount() > 0) {
-                CDPlaySession* session = sessions.Get(0);
-                if (!pDPlay->JoinSession(&session->guidInstance, NULL)) {
-                    sessions.Destroy(true);
-                    return false;
+            if (pDPlay->EnumSessions(&sessions, 0, 2)) {
+                if (sessions.GetCount() > 0) {
+                    CDPlaySession* session = sessions.Get(0);
+                    if (!pDPlay->JoinSession(&session->guidInstance, NULL)) {
+                        sessions.Destroy(true);
+                        return false;
+                    }
+                    connected = true;
+                    break;
                 }
-                connected = true;
-                break;
             }
             Sleep(1000);
         }

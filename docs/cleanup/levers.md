@@ -779,18 +779,6 @@ SoD 3.1 build (see the recheck below): `advManager::DrawShroud`'s
   the game's purchaser `_Destroy` expansion needs (92.69%). The SoD 3.1
   statements are otherwise exact at /Od.
 
-## CAutoArray::Destroy's chained count reset (lane CL-CHAIN, 2026-12-13)
-
-`include/Game/array.h` keeps `size = allocSize = 0;`. Dreamcast attributes
-the two stores to separate lines (array.h:63 `allocSize`, 64 `size`, after
-62's `pArray = NULL`), so the original wrote two statements. Splitting
-them in that order changes VC6's inline decision for `Destroy` in
-`HandleMPlayerLaunch` (remote.cpp), 100% -> 84.49% (three retail
-`operator delete`/`Destroy` sites move); `size = 0; allocSize = 0;`
-measures 84.48% and also dips the `CDPlayPlayer` destructor pair to
-99.94/99.95%. The chain stays until the inliner state Complete reached
-with the two statements is found.
-
 ## Frame-slot recheck against the /Od SoD 3.1 game and Loki (lane OD-LEVERS, 2026-12-13)
 
 Every flagged lever was compiled at `/Od /ZI` in both its flagged and its
@@ -821,9 +809,7 @@ against Loki's `h3maped` where it exports the body.
   `heroWindow::RestoreBackground`'s check, `ScenarioStruct::read`'s
   `== 0`, `findLatestCrossoverScenario`'s `long`, `AI_value_of_event`'s
   `int`, `DoSkeletonTransformer`'s and `decorateMapCell`'s braces,
-  `overWin`'s linkage, and (coord branch) `CAutoArray::Destroy`'s chained
-  reset: `size = allocSize = 0` and Dreamcast's two statements both store
-  allocSize, then size.
+  and `overWin`'s linkage.
 - **Contradicted by /Od, kept for 100%**: `TRmgMapItem::isObjectEntrance`
   and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
   (SoD stores all nineteen counts and walks the setup records through a

@@ -73,9 +73,8 @@ public:
         if (pArray)
             delete [] pArray;
         pArray = NULL;
-        // FLAGGED FOR CLEANUP (accepted for 100%): `allocSize = 0; size = 0;`
-        // (Dreamcast array.h:63/64) measured HandleMPlayerLaunch 84.49%.
-        size = allocSize = 0;
+        allocSize = 0;
+        size = 0;
     }
 
     // Dreamcast declares SetStep after Destroy in every instantiation and
