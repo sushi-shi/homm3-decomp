@@ -25,10 +25,10 @@
 #include "advmgr.h"
 #endif
 
-// SoD emits point addition (0x5fe410), the ten terrain masks
-// (0x5fe4a0..0x5fe85f), then object_fits (0x5fe860). The map I/O
-// header's position is inferred. The Windows SDK and game map data
-// follow the generator's own vector specializations.
+// Complete emits four terrain masks before place_treasure (0x535970)
+// and six after it. The header groups that give this order are inferred.
+// Reading the generator before the Windows SDK keeps the two vector
+// calls in copy_backward (0x54dbc0) in order.
 #include "armygrp.h"
 #include "rmg_point.h"
 
@@ -36,11 +36,13 @@
 #include <functional>
 #include <list>
 
+#include "artifact.h"
+#include "textresource.h"
+#include "objecttype.h"
+#include "progress_bar.h"
 #include "terrain.h"
 #include "rmg_request.h"
-#include "objecttype.h"
 #include "map_io.h"
-#include "progress_bar.h"
 #include "rmg.h"
 #include "platform.h"
 #include "includes.h"
@@ -48,14 +50,12 @@
 #include "bitset_iterator.h"
 
 #include "advmgr_objects.h"
-#include "artifact.h"
 #include "hero.h"
 #include "mapcell.h"
 #include "objnames.h"
 #include "resourcemanager.h"
 #include "rmg_terrain.h"
 #include "savegame.h"
-#include "textresource.h"
 #include "town.h"
 
 enum ERmgMapLevel {
