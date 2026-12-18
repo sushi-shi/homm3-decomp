@@ -4452,11 +4452,11 @@ DC_ADDRESS(0x0f33fc, 0x2b4)
 MAC_ADDRESS(0x127a98, 0x1a0)
 DC_LOC(4018, 32)
 void NewfullMap::GenerateHeightMap(const CObject& obj,
-                                   char (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
+                                   char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
     int type = obj.TypeID;
 
-    memset(heightMap, 0, OBJECT_MASK_CELLS);
+    memset(map, 0, OBJECT_MASK_CELLS);
 
     if (!ObjectTypes[type].IsUnderlay) {
         for (int Horiz = 0; Horiz < ObjectTypes[type].Width; ++Horiz) {
@@ -4471,10 +4471,10 @@ void NewfullMap::GenerateHeightMap(const CObject& obj,
                 if (Horiz > 0) {
                     if (ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz, Vert)]) {
                         if (!ObjectTypes[type].PassableMask[ObjectTypes[type]._getBitPos(Horiz - 1, Vert)])
-                            height = heightMap[Horiz - 1][Vert];
+                            height = map[Horiz - 1][Vert];
                     }
                 }
-                heightMap[Horiz][Vert] = static_cast<char>(height);
+                map[Horiz][Vert] = static_cast<char>(height);
                 ++height;
             }
         }
@@ -4487,24 +4487,24 @@ MAC_ADDRESS(0x127c4c, 0x320)
 OD_ADDRESS(0x5add30, 0x389)
 DC_LOC(4053, 107)
 void NewfullMap::StampObject(NewmapCell& thisCell,
-                             NewmapCell::TObjectCell& objectCell)
+                             NewmapCell::TObjectCell& objCell)
 {
-    std::vector<NewmapCell::TObjectCell>& objectList = thisCell.ObjectCellList;
+    std::vector<NewmapCell::TObjectCell>& list = thisCell.ObjectCellList;
     std::vector<NewmapCell::TObjectCell>::iterator pos
-        = objectList.end();
+        = list.end();
     char HeightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    CObject* Obj = &Objects[objectCell.ObjectIndex];
+    CObject* Obj = &Objects[objCell.ObjectIndex];
 
     GenerateHeightMap(*Obj, HeightMap);
 
     for (;;) {
-        if (pos == objectList.begin())
+        if (pos == list.begin())
             break;
         NewmapCell::TObjectCell& nextCellObjInfo = *(pos - 1);
-        if (objectCell.Height > nextCellObjInfo.Height)
+        if (objCell.Height > nextCellObjInfo.Height)
             break;
 
-        if (objectCell.Height == nextCellObjInfo.Height) {
+        if (objCell.Height == nextCellObjInfo.Height) {
             bool bMustCover = false;
             CObject* mapObj = &Objects[nextCellObjInfo.ObjectIndex];
 
@@ -4562,7 +4562,7 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
         --pos;
     }
 
-    objectList.insert(pos, objectCell);
+    list.insert(pos, objCell);
 }
 
 // DC record 0x30b7 declares four-bit char CellX at bit 0 and CellY at bit 4,

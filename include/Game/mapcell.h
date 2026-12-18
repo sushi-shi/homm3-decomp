@@ -1322,8 +1322,8 @@ public:
     CObjectType* findObjectType(int objectType, int extra);
     NewfullMap();
     ~NewfullMap();
-    void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objectCell);
-    void GenerateHeightMap(const CObject& obj, char (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
+    void StampObject(NewmapCell& thisCell, NewmapCell::TObjectCell& objCell);
+    void GenerateHeightMap(const CObject& obj, char (&map)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
     int placeObjects();
     int PlaceObject(int ObjectIndex, bool setExtraInfo);
 };

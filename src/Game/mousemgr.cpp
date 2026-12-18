@@ -336,18 +336,18 @@ void mouseManager::Update(bool bForceIt)
         OffsetRect(&front_rect, window_origin.x, window_origin.y);
 
         // Complete uses the v1 descriptor.
-        DDSURFACEDESC surfaceDesc;
-        memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-        surfaceDesc.dwSize = sizeof(surfaceDesc);
-        lpFrontBuffer->GetSurfaceDesc(&surfaceDesc);
+        DDSURFACEDESC ddsd;
+        memset(&ddsd, 0, sizeof(ddsd));
+        ddsd.dwSize = sizeof(ddsd);
+        lpFrontBuffer->GetSurfaceDesc(&ddsd);
         if (front_rect.left < 0)
             front_rect.left = 0;
-        if (front_rect.right > static_cast<long>(surfaceDesc.dwWidth))
-            front_rect.right = surfaceDesc.dwWidth;
+        if (front_rect.right > static_cast<long>(ddsd.dwWidth))
+            front_rect.right = ddsd.dwWidth;
         if (front_rect.top < 0)
             front_rect.top = 0;
-        if (front_rect.bottom > static_cast<long>(surfaceDesc.dwHeight))
-            front_rect.bottom = surfaceDesc.dwHeight;
+        if (front_rect.bottom > static_cast<long>(ddsd.dwHeight))
+            front_rect.bottom = ddsd.dwHeight;
 
         new_rect = front_rect;
         OffsetRect(&new_rect, -window_origin.x, -window_origin.y);
@@ -358,12 +358,12 @@ void mouseManager::Update(bool bForceIt)
         OffsetRect(&LastDraw, window_origin.x, window_origin.y);
         if (LastDraw.left < 0)
             LastDraw.left = 0;
-        if (LastDraw.right > static_cast<long>(surfaceDesc.dwWidth))
-            LastDraw.right = surfaceDesc.dwWidth;
+        if (LastDraw.right > static_cast<long>(ddsd.dwWidth))
+            LastDraw.right = ddsd.dwWidth;
         if (LastDraw.top < 0)
             LastDraw.top = 0;
-        if (LastDraw.bottom > static_cast<long>(surfaceDesc.dwHeight))
-            LastDraw.bottom = surfaceDesc.dwHeight;
+        if (LastDraw.bottom > static_cast<long>(ddsd.dwHeight))
+            LastDraw.bottom = ddsd.dwHeight;
         RestoreUnderlying(lpFrontBuffer,
             LastDraw);
 
@@ -386,18 +386,18 @@ void mouseManager::Update(bool bForceIt)
         OffsetRect(&front_work_rect, window_origin.x, window_origin.y);
 
         // Complete uses the v1 descriptor.
-        DDSURFACEDESC surfaceDesc;
-        memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-        surfaceDesc.dwSize = sizeof(surfaceDesc);
-        lpFrontBuffer->GetSurfaceDesc(&surfaceDesc);
+        DDSURFACEDESC ddsd;
+        memset(&ddsd, 0, sizeof(ddsd));
+        ddsd.dwSize = sizeof(ddsd);
+        lpFrontBuffer->GetSurfaceDesc(&ddsd);
         if (front_work_rect.left < 0)
             front_work_rect.left = 0;
-        if (front_work_rect.right > static_cast<long>(surfaceDesc.dwWidth))
-            front_work_rect.right = surfaceDesc.dwWidth;
+        if (front_work_rect.right > static_cast<long>(ddsd.dwWidth))
+            front_work_rect.right = ddsd.dwWidth;
         if (front_work_rect.top < 0)
             front_work_rect.top = 0;
-        if (front_work_rect.bottom > static_cast<long>(surfaceDesc.dwHeight))
-            front_work_rect.bottom = surfaceDesc.dwHeight;
+        if (front_work_rect.bottom > static_cast<long>(ddsd.dwHeight))
+            front_work_rect.bottom = ddsd.dwHeight;
 
         RECT work_rect;
         work_rect = front_work_rect;
@@ -420,13 +420,13 @@ void mouseManager::Update(bool bForceIt)
         if (new_rect.left < -window_origin.x)
             new_rect.left = -window_origin.x;
         if (new_rect.right
-                > static_cast<long>(surfaceDesc.dwWidth) - window_origin.x)
-            new_rect.right = surfaceDesc.dwWidth - window_origin.x;
+                > static_cast<long>(ddsd.dwWidth) - window_origin.x)
+            new_rect.right = ddsd.dwWidth - window_origin.x;
         if (new_rect.top < -window_origin.y)
             new_rect.top = -window_origin.y;
         if (new_rect.bottom
-                > static_cast<long>(surfaceDesc.dwHeight) - window_origin.y)
-            new_rect.bottom = surfaceDesc.dwHeight - window_origin.y;
+                > static_cast<long>(ddsd.dwHeight) - window_origin.y)
+            new_rect.bottom = ddsd.dwHeight - window_origin.y;
 
         LastDraw = new_rect;
         OffsetRect(&new_rect, -work_rect.left, -work_rect.top);
@@ -617,17 +617,17 @@ void mouseManager::LoadFrame(int new_frame)
     ddbltfx.dwFillColor = RGBto16(0, 255, 255);
     MouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
 
-    DDSURFACEDESC surfaceDesc;
-    memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-    surfaceDesc.dwSize = sizeof(surfaceDesc);
-    HRESULT result = MouseSurface->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
+    DDSURFACEDESC ddsd;
+    memset(&ddsd, 0, sizeof(ddsd));
+    ddsd.dwSize = sizeof(ddsd);
+    HRESULT result = MouseSurface->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
     if (result != DD_OK)
         return;
 
     Bitmap16Bit mouse_bitmap(0, 0);
-    mouse_bitmap.reference(surfaceDesc.dwWidth, surfaceDesc.dwHeight,
-        surfaceDesc.lPitch,
-        static_cast<unsigned short*>(surfaceDesc.lpSurface));
+    mouse_bitmap.reference(ddsd.dwWidth, ddsd.dwHeight,
+        ddsd.lPitch,
+        static_cast<unsigned short*>(ddsd.lpSurface));
     Sprite->DrawPointer(new_frame, &mouse_bitmap, 0, 0, false);
     MouseSurface->Unlock(NULL);
     Frame = new_frame;

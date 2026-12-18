@@ -168,14 +168,16 @@ public:
     DC_ADDRESS(0x102014, 0xa0)
     OD_ADDRESS(0x5c19e0, 0x7d)
     DC_LOC(263, 4)
-    CMPEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-            char* fontName, int color,
-            font::EJustify justification, char* backgroundIcon,
-            int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
-            int insetX, int insetY)
-        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
-                          backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
-                          insetX, insetY)
+    CMPEdit(int textWidgetX, int textWidgetY,
+        int textWidgetWidth, int textWidgetHeight, int textStringSize,
+        char* textString, char* textFontName, int colorIndex,
+        font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle,
+        int iReadType, int textInsetX, int textInsetY)
+        : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
+              textWidgetHeight, textStringSize, textString, textFontName,
+              colorIndex, justification, backgroundIconName, backgroundFrame,
+              textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
         m_nextEdit = NULL;
         m_prevEdit = NULL;
@@ -266,14 +268,16 @@ public:
     DC_ADDRESS(0x102210, 0x98)
     OD_ADDRESS(0x5c1950, 0x69)
     DC_LOC(383, 2)
-    CMPInputEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                 char* fontName, int color,
-                 font::EJustify justification, char* backgroundIcon,
-                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
-                 int insetX, int insetY)
-        : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color, justification,
-                  backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, iReadType, insetX,
-                  insetY)
+    CMPInputEdit(int textWidgetX, int textWidgetY,
+        int textWidgetWidth, int textWidgetHeight, int textStringSize,
+        char* textString, char* textFontName, int colorIndex,
+        font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle,
+        int iReadType, int textInsetX, int textInsetY)
+        : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
+              textWidgetHeight, textStringSize, textString, textFontName,
+              colorIndex, justification, backgroundIconName, backgroundFrame,
+              textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
     }
     virtual int OnKeyPress(message& msg);         // slot 15, retail 0x50de50
@@ -288,14 +292,16 @@ public:
 // constructor forwards the canonical CMPEdit interface in this local class.
 class CHotSeatEdit : public CMPEdit {
 public:
-    CHotSeatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                 char* fontName, int color,
-                 font::EJustify justification, char* backgroundIcon,
-                 int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
-                 int insetX, int insetY)
-        : CMPEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                  justification, backgroundIcon, backgroundFrame, textWidgetId,
-                  textWidgetStyle, readType, insetX, insetY)
+    CHotSeatEdit(int textWidgetX, int textWidgetY,
+        int textWidgetWidth, int textWidgetHeight, int textStringSize,
+        char* textString, char* textFontName, int colorIndex,
+        font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle,
+        int readType, int textInsetX, int textInsetY)
+        : CMPEdit(textWidgetX, textWidgetY, textWidgetWidth,
+              textWidgetHeight, textStringSize, textString, textFontName,
+              colorIndex, justification, backgroundIconName, backgroundFrame,
+              textWidgetId, textWidgetStyle, readType, textInsetX, textInsetY)
     {
     }
     virtual void OnKillFocus();

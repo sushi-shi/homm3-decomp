@@ -60,7 +60,7 @@ private:
     static const char* const BackgroundPalettes[];
 
 public:
-    void Update(bool drawRequested, bool update);
+    void Update(bool draw, bool update);
     void Clear();
 };
 SIZE(TResourceDisplay, 0x78);

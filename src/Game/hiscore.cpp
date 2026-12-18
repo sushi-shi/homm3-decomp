@@ -240,13 +240,16 @@ public:
     VA(0x004e96a0, 0x62)
     DC_ADDRESS(0x0d8d2c, 0xa0)
     DC_LOC(179, 4)
-    CHighScoreEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-        char* text, char* fontName, int color,
-        font::EJustify justification, char* backgroundIcon, int backgroundFrame,
-        int textWidgetId, int textWidgetStyle, int iReadType, int insetX, int insetY)
-        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, textWidgetId,
-                          textWidgetStyle, iReadType, insetX, insetY)
+    CHighScoreEdit(int textWidgetX, int textWidgetY,
+        int textWidgetWidth, int textWidgetHeight, int textStringSize,
+        char* textString, char* textFontName, int colorIndex,
+        font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle,
+        int iReadType, int textInsetX, int textInsetY)
+        : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
+              textWidgetHeight, textStringSize, textString, textFontName,
+              colorIndex, justification, backgroundIconName, backgroundFrame,
+              textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
         m_nextEdit = NULL;
         m_prevEdit = NULL;

@@ -121,7 +121,7 @@ VA(0x00558f20, 0xF3)
 DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
 DC_LOC(150, 30)
-void TResourceDisplay::Update(bool drawRequested, bool update)
+void TResourceDisplay::Update(bool draw, bool update)
 {
     // Dreamcast's local static (retail .rdata 0x641008): maps display
     // slots onto playerData::resources.
@@ -143,7 +143,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
     DayWidget->SetText(gText);
-    if (drawRequested)
+    if (draw)
         Draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
