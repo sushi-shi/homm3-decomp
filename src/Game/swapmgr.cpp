@@ -121,7 +121,11 @@ MAC_COMPGEN_ADDRESS(0x1a9fc8, 0x80, IMPLICIT_DTOR, CSwapManagerChatEdit)
 // Complete adds the SoD background and artifact slots plus the network
 // arrow split.
 //
-// Evidence: the array parameter fits the SoD 3.1 jump table.
+// Evidence: the array parameter fits the SoD 3.1 jump table. Chinese
+// 0x6ab40f stores the chosen background locally. Each later expansion
+// test guards one widget (0x6ae39f, 0x6aeded, 0x6af7f6, 0x6b020a).
+// With type_game_type the four single statements retain the vector
+// insert call. Bracing all four expands it in VC6.
 VA(0x005aaa80, 0x38E9)
 DC_ADDRESS(0x159328, 0x2ff8)
 MAC_ADDRESS(0x19be6c, 0x9d30)
@@ -134,7 +138,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.reserve(125);
 
     const char* backgroundName =
-        gpGame->iGameType == GAME_VERSION_SOD ? "trade2.pcx" : "trade.pcx";
+        gpGame->iGameType == GAME_TYPE_SOD ? "trade2.pcx" : "trade.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, 0x800));
 
@@ -432,11 +436,10 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         275, 461, 44, 44, 0xa7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->iGameType == GAME_VERSION_SOD) {
+    if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             46, 445, 44, 44, 0xa8, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    }
 
     Widgets.push_back(new iconWidget(
         606, 180, 44, 44, 0xa9, "artifact.def",
@@ -492,11 +495,10 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         707, 461, 44, 44, 0xba, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->iGameType == GAME_VERSION_SOD) {
+    if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             478, 445, 44, 44, 0xbb, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    }
 
     Widgets.push_back(new iconWidget(
         174, 180, 44, 44, 0x1b, "artifact.def",
@@ -552,11 +554,10 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         275, 461, 44, 44, 0x2c, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->iGameType == GAME_VERSION_SOD) {
+    if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             46, 445, 44, 44, 0x2d, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    }
 
     Widgets.push_back(new iconWidget(
         606, 180, 44, 44, 0x2e, "artifact.def",
@@ -612,11 +613,10 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         707, 461, 44, 44, 0x3f, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->iGameType == GAME_VERSION_SOD) {
+    if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             478, 445, 44, 44, 0x40, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    }
 
     Widgets.push_back(new iconWidget(
         68, 515, 44, 44, 0x59, "artifact.def",
@@ -1389,7 +1389,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                     NormalDialog(
                         (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                         NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
-                } else if (gpGame->iGameType >= GAME_VERSION_SOD) {
+                } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
@@ -1444,7 +1444,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else if (old_artifact.type == eArtifactNone) {
             ourHero->equip_artifact(holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= GAME_VERSION_SOD)
+            if (gpGame->iGameType >= GAME_TYPE_SOD)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact.type = eArtifactNone;
             this->Update();
@@ -1453,7 +1453,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
             ourHero->equip_artifact(holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= GAME_VERSION_SOD)
+            if (gpGame->iGameType >= GAME_TYPE_SOD)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;
             this->Update();

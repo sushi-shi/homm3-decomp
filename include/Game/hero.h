@@ -89,11 +89,11 @@ public:
     void initialize();
 
     bool is_on_map() const;
-    bool load(void* infile);
+    bool load(TAbstractFile* infile);
 
     bool obscures_town() const;
     void restore_cell();
-    bool save(void* outfile);
+    bool save(TAbstractFile* outfile);
 
 protected:
     void obscure_cell(TAdventureObjectType new_type, long id);

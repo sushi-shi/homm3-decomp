@@ -609,7 +609,7 @@ int EarlySetup()
     logFile.InitLogFile();
     if (bEarlySetupDone)
         return 0;
-    detectGameContext(DATA_COMPGEN(0x0067f690, gameDirectory, ".\\"));
+    detect_current_install_level(DATA_COMPGEN(0x0067f690, gameDirectory, ".\\"));
     InitMainClasses();
     desktopOk = GetDesktopInfo();
     ReadPrefs();
@@ -1100,10 +1100,9 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // ShutDown, GetPalette, GetPalette24, GetFont, GetBitmap16, launch_sample
 // and StartMP3; base-pointer converts by HD's Dispose/AddManager/
 // RemoveManager/TransmitRemoteData; the integer ones by field layout and
-// /Od. NewMap's `char*` (2985 -> 2983) was taken from DC/HD names of its
-// single-string predecessor; the wrapper itself is `const char*` in the
-// /Od SoD 3.1 build (`PBD0`) and is declared so again (lane FS, 2026-12-12:
-// byte-flat in game, kb and singleselectionwindow once game is delinked).
+// /Od. The predecessor's one mutable filename costs two fewer tuples
+// here (2985 -> 2983). The Chinese NewMap jump at 0x544c30 supports
+// both const strings with the recovered game type.
 // Unbacked `char*` for playFramedVideo (-2) and a non-const
 // set_won (-1) reach 2980; real C2 is 91.16 over 2960..2990,
 // so types cannot supply the ~95..125 tuples.
@@ -1263,7 +1262,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // inline decisions: 93.59 -> 96.75, the state the DrawProgressCount guard
 // lever and `--with cb=2950` used to force, which are no longer needed.
 // The /Od body now differs from SoD's only by Complete's intro
-// playFramedVideo, NewMap's const (game.h) and `gbInCampaign = gbGameOver`
+// playFramedVideo and `gbInCampaign = gbGameOver`
 // (SoD's char store; with Complete's bool the bytes are the same, root
 // cost +5, flat). The residue is OM5's register order. Probes at this
 // state: all six DoLoadGame backdrop-Draw temporaries (a2/a3/a4/b1/d9/b3)
@@ -2192,7 +2191,7 @@ static int DoNewGame()
             gpGame->SetupFirstPlayer();
 
             if (!gpGame->NewMap(gpGame->sSetup.m_path,
-                                gpGame->sSetup.cFilename, NULL, -1)) {
+                                gpGame->sSetup.cFilename, NULL, GAME_TYPE_DEFAULT)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING], 1, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);

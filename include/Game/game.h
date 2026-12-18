@@ -461,7 +461,7 @@ public:
         // then the dword at +4 directly. A named pad here adds a word copy
         // retail does not have.
         int AIStrategy;
-        // Complete's InitNewGame expansion zero-extends this nine-town
+        // Complete's initialize_new_game expansion zero-extends this nine-town
         // mask (xor ebx,ebx; mov bx,[slot+8]), as do the lobby consumers.
         unsigned short legal_alignments;
         unsigned char HasRandomAlignment;
@@ -761,7 +761,7 @@ public:
     // both as signed char.
     signed char playerOwner;
     signed char type;
-    // Retail abandoned-mine loading sets it; NewMap installs the guards
+    // Retail abandoned-mine loading sets it; start_map installs the guards
     // for these mines and the overview counts them separately.
     unsigned char is_abandoned;
     armyGroup m_guards;
@@ -834,6 +834,16 @@ SIZE(SGameSetupOptions, 0x1cc);
 
 #include "gameversion.h"
 
+// A new map can request the default product. Saved headers carry
+// the resolved game type, using the editor's three product numbers.
+// Complete is an installation that supports all three.
+enum type_game_type {
+    GAME_TYPE_DEFAULT = -1,
+    GAME_TYPE_ROE = GAME_VERSION_ROE,
+    GAME_TYPE_AB = GAME_VERSION_AB,
+    GAME_TYPE_SOD = GAME_VERSION_SOD
+};
+
 // The saved game's header record. Its field getters are defined below the
 // class. Dreamcast: SavedGameHeader with Reset, Save and Load (Game.h:1301..).
 //
@@ -845,7 +855,7 @@ class t_save_game_header {
 public:
     char id[kNumPlayers];
     int version;
-    int m_gameVersion;
+    type_game_type m_gameType;
     NewSMapHeader m_mapHeader;
     SGameSetupOptions m_mapSetup;
     // Complete-only field: bool inferred from direct copies to/from the
@@ -859,37 +869,36 @@ public:
     std::string m_fileName;
     int m_difficultyRating;
     int m_numDeadPlayers;
-    unsigned char m_deadPlayer[kNumPlayers];
-    int m_humanPlayer[kNumPlayers];
+    unsigned char m_playerDead[kNumPlayers];
+    int m_wasHuman[kNumPlayers];
     int m_currentPlayer;
-    int get_version();
-    int getGameVersion();
-    NewSMapHeader& getMapHeader();
-    SGameSetupOptions& getMapSetup();
-    unsigned char* getDeadPlayers();
-    int* getHumanPlayers();
+    int get_version() const;
+    type_game_type get_game_type() const;
+    const NewSMapHeader& get_map_header() const;
+    const SGameSetupOptions& get_setup() const;
+    const unsigned char* get_player_dead() const;
+    const int* get_was_human() const;
     t_save_game_header();
     void reset();
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
-    void applyToGame() const;
+    void setup();
 };
 SIZE(t_save_game_header, 0x5a4);
 
-// The saved player tables' getters: the unoptimized SoD 3.1 game calls them
-// from TSingleSelectionWindow::UpdateGameVars (0x678ef0, 0x678f20). The names
-// are ours.
-inline unsigned char* t_save_game_header::getDeadPlayers() { return m_deadPlayer; }
-inline int* t_save_game_header::getHumanPlayers() { return m_humanPlayer; }
+// UpdateGameVars reads the two tables through these const getters.
+// The Chinese 0x678ef0 and 0x678f20 jumps support both signatures.
+inline const unsigned char* t_save_game_header::get_player_dead() const { return m_playerDead; }
+inline const int* t_save_game_header::get_was_human() const { return m_wasHuman; }
 
 // The four field getters the /Od SoD 3.1 game keeps out of line: version
 // (0x5414a0, game::Load and TSingleSelectionWindow::GetHeader), game
 // version (0x676850; SetupAdvancedOptions, OnBeginGame, add_new_player),
 // map header and setup (0x678b80, 0x678ba0; GetHeader).
-inline int t_save_game_header::get_version() { return version; }
-inline int t_save_game_header::getGameVersion() { return m_gameVersion; }
-inline NewSMapHeader& t_save_game_header::getMapHeader() { return m_mapHeader; }
-inline SGameSetupOptions& t_save_game_header::getMapSetup() { return m_mapSetup; }
+inline int t_save_game_header::get_version() const { return version; }
+inline type_game_type t_save_game_header::get_game_type() const { return m_gameType; }
+inline const NewSMapHeader& t_save_game_header::get_map_header() const { return m_mapHeader; }
+inline const SGameSetupOptions& t_save_game_header::get_setup() const { return m_mapSetup; }
 
 struct TBlackMarket {
 public:
@@ -1037,12 +1046,10 @@ public:
     unsigned char ultimateZ;
     unsigned char ultimateRadius;
     unsigned char ultimateValid;
-    // Complete product generation at +0x1f698 (0 RoE, 1 AB, 2 SoD): init
-    // assigns gameVersion; t_save_game_header::applyToGame restores
-    // t_save_game_header::m_gameVersion here. Dreamcast's game::iGameType holds
-    // this slot (game::Load reads the same byte into it, after
-    // ultimateValid); Complete widens it to an int.
-    int iGameType;
+    // start_map selects the game type and a loaded header restores it.
+    // Dreamcast loads the same byte after ultimateValid into iGameType.
+    // The Windows field at +0x1f698 has widened to four bytes.
+    type_game_type iGameType;
 
     // Dreamcast bIsCheater: signed char.
     signed char bIsCheater;
@@ -1329,12 +1336,12 @@ public:
     void GiveTroopsToNeutralTown(int iTownId);  // 0x4bf570
     void GiveTroopsToNeutralTowns();
     void SetupOrigData();
-    void NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
-                t_scenario* campaignContext, int gameVersion);
+    void start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
+                   t_scenario* campaignContext, type_game_type gameType);
     bool NewMap(const char* mapPath, const char* mapName,
-                THeroID* playerHeroFaces, int gameVersion);
+                THeroID* playerHeroFaces, type_game_type gameType);
     void SetupFirstPlayer();
-    bool LoadMap(TAbstractFile* mapFile);
+    bool load_map(TAbstractFile& mapFile);
     void applyMapHeaderAvailability();
     void readMapHeroSetups(TAbstractFile* mapFile, int mapVersion);
 
@@ -1364,8 +1371,8 @@ private:
 public:
     void replace_recruit(int playerPos, long recruitSlot);
     bool GrowCoverOfDarkness();
-    void InitNewGame(int difficulty, int campaignMap,
-                     NewSMapHeader* mapHeader, TAbstractFile* infile);
+    void initialize_new_game(int difficulty, int campaignMap,
+                             NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile);
     void ResetGame(int difficulty, int campaignMap, NewSMapHeader* defaultMapHeader);
 
 private:
@@ -1426,7 +1433,7 @@ public:
     // IsBaseCreature call in CombatMonsterEvent and the hill-fort guards.
     bool is_base_creature_type(TCreatureType creature) const
     {
-        if (iGameType == 0 && isBaseElemental(creature))
+        if (iGameType == GAME_TYPE_ROE && isBaseElemental(creature))
             return false;
         return ::IsBaseCreature(creature);
     }
@@ -1434,7 +1441,7 @@ public:
     VA(0x00529710, 0x34)
     TCreatureType get_upgraded_creature_type(TCreatureType creature) const
     {
-        if (iGameType == 0 && isBaseElemental(creature))
+        if (iGameType == GAME_TYPE_ROE && isBaseElemental(creature))
             return eCreatureNone;
         return ::UpgradedCreatureType(creature);
     }
@@ -1442,7 +1449,7 @@ public:
     // retained global get_base_creature at 0:0xb44b4.
     TCreatureType get_base_creature_type(TCreatureType creature) const
     {
-        if (iGameType == 0
+        if (iGameType == GAME_TYPE_ROE
             && (creature == eCreatureIceElemental
                 || creature == eCreatureStormElemental
                 || creature == eCreatureMagmaElemental
@@ -1795,10 +1802,10 @@ extern bool gbInCampaign;
 // Size.
 extern int MAP_WIDTH;
 extern int MAP_HEIGHT;
-// NewMap's seven-resource rows, indexed by setup.difficulty.
+// start_map's seven-resource rows, indexed by setup.difficulty.
 extern int gInitResourcesHuman[][NUM_RESOURCES];
 extern int gInitResourcesComputer[][NUM_RESOURCES];
-// NewMap reads one dword per player here before narrowing the selected value
+// start_map reads one dword per player here before narrowing the selected value
 // into setup.startingBonus.
 extern int ArtifactGoldResource[kNumPlayers];
 // SetupFirstPlayer writes its first-human scan result here alongside
@@ -1836,7 +1843,7 @@ extern int iSandAnim;
 // 0x69ccbc is `1 << giCurWatchPlayer`, the local viewer
 // (GetLocalPlayerGamePos). Dreamcast spelling.
 extern unsigned char giCurPlayerBit;
-// E:\gamedcs\philai.cpp:4126; defined in philai.cpp, called by game::NewMap
+// E:\gamedcs\philai.cpp:4126; defined in philai.cpp, called by game::start_map
 // and game::Load.
 void AI_examine_map();
 // Set for the whole of the scenario-setup pass (.bss 0x698400, defined in
@@ -1881,7 +1888,7 @@ inline bool game::is_human_ally(int player_number) const
 VA(0x004c6690, 0x43)
 inline TTownType game::get_creature_alignment(TCreatureType creature) const
 {
-    if (iGameType == 0 && isBaseElemental(creature))
+    if (iGameType == GAME_TYPE_ROE && isBaseElemental(creature))
         return eTownNeutral;
     return akCreatureTypeTraits[creature].townType;
 }

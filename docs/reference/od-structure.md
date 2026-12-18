@@ -2355,12 +2355,55 @@ extension per memory operand, `ret` immediates and parameter slots,
 conversion triples) list the type differences; a row that is 100 in the
 ledger has agreed on all of these already.
 
-**The names are ours.** Nothing in the image names a function, so a
-decorated name printed for an /Od body (`odbuild show`, the ledger's `fn`
-column) is our own symbol at the time of the last pairing. A `PBD` quoted
-for the map-name `NewMap` wrapper can only be such a name (the ledger still
-carries the row from before a57ed5046 retyped it), not a SoD fact: `/Od`
-cannot tell `const char*` from `char*`.
+**Decorated labels record our declarations.** The names printed by
+`odbuild show` and the ledger's `fn` column come from the reconstruction.
+The unoptimized instructions in `game::NewMap` do not establish `const`
+for either string. Separate evidence comes from the order of the Chinese
+incremental jumps. With `type_game_type` as the fourth argument, two
+`const char*` parameters give bucket 6937 at 0x544c30. The same enum
+also fits `game::start_map` at 0x543ff0, the saved header's getter at
+0x676850 and the lobby's install level conversion at 0x6768b0. Each
+bucket is a constraint. Collisions remain possible.
+
+#### Map products and installations
+
+The two conversions in the selection window link the save format, the
+map loader and the lobby. Column three gives a bucket for the declaration
+in the current source, using the Chinese build's calling convention.
+
+| Chinese address | Declaration or operation | Bucket |
+| --- | --- | --- |
+| 0x676850 | `type_game_type t_save_game_header::get_game_type() const` | 1448 |
+| 0x544c30 | `NewMap(const char*, const char*, THeroID*, type_game_type)` | 6937 |
+| 0x543ff0 | `start_map(TAbstractFile&, THeroID*, t_scenario*, type_game_type)` | 3386 |
+| 0x547be0 | `load_map(TAbstractFile&)` | 2687 |
+| 0x5c5200 | `initialize_new_game(int, int, NewSMapHeader*, TAbstractFile*)` | 805 |
+| 0x676870 | `t_install_level get_map_version_install_level(int)` | 1470 |
+| 0x6768b0 | `t_install_level get_game_type_install_level(type_game_type)` | 755 |
+| 0x674750 | `CNetPlayerInfo(char*, unsigned long, t_install_level)` | 5459 |
+| 0x686fa0 | `t_install_level TSingleSelectionWindow::calc_max_common_install_level() const` | 7047 |
+| 0x58a6e0 | `detect_current_install_level(const char*)` | 2947 |
+
+The maximum common level follows directly from an intersection of masks
+and a descending search. Its exact spelling is inferred. The detector
+also fits a mutable string. At 0x58a6b0 the constructor taking a const
+reference to `std::bitset<4>` admits both `t_install_level_traits`
+and `t_install_level_info`. The current name follows the two resource
+traits. The reference and feature table names remain descriptive.
+
+| Release | Binding code | Initial level and address | Binding and mask table |
+| --- | --- | --- | --- |
+| German RoE 1.3 | 0x4eae90 | 0 at 0x66b260 | 0x66b24c, 0x66b250 |
+| English AB 2.1 | 0x4eae40 | 1 at 0x67c48c | 0x69611c, 0x696120 |
+| Chinese SoD 3.1 | 0x58a5f9 | 2 at 0x80ecdc | 0x826a90, 0x826a94 |
+| Complete | 0x4eccf0 | 3 at 0x67f554 | 0x69923c, 0x699240 |
+
+The Chinese probe can set the backing value to 3 at 0x58a7b8.
+The map and save conversions yield only levels 0 through 2. The lobby
+advertises all four, including 3 for a full installation. The two
+map header readers in the lobby use `game::SavedGameVersion`.
+They pass 28 at 0x566d45 and 0x566ea6 in AB 2.0, then 42 at 0x669b7c
+and 0x669e4c in Chinese SoD and 0x5778b2 and 0x577a16 in Complete.
 
 Applied (retail unchanged, every unit reading the headers rebuilt):
 

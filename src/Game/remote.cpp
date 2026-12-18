@@ -1980,13 +1980,13 @@ bool HandleMPlayerLaunch()
     if (!InitRemote(MP_TCP, gConfig.cNetName))
         return false;
 
-    int version = g_installedGameContext;
+    t_install_level installLevel = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
     if (!gsThisNetPlayerInfo.dpid)
         return false;
 
-    gsThisNetPlayerInfo.m_version = version;
+    gsThisNetPlayerInfo.m_installLevel = installLevel;
     logFile.Log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
     strcpy(gsThisNetPlayerInfo.sName,
@@ -2083,12 +2083,12 @@ bool LobbyLaunchConnect()
     iMPBaseType = 1;
     if (!InitRemote(MP_TCP, gConfig.cNetName))
         return false;
-    int version = g_installedGameContext;
+    t_install_level installLevel = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
     if (!gsThisNetPlayerInfo.dpid)
         return false;
-    gsThisNetPlayerInfo.m_version = version;
+    gsThisNetPlayerInfo.m_installLevel = installLevel;
     return true;
 }
 

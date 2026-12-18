@@ -111,7 +111,7 @@ public:
     // Role inferred from the older header's eight-int band at DC +0x55c:
     // GetHeader 0x138b76 copies 32 bytes from original g_wasHuman into
     // it; the header ctor 0x14752c zeros the same band. Complete relocates
-    // the band and uses t_save_game_header::humanPlayer for the live restore
+    // the band and uses t_save_game_header::m_wasHuman for the live restore
     // path. No Complete producer of this legacy band has been located.
     int m_wasHuman[kNumPlayers];  // +0x4d0
     // The selected row copies this complete 156-byte band to the game's
@@ -162,7 +162,7 @@ SIZE(GameSelectionHeadersStruct, 0xCA4);
 // extent.  The containing handler's two eight-record arrays and four tail
 // dwords are the complete 0x7d0-byte Windows layout.  Defined ahead of
 // TSingleSelectionWindow because that window embeds one at +0x1064.
-// The ctor below seeds version from the game-context cell
+// The constructor seeds the installation level from the local setting
 // (videogamestate.h).
 class CNetPlayerHandlerPlayer : public CNetPlayerInfo {
 public:
@@ -759,12 +759,12 @@ private:
     CSingleSelectionNetMsgHandler netMsgHandler;  // 0x1888
 
 public:
-    // The highest EGameContext all seated humans share: retail 0x58ea00
+    // The highest t_install_level all seated humans share: retail 0x58ea00
     // intersects their contexts' feature sets (g_gameContextFeatures).
     // Construction seeds it from the local g_installedGameContext; join/drop
     // refresh it. PC-only role-derived name; not a player count or the
     // product string.
-    int m_commonGameContext;  // +0x1898
+    t_install_level m_commonInstallLevel;  // +0x1898
     // Role-derived: the constructor creates the general-text 519 heading
     // above the town controls (x=163, width=75), with ID 341 or 342 by
     // game context. Advanced-options open/close shows/hides this same ID;
@@ -930,7 +930,7 @@ public:
     void remove_player(unsigned long dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
-    int getCommonGameContext();
+    t_install_level calc_max_common_install_level() const;
     // Retail 0x583580: copies the selected header's planes into
     // gpGame (+0x1f6a0 header band, +0x4df18 setup band) - the DC
     // UpdateGameVars role (dc 0x139090, void()). Called after the

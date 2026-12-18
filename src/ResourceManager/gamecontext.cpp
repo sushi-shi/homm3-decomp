@@ -10,30 +10,30 @@
 
 // The context reference is bound once by the retail startup body at 0x4eccf0.
 // Its backing int at 0x67f554 starts at Complete's context ordinal, 3.
-// A named int reference emits exactly that eleven-byte store/return in VC6;
+// A named reference emits exactly that eleven-byte store/return in VC6;
 // a pointer initializer is static data, and a literal-bound const reference
 // emits an additional backing-value store. All reviewed consumers load the
-// binding before reading its int; none rebind it. SoD 3.1 (replaced in
+// binding before reading its level; none rebind it. SoD 3.1 (replaced in
 // Complete): it starts at 2 and the Armageddon's Blade file probe
-// (detectGameContext below) raises it to 3.
+// (detect_current_install_level below) raises it to 3.
 DATA(0x0067f554)
-static int g_defaultGameContext = 3;
+static t_install_level g_defaultGameContext = GAME_CONTEXT_COMPLETE;
 
 VA_COMPGEN(0x004eccf0, 0xb, STATIC_CTOR, g_installedGameContext)
 VA_COMPGEN_AT(h3maped, 0x004e3b80, 0xb, STATIC_CTOR, g_installedGameContext)
 VA_COMPGEN_AT(h3ccmped, 0x0044a660, 0xb, STATIC_CTOR, g_installedGameContext)
 DATA(0x0069923c)
-int& g_installedGameContext = g_defaultGameContext;
+const t_install_level& g_installedGameContext = g_defaultGameContext;
 
 // Four unsigned-long bitsets with successive masks 1, 3, 5 and 15. Game and
 // single-selection readers index this table by the context selector and
-// test individual feature bits. Each entry is a TGameContextFeatures built
+// test individual feature bits. Each entry is a t_install_level_traits built
 // from an explicit bitset temporary, as is artifact's slot table; readers
 // use each entry as the bitset. Only <bitset> is included, not <iostream>.
 // Mac's table is built by a different compiland's initializer.
 VA_COMPGEN(0x004ecd00, 0xd4, STATIC_CTOR, g_gameContextFeatures)
 DATA(0x00699240)
-const TGameContextFeatures g_gameContextFeatures[4] = {
+const t_install_level_traits g_gameContextFeatures[4] = {
     std::bitset<4>(1ul),
     std::bitset<4>(3ul),
     std::bitset<4>(5ul),
@@ -49,7 +49,7 @@ const TGameContextFeatures g_gameContextFeatures[4] = {
 // EarlySetup passes the directory in ECX to the folded ret at 0x5bc690.
 // Mac 0x10f294 calls a blr at 0x221ee0. The name is inferred. Chinese
 // SoD's incremental jump 3677 bounds the original symbol to 2946-2947,
-// while detectGameContext(const char*) under cdecl maps to 2502.
+// and detect_current_install_level(const char*) under cdecl gives 2947.
 //
 // SoD 3.1 (replaced in Complete): the context default starts at 2 and this
 // function detects an installed Armageddon's Blade. A scoped object
@@ -67,7 +67,7 @@ const TGameContextFeatures g_gameContextFeatures[4] = {
 // the SoD hunk compiles all fifteen gamecontext bodies exact at /ZI.
 MAC_ADDRESS(0x221ee0, 0x4)
 VA_AT(h3maped, 0x004e3ca0, 0x1)
-void detectGameContext(const char* path)
+void detect_current_install_level(const char* path)
 {
 }
 

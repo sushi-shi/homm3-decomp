@@ -186,13 +186,13 @@ public:
 SIZE(SLimitData, 0x10);
 
 // CodeView struct.h:340/346 owns this network player record. Complete
-// extends DC's 28-byte dpid/name pair with the version dword at +0x1c;
+// extends DC's 28-byte dpid/name pair with the install level at +0x1c;
 // retail's seat-record constructor proves the same base initialization.
 class CNetPlayerInfo {
 public:
     unsigned long dpid;  // +0x00
     char sName[24];  // +0x04
-    int m_version;
+    t_install_level m_installLevel;
 
     VA(0x0057F720, 0x18)
     DC_ADDRESS(0x11f5e4, 0xe)
@@ -201,20 +201,21 @@ public:
     {
         dpid = 0;
         sName[0] = 0;
-        m_version = g_installedGameContext;
+        m_installLevel = g_installedGameContext;
     }
 
     // The /Od SoD 3.1 body (0x674750) takes a third argument it does not
     // read (`ret 0xc`): the joining players' versions, which SetupLoadGameMode
     // and SetupNewGameMode pass (the hot-seat seats the installed context).
-    // Dreamcast's older signature has two.
+    // Dreamcast's older signature has two. The third fits t_install_level
+    // at 0x674750 (5459), also the result of both selection helpers.
     DC_ADDRESS(0x1473cc, 0x2c)
     DC_LOC(346, 5)
-    CNetPlayerInfo(char* _sName, unsigned long _dpid, int version)
+    CNetPlayerInfo(char* _sName, unsigned long _dpid, t_install_level installLevel)
     {
         dpid = _dpid;
         strcpy(sName, _sName);
-        m_version = g_installedGameContext;
+        m_installLevel = g_installedGameContext;
     }
 };
 SIZE(CNetPlayerInfo, 32);

@@ -4,9 +4,8 @@
 #ifndef HOMM3_GAMEVERSION_H
 #define HOMM3_GAMEVERSION_H
 
-// Product generation recorded in t_save_game_header::gameVersion.  The save
-// loader derives the same three rungs from the on-disk format version when an
-// older header does not carry the field explicitly.
+// Generation of the map product. The game resolves a default request
+// before writing this ordinal to a saved header (type_game_type in game.h).
 enum EGameVersion {
     GAME_VERSION_ROE = 0,
     GAME_VERSION_AB = 1,
