@@ -5,7 +5,7 @@
 
 #include "advmgr_popup.h"
 
-static void TownGateSliderCallback(int state, heroWindow* parentWindow);
+static void TownGateSliderCallback(int state, heroWindow* parent_window);
 
 class TTownGateWindow : public CAdvPopup {
 public:
@@ -47,7 +47,7 @@ private:
 
 public:
     // DC callback 0x169ba8 calls this private method; retail 0x5c2980 agrees.
-    friend void TownGateSliderCallback(int state, heroWindow* parentWindow);
+    friend void TownGateSliderCallback(int state, heroWindow* parent_window);
     void DoModal();
     virtual int WindowHandler(message& msg);
 

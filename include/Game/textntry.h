@@ -32,23 +32,22 @@ public:
     enum EField68 {
         FIELD_68_SCROLLED = 3
     };
-    // The constructor's readType domain. Only one value is
-    // recoverable - the one both retail call sites (armygrp.obj's two
-    // split-count entries) pass and the only one the constructor
-    // branches on: at 4 the text box is inset by (insetX, insetY) on
-    // every side and attributes latches 1. Placeholder spelling, same
-    // rule as above.
+    // Both army split-count entries pass 4 for iReadType. This mode
+    // insets each side by textInsetX or textInsetY and sets attributes to 1.
+    // The constructor treats every other value alike.
     enum EReadType {
         READ_TYPE_INSET = 4
     };
 
     // Dreamcast ends the 0x70-byte editor with autoDraw at +0x6e.
     textEntryWidget();
-    textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
-                    char* text, char* fontName,
-                    int color, unsigned justification,
-                    char* backgroundIcon, int backgroundFrame, int textEntryWidgetId,
-                    int textEntryWidgetStyle, int readType, int insetX, int insetY);
+    textEntryWidget(int textEntryWidgetX, int textEntryWidgetY,
+                    int textEntryWidgetWidth, int textEntryWidgetHeight,
+                    int textStringSize, char* textString, char* textFontName,
+                    int color, unsigned justification, char* backgroundIconName,
+                    int textBackgroundFrame, int textEntryWidgetId,
+                    int textEntryWidgetStyle, int iReadType,
+                    int textInsetX, int textInsetY);
     virtual ~textEntryWidget();
     virtual int Main(message& msg);
     virtual void Draw() const;

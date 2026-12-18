@@ -79,7 +79,7 @@ public:
     // call sites name it: the map object's visit (0x4aa526) passes 0,
     // the town building's page (0x5d2f26) passes 1, and the constructor
     // gates one extra 0x48-byte widget on it.
-    type_university_window(hero* newHero, const type_university* university,
+    type_university_window(hero* new_hero, const type_university* university,
                            bool townUniversity);
     virtual void DoModal(bool bFade);  // slot 6
 

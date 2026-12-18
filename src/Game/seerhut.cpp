@@ -25,8 +25,7 @@
 #include "winmgr.h"
 
 void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
-void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
-                            int amount);
+void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // DC dialog ownership changed with the quest representation. In the old
 // TSeerHut (dc0x12d238..0x12d4dc), one artifact and text-row byte drive
@@ -75,7 +74,7 @@ void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
 // cost vector in edx, summed against the per-player multiplier table the
 // same 0x168-byte player stride reaches. Declared here rather than pulled in
 // from a header - seerhut.cpp is its only consumer in this tree.
-int AI_resource_cost(long player, const int* costs);
+int AI_resource_cost(long player_id, const int* resources);
 
 type_quest* createQuest(int questType, bool seerHut);
 

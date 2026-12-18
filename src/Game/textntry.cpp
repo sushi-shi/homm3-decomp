@@ -71,32 +71,37 @@ DC_ADDRESS(0x1629e8, 0x10e)
 MAC_ADDRESS(0x1af7b0, 0x174)
 OD_ADDRESS(0x6c9500, 0x1af)
 DC_LOC(92, 37)
-textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize,
-    char* text, char* fontName, int color,
-    unsigned justification, char* backgroundIcon, int backgroundFrame,
-    int textEntryWidgetId, int textEntryWidgetStyle, int iReadType, int insetX, int insetY)
-    : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName,
-                 static_cast<font::TColor>(color), textEntryWidgetId, justification, 0, 0x100)
+textEntryWidget::textEntryWidget(
+    int textEntryWidgetX, int textEntryWidgetY,
+    int textEntryWidgetWidth, int textEntryWidgetHeight,
+    int textStringSize, char* textString, char* textFontName,
+    int color, unsigned justification, char* backgroundIconName,
+    int textBackgroundFrame, int textEntryWidgetId, int textEntryWidgetStyle,
+    int iReadType, int textInsetX, int textInsetY)
+    : textWidget(textEntryWidgetX, textEntryWidgetY,
+                 textEntryWidgetWidth, textEntryWidgetHeight,
+                 textString, textFontName, static_cast<font::TColor>(color),
+                 textEntryWidgetId, justification, 0, 0x100)
 {
     cursorIndex = 0;
     autoDraw = false;
     textBack = NULL;
     saveBack = NULL;
-    if (backgroundIcon)
-        textBack = ResourceManager::GetBitmap816(backgroundIcon);
+    if (backgroundIconName)
+        textBack = ResourceManager::GetBitmap816(backgroundIconName);
     displayOffset = 0;
     textLines = 1;
-    bufferSize = static_cast<unsigned short>(textSize);
+    bufferSize = static_cast<unsigned short>(textStringSize);
     Justify = justification;
     focus = false;
-    if (text)
-        Text = text;
+    if (textString)
+        Text = textString;
     if (iReadType == READ_TYPE_INSET) {
         attributes = 1;
-        textX = static_cast<short>(this->x + insetX);
-        textY = static_cast<short>(this->y + insetY);
-        textWidth = static_cast<short>(this->width - insetX * 2);
-        textHeight = static_cast<short>(this->height - insetY * 2);
+        textX = static_cast<short>(this->x + textInsetX);
+        textY = static_cast<short>(this->y + textInsetY);
+        textWidth = static_cast<short>(this->width - textInsetX * 2);
+        textHeight = static_cast<short>(this->height - textInsetY * 2);
     } else {
         attributes = 0;
         textX = this->x;
