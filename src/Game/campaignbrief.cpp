@@ -519,7 +519,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     } else {
         for (i = 0; i < kNumPlayers; ++i)
             gpGame->player[i].Init();
-        gpGame->sCampaign.set_bonus_choice(-1);
+        gpGame->sCampaign.set_bonus_choice(t_campaign_state::BRIEFING_CHOICE_NONE);
     }
 
     zBuffer = new unsigned short[width * height];

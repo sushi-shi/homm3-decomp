@@ -871,7 +871,7 @@ g_campaignVideoLowered	no-native-counterpart		The campaign movie selector compar
 g_campaignVideoFirstLowered	no-native-counterpart		The comparison with video ID 0x18 at 0x488fe2 starts the range of campaign movies that use the lower Y coordinate.
 g_campaignVideoRaised	no-native-counterpart		Video ID 0x45 at 0x488fe7 is the exception within the lowered range, retaining the top-of-screen position.
 g_campaignVideoLoweredY	no-native-counterpart		For the selected lower-position campaign movies, the playback code supplies a vertical offset of 100 pixels at 0x488fec.
-g_campaignVideoNoFade	no-native-counterpart		VideoOpen receives its fade flag from the comparison with ID 100 at 0x488ff4, disabling the fade for that movie.
+g_campaignVideoNoLoop	no-native-counterpart		The comparison at 0x488ff4 clears VideoOpen’s loop argument for campaign movie 100. g_campaignVideoIds maps it to SmackOptions row 135 (H3x2_UAm). Both OpenBink and OpenSmacker take this argument.
 g_campaignSubtitleWidth	no-native-counterpart		The campaign subtitle wrapper takes 608 pixels at 0x48904b and the subtitle blit uses the same width at 0x489255.
 g_campaignSubtitleHeight	no-native-counterpart		Campaign playback clamps its subtitle surface to at least 82 pixels at 0x4890ef and copies an 82-pixel-high strip at 0x489253.
 g_campaignSubtitleX	no-native-counterpart		The campaign subtitle blit takes 96 as the destination X coordinate at 0x48925f.
