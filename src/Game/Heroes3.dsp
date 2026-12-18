@@ -1176,10 +1176,6 @@ SOURCE=..\..\include\Game\netmsg.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\netplayer.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\newgame.h
 # End Source File
 # Begin Source File

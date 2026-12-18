@@ -8,6 +8,7 @@
 #include "dxplay.h"
 #include "inputmgr.h"
 #include "playercount.h"
+#include "struct.h"
 #include "textntry.h"
 #include "window.h"
 #include "netmsg.h"
@@ -155,6 +156,7 @@ protected:
 SIZE(CDPlayHeroes, 0xf4);
 
 extern CDPlayHeroes* pDPlay;
+extern CNetPlayerInfo gsThisNetPlayerInfo;
 extern bool g_lobbyLaunched;
 extern bool gbMPlayer;
 extern bool gbMPlayerHost;

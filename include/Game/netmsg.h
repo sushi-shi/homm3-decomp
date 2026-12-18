@@ -227,8 +227,8 @@ class TAbstractFile;
 // Retail's complex wire-message base is a vptr followed by an ordinary
 // 20-byte CNetMsg image. The subtype constructor at 0x512c50 writes exactly
 // that layout, and 0x512e00 copies a received header into netmsg before
-// dispatching the remaining payload through virtual read(). The ordinal name
-// is retained because neither retail nor DC names that PC-only bridge.
+// dispatching the remaining payload through virtual read(). The Chinese SoD
+// jumps support the shared read, write, receive and transmit interfaces.
 class t_complex_net_message {
 public:
     // The no-subtype form at 0x512c20 (stores the base vtable and
@@ -239,13 +239,11 @@ public:
     virtual bool read(TAbstractFile* infile) = 0;
     virtual bool write(TAbstractFile* outfile) = 0;
     bool receive(CNetMsg* netMsg);
-    bool transmit(int toWho, bool compressMsg,
-                                    bool guaranteed);
+    bool transmit(int toWho, bool compressMsg, bool guaranteed);
     // 0x512c80, the DPID-addressed twin (its args mirror
     // TransmitRemoteDataDPID's tail); CNewPlayerUpdateProc's
     // HandleRequests hands each re-requested header row through it.
-    bool transmit(unsigned long dpid, bool compressMsg,
-                                    bool guaranteed);
+    bool transmit(unsigned long dpid, bool compressMsg, bool guaranteed);
 
     // The received header. ReceiveHeroTownData reads the sender through it.
     //
@@ -278,9 +276,9 @@ public:
         : t_complex_net_message(RS_COMBAT_INIT)
     {
         m_point = type_point(0, 0, 0);
-        m_hasLeftHero = 0;
-        m_hasRightTown = 0;
-        m_hasRightHero = 0;
+        m_leftHero = false;
+        m_rightTown = false;
+        m_rightHero = false;
         m_seed = 0;
         m_winner = 0;
         m_retreatWin = false;
@@ -295,9 +293,9 @@ public:
     type_point m_point;  // +0x018
     // Presence flags; the payloads are m_leftHeroData, m_town and
     // m_rightHeroData.
-    unsigned char m_hasLeftHero;  // +0x01c
-    unsigned char m_hasRightTown;  // +0x01d
-    unsigned char m_hasRightHero;  // +0x01e
+    bool m_leftHero;  // +0x01c
+    bool m_rightTown;  // +0x01d
+    bool m_rightHero;  // +0x01e
     int m_seed;  // +0x020
     int m_winner;  // +0x024
     bool m_retreatWin;  // +0x028
@@ -500,11 +498,6 @@ public:
 };
 SIZE(CSetAsHostMsg, 0x14);
 
-class CPlayerDroppedMsg : public CNetMsg {
-public:
-    int m_gamePos;
-};
-
 // Dreamcast supplies the class/member names and the 24-byte size. Retail's
 // constructor stores subtype 0x3f8 (RS_TURN_UPDATE) and the game position at
 // +20 in both NextPlayer and advManager::StartLocalPlayerTurn.
@@ -655,12 +648,12 @@ public:
     // @dc-inline-origin: 0x2d2e 0x7b526
     // SoD 3.1 /Od 0x4e8990 default-constructs the point and stores the four
     // fields in the body.
-    CMCMoveHero(signed char heroId, signed char direction,
+    CMCMoveHero(signed char heroId, signed char dir,
                 signed char standEnd, type_point point)
         : CMapChange(RS_MOVE_HERO, 0x1c)
     {
         m_heroId = heroId;
-        m_dir = direction;
+        m_dir = dir;
         m_standEnd = standEnd;
         m_point = point;
     }

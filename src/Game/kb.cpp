@@ -32,6 +32,7 @@
 #include "game.h"
 #include "gametypewindow.h"
 #include "global.h"
+#include "herotraits.h"
 #include "hiscore.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -434,36 +435,18 @@ void PollSound()
 //                                                             (herospec.txt)
 //   0x45e250  campaignmusic  InitializeCampaignMusicTraitsTable (cmpmusic.txt); no
 //             Dreamcast row.
-// The remaining declarations below are the ordinary free functions whose
-// bodies are claimed elsewhere but whose owner headers carry them only as
-// CODEVIEW comments.
-bool InitializeRandomTavernText();
+// The remaining startup calls without a shared declaration.
 bool initialize_creature_bank_traits();
-bool InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
-bool InitializeExtraInfoText();
-bool InitializeHeroSpecificAbilitiesTable();
-bool InitializeCampaignMusicTraitsTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
 static void InitMainClasses();
 bool InitializeAdventureEventText();
-bool InitializeSpellTraitsTable();
-bool InitializeHeroTraitsTable();
-bool InitializeHeroClassTraitsTable();
-bool InitializeSSkillTraitsTable();
-bool InitializeArtifactTraitsTable();
-bool InitializeVCDescriptions();
-bool InitializeLCDescriptions();
-bool InitializeTurnDurationText();
 bool InitializeCreatureAnimationTraitsTable();
 bool InitializeArtifactEventText();
 bool InitializeRandomSignText();
 bool InitializeCampaignMapTraitsTable();
 void AI_initialize();
-void ReadPrefs();
-void WritePrefs();
-int SetupCDDrive();
 
 // Source-static helpers defined later in CodeView order.
 static bool LoadGameData();

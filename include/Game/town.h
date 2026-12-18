@@ -13,22 +13,11 @@
 
 struct TownExtra;  // canonical definition in Game.h
 
-// The retail town-event building tables contain 41 entries per faction.
-enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
-
 enum ETownConstants {
-    // The Rust map generator imports this alias of TTownType's count.
-    TOWN_TYPE_COUNT = kNumTownTypes,
-    // Restoration of Erathia has the first eight towns.
-    TOWN_TYPE_ROE_COUNT = eTownConflux,
-    // Room for two horde buildings and their upgrades per faction.
-    TOWN_HORDE_SLOTS = 4,
     // The seven base dwellings precede the corresponding upgrades in
     // gDwellingType, population, generator_bonus and DwellingCosts.
     TOWN_DWELLING_COUNT = 7,
-    TOWN_DWELLING_SLOTS = 2 * TOWN_DWELLING_COUNT,
-    // BUILDING.TXT gives each faction nine special cost rows.
-    TOWN_SPECIAL_BUILDING_COST_ROWS = 9
+    TOWN_DWELLING_SLOTS = 2 * TOWN_DWELLING_COUNT
 };
 
 // Building ids. DC LF_ENUM `type_building_id` (T_INT4, 245 enumerators:
@@ -633,6 +622,9 @@ public:
     static type_building_id UpgradedDwellingID(type_building_id id);
 
 protected:
+    // Two horde buildings and their upgrades per faction.
+    enum { TOWN_HORDE_SLOTS = 4 };
+
     // Retail .data
     // 0x6887a0, nine 4-entry rows of 8 bytes (0x6887a0..0x6888c0);
     // initialize_hordes walks it with a 0x10 (two-entry) inner step
@@ -655,6 +647,9 @@ protected:
     // NeutralBuildingCosts' leading bound is the only soft number: the
     // 17 rows the band uses end 8 bytes short of SpecialBuildingCosts.
     static int NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
+
+    // BUILDING.TXT gives each faction nine special cost rows.
+    enum { TOWN_SPECIAL_BUILDING_COST_ROWS = 9 };
     static int SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
 };
 SIZE(town, 360);
@@ -689,6 +684,9 @@ extern const char* gTownSizeNames[4];
 // The town-name table InitializeTownNameText fills (text.cpp) and
 // GetRandomTownName (game.cpp) reads.
 extern const char* gTownNames[kNumTownTypes][16];
+
+// The retail town-event building tables contain 41 entries per faction.
+enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
 
 // The h3m editor's 41-slot building column order, one row per town
 // type (retail .data 0x6888c0, nine 41-int rows): row content maps the
@@ -738,16 +736,5 @@ extern TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 // through five. initialize_spells generates one extra candidate per row so
 // Tower's Library can expose it.
 extern signed char gSpellLimits[5];
-
-// Retail .rdata 0x642e20, the four horde building ids in slot order
-// {HORDE_ID, HORDE_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID} -
-// get_horde_effect's scan turns a building id into the
-// const_horde_effects column. Name INVENTED (no DC symbol); the four
-// values are read from the pinned image. Typed type_building_id
-// (an identical 4-byte load to int): create_building
-// assigns a row entry to its type_building_id result, which
-// the enum element type carries without a cast, while every int reader
-// (get_horde's return, the bitNumber indexes) narrows implicitly.
-extern const type_building_id g_hordeBuildings[TOWN_HORDE_SLOTS];
 
 #endif  /* HOMM3_TOWN_H */

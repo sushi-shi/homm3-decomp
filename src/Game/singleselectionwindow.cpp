@@ -11,6 +11,7 @@
 #include "map_io.h"
 #include "dxplay.h"
 #include "remote.h"
+#include "netmsg.h"
 #include "singleselectionwindow.h"
 #include "button.h"
 #include "u2dvers.h"

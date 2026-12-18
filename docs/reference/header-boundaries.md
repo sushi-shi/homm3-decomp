@@ -527,6 +527,65 @@ the precompiled header but leaves the precise include list open.
   `hdrstop`) changes no byte of these objects and no row of the table.
   Whether the 137 had one is **unknown** and stays unmodelled.
 
+### Player drops and startup declarations
+
+Dreamcast gives `CAdvMgrNetMsgHandler::HandleNetMsg` a
+`CPlayerDropMsg *pMsg` at 0x58f0. Type 0x2cc0 puts the unsigned
+`m_dpid` at +0x14. The Windows sender writes the dropped player's
+DirectPlay ID both there and at +4. The adventure handler separately
+looks up a game position for its popup test. It passes the ID to
+`HandlePlayerDrop`. Both reads use the same packet as the command
+handler. The duplicate class with a signed position was a reconstruction
+error.
+
+Dreamcast type 0x2c7b names the combat presence flags `m_leftHero`,
+`m_rightTown` and `m_rightHero`. The Windows base gains a vptr, so
+these three bytes start at +0x1c. Boolean storage is inferred from
+the tests on both input paths and the two result flags beside them.
+The hero and town objects follow separately.
+
+`remote.cpp` defines `gsThisNetPlayerInfo`. Its users already read
+`remote.h`, which can declare it using the `CNetPlayerInfo` definition
+in `struct.h`. The selection window needs the handler interface in
+its header and reads the packet definitions in its implementation.
+
+The startup declarations in `kb.cpp` obscured several existing interfaces.
+The three lobby loaders belong with the selection text (Dreamcast
+0x12ff40, 0x12ffa4 and 0x130008, Chinese SoD 0x669ec0, 0x669f40 and
+0x669fc0). The adventure loaders at Dreamcast 0x5714 and 0x57cc fill
+the tables declared in `advmgr.h`. The preferences and CD routines
+share `misc.h`. The three hero and skill loaders at Dreamcast
+0xd5a40, 0xd5ab4 and 0xd5b28 publish read-only tables. Only their
+implementation needs the writable arrays. The artifact and hero
+specialty tables follow the same ownership rule.
+
+These header choices are inferences. With only the duplicate packet
+removed, VC6 moved a load in the region loop of `TCampaignBrief`
+(0x4590c0) without changing the constructor's size or relocation count.
+In the first trials the three loader groups restored the retail
+instructions together. Each alone and the lobby paired with either
+other group left the load displaced. The combined source also accounts
+for the hero and skill declarations and the widget constants.
+
+### Town table widths
+
+Dreamcast type 0x1aa3 has fourteen entries each in `population` and
+`generator_bonus`. The same two groups of seven occur in the public
+creature table. The other widths have narrower uses. The 41-column
+event table at 0x6888c0 is public. The horde and special cost tables
+belong to `town`. All six Complete code references to the four horde
+IDs at 0x642e20 are in that unit, with the same four entries at
+Dreamcast 0x1b3fd8. The 0x6a82dc..0x6a8bb8 span contains nine rows of
+seven integers per faction, independent of the number of factions.
+
+The generator already clears `eTownConflux` on older maps. This first
+excluded faction and `kNumTownTypes` supply the two upper bounds in
+the same type. With the two protected widths declared alongside their
+tables, `initialize_game_data` at 0x4eb730 and `hero::GiveArtifact` at
+0x4e3070 reproduce Complete without changing either function. A single
+public list of all widths changed the first mask walk to use separate
+indexed stores.
+
 ### The three hoisted `terrain.h` includes
 
 `event_record.cpp`, `overview.cpp` and `creature_bank.cpp` read
