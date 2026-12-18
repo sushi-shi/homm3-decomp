@@ -1105,16 +1105,23 @@ Complete over all 1,373 instructions), `TSingleSelectionWindow`'s
 constructor (SoD's twenty `(*GameText)[...]` lookups give 99.997%: one SIB
 operand order in the portrait loop; `vc6 states` phase 1 restores it).
 
-## Voronoi ring check (2026-12-18)
+## Voronoi ring check removed (2026-12-18)
 
-`type_edge::splice` checks both successors' back links before swapping
-them. Each half-edge starts as its own ring and the two swaps preserve
-the invariant. No assertion text survives. SoD 3.1 at 0x725800 reads both
-links directly and calls swap twice. Keep those field reads. Without
-the check VC6 expands the diagonal's `createEdge` in the Complete
-constructor (0x5fd010, 83.35%). With it the constructor matches exactly.
-Named reverse-edge locals and alternative swap spellings did not recover
-the call. Revisit the check if more evidence of the original source appears.
+Chinese SoD 3.1 at `0x725800` exchanges the successors' back links,
+then the successors, with two calls to `swap`. Mac `0x25c184` expands
+both swaps. Neither supplies evidence for the former assertion in
+`type_edge::splice`.
+
+Removing the assertion alone drops the Complete constructor at `0x5fd010`
+to 83.35%. VC6 charges 52 instead of 54 for each perimeter splice and
+has 115 left for a diagonal `createEdge` costing 112. Keeping the two
+input pairs and the newly allocated edge pointer constant in `createEdge`
+raises its cost to 116. The four perimeter expansions leave 99 for
+the diagonal, which stays a call. The destructor uses an unsigned vector
+index declared before the loop, as in `removeEdge` and `buildVertices`.
+This retains the SoD `_Destroy` at `0x727590` ahead of the lava mask
+initializers at `0x7275b0` and `0x7275d0`. All 20 Complete functions
+match. The original top-level qualifiers and local spelling are unknown.
 
 ## Magic Mirror call order (2026-12-18)
 
