@@ -936,11 +936,10 @@ forms; od-structure.md lists the dips they leave.
   but drops `type_AI_player::buy_creatures` to 93.10%, philai's `MoveHero`
   to 95.92% and `CheckForArtifactWin` to 99.75%; with it the /Od form of
   `buy_creatures` (no `maskPtr`, shared counter) stays at 92.69%.
-- **`advManager::CombatMonsterEvent` (events.cpp)**: the offset-quotient
-  call that replaced the assignment-in-divide lever above is gone. The SoD
-  3.1 /Od body (0x526fd0) divides plainly (`fild; fidiv`); a checked
-  dividend (`HOMM3_CHECKED_OPERAND`) keeps that and gives the game's load
-  order, exact in both builds with the /Od locals and statements.
+- `advManager::CombatMonsterEvent` divides the converted army value by
+  `combatValue` directly. Parentheses around the dividend preserve
+  Complete's load order and SoD 3.1 /Od's `fidiv` (0x526fd0). Neither
+  the offset helper nor the operand check is needed.
 
 ## Inventions audit against the SoD 3.1 jump table (lane P12, 2026-12-14)
 

@@ -20,7 +20,6 @@
 #include "game.h"
 #include "hero.h"
 #include "herospec.h"
-#include "homm3_quotient.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -3050,8 +3049,7 @@ void combatManager::Armageddon(int level, int power)
 //
 // Evidence: SoD 3.1 /Od 0x6a3040 declares every local ahead of the first
 // test, in this order, with no initial values. It loads the progress
-// divisor separately (`fild; fild; fdivp` at 0x6a30d9, the checked
-// quotient; docs/vc6/regalloc.md, x87 rounding temporaries), stores
+// divisor separately at 0x6a30d9 (both casts parenthesized), stores
 // atan2's result straight into the angle and scales the stored wobble
 // and step in place (`fst` at 0x6a31ce).
 VA(0x005a5260, 0x1DC)
@@ -3079,9 +3077,9 @@ void combatManager::ResetBoltAngle(SBolt* psBolt)
     if (remaining > psBolt->m_totalLength) {
         psBolt->m_progress = 0;
     } else {
-        psBolt->m_progress = checked_quotient(
-            static_cast<float>(psBolt->m_totalLength - remaining),
-            static_cast<float>(psBolt->m_totalLength));
+        psBolt->m_progress =
+            (static_cast<float>(psBolt->m_totalLength - remaining)) /
+            (static_cast<float>(psBolt->m_totalLength));
     }
 
     if (psBolt->m_startThickness != psBolt->m_endThickness) {

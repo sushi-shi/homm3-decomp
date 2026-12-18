@@ -2969,7 +2969,11 @@ in the former. The latter stores the result into a float. Both use
 `(A) / b`, matching SoD 3.1 at 0x470d94 and 0x5e87a1 and restoring
 Complete from 98.98% and 97.87% respectively. The instructions distinguish
 neither C casts from `static_cast` nor signed `long` from signed `int`.
-No check or helper is required.
+`CombatMonsterEvent` also uses `(A) / b`, matching the double ratio
+recorded in Dreamcast and the direct division at Mac 0xb95e8.
+`CheckSetMouseDirection`, `ResetBoltAngle`, `SetupPuzzlePieces` and
+both steps in `army::Fly` use `(A) / (B)` with floats. No check or helper
+is required.
 
 #### Earlier probes
 
