@@ -625,8 +625,8 @@ NewfullMap::~NewfullMap()
 }
 
 // DC lines 539/541/542 prove the guard, array deletion and null store.
-// Complete extends this with map-object deletion/clear, the sequence the
-// destructor and init share; sprite disposal stays destructor-only.
+// Complete also deletes and clears the quests. The destructor and Init
+// share this cleanup. Only the destructor disposes of sprites.
 DC_ADDRESS(0x0ec724, 0xe8)
 MAC_ADDRESS(0x11f184, 0xa0)
 DC_LOC(537, 8)
@@ -637,9 +637,9 @@ void NewfullMap::Close()
         cellData = NULL;
     }
 
-    for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
-        delete m_mapObjectData[i];
-    m_mapObjectData.clear();
+    for (unsigned int i = 0; i < m_quests.size(); ++i)
+        delete m_quests[i];
+    m_quests.clear();
 }
 
 VA_COMPGEN(0x004fd460, 0x58, VECTOR_DELETING_DTOR, NewmapCell)
@@ -743,7 +743,7 @@ int NewfullMap::SaveSeerList(TAbstractFile* outfile)
 
 // DC TSeerHut::LoadSeerList (0x12d854, seerhut.cpp:503..522) owns the
 // count/read/resize/row-load operation. Complete moves the pool into this
-// map, makes row load void, and registers quests in m_mapObjectData.
+// map, makes row load void, and registers quests in m_quests.
 //
 // Evidence: the SoD jump table places this body (0x5a3e30) and its save
 // twin (0x5a3d80) under Dreamcast's capitalized names as NewfullMap
@@ -764,7 +764,7 @@ int NewfullMap::LoadSeerList(TAbstractFile* infile, int saveVersion)
         SeerHutList[hutIndex].load(infile, saveVersion);
         type_quest* quest = SeerHutList[hutIndex].get_quest();
         if (quest)
-            m_mapObjectData.push_back(quest);
+            m_quests.push_back(quest);
     }
     return 0;
 }
@@ -784,7 +784,7 @@ void NewfullMap::save_quest_guards(TAbstractFile* outfile)
 // and newer, immediately after the older seer-hut list. Retail reads the
 // 16-bit count without branching on the byte count, resizes the five-byte
 // type_quest_guard vector, loads every row, and registers each non-null polymorphic
-// quest record in mapObjectData just as the seer-hut loop in Load does.
+// quest record in m_quests just as the seer-hut loop in Load does.
 
 // The quest pointer is a named local read once before the test: Mac
 // 0x11f8a8..0x11f8b8 loads it, stores it to its own slot ahead of the branch
@@ -816,7 +816,7 @@ void NewfullMap::load_quest_guards(
         m_questGuardList[i].load(infile, saveVersion);
         type_quest* quest = m_questGuardList[i].get_quest();
         if (quest)
-            m_mapObjectData.push_back(quest);
+            m_quests.push_back(quest);
     }
 }
 
@@ -1300,10 +1300,10 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
                 return -1;
             c->ObjectCellList.resize(int_buffer);
 
-            for (unsigned int i = 0; i < c->ObjectCellList.size(); ++i) {
-                count = infile->read(&c->ObjectCellList[i],
-                                     sizeof(c->ObjectCellList[i]));
-                if (count < sizeof(c->ObjectCellList[i]))
+            for (int x = 0; x < c->ObjectCellList.size(); ++x) {
+                count = infile->read(&c->ObjectCellList[x],
+                                     sizeof(c->ObjectCellList[x]));
+                if (count < sizeof(c->ObjectCellList[x]))
                     return -1;
             }
 
@@ -1512,14 +1512,14 @@ MAC_ADDRESS(0x121094, 0xc4)
 DC_LOC(1293, 20)
 int NewfullMap::saveTreasureList(TAbstractFile* outfile)
 {
-    unsigned int i;
-    short listSize = static_cast<short>(CustomTreasureList.size());
-    int count = outfile->write(&listSize, sizeof(listSize));
-    if (count < sizeof(listSize))
+    int x;
+    short short_buffer = static_cast<short>(CustomTreasureList.size());
+    int count = outfile->write(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
-    for (i = 0; i < CustomTreasureList.size(); ++i) {
-        int result = saveTreasureData(outfile, CustomTreasureList[i]);
-        if (result < 0)
+    for (x = 0; x < CustomTreasureList.size(); ++x) {
+        int err = saveTreasureData(outfile, CustomTreasureList[x]);
+        if (err < 0)
             return -1;
     }
     return 0;
@@ -2393,9 +2393,11 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 // every shipyard cell in the object's three-wide horizontal footprint.
 // The private name follows town::update_shipyard in Dreamcast. Its
 // Chinese SoD 0x5a8530 jump lies in 3..5 and the candidate gives 4.
-// The function-scope counters and cell pointer follow the /Od body.
+// Dreamcast readShipyardData gets checkX and checkY from FindTrigger.
+// The map scan now supplies those coordinates for legal_cells[x].
+// Its candidate point, cell and terrain keep the earlier local names.
 // Dead in retail (never read; SoD 3.1 /Od 0x5a8530, unconfirmed in Complete):
-// the boat cell's terrain copied into a local nothing reads (name ours).
+// the candidate cell's terrain is copied to a local before the water test.
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
 OD_ADDRESS(0x5a8530, 0x27c)
@@ -2415,47 +2417,48 @@ void NewfullMap::update_shipyards()
         {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
     };
 
-    int x;
-    int y;
-    int z;
     int checkX;
-    int count;
-    NewmapCell* cell;
+    int checkY;
+    int z;
+    int cellX;
+    int x;
+    NewmapCell* shipyardCell;
 
     for (z = 0; z < GetNumLevels(); ++z) {
-        for (y = 0; y < MAP_HEIGHT; ++y) {
-            for (x = 0; x < MAP_WIDTH; ++x) {
-                cell = this->cell(x, y, z);
-                if (!cell->is_trigger)
+        for (checkY = 0; checkY < MAP_HEIGHT; ++checkY) {
+            for (checkX = 0; checkX < MAP_WIDTH; ++checkX) {
+                shipyardCell = this->cell(checkX, checkY, z);
+                if (!shipyardCell->is_trigger)
                     continue;
-                if (cell->type != SHIPYARD)
+                if (shipyardCell->type != SHIPYARD)
                     continue;
 
-                type_point newPoint;
-                newPoint.z = z;
-                for (count = 0; count < 12; ++count) {
-                    newPoint.x = x + legal_cells[count].x;
-                    newPoint.y = y + legal_cells[count].y;
-                    if (!newPoint.is_valid())
+                type_point new_point;
+                new_point.z = z;
+                for (x = 0; x < 12; ++x) {
+                    new_point.x = checkX + legal_cells[x].x;
+                    new_point.y = checkY + legal_cells[x].y;
+                    if (!new_point.is_valid())
                         continue;
 
-                    NewmapCell* boatCell = this->cell(newPoint);
-                    TTerrainType terrain = boatCell->GroundSet;
-                    if (boatCell->GroundSet != eTerrainWater)
+                    NewmapCell* cell = this->cell(new_point);
+                    TTerrainType terrain = cell->GroundSet;
+                    if (cell->GroundSet != eTerrainWater)
                         continue;
-                    if (boatCell->IsBlocked)
+                    if (cell->IsBlocked)
                         continue;
-                    if (boatCell->is_trigger && boatCell->type != BOAT)
+                    if (cell->is_trigger && cell->type != BOAT)
                         continue;
 
-                    for (checkX = x - 1; checkX <= x + 1; ++checkX) {
-                        if (checkX < 0 || checkX >= MAP_WIDTH)
+                    for (cellX = checkX - 1; cellX <= checkX + 1;
+                         ++cellX) {
+                        if (cellX < 0 || cellX >= MAP_WIDTH)
                             continue;
-                        cell = this->cell(checkX, y, z);
-                        if (cell->type != SHIPYARD)
+                        shipyardCell = this->cell(cellX, checkY, z);
+                        if (shipyardCell->type != SHIPYARD)
                             continue;
-                        cell->shipyard_info.boatX = newPoint.x;
-                        cell->shipyard_info.boatY = newPoint.y;
+                        shipyardCell->shipyard_info.boatX = new_point.x;
+                        shipyardCell->shipyard_info.boatY = new_point.y;
                     }
                     break;
                 }
@@ -2535,32 +2538,32 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     int x;
     int y;
     mine tempMine;
-    int mineTypes;
-    int found;
+    unsigned char uchar_buffer;
+    int numChoices;
     int choice;
-    int type;
+    int i;
     char padding[3];
 
-    count = infile->read(&mineTypes, 1);
-    if (count < sizeof(char))
+    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
 
-    found = 0;
-    for (type = 0; type < 8; ++type) {
-        if (static_cast<unsigned char>(mineTypes) & (1 << type))
-            ++found;
+    numChoices = 0;
+    for (i = 0; i < 8; ++i) {
+        if (uchar_buffer & (1 << i))
+            ++numChoices;
     }
 
-    choice = Random(1, found);
-    found = 0;
-    for (type = 0; type < 8; ++type) {
-        if (static_cast<unsigned char>(mineTypes) & (1 << type)) {
-            ++found;
-            if (found == choice)
+    choice = Random(1, numChoices);
+    numChoices = 0;
+    for (i = 0; i < 8; ++i) {
+        if (uchar_buffer & (1 << i)) {
+            ++numChoices;
+            if (numChoices == choice)
                 break;
         }
     }
-    tempMine.type = static_cast<char>(type);
+    tempMine.type = static_cast<char>(i);
 
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
@@ -2605,10 +2608,8 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 // at bits 0..11, the army-size grade at 12..16, the custom-record index at
 // 19..26 with its marker at 31, and the never-flees / no-growth flags above.
 
-// The army-size grade is a five-way dispatch, and four of its arms roll:
-// grade 0 is the sentinel -4, grades 1..3 draw Random(1,7), Random(1,10) and
-// Random(4,10), grade 4 is a flat 10, and anything past 4 passes the stream
-// byte through unchanged.
+// Disposition grade 0 sets the sentinel -4. Grades 1..3 draw Random(1,7),
+// Random(1,10) and Random(4,10). Grade 4 always sets 10.
 
 // Two version tests, both on gpGame->sMapHeader.iVersion rather than a
 // parameter: the leading identifier dword is skipped entirely on the oldest
@@ -2619,8 +2620,9 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
 // to the game with the identifier read at the top; the two bytes read just
 // before are discarded padding.
 
-// DC records one unsigned char_buffer, signed disposition and short_buffer,
-// and a block-scoped MonsterData constructor.
+// Dreamcast uses unsigned char_buffer. Complete 0x501493 and Chinese SoD
+// 0x5a8de1 sign-extend the grade byte. Chinese SoD also preserves the
+// distinct grade and disposition slots seen on Dreamcast.
 // Both Complete builds clear MonsterInfo bits 27..30 after dontGrow (mask
 // 0x87fbffff).
 VA(0x005013b0, 0x3DC)
@@ -2634,8 +2636,9 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     short short_buffer;
     char char_buffer;
     int x;
-    // DC and Mac leave disposition untouched for an out-of-range input;
-    // there is no default assignment.
+    // Retail bug: An invalid grade leaves disposition uninitialized.
+    // Complete reloads the input byte at 0x5014de. Chinese SoD 0x5a8e35
+    // reads a separate stack slot. The switch has no default in either.
     char disposition;
     int ListSize = CustomMonsterList.size();
 
@@ -3311,9 +3314,9 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
         return -1;
     tempGarrison.playerOwner = char_buffer;
 
-    char pad[3];
-    count = infile->read(pad, sizeof(pad));
-    if (count < sizeof(pad))
+    char padding1[3];
+    count = infile->read(padding1, sizeof(padding1));
+    if (count < sizeof(padding1))
         return -1;
 
     for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
@@ -3342,9 +3345,9 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     gpGame->garrisonPool.push_back(tempGarrison);
     garrisonObject->extraInfo = gpGame->garrisonPool.size() - 1;
 
-    char padding[8];
-    count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
+    char padding2[8];
+    count = infile->read(padding2, sizeof(padding2));
+    if (count < sizeof(padding2))
         return -1;
     return 0;
 }
@@ -3382,7 +3385,7 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
     SeerHutList.push_back(SeerData);
     seerObject->extraInfo = SeerHutList.size() - 1;
     if (SeerData.get_quest())
-        m_mapObjectData.push_back(SeerData.get_quest());
+        m_quests.push_back(SeerData.get_quest());
     return 0;
 }
 
@@ -3395,7 +3398,7 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
     m_questGuardList.push_back(questGuard);
     tempObject->extraInfo = m_questGuardList.size() - 1;
     if (questGuard.get_quest())
-        m_mapObjectData.push_back(questGuard.get_quest());
+        m_quests.push_back(questGuard.get_quest());
 }
 
 // SoD 3.1 0x5abae6 calls the four-byte value reader. Mac 0x125814
@@ -4781,8 +4784,8 @@ MAC_ADDRESS(0x128764, 0x70)
 OD_ADDRESS(0x5aed50, 0x66)
 void NewfullMap::hero_defeated(THeroID heroId, int player)
 {
-    for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
-        m_mapObjectData[i]->hero_defeated(heroId, player);
+    for (unsigned int i = 0; i < m_quests.size(); ++i)
+        m_quests[i]->hero_defeated(heroId, player);
 }
 
 VA(0x00505d60, 0x3F)
@@ -4790,8 +4793,8 @@ MAC_ADDRESS(0x1287d4, 0x88)
 OD_ADDRESS(0x5aedd0, 0x66)
 void NewfullMap::monster_defeated(type_point point, int player)
 {
-    for (unsigned int i = 0; i < m_mapObjectData.size(); ++i)
-        m_mapObjectData[i]->monster_defeated(point, player);
+    for (unsigned int i = 0; i < m_quests.size(); ++i)
+        m_quests[i]->monster_defeated(point, player);
 }
 
 VA(0x00505da0, 0xF8)
