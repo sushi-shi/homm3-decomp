@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "herospec.h"
 #include "primaryskill.h"
 #include "quest.h"
 #include "seerrewardtype.h"
@@ -22,6 +23,27 @@ struct type_point;
 // array with Dinkumware strings; TSeerHut::GetName keeps the shared header
 // accessor boundary over the revised storage.
 extern const std::vector<std::string>& g_seerHutNameList;
+
+// Dreamcast 0x7184, 0x7186 and 0x7189 give the three eight-byte reward
+// records. Both Windows readers load a signed byte for the primary
+// skill bonus and store the troop count in the low sixteen bits.
+struct TSeerResourceReward {
+    EGameResource resType;
+    int resQty;
+};
+SIZE(TSeerResourceReward, 8);
+
+struct TSeerPrimarySkillReward {
+    TPrimarySkill skillType;
+    int bonus : 8;
+};
+SIZE(TSeerPrimarySkillReward, 8);
+
+struct TCreatureStack {
+    TCreatureType Creature;
+    int numTroops : 16;
+};
+SIZE(TCreatureStack, 8);
 
 #pragma pack(push, 1)
 
@@ -90,50 +112,29 @@ public:
 };
 SIZE(type_quest_guard, 0x5);
 
-// Bytes +5..+0x10 of TSeerHut. The hut initializes the common type
-// word; the remaining eight bytes are the selected reward's payload.
-//
-// Evidence: the reward record keeps Dreamcast's name for the reward data,
-// TSeerData; it and its four members fit the SoD 3.1 jump table.
+// SoD 0x664940 saves the twelve bytes following the quest guard. The
+// object is Dreamcast's TSeerData (0x266a) without its leading QuestArtifact.
+// Quest requirements now belong to type_quest. The ten reward alternatives
+// retain their original types. The morale and luck bit fields overlap.
 struct TSeerData {
-public:
-    int m_rewardType;
+    TSeerRewardType RewardType;
     union {
-        int m_experience;
-        int m_mana;
-        int m_artifact;
-        int m_spell;
-        // Dreamcast's MoraleBonus / LuckBonus bit-fields share this byte;
-        // the reward type says which.
-        struct {
-            signed int m_bonus : 8;
-        } m_moraleLuck;
-        // Dreamcast's SecondarySkillData {type, level}: the mastery the
-        // reward raises the skill to, not an increment.
-        struct {
-            int m_skillType;
-            int m_level;
-        } m_secondarySkill;
-        struct {
-            int m_resourceType;
-            int m_quantity;
-        } m_resource;
-        struct {
-            int m_skillType;
-            signed int m_bonus : 8;
-        } m_primarySkill;
-        struct {
-            int m_creatureType;
-            signed int m_count : 16;
-            signed int : 16;
-        } m_creature;
-    } m_value;
+        int ExperienceBonus;
+        int ManaBonus;
+        int MoraleBonus : 8;
+        int LuckBonus : 8;
+        TSeerResourceReward ResourceReward;
+        TSeerPrimarySkillReward PrimarySkillReward;
+        SecondarySkillData SecondarySkillReward;  // Desired mastery.
+        TArtifact ArtifactReward;
+        SpellID SpellReward;
+        TCreatureStack CreatureReward;
+    };
 
     int get_AI_value(const hero* currentHero) const;
-    void GiveReward(hero* currentHero, bool humanPlayer);
-    int GetRewardExtra(const hero* thisHero);
+    void GiveReward(hero* current_hero, bool human_player);
+    int GetRewardExtra(const hero* this_hero);
     EGameResource GetRewardType();
-
 };
 SIZE(TSeerData, 0xc);
 
