@@ -330,7 +330,6 @@ Not applied:
 | --- | --- | --- |
 | `army.cpp` `do_attack(army*, int)` | `m_spellInfluence[59]` is `SPELL_BERSERK` | non-exact (99.96) |
 | `viewarmywindow.cpp` battle constructor | `CAdvPopup(..., 0x12)`, justify 0 | non-exact (99.02) |
-| `seerhut.cpp` `showSkillRequirementsDialog` | `0x1f + i` is `RES_PRIMARY_SKILL_ATTACK + i` | inlined into a lever body (`type_skill_quest::doProgressDialog`) |
 | `ai_combat.cpp` `AI_auto_combat`, `AI_value_of_combat` | `attackerLuck`/`defenderLuck` hold combat modifiers | DC names (`attacker_luck`) |
 | `wingraph.cpp`, `drawing.cpp` `DrawFrame` | 800/600 and 800/556 | window.h not visible in wingraph; 556 is the combat area, no name |
 | `armygrp.cpp` | `m_flags & 0x1000`, `& 0x800` spell flags | no names |

@@ -28,6 +28,7 @@
 #include "armygrp.h"
 #include "artifact.h"
 #include "heroid.h"
+#include "primaryskill.h"
 #include "questtype.h"
 
 class hero;
@@ -290,15 +291,17 @@ public:
 // read everywhere else.
 class type_skill_quest : public type_quest {
 public:
-    signed char m_requiredSkills[4];  // +0x40
+    char m_requiredSkills[kNumPrimarySkills];  // +0x40
 
-public:
     type_skill_quest(bool seerHut);
 
-    std::string skillRequirementText(
-        const signed char (&skills)[4]) const;
-    void showSkillRequirementsDialog(const char* text, const signed char* skills);
+protected:
+    // Both protected signatures fit the Chinese jumps with the same
+    // const char array (QBD). See SoD 0x65e080 and 0x65e4e0.
+    std::string get_skill_string(const char skills[kNumPrimarySkills]) const;
+    void do_dialog(const char* text, const char skills[kNumPrimarySkills]);
 
+public:
     virtual bool can_complete_quest(const hero* currentHero);
     virtual type_quest_type get_type() const;
     virtual void do_progress_dialog(const hero* currentHero);
