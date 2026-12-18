@@ -373,16 +373,19 @@ inline long searchArray::get_danger_value(type_point point) const
 // storage through the loader pointer at TOC 1+0x720.
 DATA(0x00699284) extern searchArray* gpSearchArray;
 
-// The eight-direction step table at 0x678150, four bytes a row:
-// (dx, dy, 0x10, 0) for N, NE, E, SE, S, SW, W, NW in that order.
-// Dreamcast publishes the source name/type as `tilePoint* normalDirTable`;
-// retail names the same base and reads its x/y fields at +0/+1. The two
-// legacy stride-four aliases are now expressed as fields of this aggregate.
+// One step on the map. The direction table uses signed x and y deltas.
+
+// Dreamcast names tilePoint and normalDirTable. Each row ends in 10 00
+// on Windows (0x678150), Dreamcast and Android, and in 00 01 on PowerPC
+// (Mac data+0x430c4). Four zero bits followed by a twelve-bit one give
+// both orders. No reader establishes what the final field means, or
+// whether anything occupies the first four bits.
 struct tilePoint {
 public:
     signed char m_x;
     signed char m_y;
-    short m_frameOffset;
+    unsigned short : 4;
+    unsigned short m_unknown : 12;
 };
 SIZE(tilePoint, 4);
 
