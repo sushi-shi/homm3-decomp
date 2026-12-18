@@ -35,7 +35,7 @@ struct SmackManagerStruct {
     int m_id;                     // +0x18
     int m_loop;                   // +0x1c
     int m_paused;                 // +0x20
-    int m_advance;                // +0x24 widened from ShowVideo's bool
+    int m_advance;                // +0x24 widened from VideoOpen's bool
     unsigned long m_bufferFlags;  // +0x28 SMACKBUFFER555/565
 };
 SIZE(SmackManagerStruct, 0x2c);
@@ -68,29 +68,26 @@ struct AnimHeaderStruct {
 
 // Per-id video descriptor table (.data 0x6839c0, defined in smackmgr.cpp;
 // stride 20). Both codecs index this table by video ID.
-// ShowVideo reads the two archive stems it opens the video and audio
-// Smacker tracks with out of +0 and +4; the byte that selects the bink
-// arm is at +8. Names provisional.
+// OpenSmacker and OpenBink read the main clip stem at +0 and the
+// optional looping clip stem at +4. VideoOpen and VideoPlay check the
+// Bink permission at +8. Member names are inferred.
 // Pointer qualification is inferred from the DC-proven char* interface of
 // BinkManager::GetBinkFilePtr; retail passes both fields directly. This does
 // not establish the descriptor's original name or owning translation unit.
 struct SVideoDescriptor {
-    char* m_smkStem;              // +0   video track archive stem
+    char* m_mainStem;             // +0
     // The second clip ("" = none): opened beside the first, it takes over
     // and loops once the first ends (rtstart/rtloop, lbstart/lbloop...).
     char* m_loopStem;             // +4
     bool m_useBink;               // +8
-    // Role-derived: both frame pumps decode the second track and call
-    // FadeScreen(0, 4, 0) when this byte is set at the track transition.
-    bool m_fadeInSecondTrack;               // +9
-    // Fade out on the user's abort, at the clip-1 to loop-clip switch and
-    // at the natural end (in place of UpdateScreen).
-    bool m_fadeOut;  // +0x0a
-    // Role-derived: the Bink opener maps this byte to BINKNOSKIP
-    // (0x00400000), proven by vendor/bink-0.5a/orig/bink.h.
-    // The parallel Smacker opener maps the same policy to SMACKPRELOADALL.
-    bool m_noFrameSkip;               // +0x0b
-    char m_padC[8];              // 20-byte stride
+    // Both decoders can fade in the second clip on the transition.
+    bool m_fadeInSecondClip;      // +9
+    // Fade out on abort, at the clip switch and at the natural end.
+    bool m_fadeOut;               // +0x0a
+    // Bink requests BINKNOSKIP and Smacker requests SMACKPRELOADALL.
+    bool m_noFrameSkip;           // +0x0b
+    // All 141 rows end in eight zero bytes. Neither decoder reads them.
+    char m_unknown[8];            // +0x0c
 };
 namespace SmackManager {
 extern SVideoDescriptor SmackOptions[];   // .data 0x6839c0

@@ -974,7 +974,7 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmackState.m_bufferFlags);
     }
 
-    SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(SmackManager::SmackOptions[id].m_smkStem,
+    SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(SmackManager::SmackOptions[id].m_mainStem,
         trackMask, videoMode);
     if (!SmackManager::g_playingSmackState.m_smack) {
         VideoClose();
@@ -1059,7 +1059,7 @@ void NextSmackerFrame()
                 SmackClose(SmackManager::g_playingSmackState.m_smack);
                 SmackManager::g_playingSmackState.m_smack = NULL;
                 smk = SmackManager::g_playingSmackState.m_smack2;
-                if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeInSecondTrack) {
+                if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeInSecondClip) {
                     SmackDoFrame(smk);
                     gpWindowManager->FadeScreen(0, 4, false);
                 }
