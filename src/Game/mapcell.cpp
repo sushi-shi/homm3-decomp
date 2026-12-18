@@ -2863,7 +2863,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 // DC 2919's spell loop body is braced.
 // SoD 3.1 /Od 0x5a9540 form: locals in its declaration order, the three
 // custom flags tested through char_buffer, the random-town arms nested as
-// there, m_objRef assigned straight from the reader, the event count read
+// there, m_mapIdentifier assigned straight from the reader, the event count read
 // into int_buffer and the loop bounded by numTownEvents, and the alignment
 // byte taken through read_char. Those forms alone leave retail at
 // 91.47 (the inline budget needs root cost 1265..1325, ours 1256); each
@@ -2892,9 +2892,9 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     tempTown.townType = ObjectTypes[townObject->TypeID].Extra;
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        tempTown.m_objRef = 0;
+        tempTown.m_mapIdentifier = 0;
     } else {
-        tempTown.m_objRef = read_ulong(infile);
+        tempTown.m_mapIdentifier = read_ulong(infile);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3088,7 +3088,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     THeroID HeroID = eHeroNone;
     // The map object identifier (Armageddon's Blade and later formats;
     // absent on Restoration of Erathia). It survives the whole body to
-    // reach HeroExtra::m_objRef, which defeat-hero quests match.
+    // reach HeroExtra::m_mapIdentifier, which defeat-hero quests match.
     int identifier;
     bool isRandomHero;
     HeroExtra* hero_data;
@@ -3148,7 +3148,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         gpGame->sSetup.startingHero[Owner] = HeroID;
 
     hero_data = &gpGame->heroExtraPool[HeroID];
-    hero_data->m_objRef = identifier;
+    hero_data->m_mapIdentifier = identifier;
     hero_data->Owner = Owner;
     hero_data->id = HeroID;
     heroObject->extraInfo = HeroID;
@@ -3509,7 +3509,7 @@ void NewfullMap::update_random_generators()
         if (dwelling->m_linkedTownIdentifier) {
             townIndex = gpGame->townExtraPool.size();
             while (townIndex--) {
-                if (gpGame->townExtraPool[townIndex].m_objRef
+                if (gpGame->townExtraPool[townIndex].m_mapIdentifier
                     == dwelling->m_linkedTownIdentifier)
                     break;
             }

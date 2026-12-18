@@ -89,9 +89,8 @@ SIZE(t_hero_placeholder, 0x10);
 // TRandomGenerator role.
 struct type_random_generator {
 public:
-    // The linked town's map object identifier (TownExtra::m_objRef), 0 for
-    // none; update_random_generators searches townExtraPool for it. Not a
-    // town id or an index.
+    // A nonzero value identifies the linked town by TownExtra::m_mapIdentifier.
+    // update_random_generators looks it up in townExtraPool.
     int m_linkedTownIdentifier;
     // SoD_transformRandomDwellings sign-extends all four values before
     // handing them to pick_alignment, Random, and generator::Initialize.
@@ -127,7 +126,7 @@ struct HeroExtra {
     // the secondary skills, and it zero-extends m_primarySkills as well.
     char Owner;  // +0x00
     THeroID id;  // +0x04
-    int m_objRef;  // +0x08 - copied to hero::m_mapIdentifier (+0x1e)
+    int m_mapIdentifier;  // +0x08 - copied to hero::m_mapIdentifier (+0x1e)
     bool bCustomName;  // +0x0c
     char Name[13];  // +0x0d - Complete strcpy destination
     bool m_customExperience;  // +0x1a
@@ -662,7 +661,7 @@ struct TownExtra {
     DC_ADDRESS(0x0f4af0, 0x48)
     DC_LOC(377, 4)
     TownExtra() {}
-    int m_objRef;
+    int m_mapIdentifier;
     char playerOwner;
     char bCustomBuildings;
     // Six bytes of stream reach each of these two; the record keeps eight.

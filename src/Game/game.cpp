@@ -232,7 +232,7 @@ void HeroExtra::initialize(THeroID heroId)
 {
     Owner = -1;
     id = heroId;
-    m_objRef = 0;
+    m_mapIdentifier = 0;
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;
     bCustomName = false;
