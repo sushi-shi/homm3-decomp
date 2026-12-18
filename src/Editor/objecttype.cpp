@@ -511,10 +511,10 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
 TRawOStream& operator<<(TRawOStream& stream, const TObjectType& objectType)
 {
     stream << objectType.getImageName();
-    writeBitset(stream, objectType._m_passableMask);
-    writeBitset(stream, objectType._m_triggerMask);
-    writeBitset<kNumTerrainTypes - 1>(stream, objectType._m_terrainMask.to_ulong());
-    writeBitset<kNumTerrainTypes - 1>(stream, objectType._m_recommendedTerrainMask.to_ulong());
+    writeBitset(&stream, objectType._m_passableMask);
+    writeBitset(&stream, objectType._m_triggerMask);
+    writeBitset<kNumTerrainTypes - 1>(&stream, objectType._m_terrainMask.to_ulong());
+    writeBitset<kNumTerrainTypes - 1>(&stream, objectType._m_recommendedTerrainMask.to_ulong());
     stream << static_cast<long>(objectType._m_type)
            << static_cast<long>(objectType._m_extra)
            << static_cast<signed char>(objectType._m_slotCategory)
@@ -533,10 +533,10 @@ TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType)
     std::bitset<kNumTerrainTypes - 1> terrainMask;
     std::bitset<kNumTerrainTypes - 1> recommendedTerrainMask;
     stream >> imageName;
-    readBitset(stream, passableMask);
-    readBitset(stream, triggerMask);
-    readBitset(stream, terrainMask);
-    readBitset(stream, recommendedTerrainMask);
+    readBitset(&stream, passableMask);
+    readBitset(&stream, triggerMask);
+    readBitset(&stream, terrainMask);
+    readBitset(&stream, recommendedTerrainMask);
     long type;
     long extra;
     signed char slotCategory;
