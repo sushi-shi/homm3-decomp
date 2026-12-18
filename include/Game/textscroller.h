@@ -51,9 +51,4 @@ public:
 };
 SIZE(type_text_scroller, 0x5c);
 
-// Compatibility spelling for already reconstructed callers. Being a typedef,
-// it emits the retail `type_text_scroller` decorated names rather than a
-// second source-false class identity.
-typedef type_text_scroller CScrollTextWidget;
-
 #endif  /* HOMM3_TEXTSCROLLER_H */

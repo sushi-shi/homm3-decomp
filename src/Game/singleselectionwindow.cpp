@@ -2568,7 +2568,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         422, 137, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
         headerFont, SCENARIO_DESC_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    m_descriptionWidget = new CScrollTextWidget(
+    m_descriptionWidget = new type_text_scroller(
         "", 422, 155, 319, 115, "smalfont.fnt",
         font::WHITE, slider::BLUE);
     Widgets.push_back(m_descriptionWidget);

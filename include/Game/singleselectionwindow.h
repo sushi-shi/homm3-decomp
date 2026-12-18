@@ -814,7 +814,7 @@ public:
     // netMsgHandler): the widget the TurnChat pair shows with widget 105
     // when chat is OFF and hides when it is ON, always addressed
     // directly, never through GetWidget.
-    // Role-derived: construction creates a CScrollTextWidget here;
+    // Role-derived: construction creates a type_text_scroller here.
     // UpdateGameVars (0x583580) fills it from the selected map description.
     // Retain the concrete type: ctor retail +0xb3c/+0xb3f binds the widget
     // vector insert to a converted pointer temporary at EBP+8, not this

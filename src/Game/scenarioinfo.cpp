@@ -310,7 +310,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         419, 39, 324, 30, mapHeader.Name.c_str(),
         "bigfont.fnt", font::HEADING_HIGHLIGHT, 100,
         font::LEFT_JUSTIFIED, 0, 8));
-    Widgets.push_back(new CScrollTextWidget(
+    Widgets.push_back(new type_text_scroller(
         mapHeader.Description.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));
 
