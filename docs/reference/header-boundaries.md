@@ -238,8 +238,11 @@ after `decorateMapCell` at 0x5378e0, 0x537910 and 0x537940.
   functions compiled alongside the header. They do not establish a
   version difference. The generator now reads the creature declarations,
   geometry and terrain masks before the map file helpers and the main
-  generator declarations. Defining the two free additions together
-  after the vector arithmetic puts the 3D addition at 0x5fdc00.
+  generator declarations. Grouping the two compound additions before
+  the two free additions puts the 3D addition at 0x5fdc00, between
+  `type_treasure_block::destroy` at 0x5fdb40 and the unused member at
+  0x5fdc50. The 3D compound assignment itself first appears at
+  0x61dc30, so its placement by the 2D overload remains inferred.
   The 2D addition still falls at 0x5fe410 and all
   ten masks at 0x5fe4a0..0x5fe85f in SoD. Complete now reads the artifact, text resource, object type
   and progress bar declarations before the masks. VC6 emits

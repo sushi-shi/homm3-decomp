@@ -140,6 +140,15 @@ inline type_2d_point& operator+=(type_2d_point& point, type_2d_vector offset)
     return point;
 }
 
+// SoD 3.1 at 0x61dc30 takes the position by reference followed by
+// both components of the step, like the planar overload at 0x60b4f0.
+inline type_3d_point& operator+=(type_3d_point& position, type_2d_vector offset)
+{
+    position.m_x += offset.m_x;
+    position.m_y += offset.m_y;
+    return position;
+}
+
 // Mac ground (0x243c40), road (0x24c18c), object-score (0x24288c)
 // and coast (0x24ced0) callers copy both operands. SoD 3.1's free
 // operator (0x5fdc00) calls the three-coordinate constructor.
@@ -181,15 +190,6 @@ inline type_2d_vector operator-(type_2d_point left, type_2d_point right)
 inline type_2d_vector rotate_left(type_2d_vector vector)
 {
     return type_2d_vector(-vector.m_y, vector.m_x);
-}
-
-// SoD 3.1 at 0x61dc30 takes the position by reference followed by
-// both components of the step, like the planar overload at 0x60b4f0.
-inline type_3d_point& operator+=(type_3d_point& position, type_2d_vector offset)
-{
-    position.m_x += offset.m_x;
-    position.m_y += offset.m_y;
-    return position;
 }
 
 SIZE(type_2d_point, 0x08);
