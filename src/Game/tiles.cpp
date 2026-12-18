@@ -2,11 +2,10 @@
 // clockwise direction offsets and the edge mask that says which of them
 // exist for a given cell.
 
-// THIS COMPILAND IS ABSENT FROM THE DREAMCAST ROSTER; see tiles.h for why the
-// name is an inference the link order bounds rather than proves. Its whole
-// .text contribution is the one body below plus the direction table's own
-// dynamic initializer at 0x5bc890, which is nothing but eight inlined
-// TPoint(int, int) constructors writing 0x6a80a8..0x6a80e7.
+// Loki h3maped 0x08184ee0 records TilePoint.cpp in its assertions.
+// Complete 0x5bc910 and Chinese SoD 0x6cde60 use the same eight directions
+// as the editor. The game object's original filename remains unconfirmed.
+// The initializer at 0x5bc890 writes the eight TPoint<int> pairs.
 
 // Four retail bodies in two other compilands call the mask builder and walk
 // the table straight afterwards: 0x4f9f00 and 0x4fa3c0 (the compiland between
@@ -34,8 +33,6 @@ const TPoint<int> akAdjOffset[kNumDirs] = {
     TPoint<int>(0, 1),   TPoint<int>(-1, 1),  TPoint<int>(-1, 0),  TPoint<int>(-1, -1)
 };
 
-// Loki h3maped TilePoint.cpp's body, also the map editor's.
-//
 // Evidence: Loki 0x08184ee0 takes all three element addresses, then stores
 // right to left, so each edge test sets its row with one chained assignment.
 VA(0x005BC910, 0x7D)
