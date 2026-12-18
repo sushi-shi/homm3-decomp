@@ -1416,9 +1416,10 @@ name a bucket can choose:
   keys 142 and the local 997, and both `$S23` (573) and `$S33` (585) put
   the guard between them, where SoD has it (0x823e68, behind the map at
   0x823e50 and the origin, ahead of the local at 0x823e69).
-  **Applied (lane P16, 2026-12-14).** The unit compiles on the
-  forced-header profile, flagged: the guard is `$S33` and first. What
-  supplied the ten numbers is open ([header boundaries](header-boundaries.md#the-forced-header-stand-in)).
+  The [four static handles](header-boundaries.md#the-forcefeedback-initializer)
+  now give `$S27`, the same buckets as `$S33` in both builds. This uses the
+  ordinary game prefix. The twenty release descriptors constrain the
+  counter but leave both forms possible.
 - **cspriteframe**: guard and static scope numbers (lane OV4's sweep).
 - **recruit / random_object_placer, spellbookwindow / unnamed_59b2c0**
   (20 rows): see the [initializer pairing correction](#pairing-initializers-in-crt-order)

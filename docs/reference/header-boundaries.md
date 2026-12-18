@@ -618,7 +618,7 @@ the source (the ordinary and `/YX` variants of
 `game_o2_mt_gr_windows_string`). They include the eleven ResourceManager
 sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
 `csequence`, `csprite`, `cspriteframe`, `font`, `genericresource`,
-`palette`, `resource`, `sample`), `herodefs`, and now `forcefeedback`.
+`palette`, `resource`, `sample`), `herodefs` and `dxplay`.
 
 - **`<istream>` reach of the eleven: proven.** The game's objects run the
   guard, the editors' objects of the same files do not, and four of the
@@ -628,17 +628,6 @@ sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
   -45..+90 besides the present one (`gshift.py`: 0 and -42); the editors'
   objects fix the source's own 14.
 - **`herodefs`: consistent.** It fits at +10 and +16 over its own headers.
-- **`forcefeedback`: consistent**, and applied in this lane. The guard of
-  `force_feedback::initialize` is retail's first cell of the object
-  (0x696d58); the source's own headers number it `$S23`, which walks
-  behind the anonymous namespace. It fits at +2, +3, +4, +8, +9, +10.
-  With the profile it is `$S33`, first, and no function byte moves. SoD
-  admits both numbers. The [separate exception wrapper](icf-array.md#the-force-feedback-exception-and-the-hero-table)
-  constrains the precompiled part independently. In Complete, reading
-  a shared `/Yustring` prefix puts the guard at +1 and the map at +16.
-  Retail requires +0 and +8. Creating the prefix with `/YX` through the
-  standard headers keeps the walk. Removing `/FIiostream.h` from that
-  compile preserves the two wrapper checksums but brings back `$S23`.
 - **What the ten are: unknown.** Measured per header (`draws.py`): of the
   compiler's headers only the classic stream family takes ten (`ios.h`,
   `iostream.h`, `istream.h`, `ostream.h`, `strstrea.h`, `iomanip.h`,
@@ -662,6 +651,67 @@ So the stand-in is right in what it adds (stream reach, ten numbers, no
 initializer, no body) and unproven in what it is. A real precompiled
 header in its place would have to add the same to these thirteen and
 nothing to the units above; no candidate does. It stays, flagged.
+
+## The ForceFeedback initializer
+
+The Immersion initializer borrows the window, takes ownership of the mouse
+and project from the two `auto_ptr` objects and deletes both at shutdown.
+The project creates and destroys the current effect. The four initially
+null pointers are contiguous in that order. In Chinese SoD the local
+initializer is at 0x823e69 and the first pointer at 0x823e6c, leaving no
+room for a pointer in the instance. The constructor writes the window at
+0x53411b and takes the two resources at 0x534532 and 0x534542. The effect
+is stored at 0x534b95. The constructor and teardown in Complete are at
+0x4b6260 and 0x4b6910. The map and origin belong to the enclosure code.
+
+Twenty distinct release `t_initialize_failure` descriptors provide the
+anonymous namespace spelling, including the compiler's number. They span
+eight English Chronicles games, four German Chronicles games, English
+SoD 3.0/3.1 and 3.2, Polish and Russian SoD, and four Complete builds.
+Repeated copies with the same descriptor count once. The instructions
+of `initialize` match at all twenty after masking addresses. Its guard
+load and constructor receiver locate the guard and local. The window
+move handler reads the map head at object +4 and the adjacent origin.
+The existing local name `initializer` predicts the order with the guard
+at bucket 210 in every image. Some distinguishing examples follow.
+
+| Build | `initialize` | Map | Guard | Local | Namespace bucket | Local bucket |
+| --- | --- | --- | --- | --- | --- | --- |
+| Complete | 0x4b6890 | 0x696d60 | 0x696d58 | 0x696d78 | 337 | 624 |
+| Buka 2003 | 0x4b6c70 | 0x69a500 | 0x69a4f8 | 0x69a518 | 238 | 426 |
+| Polish Complete | 0x4b6270 | 0x699de8 | 0x699e01 | 0x699e00 | 195 | 201 |
+| Warlords | 0x4af730 | 0x638f08 | 0x638f20 | 0x638f21 | 173 | 967 |
+| Dragons | 0x4af150 | 0x638f10 | 0x638f09 | 0x638f08 | 390 | 180 |
+| Chinese SoD 3.1 (`__cdecl`) | 0x534950 | 0x823e50 | 0x823e68 | 0x823e69 | 142 | 997 |
+
+Use the [VC6 name hash](../vc6/data-layout.md) on the guard name
+`?$S27@?2??initialize@force_feedback@@YI_NPAUHINSTANCE__@@PAUHWND__@@@Z@4EA`,
+varying the number. The former namespace pointers gave `$S23` (902).
+Two static members give `$S25` (311), too late in Buka. Three give
+`$S26` (191), too early in Polish Complete. Of numbers 1 through 150,
+only 1, 27 and 33 fit the twenty orders. The standard and SDK headers
+already take fifteen numbers, ruling out 1. Four static members of
+`t_initializer` give `$S27`. Keeping the four pointers at namespace scope
+and forcing `<iostream.h>` gave `$S33`. The two guard names hash to 210
+in release and 585 with Chinese SoD's calling convention. The order of
+explicit zeros alone cannot distinguish the two owners. The class
+ownership is inferred from the lifetime and layout. The member names
+and the spelling of the local are also inferred.
+
+The class form uses the ordinary `/YX` profile in Complete. The
+[precompiled standard headers](icf-array.md#the-force-feedback-exception-and-the-hero-table)
+still distinguish the two exception wrappers. The map destructor's
+checksum changes from 0x30f16d3d to 0x8432ec5b. All 146 fold keys keep
+their order and unmodified LINK emits the same image.
+
+In Chinese SoD a fresh `/YX` folds the path to lower case. `/Yustring`
+preserves it but places the guard at +1 and the map at +16. With
+[automatic reuse](../vc6/data-layout.md#automatic-header-reuse-in-chinese-sod-31)
+of the prefix built by AdventureMapWindow, `/FInew /FIstring /YXstring`
+retains both the mixed-case descriptor at 0x807a78 and the native order.
+All 283 emitted bodies and calls agree after allowing for the compiler's
+local numbers. The six reordered `runtime_error` copies and `_Fputc`
+already belong to earlier objects.
 
 ## Headers without a native file name
 
@@ -821,7 +871,7 @@ part.
 | `findpath` (Game\findpath.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, hero.h, CmbtMgr.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `fly` (Game\fly.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | no header code | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `font` (ResourceManager\font.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
-| `forcefeedback` (Game\ForceFeedback.cpp) | `g_enclosureRects`, guard | `g_enclosureRects`, guard | no module | forced `<string>`, `<iostream.h>` | ten compiler numbers from the game project (also +2, +3, +4, +8, +9) | consistent |
+| `forcefeedback` (Game\ForceFeedback.cpp) | guard, `g_enclosureRects` | guard, `g_enclosureRects` | no module | `/YX` through the standard headers | [four static handles](#the-forcefeedback-initializer) give the observed guard order | inferred |
 | `game` (Game\game.cpp) | 10 masks, `g_randomTownNamePickers`, guard (code first) | 10 masks, `g_randomTownNamePickers`, guard (code first) | terrain.h, includes.h, MapCell.h, Hero.h, Town.h, VictoryLossConditions.h, CustomCampaign.h, Game.h, AdventureMapWindow.h, netmsg.h, timer.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `gamecontext` (ResourceManager\gamecontext.cpp) | `g_installedGameContext`, ..., guard | `g_installedGameContext`, ..., guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `gametypewindow` (Game\gametypewindow.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |

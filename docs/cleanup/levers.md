@@ -1006,17 +1006,6 @@ state: `type_AI_player::buy_creatures` 92.69% and
 (docs/reference/od-structure.md). `buy_creatures`' flagged braces stopped
 mattering with that (92.69% with and without) and are removed, so that lever
 is gone as well.
-## Lane P16 (2026-12-14)
-- **`forcefeedback` on the forced-header profile** (`config/units.toml`):
-  `/FIstring /FIiostream.h` stands for ten compiler numbers ahead of the
-  source, so the guard of `force_feedback::initialize`'s local static is
-  `$S33` and walks ahead of the anonymous namespace as retail has it
-  (0x696d58, the game's last misplaced `.bss` cell). No function byte
-  moves. The same profile already carries the eleven ResourceManager
-  sources and `herodefs`; the header that gave the ten numbers is not
-  known ([header boundaries](../reference/header-boundaries.md), "The
-  forced-header stand-in"). Remove with the stand-in once the real header
-  is found.
 
 ## Gate hygiene, lane P13 (2026-12-14)
 

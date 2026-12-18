@@ -32,23 +32,23 @@ SIZE(CImmEffect, 0xb8);
 SIZE(CImmEnclosure, 0xf4);
 SIZE(CImmProject, 0x124);
 
-// ForceFeedback.cpp owns the Immersion state. Window moves and enclosure
-// construction use the same registry. The map's head pointer at 0x696d64
-// is at object +4 and the startup routine at 0x4b61b0 constructs the map.
-// The four initially null pointers follow the map at +0x1c, +0x20, +0x24
-// and +0x28 in VC6 and in retail. The unnamed namespace also preserves the
-// ESI project load in the 58-byte registered cleanup (0x4b6910).
+// The enclosures and the client origin share screen coordinates.
+//
+// The map constructor is at 0x4b61b0. Window moves and enclosure insertion
+// both use its head pointer at 0x696d64, four bytes into the map.
 namespace {
 DATA(0x00696d60) std::map<CImmEnclosure*, RECT> g_enclosureRects;
 VA_COMPGEN(0x004b61f0, 0x6e, IMPLICIT_DTOR, map)
 DATA(0x00696d70) POINT g_immWindowOrigin;
-DATA(0x00696d7c) HWND g_immWindow = NULL;
-DATA(0x00696d80) CImmDevice* g_immDevice = NULL;
-DATA(0x00696d84) CImmProject* g_immProject = NULL;
-DATA(0x00696d88) CImmCompoundEffect* g_currentImmEffect = NULL;
-} // namespace
 
-namespace {
+// The initializer borrows the game window and owns the device and project.
+// The project creates and destroys each current effect.
+//
+// Chinese SoD 3.1 puts the local at 0x823e69, three bytes before the
+// four initially null pointers. None fits inside the object. Class
+// statics are inferred from the lifetime and the guard order across
+// Windows builds. See docs/reference/header-boundaries.md for the
+// equally matching compiler numbers from a forced prefix.
 class t_initializer {
 public:
     // `.?AVt_initialize_failure@t_initializer@...@@` (0x6778c0), a 28-byte
@@ -66,7 +66,17 @@ public:
 
     t_initializer(HINSTANCE instance, HWND hwnd);
     ~t_initializer();
+
+    static HWND s_window;
+    static CImmDevice* s_device;
+    static CImmProject* s_project;
+    static CImmCompoundEffect* s_currentEffect;
 };
+
+DATA(0x00696d7c) HWND t_initializer::s_window = NULL;
+DATA(0x00696d80) CImmDevice* t_initializer::s_device = NULL;
+DATA(0x00696d84) CImmProject* t_initializer::s_project = NULL;
+DATA(0x00696d88) CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
 
 } // unnamed namespace
 
@@ -83,10 +93,10 @@ VA_COMPGEN(0x0041bed0, 0x21, SCALAR_DELETING_DTOR, t_create_failure)
 VA(0x004b6260, 0x462)
 t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
 {
-    g_immWindow = hwnd;
+    s_window = hwnd;
     g_immWindowOrigin.x = 0;
     g_immWindowOrigin.y = 0;
-    ClientToScreen(g_immWindow, &g_immWindowOrigin);
+    ClientToScreen(s_window, &g_immWindowOrigin);
     IFC_SET_ERROR_HANDLING(IFC_OUTPUT_ERR_TO_DEBUG);
 
     std::auto_ptr<CImmMouse> mouse(new CImmMouse);
@@ -116,8 +126,8 @@ t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
     std::auto_ptr<CImmProject> immProject(new CImmProject);
     if (!immProject->LoadProjectFromMemory(project.get(), mouse.get()))
         throw t_initialize_failure();
-    g_immDevice = mouse.release();
-    g_immProject = immProject.release();
+    s_device = mouse.release();
+    s_project = immProject.release();
 }
 
 // COMDAT pairings the constructor above forces out: the throw type's own
@@ -134,14 +144,13 @@ VA_COMPGEN(0x004b6730, 0x157, IMPLICIT_COPY_CTOR, t_initialize_failure)
 // directly behind the initializer constructor at 0x534860.
 t_initializer::~t_initializer()
 {
-    g_immProject->Close();
-    delete g_immProject;
-    delete g_immDevice;
+    s_project->Close();
+    delete s_project;
+    delete s_device;
 }
 
-// force_feedback::initialize: once-guarded `static <ImmWrapper> obj(hInst, hwnd)`
-// construction; WinMain's post-CreateWindow callee. Construction failure is
-// caught and reported as false.
+// WinMain calls this after creating the game window. Report failure if
+// the once-only initialization throws.
 VA(0x004b6890, 0x7D)
 bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
 {
@@ -165,7 +174,7 @@ VA(0x004b6950, 0x9A)
 void force_feedback::on_window_moved()
 {
     POINT origin = { 0, 0 };
-    ClientToScreen(g_immWindow, &origin);
+    ClientToScreen(t_initializer::s_window, &origin);
 
     long dx = origin.x - g_immWindowOrigin.x;
     long dy = origin.y - g_immWindowOrigin.y;
@@ -187,12 +196,14 @@ VA_COMPGEN(0x004B7330, 0xA3, TREE_CONST_ITERATOR_INC, CImmEnclosure)
 VA(0x004b69f0, 0x5B)
 bool force_feedback::start_effect(const char* effectName, int count)
 {
-    if (g_immProject == NULL)
+    if (t_initializer::s_project == NULL)
         return false;
-    if (g_currentImmEffect != NULL)
-        g_immProject->DestroyEffect(g_currentImmEffect);
-    g_currentImmEffect = g_immProject->CreateEffect(effectName, NULL, 0);
-    return g_currentImmEffect != NULL && g_currentImmEffect->Start(count, 0) != 0;
+    if (t_initializer::s_currentEffect != NULL)
+        t_initializer::s_project->DestroyEffect(t_initializer::s_currentEffect);
+    t_initializer::s_currentEffect =
+        t_initializer::s_project->CreateEffect(effectName, NULL, 0);
+    return t_initializer::s_currentEffect != NULL &&
+           t_initializer::s_currentEffect->Start(count, 0) != 0;
 }
 
 namespace force_feedback {
@@ -238,7 +249,7 @@ force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness
 {
     RECT bounds = rect;
     OffsetRect(&bounds, g_immWindowOrigin.x, g_immWindowOrigin.y);
-    if (!m_enclosure->Initialize(g_immDevice, &bounds,
+    if (!m_enclosure->Initialize(t_initializer::s_device, &bounds,
                                  wallStiffness, wallStiffness,
                                  wallWidth, wallWidth,
                                  wallSaturation, wallSaturation,
@@ -402,7 +413,7 @@ VA_COMPGEN(0x004b7040, 0x10, IMPLICIT_DTOR, TAutoArrayPtr)
 VA_COMPGEN(0x004b7050, 0x21, IMPLICIT_DTOR, CImmProject_auto_ptr)
 
 // COMDAT pairing: basic_filebuf<char>::close, the one <fstream> member of
-// this TU; it ends t_initializer's H3Shad.ifr ifstream.
+// this TU. It closes the initializer's H3Shad.ifr file buffer.
 VA_COMPGEN(0x004b7400, 0x9C, FILEBUF_CLOSE, char)
 
 VA_COMPGEN(0x004b70e0, 0x115, TREE_INSERT, CImmEnclosure)
