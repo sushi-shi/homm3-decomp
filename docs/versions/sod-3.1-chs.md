@@ -817,11 +817,14 @@ name and the candidate record to references and compares with `==`.
 Written the Chinese way, Complete reloads `ObjectTypes`' first pointer
 third instead of first at the loop latch (0x504414).
 
-### B15: the skeleton transformer's title
+### B15 resolved in the skeleton transformer's icon rows
 
-The Chinese constructor adds its title widget with `push_back`, as
-Dreamcast does. Complete inserts it at the end through a reference to
-`Widgets`.
+The Chinese constructor calls `push_back` for all nine widgets, including
+the title, as Dreamcast also does for that title. Passing the six whole
+icon, selection and label rows directly to the two 3 × 2 grids now lets
+the same calls match Complete. Each [array conversion](../vc6/inliner.md#array-arguments-and-nested-inlining)
+adds one unit to VC6's inline cost. The seventh slots still pass their
+individual addresses. All 524 Chinese constructor instructions match.
 
 ### B16: the random map's format version
 
