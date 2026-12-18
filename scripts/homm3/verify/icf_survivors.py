@@ -49,6 +49,7 @@ IMAGE_SCN_MEM_EXECUTE = 0x20000000
 STATIC = 3
 EXTERNAL = 2
 WEAK_EXTERNAL = 105
+SELECT_ANY = 2
 SELECT_ASSOCIATIVE = 5
 CUTOFF = 8                       # MSVCRT qsort: shortsort at or below this size
 
