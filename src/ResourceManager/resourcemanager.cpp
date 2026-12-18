@@ -171,8 +171,9 @@ unsigned int ResourceManager::t_lod_file_adapter::write(const void*, unsigned in
 // profiles and the cache live in ResourceManager's anonymous namespace, with
 // the two file adapters: every image walks them inside that namespace's
 // table (the map and campaign editors behind BlueBits, the game, compiled
-// at another second, between RedShift and RedMask). Names fit retail's .bss
-// order; no native spelling (LODPath is Dreamcast's).
+// at another second, between RedShift and RedMask). The table names are
+// inferred from their consumers and constrained by this order. Dreamcast
+// supplies LODPath. The Chinese constructors constrain the row types below.
 namespace ResourceManager {
 namespace {
 enum t_lod_id {
@@ -258,6 +259,11 @@ DATA(0x0069e5ac) int g_discSoundEntryCount = 0;
 // Retail CRT 0x5592b0 binds the disc, installed and expansion sound archives in that order.
 namespace ResourceManager {
 namespace {
+
+enum t_sound_file_id {
+    soundDisc, soundInstalled, soundExpansion, soundFileCount
+};
+
 // Each entry refers to the variables filled by LoadSoundHeaders. The
 // directories, counts and file handles change after this table is built.
 //
@@ -278,61 +284,51 @@ struct t_sound_file_traits {
 SIZE(t_sound_file_traits, 0x0c);
 
 DATA(0x0069e500)
-t_sound_file_traits g_soundHeaderDescriptors[3] = {
+t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
     t_sound_file_traits(g_discSoundHeaders, g_discSoundEntryCount,
                         g_discSoundFile),
     t_sound_file_traits(SoundHeader, numSound, SoundFile),
     t_sound_file_traits(SoundHeaderCD, numSoundCD, SoundFileCD)
 };
-// The Libraries archive's CRT slot jumps over padding to this initializer.
-}
-}
 
 // Retail CRT 0x559320 supplies these twelve read-only lists and their
 // counts. LOD indices address g_resourceLodArchives; sound indices address
 // g_soundHeaderDescriptors. Context numbers follow g_installedGameContext.
-DATA(0x00641028) static const int g_roeSpriteArchives[2] = { 5, 1 };
-DATA(0x00641030) static const int g_roeBitmapArchives[2] = { 4, 0 };
-DATA(0x00641038) static const int g_roeSoundArchives[2] = { 1, 0 };
-DATA(0x00641040) static const int g_abSpriteArchives[3] = { 7, 3, 1 };
-DATA(0x0064104c) static const int g_abBitmapArchives[3] = { 6, 2, 0 };
-DATA(0x00641058) static const int g_abSoundArchives[3] = { 2, 1, 0 };
-DATA(0x00641064) static const int g_sodSpriteArchives[1] = { 1 };
-DATA(0x00641068) static const int g_sodBitmapArchives[1] = { 0 };
-DATA(0x0064106c) static const int g_sodSoundArchives[2] = { 1, 0 };
-DATA(0x00641074) static const int g_completeSpriteArchives[2] = { 1, 3 };
-DATA(0x0064107c) static const int g_completeBitmapArchives[2] = { 0, 2 };
-DATA(0x00641084) static const int g_completeSoundArchives[2] = { 1, 0 };
+DATA(0x00641028) const t_lod_id g_roeSpriteArchives[2] = { lodPatchSprite, lodSprite };
+DATA(0x00641030) const t_lod_id g_roeBitmapArchives[2] = { lodPatchBitmap, lodBitmap };
+DATA(0x00641038) const t_sound_file_id g_roeSoundArchives[2] = { soundInstalled, soundDisc };
+DATA(0x00641040) const t_lod_id g_abSpriteArchives[3] = { lodAbPatchSprite, lodAbSprite, lodSprite };
+DATA(0x0064104c) const t_lod_id g_abBitmapArchives[3] = { lodAbPatchBitmap, lodAbBitmap, lodBitmap };
+DATA(0x00641058) const t_sound_file_id g_abSoundArchives[3] = { soundExpansion, soundInstalled, soundDisc };
+DATA(0x00641064) const t_lod_id g_sodSpriteArchives[1] = { lodSprite };
+DATA(0x00641068) const t_lod_id g_sodBitmapArchives[1] = { lodBitmap };
+DATA(0x0064106c) const t_sound_file_id g_sodSoundArchives[2] = { soundInstalled, soundDisc };
+DATA(0x00641074) const t_lod_id g_completeSpriteArchives[2] = { lodSprite, lodAbSprite };
+DATA(0x0064107c) const t_lod_id g_completeBitmapArchives[2] = { lodBitmap, lodAbBitmap };
+DATA(0x00641084) const t_sound_file_id g_completeSoundArchives[2] = { soundInstalled, soundDisc };
 
-namespace ResourceManager {
-namespace {
-// The four state-selected rows at retail 0x69e538 contain three
-// (count, LOD-index-list) pairs. The first serves sprites, the second
-// bitmaps, and the final pair serves the sound-header archives.
-struct TResourceArchiveList {
-    int m_count;
-    const int* m_indices;
-};
-
-// Defined in the class: the map editor's /Ob1 Libraries build still expands
-// the constructor into the table's static initializer (h3maped 0x4daec0),
-// which only a declared-inline body allows.
+// Each row gives the three search orders for an installed game.
+// Sprite and bitmap lists use LOD IDs. The last list indexes the
+// three sound archives.
+//
+// The Chinese constructor at 0x63f3a0 writes the six members in order.
+// The map editor expands it at 0x4daec0 even with /Ob1.
 struct TResourceArchiveContext {
-    TResourceArchiveContext(int spriteCount, const int* sprites,
-                            int bitmapCount, const int* bitmaps,
-                            int soundCount, const int* sounds)
+    TResourceArchiveContext(int spriteCount, const t_lod_id* sprites,
+                            int bitmapCount, const t_lod_id* bitmaps,
+                            int soundCount, const t_sound_file_id* sounds)
+        : m_spriteCount(spriteCount), m_sprites(sprites),
+          m_bitmapCount(bitmapCount), m_bitmaps(bitmaps),
+          m_soundCount(soundCount), m_sounds(sounds)
     {
-        m_sprites.m_count = spriteCount;
-        m_sprites.m_indices = sprites;
-        m_bitmaps.m_count = bitmapCount;
-        m_bitmaps.m_indices = bitmaps;
-        m_sounds.m_count = soundCount;
-        m_sounds.m_indices = sounds;
     }
 
-    TResourceArchiveList m_sprites;
-    TResourceArchiveList m_bitmaps;
-    TResourceArchiveList m_sounds;
+    int m_spriteCount;
+    const t_lod_id* m_sprites;
+    int m_bitmapCount;
+    const t_lod_id* m_bitmaps;
+    int m_soundCount;
+    const t_sound_file_id* m_sounds;
 };
 SIZE(TResourceArchiveContext, 0x18);
 
@@ -461,8 +457,8 @@ LODFile* lookup_sprite_resource(const char* name)
 {
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    unsigned int remaining = context.m_sprites.m_count;
-    const int* archive = context.m_sprites.m_indices;
+    unsigned int remaining = context.m_spriteCount;
+    const t_lod_id* archive = context.m_sprites;
     do {
         LODFile* file = &g_resourceLodArchives[*archive].m_file;
         if (file->pointAt(name))
@@ -477,8 +473,8 @@ LODFile* lookup_bitmap_resource(const char* name)
 {
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    unsigned int remaining = context.m_bitmaps.m_count;
-    const int* archive = context.m_bitmaps.m_indices;
+    unsigned int remaining = context.m_bitmapCount;
+    const t_lod_id* archive = context.m_bitmaps;
     do {
         LODFile* file = &g_resourceLodArchives[*archive].m_file;
         if (file->pointAt(name))
@@ -822,10 +818,10 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                 &g_resourceArchiveProfiles[g_installedGameContext];
 
             if (open_sprites) {
-                unsigned int remaining = context->m_sprites.m_count;
-                const int* archive = context->m_sprites.m_indices;
+                unsigned int remaining = context->m_spriteCount;
+                const t_lod_id* archive = context->m_sprites;
                 do {
-                    t_lod_id archiveIndex = static_cast<t_lod_id>(*archive);
+                    t_lod_id archiveIndex = *archive;
                     if (!open_lod(archiveIndex)) {
                         if (archiveIndex == lodSprite)
                             throw openErrorRequiredArchive;
@@ -836,10 +832,10 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
             }
 
             if (open_bitmaps) {
-                unsigned int remaining = context->m_bitmaps.m_count;
-                const int* archive = context->m_bitmaps.m_indices;
+                unsigned int remaining = context->m_bitmapCount;
+                const t_lod_id* archive = context->m_bitmaps;
                 do {
-                    t_lod_id archiveIndex = static_cast<t_lod_id>(*archive);
+                    t_lod_id archiveIndex = *archive;
                     if (!open_lod(archiveIndex)) {
                         if (archiveIndex == lodBitmap)
                             throw openErrorRequiredArchive;
@@ -1689,11 +1685,11 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& siz
 
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    unsigned int remaining = context.m_sounds.m_count;
-    const int* archive = context.m_sounds.m_indices;
+    unsigned int remaining = context.m_soundCount;
+    const t_sound_file_id* archive = context.m_sounds;
 
     do {
-        int archiveIndex = *archive;
+        t_sound_file_id archiveIndex = *archive;
         t_sound_file_traits& descriptor =
             g_soundHeaderDescriptors[archiveIndex];
         for (int x = 0; x < descriptor.m_count; ++x) {
@@ -2085,8 +2081,8 @@ int ResourceManager::GetBitmapResourceSize(const char* name)
 {
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
-    int remaining = context.m_bitmaps.m_count;
-    const int* archive = context.m_bitmaps.m_indices;
+    int remaining = context.m_bitmapCount;
+    const t_lod_id* archive = context.m_bitmaps;
 
     for (;;) {
         LODFile* file = &g_resourceLodArchives[*archive].m_file;
