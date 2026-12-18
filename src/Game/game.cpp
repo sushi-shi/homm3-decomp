@@ -39,7 +39,6 @@
 #include "findpath.h"
 #include "global.h"
 #include "herospec.h"
-#include "homm3_quotient.h"
 #include "initialize.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -1847,11 +1846,9 @@ void ComputeUALoc(int whichPlayer)
 // / 2. The SoD 3.1 /Od piece search is a for loop that breaks on a free
 // piece.
 //
-// The division goes through checked_quotient (homm3_quotient.h). What stood
-// around its operands is inferred from both builds' load order, not known:
-// SoD 3.1 /Od 0x53d5fc loads both conversions and divides (fild; fild;
-// fdivp) with no call, and Complete loads the dividend before it converts
-// the divisor. Mac and Dreamcast divide plainly.
+// Parentheses around both converted operands reproduce the separate
+// integer loads at SoD 3.1 /Od 0x53d5fc and the earlier dividend load
+// in Complete. Mac and Dreamcast also divide directly.
 VA(0x004baf00, 0x25A)
 DC_ADDRESS(0x0a6350, 0x272)
 MAC_ADDRESS(0x0cdda0, 0x220)  // linkorder
@@ -1869,8 +1866,8 @@ int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
     iPiecesRemoved = GetNumObelisks(whichPlayer);
     iExtraPieces = g_obeliskCount - numObelisks;
     fPercentObelisksFound =
-        checked_quotient(static_cast<float>(GetNumObelisks(whichPlayer)),
-                         static_cast<float>(numObelisks));
+        (static_cast<float>(GetNumObelisks(whichPlayer))) /
+        (static_cast<float>(numObelisks));
     fPercentExtraPieces =
         (fPercentObelisksFound * fPercentObelisksFound + fPercentObelisksFound) / 2.0f;
     iPiecesRemoved = static_cast<int>(

@@ -25,7 +25,6 @@
 #include "game.h"
 #include "advmgr.h"
 #include "herospec.h"
-#include "homm3_quotient.h"
 #include "includes.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -548,27 +547,13 @@ VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, SpellID_set)
 // Mac retains the policy wrapper and abs(x), abs(y), in that order.
 // CodeWarrior -O3 preserves three calls in the old abs(y)-guard followed
 // by abs(x)/abs(y) spelling; it does not merge the repeated library call.
-// Without `quotient` (below) Windows was 98.5874%: x87 ratio temporary scheduling.
-// Initializing the vertical default before the guard scores 96.07%.
-// Separate numerator assignment followed by /= is also byte-flat in
-// Windows; the paired Mac compilation still has unresolved references.
 // Mac preserves (GridX - 1)*44 + 58 and the split 86/26 vertical
-// border terms: these equal the Windows 14/112 offsets. This shared
-// decomposition is Windows-flat. yDifference preceding direction, named
-// float ratio components, and separate x-border subtraction recover every
-// Mac byte (488 bytes); Windows stayed 98.5874% at its x87 scheduling wall.
-// Six const/order/implicit/one-component ratio controls are Windows-flat.
-// Computing both components before the zero guard drops Windows to 86.91%
-// and Mac to 87.70%; the native conversion lifetime stays inside that arm.
-// Double or mixed-precision ratio components lower VC6 to 95.31..95.65%;
-// keep the float components that already reproduce the exact Mac body.
-// A block-local float initialized with the equivalent conditional ratio
-// is Windows byte-flat at 98.5874%; the compiled Mac body remains 125 words.
-// Direct and compound float division are also Windows-flat: retail loads the
-// numerator between the two integer-to-float conversions, while VC6 loads it
-// after both. The named components recovered every Mac byte; the offset
-// quotient helper with the conversions as its arguments reaches Windows 100%
-// (with the named components it stays 98.5874%).
+// border terms. Parenthesizing both floating casts gives SoD's separate
+// integer loads and Complete's earlier dividend load. Bare casts score
+// 98.59%. Initializing the vertical default before the guard scores 96.07%.
+// Hoisting both conversions above the guard drops Windows to 86.91%
+// and Mac to 87.70%. Double or mixed precision gives Windows 95.31..95.65%.
+// Named float components reproduce the Mac body and stay at 98.59% in VC6.
 // SoD 3.1 /Od 0x4cd7f0 declares the four locals at the top, calls GridY
 // twice (no row local), splits the vertical border into -5 and -21 around
 // the second x subtraction and builds the direction with +=.
@@ -611,8 +596,8 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
     if (yDifference == 0)
         slope = 100.0f;
     else {
-        slope = checked_quotient(static_cast<float>(xDifference),
-                                 static_cast<float>(yDifference));
+        slope = (static_cast<float>(xDifference)) /
+                (static_cast<float>(yDifference));
     }
 
     if (direction == COMBAT_ATTACK_ANGLE_0

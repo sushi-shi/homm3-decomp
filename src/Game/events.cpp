@@ -25,7 +25,6 @@
 #include "exec.h"
 #include "global.h"
 #include "hillfortwindow.h"
-#include "homm3_quotient.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "map_io.h"
@@ -5337,17 +5336,13 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                       human_player);
 }
 
-// The ratio's numerator is loaded before the divisor is converted, the x87
-// schedule the game has (one qword slot for numerator, divisor and result).
-//
 // Evidence: the SoD 3.1 /Od body (0x526fd0) declares every scalar C-style at
 // the top in this order (the roll and the loop counters share `i`), keeps the
 // weighted army value in its own long, divides with `fidiv` (no helper),
 // indexes the thresholds by numGroups - 2 and places the groups through one
-// running slot base; it is exact at /Od. Mac 0xb95e8 is a plain fdiv. A
-// checked dividend gives the game's load order and leaves the /Od
-// `fild; fidiv` alone (homm3_quotient.h); a bare cast converts both operands
-// first (99.30%).
+// running slot base. Dreamcast records a double ratio and Mac 0xb95e8
+// divides directly. Parenthesizing the dividend gives Complete's x87
+// load before the divisor conversion (99.30% without the parentheses).
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)
@@ -5450,12 +5445,7 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // still calls both getters.
     heroValue = who->heroArmy.get_AI_value()
         * (who->get_primary_skill_total() + 40) / 40;
-    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the checked
-    // dividend keeps Complete's load order (dividend before the divisor's
-    // conversion); SoD 3.1 /Od 0x526fd0 divides plainly (`fild; fidiv`).
-    ratio = HOMM3_CHECKED_OPERAND(
-                static_cast<double>(who->heroArmy.get_AI_value()))
-            / combatValue;
+    ratio = (static_cast<double>(who->heroArmy.get_AI_value())) / combatValue;
 
     for (numGroups = 7; numGroups > 2; numGroups--) {
         if (ratio < threshold[numGroups - 2])
