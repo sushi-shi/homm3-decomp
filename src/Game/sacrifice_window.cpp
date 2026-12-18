@@ -1977,7 +1977,8 @@ DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] =
 // The transformer dialog's own deleting-destructor/destructor pair.
 VA_COMPGEN(0x00565f30, 0x21, SCALAR_DELETING_DTOR, type_skeleton_window)
 
-// DC proves push_back; its text subscripts forward to getText.
+// Chinese SoD calls push_back nine times. Passing whole rows to the
+// two six-icon grids keeps the final push's nested size() inline.
 VA(0x005654f0, 0xA3C)
 DC_ADDRESS(0x1275c0, 0x448)
 MAC_ADDRESS(0x15b900, 0x99c)
@@ -2018,13 +2019,13 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 
     create_creature_icons(
         45, 109, 3, 2, 0, 0, widget_id,
-        &army_widget[0][0], &select_border[0][0], &army_label[0][0]);
+        army_widget[0], select_border[0], army_label[0]);
     create_creature_icons(
         128, 305, 1, 1, 0, 6, widget_id,
         &army_widget[0][6], &select_border[0][6], &army_label[0][6]);
     create_creature_icons(
         334, 109, 3, 2, 1, 0, widget_id,
-        &army_widget[1][0], &select_border[1][0], &army_label[1][0]);
+        army_widget[1], select_border[1], army_label[1]);
     create_creature_icons(
         417, 305, 1, 1, 1, 6, widget_id,
         &army_widget[1][6], &select_border[1][6], &army_label[1][6]);

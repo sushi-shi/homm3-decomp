@@ -876,6 +876,22 @@ references separately. These are review candidates: a range insertion or a
 retained library definition can be legitimate. The census excludes comments
 and symbol strings; it does not prove an original source spelling.
 
+### Array arguments and nested inlining
+
+VC6 can charge more for passing a whole array row than for taking the
+address of its first element. In the skeleton transformer constructor
+(`0x5654f0`), `homm3 vc6 cb sacrifice_window --fn '??0type_skeleton_window' --explain --tuples`
+shows `index convert arg` for `army_widget[group]` and `index arg` for
+`&army_widget[group][0]`. Both expressions give the same unoptimized
+argument address in the Chinese build.
+
+The Chinese constructor at `0x651ea0` uses nine `push_back` calls. With
+six first-element addresses at the two multi-slot `create_creature_icons`
+calls, the root costs 1288. The ninth push leaves 36 units for a nested
+`size()` costing 42 and the constructor scores 98.35%. Passing the rows
+directly, as the adjacent altar does with its icon arrays, brings the
+cost to 1294. That recovers the expansion and matches the constructor.
+
 ### A mutable bitset proxy also explains boolean argument homes
 
 `TObjectType::setImageName` (`0x514610`) calls `bitset<48>::set` twice in
