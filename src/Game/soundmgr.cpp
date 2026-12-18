@@ -172,7 +172,7 @@ soundManager::soundManager()
 {
     status = 0;
     memset(iLastVolume, 0, sizeof(iLastVolume));
-    memset(&m_samples, 0, sizeof(m_samples) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    memset(&m_samplesEnabled, 0, sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
     m_playSounds = 0;
     ds = NULL;
     bChangeSounds = 0;
@@ -255,8 +255,8 @@ DC_LOC(322, 56)
 int soundManager::Open(int newPriority)
 {
     m_currentTerrainMusic = 0xff;
-    memset(&m_samples, 0,
-           sizeof(m_samples) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    memset(&m_samplesEnabled, 0,
+           sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
 
     if (!gbNoSound) {
         AIL_startup();
@@ -276,7 +276,7 @@ int soundManager::Open(int newPriority)
         m_playSounds = 1;
 
         AllocateSampleHandles();
-        m_samples = 1;
+        m_samplesEnabled = 1;
     }
 
     id = 16;
@@ -339,7 +339,7 @@ void soundManager::Close()
         }
         for (i = 0; i < m_sampleNum; ++i)
             AIL_end_sample(m_sampleHandles[i]);
-        m_samples = 0;
+        m_samplesEnabled = 0;
         AIL_serve();
         Sleep(1);
         AIL_shutdown();
@@ -465,7 +465,7 @@ void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
         return;
     if (m_playSounds == 0 && !gbGoSolo)
         return;
-    if (!m_samples)
+    if (!m_samplesEnabled)
         return;
     int found = -1;
     EnterCriticalSection(&section_sound_call);
@@ -591,7 +591,7 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     if (!sPtr)
         return NULL;
     memSample = &sPtr->memSample;
-    if (!m_samples || !memSample->memVolume)
+    if (!m_samplesEnabled || !memSample->memVolume)
         return NULL;
 
     range = &SCS[memSample->memCindex];
@@ -795,7 +795,13 @@ void __cdecl ProcessMP3Stop(void* nothing)
     _endthread();
 }
 
-void restoreStreamPosition()
+// Get the saved position for this track and seek the open stream to it.
+//
+// Evidence: the Chinese SoD jumps for GetMP3Position at 0x6936f0
+// and SaveMP3Position at 0x693f00 both fit this pair of names. The
+// searches use the same stream name and saved position table. The
+// spellings are inferred, as no original symbol strings survive here.
+void GetMP3Position()
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
@@ -822,10 +828,12 @@ void restoreStreamPosition()
 // leaves ninety source lines unrecorded between ProcessMP3Stop (1068..1071)
 // and ProcessStopAndPlayMP3 (1162), for which its build emits nothing. The
 // unoptimized SoD 3.1 game keeps the body itself, unreferenced, between
-// restoreStreamPosition and ProcessStopAndPlayMP3 (/Od 0x6937e0), and it
+// GetMP3Position and ProcessStopAndPlayMP3 (/Od 0x6937e0), and it
 // agrees: while a stream is open it reopens the current one silent,
 // restores its position, starts it and ramps the volume up in ten steps,
-// with no loop count. The name follows the other two workers'.
+// with no loop count. The name follows the other two workers'. The
+// Chinese SoD jump requires bucket 3879. ProcessMP3Play(void*) gives
+// 6978, so the exact worker name or signature is still unknown.
 OD_ADDRESS(0x6937e0, 0x1b2)
 void __cdecl ProcessMP3Play(void* nothing)
 {
@@ -839,7 +847,7 @@ void __cdecl ProcessMP3Play(void* nothing)
             AIL_set_stream_volume(MP3stream, 0);
             gpSoundManager->MP3Playing = 1;
             AIL_service_stream(MP3stream, 1);
-            restoreStreamPosition();
+            GetMP3Position();
             AIL_start_stream(MP3stream);
             float volume = static_cast<float>(
                 gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC));
@@ -914,7 +922,7 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
             AIL_service_stream(MP3stream, 1);
 
             if (!currentLoop) {
-                restoreStreamPosition();
+                GetMP3Position();
             }
 
             if (!bInShutDown)
@@ -967,8 +975,6 @@ void soundManager::ResumeStream()
     }
 }
 
-// Evidence: SaveMP3Position fits the SoD 3.1 jump table. Its restoring twin
-// keeps our name: its lone fit, GetMP3Position, is counted doubtful.
 void SaveMP3Position()
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);

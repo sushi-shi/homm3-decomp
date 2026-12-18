@@ -396,7 +396,7 @@ harmless because maps are square.
   non-English builds; with English text it is invisible.
 - Combat mouse-hex shading (drawing.cpp:763, 0x00493ea0): reads one byte past
   its table only with more than 19 shaded hexes.
-- MP3 resume-position table (soundmgr.cpp:959, `saveStreamPosition` inside
+- MP3 resume-position table (soundmgr.cpp:959, `SaveMP3Position` inside
   `ThreadStopMP3`, 0x0059b080): has no bound. A 51st distinct interrupted
   track overruns it. A session rarely touches that many tracks.
 

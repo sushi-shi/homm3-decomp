@@ -84,7 +84,7 @@ public:
 
     int m_mssHandle;
     HDIGDRIVER ds;
-    int m_samples;
+    int m_samplesEnabled;
     HSAMPLE m_sampleHandles[14];
     int m_sampleNum;
     // NH3API currentTerrainMusic; retail ReceiveSaveGame 0x4cbdb7 reads

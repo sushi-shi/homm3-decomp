@@ -748,7 +748,7 @@ downloads are in `/home/sheep/src/homm3-orig/ifc-research` (each directory
 with its `SOURCE.txt`); nothing of them was executed.
 
 - **The `soundmgr` transposition is closed.** A play-only worker,
-  `ProcessMP3Play`, stood between `restoreStreamPosition` and
+  `ProcessMP3Play`, stood between `GetMP3Position` and
   `ProcessStopAndPlayMP3` ([external order](../vc6/external-order.md): the
   order needs a body there that opens a stream and then starts it without a
   loop count, and Dreamcast's line table leaves ninety source lines
