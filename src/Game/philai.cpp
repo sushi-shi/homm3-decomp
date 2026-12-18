@@ -567,8 +567,7 @@ static void buy_special_building(const hero* current_hero, town* current_town)
             break;
         case eTownConflux:
             if (current_town->can_build(EXTRA_0_ID)) {
-                type_university university;
-                university.initializeMagicSkills();
+                t_magic_university university;
                 long value = valueOfUniversity(current_hero, &university, false);
                 if (value > 0)
                     current_town->buy_building(EXTRA_0_ID);
@@ -1495,8 +1494,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
 
     if (current_town->townType == eTownConflux) {
         if (current_town->HasBuilding(EXTRA_0_ID, true)) {
-            type_university university;
-            university.initializeMagicSkills();
+            t_magic_university university;
             AI_visit_university(current_hero, &university);
         }
     }
@@ -3426,15 +3424,14 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
 // emits the other static event helpers (0x52b1e0); an external definition
 // came out at its place ahead of AI_value_of_event.
 VA(0x0052b1e0, 0x2f4)
-MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {type_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
+MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {t_magic_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
 OD_ADDRESS(0x5ed370, 0x2ad)
 static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 {
     long value = 0;
     if (currentTown->townType == eTownConflux
         && currentTown->HasBuilding(EXTRA_0_ID, true)) {
-        type_university university;
-        university.initializeMagicSkills();
+        t_magic_university university;
         value += valueOfUniversity(currentHero, &university, true);
     }
 
