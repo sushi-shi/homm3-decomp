@@ -3573,6 +3573,47 @@ open. Complete and Chinese SoD keep their original code, data and
 relocation targets with the restored definitions. The original private
 spellings are still unknown.
 
+### Town screen storage on Mac and Android
+
+The Mac PEF separates the small private variables from the larger objects.
+Both groups follow the RoE and US AB order above when read from higher
+addresses to lower ones. The first nine rows use direct `r2` displacements
+from section 1 offset 0x8000. The remaining rows load a pointer through
+the table of contents. Data offsets are in section 1 and instruction
+offsets are in section 0.
+
+| Object | Storage | TOC pointer | Instruction |
+| --- | --- | --- | --- |
+| Recruit window | 0x5a38 | direct | `Recruit` 0x1e0fa4, `DoPortalOfSummoning` 0x1cf860 |
+| Tavern window | 0x5a34 | direct | `DoTavern` 0x1d5d30 |
+| Adventure map hiring flag | 0x5a30 | direct | `DoMapTavern` 0x1d6194 |
+| Selected recruit | 0x5a2c | direct | `DoMapTavern` 0x1d61a8 |
+| Thieves' guild window | 0x5a28 | direct | `TTavernWindow::WindowHandler` 0x1d5938 |
+| Blacksmith window | 0x5a24 | direct | `DoBlacksmith` 0x1ce39c |
+| Shipyard window | 0x5a20 | direct | `DoShipyard` 0x1cf5d8 |
+| Active town slot | 0x5a1c | direct | `UpdateTownLocator` 0x1bd5e4 |
+| Outlined town object | 0x5a18 | direct | `CycleOutline` 0x1d3d18 |
+| `castleOpen` | 0x553338 | 0xc4c | `DoTavern` 0x1d5ce4 |
+| Best hero IDs | 0x553318 | 0x332c | `TThievesGuildWindow::SetRolloverText` 0x1c2bc0 |
+| Best creature armies | 0x553158 | 0x3328 | `TThievesGuildWindow::SetRolloverText` 0x1c2c10 |
+| Best stack indices | 0x553138 | 0x3324 | `TThievesGuildWindow::SetRolloverText` 0x1c2c08 |
+| Building description | 0x552fa8 | 0x3288 | `GetBuildingInfo` 0x1cf8fc |
+| `blacksmithArtifactType` | 0x552f60 | 0xdfc | `AI_enter_town` 0x13fb4c |
+
+The nine direct slots abut the ten terrain masks at 0x5a3c..0x5a60.
+The 72-byte blacksmith table, 400-byte description, three guild arrays
+and `castleOpen` occupy every byte up to `townCheat` at 0x55333c.
+`SetupExtraStuff` loads its pointer through 0x620 at 0x1b97e0 and tests
+the byte at 0x1b9804. These two runs establish relative order within
+each group. The Windows builds establish how the groups interleave.
+
+Android also accounts for the entire range 0x3897d8..0x389bff. Its
+initializer at 0x7e3f4 stores the ten terrain masks, constructs eight
+armies at 0x389890 and initializes the eight blacksmith records. The
+thirteen private objects, four exports and ten masks fill the range
+with three bytes of alignment after `townCheat`. Neither port supplies
+a spelling for the unreferenced Windows storage.
+
 ### Hero selection and specialty storage
 
 The Android game distinguishes two private objects from their exported
