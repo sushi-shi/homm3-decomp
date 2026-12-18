@@ -683,7 +683,7 @@ own tree. The individual notes record subsequent recoveries.
 | B13 | `hero::initialize` | 0x56c400 | 0x4d8db0 | 0x4d8720 | 95.88% | 99.36% |
 | B14 | `NewfullMap::rebuildObjectTypeIndex` | 0x5acc80 | 0x504d00 | 0x5042c0 | 99.89% | 59.13% |
 | B15 | `type_skeleton_window::type_skeleton_window` | 0x651ea0 | 0x565ab0 | 0x5654f0 | 98.35% | 59.45% |
-| B16 | `TSingleSelectionWindow::rebuildRandomMapPlayerSetup` | 0x6754a0 | 0x580b40 | 0x580430 | 97.69% | 62.40% |
+| B16 | `TSingleSelectionWindow::set_random_header` | 0x6754a0 | 0x580b40 | 0x580430 | 97.69% | 62.40% |
 | B17 | `TSingleSelectionWindow::TSingleSelectionWindow` | 0x66bb80 | 0x57a0b0 | 0x579960 | 99.997% | 99.46% |
 | B18 | `TTavernWindow::WindowHandler` | 0x6f3810 | 0x5d87e0 | 0x5d7b30 | 99.19% | 96.47% |
 
@@ -860,9 +860,9 @@ Chinese SoD 0x6754a0 and Mac 0x178800–0x178834 assign map format 28,
 21 or 14 in three separate branches. The lobby sends and receives its
 eight generator settings one field at a time through CNewSetupInfoMsg.
 Declaring those settings directly on the window too removes two VC6
-tuples at each of the eight reads in `rebuildRandomMapPlayerSetup`.
-The braced version branches give cb 760, keeping the final
-`~vector<THeroID>` call. VC6 still selects 21 or 14 without a branch as
+tuples at each of the eight reads in `set_random_header`.
+With the recovered `t_install_level` the three unbraced branches keep
+the final `~vector<THeroID>` call. VC6 selects 21 or 14 without a branch as
 in Complete and English SoD 3.0, 3.1 and 3.2 at 0x580b89, 0x580ca9 and
 0x580869. All 241 Chinese instructions match.
 

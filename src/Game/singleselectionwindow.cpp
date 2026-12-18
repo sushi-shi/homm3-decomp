@@ -3586,7 +3586,7 @@ void TSingleSelectionWindow::setup_random_map()
     m_inRandomMapOptions = true;
     if (!m_randomMapSelected) {
         m_randomMapSelected = true;
-        rebuildRandomMapPlayerSetup();
+        set_random_header();
     }
 }
 
@@ -3594,13 +3594,14 @@ void TSingleSelectionWindow::setup_random_map()
 // as the selected row. Reset every seat's town and hero choices, then
 // redraw and send the new positions to the other machines.
 //
-// Evidence: Chinese SoD 0x6754a0 and Mac 0x178800..0x178834 assign the
+// The private set_random_header spelling fits Chinese SoD 0x6754a0
+// (bucket 199). Both that body and Mac 0x178800..0x178834 assign the
 // three format versions in separate branches. As in BeginNewGame,
 // the unbraced branches with a t_install_level preserve the call to
 // ~vector<THeroID>. Bracing the branches with this type expands it.
 VA(0x00580430, 0x63B)
-MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
-void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
+MAC_ADDRESS(0x1786d0, 0x4c4)
+void TSingleSelectionWindow::set_random_header()
 {
     gpGame->SetupOrigData();
 
@@ -3655,7 +3656,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     m_localHeader.m_setup = gpGame->sSetup;
     m_currentHeader = &m_localHeader;
 
-    applyHeaderToGame(&m_localHeader);
+    update_game_vars(m_localHeader);
 
     for (i = 0; i < kNumPlayers; ++i) {
         netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
@@ -4486,41 +4487,35 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
     return gameFileProblem;
 }
 
-// Load mode resolves the selected row again after the description's setText,
-// which can run widget code, and uses that one row for both table copies.
+// UpdateGameVars selects the current row. The same transfer installs
+// the temporary row before and after random map generation.
 //
-// Evidence: retail reloads currentMap and SelectionHeaders at
-// 0x583833/0x583839 and keeps the row in a register across the first copy;
-// Mac 0x17b2c8 holds it in r30 across the memcpy; Dreamcast 3916/3917 write
-// the two copies in UpdateGameVars itself. Mac 0x17b1fc passes `this` before
-// &m_localHeader, so the random arm has no pointer local.
-
-// E:\gamedcs\singleselectionwindow.cpp:3871
-// Inlined in rebuildRandomMapPlayerSetup, both UpdateGameVars arms and
-// OnBeginGame.
+// The private reference form fits the Chinese SoD helper at 0x678bd0
+// (bucket 6891). Its caller UpdateGameVars at 0x678d20 takes no arguments.
+// GetHeaders and get_header_list also use references to the selection data.
 MAC_ADDRESS(0x17b0b0, 0x114)
-void TSingleSelectionWindow::applyHeaderToGame(
-    GameSelectionHeadersStruct* header)
+void TSingleSelectionWindow::update_game_vars(
+    GameSelectionHeadersStruct& header)
 {
-    gpGame->sSetup = header->m_setup;
-    memcpy(gpGame->heroAllocInfo, header->m_heroAvailability,
-           sizeof(header->m_heroAvailability));
-    gpGame->sMapHeader.AssignData(&header->m_header, header->m_title,
-                                 header->m_description);
+    gpGame->sSetup = header.m_setup;
+    memcpy(gpGame->heroAllocInfo, header.m_heroAvailability,
+           sizeof(header.m_heroAvailability));
+    gpGame->sMapHeader.AssignData(&header.m_header, header.m_title,
+                                 header.m_description);
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     gpGame->sSetup.difficulty = static_cast<signed char>(lastDiff);
-    m_descriptionWidget->set_text(header->m_description);
+    m_descriptionWidget->set_text(header.m_description);
 }
 
-// Load mode re-resolves the selected row after the description's set_text
-// has run widget code and copies the saved header's dead and human player
-// tables through t_save_game_header's two getters, as the unoptimized SoD 3.1
-// body (0x678d20) calls them (0x678ef0, 0x678f20, emitted behind this, their
-// first caller). Their two inline sites are the root candidates the
-// selected arm's residual needs (a release check of the row's bound once
-// stood in for them). The selected arm passes the row straight to
-// applyHeaderToGame, with no reference local, as that body does. Dreamcast's
-// braced block runs from `if (loadMode)` (3914) to the first copy (3916).
+// set_text can run widget code. In load mode, resolve the selected row
+// again afterwards and use it for both saved player tables.
+//
+// Complete reloads currentMap and SelectionHeaders at 0x583833 and
+// 0x583839. Mac 0x17b2c8 holds the row in r30 across the first copy.
+// Chinese SoD 0x678d20 calls the saved header getters at 0x678ef0 and
+// 0x678f20. The two calls replace a speculative bounds check that once
+// controlled inlining here. Dreamcast lines 3916 and 3917 place both
+// copies in UpdateGameVars.
 VA(0x00583580, 0x30C)
 DC_ADDRESS(0x139090, 0x408)
 MAC_ADDRESS(0x17b1c4, 0x140)  // anchor-global copies the selected header's planes into gpGame (+0x1f6a0 header band, +0x4df18 setup band) off the SelectionHeaders row - the DC UpdateGameVars body shape; size 0.76x
@@ -4535,7 +4530,7 @@ void TSingleSelectionWindow::UpdateGameVars()
     // duplicates the complete transfer here and returns before the original
     // currentMap path rather than sharing a lowered tail.
     if (m_randomMapSelected) {
-        applyHeaderToGame(&m_localHeader);
+        update_game_vars(m_localHeader);
         return;
     }
 
@@ -4553,7 +4548,7 @@ void TSingleSelectionWindow::UpdateGameVars()
     if (SelectionHeaders.size() < static_cast<unsigned int>(currentMap))
         return;
 
-    applyHeaderToGame(&SelectionHeaders[currentMap]);
+    update_game_vars(SelectionHeaders[currentMap]);
 
     if (campaignMode)
         gpGame->sSetup.turnDuration = 10;
@@ -6090,12 +6085,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_HUMANS_LAST:
         m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
         update_random_map();
-        rebuildRandomMapPlayerSetup();
+        set_random_header();
         break;
     case SSW_RANDOM_MAP_HUMANS_ANY:
         m_humanPlayerCount = -1;
         update_random_map();
-        rebuildRandomMapPlayerSetup();
+        set_random_header();
         break;
     case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_1:
@@ -6107,7 +6102,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
         m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
         update_random_map();
-        rebuildRandomMapPlayerSetup();
+        set_random_header();
         break;
     case SSW_RANDOM_MAP_HUMAN_TEAMS_ANY:
         m_humanTeamCount = -1;
@@ -6123,12 +6118,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_COMPUTERS_LAST:
         m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
         update_random_map();
-        rebuildRandomMapPlayerSetup();
+        set_random_header();
         break;
     case SSW_RANDOM_MAP_COMPUTERS_ANY:
         m_computerPlayerCount = -1;
         update_random_map();
-        rebuildRandomMapPlayerSetup();
+        set_random_header();
         break;
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_1:
@@ -7964,7 +7959,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         if (GetHeader(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"),
                       const_cast<char*>(name.c_str()), &m_localHeader))
             return false;
-        applyHeaderToGame(&m_localHeader);
+        update_game_vars(m_localHeader);
     }
 
     if (!loadMode && gpGame->sMapHeader.iVersion != MAP_FORMAT_SHADOW_OF_DEATH
@@ -8985,7 +8980,7 @@ void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
     if (level != m_commonInstallLevel) {
         m_commonInstallLevel = level;
         if (m_randomMapSelected)
-            rebuildRandomMapPlayerSetup();
+            set_random_header();
         if (inAdvancedOptions) {
             if (loadMode) {
                 t_install_level requiredLevel =
