@@ -1545,7 +1545,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_ESCAPE:
         VideoPause();
-        NormalDialog((*GameText)[GENERAL_TEXT_QUIT],
+        NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         VideoResume();
@@ -3993,7 +3993,7 @@ int advManager::ProcessSearch(int x, int y, int z)
                 >= HERO_BACKPACK_CAPACITY) {
             if (gpCurPlayer->IsHuman())
                 NormalDialog(
-                    (*GameText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL_FOUND],
+                    (*GameText)[GENERAL_TEXT_SEARCH_CANNOT_CARRY_GRAIL],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             type_artifact artifact;

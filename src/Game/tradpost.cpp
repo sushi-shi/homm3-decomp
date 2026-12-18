@@ -2355,7 +2355,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
             word = (*GameText)[GENERAL_TEXT_UNITS];
         else
             word = (*GameText)[GENERAL_TEXT_UNIT];
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ARTIFACT_FOR_RESOURCE_FORMAT],
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_BUY_ARTIFACT_FORMAT],
                 akArtifactTraits[g_availableGoods[g_wantedSelection]].m_name,
                 iLeftQty, word, gResourceNames[g_offeredSelection]);
     } else {
@@ -2573,7 +2573,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
             word = (*GameText)[GENERAL_TEXT_UNITS];
         else
             word = (*GameText)[GENERAL_TEXT_UNIT];
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_RESOURCE_FOR_ARTIFACT_FORMAT],
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_SELL_ARTIFACT_FORMAT],
                 iRightQty, word,
                 gResourceNames[g_wantedSelection], akArtifactTraits[art].m_name);
     } else if (g_dealCompleted) {
@@ -2746,7 +2746,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
             iRightQty = g_priceRatio;
             iLeftQty = 1;
         }
-        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_CREATURE_FOR_RESOURCE_FORMAT], iLeftQty,
+        sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_SELL_CREATURE_FORMAT], iLeftQty,
                 iLeftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
                              : (*GameText)[GENERAL_TEXT_UNIT],
                 gResourceNames[g_wantedSelection], iRightQty,

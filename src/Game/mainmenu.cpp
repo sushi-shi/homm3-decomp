@@ -260,7 +260,7 @@ static int MainMenuHandler(message& msg)
             if (msg.codeY == TMainMenu::QUIT_ID) {
                 VideoPause();
                 if (!g_lobbyLaunched) {
-                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT],
+                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
                                  2, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
                     VideoResume();
