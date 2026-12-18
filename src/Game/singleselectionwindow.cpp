@@ -864,6 +864,18 @@ public:
     }
 };
 
+// The sort columns SortMaps' jump table dispatches (`how`), in the file
+// list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
+// Players. These values are carried in RS_SORT_MAPS messages.
+enum ESortMapsColumn {
+    SORT_MAPS_BY_NAME = 0,
+    SORT_MAPS_BY_SIZE = 1,
+    SORT_MAPS_BY_VERSION = 2,
+    SORT_MAPS_BY_PLAYERS = 3,
+    SORT_MAPS_BY_VICTORY = 4,
+    SORT_MAPS_BY_LOSS = 5
+};
+
 // E:\gamedcs\singleselectionwindow.cpp:638
 class CSortMapsMsg : public CNetMsg {
 public:
@@ -1891,19 +1903,19 @@ void CNewPlayerUpdateProc::Finish()
     g_scenarioSelectionWindow->SendSetupInfo(m_dpid);
 
     if (g_scenarioSelectionWindow->inAdvancedOptions) {
-        CClickMsg clickMsg(129);
+        CClickMsg clickMsg(TSingleSelectionWindow::ADVANCED_OPTIONS_ID);
         TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
     } else {
         if (g_scenarioSelectionWindow->inScenarioOptions) {
-            CClickMsg clickMsg(128);
+            CClickMsg clickMsg(TSingleSelectionWindow::SCENARIO_OPTIONS_ID);
             TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
         } else if (g_scenarioSelectionWindow->m_inRandomMapOptions) {
-            CClickMsg clickMsg(130);
+            CClickMsg clickMsg(TSingleSelectionWindow::SSW_RANDOM_MAP_OPTIONS);
             TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
         }
     }
 
-    CClickMsg clickMsg(gpGame->sSetup.difficulty + 107);
+    CClickMsg clickMsg(gpGame->sSetup.difficulty + TSingleSelectionWindow::EASY_ID);
     TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
     g_scenarioSelectionWindow->SendPlayerPositions(m_dpid);
     g_scenarioSelectionWindow->CheckFaces();
@@ -2439,8 +2451,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     int i;
     StartMouseThread();
 
-    campaignMode = (gpWindowManager->dialogReturn
-                        == SINGLE_SELECTION_LAUNCHED_FROM_CAMPAIGN
+    campaignMode = (gpWindowManager->dialogReturn == TGameTypeWindow::CAMPAIGN_ID
                     || gbInCampaign != 0);
     g_scenarioSelectionWindow = this;
     saveGameMode = false;
@@ -2590,7 +2601,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
 
     Widgets.push_back(new iconWidget(
-        714, 28, 29, 23, 189, "scnrmpsz.def", 0, 0, false, 0,
+        714, 28, 29, 23, WHICHMAP_ID, "scnrmpsz.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
     // DC2126..2143: the two team headings share this lexical phase.
     {
@@ -3682,7 +3693,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     GetWidget(SCENARIO_BACKGROUND_ID)->show();
     GetWidget(NEW_LOAD_SAVE_TEXT_ID)->show();
     for (int i = 0; i < g_scenarioListVisibleRows; ++i)
-        ShowWidget(i + 142);
+        ShowWidget(i + SCENARIO_NAME_1_ID);
 
     fileSlider->show();
     fileSlider->SetResolution(
@@ -3929,7 +3940,7 @@ void TSingleSelectionWindow::TurnOffScenarioOptions()
     GetWidget(SCENARIO_BACKGROUND_ID)->hide();
     GetWidget(NEW_LOAD_SAVE_TEXT_ID)->hide();
     for (int i = 0; i < g_scenarioListVisibleRows; ++i)
-        GetWidget(i + 142)->hide();
+        GetWidget(i + SCENARIO_NAME_1_ID)->hide();
     fileSlider->hide();
     GetWidget(SMALL_FILTER_ID)->hide();
     GetWidget(MEDIUM_FILTER_ID)->hide();
@@ -5292,20 +5303,20 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     }
 
     for (int i = 0; i < kNumPlayers; ++i) {
-        GetWidget(i + 120)->hide();
-        GetWidget(i + 112)->hide();
+        GetWidget(i + ENEMY_FLAG1_ID)->hide();
+        GetWidget(i + ALLY_FLAG1_ID)->hide();
 
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
         if (gpGame->OnSameTeam(i, playerPos)) {
-            GetWidget(ally_count + 112)->show();
-            GetWidget(ally_count + 112)->send_message(
+            GetWidget(ally_count + ALLY_FLAG1_ID)->show();
+            GetWidget(ally_count + ALLY_FLAG1_ID)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++ally_count;
         } else {
-            GetWidget(enemy_count + 120)->show();
-            GetWidget(enemy_count + 120)->send_message(
+            GetWidget(enemy_count + ENEMY_FLAG1_ID)->show();
+            GetWidget(enemy_count + ENEMY_FLAG1_ID)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++enemy_count;
         }
@@ -5365,7 +5376,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
             saveGameEdit->Draw();
         }
         msg.id = MESSAGE_WIDGET;
-        msg.codeY = 189;
+        msg.codeY = WHICHMAP_ID;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         switch (m_currentHeader->m_header.Size) {
         case MAP_DIMENSION_SMALL:
@@ -5396,7 +5407,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         if (saveGameMode) {
             UpdateGameVars();
             msg.id = MESSAGE_WIDGET;
-            msg.codeY = 189;
+            msg.codeY = WHICHMAP_ID;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             switch (gpGame->sMapHeader.Size) {
             case MAP_DIMENSION_SMALL:
@@ -5468,7 +5479,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
             if (!player)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
             player->m_handicap = gpGame->sSetup.handicap[i];
-            widget* w = GetWidget(207 + i);
+            widget* w = GetWidget(HANDICAP1_ID + i);
             if (w) {
                 int saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
@@ -5514,7 +5525,7 @@ void TSingleSelectionWindow::SetFilter(int size)
     }
     message msg;
     msg.id = MESSAGE_WIDGET;
-    msg.codeY = 189;
+    msg.codeY = WHICHMAP_ID;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     switch (filterSize) {
     case MAP_DIMENSION_SMALL:

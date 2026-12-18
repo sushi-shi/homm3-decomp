@@ -2410,7 +2410,7 @@ DC_LOC(2145, 18)
 static int PickLoadGame()
 {
     {
-        TSingleSelectionWindow single_selection_window(1);
+        TSingleSelectionWindow single_selection_window(SINGLE_SELECTION_LOAD_GAME);
         single_selection_window.DoModal(false);
     }
     // The /Od SoD 3.1 body (0x58f200) switches on the reply: CANCEL leaves

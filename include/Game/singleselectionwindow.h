@@ -19,28 +19,11 @@ void BackupGameHeaders(game* dest, game* src);
 const char* GetResourceBonusCaption(int townType);
 const char* GetResourceBonusDescription(int townType);
 
-// The sort columns SortMaps' jump table dispatches (`how`), in the file
-// list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
-// Players. These values are carried in RS_SORT_MAPS messages.
-enum ESortMapsColumn {
-    SORT_MAPS_BY_NAME = 0,
-    SORT_MAPS_BY_SIZE = 1,
-    SORT_MAPS_BY_VERSION = 2,
-    SORT_MAPS_BY_PLAYERS = 3,
-    SORT_MAPS_BY_VICTORY = 4,
-    SORT_MAPS_BY_LOSS = 5
-};
-
-// Constructor-only domains. DC gives gameMode as int; retail proves the two
-// non-default commands by their load/save setup arms. The context values are
-// intentionally ordinal until the gpVideoGameState owner supplies names.
+// Dreamcast takes gameMode as an int. The two non-default commands
+// enter the load and save setup branches in both Windows builds.
 enum ESingleSelectionGameMode {
     SINGLE_SELECTION_LOAD_GAME = 1,
     SINGLE_SELECTION_SAVE_GAME = 2
-};
-
-enum ESingleSelectionLaunchContext {
-    SINGLE_SELECTION_LAUNCHED_FROM_CAMPAIGN = 101
 };
 
 // One queued header re-request (CMapHeaderRequestMsg's payload pair);
@@ -374,6 +357,8 @@ public:
         CHAT_PLAYER_ID = 182,
         BEGIN_ID = 186,
         BACK_ID = 188,
+        // Dreamcast SetFilter loads 186 at 0x13c542 from 0x13c5a8 for the map size icon.
+        WHICHMAP_ID = 189,
         // Retail OnWidgetDeselect sends request 3 for 190 and request 1 for 191.
         SORT_NUMBER_ID = 190,
         SORT_SIZE_ID = 191,
