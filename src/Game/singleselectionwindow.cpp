@@ -4656,8 +4656,9 @@ void TSingleSelectionWindow::MakeHeroFilter()
 }
 
 // Dreamcast lines 4013..4071 recover the ownership phases and named helper
-// boundaries; Complete adds the 164-entry hero bank, three random plates,
-// the VersionIcon, and the saveHeader/game teardown below.
+// boundaries. The hero portrait loop visits 129 entries on Dreamcast
+// (0x1397fe) and 164 on Windows, including the final random portrait.
+// Both versions also release randomTown, randomHero and noHero.
 // Dreamcast tests the mode and network flags together on line 4013,
 // then pDPlay on 4015. The widget deletion loop has a braced body on
 // lines 4057..4060. SoD 3.1 at 0x679280 ends after the saveHeader block.

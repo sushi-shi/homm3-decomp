@@ -588,24 +588,30 @@ public:
     CSprite* m_versionIcon;  // 0x6c, Complete-only format strip
     CSprite* VictoryIcon;  // 0x70, DC name
     CSprite* LossIcon;  // 0x74, DC name
-    // The advanced-options row art, all byte-proven by
-    // DrawHeroAdvancedOption (0x58d510): the town strip (frames
-    // 2*town+2 at column 0xb0), the bonus strip (frames 3/8/9/10/town
-    // at 0x148), the eight seat flags at 0x39 (element 0 supplies the
-    // blit extent), the portrait plates at 0xfc (again extent from
-    // element 0; the array extent to +0x35c is the layout bound, the
-    // interior count is not otherwise attested), and the three special
-    // plates - random town (drawn with the random-hero plate's
-    // extent, exactly as retail does), random hero, and the locked
-    // no-hero plate.
+    // DrawHeroAdvancedOption uses two frames per town and takes the
+    // drawing dimensions from the first flag and first hero portrait.
+    // It draws randomTown with the size of randomHero.
     CSprite* TownPix;  // 0x78, DC name
     CSprite* Resource;  // 0x7c, DC name
     CSprite* heroSpecificAbility;  // 0x80, DC name
     Bitmap816* GoldBox;  // 0x84, DC name and type
     Bitmap816* Flags[kNumPlayers];  // 0x88, DC name; adopflg%c.pcx
     Bitmap816* Panels[kNumPlayers];  // 0xa8, DC name; adop_cpnl.pcx
-    Bitmap816* HeroPix[kNumHeroPortraits + 1];  // 0xc8..0x357, expanded retail roster
-    char m_pad358[0x35c - 0x358];
+    // Retail bug: the constructor writes the random portrait one past
+    // HeroPix, into randomTownQuestion. The destructor releases that
+    // same extra entry through HeroPix.
+    //
+    // Dreamcast class 0x246e has 130 portraits, then the two question
+    // pointers at +0x344 and +0x348. At 0x13512a it stores hpsrand.pcx
+    // through HeroPix[130]. Windows keeps the following four pointers
+    // from randomTown to noHero at the Dreamcast offsets +0x10.
+    // Chinese SoD 0x66f25e indexes 163 after two loops bounded by 163.
+    // Complete 0x57c467 stores at +0x354. Both destructors visit 164
+    // entries (0x67937f and 0x583bd6). The Windows bound and question
+    // pointers are inferred from the Dreamcast layout.
+    Bitmap816* HeroPix[kNumHeroPortraits];  // 0xc8..0x353
+    Bitmap816* randomTownQuestion;  // 0x354
+    Bitmap816* randomHeroQuestion;  // 0x358
     Bitmap816* randomTown;  // 0x35c
     Bitmap816* randomHero;  // 0x360
     // Dreamcast noDice is Bitmap816* between randomHero and noHero
