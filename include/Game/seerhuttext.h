@@ -16,11 +16,10 @@ class TSpreadsheetResource;
 // five SEPARATE members and not an array: the compiler-generated constructor
 // at 0x56bed0 and destructor at 0x56bf30 unroll all five in place, where an
 // array member routes through the ??_L / ??_M vector iterators - which is
-// exactly what the enclosing record's own pair does for its ten quests. The
-// roles follow type_quest's QUEST_TEXT_* slots: every update fills
-// the proposal, progress and completion texts from the first three, the
-// getQuestDescription bodies read the fourth, and the quest-log builders
-// (and has_log_text) the fifth.
+// exactly what the enclosing record's own pair does for its ten quests.
+// The update methods use the first three fields for proposal, progress and
+// completion text. The rollover descriptions use the fourth field and
+// the quest log uses the fifth.
 struct type_quest_text {
     std::string m_proposalFormat;
     std::string m_progressFormat;

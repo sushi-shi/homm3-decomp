@@ -1,4 +1,4 @@
-// quest.h - retail's seer-hut quest hierarchy (compiland seerhut.obj).
+// quest.h - retail's seer-hut quest interface (compiland seerhut.obj).
 
 // Retail replaced the Dreamcast port's TSeerHut::Do*Dialog / GetRewardType
 // monolith with a virtual `type_quest` family: ten classes, each with its own
@@ -13,8 +13,8 @@
 // quest-type enumeration - level, primary skills, defeat hero, defeat
 // monster, artifacts, creatures, resources, be hero, belong to player.
 
-// SeerHut.h's canonical has_quest body calls this interface, so
-// that header includes the complete quest type as well as its own layouts.
+// Map updates use the base through type_quest pointers. The nine concrete
+// quests are constructed by the Seer Hut factory and the legacy readers.
 #ifndef HOMM3_QUEST_H
 #define HOMM3_QUEST_H
 
@@ -23,19 +23,12 @@
 #include "seerhuttext.h"
 
 #include <string>
-#include <vector>
 
-#include "armygrp.h"
-#include "artifact.h"
 #include "heroid.h"
-#include "primaryskill.h"
 #include "questtype.h"
 
 class hero;
-
-// The quest reader cells and the loader's typed storage are declared together.
-// Retail uses 0x340-byte columns containing ten five-string quest records.
-typedef type_point TQuestPosition;
+struct type_point;
 
 // Retail's factory at 0x573240 switches on the nine type_quest_type values
 // (questtype.h). The class mapping is independently fixed by the slot-8
@@ -51,7 +44,6 @@ typedef type_point TQuestPosition;
 // Both text selectors return const references. Their names and return
 // types fit the SoD jumps for 0x41f420 and 0x41f460. They remain inferred.
 //
-// Every derived class reads its own payload at +0x40.
 class type_quest {
 public:
     // Native Mac ctor 0x163ff4 places the vptr before selector +4 and texts
@@ -102,7 +94,6 @@ public:
 
     int m_limit;
 
-public:
     type_quest(bool seerHut);
 
     //   0x64174c 0056cbe0 004ec560 00617d9a 00485d80 00617d9a 00617d9a
@@ -168,7 +159,7 @@ public:
     virtual void hero_defeated(THeroID heroId, int player);
     // Slot 10's monster override is reconstructed at 0x56ed40; see its
     // compiler-generation residual note in seerhut.cpp.
-    virtual void monster_defeated(TQuestPosition where, int player);
+    virtual void monster_defeated(type_point where, int player);
     // Slot 11 / slot 12: the two deserializers. Both are loads - every body
     // in the family calls TAbstractFile slot 1 and then stores what came back
     // into the object - and they differ in format, not direction: slot 11
@@ -188,34 +179,6 @@ public:
     // (0x65dc50 2154..2157 through 0x662750 3726..3726); set_default_text,
     // update_text, initialize, setup and reset fit none.
     virtual void update() = 0;
-
-    // The one way into the two text tables above, and the shape of every
-    // read: the column is the only thing that varies between the two
-    // slots that use it. Written as a member rather than repeated
-    // because retail expands it at every one of its eighteen sites.
-    enum {
-        QUEST_TEXT_PROPOSAL = 0,
-        QUEST_TEXT_PROGRESS = 1,
-        QUEST_TEXT_COMPLETION = 2,
-        QUEST_TEXT_DESCRIPTION = 3,
-        // Slot 4, the QUEST-LOG line: type_quest_guard 0x572d60 and TSeerHut
-        // 0x574070 build the log text from it. has_log_text tests that
-        // the format is nonempty.
-        QUEST_TEXT_LOG = 4,
-        QUEST_TEXT_COLUMNS = 5,
-        // One column-wide line follows the ten five-string quest groups
-        // (m_emptyText, spreadsheet row 1). type_quest_guard::do_event shows it
-        // once a deadline has passed and TSeerHut::DoEmptyDialog when a hut
-        // has no live quest; unlike the grouped lines, it does not call
-        // quest_type.
-        QUEST_TEXT_EXPIRED = 50,
-        // Slot 51, the last of the column's 52 strings (spreadsheet row 47)
-        // and the deadline suffix's format line: get_deadline_text() is its
-        // only reader
-        // and takes it at `[row + 0x334]`, i.e. 51 * sizeof(std::string)
-        // plus the _Ptr member, with no quest_type() in the address.
-        QUEST_TEXT_TIME_LIMIT = 51
-    };
 
     // Complete's shared row selector: the quest-log caller keeps the call
     // while the adventure-window predicates inline it. Header ownership is
@@ -237,18 +200,6 @@ public:
     {
         return get_text().m_quest[get_type()];
     }
-    const std::string& questText(int column)
-    {
-        const type_quest_text& texts = get_quest_text();
-        switch (column) {
-        case QUEST_TEXT_PROPOSAL: return texts.m_proposalFormat;
-        case QUEST_TEXT_PROGRESS: return texts.m_progressFormat;
-        case QUEST_TEXT_COMPLETION: return texts.m_completionFormat;
-        case QUEST_TEXT_DESCRIPTION: return texts.m_descriptionFormat;
-        default: return texts.m_questLogFormat;
-        }
-    }
-
 protected:
     std::string get_progress_text() const;
     std::string get_proposal_text() const;
@@ -264,219 +215,6 @@ protected:
     // retail 0x56d040. The two dated dialog getters and the complex skill /
     // creature dialogs are its four callers.
     std::string get_deadline_text() const;
-};
-
-class type_experience_quest : public type_quest {
-public:
-    int m_requiredLevel;  // +0x40
-
-public:
-    type_experience_quest(bool seerHut);
-
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual std::string get_goal_text() const;
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual void update();
-};
-
-// Quest type 2. The payload is four bytes read as one block by both
-// deserializers - the four primary skills, in the h3m order. They are
-// SIGNED: slot 2 widens each one with `movsx`, exactly as hero::stats is
-// read everywhere else.
-class type_skill_quest : public type_quest {
-public:
-    char m_requiredSkills[kNumPrimarySkills];  // +0x40
-
-    type_skill_quest(bool seerHut);
-
-protected:
-    // Both protected signatures fit the Chinese jumps with the same
-    // const char array (QBD). See SoD 0x65e080 and 0x65e4e0.
-    std::string get_skill_string(const char skills[kNumPrimarySkills]) const;
-    void do_dialog(const char* text, const char skills[kNumPrimarySkills]);
-
-public:
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual void update();
-};
-
-class type_defeat_hero_quest : public type_quest {
-public:
-    int m_mapHero;         // +0x40, the h3m identity slot 12 fills
-
-    // The hero to defeat (-1 until update finds the hero whose
-    // m_mapIdentifier matches m_mapHero); who defeated it is m_satisfiedMask.
-    int m_targetHero;    // +0x44
-
-public:
-    int m_satisfiedMask;   // +0x48, one bit per player
-
-    type_defeat_hero_quest(bool seerHut);
-
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void hero_defeated(THeroID heroId, int player);
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual std::string get_goal_text() const;
-    virtual void update();
-};
-
-class type_monster_quest : public type_quest {
-public:
-    int m_mapMonster;             // +0x40, the h3m identity slot 12 fills
-    TQuestPosition m_position;     // +0x44
-
-    int m_creatureType;    // +0x48, the guarding monster's creature type
-
-public:
-    int m_defeatedBy;      // +0x4c, -1 until some player kills it
-
-    type_monster_quest(bool seerHut);
-
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual void monster_defeated(TQuestPosition where, int player);
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual std::string get_goal_text() const;
-    virtual void update();
-};
-
-// Quest type 5: the artifacts the hero must hand over. The vector at +0x40
-// is a real VC6 Dinkumware std::vector - the `_First == 0 ? 0 : _Last -
-// _First` guard its own size() carries is visible in every body that walks
-// it, and _First/_Last sit at +0x44/+0x48, which puts the 16-byte container
-// exactly at the +0x40 payload slot every other leaf uses.
-class type_artifact_quest : public type_quest {
-public:
-    std::vector<TArtifact> m_artifacts;  // +0x40
-
-public:
-    type_artifact_quest(bool seerHut);
-    type_artifact_quest(TArtifact artifact, int textVariant);
-
-    virtual int AI_cost(int player) const;
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void complete_quest(hero* currentHero);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual void update();
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-
-protected:
-    void do_dialog(const char* text, const std::vector<TArtifact>& artifacts);
-};
-
-// Quest type 6: parallel creature-type and creature-count vectors.
-class type_creature_quest : public type_quest {
-public:
-    std::vector<int> m_counts;             // +0x40
-
-    std::vector<TCreatureType> m_types;    // +0x50
-
-public:
-    type_creature_quest(bool seerHut);
-
-    virtual int AI_cost(int player) const;
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void complete_quest(hero* currentHero);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual void update();
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-};
-
-// Quest type 7: seven resource amounts, read as one 0x1c-byte block.
-class type_resource_quest : public type_quest {
-public:
-    int m_resources[NUM_RESOURCES];  // +0x40
-
-public:
-    type_resource_quest(bool seerHut);
-
-    virtual int AI_cost(int player) const;
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void complete_quest(hero* currentHero);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual std::string get_goal_text() const;
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void save(TAbstractFile* file);
-    virtual std::string get_rollover_text() const;
-    virtual void update();
-};
-
-class type_be_hero_quest : public type_quest {
-public:
-    int m_requiredHero;  // +0x40
-
-public:
-    type_be_hero_quest(bool seerHut);
-
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void save(TAbstractFile* file);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual std::string get_rollover_text() const;
-    virtual std::string get_goal_text() const;
-    virtual void update();
-};
-
-class type_belong_to_player_quest : public type_quest {
-public:
-    int m_requiredOwner;  // +0x40
-
-public:
-    type_belong_to_player_quest(bool seerHut);
-
-    virtual bool can_complete_quest(const hero* currentHero);
-    virtual type_quest_type get_type() const;
-    virtual std::string get_goal_text() const;
-    virtual std::string get_rollover_text() const;
-    virtual void read(TAbstractFile* file, int version);
-    virtual void read_definition(TAbstractFile* file);
-    virtual void do_progress_dialog(const hero* currentHero);
-    virtual void do_proposal_dialog();
-    virtual void save(TAbstractFile* file);
-    virtual void update();
 };
 
 #endif  // HOMM3_QUEST_H

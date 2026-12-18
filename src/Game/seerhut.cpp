@@ -183,7 +183,7 @@ void type_quest::hero_defeated(THeroID heroId, int player)
 }
 
 MAC_ADDRESS(0x164174, 0x4)
-void type_quest::monster_defeated(TQuestPosition where, int player)
+void type_quest::monster_defeated(type_point where, int player)
 {
 }
 
@@ -873,7 +873,7 @@ void type_monster_quest::do_proposal_dialog()
 
 VA(0x0056ed40, 0x45)
 MAC_ADDRESS(0x165dc8, 0xb0)
-void type_monster_quest::monster_defeated(TQuestPosition where, int player)
+void type_monster_quest::monster_defeated(type_point where, int player)
 {
     if (m_defeatedBy >= 0)
         return;
@@ -1321,9 +1321,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
 // retail appends the deadline suffix to the proposal template before filling
 // in the joined stack list; otherwise it uses the base's dated proposal-text
 // getter. Picture qualifiers use the same unsigned 16|16 packing as slot 4.
-// The canonical questText proposal lookup; both vectors are destroyed before
-// text without an extra scope. This Complete-only interface is inferred
-// from retail.
+// Both vectors are destroyed before the dialog text.
 // E:\gamedcs\seerhut.cpp
 VA(0x00570b80, 0x2D5)
 MAC_ADDRESS(0x1676c4, 0x2b8)  // anchor-vtable 0x6418b4 slot 5 + creature picture class, retail-only

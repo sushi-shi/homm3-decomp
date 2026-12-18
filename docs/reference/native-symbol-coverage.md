@@ -843,3 +843,22 @@ Two more jumps support the same names independently.
 The names and return types are inferred. Complete retains the selector
 at 0x52e6b0. The spreadsheet loader at 0x56c120 (SoD 0x65c650) keeps
 its provisional name.
+
+The selectors expose named fields. The loader at 0x56c120 writes five
+strings and the constructor at 0x56bed0 constructs each separately.
+The unused column switch had no remaining caller after 9b2a8f7c3.
+`game.cpp` uses the base `type_quest::update` interface, while the
+factory at 0x573240 and the legacy readers construct the concrete
+quests. Keeping their declarations with the Seer Hut readers preserves
+the code in `game::TransmitSaveGame` and the order of the string vector
+helpers in `seerhut.obj`. Leaving all ten classes in `quest.h` after
+removing the switch changed the former. Moving the nine classes into
+`seerhut.cpp` moved the latter. The header split is inferred.
+
+The two `monster_defeated` jumps at 0x65d1b0 and 0x65f290 fit a
+`type_point` value and a player index. The skill dialog at 0x65e080 and
+formatter at 0x65e4e0 fit protected methods with the same array of
+constant characters (`QBD`). Mac 0x164e44 reads four signed bytes. The
+four-element bound follows the skill data and is absent from the MSVC
+symbol. These constraints support the inferred spellings `do_dialog`
+and `get_skill_string`.
