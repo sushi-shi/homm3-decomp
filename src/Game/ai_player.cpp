@@ -1891,14 +1891,9 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
                           &current_town->get_army(), player->resources,
                           true, alliance);
 
-    // Open in Complete (92.69%): the purchaser's vector _Destroy stays a call
-    // since game::GetTeam, which is_human_ally expands, took its Dreamcast
-    // if/else form (docs/reference/od-structure.md, state dips). The braces
-    // that used to stand round these single statements no longer change
-    // that and are gone.
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
-    if (!gpGame->sSetup.difficulty
+    if (gpGame->sSetup.difficulty == 0
         && !gpGame->is_human_ally(giCurPlayer))
         return;
     __int64 build_mask;
