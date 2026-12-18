@@ -7,7 +7,6 @@
 #include "rmg_point.h"
 
 #include <utility>
-#include <assert.h>
 #include <math.h>
 
 #include "rmg.h"
@@ -66,14 +65,10 @@ void type_edge::initialize()
 // Fix the successors' back links before exchanging the successors.
 // The SoD 3.1 /Od body (0x725800) uses swap for both pairs and reads both
 // successors as fields (m_next->m_previous), with no get_next call.
-// FLAGGED FOR CLEANUP (accepted for 100%): the ring invariant follows
-// from initialize and both swaps. The assertion is unconfirmed. Without
-// it VC6 expands the diagonal's createEdge in TRmgVoronoi (2026-12-18).
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void type_edge::splice(type_edge* other)
 {
-    assert(m_next->m_previous == this && other->m_next->m_previous == other);
     std::swap(m_next->m_previous, other->m_next->m_previous);
     std::swap(m_next, other->m_next);
 }
@@ -255,17 +250,18 @@ MAC_ADDRESS(0x25c6b4, 0xa4) // anchor-callee 0x53e685; thiscall, ret 0
 OD_ADDRESS(0x725da0, 0x8f)
 TRmgVoronoi::~TRmgVoronoi()
 {
-    for (s32 edge = 0; edge < m_edges.size(); ++edge)
-        delete m_edges[edge];
+    unsigned int index;
+    for (index = 0; index < m_edges.size(); ++index)
+        delete m_edges[index];
 }
 
 VA(0x005fd390, 0x21c)
 MAC_ADDRESS(0x25c758, 0x170) // anchor-callers 0x5fd010/0x5fd790; Complete-only, ret 0x18
 OD_ADDRESS(0x725e60, 0xb9)
-type_edge* TRmgVoronoi::createEdge(type_2d_point first, type_map_zone* firstZone,
-    type_2d_point second, type_map_zone* secondZone)
+type_edge* TRmgVoronoi::createEdge(const type_2d_point first, type_map_zone* const firstZone,
+    const type_2d_point second, type_map_zone* const secondZone)
 {
-    type_edge* edge = new type_edge(first, firstZone, second, secondZone);
+    type_edge* const edge = new type_edge(first, firstZone, second, secondZone);
     m_edges.push_back(edge);
     m_edges.push_back(edge->get_reverse_edge());
     return edge;
