@@ -1450,6 +1450,27 @@ This calling convention change also places the other 34 paired global
 operators in their original jump intervals. Member operators retain
 their own calling conventions.
 
+`/Gr` also changes the default convention of a callback parameter.
+The two `type_func_button` constructors and `DoDialog` and
+`DoDialogDraw` take an `int (*)(message&)`. The `slider` and
+`CChatSlider` constructors take a `void (*)(int, heroWindow*)`.
+All six enclosing methods keep their thiscall convention. With
+`P6A` in place of `P6I` for the callback, each spelling fits the
+SoD jump bounds. For example, `DoDialog` at 0x7300d0 fits bucket
+1298 and `DoDialogDraw` at 0x730410 fits 581..582.
+
+**File-local linkage.** The 10,162 jump destinations all pair with
+external definitions in the reconstructed Chinese objects. None of the
+322 paired file-local C++ functions has a jump. These counts use the
+current paired game bodies, excluding generated initializers and C
+libraries from the file-local count. In particular, Android exports
+`CombatOptionsWindowHandler`, `CombatResultsWindowHandler`,
+`GameTypeWindowHandler`, `HillFortWindowHandler`, `MainMenuHandler`,
+`QuestSliderCallback`, `TownGateSliderCallback`, `UpdateCreatures`,
+`UpdateHillFort` and `DDSetFullScreenStatus`. The corresponding SoD
+bodies have no jump. Keep the Windows definitions file-local. An
+export in a port can preserve a name without preserving its linkage.
+
 ### Names of exact shared functions
 
 `--shared` keeps single-name, single-jump pairs currently exact in both

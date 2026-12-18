@@ -49,14 +49,23 @@ def bucket(h, size):
 
 
 def debug_name(name):
-    """Try SoD's default cdecl for a /Gr free function or static member."""
+    """Try SoD's default cdecl for /Gr functions and callback parameters."""
     if name.startswith("@") and name.count("@") == 2:
         return "_" + name[1:].rsplit("@", 1)[0]
     # Global operators have a special name code and a single delimiter
     # (??5@YI for operator>>). Leave member operators and type names alone.
     if name.startswith("??"):
         name = re.sub(r"^(\?\?_?[0-9A-Z]@Y)I", r"\1A", name, count=1)
-    return re.sub(r"@@([YSCK])I", r"@@\1A", name, count=1)
+    name = re.sub(r"@@([YSCK])I", r"@@\1A", name, count=1)
+    # /Gr also applies to an unqualified pointer to a free function, even
+    # inside a thiscall method. Look in the signature for P6 followed by
+    # the convention and a callback with its own terminator before the
+    # outer function ends. A P6I in the identifier is not a callback.
+    if "P6I" in name:
+        owner, sep, sig = name.partition("@@")
+        sig = re.sub(r"P6I(?=\w+(?:@@\w*)*(?:@Z|XZ).+Z$)", "P6A", sig)
+        name = owner + sep + sig
+    return name
 
 
 def dc_name(offset):
