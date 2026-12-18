@@ -1851,7 +1851,7 @@ void StartAITheme();
 // unchecked.
 extern int giThisGamePos;                   // .bss 0x699554
 
-void debugTrace(const char* format, ...);  // game.cpp; no retail body
+void DebugOut(char* format, ...);  // game.cpp; no retail body
 bool InitializeRandomTavernText();
 void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 

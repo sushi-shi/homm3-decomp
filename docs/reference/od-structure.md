@@ -2284,7 +2284,7 @@ What the /Od build can say about statements release code drops:
   calls.** VC6 `/Od` emits nothing for a discarded comparison of loads
   (probe: `static_cast<void>(p != 0)`, `(i >= 0 && i < 8)`, `(gp == s)` and
   `(idx[1] >= 0)` compile to nothing), but keeps every call (`s->len()`).
-- **Traces.** The debug build keeps `debugTrace` (game.cpp, 0x538e10)
+- **Traces.** The debug build keeps `DebugOut` (game.cpp, 0x538e10)
   calls whose format strings retail lacks: `choose_shooter_action` ("%s
   shooting at hex %d", before `giNextAction = COMBAT_ACTION_ARMY_SHOOT_
   ATTACK`), `move_toward` and `place_shooter` ("%s moving to hex %d",

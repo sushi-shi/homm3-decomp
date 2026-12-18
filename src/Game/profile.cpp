@@ -85,7 +85,7 @@ void dump_profile_markers()
 #ifdef _DEBUG
     std::sort(g_profileMarkers.begin(), g_profileMarkers.end(), type_compare_profiles());
     for (unsigned int i = 0; i < g_profileMarkers.size(); ++i)
-        debugTrace("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_time_total(),
+        DebugOut("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_time_total(),
             g_profileMarkers[i]->get_hits(), g_profileMarkers[i]->get_label());
 #endif
 }

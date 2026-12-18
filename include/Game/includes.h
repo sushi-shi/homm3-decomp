@@ -21,18 +21,18 @@ using std::_cpp_max;
 using std::_cpp_min;
 #endif
 
-void debugTrace(const char* format, ...);  // game.cpp; no retail body
+void DebugOut(char* format, ...);  // game.cpp; no retail body
 // Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
 // trace calls compile to nothing in the release build.
 // The debug build's trace lines. The unoptimized SoD 3.1 game (a _DEBUG
-// link: debug CRT, NDEBUG still defined) calls debugTrace from the combat
+// link: debug CRT, NDEBUG still defined) calls DebugOut from the combat
 // AI, GoBerserk, the save/load and network transfer code and
 // soundManager::Close; Complete has none of their format strings, so the
 // release build compiles the whole call out, arguments included. VC6 has no
 // variadic macros: the argument list is passed in its own parentheses.
 // No native name survives for the macro; DEBUG_TRACE is ours.
 #ifdef _DEBUG
-#define DEBUG_TRACE(args) debugTrace args
+#define DEBUG_TRACE(args) DebugOut args
 #else
 #define DEBUG_TRACE(args)
 #endif

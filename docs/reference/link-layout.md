@@ -806,8 +806,10 @@ with its `SOURCE.txt`); nothing of them was executed.
   unconditionally is still emitted, dropped by `/OPT:REF`, and leaves
   game.obj naming `OutputDebugStringA`, which retail's table lacks: one
   KERNEL32 name from an object between `dxplay` and `mousemgr`. It is
-  restored as `debugTrace` (no retail body; its `/Od` compile equals
-  0x538e10). The build's other KERNEL32 extras are not candidates:
+  restored as `DebugOut(char*, ...)`. The Chinese jump at 0x538e10 fits
+  `?DebugOut@@YAXPADZZ` at 1916 within 1916–1917. The name is inferred.
+  Its `/Od` body matches all 29 instructions. The other KERNEL32 extras
+  belong to the localized release and its debug runtime.
   `GetTickCount` (font) and `GetFileSize` (0x5863b0, an "Init Font Error"
   loader) are the localizer's Chinese font code, the rest debug-CRT names.
   Earlier narrowing, kept for the record: Still one name, of an object from `dxplay`
