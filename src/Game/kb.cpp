@@ -1044,10 +1044,10 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // `100 * TotalDecompTime`, and removing the if-block keep the divisor-first
 // order; the same local for TotalBlitTime and TotalReadTime drops to
 // 88.4000%; `false` for `0` in the gameSelectBack Draw is byte-flat;
-// declaring unused at its first assignment, swapping the command/unused
-// declarations, renaming or hoisting the restart loop counter keep unused
+// declaring done at its first assignment, swapping the command/done
+// declarations, renaming or hoisting the restart loop counter keep done
 // at [ebp-0x14] and the loop counter at [ebp-0x10] (retail has them at
-// -0x10/-0x14; dropping the loop moves unused to -0x10 but breaks the bink
+// -0x10/-0x14; dropping the loop moves done to -0x10 but breaks the bink
 // temps). Diagnostic `#pragma auto_inline(off)` before DrawProgressCount
 // reaches 92.5800% without the numerator local and 93.0900% with it (not
 // committable): the restart IncProgressBar expansions of DrawProgressCount
@@ -1082,7 +1082,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // campaign's unused) and the quick-combat message is a call temporary:
 // 89.18 -> 91.36%, with one more DrawProgressCount call kept as in
 // retail; three expansions remain. Flat there: the bink ratios
-// through one numerator and a limit local, unused declared at its loop,
+// through one numerator and a limit local, done declared at its loop,
 // alignment ahead of the copy counter, legal_alignments first, both
 // loops' bool exit flags, the tutorial NewMap failure arm first. Not
 // retail: the /Od case order (restart before high score and credits)
@@ -1230,7 +1230,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // the first into the second: a consequence of the register choice.
 // 2026-12-11 lane OM5: the menu arms that go back to the menu (DoNewGame
 // or DoLoadGame refused, high scores, credits) jump to the top of the loop
-// body, past the `!unused` test, in all three native bodies: /Od SoD 3.1
+// body, past the `!done` test, in all three native bodies: /Od SoD 3.1
 // (0x58cba0, where the game-over `continue` and the loop end go to the test
 // at 0x58cb96), Dreamcast (1442/1539 branch to line 1204, scope depth 2,
 // while 1718 and 1828/1829 branch to the 1202 test) and retail (five jumps
@@ -1346,7 +1346,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // tree and bytes, and a `for (;;)` or label form with this body's jump
 // targets has the same edges. Here the menu is a natural loop (latch the
 // credits arm) and the runGame/gameOver cycle two irreducible list ranges
-// (the gbGameOver test to the post-MainLoop `unused = 1`, depth 2; the
+// (the gbGameOver test to the post-MainLoop `done = 1`, depth 2; the
 // gameOver arm to `goto gameOver`, depth 3). A depth-only oracle
 // (HOMM3_VC6_DEPTH_ADD by block index) peaks at 99.80: DoNewGame's
 // preheader +1 (99.18), its loop -1 (99.54), the restart arm +1 (99.72),
@@ -1390,7 +1390,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // not kill blocks: the high-score arm (138, its Draw fully expanded in
 // EAX/ECX/EDX), the restart arm's entry (141) and the common tail (201).
 // Retail's pieces all end before the switch: EDI 0 to the gbInSetupDialog
-// store, EBX 1 with `push 1`s in the restart arm and `unused = 1` as an
+// store, EBX 1 with `push 1`s in the restart arm and `done = 1` as an
 // immediate in the quit arm, ESI -1 in the dialog path; its tail zero is
 // loaded after the first Dispose call, inside the block, where ours loads
 // at the block's head. Flat or lower: g_gameSelectBack or
@@ -1410,7 +1410,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // bytes (96.84) for every spelling of the two additions and of the arms
 // around them: the intro as nested ifs or unbraced, literal origins or
 // one constant, the tail's `campaign` as a pointer, a braced copy loop,
-// an unbraced LostGame arm, `unused == 0`, ShowProgressBar's guards
+// an unbraced LostGame arm, `done == 0`, ShowProgressBar's guards
 // against NULL. With the origin alone back at 370 the tail's 0 and 0x7801
 // change places in ESI/EDI, as they do between SoD 3.1 and Complete.
 // Inline sites as a second measure: real C2 gives retail's sites for a
@@ -1428,7 +1428,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // corrected root cost, takes the masked difference to SoD 3.1 from 395
 // lines to 203, with the same 44 hunks left in both (the menu zero in
 // EDI, DoNewGame's 1 against -1 in EBX, DoLoadGame's 6 against -1 in ESI,
-// the restart arm's `push 1`s and the quit arm's `unused = 1`), each tail
+// the restart arm's `push 1`s and the quit arm's `done = 1`), each tail
 // matching its own version's ESI/EDI. One or two of the three change
 // nothing; with DoNewGame's EAX/EDX temporaries as well 98.84; ha4 alone
 // one lower is 98.82. From there no single priority or color change
@@ -1635,12 +1635,15 @@ int oldmain()
 
     gpMouseManager->ShowPointer(false);
 
-    int unused = 0;
-    while (!unused) {
+    // Dreamcast oldmain 0xe0b84 passes its local named unused to
+    // ExtractCampaignMap during restart. Windows uses a campaign header
+    // there. The outer loop flag has no surviving name.
+    int done = 0;
+    while (!done) {
         // The menu arms that return to the menu jump here, past the loop
         // test: /Od SoD 3.1 (0x58ce4f, 0x58ce62, 0x58d310, 0x58d31a ->
         // 0x58cba0), Dreamcast (1442, 1539 -> line 1204) and retail
-        // (+0xb5f.. -> +0x462) all bypass `!unused`; the game-over
+        // (+0xb5f.. -> +0x462) all bypass `!done`; the game-over
         // `continue` and the loop end reach the test (+0x457).
     mainMenu:
         if (!mainBack) {
@@ -1669,7 +1672,7 @@ int oldmain()
                 RemoteCleanup();
                 NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                unused = 1;
+                done = 1;
             } else if (pDPlay && pDPlay->IsHost()) {
                 VideoResume();
                 {
@@ -1682,22 +1685,22 @@ int oldmain()
                     == TMainMenu::LOAD_GAME_ID) {
                     gpWindowManager->dialogReturn = -1;
                     if (!PickLoadGame())
-                        unused = 1;
+                        done = 1;
                     else
                         VideoResume();
                 } else if (gpWindowManager->dialogReturn
                            == TMainMenu::NEW_GAME_ID) {
                     gpWindowManager->dialogReturn = -1;
                     if (!DoSinglePlayerWindow())
-                        unused = 1;
+                        done = 1;
                     else
                         VideoResume();
                 } else {
-                    unused = 1;
+                    done = 1;
                 }
             } else {
                 if (!DoSinglePlayerWindow())
-                    unused = 1;
+                    done = 1;
                 else
                     VideoResume();
             }
@@ -1763,24 +1766,24 @@ int oldmain()
                 // intentionally keeps its temporary through construction.
                 const char* campaignFilename =
                     gpGame->sCampaign.get_file_name().c_str();
-                t_campaign_header campaignBrief(
+                t_campaign_header campaignHeader(
                     campaignFilename);
                 int briefingChoice = gpGame->sCampaign.get_bonus_choice();
                 int currentMap = gpGame->sCampaign.get_scenario_id();
-                campaignBrief.open();
+                campaignHeader.open();
                 gpGame->sCampaign.start_scenario(briefingChoice);
                 // Mac +0x980 retains the scenario vector's storage call, as
                 // CampaignBriefHandler's getScenario does at Mac 0x67fa4;
                 // the /Od SoD 3.1 build asks the header in one call
                 // (0x4a2b90), as CampaignBriefHandler does.
                 int playerPos =
-                    campaignBrief.get_starting_position(currentMap, briefingChoice);
+                    campaignHeader.get_starting_position(currentMap, briefingChoice);
                 gpGame->player[playerPos].isHuman = true;
                 gpGame->player[playerPos].isLocal = true;
                 giThisGamePos = playerPos;
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
-                campaignBrief.start_scenario(currentMap, briefingChoice);
+                campaignHeader.start_scenario(currentMap, briefingChoice);
             } else {
                 for (int j = 0; j < kNumPlayers; ++j) {
                     if (gpGame->sMapHeader.PlayerSlotAttributes[j]
@@ -1822,7 +1825,7 @@ int oldmain()
             goto mainMenu;
 
         case TMainMenu::QUIT_ID:
-            unused = 1;
+            done = 1;
             break;
             // No `default:` (lane FS, 2026-12-12). The /Od SoD 3.1 table
             // sends 0x6a and the range test straight to the Dispose below
@@ -1839,7 +1842,7 @@ int oldmain()
         g_gameSelectBack = NULL;
         VideoClose();
 
-        if (!unused) {
+        if (!done) {
         runGame:
             gpWindowManager->colorCyclingOn = 1;
             ComputeAdvNetControl();
@@ -1897,7 +1900,7 @@ int oldmain()
             if (gGameCommand != TMainMenu::RESTART_ID)
                 RemoteCleanup();
             if (g_lobbyLaunched)
-                unused = 1;
+                done = 1;
         }
 
         if (gbGameOver) {
@@ -1914,14 +1917,14 @@ int oldmain()
                 t_campaign_state& campaign = gpGame->sCampaign;
 
                 if (giEndSequence != g_gameResultCampaignMapScored) {
-                    t_campaign_header campaignBrief(
+                    t_campaign_header campaignHeader(
                         campaign.get_file_name().c_str());
-                    campaignBrief.open();
+                    campaignHeader.open();
                     // Complete reloads gpGame here (+0x1572), after the
                     // header load; the following epilogue keeps cached ESI.
-                    gpGame->sCampaign.set_won(campaignBrief);
+                    gpGame->sCampaign.set_won(campaignHeader);
                     SaveGame(true);
-                    campaign.show_epilog(campaignBrief);
+                    campaign.show_epilog(campaignHeader);
                     if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
                          && campaign.campaign_won())
                         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
@@ -1978,8 +1981,8 @@ int oldmain()
                             DoCampaignWindow(false, campaignSet);
                         }
                     } else {
-                        TCampaignBrief campaignBriefWindow(false, false);
-                        campaignBriefWindow.DoModal();
+                        TCampaignBrief campaignBrief(false, false);
+                        campaignBrief.DoModal();
                     }
 
                     if (gpWindowManager->dialogReturn
@@ -2008,7 +2011,7 @@ int oldmain()
         }
 
         if (gbRemoteOn)
-            unused = 1;
+            done = 1;
     }
 
     ShutDown(NULL);
