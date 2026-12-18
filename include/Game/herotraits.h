@@ -106,7 +106,9 @@ public:
 };
 SIZE(THeroClassTraits, 0x40);
 
-extern THeroClassTraits g_heroClassTraits[kNumHeroClasses];
+bool InitializeHeroTraitsTable();
+bool InitializeHeroClassTraitsTable();
+
 extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 
 // Retail .data 0x67dce8 (reloc-evidence datum; read by strip::DrawOwner
@@ -116,7 +118,6 @@ extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 // before the aligned class table at 0x67d868. The complete array has 163 rows;
 // the reference cell points to 0x679dd0.
 const unsigned int kNumHeroPortraits = 163;
-extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 extern const THeroTraits (&akHeroTraits)[kNumHeroPortraits];
 
 #endif  /* HOMM3_HEROTRAITS_H */

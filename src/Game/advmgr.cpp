@@ -362,7 +362,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         break;
     }
     case RS_PLAYER_DROPPED: {
-        CPlayerDroppedMsg* pMsg = static_cast<CPlayerDroppedMsg*>(pNetMsg);
+        CPlayerDropMsg* pMsg = static_cast<CPlayerDropMsg*>(pNetMsg);
         if (m_inPopup) {
             int playerPos = gpGame->GetGamePosFromDPID(pMsg->m_dpidFrom);
             if (playerPos == g_playerTurn) {
@@ -370,7 +370,7 @@ CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
                 return NULL;
             }
         }
-        HandlePlayerDrop(pMsg->m_gamePos);
+        HandlePlayerDrop(pMsg->m_dpid);
         break;
     }
     case RS_PLAYER_DROP_UPDATE: {

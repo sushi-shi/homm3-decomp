@@ -61,6 +61,10 @@ extern int giDebugLevel;
 // is its one reader. The role is byte-proven; no surviving symbol attests
 // a semantic name.
 extern int giShowComputerRoute;
+
+bool InitializeCreatureGeneratorNames();
+bool InitializeExtraInfoText();
+
 // Written at startup by InitializeExtraInfoText (28 rows of
 // xtrainfo.txt), so the ELEMENT is not const.
 extern const char* gExtraInfoText[];

@@ -142,6 +142,8 @@ struct THeroSpecificAbility {
 };
 SIZE(THeroSpecificAbility, 40);
 
+bool InitializeHeroSpecificAbilitiesTable();
+
 extern const THeroSpecificAbility (&akHeroSpecificAbilities)[kNumHeroes];
 
 #endif  /* HOMM3_HEROSPEC_H */

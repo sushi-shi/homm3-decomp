@@ -8,9 +8,8 @@
 
 #include "advmgr_popup.h"
 #include "game.h"
-#include "netplayer.h"
-#include "netmsg.h"
 #include "remote.h"
+#include "struct.h"
 #include "town.h"
 
 // The briefing saves the current game headers while showing a campaign.
@@ -75,6 +74,10 @@ struct GameSelectionHeadersStruct;
 // Difficulty mirror (DC lastDiff), teardown mode and constructor headings.
 // Retail addresses: 0x683454, 0x6989f0 and 0x6a8098 respectively.
 extern int lastDiff;
+
+bool InitializeVCDescriptions();
+bool InitializeLCDescriptions();
+bool InitializeTurnDurationText();
 
 // Shared selection/scenario presentation tables. Retail scenarioinfo.obj
 // references the same addresses initialized and owned by

@@ -13,7 +13,6 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "netgame.h"
-#include "netplayer.h"
 #include "prefs.h"
 #include "remote.h"
 #include "resourcemanager.h"

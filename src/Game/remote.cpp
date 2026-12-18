@@ -18,7 +18,6 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
-#include "netplayer.h"
 #include "prefs.h"
 #include "remotedlg.h"
 #include "resourcemanager.h"

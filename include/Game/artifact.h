@@ -156,6 +156,8 @@ struct TCombinationArtifact {
 };
 SIZE(TCombinationArtifact, 24);
 
+bool InitializeArtifactTraitsTable();
+
 // DC akArtifactTraits and akArtifactSlotTraits are references to const arrays
 // of 127/18 records. Complete extends those domains to 144/19; its reference
 // cells at 0x660b68/0x660b64 point to storage at 0x6939f8/0x694bf8.

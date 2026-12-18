@@ -15,10 +15,13 @@ int SRandom(int iLower, int iUpper);
 void CheckConfigFile();             // 0x50b260
 void SetGameDefaults();             // 0x50b4d0
 void SetDefaultCombatOptions();     // 0x50b700
+void ReadPrefs();                   // 0x50b750
 void WritePrefsToRegistry();        // 0x50be10
 void WritePrefs();                  // 0x50c1b0
 std::string format_string(const char* format, ...);  // 0x50c600
 unsigned long get_available_disk_space();            // 0x50c7a0
+
+int SetupCDDrive();                 // 0x50c1c0
 
 // SetupCDDrive's result, as the startup code keeps it. No Heroes III symbol
 // names the domain; Heroes II's debug symbols call the same startup global

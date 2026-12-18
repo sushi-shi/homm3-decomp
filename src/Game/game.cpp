@@ -48,7 +48,6 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
-#include "netplayer.h"
 #include "puzzlewindow.h"
 #include "quest.h"
 #include "recruit.h"

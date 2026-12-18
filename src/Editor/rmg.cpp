@@ -4544,7 +4544,7 @@ static void readRmgTemplateZones(
         if (mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
             index = kNumTownTypes;
         else {
-            index = TOWN_TYPE_ROE_COUNT;
+            index = eTownConflux;
             slot->m_allowedTowns[eTownConflux] = 0;
         }
         while (index--) {
@@ -9366,7 +9366,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
             if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
                 alignment = kNumTownTypes;
             else
-                alignment = TTownType(TOWN_TYPE_ROE_COUNT);
+                alignment = eTownConflux;
             alignment = TTownType(rand() % alignment);
         }
     }
@@ -12482,7 +12482,7 @@ type_map_generator::type_map_generator(int width, int height, int levels)
 #if defined(HOMM3_RMG_HOTFIX)
 static s32 getRmgTownTypeCount(s32 mapVersion)
 {
-    return mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : TOWN_TYPE_ROE_COUNT;
+    return mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : eTownConflux;
 }
 
 static bool isRmgSelectablePrototype(const TObjectType& prototype,

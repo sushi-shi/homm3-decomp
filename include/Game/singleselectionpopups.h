@@ -15,7 +15,6 @@
 
 class CSprite;
 class Bitmap816;
-class CNetMsgHandler;
 
 // The shared base of the four single-selection dialogs. Never directly
 // instantiated (no own retail vtable): its ctor, Add and ExitDialog are all
