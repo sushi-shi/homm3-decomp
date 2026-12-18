@@ -82,13 +82,15 @@ public:
     DC_ADDRESS(0x15f0a4, 0x98)
     DC_LOC(192, 2)
     CSwapManagerChatEdit(
-        int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
-        int color, font::EJustify justification, char* backgroundIcon,
-        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int insetX,
-        int insetY)
-        : CGameChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                        justification, backgroundIcon, backgroundFrame, textWidgetId,
-                        textWidgetStyle, iReadType, insetX, insetY)
+        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
+        int textStringSize, char* textString, char* textFontName,
+        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
+        int textInsetY)
+        : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
+                        textStringSize, textString, textFontName, colorIndex, justification,
+                        backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
+                        iReadType, textInsetX, textInsetY)
     {
     }
 
@@ -1215,12 +1217,13 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
     }
 }
 
-// Dreamcast preserves this helper as the nested two-hero, nineteen-slot
-// UpdateSlot walk; inlined into both callers.
+// Dreamcast's ?update_all_slots@swapManager@@AAAXXZ is private.
+// The x86 private member hashes to 6841 in Chinese SoD's 6840..6842
+// interval at 0x6b40b0. The public spelling of this signature gives 6745.
 DC_ADDRESS(0x15cdbc, 0x64)
 MAC_ADDRESS(0x1a6c1c, 0x70)
 DC_LOC(962, 10)
-void swapManager::updateAllSlots()
+void swapManager::update_all_slots()
 {
     int slot;
     int hero;
@@ -1481,7 +1484,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         holding_artifact = old_artifact;
         our_hero->remove_backpack_artifact(id);
         UpdateBackpack(side);
-        updateAllSlots();
+        update_all_slots();
         gpMouseManager->SetPointer(
             holding_artifact.type,
             mouseManager::ARTIFACT_SET);
@@ -1497,7 +1500,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         }
         holding_artifact.type = eArtifactNone;
         UpdateBackpack(side);
-        updateAllSlots();
+        update_all_slots();
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 }
@@ -2362,7 +2365,7 @@ void swapManager::Update()
         }
     }
 
-    updateAllSlots();
+    update_all_slots();
 }
 
 // The older build retains this refresh
