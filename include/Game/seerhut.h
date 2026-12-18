@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "herospec.h"
+#include "mapcell.h"
 #include "primaryskill.h"
 #include "quest.h"
 #include "seerrewardtype.h"
@@ -16,8 +16,6 @@
 bool InitializeSeerHutText();
 
 class hero;
-class NewmapCell;
-struct type_point;
 
 // Complete's seer-hut name table replaced Dreamcast's const-char pointer
 // array with Dinkumware strings; TSeerHut::GetName keeps the shared header
