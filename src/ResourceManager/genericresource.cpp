@@ -40,8 +40,7 @@ TGenericResource::~TGenericResource()
         delete[] Data;
 }
 
-// No native body: the override Complete's pure resource::get_memory_usage requires,
-// written as its siblings' fixed extent plus owned bytes.
+// SoD 3.1 at 0x567d50 adds the 0x24-byte object to Size at +0x20.
 int TGenericResource::get_memory_usage() const
 {
     return sizeof(*this) + Size;
