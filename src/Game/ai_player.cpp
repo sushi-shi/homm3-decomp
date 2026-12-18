@@ -4242,7 +4242,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
             continue;
         }
         if (cell->barrier_value < 0
-            && cell->monster.x < NO_MONSTER_COORDINATE) {
+            && cell->monster.x < NO_MAP_COORDINATE) {
             monster_cell = search_array.get_cell(cell->monster, false);
             if (monster_cell->visited) {
                 monsters.push_back(monster_cell);
@@ -4272,7 +4272,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
         if (cell->visited) {
             ++heroes_touched;
             value = cell->barrier_value;
-            if (cell->monster.x < NO_MONSTER_COORDINATE) {
+            if (cell->monster.x < NO_MAP_COORDINATE) {
                 monster_cell = search_array.get_cell(cell->monster, false);
                 if (monster_cell->barrier_value < 0)
                     value += monster_cell->barrier_value;

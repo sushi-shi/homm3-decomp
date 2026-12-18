@@ -783,7 +783,9 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
     NewmapCell* monsterCell;
     NewmapCell* heroCell;
 
-    if (FindAdjacentMonster(location, monster, type_point(0xff, 0xff, 0xff))) {
+    if (FindAdjacentMonster(location, monster,
+                            type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
+                                       NO_MAP_COORDINATE))) {
         StopCursor(true);
         curr->targetY = -1;
         curr->targetX = -1;

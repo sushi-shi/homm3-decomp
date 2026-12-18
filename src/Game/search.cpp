@@ -208,10 +208,6 @@ void searchArray::enter_lith(const hero* current_hero,
     }
 }
 
-// The x coordinate game::get_underground_gate_exit gives a gate without an
-// exit (events.cpp has the same constant).
-static const int kNoGateExit = 0xff;
-
 // DC search.cpp:244 proves the pathCell reference.
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
@@ -221,7 +217,7 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
     type_point exit_point = gpGame->get_underground_gate_exit(map_cell);
-    if (exit_point.x == kNoGateExit)
+    if (exit_point.x == NO_MAP_COORDINATE)
         return;
 
     pathCell exit_cell = cell;
@@ -693,8 +689,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     gpAdvManager->seedingValid = 1;
     // The /Od SoD 3.1 build passes 255 for all three; the four-bit Z field
     // keeps -1 of it.
-    type_point monster(NO_MONSTER_COORDINATE, NO_MONSTER_COORDINATE,
-                       NO_MONSTER_COORDINATE);
+    type_point monster(NO_MAP_COORDINATE, NO_MAP_COORDINATE, NO_MAP_COORDINATE);
     pathCell cell;
 
     if (!bSeedContinuation) {

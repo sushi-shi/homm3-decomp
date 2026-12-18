@@ -8384,7 +8384,8 @@ void game::SetupAdjacentMons()
     int x;
     int y;
     int z;
-    type_point excluded(0xff, 0xff, 0xff);
+    type_point excluded(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
+                        NO_MAP_COORDINATE);
     type_point monster;
     unsigned short mask = ~MAP_EXTRA_MONSTER;
 
@@ -10097,14 +10098,16 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 {
     long exit_gate = underground_gate_exits[cell->extraInfo];
     if (exit_gate < 0)
-        return type_point(0xff, 0xff, 0xff);
+        return type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
+                          NO_MAP_COORDINATE);
 
     type_point exit_point = underground_gates[exit_gate];
     const NewmapCell* exit_cell = worldMap.cell(exit_point.x, exit_point.y, exit_point.z);
     if (exit_cell->type == HERO && exit_cell->is_trigger)
         return exit_point;
     if (exit_cell->type != UNDERGROUND_GATE)
-        return type_point(0xff, 0xff, 0xff);
+        return type_point(NO_MAP_COORDINATE, NO_MAP_COORDINATE,
+                          NO_MAP_COORDINATE);
     return exit_point;
 }
 
