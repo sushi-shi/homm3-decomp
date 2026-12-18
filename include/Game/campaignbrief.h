@@ -183,7 +183,17 @@ public:
     int oldVolume;
     std::vector<t_scenario_info> m_scenarios;
     t_campaign_header* m_campaign;
-    int m_field68;
+private:
+    // Dead in retail (never used; confirmed in Complete): the rollover
+    // widget from the old briefing screen.
+    //
+    // Dreamcast declares a private widget* RolloverWidget after oldVolume.
+    // Complete inserts the scenario vector and campaign pointer there.
+    // The remaining word at +0x68 before the selection is the inferred
+    // counterpart, as in the retained tail of TCampaignWindow.
+    widget* RolloverWidget;
+
+public:
     int m_selectedScenario;
     coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
     bitmapBorder* m_bitmapBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
