@@ -17,6 +17,8 @@
 #include <fstream>
 #include <map>
 #include <string>
+#pragma hdrstop
+
 #include "ifc21.h"
 
 #include "autoarrayptr.h"
@@ -53,12 +55,13 @@ public:
     // runtime_error with no members of its own - the same shape as
     // t_enclosure::t_create_failure, and thrown the same way, with a
     // DEFAULT-constructed string handed to the base.
+    // SoD 0x534750 emits the deleting destructor before the implicit
+    // destructor at 0x5347a0. With precompiled standard headers, the
+    // first runtime_error references from that destructor keep its
+    // wrapper at 0x4b66d0 separate from t_create_failure's at 0x41bed0.
     class t_initialize_failure : public std::runtime_error {
     public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
-
-        // Chinese SoD 3.1 uses the implicit destructor. At 0x5347a0
-        // it calls the base destructor without first storing a vptr.
     };
 
     t_initializer(HINSTANCE instance, HWND hwnd);

@@ -83,17 +83,12 @@ measured each removal separately against the current source.
   constructor that retail expands. The alternative byte and bool
   spellings of `bShowedEndMessage` give the same result. The surviving
   source lines do not identify the wording of either check.
-- `TSingleSelectionWindow::~TSingleSelectionWindow`
-  (singleselectionwindow.cpp, flagged 2026-12-14 by the era review; the
-  statement is older): `if (!saveGameMode) ;` at the end of the destructor,
-  where Dreamcast line 4069 has `if (!saveGameMode) del_Spr_from_Cache();`.
-  No Windows build has the sweep or a call (the /Od SoD body 0x679280 ends
-  at the saveHeader block), and an empty statement compiles to nothing at
-  /Od, but without it Complete does not expand the member destructors
-  (96.94%). One candidate is the same call through a macro or inline that
-  is empty on Windows (`ResourceManager::del_Spr_from_Cache` is such an
-  empty inline in resourcemanager.h with no caller); it would show as a
-  call at /Od unless Complete added it after SoD. Not measured.
+- `TSingleSelectionWindow::~TSingleSelectionWindow` now tests `pDPlay`
+  inside the network-mode block and braces the widget deletion loop, as
+  Dreamcast lines 4013..4016 and 4057..4060 show. The nested guard alone
+  restores Complete's member destructor expansions (96.94% to 100%).
+  The trailing empty `if` is gone. SoD 3.1 at 0x679280 and Mac at
+  0x17b504 both end the teardown after the save header.
 - `heroWindow::RestoreBackground` (window.cpp, adopted 2026-12-05 for
   100%, removed 2026-12-14 by the era review):
   `HOMM3_RELEASE_VERIFY(background != NULL)` before the delete raised the
@@ -1127,6 +1122,9 @@ both builds:
   stay exact in Complete), and so is `build_combat_path`'s nested
   `OppositeDirection` call (SoD 0x52fde0's local landed; `FindCombatPath`
   is a recorded state dip in od-structure.md).
+- **`type_random_map_generator::place_town`** (rmg.cpp) now calls
+  `getNextObjectId()` as in SoD 3.1 at 0x618772. Complete at 0x544d90
+  stays exact with the call. Only compiler-local label numbers change.
 
 Fitted forms found with a measured cost and no marker, now flagged:
 
@@ -1136,9 +1134,6 @@ Fitted forms found with a measured cost and no marker, now flagged:
 - **`InitializeArtifactTraitsTable` (artifact.cpp)**: the `slotType` copy
   and `test()` where SoD 0x48e310 uses the const subscript (game 93.09%,
   h3ccmped 97.15%).
-- **`type_random_map_generator::tryPlaceAdditionalTown` (rmg.cpp)**: the
-  hand-expanded `m_nextObjectId++` where SoD 0x618390 calls
-  `getNextObjectId()` (96.55% in the game with the call).
 
 Measured and kept (own-function inline or numbering state; the English SoD
 builds compile the Complete bytes, so no version difference):

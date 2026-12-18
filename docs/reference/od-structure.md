@@ -1657,10 +1657,12 @@ the enclosure map at 0x535690 before the mouse and project smart pointers
 at 0x535a30 and 0x535b50, then the inner enclosure pointer at 0x535c50.
 All 131 force feedback contributions now have their SoD addresses.
 
-The initialization exception is a separate question. Using SoD's implicit
-destructor in Complete still gives both exception wrappers checksum
-0x062bff37. Complete's virtual table at 0x63e60c points to a distinct
-wrapper at 0x4b66d0. Its source spelling remains open.
+The initialization exception's deleting wrapper at 0x534750 precedes
+the implicit destructor at 0x5347a0. Both trees now use that order.
+In Complete the precompiled standard headers give its wrapper checksum
+0x3d185aa6 and keep it at 0x4b66d0, as required by the vtable at
+0x63e60c. The [fold replay](icf-array.md#the-force-feedback-exception-and-the-hero-table)
+distinguishes this case from the other exception classes.
 
 The following SoD addresses and buckets support the reconstructed
 public class and its private nested implementation.

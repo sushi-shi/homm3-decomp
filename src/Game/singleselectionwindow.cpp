@@ -4610,6 +4610,10 @@ void TSingleSelectionWindow::MakeHeroFilter()
 // Dreamcast lines 4013..4071 recover the ownership phases and named helper
 // boundaries; Complete adds the 164-entry hero bank, three random plates,
 // the VersionIcon, and the saveHeader/game teardown below.
+// Dreamcast tests the mode and network flags together on line 4013,
+// then pDPlay on 4015. The widget deletion loop has a braced body on
+// lines 4057..4060. SoD 3.1 at 0x679280 ends after the saveHeader block.
+// Only Dreamcast sweeps the sprite cache afterwards (lines 4069..4070).
 VA(0x00583b40, 0x37D)
 MAC_ADDRESS(0x17b504, 0x3a8)
 DC_ADDRESS(0x1396d8, 0x348)
@@ -4618,8 +4622,10 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 {
     int i;
 
-    if (!loadMode && !saveGameMode && gbRemoteOn && pDPlay)
-        pDPlay->SetNetMsgHandler(NULL);
+    if (!loadMode && !saveGameMode && gbRemoteOn) {
+        if (pDPlay)
+            pDPlay->SetNetMsgHandler(NULL);
+    }
 
     delete flagBack;
 
@@ -4651,28 +4657,15 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
 
     g_scenarioSelectionWindow = NULL;
     for (std::vector<widget*>::iterator it = Widgets.begin();
-         it != Widgets.end(); ++it)
+         it != Widgets.end(); ++it) {
         delete *it;
+    }
 
     if (saveGameMode) {
         BackupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
         saveHeader = NULL;
     }
-
-    // Dreamcast line 4069 is `if (!saveGameMode) del_Spr_from_Cache();`, its
-    // sprite-cache sweep. No Windows build has the sweep: the /Od SoD 3.1
-    // game has neither the function nor a call, and its destructor
-    // (0x679280) ends at the saveHeader block. An `if` whose statement is
-    // empty compiles to nothing at /Od and still counts here: with it the
-    // member destructors are expanded as in retail (100%), without it they
-    // are not (96.94%). So the statement stood in the Windows source with
-    // the sweep compiled away; how that was spelled is not known.
-    // FLAGGED FOR CLEANUP (accepted for 100%): an empty statement kept for
-    // its inline cost; the Windows spelling of the compiled-away sweep is
-    // not recovered.
-    if (!saveGameMode)
-        ;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:1553.

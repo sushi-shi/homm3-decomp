@@ -491,7 +491,8 @@ keeping the count accessor with the cache report recovers the
 ## The forced-header stand-in
 
 Thirteen units compile with `<string>` and `<iostream.h>` forced ahead of
-the source (`game_o2_mt_gr_windows_string`): the eleven ResourceManager
+the source (the ordinary and `/YX` variants of
+`game_o2_mt_gr_windows_string`). They include the eleven ResourceManager
 sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
 `csequence`, `csprite`, `cspriteframe`, `font`, `genericresource`,
 `palette`, `resource`, `sample`), `herodefs`, and now `forcefeedback`.
@@ -509,7 +510,12 @@ sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
   (0x696d58); the source's own headers number it `$S23`, which walks
   behind the anonymous namespace. It fits at +2, +3, +4, +8, +9, +10.
   With the profile it is `$S33`, first, and no function byte moves. SoD
-  admits both numbers.
+  admits both numbers. The [separate exception wrapper](icf-array.md#the-force-feedback-exception-and-the-hero-table)
+  constrains the precompiled part independently. In Complete, reading
+  a shared `/Yustring` prefix puts the guard at +1 and the map at +16.
+  Retail requires +0 and +8. Creating the prefix with `/YX` through the
+  standard headers keeps the walk. Removing `/FIiostream.h` from that
+  compile preserves the two wrapper checksums but brings back `$S23`.
 - **What the ten are: unknown.** Measured per header (`draws.py`): of the
   compiler's headers only the classic stream family takes ten (`ios.h`,
   `iostream.h`, `istream.h`, `ostream.h`, `strstrea.h`, `iomanip.h`,

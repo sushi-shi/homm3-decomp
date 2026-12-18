@@ -2195,11 +2195,38 @@ context and campaign video changes, including the additional cleanup
 and different sizes of `oldmain` and `DoCampaignWindow`. It only
 constrains the shared source.
 
-The five crossings are the exception wrapper at 0x41bed0, campaign
-map destructor at 0x45b140, bitset intersection at 0x515480 and the
-deleting destructors at 0x533590 and 0x571530. Moving the failure
-destructor in front of or behind its wrapper demonstrates a limit of
-a fixed-group replay. The implicit destructor's order would remove three
-crossings, but LINK merges its wrapper into 0x41bed0 and loses the
-[separate entry at 0x4b66d0](link-layout.md#the-last-three-code-spans).
-Check the fold groups after a change to generated code.
+### The force-feedback exception and the hero table
+
+At five swaps, the remaining groups were 0x41bed0, 0x45b140, 0x515480,
+0x533590 and 0x571530. The first, fourth and fifth depend on the order
+of two entries in ForceFeedback.cpp. SoD 0x534750 emits the deleting
+wrapper of `t_initialize_failure` before the body at 0x5347a0, which
+calls its base without writing a vtable pointer. The explicit empty
+destructor reversed that order. Restoring the implicit destructor on
+its own loses the distinct wrapper required by the vtable at 0x63e60c.
+Both exception wrappers then have checksum 0x062bff37 and fold together.
+
+With `/YX` through the standard headers the first wrapper gets four
+additional names in its checksum, in this order.
+
+```text
+??_Gruntime_error@std@@UAEPAXI@Z
+??_Eruntime_error@std@@UAEPAXI@Z
+??1exception@@UAE@XZ
+??_7runtime_error@std@@6B@
+```
+
+Including the terminating zeros gives 0x3d185aa6 for the 48-byte section.
+The other wrapper still has 0x062bff37. Stock LINK keeps 0x4b66d0 and
+0x41bed0 and needs two swaps. Precompiling all includes changes the
+order again. The boundary before the SDK is inferred, as is the choice
+of classic stream header in the [prefix](header-boundaries.md#the-forced-header-stand-in).
+
+Hero.cpp uses the spreadsheet in `initialize_ballistics_table`
+(Dreamcast line 329, Mac 0x0f2048). Reading `textresource.h` ahead of
+`text.h` puts the spreadsheet vector's `size` before the widget
+templates pulled in by `window.h`. Moving it only as far as the hero
+header leaves the original order. In SoD all six reordered copies have
+earlier owners in advmgr, adventuremapwindow or artifact. All 208 SoD
+and 141 Complete bodies match. Stock LINK now keeps the bitset copy at
+0x515480. The one remaining swap is the map destructor at 0x45b140.
