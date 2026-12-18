@@ -195,21 +195,21 @@ static void add_to_included_mask(const int* include_list, __int64* included_buil
     } while (*++include_list >= 0);
 }
 
-// SoD 3.1 /Od 0x588270 clears the table with a plain counted loop and
-// passes the common list straight to add_to_included_mask.
+// SoD 3.1 /Od 0x588270 clears the table and passes the common list
+// directly. The building loop follows advManager::TownQuickView's
+// type_building_id walk. This inferred counter type gives a VC6 cost
+// of 74 and four expanded rows in initialize_game_data. An int gives
+// 67 and a fifth expansion (92.75%).
 VA(0x004ebb70, 0xD8)
 DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
 DC_LOC(524, 9)
 static void create_included_mask(const int* include_list, __int64* included_buildings)
 {
-    for (int i = 0; i < MAX_BUILDING_TYPE; ++i)
-        included_buildings[i] = 0;
-    // FLAGGED FOR CLEANUP (accepted for 100%): 2026-12-18. Naming
-    // the common list keeps four inlined town rows at 0x4eb730.
-    // The direct call expands a fifth row under VC6 SP3.
-    const int* const commonList = g_commonBuildingInclusions;
-    add_to_included_mask(commonList, included_buildings);
+    for (type_building_id building = MAGE_GUILD_ID; building < MAX_BUILDING_TYPE;
+         building = type_building_id(building + 1))
+        included_buildings[building] = 0;
+    add_to_included_mask(g_commonBuildingInclusions, included_buildings);
     add_to_included_mask(include_list, included_buildings);
 }
 

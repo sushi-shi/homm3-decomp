@@ -918,10 +918,10 @@ spelling now compiles both builds exactly (2026-12-17).
   at 0x613370. Complete's reconstruction selects true or false in the
   getter to reproduce the guard calculation at 0x541ad0 under /O2.
   This spelling is inferred. Both forms give the same answer.
-- Both builds add the common building inclusions before the town list.
-  Chinese SoD 3.1 passes the table directly at 0x588270. Complete names
-  the common list in the reconstruction to match the four expanded rows
-  at 0x4eb730. The original source of that inline decision is unknown.
+- Both builds pass the common building inclusions directly before
+  the town list. The [building ID loop](../cleanup/levers.md#building-inclusion-rows-2026-12-18)
+  preserves all 35 Chinese instructions at 0x588270 and the four
+  expanded rows in Complete at 0x4eb730.
 - Magic Arrow and Ice Bolt carry damage through their impact animations.
   In Chinese SoD 3.1 (0x69bcb0) they use the same local as Lightning Bolt
   and Implosion. The Complete reconstruction gives each projectile a
