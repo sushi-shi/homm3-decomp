@@ -80,8 +80,7 @@ DC_LOC(102, 5)
 int CSequence::AddFrame(CSpriteFrame* frame)
 {
     if (numFrames < allocatedFrames) {
-        f[numFrames] = frame;
-        ++numFrames;
+        f[numFrames++] = frame;
         return numFrames;
     }
     return 0;
