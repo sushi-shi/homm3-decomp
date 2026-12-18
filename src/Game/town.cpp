@@ -25,7 +25,7 @@
 #include "textresource.h"
 #include "townmgr.h"
 
-DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][4] = {
+DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][TOWN_HORDE_SLOTS] = {
     { { eCreatureGriffin, 3, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreatureDwarf, 4, 0 }, { eCreatureNone, 0, 0 }, { eCreatureTreefolk, 2, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreatureStoneGargoyle, 4, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
@@ -2028,7 +2028,7 @@ static void InitializeBuildingCosts(int* costs,
 DATA(0x006a80f8)
 int town::NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 DATA(0x006a82dc)
-int town::SpecialBuildingCosts[kNumTownTypes][9][NUM_RESOURCES];
+int town::SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
 DATA(0x006a9818)
 int town::DwellingCosts[kNumTownTypes][TOWN_DWELLING_SLOTS][NUM_RESOURCES];
 
@@ -2049,7 +2049,7 @@ bool town::InitializeBuildingCostsTables()
     row += 2;
     for (type = 0; type < kNumTownTypes; ++type) {
         row += 2;
-        for (building = 0; building < 9; ++building) {
+        for (building = 0; building < TOWN_SPECIAL_BUILDING_COST_ROWS; ++building) {
             InitializeBuildingCosts(SpecialBuildingCosts[type][building],
                                     sheet->GetRow(row));
             ++row;

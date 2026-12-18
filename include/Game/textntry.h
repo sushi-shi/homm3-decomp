@@ -21,16 +21,11 @@ class CTextEntrySave;
 // a 16-bit slot except the three trailing flags.
 class textEntryWidget : public textWidget {
 public:
-    // The domain of m_type below. Only the one value the retail
-    // bodies branch on is recoverable: at 3, Draw renders a
-    // horizontally scrolled window of the string (substr from
-    // displayStart, truncated to boxWidth) and SetupDisplayString
-    // maintains displayStart; every other value renders the whole
-    // string. Nothing in the image writes the field, so the domain
-    // cannot be enumerated further and this spelling is a house
-    // placeholder describing the branch's effect, not an attested name.
-    enum EField68 {
-        FIELD_68_SCROLLED = 3
+    // A type of 3 enables horizontal scrolling. Draw renders the part
+    // of the string starting at displayOffset that fits in the box.
+    // The other observed path draws the entire string.
+    enum EDisplayType {
+        DISPLAY_TYPE_SCROLLED = 3
     };
     // Both army split-count entries pass 4 for iReadType. This mode
     // insets each side by textInsetX or textInsetY and sets attributes to 1.
