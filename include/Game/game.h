@@ -590,7 +590,7 @@ public:
     std::string Name;
     std::string Description;
     std::bitset<kNumHeroes> m_availableHeroes;
-    int Get(const char* path, const char* filename, int campaignMap);
+    int Get(const char* directory, const char* filename, int campaignMap);
     // Complete's scenario reader consumes the abstract stream and the
     // selected campaign-map ordinal (`ret 8` at retail 0x4c4390).
     int Read(TAbstractFile* infile, int campaignMap);
@@ -1197,7 +1197,7 @@ public:
     bool IsLastHuman(int gamePos) const;  // 0x4cec50
     bool IsMultiplayer() const;  // 0x4cec90
     SpellID GetRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
-    SpellID GetRandomSpell(int level);
+    SpellID GetRandomSpell(const int spell_level);
     // 0x4ca040. Retail carries a parameter the Dreamcast declarator
     // (`?CreateTownHeroes@game@@QAAXXZ`, no arguments) does not: the body
     // ends `ret 4`, tests [ebp+8] for null once per slot and separately
