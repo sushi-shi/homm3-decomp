@@ -65,6 +65,31 @@ class FunctionQueryTest(unittest.TestCase):
                                  "cur": 80.0, "max": 90.0, "hist": 95.0,
                                  "stale": True}])
 
+    def test_measured_rename_keeps_banked_peaks_without_a_second_cur(self):
+        new = ("hero", "?renamed@@")
+        self.report = _report((*new, 88.0))
+        with patch.object(status, "function_rvas", return_value={new: 0x124dd0}):
+            rows = json.loads(self.run_functions("--va", "0x524dd0", "--json"))
+            self.assertEqual([(r["function"], r["cur"], r["max"], r["hist"])
+                              for r in rows], [(new[1], 88, 90, 95)])
+            self.report = _report((*new, 100.0))
+            self.assertFalse(self.names("--va", "0x524dd0", "--cur", "--non-exact"))
+        self.assertIn(("hero", "?move@@"), self.ledger)
+        self.assertNotIn(new, self.ledger)
+
+    def test_rename_requires_a_unique_measurement_and_unique_history(self):
+        first, second = ("hero", "?one@@"), ("hero", "?two@@")
+        address = ("--va", "0x524dd0")
+        with patch.object(status, "function_rvas",
+                          return_value={first: 0x124dd0, second: 0x124dd0}):
+            self.report = _report()
+            self.assertEqual(self.names(*address), ["?move@@"])
+            self.report = _report((*first, 85.0), (*second, 85.0))
+            self.assertEqual(self.names(*address), ["?move@@", "?one@@", "?two@@"])
+            self.report = _report((*first, 85.0))
+            self.ledger[("hero", "?other@@")] = ROW(70, 71, 72, 0x124dd0, "c")
+            self.assertEqual(self.names(*address), ["?move@@", "?one@@", "?other@@"])
+
     def test_text_marks_stale_rows(self):
         text = self.run_functions("--unit", "hero", stale={"hero": "unbuilt changes"})
         self.assertIn("hero / ?move@@ *", text)
