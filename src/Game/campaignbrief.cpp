@@ -1053,7 +1053,7 @@ int TCampaignBrief::message_handler(message& msg)
                 gpGame->sCampaign.set_scenario(selected);
                 if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_NEUTRAL1
                     || selected != GAME_SCENARIO_2)
-                    gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
+                    gpGame->sCampaign.show_prolog(*brief->m_campaign);
 
                 ShowProgressBar();
                 IncProgressBar(true);
@@ -1088,7 +1088,7 @@ int TCampaignBrief::message_handler(message& msg)
 
             case TCampaignBrief::VIDEO_ID:
                 gpSoundManager->StopAllSamples(1);
-                gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
+                gpGame->sCampaign.show_prolog(*brief->m_campaign);
                 brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                   heroWindow::MAX_WIDGET_ID);
                 gpSoundManager->StopAllSamples(1);

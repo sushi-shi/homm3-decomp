@@ -222,7 +222,7 @@ private:
     void update_difficulty();
 
     // Dreamcast also declared ShowTerritorySmacker here. Windows uses
-    // t_campaign_state::playScenarioPrologue and playScenarioEpilogue instead.
+    // t_campaign_state::show_prolog and show_epilog instead.
     int convertID2HelpID(int id) const;
 };
 SIZE(TCampaignBrief, 0xb4);

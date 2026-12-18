@@ -2406,7 +2406,7 @@ void t_scenario::show_movie(bool epilogue)
 // and pitch written out, the input event lands in a message declared with
 // the locals, and the loop is `while (!finished)`.
 VA(0x00488fb0, 0x528)
-MAC_ADDRESS(0x097700, 0x6bc)  // PlayScenarioPrologue callee + music-cell reader, retail-only
+MAC_ADDRESS(0x097700, 0x6bc)
 void t_campaign_movie::play()
 {
     // The subtitle completion flag can also end playback after input.
@@ -2971,19 +2971,19 @@ int t_campaign_state::get_pool_scenario(int slot) const
 
 VA(0x0048a270, 0x2F)
 MAC_ADDRESS(0x098bf0, 0x34)
-void t_campaign_state::playScenarioPrologue(t_campaign_header* header)
+void t_campaign_state::show_prolog(t_campaign_header& header)
 {
-    header->show_movie(iCurMap, false);
+    header.show_movie(iCurMap, false);
 }
 
 VA(0x0048a2a0, 0x70)
 MAC_ADDRESS(0x098c24, 0x8c)
-void t_campaign_state::playScenarioEpilogue(t_campaign_header* header)
+void t_campaign_state::show_epilog(t_campaign_header& header)
 {
-    header->show_movie(iCurMap, true);
+    header.show_movie(iCurMap, true);
     if (iCurrentCampaign == CAMPAIGN_NEUTRAL1 && m_mapScores[0].m_completed
         && m_mapScores[1].m_completed && !m_mapScores[2].m_completed) {
-        header->show_movie(2, false);
+        header.show_movie(2, false);
     }
 }
 

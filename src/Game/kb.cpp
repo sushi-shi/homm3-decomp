@@ -1936,7 +1936,7 @@ int oldmain()
                     // header load; the following epilogue keeps cached ESI.
                     gpGame->sCampaign.set_won(campaignBrief);
                     SaveGame(true);
-                    campaign.playScenarioEpilogue(&campaignBrief);
+                    campaign.show_epilog(campaignBrief);
                     if ((campaign.getCurrentCampaign() == CAMPAIGN_GOOD3
                          && campaign.campaign_won())
                         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL

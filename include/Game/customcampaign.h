@@ -114,8 +114,7 @@ struct t_campaign_movie {
     int m_audio;
     std::string m_subtitles;
 
-    // Retail 0x488fb0, the thiscall t_campaign_state::playScenarioPrologue
-    // makes on a scenario's prologue record.
+    // Each scenario can play a separate prologue and epilogue.
     void play();
     void read(TAbstractFile* infile);
 };
@@ -268,24 +267,19 @@ public:
     }
     t_campaign_state();
     void selectCampaign(int campaignIndex, const char* filename);
-    // Both native callers and playback operations use the decoded header.
-    void playScenarioPrologue(t_campaign_header* header);
-    // Retail 0x48a2a0, the prologue player's twin on the scenario's
-    // epilogue record; oldmain's end-of-campaign arm calls the two
-    // Complete-only members below on gpGame->campaign, 0x489820 before
-    // SaveGame(1) and this one after it. 0x489e20 is 0x489820's own tail
-    // call.
-    //
-    // Evidence: set_won, trim_hero_pools (protected) and get_pool_scenario
-    // fit the SoD 3.1 jump table; the Dreamcast customcampaign.obj roster
-    // stops before them.
+    // With a mutable header reference, show_prolog and show_epilog fit
+    // both SoD jump intervals at 0x4f5900 and 0x4f5930.
+    void show_prolog(t_campaign_header& header);
+    // oldmain records the win before saving and shows the epilogue after.
+    // set_won, trim_hero_pools and get_pool_scenario also fit the SoD 3.1
+    // jump table. The Dreamcast customcampaign.obj roster stops before them.
     void set_won(const t_campaign_header& header);
 protected:
     // Completion and pruning only query the supplied campaign header.
     void trim_hero_pools(const t_campaign_header& header);
 public:
     int get_pool_scenario(int slot) const;
-    void playScenarioEpilogue(t_campaign_header* header);
+    void show_epilog(t_campaign_header& header);
     void start_scenario(int option);
     void DoPreLoadCustomization() const;
     // Dreamcast's SCampaign::CampaignComplete also marks the campaign
