@@ -1131,7 +1131,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
     return size * size;
 }
 
-// Retail-only compatibility pass called once for every loaded map cell.
+// The game converts each loaded map cell when reading a save older than version 25.
 // The seven non-default lookup-table entries are object ids 5, 22, 54, 63,
 // 101, 105 and 108; the case spellings below are therefore byte-proven.
 // Each arm snapshots the old packed value before writing through the cell's
@@ -1149,11 +1149,11 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
     case ARTIFACT: {
         LegacyArtifactInfo legacy =
             *reinterpret_cast<LegacyArtifactInfo*>(&cell->extraInfo);
-        cell->artifact_info.custom = legacy.m_custom;
+        cell->artifact_info.custom = legacy.custom;
         if (!cell->artifact_info.custom) {
-            cell->artifact_info.guard = legacy.m_guard;
-            cell->artifact_info.resource_price = legacy.m_resourcePrice;
-            cell->artifact_info.guard_qty = legacy.m_guardQty;
+            cell->artifact_info.guard = legacy.guard;
+            cell->artifact_info.resource_price = legacy.resource_price;
+            cell->artifact_info.guard_qty = legacy.guard_qty;
         }
         break;
     }
@@ -1161,61 +1161,61 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
     case DEAD_GUY: {
         LegacySkeletonInfo legacy =
             *reinterpret_cast<LegacySkeletonInfo*>(&cell->extraInfo);
-        cell->skeleton_info.artifact = legacy.m_artifact;
-        cell->skeleton_info.has_treasure = legacy.m_hasTreasure;
-        cell->skeleton_info.id = legacy.m_id;
+        cell->skeleton_info.artifact = legacy.artifact;
+        cell->skeleton_info.has_treasure = legacy.has_treasure;
+        cell->skeleton_info.id = legacy.id;
         break;
     }
 
     case MONSTER: {
         LegacyMonsterInfo legacy =
             *reinterpret_cast<LegacyMonsterInfo*>(&cell->extraInfo);
-        cell->monster_info.qty = legacy.m_qty;
-        cell->monster_info.disposition = legacy.m_disposition;
-        cell->monster_info.never_flee = legacy.m_neverFlee;
-        cell->monster_info.dont_grow = legacy.m_dontGrow;
-        cell->monster_info.index = legacy.m_index;
+        cell->monster_info.qty = legacy.qty;
+        cell->monster_info.disposition = legacy.disposition;
+        cell->monster_info.never_flee = legacy.never_flee;
+        cell->monster_info.dont_grow = legacy.dont_grow;
+        cell->monster_info.index = legacy.index;
         cell->monster_info.m_growthRemainder = 0;
-        cell->monster_info.custom = legacy.m_custom;
+        cell->monster_info.custom = legacy.custom;
         break;
     }
 
     case PYRAMID: {
         LegacyPyramidInfo legacy =
             *reinterpret_cast<LegacyPyramidInfo*>(&cell->extraInfo);
-        cell->pyramid_info.guarded = legacy.m_guarded;
-        cell->pyramid_info.visited_bits = legacy.m_visitedBits;
-        cell->pyramid_info.spell = legacy.m_spell;
+        cell->pyramid_info.guarded = legacy.guarded;
+        cell->pyramid_info.visited_bits = legacy.visited_bits;
+        cell->pyramid_info.spell = legacy.spell;
         break;
     }
 
     case TREASURE_CHEST: {
         LegacyTreasureInfo legacy =
             *reinterpret_cast<LegacyTreasureInfo*>(&cell->extraInfo);
-        cell->treasure_info.artifact = legacy.m_artifact;
-        cell->treasure_info.gold_amount = legacy.m_goldAmount;
-        cell->treasure_info.is_artifact = legacy.m_isArtifact;
+        cell->treasure_info.artifact = legacy.artifact;
+        cell->treasure_info.gold_amount = legacy.gold_amount;
+        cell->treasure_info.is_artifact = legacy.is_artifact;
         break;
     }
 
     case WAGON: {
         LegacyWagonInfo legacy =
             *reinterpret_cast<LegacyWagonInfo*>(&cell->extraInfo);
-        cell->wagon_info.artifact = legacy.m_artifact;
-        cell->wagon_info.full = legacy.m_full;
-        cell->wagon_info.has_artifact = legacy.m_hasArtifact;
-        cell->wagon_info.resource = legacy.m_resource;
-        cell->wagon_info.resource_amount = legacy.m_resourceAmount;
-        cell->wagon_info.visited_bits = legacy.m_visitedBits;
+        cell->wagon_info.artifact = legacy.artifact;
+        cell->wagon_info.full = legacy.full;
+        cell->wagon_info.has_artifact = legacy.has_artifact;
+        cell->wagon_info.resource = legacy.resource;
+        cell->wagon_info.resource_amount = legacy.resource_amount;
+        cell->wagon_info.visited_bits = legacy.visited_bits;
         break;
     }
 
     case WARRIOR_TOMB: {
         LegacyTombInfo legacy =
             *reinterpret_cast<LegacyTombInfo*>(&cell->extraInfo);
-        cell->tomb_info.full = legacy.m_full;
-        cell->tomb_info.visited_bits = legacy.m_visitedBits;
-        cell->tomb_info.artifact = legacy.m_artifact;
+        cell->tomb_info.full = legacy.full;
+        cell->tomb_info.visited_bits = legacy.visited_bits;
+        cell->tomb_info.artifact = legacy.artifact;
         break;
     }
     }
