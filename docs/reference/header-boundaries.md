@@ -591,7 +591,8 @@ sources the editors also compile (`bitmap16`, `bitmap24`, `bitmap816`,
   `advManager`, `mouseManager`); that would be a game header in the
   sprite code.
 - **Not project-wide.** The other units with guards do not all admit the
-  same shift: `rmg_terrain` fits only as it is, `armygrp` at 0, 8, 14,
+  same shift: `rmg_terrain` fits only as it is, `armygrp` at 0, 6, 12
+  with the [Angelic Alliance names](link-layout.md#the-angelic-alliance-alignment-mask-2026-12-18),
   `objecttype` at 0, 1, 6, 7, 13, `creaturetype` at 0..2, 6, 12,
   `spelldefs` at 0, 6, 13, 14, `philai` at 0, 3, 5, 9, 11, 17. Their own
   header sets were fitted to 0, so this does not refute a common header

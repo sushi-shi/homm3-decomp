@@ -4,8 +4,8 @@
 
 #include "va.h"
 
-#include "advmgr.h"
 #include "advmgr_popup.h"
+#include "armygrp.h"
 #include "slider.h"
 #include "textntry.h"
 #include "widget.h"
