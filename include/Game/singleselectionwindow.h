@@ -84,15 +84,12 @@ bool InitializeTurnDurationText();
 // singleselectionwindow.obj, which proves external rather than file linkage.
 extern const char* TurnDurations[11];
 extern unsigned long difficultyRating[5];
-// Starting-bonus labels shared by the selection window and the Complete-only
-// scenario-info row renderer. No source symbol survives for the retail table.
 
-// One cached map/save header row of the file list. Only the stride is
-// modeled: 0xCA4 is fixed by the size() magic-multiply in every
-// vector<GameSelectionHeadersStruct>::size() expansion (WindowHandler's
-// scroll arms): 0x5102371 * 2^-38 is 1/3236 exactly (the /3235 constant
-// would take the add-fix form retail lacks). The DC record
-// (SingleSelectionWindow.h:73) awaits field reconstruction.
+// One cached map or saved-game header in the selection list.
+//
+// The size calculation for vector<GameSelectionHeadersStruct> in the
+// WindowHandler scroll arms fixes the 0xca4-byte stride. The 0x5102371
+// multiplier implements division by 3236 with a 38-bit shift.
 struct GameSelectionHeadersStruct {
 public:
     // COMPOSITION byte-proven round 2 by OnGameHeaderInfoInitMsg's two
@@ -120,13 +117,10 @@ public:
     // The selected row copies this complete 156-byte band to the game's
     // per-hero availability array before assigning the map header.
     unsigned char m_heroAvailability[kNumHeroes];  // +0x4f0
-    // The row's display title: the name getters return it for the
-    // single-player list and the net-mode selected panel, and the name
-    // comparator ranks it against the "autosave" prefix rule. Extent =
-    // the ctor's first zero-fill.
+    // GetHeader copies Name and Description from the map header. The
+    // scenario list sorts by this title. In save and load modes the name
+    // comparison uses m_setup.cFilename and gives autosaves priority.
     char m_title[0x5c9 - 0x58c];  // +0x58c
-    // Second ctor-zeroed text band (extent = the second fill); role
-    // unexercised by reconstructed bodies - provisional name.
     char m_description[0x6f6 - 0x5c9];  // +0x5c9
     // +0x6f6..+0x6f8 is an UNNAMED alignment hole: retail's synthesized
     // operator= copies description's 0x12d bytes then stores fileTime's
@@ -161,8 +155,8 @@ public:
 };
 SIZE(GameSelectionHeadersStruct, 0xCA4);
 
-// DC supplies the source identities and member names.  Retail independently
-// proves the Windows layout used here: DeletePlayer walks eight records with
+// Dreamcast identifies the two classes. Windows establishes the seat
+// fields by their uses. DeletePlayer walks eight records with
 // a 0x7c stride and clears dpid/+0x20/+0x24/+0x70; the constructor at
 // 0x57c790 proves the remaining initialized offsets and the full record
 // extent.  The containing handler's two eight-record arrays and four tail
@@ -181,7 +175,9 @@ public:
 
     int m_playerPos;  // +0x70
 
-    int m_color;  // +0x74
+    // Fixed index in m_humanPlayers. SetNextPlayer changes m_playerPos
+    // independently as a network player moves between seats.
+    int m_netPos;  // +0x74
     // A byte in retail: the ctor 0x57c790 stores it with a byte mov and
     // OnUpdatePlayerPosMsg re-reads it movsx.
     signed char m_handicap;  // +0x78
@@ -198,7 +194,7 @@ public:
         m_availableHeroesCount = 0;
         m_startBonusIndex = 3;
         m_playerPos = -1;
-        m_color = -1;
+        m_netPos = -1;
         m_handicap = 0;
         memset(m_availableHeroes, 0, sizeof(m_availableHeroes));
     }
@@ -673,7 +669,7 @@ public:
     // The window's own scratch header row - 0x38c..0x1030 is exactly one
     // 0xCA4 element. The 11.6KB ctor constructs it in place (the
     // t_save_game_header member ctor at this+0x38c+0x700 on its claim), and
-    // SetCurrentMap points pCurrentHeader at it when m_randomMapSelected selects
+    // SetCurrentMap points m_currentHeader at it when m_randomMapSelected selects
     // the setup-local row.
     GameSelectionHeadersStruct m_localHeader;  // 0x38c
     // The three header lists are real Dinkumware vectors, 0x1030/0x1040/
