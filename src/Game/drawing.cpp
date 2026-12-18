@@ -1157,7 +1157,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                             - RowIsOdd(GridY(wallHex))
                         || (hex_index == wallHex && !GridY(wallHex))) {
                     const hexcell& c = cell[wallHex];
-                    int sw = c.hexULX - traits.x;
+                    const int sw = c.hexULX - traits.x;
                     if (sw > 0)
                         DrawWall(image, 0, 0, sw, image->GetHeight(),
                                  traits.x, traits.y);
@@ -1165,9 +1165,9 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                         == wallHex - dx * COMBAT_GRID_ROW_STRIDE + 1
                             - RowIsOdd(GridY(wallHex))) {
                     const hexcell& c = cell[wallHex];
-                    int sx = c.hexULX - traits.x + COMBAT_WALL_HEX_WIDTH;
-                    int sw = image->GetWidth()
-                             - (c.hexULX - traits.x + COMBAT_WALL_HEX_WIDTH);
+                    const int sx = c.hexULX - traits.x + COMBAT_WALL_HEX_WIDTH;
+                    const int sw = image->GetWidth()
+                                   - (c.hexULX - traits.x + COMBAT_WALL_HEX_WIDTH);
                     if (sw > 0)
                         DrawWall(image, sx, 0, sw, image->GetHeight(),
                                  c.hexULX + COMBAT_WALL_HEX_WIDTH, traits.y);
@@ -1177,16 +1177,16 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                     const hexcell& c = cell[wallHex];
                     int sourceX = c.hexULX - traits.x;
                     int width = COMBAT_WALL_HEX_WIDTH;
-                    int destX = c.hexULX;
+                    int dx = c.hexULX;
                     if (sourceX < 0) {
-                        destX = traits.x;
+                        dx = traits.x;
                         width += sourceX;
                         sourceX = 0;
                     }
                     if (width > image->GetWidth() - sourceX)
                         width = image->GetWidth() - sourceX;
                     DrawWall(image, sourceX, 0, width, image->GetHeight(),
-                             destX, traits.y);
+                             dx, traits.y);
                 }
             }
         }

@@ -5876,16 +5876,16 @@ inline CTurnDurationPause::~CTurnDurationPause()
 // its front-end size gives the town delete's nested _Tidy the budget retail
 // spends on it while the fourth HeroLoses site still stays a call
 // (98.27 -> 99.62%). Alone, the draw arm expands that fourth site (94.66%).
-// /Od SoD 3.1 (0x528470, 3312 bytes): the six text lookups call
-// TTextResource::operator[], and the locals stand in another order: bool
-// rightHuman, leftHuman are declared before turnDurationPause and assigned
-// after it; the quick-combat block is `int result; NewmapCell* target;
-// hero* loser; int winning_player;`, result set by the if/else, then
-// `int iWinner = result;` and `return result;`; bSaveShowIt, iSavePlayer,
-// winnerId and iFromWho are declared in that order ahead of the remote
-// dialog; target ahead of sText; loser and winning_player only at
-// combatFinished, ahead of iWinner. This order and the operator[] calls
-// match both builds. With the window globals and AI declarations in
+// SoD 3.1 /Od (0x528470, 3312 bytes) uses TTextResource::operator[] at
+// all six lookups. rightHuman and leftHuman precede turnDurationPause
+// and receive their values after its construction. Quick combat declares
+// result, target, loser and winning_player in that order, then copies
+// result to iWinner. The remote dialog follows bSaveShowIt, iSavePlayer,
+// signed char iWinner and iFromWho. Dreamcast 0x9bc32 passes this byte
+// at sp+0x3b to ReceiveHeroTownData. The notification declares target
+// before sText. The final loser and winning_player precede the integer
+// iWinner at combatFinished. Only the remote scope retains a CodeView name
+// for its winner. With the window globals and AI declarations in
 // events.h, VC6 can sink the iRightPlayer reload into both winner arms.
 // See the adventure manager section in docs/reference/od-structure.md.
 VA(0x004ad470, 0x1531)
@@ -5961,7 +5961,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                              rightTown, rightHero, rightArmyGroup, iSeed,
                              iRightPlayer, 0, false, false);
             if (!gpGame->IsHuman(iLeftPlayer)) {
-                signed char winnerId;
+                signed char iWinner;
                 int iFromWho;
                 CWaitForRemoteBattleDlg dlg;
                 dlg.Wait(iRightPlayer);
@@ -5976,7 +5976,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                                         point, &tleftHero, &tleftArmyGroup,
                                         &temp_right_player, &trightTown,
                                         &trightHero, &trightArmyGroup, &iSeed,
-                                        &winnerId, &gbRetreatWin,
+                                        &iWinner, &gbRetreatWin,
                                         &gbSurrenderWin);
                     if (trightTown) {
                         *rightTown = *trightTown;
@@ -5998,7 +5998,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                         *rightArmyGroup = *trightArmyGroup;
                         delete trightArmyGroup;
                     }
-                    gpCombatManager->winner = winnerId;
+                    gpCombatManager->winner = iWinner;
                 } else {
                     gpCombatManager->winner = 0;
                 }
