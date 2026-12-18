@@ -4064,9 +4064,9 @@ found:
 // col/row_picker/hex scopes and lines 4729..4739 support the nested search
 // with a found test inside the picker's lifetime.
 //
-// Evidence: SoD 3.1 /Od 0x6a5c00 counts col from 1 to 15, selects the
-// column with a conditional expression, declares pick ahead of the picker
-// and repeats the draw while the pick is valid and nothing fits.
+// SoD 3.1 /Od 0x6a5c00 counts from 1 to 15. It stores the chosen col
+// at -0x564 and each trial hex at -0x584, then copies a fitting hex
+// to the result at -0x55c. Only the result survives the search.
 
 // The message is built on the temporary, not through a named local.
 VA(0x005a7080, 0x29A)
@@ -4082,22 +4082,22 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     test_army.group = currControl;
     test_army.index = -1;
     test_army.facing = 1 - currControl;
-    int hex = -1;
-    for (int col = 1; col < 16; col++) {
-        int column = currControl == 0 ? col : 16 - col;
+    int summonHex = -1;
+    for (int i = 1; i < 16; i++) {
+        const int col = currControl == 0 ? i : 16 - i;
         int pick;
         TPickANumber row_picker(0, 10);
         do {
             pick = row_picker.Pick();
-            const int candidate = GetHexIndex(column, pick);
-            if (pick >= 0 && test_army.CanFit(candidate, 0, NULL))
-                hex = candidate;
-        } while (pick >= 0 && hex == -1);
-        if (hex != -1)
+            const int hex = GetHexIndex(col, pick);
+            if (pick >= 0 && test_army.CanFit(hex, 0, NULL))
+                summonHex = hex;
+        } while (pick >= 0 && summonHex == -1);
+        if (summonHex != -1)
             break;
     }
     SummonedElemental[currControl] = iMonType;
-    if (should_lower_door(&test_army, hex)) {
+    if (should_lower_door(&test_army, summonHex)) {
         DrawFrame(true, false, false, 0, true, false);
         LowerDoor();
     }
@@ -4110,7 +4110,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                 .c_str(),
             true, false);
     }
-    AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
+    AddArmy(currControl, iMonType, count, summonHex, creatureSummoned, 1);
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x6a5fd0, unconfirmed in

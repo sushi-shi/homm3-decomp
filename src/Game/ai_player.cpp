@@ -2266,6 +2266,8 @@ long type_AI_creature_swapper::get_swap_value(
     return value;
 }
 
+// Dreamcast uses a short slot. Chinese SoD 0x45cb53..0x45cb77
+// initializes, increments and indexes with a 32-bit slot.
 VA(0x0042c5b0, 0xD1)
 DC_ADDRESS(0x031924, 0xda)
 MAC_ADDRESS(0x02fffc, 0x11c)
@@ -2576,7 +2578,7 @@ long type_AI_creature_purchaser::do_best_purchase(
 {
     short sourceIndex;
     long number;
-    long best_value = 0;
+    int best_value = 0;
     short bestNumber = 0;
     short bestSource = -1;
     short best_slot = -1;

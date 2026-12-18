@@ -1023,9 +1023,9 @@ int TCampaignBrief::message_handler(message& msg)
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
-            int id = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
-            if (id) {
-                int helpID = brief->convertID2HelpID(id);
+            int regionId = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
+            if (regionId) {
+                int helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
                     if (helpID < 100) {
                         // Retail FuncInfo 0x64a5e0 and Mac 0x67ccc..0x67d5c
