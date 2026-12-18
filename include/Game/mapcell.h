@@ -863,9 +863,13 @@ public:
     // +0x41 remains implicit alignment, but retail's generated assignment
     // explicitly copies a word at +0x42; the old pad_41[3] hid that real
     // field and also made VC6 copy the otherwise-skipped +0x41 byte.
-    // On a template: its index in this map's ObjectTypes once setObjectType
-    // has added it (the TypeID it stamps), 0xffff until then.
-    unsigned short m_mapTypeId;
+    // A template holds -1 until it has an index in the map's ObjectTypes.
+    // The resolved index is copied into CObject::TypeID.
+    //
+    // Mac 0x127244 and 0x128ad0 narrow both writes to signed short.
+    // The negative test reads it with lha at 0x128abc and movsx in
+    // Chinese SoD at 0x5af155. Complete branches on the sign at 0x505ff4.
+    short m_mapTypeId;
 };
 SIZE(CObjectType, 0x44);
 

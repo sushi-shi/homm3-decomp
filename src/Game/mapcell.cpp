@@ -4189,39 +4189,33 @@ std::vector<int> InvalidPlacementList;
 // clears 232 per-class lists, scans 0x38-byte types backwards by extra and
 // image name, and has the same two reader calls.
 //
-// The Chinese build's /Od body reuses i and j in both loops, keeps the
-// class and the extra in locals, has no reference locals and calls
-// ImageName.compare(ObjectTypes[i].ImageName) inside the while loop;
-// English SoD 3.1 has Complete's instructions. Written that way Complete
-// reloads ObjectTypes' first pointer third instead of first at the loop
-// latch (99.89%); `!compare`, `== 0` and the state oracle's handles, phase,
-// color and bins knobs do not move it. Complete binds the image name and
-// the candidate record to references instead.
+// Chinese SoD 0x5acc80 reuses both indices and calls string::compare
+// after testing Extra. Mac 0x1271fc reloads ObjectTypes in that branch.
+// With an unsigned template index VC6 reloads ObjectTypes' first pointer
+// third at 0x504408 (99.89%). The signed field restores the first reload.
 VA(0x005042c0, 0x1A5)
 MAC_ADDRESS(0x1270c0, 0x1b8)  // retail body + two callers: readMapObjects/loadMapObjects; no DC roster row
 void NewfullMap::rebuildObjectTypeIndex()
 {
-    for (int objectClass = 0; objectClass < ADVENTURE_OBJECT_TRAIT_COUNT; ++objectClass) {
-        for (int typeIndex = 0;
-             typeIndex < m_objectTypeTemplates[objectClass].size(); ++typeIndex) {
-            m_objectTypeTemplates[objectClass][typeIndex].m_mapTypeId = 0xffff;
-        }
+    int i, j;
+    for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i) {
+        for (j = 0; j < m_objectTypeTemplates[i].size(); ++j)
+            m_objectTypeTemplates[i][j].m_mapTypeId = -1;
     }
 
-    for (int i = 0; i < ObjectTypes.size(); ++i) {
+    for (i = 0; i < ObjectTypes.size(); ++i) {
         int objectClass = ObjectTypes[i].Type;
         int extra = ObjectTypes[i].Extra;
-        const std::string& imageName = ObjectTypes[i].ImageName;
-        int typeIndex = m_objectTypeTemplates[objectClass].size();
-        while (typeIndex--) {
-            CObjectType& candidate = m_objectTypeTemplates[objectClass][typeIndex];
-            if (candidate.Extra == extra
-                && candidate.ImageName == imageName)
+        j = m_objectTypeTemplates[objectClass].size();
+        while (j--) {
+            if (m_objectTypeTemplates[objectClass][j].Extra == extra
+                && m_objectTypeTemplates[objectClass][j].ImageName.compare(
+                       ObjectTypes[i].ImageName) == 0)
                 break;
         }
-        if (typeIndex >= 0)
-            m_objectTypeTemplates[objectClass][typeIndex].m_mapTypeId =
-                static_cast<unsigned short>(i);
+        if (j >= 0)
+            m_objectTypeTemplates[objectClass][j].m_mapTypeId =
+                static_cast<short>(i);
     }
 }
 
@@ -4850,9 +4844,9 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
             break;
     }
 
-    if (static_cast<short>(m_objectTypeTemplates[objectType][i].m_mapTypeId) < 0) {
+    if (m_objectTypeTemplates[objectType][i].m_mapTypeId < 0) {
         m_objectTypeTemplates[objectType][i].m_mapTypeId =
-            static_cast<unsigned short>(ObjectTypes.size());
+            static_cast<short>(ObjectTypes.size());
         ObjectTypes.push_back(m_objectTypeTemplates[objectType][i]);
         CSprite* sprite = ResourceManager::GetSprite(
             m_objectTypeTemplates[objectType][i].ImageName.c_str());

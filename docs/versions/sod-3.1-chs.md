@@ -829,14 +829,21 @@ addresses alone leaves that code unchanged. With all seven addresses
 the compiler reuses the argument slot at 0x4d8878 and matches Complete
 and English SoD. The same source matches all 312 Chinese instructions.
 
-### B14: the object type index rebuild
+### B14 resolved with the signed template index
 
-The Chinese `rebuildObjectTypeIndex` reuses `i` and `j` in both loops,
-has no reference locals and calls `ImageName.compare(...)` inside the
-reverse search. Complete declares a loop index per loop, binds the image
-name and the candidate record to references and compares with `==`.
-Written the Chinese way, Complete reloads `ObjectTypes`' first pointer
-third instead of first at the loop latch (0x504414).
+Chinese SoD 0x5acc80 reuses two indices across both loops and keeps
+only the class and extra in additional locals. The reverse search
+calls `ImageName.compare` after testing the extra. Mac reloads the
+map's object vector in the same arm at 0x1271fc.
+
+The template's index starts at -1. Mac 0x127244 and 0x128ad0 narrow
+both assigned values to signed short. Mac 0x128abc loads the index
+with `lha`, Chinese SoD 0x5af155 uses `movsx` and Complete 0x505ff4
+uses a signed branch. With an unsigned field VC6 reloads the object
+vector pointer third at 0x504408 (99.89%). A signed field restores
+the first reload with the four Chinese locals and direct comparison.
+The same source matches all 115 Chinese rebuild instructions and all
+122 in `setObjectType`.
 
 ### B15 resolved in the skeleton transformer's icon rows
 
