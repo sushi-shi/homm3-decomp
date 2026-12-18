@@ -159,7 +159,7 @@ for the methods whose linkage changed.
 | src/Game/swapmgr.cpp | CSwapMgrNetMsgHandler::HandleNetMsg | ordinary | 968 | 518 (out of order) | `0x1a9e84` (out of order) | `0x6b37c0` after CSwapMgrNetMsgHandler::CSwapMgrNetMsgHandler | `0x5aeb00` after swapManager::Open | SoD differs, Complete differs | **disagreement** |
 | src/Game/swapmgr.cpp | swapManager::UpdateSlot | ordinary | 1149 | 940 | `0x1a6aa0` | `0x6b3ee0` after swapManager::update_all_slots | `0x5aef00` after swapManager::update_all_slots | SoD differs, Complete fits | **disagreement** |
 | src/Game/swapmgr.cpp | swapManager::ExitSwapManager | inline | 1533 | 1660 (out of order) | `0x1a8714` (out of order) | `0x6b5e80` after swapManager::Main | - | SoD fits, Complete differs (expanded at every call, so defined ahead of them) | **disagreement** |
-| src/Game/seerhut.cpp | TSeerHut::read | ordinary | 2487 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
+| src/Game/seerhut.cpp | TSeerHut::read_definition | ordinary | 2473 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
 | src/Editor/rmg.cpp | type_random_map::~type_random_map | ordinary | 866 | - | `0x22d450` | `0x5f6fc0` after type_random_map::'scalar deleting dtor' | `0x5310b0` after type_random_map::'scalar deleting dtor' | SoD differs, Complete fits | **disagreement** |
 | src/Editor/rmg.cpp | TRmgObjectPropertiesRef::TRmgObjectPropertiesRef | ordinary | 3595 | - | - | `0x6011f0` after t_abstract_random_generator::loadObjectPrototypes | - | SoD differs | **disagreement** |
 | src/Editor/random_object_placer.cpp | t_random_object_map::getWidth | ordinary | 24 | - | - | `0x630170` after 2\src\editor\random_object_placer.cpp1259821842::t_random_object_placer::t_random_object_placer | - | SoD differs | **disagreement** |
@@ -1231,9 +1231,9 @@ for the methods whose linkage changed.
 
 | function | kind | line | Dreamcast line | Mac offset | SoD 3.1 (first user) | Complete VA (first user) | model at the pinned place | verdict |
 |---|---|---:|---:|---:|---|---|---|---|
-| type_experience_quest::loadFromMap | ordinary | 414 | - | `0x164a1c` | `0x65dbc0` after type_experience_quest::type_experience_quest | `0x56edf0` after type_experience_quest::type_experience_quest | SoD fits, Complete differs | **proven**: Mac 0x1649a0 and SoD 0x65dbc0 agree with the source; three quest vtables point at the monster quest's /OPT:ICF survivor (config/source/va-order-placements.tsv) |
-| readQuestFromMap | file-static | 2475 | - | `0x16aa6c` | `0x664e60` after TSeerHut::read | - | SoD fits | **proven** |
-| TSeerHut::read | ordinary | 2487 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
+| type_experience_quest::read_definition | ordinary | 412 | - | `0x164a1c` | `0x65dbc0` after type_experience_quest::type_experience_quest | `0x56edf0` after type_experience_quest::type_experience_quest | SoD fits, Complete differs | **proven**: Mac 0x1649a0 and SoD 0x65dbc0 agree with the source; three quest vtables point at the monster quest's /OPT:ICF survivor (config/source/va-order-placements.tsv) |
+| read_quest_definition | ordinary | 2446 | - | `0x16aa6c` | `0x664e60` called by TSeerHut::read_definition | - | SoD fits | **proven** |
+| TSeerHut::read_definition | ordinary | 2473 | - | `0x16aae8` | `0x664ed0` | `0x574610` | SoD differs, Complete fits | **disagreement** |
 
 ### src/Game/sacrifice_window.cpp
 

@@ -2393,7 +2393,7 @@ each needs its own VC6 pass):
 - `CNetPlayerInfo(char*, unsigned long)` has a third argument in SoD
   (`ret 0xc`, unread by the body; `SetupLoadGameMode` passes the remote
   version through it).
-- locals: `readQuestFromMap` (`int questType`, declared behind `quest`),
+- locals: `read_quest_definition` (`int questType`, declared behind `quest`),
   `town::load` (`int nameLength`; `count = heroArmy.load(...)`),
   `TSeerHut::read` (`char`
   reward bytes cast to unsigned), `NewSMapHeader::Load` (a `char` compared

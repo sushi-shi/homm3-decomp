@@ -354,13 +354,13 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         headerColor, 339,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    int gameTypeId = 341;
+    int townHeadingId = 341;
     if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-        gameTypeId = 342;
+        townHeadingId = 342;
     Widgets.push_back(new textWidget(
         160, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER], "smalfont.fnt",
-        headerColor, gameTypeId,
+        headerColor, townHeadingId,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         236, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER], "smalfont.fnt",

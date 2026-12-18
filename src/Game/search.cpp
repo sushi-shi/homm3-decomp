@@ -262,13 +262,13 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
 {
-    town* thisTown = gpGame->GetTown(start_town);
-    if (!gpGame->OnSameTeam(thisTown->playerOwner, current_hero->playerOwner)
-        || thisTown->townType != eTownInferno)
+    const town* our_town = gpGame->GetTown(start_town);
+    if (!gpGame->OnSameTeam(our_town->playerOwner, current_hero->playerOwner)
+        || our_town->townType != eTownInferno)
         return;
     long barrier_value = 0;
     int gates = 0;
-    int* cost = thisTown->get_build_cost_array(EXTRA_1_ID);
+    int* cost = our_town->get_build_cost_array(EXTRA_1_ID);
     int i;
     int affordable;
     playerData* player = current_hero->get_player();
@@ -284,8 +284,8 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             }
         }
     }
-    if (!thisTown->HasBuilding(EXTRA_1_ID, true)) {
-        if (!thisTown->can_build(EXTRA_1_ID))
+    if (!our_town->HasBuilding(EXTRA_1_ID, true)) {
+        if (!our_town->can_build(EXTRA_1_ID))
             return;
         if (!gates)
             return;
@@ -297,19 +297,19 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         townId = player->towns[i];
         if (townId == start_town)
             continue;
-        thisTown = gpGame->GetTown(townId);
-        if (thisTown->townType != eTownInferno
-            || thisTown->occupyingHero >= 0)
+        our_town = gpGame->GetTown(townId);
+        if (our_town->townType != eTownInferno
+            || our_town->occupyingHero >= 0)
             continue;
         new_cell = path_cell;
-        if (!thisTown->HasBuilding(EXTRA_1_ID, true)) {
-            if (!thisTown->can_build(EXTRA_1_ID) || !gates)
+        if (!our_town->HasBuilding(EXTRA_1_ID, true)) {
+            if (!our_town->can_build(EXTRA_1_ID) || !gates)
                 continue;
             new_cell.barrier_value -= AI_resource_cost(player, cost);
         }
-        new_cell.x = thisTown->mapX;
-        new_cell.y = thisTown->mapY;
-        new_cell.z = thisTown->mapZ;
+        new_cell.x = our_town->mapX;
+        new_cell.y = our_town->mapY;
+        new_cell.z = our_town->mapZ;
         new_cell.castle_gate = 1;
         PushPoint(path_cell, new_cell, 0, 0, limit,
                   barrier_value + new_cell.barrier_value, new_cell.monster,
