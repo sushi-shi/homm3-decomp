@@ -569,11 +569,13 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
     return NOTHING;
 }
 
-// Complete-only classifier; CodeView declares no corresponding member.
+// Chinese SoD 0x5a3130 gives the const classifier bucket 3215 in
+// 3214..3215. The inferred name follows get_special_terrain(), which
+// returns the adventure object. Only five of those objects affect magic.
 VA(0x004fcf40, 0x112)
 MAC_ADDRESS(0x11e7f8, 0x88)  // hd-crossbuild, anchor-callee
 OD_ADDRESS(0x5a3130, 0x140)
-TSpecialTerrainType NewmapCell::getMagicTerrainType()
+TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
 {
     TAdventureObjectType terrain = get_special_terrain();
     switch (terrain) {
@@ -721,7 +723,7 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
 
     placeObjects();
 
-    initializeShipyardBoatPositions();
+    update_shipyards();
     return 0;
 }
 
@@ -2389,14 +2391,15 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 // legal_cells order must be water, unblocked, and either non-triggering
 // or a boat. Its coordinates are then copied into the ShipyardInfo overlay of
 // every shipyard cell in the object's three-wide horizontal footprint.
-// Written as the /Od SoD 3.1 body (0x5a8530): function-scope counters and
-// one cell pointer, a continue per condition.
+// The private name follows town::update_shipyard in Dreamcast. Its
+// Chinese SoD 0x5a8530 jump lies in 3..5 and the candidate gives 4.
+// The function-scope counters and cell pointer follow the /Od body.
 // Dead in retail (never read; SoD 3.1 /Od 0x5a8530, unconfirmed in Complete):
 // the boat cell's terrain copied into a local nothing reads (name ours).
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
 OD_ADDRESS(0x5a8530, 0x27c)
-void NewfullMap::initializeShipyardBoatPositions()
+void NewfullMap::update_shipyards()
 {
     // The twelve adjacent squares, in retail order. The body
     // strength-reduces the indexed walk to a pointer at +4 (the first dy),
@@ -2462,7 +2465,7 @@ void NewfullMap::initializeShipyardBoatPositions()
 }
 
 // Complete defers the later DC
-// trigger/terrain scan to initializeShipyardBoatPositions; its readObject arm only initializes
+// trigger/terrain scan to update_shipyards; its readObject arm only initializes
 // the two boat coordinates after the reads, then discards the status.
 DC_ADDRESS(0x0efe28, 0x1c2)
 MAC_ADDRESS(0x12354c, 0xa4)
@@ -4807,10 +4810,14 @@ void NewfullMap::loadObjectTypeTemplates()
     }
 }
 
+// The two callers pass MONSTER and a creature ID. Chinese SoD 0x5aeff0
+// indexes the matching vector at +0xdc and returns the element address
+// in EAX. The inferred name with CObjectType* and TAdventureObjectType
+// gives 3742 in the jump interval 3741..3743.
 VA(0x00505ea0, 0x80)
-MAC_ADDRESS(0x1289dc, 0x50)  // linkorder + this@+0xdc=objectTypeIndex; reverse-find CObjectType by extra, caller game::ConvertObject, retail-only
+MAC_ADDRESS(0x1289dc, 0x50)
 OD_ADDRESS(0x5aeff0, 0x7b)
-CObjectType* NewfullMap::findObjectType(int objectType, int extra)
+CObjectType* NewfullMap::get_type(TAdventureObjectType objectType, int extra)
 {
     int i = m_objectTypeTemplates[objectType].size();
     while (i--) {

@@ -8092,7 +8092,7 @@ void game::ConvertObject(NewmapCell* tempCell)
         case MONSTER:
         case RANDOM_MONSTER: {
             CObjectType* monsterType =
-                worldMap.findObjectType(MONSTER, tempCell->objectIndex);
+                worldMap.get_type(MONSTER, tempCell->objectIndex);
             strcpy(tempText, monsterType->ImageName.c_str());
             tempCell->type = MONSTER;
             type = MONSTER;

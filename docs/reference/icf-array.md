@@ -155,7 +155,7 @@ The numbers in each evidence column follow the three bodies in order.
 | Unit | Predecessor, discarded definition, successor | SoD 3.1 /Od | Mac section 0 |
 | --- | --- | --- | --- |
 | command | CheckSetMouseDirection, GetPointer, is_computer_action | 4cd7f0, 4cda70, 4cdab0 | 082cb0, 082e98, 082ebc |
-| mapcell | initializeShipyardBoatPositions, readShipyardData, readMineData | 5a8530, 5a8850, 5a8900 | 1232e8, 12354c, 1235f0 |
+| mapcell | update_shipyards, readShipyardData, readMineData | 5a8530, 5a8850, 5a8900 | 1232e8, 12354c, 1235f0 |
 | misc | SetGameDefaults, SetDefaultSystemOptions, SetDefaultCombatOptions | 5ba0e0, 5ba260, 5ba2f0 | 13107c, 131144, 131180 |
 | singleselectionwindow | SetDifficultyHiLite, OnClickMsg, generateRandomMap | 67c790, 67c850, 67c8a0 | 17dd94, 17de80, 17dee0 |
 | singleselectionwindow | DoModal, assignPlayerToOpenHumanSlot, SetHumanSlot | 67a980, 67aa20, 67ab10 | 17c860, 17c8f0, 17c9b0 |

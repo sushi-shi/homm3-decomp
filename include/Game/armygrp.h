@@ -556,7 +556,7 @@ bool SpellTargetsASingleArmy(int spell, int sslevel);
 // The battlefield's special (magic) terrain, which GetArmyMorale/GetArmyLuck
 // dispatch on: cursed ground zeroes the stat, holy ground/evil fog swing
 // morale by town alignment, the clover field lifts neutral-town luck.
-// NewmapCell::getMagicTerrainType (0x4fcf40) proves the remaining values
+// NewmapCell::get_special_magic_terrain (0x4fcf40) proves the remaining values
 // against its five-way special-terrain switch. The enumerators keep NH3API
 // terrain.hpp's EMagicTerrain spellings; no native enumerator name survives.
 //
