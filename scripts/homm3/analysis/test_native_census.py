@@ -194,6 +194,20 @@ class DataScopeTest(unittest.TestCase):
         self.assertEqual(census.defining_module(symbols, 3, 0x11f), "kb.obj")
         self.assertEqual(census.defining_module(symbols, 2, 0x110), "")
 
+    def test_imported_global_does_not_take_ownership_of_following_statics(self):
+        shared = dict(kind="global", name="shared", segment=3, offset=0x100, procedure=None)
+        private = dict(kind="static", name="mask", procedure=None)
+        inside = dict(kind="static", name="count", procedure=12)
+        proc = SimpleNamespace(module="b.obj", name="f", record_offset=12)
+        symbols = SimpleNamespace(contributions=[(3, 0x100, 4, "a.obj")],
+                                  module_info={"b.obj": [shared, private, inside],
+                                               "c.obj": [shared, private]},
+                                  procedures={42: proc}, source_lines={}, type_records={})
+        rows = census.dreamcast_inventory(symbols, None)
+        self.assertEqual([(r.module, r.scope, r.name) for r in rows if r.kind == "data"],
+                         [("a.obj", "", "shared"), ("b.obj", "", "mask"),
+                          ("b.obj", "f", "count"), ("c.obj", "", "mask")])
+
     def test_global_definitions(self):
         text = ("extern int gpGame;\n"
                 "static int gHidden;\n"

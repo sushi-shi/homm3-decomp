@@ -332,15 +332,18 @@ def dreamcast_inventory(symbols, types) -> list[Native]:
                 owner = procedures.get((module, row["procedure"])) if row["procedure"] else None
                 kind = "local_static" if owner else row["kind"]
                 name = row["name"].replace(VC_ANONYMOUS, ANONYMOUS)
+                origin = module
                 if kind == "global":  # S_GDATA32 repeats in each referencing module
-                    module = defining_module(symbols, row["segment"], row["offset"]) or module
-                key = (kind, name, owner.name if owner else "")
+                    origin = defining_module(symbols, row["segment"], row["offset"]) or module
+                # Resolving an imported global must not change the compiland
+                # of the following statics. Each TU owns its private copies.
+                key = (kind, name, owner.name if owner else "", "" if kind == "global" else origin)
                 if key in seen_data:
                     continue
                 seen_data.add(key)
                 items.append(Native("dreamcast", "data",
                                     owner.name if owner else "", name,
-                                    detail=kind, module=module))
+                                    detail=kind, module=origin))
             elif row["kind"] == "constant":
                 enum = types.get(row["type_index"]) if row["type_index"] >= 0x1000 else {}
                 key = (enum.get("name", ""), row["name"])
