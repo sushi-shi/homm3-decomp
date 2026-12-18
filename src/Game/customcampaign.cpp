@@ -3110,13 +3110,13 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
         LegacyCampaignSave saved;
         infile->read(&saved, sizeof(saved));
 
-        bIsCheater = saved.m_isCheater;
+        bIsCheater = saved.bIsCheater;
         NumMapRegions = -1;
-        iCurMap = saved.m_currentMap;
-        iCurrentCampaign = saved.m_currentCampaign;
+        iCurMap = saved.iCurMap;
+        iCurrentCampaign = saved.iCurrentCampaign;
         m_crossoverArrayIndex = 0;
-        briefing_choice = saved.m_briefingChoice;
-        CampaignFilename = saved.m_campaignFilename;
+        briefing_choice = saved.briefing_choice;
+        CampaignFilename = saved.CampaignFilename;
         bSecretActive = false;
 
         memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
@@ -3124,17 +3124,16 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
         // SoD keeps the loop at 0x4f5ab0. Complete copies 4 + 2 + 1 bytes
         // at 0x48a406 from the same loop over the Boolean fields.
         for (i = 0; i < CAMPAIGN_AB; ++i)
-            bCampaignCompleted[i] = saved.m_campaignCompleted[i];
+            bCampaignCompleted[i] = saved.bCampaignCompleted[i];
 
-        m_mapScores.resize(saved.m_numScenarios);
-        for (i = 0; i < saved.m_numScenarios; ++i) {
+        m_mapScores.resize(saved.NumMapRegions);
+        for (i = 0; i < saved.NumMapRegions; ++i) {
             t_scenario_state& scenario = m_mapScores[i];
             // Retail +0x191 preserves this field assignment order.
-            scenario.m_days = saved.m_scenarioDays[iCurrentCampaign][i];
+            scenario.m_days = saved.iCurDays[iCurrentCampaign][i];
             scenario.m_index = g_legacyCampaignScenarioIndices[iCurrentCampaign][i];
-            scenario.m_score = saved.m_scenarioScores[iCurrentCampaign][i];
-            scenario.m_completed =
-                saved.m_scenarioCompleted[iCurrentCampaign][i];
+            scenario.m_score = saved.score[iCurrentCampaign][i];
+            scenario.m_completed = saved.bMapWon[iCurrentCampaign][i];
         }
 
         carryover_pool.resize(2);
@@ -3142,12 +3141,12 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
 
         for (i = 0; i < 2; ++i) {
             std::vector<hero>& heroPool = carryover_pool[i];
-            heroPool.resize(saved.m_carryOverHeroCounts[i]);
+            heroPool.resize(saved.carryover_pool_size[i]);
 
             for (inner = 0;
-                 inner < saved.m_carryOverHeroCounts[i]; ++inner) {
+                 inner < saved.carryover_pool_size[i]; ++inner) {
                 convertLegacyCampaignHero(heroPool[inner],
-                                          saved.m_carryOverHeroes[i][inner]);
+                                          saved.carryover_pool[i][inner]);
             }
         }
         return;
