@@ -72,14 +72,15 @@ enum ESwapWidgetId {
     kSwapSplitLeft = 0x67,
     kSwapSplitRight = 0x68,
     kSwapLeftArtifactUnderlay0 = 0x96,
+    kSwapChatEdit = 0x12c,
     kSwapReceiveFromAlly = 0x12e,
     kSwapTradeRequestDone = 0x7800,
 };
 
-// SetRolloverText's complete dispatch domain. The 215-byte retail selector
-// table proves each band; the TSwapWindow constructor supplies the widget
-// roles (the primary-skill icons sit between the two heroes). The ordinal
-// kSwapRolloverStat145 keeps its number: no constructor widget carries it.
+// SetRolloverText and Main also handle these controls. They share the
+// quest and split buttons above. The primary-skill icons sit between
+// the two heroes. The selector at 0x5b08b0 sends 145 to the default
+// case and the constructor creates no widget with that id.
 enum ESwapRolloverWidgetId {
     kSwapRolloverHeroLeft = 1,
     kSwapRolloverHeroRight,
@@ -157,8 +158,6 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightArmyCount4,
     kSwapRolloverRightArmyCount5,
     kSwapRolloverRightArmyCount6,
-    kSwapRolloverQuestLogLeft = 85,
-    kSwapRolloverQuestLogRight,
     kSwapRolloverLeftBackpack0 = 89,
     kSwapRolloverLeftBackpack1,
     kSwapRolloverLeftBackpack2,
@@ -169,9 +168,7 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightBackpack2,
     kSwapRolloverRightBackpack3,
     kSwapRolloverRightBackpack4,
-    kSwapRolloverSplitLeft = 103,
-    kSwapRolloverSplitRight,
-    kSwapRolloverSpecialtyLeft,
+    kSwapRolloverSpecialtyLeft = 105,
     kSwapRolloverSpecialtyRight,
     kSwapRolloverMoraleLeft,
     kSwapRolloverMoraleRight,
@@ -185,7 +182,6 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverPrimaryIcon1,
     kSwapRolloverPrimaryIcon2,
     kSwapRolloverPrimaryIcon3,
-    kSwapRolloverStat145 = 145,
     kSwapRolloverLeftSkill0 = 200,
     kSwapRolloverLeftSkill1,
     kSwapRolloverLeftSkill2,
@@ -202,9 +198,6 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightSkill5,
     kSwapRolloverRightSkill6,
     kSwapRolloverRightSkill7,
-    // The chat edit box (m_chatEdit; the transcript is 0x12d): Main skips
-    // the redraw when it is clicked.
-    kSwapChatEdit = 300,
 };
 
 // Complete's campaign-only guard in handle_artifact_click: in the
