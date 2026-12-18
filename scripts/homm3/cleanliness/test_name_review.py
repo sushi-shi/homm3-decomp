@@ -20,6 +20,7 @@ int hidden;
 typedef int Count;
 enum Color { RED = 1 };
 struct Window {
+    typedef Count Width;
     int width;
     static Count total;
     int show(int declarationName);
@@ -104,12 +105,14 @@ class InventoryTest(unittest.TestCase):
             Native("dreamcast", "member", "Other", "width"),
             Native("dreamcast", "data", "", "width", module="example.obj"),
             Native("dreamcast", "member", "Window", "m_width"),
+            Native("dreamcast", "member", "Window", "Width", detail="nested_type"),
         ])
         proof = {d.qualified: ev.classify(d)[0] for d in inv.decls}
         self.assertEqual(proof["Window::show::amount"], "attested")
         self.assertEqual(proof["Window::show::declarationName"], "candidate")
         self.assertEqual(proof["Window::show::temp"], "candidate")
         self.assertEqual(proof["Window::width"], "candidate")
+        self.assertEqual(proof["Window::Width"], "attested")
         self.assertEqual(proof["other::amount"], "pending")
         self.assertEqual(proof["OFF::arg"], "inactive")
 
