@@ -666,7 +666,7 @@ g_mineEventTextResource	proven	?mine_event_text@@3PBVTTextResource@@B
 g_specialBuildingText	no-compatible-dc-ref	
 g_arrayText	no-compatible-dc-ref	
 g_dwellingText	no-compatible-dc-ref	
-g_keymasterTentColorTable	no-native-counterpart		Complete 0x6a628c (TTextResource *) is referenced by 0x5b9880 initializeTentColorText. Windows loads TentColr.txt into this resource pointer and copies eight strings to gBorderGuardColors; the named DC gBorderGuardColors is the destination string array. No paired DC reader identifies this object.
+g_keymasterTentColorTable	no-native-counterpart		Complete 0x6a628c (TTextResource *) is referenced by 0x5b9880 InitializeBorderGuardColorsText. Windows loads TentColr.txt into this resource pointer and copies eight strings to gBorderGuardColors; the named DC gBorderGuardColors is the destination string array. No paired DC reader identifies this object.
 g_townText	no-compatible-dc-ref	
 g_neutralBuildingText	no-compatible-dc-ref	
 g_primaryStatNames	no-compatible-dc-ref	
