@@ -174,7 +174,7 @@ Results over the tree at 411813804:
   `selectionMode`, `brushMode(const CSize&)` and `fillMode` are contiguous,
   so Complete has no such body.
 - **`wrappers`: 208, four unproven:** three `TGameMap::_TImpl` tag-dispatch
-  overloads taking `TNoObjectTypes*` and `reportMissingSample`.
+  overloads taking `TNoObjectTypes*` and `report_missing_sound_resource`.
 
 `signature` rows mostly record Complete's later parameters against the
 older builds; read them when a function's interface is in question.

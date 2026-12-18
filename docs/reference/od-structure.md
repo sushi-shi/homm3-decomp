@@ -2526,7 +2526,7 @@ constrain the prefix but leave the exact original headers open.
 | --- | --- | --- | --- |
 | `cspriteframe` | The two RLE initializers emit `numeric_limits<unsigned char>::max` at 0x4d9f30. | 0x4deb40, just before `DrawAdvObjShadowImpl` | Keep the game prefix supported by Complete's [static numbering](../vc6/runtime-link.md). End automatic precompilation after the standard headers. Reading csprite.h in the source restores all 41 addresses. |
 | `dxplay` | `CreateSession` brings in GUID inequality and equality at 0x50a100 and 0x50a130. | Equality then inequality at 0x50f700 and 0x50f730 | Dreamcast records `objbase.h` before `dxplay.h`. End the precompiled section between them so the GUID comparisons are deferred and CDPlay members can follow their callers. Reading `<limits>` and `<vector>` before `objbase.h` places both comparisons after the address-element destructor. This prefix also preserves all 41 `cspriteframe` positions. The exact headers remain inferred. |
-| `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `reportMissingSample` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. Defining the two-argument sample reporter inline before its caller recovers both placements. Both editors keep their existing `/YX` profile. |
+| `resourcemanager` | `hex` and `ios_base::setf` at 0x63fd70 and 0x63fda0 | 0x643660 and 0x643690, after `report_missing_sound_resource` | Keep the streams and graphics headers in the precompiled section, with the archive declarations outside so the archive initializers come first. Defining the two-argument sample reporter inline before its caller recovers both placements. Both editors keep their existing `/YX` profile. |
 
 The first two sprite frame initializers use the same unsigned byte
 maximum. Including the sprite declarations in the precompiled portion
@@ -2657,7 +2657,7 @@ blocks with direct calls through `infile->read` in `load_vector`.
 `false` and drops the four provisional release checks. Neither
 spelling changes SoD's instructions. The two versions share both
 bodies. In ResourceManager, the header order described above keeps
-`hex` and `setf` at 0x643660 and 0x643690 after `reportMissingSample`
+`hex` and `setf` at 0x643660 and 0x643690 after `report_missing_sound_resource`
 and places the inline palette setter immediately before `Expunge`.
 
 **LinePlacement.cpp.** With the case-folded path at 05:48:14 UTC,

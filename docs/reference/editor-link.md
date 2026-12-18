@@ -184,14 +184,14 @@ Campaign editor:
   symbols of the object that needs them, and an object's undefined symbols
   are in the order its EMITTED code first names them. Retail's
   `resourcemanager` keeps four helpers out of line in definition order right
-  behind `AddToCache` (the Libraries build is `/O2` without `/Ob2`, so only
-  `inline` functions expand): `openArchiveResource`, `findSpriteResource`,
-  `findBitmapResource` (the first to name `g_installedGameContext`) and
-  `reportMissingResource`, at h3maped 0x4db160, 0x4db220, 0x4db2a0, 0x4db320
+  behind `add_to_cache` (the Libraries build is `/O2` without `/Ob2`, so only
+  `inline` functions expand): `open_lod`, `lookup_sprite_resource`,
+  `lookup_bitmap_resource` (the first to name `g_installedGameContext`) and
+  `report_missing_resource`, at h3maped 0x4db160, 0x4db220, 0x4db2a0, 0x4db320
   and h3ccmped 0x444670, 0x444730, 0x4447b0 (it never calls the second).
   A `static` function that is called is emitted behind its first caller
-  instead, so the four are ordinary external functions; Mac keeps the first
-  three in the same place. `src/ResourceManager/resourcemanager.cpp` defines them so.
+  instead. VC6 preserves definition order for the searches and reporter in
+  ResourceManager’s anonymous namespace. Mac keeps the first three in the same order.
 - `wlocale` and `xlocale` each contribute one initializer (h3ccmped
   0x44f33f and 0x44f360, h3maped 0x4f8422 and 0x4f8443). NAFXCW's
   `app3d` contributes a second one at 0x47d508 and 0x51ac85. The initial
@@ -1084,12 +1084,12 @@ fold-mates count, so only differences count), and the linked figure:
   `resourcemanager`'s `ios_base::setf` (both editors emit it between
   `loadSpreadsheet` and `GetSpreadsheet`, h3ccmped 0x445d60, h3maped
   0x4dcc90, with `ios_base`'s constructor and deleting destructor behind
-  `GetSpreadsheet`, though `reportMissingTypedResource` is its only caller)
+  `GetSpreadsheet`, though `report_missing_bitmap_resource` is its only caller)
   and four fold mates whose names the classifier does not pair.
 
 - Round 7 (lane OC): the Libraries project precompiles automatically
   (`/YX`, both editors' Libraries profiles). Both editors emit
-  `ios_base::setf`, whose only caller is `reportMissingTypedResource`,
+  `ios_base::setf`, whose only caller is `report_missing_bitmap_resource`,
   between `loadSpreadsheet` and `GetSpreadsheet` (h3ccmped 0x445d60, h3maped
   0x4dcc90), and `ios_base`'s constructor and deleting destructor behind
   `GetSpreadsheet` (h3maped 0x4dccf0): inline bodies deferred against the

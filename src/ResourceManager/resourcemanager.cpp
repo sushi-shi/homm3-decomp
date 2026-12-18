@@ -369,34 +369,26 @@ void add_to_cache(resource* r)
     g_resourceCacheMap.insert(std::make_pair(r->get_Name(), r));
     r->AddRef();
 }
-}
-}
 
-// The three archive helpers stand here, behind AddToCache and ahead of the
-// missing-resource report, and none of the four is static. Mac keeps the three
-// bodies at 0x152210, 0x1522ec and 0x152374, from AddToCache's end (0x152210)
-// to RemapGraphics (0x1523fc). The editors' Libraries build (/O2 without
-// /Ob2, so only `inline` functions expand) keeps all four out of line in
-// definition order: h3maped 0x4db160 openArchiveResource, 0x4db220
-// findSpriteResource, 0x4db2a0 findBitmapResource, 0x4db320
-// reportMissingResource; h3ccmped 0x444670, 0x444730 and 0x4447b0 (it never
-// calls findSpriteResource), each behind AddToCache. A static function that is
-// called is emitted behind its first caller instead (reportMissingResource
-// behind reportMissingTypedResource), which is not retail's order. The game
-// expands all four and drops their bodies.
-// So retail's resourcemanager.obj names g_installedGameContext (findBitmapResource)
-// before any palette member, and its archive loads the game-context member
-// right behind lodfile and ahead of font and palette (h3ccmped 0x44a660).
+// Open one archive for the sprite or bitmap list.
 //
-// Mac retains this ordinary per-archive opener, called for both sprite and
-// bitmap archive lists: build the archive pathname, open its LODFile,
-// destroy the pathname, and return whether the open succeeded.
+// Evidence: Mac keeps the opener and both searches between add_to_cache
+// and RemapGraphics (0x152210..0x1523fc). The map editor emits them and
+// report_missing_resource in order at 0x4db160, 0x4db220, 0x4db2a0 and
+// 0x4db320. The campaign editor omits the sprite search and keeps the
+// rest at 0x444670, 0x444730 and 0x4447b0. With static linkage VC6 moved
+// the common reporter behind its first caller. The game inlines all four.
+// The bitmap search references g_installedGameContext before the palette
+// members, placing gamecontext just after lodfile (h3ccmped 0x44a660).
+// Chinese SoD 3.1 calls 0x63f670 from both loops in Open. Its jump at
+// slot 3075 admits buckets 2439..2440. In this namespace open_lod(t_lod_id)
+// lands in 2440, while open_lod(int) lands in 4780.
 MAC_ADDRESS(0x152210, 0x70)
-bool openArchiveResource(int archiveIndex)
+bool open_lod(t_lod_id archiveIndex)
 {
-    const char* archiveName = ResourceManager::g_resourceLodArchives[archiveIndex].m_archiveName;
-    LODFile* file = &ResourceManager::g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((ResourceManager::LODPath + archiveName).c_str(), 0) == 0;
+    const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
+    LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
+    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
     return opened;
 }
 
@@ -409,22 +401,20 @@ bool openArchiveResource(int archiveIndex)
 // both editors and SoD.
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
 
-// Mac retains the archive searches; resource loaders reuse them, and the
-// public pointTo* wrappers near the end of this file stay separate. Both
-// bind the selected context row.
-// Both searches are the /Od SoD 3.1 bodies (od 0x63f740 and 0x63f7e0): an
-// unsigned count, the archive's file named inside one do-while and
-// returned from it, the step through NEXT_ARCHIVE. GetSprite expands the
-// sprite search twice; the editors keep their copies (h3maped 0x4db220).
+// Both searches advance through the archives for the current context.
+// The public PointTo* wrappers call these same helpers.
+//
+// Evidence: Chinese SoD 3.1 retains both at 0x63f740 and 0x63f7e0.
+// Their names in this namespace fit the two incremental jumps.
 MAC_ADDRESS(0x1522ec, 0x88)
-LODFile* findSpriteResource(const char* name)
+LODFile* lookup_sprite_resource(const char* name)
 {
     TResourceArchiveContext& context =
-        ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
+        g_resourceArchiveProfiles[g_installedGameContext];
     unsigned int remaining = context.m_sprites.m_count;
     const int* archive = context.m_sprites.m_indices;
     do {
-        LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+        LODFile* file = &g_resourceLodArchives[*archive].m_file;
         if (file->pointAt(name))
             return file;
     } while (NEXT_ARCHIVE(archive, remaining));
@@ -433,19 +423,21 @@ LODFile* findSpriteResource(const char* name)
 }
 
 MAC_ADDRESS(0x152374, 0x88)
-LODFile* findBitmapResource(const char* name)
+LODFile* lookup_bitmap_resource(const char* name)
 {
     TResourceArchiveContext& context =
-        ResourceManager::g_resourceArchiveProfiles[g_installedGameContext];
+        g_resourceArchiveProfiles[g_installedGameContext];
     unsigned int remaining = context.m_bitmaps.m_count;
     const int* archive = context.m_bitmaps.m_indices;
     do {
-        LODFile* file = &ResourceManager::g_resourceLodArchives[*archive].m_file;
+        LODFile* file = &g_resourceLodArchives[*archive].m_file;
         if (file->pointAt(name))
             return file;
     } while (NEXT_ARCHIVE(archive, remaining));
 
     return NULL;
+}
+}
 }
 
 // The ostringstream used by both missing-resource reporters makes VC6 retain
@@ -477,13 +469,15 @@ DATA(0x0069d85c) int BlueShift;
 DATA(0x0069e5b0) bool SaturatedGraphicsEasterEgg = false;
 }
 
-// The message box both typed reporters and reportMissingSample show.
+namespace ResourceManager {
+namespace {
+// The message box both typed reporters and report_missing_sound_resource show.
 //
 // Evidence: SoD 3.1 /Od 0x63f880, which all three call; Complete expands it in
-// each caller. Its incremental jump is the table's third (bucket 0 or 1),
-// where this name does not hash: the original name is unknown.
-void reportMissingResource(const char* caller, const char* typeName,
-                           const char* resourceName)
+// each caller. report_missing_resource and its three callers' names, in this
+// anonymous namespace, fit their slots in the SoD jump table.
+void report_missing_resource(const char* caller, const char* typeName,
+                             const char* resourceName)
 {
     std::ostringstream message;
     message
@@ -511,9 +505,9 @@ void reportMissingResource(const char* caller, const char* typeName,
 // (C linkage suppresses EH cleanup).
 VA(0x00559510, 0x4C1)  // caller ABI + retail type-name jump table/message graph
 OD_ADDRESS(0x63fa20, 0x29b)
-void reportMissingTypedResource(const char* caller,
-                                int resourceType,
-                                const char* resourceName)
+void report_missing_bitmap_resource(const char* caller,
+                                    EResourceType resourceType,
+                                    const char* resourceName)
 {
     std::string typeName;
     switch (resourceType) {
@@ -564,7 +558,7 @@ void reportMissingTypedResource(const char* caller,
     }
     }
 
-    reportMissingResource(caller, typeName.c_str(), resourceName);
+    report_missing_resource(caller, typeName.c_str(), resourceName);
 }
 
 // Complete splits sprite-family diagnostics from the common resource
@@ -572,9 +566,9 @@ void reportMissingTypedResource(const char* caller,
 // type-name mapping.
 VA(0x005599e0, 0x448)  // anchor-caller + retail type-name jump table
 OD_ADDRESS(0x63fd70, 0x23b)
-void reportMissingSpriteResource(const char* caller,
-                                 int resourceType,
-                                 const char* resourceName)
+void report_missing_sprite_resource(const char* caller,
+                                    EResourceType resourceType,
+                                    const char* resourceName)
 {
     std::string typeName;
     switch (resourceType) {
@@ -626,7 +620,9 @@ void reportMissingSpriteResource(const char* caller,
     }
     }
 
-    reportMissingResource(caller, typeName.c_str(), resourceName);
+    report_missing_resource(caller, typeName.c_str(), resourceName);
+}
+}
 }
 
 // SoD 3.1 /Od 0x640040 form: the prefix increment, the 16-bit bitmap named
@@ -758,7 +754,7 @@ void ResourceManager::SaturateGraphics()
 // vector<int>'s. The elements index the LOD table, so the element type is an
 // enum; SoD's jumps for that specialization fit t_lod_id in
 // ResourceManager's anonymous namespace (14 of 20). Both walks call
-// openArchiveResource (SoD 0x63f670, Mac 0:0x152210), which Complete expands.
+// open_lod (SoD 0x63f670, Mac 0:0x152210), which Complete expands.
 VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
 MAC_ADDRESS(0x152924, 0x210)  // sole retail caller + two flags/error output
@@ -779,8 +775,8 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                 unsigned int remaining = context->m_sprites.m_count;
                 const int* archive = context->m_sprites.m_indices;
                 do {
-                    int archiveIndex = *archive;
-                    if (!openArchiveResource(archiveIndex)) {
+                    t_lod_id archiveIndex = static_cast<t_lod_id>(*archive);
+                    if (!open_lod(archiveIndex)) {
                         if (archiveIndex == lodSprite)
                             throw openErrorRequiredArchive;
                         else
@@ -793,8 +789,8 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
                 unsigned int remaining = context->m_bitmaps.m_count;
                 const int* archive = context->m_bitmaps.m_indices;
                 do {
-                    int archiveIndex = *archive;
-                    if (!openArchiveResource(archiveIndex)) {
+                    t_lod_id archiveIndex = static_cast<t_lod_id>(*archive);
+                    if (!open_lod(archiveIndex)) {
                         if (archiveIndex == lodBitmap)
                             throw openErrorRequiredArchive;
                         else
@@ -950,7 +946,7 @@ TGenericResource* find_and_load_generic_resource(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (lodFile) {
         LODEntry* entry = lodFile->getItemIndex(name);
@@ -975,7 +971,7 @@ TGenericResource* ResourceManager::GetResource(const char* name)
     if (loaded)
         add_to_cache(loaded);
     else
-        reportMissingTypedResource("GetResource", RType_data, name);
+        report_missing_bitmap_resource("GetResource", RType_data, name);
     return loaded;
 }
 
@@ -984,7 +980,7 @@ VA_COMPGEN(0x0055a7a0, 0x21, SCALAR_DELETING_DTOR,
 VA_COMPGEN(0x0055a7d0, 0x21, SCALAR_DELETING_DTOR,
            t_lod_file_adapter)
 
-// The findBitmapResource helper serves name and default.pcx (both calls
+// The lookup_bitmap_resource helper serves name and default.pcx (both calls
 // inlined here). Dreamcast names the anonymous bmpHeader local; it is
 // function-scoped, declared after the archive (SoD 3.1 /Od 0x6410b0 holds
 // result, file, lodFile, bmpHeader in that order), and the loaded pixels
@@ -1014,10 +1010,10 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x00683030, getBitmap816ErrorContext,
                          "GetBitmap816"),
             RType_bitmap, name);
@@ -1025,10 +1021,10 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
         // Each loader owns its fallback name as .rdata array storage
         // (two separate "default.pal" copies).
         DATA(0x0064108c) static const char fallbackName[] = "default.pcx";
-        lodFile = findBitmapResource(fallbackName);
+        lodFile = lookup_bitmap_resource(fallbackName);
 
         if (!lodFile) {
-            reportMissingTypedResource(
+            report_missing_bitmap_resource(
                 DATA_COMPGEN(0x00683030, getBitmap816ErrorContext,
                              "GetBitmap816"),
                 RType_bitmap, fallbackName);
@@ -1089,15 +1085,15 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
             add_to_cache(result);
         return result;
     } else {
-        LODFile* lodFile = findBitmapResource(name);
+        LODFile* lodFile = lookup_bitmap_resource(name);
         if (!lodFile) {
-            reportMissingTypedResource("GetBitmap24", RType_bitmap24, name);
+            report_missing_bitmap_resource("GetBitmap24", RType_bitmap24, name);
             DATA(0x00641098) static const char fallbackName[] = "dfault24.pcx";
-            lodFile = findBitmapResource(fallbackName);
+            lodFile = lookup_bitmap_resource(fallbackName);
             if (!lodFile) {
                 // As in GetBitmap816 and SoD 3.1 /Od (0x641500); Loki's
                 // second report names the requested resource instead.
-                reportMissingTypedResource("GetBitmap24", RType_bitmap24, fallbackName);
+                report_missing_bitmap_resource("GetBitmap24", RType_bitmap24, fallbackName);
                 return NULL;
             }
         }
@@ -1138,19 +1134,19 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
                      result, 0, 0);
         return result;
     } else {
-        LODFile* lodFile = findBitmapResource(name);
+        LODFile* lodFile = lookup_bitmap_resource(name);
 
         if (!lodFile) {
-            reportMissingTypedResource(
+            report_missing_bitmap_resource(
                 DATA_COMPGEN(0x00683040, loadBitmap16ErrorContext,
                              "GetBitmap16"),
                 RType_bitmap16, name);
 
             DATA(0x006410a8) static const char fallbackName[] = "dfault24.pcx";
-            lodFile = findBitmapResource(fallbackName);
+            lodFile = lookup_bitmap_resource(fallbackName);
 
             if (!lodFile) {
-                reportMissingTypedResource(
+                report_missing_bitmap_resource(
                     DATA_COMPGEN(0x00683040, loadBitmap16ErrorContext,
                                  "GetBitmap16"),
                     RType_bitmap16, fallbackName);
@@ -1241,19 +1237,19 @@ TPalette16* find_and_load_palette(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x0068304c, loadPaletteErrorContext,
                          "GetPalette"),
             RType_palette, name);
 
         DATA(0x006410b8) static const char fallbackName[] = "default.pal";
-        lodFile = findBitmapResource(fallbackName);
+        lodFile = lookup_bitmap_resource(fallbackName);
 
         if (!lodFile) {
-            reportMissingTypedResource(
+            report_missing_bitmap_resource(
                 DATA_COMPGEN(0x0068304c, loadPaletteErrorContext,
                              "GetPalette"),
                 RType_palette, fallbackName);
@@ -1307,7 +1303,7 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 }
 }
 
-// Mac's archive-only port calls findBitmapResource for the requested name
+// Mac's archive-only port calls lookup_bitmap_resource for the requested name
 // and default.pal, then load_palette24 through an 8-byte LOD stream
 // adapter; Complete also opens loose FILE resources and reports missing
 // resources. Both helpers are inlined here; load_palette24 owns the
@@ -1333,18 +1329,18 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x0068304c, loadPaletteErrorContext, "GetPalette"),
             RType_palette, name);
 
         DATA(0x006410c4) static const char fallbackName[] = "default.pal";
-        lodFile = findBitmapResource(fallbackName);
+        lodFile = lookup_bitmap_resource(fallbackName);
 
         if (!lodFile) {
-            reportMissingTypedResource(
+            report_missing_bitmap_resource(
                 DATA_COMPGEN(0x0068304c, loadPaletteErrorContext,
                              "GetPalette"),
                 RType_palette, fallbackName);
@@ -1395,9 +1391,9 @@ font* load_font(const char* name, TAbstractFile& stream, int fileSize)
     return result.release();
 }
 
-// Mac's archive-only port calls findBitmapResource for name/default.fnt
+// Mac's archive-only port calls lookup_bitmap_resource for name/default.fnt
 // before getItemIndex(name) and load_font; Complete also opens loose
-// FILE resources. Both findBitmapResource calls are inlined here.
+// FILE resources. Both lookup_bitmap_resource calls are inlined here.
 VA(0x0055b8d0, 0x229)
 MAC_ADDRESS(0x1538a8, 0x9c)
 OD_ADDRESS(0x6426c0, 0x1db)
@@ -1423,18 +1419,18 @@ font* find_and_load_font(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x00683058, loadFontErrorContext, "GetFont"),
             RType_font, name);
 
         DATA(0x006410d0) static const char fallbackName[] = "default.fnt";
-        lodFile = findBitmapResource(fallbackName);
+        lodFile = lookup_bitmap_resource(fallbackName);
 
         if (!lodFile) {
-            reportMissingTypedResource(
+            report_missing_bitmap_resource(
                 DATA_COMPGEN(0x00683058, loadFontErrorContext, "GetFont"),
                 RType_font, fallbackName);
             return NULL;
@@ -1506,10 +1502,10 @@ TTextResource* find_and_load_text(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x00683060, loadTextErrorContext, "GetText"),
             RType_text, name);
         return NULL;
@@ -1577,10 +1573,10 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
         return result;
     }
 
-    LODFile* lodFile = findBitmapResource(name);
+    LODFile* lodFile = lookup_bitmap_resource(name);
 
     if (!lodFile) {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x00683068, loadSpreadsheetErrorContext,
                          "GetSpreadsheet"),
             RType_text, name);
@@ -1659,21 +1655,17 @@ bool ResourceManager::GetSoundFile(const char* localName,
 namespace ResourceManager {
 namespace {
 sample* find_and_load_sample(const char* name);
-}
-}
 
 // Evidence: SoD emits this helper at 0x643630, immediately after its
 // only caller and before the delayed stream manipulators. An ordinary
-// definition after find_and_load_sample came out behind both. The inline definition
+// definition after find_and_load_sample came out behind both. Inlining
 // also keeps "GetSample" (0x683078) ahead of "sfx" (0x683084) in Complete.
-inline void reportMissingSample(const char* context, const char* name)
+inline void report_missing_sound_resource(const char* context, const char* name)
 {
-    reportMissingResource(
+    report_missing_resource(
         context, DATA_COMPGEN(0x00683084, sampleResourceKind, "sfx"), name);
 }
 
-namespace ResourceManager {
-namespace {
 VA(0x0055c3c0, 0x356)
 MAC_ADDRESS(0x153e04, 0x108)  // GetSample callee + GetSoundFile/default.wav graph
 OD_ADDRESS(0x643300, 0x28d)
@@ -1704,12 +1696,12 @@ sample* find_and_load_sample(const char* name)
     TAutoArrayPtr<char> data;
     int size;
     if (!GetSoundFile(name, data, &size)) {
-        reportMissingSample(
+        report_missing_sound_resource(
             DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
             name);
         DATA(0x006410dc) static const char fallbackName[] = "default.wav";
         if (!GetSoundFile(fallbackName, data, &size)) {
-            reportMissingSample(
+            report_missing_sound_resource(
                 DATA_COMPGEN(0x00683078, getSampleErrorContext, "GetSample"),
                 fallbackName);
             return NULL;
@@ -1759,12 +1751,12 @@ CSprite* ResourceManager::GetSprite(const char* name)
     if (sprite)
         return sprite;
 
-    LODFile* lodFile = findSpriteResource(name);
+    LODFile* lodFile = lookup_sprite_resource(name);
 
     if (!lodFile) {
 #ifdef _WIN32
         // Complete reports failed archive lookups; Mac retries without a reporter.
-        reportMissingSpriteResource(
+        report_missing_sprite_resource(
             DATA_COMPGEN(0x00683088, getSpriteErrorContext, "GetSprite"),
             RType_sprite, name);
 #endif
@@ -1773,11 +1765,11 @@ CSprite* ResourceManager::GetSprite(const char* name)
         // The sprite loader keeps a fallback name after the sound
         // loader's default.wav but retries the original name.
         static const char fallbackName[] = "default.def";
-        lodFile = findSpriteResource(name);
+        lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
 #ifdef _WIN32
-            reportMissingSpriteResource(
+            report_missing_sprite_resource(
                 DATA_COMPGEN(0x00683088, getSpriteErrorContext, "GetSprite"),
                 RType_sprite, name);
 #endif
@@ -1970,7 +1962,7 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
                      destBmap, 0, 0, false);
         source->Dispose();
     } else {
-        reportMissingTypedResource(
+        report_missing_bitmap_resource(
             DATA_COMPGEN(0x00683094, getBackdropErrorContext, "GetBackdrop"),
             RType_bitmap, resName);
     }
@@ -1991,7 +1983,7 @@ void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
                      destBmap, 0, 0);
         ResourceManager::Dispose(source);
     } else {
-        reportMissingTypedResource("GetBackdrop24", RType_bitmap, resName);
+        report_missing_bitmap_resource("GetBackdrop24", RType_bitmap, resName);
     }
 }
 
@@ -2002,7 +1994,7 @@ OD_ADDRESS(0x644400, 0x1c)
 DC_LOC(2110, 2)
 LODFile* ResourceManager::PointToSpriteResource(const char* name)
 {
-    return findSpriteResource(name);
+    return lookup_sprite_resource(name);
 }
 
 VA(0x0055cfe0, 0x83)
@@ -2012,7 +2004,7 @@ OD_ADDRESS(0x644430, 0x1c)
 DC_LOC(2120, 2)
 LODFile* ResourceManager::PointToBitmapResource(const char* name)
 {
-    return findBitmapResource(name);
+    return lookup_bitmap_resource(name);
 }
 
 // Complete walks the context's bitmap archive indices until it finds the
