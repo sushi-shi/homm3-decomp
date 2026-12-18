@@ -3,8 +3,18 @@
 
 #include "cmbtmgr.h"
 
-enum ECombatWallDrawingConstants {
-    COMBAT_WALL_HEX_WIDTH = 44,
+// The two outside columns are included in cell indices. The visible
+// grid begins in column one and alternate rows start half a hex later.
+// Each row overlaps the previous row by the tips of the hexes.
+enum ECombatDrawingConstants {
+    COMBAT_GRID_LEFT = 58,
+    COMBAT_GRID_TOP = 86,
+    COMBAT_HEX_WIDTH = 44,
+    COMBAT_HEX_HEIGHT = 52,
+    COMBAT_HEX_ROW_STEP = 42,
+    COMBAT_HEX_OVERLAP = COMBAT_HEX_HEIGHT - COMBAT_HEX_ROW_STEP,
+    COMBAT_GRID_FULL_WIDTH = COMBAT_GRID_ROW_STRIDE * COMBAT_HEX_WIDTH,
+    COMBAT_GRID_HEIGHT = COMBAT_GRID_ROW_COUNT * COMBAT_HEX_ROW_STEP + COMBAT_HEX_OVERLAP,
     COMBAT_ARCHER_DEFENDING_SIDE = 1
 };
 

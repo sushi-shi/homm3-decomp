@@ -521,7 +521,8 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
     if (!gConfig.iCombatGridLevel && !InPlacementPhase)
         return;
 
-    unsigned int attackMask = thisArmy->GetAttackMask(thisArmy->gridIndex, 2, -1);
+    unsigned int attackMask = thisArmy->GetAttackMask(
+        thisArmy->gridIndex, ATTACK_CRITERIA_OCCUPIED, -1);
     memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
 
     gpSearchArray->SeedCombatPosition(thisArmy, thisArmy->get_controlling_side(),
@@ -579,7 +580,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (cell[i].attributes & hexcell::IS_BLOCKED) {
                 CombatCellShaded->Draw(
-                    0, 0, 45, 52, SaveScreenPostGrid,
+                    0, 0, COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT, SaveScreenPostGrid,
                     cell[i].hexULX, cell[i].hexULY, true);
                 update = 1;
             }
@@ -628,8 +629,8 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
                 UpdateLimits.Clip(combatManager::GridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
-                    UpdateLimits.iMinX - 58,
-                    UpdateLimits.iMinY - 86,
+                    UpdateLimits.iMinX - COMBAT_GRID_LEFT,
+                    UpdateLimits.iMinY - COMBAT_GRID_TOP,
                     UpdateLimits.Width(), UpdateLimits.Height(),
                     SaveScreenPostGrid, UpdateLimits.iMinX, UpdateLimits.iMinY,
                     false);
@@ -641,7 +642,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
             for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                 if (iCurDrawGridShade[i]) {
                     SaveScreenPostGrid->Darken(
-                        cell[i].hexULX, cell[i].hexULY, 45, 52,
+                        cell[i].hexULX, cell[i].hexULY, COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
                         CombatCellShaded, 0, 0);
                     update = 1;
                 }
@@ -755,7 +756,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     int iCopyHeight;
     for (i = 0; i < old_hexes.size(); ++i) {
         tcell = &cell[old_hexes[i]];
-        iCopyHeight = 52;
+        iCopyHeight = COMBAT_HEX_HEIGHT;
         if (tcell->hexULY > 504)
             iCopyHeight = 556 - tcell->hexULY;
 
@@ -776,7 +777,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 
         tcell->background_offset = offset;
         offset_used[offset] = 1;
-        iCopyHeight = 52;
+        iCopyHeight = COMBAT_HEX_HEIGHT;
         if (tcell->hexULY > 504)
             iCopyHeight = 556 - tcell->hexULY;
 
@@ -787,7 +788,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 
     for (i = 0; i < hexes.size(); ++i) {
         tcell = &cell[hexes[i]];
-        SaveScreenPostGrid->Darken(tcell->hexULX, tcell->hexULY, 45, 52,
+        SaveScreenPostGrid->Darken(tcell->hexULX, tcell->hexULY, COMBAT_HEX_WIDTH + 1, COMBAT_HEX_HEIGHT,
                            CombatCellShaded, 0, 0);
     }
 
@@ -799,13 +800,13 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     for (i = 0; i < old_hexes.size(); ++i) {
         tcell = &cell[old_hexes[i]];
         Extent.Include(SLimitData(tcell->hexULX, tcell->hexULY,
-                                  tcell->hexULX + 44,
+                                  tcell->hexULX + COMBAT_HEX_WIDTH,
                                   tcell->hexULY + 51));
     }
     for (i = 0; i < hexes.size(); ++i) {
         tcell = &cell[hexes[i]];
         Extent.Include(SLimitData(tcell->hexULX, tcell->hexULY,
-                                  tcell->hexULX + 44,
+                                  tcell->hexULX + COMBAT_HEX_WIDTH,
                                   tcell->hexULY + 51));
     }
 
@@ -1120,14 +1121,14 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                                            - army::OFFSET_X);
                                 if (akCreatureTypeTraits[archer->type].attributes
                                         & creatureDoubleWide)
-                                    drawX += COMBAT_WALL_HEX_WIDTH;
+                                    drawX += COMBAT_HEX_WIDTH;
                                 if (archer->type == eCreatureMedusa)
                                     drawX -= 5;
                             } else {
                                 drawX = archer->X - army::OFFSET_X;
                                 if (akCreatureTypeTraits[archer->type].attributes
                                         & creatureDoubleWide)
-                                    drawX -= COMBAT_WALL_HEX_WIDTH;
+                                    drawX -= COMBAT_HEX_WIDTH;
                                 if (archer->type == eCreatureMedusa)
                                     drawX += 5;
                             }
@@ -1160,18 +1161,18 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                         == wallHex - dx * COMBAT_GRID_ROW_STRIDE + 1
                             - RowIsOdd(GridY(wallHex))) {
                     const hexcell& c = cell[wallHex];
-                    const int sx = c.hexULX - traits.x + COMBAT_WALL_HEX_WIDTH;
+                    const int sx = c.hexULX - traits.x + COMBAT_HEX_WIDTH;
                     const int sw = image->GetWidth()
-                                   - (c.hexULX - traits.x + COMBAT_WALL_HEX_WIDTH);
+                                   - (c.hexULX - traits.x + COMBAT_HEX_WIDTH);
                     if (sw > 0)
                         DrawWall(image, sx, 0, sw, image->GetHeight(),
-                                 c.hexULX + COMBAT_WALL_HEX_WIDTH, traits.y);
+                                 c.hexULX + COMBAT_HEX_WIDTH, traits.y);
                 }
 
                 if (hex_index == wallHex) {
                     const hexcell& c = cell[wallHex];
                     int sourceX = c.hexULX - traits.x;
-                    int width = COMBAT_WALL_HEX_WIDTH;
+                    int width = COMBAT_HEX_WIDTH;
                     int dx = c.hexULX;
                     if (sourceX < 0) {
                         dx = traits.x;
@@ -1471,7 +1472,7 @@ DC_LOC(1948, 5)
 int combatManager::DrawObstacle(const hexcell& c)
 {
     TObstacle& obstacle = Obstacles[c.obstacleIndex];
-    int yOffset = 42 * (obstacle.info->height - 1);
+    int yOffset = COMBAT_HEX_ROW_STEP * (obstacle.info->height - 1);
     return DrawSpriteObject(
         obstacle.sprite,
         ObstacleAnimationFrame % obstacle.sprite->GetNumFrames(0),
@@ -1553,9 +1554,9 @@ int combatManager::DrawMoatOverlay(int index)
     const TWallTraits& traits =
         akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
     const int moatHeight = 6;
-    SLimitData moat_extent(tcell.hexULX, tcell.hexULY + 42 - moatHeight,
-                           tcell.hexULX + COMBAT_WALL_HEX_WIDTH - 1,
-                           tcell.hexULY + 42 - 1);
+    SLimitData moat_extent(tcell.hexULX, tcell.hexULY + COMBAT_HEX_ROW_STEP - moatHeight,
+                           tcell.hexULX + COMBAT_HEX_WIDTH - 1,
+                           tcell.hexULY + COMBAT_HEX_ROW_STEP - 1);
     moat_extent.Clip(combatManager::CombatAreaLimits);
 
     Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
@@ -1639,7 +1640,7 @@ void combatManager::ComputeMaxExtent()
              obstacle != Obstacles.end(); obstacle++) {
             CSprite* sprite = obstacle->sprite;
             if (sprite && sprite->GetNumFrames(0) > 1) {
-                int yOffset = 42 * (obstacle->info->height - 1);
+                int yOffset = COMBAT_HEX_ROW_STEP * (obstacle->info->height - 1);
                 ComputeExtent(
                     sprite, 0, ObstacleAnimationFrame % sprite->GetNumFrames(0),
                     cell[obstacle->grid_index].hexULX,
@@ -1660,14 +1661,14 @@ void combatManager::ComputeMaxExtent()
                         - (archer.Sprite->GetWidth() - army::OFFSET_X);
                 if (akCreatureTypeTraits[archer.type].attributes
                         & creatureDoubleWide)
-                    drawX += COMBAT_WALL_HEX_WIDTH;
+                    drawX += COMBAT_HEX_WIDTH;
                 if (archer.type == eCreatureMedusa)
                     drawX -= 5;
             } else {
                 drawX = archer.X - army::OFFSET_X;
                 if (akCreatureTypeTraits[archer.type].attributes
                         & creatureDoubleWide)
-                    drawX -= COMBAT_WALL_HEX_WIDTH;
+                    drawX -= COMBAT_HEX_WIDTH;
                 if (archer.type == eCreatureMedusa)
                     drawX += 5;
             }
@@ -1976,7 +1977,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     switch (traits.m_flags & 0xf) {
     case SPELL_EFFECT_PLACE_BOTTOM:
         x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
-        y = cell[hex].hexULY + 52 - gCurLoadedSpellIcon->GetHeight();
+        y = cell[hex].hexULY + COMBAT_HEX_HEIGHT - gCurLoadedSpellIcon->GetHeight();
         break;
     case SPELL_EFFECT_PLACE_CENTERED:
         x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
@@ -1984,7 +1985,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
         break;
     case SPELL_EFFECT_PLACE_HEX:
         x = cell[hex].hexULX;
-        y = cell[hex].hexULY + 52 - gCurLoadedSpellIcon->GetHeight();
+        y = cell[hex].hexULY + COMBAT_HEX_HEIGHT - gCurLoadedSpellIcon->GetHeight();
         break;
     }
 
