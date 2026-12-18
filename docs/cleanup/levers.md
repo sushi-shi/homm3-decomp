@@ -610,36 +610,6 @@ same register outcome.
   /Od SoD 3.1 one; the three addresses they order are `[top + row]` twice
   and the skill byte's `[hero + lookup]`.
 
-## readLengthPrefixedString charged: the SoD 3.1 readers (lane OS, 2026-12-11)
-
-`readLengthPrefixedString` is an inline function of `map_io.h` with its /Od
-SoD 3.1 body (177 tuples). C2 budget-tests and charges a string-returning
-inline body at each call site and still emits the call, so every reader that
-calls it spends that cost. With it, `SCampaign::load`,
-`CampaignHeaderStruct::load`, `CMapHeaderData::TPlayerSlotAttributes::
-readMapPlayerSlot`, `NewSMapHeader::Read` and both `type_quest` loaders are
-exact in their /Od SoD 3.1 forms, without the helpers and checks that had
-been fitted to the missing charge (`readScenarios`, `readAssignedHeroes`,
-`readMapPoint`, the two closing release checks). Two bodies still need a few
-tuples more than their SoD statements:
-
-- **`TCampaignBrief::ScenarioStruct::read`** (`src/Game/customcampaign.cpp`,
-  game `0x487e40`): the two text-presence tests are spelled
-  `readValue<unsigned char>(infile) == 0` (3 tuples each over `!`, the same
-  /Od bytes). The SoD statements give 743 against retail's 748..768
-  (95.83 -> 100).
-- **`game::readMapHeroSetups`** (`src/Game/game.cpp`, game `0x4c2ce0`):
-  every flag test compares explicitly (`== 0` for the record's presence,
-  `!= 0` for the six field flags), 615 -> 636 against 621..842. The SoD
-  body shares one index between the two artifact loops; declared ahead of
-  them (the project's clang-clean form) it costs 3 tuples less than VC6's
-  leaking for-init.
-
-A reader of 161..172 tuples fits both bodies without the spelling (and every
-other caller); `dest = std::copy(...)` gives 172 but costs the reader its
-bytes (69.87). Cleanup target: Complete's reader spelling, or the tuples
-these two bodies really had.
-
 ## kCustomizeGenderCheckStr's spelling (coordinator, 2026-12-11)
 
 - **`kCustomizeGenderCheckStr`** (map editor `src/Editor/MapEditorText.cpp`,
@@ -708,8 +678,6 @@ move handles are invisible there.
   (Dreamcast scope depth).
 - **Complete-only code**: `army::animate_missile`'s `scrolled` (SoD calls
   `heroWindowManager::UpdateScreen` there, no `ScrollTo`).
-- **Retested after the bool retypes**: `readMapHeroSetups` without the
-  explicit compares is 92.49% still.
 - **A native statement beside the lever**: the map editor's
   `initializeTraitsTable` regains Loki's `assert(aHeroObjType.size() ==
   kNumHeroClasses + 1)`; the class-bound verify is still needed (96.02%
@@ -791,14 +759,9 @@ against Loki's `h3maped` where it exports the body.
     SoD tests heroAllocInfo's write directly, without `count` (92.77%), so
     SoD's statements are about 40 tuples under retail's window; the four
     checks stay.
-  - `game::readMapHeroSetups`: `readValue` for the experience and the
-    artifact shorts, `readLittleEndianValue<int>` only for the skill count
-    (separate /Od reader bodies; adopted, /Od-exact). The plain flag tests
-    still give 92.49%.
 - **Invisible at /Od** (both spellings give the same /Od bytes):
-  `heroWindow::RestoreBackground`'s check, `ScenarioStruct::read`'s
-  `== 0`, `findLatestCrossoverScenario`'s `long`, `AI_value_of_event`'s
-  `int`, `DoSkeletonTransformer`'s and `decorateMapCell`'s braces,
+  `heroWindow::RestoreBackground`'s check, `findLatestCrossoverScenario`'s
+  `long`, `DoSkeletonTransformer`'s and `decorateMapCell`'s braces,
   and `overWin`'s linkage.
 - **Contradicted by /Od, kept for 100%**: `TRmgMapItem::isObjectEntrance`
   and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
