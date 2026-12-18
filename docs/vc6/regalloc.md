@@ -1272,6 +1272,33 @@ first, 91.44); with the one bool every flag is read into it is 0x11 (hash
 before counting value-numbered expressions: the base's key is usually the
 nearer of the two.
 
+#### Portrait address in the scenario window
+
+In `TSingleSelectionWindow::TSingleSelectionWindow` (0x579960) the
+single differing byte at +0x2ae0 encodes the order of the two terms in
+`akHeroTraits[i].m_small_portrait_name`. To reproduce the comparison at
+`d5bf458d1`, trace this root with `HOMM3_VC6_RANK_TRACE=1`, then replace
+its twenty `GameText->GetText(index)` calls with `(*GameText)[index]` and
+trace it again. The Chinese executable calls the subscript at all twenty
+sites. Both traces start with root cost 9261 and contain 2,541 `expr`
+records. The extra forwarding calls move the first expression key from
+0x1420 to 0x1440, one 32-record allocation later.
+
+| Operand | Direct key | Direct rank | Subscript key | Subscript rank |
+|---|---:|---:|---:|---:|
+| `gpGame` | 0x29 | 0x10520 | 0x29 | 0x10520 |
+| Player stride times `i` | 0x1bdf | 0x1f7c0 | 0x1bff | 0x1ffc0 |
+| `akHeroTraits` | 0x96a | 0x12d41 | 0x96a | 0x12d41 |
+| Portrait stride times `i` | 0x1cad | 0x12b40 | 0x1ccd | 0x13340 |
+
+The player stride still wins the sort at `rank n=2027`. Its subscript
+key is one short of wrapping the low ten bits to zero. At `rank n=2646`
+the portrait stride crosses the rank of `akHeroTraits`. The final ordering
+at `n=2649` changes the address byte from `3a` (EDX first) to `17`
+(EDI first). With the field keys fixed, the nearest lower portrait
+expression key that restores EDX first is 0x1cb5. A candidate that
+changes the keys in both loops must preserve the player ordering too.
+
 #### Destructive operands can constrain wide getter results (2026-10-05)
 
 The mage-guild handler (`0x005ce370`, 96.8650%) distinguishes operand

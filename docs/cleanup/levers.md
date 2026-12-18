@@ -1148,3 +1148,13 @@ A local damage result for each animated projectile (Magic Arrow and Ice
 Bolt) resolves all five. Splitting all four leaves a mismatch. Naming both
 fallback results also works but conflicts with the direct calls in the
 Dreamcast and SoD message arms. The projectile scopes remain inferred.
+
+### Scenario window label lookups (2026-12-18)
+
+`TSingleSelectionWindow::TSingleSelectionWindow` at 0x579960 uses twenty
+direct `GetText` calls in Complete. The Chinese subscripts produce all
+3,685 instructions at 0x66bb80 under `/Od` and 99.99738% of the Complete
+constructor under `/O2`. The address byte at 0x57c440 changes from
+`3a` to `17`. All 61 distinct candidate callees in the VC6 expansion
+trace already match the paired Chinese bodies. See the [portrait address
+trace](../vc6/regalloc.md#portrait-address-in-the-scenario-window).

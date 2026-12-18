@@ -840,11 +840,14 @@ in Complete and English SoD 3.0, 3.1 and 3.2 at 0x580b89, 0x580ca9 and
 
 ### B17: the scenario window's twenty labels
 
-The Chinese constructor looks up all twenty labels through
-`TTextResource::operator[]`, which forwards each to `GetText`. Complete
-calls `GetText` directly; with the subscript at all twenty, the player
-setup loop and the portrait load take the other operand order in two
-addresses (99.997%). Ten or more direct calls restore Complete's bytes.
+At 0x66bb80 the Chinese constructor calls `TTextResource::operator[]` for
+all twenty labels, each forwarded to `GetText`. The Complete source uses
+`GetText` directly. Both spellings inline the lookups. Subscripts change
+one byte at 0x57c440 in the portrait load, exchanging the base and index
+without changing the effective address. The player setup loop stays exact.
+These encodings leave the original English lookup spelling open. The
+[VC6 rank trace](../vc6/regalloc.md#portrait-address-in-the-scenario-window)
+records what changes in the compiler.
 
 ### B18 resolved in the tavern's artifact count
 
