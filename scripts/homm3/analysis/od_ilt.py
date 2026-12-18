@@ -9,6 +9,7 @@
     homm3 odbuild ilt --destructors
     homm3 odbuild ilt --vectors
     homm3 odbuild ilt --fit seerhut
+    homm3 odbuild ilt --coff-order build/od-build --at 0x678ef0
 
 The jumps are in LINK's external symbol table order, independent of body
 order. A hit is corroboration of a proposed original decorated name. A miss
@@ -17,11 +18,13 @@ can mean that our spelling, ABI or pairing changed. See docs/reference/od-struct
 from __future__ import annotations
 
 import argparse
+import csv
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from functools import cache
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 from homm3.analysis import od_build, od_score
 
@@ -484,13 +487,112 @@ def shared_order(table, ledger, unit):
             print(f"    {owner} {count}/{tested[owner]}")
 
 
+class FirstSeen(NamedTuple):
+    """Where the /ZI link first introduces an external to the hash table."""
+    module: int
+    phase: int
+    index: int
+
+
+def first_externals(objects):
+    """VC6 reads a module's definitions before resolving its references."""
+    positions = {}
+    for module, symbols in enumerate(objects):
+        for index, (name, value, section, storage) in enumerate(symbols):
+            if storage not in (2, 105):  # EXTERNAL and WEAK_EXTERNAL
+                continue
+            phase = 1 if section == 0 and value == 0 else 0
+            pos = FirstSeen(module, phase, index)
+            if name not in positions or pos < positions[name]:
+                positions[name] = pos
+    return positions
+
+
+def collision_bounds(chain, slot, size, positions):
+    """Tighten endpoint ties only where both first occurrences are known.
+
+    The position belongs to the existing paired declaration. The result
+    applies to a rename or type change that preserves that first use.
+    """
+    lo, hi = bounds(chain, slot, size)
+    here = positions.get(slot)
+    if here is None:
+        return lo, hi
+    before = bisect_left(chain, (slot,)) - 1
+    after = bisect_left(chain, (slot + 1,))
+    # A new external goes to the head of its chain. A predecessor in the
+    # jump list must therefore have entered later to occupy the same bucket.
+    if before >= 0:
+        prev = positions.get(chain[before][0])
+        if prev is not None and prev < here:
+            lo += 1
+    if after < len(chain):
+        nxt = positions.get(chain[after][0])
+        if nxt is not None and nxt > here:
+            hi -= 1
+    return lo, hi
+
+
+class Pairing(NamedTuple):
+    unit: str
+    name: str
+    state: str
+    od_va: str
+    cur: float | None
+
+
+def read_pairings(report):
+    """Use current measured identities without banking the score report."""
+    with report.open() as handle:
+        return {(r["unit"], r["name"]): Pairing(
+            r["unit"], r["name"], r["state"], r["od_va"],
+            float(r["score"]) if r["score"] != "-" else None)
+            for r in csv.DictReader(handle, delimiter="\t")}
+
+
+def coff_order(table, snapshot):
+    """Compare equal buckets with the first external in saved Chinese objects."""
+    from homm3.core.coff import Coff
+
+    with (snapshot / "layout.tsv").open() as handle:
+        units = list(dict.fromkeys(r["unit"] for r in csv.DictReader(handle, delimiter="\t")))
+    first = first_externals(Coff(snapshot / "obj" / (unit + ".obj")).symbols for unit in units)
+    positions = {}
+    for i, _ in table.samples:
+        name = debug_name(table.names[table.targets[i]][0])
+        if name in first:
+            positions[i] = first[name]
+    print(f"[coff] {len(positions):,} of {len(table.samples):,} unique jumps have a first external")
+    # Use the old bucket-only anchors as the test set. Recomputing a longest
+    # chain with the new rule would filter out the contradictions of interest.
+    for size, (_, chain) in table.chains.items():
+        counts = Counter()
+        for (i, a), (j, b) in zip(chain, chain[1:]):
+            if a != b:
+                continue
+            if i not in positions or j not in positions:
+                counts["unknown"] += 1
+                continue
+            x, y = positions[i], positions[j]
+            if x > y:
+                counts["within" if x.module == y.module else "across"] += 1
+            else:
+                counts["conflict"] += 1
+                print(f"  bucket {a} unexpected order at {size} buckets")
+                for slot, pos in ((i, x), (j, y)):
+                    va = table.targets[slot]
+                    print(f"    {va:#x} {units[pos.module]} {table.names[va][0]}")
+        print(f"  {size} buckets, {counts['across']:,} cross-object and {counts['within']:,} "
+              f"same-object pairs agree, {counts['conflict']} conflicts, {counts['unknown']} unknown")
+    return positions
+
+
 def fit_names(table, units):
     """List paired bodies whose decorated name misses every bound of its jumps.
 
     A miss marks a spelling to review (class, member, parameter or return
     type); a file-local body has no jump and is not checked.
     """
-    import csv
     path = od_build.OUT / "layout.tsv"
     totals = Counter()
     with path.open() as handle:
@@ -525,8 +627,10 @@ def main(argv=None):
     ap.add_argument("--twins", action="store_true", help="compare ambiguous rows with all byte twins")
     ap.add_argument("--destructors", action="store_true", help="follow scalar deleting destructor calls")
     ap.add_argument("--vectors", action="store_true", help="follow vector insertion overloads")
-    ap.add_argument("--od-ledger", type=Path, default=od_score.BASELINE,
-                    help="use the debug pairing ledger corresponding to this snapshot")
+    ap.add_argument("--od-ledger", type=Path, help="override the debug pairing ledger")
+    ap.add_argument("--coff-order", type=Path, metavar="SNAPSHOT",
+                    help="check equal-bucket jump order using a saved Chinese od-build directory "
+                         "(score.tsv, layout.tsv and obj/). With --at, assume unchanged first use.")
     ap.add_argument("--sweep", action="store_true", help="score all sizes in the 4096..8192 split round")
     ap.add_argument("--shared", nargs="?", const="", metavar="UNIT",
                     help="check jump order for exact shared bodies, optionally holding out one unit")
@@ -535,12 +639,16 @@ def main(argv=None):
                          "layout.tsv) against its jump bounds; all units when none are named")
     args = ap.parse_args(argv)
     pe = od_build.Pe.parse(od_build.read_od_image())
-    ledger = od_score.load_ledger(args.od_ledger)
+    if args.coff_order and not args.od_ledger:
+        ledger = read_pairings(args.coff_order / "score.tsv")
+    else:
+        ledger = od_score.load_ledger(args.od_ledger or od_score.BASELINE)
     table = Table(od_build.od_ilt(pe), ledger)
     print(f"[ilt] {len(table.targets):,} jumps to {len(table.indices):,} bodies,"
           f" {len(table.samples):,} single-name samples")
     for size, (best, chain) in table.chains.items():
         print(f"  {size} buckets, chain {best:,}, {len(chain):,} common anchors")
+    positions = coff_order(table, args.coff_order) if args.coff_order else None
     if args.sweep:
         sweep(table.samples)
     if args.shared is not None:
@@ -566,6 +674,14 @@ def main(argv=None):
         for i in indices:
             print(f"    slot {i}, bounds", *(f"{lo}..{hi}" for lo, hi in
                                             sorted({table.bounds(i, size) for size in SIZES})))
+            if positions is not None:
+                if i not in positions:
+                    print("    first external unknown")
+                    continue
+                for size in SIZES:
+                    lo, hi = collision_bounds(table.chains[size][1], i, size, positions)
+                    interval = f"{lo}..{hi}" if lo <= hi else "no compatible interval"
+                    print(f"    {size} buckets, unchanged first use {interval}")
         names.extend(debug_name(n) for n in table.names.get(args.at, ()))
     for name in dict.fromkeys(names):
         buckets = sorted({bucket(symbol_hash(name), size) for size in SIZES})
@@ -573,6 +689,11 @@ def main(argv=None):
             result = " ".join(f"{va:#x}" for va in table.indices if table.supports(va, name))
         else:
             result = "compatible" if table.supports(args.at, name) else "no supporting jump"
+            if positions is not None and indices and all(i in positions for i in indices):
+                fits = any(lo <= bucket(symbol_hash(name), size) <= hi
+                           for i in indices for size in SIZES
+                           for lo, hi in [collision_bounds(table.chains[size][1], i, size, positions)])
+                result += ", fits first use" if fits else ", misses first use"
         print(f"  {name} buckets {','.join(map(str, buckets))}  {result}")
     return 0
 
