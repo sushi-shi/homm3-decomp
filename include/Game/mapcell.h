@@ -24,74 +24,86 @@ class CObject;
 
 #include "adventureobjecttype.h"
 
-// The save-version <25 extra-info layouts read by mapcell.cpp's retail-only
-// compatibility pass. They are published by the Dreamcast CodeView record;
-// the pass writes the converted fields through NewmapCell's current typed
-// extra-info members.
+// Save versions before 25 store these records in the same four-byte
+// extraInfo slot. convert_extra_info copies their fields to the current
+// NewmapCell views. The Legacy prefixes distinguish the older formats.
+//
+// Dreamcast CodeView preserves these field names and layouts except for
+// the pyramid, where it already uses the newer layout.
 struct LegacyArtifactInfo {
 public:
-    signed long m_price : 4;
-    TCreatureType m_guard : 8;
-    EGameResource m_resourcePrice : 4;
-    unsigned long m_guardQty : 15;
-    unsigned long m_custom : 1;
+    signed long price : 4;
+    TCreatureType guard : 8;
+    EGameResource resource_price : 4;
+    unsigned long guard_qty : 15;
+    unsigned long custom : 1;
 };
+SIZE(LegacyArtifactInfo, 4);
 
 struct LegacySkeletonInfo {
 public:
-    unsigned long m_id : 5;
-    unsigned long m_unused : 1;
-    unsigned long m_artifact : 7;
-    unsigned long m_hasTreasure : 1;
-    unsigned long m_tail : 18;
+    unsigned long id : 5;
+    unsigned long unused : 1;
+    unsigned long artifact : 7;
+    unsigned long has_treasure : 1;
+    unsigned long : 18;
 };
+SIZE(LegacySkeletonInfo, 4);
 
 struct LegacyMonsterInfo {
 public:
-    unsigned long m_qty : 12;
-    signed long m_disposition : 5;
-    unsigned long m_neverFlee : 1;
-    unsigned long m_dontGrow : 1;
-    unsigned long m_index : 12;
-    unsigned long m_custom : 1;
+    unsigned long qty : 12;
+    signed long disposition : 5;
+    unsigned long never_flee : 1;
+    unsigned long dont_grow : 1;
+    unsigned long index : 12;
+    unsigned long custom : 1;
 };
+SIZE(LegacyMonsterInfo, 4);
 
+// The old pyramid stores visited_bits at bit 4 and spell at bit 12.
+// The converter moves them to bits 5 and 13 as in Dreamcast's
+// type_pyramid_info (Complete 0x4fe7b0, Chinese SoD 0x5a50c3).
 struct LegacyPyramidInfo {
 public:
-    unsigned long m_guarded : 1;
-    unsigned long m_unused : 3;
-    unsigned long m_visitedBits : 8;
-    signed long m_spell : 8;
-    unsigned long m_tail : 12;
+    unsigned long guarded : 1;
+    unsigned long unused : 3;
+    unsigned long visited_bits : 8;
+    signed long spell : 8;
+    unsigned long : 12;
 };
+SIZE(LegacyPyramidInfo, 4);
 
 struct LegacyTreasureInfo {
 public:
-    signed long m_artifact : 8;
-    unsigned long m_isArtifact : 1;
-    unsigned long m_goldAmount : 4;
-    unsigned long m_tail : 19;
+    signed long artifact : 8;
+    unsigned long is_artifact : 1;
+    unsigned long gold_amount : 4;
+    unsigned long : 19;
 };
+SIZE(LegacyTreasureInfo, 4);
 
 struct LegacyWagonInfo {
 public:
-    unsigned long m_resourceAmount : 5;
-    unsigned long m_visitedBits : 8;
-    unsigned long m_full : 1;
-    unsigned long m_hasArtifact : 1;
-    TArtifact m_artifact : 8;
-    EGameResource m_resource : 4;
-    unsigned long m_tail : 5;
+    unsigned long resource_amount : 5;
+    unsigned long visited_bits : 8;
+    unsigned long full : 1;
+    unsigned long has_artifact : 1;
+    TArtifact artifact : 8;
+    EGameResource resource : 4;
+    unsigned long : 5;
 };
+SIZE(LegacyWagonInfo, 4);
 
 struct LegacyTombInfo {
 public:
-    unsigned long m_full : 1;
-    unsigned long m_unused : 4;
-    unsigned long m_visitedBits : 8;
-    signed long m_artifact : 8;
-    unsigned long m_tail : 11;
+    unsigned long full : 1;
+    unsigned long unused : 4;
+    unsigned long visited_bits : 8;
+    signed long artifact : 8;
+    unsigned long : 11;
 };
+SIZE(LegacyTombInfo, 4);
 
 struct ShipyardInfo {
 public:
@@ -134,7 +146,7 @@ public:
     unsigned int dont_grow : 1;
     unsigned int index : 8;
     // The weekly growth's fraction in sixteenths of a creature: PerWeek
-    // grows (m_qty << 4) + this by a tenth and keeps the low four bits.
+    // grows (qty << 4) + this by a tenth and keeps the low four bits.
     unsigned int m_growthRemainder : 4;
     unsigned int custom : 1;
 };
