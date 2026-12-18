@@ -135,29 +135,6 @@ enum ETownCommand {
     TOWN_COMMAND_SWAP_HEROES = 9
 };
 
-// The panorama's four per-town-type tables, all in townmgr.obj's own
-// .rdata band and all read by SetupTown 0x5c6870. Names INVENTED (no DC
-// symbol covers them) and the extents come off SetupTown's own index
-// arithmetic. The extents are spelled as literals rather than as town.h's
-// kNumTownTypes / MAX_BUILDING_TYPE because this header is parsed
-// BEFORE town.h in its one consumer's include order.
-
-// gTownBuildOrder: `movsx esi,byte [i + type*44 + 0x642eb4]` - a signed
-// char [9][44] of type_building_id values in PANORAMA DRAW ORDER, each
-// row closed by -1 (Castle's is 26,23,7,8,9,0,... then six -1s).
-extern const signed char g_townBuildingDrawOrder[9][44];
-// gTownBackgroundPrefix: the "%sBack.pcx" stem, one per faction -
-// TBCs, TBRm, TBTw, TBIn, TBNc, TBDn, TBSt, TBFr, TBEl.
-extern const char* const g_townBackgroundPrefix[9];
-// gTownBuildingSprites: `[objId + type*44]` scaled by four - a
-// char*[9][44] of the .def stem per faction and building (Castle's row
-// starts TBCsmage, TBCsmag2, TBCsmag3, TBCsmag4, TBCsmag5, TBCstvrn).
-extern const char* const g_townBuildingSprites[9][44];
-// gTownMusic: the town page's MP3 per faction - CstleTown, Rampart,
-// TowerTown, InfernoTown, necroTown, dungeon, StrongHold,
-// FortressTown, ElemTown.
-extern const char* const g_townMusic[9];
-
 // The compiland's dialog family. Every one of these classes is fixed by
 // a vtable of its own, each the slot-0 owner of one 33-byte scalar
 // deleting destructor and each stored by the 107-byte destructor that

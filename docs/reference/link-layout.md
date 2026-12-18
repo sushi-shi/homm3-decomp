@@ -3423,6 +3423,21 @@ shared `current_hero` receiver for the two artifact counts. The names
 remain inferred. This evidence establishes neither the original private
 spellings nor a meaning for the unreferenced words.
 
+`townManager::SetupTown` (Complete 0x5c6870) is also the only reader of
+four panorama tables. The eight Dreamcast factions match the corresponding
+Complete rows. Android 1.1.6 `SetupTown` (0x217114) forms all four addresses
+relative to the program counter. None appears in the dynamic symbol table.
+
+| Table | Complete | Dreamcast | Android | Android PC-relative ADD |
+| --- | --- | --- | --- | --- |
+| Building draw order | 0x642eb4 | 0x1b4064 | 0x2796dc | 0x21728e, 0x21766a |
+| Background prefix | 0x643040 | 0x1b41c4 | 0x2805b0 | 0x217294 |
+| Building sprite names | 0x643064 | 0x1b41e4 | 0x27ffac | 0x2172a4 |
+| Town music | 0x6436bc | 0x1b4788 | 0x28052c | 0x2174aa |
+
+The `const` definitions in townmgr.cpp have internal linkage. Their names
+describe their uses in the building loop, background load and music call.
+
 ### Hero selection and specialty storage
 
 The Android game distinguishes two private objects from their exported
