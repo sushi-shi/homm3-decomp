@@ -12,7 +12,8 @@ from extract import qualified, text
 
 
 DOMAIN_TYPES = (
-    'TTownType', 'TTerrainType', 'TArtifact', 'ERandomMapResult',
+    'TTownType', 'TTerrainType', 'TArtifact', 'type_map_generator_error',
+    'type_map_water', 'type_monster_level', 'type_release_version',
     'EMapDimension', 'ETileDirection', 'EGameResource', 'TAdventureObjectType',
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
     'type_quest_type', 'TSeerRewardType', 'EMapFormatVersion',

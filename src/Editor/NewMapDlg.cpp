@@ -113,11 +113,11 @@ void TNewMapDlg::OnOK()
         } else
             computerTeamCount = 0;
     }
-    ERmgWaterContent waterContent;
+    type_map_water waterContent;
     if (_m_waterContent == 0)
         waterContent = RMG_WATER_RANDOM;
     else
-        waterContent = ERmgWaterContent(_m_waterContent - 1);
+        waterContent = type_map_water(_m_waterContent - 1);
     int monsterStrength;
     if (_m_monsterStrength == 0)
         monsterStrength = rand() % 3 - 1;

@@ -2894,7 +2894,7 @@ void TMapView::OnToolsObstaclesPlace()
         && (_m_pObstacleMask->hasTiles(false) || pMap->isTwoLayer() && _m_pObstacleMask->hasTiles(true))) {
         CWaitCursor wait;
         pDoc->backupMap();
-        ERmgMapVersion mapVersion;
+        type_release_version mapVersion;
         switch (pMap->getVersion()) {
         case GAME_VERSION_ROE:
             mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
@@ -2908,11 +2908,11 @@ void TMapView::OnToolsObstaclesPlace()
         }
         if (_m_pObstacleMask->hasTiles(false)) {
             TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), false);
-            placeRandomObjects(&placerMap, true, NULL, mapVersion);
+            place_random_objects(placerMap, true, NULL, mapVersion);
         }
         if (pMap->isTwoLayer() && _m_pObstacleMask->hasTiles(true)) {
             TObstaclePlacerMap placerMap(pMap, _m_pObstacleMask.get(), true);
-            placeRandomObjects(&placerMap, true, NULL, mapVersion);
+            place_random_objects(placerMap, true, NULL, mapVersion);
         }
         _m_pObstacleMask->clear();
         _m_pMapFrameWnd->update(CRect(0, 0, pMap->getWidth(), pMap->getHeight()));

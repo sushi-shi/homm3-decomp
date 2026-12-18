@@ -112,7 +112,7 @@ enum ERmgRadialDirectionLimits {
     RMG_RADIAL_DIRECTION_COUNT = 32
 };
 
-// Guard strengths: the zone scale (ERmgZoneMonsterStrength) shifted by the
+// Guard strengths: the zone scale (type_monster_level) shifted by the
 // map strength, from 0 up to the strongest.
 enum ERmgGuardStrengthLimits {
     RMG_STRONGEST_GUARD_STRENGTH = 5,
@@ -795,7 +795,7 @@ void type_map_square::remove(type_object* object)
 #endif
     {
         m_objects.erase(entry);
-        if (m_objects.size() == 0) {
+        if (!m_objects.size()) {
             m_passable = 1;
             m_objectEntrance = 0;
         }
@@ -1690,7 +1690,7 @@ void type_map_zone::choose_dwelling_type(bool expanded)
                 && g_rmgTerrainTownChoices[m_terrain][count] == eTownConflux)
                 break;
         }
-        if (count == 0)
+        if (!count)
             m_creatureTownType = eTownNeutral;
         else
             m_creatureTownType = g_rmgTerrainTownChoices[m_terrain][rand() % count];
@@ -2000,7 +2000,7 @@ bool type_object::finalize() { return true; }
 VA(0x00533170, 0x79)
 MAC_ADDRESS(0x2304c8, 0xfc)
 OD_ADDRESS(0x5fa520, 0x85)
-void type_object::write(TAbstractFile* outfile, int version)
+void type_object::write(TAbstractFile* outfile, type_release_version version)
 {
     write_char(outfile, m_position.m_x);
     write_char(outfile, m_position.m_y);
@@ -2027,7 +2027,7 @@ type_monster::type_monster(type_object_type_link* properties, int count,
 
 VA(0x005331F0, 0xFD)
 MAC_ADDRESS(0x23062c, 0x144) // anchor-vtable 0x640a84+0x0c; thiscall, ret 8; MAC_ABSTRACTION_FROM(tokens1:a32690c943d9,86.4198): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
-void type_monster::write(TAbstractFile* outfile, int version)
+void type_monster::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -2064,7 +2064,7 @@ type_town::type_town(type_object_type_link* properties, int player,
 // scalar writers; its only locals are the two zero-filled arrays.
 VA(0x005332F0, 0x16A)
 MAC_ADDRESS(0x2307d8, 0x20c)
-void type_town::write(TAbstractFile* outfile, int version)
+void type_town::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
@@ -2105,7 +2105,7 @@ type_flaggable::type_flaggable(type_object_type_link* properties)
 VA(0x00533460, 0xA0)
 MAC_ADDRESS(0x230a1c, 0x78) // base serialization plus unowned player and reserved bytes
 OD_ADDRESS(0x5faa80, 0x54)
-void type_flaggable::write(TAbstractFile* outfile, int version)
+void type_flaggable::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, -1);
@@ -2126,7 +2126,7 @@ type_random_artifact::type_random_artifact(type_object_type_link* properties)
 VA(0x00533500, 0x8A)
 MAC_ADDRESS(0x230acc, 0x50)
 OD_ADDRESS(0x5fabb0, 0x33)
-void type_random_artifact::write(TAbstractFile* outfile, int version)
+void type_random_artifact::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, 0);
@@ -2155,7 +2155,7 @@ MAC_COMPGEN_ADDRESS(0x249c2c, 0x60, SCALAR_DELETING_DTOR, type_flaggable)
 VA(0x005335C0, 0xB2)
 MAC_ADDRESS(0x230bb4, 0x78) // anchor-vtable 0x640ac4 slot 3; thiscall ret 8
 OD_ADDRESS(0x5facb0, 0x41)
-void type_resource_lump::write(TAbstractFile* outfile, int version)
+void type_resource_lump::write(TAbstractFile* outfile, type_release_version version)
 {
     // Mac calls the base type_random_artifact::write (0x230acc) here.
     type_random_artifact::write(outfile, version);
@@ -2197,7 +2197,7 @@ MAC_COMPGEN_ADDRESS(0x251488, 0x7c, IMPLICIT_DTOR, type_black_box)
 VA(0x005336F0, 0x1E0)
 MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through scalar writers with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
 OD_ADDRESS(0x5fae90, 0x18e)
-void type_black_box::write(TAbstractFile* outfile, int version)
+void type_black_box::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, 0);
@@ -2318,7 +2318,7 @@ type_seer_hut::type_seer_hut(type_object_type_link* properties)
 // the scalar writers as well.
 VA(0x00533A90, 0x1E0)
 MAC_ADDRESS(0x2312d0, 0x31c)  // MAC_ABSTRACTION_FROM(tokens1:f1626baa7ad9,78.7688): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
-void type_seer_hut::write(TAbstractFile* outfile, int version)
+void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -2388,7 +2388,7 @@ MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 // the scalar writers, with no staging locals.
 VA(0x00533C80, 0x1E4)
 MAC_ADDRESS(0x23165c, 0x318) // anchor-vtable + ordered versioned H3M writes; ret 8
-void type_hero::write(TAbstractFile* outfile, int version)
+void type_hero::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
@@ -2398,7 +2398,7 @@ void type_hero::write(TAbstractFile* outfile, int version)
     write_char(outfile, 0);
     if (version >= RMG_MAP_SHADOW_OF_DEATH) {
         write_char(outfile, m_experience != 0);
-        if (m_experience != 0)
+        if (m_experience)
             write_ulong(outfile, m_experience);
     } else {
         write_ulong(outfile, m_experience);
@@ -2432,7 +2432,7 @@ type_scholar::type_scholar(type_object_type_link* properties)
 
 VA(0x00533E70, 0xC3)
 MAC_ADDRESS(0x2319ac, 0xbc) // anchor-vtable + default serialization bytes; ret 8; MAC_ABSTRACTION_FROM(tokens1:ebe164162046,91.4894): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
-void type_scholar::write(TAbstractFile* outfile, int version)
+void type_scholar::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, -1);
@@ -2454,7 +2454,7 @@ type_shrine::type_shrine(type_object_type_link* properties)
 
 VA(0x00533F40, 0xAF)
 MAC_ADDRESS(0x231aa0, 0x9c) // anchor-vtable + ordered write sizes; ret 8
-void type_shrine::write(TAbstractFile* outfile, int version)
+void type_shrine::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, -1);
@@ -2479,7 +2479,7 @@ type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID 
 
 VA(0x00533FF0, 0xC2)
 MAC_ADDRESS(0x231b84, 0xc8)
-void type_spell_scroll::write(TAbstractFile* outfile, int version)
+void type_spell_scroll::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, 0);
@@ -2503,7 +2503,7 @@ type_witch_hut::type_witch_hut(type_object_type_link* properties)
 VA(0x005340C0, 0x93)
 MAC_ADDRESS(0x231c84, 0x68) // anchor-vtable + version guard and mask 0xefdf; ret 8
 OD_ADDRESS(0x5fbe40, 0x3c)
-void type_witch_hut::write(TAbstractFile* outfile, int version)
+void type_witch_hut::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
@@ -3377,7 +3377,7 @@ bool type_treasure_block::place_treasure(type_object* object)
             candidates.push_back(position);
         }
     }
-    if (candidates.size() == 0)
+    if (!candidates.size())
         return false;
     index = rand() % candidates.size();
     position = candidates[index];
@@ -3485,7 +3485,7 @@ VA(0x00536070, 0xFB)
 MAC_ADDRESS(0x23422c, 0xec)
 OD_ADDRESS(0x5ff920, 0x120)
 t_abstract_random_generator::t_abstract_random_generator(int width, int height, int levels,
-    type_progress_bar* progress, int additionalSteps, int version)
+    type_progress_bar* progress, int additionalSteps, type_release_version version)
     : m_map(width, height, levels)
 {
     m_progress = progress;
@@ -3558,7 +3558,7 @@ void t_abstract_random_generator::loadObjectPrototypes()
         }
     }
 #if defined(HOMM3_RMG_HOTFIX)
-    // Without monsters, generateToFile fails before generation.
+    // Without monsters, make_map fails before generation.
     if (m_objectPrototypes[MONSTER].size())
 #endif
     // Exchange sort of the monsters by subtype. Retail bug: an empty monster
@@ -3608,7 +3608,7 @@ static s32 countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
     s32 row = RMG_FIRST_DATA_ROW;
     while (row < sheet->getNumberOfRows()) {
         const TSpreadsheetResource::TStringVector& values = sheet->getRow(row);
-        if (!values.size() || !values[0] || values[0][0] == ' ' || values[0][0] == 0)
+        if (!values.size() || !values[0] || values[0][0] == ' ' || !values[0][0])
             break;
         ++row;
     }
@@ -3657,7 +3657,7 @@ void t_abstract_random_generator::read_weights()
         if (row == RMG_FIRST_DATA_ROW + tableRows)
             break;
 #else
-        if (values[0][0] == ' ' || values[0][0] == 0)
+        if (values[0][0] == ' ' || !values[0][0])
             break;
 #endif
 #if defined(HOMM3_RMG_HOTFIX)
@@ -4291,8 +4291,8 @@ VA(0x00537B10, 0x2A8)
 MAC_ADDRESS(0x2363e4, 0x2ec)
 type_random_map_generator::type_random_map_generator(
     int width, int height, int levels, int humanPlayers, int humanTeams,
-    int computerPlayers, int computerTeams, int waterContent,
-    int monsterStrength, type_progress_bar* progress, int mapVersion)
+    int computerPlayers, int computerTeams, type_map_water waterContent,
+    type_monster_level monsterStrength, type_progress_bar* progress, type_release_version mapVersion)
     : t_abstract_random_generator(width, height, levels, progress,
         width * height + 326900, mapVersion)
 {
@@ -4750,8 +4750,6 @@ void type_random_map_generator::loadTemplates()
 //   and skips negative levels with continue in both creature loops.
 // - SoD 0x605615..0x605641 reads the tent count directly into i.
 //   Both creature scans count down to zero (Mac 0x2377f0, 0x23a96c).
-//   With TCreatureType arguments, testing those counts explicitly
-//   preserves Complete's insert calls and the editor's tent stores.
 //   Naming a reference to the tents added a slot absent at /Od.
 // Both creature loops assign the count with if/else straight into the loop
 // counter: Mac branches to two separate count loads (unlike the dwelling
@@ -4774,7 +4772,7 @@ void type_random_map_generator::initializeObjectGenerators()
         i = kNumCreatureTypes;
     else
         i = kNumRoECreatureTypes;
-    while (i-- != 0) {
+    while (i--) {
         if (akCreatureTypeTraits[i].level < 0)
             continue;
         m_objectGenerators.push_back(
@@ -4895,7 +4893,7 @@ void type_random_map_generator::initializeObjectGenerators()
             creature = kNumCreatureTypes;
         else
             creature = kNumRoECreatureTypes;
-        while (creature-- != 0) {
+        while (creature--) {
             if (akCreatureTypeTraits[creature].level < 0)
                 continue;
             m_objectGenerators.push_back(
@@ -11607,7 +11605,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     outfile->write(description, strlen(description));
 
     write_char(outfile, 1);
-    if (m_mapVersion >= 1) {
+    if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
         write_char(outfile, 0);
     }
 
@@ -11685,11 +11683,11 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
         write_char(outfile, 0);
 
-        if (m_mapVersion >= 2) {
+        if (m_mapVersion >= RMG_MAP_SHADOW_OF_DEATH) {
             write_char(outfile, 0);
         }
 
-        if (m_mapVersion >= 1) {
+        if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
             write_ushort(outfile, legalAlignments[index]);
         } else {
             write_uchar(outfile, legalAlignments[index]);
@@ -11709,7 +11707,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
             write_char(outfile, 1);
 
-            if (m_mapVersion >= 1) {
+            if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
                 write_char(outfile, 1);
                 write_char(outfile, -1);
             }
@@ -11722,7 +11720,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         write_char(outfile, 0);
         write_char(outfile, -1);
 
-        if (m_mapVersion >= 1) {
+        if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
             write_char(outfile, 0);
             write_long(outfile, 0);
         }
@@ -11770,7 +11768,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         outfile->write(teams, sizeof(teams));
     }
 
-    if (m_mapVersion >= 1) {
+    if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
         std::bitset<kNumHeroes> availableHeroes;
         std::transform(m_disabledHeroes, m_disabledHeroes + kNumHeroes,
             begin(availableHeroes),
@@ -11786,10 +11784,10 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         write_bitset(outfile, availableHeroes);
     }
 
-    if (m_mapVersion >= 1) {
+    if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
         write_ulong(outfile, 0);
     }
-    if (m_mapVersion >= 2) {
+    if (m_mapVersion >= RMG_MAP_SHADOW_OF_DEATH) {
         write_uchar(outfile, 0);
     }
 
@@ -11807,9 +11805,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     disabledArtifacts[eArtifactArmageddonsBlade] = true;
     disabledArtifacts[eArtifactVialOfDragonBlood] = true;
 
-    if (m_mapVersion >= 2) {
+    if (m_mapVersion >= RMG_MAP_SHADOW_OF_DEATH) {
         write_bitset(outfile, disabledArtifacts);
-    } else if (m_mapVersion >= 1) {
+    } else if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
         std::bitset<kNumABArtifacts> legacyDisabledArtifacts;
         std::copy(
             begin(disabledArtifacts),
@@ -11819,7 +11817,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         write_bitset(outfile, legacyDisabledArtifacts);
     }
 
-    if (m_mapVersion >= 2) {
+    if (m_mapVersion >= RMG_MAP_SHADOW_OF_DEATH) {
         write_bitset(outfile, std::bitset<kNumSpells>());
 
         write_bitset(outfile, std::bitset<kNumSecSkills>());
@@ -12630,7 +12628,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
 VA(0x0054BF60, 0x130)
 MAC_ADDRESS(0x251070, 0x140)
 OD_ADDRESS(0x622ab0, 0x1d0)
-ERandomMapResult type_map_generator::generateToFile(TAbstractFile* outfile, type_progress_bar* progress)
+type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, type_progress_bar* progress)
 {
 #if defined(HOMM3_RMG_HOTFIX)
     if (!isSupported())
@@ -12647,8 +12645,8 @@ ERandomMapResult type_map_generator::generateToFile(TAbstractFile* outfile, type
     }
     type_random_map_generator generator(m_width, m_height, m_levels,
         m_humanPlayerCount, m_humanTeamCount, m_computerPlayerCount,
-        m_computerTeamCount, m_waterContent, strength,
-        static_cast<type_progress_bar*>(progress), m_mapVersion);
+        m_computerTeamCount, m_waterContent, static_cast<type_monster_level>(strength),
+        progress, m_mapVersion);
 #if defined(HOMM3_RMG_HOTFIX)
     if (!generator.hasRequiredPrototypes())
         return RANDOM_MAP_GENERATION_FAILED;
@@ -12660,7 +12658,7 @@ ERandomMapResult type_map_generator::generateToFile(TAbstractFile* outfile, type
     }
     if (!generator.make_map())
         return RANDOM_MAP_GENERATION_FAILED;
-    ERandomMapResult result = RANDOM_MAP_OK;
+    type_map_generator_error result = RANDOM_MAP_OK;
     if (!generator.save(outfile))
         result = RANDOM_MAP_WRITE_FAILED;
     return result;
@@ -12670,12 +12668,12 @@ ERandomMapResult type_map_generator::generateToFile(TAbstractFile* outfile, type
 // function-scope local returned after the try block.
 VA(0x0054C090, 0x8C)
 MAC_ADDRESS(0x2511b0, 0x98)
-ERandomMapResult type_map_generator::generate(const char* fileName, type_progress_bar* progress)
+type_map_generator_error type_map_generator::make_map(const char* fileName, type_progress_bar* progress)
 {
-    ERandomMapResult result;
+    type_map_generator_error result;
     try {
         TGzFile outfile(fileName, "wb6");
-        result = generateToFile(&outfile, progress);
+        result = make_map(&outfile, progress);
     } catch (const TGzFile::TOpenFailure&) {
         return RANDOM_MAP_OPEN_FAILED;
     }

@@ -1538,19 +1538,19 @@ bool TMapDoc::_generateRandomMap()
     request.m_humanPlayerCount = humanPlayerCount;
     int computerPlayerCount = pParams->m_computerPlayerCount;
     request.m_computerTeamCount = computerTeamCount;
-    ERmgWaterContent waterContent = pParams->m_waterContent;
+    type_map_water waterContent = pParams->m_waterContent;
     int monsterStrength = pParams->m_monsterStrength;
     request.m_computerPlayerCount = computerPlayerCount;
     request.m_waterContent = waterContent;
     request.m_monsterStrength = monsterStrength;
     {
         std::stringbuf buf(std::ios_base::out);
-        ERandomMapResult result;
+        type_map_generator_error result;
         {
             TGzDeflateBuf deflateBuf(&buf);
             TStreamBufFile file(&deflateBuf);
             TMapGenerationProgressDlg dlg(AfxGetMainWnd());
-            result = request.generateToFile(&file, &dlg);
+            result = request.make_map(&file, &dlg);
         }
         if (result != RANDOM_MAP_OK) {
             AfxMessageBox(kUnableToGenerateRandomMapStr);

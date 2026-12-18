@@ -145,7 +145,7 @@ casts:static enum	src/Game/events.cpp	*static_cast<THeroID>(heroID);*	decode poi
 casts:static enum	src/Game/advmgr.cpp	*static_cast<TQuickCreatureWindow::TDisposition>(*	decode point: the monster disposition is a bit field of the cell's packed extraInfo (docs/cleanup/casts.md)
 casts:static enum	src/Game/remote.cpp	*static_cast<font::TColor>(colorIndex),*	decode point: CChatEdit's DC-proven int colorIndex parameter forwarded to textEntryWidget's font::TColor (docs/cleanup/casts.md)
 casts:static enum	src/Editor/rmg.cpp	*static_cast<TTownType>(alignment);*	decode point: the HOMM3_RMG_HOTFIX branch stores the int town index the faction tally uses (docs/cleanup/casts.md)
-casts:static enum	src/Game/singleselectionwindow.cpp	*static_cast<ERmgWaterContent>(waterContent);*	decode point: the dialog's water-content selection is an int radio index (docs/cleanup/casts.md)
+casts:static enum	src/Game/singleselectionwindow.cpp	*static_cast<type_map_water>(waterContent);*	decode point: the dialog's water-content selection is an int radio index (docs/cleanup/casts.md)
 casts:static enum	src/Game/singleselectionwindow.cpp	*static_cast<TTownType>(townIndex);*	decode point: the network player's int town index (docs/cleanup/casts.md)
 casts:static enum	src/Game/textscroller.cpp	*static_cast<widget::ECommands>(msg.codeX)*	decode point: a forwarded message's int codeX re-sent through send_message(ECommands, int) (docs/cleanup/casts.md)
 casts:reinterpret	*	*reinterpret_cast<const char*>(msg.extra)*	widget-message ABI: text and image commands decode the pointer in the native int extra field

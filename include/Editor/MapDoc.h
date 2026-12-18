@@ -49,7 +49,7 @@ public:
         int m_humanTeamCount;
         int m_computerPlayerCount;
         int m_computerTeamCount;
-        ERmgWaterContent m_waterContent;
+        type_map_water m_waterContent;
         int m_monsterStrength;
     };
 

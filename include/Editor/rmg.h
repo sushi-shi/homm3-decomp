@@ -52,8 +52,9 @@ enum ERmgTownPlacementParameter {
     RMG_TOWN_PLACEMENT_PARAMETER_COUNT = 8
 };
 
-// Zone monster strength, from the template letter n, w, a or s.
-enum ERmgZoneMonsterStrength {
+// Monster levels. Templates supply n, w, a or s. The lobby's modifier
+// gives the generator an effective level between 1 and 5.
+enum type_monster_level {
     RMG_ZONE_MONSTERS_NONE = 0,
     RMG_ZONE_MONSTERS_WEAK = 2,
     RMG_ZONE_MONSTERS_AVERAGE = 3,
@@ -781,7 +782,7 @@ public:
     // generator callee replaces this object's property reference. These
     // mutable operations reject the earlier const receiver placeholder.
     virtual bool finalize();
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 
     type_object_type_link* m_properties; // +0x04
     type_3d_point m_position;             // +0x08
@@ -1038,7 +1039,7 @@ protected:
 public:
     // time(&m_randomSeed) at 0x536140 proves VC6 time_t (long).
     long m_randomSeed;                                 // +0x004
-    int m_mapVersion;                                  // +0x008
+    type_release_version m_mapVersion;                 // +0x008
     type_random_map m_map;                             // +0x00c
     // 0x536213 calls TObjectTypeTable::load with this complete member.
     TObjectTypeTable m_objectsTxt;                     // +0x024
@@ -1048,7 +1049,7 @@ public:
     std::vector<type_object*> m_objects;             // +0xec4
     type_progress_bar* m_progress;                          // +0xed4
     t_abstract_random_generator(int width, int height, int levels,
-        type_progress_bar* progress, int additionalSteps, int version);
+        type_progress_bar* progress, int additionalSteps, type_release_version version);
     // Retained 0x536200 loads object records, builds the per-type vectors,
     // then calls the placement-rule loader. Both bodies are in rmg.cpp.
     void loadObjectPrototypes();
@@ -1347,7 +1348,7 @@ public:
 
     type_monster(type_object_type_link* properties, int count,
         int disposition, int objectId);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_monster, 0x2c);
 
@@ -1362,7 +1363,7 @@ public:
     bool m_hasFort;
     type_town(type_object_type_link* properties, int player,
         bool hasFort, int objectId);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_town, 0x28);
 
@@ -1373,7 +1374,7 @@ SIZE(type_town, 0x28);
 class type_flaggable : public type_object {
 public:
     type_flaggable(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 
 // Artifact factory 0x5341f0 allocates the base 0x1c extent and installs
@@ -1382,7 +1383,7 @@ public:
 class type_random_artifact : public type_object {
 public:
     type_random_artifact(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_random_artifact, 0x1c);
 
@@ -1394,7 +1395,7 @@ SIZE(type_random_artifact, 0x1c);
 class type_resource_lump : public type_random_artifact {
 public:
     type_resource_lump(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_resource_lump, 0x1c);
 
@@ -1419,7 +1420,7 @@ public:
     inline void add_creatures(TCreatureType creatureType, int creatureCount);
     inline void addResource(int resource, int amount);
     inline void add_spell(SpellID spell);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_black_box, 0x54);
 
@@ -1436,7 +1437,7 @@ public:
     int m_creatureCount;               // +0x30
 
     type_seer_hut(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
     void set_artifact(TArtifact artifact) { m_artifact = artifact; }
     inline void add_experience(long experience);
     inline void add_creatures(TCreatureType creatureType, int creatureCount);
@@ -1498,7 +1499,7 @@ SIZE(type_key_tent, 0x24);
 class type_scholar : public type_object {
 public:
     type_scholar(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_scholar, 0x1c);
 
@@ -1506,7 +1507,7 @@ SIZE(type_scholar, 0x1c);
 class type_shrine : public type_object {
 public:
     type_shrine(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_shrine, 0x1c);
 
@@ -1517,7 +1518,7 @@ class type_spell_scroll : public type_object {
 public:
     SpellID m_spell; // +0x1c, role-derived name
     type_spell_scroll(type_object_type_link* properties, SpellID spell);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_spell_scroll, 0x20);
 
@@ -1525,7 +1526,7 @@ SIZE(type_spell_scroll, 0x20);
 class type_witch_hut : public type_object {
 public:
     type_witch_hut(type_object_type_link* properties);
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_witch_hut, 0x1c);
 
@@ -1544,7 +1545,7 @@ public:
         int objectId);
 
     virtual void destroy();
-    virtual void write(TAbstractFile* outfile, int version);
+    virtual void write(TAbstractFile* outfile, type_release_version version);
 };
 SIZE(type_hero, 0x2c);
 
@@ -1739,7 +1740,7 @@ public:
     // Complete-only provisional role name.
     bool m_useNativeTerrain;
     unsigned char m_allowedTerrain[8];  // +0x85
-    int m_monsterStrength;              // +0x90
+    int m_monsterStrength;               // +0x90
     // Template column 56: restrict guards to the zone's town alignment.
     bool m_guardsMatchZone;             // +0x94, provisional retail role
     unsigned char m_allowedMonsters[10]; // +0x95
@@ -2148,7 +2149,8 @@ public:
     // then initializes the derived template, zone and object-generator state.
     type_random_map_generator(int width, int height, int levels,
         int humanPlayers, int humanTeams, int computerPlayers, int computerTeams,
-        int waterContent, int monsterStrength, type_progress_bar* progress, int version);
+        type_map_water waterContent, type_monster_level monsterStrength,
+        type_progress_bar* progress, type_release_version version);
     // SoD 3.1 at 0x603000, 0x6033a0, 0x6033d0 and 0x603440..0x6034a0.
     //
     // Evidence: get_castle_count (both), get_border_tent_index and
@@ -2329,7 +2331,7 @@ public:
     bool hasRequiredPrototypes() const;
     bool hasPlayerTowns() const;
 #endif
-    // SoD 3.1 emits both setters immediately after generateToFile
+    // SoD 3.1 emits both setters immediately after make_map
     // at 0x622d00 and 0x622d30. The town setter's name is inferred.
     //
     // Evidence: the SoD jump fits set_human.

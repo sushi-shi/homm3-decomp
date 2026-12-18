@@ -2823,7 +2823,7 @@ operations seen in SoD (0x649a90..0x649bb0 and 0x64a590..0x64a6b0).
 SoD identifies four black box reward methods and three seer hut
 setters at 0x602610..0x602740, followed by the zone and generator
 queries and the prison release at 0x602fa0..0x6034a0. Their names are
-inferred. The map request's `generateToFile` at 0x622ab0 is the only
+inferred. The map request's `make_map` at 0x622ab0 is the only
 caller of the player and town setters at 0x622d00 and 0x622d30.
 
 The calls at 0x6223e3 and 0x6223f9 in `removeObject` use the same zone

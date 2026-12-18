@@ -284,8 +284,8 @@ fillStack:
 
 static int generate(type_map_generator* request, OutputFile& stream, bool candidate)
 {
-    ERandomMapResult (type_map_generator::*entry)(TAbstractFile*, type_progress_bar*) =
-        &type_map_generator::generateToFile;
+    type_map_generator_error (type_map_generator::*entry)(TAbstractFile*, type_progress_bar*) =
+        &type_map_generator::make_map;
     typedef char CheckMemberPointerSize[sizeof(entry) == sizeof(unsigned long) ? 1 : -1];
     unsigned long address = candidate ? *(unsigned long*)&entry : 0x54bf60;
     int result = callGenerator(request, &stream, address);
