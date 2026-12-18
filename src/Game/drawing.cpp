@@ -15,6 +15,7 @@
 #include "findpath.h"
 #include "forcefeedback.h"
 #include "game.h"
+#include "netmsg.h"
 #include "global.h"
 #include "kb.h"
 #include "kbwin.h"

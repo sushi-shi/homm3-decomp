@@ -9,6 +9,7 @@
 #include "armygrp.h"
 #include "border.h"
 #include "game.h"
+#include "netmsg.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
