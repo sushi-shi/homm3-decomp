@@ -1136,16 +1136,14 @@ hero::hero()
 // rows with no header inline residue; Mac expands the same two byte-valued
 // fill loops. The clear_spellbook helper is not evidenced for this
 // caller, so the fills are direct.
-// Failed probes (measured before the body matched): skillCount before
-// heroClass and initialSex read directly both lose; int or bool fill values,
-// `short i` at the loop, post-increment and assign("") are byte-flat.
+// SoD 3.1 /Od 0x56c44d and 0x56c469 both call fill_n<bool*, unsigned int,
+// bool>. Passing the first element's address to each fill also reproduces
+// Complete's primary-skill loop. With bare arrays the loop counter stays
+// in ECX and the method measures 95.88%.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
-// the unread class-traits reference. The hero-traits reference (for the sex),
-// `short i` first and the aggression expression's operand order are /Od's
-// form. The Chinese build's two spell-table fills call fill_n<bool*,
-// unsigned int, bool> (its executable has no byte overload), and English
-// SoD 3.1 has Complete's instructions; Complete's fills pass a byte zero
-// (`false` measures 95.88% there).
+// The second traits reference is initialized from the first. Later skill
+// and aggression lookups read the class from the hero again.
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
 MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
@@ -1157,16 +1155,16 @@ void hero::initialize(short index)
     const THeroClassTraits& classTraits = akHeroClassTraits[traits.m_class];
 
     type_obscuring_object::initialize();
-    std::fill_n(in_spellbook, sizeof(in_spellbook), false);
-    std::fill_n(available_spells, sizeof(available_spells), false);
+    std::fill_n(&in_spellbook[0], sizeof(in_spellbook), false);
+    std::fill_n(&available_spells[0], sizeof(available_spells), false);
 
-    std::fill_n(equipped, sizeof(equipped) / sizeof(equipped[0]), eArtifactNone);
+    std::fill_n(&equipped[0], sizeof(equipped) / sizeof(equipped[0]), eArtifactNone);
 
-    std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
-    std::fill_n(backpack, sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
+    std::fill_n(&m_lockedSlotCounts[0], sizeof(m_lockedSlotCounts), 0);
+    std::fill_n(&backpack[0], sizeof(backpack) / sizeof(backpack[0]), eArtifactNone);
     backpack_count = 0;
-    std::fill_n(SSLevel, sizeof(SSLevel), 0);
-    std::fill_n(SSOrder, sizeof(SSOrder), 0);
+    std::fill_n(&SSLevel[0], sizeof(SSLevel), 0);
+    std::fill_n(&SSOrder[0], sizeof(SSOrder), 0);
 
     patrolY = kPatrolNone;
     patrolX = kPatrolNone;
@@ -1185,17 +1183,14 @@ void hero::initialize(short index)
         SetPrimarySkill(i, akHeroClassTraits[hero_class].m_initialPrimarySkill[i]);
     }
 
-    if (akHeroTraits[index].m_1stSkill != eSecSkillNone) {
+    if (akHeroTraits[index].m_1stSkill != eSecSkillNone)
         GiveSS(akHeroTraits[index].m_1stSkill,
                akHeroTraits[index].m_1stSkillLevel);
-    }
-    if (akHeroTraits[index].m_2ndSkill != eSecSkillNone) {
+    if (akHeroTraits[index].m_2ndSkill != eSecSkillNone)
         GiveSS(akHeroTraits[index].m_2ndSkill,
                akHeroTraits[index].m_2ndSkillLevel);
-    }
-    if (akHeroTraits[index].m_startsWithSpellbook) {
-        equipped[eArtifactSlotSpellbook].type = TArtifact(eArtifactSpellbook);
-    }
+    if (akHeroTraits[index].m_startsWithSpellbook)
+        equipped[eArtifactSlotSpellbook].type = eArtifactSpellbook;
     if (akHeroTraits[index].m_startingSpell != eSpellNone)
         AddSpell(akHeroTraits[index].m_startingSpell);
 
@@ -1203,7 +1198,8 @@ void hero::initialize(short index)
                  / Random(100, 125);
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
-    MEMSET(heroArmy.armies, eCreatureNone, sizeof(heroArmy.armies), i);
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
+        heroArmy.armies[i] = eCreatureNone;
     targetY = -1;
     targetX = -1;
     Level = 1;

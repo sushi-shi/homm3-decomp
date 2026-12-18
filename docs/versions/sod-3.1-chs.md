@@ -814,13 +814,20 @@ adds one conversion. At 744, `reserve` calls `_Destroy` and expands
 `size` as in Complete and English SoD. The same source matches all 288
 Chinese instructions. The rectangle names remain inferred.
 
-### B13: the hero's spell table fills
+### B13 resolved with boolean spell table fills
 
-`hero::initialize` clears the two spell tables with `std::fill_n(...,
-false)` in the Chinese body, which calls `fill_n<bool*, unsigned int,
-bool>`; the Chinese executable has no byte instance. Complete passes
-`static_cast<unsigned char>(0)`. Both tables are `bool` arrays in both
-trees.
+Chinese SoD 0x56c44d and 0x56c469 both call `fill_n<bool*, unsigned int,
+bool>`. Mac 0xf3fe4 has two loops that load byte values, distinct
+from the integer zeros used for skill levels and locked artifact slots.
+All seven fills in `hero::initialize(short)` now take the address of
+their first element, as in the game constructor. Both spell tables
+receive `false`.
+
+With bare arrays VC6 keeps the primary skill loop counter in ECX
+and the method measures 95.88% in Complete. Taking the two spell
+addresses alone leaves that code unchanged. With all seven addresses
+the compiler reuses the argument slot at 0x4d8878 and matches Complete
+and English SoD. The same source matches all 312 Chinese instructions.
 
 ### B14: the object type index rebuild
 
