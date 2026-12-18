@@ -2269,12 +2269,16 @@ OD_ADDRESS(0x6b6710, 0x17b)
 DC_LOC(2030, 39)
 void swapManager::SwapMons()
 {
+    // Dead in retail (never used; SoD 3.1 /Od 0x6b6710, confirmed in Complete):
+    // The local counts occupied stacks. Complete keeps the seven-step walk
+    // at 0x5b0dbb but discards the count. The later guards call GetNumArmies.
     int slot;
-    int nonemptyTroops = 0;
+    int nonemptyStacks = 0;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
         if (m_heroes[m_sourceHeroIndex]->heroArmy.armies[slot] != eCreatureNone
             && m_heroes[m_sourceHeroIndex]->heroArmy.numTroops[slot] > 0)
-            ++nonemptyTroops;
+            ++nonemptyStacks;
+
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
