@@ -28,13 +28,6 @@ struct type_university;
 class armyGroup;
 class playerData;
 
-struct type_creature_bank;
-struct type_university;
-
-enum WitchHutSkillEncoding {
-    WitchHutNoSkillMask = 0x000fe000
-};
-
 // Complete's post-Dreamcast object ids 214..218 (retailobjecttype.h).
 // Retail SetRolloverText dispatches 215 (QUEST_GUARD) through NewfullMap's
 // five-byte quest-guard pool. The name is corroborated by the admitted retail
@@ -55,15 +48,6 @@ enum WitchHutSkillEncoding {
 //        set to `1 << extra`, the levels still coming off the stream.
 // All three of the 216..218 arms append to the SAME 16-byte-element pool at
 // NewfullMap+0xc0 that the retail-only resolution pass at 0x502b60 walks.
-
-// The three cartographer variants, indexed by NewmapCell::objectIndex.
-// DispatchEvent's cartographer arm shows one map plane per value, matching
-// the three-wide cartographerMask/cartographerFlags arrays.
-enum ECartographerType {
-    CARTOGRAPHER_WATER = 0,
-    CARTOGRAPHER_LAND = 1,
-    CARTOGRAPHER_UNDERGROUND = 2
-};
 
 #include "retailobjecttype.h"
 
@@ -201,9 +185,8 @@ extern float giViewWorldScaleFloat;
 // UpdateRadar's three `switch (MAP_HEIGHT)` bodies case on a domain rather
 // than on literals. The values are retail's own switch labels, decoded out
 // of the two 109-byte index tables at 0x4135e4 and 0x413714; the names are
-// HoMM3's published map sizes. advmgr.h already carried 144 as
-// ADVENTURE_XLARGE_MAP_WIDTH inside advManager's sound-extent enum - that
-// enumerator is left alone, this is the domain's own home.
+// the published map sizes. TrimLoopingSounds tests the same width
+// before allowing one more sound on maps smaller than Extra Large.
 enum EMapDimension {
     MAP_DIMENSION_SMALL = 36,
     MAP_DIMENSION_MEDIUM = 72,
@@ -514,8 +497,6 @@ public:
         HERO_VIEW_TILE_Y = 8
     };
     enum EHoverBounds {
-        HOVER_SCREEN_WIDTH = 800,
-        HOVER_SCREEN_HEIGHT = 600,
         HOVER_SCROLL_MARGIN = 16,
         HOVER_SCROLL_RIGHT = 784,
         HOVER_SCROLL_BOTTOM = 584,
@@ -525,7 +506,6 @@ public:
     enum ECloudDrawFrame {
         CLOUD_DRAW_FRAME_1 = 1,
         CLOUD_DRAW_FRAME_3 = 3,
-        CLOUD_DRAW_FRAME_4 = 4,
         CLOUD_DRAW_FRAME_5 = 5,
         CLOUD_DRAW_FLIPPED_OFFSET = 100
     };
@@ -551,8 +531,7 @@ public:
         BOTTOM_VIEW_ID_LAST = 2200
     };
     enum EAdventureSoundExtent {
-        ADVENTURE_ACTIVE_SOUND_COUNT = 4,
-        ADVENTURE_XLARGE_MAP_WIDTH = 144
+        ADVENTURE_ACTIVE_SOUND_COUNT = 4
     };
     // Open's load-bar pacing: the two mid-batch IncProgressBar ticks fire
     // at the halfway index of the cached-graphics and cursor-icon loops.

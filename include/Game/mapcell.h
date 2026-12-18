@@ -301,8 +301,7 @@ SIZE(TombInfo, 4);
 
 // do_event_witch_hut (0x4a8080) reads a SIGNED seven-bit secondary-skill
 // id at bits 13..19 (`shl esi,0xc / sar esi,0x19`) and compares it with
-// -1 - the all-ones encoding this header already names
-// WitchHutNoSkillMask (0x000fe000), i.e. exactly these seven bits.
+// -1 - the all-ones encoding of the field (0x000fe000).
 // Dreamcast CodeView WitchHutInfo (0x2fa7): unused, visited_bits, skill.
 struct WitchHutInfo {
 public:

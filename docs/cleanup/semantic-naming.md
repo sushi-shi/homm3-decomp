@@ -1019,7 +1019,7 @@ restored directly ("proven original spelling wins"):
 |---|---|---|
 | `TViewArmyWindow::OK_ID` (301) | The Faerie Dragon's cast button. combatManager casts its spell when the dialog returns it. OK is `ACCEPT_ID`. | `CAST_SPELL_ID` |
 | `mouseManager::Close` `wasHidden` | It copies `SystemPointerIsOn`. | `systemPointerWasOn` |
-| `SoundChannelRange::m_last` | An exclusive end (`slot < m_last`; `slot == m_last` means full). | `m_end` |
+| `SoundChannelRange::m_last` | The loop stops before the end index. Dreamcast's `SCS` symbol also supplies the original row type. | `SampleChannelStruct::m_end` |
 | `SVideoDescriptor::m_smkAudioStem` | The second, looping clip (rtstart/rtloop...), not an audio track. | `m_loopStem` |
 | `SVideoDescriptor::m_fadeOnAbort` | It is read at the abort, at the clip switch and at the natural end. | `m_fadeOut` |
 | `VIDEO_ID_STATE_GATED` (0x21) | The "Credits" row. Its SoD/Complete test is dead (`m_useBink` is 0). | `VIDEO_ID_CREDITS` |

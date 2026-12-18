@@ -8970,7 +8970,7 @@ void advManager::TrimLoopingSounds(int iMaxSoundsAllowed)
     if (giHighMemBuffer > 0)
         iMaxSoundsAllowed += giHighMemBuffer / 100;
 
-    if (MAP_WIDTH != ADVENTURE_XLARGE_MAP_WIDTH)
+    if (MAP_WIDTH != MAP_DIMENSION_EXTRA_LARGE)
         ++iMaxSoundsAllowed;
 
     if (iMaxSoundsAllowed >= max_environment_sounds)

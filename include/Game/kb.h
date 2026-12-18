@@ -8,7 +8,6 @@
 #include "town.h"
 
 struct message;
-class TDialogBox;
 struct VictoryConditionStruct;
 struct LossConditionStruct;
 
@@ -36,12 +35,10 @@ struct type_dialog_icon {
 };
 SIZE(type_dialog_icon, 0x4c);
 
-// Dreamcast CodeView publishes the five named members of EMBType. Complete's
-// DoNormalDialog jump table proves that the domain stays dense through ten.
-// 3, 5 and 6 take HoMM2's KB.h names, which the arms bear out: 3 is OK beside
-// Cancel, 5 a centred OK and 6 a centred Cancel, both run under WaitHandler
-// (ExitNormalDialog answers 5 with OK). 8 and 9 have no arm and keep ordinal
-// placeholders.
+// DoNormalDialog (0x4f6990) uses an int, as do Dreamcast's iMBType and
+// NormalDialog. The labels follow NH3API, with OK_CANCEL, WAIT_OK and
+// WAIT_CANCEL from HoMM2's KB.h. Values 8 and 9 have no corresponding
+// buttons or callers. ExitNormalDialog defaults to Cancel for both.
 enum EMBType {
     NORMAL_DIALOG_DEFAULT = 1,
     NORMAL_DIALOG_YESNO = 2,
@@ -50,8 +47,6 @@ enum EMBType {
     NORMAL_DIALOG_WAIT_OK = 5,
     NORMAL_DIALOG_WAIT_CANCEL = 6,
     NORMAL_DIALOG_CHOOSE = 7,
-    NORMAL_DIALOG_ORDINAL_8 = 8,
-    NORMAL_DIALOG_ORDINAL_9 = 9,
     NORMAL_DIALOG_CHOOSE_OPTIONAL = 10
 };
 
@@ -224,12 +219,6 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
 void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
     int x, int y, int iResType1, int iResExtra1, int iResType2,
     int iResExtra2, int iSpecial, int iResType3, int iResExtra3); // 0x4f6530
-void DoNormalDialog(TNormalDialogInfo dialog_info);              // 0x4f6990
-// DC kb.cpp:5385 (dc 0xe5960); retail 0x4f5d80 (1,296 B), claimed in kb.cpp.
-// NormalDialog sizes its info block through it before DoNormalDialog.
-void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info);
-int EventWindowHandler(message& msg);
-TDialogBox* GetCurrentNormalDialog();
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
     long x, long y, long timeout);
@@ -243,17 +232,14 @@ void __fastcall get_quickview_size(const char* text, int* width,
 // body is the twelve manager `new`s at 0x4edb40.
 int EarlySetup();                                        // 0x4ed650
 int oldmain();
-void CreditsWait();
-void ShowCredits();
-void LostGame();
 // kb.obj's map-name buffer (Dreamcast kb.obj .bss): Complete's tutorial
 // setup copies its selected filename here before loading the map header.
 // Declared here, ahead of advmgr.h's gbBlackoutPlayer: retail's .bss (and
 // Dreamcast's) holds gbBlackoutPlayer first in their shared bucket, the
 // later entry.
 extern char gMapName[256];
-// Retail-only dword paired with the Dreamcast-named giHighMemBuffer in
-// oldmain's low-debug-memory defaults. No surviving source symbol names it.
+// Dreamcast names giTotalHighMem at 0x1e64e4. CheckMem sets it
+// alongside giHighMemBuffer during startup.
 extern int giTotalHighMem;
 // The image-wide allocation-failure handler: every `new` site that
 // null-checks its result calls it (67 B at 0x4f42c0, no args, sprintf
@@ -280,7 +266,6 @@ extern bool gbForegroundApp;
 
 void IncProgressBar(bool bUpdate);
 void ShowProgressBar();
-void DrawProgressCount();
 void UnloadProgressBar();
 // kb.cpp:2270.
 int NullHandler(message& msg);

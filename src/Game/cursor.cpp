@@ -19,6 +19,13 @@
 #include "textresource.h"
 #include "winmgr.h"
 
+enum ECursorMoveTuning {
+    CURSOR_INSTANT_WALK_SPEED = 4,
+    CURSOR_IRREGULAR_STEP_PIXELS = 10,
+    CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS = 12,
+    CURSOR_TILE_PIXELS = 32
+};
+
 // Retail cursor.obj constants, read from the hash-verified image. Dreamcast
 // names startVals and its animate_move line table proves the two speed-table
 // lookups surrounding it.

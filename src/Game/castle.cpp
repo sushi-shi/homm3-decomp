@@ -16,6 +16,18 @@
 #include "widget.h"
 #include "winmgr.h"
 
+// The four parallel widget bands driven by SetupCastle. Values are the
+// Complete message operands; the names are reconstructed from their roles.
+enum ECastleHallWidgetId {
+    CASTLE_BUILDING_NONE = -1,
+    CASTLE_BUILD_FRAME_FIRST_ID = 0x190,
+    CASTLE_BUILD_NAME_FIRST_ID = 0x258,
+    CASTLE_BUILD_ICON_FIRST_ID = 0x2bc,
+    CASTLE_BUILD_BUTTON_FIRST_ID = 0x320,
+    CASTLE_ROLLOVER_DRAW_FIRST_ID = 0x1f5,
+    CASTLE_ROLLOVER_TEXT_ID = 0x1f6
+};
+
 // Retail table initializers, in the layouts used by their named consumers.
 // The 64 single-bit building masks (Dreamcast bitNumber), indexed by
 // building id. castle.obj's .data opens with them: they end exactly where
@@ -30,6 +42,9 @@ DATA(0x0066cd98) __int64 bitNumber[64] = {
     0x0001000000000000i64, 0x0002000000000000i64, 0x0004000000000000i64, 0x0008000000000000i64, 0x0010000000000000i64, 0x0020000000000000i64, 0x0040000000000000i64, 0x0080000000000000i64,
     0x0100000000000000i64, 0x0200000000000000i64, 0x0400000000000000i64, 0x0800000000000000i64, 0x1000000000000000i64, 0x2000000000000000i64, 0x4000000000000000i64, 0x8000000000000000i64
 };
+// Complete extends the Dreamcast hall-screen table with Conflux while
+// preserving the original 18-byte row width. SetupCastle copies one row
+// into its working order and advances entries along their upgrade chains.
 DATA(0x0066cf98) unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 21, 0, 0 },
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 14, 7, 10, 16, 18, 24, 22, 17, 0 },

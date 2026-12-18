@@ -17,6 +17,31 @@
 #include "smackmgr.h"
 #include "terrain.h"
 
+// The 12-byte packet launch_sample heap-allocates (`new`, push 0xc) and
+// hands to its wait thread: a SAMPLE2 followed by the wait time, laid
+// out at +0/+4/+8 exactly as retail stores them. Name unattested.
+struct LaunchedSample {
+    SAMPLE2 m_sample2;
+    int m_maxTime;
+};
+
+// The PC resume cache stores the stream name and playback position.
+// ThreadStopMP3 at 0x59b080 walks 0x108-byte records. The trailing
+// dword receives the result of AIL_stream_position.
+struct MP3ResumePosition {
+    char m_name[260];
+    int m_position;
+};
+
+// Dreamcast names the SCS row SampleChannelStruct at 0x1cfb00.
+// The same four triples occupy 0x684ab8..0x684ae7 in Complete.
+// MemorySample takes the next free slot or advances the steal cursor.
+struct SampleChannelStruct {
+    int m_first;
+    int m_end;   // one past the last slot
+    int m_next;  // the round-robin steal cursor
+};
+
 // SoD 3.1 (replaced in Complete): the first format is 22050 Hz mono;
 // Complete starts at 44100 Hz stereo.
 DATA(0x00684aa8) int g_soundSampleRate = 22050;
@@ -26,7 +51,7 @@ DATA(0x00684ab0) int g_soundOutputChannels = 1;
 // table has an extra singleton group. The four/eight-channel groups are
 // therefore categories 1/2 on Mac and 2/3 here (e.g. spell launch_sample).
 // Open updates the final group's m_end at 0x684ae0 after allocating handles.
-DATA(0x00684ab8) SoundChannelRange SCS[4] = {
+DATA(0x00684ab8) SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
 };
 // Retail initial data; dimensions follow the typed table consumers.
@@ -552,7 +577,7 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
 {
     MemorySampleStructure* memSample;
     HSAMPLE handle;
-    SoundChannelRange* range;
+    SampleChannelStruct* range;
     int slot;
 
     if (gbNoSound)
