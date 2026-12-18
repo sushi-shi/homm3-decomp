@@ -13,12 +13,12 @@
 #include <string.h>
 #include <strstream>
 
-#include "includes.h"
 #include "bitset_iterator.h"
 #include "terrain.h"
 #include "objecttype.h"
 #include "hero.h"
 #include "customcampaign.h"
+#include "includes.h"
 
 #include "abstractfile.h"
 #include "artifact.h"
