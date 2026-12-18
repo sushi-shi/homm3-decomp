@@ -333,9 +333,8 @@ public:
     THeroID id;  // +0x1a
     // +0x1e. The map object identifier: hero::initialize copies the
     // setup record's m_objRef (readHeroData's leading identifier, absent on
-    // Restoration of Erathia maps) in here, and type_defeat_hero_quest's
-    // update finds its target by matching it with m_mapHero. The
-    // custom campaign code zeroes it. No name survives.
+    // Restoration of Erathia maps) in here. A defeat-hero quest matches it
+    // against its own map identifier. Custom campaign setup clears it.
     int m_mapIdentifier;  // +0x1e
     // Owning player. SIGNED char: town::View widens it with
     // `movsx edx, byte [gpGame + 1170*id + 0x21642]` before comparing
