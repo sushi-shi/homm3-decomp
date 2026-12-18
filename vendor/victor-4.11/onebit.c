@@ -26,7 +26,7 @@ DATA(0x00644128) const unsigned char g_victorTrailingBits[8] =
 VA(0x00604720, 0x84)  // anchor-caller flipimage + paired bit-mask tables
 OD_ADDRESS(0x00741050, 0x84)
 void _export WINAPI Store1bppBits_(unsigned char* des,
-                                const unsigned char* sbuff, int stx, int bits2mov)
+                                unsigned char* sbuff, int stx, int bits2mov)
 {
     int shift = stx & 7;
     unsigned char mask = g_victorTrailingBits[(shift + bits2mov - 1) & 7];
@@ -51,7 +51,7 @@ void _export WINAPI Store1bppBits_(unsigned char* des,
 VA(0x006047b0, 0x73)  // anchor-caller flipimage + trailing bit-mask table
 OD_ADDRESS(0x007410e0, 0x73)
 void _export WINAPI Align1bppBits_(unsigned char* dbuff,
-                                 const unsigned char* src, int stx, int bits2mov)
+                                 unsigned char* src, int stx, int bits2mov)
 {
     unsigned char mask;
     stx &= 7;
@@ -72,37 +72,37 @@ void _export WINAPI Align1bppBits_(unsigned char* dbuff,
 
 extern unsigned char g_victorLowBitMasks[9];
 
-// No retail body (nothing in the period DLLs calls it directly; /OPT:REF
-// drops it). repfiles98 0x406198: sets `count` bits from `offset`, clipped
-// to a row of `limit` bits. The name is ours. The bit within the first
-// byte is a local of its own: with `offset &= 7` VC5 keeps one register
-// for both and the body is 7 bytes short of the archive's.
+// Dead in retail (never called; SoD 3.1 /Od 0x741160, unconfirmed in Complete):
+// The TIFF decoders give the run writer a start bit, an output row, a
+// run width and a row width. VICDEFS.H names all four parameters.
+// Keeping the bit within the first byte separate from bitpos preserves
+// the two registers in the library body at repfiles98 0x406198.
 OD_ADDRESS(0x00741160, 0xa6)
-void victorSetBits(int offset, unsigned char* row, int count, int limit)
+void drawRepBits_(int bitpos, unsigned char* dbuff, int bits2wrt, int bits2unpack)
 {
     unsigned char* destination;
     int first, bytes;
     int bit, shift;
-    if (offset + count > limit)
-        count = limit - offset;
-    destination = row + offset / 8;
-    bit = offset & 7;
+    if (bitpos + bits2wrt > bits2unpack)
+        bits2wrt = bits2unpack - bitpos;
+    destination = dbuff + bitpos / 8;
+    bit = bitpos & 7;
     first = 8 - bit;
-    if (count < first)
-        first = count;
+    if (bits2wrt < first)
+        first = bits2wrt;
     shift = 8 - first - bit;
     *destination |= g_victorLowBitMasks[first] << shift;
-    count -= first;
+    bits2wrt -= first;
     if (bit + first == 8)
         ++destination;
-    bytes = count / 8;
+    bytes = bits2wrt / 8;
     if (bytes) {
         memset(destination, 0xff, bytes);
         destination += bytes;
-        count -= bytes * 8;
+        bits2wrt -= bytes * 8;
     }
-    if (count)
-        *destination |= g_victorLowBitMasks[count] << (8 - count);
+    if (bits2wrt)
+        *destination |= g_victorLowBitMasks[bits2wrt] << (8 - bits2wrt);
 }
 
 // Dead in retail (never called, SoD 3.1 /Od 0x741210, unconfirmed):

@@ -664,10 +664,9 @@ recorded beside it. Its bytes are not compared (`victor_savepcx` is
   `pcxinfo` member, see below): `savepcx` (0x40f998), the header
   writer (0x40fc34), the row writer (0x40facc), the palette packer
   (0x40fa9c) and the two RLE encoding kernels (assembly in the DLL, 0x40fd20
-  and 0x40fd90). Declaring `savepcx` in `pcx.h` turns `Store1bppBits_`
-  back into the DL form (100% to 99.54%), the header sensitivity described
-  above. Its declaration therefore stays out of the headers the Victor
-  members include.
+  and 0x40fd90). At that stage declaring `savepcx` in `pcx.h` changed
+  `Store1bppBits_` to the DL form (100% to 99.54%). The shared declarations
+  below now preserve both functions.
 
 Game relink after these: `rich` 44 to 43, `imports` 261 to 252, `data` 18
 to 10, Rich 1/0 235 to 236 (FreeLibrary). `code-order` moved from 221 to
@@ -771,8 +770,7 @@ member that defines it. As a member of its own, `savepcx` made Rich 0/0
 (171) and `code-order` (214) either way, and `pcxinfo` and
 `loadpcxpalette` stay exact. The writer therefore shares a linked
 member; it stands in the `pcxinfo` member, its neighbour in every period
-DLL. Its declaration stays in `bitmap8.cpp` (declaring it in `pcx.h`
-changes `Store1bppBits_`).
+DLL. The game now gets the writer declaration from `pcx.h`.
 
 The editors have no `Bitmap8Bit`, but they link the same `pcxinfo` member,
 which now carries the writer's `_lwrite`: Rich 1/0 moves to retail -1 in
@@ -1255,11 +1253,24 @@ belong to one module each: the PCX file header and decode modes
 (`savepcx.c`) and the TIFF directory records (`savetif.c`). VICDEFS.H has
 none of them. With those in their modules both functions are byte-exact,
 as is every other retained function, with no declaration added for the
-purpose. The count remains state: one more declaration in `pcx.h` or
-`victor.h` can flip either function (which is why `savepcx` is declared in
-src/Game/bitmap8.cpp and not in `pcx.h`). The original header is larger
-than ours (168 functions against our 33 of them, and seven more structs),
-so the original count cannot be reproduced declaration by declaration.
+purpose.
+
+The 4.11 `VICDEFS.H` (SHA-256 prefix `b481b060b2c1e608`) puts
+`loadpcx`, `loadpcxpalette`, `pcxinfo` and `savepcx` in the public API at
+lines 251, 252, 268 and 292. Both 4.11 and 4.25 give the two one-bit
+helpers mutable input pointers. They declare `drawRepBits_` among the local
+routines, with a start bit, output row, run width and row width. That is
+the clipped run writer called by the TIFF decoders at SoD 3.1 0x741160.
+
+Moving the writer into `pcx.h` alone reverses the two reloads in the
+current `loadpcx`. Adding the shared bit-run prototype and confining the
+allocation worker and cleanup callback to `viccore.c` restores the
+reloads. Only that module calls the worker or takes the callback's
+address. All 23 library objects and five game bitmap users retain their
+section bytes and relocation records. The symbol tables reflect the
+recovered name and changes in generated label numbers. The original
+public header has more declarations, so this does not establish a
+unique header split.
 
 ### One PCX object
 
@@ -1538,7 +1549,7 @@ Per member (keys are `odbuild claims --keys`):
   into the reader), `loadtifpage`, the IFD reader (one entry-offset call
   more than the archive).
 - Smaller: `cover`'s row kernel (ternary byte select, 3-byte copy),
-  `victorSetBits` (the bit offset in a local of its own), `rainbowpalette`.
+  `drawRepBits_` (the bit offset in a local of its own), `rainbowpalette`.
 - `savejpg`: the archive's order and a claim on every archive body
   (37). The quantizer and dequantizer are assembly whose loop head is a C
   label between two `__asm` blocks (the back edge leaves the assembly, so

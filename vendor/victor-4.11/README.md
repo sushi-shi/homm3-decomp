@@ -9,8 +9,9 @@ to individual library members. They compile with Visual C++ 5.0 SP3
 (`compiler = "msvc5.0"` in `config/units*.toml`). The 1993 DOS library
 supplies module names where known.
 
-- `pcx.h` declares the game's interface. Dreamcast type records name
-  the members of `imgdes` and `PcxData`.
+- `pcx.h` declares the game's interface, including `savepcx` for the
+  unused `Bitmap8Bit` exporter. Dreamcast type records name the members
+  of `imgdes` and `PcxData`.
 - `victor.h` contains the other shared declarations and image macros.
   Public names and calling conventions follow the 4.11 `VICDEFS.H`.
   The DOS objects name some private helpers. Their Win32 spellings
