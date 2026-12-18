@@ -21,6 +21,7 @@
 #include "csprite.h"
 #include "hexcell.h"
 #include "cmbtmgr.h"
+#include "drawing.h"
 #include "combatwindow.h"
 #include "findpath.h"
 #include "font.h"
@@ -605,8 +606,8 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         long stepY;
         long stepX;
         int numFrames = stdIcon->GetNumFrames(currFrameType);
-        stepY = currFrameIndex * 42 / numFrames;
-        stepX = currFrameIndex * 44 / numFrames;
+        stepY = currFrameIndex * COMBAT_HEX_ROW_STEP / numFrames;
+        stepX = currFrameIndex * COMBAT_HEX_WIDTH / numFrames;
         switch (walkDirection) {
         case COMBAT_DIRECTION_NORTHEAST:
             x += stepX / 2;
@@ -708,22 +709,22 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         int yoff;
         int hex_off = 1;
         if (facing == 0) {
-            xoff = 0x34;
-            yoff = -0x1e;
+            xoff = COMBAT_HEX_WIDTH / 2 + NUMBOX_WIDTH;
+            yoff = -2 * NUMBOX_HEIGHT;
         } else {
-            xoff = 0x16;
-            yoff = -0xf;
+            xoff = COMBAT_HEX_WIDTH / 2;
+            yoff = -NUMBOX_HEIGHT;
         }
         if (Is(creatureDoubleWide)) {
-            xoff += 0x2c;
+            xoff += COMBAT_HEX_WIDTH;
             ++hex_off;
         }
         long neighborIndex = gridIndex + (facing == 0 ? -hex_off : hex_off);
         if ((gpCombatManager->cell[neighborIndex].HasArmy()
              && !gpCombatManager->cell[neighborIndex].get_army()->IsMoving)
             || (gpCombatManager->cell[neighborIndex].attributes & hexcell::IS_BLOCKED)) {
-            xoff -= 0x25;
-            yoff = -0xf;
+            xoff -= (COMBAT_HEX_WIDTH + NUMBOX_WIDTH) / 2;
+            yoff = -NUMBOX_HEIGHT;
         } else {
             xoff += sMonFrameInfo.iExtraNumTroopsXOffset;
         }
@@ -733,10 +734,10 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
             if (numSpellInfluences == 0) {
                 gpWindowManager->screenBitmap->Colorize(
-                    numboxX + 1, numboxY + 1, 0x1c, 9, 0.75f, 0.8f);
+                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
             } else {
                 gpWindowManager->screenBitmap->Colorize(
-                    numboxX + 1, numboxY + 1, 0x1c, 9,
+                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9,
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
             }
@@ -1802,9 +1803,9 @@ bool army::do_attack(army* armyToAttack, int direction)
     gpCombatManager->ResetHitByCreature();
     if (Is(creatureMultiHeaded)) {
         if (spellInfluence[eSpellBerserk])
-            attackMask = GetAttackMask(gridIndex, 2, -1);
+            attackMask = GetAttackMask(gridIndex, ATTACK_CRITERIA_OCCUPIED, -1);
         else
-            attackMask = GetAttackMask(gridIndex, 1, -1);
+            attackMask = GetAttackMask(gridIndex, ATTACK_CRITERIA_ENEMY, -1);
         if (armyType == eCreatureCerberus) {
             unsigned mask = 0xff;
             mask &= ~(1u << direction);

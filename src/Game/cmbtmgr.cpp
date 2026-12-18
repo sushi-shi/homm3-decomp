@@ -456,7 +456,8 @@ DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[
 // and the paired clipping/door callers identify each four-word aggregate.
 // Complete's grid starts at x=58; the older Dreamcast grid starts at x=53.
 DATA(0x00694f18) const SLimitData combatManager::CombatAreaLimits(0, 0, 799, 555);
-DATA(0x00694ec8) const SLimitData combatManager::GridAreaLimits(58, 86, 740, 557);
+DATA(0x00694ec8) const SLimitData combatManager::GridAreaLimits(
+    COMBAT_GRID_LEFT, COMBAT_GRID_TOP, 740, COMBAT_GRID_TOP + COMBAT_GRID_HEIGHT - 1);
 DATA(0x00694f30) const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 // Retail's initializer table (0x462610..0x462730) runs these in the class's
 // declaration order: the hero limits before the building and tower ones.
@@ -1294,14 +1295,16 @@ void combatManager::GenerateMap()
         for (int x = 0; x < COMBAT_GRID_ROW_STRIDE; x++) {
             hexcell* tcell = &GetCell(x, y);
             tcell->refX = static_cast<short>(
-                (x - 1) * 44 + (RowIsOdd(y) ? 22 : 44) + 58);
-            tcell->refY = static_cast<short>((y + 1) * 42 + 86);
+                (x - 1) * COMBAT_HEX_WIDTH
+                + (RowIsOdd(y) ? COMBAT_HEX_WIDTH / 2 : COMBAT_HEX_WIDTH) + COMBAT_GRID_LEFT);
+            tcell->refY = static_cast<short>((y + 1) * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
             tcell->hexULX = static_cast<short>(
-                (x - 1) * 44 + (RowIsOdd(y) ? 0 : 22) + 58);
-            tcell->hexULY = static_cast<short>(y * 42 + 86);
-            tcell->hexBRX = static_cast<short>(tcell->hexULX + 44);
-            tcell->hexBRY = static_cast<short>(tcell->hexULY + 42);
-            tcell->fullHexBRY = static_cast<short>(tcell->hexULY + 52);
+                (x - 1) * COMBAT_HEX_WIDTH
+                + (RowIsOdd(y) ? 0 : COMBAT_HEX_WIDTH / 2) + COMBAT_GRID_LEFT);
+            tcell->hexULY = static_cast<short>(y * COMBAT_HEX_ROW_STEP + COMBAT_GRID_TOP);
+            tcell->hexBRX = static_cast<short>(tcell->hexULX + COMBAT_HEX_WIDTH);
+            tcell->hexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_ROW_STEP);
+            tcell->fullHexBRY = static_cast<short>(tcell->hexULY + COMBAT_HEX_HEIGHT);
             tcell->armyGroup = -1;
             tcell->armyIndex = -1;
             tcell->partOfDouble = -1;
@@ -1459,20 +1462,21 @@ int combatManager::GetGridIndex(int x, int y) const
     if (combatManager::UpperTowerLimits.Contains(x, y))
         return 255;
 
-    int py = y - 86;
-    int px = x - 14;
-    int row = py / 42;
+    int py = y - COMBAT_GRID_TOP;
+    int px = x - (COMBAT_GRID_LEFT - COMBAT_HEX_WIDTH);
+    int row = py / COMBAT_HEX_ROW_STEP;
     if (!RowIsOdd(row))
-        px -= 22;
-    int col = px / 44;
-    if (px >= 0 && px < 748 && py >= 0 && py < 472) {
-        int depth = py % 42;
-        if (depth < 10) {
-            int across = px % 44;
-            int slope = abs(across - 22) / 2;
+        px -= COMBAT_HEX_WIDTH / 2;
+    int col = px / COMBAT_HEX_WIDTH;
+    if (px >= 0 && px < COMBAT_GRID_FULL_WIDTH
+        && py >= 0 && py < COMBAT_GRID_HEIGHT) {
+        int depth = py % COMBAT_HEX_ROW_STEP;
+        if (depth < COMBAT_HEX_OVERLAP) {
+            int across = px % COMBAT_HEX_WIDTH;
+            int slope = abs(across - COMBAT_HEX_WIDTH / 2) / 2;
             if (depth < slope) {
                 row--;
-                if (across < 22) {
+                if (across < COMBAT_HEX_WIDTH / 2) {
                     if (!RowIsOdd(row))
                         col--;
                 } else if (RowIsOdd(row)) {
