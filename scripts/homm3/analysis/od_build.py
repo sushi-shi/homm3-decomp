@@ -93,7 +93,7 @@ RELATIVE = "versions/sod-chs-2000"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
 CACHE_VERSION = 12
-OURS_VERSION = (CACHE_VERSION, 4)  # Object pairing changes independently of image decoding.
+OURS_VERSION = (CACHE_VERSION, 5)  # Object pairing changes independently of image decoding.
 
 u32 = lambda data, at: struct.unpack_from("<I", data, at)[0]
 
