@@ -15,9 +15,8 @@
 // A std::streambuf that deflates its put area into a gzip member written to
 // another streambuf; Loki's editor saves maps with it. The game never builds
 // one, so /OPT:REF drops its code, but its zlib references are why retail
-// pulls deflate.obj and crc32.obj first. Member names are Loki's assert text
-// (`_m_pDestBuf`, `_m_zstream`, `_m_pInBuf`, `_m_pOutBuf`) and its
-// constructor parameter `pDestBuf`.
+// pulls deflate.obj and crc32.obj first. Loki asserts on pDestBuf.
+// The destination member name follows the reader's _m_pSrcBuf.
 class TGzDeflateBuf : public std::streambuf {
 public:
     TGzDeflateBuf(std::streambuf* pDestBuf, int level = Z_DEFAULT_COMPRESSION,
@@ -52,7 +51,7 @@ private:
 // destructor and underflow overridden.
 class TGzInflateBuf : public std::streambuf {
 public:
-    TGzInflateBuf(std::streambuf* source);  // 0x4d6050
+    TGzInflateBuf(std::streambuf* pSrcBuf); // 0x4d6050
     virtual ~TGzInflateBuf();               // 0x4d6820
 
 private:
@@ -90,7 +89,6 @@ public:
     bool m_isGzip;         // +0x80: the source began with the gzip magic
     bool m_sourceEof;     // +0x81
     bool m_inflating;      // +0x82
-    char m_open;
 
 private:
     int _getC();                // 0x4d5fd0
