@@ -205,6 +205,7 @@ image that compiles them, no MAX change.
 | Creature attribute bits | Merge | `creatureFlags` (creature_flags.h) is the one domain; eight `g_cta*` constants in armygrp.h, ai_combat, ai_player and viewarmywindow retire. |
 | Spell-trait flags | Canonical (moved) | `ESpellTargetFlags`/`ESpellTraitFlags` beside `TSpellTraits` in armygrp.h; `SPELL_FLAG_DAMAGE` new. `RMG_SPELL_DISABLED_BY_DEFAULT` stays as the generator's alias because tools/homm3-rmg exports the `ERmg*` enums. |
 | DirectPlay connection flag | Reuse | the SDK's `DPLCONNECTION_CREATESESSION`; the project enum goes. |
+| DirectPlay system messages and player kind | Reuse | `CDPlay::ReceiveSystemMsg` (0x497910) switches on the SDK’s `DPSYS_*` message IDs and casts each packet to the corresponding `DPMSG_*` record. `CDPlayHeroes` tests the create and destroy packets’ `dwPlayerType` against `DPPLAYERTYPE_PLAYER` (0x552b40 and 0x552920). The two project enums had no independent type or encoding. |
 | Video ids | Canonical (new) | page turns and the transfer bar, by descriptor row. |
 | Spell effect 81 | Canonical (new) | `eSpellEffectAcidBreath`; `eSpellEffectPoof` is Complete's row 82. |
 | Window ids | Canonical (new or renamed) | recruit, high score (Dreamcast spellings), bottom view, overview count bands, `NORMAL_DIALOG_ICON_COUNT`. |

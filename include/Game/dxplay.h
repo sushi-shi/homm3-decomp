@@ -18,19 +18,6 @@ SIZE(DPLCONNECTION, 0x28);
 SIZE(DPMSG_CREATEPLAYERORGROUP, 0x30);
 SIZE(DPAPPLICATIONDESC2, 0x38);
 
-class CDPlayConnection;
-class CDPlayAddressElement;
-class CDPlayGroup;
-class CDPlayMsg;
-
-class CDPlaySession;
-template<class T> class CAutoArray;
-// Game-facing player-kind domain, using the SDK discriminants.
-enum EDPlayerType {
-    DPLAY_PLAYER_TYPE_GROUP = DPPLAYERTYPE_GROUP,
-    DPLAY_PLAYER_TYPE_PLAYER = DPPLAYERTYPE_PLAYER
-};
-
 // The Windows structure consumed here preserves the complete Dreamcast
 // value layout (E:\gamedcs\dxplay.h:57 for the constructor, :96 for
 // IsPasswordProtected).  HandleMPlayerLaunch's inlined Get(0) reaches

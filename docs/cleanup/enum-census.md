@@ -511,8 +511,8 @@ Merges (each one commit):
 | `RMG_HERO_COUNT`, `RMG_CREATURE_TYPE_COUNT`, `RMG_TERRAIN_COUNT` | `kNumHeroes`, `kNumCreatureTypes`, `kNumTerrainTypes` | the same per-id arrays; Rust reads `raw::k*` |
 
 Retained with a reason in the ledger: the generator's own limits, columns
-and sentinels (about 60 rmg rows); the DirectPlay and Miles SDK values
-(dxplay, soundmgr); per-window ids and extents; the Victor PCX format
+and sentinels (about 60 rmg rows); the Miles SDK values
+(soundmgr); per-window ids and extents; the Victor PCX format
 blocks (canonical, three images); `RMG_PLAYER_COUNT` (kNumPlayers has one
 owner per program while rmg_request.h is shared); `EVictoryHallLevel`/
 `EVictoryCastleLevel` (the editor's Loki-proven `TVCUpgradeTown::THallLevel`/
