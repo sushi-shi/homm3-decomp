@@ -93,7 +93,7 @@ some of the six first:
 
 The two table searches take locks through `gpSoundManager`, including the
 search inside the member `ThreadStopMP3`. Ordinary source-file helpers
-`saveStreamPosition` and `restoreStreamPosition` reproduce the lock,
+`SaveMP3Position` and `GetMP3Position` reproduce the lock,
 lookup and update blocks. VC6 expands both calls and both workers stay
 byte-exact. With file-static definitions VC6 omits their separate bodies
 and the import list stays in the workers' order. With ordinary external
@@ -103,8 +103,17 @@ transposed. An earlier body must have named open before the worker named
 loop count. Neither the Dreamcast thread nor the Mac playback code has an
 equivalent Miles open that identifies that body's operation.
 
+The two helper names are inferred from the Chinese SoD incremental
+link table and the reciprocal operations on the same saved-position
+records. Using that build’s cdecl convention, `GetMP3Position()` maps to
+6855 in the 6854–6855 interval at 0x6936f0 and `SaveMP3Position()` to
+5778 in 5777–5778 at 0x693f00. The former retrieves the saved value and
+seeks the stream to it. The play-only worker’s provisional name remains
+unresolved. Its `ProcessMP3Play(void*)` signature maps to 6978, outside
+the one-bucket interval at 3879 for 0x6937e0.
+
 **The play-only worker (lane FI, 2026-12-07).** The body that named start
-and open stood between `restoreStreamPosition` (which names set position)
+and open stood between `GetMP3Position` (which names set position)
 and `ProcessStopAndPlayMP3`, held open at a lower address than start and
 did not set a loop count; had it been expanded into the worker, the
 worker's own order (open, loop count, set position, start) would have put
@@ -114,7 +123,7 @@ has the room: `ProcessMP3Stop` is lines 1068..1071 and
 build emits nothing (the next gaps are 30 lines behind `ResumeStream` and 4
 ahead of `ThreadStopMP3`). The two retained thread procedures are the stop
 worker and the stop-and-play worker; `ProcessMP3Play`, a play-only worker
-that opens the waiting stream and starts it, is the third. With it defined
+that reopens the current stream and starts it, is the third. With it defined
 there the object lists the six names in retail's order and all 29
 functions of `soundmgr` stay exact: `imports-pull` 264 of 264, every named
 import of the game in retail's load order. Only the two calls and their
