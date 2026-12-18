@@ -1,5 +1,4 @@
-// textscroller.cpp - the Complete-era scenario-description scroller
-// compiland (provisional unit name; see include/Game/textscroller.h).
+// text_scroller.cpp - the scenario-description scroller.
 
 // LINK-ORDER BRACKET: text.obj's last row ends at 0x5b9f7c and
 // textntry.obj's own cinit/atexit thunk opens at 0x5ba8d0, so this
@@ -25,12 +24,17 @@
 #include "window.h"
 #include "winmgr.h"
 
+namespace {
+
 // The scroller's private slider. Retail proves the whole shape from the
 // constructor 0x5b9fb0 and the vtable 0x642cc8: a 0x6c-byte object whose
 // slider base ctor runs with the ten ordinary slider arguments, whose
 // vptr is then re-stored to 0x642cc8, and whose one extra dword at +0x68
 // is the owning scroller. That vtable copies slider's sixteen inherited
 // slots and overrides only slot 16, the state-change hook, at 0x5b9fa0.
+//
+// Mac RTTI names @unnamed@text_scroller_cpp@::type_text_slider.
+// The same scope fits all five SoD 3.1 jumps at 0x6c85a0..0x6c8690.
 class type_text_slider : public slider {
 public:
     type_text_scroller* m_owner;  // +0x68
@@ -45,7 +49,8 @@ SIZE(type_text_slider, 0x6c);
 
 // Mac saves the first argument (r4) as m_owner, forwards geometry from
 // r5..r10, and supplies a null callback to slider. Its caller at 0x25b40c
-// passes the owning scroller first; no callback parameter is present.
+// passes the owning scroller first. SoD 3.1 does the same at 0x6c896c
+// and calls 0x6c85a0, which passes a null callback to the base.
 MAC_ADDRESS(0x25b0c4, 0x80)
 type_text_slider::type_text_slider(type_text_scroller* scroller,
                                    int newX, int newY, int w, int h, int newId, int num,
@@ -66,6 +71,8 @@ void type_text_slider::on_state_change()
 {
     m_owner->scroll_to(currentState);
 }
+
+} // namespace
 
 // x/y/w/h arguments go to the widget base with a literal -1 id
 VA(0x005B9FB0, 0x2FF)

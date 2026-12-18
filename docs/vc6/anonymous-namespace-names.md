@@ -96,7 +96,7 @@ agree with the split inferred independently from header emission order.
 
 | Compiler input | Evidence in Chinese SoD |
 | --- | --- |
-| Shared header | The three sets of `TAutoStrPtr` methods in CreatureType, HeroDefs and SpellDefs, the campaign stream adapter, the ForceFeedback descriptor at 0x807a78 and the file names at 0x7c9208 and 0x7d23d8 all preserve case. |
+| Shared header | The three sets of `TAutoStrPtr` methods in CreatureType, HeroDefs and SpellDefs, the campaign stream adapter, the text scroller's slider, the ForceFeedback descriptor at 0x807a78 and the file names at 0x7c9208 and 0x7d23d8 all preserve case. |
 | Automatic header | The terrain and object traits, the four line helpers, the random object placer's three destructor names and the two resource file adapters use lower case after seeding. |
 
 The first game object in the SoD response file builds the shared
@@ -116,6 +116,14 @@ all three literal path spellings while keeping the 64 extra bytes in
 the debug frames and the eleven line variables in WINGRAPH.CPP.
 Ordinary `/Zi` loses both. The times are specific to this build, so
 Complete uses its own paths and clock.
+
+Mac RTTI at data+0x5dbfc names `@unnamed@text_scroller_cpp@::type_text_slider`.
+The Chinese build preserves `D:\Source_Code\Game\text_scroller.cpp` with
+scope number 51729518 at 05:51:06 UTC. The constructor at 0x6c85a0
+fits bucket 1779, both deleting names at 0x6c8610 fit 1927 and 5735,
+the destructor at 0x6c8660 fits 3557 and the state-change hook at
+0x6c8690 fits 3920. All the scroller's uses of its slider go through
+the public `slider` interface after construction.
 
 Older editor builds decode the same way. SoD 3.0 shows several incremental build
 sessions between 1999-09 and 2000-02-29. Buka's SP5 rebuild compiled every
