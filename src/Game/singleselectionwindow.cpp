@@ -2216,10 +2216,9 @@ public:
         font::EJustify justification,
         char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
         int readType, int insetX, int insetY)
-        : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, const_cast<char*>(text),
-                    const_cast<char*>(fontName), color, justification,
-                    const_cast<char*>(backgroundIcon), backgroundFrame, textWidgetId,
-                    textWidgetStyle, readType, insetX, insetY)
+        : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName,
+                    color, justification, backgroundIcon, backgroundFrame,
+                    textWidgetId, textWidgetStyle, readType, insetX, insetY)
     {
     }
 
