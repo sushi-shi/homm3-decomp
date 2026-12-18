@@ -504,9 +504,9 @@ def gnu2_member(mangled: str):
     Returns (operation, class scope, const, parameters), each parameter a
     (modifiers, base type) pair, or None. Only ordinary named members with
     builtin, class and enum parameters behind pointer, reference, const,
-    volatile and sign modifiers are read. Constructors, operators,
-    templates, repeated-type codes, arrays, function pointers and an
-    ellipsis are refused: an unread symbol proves nothing.
+    volatile and sign modifiers are read. A T backreference may reuse a
+    complete earlier parameter. Constructors, operators, templates, repeat
+    counts, arrays, function pointers and an ellipsis are refused.
     """
     head = re.match(r'([A-Za-z_]\w*?)__(C?)(?=[1-9Q])', mangled)
     if not head:
@@ -538,6 +538,18 @@ def gnu2_member(mangled: str):
         scope, position = qualified(head.end())
         parameters = []
         while position < len(mangled):
+            # g++ 2.95 counts the receiver as zero. In DrawTile's
+            # iPUsiiibT6 the last bool repeats the sixth argument.
+            if mangled[position] == 'T':
+                ref = re.match(r'T([1-9]\d+_|[1-9])', mangled[position:])
+                if not ref:
+                    return None
+                index = int(ref.group(1).rstrip('_'))
+                if index > len(parameters):
+                    return None
+                parameters.append(parameters[index - 1])
+                position += ref.end()
+                continue
             start = position
             while mangled[position:position + 1] in tuple('PRCVUS'):
                 position += 1
