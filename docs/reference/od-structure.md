@@ -1180,8 +1180,18 @@ At 0x5ce180 and 0x5ce2e0 the converters call the scalar stream operators
 through 0x406249 and 0x4056af. These jumps resolve to 0x5cf050 and
 0x5cedf0. Of `int`, `unsigned int`, `long` and `unsigned long`, only
 signed `long` fits both operators' jump intervals (3195–3196 and
-2898–2903). The reader alone also admits `unsigned int`. The converters'
-own return type and the names `readAs` and `writeAs` remain provisional.
+2898–2903). The reader alone also admits `unsigned int`.
+
+The converters return zero in EAX after the copy. A pointer to the file
+type explains how this type survives in VC6's name when the arguments
+describe only the stream and the destination width. With a stream pointer
+and a reference to the count, `readFrom` and `writeTo` returning `long*`
+land in buckets 2731 and 2843, inside 2730–2731 and 2842–2843. The old
+`int` helpers with stream references miss both. The new pair retains
+all 643 object contributions in order and all 424 paired SoD procedures.
+The writer's count also fits as a mutable reference. The const form
+follows the scalar and mask writers. These signatures are a joint
+inference, as the jump table does not store spelling or qualifiers.
 
 SoD places the reader between the tree's `end` and `erase` at
 0x5cb440 and 0x5cb660. The writer sits between the vector's
@@ -2213,10 +2223,9 @@ exact at `/ZI` and holds Complete):
   tried fits 7054..7059. The rename touches the map and events units.
 - The scalar stream names were recovered from separate inline bodies.
   See [Scalar file operations](#scalar-file-operations).
-- The object-type reader's scalar helper (0x5ce180) takes a second
-  argument, stores the value through it and returns zero; the editors'
-  `readValue(TRawIStream&)` takes one. No spelling tried fits its jump
-  (2730..2731).
+- The game's `readFrom` and `writeTo` take a stream pointer and a count
+  reference. The editors' `readValue(TRawIStream&)` takes one argument.
+  The paired jump intervals above support the game's pointer return.
 
 ## Asserts, release checks and traces
 
