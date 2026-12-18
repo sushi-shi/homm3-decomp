@@ -10,6 +10,10 @@
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 
+// The first town omitted in Restoration of Erathia is Conflux.
+// Keep the generator API aliases on the Rust side.
+pub use {eTownConflux as TOWN_TYPE_ROE_COUNT, kNumTownTypes as TOWN_TYPE_COUNT};
+
 // Public names used before the native line-shape spellings were recovered.
 pub use {eLS_e as LINE_END_E, kNumLineShapes as LINE_PATTERN_COUNT, TLineShape as ERmgLinePattern};
 

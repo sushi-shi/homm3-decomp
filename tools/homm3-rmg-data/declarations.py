@@ -27,7 +27,7 @@ RECORDS = (
     'TCombinationArtifact', 'TArtifactSlotMask',
 )
 CONSTRUCTED_RECORDS = frozenset(('TCombinationArtifact', 'TArtifactSlotMask'))
-CONSTANTS = ('ADVENTURE_OBJECT_TRAIT_COUNT', 'TOWN_TYPE_COUNT', 'TOWN_TYPE_ROE_COUNT')
+CONSTANTS = ('ADVENTURE_OBJECT_TRAIT_COUNT', 'TOWN_DWELLING_COUNT')
 DECLARATIONS = frozenset((cx.CursorKind.ENUM_DECL, cx.CursorKind.STRUCT_DECL,
                          cx.CursorKind.CLASS_DECL, cx.CursorKind.TYPEDEF_DECL))
 
@@ -242,9 +242,9 @@ def generate(sources):
     # These TU profiles supply the generator tables and the adventure-map domains.
     for filename in ('src/Editor/rmg.cpp', 'src/Editor/rmg_terrain.cpp', 'src/Game/game.cpp', 'src/Game/creaturetype.cpp'):
         declarations.index(sources.translation_unit(filename))
-    # The generator writes key colours and seer rewards without including
-    # their enum declarations. Read both directly from the game headers.
-    for filename in ('include/Game/keycolor.h', 'include/Game/seerrewardtype.h'):
+    # Read the event, key colour and seer reward domains from their own
+    # headers, independently of the generator's transitive includes.
+    for filename in ('include/Game/events.h', 'include/Game/keycolor.h', 'include/Game/seerrewardtype.h'):
         declarations.index(sources.translation_unit(filename))
     for name in DOMAIN_TYPES + RECORDS:
         declarations.emit(declarations.select(name))
