@@ -61,13 +61,15 @@ DATA(0x00698a94) int stables_bonus;
 // giHeroScreenSrcIndex and divideStatus, is named), and only a static lets
 // VC6 keep the inlined rotate_backpack / disassembly `this` copy apart from
 // the pointer load, as retail does (THeroScreenWindow::WindowHandler
-// 98.32 -> 99.9x%). Static linkage for g_selectedHeroIndex,
-// gbNoDismiss, iOrigHeroViewID or heroWin changes no body in this unit.
+// 98.32 -> 99.9x%). HeroView also uses direct PC-relative addresses
+// for this pointer and its roster index on Android (0x16e650, 0x16e6ae).
 // Defined with a zero: retail lays it out behind hero's walk-ordered .bss
 // (docs/vc6/data-layout.md).
 DATA(0x00698b20) static hero* g_currentHero = NULL;
-// Name fits retail's .bss order; no native spelling.
-DATA(0x00698a84) int g_selectedHeroIndex;
+// The player's roster slot, distinct from iOrigHeroViewID. HeroView
+// stores FindHero's result here before SetupHeroView draws the locators.
+// The name fits the .bss order. No native spelling survives.
+DATA(0x00698a84) static int g_selectedHeroIndex;
 DATA(0x00698a90) int gbNoDismiss;
 DATA(0x00698a50) int iOrigHeroViewID;
 DATA(0x00698a78) THeroScreenWindow* heroWin;
@@ -86,7 +88,7 @@ DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraitsTable[4];
 // 0x678420 and the reference cell immediately after it at 0x679c80, which is
 // what fixes the 156-row extent (0x679c80 - 0x678420 = 156 * 40).
 DATA(0x00678420)
-THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
+static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillArchery } },
     { eHeroAbilityCreature, { 2 } },
     { eHeroAbilityCreature, { eCreatureGriffin } },
@@ -438,17 +440,15 @@ DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][
 // would place them ahead of luck_bonus.
 // markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
 // 5; no shared name carries the level.
-static const int g_fifthLevelSpell = 5;
-// SetWinText loads this text bank for the hero screen.
-static const int g_heroScreenWinText = 6;
+static const int g_spellbindersHatSpellLevel = 5;
+// SetWinText selects the hero screen widgets by their gWinSetup window ID.
+static const int g_heroScreenWindowId = 6;
 // hero::applyCreatureStatBonuses's source-private values. The Vial of
 // Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
 // NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
 // specialty also grants +1 speed - NH3API names him Xeron, and only that
 // spelling is borrowed.
 static const int g_vialOfDragonBloodBonus = 5;
-
-void SetWinText(heroWindow* win, int winId);
 
 VA(0x004d71a0, 0x71)
 DC_ADDRESS(0x0ca728, 0x96)
@@ -1653,7 +1653,7 @@ std::bitset<kNumSpells> markArtifactSpells(int artifactId)
         break;
     case eArtifactSpellbindersHat: {
         for (int spell = 0; spell < kNumSpells; spell++) {
-            if (akSpellTraits[spell].m_level == g_fifthLevelSpell)
+            if (akSpellTraits[spell].m_level == g_spellbindersHatSpellLevel)
                 result[spell] = true;
         }
         break;
@@ -3502,7 +3502,7 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // to 74.13 with 128 branches. The shared-tail helper therefore cannot move
 // the whole-function cross-jump phase either, and is not retained.
 // Conventional release VERIFY is bounded as well (2026-08-21): evaluating
-// the header-inline `gpGame->GetCurrHero() == gpCurrentHero` invariant at
+// the header-inline `gpGame->GetCurrHero() == g_currentHero` invariant at
 // doses 1, 3 and 5 is byte-flat at 75.4051%. The release evaluation is a real
 // accessor candidate rather than an elided TRACE/ASSERT arm, but it does not
 // move this whole-function cross-jump phase.
@@ -4542,7 +4542,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
     heroWin = new THeroScreenWindow();
     if (!heroWin)
         MemError();
-    SetWinText(heroWin, g_heroScreenWinText);
+    SetWinText(heroWin, g_heroScreenWindowId);
 
     if (gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == g_currentHero->id) {

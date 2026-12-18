@@ -237,8 +237,6 @@ public:
         get_description() const;
 };
 
-class boat;
-
 // The two combat latches hero::Deallocate consults before dismissing the
 // army and before re-rolling the garrison. Defined in global.cpp
 // (0x6985a3 / 0x697744); declared here rather than by including
@@ -787,7 +785,7 @@ public:
     bool can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const;
     // 0x4e2840, RETAIL-ONLY (no DC row), `ret 8`: decides whether the
     // artifact being dragged may drop into an equipment slot.
-    // THeroScreenWindow::update_slot calls it THISCALL on gpCurrentHero
+    // THeroScreenWindow::update_slot calls it THISCALL on the displayed hero
     // with both ids on the stack. It is NOT DC's artifactAllowedInSlot
     // (dc 0x37d88, the artifact.h free inline): this member uses that
     // primitive and adds occupancy/combination checks and displaced-slot
@@ -1384,6 +1382,8 @@ public:
 };
 SIZE(type_movement_constants, 0x78);
 extern type_movement_constants move_constants;
+// This hero.cpp entry point loads both the ballistics and movement tables.
+bool initialize_ballistics_table();
 
 // E:\gamedcs\hero.cpp:267
 std::bitset<kNumSpells> markArtifactSpells(int artifactId);
@@ -1394,21 +1394,13 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
 // its adjacent dword is initialized to -1 by the same static initializer,
 // and every artifact-drag path treats the pair as one artifact record.
 // The second is the selected army slot used by the hero-screen message
-// paths. Both spellings are role-derived because no retail symbols survive.
+// paths. Android exports both at 0x37de4c and 0x37ddb4.
 extern type_artifact holding_artifact;
 extern int giHeroScreenSrcIndex;
-// The hero on screen is hero.cpp's own static (g_currentHero there).
-// HeroView stores GetLocalPlayer()->FindHero(gpCurrentHero->id) here before
-// SetupHeroView. UpdateHeroLocator compares it with topHero + locator index.
-extern int g_selectedHeroIndex;
-// HeroView's second argument, stashed on entry (0x4e1809 stores EDX
-// straight into this cell). SetupHeroView reads it as the "dismiss button
-// stays dead" latch, a full DWORD. The name is role-derived from
-// HeroView's own parameter and is PROVISIONAL.
+// HeroView saves the dismiss flag and original hero ID at entry
+// (0x4e1809 and 0x4e1805). SetupHeroView reads the full DWORD flag.
+// Android exports both at 0x37de5c and 0x37ddb8.
 extern int gbNoDismiss;
-// HeroView's FIRST argument, stashed on entry beside the one above
-// (0x4e1805 stores ECX straight into this cell). Role-derived from that
-// parameter and PROVISIONAL for the same reason.
 extern int iOrigHeroViewID;
 
 // The vtable and destructor prove direct CAdvPopup inheritance. Complete
@@ -1518,8 +1510,8 @@ SIZE(THeroScreenWindow, 0x68);
 // `new THeroScreenWindow` result here (0x4e181c) before calling
 // SetupHeroView, and every hero-screen updater in this compiland
 // broadcasts through it - 49 retail references, all inside hero.obj's
-// hero-screen block plus hero::hero's clear. Spelling role-derived; no
-// public symbol survives for it.
+// hero-screen block plus hero::hero's clear. Android exports heroWin
+// at 0x37ddc4.
 extern THeroScreenWindow* heroWin;
 // Retail 0x698a44, the hero screen's split mode: the SPLIT button raises
 // it and the army-slot arms clear it once they have split. HeroView
