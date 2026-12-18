@@ -210,10 +210,36 @@ struct TRmgGroundTile {
     unsigned m_unknown30 : 2;
 };
 
-struct TRmgGroundTileData {
+struct TRmgBorderConnection {
+    unsigned m_present : 1;
+    // Key colour for a guarded connection; its interpretation needs m_present.
+    unsigned m_guardColor : 4;
+    unsigned m_unknown05 : 27;
+};
+
+class type_map_square {
+public:
+    std::vector<type_object*> m_objects;    // +0x00
+    type_3d_point m_previousTile;         // +0x10
+    // The cost words and the flags at +0x28 are bitfields of the cell.
+    // SoD 0x600040 updates all three by masking dwords. VC6 charges two
+    // extra tuples per access through a nested record. Direct fields put
+    // set_distance_to_center at 39 and set_distance_to_border at 56.
+    unsigned m_cost : 16;                   // +0x1c
+    // Zone flood 0x53f1a0 clears this high word at the seed (0x53f242),
+    // stays in the supplied zone (0x53f339), and relaxes it with step
+    // costs 2/3 (0x53f34a..0x53f377). Ground-connection selection reads
+    // it at 0x5412e9..0x5412ef to rank candidate crossings.
+    unsigned m_zonePathCost : 16;
+    // The connection pass extracts the signed zone id from bits 16..23
+    // with `shl 8; sar 24` while ranking candidate squares by the low word.
+    unsigned m_objectDistance : 16;         // +0x20
+    signed m_zone : 8;
+    signed m_connectionZone : 8;
+    TRmgGroundTile m_tile;                  // +0x24
     // Road adapter 0x532360 writes all eight low bits; 0x53244a/0x532453
     // sign-extends the frame.
-    signed m_roadFrame : 8;
+    signed m_roadFrame : 8;                // +0x28
     // Bit k bars a river from entering through side k. North is up:
     //     3
     //   2 . 0
@@ -252,40 +278,6 @@ struct TRmgGroundTileData {
     unsigned m_riverJoinTarget : 1;
     unsigned m_riverOutletTarget : 1;
     unsigned m_nearRiver : 1;
-};
-
-struct TRmgBorderConnection {
-    unsigned m_present : 1;
-    // Key colour for a guarded connection; its interpretation needs m_present.
-    unsigned m_guardColor : 4;
-    unsigned m_unknown05 : 27;
-};
-
-class type_map_square {
-public:
-    std::vector<type_object*> m_objects;    // +0x00
-    type_3d_point m_previousTile;         // +0x10
-    // The two cost words are bitfields of the cell itself, not members of
-    // nested records: every access in the /Od SoD 3.1 game is a plain
-    // field mask either way, but a nested record costs each access two
-    // more IL tuples, and retail's inline decisions need the lighter
-    // accessors (set_distance_to_center at 39, a free site;
-    // set_distance_to_border at 60):
-    // with them mark_road_distances, floodWaterZoneDistances and
-    // routeRiverBedTowardExit are exact under the /Od type_3d_point(x, y, z) constructor.
-    unsigned m_cost : 16;                   // +0x1c
-    // Zone flood 0x53f1a0 clears this high word at the seed (0x53f242),
-    // stays in the supplied zone (0x53f339), and relaxes it with step
-    // costs 2/3 (0x53f34a..0x53f377). Ground-connection selection reads
-    // it at 0x5412e9..0x5412ef to rank candidate crossings.
-    unsigned m_zonePathCost : 16;
-    // The connection pass extracts the signed zone id from bits 16..23
-    // with `shl 8; sar 24` while ranking candidate squares by the low word.
-    unsigned m_objectDistance : 16;         // +0x20
-    signed m_zone : 8;
-    signed m_connectionZone : 8;
-    TRmgGroundTile m_tile;                  // +0x24
-    TRmgGroundTileData m_tileData;          // +0x28
     TRmgBorderConnection m_connection;  // +0x2c
 
     type_map_square();
@@ -317,14 +309,20 @@ public:
     unsigned int get_distance_to_center() const { return m_cost; }
     // The /Od SoD 3.1 game's getter (0x610f40). Role-derived name.
     int getConnectionZone() const { return m_connectionZone; }
-    unsigned int get_direction_to_border() const { return m_tileData.m_connectionDirection; }
+    unsigned int get_direction_to_border() const
+    {
+        return m_connectionDirection;
+    }
     // The object-distance flood's cost word. The /Od SoD 3.1 game keeps
     // both out of line (0x611430, 0x611460, behind add_object, their first
     // caller). The setter's name is role-derived.
     //
     // Evidence: the SoD jump fits get_distance_to_trigger.
     unsigned int get_distance_to_trigger() const { return m_objectDistance; }
-    unsigned int getBlockedDirections() const { return m_tileData.m_blockedDirections; }
+    unsigned int getBlockedDirections() const
+    {
+        return m_blockedDirections;
+    }
     type_3d_point get_previous_point() const { return m_previousTile; }
     // Connection-mark reads of the path opener (openConnectionPath has the
     // evidence): retail tests the present bit in memory and loads the key
@@ -346,30 +344,45 @@ public:
     // The map adapters read these fields through separate accessors.
     // SoD 3.1 0x5ff770..0x5ff800, 0x5ff8c0, 0x5ffab0..0x5ffae0
     // and 0x5fff30..0x5fffc0. Names inferred.
-    int get_river_tile() const { return m_tile.m_riverFrame; }
-    TRiverType get_river_type() const { return static_cast<TRiverType>(m_tile.m_riverType); }
-    int get_road_tile() const { return m_tileData.m_roadFrame; }
-    TRoadType get_road_type() const { return static_cast<TRoadType>(m_tile.m_roadType); }
+    int get_river_tile() const
+    {
+        return m_tile.m_riverFrame;
+    }
+    TRiverType get_river_type() const
+    {
+        return static_cast<TRiverType>(m_tile.m_riverType);
+    }
+    int get_road_tile() const
+    {
+        return m_roadFrame;
+    }
+    TRoadType get_road_type() const
+    {
+        return static_cast<TRoadType>(m_tile.m_roadType);
+    }
 
     // RepairWaterZoneBorders tests this flag after truncating it to a byte
     // at 0x53fe30, then is_passable(), whose rock test folds into the
     // caller's own and leaves the dword bit test.
     bool hasObstacleFill() const
     {
-        return m_tileData.m_obstacleFill != 0;
+        return m_obstacleFill != 0;
     }
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
     // This byte result preserves that narrow test; a direct bitfield
     // condition instead folds to test dword ptr [item+0x28],imm.
     bool hasPathClearance() const
     {
-        return m_tileData.m_pathClearance != 0;
+        return m_pathClearance != 0;
     }
     TTerrainType get_terrain() const
     {
         return static_cast<TTerrainType>(m_tile.m_landType);
     }
-    int get_tile_number() const { return m_tile.m_terrainFrame; }
+    int get_tile_number() const
+    {
+        return m_tile.m_terrainFrame;
+    }
     // SoD 3.1 calls this signed zone getter (0x5ff8f0) from the outline
     // walk and both footprint checks. Name inferred.
     int get_zone_number() const { return m_zone; }
@@ -380,12 +393,12 @@ public:
     // 0x613370); byte-neutral in both images against an unsigned char result.
     bool shouldPaintZoneTerrain() const
     {
-        return m_tileData.m_paintZoneTerrain != 0;
+        return m_paintZoneTerrain != 0;
     }
     // Group fit 0x546ed5 shifts bit 23 and tests the byte result.
     bool is_perimeter() const
     {
-        return m_tileData.m_placementOutline != 0;
+        return m_placementOutline != 0;
     }
     // Connection flood: the visited bit is read and written through the
     // same byte boundary the other flag queries use; the flood marks the
@@ -394,18 +407,29 @@ public:
     // Probe (PR #285, 2026-12-14): static_cast<bool> of the bit gives SoD
     // 91.89 (no compare). The SoD jumps fit is_connected_to_shipyard and
     // set_connected_to_shipyard.
+    // With m_connectionVisited on this class, the same comparison
+    // preserves the strength load in createShipyardConnection (0x541ad0).
     bool is_connected_to_shipyard() const
     {
-        return m_tileData.m_connectionVisited != 0;
+        return m_connectionVisited != 0;
     }
 
     // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
-    void setPaintZoneTerrain(bool paint) { m_tileData.m_paintZoneTerrain = paint; }
+    void setPaintZoneTerrain(bool paint)
+    {
+        m_paintZoneTerrain = paint;
+    }
     // The /Od SoD 3.1 game's setter (0x60b610).
     void set_zone(int zone) { m_zone = zone; }
     // Evidence: the six flip queries' names fit the SoD jumps.
-    bool is_flipped_horizontal() const { return m_tileData.m_terrainFlipX != 0; }
-    bool is_flipped_vertical() const { return m_tileData.m_terrainFlipY != 0; }
+    bool is_flipped_horizontal() const
+    {
+        return m_terrainFlipX != 0;
+    }
+    bool is_flipped_vertical() const
+    {
+        return m_terrainFlipY != 0;
+    }
 
     // Native Mac group callers expand this byte-valued predicate. The
     // ordinary source-defined control retains calls; direct field tests
@@ -413,14 +437,14 @@ public:
     // shape; its seven-unit Windows control loses no exact functions.
     // Water remains passable here; callers apply their own water policy.
     // The /Od SoD 3.1 game's body (0x5ffb10) reads the land type field
-    // directly, with no get_terrain() call. That costs 44 (not free, against
-    // 39 through the getter): place_mine then keeps retail's third clear()
-    // a call (98.38 -> 100 with the direct-return get_center), and the
-    // /Od-shaped place_obstacle and mark_road_distances need their braced
-    // bodies (rmg.cpp has the measurements).
+    // directly, with no get_terrain() call. The direct m_passable field
+    // and the land type in m_tile give this predicate a cost of 42.
+    // A nested passability flag costs 44 and changes place_mine in the
+    // editor. Moving the land type out of m_tile as well drops the cost
+    // to 40 and changes the game's place_obstacle and creature quest.
     bool is_passable() const
     {
-        return m_tileData.m_passable && m_tile.m_landType != eTerrainRock;
+        return m_passable && m_tile.m_landType != eTerrainRock;
     }
     // Placement helpers 0x531170/0x5318b0/0x531cf0 all shift bit 22 and
     // test the truncated byte. Direct bitfield conditions fold to a dword
@@ -428,10 +452,13 @@ public:
     // Evidence: the /Od body (0x5ffb70) converts with an explicit compare.
     bool is_trigger() const
     {
-        return m_tileData.m_objectEntrance != 0;
+        return m_objectEntrance != 0;
     }
     // SoD 3.1 at 0x61dc70 marks one of the four cardinal directions.
-    void blockDirection(int direction) { m_tileData.m_blockedDirections |= 1 << direction; }
+    void blockDirection(int direction)
+    {
+        m_blockedDirections |= 1 << direction;
+    }
     // The /Od SoD 3.1 game's setter (0x611dc0). Role-derived name.
     void setConnection(bool present, int guardColor)
     {
@@ -440,7 +467,7 @@ public:
     }
     void set_connected_to_shipyard(bool visited)
     {
-        m_tileData.m_connectionVisited = visited;
+        m_connectionVisited = visited;
     }
     // CreateRiver's predicate reads shift the high tile bits and test a
     // byte result. These queries recover that boundary; direct field tests
@@ -448,19 +475,43 @@ public:
     //
     // Evidence: the SoD jumps fit is_water_source, is_water_sink,
     // river_is_adjacent and the four flip queries.
-    bool is_water_source() const { return m_tileData.m_riverJoinTarget != 0; }
-    bool is_water_sink() const { return m_tileData.m_riverOutletTarget != 0; }
-    bool river_is_adjacent() const { return m_tileData.m_nearRiver != 0; }
-    bool river_is_flipped_horizontal() const { return m_tileData.m_riverFlipX != 0; }
-    bool river_is_flipped_vertical() const { return m_tileData.m_riverFlipY != 0; }
-    bool road_is_flipped_horizontal() const { return m_tileData.m_roadFlipX != 0; }
-    bool road_is_flipped_vertical() const { return m_tileData.m_roadFlipY != 0; }
+    bool is_water_source() const
+    {
+        return m_riverJoinTarget != 0;
+    }
+    bool is_water_sink() const
+    {
+        return m_riverOutletTarget != 0;
+    }
+    bool river_is_adjacent() const
+    {
+        return m_nearRiver != 0;
+    }
+    bool river_is_flipped_horizontal() const
+    {
+        return m_riverFlipX != 0;
+    }
+    bool river_is_flipped_vertical() const
+    {
+        return m_riverFlipY != 0;
+    }
+    bool road_is_flipped_horizontal() const
+    {
+        return m_roadFlipX != 0;
+    }
+    bool road_is_flipped_vertical() const
+    {
+        return m_roadFlipY != 0;
+    }
 
     // SoD 3.1 writes individual packed fields at 0x5ffff0, 0x600130, 0x6003c0,
     // 0x6004d0, 0x6005d0, 0x6010b0, 0x601100, 0x601150 and 0x6011a0.
     //
     // Evidence: the SoD jump fits set_beach_border.
-    void set_beach_border(bool coastal) { m_tileData.m_coastal = coastal; }
+    void set_beach_border(bool coastal)
+    {
+        m_coastal = coastal;
+    }
     // Connection-path state: zone path cost, direction and connection zone.
     // The map editor keeps it out of line in buildZoneConnectionPaths
     // (h3maped 0x4a59e2, thiscall, ret 0xc) and expands it in both floods
@@ -475,7 +526,7 @@ public:
                                 int connectionZone)
     {
         m_zonePathCost = cost;
-        m_tileData.m_connectionDirection = direction;
+        m_connectionDirection = direction;
         m_connectionZone = connectionZone;
     }
     // Retail road/river relaxation copies the predecessor to a separate
@@ -494,8 +545,14 @@ public:
         m_cost = cost;
         m_previousTile = previous;
     }
-    void set_passable(bool passable) { m_tileData.m_passable = passable; }
-    void set_perimeter(bool outline) { m_tileData.m_placementOutline = outline; }
+    void set_passable(bool passable)
+    {
+        m_passable = passable;
+    }
+    void set_perimeter(bool outline)
+    {
+        m_placementOutline = outline;
+    }
     // Evidence: the SoD jump fits set_distance_to_trigger with an unsigned
     // distance (short and unsigned long fit too).
     void set_distance_to_trigger(unsigned int distance) { m_objectDistance = distance; }
@@ -596,7 +653,7 @@ SIZE(type_treasure_def, 0x14);
 // location in the original headers is inferred.
 inline void type_map_square::set_river_adjacent(bool nearRiver)
 {
-    m_tileData.m_nearRiver = nearRiver;
+    m_nearRiver = nearRiver;
 }
 
 // The editor emits each writer immediately after the adapter's
@@ -611,8 +668,8 @@ inline void type_map_square::set_river_tile(TRiverType riverType, int frame,
 {
     m_tile.m_riverType = riverType;
     m_tile.m_riverFrame = frame;
-    m_tileData.m_riverFlipX = flipX;
-    m_tileData.m_riverFlipY = flipY;
+    m_riverFlipX = flipX;
+    m_riverFlipY = flipY;
 }
 
 inline void type_map_square::set_river_type(TRiverType type)
@@ -624,9 +681,9 @@ inline void type_map_square::set_road_tile(TRoadType roadType, int frame,
     bool flipX, bool flipY)
 {
     m_tile.m_roadType = roadType;
-    m_tileData.m_roadFrame = frame;
-    m_tileData.m_roadFlipX = flipX;
-    m_tileData.m_roadFlipY = flipY;
+    m_roadFrame = frame;
+    m_roadFlipX = flipX;
+    m_roadFlipY = flipY;
 }
 
 inline void type_map_square::set_road_type(TRoadType type)
@@ -650,18 +707,18 @@ inline void type_map_square::setObstacleFill(unsigned char obstacleFill)
 {
     if (m_connection.m_present)
         return;
-    m_tileData.m_obstacleFill = obstacleFill;
+    m_obstacleFill = obstacleFill;
     if (obstacleFill)
-        m_tileData.m_pathClearance = 0;
+        m_pathClearance = 0;
 }
 
 inline void type_map_square::setPathClearance(unsigned char pathClearance)
 {
     if (m_connection.m_present)
         return;
-    m_tileData.m_pathClearance = pathClearance;
+    m_pathClearance = pathClearance;
     if (pathClearance)
-        m_tileData.m_obstacleFill = 0;
+        m_obstacleFill = 0;
 }
 
 VA(0x00546940, 0x49) // anchor-callers + packed cell fields; thiscall ret 0x10
@@ -670,8 +727,8 @@ inline void type_map_square::set_terrain(TTerrainType terrain, int frame,
 {
     m_tile.m_landType = terrain;
     m_tile.m_terrainFrame = frame;
-    m_tileData.m_terrainFlipX = flipX;
-    m_tileData.m_terrainFlipY = flipY;
+    m_terrainFlipX = flipX;
+    m_terrainFlipY = flipY;
 }
 
 inline void type_map_square::set_tile(int frame)
@@ -681,17 +738,17 @@ inline void type_map_square::set_tile(int frame)
 
 inline void type_map_square::set_trigger(bool entrance)
 {
-    m_tileData.m_objectEntrance = entrance;
+    m_objectEntrance = entrance;
 }
 
 inline void type_map_square::set_water_sink(bool target)
 {
-    m_tileData.m_riverOutletTarget = target;
+    m_riverOutletTarget = target;
 }
 
 inline void type_map_square::set_water_source(bool target)
 {
-    m_tileData.m_riverJoinTarget = target;
+    m_riverJoinTarget = target;
 }
 
 // The game loader inlines construction of each reference. Its owned outline
@@ -1033,34 +1090,25 @@ inline type_map_square* type_random_map::get_square(type_2d_point point) const
     return m_mapItems + point.m_x + point.m_y * m_mapWidth;
 }
 
-// Flatten the level, row and column into one cell index. A direct index
-// return preserves all 39 retained bytes and restores
-// repairWaterZoneBorders' expansion; a named index blocks it.
-// Delegating the three-coordinate overload through a position temporary
-// nests this body under each caller and keeps calls out of line where
-// retail expands them (mark_rock, remove_object,
-// canPlaceTreasureGroup). Mac expands this lookup in every RMG
-// caller. Complete retains its only copy after place_obstacle at
-// 0x5378e0. The header inline also resolves eight more Mac pairs.
-// Retail keeps ten calls in seven callers (place_obstacle,
-// openConnectionPath, the ground, gate and monolith connections,
-// tryPlaceMine and the seer hut). place_obstacle's two now come from the
-// generator lookup above, which emits this copy. Five others sit in
-// expanded placeGuard copies, where
-// retail refuses this lookup but expands the cell's objects.size():
-// their nested budgets are 42..52 in retail, 54..107 here.
-// Group the cell index before adding it to the base. Both groupings
-// produce the SoD 3.1 /Od body at 0x601400. In Complete, adding the
-// column separately costs the position insert in floodWaterZoneDistances
-// (0x53f1a0). The grouped expression now also keeps create_quest exact.
+// Complete retains this header inline behind place_obstacle (0x5378e0).
+// A named index prevents expansion in repairWaterZoneBorders. Delegating
+// the coordinate overload through a point keeps unwanted calls in
+// mark_rock, remove_object and canPlaceTreasureGroup.
 //
-// Mac place_object (0x242708..0x24271c) scales column and row separately
-// before adding the base. That supports the same cell calculation but
-// favours the separate additions in the Mac source.
+// SoD 3.1 at 0x601400 adds the column to the base before scaling the
+// row within its level. Mac independently scales the two offsets in
+// place_object (0x242708) and the water zone flood (0x241004). The
+// three other get_square overloads use the same order.
+//
+// Grouping the whole index before adding the base shortens the /Od
+// body from 62 to 59 bytes. Both forms give the same optimized lookup.
+// The direct expression costs 55. With the direction and passability
+// bits on the cell, both floodWaterZoneDistances in the game and
+// place_mine in the editor retain the original vector expansions.
 VA(0x005378E0, 0x27)
 inline type_map_square* type_random_map::get_square(type_3d_point point) const
 {
-    return m_mapItems + (point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth);
+    return m_mapItems + point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth;
 }
 
 // Retail keeps this lookup out of line inside nested clear, destroy and
@@ -1069,10 +1117,7 @@ inline type_map_square* type_random_map::get_square(type_3d_point point) const
 // SoD 3.1 game has it (0x6014c0: the column added to the base, then the
 // scaled row), cost 41; the named index it replaces (44) was
 // replay-neutral and byte-neutral in every rmg unit of both images.
-// The three-coordinate position overload keeps its direct return
-// (cost 53): any 55..58 spelling loses connectZones' mark_shipyard_connection
-// expansion. Mac retail expands it in canPlaceTreasureGroup and
-// commitTreasureGroup where the Mac candidate called it: a header inline.
+// Mac expands this lookup in canPlaceTreasureGroup and commitTreasureGroup.
 VA(0x00546990, 0x1E) // anchor-callee reset expansions; Complete-only helper
 inline type_map_square* type_random_map::get_square(int x, int y) const
 {
@@ -2312,7 +2357,6 @@ protected:
 SIZE(type_3d_point, 0x0c);
 SIZE(TTilePoint, 0x08);
 SIZE(TRmgGroundTile, 0x04);
-SIZE(TRmgGroundTileData, 0x04);
 SIZE(TRmgBorderConnection, 0x04);
 SIZE(type_obstacle_weight, 0x4c);
 SIZE(type_object_type_link, 0xe8);

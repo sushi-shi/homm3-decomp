@@ -742,35 +742,35 @@ void type_map_square::clear()
     m_objects.clear();
     m_tile.m_landType = eTerrainWater;
     m_tile.m_terrainFrame = RMG_WATER_BASE_FRAME;
-    m_tileData.m_terrainFlipX = 0;
-    m_tileData.m_terrainFlipY = 0;
+    m_terrainFlipX = 0;
+    m_terrainFlipY = 0;
     m_tile.m_riverType = 0;
     m_tile.m_riverFrame = 0;
-    m_tileData.m_riverFlipX = 0;
-    m_tileData.m_riverFlipY = 0;
+    m_riverFlipX = 0;
+    m_riverFlipY = 0;
     m_tile.m_roadType = 0;
-    m_tileData.m_roadFrame = 0;
-    m_tileData.m_roadFlipX = 0;
-    m_tileData.m_roadFlipY = 0;
-    m_tileData.m_objectEntrance = 0;
-    m_tileData.m_coastal = 0;
-    m_tileData.m_placementOutline = 0;
-    m_tileData.m_passable = 1;
-    m_tileData.m_obstacleFill = 0;
-    m_tileData.m_pathClearance = 1;
-    m_tileData.m_paintZoneTerrain = 0;
+    m_roadFrame = 0;
+    m_roadFlipX = 0;
+    m_roadFlipY = 0;
+    m_objectEntrance = 0;
+    m_coastal = 0;
+    m_placementOutline = 0;
+    m_passable = 1;
+    m_obstacleFill = 0;
+    m_pathClearance = 1;
+    m_paintZoneTerrain = 0;
     m_connection.m_present = 0;
-    m_tileData.m_riverJoinTarget = 0;
-    m_tileData.m_riverOutletTarget = 0;
-    m_tileData.m_nearRiver = 0;
+    m_riverJoinTarget = 0;
+    m_riverOutletTarget = 0;
+    m_nearRiver = 0;
     m_zone = RMG_NO_ZONE;
     m_connectionZone = RMG_NO_ZONE;
     m_cost = RMG_CLEARED_CELL_COST;
     m_zonePathCost = RMG_CLEARED_CELL_COST;
     m_objectDistance = RMG_CLEARED_CELL_COST;
     m_previousTile.m_x = RMG_NO_POSITION;
-    m_tileData.m_connectionDirection = 0;
-    m_tileData.m_blockedDirections = 0;
+    m_connectionDirection = 0;
+    m_blockedDirections = 0;
 }
 
 // Mac and SoD 3.1 put both methods between clear and the map constructor.
@@ -790,8 +790,8 @@ void type_map_square::remove(type_object* object)
     {
         m_objects.erase(entry);
         if (m_objects.size() == 0) {
-            m_tileData.m_passable = 1;
-            m_tileData.m_objectEntrance = 0;
+            m_passable = 1;
+            m_objectEntrance = 0;
         }
         m_objectDistance = RMG_CLEARED_CELL_COST;
     }
@@ -1558,15 +1558,29 @@ void type_map_square::save(TAbstractFile* outfile)
     write_char(outfile, m_tile.m_riverType);
     write_char(outfile, m_tile.m_riverFrame);
     write_char(outfile, m_tile.m_roadType);
-    write_char(outfile, m_tileData.m_roadFrame);
+    write_char(outfile, m_roadFrame);
     char flags = 0;
-    if (m_tileData.m_terrainFlipX) flags |= RMG_TILE_TERRAIN_FLIP_X;
-    if (m_tileData.m_terrainFlipY) flags |= RMG_TILE_TERRAIN_FLIP_Y;
-    if (m_tileData.m_riverFlipX) flags |= RMG_TILE_RIVER_FLIP_X;
-    if (m_tileData.m_riverFlipY) flags |= RMG_TILE_RIVER_FLIP_Y;
-    if (m_tileData.m_roadFlipX) flags |= RMG_TILE_ROAD_FLIP_X;
-    if (m_tileData.m_roadFlipY) flags |= RMG_TILE_ROAD_FLIP_Y;
-    if (m_tileData.m_coastal) flags |= RMG_TILE_COASTAL;
+    if (m_terrainFlipX) {
+        flags |= RMG_TILE_TERRAIN_FLIP_X;
+    }
+    if (m_terrainFlipY) {
+        flags |= RMG_TILE_TERRAIN_FLIP_Y;
+    }
+    if (m_riverFlipX) {
+        flags |= RMG_TILE_RIVER_FLIP_X;
+    }
+    if (m_riverFlipY) {
+        flags |= RMG_TILE_RIVER_FLIP_Y;
+    }
+    if (m_roadFlipX) {
+        flags |= RMG_TILE_ROAD_FLIP_X;
+    }
+    if (m_roadFlipY) {
+        flags |= RMG_TILE_ROAD_FLIP_Y;
+    }
+    if (m_coastal) {
+        flags |= RMG_TILE_COASTAL;
+    }
     write_char(outfile, flags);
 }
 
@@ -6662,13 +6676,11 @@ static void insertRmgWorkItem(
 // seed, the popped cell and the neighbours, the path cost through
 // get_distance_to_border() and the zone through get_zone_number(), the neighbour bounds
 // as field reads. Both images are exact.
-// Budget (replay, lanes MR3 and GA): retail expands insertRmgWorkItem's
-// position insert (64) only when that helper's nested budget
-// (B - insertRmgWorkItem) / 3 reaches 106, B being what the charged sites
-// before it leave of 1000: two vector constructors, 3 x getMapItem(position),
-// 2 x set_distance_to_border, size(), operator+ and the /Od type_3d_point(x, y, z)
-// it expands (58). With the cost words as nested records set_distance_to_border cost
-// 64 and B fell 8 short (94.24); as bitfields of the cell it costs 60.
+// VC6 gives insertRmgWorkItem's nested calls (budget - 145) / 3.
+// With three get_square calls at 55, keeping the direction in a
+// separate record costs 58 at each set_distance_to_border. That leaves
+// 461, then 105 less size()'s 42, one short of positions.insert's 64
+// (94.24%). Direct bitfields cost 56 at each setter and leave 64.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
 OD_ADDRESS(0x60f910, 0x275)
@@ -7269,7 +7281,7 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // Windows-flat in both images.
 // Retail's one retained getMapItem call (the first lookup, both images) is
 // a budget refusal inside the generator's by-value forwarder, not a refused
-// direct call: at the floor budget of 1000 the direct lookup (cb 53) always
+// direct call: at the floor budget of 1000 the direct lookup (cb 55) always
 // expands, and the forwarder's nested lookup is refused once the root has
 // six more candidate sites behind it. The sites are the cell's get_zone_number(),
 // is_connected() and getGuardColor() and the position accessors of
@@ -9504,9 +9516,9 @@ int type_random_map_generator::get_guard_value(type_map_zone* zone, int value)
 // score, one index for the outline and the pick. Map editor 99.19 -> 100;
 // the game stays exact.
 // Mac's outline loop (0x249438..0x249518) translates through
-// operator+(type_3d_point, type_2d_point) and looks the cell up by position;
-// that expansion costs the editor 104 inline budget, so its third clear()
-// expands where retail keeps the call (93.10). Byte-flat in the game.
+// operator+(type_3d_point, type_2d_vector) and looks the cell up by
+// position. With the direct m_passable flag the editor gives the third
+// clear's nested _Destroy 49 instead of 48, retaining the clear call.
 // The three _Destroy calls fold to the retail artifact-vector ret-8 body.
 VA(0x00545580, 0x401)
 MAC_ADDRESS(0x249214, 0x46c)

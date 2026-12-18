@@ -901,8 +901,10 @@ forms; od-structure.md lists the dips they leave.
 
 - `TRmgMapItem::isObjectEntrance` and `isConnectionVisited` compare
   explicitly (0x5ffb70, 0x613370). `createShipyardConnection` is 97.61%.
-- `type_random_map::getMapItem(TRmgMapPosition)` adds the column to the
-  base first, as 0x601400 does; both retained bodies stay exact.
+- `type_random_map::get_square(type_3d_point)` adds the column to the
+  base first, as 0x601400 does. The direct form also matches the game
+  and editor callers with the direction and passability flags at +0x28
+  declared on `type_map_square`.
 - `load_vector` reads through the stream (see the lane OD-G2 entry).
 - `army::animate_missile` presents through `UpdateScreen` (0x47baa0)
   instead of the fixed-viewport `ScrollTo`/`UpdateCombatArea` facades,
@@ -1142,6 +1144,10 @@ load in EBX and the second value read in `createShipyardConnection`
 Comparing against 1 also moves the connection flood off its exact body.
 Chinese SoD 3.1 keeps the zero comparison at 0x613370. The conditional
 gives only 71.79% there. No difference in gameplay is implied.
+
+Resolved with the flags at +0x28 declared directly on the cell. The
+zero comparison now gives the same optimized game and editor functions
+as the earlier conditional, including both callers and their emission order.
 
 ### Building inclusion rows (2026-12-18)
 
