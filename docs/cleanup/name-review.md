@@ -122,10 +122,15 @@ Dreamcast procedures are paired by their actual `DC_ADDRESS` claims,
 including paired interfaces with one matching implementation. Parameter
 evidence uses the position after removing implicit `this` and the hidden
 structure result. A local must have a unique spelling in both the paired
-procedure and our body to qualify automatically. A file static needs its
-own Dreamcast compiland when relying on CodeView. For a nested anonymous
-enum the owner, spelling and evaluated value must all agree. For example,
-Dreamcast class 17481 links to enum 17498, which confirms
+procedure and our body to qualify automatically. If that token denotes
+a different record and another native local matches the authored record
+or pointer type, that declaration requires review. In Dreamcast
+`OnRequestHeroFaceMsg` at 0x14196c, `pMsg` points to the request and
+`msg` is the reply. The token `msg` alone would attest the wrong variable.
+
+A file static needs its own Dreamcast compiland when relying on CodeView.
+For a nested anonymous enum the owner, spelling and evaluated value must
+all agree. Dreamcast class 17481 links to enum 17498, which confirms
 `TCampaignBrief::NWIDGETS = 80`. It cannot establish the value of a
 same-named constant in another window. The native readers also expose scoped Dreamcast type
 records, Loki symbols and retained strings, Android game symbols, Mac RTTI

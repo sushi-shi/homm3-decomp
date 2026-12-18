@@ -483,6 +483,26 @@ class Inventory:
 
 
 @dataclass(frozen=True)
+class LocalRecord:
+    procedure: int
+    name: str
+    signature: str
+
+
+def local_records(symbols, types):
+    """Retain object and pointer roles for conflicting local spellings."""
+    for offset, proc in symbols.procedures.items():
+        for var in proc.variables:
+            if var.kind != "local":
+                continue
+            entry = types.get(var.type_index)
+            if entry["kind"] == "pointer" and entry["mode"] == 0:
+                entry = types.get(entry["target"])
+            if entry["kind"] in ("class", "struct", "union"):
+                yield LocalRecord(offset, var.name, types.declaration(var.type_index))
+
+
+@dataclass(frozen=True)
 class NestedConstant:
     scope: str
     name: str
@@ -519,6 +539,7 @@ def native_sources(root):
     types = Types.from_symbols(symbols)
     sources["dreamcast"] = nc.dreamcast_inventory(symbols, types)
     sources["dreamcast-nested"] = list(nested_constants(symbols, types))
+    sources["dreamcast-local-records"] = list(local_records(symbols, types))
     loki = inputs.loki_dynsym(root)
     sources["loki"] = nc.loki_inventory(loki) if loki else []
     sources["mac"] = nc.mac_inventory(root)
@@ -580,12 +601,15 @@ class Evidence:
         self.inventory = inventory
         self.native = defaultdict(list)
         self.nested = defaultdict(list)
+        self.local_records = defaultdict(set)
         self.pairs = defaultdict(list)
         self.lexical = Counter()
         self.owners = defaultdict(set)
         self.procedures = procedures
         for item in items:
-            if isinstance(item, NestedConstant):
+            if isinstance(item, LocalRecord):
+                self.local_records[item.procedure, item.name].add(item.signature)
+            elif isinstance(item, NestedConstant):
                 self.nested[item.scope, item.name].append(item)
             elif not item.local:
                 self.native[_role(item), item.scope, self.key(item.name)].append(item)
@@ -623,6 +647,15 @@ class Evidence:
             else:
                 locals_ = [v.name for v in proc.variables if v.kind == "local"]
                 unique = self.lexical[d.path, d.start, d.kind, d.name] == 1 and locals_.count(d.name) == 1
+                # A request pointer and its reply can both be called "msg"
+                # after dropping prefixes. A second native local matching
+                # our record type makes a conflicting exact token ambiguous.
+                original = self.local_records.get((offset, d.name), ())
+                if unique and original and d.signature not in original:
+                    for other in locals_:
+                        if d.signature in self.local_records.get((offset, other), ()):
+                            leads.add(f"{anchor} local {other} has type {d.signature}")
+                            unique = False
                 for name in locals_:
                     if self.key(name) == self.key(d.name):
                         msg = f"{anchor} local {name}"
