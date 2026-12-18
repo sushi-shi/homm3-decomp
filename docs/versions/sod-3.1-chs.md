@@ -921,11 +921,12 @@ spelling now compiles both builds exactly (2026-12-17).
   the town list. The [building ID loop](../cleanup/levers.md#building-inclusion-rows-2026-12-18)
   preserves all 35 Chinese instructions at 0x588270 and the four
   expanded rows in Complete at 0x4eb730.
-- Magic Arrow and Ice Bolt carry damage through their impact animations.
-  In Chinese SoD 3.1 (0x69bcb0) they use the same local as Lightning Bolt
-  and Implosion. The Complete reconstruction gives each projectile a
-  separate local to match 0x59fe30. Both builds pass the fallback damage
-  directly to the Death Ripple and Destroy Undead messages.
+- Magic Arrow, Ice Bolt, Lightning Bolt and Implosion use one damage
+  local in both trees. Chinese SoD 3.1 (0x69bcb0) stores all four
+  results at [ebp-0x4c]. Using `SpellID` for the three dispel loops
+  restores all five address bytes in Complete (0x59fe30) with the
+  shared local. Both builds pass the fallback damage directly to the
+  Death Ripple and Destroy Undead messages.
 - The video table's Credits row uses the table's `1`/`0` spelling in both
   trees; the value differs (Sound and Credits defaults).
 - Every remaining code difference now carries one comment that reads the

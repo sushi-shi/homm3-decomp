@@ -1069,16 +1069,25 @@ The resulting cost of 74 restores all four Complete functions. Chinese
 SoD retains all 98 instructions across the helper and its two callers.
 The original local type and name here remain inferred.
 
-### Projectile damage in CastSpell (2026-12-18)
+### Projectile damage in CastSpell recovered (2026-12-18)
 
-The Chinese SoD 3.1 frame at 0x69bcb0 shares damage across four arms.
-With that spelling the Complete function at 0x59fe30 has the right 470
-blocks, 292 calls and 409 relocations. Five address bytes still exchange
-the base and index, starting at the Bloodlust call to MarkCreatureEffect.
-A local damage result for each animated projectile (Magic Arrow and Ice
-Bolt) resolves all five. Splitting all four leaves a mismatch. Naming both
-fallback results also works but conflicts with the direct calls in the
-Dreamcast and SoD message arms. The projectile scopes remain inferred.
+Chinese SoD 3.1 stores damage at [ebp-0x4c] in all four arms (0x69ca85,
+0x69cb3e, 0x69cc37 and 0x69ccb1), each with its own death count. The
+same four assignments and the direct damage calls in both fallback
+messages now match Complete (0x59fe30).
+
+With three integer Dispel indices, five addresses swap base and index
+(99.9859%). Walking the full effect table twice and the combat spell
+table once with `SpellID` restores all five. Both full walks start at
+`eSpellSummonBoat` and skip poison. The helpful-spell walk starts at
+`eSpellQuicksand`. Converting just the full walks leaves all five
+differences. The domain is native. The local types remain inferred.
+
+A passive VC6 replay puts the Bloodlust term at rank 0x18b80, ahead
+of 0x184c0, where the integer loop gave 0x18240. The string field in
+the Familiar message rises from 0x10222 to 0x1fe61, reversing the four
+remaining operand pairs. Chinese SoD retains all 3,281 instructions
+and 307 calls.
 
 ### Scenario window label lookups (2026-12-18)
 
