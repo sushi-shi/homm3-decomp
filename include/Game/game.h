@@ -1149,13 +1149,7 @@ public:
     THeroID GetNewHeroId(int playerPos, THeroClass excluded,
                         bool prefer_alignment,
                         THeroClass preferredClass);  // 0x4bb5e0
-    // Retail 0x486110, customcampaign.obj's own game member and
-    // DoPreLoadCustomization's per-hero callee: the map's setup record for
-    // `heroId` is copied wholesale onto a newly allocated hero of the same
-    // class, the original slot is retired by setting its placement x to -1,
-    // and the availability table follows. Complete-only, name provisional -
-    // no Dreamcast row covers it.
-    void rehomeCampaignHeroSetup(int heroId);  // 0x486110
+    void rehomeCampaignHeroSetup(THeroID heroId);  // 0x486110
     // DC game.cpp:10132
     type_point get_puzzle_origin() const;  // 0x4cea70
     int GetHeroId(type_point hero_location);
