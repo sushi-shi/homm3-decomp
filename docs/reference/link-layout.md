@@ -3393,3 +3393,32 @@ from the walk order inside each object plus the sizes; and a symbol retail
 holds inside another object's run was defined in that object.
 `homm3 verify link-diff` counts `bss-misplaced`, the placed symbols whose
 retail address is not their section's retail base plus their offset.
+
+### Private town screen state
+
+Dreamcast's 0x434-byte townmgr region contains public names for
+`multiWin`, `castleOpen` and `blacksmithArtifactType`. Android exports
+these three and `townCheat`, which Dreamcast initialized separately.
+The six objects below have no Dreamcast public record. The Android
+code addresses them directly relative to the program counter, while
+the exported variables use the global offset table. Their Windows
+references are confined to townmgr.cpp.
+
+| Object | Complete | Dreamcast | Android 1.1.6 |
+| --- | --- | --- | --- |
+| Selected recruit | 0x6aa628 | 0x1efad8 | 0x38981c |
+| Adventure map hiring flag | 0x6aaa48 | 0x1efef0 | 0x389a64 |
+| Best creature armies | 0x6aa660 | 0x1efb10 | 0x389890 |
+| Best army slot per player | 0x6aa634 | 0x1efae4 | 0x3897e4 |
+| Best hero ID per player | 0x6aa9b8 | 0x1efe68 | 0x389824 |
+| Building description buffer | 0x6aa820 | 0x1efcd0 | 0x389a6c |
+
+Dreamcast `SetupThievesGuild` loads the slot array address at 0x180eca
+and 0x180f88. The rollover and click handlers load it at 0x16e394 and
+0x16e598, next to the corresponding armies at 0x16e39a and 0x16e5a0.
+These are SH4 instruction offsets. The table gives data addresses.
+
+File-static definitions preserve the six COFF offsets and recover the
+shared `current_hero` receiver for the two artifact counts. The names
+remain inferred. This evidence establishes neither the original private
+spellings nor a meaning for the unreferenced words.

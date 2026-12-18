@@ -11,7 +11,6 @@
 #include "advmgr.h"
 #include "bitmap816.h"
 #include "border.h"
-#include "buildinginfo.h"
 #include "button.h"
 #include "castle.h"
 #include "creaturetype.h"
@@ -788,13 +787,16 @@ void SortStats(long value[], signed char index[]);
 
 // Shared state of the tavern chooser. DoTavern selects a recruit into the
 // hero pointer; the flag distinguishes map-object hiring from town hiring.
-// Roles and storage are retail-byte-proven; names are provisional.
+// These variables and the three guild arrays have no Dreamcast public
+// names. Android reads each directly relative to the code, while the
+// exported castleOpen and multiWin use its global offset table.
+// See the address pairs in docs/reference/link-layout.md.
 // FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
 // no native spelling; the name is chosen for its .bss bucket.
-DATA(0x006aa628) hero* g_tavernRecruit;
+DATA(0x006aa628) static hero* g_tavernRecruit;
 // FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
 // no native spelling; the name is chosen for its .bss bucket.
-DATA(0x006aaa48) int g_tavernOnMap;
+DATA(0x006aaa48) static int g_tavernOnMap;
 
 // Descriptive names: CycleOutline and SetCommandAndText publish the object
 // whose outline townObject::Draw renders; DoTavern owns the modal window.
@@ -809,7 +811,7 @@ DATA(0x006aa9ec) static heroWindow* g_tavernDialog;
 // dynamic initializers in definition order, so this definition precedes it.
 // FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
 // no native spelling; the name is chosen for its .bss bucket.
-DATA(0x006aa660) armyGroup g_guildBestCreatureStacks[8];
+DATA(0x006aa660) static armyGroup g_guildBestCreatureStacks[8];
 // The artifact each blacksmith's war machine occupies once bought. advmgr's
 // town-event path (0x525903) reads it too, so it is a definition rather
 // than a file-static. It is a table of RECORDS, not of int pairs:
@@ -2789,12 +2791,13 @@ TThievesGuildWindow::~TThievesGuildWindow()
 // rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
 // FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
 // no native spelling; the name is chosen for its .bss bucket.
-DATA(0x006aa9b8) int g_guildBestHeroIndex[8];
+DATA(0x006aa9b8) static int g_guildBestHeroIndex[8];
 // FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
 // no native spelling; the name is chosen for its .bss bucket.
-DATA(0x006aa634) int g_guildBestStackIndices[8];
-// GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
-DATA(0x006aa820) char g_buildingInfoText[400];
+DATA(0x006aa634) static int g_guildBestStackIndices[8];
+// GetBuildingInfo alone uses the shared result buffer. Dreamcast and
+// Android keep it private at 0x1efcd0 and 0x389a6c respectively.
+DATA(0x006aa820) static char g_buildingInfoText[400];
 
 VA(0x005c9710, 0x21F)
 DC_ADDRESS(0x16e2f4, 0x148)
@@ -6786,22 +6789,13 @@ void TTavernWindow::SetRolloverText(int codeY)
 // afterwards whenever it stopped.
 
 // E:\gamedcs\townmgr.cpp
-// Earlier register-only probes missed the retained recruit and hero locals.
 // Mac 0x1d59e0..0x1d5a58 keeps the recruit id across both broadcasts;
 // retail does likewise. Mac 0x1d5a60..0x1d5a78 and retail retain a saved
 // const hero receiver for the artifact counts (DC current_hero at line 7962).
-// Selection-scope count locals and successive count accumulation are byte-flat;
-// the remaining getHero expansion differs in its result-register choice.
-// The Chinese build's /Od body counts both the backpack and the equipped
-// artifacts through current_hero, and English SoD 3.1 has Complete's
-// instructions.
-// FLAGGED FOR CLEANUP (accepted for 100%): Complete's backpack count goes
-// through g_tavernRecruit. Through current_hero it gives 99.19% in Complete
-// (const or non-const receiver alike), the state oracle naming only a
-// register-colouring tie (group k=6 on ECX) with every inline decision
-// already retail's. The rest of the /Od body is this source.
-// Chained initialization with g_tavernRecruit and predeclaring the DC const
-// receiver are byte-flat. The punctuation references gText-2/-1 at
+// Chinese SoD 0x6f3a60 uses current_hero for both artifact counts.
+// Keeping the selected recruit private to townmgr reproduces the same
+// receiver in Complete.
+// The punctuation references gText-2/-1 at
 // 0x6973d6/0x6973d7; retail labels those same addresses as the adjacent
 // gcBotViewText+0x96/+0x97. Preserve the formatted-buffer indexing.
 VA(0x005d7b30, 0x2E1)
@@ -6858,7 +6852,7 @@ int TTavernWindow::WindowHandler(message& msg)
 
                     g_tavernRecruit = gpGame->GetHero(recruitId);
                     const hero* current_hero = g_tavernRecruit;
-                    int numArts = g_tavernRecruit->get_number_in_backpack(false)
+                    int numArts = current_hero->get_number_in_backpack(false)
                                   + current_hero->get_equipped_artifacts(false);
                     sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_HERO_SUMMARY_FORMAT],
                             g_tavernRecruit->name, g_tavernRecruit->Level,

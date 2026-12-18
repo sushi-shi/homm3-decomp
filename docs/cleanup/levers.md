@@ -956,14 +956,15 @@ forms; od-structure.md lists the dips they leave.
   getter belongs to a different class and remains in use.
 
 ## Era review, lane R2 (2026-12-14)
-Map, town and campaign files, every function read. Two fitted forms that
-carried no flag are now flagged:
-- **`TTavernWindow::WindowHandler` (townmgr.cpp)**: the backpack count is
-  read through `g_tavernRecruit` where SoD 3.1 /Od (0x6f3a60) reads it
-  through `current_hero`, like the equipped count beside it. The SoD form
-  gives 99.19% in Complete with a const or a plain receiver (a
-  register-colouring tie on ECX; every inline decision already retail's).
-Fitted forms removed (the function stays exact in both builds):
+Map, town and campaign files, every function read.
+
+Fitted forms removed with exact functions in both builds
+
+- `TTavernWindow::WindowHandler` now counts backpack and equipped artifacts
+  through `current_hero` as at SoD 0x6f3a60. The [private tavern and
+  guild state](../reference/link-layout.md#private-town-screen-state)
+  restores Complete's register allocation with this receiver. The
+  unproven private names remain flagged.
 - `town::HasBuilding`'s braces around the first return (Dreamcast's line
   table shows an unbraced arm; SoD /Od is identical either way). Removed
   2026-12-14 on the user's rule; two callers dip in Complete (state work).
