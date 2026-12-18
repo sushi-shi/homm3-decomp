@@ -138,8 +138,7 @@ public:
     // The image-name lookup reads the record's image number. Initializing
     // the registry or its empty string leaves the record unchanged.
     // Loki 0x81a5bcc retains the const member signature.
-    const std::basic_string<char, std::char_traits<char>,
-                            std::allocator<char> >& getImageName() const;
+    const std::string& getImageName() const;
     // Mac CObjectType conversion 0x128c7c..0x128d24 expands these four
     // coordinate-to-mask queries before assigning the destination cells.
     // Loki 0x836399c..0x8363a68 names all four getters. They call
@@ -208,9 +207,7 @@ public:
     //
     // Loki ObjectType.cpp lines 160, 259 and 269 name the image and terrain
     // arguments. Complete 0x514b80 calls 0x514610 and 0x514a60 directly.
-    TObjectType& setImageName(
-        const std::basic_string<char, std::char_traits<char>,
-                                std::allocator<char> >& newImageName);
+    TObjectType& setImageName(const std::string& newImageName);
     TObjectType& setBCellPassable(unsigned x, unsigned y, bool passable);
     TObjectType& setBCellTrigger(unsigned x, unsigned y, bool trigger);
 private:
