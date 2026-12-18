@@ -489,10 +489,12 @@ void TCampaignBrief::update_difficulty()
 // read after the load, the region map in a local, the availability flags
 // read and stored directly, bitMask declared at its fill, the briefing
 // choice read into a local inside the border test, and a widget* w in each
-// of the bonus-border and scenario loops. Mac computes the map-name width
-// as 281 - (bViewFromGame ? 64 : 0) (subfic 0x119). Dreamcast attributes
-// header code to terrain.h, widget.h and game.h in that order, followed by
-// SingleSelectionPopups.h.
+// of the bonus-border and scenario loops. Dreamcast records widget* w at
+// sp+0x3c in the earlier player loop, 0x59df6..0x59ed2. Both flag icons
+// pass through that slot before hide and push_back. The later names are
+// inferred. Mac computes the map-name width as 281 - (bViewFromGame ? 64 : 0)
+// (subfic 0x119). Dreamcast attributes header code to terrain.h, widget.h
+// and game.h in that order, followed by SingleSelectionPopups.h.
 //
 // Dreamcast 765 calls ResourceManager::del_Spr_from_Cache. The Windows
 // constructor omits the sweep. Reading the resource declarations and
@@ -723,25 +725,25 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     for (i = 0; i < kNumPlayers; ++i) {
-        widget* flag = new iconWidget(
+        widget* w = new iconWidget(
             526 + i * 15, 406, 15, 20,
             ALLY_FLAG1_ID + i,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        flag->hide();
+        w->hide();
         // Dreamcast proves the canonical widget-vector append here.
-        Widgets.push_back(flag);
+        Widgets.push_back(w);
 
-        flag = new iconWidget(
+        w = new iconWidget(
             673 + i * 15, 406, 15, 20,
             ENEMY_FLAG1_ID + i,
             DATA_COMPGEN(0x00660d18, campaignBriefFlagSprites,
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-        flag->hide();
+        w->hide();
         // The second DC append has the same source operation.
-        Widgets.push_back(flag);
+        Widgets.push_back(w);
     }
 
     AddBonusIcons();
