@@ -701,7 +701,6 @@ g_townGatewayScreen	no-compatible-dc-ref		Windows 0x6aa608 (0x5c1b17, 0x5c288a, 
 g_blacksmithBuyWindow	counterpart-unnamed		Windows 0x6aa620 pairs with unnamed DC 0x1efad0. DoBlacksmith stores the newly constructed TBlacksmithWindow here, opens it modally and deletes it.
 g_tavernRecruit	counterpart-unnamed		Windows 0x6aa628 pairs with unnamed DC 0x1efad8. DoTavern publishes the selected recruit here for DoMapTavern. The town versus map selector is the separate integer at 0x1efef0.
 g_guildDialog	counterpart-unnamed		Windows 0x6aa62c pairs with unnamed DC 0x1efadc. The tavern handler constructs, opens and deletes its TThievesGuildWindow through this pointer, separate from the selected hero and map-tavern flag.
-g_creatureWidgetMap1	no-compatible-dc-ref	
 g_guildBestCreatureStacks	counterpart-unnamed		Windows 0x6aa660 pairs with unnamed DC 0x1efb10. SetupThievesGuild copies the army containing the best creature into each player column. WindowHandler passes that army and its separate army slot to ViewArmy.
 g_buildingInfoText	counterpart-unnamed		Windows 0x6aa820 pairs with unnamed DC 0x1efcd0. GetBuildingInfo returns this buffer after copying the dwelling description or formatting and appending the building title and text.
 g_shipyardWnd	counterpart-unnamed		Windows 0x6aa9b0 pairs with unnamed DC 0x1efe60. DoShipyard stores the constructed TShipWindow here at dc 0x17481c before checking for allocation failure.
