@@ -874,6 +874,11 @@ spelling now compiles both builds exactly (2026-12-17).
   names the chance to reproduce this order under /O2 (0x59ec50).
   English SoD 3.0, 3.1 and 3.2 also read the chance first. The distinct
   source spellings are inferred and have the same gameplay result.
+- Both shipyard scans stop when they find a square whose connection
+  has already been visited. Chinese SoD 3.1 compares the bit to zero
+  at 0x613370. Complete's reconstruction selects true or false in the
+  getter to reproduce the guard calculation at 0x541ad0 under /O2.
+  This spelling is inferred. Both forms give the same answer.
 - The video table's Credits row uses the table's `1`/`0` spelling in both
   trees; the value differs (Sound and Credits defaults).
 - Every remaining code difference now carries one comment that reads the
