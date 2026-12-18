@@ -8,6 +8,9 @@
 
 #include "message.h"
 #include "widget.h"
+#include "resourcemanager.h"
+#include "kb.h"
+#include "victorylossconditions.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "campaignbrief.h"
@@ -17,7 +20,6 @@
 #include "button.h"
 #include "campaignmap.h"
 #include "iconwdgt.h"
-#include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
@@ -500,10 +502,12 @@ void TCampaignBrief::update_difficulty()
 // header code to terrain.h, widget.h and game.h in that order, followed by
 // SingleSelectionPopups.h.
 //
-// Complete: 99.82%. Retail reloads `this` at the region-loop head; this
-// body loads it in the loop's two predecessors. The difference is compiler
-// state from the declarations ahead of the function, not this source
-// (docs/reference/od-structure.md, "Complete state dips from SoD forms").
+// Dreamcast 765 calls ResourceManager::del_Spr_from_Cache. The Windows
+// constructor omits the sweep. Reading the resource declarations and
+// kb.h (gText) with the widget declarations restores the reload of this
+// at the region-loop head. The loss condition constructor at 0x45bac0
+// precedes the scenario text helper at 0x45bad0, placing its header
+// before customcampaign.h. The exact include paths are inferred.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
