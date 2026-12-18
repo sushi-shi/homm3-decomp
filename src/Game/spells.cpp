@@ -236,14 +236,9 @@ static int updateSpellTargetFromMouse()
     return updateSpellTarget(hex);
 }
 
-// Retail calls get_backlash_chance before random in the reflection test.
-// In one comparison VC6 calls the heavier operand first, so random(1, 100)
-// precedes the argument-free member call for both operand orders, negated
-// or not, as its own nested if, and through an inline wrapper of either call
-// (standalone probes at this unit's flags); only a named chance read before
-// the roll gives retail's order, and it is exact. Mac 0x18facc/0x18fad8 calls random first, which one comparison
-// would give CodeWarrior and this statement order cannot: the two builds'
-// sources differ here, and Windows bytes decide the Windows source.
+// Windows reads the mirror chance before rolling. Mac 0x18facc and
+// 0x18fad8 roll first. The two calls in a single comparison leave their
+// evaluation order to the compiler.
 // The closing `default: break;` (DC
 // 498..505 unrecorded before 506) flips VC6's cross-jump so the Frost
 // Ring/Force Field and Remove Obstacle/Clone shared tails keep the earlier
@@ -255,8 +250,7 @@ static int updateSpellTargetFromMouse()
 // pairs for Land Mine and Earthquake. Complete Mac 0x18f8dc..0x18f9a4 keeps
 // both action alternatives.
 // Complete adds the integer creature selector to the Dreamcast interface.
-// The finder still expands here while retail and Mac retain it; that
-// ordinary-helper boundary is unresolved.
+// The single-army path retains the call to find_spell_target.
 VA(0x0059ec50, 0xAA8)
 DC_ADDRESS(0x14ecbc, 0x85e)
 MAC_ADDRESS(0x18f7ac, 0x9b8)  // retail+dc-shape
@@ -369,12 +363,9 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                 if (target && spellToCast != eSpellDispel
                         && target->get_owning_side() != currControl
                         && !target->Is(creatureDead)) {
-                    // The mirror chance is read before Random in every build:
-                    // the Chinese /Od body keeps the result in ESI across the
-                    // call with no stack slot, and English SoD 3.0, 3.1, 3.2
-                    // and Complete call it first. This compile of Complete
-                    // calls Random first and keeps the target in EDI across it
-                    // (99.46% with find_spell_target called as retail calls it).
+                    // Chinese SoD 3.1 /Od 0x69a89b keeps the chance in ESI
+                    // across Random, with no stack slot for the result.
+                    // English SoD 3.0, 3.1, 3.2 and Complete also read it first.
                     if (target->get_backlash_chance() >= Random(1, 100)) {
                         TPickANumber picker(0, numArmies[currControl] - 1);
                         int picked;
@@ -728,11 +719,8 @@ void combatManager::shoot_magic_arrow(int x, int y, const army* target)
 // iGroup/iIndex and flags bAnyEffects/multiple_victims. The fallback
 // message tests `multiple_victims || !bAnyEffects` first (DC 1166..1173,
 // SoD 3.1 /Od). DC and the /Od build pass ComputeSpellDamage straight to
-// sprintf. Complete computes it before the GameText lookup, so reuse
-// each arm's damage local. Passing the expression directly gives 98.48%.
-// A second local shadows damage and reverses the address operands at
-// +0x24a9 with the shared resource disposal helper. DC's two const
-// damage locals belong to Land Mine and Fire Wall.
+// sprintf. With find_spell_target out of line, reusing either damage
+// local for the fallback message leaves the same address operand swaps.
 // SoD 3.1 /Od 0x69bcb0 forms (2026-12-11, lane OG2): power declared ahead
 // of castX/castY and castX's `GetWidth() + 693 - castX` order; one
 // function-scope damage for the Magic Arrow, Ice Bolt, Lightning Bolt and
@@ -821,7 +809,6 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     if (ValidHex(targetIndex) && SpellTargetsASingleArmy(spellId, mastery)) {
         // CastSpell -> find_spell_target: Dreamcast line 696
         // records the helper call and retail +0x276 retains its REL32.
-        // VC6 still expands both source calls; Complete Mac retains them.
         target = find_spell_target(
             spellId, currControl, targetIndex, true, bIsMonsterSpell);
     } else {
@@ -885,7 +872,6 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                     false);
         // CastSpell -> find_spell_target: Dreamcast line 759
         // records this redirected-target call and retail +0x478 retains it.
-        // Windows inlining state remains the same unfinished lead as above.
         target = find_spell_target(
             spellId, other_side, secondaryIndex, false, bIsMonsterSpell);
         redirected = true;
