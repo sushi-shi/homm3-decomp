@@ -2117,8 +2117,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a54a7	0x2c0	func	?place_object@type_random_map_generator@@MAEXPAVtype_object@@Utype_3d_point@@@Z	rmg	external	masked body (704 bytes, 15 relocations) unique at a census start
 0x000a5767	0x27b	func	?buildZoneConnectionPaths@type_random_map_generator@@QAEXXZ	rmg	external	masked body (635 bytes, 7 relocations) unique at a census start
 0x000a59e2	0x41	func	?set_distance_to_border@type_map_square@@QAEXIIH@Z	rmg	external	masked body (65 bytes, 0 relocations) unique at a census start
-0x000a5c07	0x1fc	func	?createGuard@type_random_map_generator@@QAEPAVtype_object@@HPAVtype_map_zone@@@Z	rmg	external	masked body (508 bytes, 14 relocations) unique at a census start
-0x000a5e03	0x70	func	?placeGuard@type_random_map_generator@@QAEXHUtype_3d_point@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
+0x000a5c07	0x1fc	func	?make_monster@type_random_map_generator@@IAEPAVtype_object@@HPAVtype_map_zone@@@Z	rmg	external	masked body (508 bytes, 14 relocations) unique at a census start
+0x000a5e03	0x70	func	?make_monster@type_random_map_generator@@IAEXHUtype_3d_point@@@Z	rmg	external	masked body (112 bytes, 1 relocations) unique at a census start
 0x000a5e73	0x1f8	func	?placeBorderGuard@type_random_map_generator@@QAEHUtype_3d_point@@HPAVtype_map_zone@@@Z	rmg	external	masked body (504 bytes, 8 relocations) unique at a census start
 0x000a61bc	0x3e9	func	?createGroundConnection@type_random_map_generator@@QAE_NPAVtype_map_zone@@PAUtype_zone_connection@@PAV?$vector@PAVtype_map_square@@V?$allocator@PAVtype_map_square@@@std@@@std@@PAV?$vector@Utype_3d_point@@V?$allocator@Utype_3d_point@@@std@@@5@@Z	rmg	external	masked body (1001 bytes, 24 relocations) unique at a census start
 0x000a65a5	0x5c	func	?getRmgGuardValue@@YAHHH@Z	rmg	internal	masked body (92 bytes, 4 relocations) unique at a census start
