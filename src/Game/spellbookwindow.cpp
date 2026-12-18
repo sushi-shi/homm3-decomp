@@ -840,10 +840,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     rollover = get_spell_description(spell, &Hero, true);
                 } else {
                     int helpId = convertID2HelpID(id);
-                    if (helpId >= 0)
+                    if (helpId >= 0) {
                         rollover = gSpellbookHelp[helpId].Rollover;
-                    else
+                    } else {
                         rollover = "";
+                    }
                 }
             } else {
                 gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);

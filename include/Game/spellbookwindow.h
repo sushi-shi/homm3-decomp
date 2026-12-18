@@ -167,12 +167,8 @@ public:
 
 private:
     const TSpellContext AllowedContext;       // +0x60
-    // Dreamcast CodeView: `const hero &Hero`, `const armyGroup * const
-    // EnemyGroup`. The pointer's top-level const is not adopted: with it VC6
-    // stops expanding a std::string copy that retail WindowHandler 0x59d040
-    // inlines (100 -> 98.91).
     const hero& Hero;                         // +0x64
-    const armyGroup* EnemyGroup;              // +0x68
+    const armyGroup* const EnemyGroup;        // +0x68
     // The battlefield's magic terrain kind, combatManager::m_magicTerrain,
     // handed to the mana-cost and spell-level queries. Dreamcast's byte here
     // was the OnMagicPlains flag; Complete widened it to the terrain kind.
