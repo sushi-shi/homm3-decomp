@@ -9335,16 +9335,12 @@ void type_random_map_generator::place_towns(type_map_zone* zone)
 // through has_town() (0x618a20), locals up front in that frame order,
 // the bounds through getBounds(), the cells through get_zone_number() and
 // get_distance_to_trigger(), separate continue tests, the trigger through x()
-// and y(). SoD calls getNextObjectId() here too (0x618772). The extra
-// inline site leaves 45 for std::copy in clear(), one short of its cost.
-// Complete currently needs the direct increment at this one site.
+// and y(). As in place_first_town, the new town takes the next object
+// id from getNextObjectId() (SoD 3.1 at 0x618772).
 // Mac 0x248924..0x24893c copies only the level of the returned level
 // position into the scan position, scans the trigger's neighbourhood with a
 // whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
 // looks every cell up by position.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): the hand-expanded
-// m_nextObjectId++ below. SoD 0x618390 (97.16 with it) takes the object id
-// through getNextObjectId(); that call costs this body 96.55 in the game.
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::place_town(type_map_zone* zone,
@@ -9424,7 +9420,7 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
     }
     if (candidates.size() == 0)
         return false;
-    object = new type_town(properties, player, hasFort, m_nextObjectId++);
+    object = new type_town(properties, player, hasFort, getNextObjectId());
     selected = rand() % candidates.size();
     position = candidates[selected];
     place_object(object, position);

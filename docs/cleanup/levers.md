@@ -1127,6 +1127,9 @@ both builds:
   stay exact in Complete), and so is `build_combat_path`'s nested
   `OppositeDirection` call (SoD 0x52fde0's local landed; `FindCombatPath`
   is a recorded state dip in od-structure.md).
+- **`type_random_map_generator::place_town`** (rmg.cpp) now calls
+  `getNextObjectId()` as in SoD 3.1 at 0x618772. Complete at 0x544d90
+  stays exact with the call. Only compiler-local label numbers change.
 
 Fitted forms found with a measured cost and no marker, now flagged:
 
@@ -1136,9 +1139,6 @@ Fitted forms found with a measured cost and no marker, now flagged:
 - **`InitializeArtifactTraitsTable` (artifact.cpp)**: the `slotType` copy
   and `test()` where SoD 0x48e310 uses the const subscript (game 93.09%,
   h3ccmped 97.15%).
-- **`type_random_map_generator::tryPlaceAdditionalTown` (rmg.cpp)**: the
-  hand-expanded `m_nextObjectId++` where SoD 0x618390 calls
-  `getNextObjectId()` (96.55% in the game with the call).
 
 Measured and kept (own-function inline or numbering state; the English SoD
 builds compile the Complete bytes, so no version difference):
