@@ -125,13 +125,11 @@ public:
     enum {
         // A custom campaign's ordinal in saves before version 36, which
         // load moves to CAMPAIGN_CUSTOM.
-        PRE36_CAMPAIGN_REMAP_SOURCE = 13,
-        // ApplyBriefingChoice's two alignment-choice sites: the third map
-        // of campaigns 0 and 4 rewrites setup.alignment[2] (names
-        // provisional, from the retail compares).
-        ALIGNMENT_CHOICE_CAMPAIGN_A = CAMPAIGN_GOOD1,
-        ALIGNMENT_CHOICE_CAMPAIGN_B = CAMPAIGN_EVIL1,
-        ALIGNMENT_CHOICE_MAP = 2,
+        PRE36_CUSTOM_CAMPAIGN = 13,
+        PRE36_CAMPAIGN_COUNT = PRE36_CUSTOM_CAMPAIGN + 1,
+        // Good1 and Evil1 set the third player's town on their third map.
+        ALIGNMENT_PLAYER = 2,
+        BRIEFING_CHOICE_NONE = -1,
         BRIEFING_CHOICE_FIRST = 0,
         BRIEFING_CHOICE_SECOND = 1,
         // Both starting-hero paths in Dragon's Blood add five to Mutare's level.

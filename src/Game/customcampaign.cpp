@@ -120,13 +120,13 @@ DATA(0x006755b8) const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUIL
     "BoEup_3.pcx", "BoEup_4.pcx", "BoEup_5.pcx", "BoEup_6.pcx"
 }
 };
-// The two per-video tables t_campaign_movie::Play indexes with `video`. Each is
+// The two per-video tables t_campaign_movie::play indexes with `m_video`. Each is
 // referenced from exactly one site in the whole image - that body - so
 // customcampaign.obj owns both. Initial contents recovered from the pinned
 // Complete image.
-DATA(0x0063d734) const int g_campaignVideoIds[101] = { 38, 39, 40, 45, 46, 47, 41, 42, 43, 48, 49, 50, 51, 55, 62, 56, 57, 58, 52, 53, 54, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 102, 103, 104, 105, 106, 107, 113, 114, 115, 116, 117, 97, 98, 99, 100, 101, 108, 109, 110, 111, 112, 118, 119, 120, 121, 122, 136, 137, 138, 139, 140, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135 };
+DATA(0x0063d734) const int g_campaignVideoIds[CAMPAIGN_MOVIE_COUNT] = { 38, 39, 40, 45, 46, 47, 41, 42, 43, 48, 49, 50, 51, 55, 62, 56, 57, 58, 52, 53, 54, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 102, 103, 104, 105, 106, 107, 113, 114, 115, 116, 117, 97, 98, 99, 100, 101, 108, 109, 110, 111, 112, 118, 119, 120, 121, 122, 136, 137, 138, 139, 140, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135 };
 // DC CampaignVoice contains the RoE campaign narration stems.
-DATA(0x00675be8) char* CampaignVoice[101] = { "g1a", "g1b", "g1c", "e1a", "e1b", "e1c", "n1a", "n1b", "n1c_d", "g2a", "g2b", "g2c", "g2d", "e2a", "e2Ae", "e2b", "e2c", "e2d", "g3a", "g3b", "g3c", "s1a", "s1b", "s1c", "ABvoAB1", "ABvoAB2", "ABvoAB3", "ABvoAB4", "ABvoAB5", "ABvoAB6", "ABvoAB7", "ABvoAB8", "ABvoAB9", "ABvoDB1", "ABvoDB2", "ABvoDB3", "ABvoDB4", "ABvoDB5", "ABvoDS1", "ABvoDS2", "ABvoDS3", "ABvoDS4", "ABvoDS5", "ABvoFL1", "ABvoFL2", "ABvoFL3", "ABvoFL4", "ABvoFL5", "ABvoFW1", "ABvoFW2", "ABvoFW3", "ABvoFW4", "ABvoFW5", "ABvoPF1", "ABvoPF2", "ABvoPF3", "ABvoPF4", "H3x2BBa", "H3x2BBb", "H3x2BBc", "H3x2BBd", "H3x2BBe", "H3x2BBf", "H3x2ELa", "H3x2ELb", "H3x2ELc", "H3x2ELd", "H3x2ELe", "H3x2HSa", "H3x2HSb", "H3x2HSc", "H3x2HSd", "H3x2HSe", "H3x2NBa", "H3x2NBb", "H3x2NBc", "H3x2NBd", "H3x2NBe", "H3x2RNa", "H3x2RNb", "H3x2RNc", "H3x2RNd", "H3x2RNe", "H3x2SPa", "H3x2SPb", "H3x2SPc", "H3x2SPd", "H3x2SPe", "H3x2UAa", "H3x2UAb", "H3x2UAc", "H3x2UAd", "H3x2UAe", "H3x2UAf", "H3x2UAg", "H3x2UAh", "H3x2UAi", "H3x2UAj", "H3x2UAk", "H3x2UAl", "H3x2UAm" };
+DATA(0x00675be8) char* CampaignVoice[CAMPAIGN_MOVIE_COUNT] = { "g1a", "g1b", "g1c", "e1a", "e1b", "e1c", "n1a", "n1b", "n1c_d", "g2a", "g2b", "g2c", "g2d", "e2a", "e2Ae", "e2b", "e2c", "e2d", "g3a", "g3b", "g3c", "s1a", "s1b", "s1c", "ABvoAB1", "ABvoAB2", "ABvoAB3", "ABvoAB4", "ABvoAB5", "ABvoAB6", "ABvoAB7", "ABvoAB8", "ABvoAB9", "ABvoDB1", "ABvoDB2", "ABvoDB3", "ABvoDB4", "ABvoDB5", "ABvoDS1", "ABvoDS2", "ABvoDS3", "ABvoDS4", "ABvoDS5", "ABvoFL1", "ABvoFL2", "ABvoFL3", "ABvoFL4", "ABvoFL5", "ABvoFW1", "ABvoFW2", "ABvoFW3", "ABvoFW4", "ABvoFW5", "ABvoPF1", "ABvoPF2", "ABvoPF3", "ABvoPF4", "H3x2BBa", "H3x2BBb", "H3x2BBc", "H3x2BBd", "H3x2BBe", "H3x2BBf", "H3x2ELa", "H3x2ELb", "H3x2ELc", "H3x2ELd", "H3x2ELe", "H3x2HSa", "H3x2HSb", "H3x2HSc", "H3x2HSd", "H3x2HSe", "H3x2NBa", "H3x2NBb", "H3x2NBc", "H3x2NBd", "H3x2NBe", "H3x2RNa", "H3x2RNb", "H3x2RNc", "H3x2RNd", "H3x2RNe", "H3x2SPa", "H3x2SPb", "H3x2SPc", "H3x2SPd", "H3x2SPe", "H3x2UAa", "H3x2UAb", "H3x2UAc", "H3x2UAd", "H3x2UAe", "H3x2UAf", "H3x2UAg", "H3x2UAh", "H3x2UAi", "H3x2UAj", "H3x2UAk", "H3x2UAl", "H3x2UAm" };
 // Scenario ordinals used when the fixed legacy matrices are promoted to the
 // current variable-length t_scenario_state vector.
 // Pinned Windows 0x63d8c8 and Mac code 0x2a4698 contain the same
@@ -141,7 +141,7 @@ DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4
     {0, 0, 0, 0}
 };
 
-// StartMusic and t_campaign_movie::Play read the campaign music cue table
+// StartMusic and t_campaign_movie::play read the campaign music cue table
 // through g_campaignMusicTraits, the reference cell campaignmusic.cpp defines
 // at .data 0x66c218.
 
@@ -154,17 +154,16 @@ static const int g_crossoverPrimaryArtifactSlots = 16;
 static const int g_crossoverBonusAmount = 4;
 static const int g_crossoverPatrolRadius = 10;
 
-// t_campaign_movie::Play's own domain. Every value is retail's; the names are
-// ROLE inventions - no Dreamcast row survives for this Complete-only body.
-// The two video ordinals that select the lowered origin are the compare set
-// the entry chain tests (`== 0x11`, `>= 0x18 && != 0x45`), and the id the
-// sixth VideoOpen argument is switched on happens to share the lowered
-// origin's value without being the same quantity.
+// Campaign movie 17 and the expansion movies from 24 onward start
+// 100 pixels lower, except for movie 69. Movie 100 is a separate
+// exception to looping. It selects SmackOptions row 135 (H3x2_UAm)
+// through g_campaignVideoIds. VideoOpen forwards the loop argument
+// to either decoder.
 static const int g_campaignVideoLowered = 0x11;
 static const int g_campaignVideoFirstLowered = 0x18;
 static const int g_campaignVideoRaised = 0x45;
 static const int g_campaignVideoLoweredY = 100;
-static const int g_campaignVideoNoFade = 100;
+static const int g_campaignVideoNoLoop = 100;
 // The subtitle strip's scroll margin and colour.
 static const int g_campaignSubtitleScrollMargin = 0x4d;
 static const int g_campaignSubtitleColor = 0x11f;
@@ -2421,7 +2420,7 @@ void t_campaign_movie::play()
         videoY = g_campaignVideoLoweredY;
 
     VideoOpen(g_campaignVideoIds[m_video], 0, videoY, 0, 0,
-              m_video != g_campaignVideoNoFade, false, true);
+              m_video != g_campaignVideoNoLoop, false, true);
 
     bool finished = false;
     bool speechStarted = false;
@@ -2686,7 +2685,7 @@ t_campaign_state::t_campaign_state()
     bSecretActive = 0;
     iCurMap = -1;
     NumMapRegions = -1;
-    briefing_choice = -1;
+    briefing_choice = BRIEFING_CHOICE_NONE;
     iCurrentCampaign = CAMPAIGN_NONE;
     m_crossoverArrayIndex = -1;
     memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
@@ -3103,7 +3102,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     iCurMap = read_uchar(infile);
     iCurrentCampaign = read_uchar(infile);
     if (saveVersion < 36
-            && iCurrentCampaign == PRE36_CAMPAIGN_REMAP_SOURCE)
+            && iCurrentCampaign == PRE36_CUSTOM_CAMPAIGN)
         iCurrentCampaign = CAMPAIGN_CUSTOM;
     NumMapRegions = read_char(infile);
     m_crossoverArrayIndex = read_char(infile);
@@ -3113,8 +3112,8 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     if (saveVersion >= 36) {
         infile->read(bCampaignCompleted, sizeof(bCampaignCompleted));
     } else {
-        infile->read(bCampaignCompleted, 14);
-        std::fill(bCampaignCompleted + 14,
+        infile->read(bCampaignCompleted, PRE36_CAMPAIGN_COUNT);
+        std::fill(bCampaignCompleted + PRE36_CAMPAIGN_COUNT,
                   bCampaignCompleted + sizeof(bCampaignCompleted), false);
     }
 
@@ -3285,17 +3284,17 @@ void t_campaign_state::start_scenario(int option)
 {
     briefing_choice = option;
     assigned_carryover.clear();
-    if (iCurrentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_A
-        && iCurMap == ALIGNMENT_CHOICE_MAP)
-        gpGame->sSetup.alignment[2] = eTownInferno;
-    if (iCurrentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_B
-        && iCurMap == ALIGNMENT_CHOICE_MAP) {
+    if (iCurrentCampaign == CAMPAIGN_GOOD1
+        && iCurMap == GAME_SCENARIO_2)
+        gpGame->sSetup.alignment[ALIGNMENT_PLAYER] = eTownInferno;
+    if (iCurrentCampaign == CAMPAIGN_EVIL1
+        && iCurMap == GAME_SCENARIO_2) {
         switch (option) {
         case BRIEFING_CHOICE_FIRST:
-            gpGame->sSetup.alignment[2] = eTownInferno;
+            gpGame->sSetup.alignment[ALIGNMENT_PLAYER] = eTownInferno;
             break;
         case BRIEFING_CHOICE_SECOND:
-            gpGame->sSetup.alignment[2] = eTownDungeon;
+            gpGame->sSetup.alignment[ALIGNMENT_PLAYER] = eTownDungeon;
             break;
         }
     }
