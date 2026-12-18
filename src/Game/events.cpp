@@ -5712,14 +5712,10 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
     return 1;
 }
 
-// The combat-init payload's two serializers, slots 0 and 1 of vtable
-// 0x63e508. Their scalar prefix is written by SendHeroTownData and read
-// back by ReceiveHeroTownData; the tail hands the five sub-objects to the
-// serializers they own - armyGroup's, town's and hero's - with the
-// CURRENT save version baked in, because a net packet is never a
-// back-level file.
-const int g_netCombatSaveVersion = 42;
-
+// SendHeroTownData and ReceiveHeroTownData exchange the combat setup
+// in the current save format. The packet carries no older version field.
+//
+// The two serializers occupy slots 0 and 1 of vtable 0x63e508.
 VA(0x004ad1f0, 0x148)
 MAC_ADDRESS(0x0ba8b4, 0x290)  // anchor-vtable 0x63e508 slot 0; anchor-callee town::load + hero::load, retail-only
 OD_ADDRESS(0x528090, 0x181)
@@ -5740,9 +5736,9 @@ bool CCombatInitMsg::read(TAbstractFile* infile)
 
     m_leftArmyGroup.load(infile);
     m_rightArmyGroup.load(infile);
-    m_town.load(infile, g_netCombatSaveVersion);
-    m_leftHeroData.load(infile, g_netCombatSaveVersion);
-    m_rightHeroData.load(infile, g_netCombatSaveVersion);
+    m_town.load(infile, game::SavedGameVersion);
+    m_leftHeroData.load(infile, game::SavedGameVersion);
+    m_rightHeroData.load(infile, game::SavedGameVersion);
     return true;
 }
 
