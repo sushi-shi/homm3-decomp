@@ -7,6 +7,7 @@
 #include <string.h>
 #include "platform.h"
 
+#include "objecttype.h"
 #include "terrain.h"
 #include "mapcell.h"
 #include "map_io.h"
@@ -16,7 +17,6 @@
 #include "game.h"
 #include "seerhut.h"
 #include "global.h"
-#include "objecttype.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "misc.h"
