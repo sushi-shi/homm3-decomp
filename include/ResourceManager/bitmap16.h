@@ -32,6 +32,7 @@ enum {
 class Bitmap16Bit : public resource {
 public:
     typedef unsigned short TPixel;
+    enum { PixelSize = 2 };
 
     // Slot 0 is the scalar deleting destructor: heroWindow deletes its
     // background through [vptr]+flag 1. Slot 2 reports the resource's

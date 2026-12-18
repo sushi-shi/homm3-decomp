@@ -63,6 +63,10 @@ enum EResourceType {
 // Windows-only filters cite each retained body's retail vtable slot.
 class resource {
 public:
+    // Dreamcast resource types 0x1037 and 0x1dc9 give the alias and
+    // Name the same char[13] array record (0x184e).
+    typedef char TResourceName[13];
+
     resource(const char* newName, EResourceType newType);
     virtual ~resource();  // slot 0
 
@@ -91,7 +95,7 @@ public:
     inline int GetReferenceCount() const;
 
 private:
-    char Name[13];
+    TResourceName Name;
     EResourceType resType;
     int ReferenceCount;
 
