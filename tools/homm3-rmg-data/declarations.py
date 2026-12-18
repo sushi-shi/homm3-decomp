@@ -23,7 +23,7 @@ DOMAIN_TYPES = (
 )
 RECORDS = (
     'type_map_generator', 'TRmgTerrainTransitionEntry',
-    'TAdvObjectNameRow', 'TCreatureTypeTraits', 'TSpellTraits', 'THeroTraits',
+    'TCreatureTypeTraits', 'TSpellTraits', 'THeroTraits',
     'TCombinationArtifact', 'TArtifactSlotMask',
 )
 CONSTRUCTED_RECORDS = frozenset(('TCombinationArtifact', 'TArtifactSlotMask'))

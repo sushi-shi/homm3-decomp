@@ -2707,7 +2707,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000fcff0	0x73	func	_Align1bppBits_@16	onebit	external	masked body (115 bytes, 1 relocations) unique at a census start
 0x0012f91c	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?open_lod@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NW4t_lod_id@12@@Z at +0x56
 0x0012f940	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x32c
-0x0012fa04	0x170	data	_g_adventureObjectNameRows	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x62
+0x0012fa04	0x170	data	_g_adventureObjectBaseTypes	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x62
 0x0012fb74	0x17c	data	_g_adventureObjectDecorationIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x7f
 0x0012fcf0	0x88	data	_g_adventureObjectClearedOnVisitIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0x9a
 0x0012fd78	0xa8	data	_g_stopOnTriggerIds	objnames	internal	referenced by ?InitializeAdvObjectTypeTraitsTable@@YAXXZ at +0xb5

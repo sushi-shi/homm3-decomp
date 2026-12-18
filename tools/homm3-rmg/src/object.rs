@@ -147,12 +147,12 @@ const fn build_traits() -> [ObjectTraits; COUNT] {
         identity += 1;
     }
     let mut index = 0;
-    while index < raw::OBJECT_NAME_ROWS.len() {
-        let row = raw::OBJECT_NAME_ROWS[index];
-        let Some(kind) = ObjectKind::parse(row.m_objectType) else {
+    while index < raw::OBJECT_BASE_TYPES.len() {
+        let (variant, base) = raw::OBJECT_BASE_TYPES[index];
+        let Some(kind) = ObjectKind::parse(variant) else {
             panic!("invalid source alias owner")
         };
-        let Some(family) = ObjectKind::parse(row.m_nameRow) else {
+        let Some(family) = ObjectKind::parse(base) else {
             panic!("invalid source alias destination")
         };
         traits[kind.index()].family = family;
@@ -188,19 +188,19 @@ mod tests {
     #[test]
     fn aliases_remain_distinct_objects_with_their_own_behavior_flags() {
         let original = ObjectKind::CURSED_GROUND;
-        let alias_row = raw::OBJECT_NAME_ROWS
+        let &(variant, _) = raw::OBJECT_BASE_TYPES
             .iter()
-            .find(|row| row.m_nameRow == i32::try_from(original.index()).unwrap())
+            .find(|&&(_, base)| base == i32::try_from(original.index()).unwrap())
             .unwrap();
-        let alias = ObjectKind::parse(alias_row.m_objectType).unwrap();
+        let alias = ObjectKind::parse(variant).unwrap();
         assert_ne!(alias, original);
         assert_eq!(alias.family(), original);
-        for row in raw::OBJECT_NAME_ROWS {
-            let kind = ObjectKind::parse(row.m_objectType).unwrap();
-            assert_eq!(
-                kind.family().index(),
-                usize::try_from(row.m_nameRow).unwrap()
-            );
+        let mut variants = std::collections::BTreeSet::new();
+        for (variant, base) in raw::OBJECT_BASE_TYPES {
+            assert_ne!(variant, base);
+            assert!(variants.insert(variant));
+            let kind = ObjectKind::parse(variant).unwrap();
+            assert_eq!(kind.family(), ObjectKind::parse(base).unwrap());
         }
         for index in 0..COUNT {
             let kind = ObjectKind::parse(i32::try_from(index).unwrap()).unwrap();

@@ -131,8 +131,8 @@ static const TSpellTraits spellTraits[@count] =
 // @rmg initializer src/Game/spelldefs.cpp g_spellTraitsImp
 ;
 
-static const TAdvObjectNameRow objectNameRows[@count] =
-// @rmg initializer src/Game/objnames.cpp g_adventureObjectNameRows
+static const int objectBaseTypes[@count] =
+// @rmg initializer src/Game/objnames.cpp g_adventureObjectBaseTypes
 ;
 static const int objectDecorationIds[@count] =
 // @rmg initializer src/Game/objnames.cpp g_adventureObjectDecorationIds
@@ -400,9 +400,11 @@ int main()
     emitArray("OBJECT_CLEARED_IDS", objectClearedIds);
     emitArray("OBJECT_LAND_BLOCKED_IDS", objectLandBlockedIds);
     emitArray("OBJECT_NORTH_IDS", objectNorthIds);
-    std::printf("pub const OBJECT_NAME_ROWS: [TAdvObjectNameRow; %lu] = [", sizeof(objectNameRows)/sizeof(objectNameRows[0]));
-    for (const auto& row : objectNameRows)
-        std::printf("TAdvObjectNameRow { m_objectType: %d, m_nameRow: %d },", row.m_objectType, row.m_nameRow);
+    constexpr std::size_t objectTypeCount = sizeof(objectBaseTypes) / sizeof(objectBaseTypes[0]);
+    static_assert(objectTypeCount % 2 == 0, "expected variant and base object type pairs");
+    std::printf("pub const OBJECT_BASE_TYPES: [(i32, i32); %lu] = [", static_cast<unsigned long>(objectTypeCount / 2));
+    for (std::size_t i = 0; i < objectTypeCount; i += 2)
+        std::printf("(%d,%d),", objectBaseTypes[i], objectBaseTypes[i + 1]);
     std::printf("];\n");
     std::printf("pub const CREATURE_FACTIONS_AND_LEVELS: [(i32, i32); %lu] = [", sizeof(creatureTraits)/sizeof(creatureTraits[0]));
     for (const auto& row : creatureTraits)
