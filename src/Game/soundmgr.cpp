@@ -818,8 +818,8 @@ void GetMP3Position()
 
 // Dead in retail (never called; SoD 3.1 /Od 0x6937e0, confirmed in Complete):
 // nothing calls it, so the linker drops its body.
-// Reopen the current stream at its saved position and raise the volume
-// in ten steps. ResumeStream now queues ProcessStopAndPlayMP3 instead.
+// Reopen the current stream and raise the volume in tenths, up to 9/10.
+// ResumeStream now queues ProcessStopAndPlayMP3 instead.
 //
 // The Chinese SoD body opens and starts a stream without setting a loop
 // count. Its position between GetMP3Position and ProcessStopAndPlayMP3

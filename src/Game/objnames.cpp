@@ -87,12 +87,12 @@ static const int g_approachFromAnyDirectionIds[] = {
     86, 93, 101, 111, 212, 214, 215, 219
 };
 
-// It zeroes all 232 rows (pointing every name at the shared empty
-// literal and seeding nameRow with the row's own index), replays five
-// .rdata override tables over them, then loads objnames.txt, measures
-// the total length of its first 232 lines, buys ONE buffer for all of them
-// through a function-local TAutoArrayPtr<char>, and re-points each row's
-// name into it.
+// Start each object with empty flags and its own ID as m_baseType.
+// Apply the five override tables, then copy the first 232 objnames.txt
+// strings into one buffer. Each name stays indexed by the original ID.
+//
+// Loki 0x813601d retains the assertion on pTextResource. Its MAX_EVENT_TYPE
+// counts 165 RoE types. Complete loads 232 names at 0x41b500.
 
 // Its throw uses the shared derived-exception initialization, whose body
 // lives in exceptions.h so both this TU and gzinflatebuf see it.
