@@ -31,6 +31,7 @@ tracked decisions.
 | `files.tsv` and `kinds.tsv` | Units, included headers, excluded vendor sources, skipped lines, coverage by file and by declaration kind. |
 | `sources.tsv` | Available records by evidence source. A record can support several declarations or none. |
 | `gaps.tsv` | Per-unit Clang diagnostics, manifest and include gaps, ambiguous source forms, missing native inputs and invalid review rows. |
+| `extensions.tsv` | Each use of a VC6 language extension modeled in the analysis buffer, with file and source line. |
 | `inactive.tsv` | Paths, line ranges and opening directives skipped in every game profile that includes the file. |
 | `generated.tsv` | Labels and owner references in compiler-generated claims, outside the declaration count. |
 | `unnamed.tsv` | Counts by file and kind, using the highest count across including units. Anonymous declarations have no spelling to decide. |
@@ -71,13 +72,20 @@ be inspected independently. Explicit typedefs, enumerators, labels, macro
 names and macro arguments are included.
 
 The active AST follows each unit’s analysis profile. Template bodies are
-parsed before instantiation so unused declarations stay visible. This
-exposes some VC6 library template lookup diagnostics, tagged `vc6-header`.
-Project diagnostics have their own `clang` rows. VC6 permits a variable
-declared in a `for` initializer to be reused in a later loop. Clang can
-read the declaration but miss references in that second loop. Inspect
-affected functions in source. Neither missing references nor a diagnostic
-make a name reviewed.
+parsed before instantiation so unused declarations stay visible. The Clang
+mirror declares the VC6 algorithm helpers before their callers using the
+overloads in the original library headers. VC6 still reads the original
+headers.
+
+VC6 permits a loop counter to outlive its first loop. When Clang diagnoses
+a later use in the same enclosing block, the naming pass reparses a
+temporary copy with the zero-initialized counter declared immediately
+before the loop. It also makes the null conversion explicit when Clang
+rejects an ordered pointer comparison with literal zero. The game retains
+the original expression, including the unsigned test in
+`value_of_horde`. Each adjustment is listed in `extensions.tsv`. Declarations and
+uses are mapped back to offsets in the original file. Remaining diagnostics
+appear in `gaps.tsv` and require investigation.
 
 A separate lexical pass inventories `#define` and its formal arguments,
 including inactive definitions. Inactive C++ bodies outside the game
