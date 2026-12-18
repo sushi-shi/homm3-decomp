@@ -1782,7 +1782,7 @@ void hero::UpdateArmies()
             heroWin->BroadcastMessage(msg);
             if (divideStatus)
                 msg.codeX = widget::WIDGET_SET_STATUS;
-            msg.codeY = slot + 0x44;
+            msg.codeY = slot + THeroScreenWindow::ARMY_SLOT_0_ID;
             heroWin->BroadcastMessage(msg);
         } else {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -1802,7 +1802,7 @@ void hero::UpdateArmies()
             msg.extra = widget::WIDGET_DRAWN;
             heroWin->BroadcastMessage(msg);
 
-            int widgetId = slot + 0x44;
+            int widgetId = slot + THeroScreenWindow::ARMY_SLOT_0_ID;
             if (giHeroScreenSrcIndex == slot) {
                 if (divideStatus)
                     heroWin->WidgetClearStatus(widgetId,
@@ -2510,10 +2510,10 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
         && g_currentHero->canReplaceArtifactInSlot(
                holding_artifact.type, slot)) {
         update_artifact_slot(slot + 0x15, artifact);
-        update_artifact_slot(slot + 2, TArtifact(0x90));
+        update_artifact_slot(slot + ARTIFACT_SLOT_0_ID, TArtifact(0x90));
     } else {
         update_artifact_slot(slot + 0x15, eArtifactNone);
-        update_artifact_slot(slot + 2, artifact);
+        update_artifact_slot(slot + ARTIFACT_SLOT_0_ID, artifact);
     }
 }
 
@@ -2542,7 +2542,7 @@ MAC_ADDRESS(0x0f7360, 0x38)
 DC_LOC(2393, 4)
 void UpdateBackpackItem(int i)
 {
-    update_artifact_slot(i + 0x28,
+    update_artifact_slot(i + THeroScreenWindow::BACKPACK_SLOT_0_ID,
                        TArtifact(g_currentHero->get_backpack(i).type));
 }
 
@@ -2563,18 +2563,18 @@ void UpdateBackpack()
                        ? widget::WIDGET_CLEAR_STATUS
                        : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
-    msg.codeY = 0x4d;
+    msg.codeY = THeroScreenWindow::BACKPACK_SCROLL_LEFT_ID;
     heroWin->BroadcastMessage(msg);
-    msg.codeY = 0x4e;
+    msg.codeY = THeroScreenWindow::BACKPACK_SCROLL_RIGHT_ID;
     heroWin->BroadcastMessage(msg);
 
     msg.codeX = g_currentHero->get_last_backpack_index() + 1 > 5
                        ? widget::WIDGET_SET_STATUS
                        : widget::WIDGET_CLEAR_STATUS;
     msg.extra = widget::WIDGET_ACTIVE;
-    msg.codeY = 0x4d;
+    msg.codeY = THeroScreenWindow::BACKPACK_SCROLL_LEFT_ID;
     heroWin->BroadcastMessage(msg);
-    msg.codeY = 0x4e;
+    msg.codeY = THeroScreenWindow::BACKPACK_SCROLL_RIGHT_ID;
     heroWin->BroadcastMessage(msg);
 }
 
@@ -4031,7 +4031,7 @@ THeroScreenWindow::THeroScreenWindow()
         82, 57, 220, 30, NULL, "medfont.fnt",
         font::PRIMARY, 0x8c, font::CENTER_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new bitmapBorder(
-        19, 19, 58, 64, 0x2d, NULL, 0x800));
+        19, 19, 58, 64, PORTRAIT_ID, NULL, 0x800));
     Widgets.push_back(new textWidget(
         20, 91, 66, 18, NULL, "smalfont.fnt",
         font::HEADING, 0x67, font::CENTER_JUSTIFIED, 0, 0x8));
@@ -4046,13 +4046,13 @@ THeroScreenWindow::THeroScreenWindow()
         font::HEADING, 0x6a, font::CENTER_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 184, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6b, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SPECIALTY_LABEL_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 232, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6c, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, EXPERIENCE_LABEL_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 232, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6d, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, MANA_LABEL_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         371, 431, 66, 40, NULL, "smalfont.fnt",
         font::PRIMARY, 0x6e, font::LEFT_JUSTIFIED, 0, 0x8));
@@ -4114,110 +4114,110 @@ THeroScreenWindow::THeroScreenWindow()
         411, 534, 58, 18, NULL, "Verd10B.fnt",
         font::PRIMARY, 0x43, font::RIGHT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new iconWidget(
-        32, 111, 42, 42, 0x32, "pskil42.def",
+        32, 111, 42, 42, PRIMARY_SKILL_0_ID, "pskil42.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        102, 111, 42, 42, 0x33, "pskil42.def",
+        102, 111, 42, 42, PRIMARY_SKILL_1_ID, "pskil42.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        172, 111, 42, 42, 0x34, "pskil42.def",
+        172, 111, 42, 42, PRIMARY_SKILL_2_ID, "pskil42.def",
         0x2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        242, 111, 42, 42, 0x35, "pskil42.def",
+        242, 111, 42, 42, PRIMARY_SKILL_3_ID, "pskil42.def",
         0x5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        15, 485, 58, 64, 0x44, "twcrport.def",
+        15, 485, 58, 64, ARMY_SLOT_0_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        81, 485, 58, 64, 0x45, "twcrport.def",
+        81, 485, 58, 64, ARMY_SLOT_1_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        147, 485, 58, 64, 0x46, "twcrport.def",
+        147, 485, 58, 64, ARMY_SLOT_2_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        213, 485, 58, 64, 0x47, "twcrport.def",
+        213, 485, 58, 64, ARMY_SLOT_3_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        279, 485, 58, 64, 0x48, "twcrport.def",
+        279, 485, 58, 64, ARMY_SLOT_4_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        345, 485, 58, 64, 0x49, "twcrport.def",
+        345, 485, 58, 64, ARMY_SLOT_5_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        411, 485, 58, 64, 0x4a, "twcrport.def",
+        411, 485, 58, 64, ARMY_SLOT_6_ID, "twcrport.def",
         0x1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        18, 276, 44, 44, 0x4f, "secskill.def",
+        18, 276, 44, 44, SKILL_ICON_FIRST_ID, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        161, 276, 44, 44, 0x50, "secskill.def",
+        161, 276, 44, 44, SKILL_ICON_FIRST_ID + 1, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        18, 324, 44, 44, 0x51, "secskill.def",
+        18, 324, 44, 44, SKILL_ICON_FIRST_ID + 2, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        161, 324, 44, 44, 0x52, "secskill.def",
+        161, 324, 44, 44, SKILL_ICON_FIRST_ID + 3, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        18, 372, 44, 44, 0x53, "secskill.def",
+        18, 372, 44, 44, SKILL_ICON_FIRST_ID + 4, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        161, 372, 44, 44, 0x54, "secskill.def",
+        161, 372, 44, 44, SKILL_ICON_FIRST_ID + 5, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        18, 420, 44, 44, 0x55, "secskill.def",
+        18, 420, 44, 44, SKILL_ICON_FIRST_ID + 6, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        161, 420, 44, 44, 0x56, "secskill.def",
+        161, 420, 44, 44, SKILL_ICON_LAST_ID, "secskill.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new textWidget(
         68, 300, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x57, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 300, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x58, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 1, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 347, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x59, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 2, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 347, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x5a, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 3, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 395, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x5b, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 4, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 395, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x5c, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 5, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 443, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x5d, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_FIRST_ID + 6, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 443, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x5e, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_NAME_LAST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 280, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x5f, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 280, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x60, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 1, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 328, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x61, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 2, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 328, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x62, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 3, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 376, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x63, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 4, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 376, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x64, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 5, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 424, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x65, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_FIRST_ID + 6, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 424, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x66, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SKILL_LEVEL_LAST_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new iconWidget(
         444, 22, 44, 44, 0x15, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -4277,136 +4277,136 @@ THeroScreenWindow::THeroScreenWindow()
             316, 287, 44, 44, 0x27, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        444, 22, 44, 44, 0x2, "artifact.def",
+        444, 22, 44, 44, ARTIFACT_SLOT_0_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        503, 234, 44, 44, 0x3, "artifact.def",
+        503, 234, 44, 44, ARTIFACT_SLOT_1_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        444, 72, 44, 44, 0x4, "artifact.def",
+        444, 72, 44, 44, ARTIFACT_SLOT_2_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        318, 61, 44, 44, 0x5, "artifact.def",
+        318, 61, 44, 44, ARTIFACT_SLOT_3_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        497, 176, 44, 44, 0x6, "artifact.def",
+        497, 176, 44, 44, ARTIFACT_SLOT_4_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        444, 123, 44, 44, 0x7, "artifact.def",
+        444, 123, 44, 44, ARTIFACT_SLOT_5_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        366, 61, 44, 44, 0x8, "artifact.def",
+        366, 61, 44, 44, ARTIFACT_SLOT_6_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        545, 176, 44, 44, 0x9, "artifact.def",
+        545, 176, 44, 44, ARTIFACT_SLOT_7_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        450, 287, 44, 44, 0xa, "artifact.def",
+        450, 287, 44, 44, ARTIFACT_SLOT_8_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        318, 135, 44, 44, 0xb, "artifact.def",
+        318, 135, 44, 44, ARTIFACT_SLOT_9_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        334, 185, 44, 44, 0xc, "artifact.def",
+        334, 185, 44, 44, ARTIFACT_SLOT_10_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        350, 236, 44, 44, 0xd, "artifact.def",
+        350, 236, 44, 44, ARTIFACT_SLOT_11_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        366, 287, 44, 44, 0xe, "artifact.def",
+        366, 287, 44, 44, ARTIFACT_SLOT_12_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        499, 22, 44, 44, 0xf, "artifact.def",
+        499, 22, 44, 44, ARTIFACT_SLOT_13_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        545, 22, 44, 44, 0x10, "artifact.def",
+        545, 22, 44, 44, ARTIFACT_SLOT_14_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        545, 68, 44, 44, 0x11, "artifact.def",
+        545, 68, 44, 44, ARTIFACT_SLOT_15_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        545, 114, 44, 44, 0x12, "artifact.def",
+        545, 114, 44, 44, ARTIFACT_SLOT_16_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        545, 303, 44, 44, 0x13, "artifact.def",
+        545, 303, 44, 44, ARTIFACT_SLOT_17_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->iGameType >= GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
-            316, 287, 44, 44, 0x14, "artifact.def",
+            316, 287, 44, 44, ARTIFACT_SLOT_18_ID, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        338, 357, 44, 44, 0x28, "artifact.def",
+        338, 357, 44, 44, BACKPACK_SLOT_0_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        384, 357, 44, 44, 0x29, "artifact.def",
+        384, 357, 44, 44, BACKPACK_SLOT_1_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        430, 357, 44, 44, 0x2a, "artifact.def",
+        430, 357, 44, 44, BACKPACK_SLOT_2_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        476, 357, 44, 44, 0x2b, "artifact.def",
+        476, 357, 44, 44, BACKPACK_SLOT_3_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        522, 357, 44, 44, 0x2c, "artifact.def",
+        522, 357, 44, 44, BACKPACK_SLOT_4_ID, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        182, 184, 44, 44, 0x74, "imrlb.def",
+        182, 184, 44, 44, MORALE_ID, "imrlb.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        240, 184, 44, 44, 0x75, "ilckb.def",
+        240, 184, 44, 44, LUCK_ID, "ilckb.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        18, 180, 44, 44, 0x76, "un44.def",
+        18, 180, 44, 44, SPECIALTY_ICON_ID, "un44.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        19, 229, 42, 42, 0x77, "pskil42.def",
+        19, 229, 42, 42, EXPERIENCE_ICON_ID, "pskil42.def",
         0x4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        162, 229, 42, 42, 0x78, "pskil42.def",
+        162, 229, 42, 42, MANA_ICON_ID, "pskil42.def",
         0x3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
         605, 7, 58, 64, 0x8d, "crest58.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new bitmapBorder(
-        611, 87, 48, 32, 0x82, NULL, 0x800));
+        611, 87, 48, 32, HERO_LOCATOR_0_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 141, 48, 32, 0x83, NULL, 0x800));
+        611, 141, 48, 32, HERO_LOCATOR_1_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 195, 48, 32, 0x84, NULL, 0x800));
+        611, 195, 48, 32, HERO_LOCATOR_2_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 249, 48, 32, 0x85, NULL, 0x800));
+        611, 249, 48, 32, HERO_LOCATOR_3_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 303, 48, 32, 0x86, NULL, 0x800));
+        611, 303, 48, 32, HERO_LOCATOR_4_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 357, 48, 32, 0x87, NULL, 0x800));
+        611, 357, 48, 32, HERO_LOCATOR_5_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 411, 48, 32, 0x88, NULL, 0x800));
+        611, 411, 48, 32, HERO_LOCATOR_6_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
-        611, 465, 48, 32, 0x89, NULL, 0x800));
+        611, 465, 48, 32, HERO_LOCATOR_7_ID, NULL, 0x800));
     Widgets.push_back(new bitmapBorder(
         611, 87, 48, 32, 0x8a, "hpsyyy.pcx", 0x800));
     Widgets.push_back(new bitmapBorder(
-        8, 559, 656, 19, 0x72, "HeroBar.pcx", 0x800));
+        8, 559, 656, 19, STATUS_BAR_BORDER_ID, "HeroBar.pcx", 0x800));
     Widgets.push_back(new textWidget(
         8, 559, 656, 19, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x73, font::CENTER_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, STATUS_BAR_ID, font::CENTER_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 204, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x8b, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, SPECIALTY_TEXT_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         68, 252, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x70, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, EXPERIENCE_TEXT_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new textWidget(
         211, 252, 90, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x71, font::LEFT_JUSTIFIED, 0, 0x8));
+        font::PRIMARY, MANA_TEXT_ID, font::LEFT_JUSTIFIED, 0, 0x8));
     Widgets.push_back(new button(
-        539, 519, 54, 32, 0x7f, "hsbtns9.def",
+        539, 519, 54, 32, SPLIT_ID, "hsbtns9.def",
         0, 0x1, false, 0, 0x2));
     Widgets.push_back(new button(
-        315, 430, 52, 36, 0x80, "hsbtns4.def",
+        315, 430, 52, 36, QUEST_LOG_ID, "hsbtns4.def",
         0, 0x1, false, 0x10, 0x2));
     Widgets.push_back(new button(
-        454, 430, 52, 36, 0x81, "hsbtns2.def",
+        454, 430, 52, 36, DISMISS_ID, "hsbtns2.def",
         0, 0x1, false, 0x20, 0x2));
     button* exitButton = new button(
         610, 516, 52, 36, EXIT_ID, "hsbtns.def",
@@ -4414,19 +4414,19 @@ THeroScreenWindow::THeroScreenWindow()
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
     Widgets.push_back(new button(
-        314, 356, 22, 46, 0x4d, "hsbtns3.def",
+        314, 356, 22, 46, BACKPACK_SCROLL_LEFT_ID, "hsbtns3.def",
         0, 0x1, false, 0x4b, 0x2));
     Widgets.push_back(new button(
-        567, 356, 22, 46, 0x4e, "hsbtns5.def",
+        567, 356, 22, 46, BACKPACK_SCROLL_RIGHT_ID, "hsbtns5.def",
         0, 0x1, false, 0x4d, 0x2));
     Widgets.push_back(new button(
-        481, 483, 54, 32, 0x7a, "hsbtns6.def",
+        481, 483, 54, 32, FORMATION_LOOSE_ID, "hsbtns6.def",
         0, 0x1, false, 0x26, 0x2));
     Widgets.push_back(new button(
-        481, 519, 54, 32, 0x7c, "hsbtns7.def",
+        481, 519, 54, 32, FORMATION_TIGHT_ID, "hsbtns7.def",
         0, 0x1, false, 0x14, 0x2));
     Widgets.push_back(new button(
-        539, 483, 54, 32, 0x7e, "hsbtns8.def",
+        539, 483, 54, 32, TACTICS_ID, "hsbtns8.def",
         0, 0x1, false, 0x30, 0x2));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -4513,12 +4513,12 @@ void hero::UpdateStats()
 
     int luckFrame = limit(-3, GetLuck(NULL, false, true), 3);
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.codeY = 0x75;
+    msg.codeY = THeroScreenWindow::LUCK_ID;
     msg.extra = luckFrame + 3;
     heroWin->BroadcastMessage(msg);
 
     int moraleFrame = limit(-3, GetMorale(NULL, false, true), 3);
-    msg.codeY = 0x74;
+    msg.codeY = THeroScreenWindow::MORALE_ID;
     msg.extra = moraleFrame + 3;
     heroWin->BroadcastMessage(msg);
 }
