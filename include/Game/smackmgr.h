@@ -57,12 +57,11 @@ void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
 }
 
 // LoadAnimHeaders (0x598210) allocates (11*count + 22) * 4 bytes
-// and reads 44*count. OpenSmackerTrack (0x598790) walks 0x2c-byte
+// and reads 44*count. GetSmackFilePtr (0x598790) walks 0x2c-byte
 // records, compares the name at +0 and seeks to the offset at +0x28.
-// Dreamcast's AnimHeaderStruct, members included. Under that tag VC6 emits
-// LoadAnimHeaders, DeleteAnimHeaders and GetSmackFilePtr differently
-// (identifier-spelling codegen, docs/vc6), so the record keeps this name.
-struct VideoHeaderStruct {
+// Dreamcast's AnimHeader and VideoHeader are both AnimHeaderStruct*.
+// CodeView gives filename at +0 and offset at +0x28.
+struct AnimHeaderStruct {
     char filename[40];
     int offset;
 };
@@ -149,21 +148,21 @@ bool LoadAnimHeaders();   // 0x598210; kb.cpp startup consumer
 void DeleteAnimHeaders();      // 0x598440
 
 // The video-archive directory record. LoadAnimHeaders (0x598210) sizes its
-// allocation `new VideoHeaderStruct[count + 2]` as (11*count + 22) * 4 and
+// allocation `new AnimHeaderStruct[count + 2]` as (11*count + 22) * 4 and
 // reads 44*count bytes into it, so the record is 44 bytes; kb.obj's
 // EarlySetup walks the third directory with exactly that stride and
 // _strcmpi's the member name at offset 0 against two .smk literals, which
 // is what fixes the name field's position and the whole extent. The
 // trailing dword is whatever LoadAnimHeaders' own reader puts there (the
 // record itself is defined once, above).
-SIZE(VideoHeaderStruct, 0x2c);
+SIZE(AnimHeaderStruct, 0x2c);
 
 // EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
-// and OpenSmackerTrack also search the installed and expansion directories.
-DATA(0x0069fe2c) extern VideoHeaderStruct* AnimHeader;
+// and GetSmackFilePtr also search the installed and expansion directories.
+DATA(0x0069fe2c) extern AnimHeaderStruct* AnimHeader;
 extern int numAnim;
-extern VideoHeaderStruct* g_armageddonSmackIndex;
-extern VideoHeaderStruct* g_installedSmackIndex;
+extern AnimHeaderStruct* g_armageddonSmackIndex;
+extern AnimHeaderStruct* g_installedSmackIndex;
 extern int g_armageddonSmackEntryCount;
 extern int g_installedSmackCount;
 // Spelt `void*` and not `HANDLE`: this header pulls in no windows.h of its

@@ -223,10 +223,10 @@ DATA(0x0069fdf6) static unsigned char bMainDone;
 // Dreamcast's VideoHeader and numVideo hash after GreenShift, where retail
 // keeps no cell, so Complete named the installed directory otherwise; the
 // installed and expansion names are ours and fit retail's .bss order.
-DATA(0x0069fde0) VideoHeaderStruct* g_installedSmackIndex;
+DATA(0x0069fde0) AnimHeaderStruct* g_installedSmackIndex;
 DATA(0x0069fde4) int g_armageddonSmackEntryCount;
-DATA(0x0069fe28) VideoHeaderStruct* g_armageddonSmackIndex;
-DATA(0x0069fe2c) VideoHeaderStruct* AnimHeader;
+DATA(0x0069fe28) AnimHeaderStruct* g_armageddonSmackIndex;
+DATA(0x0069fe2c) AnimHeaderStruct* AnimHeader;
 DATA(0x0069fe34) int g_installedSmackCount;
 DATA(0x0069fe3c) int numAnim;
 DATA(0x0069fddc) static int RedShift;
@@ -681,8 +681,8 @@ bool LoadAnimHeaders()
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (AnimFile != INVALID_HANDLE_VALUE) {
         ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
-        AnimHeader = new VideoHeaderStruct[numAnim + 2];
-        ReadFile(AnimFile, AnimHeader, sizeof(VideoHeaderStruct) * numAnim, &nread, NULL);
+        AnimHeader = new AnimHeaderStruct[numAnim + 2];
+        ReadFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread, NULL);
     } else {
         AnimFile = NULL;
     }
@@ -698,8 +698,8 @@ bool LoadAnimHeaders()
             return false;
         }
         ReadFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread, NULL);
-        g_armageddonSmackIndex = new VideoHeaderStruct[g_armageddonSmackEntryCount + 2];
-        ReadFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(VideoHeaderStruct) * g_armageddonSmackEntryCount, &nread, NULL);
+        g_armageddonSmackIndex = new AnimHeaderStruct[g_armageddonSmackEntryCount + 2];
+        ReadFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(AnimHeaderStruct) * g_armageddonSmackEntryCount, &nread, NULL);
     }
 
     g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
@@ -710,8 +710,8 @@ bool LoadAnimHeaders()
         return false;
     }
     ReadFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread, NULL);
-    g_installedSmackIndex = new VideoHeaderStruct[g_installedSmackCount + 2];
-    ReadFile(g_installedVideoFile, g_installedSmackIndex, sizeof(VideoHeaderStruct) * g_installedSmackCount, &nread, NULL);
+    g_installedSmackIndex = new AnimHeaderStruct[g_installedSmackCount + 2];
+    ReadFile(g_installedVideoFile, g_installedSmackIndex, sizeof(AnimHeaderStruct) * g_installedSmackCount, &nread, NULL);
     return true;
 }
 

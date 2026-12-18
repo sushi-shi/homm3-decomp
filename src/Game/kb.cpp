@@ -4376,7 +4376,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         if (gbInCampaign)
             gpGame->sCampaign.set_cheated(true);
         if (currentHero)
-            currentHero->currMobility = APP_MENU_MOVEMENT_BONUS;
+            currentHero->currMobility = APP_MENU_MOVEMENT_POINTS;
         break;
 
     case APP_MENU_CHEAT_RESOURCES: {
@@ -4451,7 +4451,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         break;
 
     default:
-        if (idItem >= APP_MENU_ARMY_FIRST && idItem < APP_MENU_ARMY_LAST) {
+        if (idItem >= APP_MENU_ARMY_FIRST && idItem < APP_MENU_ARMY_END) {
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
                 gpGame->sCampaign.set_cheated(true);
@@ -4464,7 +4464,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         }
 
         if (idItem >= APP_MENU_SECONDARY_FIRST
-                && idItem < APP_MENU_SECONDARY_LAST) {
+                && idItem < APP_MENU_SECONDARY_END) {
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
                 gpGame->sCampaign.set_cheated(true);
@@ -4480,7 +4480,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         }
 
         else if (idItem >= APP_MENU_ARTIFACT_FIRST
-                && idItem < APP_MENU_ARTIFACT_LAST) {
+                && idItem < APP_MENU_ARTIFACT_END) {
             gpGame->bIsCheater = 1;
             if (gbInCampaign)
                 gpGame->sCampaign.set_cheated(true);
@@ -4491,7 +4491,7 @@ int HandleAppSpecificMenuCommands(int idItem)
         }
 
         else if (idItem >= APP_MENU_SPELL_ALL
-                && idItem < APP_MENU_SPELL_LAST) {
+                && idItem < APP_MENU_SPELL_END) {
             if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
                 currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
             if (currentHero) {
@@ -4511,13 +4511,13 @@ int HandleAppSpecificMenuCommands(int idItem)
                     break;
                 }
 
-                case APP_MENU_SPELL_SCHOOL_FIRST:
-                case APP_MENU_SPELL_SCHOOL_SECOND:
-                case APP_MENU_SPELL_SCHOOL_THIRD:
-                case APP_MENU_SPELL_SCHOOL_FOURTH: {
+                case APP_MENU_SPELL_SCHOOL_AIR:
+                case APP_MENU_SPELL_SCHOOL_FIRE:
+                case APP_MENU_SPELL_SCHOOL_WATER:
+                case APP_MENU_SPELL_SCHOOL_EARTH: {
                     for (i = 0; i < kNumSpells; i++) {
                         if (akSpellTraits[i].m_school
-                                & (eSchoolAir << (idItem - APP_MENU_SPELL_SCHOOL_FIRST)))
+                                & (eSchoolAir << (idItem - APP_MENU_SPELL_SCHOOL_AIR)))
                             currentHero->AddSpell(i);
                     }
                     break;

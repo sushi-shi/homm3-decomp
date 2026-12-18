@@ -25,7 +25,7 @@ and HoMM2 `ef1b504f0` (declare each unit's free functions in its owner header).
 | `SmackManager::NextSmackerFrame` | Move the forward declaration to the namespace's declaration group in `smackmgr.h`. | The helper belongs to the Smacker playback API beside draw/restart/close; its definition remains in `smackmgr.cpp`. |
 | `SmackManager::CloseSmacker` | Remove the duplicate translation-unit declaration. | `smackmgr.h` already declares the same namespace function. |
 | `LoadAnimHeaders` and `LoadSoundHeaders` | Declare both loaders beside their teardown functions in `smackmgr.h`; remove the local declarations in `kb.cpp`. | `smackmgr.cpp` defines both archive loaders, while `kb.cpp`'s startup sequence consumes them through an already-included `smackmgr.h`. |
-| `g_archiveDriveLetter` ownership comment | Correct the claim that its definition lives in the original owning TU. | The definition is currently in `smackmgr.cpp`; the referenced misc.obj installation scan remains unreconstructed. The DATA address and definition stay unchanged, with ownership explicitly provisional. |
+| `g_archiveDriveLetter` ownership comment | Correct the claim that its definition lives in the original owning TU. | The definition lives in `smackmgr.cpp`. The installation scan in `misc.cpp` sets the selected letter before testing the candidate filename. Its position in .data is known, but the original owning unit remains provisional. |
 | `playSmackerCore` | Rename `vw`, `vh`, and `pos` to `viewWidth`, `viewHeight`, and `videoPosition`. | The first pair starts with the requested view extent, falls back to the decoded video extent for negative requests, and controls centering and final redraw. The point captures the resulting video origin for the redraw. These are project-derived local names in the recovered helper. |
 
 The parameter names describe roles proven by the Windows implementation; they
@@ -78,13 +78,14 @@ evidence and are outside this change.
 
 ### Retained decisions
 
-- `openSmackerTrack` and `getDriveArchivePath` remain ordinary functions with
-  their existing linkage. Their currently reconstructed calls are local to
-  the TU, but that alone does not prove original `static` linkage; the drive
-  scan described beside `getDriveArchivePath` is still unreconstructed.
-- The `SoundHeaderStruct` and `VideoHeaderStruct` fields keep their current
-  layout and types. Their archive records are shared with ResourceManager
-  and Bink; a native-member-spelling pass should include those consumers.
+- `GetSmackFilePtr` is used by `SmackManager::OpenSmacker`. The installation
+  scan in `misc.cpp` uses `get_video_file_name` to test the selected drive,
+  and both archive loaders use it in `smackmgr.cpp`.
+- Dreamcast CodeView type 8981 names the 44-byte `AnimHeaderStruct` and
+  its fields `filename` and `offset`. Both directory pointers in that
+  build use this type. Complete also reads 44 bytes per entry, checks
+  names at offset 0 and seeks using the integer at +40. The matching
+  directory readers in `kb.cpp` and `binkmanager.cpp` use the same record.
 - Video handles, counters, and header arrays retain the numbered archive
   correspondence documented at their definitions. This review does not
   invent a name for the unresolved descriptor owner's original TU.

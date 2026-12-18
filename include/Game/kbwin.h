@@ -35,8 +35,9 @@ struct SMenuEnableStatus {
 // gone, a zero sentinel row leads).
 enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
-// kbwin globals (DC attests hwndApp; the rest are retail-only .bss
-// slots named for their role - provisional).
+// Dreamcast also names the instance, menu and event handles, the
+// message-loop flags and the command-line pointer. Windows keeps its
+// platform-specific handle types.
 extern HWND hwndApp;                    // 0x699600
 extern HINSTANCE hInstApp;            // 0x6995b4
 extern bool insideProcessMessage;    // 0x6995b8
