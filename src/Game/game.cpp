@@ -6473,16 +6473,16 @@ VA(0x004c5e00, 0x210)
 DC_ADDRESS(0x0b0ea8, 0x266)
 MAC_ADDRESS(0x0dc7ac, 0xcc)  // DC Get + five PC callers + TGzFile/Read edges
 DC_LOC(7185, 45)
-int NewSMapHeader::Get(const char* path, const char* filename,
+int NewSMapHeader::Get(const char* directory, const char* filename,
                        int campaignMap)
 {
-    std::string fullPath(path);
-    fullPath += DATA_COMPGEN(0x00677dac, newMapGetPathSeparator, "\\");
-    fullPath += filename;
+    std::string path(directory);
+    path += DATA_COMPGEN(0x00677dac, newMapGetPathSeparator, "\\");
+    path += filename;
 
     try {
         TGzFile infile(
-            fullPath.c_str(),
+            path.c_str(),
             DATA_COMPGEN(0x00677d6c, newMapGetGzReadMode, "rb"));
         if (Read(&infile, campaignMap) < 0)
             return -1;
@@ -7918,10 +7918,10 @@ SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
 //
 // Evidence: SoD 3.1 /Od 0x550b10; Mac 0xe07f4.
 MAC_ADDRESS(0x0e07f4, 0x68)
-SpellID game::GetRandomSpell(int level)
+SpellID game::GetRandomSpell(const int spell_level)
 {
     std::bitset<5> spellLevels;
-    spellLevels[level - 1] = true;
+    spellLevels[spell_level - 1] = true;
     return GetRandomSpell(spellLevels);
 }
 
