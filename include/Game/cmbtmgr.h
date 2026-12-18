@@ -268,10 +268,11 @@ enum ECombatWinner {
 
 class combatManager : public baseManager {
 public:
-    // CombatAreaLimits_Visible has no independently identified Complete
-    // storage; ScreenLimits is owned by heroWindowManager and is not an
-    // alias for that older declaration.
     static const SLimitData CombatAreaLimits;
+    // Dreamcast field list 0x4429 declares both limits as const SLimitData.
+    // Complete has no identified storage for this second member.
+    // The full-screen limits belong to heroWindowManager.
+    static const SLimitData CombatAreaLimits_Visible;
     // Dreamcast declares the four row tables and the traits tables below
     // without a bound (LF_STMEMBER arrays of length 0); cmbtmgr.cpp sizes them.
     static const unsigned char moatCell[];
@@ -286,7 +287,6 @@ public:
     static const unsigned char leftCell[];
     // Complete stores the three animation-speed factors at 0x63cf7c.
     static const float CombatSpeedMod[3];
-    static const SLimitData s_visibleCombatAreaLimits;
 
     // The console's combat view scrolls (Dreamcast drawing.cpp:598, 666 and
     // 679); the Windows view is fixed and no Windows image has a body for

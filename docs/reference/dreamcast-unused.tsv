@@ -191,7 +191,6 @@ dreamcast:TSingleSelectionWindow::face	member	not restored	See TSingleSelectionW
 dreamcast:TSingleSelectionWindow::bonus	member	not restored	See TSingleSelectionWindow::human.
 dreamcast:TSpellbookWindow::OnMagicPlains	member	represented	Complete widens the flag to the terrain kind, m_magicTerrain (+0x6c, include/Game/spellbookwindow.h).
 dreamcast:combatManager::OnMagicPlains	member	represented	Complete's terrain-kind int m_magicTerrain (+0x53c0); see combatManager::OnCursedGround.
-dreamcast:combatManager::CombatAreaLimits_Visible	member	not restored	No independently identified Complete storage; heroWindowManager owns ScreenLimits (include/Game/cmbtmgr.h).
 dreamcast:combatManager::selectorOn	member	represented	Complete keeps one army* there, m_selectorArmy (+0x132c8, include/Game/cmbtmgr.h).
 dreamcast:combatManager::selectorIndex	member	represented	See combatManager::selectorOn.
 dreamcast:combatManager::TObstacleInfo::backgroundMask	member	represented	Complete splits the dword into m_terrainMask and m_specialTerrainMask (include/Game/cmbtmgr.h).
