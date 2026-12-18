@@ -454,11 +454,11 @@ void type_record_claim_town::undo()
 // inlined in both Windows boat callers. m_currentBoat is reloaded before
 // each snapshot.
 MAC_ADDRESS(0x0bfce0, 0x80)
-type_record_hide_boat::type_record_hide_boat(boat* currentBoat,
-                                                    bool occupied,
-                                                    THeroID occupyingHero)
+type_record_hide_boat::type_record_hide_boat(boat* _current_boat,
+                                             bool occupied,
+                                             THeroID occupyingHero)
 {
-    m_currentBoat = currentBoat;
+    m_currentBoat = _current_boat;
     m_occupied = occupied;
     m_previousOccupied = m_currentBoat->occupied;
     m_occupyingHero = occupyingHero;
@@ -779,14 +779,14 @@ void type_record_erase::undo()
 MAC_COMPGEN_ADDRESS(0x0c0f04, 0x60, IMPLICIT_DTOR, type_record_hide_hero)
 
 MAC_ADDRESS(0x0c09ec, 0x70)
-type_record_hide_hero::type_record_hide_hero(hero* who, char newOwner,
+type_record_hide_hero::type_record_hide_hero(hero* _hero, char _owner,
                                              bool townGarrison)
 {
     // DC preserves this helper boundary; the two retail inline expansions
     // prove the snapshot is written before the requested replacement owner.
-    m_currentHero = who;
-    m_prevOwner = who->playerOwner;
-    m_newOwner = newOwner;
+    m_currentHero = _hero;
+    m_prevOwner = _hero->playerOwner;
+    m_newOwner = _owner;
     m_townGarrison = townGarrison;
 }
 
@@ -1303,15 +1303,19 @@ void game::record_hide_boat(boat* current_boat, bool occupied,
                                                      occupyingHero));
 }
 
+// Most callers pass the departing owner's id. Hero removal passes -1.
+// Dreamcast names the argument old_owner and forwards it to the constructor
+// as the replay owner. The undo owner comes from the hero in both builds.
 VA(0x0049c720, 0x1DD)
 DC_ADDRESS(0x08e148, 0x44)
 MAC_ADDRESS(0x0c1e98, 0xdc)
 OD_ADDRESS(0x513a40, 0x93)
 DC_LOC(1079, 3)
-void game::record_hide_hero(hero* who, char newOwner, bool townGarrison)
+void game::record_hide_hero(hero* current_hero, char old_owner,
+                            bool townGarrison)
 {
-    recorded_events.push_back(new type_record_hide_hero(who, newOwner,
-                                                     townGarrison));
+    recorded_events.push_back(
+        new type_record_hide_hero(current_hero, old_owner, townGarrison));
 }
 
 VA(0x0049c900, 0x217)

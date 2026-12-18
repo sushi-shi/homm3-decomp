@@ -1744,7 +1744,7 @@ inline bool spell_level_order::operator()(SpellID first,
 // is the AI's alternative to the human's HeroSwap on the very same
 // branch.
 static void exchange_spells(hero* first_hero, hero* second_hero);
-void AI_friendly_hero_meeting(hero* current_hero, hero* otherHero);
+void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero);
 
 // game::GetHero is inlined at the top - its `-1` arm gives the null hero
 // the cell can carry - and so is game::OnSameTeam.
@@ -3152,7 +3152,7 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
 // declaration accompanying its later tree-of-knowledge callers.
 bool AI_choose_resource_or_experience(const hero* current_hero,
                                       EGameResource resource,
-                                      int cost, int value);
+                                      int amount, int experience);
 
 // The treasure chest's gold-or-experience offer: both callers are
 // DoEventTreasure's (the campfire pays directly).
@@ -4832,8 +4832,8 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                            bool human_player)
 {
     int winner;
-    int townId = gpGame->GetTownId(point.x, point.y, point.z);
-    town* thisTown = gpGame->GetTown(townId);
+    long town_id = gpGame->GetTownId(point.x, point.y, point.z);
+    town* thisTown = gpGame->GetTown(town_id);
     hero* currentHero = gpGame->GetCurrHero();
     hero* defender;
     int current_owner = thisTown->playerOwner;

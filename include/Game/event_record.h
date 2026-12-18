@@ -79,7 +79,7 @@ public:
     // Retail's record_move (0x49cd50) expands this: the hero, its CURRENT
     // facing byte snapshotted into restore_flag, the step direction, the
     // hero's own map point into source and the caller's into destination.
-    type_record_move_hero(hero* who, char _direction, type_point _destination);
+    type_record_move_hero(hero* _hero, char _direction, type_point _destination);
 
 protected:
     DC_ADDRESS(0x08ec60, 0x6c)
@@ -102,7 +102,7 @@ public:
     // record_teleport (0x49cf50) reads hero+0x47 TWICE - once at the call
     // site for this argument and once inside the base body for
     // restore_flag - which is what proves the facing is forwarded here.
-    type_record_teleport(hero* who, type_point _destination);
+    type_record_teleport(hero* _hero, type_point _destination);
 
 protected:
     // Evidence: the protected default constructors of the teleport,
@@ -177,7 +177,7 @@ public:
     // The +0xc/+0x10 pair is the state replay installs and comes from the
     // caller; the +0xd/+0x14 pair is the boat's CURRENT state, snapshotted
     // here for undo.
-    type_record_hide_boat(boat* currentBoat, bool occupied,
+    type_record_hide_boat(boat* _current_boat, bool occupied,
                           THeroID occupyingHero);
 
 protected:
@@ -259,7 +259,7 @@ public:
     virtual void undo() OVERRIDE;
 
     // HD Android: type_record_hide_hero(hero*, char, bool).
-    type_record_hide_hero(hero* who, char newOwner, bool townGarrison);
+    type_record_hide_hero(hero* _hero, char _owner, bool townGarrison);
 
 protected:
     DC_ADDRESS(0x08f090, 0x3c)

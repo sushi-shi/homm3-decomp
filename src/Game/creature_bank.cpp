@@ -147,19 +147,19 @@ bool initialize_creature_bank_traits()
 DC_ADDRESS(0x071218, 0xb8)
 MAC_ADDRESS(0x089704, 0x9c)
 DC_LOC(146, 16)
-static void split_slot(armyGroup& currentArmyGroup, long slot, long groups)
+static void split_slot(armyGroup& army_group, long slot, long groups)
 {
     long groupsLeft;
     long freeSlot = slot;
     for (groupsLeft = groups; groupsLeft > 1; --groupsLeft) {
         while (freeSlot < armyGroup::ARMY_GROUP_SLOT_COUNT
-               && currentArmyGroup.armies[freeSlot] != eCreatureNone)
+               && army_group.armies[freeSlot] != eCreatureNone)
             ++freeSlot;
         if (freeSlot == armyGroup::ARMY_GROUP_SLOT_COUNT)
             break;
-        long amount = currentArmyGroup.numTroops[slot] / groupsLeft;
-        currentArmyGroup.numTroops[slot] -= amount;
-        currentArmyGroup.Add(currentArmyGroup.armies[slot], amount, freeSlot);
+        long amount = army_group.numTroops[slot] / groupsLeft;
+        army_group.numTroops[slot] -= amount;
+        army_group.Add(army_group.armies[slot], amount, freeSlot);
     }
 }
 

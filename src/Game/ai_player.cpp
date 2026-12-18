@@ -267,7 +267,7 @@ static bool can_take_town(const hero* attacking_hero, const town* defending_town
 // marking pass and the three virtuals protected.
 class type_town_threat_checker {
 public:
-    type_town_threat_checker(long newPlayer);
+    type_town_threat_checker(long new_player);
     void check_towns();
 
 protected:
@@ -287,9 +287,9 @@ protected:
 DC_ADDRESS(0x02dd40, 0x22)
 MAC_ADDRESS(0x02ae18, 0x10)
 DC_LOC(89, 3)
-type_town_threat_checker::type_town_threat_checker(long newPlayer)
+type_town_threat_checker::type_town_threat_checker(long new_player)
 {
-    current_player_id = newPlayer;
+    current_player_id = new_player;
 }
 
 VA(0x004280e0, 0x171)
@@ -381,7 +381,7 @@ void type_town_threat_checker::mark_town(town* our_town) const
 
 class type_garrison_purchaser : public type_town_threat_checker {
 public:
-    type_garrison_purchaser(long newPlayer);
+    type_garrison_purchaser(long new_player);
 
 protected:
     virtual void clear_marks() const;
@@ -394,8 +394,8 @@ protected:
 DC_ADDRESS(0x02dfb8, 0x32)
 MAC_ADDRESS(0x02b200, 0x38)
 DC_LOC(195, 2)
-type_garrison_purchaser::type_garrison_purchaser(long newPlayer)
-    : type_town_threat_checker(newPlayer)
+type_garrison_purchaser::type_garrison_purchaser(long new_player)
+    : type_town_threat_checker(new_player)
 {
 }
 
@@ -3708,9 +3708,9 @@ static bool check_move_spell(hero* current_hero,
                                     std::vector<pathCell>& path,
                                     long step, SpellID spell,
                                     bool already_active);
-static bool attempt_teleport(hero* currentHero,
-                                     std::vector<pathCell>& path,
-                                     long step);
+static bool attempt_teleport(hero* current_hero,
+                             std::vector<pathCell>& path,
+                             long step);
 
 // DC3815 calls IsVis/GetMoveShowIt;3819..3822 saves, enables, hides and
 // restores the drawing flag. AttemptStep calls this ordinary static helper

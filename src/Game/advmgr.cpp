@@ -7109,29 +7109,29 @@ OD_ADDRESS(0x43ab90, 0xc9)
 DC_LOC(8822, 39)
 void advManager::OverrideBottomView(advManager::EBottomViewType view, int time)
 {
-    const int resourceMessageTime = 5000;
-    const int newTurnTime = 3000;
-    const int kingdomTime = 3000;
-    const int heroTime = 3000;
-    const int townTime = 3000;
+    const int MSG_TIME = 5000;
+    const int NEWTURN_TIME = 3000;
+    const int KINGDOM_TIME = 3000;
+    const int HERO_TIME = 3000;
+    const int TOWN_TIME = 3000;
     BottomViewOverride = view;
     if (view != BVTYPE_NONE && view != BVTYPE_HOLD) {
         if (time < 0) {
             switch (view) {
             case BVTYPE_NEW_TURN:
-                time = newTurnTime;
+                time = NEWTURN_TIME;
                 break;
             case BVTYPE_RESOURCE_MESSAGE:
-                time = resourceMessageTime;
+                time = MSG_TIME;
                 break;
             case BVTYPE_KINGDOM:
-                time = kingdomTime;
+                time = KINGDOM_TIME;
                 break;
             case BVTYPE_HERO:
-                time = heroTime;
+                time = HERO_TIME;
                 break;
             case BVTYPE_TOWN:
-                time = townTime;
+                time = TOWN_TIME;
                 break;
             case BVTYPE_ENEMY_TURN:
                 break;

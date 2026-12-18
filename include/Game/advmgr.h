@@ -1202,7 +1202,7 @@ private:
                                bool human_player);
 
 public:
-    void ProcessMapChangeNew(class CMapChange* change);
+    void ProcessMapChangeNew(class CMapChange* pMapChange);
 
     void animate_move(class hero* curr, int direction, int xInc, int yInc);
     int ValidMove(const class hero* currHero, int direction, int bWithEvent,
@@ -1220,19 +1220,19 @@ public:
                          bool bIsRemoteMove);
     type_point get_mouse_map_point() const;
     int GetMoveShowIt(class hero* currHero, int direction);
-    void OnMoveHero(class CMapChange* change);
-    void OnTeleportHero(class CMapChange* change);
-    void OnClaimMine(class CMapChange* change);
-    void OnClaimTown(class CMapChange* change);
-    void OnBuildBoat(class CMapChange* change);
-    void OnEraseObject(class CMapChange* change);
-    void OnDeadHero(class CMapChange* change);
-    void OnRecruitHero(class CMapChange* change);
-    void OnDeadPlayer(class CMapChange* change);
-    void OnClaimGenerator(class CMapChange* change);
-    void OnClaimGarrison(class CMapChange* change);
-    void OnClaimShipYard(class CMapChange* change);
-    void OnHideHero(class CMapChange* change);
+    void OnMoveHero(class CMapChange* pMapChange);
+    void OnTeleportHero(class CMapChange* pMapChange);
+    void OnClaimMine(class CMapChange* pMapChange);
+    void OnClaimTown(class CMapChange* pMapChange);
+    void OnBuildBoat(class CMapChange* pMapChange);
+    void OnEraseObject(class CMapChange* pMapChange);
+    void OnDeadHero(class CMapChange* pMapChange);
+    void OnRecruitHero(class CMapChange* pMapChange);
+    void OnDeadPlayer(class CMapChange* pMapChange);
+    void OnClaimGenerator(class CMapChange* pMapChange);
+    void OnClaimGarrison(class CMapChange* pMapChange);
+    void OnClaimShipYard(class CMapChange* pMapChange);
+    void OnHideHero(class CMapChange* pMapChange);
     void ViewWorld(int iWhatToDraw, TSkillMastery level);
     int InMapArea(int x, int y);
     unsigned short* GetRouteArrayPtr(int x, int y, int z);
