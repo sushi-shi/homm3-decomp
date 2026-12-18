@@ -139,6 +139,10 @@ impl PlacementMap<'_> {
         prototype: PrototypeId,
         position: WorldPosition,
     ) -> Result<i32, PlacementError> {
+        // obstacle_weight uses local mark bits for its padded footprint.
+        const ADJACENT_MARK: u32 = 1;
+        const OVERLAP_MARK: u32 = 2;
+        const BLOCKED_MARK: u32 = 4;
         self.registration.require_catalog(catalog)?;
         if !self.memberships.accepts_arena(objects) {
             return Err(PlacementError::ArenaContext);
@@ -188,7 +192,7 @@ impl PlacementMap<'_> {
                     continue;
                 }
                 let mark = &mut marks[usize::from(column) + 1][usize::from(row) + 1];
-                *mark |= raw::RMG_PLACEMENT_OVERLAP;
+                *mark |= OVERLAP_MARK;
                 if !entry.prototype().is_passable(cell) {
                     let index = self.view().index(WorldPosition {
                         point: Point::new(x, y),
@@ -202,7 +206,7 @@ impl PlacementMap<'_> {
                     }
                     // Native assignment overwrites OVERLAP and BLOCKED. Consequently
                     // blocked-neighbour scores are never reached in either mode.
-                    *mark = raw::RMG_PLACEMENT_ADJACENT;
+                    *mark = ADJACENT_MARK;
                     terrain_seen.insert(terrain);
                     let first_row = position.point.y - (y + 1).min(side) + 1;
                     let last_row = position.point.y - (y - 2).max(0) + 1;
@@ -211,7 +215,7 @@ impl PlacementMap<'_> {
                     for c in first_column..last_column {
                         for r in first_row..last_row {
                             marks[usize::try_from(c).unwrap()][usize::try_from(r).unwrap()] |=
-                                raw::RMG_PLACEMENT_ADJACENT;
+                                ADJACENT_MARK;
                         }
                     }
                 }
@@ -254,7 +258,7 @@ impl PlacementMap<'_> {
                 if self.view().passable(index) {
                     continue;
                 }
-                let priority = if mark & raw::RMG_PLACEMENT_OVERLAP != 0 {
+                let priority = if mark & OVERLAP_MARK != 0 {
                     Some(
                         scratch.priority(
                             catalog,
@@ -314,8 +318,8 @@ impl PlacementMap<'_> {
                     if let Some(covers) = covers {
                         touched.order.touch(covers);
                     }
-                    touched.adjacent |= mark & raw::RMG_PLACEMENT_ADJACENT != 0;
-                    touched.blocked |= mark & raw::RMG_PLACEMENT_BLOCKED != 0;
+                    touched.adjacent |= mark & ADJACENT_MARK != 0;
+                    touched.blocked |= mark & BLOCKED_MARK != 0;
                     if matches!(touched.order, OverlapOrder::Conflict) {
                         break;
                     }

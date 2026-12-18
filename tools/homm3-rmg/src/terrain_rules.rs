@@ -361,7 +361,7 @@ impl TerrainTile {
     pub fn is_special(self) -> bool {
         match raw::TERRAIN_RULES[self.terrain.index()] {
             raw::TerrainRuleData::Pattern { entries, .. } => {
-                entries[usize::from(self.frame)].m_special != 0
+                entries[usize::from(self.frame)].m_special
             }
             raw::TerrainRuleData::Fixed => false,
         }

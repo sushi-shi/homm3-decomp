@@ -31,18 +31,15 @@ struct TPoint {
     int m_x, m_y;
     TPoint(int x, int y) : m_x(x), m_y(y) {}
 };
-// The generator's own point type spells the same pair (src/Editor/rmg.cpp's
-// river-delta offsets are TRmgPoint constructors).
-typedef TPoint TRmgPoint;
-typedef TPoint TRmgRiverDeltaOffset;
-typedef TPoint TRmgVector;
+// River deltas, compass directions and shipyard offsets use the same pair.
+typedef TPoint type_2d_vector;
 static const int riverDeltaLand[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgLandRiverDeltaIndex
 ;
 static const int riverDeltaSnow[@count] =
 // @rmg initializer src/Editor/rmg.cpp g_rmgSnowRiverDeltaIndex
 ;
-static const TRmgRiverDeltaOffset deltaObjectOffsets[@count] =
+static const type_2d_vector deltaObjectOffsets[@count] =
 // @rmg initializer src/Editor/rmg.cpp type_random_map_generator::routeRiverBedTowardExit::deltaObjectOffsets
 ;
 static const int decorationTypes[@count] =
@@ -210,7 +207,7 @@ void emitPatternFrames(const char* name, const TRmgTerrainPatternEntry (&frames)
 {
     std::printf("pub const %s: [TRmgTerrainPatternEntry; %lu] = [", name, N);
     for (const auto& frame : frames)
-        std::printf("TRmgTerrainPatternEntry { m_groundShape: %u, m_special: %u },", frame.m_groundShape, frame.m_special);
+        std::printf("TRmgTerrainPatternEntry { m_groundShape: %u, m_special: %s },", frame.m_groundShape, frame.m_special ? "true" : "false");
     std::printf("];\n");
 }
 

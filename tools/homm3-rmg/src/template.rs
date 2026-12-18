@@ -62,7 +62,7 @@ impl AllowedGuards {
     /// unshifted town ordinal in this neutral-first array. That column is
     /// Fortress, so Fortress guards are disabled and Conflux guards remain.
     pub fn clear_retail_roe_conflux(&mut self) {
-        self.remove(GuardAffinity::ALL[raw::TOWN_CONFLUX as usize]);
+        self.remove(GuardAffinity::ALL[raw::eTownConflux as usize]);
     }
 }
 

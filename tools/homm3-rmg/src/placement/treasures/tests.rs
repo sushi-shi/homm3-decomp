@@ -78,7 +78,7 @@ fn quest_gates_precede_faction_value_and_keep_the_signed_base_transform() {
         )
         .unwrap()
     };
-    let castle = CreaturePreference::Faction(Town::parse(raw::TOWN_CASTLE).unwrap());
+    let castle = CreaturePreference::Faction(Town::parse(raw::eTownCastle).unwrap());
     assert_eq!(value(creature, castle, &state), 5000);
     assert_eq!(value(quest, castle, &state), 2000);
     assert_eq!(value(creature, CreaturePreference::Neutral, &state), -1);
@@ -124,7 +124,7 @@ fn only_a_tent_value_needs_the_raw_tent_cursor() {
 fn dwelling_faction_gate_skips_overflow_and_signed_growth_is_retained() {
     let id = CreatureId::parse(0).unwrap();
     let towns = TownZoneCounts::default();
-    let castle = CreaturePreference::Faction(Town::parse(raw::TOWN_CASTLE).unwrap());
+    let castle = CreaturePreference::Faction(Town::parse(raw::eTownCastle).unwrap());
     let overflowing = creatures(i32::MAX);
     assert_eq!(
         dwelling_value(

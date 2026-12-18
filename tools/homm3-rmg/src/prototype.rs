@@ -1168,7 +1168,7 @@ mod tests {
         ]
         .map(|kind| row("object.def", kind, 0))
         .to_vec();
-        rows.extend((0..=raw::TOWN_CONFLUX).map(|town| row("town.def", raw::TOWN, town)));
+        rows.extend((0..=raw::eTownConflux).map(|town| row("town.def", raw::TOWN, town)));
         rows
     }
 

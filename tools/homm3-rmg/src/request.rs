@@ -173,7 +173,7 @@ impl Town {
     /// # Errors
     /// Rejects the neutral sentinel and values outside the known town domain.
     pub fn parse(value: i32) -> Result<Self, InputError> {
-        if !(raw::TOWN_CASTLE..=raw::TOWN_CONFLUX).contains(&value) {
+        if !(raw::eTownCastle..=raw::eTownConflux).contains(&value) {
             return Err(invalid("town", value));
         }
         Ok(Self(
@@ -189,28 +189,28 @@ impl Town {
 
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     const fn known(value: raw::TTownType) -> Self {
-        assert!(raw::TOWN_CASTLE <= value && value <= raw::TOWN_CONFLUX);
+        assert!(raw::eTownCastle <= value && value <= raw::eTownConflux);
         Self(value as u8)
     }
 
     /// Castle.
-    pub const CASTLE: Self = Self::known(raw::TOWN_CASTLE);
+    pub const CASTLE: Self = Self::known(raw::eTownCastle);
     /// Rampart.
-    pub const RAMPART: Self = Self::known(raw::TOWN_RAMPART);
+    pub const RAMPART: Self = Self::known(raw::eTownRampart);
     /// Tower.
-    pub const TOWER: Self = Self::known(raw::TOWN_TOWER);
+    pub const TOWER: Self = Self::known(raw::eTownTower);
     /// Inferno.
-    pub const INFERNO: Self = Self::known(raw::TOWN_INFERNO);
+    pub const INFERNO: Self = Self::known(raw::eTownInferno);
     /// Necropolis.
-    pub const NECROPOLIS: Self = Self::known(raw::TOWN_NECROPOLIS);
+    pub const NECROPOLIS: Self = Self::known(raw::eTownNecropolis);
     /// Dungeon.
-    pub const DUNGEON: Self = Self::known(raw::TOWN_DUNGEON);
+    pub const DUNGEON: Self = Self::known(raw::eTownDungeon);
     /// Stronghold.
-    pub const STRONGHOLD: Self = Self::known(raw::TOWN_STRONGHOLD);
+    pub const STRONGHOLD: Self = Self::known(raw::eTownStronghold);
     /// Fortress.
-    pub const FORTRESS: Self = Self::known(raw::TOWN_FORTRESS);
+    pub const FORTRESS: Self = Self::known(raw::eTownFortress);
     /// Conflux, absent from `RoE` maps.
-    pub const CONFLUX: Self = Self::known(raw::TOWN_CONFLUX);
+    pub const CONFLUX: Self = Self::known(raw::eTownConflux);
 
     /// Every Complete-era faction in native order.
     pub const ALL: [Self; raw::TOWN_TYPE_COUNT as usize] = [
@@ -400,7 +400,7 @@ impl Request {
             let town = Town::parse(value)?;
             if behavior.is_hotfix()
                 && version == MapVersion::Restoration
-                && value == raw::TOWN_CONFLUX
+                && value == raw::eTownConflux
             {
                 return Err(invalid("RoE town", value));
             }
@@ -573,7 +573,7 @@ mod tests {
         assert_eq!(Request::parse(record, retail).unwrap().strength().get(), 5);
         record.m_monsterStrength = 0;
         record.m_mapVersion = raw::RMG_MAP_RESTORATION_OF_ERATHIA;
-        record.m_townChoices[0] = raw::TOWN_CONFLUX;
+        record.m_townChoices[0] = raw::eTownConflux;
         assert!(Request::parse(record, Behavior::Hotfix).is_err());
         assert!(Request::parse(record, retail).is_ok());
     }

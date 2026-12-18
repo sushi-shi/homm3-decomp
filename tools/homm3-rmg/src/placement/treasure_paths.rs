@@ -125,7 +125,7 @@ mod tests {
     use super::*;
     #[test]
     fn neutral_primary_town_aliases_total_and_signed_adjustment_keeps_native_rounding() {
-        let castle = Town::parse(raw::TOWN_CASTLE).unwrap();
+        let castle = Town::parse(raw::eTownCastle).unwrap();
         let mut counts = TownZoneCounts::default();
         assert_eq!(counts.adjust(i32::MAX, Some(castle)).unwrap(), i32::MAX);
         counts.add(Some(castle)).unwrap();

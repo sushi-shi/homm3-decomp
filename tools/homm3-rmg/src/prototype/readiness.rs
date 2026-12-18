@@ -145,9 +145,9 @@ impl<'a> PrototypeCatalog<'a> {
         }
         let towns = self.family(ObjectKind::TOWN);
         let town_count = usize::try_from(if self.version == MapVersion::Restoration {
-            raw::TOWN_CONFLUX
+            raw::eTownConflux
         } else {
-            raw::TOWN_CONFLUX + 1
+            raw::eTownConflux + 1
         })
         .expect("canonical town count");
         if towns.len() < town_count {

@@ -241,8 +241,10 @@ def generate(sources):
     # These TU profiles supply the generator tables and the adventure-map domains.
     for filename in ('src/Editor/rmg.cpp', 'src/Editor/rmg_terrain.cpp', 'src/Game/game.cpp', 'src/Game/creaturetype.cpp'):
         declarations.index(sources.translation_unit(filename))
-    # Key colours remain source-owned even when no extracted TU uses that enum.
-    declarations.index(sources.translation_unit('include/Game/keycolor.h'))
+    # The generator writes key colours and seer rewards without including
+    # their enum declarations. Read both directly from the game headers.
+    for filename in ('include/Game/keycolor.h', 'include/Game/seerrewardtype.h'):
+        declarations.index(sources.translation_unit(filename))
     for name in DOMAIN_TYPES + RECORDS:
         declarations.emit(declarations.select(name))
     # Keep the exported data type stable while its native owner remains private to this TU.
