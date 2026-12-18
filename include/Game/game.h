@@ -936,6 +936,16 @@ public:
 };
 SIZE(garrison, 0x40);
 
+// A quest identifies its monster by the number in the map file.
+// add_monster (0x4ced40) pairs it with the monster's map position.
+// The Chinese SoD constructor (0x558d80) and 24 vector and allocator
+// jumps support the namespace-scope struct tag type_monster_link.
+struct type_monster_link {
+    int m_identifier;
+    type_point m_point;
+};
+SIZE(type_monster_link, 8);
+
 #include "adventure_info.h"
 
 class game;
@@ -1710,18 +1720,9 @@ private:
     std::vector<type_event_record*> recorded_events;
 
 public:
-    // +0x4e7bc, and it is the LAST member: game::~game (0x4ce5b0) opens
-    // its teardown here, at the highest offset it touches, with the bare
-    // `operator delete(_First)` plus the three-word zeroing that a
-    // Dinkumware vector of a trivially destructible element emits - no
-    // `_Destroy` loop at all. The exact record_monster_identifier body at
-    // 0x4ced40 appends the identifier/packed-point pair at an eight-byte
-    // stride, byte-proving both the member and its element layout.
-    struct MonsterIdentifier {
-        int m_identifier;
-        type_point m_point;
-    };
-    std::vector<MonsterIdentifier> m_monsterIdentifiers;
+    // The final vector starts at +0x4e7bc. game::~game (0x4ce5b0) frees
+    // its storage directly, without destroying individual elements.
+    std::vector<type_monster_link> m_monsterIdentifiers;
 
     // DC game.h:1405, dc 0x12cabc: const reference to the whirlpool list.
     // searchArray::enterTrigger passes its address to enter_lith in retail.
