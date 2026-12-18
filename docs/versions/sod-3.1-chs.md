@@ -681,7 +681,7 @@ own tree. The individual notes record subsequent recoveries.
 | B11 | `game::game` | 0x557c80 | 0x4ce080 | 0x4cdf20 | 96.70% | 75.33% |
 | B12 | `TGameTypeWindow::TGameTypeWindow` | 0x5671e0 | 0x4d5b40 | 0x4d54c0 | 93.71% | 74.79% |
 | B13 | `hero::initialize` | 0x56c400 | 0x4d8db0 | 0x4d8720 | 95.88% | 99.36% |
-| B14 | `NewfullMap::rebuildObjectTypeIndex` | 0x5acc80 | 0x504d00 | 0x5042c0 | 99.89% | 59.13% |
+| B14 | `NewfullMap::set_base_type_ids` | 0x5acc80 | 0x504d00 | 0x5042c0 | 99.89% | 59.13% |
 | B15 | `type_skeleton_window::type_skeleton_window` | 0x651ea0 | 0x565ab0 | 0x5654f0 | 98.35% | 59.45% |
 | B16 | `TSingleSelectionWindow::set_random_header` | 0x6754a0 | 0x580b40 | 0x580430 | 97.69% | 62.40% |
 | B17 | `TSingleSelectionWindow::TSingleSelectionWindow` | 0x66bb80 | 0x57a0b0 | 0x579960 | 99.997% | 99.46% |

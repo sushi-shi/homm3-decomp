@@ -870,7 +870,7 @@ none of them carries a `FLAGGED FOR CLEANUP` comment yet:
 | every single statement braced | customcampaign.cpp `completeCurrentMap` | unbraced, as its neighbours | two inline decisions |
 | `cell` local in the garrison pass | overview.cpp `TOverviewWindow` constructor | SoD tests the map cell directly | 98.99% |
 | locals named for register choice | overview.cpp `game::ProcessIconSelect`, `TOverviewWindow::DoRollover` | SoD 0x5d9210, 0x5dc260 (one shared index local, no `top`) | not measured as a whole |
-| `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `rebuildObjectTypeIndex` | SoD 0x5acc80 | 99.89% |
+| `operator==(string, string)` and a `for` in place of `while (j--)` | mapcell.cpp `set_base_type_ids` | SoD 0x5acc80 | 99.89% |
 | nested `OppositeDirection` call | findpath.cpp `build_combat_path` | SoD 0x52fe6d keeps it in a local | the copy expanded in `FindCombatPath` 76.40% |
 | in-class body moved behind the class | customcampaign.h `SCampaign::setCheater` | in-class beside `isCheater` | `t_crossover_options::getText` moves |
 

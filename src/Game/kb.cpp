@@ -632,7 +632,7 @@ int EarlySetup()
     if (!LoadGameData())
         ShutDown(DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
             "\xb3\xf5\xca\xbc\xbb\xaf\xca\xa7\xb0\xdc\xa3\xa1"));
-    gpGame->worldMap.loadObjectTypeTemplates();
+    gpGame->worldMap.read_base_types();
     AI_initialize();
     if (!InterpretCommandLine())
         return 1;

@@ -82,7 +82,7 @@ instruction-order difference as proof of a platform difference:
 | `game::LoadMinePool` | One unsigned byte count and the existing scalar-reader helpers; Windows stays exact. |
 | `value_of_war_factory` | One cost-pointer traversal for both compilers. |
 | `philAI::GetTurnAIVars` | One bonus formula; signed-byte difficulty makes the quarter arithmetic exact. |
-| `NewfullMap::rebuildObjectTypeIndex` | One declaration order, comparison and unsigned-short conversion. |
+| `NewfullMap::set_base_type_ids` | One declaration order, comparison and unsigned-short conversion. |
 | `NewfullMap::readMonsterData` | One signed-short quantity, inherited monster fields, and switch without an invented default assignment. Windows rises from 97.3333% to 98.4017%. Both Complete builds explicitly clear bits 27..30. |
 | `hero::GetLevel` | One ordinary helper. VC6 chooses to expand it without a compiler-specific `inline` keyword. |
 
