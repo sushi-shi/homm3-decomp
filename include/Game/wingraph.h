@@ -85,8 +85,8 @@ extern int gbInSmackMgr;             // .bss 0x6989d4
 
 struct IDirectDrawSurface;
 struct tagRECT;
-void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
-            IDirectDrawSurface* src_surface, const tagRECT& srcRect,
+void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
+            IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
             unsigned long flags);
 
 // The DirectDraw surface pair (Blt target and game draw surface).

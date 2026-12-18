@@ -39,9 +39,9 @@ public:
                     bool show_ok);
     // The tenth argument is new since Dreamcast. SoD still passes the
     // group by const reference and uses the creature enum for the upgrade.
-    TViewArmyWindow(const armyGroup& group, int iarmy, const hero* thisHero,
-                    const town* thisTown, int x0, int y0, TCreatureType upgrade,
-                    bool showDismiss, bool showOk, bool hasAngelicAlliance);
+    TViewArmyWindow(const armyGroup& group, int iarmy, const hero* this_hero,
+                    const town* this_town, int x0, int y0, TCreatureType upgrade,
+                    bool show_dismiss, bool show_ok, bool hasAngelicAlliance);
     virtual ~TViewArmyWindow();
     void DoModal();
     void QuickView();

@@ -545,7 +545,7 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 // IDirectDraw v1 and every surface comes from its v1 CreateSurface, so
 // DDBlit keeps its source interface and retry scopes with the Windows
 // surface type. DC's signature also proves both rectangles are const
-// references (udst_rect/usrc_rect), not nullable pointers.
+// references.
 // Dead in retail (debug build only; SoD 3.1 /Od 0x72c360, unconfirmed in
 // Complete): an OutputDebugString trace of a lost surface.
 // Chinese SoD 3.1 (not in Complete or English SoD 3.0/3.1): the loop runs
@@ -556,31 +556,31 @@ DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
 DC_LOC(931, 80)
 #line 523
-void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& dstRect,
-            IDirectDrawSurface* src_surface, const tagRECT& srcRect,
+void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
+            IDirectDrawSurface* src_surface, const tagRECT& usrc_rect,
             unsigned long flags)
 {
     HRESULT hr;
     DWORD time;
     HRESULT result;
 
-    if (IsRectEmpty(&srcRect))
+    if (IsRectEmpty(&usrc_rect))
         return;
 
     if (dst_surface == lpFrontBuffer) {
-        DDBlitToFront(dstRect, src_surface, srcRect, flags);
+        DDBlitToFront(udst_rect, src_surface, usrc_rect, flags);
         return;
     }
 
     if (src_surface == lpFrontBuffer) {
-        DDBlitFromFront(dst_surface, dstRect, srcRect, flags);
+        DDBlitFromFront(dst_surface, udst_rect, usrc_rect, flags);
         return;
     }
 
     time = GameTime::Get();
     while (1) {
-        hr = dst_surface->Blt(const_cast<RECT*>(&dstRect), src_surface,
-                              const_cast<RECT*>(&srcRect), flags, NULL);
+        hr = dst_surface->Blt(const_cast<RECT*>(&udst_rect), src_surface,
+                              const_cast<RECT*>(&usrc_rect), flags, NULL);
         if (hr != DDERR_SURFACELOST)
             return;
 #ifdef _DEBUG
