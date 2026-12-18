@@ -80,14 +80,14 @@ DATA(0x006985a8) CTimer GlobalTimer(0);
 DATA(0x0067814c) int gHeroGoldCost = 2500;
 // Initial contents recovered from the pinned Complete image.
 DATA(0x00678150) tilePoint normalDirTable[MAP_DIRECTION_COUNT] = {
-    { 0, -1, 16 },
-    { 1, -1, 16 },
-    { 1, 0, 16 },
-    { 1, 1, 16 },
-    { 0, 1, 16 },
-    { -1, 1, 16 },
-    { -1, 0, 16 },
-    { -1, -1, 16 }
+    { 0, -1, 1 },
+    { 1, -1, 1 },
+    { 1, 0, 1 },
+    { 1, 1, 1 },
+    { 0, 1, 1 },
+    { -1, 1, 1 },
+    { -1, 0, 1 },
+    { -1, -1, 1 }
 };
 DATA(0x00678170) int gInitResourcesHuman[5][NUM_RESOURCES] = {
     { 30, 15, 30, 15, 15, 15, 30000 },
