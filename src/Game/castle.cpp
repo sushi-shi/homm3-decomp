@@ -142,7 +142,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 
         if (g_hallMenuSlots[i] >= DWELLING_0_ID) {
             if (currTown->HasBuilding(g_hallMenuSlots[i], true))
-                g_hallMenuSlots[i] += TOWN_DWELLING_COUNT;
+                g_hallMenuSlots[i] += kNumCreatureTypesPerTown;
             continue;
         }
         switch (g_hallMenuSlots[i]) {

@@ -16,8 +16,12 @@ struct TownExtra;  // canonical definition in Game.h
 enum ETownConstants {
     // The seven base dwellings precede the corresponding upgrades in
     // gDwellingType, population, generator_bonus and DwellingCosts.
-    TOWN_DWELLING_COUNT = 7,
-    TOWN_DWELLING_SLOTS = 2 * TOWN_DWELLING_COUNT
+    //
+    // Loki CreatureType.cpp:202 checks baseCreatureNbr against this
+    // name and rejects values outside 0..6 (0x813a150). Complete keeps
+    // seven base creatures and adds the upgraded half of each row.
+    kNumCreatureTypesPerTown = 7,
+    TOWN_DWELLING_SLOTS = 2 * kNumCreatureTypesPerTown
 };
 
 // Building ids. DC LF_ENUM `type_building_id` (T_INT4, 245 enumerators:

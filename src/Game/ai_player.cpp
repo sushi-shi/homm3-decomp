@@ -985,7 +985,7 @@ MAC_ADDRESS(0x02cdbc, 0x190)
 DC_LOC(865, 24)
 static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* extra_cost)
 {
-    short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
+    short baseDwelling = dwelling - kNumCreatureTypesPerTown;
     TCreatureType creature = gDwellingType[current_town->townType][baseDwelling];
     TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
     long value;
@@ -1089,7 +1089,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         if (gpGame->sSetup.difficulty == 0) {
             if (!gpGame->is_human_ally(giCurPlayer)) {
                 if (akCreatureTypeTraits[creature].level
-                        == TOWN_DWELLING_COUNT - 1)
+                        == kNumCreatureTypesPerTown - 1)
                     prohibited[creature] = true;
                 if (akCreatureTypeTraits[creature].growthRate
                             * akCreatureTypeTraits[creature].AI_value
@@ -5314,7 +5314,7 @@ long type_creature_growth_artifact::get_value(const hero* owner,
 
         dwelling = m_level;
         if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
-            dwelling += TOWN_DWELLING_COUNT;
+            dwelling += kNumCreatureTypesPerTown;
         creature = gDwellingType[currentTown->townType][dwelling];
         return akCreatureTypeTraits[creature].AI_value * m_bonus;
     }
@@ -5325,7 +5325,7 @@ long type_creature_growth_artifact::get_value(const hero* owner,
             continue;
         dwelling = m_level;
         if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_level, true))
-            dwelling += TOWN_DWELLING_COUNT;
+            dwelling += kNumCreatureTypesPerTown;
         creature = gDwellingType[currentTown->townType][dwelling];
         value = max(
             value, akCreatureTypeTraits[creature].AI_value * m_bonus);
@@ -5533,13 +5533,13 @@ long type_statue_of_legion_artifact::get_value(
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         const town* currentTown =
             gpGame->GetTown(player->towns[townIndex]);
-        for (int dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
+        for (int dwelling = 0; dwelling < kNumCreatureTypesPerTown; ++dwelling) {
             if (!currentTown->HasBuilding(DWELLING_0_ID + dwelling, true))
                 continue;
 
             int dwellingSlot = dwelling;
             if (currentTown->HasBuilding(DWELLING_0_UPG_ID + dwelling, true))
-                dwellingSlot += TOWN_DWELLING_COUNT;
+                dwellingSlot += kNumCreatureTypesPerTown;
             TCreatureType creature = gDwellingType[currentTown->townType][dwellingSlot];
             long growth = akCreatureTypeTraits[creature].growthRate;
             growth += currentTown->get_castle_growth_bonus(creature);

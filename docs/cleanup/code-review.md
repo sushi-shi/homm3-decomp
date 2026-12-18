@@ -169,7 +169,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
   domain is unproven there) in favour of `COMBAT_PLACEMENT_COMMAND_1_ID`.
 - spelldefs: school bits by `TSpellSchool` name, mastery limits by
   `TSkillMastery` name. creaturetype: the upgraded-dwelling offset is
-  `TOWN_DWELLING_COUNT`. cursor: the default stand sequence is `hs_stand_e`.
+  `kNumCreatureTypesPerTown`. cursor: the default stand sequence is `hs_stand_e`.
 - Removed redundant TU-local redeclarations whose owner header is already
   included: `MemError` (hiscore), `RemoteCleanup` (multiplayerwindow),
   `CheckEndGame` (town, with its stale "must not widen its include

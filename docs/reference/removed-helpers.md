@@ -40,7 +40,7 @@ user before more of them are expanded; rows marked "Reviewed" have had it.
 | `TViewArmyWindow::getMorale`, `getLuck` | viewarmywindow | 7c295748f | Inferred getters with no native record; SoD reads the fields | field reads | |
 | `applySavedGameHeader` (free function) | game | ad5f8b62b | SoD applies the snapshot through a thiscall member (0x53fe60) | `SavedGameHeader::applyToGame` (restored as a member) | |
 | `hero::isLevelUpCampaignOverride` (member) | hero | f7299b5f7, d8eafc9a8 | SoD links it file-local with no jump | file-local function | |
-| `GetBaseCreature` | singleselectionpopups | b463c2311 | No SoD body | written in place | Reviewed 2026-12-14: right as is, not a macro. SoD 0x667ab0 reads `gDwellingType[townType][slot]` in both loops of `CTownDlg::CreateWin` with no call; Loki's editor has `GetBaseCreature` as a real function with two asserts, and the Dreamcast/Loki inline stays in creaturetype.h for its other users |
+| `GetBaseCreature` calls | singleselectionpopups | b463c2311 | [Seven-entry dwelling table](#seven-entry-dwelling-table) | Both popup loops index `gDwellingType` directly | The older function has a range check. The two later loops have bounded indices and no check or macro expansion. |
 | `TObjectType::isRecommendedTerrain` | rmg | 17e75f4a2 | No SoD body | written in place | Incomplete (R2): both overloads are still declared in objecttype.h, with a comment claiming SoD uses them; the only caller is a `HOMM3_RMG_HOTFIX` line in rmg.cpp. Lane P13 finishes or restores it. |
 | `TRmgMapPosition::operator-=(const TRmgPoint&)` | rmg | 51038e9d2 | No SoD or Mac body; no Dreamcast counterpart | | |
 | `game::getHeroReference` | singleselectionwindow | 83fefaca4 | No SoD body; SoD indexes `heroPool` directly at both sites | direct indexing | Reviewed 2026-12-14: right as is, not a macro. An invented accessor ("original helper spelling is unknown"); SoD 0x677430 indexes `heroPool` at both sites, as the SoD-exact `GetHeroName` does |
@@ -55,6 +55,34 @@ user before more of them are expanded; rows marked "Reviewed" have had it.
 | `game::getGameVersion` (most callers) | hero, sacrifice_window | 617218d19, c5cc8984b | No SoD body; SoD reads `iGameType` | direct reads; the accessor stays for the TQuickHeroWindow constructor as a flagged lever | |
 | `CampaignScenarioPreview::isAvailable` | game.h (campaignbrief) | e2f30f15d (lane R1) | An inferred accessor with no native record and no caller: campaignbrief.cpp reads `m_available` at all nine sites, and its comments record the accessor as a rejected probe. Nothing to expand, so no macro question | field reads (unchanged) | removal of dead code; restores with `git show e2f30f15d^:include/Game/game.h` |
 | `type_elixir_of_life_artifact()` and `type_statue_of_legion_artifact()` as written constructors | ai_player | b2a98524e (lane R1) | The source had them as out-of-class `inline` empty bodies at the foot of ai_player.cpp. SoD emits both `??0` behind `initialize_artifact_effects` (0x468a60, 0x468a90), then both `??_G`, then both `??1`: where implicit constructors come out, not ahead of each class's `get_value` like the written constructors of the other effect classes. Mac's `initialize_artifact_effects` calls the effect base constructor directly for the two | the compiler's implicit constructors (same bodies, pair exact at /Od; Complete expands them as before) | not removed logic; an in-class `{}` would compile the same in both builds, so only the out-of-class spelling is ruled out |
+
+### Seven-entry dwelling table
+
+Dreamcast places `GetBaseCreature(TTownType, int)` in CreatureType.cpp
+at line 202 (0x718dc). Loki's editor exports the function at 0x813a104
+and reports assertions from CreatureType.cpp lines 201 and 202. Android
+also exports it immediately before `IsBaseCreature` (Thumb 0xf5efc).
+All three reject a slot outside 0 through 6 by returning zero. The lookup
+uses a 28-byte row. Loki's second assertion names the upper bound
+`kNumCreatureTypesPerTown`. That spelling is retained for the seven
+base slots. Applying it to the later upgrade offset is an inference.
+
+The newer table contains seven base slots followed by seven upgrades.
+Chinese SoD 3.1's unoptimized `CTownDlg::CreateWin` (0x667ab0) directly
+indexes this wider row twice. Complete 0x575e60 and Mac 0x16c924 and
+0x16ca40 agree. The two loops visit slots 0 through 2 and 3 through 6.
+The older guard is absent. SoD's first creature query at 0x4d6130 now
+runs the other way, looking up a creature's slot in either half of the
+row. The lowercase `get_base_creature(TCreatureType)` also uses both
+halves. It remains a separate operation.
+
+The game header preserves the older query and both assertions. Its
+placement and inline linkage in the reconstruction are inferences. There
+is no known Windows caller. A separate definition in CreatureType.cpp
+adds a discarded body and takes the Complete stock replay from one swap
+to 108. Omitting the header definition alters code generation in the
+campaign briefing, army combat and sacrifice window even though no call survives. These
+effects cannot establish the exact text of the header.
 
 ## Helper families replaced by the original's helpers
 

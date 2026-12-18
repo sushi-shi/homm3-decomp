@@ -75,20 +75,23 @@ inline const char* GetArmyName(int type, int count)
         || (type) == eCreatureFireElemental \
         || (type) == eCreatureWaterElemental)
 
-// creaturetype.cpp:202. The two
-// CTownDlg::CreateWin calls are named at DC lines 326/342; inlined across
-// TUs, so a shared header body/inline linkage are inferred for Complete,
-// not proven by the older DC declaration.
-// The older DC body returns zero outside 0..6. Complete's popup expansions
-// have no such fallback; their two loops supply valid dwelling indices.
-// Complete's behavior for an invalid dwelling index remains unproven.
+// Dead in retail (never called; unconfirmed in Complete): the first half
+// of a dwelling row lists base creatures. Out-of-range slots return zero.
+//
+// Dreamcast 0x718dc, Loki 0x813a104 and Android 0xf5efc use a seven-entry
+// row. Loki's assertions at CreatureType.cpp lines 201 and 202 supply
+// the parameter names and the upper bound. These builds define the
+// function in CreatureType.cpp. The header placement here is inferred.
+// SoD 3.1 has no standalone copy. Its popup reads the fourteen-entry
+// table directly, as in Complete. See docs/reference/removed-helpers.md.
 DC_ADDRESS(0x0718dc, 0x20)
 DC_LOC(202, 6)  // creaturetype.cpp
 inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
 {
     assert(townType != eTownNeutral);
-    assert(baseCreatureNbr >= 0 && baseCreatureNbr < TOWN_DWELLING_COUNT);
-    return gDwellingType[townType][baseCreatureNbr];
+    assert(baseCreatureNbr >= 0 && baseCreatureNbr < kNumCreatureTypesPerTown);
+    return baseCreatureNbr < 0 || baseCreatureNbr >= kNumCreatureTypesPerTown
+        ? TCreatureType(0) : gDwellingType[townType][baseCreatureNbr];
 }
 
 // The crtraits.txt loader (creaturetype.cpp).

@@ -2415,8 +2415,9 @@ string reference per site:
   TCSLock 292..293), and TCSLock's says the assert is what keeps the
   constructor a call, a cost claim no native text supports.
 
-Loki also asserts in `GetBaseCreature` (`townType != eTownNeutral` and the
-creature-number bounds) where our `creaturetype` has none.
+Loki's two `GetBaseCreature` assertions belong to the
+[earlier seven-entry table](removed-helpers.md#seven-entry-dwelling-table).
+The later popup indexes each fourteen-entry row directly.
 
 ## Types the /Od bodies show (lane FV, 2026-12-12)
 

@@ -515,7 +515,7 @@ void t_start_building_bonus::give_bonus(int whichPlayer)
     if (target == NULL)
         target = gpGame->GetTown(player->towns[0]);
     if (m_building >= DWELLING_0_UPG_ID)
-        target->BuildBuilding(m_building - TOWN_DWELLING_COUNT, false, false);
+        target->BuildBuilding(m_building - kNumCreatureTypesPerTown, false, false);
     target->BuildBuilding(m_building, false, false);
 }
 

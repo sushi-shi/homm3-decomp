@@ -444,14 +444,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             overWin->AddWidget((textWidgetDynamic + row * 70)[iCurText], -1);
             iCurText++;
 
-            for (item = 0; item < TOWN_DWELLING_COUNT; item++) {
+            for (item = 0; item < kNumCreatureTypesPerTown; item++) {
                 if (!currTown->HasBuilding(DWELLING_0_ID + item, true))
                     continue;
 
                 dwellingIndex = item;
                 if (currTown->HasBuilding(
                         DWELLING_0_UPG_ID + item, true))
-                    dwellingIndex = item + TOWN_DWELLING_COUNT;
+                    dwellingIndex = item + kNumCreatureTypesPerTown;
 
                 creature = gDwellingType[currTown->townType][dwellingIndex];
                 (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(

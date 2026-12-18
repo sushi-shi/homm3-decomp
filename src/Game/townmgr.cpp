@@ -1549,12 +1549,12 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
 
     memset(bonus_creatures, eCreatureNone, sizeof(bonus_creatures));
 
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         if (!currTown->HasBuilding(DWELLING_0_ID + i, true))
             continue;
         slot = i;
         if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
-            slot = i + TOWN_DWELLING_COUNT;
+            slot = i + kNumCreatureTypesPerTown;
 
         creature = gDwellingType[currTown->townType][slot];
         growth = akCreatureTypeTraits[creature].growthRate;
@@ -1993,9 +1993,9 @@ void townManager::SetupTown(bool fade)
     srcIndex = -2;
     currIndex = -2;
 
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
-            currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;
+            currentDwellingIDOff[i] = i + kNumCreatureTypesPerTown;
         else
             currentDwellingIDOff[i] = i;
         MonPix[i] = ResourceManager::GetSprite(
@@ -2079,7 +2079,7 @@ void townManager::UnloadTown()
 {
     int i;
 
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         if (MonPix[i])
             ResourceManager::Dispose(MonPix[i]);
     }
@@ -6510,9 +6510,9 @@ void townManager::BuildObj(int buildingId)
                                       widget::WIDGET_UPDATE
                                           | widget::WIDGET_DIMMED);
 
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        if (currTown->HasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + i, true))
-            currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
+        if (currTown->HasBuilding(DWELLING_0_ID + kNumCreatureTypesPerTown + i, true))
+            currentDwellingIDOff[i] = i + kNumCreatureTypesPerTown;
         else
             currentDwellingIDOff[i] = i;
     }
@@ -7328,7 +7328,7 @@ TCastleWindow::TCastleWindow()
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
 
-    for (int i = 0; i < TOWN_DWELLING_COUNT; ++i)
+    for (int i = 0; i < kNumCreatureTypesPerTown; ++i)
         Widgets.push_back(SpriteWidget[i]);
 
     Widgets.push_back(new textWidget(14, 24, 150, 20, NULL, "smalfont.fnt",
@@ -7942,10 +7942,10 @@ int TCastleWindow::WindowHandler(message& msg)
         long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
-        for (i = 0; i < TOWN_DWELLING_COUNT; i++)
+        for (i = 0; i < kNumCreatureTypesPerTown; i++)
             SpriteWidget[i]->NextRandomFrame();
         if (use8)
-            SpriteWidget[TOWN_DWELLING_COUNT]->NextRandomFrame();
+            SpriteWidget[kNumCreatureTypesPerTown]->NextRandomFrame();
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
@@ -8001,9 +8001,9 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     wellWin->BroadcastMessage(msg);
 
     int i;
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        if (currTown->HasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + i, true))
-            currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
+        if (currTown->HasBuilding(DWELLING_0_ID + kNumCreatureTypesPerTown + i, true))
+            currentDwellingIDOff[i] = i + kNumCreatureTypesPerTown;
         else
             currentDwellingIDOff[i] = i;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -8014,7 +8014,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         sprintf(gText, GetBuildingName(currTown->townType,
                                        DWELLING_0_ID + currentDwellingIDOff[i]));
         msg.codeY = i + BUILDING_NAME_ID;
@@ -8051,7 +8051,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     }
 
     char cTemp[40];
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         TCreatureTypeTraits sMonInfo =
             akCreatureTypeTraits[gDwellingType[currTown->townType][currentDwellingIDOff[i]]];
         sprintf(gText, "%d", sMonInfo.attackSkill);

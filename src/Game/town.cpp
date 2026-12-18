@@ -608,13 +608,13 @@ void town::initialize_hordes()
             effect = &const_horde_effects[typeIndex][entry];
             upgrade = &const_horde_effects[typeIndex][entry + 1];
             creature = effect->creature;
-            for (slot = 0; slot <= TOWN_DWELLING_COUNT; slot++) {
+            for (slot = 0; slot <= kNumCreatureTypesPerTown; slot++) {
                 if (creature == gDwellingType[typeIndex][slot])
                     break;
             }
-            if (slot <= TOWN_DWELLING_COUNT) {
+            if (slot <= kNumCreatureTypesPerTown) {
                 effect->dwelling = slot;
-                slot += TOWN_DWELLING_COUNT;
+                slot += kNumCreatureTypesPerTown;
                 upgrade->creature = gDwellingType[typeIndex][slot];
                 upgrade->dwelling = slot;
                 upgrade->bonus = effect->bonus;
@@ -901,7 +901,7 @@ type_building_id town::create_building(type_building_id building)
         dwelling = const_horde_effects[townType][slot].dwelling;
         if (building == g_hordeBuildings[slot]) {
             populationMask &= ~bitNumber[DWELLING_0_ID + dwelling];
-            if (dwelling < TOWN_DWELLING_COUNT
+            if (dwelling < kNumCreatureTypesPerTown
                 && HasBuilding(DWELLING_0_UPG_ID + dwelling, false)) {
                 populationMask &= ~bitNumber[building];
                 populationMask &= ~bitNumber[DWELLING_0_UPG_ID + dwelling];
@@ -1242,7 +1242,7 @@ MAC_ADDRESS(0x1b5120, 0x2f4)
 DC_LOC(1581, 52)
 long town::get_legion_bonus(long dwelling) const
 {
-    long level = dwelling % TOWN_DWELLING_COUNT + 1;
+    long level = dwelling % kNumCreatureTypesPerTown + 1;
     hero* visitingHero = NULL;
     hero* pGarrisonHero = NULL;
     int bonus = 0;
@@ -1323,7 +1323,7 @@ short town::get_growth_rate(short dwelling) const
     short growth = 0;
     if (!HasBuilding(DWELLING_0_ID + dwelling, true))
         return 0;
-    if (dwelling < TOWN_DWELLING_COUNT
+    if (dwelling < kNumCreatureTypesPerTown
         && HasBuilding(DWELLING_0_UPG_ID + dwelling, true))
         return 0;
 
@@ -1389,8 +1389,8 @@ void town::change_generator_bonus(TCreatureType creature, long change)
     if (slot == TOWN_DWELLING_SLOTS)
         return;
     generator_bonus[slot] += change;
-    if (slot < TOWN_DWELLING_COUNT)
-        generator_bonus[slot + TOWN_DWELLING_COUNT] += change;
+    if (slot < kNumCreatureTypesPerTown)
+        generator_bonus[slot + kNumCreatureTypesPerTown] += change;
 }
 
 // DC retains vector-reference parameters; both native caller ABIs agree.
@@ -1509,14 +1509,14 @@ void town::give_event_reward(const TTownEvent& thisEvent)
     if (rewards.size() > 0)
         show_building_rewards(this, rewards);
 
-    for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
+    for (i = 0; i < kNumCreatureTypesPerTown; i++) {
         if (thisEvent.generatorBonuses[i] != 0) {
             if (HasBuilding(DWELLING_0_UPG_ID + i, true)) {
-                population[i + TOWN_DWELLING_COUNT] +=
+                population[i + kNumCreatureTypesPerTown] +=
                     thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
                 reward.qualifier = MAKELONG(
-                    gDwellingType[townType][i + TOWN_DWELLING_COUNT],
+                    gDwellingType[townType][i + kNumCreatureTypesPerTown],
                     thisEvent.generatorBonuses[i]);
                 rewards.push_back(reward);
             } else if (HasBuilding(DWELLING_0_ID + i, true)) {
@@ -1674,7 +1674,7 @@ static void initialize_army(town* current_town, const TownExtra* town_setup)
                 if (troop <= randomBaseCreatureLevel1) {
                     tier = (-troop - 2) / 2;
                     if (troop & 1)
-                        tier += TOWN_DWELLING_COUNT;
+                        tier += kNumCreatureTypesPerTown;
                     troop = gDwellingType[current_town->townType][tier];
                 }
                 current_town->get_army().armies[slot] = troop;
@@ -2022,7 +2022,7 @@ type_building_id town::UpgradedDwellingID(type_building_id id)
         return HORDE_UPG_ID;
     if (id == HORDE_2_ID)
         return HORDE_2_UPG_ID;
-    return type_building_id(id + TOWN_DWELLING_COUNT);
+    return type_building_id(id + kNumCreatureTypesPerTown);
 }
 
 static void InitializeBuildingCosts(int* costs,

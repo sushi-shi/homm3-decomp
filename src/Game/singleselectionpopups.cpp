@@ -359,11 +359,11 @@ CTownDlg::CTownDlg(bool newGameMode)
 VA_COMPGEN(0x00575e30, 0x21, SCALAR_DELETING_DTOR, CHeroDlg)  // vtbl 0x641a68/0x641a90/0x641ab8 slot0; ICF folds CTownDlg (dc 0x12f36c) + CTeamAlignmentDlg (dc 0x12f3a0) dtors, dc 0x12f338
 MAC_COMPGEN_ADDRESS(0x160a9c, 0x6c, SCALAR_DELETING_DTOR, CHeroDlg)
 
-// DC lines 304/311 use
-// text lookups for both captions and GetTownTypeName for the label.
-// Complete keeps its getText calls and the town-name helper. The two
-// GetBaseCreature calls survive as expanded Complete lookups; only the
-// extra button constructor belongs to the older popup.
+// Dreamcast lines 304 and 311 use text lookups for both captions and
+// GetTownTypeName for the label. Only the older popup creates the extra
+// button. Dreamcast calls GetBaseCreature at lines 326 and 342. The two
+// loops in SoD 3.1 (0x667ab0) read the base half of each fourteen-entry
+// gDwellingType row directly, as in Complete and Mac.
 // DC 0x12e976/0x12e97a and Mac 0x16c9dc derive the caption position from
 // the icon position. Keeping a second running text coordinate reproduced
 // the flow but gave the wrong stack homes. The direct expression fixes
@@ -414,7 +414,7 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
 
     iconX = centerX - 88;
     spacing = 52;
-    for (slot = 3; slot < TOWN_DWELLING_COUNT; ++slot) {
+    for (slot = 3; slot < kNumCreatureTypesPerTown; ++slot) {
         creature = gDwellingType[townType][slot];
         portrait = new iconWidget(
             iconX, 235, 32, 32, slot, "cprsmall.def",
