@@ -272,7 +272,7 @@ public:
     // accessors (set_distance_to_center at 39, a free site;
     // set_distance_to_border at 60):
     // with them mark_road_distances, floodWaterZoneDistances and
-    // finishWaterPathToMouth are exact under the /Od type_3d_point(x, y, z) constructor.
+    // routeRiverBedTowardExit are exact under the /Od type_3d_point(x, y, z) constructor.
     unsigned m_cost : 16;                   // +0x1c
     // Zone flood 0x53f1a0 clears this high word at the seed (0x53f242),
     // stays in the supplied zone (0x53f339), and relaxes it with step
@@ -2305,7 +2305,7 @@ protected:
     bool make_road(type_3d_point position, TRoadType roadType);
     // Provisional spelling: retail's water-wheel caller and the river-delta
     // object selection prove the role; the Dreamcast build has no RMG TU.
-    void finishWaterPathToMouth(type_3d_point source);
+    void routeRiverBedTowardExit(type_3d_point source);
     void mark_water_sources();
     void mark_river_sinks();
 public:

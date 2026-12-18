@@ -510,21 +510,21 @@ can stop at the coast, a map edge or a previously marked river cell.
 The four vectors translate an outlet into the delta object's position
 for each cardinal approach. Only their initializer writes them.
 
-**Reconstructed.** VC6 numbers the local static guard `$S64` in
-scope `?CF@` in the game and editor. Both the guard and the array
-include the method signature in their keys. The point and vector
-types are now `type_3d_point` and `type_2d_vector`. With these types,
-the earlier names `drawRiverToOutlet` and `offsetByDirection` put the
-guard at key 701 and the four displacements at 919.
+**Reconstructed.** With the declaration order of the Complete generator
+VC6 numbers the local static guard `$S65` in scope `?CF@` in the game and
+editor. The allocation failure declarations bring in one more compiler
+symbol before the river function. The earlier order gave `$S64` and the
+provisional `finishWaterPathToMouth` placed that guard at key 896. With
+the extra symbol its key is 821, ahead of the Water mask.
 
-**Provisional.** The protected method `finishWaterPathToMouth` names
-the downstream half of the water-wheel path. It fits the Chinese
-SoD jump to 0x61dfa0 (slot 9992, buckets 6747 through 6751) and puts
-the guard between Water and Grass (832 < 896 < 952). The four
-`riverDeltaOffsets` give the displacement from the mouth to the delta
-object. The array falls between Dirt and Snow (243 < 260 < 262).
-Several names can fit these constraints. Neither spelling is known
-from a native symbol.
+**Provisional.** The protected `routeRiverBedTowardExit` follows the path
+from the water wheel towards the outlet. Its decorated name gives
+bucket 6751 in the Chinese SoD jump table (0x61dfa0, slot 9992,
+buckets 6747 through 6751). In Complete it places the guard between
+Water and Grass (832 < 875 < 952). The four `deltaObjectOffsets` give
+the displacement for the delta object. The array falls between Dirt
+and Snow (243 < 256 < 262). These names satisfy all three constraints.
+Neither spelling is established by a native symbol.
 
 ### TerrainPlacement.cpp
 

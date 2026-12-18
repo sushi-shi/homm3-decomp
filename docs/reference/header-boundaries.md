@@ -247,24 +247,23 @@ six terrain masks precede `fill` (0x7274a0), the seventh falls before
 broader `<algorithm>` put the seventh mask after `copy_backward`.
 All SoD contributions now follow native order in this object.
 
-Complete's three order windows in the object, in bytes the named body
-must move in the precompiled stream (`win3.py` on an `/O2` capture):
+The Complete generator has three independent constraints on declaration
+order. The previous offsets below are distances in the precompiled
+stream from an `/O2` capture. Positive numbers mean the body came early.
 
-| Window (retail) | Before this lane | Now |
+| Retail order | Previous displacement | Complete |
 | --- | --- | --- |
-| four masks, `place_treasure`, six masks (0x5357e0..0x535def) | eight ahead: first mask +710..+896 | four and six: exact (slack -58..+128) |
-| generator's `??_G`, then the terrain map's `??1` and `??_G` (0x536170..0x5361b0) | `??1` +1,023..+1,084 | +909..+970 |
-| `decorateMapCell`, `getMapItem(type_3d_point)`, the river and road maps' `??_G`, `decorateMap` (0x5378e0..0x537970) | `getMapItem` +1,343..+1,801 | +5,303..+5,761 |
+| Four masks, `place_treasure`, six masks (0x5357e0..0x535def) | Already in range | Exact |
+| Generator's `??_G`, then the terrain map's `??1` and `??_G` (0x536170..0x5361b0) | `??1` +909..+970 | Exact |
+| `get_square(type_3d_point)`, the river and road maps' `??_G`, `place_obstacles` (0x5378e0..0x537970) | `get_square` +5,303..+5,761 | Exact |
 
-The second and third windows are open. Between the masks and the terrain
-map's destructor the stream needs 0.8 to 1.0 K more, and between that
-destructor and `getMapItem` 4.3 to 4.9 K more than the SoD order allows
-if nothing else changed (SoD has `getMapItem` at most 13.2 K behind the
-destructor; Complete needs 15.0 to 15.5 K). With the geometry in its old
-place behind `terrainplacement.h` the third window needed only 0.3 to
-0.8 K, so Complete read about 4 K of bodies there that SoD did not: its
-`rmg.h` differed from SoD's in that stretch, by content nothing refers
-to out of line or by the place of a header. No byte says which.
+Reading `town.h`, `exceptions.h` and `savegame.h` before
+`terrainplacement.h` puts the terrain destructors in order. Reading
+`resourcemanager.h` and `bitset_iterator.h` between that header and
+`rmg.h` places both remaining destructors. The exception declarations
+also advance the [river guard](../vc6/anonymous-namespace-names.md#the-four-river-deltas)
+by one. This include order is inferred for Complete. Chinese SoD keeps
+its own order and all 956 paired functions in this unit match at `/Od /ZI`.
 
 ### Generator geometry and treasure definitions
 

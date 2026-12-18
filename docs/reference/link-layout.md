@@ -1353,10 +1353,10 @@ name a bucket can choose:
     header declaring `gbGameOver`, and the only writer of `giLimitPlayer`
     parses `gcCommandLine`.
 - **rmg** (resolved). The two vectors in the anonymous namespace start
-  at 0x69cdc0 and 0x69ce00. The four offsets in `finishWaterPathToMouth`
-  start at 0x69ce28 and their guard is at 0x69d59c. Both images give
-  the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp)
-  with scope `?CF@` and counter 64.
+  at 0x69cdc0 and 0x69ce00. The four offsets in `routeRiverBedTowardExit`
+  start at 0x69ce28 and their guard is at 0x69d59c. Complete and the
+  map editor give the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp),
+  scope `?CF@` and counter 65.
 - **campaignbrief**. The mode flag and `flashLeft` immediately follow
   `kSandMask` in Complete (0x694de8, 0x694dec) and SoD 3.1 (0x821874,
   0x821878, referenced at 0x4a1f63 and 0x4a6aba). This places the flag
@@ -1501,8 +1501,32 @@ The other three include paths are inferred from the order of instantiation.
   copy and initialization at 0x58ff80 and 0x58ffc0.
 
 The four units retain all their Complete function matches and all
-1,696 paired Chinese SoD matches. The resulting Complete link has
-equal section sizes and two remaining order breaks in the generator.
+1,696 paired Chinese SoD matches. This restores the section sizes.
+The [generator declarations](header-boundaries.md#the-generators-precompiled-part) resolve
+the last two order differences. The terrain map destructors follow
+the generator at 0x5361a0 and 0x5361b0. Between `get_square` and
+`place_obstacles`, the river and road deleting destructors occupy
+0x537910 and 0x537940.
+
+### Complete link result (2026-12-18)
+
+The targeted VC6 builds and retained objects give 4,830 of 4,830
+exact functions in the measured CUR report. This is an incremental
+measurement during the whole-image build hold. Recompiling the 44
+remaining consumers of the changed resource manager and generator
+headers reproduced the same link hash. The status view still marks
+118 units stale. The two comparisons below cover the resulting file.
+
+| Image | Bytes equal | SHA-256 |
+| --- | ---: | --- |
+| `homm3 link` against the reconstructed pre-edit image | 2,732,032 / 2,732,032 | `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27` |
+| `homm3 link --post-link` against pinned GOG Complete | 2,732,032 / 2,732,032 | `057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274` |
+
+The project linker uses the [stated fold survivors](../../config/retail/icf-survivors.tsv).
+The [reviewed post-link edits](../../config/retail/post-link-edits.tsv)
+change 461 bytes. The 306 differences in the raw `.rdata` diagnostic
+are import bytes. The file comparison accounts for the import table
+separately and matches all 8,235 of its bytes.
 
 ### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
 
