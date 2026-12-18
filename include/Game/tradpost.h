@@ -306,4 +306,7 @@ extern float fTradingPostEfficency[];
 extern float fArtifactEfficency[];
 extern float fCreatureEfficency[];
 
+double get_trade_ratio(EGameResource source, EGameResource dest,
+                       double efficiency);
+
 #endif  /* HOMM3_TRADPOST_H */

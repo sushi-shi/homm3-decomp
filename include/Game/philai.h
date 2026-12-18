@@ -39,7 +39,15 @@ public:
 // No original name is known.
 void AI_trade_resources(int playerId, const int* costs, int number);
 
+int AI_resource_cost(long player_id, const int* resources);
+int AI_resource_cost(const playerData* player, const int resources[]);
+float value_of_experience(const hero* current_hero, const armyGroup& current_army);
+void AI_set_hero_bonuses(hero* our_hero);
 long AI_get_spell_value(const hero* our_hero, SpellID spell);
+TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
+                                         TSecondarySkill first,
+                                         TSecondarySkill second,
+                                         bool complex_choice);
 
 // Dreamcast philai.cpp:3834 and the SoD 3.1 jump table agree on a
 // long return and a move cost passed by reference.

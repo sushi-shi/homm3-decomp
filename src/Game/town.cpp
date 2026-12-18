@@ -8,6 +8,7 @@
 
 #include "advmgr.h"
 #include "adventuremapwindow.h"
+#include "castle.h"
 #include "creaturetype.h"
 #include "cursor.h"
 #include "events.h"
@@ -1391,9 +1392,6 @@ void town::change_generator_bonus(TCreatureType creature, long change)
     if (slot < TOWN_DWELLING_COUNT)
         generator_bonus[slot + TOWN_DWELLING_COUNT] += change;
 }
-
-// castle.h owns this prototype; town.cpp does not include castle.h.
-const char* GetBuildingName(int townType, int buildingId);
 
 // DC retains vector-reference parameters; both native caller ABIs agree.
 static void show_building_rewards(const town* this_town,

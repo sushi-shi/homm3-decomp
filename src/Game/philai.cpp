@@ -31,10 +31,6 @@
 #include "townmgr_globals.h"
 #include "tradpost.h"
 
-void AI_set_hero_bonuses(hero* our_hero);
-void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
-                    long& best_raw_value, bool explore_mode);
-
 // The current player: philai.obj's in Dreamcast and in retail's .bss.
 DATA(0x0069cca8) int giCurPlayer;
 DATA(0x0069ccb0) playerData* gpCurPlayer;
@@ -60,8 +56,6 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
                          bool complex_choice);
 static long get_school_value(const hero* our_hero, TSecondarySkill skill);
 
-int AI_resource_cost(const playerData* player, const int resources[]);
-int AI_resource_cost(long player_id, const int* resources);
 static void buy_artifacts(hero* current_hero, town* current_town);
 static void buy_siege_engine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);

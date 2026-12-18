@@ -16,6 +16,7 @@
 #include "hero.h"
 #include "magicterrain.h"
 #include "misc.h"
+#include "philai.h"
 #include "terrain.h"
 #include "town.h"
 
@@ -23,8 +24,6 @@
 // suppresses level-3+ magic on either side. Familiar's 0x2b identity is
 // shared through TCreatureType: CastSpell and this AI projection
 // independently prove it.
-
-float value_of_experience(const hero* current_hero, const armyGroup& current_army);
 
 VA(0x00423c80, 0x79)
 DC_ADDRESS(0x029978, 0xb8)

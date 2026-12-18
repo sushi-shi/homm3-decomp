@@ -10,6 +10,7 @@
 #include "hero.h"
 #include "herospec.h"
 #include "kb.h"
+#include "philai.h"
 #include "quest.h"
 #include "seerhut.h"
 #include "terrain.h"
@@ -74,9 +75,6 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
 
     return result.size();
 }
-
-long AI_value_of_event(const hero* current_hero, type_point point);
-int AI_resource_cost(const playerData* player, const int resources[]);
 
 #ifdef min
 #undef min

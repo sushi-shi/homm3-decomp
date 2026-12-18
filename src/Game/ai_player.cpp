@@ -10,8 +10,10 @@
 #include "advmgr.h"
 #include "adventuremapwindow.h"
 #include "ai_combat.h"
+#include "ai_tactical.h"
 #include "ai_spellvalue.h"
 #include "armygrp.h"
+#include "castle.h"
 #include "creaturetype.h"
 #include "exec.h"
 #include "findpath.h"
@@ -23,6 +25,7 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "objnames.h"
+#include "philai.h"
 #include "recruit.h"
 #include "remote.h"
 #include "netmsg.h"
@@ -189,11 +192,6 @@ DATA(0x00692950) type_AI_player AI_player[kNumPlayers];
 #undef max
 #endif
 
-// AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
-// CanBuy (below) is castle.h's free checker.
-int AI_resource_cost(long player_id, const int* resources);
-int AI_resource_cost(const playerData* player, const int resources[]);
-long AI_get_spell_value(const hero* our_hero, SpellID spell);
 static bool consider_hiring(long player_id, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
 // precede the bodies.
@@ -212,10 +210,6 @@ static int net_value_of_location(hero* current_hero,
                        struct pathCell* path_cell,
                        searchArray* search_array);
 const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask();
-int CanBuy(const town* currTown, int buildingId);
-double get_trade_ratio(EGameResource source, EGameResource dest,
-                     double efficiency);
-
 // DC source63 has the global initializer's generated call to its ordinary
 // constructor (0x37bbc). Retail startup entry0x428070 expands that body.
 class type_AI_initializer {
@@ -3187,9 +3181,6 @@ static void check_holy_grail(
         destinations.push_back(point);
 }
 
-long AI_value_of_event(const hero* current_hero, type_point point,
-                       long& move_cost);
-
 // Builds the candidate-destination list: every visited search cell that is
 // a trigger (or an unexplored tile while the player still has towns) inside
 // the patrol radius becomes a HeroDestination - valued 100/100000 for
@@ -3704,7 +3695,6 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     return raw_value;
 }
 
-void AI_set_hero_bonuses(hero* our_hero);
 void AI_build_ship(const hero* our_hero, long x, long y, long z);
 
 static void build_path(hero* current_hero, searchArray* search_array,
@@ -4979,12 +4969,6 @@ long type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
 // flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
 // separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039da0, 0x6c, IMPLICIT_DTOR, type_spellcaster_artifact)
-
-// The morale/luck effects weight AI_value_of_morale/AI_value_of_luck by the
-// hero's whole-army value. Both are ai_tactical.cpp's (ai_tactical.h
-// declares them); this file declares them again.
-double AI_value_of_morale(long morale, long change);
-double AI_value_of_luck(long luck, long change);
 
 DC_ADDRESS(0x0365e4, 0x48)
 MAC_ADDRESS(0x037248, 0x38)

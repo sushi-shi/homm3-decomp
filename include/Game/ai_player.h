@@ -18,6 +18,8 @@ class town;
 class generator;
 struct type_artifact;
 
+void AI_initialize();
+
 // ai_player.cpp:2952, dc 0x3285c.
 // The public wrapper consolidates, splits and arranges before DoCombat.
 void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
@@ -264,6 +266,8 @@ public:
     // (compgenx). The type_point base supplies its implicit construction.
 };
 
+void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
+                    long& best_raw_value, bool explore_mode);
 int AI_choose_destination(hero* current_hero, long max_distance,
                           HeroDestination& best_point,
                           long& best_raw_value,

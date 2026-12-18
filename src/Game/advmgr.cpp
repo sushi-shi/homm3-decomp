@@ -22,6 +22,7 @@
 #include "mapcell.h"
 #include "hero.h"
 #include "town.h"
+#include "castle.h"
 #include "creaturetype.h"
 #include "game.h"
 #include "findpath.h"
@@ -36,6 +37,7 @@
 #include "advmgr_objects.h"
 #include "ai.h"
 #include "ai_player.h"
+#include "ai_combat.h"
 #include "bottomviewsubwindow.h"
 #include "button.h"
 #include "campaignbrief.h"
@@ -7416,10 +7418,6 @@ void advManager::HeroQuickView(int heroId, int x, int y,
     infowin.QuickWindowWait();
 }
 
-// castle.obj's building-name reader, declared file locally (the
-// AI_approximate_strength precedent).
-const char* GetBuildingName(int townType, int buildingId);
-
 // DC 9120/9121 name GetTown and get_location; 9171 names
 // HasBuilding(building, false), followed by is_legal_building. DC locals
 // include enemy_player (reference), this_hero, shared long i, msg, iPlayer,
@@ -7569,10 +7567,6 @@ void advManager::garrison_quick_view(int id, int x, int y)
     garrison_window.center(x, y);
     garrison_window.QuickWindowWait();
 }
-
-// The strength appraisal, declared file-locally (the events.cpp/townmgr.cpp
-// precedent for ai_combat.obj's address).
-long AI_approximate_strength(const hero* current_hero);
 
 VA(0x00417150, 0x2C9)
 DC_ADDRESS(0x019e80, 0x3b0)
