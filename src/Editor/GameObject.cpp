@@ -38,10 +38,14 @@ TGameObject::~TGameObject()
         _s_objectTypeMap.erase(_m_objectTypeIter);
 }
 
+// Loki 0x08157d8e checks MAX_EVENT_TYPE, the 165-entry RoE count.
+// Complete also looks up expansion objects in the 232-entry table.
+// For example, the hero placeholder dialog (0x44d770) calls slot 4 of
+// the placeholder vtable (0x535b2c) for object type 214.
 VA(0x0043d37b, 0x46)
 std::string TGameObject::getTypeName() const
 {
-    assert(getType() >= 0 && getType() < MAX_EVENT_TYPE);
+    assert(getType() >= 0 && getType() < ADVENTURE_OBJECT_TRAIT_COUNT);
     return std::string(akAdvObjectTypeTraits[getType()].m_name);
 }
 
