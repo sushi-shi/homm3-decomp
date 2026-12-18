@@ -3565,23 +3565,23 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
                                         const TWallTargetId* targets,
                                         long count)
 {
-    TWallTargetId chosen = wall;
+    TWallTargetId best = wall;
     long i;
-    long best = 50;
+    long bestDistance = 50;
     for (i = 0; i < count; i++) {
         if (targets[i] == wall)
             continue;
         if (!gpCombatManager->valid_wall_target(targets[i]))
             continue;
         long distance = abs(targets[i] - wall);
-        if (distance > best)
+        if (distance > bestDistance)
             continue;
-        if (distance == best && SRandom(1, 100) > 50)
+        if (distance == bestDistance && SRandom(1, 100) > 50)
             continue;
-        best = distance;
-        chosen = targets[i];
+        bestDistance = distance;
+        best = targets[i];
     }
-    return chosen;
+    return best;
 }
 
 // One catapult (or cyclops) bombardment: aim once at the segment the

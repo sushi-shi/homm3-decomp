@@ -5683,14 +5683,15 @@ DC_ADDRESS(0x037464, 0xae)
 MAC_ADDRESS(0x038bc4, 0x130)
 DC_LOC(5643, 35)
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
-                     bool exact)
+                        bool exact)
 {
-    int slot;
+    TArtifactSlot slot;
     long value;
     long replacedValue;
     bool first;
-    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
-        if (our_hero->can_equip_artifact(artifact.type, TArtifactSlot(slot))) {
+    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+         slot = TArtifactSlot(slot + 1)) {
+        if (our_hero->can_equip_artifact(artifact.type, slot)) {
             break;
         }
     }
@@ -5703,11 +5704,12 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
     // Retail bug: first is never cleared, so the last replaceable slot's
     // artifact is the one priced, not the cheapest.
     first = true;
-    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+         slot = TArtifactSlot(slot + 1)) {
         if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
                 artifact.type, slot)) {
             long slotValue = AI_get_value_of_artifact(
-                our_hero->get_artifact(TArtifactSlot(slot)), our_hero, true, exact);
+                our_hero->get_artifact(slot), our_hero, true, exact);
             if (first || slotValue < replacedValue)
                 replacedValue = slotValue;
         }
@@ -5742,9 +5744,9 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
 static long remove_negative_artifacts(hero* our_hero);
 static long get_full_value(const hero* our_hero);
 static bool add_artifact(hero* our_hero, type_artifact artifact,
-                                 long& base_value, hero* source_hero,
-                                 long source_slot, long* source_value,
-                                 long best_change);
+                         long& base_value, hero* source_hero,
+                         TArtifactSlot source_slot, long* source_value,
+                         long best_change);
 
 VA(0x00433c60, 0x1b3)
 DC_ADDRESS(0x037588, 0x266)
@@ -5840,16 +5842,16 @@ DC_ADDRESS(0x037898, 0x1c0)
 MAC_ADDRESS(0x0390fc, 0x248)
 DC_LOC(5835, 98)
 static bool add_artifact(hero* our_hero, type_artifact artifact,
-                                 long& base_value, hero* source_hero,
-                                 long source_slot, long* source_value,
-                                 long best_change)
+                         long& base_value, hero* source_hero,
+                         TArtifactSlot source_slot, long* source_value,
+                         long best_change)
 {
     if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return false;
 
     type_artifact old_artifact(eArtifactNone);
-    int slot;
-    int bestSlot = THeroScreenWindow::ARTIFACT_SLOT_COUNT;
+    TArtifactSlot slot;
+    TArtifactSlot bestSlot = TArtifactSlot(kNumArtifactSlots + 1);
     long best_value;
     long newValue;
     long newSourceValue = 0;
@@ -5858,37 +5860,38 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
     bool is_swap;
     bool best_is_swap;
 
-    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
+    for (slot = const_first_artifact_slot; slot < eArtifactSlotSpellbook;
+         slot = TArtifactSlot(slot + 1)) {
         if (!our_hero->canReplaceArtifactInSlot(artifact.type, slot))
             continue;
 
-        old_artifact = our_hero->get_artifact(TArtifactSlot(slot));
+        old_artifact = our_hero->get_artifact(slot);
         is_swap = false;
         value = 0;
         if (source_value)
             newSourceValue = *source_value;
 
         if (old_artifact.type != eArtifactNone) {
-            our_hero->remove_artifact(TArtifactSlot(slot));
-            if (source_hero &&
-                source_hero->canReplaceArtifactInSlot(old_artifact.type,
-                                             source_slot)) {
-                source_hero->equip_artifact(old_artifact, TArtifactSlot(source_slot));
+            our_hero->remove_artifact(slot);
+            if (source_hero
+                && source_hero->canReplaceArtifactInSlot(old_artifact.type,
+                                                         source_slot)) {
+                source_hero->equip_artifact(old_artifact, source_slot);
                 newSourceValue = get_full_value(source_hero);
                 if (newSourceValue > *source_value) {
                     is_swap = true;
                     value += newSourceValue - *source_value;
                 }
-                source_hero->remove_artifact(TArtifactSlot(source_slot));
+                source_hero->remove_artifact(source_slot);
             }
         }
 
-        our_hero->equip_artifact(artifact, TArtifactSlot(slot));
+        our_hero->equip_artifact(artifact, slot);
         newValue = get_full_value(our_hero);
         value += newValue - base_value;
-        our_hero->remove_artifact(TArtifactSlot(slot));
+        our_hero->remove_artifact(slot);
         if (old_artifact.type != eArtifactNone)
-            our_hero->equip_artifact(old_artifact, TArtifactSlot(slot));
+            our_hero->equip_artifact(old_artifact, slot);
 
         if (value > best_change) {
             best_value = newValue;
@@ -5901,20 +5904,20 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             break;
     }
 
-    if (bestSlot == THeroScreenWindow::ARTIFACT_SLOT_COUNT)
+    if (bestSlot == kNumArtifactSlots + 1)
         return false;
 
-    old_artifact = our_hero->get_artifact(TArtifactSlot(bestSlot));
+    old_artifact = our_hero->get_artifact(bestSlot);
     if (old_artifact.type != eArtifactNone) {
-        our_hero->remove_artifact(TArtifactSlot(bestSlot));
+        our_hero->remove_artifact(bestSlot);
         if (best_is_swap) {
-            source_hero->equip_artifact(old_artifact, TArtifactSlot(source_slot));
+            source_hero->equip_artifact(old_artifact, source_slot);
             *source_value = best_source_value;
         } else {
             our_hero->add_to_backpack(old_artifact, -1);
         }
     }
-    our_hero->equip_artifact(artifact, TArtifactSlot(bestSlot));
+    our_hero->equip_artifact(artifact, bestSlot);
     base_value = best_value;
     return true;
 }
@@ -5933,7 +5936,8 @@ void AI_equip_artifacts(hero* our_hero)
         artifact = our_hero->get_backpack(backpackSlot);
         if (artifact.type == eArtifactNone)
             continue;
-        if (add_artifact(our_hero, artifact, base_value, NULL, 19, NULL, 0))
+        if (add_artifact(our_hero, artifact, base_value, NULL,
+                         TArtifactSlot(kNumArtifactSlots + 1), NULL, 0))
             our_hero->remove_backpack_artifact(backpackSlot);
     }
 }
@@ -5946,18 +5950,19 @@ void AI_swap_artifacts(hero* source, hero* dest)
 {
     long sourceValue;
     long dest_value;
-    int slot;
+    TArtifactSlot slot;
     type_artifact artifact(eArtifactNone);
     long new_source_value;
     int backpackSlot;
 
     sourceValue = remove_negative_artifacts(source);
     dest_value = remove_negative_artifacts(dest);
-    for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
-        artifact = source->get_artifact(TArtifactSlot(slot));
+    for (slot = const_first_artifact_slot; slot < eArtifactSlotSpellbook;
+         slot = TArtifactSlot(slot + 1)) {
+        artifact = source->get_artifact(slot);
         if (artifact.type == eArtifactNone)
             continue;
-        source->remove_artifact(TArtifactSlot(slot));
+        source->remove_artifact(slot);
         new_source_value = get_full_value(source);
         if (add_artifact(dest, artifact, dest_value, source, slot,
                          &new_source_value,
@@ -5972,7 +5977,8 @@ void AI_swap_artifacts(hero* source, hero* dest)
         artifact = source->get_backpack(backpackSlot);
         if (artifact.type == eArtifactNone)
             continue;
-        if (add_artifact(dest, artifact, dest_value, NULL, 19, NULL, 0))
+        if (add_artifact(dest, artifact, dest_value, NULL,
+                         TArtifactSlot(kNumArtifactSlots + 1), NULL, 0))
             source->remove_backpack_artifact(backpackSlot);
     }
 }

@@ -390,7 +390,7 @@ void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
                                 short gold_cost, short resource_cost,
                                 bool human_player)
 {
-    int resource_type = cell->GetArtifactResourceCost();
+    EGameResource resource_type = cell->GetArtifactResourceCost();
 
     if (human_player) {
         char resource_name[50];
@@ -2358,7 +2358,7 @@ DC_LOC(2515, 80)
 void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
-    int heroID = cell->extraInfo;
+    THeroID heroID = THeroID(cell->extraInfo);
     if (gpGame->heroAllocInfo[heroID]
             != hero::HERO_AVAILABILITY_PRISON) {
         if (human_player)

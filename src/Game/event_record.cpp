@@ -817,7 +817,7 @@ bool type_record_hide_hero::load(TAbstractFile* infile, int version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
-    int id;
+    THeroID id;
     if (infile->read(&id, sizeof(id)) != sizeof(id))
         return false;
     m_currentHero = gpGame->GetHero(id);
