@@ -4,10 +4,11 @@
 // t_random_object_placer copies the map's terrain, clear tiles and
 // obstacle area into the generator's cells and adds the map's objects as
 // generator objects; with replaceObjects it first removes the objects that
-// lie wholly in the obstacle area, then decorates. Every name here except
-// the RTTI class names is provisional. The generator's headers clash with
-// MFC's CObject, so this object does without stdafx.h. The map geometry
-// and request precede the terrain masks in the precompiled header.
+// lie wholly in the obstacle area, then decorates. SoD's jump table identifies
+// t_editor_object at namespace scope. Most names here are inferred.
+// The generator's headers clash with MFC's CObject, so this object does
+// without stdafx.h. The map geometry and request precede the terrain masks
+// in the precompiled header.
 #include <algorithm>
 #include <stdarg.h>
 #include <stdio.h>
@@ -52,6 +53,12 @@ namespace {
 
 static int getPreferredTerrain(const TObjectType& objType);
 
+// A map object and the generator object that stands for it.
+struct t_editor_object {
+    unsigned int m_id;
+    type_object* m_object;
+};
+
 class t_random_object_placer : public t_abstract_random_generator {
 public:
     t_random_object_placer(t_random_object_map* editorMap, type_progress_bar* progress, int version);
@@ -67,15 +74,9 @@ private:
     type_object_type_link* _getProperties(const TObjectType& objType);
     bool _isInObstacleArea(type_object* object);
 
-    // A map object and the generator object that stands for it.
-    struct t_map_object {
-        unsigned int m_id;
-        type_object* m_object;
-    };
-
     t_random_object_map* m_editorMap;
     std::vector<TObjectType*> m_ownedTypes;
-    std::vector<t_map_object> m_mapObjects;
+    std::vector<t_editor_object> m_mapObjects;
 };
 
 // The dimension and TPoint accessor calls recover the native instruction
@@ -102,9 +103,9 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* editorMap, t
             type_map_square* item = m_map.get_square(loc.x(), loc.y());
             item->set_terrain(static_cast<TTerrainType>(editorMap->getTerrain(loc)), 0, false, false);
             if (editorMap->isClear(loc))
-                item->setPathClearance(0);
+                item->set_should_be_passable(false);
             if (editorMap->isObstacleArea(loc))
-                item->setObstacleFill(1);
+                item->set_should_be_blocked(true);
         }
     }
 
@@ -114,7 +115,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* editorMap, t
     TTilePoint objLoc;
     type_3d_point position;
     type_object* object;
-    t_map_object entry;
+    t_editor_object entry;
     if (editorMap->getFirstObject(&objID)) {
         do {
             objectType = &editorMap->getObjectType(objID);
@@ -166,8 +167,8 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
             if (prototype->getBCellPassable(col, row))
                 continue;
             hasBlockedCell = true;
-            item = getMapItem(cell);
-            if (item->hasPathClearance())
+            item = get_terrain_ptr(cell);
+            if (item->get_should_be_passable())
                 return false;
         }
     }

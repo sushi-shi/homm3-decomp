@@ -361,17 +361,20 @@ public:
         return static_cast<TRoadType>(m_tile.m_roadType);
     }
 
+    // SoD 3.1 jump targets for bits 26, 27 and 28 fit three pairs of
+    // get_should_* and set_should_* methods with bool results and inputs.
+    // The getters are at 0x5ff830, 0x5ff860 and 0x60ccd0, respectively.
     // RepairWaterZoneBorders tests this flag after truncating it to a byte
     // at 0x53fe30, then is_passable(), whose rock test folds into the
     // caller's own and leaves the dword bit test.
-    bool hasObstacleFill() const
+    bool get_should_be_blocked() const
     {
         return m_obstacleFill != 0;
     }
     // ScoreObjectPlacement reads path clearance (bit 27) with shr/test dl.
     // This byte result preserves that narrow test; a direct bitfield
     // condition instead folds to test dword ptr [item+0x28],imm.
-    bool hasPathClearance() const
+    bool get_should_be_passable() const
     {
         return m_pathClearance != 0;
     }
@@ -391,7 +394,7 @@ public:
     // game's body (0x60ccd0) converts the bit to bool (neg/sbb/neg), as do
     // the other flag queries below (0x5ffb70, 0x5ff860, 0x5ff830, 0x61b6c0,
     // 0x613370); byte-neutral in both images against an unsigned char result.
-    bool shouldPaintZoneTerrain() const
+    bool get_should_fill() const
     {
         return m_paintZoneTerrain != 0;
     }
@@ -414,8 +417,8 @@ public:
         return m_connectionVisited != 0;
     }
 
-    // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
-    void setPaintZoneTerrain(bool paint)
+    // The /Od SoD 3.1 game's setter (0x60b5c0).
+    void set_should_fill(bool paint)
     {
         m_paintZoneTerrain = paint;
     }
@@ -563,8 +566,8 @@ public:
     inline void set_road_tile(TRoadType roadType, int frame,
         bool flipX, bool flipY);
     inline void set_road_type(TRoadType type);
-    inline void setObstacleFill(unsigned char obstacleFill);
-    inline void setPathClearance(unsigned char pathClearance);
+    inline void set_should_be_blocked(bool obstacleFill);
+    inline void set_should_be_passable(bool pathClearance);
     inline void set_terrain(TTerrainType terrain, int frame,
         bool flipX, bool flipY);
     inline void set_tile(int frame);
@@ -658,7 +661,7 @@ inline void type_map_square::set_river_adjacent(bool nearRiver)
 
 // The editor emits each writer immediately after the adapter's
 // tile writer (0x49acf6, 0x49ae79, 0x49b170). The game expands those
-// calls. Its retained set_terrain precedes getMapItem at 0x546990.
+// calls. Its retained set_terrain precedes get_square at 0x546990.
 // Mac preserves the road stores at 0x22ed20..0x22ed44 and the river
 // stores at 0x22ef78..0x22efa4 before the separate join-target update.
 // SoD 3.1 has set_river_tile and set_road_tile together at 0x600410/0x600510,
@@ -703,7 +706,7 @@ inline void type_map_square::set_road_type(TRoadType type)
 // The map editor's random object placer calls both (h3maped 0x4af463).
 // A connection cell keeps its marks: the SoD 3.1 /Od setters (0x600660,
 // 0x600710) return early for it.
-inline void type_map_square::setObstacleFill(unsigned char obstacleFill)
+inline void type_map_square::set_should_be_blocked(bool obstacleFill)
 {
     if (m_connection.m_present)
         return;
@@ -712,7 +715,7 @@ inline void type_map_square::setObstacleFill(unsigned char obstacleFill)
         m_pathClearance = 0;
 }
 
-inline void type_map_square::setPathClearance(unsigned char pathClearance)
+inline void type_map_square::set_should_be_passable(bool pathClearance)
 {
     if (m_connection.m_present)
         return;
@@ -1014,7 +1017,7 @@ public:
 // (0x6234b0 and 0x623680), then template connections and zone pointers
 // (0x623820 and 0x6239f0), then the generated zone's distances and points.
 // The generator base owns the first two. SoD emits its position
-// overload of getMapItem after the map lookups and before the
+// overload of get_terrain_ptr after the map lookups and before the
 // river and road interfaces (0x601790, 0x6024d0, 0x602570).
 //
 // Constructor 0x536070 and destructor 0x5363b0 own the prefix through
@@ -1054,21 +1057,22 @@ protected:
         type_object_type_link* properties, type_3d_point position);
     void place_obstacles();
     void place_obstacle(type_3d_point position, int progressSteps);
-public:
-    type_map_square* getMapItem(int x, int y, int z)
+    // Both SoD jumps (0x60b930 and 0x601790) fit protected const
+    // overloads of get_terrain_ptr. The map returns a mutable cell.
+    type_map_square* get_terrain_ptr(int x, int y, int z) const
     {
         return m_map.get_square(x, y, z);
     }
     // Generator-level by-value cell lookup. Mac generator callers copy the
     // position twice before the map formula, one copy dead: CodeWarrior's
     // expansion of this nested by-value forwarder, where type_random_map's
-    // own callers copy it once. Role-derived name; the original is unknown.
+    // own callers copy it once.
     // The two spellings give the same Windows bytes at most sites, so the
     // Mac copy count decides each one. A scan of the claimed rmg.cpp bodies
     // for the interleaved double store ahead of the cell formula
     // (2026-12-06) finds it at this forwarder's callers and at
     // openConnectionPath's last lookup (Mac 0x2431d4), nowhere else.
-    type_map_square* getMapItem(type_3d_point position)
+    type_map_square* get_terrain_ptr(type_3d_point position) const
     {
         return m_map.get_square(position);
     }

@@ -168,7 +168,7 @@ What follows from it, and what was done:
   the cell, placement rule, prototype link and base factory together
   leaves the inline tile writers and link constructor in native order.
   The generator destructor at 0x6001d0 precedes `setNearRiver`. The two
-  link destructors at 0x600610 and 0x6006e0 bracket `setObstacleFill`.
+  link destructors at 0x600610 and 0x6006e0 bracket `set_should_be_blocked`.
   The rules reader at 0x600790 precedes `set_terrain` at 0x601000.
 - **The tile flags at +0x28 belong on the map square.** The store
   at 0x60006b..0x600082 masks the direction into this word. A nested
@@ -429,8 +429,16 @@ to reach them, without uniquely identifying the header text.
 
 ### The object placer
 
+The type pairing an object ID with its generated object is a file-local
+`t_editor_object`. With the Chinese SoD compiland's own namespace
+suffix, all 23 vector and allocator decorated names fit their original
+incremental-link jump positions. The previous nested type fits none.
+These include the six template bodies at 0x62ee60, 0x62ef00, 0x62f1e0,
+0x62fcb0, 0x62fd10 and 0x6300a0. They keep the same sizes and order in
+the optimized game object.
+
 SoD holds the placer's ten masks at 0x62f800, between
-`allocator<t_map_object>::destroy` and `vector<TObjectType*>::_Ucopy`
+`allocator<t_editor_object>::destroy` and `vector<TObjectType*>::_Ucopy`
 (the object's template tail), and `t_random_object_map`'s two accessors
 behind the guard. The unit is precompiled now and the accessors are
 inline in its header. The trace uses the Windows SDK and the
