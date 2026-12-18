@@ -36,9 +36,8 @@ public:
                 if (_m_bOwns)
                     delete [] _m_ptr;
                 _m_bOwns = rhs._m_bOwns;
-            } else if (rhs._m_bOwns) {
-                _m_bOwns = 1;
-            }
+            } else if (rhs._m_bOwns)
+                _m_bOwns = true;
             _m_ptr = rhs.release();
         }
         return *this;
@@ -61,13 +60,13 @@ public:
 
     DC_ADDRESS(0x05b2d4, 0x8)
     DC_LOC(77, 1)
-    T* release() const throw() { _m_bOwns = 0; return _m_ptr; }
+    T* release() const throw() { _m_bOwns = false; return _m_ptr; }
 
 private:
     // Dreamcast CodeView 0x57b7, offsets 0 and 4.
-    // Primitive 0x20 does not distinguish unsigned char from lowered bool;
-    // both reproduce the observed ownership byte operations.
-    mutable unsigned char _m_bOwns;
+    // CodeView 0x20 permits a lowered bool. The null test, transfer
+    // and release follow VC6 auto_ptr's bool _Owns flag.
+    mutable bool _m_bOwns;
     T* _m_ptr;
 };
 

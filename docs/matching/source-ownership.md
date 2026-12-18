@@ -332,8 +332,9 @@ The route cannot bind a declaration that has a procedure or a recovered inline
 row, and a missing or malformed annotation leaves the `UNLOCATED` finding.
 For example, the `TAutoArrayPtr<char>` and `TResourcePtr<TTextResource>` copy
 constructors have distinct ordinary field-list declarations, while only their
-pointer constructors have procedure records. Their unused, guessed transfer
-bodies have been removed; the proven copy declarations remain. TCheatCode's
+pointer constructors have procedure records. The region image vector in
+the campaign editor at 0x41b4e0 expands the resource pointer's transfer.
+The unused array pointer copy constructor remains a declaration. TCheatCode's
 unused default constructor and GetCode likewise remain declaration-only until
 body evidence exists. This does not waive the UNLOCATED check for an active
 implementation or authorize dropping a definition required by a caller.

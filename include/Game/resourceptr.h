@@ -12,9 +12,13 @@ class TResourcePtr {
 public:
     typedef T element_type;
 
+    // Loki h3maped calls __check_eh_spec with an empty type list in
+    // this constructor (0x833ff3a), get (0x833ffc3), operator-> (0x834004a)
+    // and release (CSprite at 0x833ec25). The assignment and destructor
+    // may call Dispose and have no corresponding check.
     DC_ADDRESS(0x05b284, 0xe)
     DC_LOC(36, 2)
-    TResourcePtr(T* ptr = NULL) : _m_bOwns(ptr != NULL), _m_ptr(ptr) {}
+    TResourcePtr(T* ptr = NULL) throw() : _m_bOwns(ptr != NULL), _m_ptr(ptr) {}
     // auto_ptr's transfer. The campaign editor expands it in its region
     // image vector (h3ccmped 0x41b4e0, under /O2 which expands only inline
     // functions).
@@ -58,29 +62,31 @@ public:
 
     DC_ADDRESS(0x05b2b8, 0x4)
     DC_LOC(68, 1)  // DC stub
-    T* get() const { return _m_ptr; }
+    T* get() const throw() { return _m_ptr; }
 
-    // CodeView records the signature. Like operator->, this uses get().
+    // CodeView records the signature. The body and throw() follow operator->.
     // @dc-declaration-only: 0x57b4
-    T& operator*() const { return *get(); }
+    T& operator*() const throw() { return *get(); }
 
     DC_ADDRESS(0x05b2bc, 0x18)
     DC_LOC(71, 1)
-    T* operator->() const { return get(); }
+    T* operator->() const throw() { return get(); }
 
     // auto_ptr's release: the pointer leaves with its ownership. Loki's
     // assignment calls it.
     // The DC declaration survives, but no body source location does.
     // Header ownership is provisional; no source order is claimed.
     // @dc-declaration-only: 0x57b2
-    T* release() const
+    T* release() const throw()
     {
         _m_bOwns = false;
         return _m_ptr;
     }
 
 private:
-    mutable unsigned char _m_bOwns;
+    // The ownership flag follows VC6 auto_ptr, as in TAutoArrayPtr.
+    // CodeView 0x20 alone leaves bool and unsigned char open.
+    mutable bool _m_bOwns;
     T* _m_ptr;
 };
 
