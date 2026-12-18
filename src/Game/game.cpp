@@ -8708,8 +8708,8 @@ void game::CheckHeroConsistency()
 // player[iToWho]'s network info for each of them, not player[i]'s.
 //
 // Dead in retail (never read; SoD 3.1 /Od 0x5531a0, unconfirmed in
-// Complete): changeSounds (ReceiveSaveGame restores the music from its
-// copy, this function does not), numMsgs, attempts and queueSize.
+// Complete): savedTerrainMusic, numMsgs, attempts and queueSize.
+// Only ReceiveSaveGame uses its copy to restore the previous music.
 //
 // Evidence: the body is the SoD 3.1 /Od one (0x5531a0). Dreamcast
 // game.cpp:10142 names the locals; its line 10289 passes the same operands
@@ -8717,7 +8717,8 @@ void game::CheckHeroConsistency()
 // calls, and 10418/10437 build the destroy message in the transmit call
 // after ClearNetInfo. Mac 0xe2c2c..0xe2c44 forms the iToWho row inside the
 // broadcast loop. useGuaranteed, isDiff and done are bool here; Dreamcast
-// records unsigned char.
+// records unsigned char. Mac 0xe267c writes diffSize bytes through
+// TGzFile and compares the count as unsigned at 0xe26c0.
 //
 // State: exact in Complete, but the body follows the unit's declaration
 // count: header edits elsewhere move it between 100% and 99.98% (one load
@@ -8736,12 +8737,12 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     CGameTransmitMainMsg* pGameTransmitMainMsg =
         CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
     int bSChangeSounds;
-    int changeSounds;
+    int savedTerrainMusic;
     bool isDiff = false;
     unsigned long diffSize = 0;
     bSChangeSounds = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
-    changeSounds = gpSoundManager->m_currentTerrainMusic;
+    savedTerrainMusic = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->SwitchAmbientMusic(-1);
     gpSoundManager->m_playSounds = bSChangeSounds;
 
@@ -8779,17 +8780,17 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
             const char* diffFilename = DATA_COMPGEN(
                 0x00677fa0, xferDiffFilename, "data\\diff.dat");
             File::Delete(diffFilename);
-            int returnValue;
+            unsigned long bytesWritten;
             try {
                 TGzFile compressedFile(diffFilename,
                               DATA_COMPGEN(0x00677f9c,
                                            xferDiffWriteMode, "wb6"));
-                returnValue = compressedFile.write(pDiff, diffSize);
+                bytesWritten = compressedFile.write(pDiff, diffSize);
             } catch (const TGzFile::TOpenFailure&) {
                 FileError(diffFilename);
                 ShutDown(NULL);
             }
-            if (returnValue != static_cast<int>(diffSize)) {
+            if (bytesWritten != diffSize) {
                 FileError(diffFilename);
                 ShutDown(NULL);
             }
@@ -9073,7 +9074,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     int iLastDataReceiveTime = GameTime::Get();
     signed char bSChangeSounds = gpSoundManager->m_playSounds;
-    int changeSounds = gpSoundManager->m_currentTerrainMusic;
+    int savedTerrainMusic = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->m_playSounds = 1;
     gpSoundManager->SwitchAmbientMusic(-1);
     gpSoundManager->m_playSounds = bSChangeSounds;
@@ -9400,10 +9401,10 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         gpAdvManager->UpdBottomView(true, true, true);
     }
 
-    if (changeSounds != -1) {
+    if (savedTerrainMusic != -1) {
         bSChangeSounds = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
-        gpSoundManager->SwitchAmbientMusic(changeSounds);
+        gpSoundManager->SwitchAmbientMusic(savedTerrainMusic);
         gpSoundManager->m_playSounds = bSChangeSounds;
     }
 
