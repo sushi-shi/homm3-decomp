@@ -296,7 +296,7 @@ BOOL TMapEditorApp::InitInstance()
             _m_path.ReleaseBuffer();
             bRegisterShellFileTypes = false;
         }
-        detectGameContext(_m_path);
+        detect_current_install_level(_m_path);
         DATA_COMPGEN_GUARD(0x0059fcd2, resourceManagerSessionGuard, resourceManagerSession)
         VA_COMPGEN(0x0045ce3e, 0x5, STATIC_DTOR, resourceManagerSession)
         DATA(0x0059fcd1) static TResourceManagerSession resourceManagerSession(_m_path);
