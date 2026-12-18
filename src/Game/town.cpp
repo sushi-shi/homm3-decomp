@@ -27,7 +27,7 @@
 
 DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][4] = {
     { { eCreatureGriffin, 3, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
-    { { eCreatureDwarf, 4, 0 }, { eCreatureNone, 0, 0 }, { eCreatureDendroidGuard, 2, 0 }, { eCreatureNone, 0, 0 } },
+    { { eCreatureDwarf, 4, 0 }, { eCreatureNone, 0, 0 }, { eCreatureTreefolk, 2, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreatureStoneGargoyle, 4, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreatureImp, 8, 0 }, { eCreatureNone, 0, 0 }, { eCreatureHellHound, 3, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreatureSkeleton, 6, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },

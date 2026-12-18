@@ -349,6 +349,53 @@ commit lists those functions.
 | `ESystemOptionsCommand`, `ENewGameDialogCommand` | `SYSOPT_COMMAND_n`, `SYSOPT_QUIT` (107), `NEWGAME_COMMAND_QUIT`, `NEWGAME_CAMPAIGN_BRIEF_EXIT` -> `SYSOPT_NEW_GAME` .. `SYSOPT_MAIN_MENU`, `SYSOPT_RESTART`, `SYSOPT_CAMPAIGN_BRIEF_RESTART`, `NEWGAME_COMMAND_RESTART`, `NEWGAME_CAMPAIGN_BRIEF_RESTART` | copies of Dreamcast's `TMainMenu::EGameCommandIDs` (`gGameCommand`) and `TCampaignBrief::RESTART_ID`; 107 is Restart (our misnaming). 3 new game resets. Lane RF (2026-12-04) merged both copies into the qualified Dreamcast names (`TMainMenu::*_ID`, `TCampaignBrief::RESTART_ID`); advmgr and newgame objects identical |
 | `TAdventureMapWindow` ids | `ROLLOVER_TEXT_ID` -> `EOtherWidgetIDs::ROLLOVER_ID`; `HELP_WIDGET_1001..1015_ID` -> `TResourceDisplay::WOOD_ID` .. `GOLD_ICON_ID` in convertID2HelpID | 1 new game reset. Lane RF (2026-12-04): ProcessHover's range check spells `TResourceDisplay::WOOD_ID`/`GOLD_ICON_ID` and `EHelpWidgetIDs` retires (object identical) |
 
+### Creature identifiers and displayed names (2026-12-18)
+
+The December 2 pass used the displayed labels for 26 creatures whose
+internal identifiers differed. Two native records resolve these spellings.
+Dreamcast CodeView `TCreatureType` (0x1bac) names all 26 at the same
+numeric ids used in Complete. `type_building_id` (0x1c8d) independently
+names the corresponding dwellings with the same stems, such as
+`const_caliph_generator` and `const_zombie_lord_generator`. The Complete
+map editor's base and upgrade pairs place each in its expected dwelling.
+The spelling follows those declarations. The player sees text loaded by
+`InitializeCreatureTypeTraitsTable` (0x47b290) from `CRTRAITS.TXT`.
+
+| ID | Internal identifier | US Platinum label | Map editor generator |
+| --- | --- | --- | --- |
+| 2, 3 | `eCreatureLightCrossbowman`, `eCreatureHeavyCrossbowman` | Archer, Marksman | Castle 2, 0x5a6150 |
+| 15 | `eCreatureEliteCentaur` | Centaur Captain | Rampart 1, 0x5a5218 |
+| 22, 23 | `eCreatureTreefolk`, `eCreatureBriarTreefolk` | Dendroid Guard, Dendroid Soldier | Rampart 5, 0x5a6a28 |
+| 28 | `eCreatureApprenticeGremlin` | Gremlin | Tower 1, 0x5a6510 |
+| 37 | `eCreatureCaliph` | Master Genie | Tower 5, 0x5a6530 |
+| 39 | `eCreatureNagaGuardian` | Naga Queen | Tower 6, 0x5a6800 |
+| 40, 41 | `eCreatureLesserTitan`, `eCreatureGreaterTitan` | Giant, Titan | Tower 7, 0x5a5628 |
+| 48, 49 | `eCreatureSingleHornedDemon`, `eCreatureDualHornedDemon` | Demon, Horned Demon | Inferno 4, 0x5a5a50 |
+| 51 | `eCreaturePitFoe` | Pit Lord | Inferno 5, 0x5a5a40 |
+| 52 | `eCreatureEfreet` | Efreeti | Inferno 6, 0x5a5840 |
+| 58, 59 | `eCreatureZombie`, `eCreatureZombieLord` | Walking Dead, Zombie | Necropolis 2, 0x5a64b0 |
+| 63 | `eCreatureNosferatu` | Vampire Lord | Necropolis 4, 0x5a67d8 |
+| 67 | `eCreatureBlackLord` | Dread Knight | Necropolis 6, 0x5a6120 |
+| 86, 87 | `eCreatureGoblinWolfRider`, `eCreatureHobgoblinWolfRider` | Wolf Rider, Wolf Raider | Stronghold 2, 0x5a5ab0 |
+| 95 | `eCreatureCyclopsLord` | Cyclops King | Stronghold 6, 0x5a6490 |
+| 96 | `eCreatureYoungBehemoth` | Behemoth | Stronghold 7, 0x5a6420 |
+| 100, 101 | `eCreaturePrimitiveLizardman`, `eCreatureAdvancedLizardman` | Lizardman, Lizard Warrior | Fortress 2, 0x5a6450 |
+| 102, 103 | `eCreatureCopperGorgon`, `eCreatureBronzeGorgon` | Gorgon, Mighty Gorgon | Fortress 5, 0x5a5f00 |
+
+The distinctions matter in callers. Basic necromancy raises creature 58
+(0x4e3c60), while the disease effect belongs to creature 59 (0x440500).
+The Tower's upgraded genie casts through `army::cast_caliph_spell`
+(Complete caller 0x448260, Dreamcast 0x4c3ac, Android HD Thumb symbol
+0xc6031). Android also retains `get_caliph_value`, `is_valid_caliph_spell`
+and `get_valid_caliph_spells`. Loki's map editor assertions use
+`eCreatureNone` and `kNumCreatureTypes`. None of the examined Windows,
+Loki, Mac or HD binaries yielded a conflicting spelling for these ids.
+
+The numeric agreement ends at 117. Complete inserts additional creatures
+at 118 through 144 and moves the Catapult to 145. The generator choices
+-2 through -15 and the later creatures keep their separate Windows
+evidence.
+
 ### Phase 2, batch 5 (2026-12-03)
 
 Ledger after the batch: 429 pending, 266 retain, 118 canonical, 48 reuse

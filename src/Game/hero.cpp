@@ -108,7 +108,7 @@ static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { eCreatureDwarf } },
     { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityCreature, { eCreatureDendroidGuard } },
+    { eHeroAbilityCreature, { eCreatureTreefolk } },
     { eHeroAbilitySecondarySkill, { eSecSkillMagicResistance } },
     { eHeroAbilityCreature, { eCreatureWoodElf } },
     { eHeroAbilityCreature, { 24 } },
@@ -153,7 +153,7 @@ static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySpell, { 43 } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
     { eHeroAbilitySpell, { 21 } },
-    { eHeroAbilityCreature, { eCreatureWalkingDead } },
+    { eHeroAbilityCreature, { eCreatureZombie } },
     { eHeroAbilityCreature, { eCreatureVampire } },
     { eHeroAbilityCreature, { eCreatureLich } },
     { eHeroAbilityCreature, { eCreatureWight } },
@@ -5618,7 +5618,7 @@ TCreatureType hero::getNecromancyCreature()
         if (SSLevel[eSecSkillNecromancy] >= eMasteryAdvanced)
             return eCreatureWight;
         if (SSLevel[eSecSkillNecromancy] >= eMasteryBasic)
-            return eCreatureWalkingDead;
+            return eCreatureZombie;
     }
     return eCreatureSkeleton;
 }

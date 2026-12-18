@@ -101,7 +101,7 @@ bool initialize_creature_bank_traits()
         { eCreatureDragonFly, eCreatureNone },
         { eCreatureWight, eCreatureNone },
         { eCreatureWaterElemental, eCreatureNone },
-        { eCreatureSkeleton, eCreatureWalkingDead,
+        { eCreatureSkeleton, eCreatureZombie,
           eCreatureWight, eCreatureVampire, eCreatureNone },
         { eCreatureGreenDragon, eCreatureRedDragon,
           eCreatureGoldDragon, eCreatureBlackDragon, eCreatureNone }
