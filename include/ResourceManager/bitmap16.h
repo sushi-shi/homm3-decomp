@@ -16,12 +16,6 @@ enum EBitmapGreenBits {
     BITMAP_GREEN_BITS_565 = 6
 };
 
-// green_mask of a 565 surface (retail immediate 0x7e0 in wingraph's mode
-// change; Loki's Remap asserts spell it as the literal).
-enum {
-    GREEN_MASK_565 = 0x7e0
-};
-
 // Bitmap16Bit (resource lineage). Layout proven at retail size 0x38:
 // heroWindow::SaveBackground news it with `push 0x38`, and the DC roster
 // (DataSize@0x1c, ImageSize@0x20, Width@0x24, Height@0x28, Pitch@0x2c,

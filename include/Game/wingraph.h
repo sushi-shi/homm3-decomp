@@ -49,9 +49,7 @@ bool GetDesktopInfo();
 long DDRestoreSurfaces();                                // 0x6013a0
 
 // The windowed frame DDSetFullScreenStatus restores, written as a raw
-// immediate by retail (0x10ca0000); the style decomposes exactly. The 565
-// green mask it tests the rebuilt surface against is bitmap16.h's
-// GREEN_MASK_565.
+// immediate by retail (0x10ca0000); the style decomposes exactly.
 // (this header is included where <windows.h> is not, so the style is
 // spelled as its own value: WS_VISIBLE 0x10000000 | WS_CAPTION 0x00c00000
 // | WS_SYSMENU 0x00080000 | WS_MINIMIZEBOX 0x00020000.)
