@@ -2580,9 +2580,13 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     NameIndex = i;
 }
 
-// Complete reuses one byte scratch for every scalar read, through the
-// shared value reader. Dreamcast's older four-line body has one gzread and
-// no comparable quest representation.
+// Saves before version 28 retain the older seer record. Its first
+// field becomes a quest only if the hut still needs an artifact.
+//
+// Dreamcast TSeerData (0x266a) starts with TArtifact QuestArtifact.
+// Its remaining twelve bytes are the reward. The following six fields
+// match TSeerHut (0x2654) through NameIndex. Chinese SoD 0x665470 reads
+// this prefix in two parts, then reads the six bytes individually.
 VA(0x00574A90, 0x24A)
 DC_ADDRESS(0x12d8e4, 0x40)
 MAC_ADDRESS(0x16b01c, 0x27c)
@@ -2591,8 +2595,8 @@ DC_LOC(535, 4)
 void TSeerHut::load(TAbstractFile* infile, int saveVersion)
 {
     if (saveVersion < 28) {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(intBuffer));
+        TArtifact questArtifact;
+        infile->read(&questArtifact, sizeof(questArtifact));
         infile->read(&m_reward, sizeof(m_reward));
         bool questCompleted = read_uchar(infile) != 0;
         CompletedByPlayer = read_uchar(infile);
@@ -2600,11 +2604,10 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         read_uchar(infile);  // Dreamcast's playerGivenQuest, dropped
         int textVariant = read_uchar(infile);
         NameIndex = read_uchar(infile);
-        if (questCompleted || intBuffer == -1)
+        if (questCompleted || questArtifact == eArtifactNone)
             m_quest = NULL;
         else
-            m_quest = new type_artifact_quest(
-                static_cast<TArtifact>(intBuffer), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+            m_quest = new type_artifact_quest(questArtifact, textVariant);
     } else {
         int questType = read_uchar(infile);
         m_quest = createQuest(questType, true);
