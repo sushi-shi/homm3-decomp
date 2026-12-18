@@ -171,18 +171,19 @@ struct HeroExtra {
 #pragma pack(pop)
 SIZE(HeroExtra, 0x334);
 
-// The four secondary skills a university offers, in slot order. Dreamcast
-// type 0x1adf / field list 0x3521 proves the sixteen-byte aggregate with one
-// skills array and no constructor. Complete's game::Load likewise passes an
-// uninitialized fill record to opaque vector::resize, and RandomizeUniversity
-// fills this native local with four selected skills. Neither path initializes
-// the elemental schools: that operation belongs to the Conflux callers.
+// The adventure map chooses four secondary skills for each university.
+// Dreamcast type 0x1adf / field list 0x3521 has just this array. Complete's
+// game::Load passes an uninitialized fill record to vector::resize.
 struct type_university {
-public:
     TSecondarySkill skills[4];
-    type_university* initializeMagicSkills();
 };
 SIZE(type_university, 0x10);
+
+// Conflux towns always teach the four schools of magic.
+struct t_magic_university : public type_university {
+    t_magic_university();
+};
+SIZE(t_magic_university, 0x10);
 
 // Declared with its inline constructors in struct.h, as Dreamcast CodeView
 // identifies.

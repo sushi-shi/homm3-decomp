@@ -678,17 +678,18 @@ sixteen-byte fill to an opaque vector resize; automatic four-school stores
 could not disappear across that call. Its randomizer also fills the native
 record directly, with no elemental initialization.
 
-All three retained calls to 0x5d2d80 are in Conflux branches: two in
-`AI_enter_town` (0x5253d0), one in `valueOfTownVisitBonuses` (0x52b1e0).
-`townManager::doUniversity` expands the same four stores. The ordinary member
-`initializeMagicSkills`, defined at the same townmgr source position and
-explicitly called at those four sites, models that role. Its name and historical
-helper kind remain provisional; neither DC nor the unused EAX result uniquely
-proves a historical spelling. The pointer-return model preserves the observed
-ECX input/EAX output and all thirty retail bytes. A void-return negative control
-loses `mov eax,ecx` and changes every store operand. No alternate declaration,
-special no-initialization constructor, new derived class or copied helper body
-is introduced.
+The Conflux callers construct a `t_magic_university` and pass it to users
+of the base record. Chinese SoD's jump to 0x6eca20 allows buckets 504..505.
+`??0t_magic_university@@QAE@XZ` gives 505. The earlier pointer-returning
+`type_university::initializeMagicSkills` gave 4897. VC6 returns the
+constructed address in EAX and reproduces all 30 Complete bytes and all
+61 Chinese bytes.
+
+Chinese SoD calls the constructor at 0x5e5c89, 0x5e54f0, 0x5ed3a4 and
+0x6ecb40. The corresponding Mac calls at 0x13f02c, 0x13fbc4, 0x14505c
+and 0x1cfd00 all reach 0x1cfbcc. Complete keeps the first three calls to
+0x5d2d80, two in `AI_enter_town` and one in `valueOfTownVisitBonuses`.
+`townManager::doUniversity` expands the four stores.
 
 The insertion family covers count-insert, single-insert and push_back, raw/native
 records, pointer/reference/member receivers and the existing fence. All 36

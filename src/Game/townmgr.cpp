@@ -4710,16 +4710,17 @@ void townManager::showBuildingInfo(int buildingId, bool rightClick)
                  -1, 0, -1, 0, -1, 0);
 }
 
+// Chinese SoD's jump to 0x6eca20 admits the constructor at bucket 505
+// (504..505). Mac 0x1cfd00 constructs the local passed to the window.
 VA(0x005d2d80, 0x1E)
 MAC_ADDRESS(0x1cfbcc, 0x24)
 OD_ADDRESS(0x6eca20, 0x3d)
-type_university* type_university::initializeMagicSkills()
+t_magic_university::t_magic_university()
 {
     skills[0] = eSecSkillSchoolOfFireMagic;
     skills[1] = eSecSkillSchoolOfAirMagic;
     skills[2] = eSecSkillSchoolOfWaterMagic;
     skills[3] = eSecSkillSchoolOfEarthMagic;
-    return this;
 }
 
 VA(0x005d2da0, 0x1E8)
@@ -4739,8 +4740,7 @@ void townManager::doUniversity()
     if (!townHero) {
         showBuildingInfo(EXTRA_0_ID, false);
     } else {
-        type_university townUniversity;
-        townUniversity.initializeMagicSkills();
+        t_magic_university townUniversity;
         type_university_window universityWin(townHero, &townUniversity, true);
         universityWin.DoModal(false);
     }
