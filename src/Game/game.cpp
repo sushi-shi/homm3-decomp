@@ -9349,7 +9349,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
         unsigned long size;
         unsigned char* pOrig;
-        unsigned char* temp;
+        unsigned char* newSave;
         CDiffFile* diffFile =
             static_cast<CDiffFile*>(static_cast<void*>(data));
         const char* origFilename = DATA_COMPGEN(
@@ -9371,11 +9371,11 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         }
         file.Close();
 
-        temp = static_cast<unsigned char*>(diffFile->Apply(pOrig, size));
+        newSave = static_cast<unsigned char*>(diffFile->Apply(pOrig, size));
         iFileSize = diffFile->m_numBytes;
         delete[] pOrig;
         delete[] data;
-        data = temp;
+        data = newSave;
     }
 
     char cFileName[351];
