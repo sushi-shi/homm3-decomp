@@ -138,6 +138,34 @@ ios_base::in;
         self.assertEqual(_fstream(expected), expected)
 
 
+class AlgorithmMirrorTests(unittest.TestCase):
+    def test_helpers_visible_to_scalar_and_predicate_calls(self):
+        import clang.cindex as cx
+        source = """
+// TEMPLATE FUNCTION sort
+template<class T> inline
+    void sort(T value) { _Sort_0(value); _Sort_0(value, 1); }
+template<class T> inline
+    void _Sort_0(T) {}
+template<class T, class P> inline
+    void _Sort_0(T, P) {}
+template<class T> inline
+    void another(T) {}
+void probe() { sort(1); }
+"""
+        def errors(text):
+            tu = cx.Index.create().parse(
+                "test.cpp", args=["-std=c++98", "-fno-delayed-template-parsing"],
+                unsaved_files=[("test.cpp", text)])
+            return [d.spelling for d in tu.diagnostics if d.severity >= cx.Diagnostic.Error]
+
+        self.assertTrue(errors(source))
+        patched = clang.PATCHES["algorithm"](source)
+        self.assertEqual(errors(patched), [])
+        self.assertEqual(patched.count("void another("), 1)
+        self.assertEqual(clang.PATCHES["algorithm"](patched), patched)
+
+
 class FunctionalMirrorTests(unittest.TestCase):
     def test_dependent_argument_cast_instantiates(self):
         import clang.cindex as cx

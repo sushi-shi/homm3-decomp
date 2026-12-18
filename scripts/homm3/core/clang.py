@@ -51,7 +51,7 @@ MIRROR = common.HOMM3_DIR / "build/gen/msvc-include"
 STAMP = MIRROR / ".mirror-stamp"
 
 #: Bumped whenever PATCHES changes, so an existing mirror regenerates.
-PATCH_VERSION = 12
+PATCH_VERSION = 13
 
 TARGET = "i686-pc-windows-msvc"
 MSC_VER = "1200"
@@ -183,9 +183,38 @@ def _qualify_ios_enumerators(names):
     return apply
 
 
+def _declare_helpers(text: str, caller: str, helpers: tuple[str, ...]) -> str:
+    """VC6 looks up dependent calls at instantiation. Clang needs the STL
+    helpers visible when it parses their callers, even with no class argument
+    for ADL. Copy each overload's actual signature, including predicates."""
+    marker = "// TEMPLATE FUNCTION " + caller
+    before, found, tail = text.partition(marker)
+    if not found:
+        return text
+    names = "|".join(map(re.escape, helpers))
+    signatures = re.findall(
+        rf"^template<[^\n]+> inline\s+[^(){{}};]+?\b(?:{names})\([^;{{}}]*?\)(?=\s*{{)",
+        tail, re.MULTILINE)
+    declarations = [s + ";" for s in signatures if s + ";" not in before]
+    if not declarations:
+        return text
+    # Keep the caller's documentation attached to its own declaration.
+    start = before.rfind("\n") + 1
+    return text[:start] + "\n".join(declarations) + "\n" + text[start:]
+
+
+def _algorithm(text: str) -> str:
+    text = _declare_helpers(text, "iter_swap", ("_Iter_swap",))
+    return _declare_helpers(text, "sort", (
+        "_Sort_0", "_Sort", "_Unguarded_partition", "_Insertion_sort",
+        "_Insertion_sort_1", "_Unguarded_insert"))
+
+
 #: {mirror file name: rewrite}. Every entry states, in its rewrite's
 #: docstring, what cl accepts that clang does not.
 PATCHES = {
+    "algorithm": _algorithm,
+    "xutility": lambda t: _declare_helpers(t, "equal", ("mismatch",)),
     "utility": _drop_redundant_traits_default,
     "streambuf": _drop_redundant_traits_default,
     "ios": _drop_redundant_traits_default,
