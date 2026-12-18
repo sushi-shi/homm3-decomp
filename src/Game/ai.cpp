@@ -14,7 +14,6 @@
 #include "findpath.h"
 #include "game.h"
 #include "advmgr.h"
-#include "homm3_quotient.h"
 #include "hero.h"
 #include "misc.h"
 #include "prefs.h"
@@ -183,18 +182,11 @@ bool combatManager::failed_siege()
 // one value serving every loop and the town bonus scaling iSideFV[side]
 // itself. Mac's census loop has no numTowns guard either.
 //
-// The ratio: the Chinese build's /Od body divides the two converted sums
-// with no call (`fild; fild; fdivp`), the form checked_quotient gives, and
-// English SoD 3.1 has Complete's instructions. Open: Complete goes through
-// the quotient template, which no SoD body has. With checked_quotient
-// Complete falls to 99.56%: the fight-value multiply keeps numTroops in ECX
-// (`imul eax, ecx`) where the game reuses EAX (`imul eax, [edi+0x64]`). The
-// state oracle (rotate, color, priority, handles, bins) restores that only
-// with phase 0 (docs/vc6/phase-flag.md), which a unit's third function does
-// not receive. Measured for the ratio in Complete: tested inline 97.99,
-// `return ratio < threshold` 79.02, a double ratio 98.74, a named float
-// numerator 98.93, `ratio = ...; ratio /= ...` 98.92 (Dreamcast 324 is one
-// statement).
+// Dreamcast records iSideFV as int[2]. Parenthesizing both float casts
+// preserves the separate conversions at SoD 3.1 /Od 0x448300 and the
+// dividend load order in Complete. The previous checked division left
+// numTroops in ECX for the fight-value multiply (99.56%). A double ratio
+// gives 98.74% and a named numerator gives 98.93%.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
@@ -327,8 +319,8 @@ bool combatManager::AICheckRetreat()
         threshold -= 0.06f;
     if (threshold > 0.16)
         threshold = 0.16f;
-    ratio = checked_quotient(static_cast<float>(iSideFV[currControl]),
-                             static_cast<float>(iSideFV[0] + iSideFV[1]));
+    ratio = (static_cast<float>(iSideFV[currControl])) /
+            (static_cast<float>(iSideFV[0] + iSideFV[1]));
     if (ratio < threshold)
         return true;
     return false;
