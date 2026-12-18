@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from homm3.verify import icf_survivors as icf
+from homm3.verify import icf_variants as variants
 from homm3.verify.icf_survivors import IcfSection
 
 CODE = 0x60501020 | 0x1000      # COMDAT code, align 16
@@ -108,8 +109,56 @@ def _coff(sections, symbols):
     return bytes(data)
 
 
-def _aux(selection, number=0):
-    return struct.pack("<IHHIHB3x", 0, 0, 0, 0, number, selection)
+def _aux(selection, number=0, checksum=0):
+    return struct.pack("<IHHIHB3x", 0, 0, 0, checksum, number, selection)
+
+
+class CompiledVariants(unittest.TestCase):
+    def test_discarded_definition_changes_survivor_without_changing_live_order(self):
+        def obj(names, checksum=0):
+            sections, symbols = [], []
+            for n, name in enumerate(names, 1):
+                sections.append((CODE, 32 if name == "fixed" else 16, 0))
+                section = _aux(1, checksum=checksum if name == 'a' else 0)
+                symbols.extend([(".text", n, 3, section), (name, n, 2, b"")])
+            return _coff(sections, symbols)
+
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root)
+            base = obj(["a", "fixed", "b"])
+            array = icf.icf_array([icf.read_module("game.obj", base)])
+            target = {s.ident: 32 if s.symbol == "fixed" else 16 for s in array}
+            pos = variants.Positions(array, target)
+            (folder / "game.obj").write_bytes(base)
+            alt = folder / "ordinary.obj"
+            alt.write_bytes(obj(["dead", "a", "fixed", "b"]))
+            blocks = variants.streams(array, target, folder, {"game.obj": [alt]})
+            (_, before), (_, after) = variants.cases(blocks)
+            self.assertEqual(pos.evaluate(before), variants.Result(3, 1, frozenset({16})))
+            self.assertEqual(pos.evaluate(after), variants.Result(4, 0, frozenset()))
+            alt.write_bytes(obj(["a", "b", "fixed"]))
+            blocks = variants.streams(array, target, folder, {"game.obj": [alt]})
+            (_, before), (_, after) = variants.cases(blocks)
+            self.assertEqual(pos.evaluate(after), variants.Result(3, 0, frozenset()))
+            alt.write_bytes(obj(["fixed", "a", "b"]))
+            blocks = variants.streams(array, target, folder, {"game.obj": [alt]})
+            (_, before), (_, after) = variants.cases(blocks)
+            self.assertIsNone(pos.evaluate(after).changes)
+            alt.write_bytes(obj(["a", "fixed", "b"], checksum=99))
+            with self.assertRaisesRegex(ValueError, "checksum change"):
+                variants.streams(array, target, folder, {"game.obj": [alt]})
+            alt.write_bytes(obj(["fixed", "b"]))
+            with self.assertRaisesRegex(ValueError, "disappeared"):
+                variants.streams(array, target, folder, {"game.obj": [alt]})
+
+    def test_eligible_winners_can_still_require_a_swap(self):
+        # Four equal keys leave [1, 2, 3, 0] after shortsort. Both
+        # winners could work on their own but 1 precedes 2 in the image.
+        array = [_section("game.obj", i + 1, (16, 0)) for i in range(4)]
+        target = {s.ident: va for s, va in zip(array, [16, 32, 16, 32])}
+        pos = variants.Positions(array, target)
+        stream = [(16 << 16, i) for i in range(4)]
+        self.assertEqual(pos.evaluate(stream), variants.Result(4, 1, frozenset()))
 
 
 class ArrayTests(unittest.TestCase):
