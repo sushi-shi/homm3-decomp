@@ -2258,8 +2258,9 @@ additional names in its checksum, in this order.
 Including the terminating zeros gives 0x3d185aa6 for the 48-byte section.
 The other wrapper still has 0x062bff37. Stock LINK keeps 0x4b66d0 and
 0x41bed0 and needs two swaps. Precompiling all includes changes the
-order again. The boundary before the SDK is inferred, as is the choice
-of classic stream header in the [prefix](header-boundaries.md#the-forced-header-stand-in).
+order again. The boundary before the SDK is inferred. The
+[static handles](header-boundaries.md#the-forcefeedback-initializer)
+give the observed guard order without the classic stream header.
 
 Hero.cpp uses the spreadsheet in `initialize_ballistics_table`
 (Dreamcast line 329, Mac 0x0f2048). Reading `textresource.h` ahead of

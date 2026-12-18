@@ -987,18 +987,14 @@ unit = "objnames"
 source = "src/Game/objnames.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
-# FLAGGED FOR CLEANUP (accepted for 100%): the forced headers stand for
-# ten compiler numbers ahead of this source. Retail holds the guard of
-# force_feedback::initialize's local static ahead of the anonymous
-# namespace's map (0x696d58, 0x696d60); the source's own headers number it
-# $S23 (walk key 902, behind the namespace's 337), and only +2, +3, +4, +8,
-# +9 or +10 put it first. +10 is what the sprite and hero table sources
-# need from the same profile; no function byte changes. Which header gave
-# the ten is not known (docs/reference/header-boundaries.md).
+# The precompiled standard headers keep the two exception wrappers
+# distinct. Four static handles in t_initializer give the local guard
+# its observed order with the ordinary game profile. See
+# docs/reference/header-boundaries.md and docs/reference/icf-array.md.
 [[unit]]
 unit = "forcefeedback"
 source = "src/Game/forcefeedback.cpp"
-flags = "game_o2_mt_gr_windows_string_yx"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "objecttype"
