@@ -826,14 +826,17 @@ the same calls match Complete. Each [array conversion](../vc6/inliner.md#array-a
 adds one unit to VC6's inline cost. The seventh slots still pass their
 individual addresses. All 524 Chinese constructor instructions match.
 
-### B16: the random map's format version
+### B16 resolved with the window's eight generator settings
 
-`rebuildRandomMapPlayerSetup` stores 28, 21 or 14 by game context. The
-Chinese body, and Mac (0x178800–0x178834), use three if/else arms.
-Complete picks 21 or 14 with a conditional expression, which is the
-branch-free code (`dec; neg; sbb; and; add 0x15`) English SoD 3.0, 3.1
-and 3.2 have (0x580b89, 0x580ca9, 0x580869). VC6 can make that code from
-the three arms, but this compile of them gives 97.69%.
+Chinese SoD 0x6754a0 and Mac 0x178800–0x178834 assign map format 28,
+21 or 14 in three separate branches. The lobby sends and receives its
+eight generator settings one field at a time through CNewSetupInfoMsg.
+Declaring those settings directly on the window too removes two VC6
+tuples at each of the eight reads in `rebuildRandomMapPlayerSetup`.
+The braced version branches give cb 760, keeping the final
+`~vector<THeroID>` call. VC6 still selects 21 or 14 without a branch as
+in Complete and English SoD 3.0, 3.1 and 3.2 at 0x580b89, 0x580ca9 and
+0x580869. All 241 Chinese instructions match.
 
 ### B17: the scenario window's twenty labels
 

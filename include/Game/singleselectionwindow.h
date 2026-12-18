@@ -9,6 +9,7 @@
 #include "advmgr_popup.h"
 #include "game.h"
 #include "netplayer.h"
+#include "netmsg.h"
 #include "remote.h"
 #include "town.h"
 
@@ -281,22 +282,6 @@ public:
     bool m_wasCompressed;  // +0x0c; native GetRemoteData bool* output contract.
 };
 SIZE(CSingleSelectionNetMsgHandler, 0x10);
-
-// Complete-only random-map generator options (window +0x18a0). Role-derived
-// names: make_random_map (0x5860e0) consumes them for the generator
-// request and updateRandomMapOptionWidgets selects one button per field.
-// -1 selects "random" for the counts and the strength.
-struct RandomMapOptions {
-    int m_mapSize;              // +0x00, MAP_DIMENSION_*
-    int m_mapLevels;            // +0x04, 1 or 2
-    int m_humanPlayerCount;     // +0x08
-    int m_humanTeamCount;       // +0x0c, capped by the human player count
-    int m_computerPlayerCount;  // +0x10, capped by 8 - human players
-    int m_computerTeamCount;    // +0x14, capped by the computer player count
-    int m_waterContent;         // +0x18, type_map_water, widgets 0x146..0x149
-    int m_monsterStrength;      // +0x1c, widgets 0x14b..0x14e
-};
-SIZE(RandomMapOptions, 0x20);
 
 // The game-selection megawindow. DC reports size 2928 with SH4 STL; the
 // retail extent 0x1970 is frame-derived from advmgr's SaveGame (window local
@@ -787,13 +772,18 @@ public:
     // the player-position renderer places town controls in that column.
     int m_townHeadingId;  // +0x189c
 
-    // Project-owned boundary for the Complete-only random-map state/controls.
-    // CNewSetupInfoMsg carries these eight dwords behind the
-    // SGameSetupOptions copy, as flat fields copied one store at a time.
-    // Every access uses a fixed field. Window-side flat members instead of an
-    // aggregate lower rebuildRandomMapPlayerSetup from 97.69% to 94.97%; an
-    // array or a nested struct both keep it, so the names live in a struct.
-    RandomMapOptions m_randomMapOptions;  // 0x18a0
+    // CNewSetupInfoMsg transmits these same eight fields in order.
+    // make_random_map sends the values to the generator. A count or
+    // strength of -1 requests a random setting.
+    int m_mapSize;              // +0x18a0, MAP_DIMENSION_*
+    int m_mapLevels;            // +0x18a4, 1 or 2
+    int m_humanPlayerCount;     // +0x18a8
+    int m_humanTeamCount;       // +0x18ac, capped by the human player count
+    int m_computerPlayerCount;  // +0x18b0, capped by 8 - human players
+    int m_computerTeamCount;    // +0x18b4, capped by the computer player count
+    int m_waterContent;         // +0x18b8, type_map_water, widgets 0x146..0x149
+    int m_monsterStrength;      // +0x18bc, widgets 0x14b..0x14e
+
     // Complete-only random-map option rows. create_random_map_widgets
     // constructs each family explicitly, then walks these contiguous pointer
     // arrays to select the disabled/highlight frames and register them with
@@ -802,7 +792,7 @@ public:
     // Computer Players" (1..8, random), "Human or Computer Teams" (0..7,
     // random), "Computer Only Players" (0..7, random), "Computer Only Teams"
     // (0..6, random), "Water Content" and "Monster Strength"; the window
-    // handler stores each into the matching m_randomMapOptions count.
+    // handler stores each into the corresponding count.
     button* m_humanPlayerButtons[SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1];  // 0x18c0, ids 0x11f..0x127
     button* m_humanTeamButtons[SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1];  // 0x18e4, ids 0x129..0x131
     button* m_computerPlayerButtons[SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1];  // 0x1908, ids 0x133..0x13b
@@ -971,7 +961,7 @@ public:
     void setup_random_map();
     void create_random_map_widgets();
     // Complete-only member at 0x580430. Its body rebuilds the map header and
-    // player slots from m_randomMapOptions, redraws, and broadcasts the
+    // player slots from the generator options, redraws, and broadcasts the
     // resulting setup. The role name is provisional.
     void rebuildRandomMapPlayerSetup();
     bool SendPlayerPositions(unsigned long dpidTo);

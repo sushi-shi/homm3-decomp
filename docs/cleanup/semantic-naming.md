@@ -352,7 +352,7 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   Computer Teams, Computer Only Players, Computer Only Teams, Water
   Content and Monster Strength. The ids are `SSW_RANDOM_MAP_HUMANS_FIRST`
   and the rest, and the window handler stores each pick into the
-  matching `RandomMapOptions` count.
+  matching player, team, water or strength field.
 - **Changed:** `m_humanPlayerButtons`, `m_humanTeamButtons`,
   `m_computerPlayerButtons`, `m_computerTeamButtons`,
   `m_waterContentButtons`, `m_monsterStrengthButtons`.
