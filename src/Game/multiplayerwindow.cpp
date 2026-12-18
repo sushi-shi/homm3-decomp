@@ -1814,8 +1814,12 @@ bool TMultiPlayerWindow::OnHotSeat()
     return true;
 }
 
+// Mac uses the same host and join controls for AppleTalk. Its
+// OnWidgetDeselect jump table (section 1, 0x5b138) sends button 103
+// to the call at 0x21af3c. The callee at 0x21c67c sets protocol 1.
+// Buttons 105 and 106, modem and serial here, both take the default
+// path at 0x21b128 there. The Mac sprites are muBapl.def and muBtcp.def.
 DC_ADDRESS(0x101c4c, 0x56)
-MAC_ADDRESS(0x21c67c, 0x94)
 DC_LOC(2025, 15)
 bool TMultiPlayerWindow::OnModem()
 {
