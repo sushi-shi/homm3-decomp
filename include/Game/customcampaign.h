@@ -316,8 +316,10 @@ struct t_crossover_option {
 // Read's `new` site, so no declarator is needed here.
 // Mac RTTI names this class t_crossover_options (type_info of vtable data+0x40f70); formerly TCampaignStartCrossoverOption.
 class t_crossover_options : public t_scenario_start_options {
+protected:
+    const hero* get_first_carryover_hero(const t_campaign_state& campaign, int which) const;
+
 public:
-    const hero* getFirstCrossoverHero(const t_campaign_state* campaign, int which) const;
     virtual bool bonus_is_bitmap(int which) const;
     virtual int get_bonus_count() const;
     virtual const char* get_bonus_image_name(const t_campaign_state& campaign, int which) const;

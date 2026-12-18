@@ -1049,13 +1049,17 @@ std::string t_bonus_options::get_right_click_text(t_campaign_header& campaign,
 // first, also visible on Mac at 0x938ac. SoD 0x4ef220 calls the mutable
 // get_scenario on the global campaign. The earlier getCrossoverSlot
 // hypothesis combined these two different calls.
+//
+// The inferred protected helper takes the same reference as its sole
+// caller get_bonus_image_name. That spelling and signature give bucket
+// 4584 in the SoD interval 4583..4585. The public pointer guess gave 6816.
 MAC_ADDRESS(0x093878, 0x4c)
-const hero* t_crossover_options::getFirstCrossoverHero(
-    const t_campaign_state* campaign, int which) const
+const hero* t_crossover_options::get_first_carryover_hero(
+    const t_campaign_state& campaign, int which) const
 {
     int scenario = m_choices[which].m_scenario;
-    int slot = campaign->get_scenario(scenario).m_index;
-    const std::vector<hero>& pool = campaign->get_hero_pool(slot);
+    int slot = campaign.get_scenario(scenario).m_index;
+    const std::vector<hero>& pool = campaign.get_hero_pool(slot);
     if (!pool.size())
         return NULL;
     return &pool[0];
@@ -1083,7 +1087,7 @@ OD_ADDRESS(0x4eef50, 0x4a)
 const char* t_crossover_options::get_bonus_image_name(const t_campaign_state& campaign,
                                                      int which) const
 {
-    const hero* first = getFirstCrossoverHero(&campaign, which);
+    const hero* first = get_first_carryover_hero(campaign, which);
     if (first == NULL)
         return "hpl000kn.pcx";
     return akHeroTraits[first->portrait].m_large_portrait_name;
@@ -2799,7 +2803,7 @@ void t_campaign_state::set_won(
     carryover_artifact[m_crossoverArrayIndex].clear();
 
     if (campaign_won()) {
-        bCampaignCompleted[iCurrentCampaign] = 1;
+        bCampaignCompleted[iCurrentCampaign] = true;
         if (iCurrentCampaign >= CAMPAIGN_AB
             && iCurrentCampaign < CAMPAIGN_CRAG && !bIsCheater) {
             // Mac set_won +0x480 calls the retained get_score

@@ -266,9 +266,6 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
     return 0;
 }
 
-// The campaign ordinal 20 is the custom-campaign slot
-// select_campaign reserves for a file chosen here.
-//
 // The protected overload fits the SoD jump at 0x4eaf40. Both
 // the list handler and the Begin button call it.
 VA(0x00483670, 0xCE)
@@ -280,7 +277,7 @@ bool t_custom_campaign_window::start_campaign()
     if (index >= m_campaignHeaders.size())
         return false;
     gpGame->sCampaign.selectCampaign(
-        20, m_campaignHeaders[index]->get_file_name().c_str());
+        CAMPAIGN_CUSTOM, m_campaignHeaders[index]->get_file_name().c_str());
     return true;
 }
 
