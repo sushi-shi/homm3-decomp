@@ -998,7 +998,7 @@ flags = "game_o2_mt_gr_windows_yx"
 [[unit]]
 unit = "forcefeedback"
 source = "src/Game/forcefeedback.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows_string_yx"
 
 [[unit]]
 unit = "objecttype"

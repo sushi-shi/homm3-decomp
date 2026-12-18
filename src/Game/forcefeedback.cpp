@@ -17,6 +17,8 @@
 #include <fstream>
 #include <map>
 #include <string>
+#pragma hdrstop
+
 #include <IFC.h>
 
 #include "autoarrayptr.h"
@@ -53,19 +55,13 @@ public:
     // runtime_error with no members of its own - the same shape as
     // t_enclosure::t_create_failure, and thrown the same way, with a
     // DEFAULT-constructed string handed to the base.
+    // SoD 0x534750 emits the deleting destructor before the implicit
+    // destructor at 0x5347a0. With precompiled standard headers, the
+    // first runtime_error references from that destructor keep its
+    // wrapper at 0x4b66d0 separate from t_create_failure's at 0x41bed0.
     class t_initialize_failure : public std::runtime_error {
     public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
-
-        // The vtable at 0x63e60c keeps a separate deleting destructor
-        // at 0x4b66d0. An explicit destructor puts its body before the
-        // wrapper. VC6 then includes the imported CImmMouse destructor
-        // name in the wrapper checksum. With an implicit destructor the
-        // wrapper folds with the other exception types at 0x41bed0.
-        // Open lead: SoD 3.1 /Od 0x5347a0 is the implicit destructor's
-        // body (no vtable store before the base call), which contradicts
-        // this explicit one.
-        virtual ~t_initialize_failure() {}
     };
 
     t_initializer(HINSTANCE instance, HWND hwnd);

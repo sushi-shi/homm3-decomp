@@ -2089,7 +2089,7 @@ folding rules are unchanged.
 
 | Retail address | Evidence for the separate copy |
 | --- | --- |
-| 0x4b66d0 | The vtable at 0x63e60c points to a deleting destructor distinct from the wrapper at 0x41bed0. Declaring the empty destructor of `t_initialize_failure` puts its body ahead of the wrapper. The imported `CImmMouse` destructor name then enters the wrapper checksum (0x8fb1c917). This spelling is inferred. |
+| 0x4b66d0 | The vtable at 0x63e60c points to its own deleting destructor. SoD 0x534750 precedes the implicit destructor at 0x5347a0. Precompiling the standard headers gives this wrapper checksum 0x3d185aa6, distinct from 0x062bff37 at 0x41bed0. See the [fold replay](icf-array.md#the-force-feedback-exception-and-the-hero-table). |
 | 0x5324b0 | Mac 0x22ed88 and SoD 3.1 0x5f89a0 place the road adapter's `getDimensions` between `setTileRoadType` and `getTileRoadInfo`. The river constructor now follows the road adapter's `getTerrain`. Its new names distinguish the road and river getters (0xa084cf76 and 0xf0815961). The two `getSize` methods still fold together. |
 | 0x5b8060 | SoD 3.1 places the byte vector's `_Ufill` (0x6c26b0) after the packed cell erase (0x6c2510). The painter needs `TilePoint.h` and the placement interface. Pulling in the generator's disabled-key vector through `tiles.h` had introduced the specialization too early. The following string erase now distinguishes this copy from 0x48db70. |
 

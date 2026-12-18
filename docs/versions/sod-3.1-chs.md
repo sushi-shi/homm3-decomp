@@ -645,7 +645,8 @@ is provisional, for the reason given above.
 
 ## Differences only the bytes justify
 
-At each place below the two trees spell one operation two ways. The
+In the December 17 comparison, the two trees spelled each operation
+below two ways. The
 Chinese build's /Od body shows the developers' statement directly
 (locals in declaration order, each statement and call in place). English
 SoD 3.1's optimized body has exactly Complete's instructions (every
@@ -663,7 +664,7 @@ Chinese spelling at all eighteen places.
 "In Complete" gives the function's score in the Complete tree with the
 Chinese build's spelling; "In Chinese" gives the Chinese /Od score with
 Complete's spelling (2026-12-17). Every function listed is exact in its
-own tree.
+own tree. The individual notes record subsequent recoveries.
 
 | | Function | Chinese /Od | English 3.1 (equal) | Complete | In Complete | In Chinese |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -675,7 +676,7 @@ own tree.
 | B6 | `TCombatWindow::combat_message` | 0x4cae50 | 0x472e20 | 0x472e90 | 94.65% | 78.01% |
 | B7 | `combatManager::CombatMessage` | 0x503890 | 0x4928a0 | 0x492840 | 96.02% | 69.43% |
 | B8 | `advManager::GiveBlackBoxReward` | 0x517f30 | 0x49fc70 | 0x49fa90 | 99.52% | 55.66% |
-| B9 | `t_initialize_failure` destructor | 0x5347a0 | separate wrapper 0x4b6890 | separate wrapper 0x4b66d0 | folds at link | 93.75% |
+| B9 | `t_initialize_failure` destructor | 0x5347a0 | separate wrapper 0x4b6890 | separate wrapper 0x4b66d0 | folds without precompilation (resolved) | 93.75% |
 | B10 | `game::LoadMap` | 0x547be0 | 0x4c25b0 | 0x4c2450 | 91.72% | 76.66% |
 | B11 | `game::game` | 0x557c80 | 0x4ce080 | 0x4cdf20 | 96.70% | 75.33% |
 | B12 | `TGameTypeWindow::TGameTypeWindow` | 0x5671e0 | 0x4d5b40 | 0x4d54c0 | 93.71% | 74.79% |
@@ -761,23 +762,21 @@ cost is 2336 unbraced (2338 braced) against the 2327..2330 Complete
 needs; Complete's form is lighter by 8..11 cost units somewhere not yet
 found.
 
-### B9: the force-feedback exception's destructor
+### B9 resolved in the force-feedback exception
 
-`t_initializer::t_initialize_failure` has an implicit destructor in the
-Chinese build: 0x5347a0 calls the base destructor without storing a
-vtable pointer first, and an explicit `{}` destructor scores 93.75%
-there. Complete declares the empty destructor explicitly. Both compile to
-the same instructions in Complete's object; the difference is the
-deleting-destructor COMDAT's checksum. With the implicit destructor its
-checksum (0x062bff37) and bytes equal those of the other exception
-classes (`runtime_error`, `t_create_failure`, `bad_cast` and the stream
-classes), so identical-COMDAT folding merges it into their shared
-wrapper at 0x41bed0; with the explicit one the checksum is 0x8fb1c917 and
-the wrapper stays separate at 0x4b66d0, as Complete's vtable (0x63e60c)
-requires. English SoD 3.0, 3.1 and 3.2 show the same arrangement: five
-vtables share one wrapper (3.1 0x4b6da0) and this one has its own (3.0
-0x4b63c0, 3.1 0x4b6890, 3.2 0x4b6430). The Chinese build uses the IFC 2.1
-headers, so its compile state differs here anyway.
+Both trees now leave `t_initializer::t_initialize_failure`'s destructor
+implicit. In Chinese SoD the deleting wrapper at 0x534750 precedes
+0x5347a0, where the base destructor runs without a vtable store.
+An explicit empty destructor adds that store and scores 93.75%.
+
+Complete's vtable at 0x63e60c points to its own wrapper at 0x4b66d0.
+English SoD 3.0, 3.1 and 3.2 keep the same separation at 0x4b63c0,
+0x4b6890 and 0x4b6430. Without a precompiled header the implicit form
+folded into 0x41bed0. Precompiling the standard headers before the
+Immersion SDK gives the two wrappers different COMDAT checksums and
+retains both addresses. See [the LINK evidence](../reference/icf-array.md#the-force-feedback-exception-and-the-hero-table).
+Chinese SoD keeps its shared `/Yustring` profile and IFC 2.1 headers.
+Complete uses automatic precompilation and IFC 2.0.
 
 ### B10, B11: the scenario loader and the game constructor
 
