@@ -19,34 +19,34 @@ public:
         // SoD 0x5ce220 puts the count constructor in the private
         // jump interval. Only the stream constructs the exception.
         friend class TRawIStream;
-        explicit TReadFailure(int nRead) : m_nRead(nRead) {}
+        explicit TReadFailure(int bytesRead) : m_bytesRead(bytesRead) {}
 
     public:
-        int m_nRead;
+        int m_bytesRead;
     };
 
-    explicit TRawIStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
+    explicit TRawIStream(std::streambuf* streamBuf) : m_streamBuf(streamBuf) {}
 
     template <class T>
     TRawIStream& operator>>(T& value)
     {
-        int nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
-        if (nRead < sizeof(T))
-            throw TReadFailure(nRead);
+        int bytesRead = m_streamBuf->sgetn(reinterpret_cast<char*>(&value), sizeof(T));
+        if (bytesRead < sizeof(T))
+            throw TReadFailure(bytesRead);
         return *this;
     }
 
     template <class T>
-    TRawIStream& read(T* pData, unsigned int count)
+    TRawIStream& read(T* data, unsigned int count)
     {
-        int nRead = m_pStreamBuf->sgetn(reinterpret_cast<char*>(pData), count * sizeof(T));
-        if (nRead < count * sizeof(T))
-            throw TReadFailure(nRead);
+        int bytesRead = m_streamBuf->sgetn(reinterpret_cast<char*>(data), count * sizeof(T));
+        if (bytesRead < count * sizeof(T))
+            throw TReadFailure(bytesRead);
         return *this;
     }
 
 private:
-    std::streambuf* m_pStreamBuf;
+    std::streambuf* m_streamBuf;
 };
 
 // The map stores a long. The game converts between that width and
@@ -86,34 +86,34 @@ public:
         // SoD 0x5ce380 puts the count constructor in the private
         // jump interval. Only the stream constructs the exception.
         friend class TRawOStream;
-        explicit TWriteFailure(int nWritten) : m_nWritten(nWritten) {}
+        explicit TWriteFailure(int bytesWritten) : m_bytesWritten(bytesWritten) {}
 
     public:
-        int m_nWritten;
+        int m_bytesWritten;
     };
 
-    explicit TRawOStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
+    explicit TRawOStream(std::streambuf* streamBuf) : m_streamBuf(streamBuf) {}
 
     template <class T>
     TRawOStream& operator<<(const T& value)
     {
-        int nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
-        if (nWritten < sizeof(T))
-            throw TWriteFailure(nWritten);
+        int bytesWritten = m_streamBuf->sputn(reinterpret_cast<const char*>(&value), sizeof(T));
+        if (bytesWritten < sizeof(T))
+            throw TWriteFailure(bytesWritten);
         return *this;
     }
 
     template <class T>
-    TRawOStream& write(const T* pData, unsigned int count)
+    TRawOStream& write(const T* data, unsigned int count)
     {
-        int nWritten = m_pStreamBuf->sputn(reinterpret_cast<const char*>(pData), count * sizeof(T));
-        if (nWritten < count * sizeof(T))
-            throw TWriteFailure(nWritten);
+        int bytesWritten = m_streamBuf->sputn(reinterpret_cast<const char*>(data), count * sizeof(T));
+        if (bytesWritten < count * sizeof(T))
+            throw TWriteFailure(bytesWritten);
         return *this;
     }
 
 private:
-    std::streambuf* m_pStreamBuf;
+    std::streambuf* m_streamBuf;
 };
 
 template <class FileType, class T>
@@ -138,24 +138,24 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 // SoD 0x5cef10 and 0x5cefb0 assign through the bitset proxy. The low
 // bit of the first byte represents bit zero of the mask.
 template <size_t N>
-void readBitset(TRawIStream* pStream, std::bitset<N>& bits)
+void readBitset(TRawIStream* stream, std::bitset<N>& bits)
 {
-    unsigned char aByte[(N + 7) / 8];
-    *pStream >> aByte;
+    unsigned char packed[(N + 7) / 8];
+    *stream >> packed;
     for (size_t i = 0; i < N; i++)
-        bits[i] = (aByte[i / 8] & (1 << (i % 8))) != 0;
+        bits[i] = (packed[i / 8] & (1 << (i % 8))) != 0;
 }
 
 // The const subscript reads the source bit (0x5cec70 and 0x5ced30).
 template <size_t N>
-void writeBitset(TRawOStream* pStream, const std::bitset<N>& bits)
+void writeBitset(TRawOStream* stream, const std::bitset<N>& bits)
 {
-    unsigned char aByte[(N + 7) / 8];
-    std::fill_n(aByte, sizeof(aByte), 0);
+    unsigned char packed[(N + 7) / 8];
+    std::fill_n(packed, sizeof(packed), 0);
     for (size_t i = 0; i < N; i++)
         if (bits[i])
-            aByte[i / 8] |= 1 << (i % 8);
-    *pStream << aByte;
+            packed[i / 8] |= 1 << (i % 8);
+    *stream << packed;
 }
 
 #endif  /* HOMM3_GAME_RAWSTREAM_H */
