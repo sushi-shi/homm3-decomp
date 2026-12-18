@@ -107,11 +107,11 @@ private:
     static std::vector<_TImageInfo>& _getAImageInfo();
 
     // The image and mask setters own these values and their invariants.
-    // Member spellings are Loki ObjectType.h's, proved by the restored text
-    // writer in objecttype.cpp. Loki keeps every member private behind its
-    // getters; the random-map generator reads them through those getters.
-    // The allowed-terrain mask stays public: TGameObject::getTerrainMask
-    // (GameObject.h) reads the field directly.
+    // Loki ObjectType.cpp lines 169 and 269 name _m_imageNum and
+    // _m_terrainMask. Other field spellings follow the accessors and
+    // the stream operators. The random-map generator uses the getters.
+    // The allowed-terrain mask stays public because the inline getter
+    // TGameObject::getTerrainMask reads the field directly.
     unsigned int _m_imageNum;
     std::bitset<OBJECT_MASK_CELLS> _m_passableMask;
     std::bitset<OBJECT_MASK_CELLS> _m_triggerMask;
@@ -135,17 +135,17 @@ public:
     // Loki h3maped TObjectType::getImageNum; the object sprite table's
     // index (h3maped 0x48fcfb reads it inline).
     unsigned int getImageNum() const { return _m_imageNum; }
-    // The image-name registry lookup reads this record's image number;
-    // lazy registry/empty-string initialization does not modify the record.
-    // Constness is inferred from that ownership, not surviving DC types.
+    // The image-name lookup reads the record's image number. Initializing
+    // the registry or its empty string leaves the record unchanged.
+    // Loki 0x81a5bcc retains the const member signature.
     const std::basic_string<char, std::char_traits<char>,
                             std::allocator<char> >& getImageName() const;
     // Mac CObjectType conversion 0x128c7c..0x128d24 expands these four
     // coordinate-to-mask queries before assigning the destination cells.
-    // The names and member boundaries are inferred; _getBitPos is the
-    // shared 8-by-6 coordinate mapping (CObjectType::_getBitPos's formula,
-    // Loki's TObjectType spelling), so the map editor's MFC objects can use
-    // these records without mapcell.h's CObject. Mac placement 0x22e090..0x22e17c
+    // Loki 0x836399c..0x8363a68 names all four getters. They call
+    // _getBitPos (0x8363bd8) for the shared 8-by-6 coordinate mapping.
+    // The map editor can therefore use these records without mapcell.h's
+    // CObject. Mac placement 0x22e090..0x22e17c
     // expands the same trigger/passability queries; both Windows TUs need
     // their definitions visible here. Loki's bodies use the const bitset
     // subscript and its _getBitPos form; both are byte-neutral on Windows.
@@ -201,27 +201,27 @@ private:
     }
 
 public:
-    // Retail 0x514610 and 0x514a60, both in the same Complete-only
-    // compiland and both returning *this - the per-row `>>` at 0x514b80
-    // chains them off each other's result. setImageName resolves the
-    // record's name through the image-name registry into `imageNumber`
-    // (and, on a miss, loads the row's .msk to append one); setTriggerMask
-    // stores `mask & ~passableMask`, sets `hasTrigger` from its any(), and
-    // scans the 8x6 grid for the first set cell. NAMES ARE PROVISIONAL.
+    // The row reader chains setters through their return values. A new
+    // image name adds a mask record to the image registry. The trigger mask
+    // excludes passable cells. The first marked cell in the 8-by-6 grid
+    // determines the trigger location.
+    //
+    // Loki ObjectType.cpp lines 160, 259 and 269 name the image and terrain
+    // arguments. Complete 0x514b80 calls 0x514610 and 0x514a60 directly.
     TObjectType& setImageName(
         const std::basic_string<char, std::char_traits<char>,
-                                std::allocator<char> >& name);
+                                std::allocator<char> >& newImageName);
     TObjectType& setBCellPassable(unsigned x, unsigned y, bool passable);
     TObjectType& setBCellTrigger(unsigned x, unsigned y, bool trigger);
 private:
     TObjectType& _setTriggerMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
-    // Provisional fluent setter names: retail objects.txt extraction retains
-    // the two setters above and expands this ordered field/invariant chain.
+    // Loki 0x81a60a4 and 0x81a60f4 name both private mask setters.
+    // The passable mask includes the cells outside the object footprint.
     // The definitions live in objecttype.cpp.
     TObjectType& _setPassableMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
 public:
-    TObjectType& setTerrainMask(const TTerrainMask& mask);
-    TObjectType& setRecommendedTerrainMask(const TTerrainMask& mask);
+    TObjectType& setTerrainMask(const TTerrainMask& newTerrainMask);
+    TObjectType& setRecommendedTerrainMask(const TTerrainMask& newRecommendedTerrainMask);
     TObjectType& setType(int type);
     TObjectType& setExtra(int subtype);
     TObjectType& setSlotCategory(TSlotCategory newSlotCategory);
