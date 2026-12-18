@@ -7781,11 +7781,10 @@ void game::PerMonth()
 // Evidence: the body is the /Od SoD 3.1 one (0x550220), with SoD's
 // operator+ (the iterator by reference, copied and advanced through
 // operator+=, 0x563260 and 0x565e70).
-//
-// Open in Complete (95.93%, recorded in docs/reference/od-structure.md):
-// that operator+ leaves one bitset::operator[] a call here.
-// `vc6 states --knob inline` wants root cost 623..642 where this body gives
-// 609, or an operator+ of cost 40 or less where SoD's costs 53.
+// SoD tests gbInCampaign and the campaign number separately at
+// 0x550339 and 0x550348. The nested form and the braced break
+// (Dreamcast line 8730, two nested scopes) let VC6 expand the
+// Energy Elemental subscript as in Complete.
 VA(0x004c92c0, 0x202)
 DC_ADDRESS(0x0b4b58, 0x12a)
 MAC_ADDRESS(0x0dfed4, 0x398)  // MAC_ABSTRACTION_FROM(tokens1:38ec85859b6c,28.1385): native iterator addition replaces the provisional fromOffset factory; by-value temporary copies shift CW stack and register allocation.
@@ -7795,7 +7794,7 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     std::bitset<eCreatureCatapult> monsterOk;
     monsterOk.set();
 
-    if (!iGameType) {
+    if (iGameType == 0) {
         std::fill(begin(monsterOk) + eCreaturePixie,
                   end(monsterOk), false);
     } else {
@@ -7805,18 +7804,19 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
         monsterOk[eCreatureRustDragon] = false;
         monsterOk[eCreatureEnchanter] = false;
         monsterOk[eCreatureSharpshooter] = false;
-        if (gbInCampaign
-            && sCampaign.getCurrentCampaign() >= CAMPAIGN_CRAG) {
-            monsterOk[eCreaturePixie] = false;
-            monsterOk[eCreatureSprite] = false;
-            monsterOk[eCreaturePsychicElemental] = false;
-            monsterOk[eCreatureMagicElemental] = false;
-            monsterOk[eCreatureIceElemental] = false;
-            monsterOk[eCreatureMagmaElemental] = false;
-            monsterOk[eCreatureStormElemental] = false;
-            monsterOk[eCreatureEnergyElemental] = false;
-            monsterOk[eCreatureFirebird] = false;
-            monsterOk[eCreaturePhoenix] = false;
+        if (gbInCampaign) {
+            if (sCampaign.getCurrentCampaign() >= CAMPAIGN_CRAG) {
+                monsterOk[eCreaturePixie] = false;
+                monsterOk[eCreatureSprite] = false;
+                monsterOk[eCreaturePsychicElemental] = false;
+                monsterOk[eCreatureMagicElemental] = false;
+                monsterOk[eCreatureIceElemental] = false;
+                monsterOk[eCreatureMagmaElemental] = false;
+                monsterOk[eCreatureStormElemental] = false;
+                monsterOk[eCreatureEnergyElemental] = false;
+                monsterOk[eCreatureFirebird] = false;
+                monsterOk[eCreaturePhoenix] = false;
+            }
         }
     }
 
@@ -7829,8 +7829,9 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     int curCount = Random(0, monsterOk.count() - 1);
     for (i = 0; true; ++i) {
         if (monsterOk[i]) {
-            if (curCount == 0)
+            if (curCount == 0) {
                 break;
+            }
             --curCount;
         }
     }
