@@ -26,9 +26,9 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
 // campaign state accessors. The component scan stops at the first
 // missing piece or when every piece has been accounted for.
 //
-// Complete still calls the out_of_range constructor in the expanded
-// bitset range check (99.75%). The previous separate team guard and
-// direct campaign field reads gave the same result.
+// SoD discards the result of erase (0x717ff3) and reuses the hero
+// index at 0x718177. With the campaign and component checks braced,
+// VC6 expands out_of_range in bitset::test as in Complete.
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
@@ -41,8 +41,9 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
             && (campaign.get_scenario_id() == GAME_SCENARIO_8
                 || campaign.get_scenario_id() == GAME_SCENARIO_9))) {
-        if (!gpCurPlayer->IsHuman())
+        if (gpCurPlayer->IsHuman() == false) {
             return false;
+        }
 
         // These artifact constants are taken by reference; the original type
         // spelling is unknown.
@@ -66,10 +67,11 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             hero* h = gpGame->GetHero(gpCurPlayer->heroes[i]);
             for (std::vector<TArtifact>::iterator it = pieces.begin();
                  it != pieces.end();) {
-                if (h->HasArtifact(*it))
+                if (h->HasArtifact(*it)) {
                     pieces.erase(it);
-                else
+                } else {
                     ++it;
+                }
             }
             if (pieces.empty()) {
                 playerWinner = static_cast<char>(giCurPlayer);
@@ -87,8 +89,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
-        int j;
-        for (j = 0; j < gpCurPlayer->numHeroes; ++j) {
+        for (int j = 0; j < gpCurPlayer->numHeroes; ++j) {
             hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
             if (h->HasArtifact(ArtifactNum)) {
                 playerWinner = static_cast<char>(giCurPlayer);
@@ -104,8 +105,9 @@ bool VictoryConditionStruct::CheckForArtifactWin()
                 int remaining = components.count();
                 hero* h = gpGame->GetHero(gpCurPlayer->heroes[j]);
                 for (int i = 0; true; ++i) {
-                    if (!components[i])
+                    if (components[i] == false) {
                         continue;
+                    }
                     if (h->HasArtifact(TArtifact(i))) {
                         if (--remaining == 0) {
                             playerWinner = static_cast<char>(giCurPlayer);
