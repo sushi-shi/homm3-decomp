@@ -927,7 +927,6 @@ public:
     // UpdateGameVars role (dc 0x139090, void()). Called after the
     // header transfer completes.
     void UpdateGameVars();
-    void applyHeaderToGame(GameSelectionHeadersStruct* header);
     bool BeginSavedGame();
     bool BeginNewGame();
     void UpdateMainWindow();
@@ -954,10 +953,6 @@ public:
     void SetupAdvancedOptions();
     void setup_random_map();
     void create_random_map_widgets();
-    // Complete-only member at 0x580430. Its body rebuilds the map header and
-    // player slots from the generator options, redraws, and broadcasts the
-    // resulting setup. The role name is provisional.
-    void rebuildRandomMapPlayerSetup();
     bool SendPlayerPositions(unsigned long dpidTo);
     bool SendSetupInfo(unsigned long dpid);
     bool IsHost();
@@ -968,6 +963,8 @@ public:
     int CalcPosition(int playerPos);
 
 private:
+    void update_game_vars(GameSelectionHeadersStruct& header);
+    void set_random_header();
     void SetFilter(int size);
     CNetPlayerHandlerPlayer* GetThisPlayer();
 };
