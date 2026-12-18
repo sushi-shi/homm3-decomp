@@ -1056,14 +1056,19 @@ as the earlier conditional, including both callers and their emission order.
 
 ### Building inclusion rows (2026-12-18)
 
-`create_included_mask` (0x4ebb70) clears the row with the counted loop
-and adds the two lists in Dreamcast order (527–531). Both calls survive
-in Chinese SoD 3.1 (0x588270), with the first table passed directly.
-In Complete the direct form costs 67 in VC6's inline model. Four expanded
-rows at 0x4eb730 require 74–91. Changing the clear loop, index declarations,
-list increments and row address spelling left a fifth expansion (92.75%).
-Naming the common list costs eight more and restores 100% without changing
-the other three functions. Keep the direct argument on the Chinese branch.
+`create_included_mask` (0x4ebb70) clears 44 entries, then applies the
+common list and the town list in Dreamcast order (527–531). Chinese
+SoD 0x588270 passes the common table directly. The same calls now
+match both builds. With an `int` counter VC6 gives the helper a cost
+of 67 and expands a fifth row in `initialize_game_data` (92.75%).
+The four expansions at 0x4eb730 require 74–91.
+
+Dreamcast records `type_building_id building` for the same range in
+`advManager::TownQuickView`. Declaring that counter in this loop adds
+seven VC6 cost units for the conversions and explicit successor.
+The resulting cost of 74 restores all four Complete functions. Chinese
+SoD retains all 98 instructions across the helper and its two callers.
+The original local type and name here remain inferred.
 
 ### Projectile damage in CastSpell (2026-12-18)
 
