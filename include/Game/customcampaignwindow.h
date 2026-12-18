@@ -2,9 +2,9 @@
 #ifndef HOMM3_CUSTOMCAMPAIGNWINDOW_H
 #define HOMM3_CUSTOMCAMPAIGNWINDOW_H
 
-#include "campaignbrief.h"
 #include "window.h"
 
+class t_campaign_header;
 class slider;
 class textWidget;
 class type_text_scroller;

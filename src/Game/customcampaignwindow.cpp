@@ -31,7 +31,6 @@
 
 #include "bitmap816.h"
 #include "border.h"
-#include "campaignbrief.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "kbwin.h"
