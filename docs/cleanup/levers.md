@@ -1169,3 +1169,13 @@ comparison and explicit int or long conversions all roll first under
 VC6 /O2 (99.46%). The named value gives 100%. The original expression
 remains uncertain. The Chinese branch keeps the direct comparison that
 matches its unoptimized body.
+
+### Shipyard connection bit (2026-12-18)
+
+`type_map_square::is_connected_to_shipyard` converts a one-bit unsigned
+field to bool. In Complete, selecting true or false restores the strength
+load in EBX and the second value read in `createShipyardConnection`
+(0x541ad0, 97.61% to 100%). Both callers keep the canonical getter.
+Comparing against 1 also moves the connection flood off its exact body.
+Chinese SoD 3.1 keeps the zero comparison at 0x613370. The conditional
+gives only 71.79% there. No difference in gameplay is implied.

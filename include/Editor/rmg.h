@@ -394,9 +394,12 @@ public:
     // Probe (PR #285, 2026-12-14): static_cast<bool> of the bit gives SoD
     // 91.89 (no compare). The SoD jumps fit is_connected_to_shipyard and
     // set_connected_to_shipyard.
+    // FLAGGED FOR CLEANUP (accepted for 100%): 2026-12-18. Selecting
+    // true or false keeps the strength in EBX in createShipyardConnection
+    // (0x541ad0). Chinese SoD 3.1 retains the comparison with zero.
     bool is_connected_to_shipyard() const
     {
-        return m_tileData.m_connectionVisited != 0;
+        return m_tileData.m_connectionVisited ? true : false;
     }
 
     // The /Od SoD 3.1 game's setter (0x60b5c0). Role-derived name.
