@@ -867,9 +867,9 @@ VA(0x0059a840, 0x3BB)
 DC_ADDRESS(0x14b7f4, 0xf4)
 OD_ADDRESS(0x693a00, 0x33a)
 DC_LOC(1162, 123)
-void __cdecl ProcessStopAndPlayMP3(void* arglist)
+void __cdecl ProcessStopAndPlayMP3(void* nothing)
 {
-    char filename[100];
+    char temp[100];
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     int volume = gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC);
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
@@ -898,7 +898,7 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
 
     strcpy(currentStream, waitingStream);
     currentLoop = waitingLoop;
-    sprintf(filename, DATA_COMPGEN(
+    sprintf(temp, DATA_COMPGEN(
         0x00684b34, mp3PathFormat, "mp3\\%s.mp3"), waitingStream);
     waitingStream[0] = 0;
     LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
@@ -906,7 +906,7 @@ void __cdecl ProcessStopAndPlayMP3(void* arglist)
     if (volume && !bInShutDown) {
         gpSoundManager->MP3Playing = 1;
         EnterCriticalSection(&gpSoundManager->section_sound_call);
-        MP3stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
+        MP3stream = AIL_open_stream(gpSoundManager->ds, temp, 0);
         if (MP3stream && !bInShutDown && gbForegroundApp) {
             AIL_set_stream_volume(
                 MP3stream, currentLoop ? volume : 0);
