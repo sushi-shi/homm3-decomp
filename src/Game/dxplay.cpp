@@ -1106,7 +1106,8 @@ VA(0x004989a0, 0xB7)
 DC_ADDRESS(0x08b60c, 0x4)
 OD_ADDRESS(0x50cdd0, 0xd4)
 DC_LOC(1224, 41)  // DC stub
-bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine, GUID appGuid, char* executableName)
+bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
+                              GUID appGuid, char* executableName)
 {
     unsigned long unusedLength = 0x40;
     DPAPPLICATIONDESC2 desc;
@@ -1122,9 +1123,9 @@ bool CDPlayLobby::RegisterApp(char* szAppName, char* fileName, char* commandLine
         return false;
     desc.lpszPathA = curDir;
     desc.lpszCurrentDirectoryA = curDir;
-    desc.lpszFilenameA = fileName;
+    desc.lpszFilenameA = szFile;
     desc.guidApplication = appGuid;
-    desc.lpszCommandLineA = commandLine;
+    desc.lpszCommandLineA = szCmd;
     desc.lpszAppLauncherNameA = executableName;
     m_hRes = m_lpLobby->RegisterApplication(0, &desc);
     if (m_hRes < 0)

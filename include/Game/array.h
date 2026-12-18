@@ -1,10 +1,12 @@
 // array.h - E:\gamedcs\array.h, the hand-rolled auto-growing pointer array
 // the DirectPlay layer and the multiplayer window both store their records
-// in. HAND-OWNED; the template surface and layout come from Dreamcast
+// in. The template surface and layout come from Dreamcast
 // CodeView (field list 0x2967: vfptr@0, step@4, pArray@8, allocSize@0xc,
 // size@0x10, total 0x14) and retail confirms the seven-slot virtual order -
 // ~/scalar-deleting, Add, Get, Put, Delete, Insert, GetCount - in four
-// admitted vtables.
+// admitted vtables. The slots hold pointer values as unsigned longs on
+// these 32-bit platforms. The DirectPlay field lists give pArray
+// CodeView type 0x422, also the type of pTemp in CAutoArray<int>::Add.
 
 // One template serves both instantiations that carry claimed rows, and
 // retail arbitrates member by member because they are complementary:
@@ -63,9 +65,9 @@ public:
     void Destroy(bool deleteData = true)
     {
         for (unsigned long i = 0; i < size; ++i) {
-            T* element = Get(i);
+            T* pElement = Get(i);
             if (deleteData)
-                delete element;
+                delete pElement;
         }
 
         if (pArray)
@@ -95,12 +97,12 @@ public:
     {
         if (allocSize <= size) {
             allocSize += step;
-            T** grown = new T*[allocSize];
+            unsigned long* pTemp = new unsigned long[allocSize];
             if (pArray) {
-                memcpy(grown, pArray, size * sizeof(T*));
+                memcpy(pTemp, pArray, size * sizeof(unsigned long));
                 delete [] pArray;
             }
-            pArray = grown;
+            pArray = pTemp;
         }
         ++size;
         return Put(size - 1, element);
@@ -116,7 +118,7 @@ public:
     {
         if (elementNbr >= size)
             return NULL;
-        return pArray[elementNbr];
+        return reinterpret_cast<T*>(pArray[elementNbr]);
     }
 
     DC_ADDRESS(0x08c260, 0x16)
@@ -129,7 +131,7 @@ public:
     {
         if (elementNbr >= size)
             return false;
-        pArray[elementNbr] = element;
+        pArray[elementNbr] = reinterpret_cast<unsigned long>(element);
         return true;
     }
 
@@ -160,11 +162,11 @@ public:
     {
         if (nextElementNbr >= size)
             return false;
-        T* lastElement = Get(size - 1);
-        for (unsigned long i = size - 1; i > nextElementNbr; --i)
-            pArray[i] = pArray[i - 1];
+        T* save = Get(size - 1);
+        for (unsigned long index = size - 1; index > nextElementNbr; --index)
+            pArray[index] = pArray[index - 1];
         Put(nextElementNbr, element);
-        Add(lastElement);
+        Add(save);
         return true;
     }
 
@@ -178,7 +180,7 @@ public:
 
 protected:
     unsigned long step;       // +0x04
-    T** pArray;               // +0x08
+    unsigned long* pArray;    // +0x08
     unsigned long allocSize;  // +0x0c
     unsigned long size;       // +0x10
 };

@@ -338,12 +338,12 @@ public:
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool EnumSessions(CAutoArray<CDPlaySession>* pSessionArray,
         unsigned long timeOut, unsigned long dwFlags);
-    virtual bool EnumGroups(CAutoArray<CDPlayGroup>* groups,
-        GUID* instance, unsigned long dwFlags);
-    virtual bool EnumPlayers(CAutoArray<CDPlayPlayer>* players,
-        GUID* instance, unsigned long dwFlags);
-    virtual bool EnumGroupPlayers(CAutoArray<CDPlayPlayer>* players,
-        unsigned long groupId, GUID* instance, unsigned long dwFlags);
+    virtual bool EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray,
+        GUID* lpGuidInstance, unsigned long dwFlags);
+    virtual bool EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray,
+        GUID* lpGuidInstance, unsigned long dwFlags);
+    virtual bool EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray,
+        unsigned long dpidGroup, GUID* lpGuidInstance, unsigned long dwFlags);
 
     VA(0x00496c70, 0x21)
     DC_ADDRESS(0x08bee8, 0x1c)
@@ -547,7 +547,7 @@ public:
     virtual ~CDPlayLobby();
     virtual bool Init();
     virtual bool RegisterApp(
-        char* szAppName, char* fileName, char* commandLine,
+        char* szAppName, char* szFile, char* szCmd,
         GUID appGuid, char* executableName);
     DPLCONNECTION* GetConnectionSettings(
         unsigned long dwAppId, unsigned long* pSize);
@@ -566,7 +566,7 @@ public:
     CDPlayConnection* CreateModemConnection(
         char* sName, char* sPhoneNbr, char* sModemString);
     CDPlayConnection* CreateSerialConnection(
-        char* sName, struct _DPCOMPORTADDRESS* comportInfo);
+        char* sName, struct _DPCOMPORTADDRESS* comPortInfo);
     virtual bool EnumLobbyConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(
@@ -580,8 +580,8 @@ public:
         CAutoArray<CDPlayPlayer>* pPlayerArray,
         unsigned long dpidGroup, unsigned long dwFlags);
     virtual bool EnumGroupPlayersRemote(
-        CAutoArray<CDPlayPlayer>* players, unsigned long groupId,
-        GUID* instance, unsigned long dwFlags);
+        CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup,
+        GUID* lpGuidInstance, unsigned long dwFlags);
     virtual bool EnumAddress(
         void* pConn, unsigned long size,
         CAutoArray<CDPlayAddressElement>* pArray);
