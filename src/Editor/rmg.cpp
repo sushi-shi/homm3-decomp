@@ -3867,12 +3867,14 @@ int t_abstract_random_generator::obstacle_weight(
     cell.m_z = position.m_z;
     for (row = 0; row < prototype->getHeight(); ++row) {
         cell.m_y = position.m_y - row;
-        if (cell.m_y < 0 || cell.m_y >= m_map.get_height())
+        if (cell.m_y < 0 || cell.m_y >= m_map.get_height()) {
             continue;
+        }
         for (column = 0; column < prototype->getWidth(); ++column) {
             cell.m_x = position.m_x - column;
-            if (cell.m_x < 0 || cell.m_x >= m_map.get_width())
+            if (cell.m_x < 0 || cell.m_x >= m_map.get_width()) {
                 continue;
+            }
             if (!prototype->getBCellPlaced(column, row))
                 continue;
             marks[column + 1][row + 1] |= overlapMark;
@@ -3917,12 +3919,14 @@ int t_abstract_random_generator::obstacle_weight(
     properties->buildOverlapPriorities();
     for (row = 0; row < prototype->getHeight() + 2; ++row) {
         cell.m_y = position.m_y - row + 1;
-        if (cell.m_y < 0 || cell.m_y >= m_map.get_height())
+        if (cell.m_y < 0 || cell.m_y >= m_map.get_height()) {
             continue;
+        }
         for (column = 0; column < prototype->getWidth() + 2; ++column) {
             cell.m_x = position.m_x - column + 1;
-            if (cell.m_x < 0 || cell.m_x >= m_map.get_width())
+            if (cell.m_x < 0 || cell.m_x >= m_map.get_width()) {
                 continue;
+            }
             mark = marks[column][row];
             if (!mark)
                 continue;
@@ -11457,8 +11461,8 @@ bool type_random_map_generator::make_map()
 // write. The unused player flags precede legalAlignments in the frame.
 // The two arrays are cleared in reverse declaration order.
 // SoD uses iterator addition by const reference for the legacy end
-// (0x62ba60). Restoring that overload with operator+= drops Complete's
-// write_header to 99.86 and game::GetRandomMonster to 95.93.
+// (0x62ba60). Keeping the zone skips and team count updates in
+// compound statements lets VC6 expand the range check at 0x54a81d.
 // The empty spell and skill masks are temporaries: h3maped retail homes the
 // 28-bit mask where a named local takes a fresh slot (editor 99.88 ->
 // 99.99%; the game is byte-flat).
@@ -11609,13 +11613,16 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     for (index = 0; index < m_zones.size(); ++index) {
         zone = m_zones[index];
         templateZone = zone->get_definition();
-        if (templateZone->m_playerIndex < 0)
+        if (templateZone->m_playerIndex < 0) {
             continue;
+        }
         player = m_playerIndexMap[templateZone->m_playerIndex + 1];
-        if (player < 0)
+        if (player < 0) {
             continue;
-        if (!zone->has_town())
+        }
+        if (!zone->has_town()) {
             continue;
+        }
 
         if (templateZone->m_kind == RMG_TEMPLATE_HUMAN
             && !canBeHuman[player]) {
@@ -11679,10 +11686,11 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
             && !canBeComputer[index]) {
             write_char(outfile, 0);
         } else {
-            if (canBeHuman[index])
+            if (canBeHuman[index]) {
                 ++m_humanPlayerCount;
-            else
+            } else {
                 ++m_computerPlayerCount;
+            }
 
             write_char(outfile, 1);
 
@@ -11708,12 +11716,15 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_char(outfile, -1);
     write_char(outfile, -1);
 
-    if (!m_computerTeamCount)
+    if (!m_computerTeamCount) {
         m_computerTeamCount = m_computerPlayerCount;
-    if (!m_humanTeamCount)
+    }
+    if (!m_humanTeamCount) {
         m_humanTeamCount = m_humanPlayerCount;
-    if (!m_computerPlayerCount)
+    }
+    if (!m_computerPlayerCount) {
         m_humanTeamCount = max(m_humanTeamCount, 2);
+    }
 
     if (m_humanTeamCount >= m_humanPlayerCount
         && m_computerTeamCount >= m_computerPlayerCount) {
@@ -11798,8 +11809,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
         write_bitset(outfile, std::bitset<kNumSecSkills>());
 
-        for (int hero = 0; hero < kNumHeroes; ++hero)
+        for (int hero = 0; hero < kNumHeroes; ++hero) {
             write_char(outfile, 0);
+        }
     }
 }
 
