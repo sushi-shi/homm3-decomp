@@ -138,7 +138,7 @@ void TMainMenu::DoModal()
 // 90.0704 -> 93.1606: both CD-dialog arms pass format_string's temporary
 // directly to NormalDialog; caching gpGeneralText or naming either
 // std::string creates the wrong live ranges/stack slots.
-// The wrong-edition arm (CD drive 5/6) comes first: retail's unwind map gives
+// The wrong-edition arm (disc codes 5 and 6) comes first: retail's unwind map gives
 // that arm's temporary EH state 0 and the generic arm's state 1, and Mac's
 // specific-edition arm also precedes its generic warning (which on Mac
 // passes the text without format_string). Adopting that order moved MAX
@@ -167,8 +167,8 @@ void TMainMenu::DoModal()
 // arm compiled for Mac, its frame (0xe0) and the one temporary's slot (0xa8)
 // equal retail's, so the Mac build has no further memory local and the
 // missing one is in Windows-only code. Not triggers: unused locals,
-// the static locals, the address of a flag or of fill, named strings
-// (90.3%), braces, else-if nesting (91.7%), a switch on the drive (86.5%),
+// the static locals, the address of a flag or of requiredEdition, named strings
+// (90.3%), braces, else-if nesting (91.7%), a switch on the edition (86.5%),
 // ternaries (78.4..91.6%), an inline const-reference dialog wrapper.
 // FLAGGED FOR CLEANUP (accepted for 100%): the hoverRef reference bound to
 // hoverID, the later address-taken local described above (93.48% without);
@@ -200,18 +200,19 @@ static int MainMenuHandler(message& msg)
     }
 
     if (MainMenu->bShowCDMessage && !done) {
-        const char* fill = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
+        const char* requiredEdition = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
         MainMenu->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
-            const char* drive = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
+            const char* discEdition = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
                 ? (*GameText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
                 : (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
             NormalDialog(format_string(
                 (*GameText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
-                drive, fill, fill, fill, fill).c_str(),
+                discEdition, requiredEdition, requiredEdition,
+                requiredEdition, requiredEdition).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
 #if defined(HOMM3_TARGET_MAC)
@@ -222,7 +223,8 @@ static int MainMenuHandler(message& msg)
 #else
             NormalDialog(format_string(
                 (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
-                fill, fill, fill, fill).c_str(),
+                requiredEdition, requiredEdition,
+                requiredEdition, requiredEdition).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #endif
         }
