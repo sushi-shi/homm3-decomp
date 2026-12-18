@@ -1609,12 +1609,12 @@ THeroID playerData::NextHero()
     int start = FindHero(currHero);
 
     for (i = start + 1; i < numHeroes; i++) {
-        hero* this_hero = gpGame->GetHero(heroes[i]);
+        const hero* const this_hero = gpGame->GetHero(heroes[i]);
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[i];
     }
     for (i = 0; i <= start; i++) {
-        hero* this_hero = gpGame->GetHero(heroes[i]);
+        const hero* const this_hero = gpGame->GetHero(heroes[i]);
         if (this_hero->IsMobile() && !this_hero->IsSleeping)
             return heroes[i];
     }
@@ -1704,15 +1704,16 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
 {
     int iCount = 0;
     int iHero;
-    hero* currentHero;
-    int slot;
+    const hero* our_hero;
+    TArtifactSlot slot;
     int town_id;
     town* our_town;
 
     for (iHero = 0; iHero < numHeroes; iHero++) {
-        currentHero = gpGame->GetHero(heroes[iHero]);
-        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
+        our_hero = gpGame->GetHero(heroes[iHero]);
+        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+             slot = TArtifactSlot(slot + 1)) {
+            if (our_hero->get_artifact(slot).type == iWhichArtifact)
                 iCount++;
         }
     }
@@ -1721,9 +1722,10 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
         our_town = gpGame->GetTown(towns[town_id]);
         if (our_town->garrisonHero < 0)
             continue;
-        currentHero = gpGame->GetHero(our_town->garrisonHero);
-        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-            if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
+        our_hero = gpGame->GetHero(our_town->garrisonHero);
+        for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+             slot = TArtifactSlot(slot + 1)) {
+            if (our_hero->get_artifact(slot).type == iWhichArtifact)
                 iCount++;
         }
     }
@@ -2503,13 +2505,13 @@ DC_ADDRESS(0x0c19e8, 0x80)
 DC_ADDRESS(0x0c1a68, 0x80)
 DC_ADDRESS(0x0c1ae8, 0x84)
 DC_LOC(2698, 12)
-bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
+bool load_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 {
     short count;
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
-    destVector.resize(count);
-    if (infile->read(&destVector[0], count * sizeof(T)) < count * sizeof(T))
+    dest_vector.resize(count);
+    if (infile->read(&dest_vector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -2522,12 +2524,12 @@ DC_ADDRESS(0x0c1dd4, 0x84)
 DC_ADDRESS(0x0c1e58, 0x84)
 DC_ADDRESS(0x0c1edc, 0x88)
 DC_LOC(2716, 11)
-bool save_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
+bool save_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 {
-    short count = srcVector.size();
+    short count = src_vector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
-    if (outfile->write(&srcVector[0], count * sizeof(T)) < count * sizeof(T))
+    if (outfile->write(&src_vector[0], count * sizeof(T)) < count * sizeof(T))
         return false;
     return true;
 }
@@ -2539,14 +2541,14 @@ template <class T>
 DC_ADDRESS(0x0c1950, 0x98)
 DC_ADDRESS(0x0c1b6c, 0x98)
 DC_LOC(2733, 15)
-bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector)
+bool load_object_vector(TAbstractFile* infile, std::vector<T>& dest_vector)
 {
     short count;
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return false;
-    destVector.resize(count);
+    dest_vector.resize(count);
     for (long i = 0; i < count; ++i) {
-        if (!destVector[i].load(infile))
+        if (!dest_vector[i].load(infile))
             return false;
     }
     return true;
@@ -2558,13 +2560,13 @@ template <class T>
 DC_ADDRESS(0x0c1d38, 0x9c)
 DC_ADDRESS(0x0c1f64, 0x9c)
 DC_LOC(2754, 14)
-bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
+bool save_object_vector(TAbstractFile* outfile, std::vector<T>& src_vector)
 {
-    short count = srcVector.size();
+    short count = src_vector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
         return false;
     for (long i = 0; i < count; ++i) {
-        if (!srcVector[i].save(outfile))
+        if (!src_vector[i].save(outfile))
             return false;
     }
     return true;
@@ -3379,62 +3381,62 @@ DC_LOC(3667, 117)
 bool game::SaveGame(const char* filename, bool bDetermineSuffix,
                     bool bCampaignWinMode, bool compressIt, bool xferFile)
 {
-    char nameNoExtension[351] = {0};
-    char saveName[351] = {0};
+    char TrimmedFilename[351] = {0};
+    char cBuf2[351] = {0};
     CTimer saveGameTimer(1);
-    char fullPath[351];
+    char cBuf[351];
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
         gpAdvManager->DemobilizeCurrHero(false, true);
 
     if (bDetermineSuffix) {
-        strcpy(nameNoExtension, filename);
-        strtok(nameNoExtension,
+        strcpy(TrimmedFilename, filename);
+        strtok(TrimmedFilename,
                DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
         if (gbInCampaign)
-            sprintf(saveName,
+            sprintf(cBuf2,
                     DATA_COMPGEN(0x00677d98, nameWithExtensionFormat, "%s.%s"),
-                    nameNoExtension,
+                    TrimmedFilename,
                     DATA_COMPGEN(0x00677da4, campaignSaveSuffix, "CGM"));
         else if (is_tutorial)
-            sprintf(saveName,
+            sprintf(cBuf2,
                     DATA_COMPGEN(0x00677d98, nameWithExtensionFormat, "%s.%s"),
-                    nameNoExtension,
+                    TrimmedFilename,
                     DATA_COMPGEN(0x00677da0, tutorialSaveSuffix, "TGM"));
         else
-            sprintf(saveName,
+            sprintf(cBuf2,
                     DATA_COMPGEN(0x00677d90, saveSlotNameFormat, "%s.GM%d"),
-                    nameNoExtension, giNumHumanPlayers);
+                    TrimmedFilename, giNumHumanPlayers);
     } else {
-        strcpy(saveName, filename);
+        strcpy(cBuf2, filename);
     }
 
     if (xferFile) {
-        sprintf(fullPath,
+        sprintf(cBuf,
                 DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
                 DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"),
-                saveName);
+                cBuf2);
     } else {
-        sprintf(fullPath,
+        sprintf(cBuf,
                 DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
                 g_gamesDirectoryPrefix,
-                saveName);
+                cBuf2);
         // General text 77 and 109 are the two reserved auto-save names;
         // a save under either of them does not become the remembered one.
-        if (strnicmp(saveName, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
-            && strnicmp(saveName, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
+        if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
+            && strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
             strcpy(gpGame->cGameFilename, filename);
     }
 
-    DEBUG_TRACE(("Saving file [%s]", fullPath));
+    DEBUG_TRACE(("Saving file [%s]", cBuf));
     const char* compression =
         DATA_COMPGEN(0x00677d80, gzDeflateWriteMode, "wb6+");
     if (!compressIt)
         compression = DATA_COMPGEN(0x00677d78, gzStoreWriteMode, "wb0+");
 
     try {
-        TGzFile outfile(fullPath, compression);
+        TGzFile outfile(cBuf, compression);
         Save(&outfile);
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
@@ -4087,69 +4089,69 @@ static void RandomizeArtifact(NewmapCell* cell)
     // Complete): every arm but the free one. The roll is overwritten with 0
     // right after it is drawn (paid and guarded artifacts were switched off in
     // RoE 1.4), so /O2 keeps only the Random call and the free price.
-    short roll;
-    MapArtifactInfo* info;
-    int artifactCost;
-    int count;
-    int fightValue;
-    int monster;
+    short i;
+    MapArtifactInfo* artifact_info;
+    long value;
+    long possible_guards;
+    long guard_value;
+    TCreatureType creature;
     if (cell->IsCustomized())
         return;
-    info = &cell->artifact_info;
-    roll = Random(0, 99);
-    roll = 0;
-    if (roll < 48) {
-        info->price = const_free_artifact;
-    } else if (roll < 54) {
-        info->price = const_artifact_requires_wisdom;
-    } else if (roll < 60) {
-        info->price = const_artifact_requires_leadership;
-    } else if (roll < 80) {
+    artifact_info = &cell->artifact_info;
+    i = Random(0, 99);
+    i = 0;
+    if (i < 48) {
+        artifact_info->price = const_free_artifact;
+    } else if (i < 54) {
+        artifact_info->price = const_artifact_requires_wisdom;
+    } else if (i < 60) {
+        artifact_info->price = const_artifact_requires_leadership;
+    } else if (i < 80) {
         switch (akArtifactTraits[cell->objectIndex].m_class) {
         case ArtifactClassTreasure:
-            info->price = const_artifact_costs_2000;
+            artifact_info->price = const_artifact_costs_2000;
             break;
         case ArtifactClassMinor:
-            info->price = const_artifact_costs_2500;
+            artifact_info->price = const_artifact_costs_2500;
             break;
         default:
-            info->price = const_artifact_costs_3000;
+            artifact_info->price = const_artifact_costs_3000;
         }
-        info->resource_price = EGameResource(Random(0, 5));
+        artifact_info->resource_price = EGameResource(Random(0, 5));
     } else {
-        artifactCost = akArtifactTraits[cell->objectIndex].m_cost;
-        count = 0;
-        monster = eCreatureCatapult;
+        value = akArtifactTraits[cell->objectIndex].m_cost;
+        possible_guards = 0;
+        creature = eCreatureCatapult;
         if (!gpGame->iGameType)
-            monster = eCreaturePixie;
-        while (--monster >= 0) {
-            if (akCreatureTypeTraits[monster].AI_value > artifactCost)
+            creature = eCreaturePixie;
+        while ((creature = TCreatureType(creature - 1)) >= 0) {
+            if (akCreatureTypeTraits[creature].AI_value > value)
                 continue;
-            if (akCreatureTypeTraits[monster].level < 0)
+            if (akCreatureTypeTraits[creature].level < 0)
                 continue;
-            count++;
+            possible_guards++;
         }
-        if (count == 0) {
-            info->price = const_free_artifact;
+        if (possible_guards == 0) {
+            artifact_info->price = const_free_artifact;
             return;
         }
-        count = Random(1, count);
-        monster = eCreatureCatapult;
+        possible_guards = Random(1, possible_guards);
+        creature = eCreatureCatapult;
         if (!gpGame->iGameType)
-            monster = eCreaturePixie;
-        while (--monster >= 0) {
-            if (akCreatureTypeTraits[monster].AI_value > artifactCost)
+            creature = eCreaturePixie;
+        while ((creature = TCreatureType(creature - 1)) >= 0) {
+            if (akCreatureTypeTraits[creature].AI_value > value)
                 continue;
-            if (akCreatureTypeTraits[monster].level < 0)
+            if (akCreatureTypeTraits[creature].level < 0)
                 continue;
-            count--;
-            if (count == 0)
+            possible_guards--;
+            if (possible_guards == 0)
                 break;
         }
-        fightValue = akCreatureTypeTraits[monster].AI_value;
-        info->guard = TCreatureType(monster);
-        info->price = const_artifact_defended;
-        info->guard_qty = (artifactCost + fightValue / 2) / fightValue;
+        guard_value = akCreatureTypeTraits[creature].AI_value;
+        artifact_info->guard = creature;
+        artifact_info->price = const_artifact_defended;
+        artifact_info->guard_qty = (value + guard_value / 2) / guard_value;
     }
 }
 
@@ -7010,11 +7012,11 @@ void game::NextPlayer()
         giCurWatchPlayer = giCurPlayer;
 
         if (gbBlackoutPlayer && giNumHumanPlayers > 1) {
-            char textBuffer[256];
-            sprintf(textBuffer, (*GameText)[
+            char sText[256];
+            sprintf(sText, (*GameText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
                     gpCurPlayer->GetName());
-            WaitForPlayer(textBuffer, giCurPlayer);
+            WaitForPlayer(sText, giCurPlayer);
         }
 
         if (gpCurPlayer->IsLocalHuman()
@@ -7934,16 +7936,16 @@ MAC_ADDRESS(0x0e085c, 0xb4)
 DC_LOC(8896, 19)
 void game::RandomizeHeroPool()
 {
-    int heroIndex;
-    for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
-        heroPool[heroIndex].experience = Random(0, 50) + 40;
-        SetRandomHeroArmies(heroIndex, false, false);
-        heroPool[heroIndex].maxMobility = heroPool[heroIndex].currMobility =
-            heroPool[heroIndex].GetMobility();
-        heroPool[heroIndex].iLevelSeed =
+    int i;
+    for (i = 0; i < kNumHeroes; ++i) {
+        heroPool[i].experience = Random(0, 50) + 40;
+        SetRandomHeroArmies(i, false, false);
+        heroPool[i].maxMobility = heroPool[i].currMobility =
+            heroPool[i].GetMobility();
+        heroPool[i].iLevelSeed =
             static_cast<unsigned char>(Random(1, 255));
-        heroPool[heroIndex].lastWisdom = 0;
-        heroPool[heroIndex].last_magic_school_level = 0;
+        heroPool[i].lastWisdom = 0;
+        heroPool[i].last_magic_school_level = 0;
     }
 }
 
@@ -9630,15 +9632,19 @@ MAC_ADDRESS(0x0e4488, 0xe4)
 DC_LOC(11252, 19)
 void game::SetSummoningGenerators()
 {
-    int j;
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (!playerDead[i]) {
-            playerData* pPlayer = &player[i];
-            for (j = 0; j < pPlayer->numTowns; ++j) {
-                town* currentTown = GetTown(pPlayer->towns[j]);
-                if (currentTown->townType == eTownDungeon
-                    && currentTown->HasBuilding(EXTRA_1_ID, false))
-                    currentTown->SetSummoningGenerator();
+    int i;
+    int player_id;
+    playerData* pPlayer;
+    town* pTown;
+
+    for (player_id = 0; player_id < kNumPlayers; ++player_id) {
+        if (!playerDead[player_id]) {
+            pPlayer = &player[player_id];
+            for (i = 0; i < pPlayer->numTowns; ++i) {
+                pTown = GetTown(pPlayer->towns[i]);
+                if (pTown->townType == eTownDungeon
+                    && pTown->HasBuilding(EXTRA_1_ID, false))
+                    pTown->SetSummoningGenerator();
             }
         }
     }
@@ -10330,8 +10336,8 @@ OD_ADDRESS(0x558c50, 0xb2)
 void game::ResetGame(int difficulty, int campaignMap,
                      NewSMapHeader* defaultMapHeader)
 {
-    for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex)
-        gpGame->player[playerIndex].Init();
+    for (int i = 0; i < kNumPlayers; ++i)
+        gpGame->player[i].Init();
 
     sSetup.bThisFileInitialized = 0;
     gbGameOver = 0;
@@ -10563,22 +10569,22 @@ VA_COMPGEN(0x004d5000, 0xCB, BITSET_XRAN, Bitset128)
 #ifdef __MWERKS__
 template
 MAC_ADDRESS(0x0e7688, 0x9c)
-bool load_vector(TAbstractFile* infile, std::vector<type_point>& destVector);
+bool load_vector(TAbstractFile* infile, std::vector<type_point>& dest_vector);
 
 template
 MAC_ADDRESS(0x0e7724, 0xa0)
-bool load_vector(TAbstractFile* infile, std::vector<long>& destVector);
+bool load_vector(TAbstractFile* infile, std::vector<long>& dest_vector);
 
 template
 MAC_ADDRESS(0x0e77c4, 0x9c)
 bool load_vector(TAbstractFile* infile,
-                std::vector<type_university>& destVector);
+                std::vector<type_university>& dest_vector);
 
 // This body calls generator::load at 0xca1a4 for every element.
 template
 MAC_ADDRESS(0x0e7a34, 0xbc)
 bool load_object_vector(TAbstractFile* infile,
-                      std::vector<generator>& destVector);
+                      std::vector<generator>& dest_vector);
 #endif
 
 // Retained instantiation of the canonical load_object_vector template above.
@@ -10587,47 +10593,47 @@ VA(0x004d2870, 0x24D)
 MAC_ADDRESS(0x0e7af0, 0xbc)
 OD_ADDRESS(0x5626a0, 0xd6)
 bool load_object_vector(TAbstractFile* infile,
-                      std::vector<type_creature_bank>& destVector);
+                      std::vector<type_creature_bank>& dest_vector);
 
 // The retained template instances share the active definitions above.
 #ifdef __MWERKS__
 template
 MAC_ADDRESS(0x0e7494, 0xbc)  // game::Save generatorPool; elements call generator::save
-bool save_object_vector(TAbstractFile* outfile, std::vector<generator>& srcVector);
+bool save_object_vector(TAbstractFile* outfile, std::vector<generator>& src_vector);
 #endif
 
 template
 VA(0x004d2ac0, 0x60)
 MAC_ADDRESS(0x0e7550, 0x9c)  // point instance; retail folds long here
-bool save_vector(TAbstractFile* outfile, std::vector<type_point>& srcVector);
+bool save_vector(TAbstractFile* outfile, std::vector<type_point>& src_vector);
 
 #ifdef __MWERKS__
 template
 MAC_ADDRESS(0x0e75ec, 0x9c)  // type_creature_bank artifact tail
-bool load_vector(TAbstractFile* infile, std::vector<TArtifact>& destVector);
+bool load_vector(TAbstractFile* infile, std::vector<TArtifact>& dest_vector);
 
 template
 MAC_ADDRESS(0x0e7860, 0x9c)  // type_creature_bank artifact tail
-bool save_vector(TAbstractFile* outfile, std::vector<TArtifact>& srcVector);
+bool save_vector(TAbstractFile* outfile, std::vector<TArtifact>& src_vector);
 
 // Mac keeps the long-vector writer separate at game::Save 0xd439c;
 // retail folds it into the point-vector body above.
 template
 MAC_ADDRESS(0x0e78fc, 0x9c)
-bool save_vector(TAbstractFile* outfile, std::vector<long>& srcVector);
+bool save_vector(TAbstractFile* outfile, std::vector<long>& src_vector);
 #endif
 
 template
 VA(0x004d2b20, 0x60)
 MAC_ADDRESS(0x0e7998, 0x9c)  // university stride and sole Save call
 OD_ADDRESS(0x562a20, 0x65)
-bool save_vector(TAbstractFile* outfile, std::vector<type_university>& srcVector);
+bool save_vector(TAbstractFile* outfile, std::vector<type_university>& src_vector);
 
 template
 VA(0x004d2b80, 0x102)
 MAC_ADDRESS(0x0e7bac, 0xbc)
 bool save_object_vector(TAbstractFile* outfile,
-                      std::vector<type_creature_bank>& srcVector);
+                      std::vector<type_creature_bank>& src_vector);
 
 VA_COMPGEN(0x004cff30, 0x17, BITSET_TIDY, Bitset8)
 
