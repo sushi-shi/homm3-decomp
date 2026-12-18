@@ -497,7 +497,7 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
-    signed char id;
+    char id;
     if (infile->read(&id, 1) != 1)
         return false;
     if (version < 0x12 || version == g_saveVersionBoatFieldsAbsent
