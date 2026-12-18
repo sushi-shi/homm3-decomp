@@ -1972,73 +1972,28 @@ bool t_scenario::uses_pool(int pool) const
     return m_options->uses_hero_pool(*this, pool);
 }
 
-// Complete-only, reached only from t_campaign_header::Load's creation
-// loop, which hands it the region's scenario count and the campaign file
-// version alongside the inflating stream. Every read goes through the same
-// TAbstractFile vtable slot 1.
-
-// The prerequisite bitmap is (numScenarios + 7) / 8 bytes read into ONE
-// dword and unpacked a bit at a time into the byte vector at +0x18, and the
-// two crossover planes are Dinkumware bitsets built the same way that
-// game::load_map builds the map's own artifact plane. Campaign files older
-// than version 6 carry a 129-bit artifact plane, which is copied bit by bit
-// into the 144-bit member.
-
-// The tail is the whole reason this row waited: a type byte selects one of
-// THREE starting-options records, all of them Complete-only classes that
-// customcampaign.h now models (0x63d98c, 0x63dad8, 0x63db0c behind the
-// abstract 0x63d958), and the function ends by handing the stream to
-// whichever one it built through its own slot 9.
-
-// Both the reader and campaign-brief window use the implemented
-// t_scenario_start_options hierarchy. Its retained bodies prove the const query
-// signatures and all thirteen vtable slots; no second interface is needed.
-
-// The retained destination dereference at 0x48eb40 is annotated on the
-// canonical generic body in bitset_iterator.h, with its 144-bit instance.
-
-// The prerequisite-insert and packed-bit inline boundaries remain unfinished.
-// Retail puts each absent-text arm first and retains the allocated t_campaign_movie
-// in EDI across all three reads. Null-first branches raise 70.55 -> 73.36%; the
-// local text pointers then reach 80.95%. Member reloads after each virtual Read
-// are the negative control. Explicitly widening the one-byte read buffers to
-// masked ints was byte-flat and is not retained.
-// Both present arms publish the new record before reading its fields. One
-// ordinary t_campaign_movie reader preserves that ordering and the EDI receiver;
-// VC6 expands both calls and raises this reader from 84.9232% to 86.4073%.
-// A pointer-returning factory reaches 87.7846% but publishes only after the
-// virtual reads, contradicting retail, and is not retained.
-// Keeping the stored-size temporary in the function scope gives it retail's
-// local home instead of reusing the infile parameter slot (86.4073 -> 87.4222).
-// A named proxy in the shared read_bitset changes the nested code generation
-// in all three expansions (87.4222 -> 89.4456); the proxy-call boundary itself
-// remains unfinished.
-// The /Od SoD 3.1 body (0x4f2250), statement for statement: the option
-// switch in place, m_options tested and called directly, the legacy copy
-// through the begin/end factories (0x4fd040..0x4fd0c0), the size
-// read through read_ulong (0x4ef830). Its frame (/ZI declaration order)
-// puts one more local between prereq and flags: the prerequisite flag is a
-// named bool, and a function-scope one. As a loop-body local (or a temporary)
-// it frees infile's dead home for the size word and the bonus option's
-// pointer; retail keeps both off it ([ebp-0x18], [ebp+0x10]).
-// The ~165-tuple budget gap of the earlier forms was read_string32:
-// an inline header function, budget-tested and charged at both string reads
-// though still called (map_io.h). With that charge this body needs root cost
-// 748..768 for retail's set (the bonus and crossover constructors expanded
-// with their vector constructors called, the hero option's constructor
-// called; push_back's insert and read_bitset
-// <145>'s reference assignment called); the SoD statements give 743.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-11): the two text-presence
-// tests are spelled `== 0` (3 tuples each over `!`, /Od-identical), the cost
-// that brings the body to 749. readMapHeroSetups (game.cpp) needs the same
-// spelling; a read_string32 of 161..172 tuples would fit both
-// without it, but no spelling of that body under 177 keeps its bytes.
+// A scenario starts with its map name, embedded size and prerequisite
+// bitmap. Missing movies have a zero presence byte. The five retention
+// bits select what each hero keeps. Creature and artifact bitsets then
+// select which troops and items can cross over. Campaign versions before
+// 6 store only the first 129 artifact bits. The reader unpacks them
+// the same way as game::load_map. The final type byte selects which
+// t_scenario_start_options subclass reads the rest of the record.
+//
+// Evidence: Chinese SoD 3.1 at 0x4f2250 stores each movie pointer before
+// calling its reader. The named prerequisite bool follows the index in
+// the function frame. A loop-local bool lets VC6 reuse the infile slot
+// for the map size and the bonus option pointer. The option switch calls
+// the selected reader through slot 9. Mac 0x96308..0x96370 masks each
+// retention bit in place, in the order written by TScenarioCrossover.
+// Expressing the bit positions as shifts, like the prerequisite test,
+// preserves the option constructor expansions. Literal masks 1 through
+// 16 give 95.58% here. Both forms match the Chinese body. The shared
+// 144-bit destination dereference at 0x48eb40 is in bitset_iterator.h.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(t_campaign_header::Load +0x379), retail-only
 OD_ADDRESS(0x4f2250, 0x547)
-void t_scenario::read(TAbstractFile* infile,
-                                          int numScenarios,
-                                          int campaignVersion)
+void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersion)
 {
     m_name = read_string32(infile);
 
@@ -2060,29 +2015,26 @@ void t_scenario::read(TAbstractFile* infile,
 
     m_regionDesc = read_string32(infile);
 
-    if (read_uchar(infile) == 0) {
+    if (!read_uchar(infile)) {
         m_prologue = NULL;
     } else {
         m_prologue = new t_campaign_movie;
         m_prologue->read(infile);
     }
 
-    if (read_uchar(infile) == 0) {
+    if (!read_uchar(infile)) {
         m_epilogue = NULL;
     } else {
         m_epilogue = new t_campaign_movie;
         m_epilogue->read(infile);
     }
 
-    // Mac 0x96308..0x96370 masks each bit in its original position and
-    // normalizes the result before the five bool stores. VC6 folds these
-    // truth tests to retail's shifts/masks.
     unsigned char flags = read_uchar(infile);
-    m_retainXp = (flags & 1) != 0;
-    m_retainPskills = (flags & 2) != 0;
-    m_retainSskills = (flags & 4) != 0;
-    m_retainSpellbook = (flags & 8) != 0;
-    m_retainArtifacts = (flags & 16) != 0;
+    m_retainXp = (flags & (1 << 0)) != 0;
+    m_retainPskills = (flags & (1 << 1)) != 0;
+    m_retainSskills = (flags & (1 << 2)) != 0;
+    m_retainSpellbook = (flags & (1 << 3)) != 0;
+    m_retainArtifacts = (flags & (1 << 4)) != 0;
 
     m_crossoverCreatures = read_bitset<kNumCreatureTypes>(infile);
 
