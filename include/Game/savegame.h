@@ -156,10 +156,11 @@ public:
     MAC_ADDRESS(0x06774c, 0x24)
     std::string get_file_name() const { return CampaignFilename; }
     bool bCampaignCompleted[21];
-    // TCampaignWindow's constructor (0x45ea40), the only reader outside
-    // this class, needs its thirteen tests to be inline candidates for
-    // retail's ~vector<t_scenario_state> call. Inferred accessor; name unproven.
-    unsigned char isCampaignCompleted(int campaign) const
+    // SoD 0x4ac78b and thirteen other calls in the campaign chooser
+    // read this flag through 0x4ad0d0. Its caller tests AL in the same
+    // way as campaign_won. The save reader fills a bool array at
+    // 0x4f59d0. The return type follows the array. Name inferred.
+    bool isCampaignCompleted(int campaign) const
     {
         return bCampaignCompleted[campaign];
     }
