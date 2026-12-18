@@ -1852,7 +1852,7 @@ std::string combatManager::get_failure_reason(SpellID spell, const char* msg,
         return msg;
     } else {
         if (spell == eSpellFireWall || spell == eSpellStoneWall)
-            return format_string((*GameText)[GENERAL_TEXT_SUMMON_NO_ROOM_FORMAT],
+            return format_string((*GameText)[GENERAL_TEXT_WALL_SPELL_NO_ROOM_FORMAT],
                                  spell_traits.m_name);
         return msg;
     }
