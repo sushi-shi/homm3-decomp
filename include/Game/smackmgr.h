@@ -67,7 +67,7 @@ struct AnimHeaderStruct {
 };
 
 // Per-id video descriptor table (.data 0x6839c0, defined in smackmgr.cpp;
-// stride 20; ids below VIDEO_ID_FIRST_TABLED never consult it).
+// stride 20). Both codecs index this table by video ID.
 // ShowVideo reads the two archive stems it opens the video and audio
 // Smacker tracks with out of +0 and +4; the byte that selects the bink
 // arm is at +8. Names provisional.
@@ -101,16 +101,14 @@ extern SVideoDescriptor SmackOptions[];   // .data 0x6839c0
 extern char g_archiveDriveLetter;
 std::string get_video_file_name();
 
-// Video ids as the wrappers dispatch them. Names are bootstrap ROLE
-// inventions (no DC/NH3API roster survives for the numeric ids): ids
-// below FIRST_TABLED always take the bink arm; the CREDITS id (row 0x21,
-// "Credits") is kept on Smacker unless g_installedGameContext is SoD or
-// Complete, but its row's m_useBink is 0, so that gate never changes the
-// outcome; the OVERLAY_BLIT id draws through the primary-surface Blt
-// instead of the merged dirty rect.
+// SmackOptions rows 28 and 29 name the two startup clips, 3DOLogo
+// and NWCLogo. Earlier IDs always use Bink. The NWC logo draws through
+// the primary-surface Blt instead of the merged dirty rectangle.
+// The Credits row clears m_useBink, so the SoD and Complete check in
+// VideoPlay and VideoOpen does not change the codec choice.
 enum EVideoId {
-    VIDEO_ID_FIRST_TABLED = 0x1c,
-    VIDEO_ID_OVERLAY_BLIT = 0x1d,
+    VIDEO_ID_3DO_LOGO = 0x1c,
+    VIDEO_ID_NWC_LOGO = 0x1d,
     VIDEO_ID_CREDITS = 0x21,
     // Rows of SmackManager::SmackOptions by their file stems: the spell book's
     // two page turns ("PgTrnLft", "PgTrnRgh") and the game-transfer

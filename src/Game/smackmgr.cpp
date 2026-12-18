@@ -220,9 +220,10 @@ DATA(0x0069fdf6) static unsigned char bMainDone;
 // DeleteAnimHeaders frees AnimHeader before VideoHeader, as this one frees
 // the disc directory before the installed one, and both names hash into the
 // retail .bss intervals of those cells (docs/vc6/data-layout.md).
-// Dreamcast's VideoHeader and numVideo hash after GreenShift, where retail
-// keeps no cell, so Complete named the installed directory otherwise; the
-// installed and expansion names are ours and fit retail's .bss order.
+// VideoHeader hashes past GreenShift, outside this unit's uninitialized
+// data. numVideo hashes between BlueBits and GreenShift, where Complete
+// has only numAnim. The installed archive count is before BlueBits.
+// The installed and expansion directory names are inferred.
 DATA(0x0069fde0) AnimHeaderStruct* g_installedSmackIndex;
 DATA(0x0069fde4) int g_armageddonSmackEntryCount;
 DATA(0x0069fe28) AnimHeaderStruct* g_armageddonSmackIndex;
@@ -321,7 +322,7 @@ OD_ADDRESS(0x68f300, 0x86)
 DC_LOC(130, 3)  // DC stub
 int VideoPlay(int id, int x, int y, int w, int h)
 {
-    if (id < VIDEO_ID_FIRST_TABLED
+    if (id < VIDEO_ID_3DO_LOGO
         || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS
                 || g_installedGameContext == GAME_CONTEXT_SOD
@@ -341,7 +342,7 @@ DC_LOC(143, 3)  // DC stub
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
-    if (id < VIDEO_ID_FIRST_TABLED
+    if (id < VIDEO_ID_3DO_LOGO
         || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS
                 || g_installedGameContext == GAME_CONTEXT_SOD
@@ -530,7 +531,7 @@ void VideoDrawRects()
         bnk = BinkManager::playingBINK.bink2;
         if (BinkManager::playingBINK.bink)
             bnk = BinkManager::playingBINK.bink;
-        if (BinkManager::playingBINK.id != VIDEO_ID_OVERLAY_BLIT) {
+        if (BinkManager::playingBINK.id != VIDEO_ID_NWC_LOGO) {
             BinkGetRects(bnk, BinkManager::SurfaceType);
             BINKRECT* rect = &bnk->FrameRects[0];
             long x = rect->Left;

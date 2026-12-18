@@ -1022,6 +1022,8 @@ restored directly ("proven original spelling wins"):
 | `SoundChannelRange::m_last` | The loop stops before the end index. Dreamcast's `SCS` symbol also supplies the original row type. | `SampleChannelStruct::m_end` |
 | `SVideoDescriptor::m_smkAudioStem` | The second, looping clip (rtstart/rtloop...), not an audio track. | `m_loopStem` |
 | `SVideoDescriptor::m_fadeOnAbort` | It is read at the abort, at the clip switch and at the natural end. | `m_fadeOut` |
+| `VIDEO_ID_FIRST_TABLED` (28) | SmackOptions names 3DOLogo. Earlier videos also read the table in BinkManager. | `VIDEO_ID_3DO_LOGO` |
+| `VIDEO_ID_OVERLAY_BLIT` (29) | SmackOptions names NWCLogo. The second startup clip also has its own blit path. | `VIDEO_ID_NWC_LOGO` |
 | `VIDEO_ID_STATE_GATED` (0x21) | The "Credits" row. Its SoD/Complete test is dead (`m_useBink` is 0). | `VIDEO_ID_CREDITS` |
 | `OnSleep(on)` and `on_sleep(on)` | True means going to sleep (it is forwarded to the native `sleep(go_to_sleep)`). | `goToSleep` |
 | `OpenBink(..., useDirtyRects)` | `VideoOpen`'s `autoDraw`. | `autoDraw` |

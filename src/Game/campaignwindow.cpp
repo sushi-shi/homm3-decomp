@@ -137,54 +137,55 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     // dec; jne`, the switch selector form, not a compare chain.
     switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
-        m_firstCampaign = 0;
-        m_campaignAvailable[0] = true;
-        m_campaignAvailable[2] = true;
-        m_campaignAvailable[4] = true;
-        if (gpGame->sCampaign.isCampaignCompleted(0)
-                && gpGame->sCampaign.isCampaignCompleted(2)
-                && gpGame->sCampaign.isCampaignCompleted(4)) {
-            m_campaignAvailable[1] = true;
-            m_campaignAvailable[5] = true;
+        m_firstCampaign = CAMPAIGN_GOOD1;
+        m_campaignAvailable[CAMPAIGN_GOOD1] = true;
+        m_campaignAvailable[CAMPAIGN_NEUTRAL1] = true;
+        m_campaignAvailable[CAMPAIGN_EVIL1] = true;
+        if (gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_GOOD1)
+                && gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_NEUTRAL1)
+                && gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_EVIL1)) {
+            m_campaignAvailable[CAMPAIGN_GOOD2] = true;
+            m_campaignAvailable[CAMPAIGN_EVIL2] = true;
         }
-        if (gpGame->sCampaign.isCampaignCompleted(1)
-                && gpGame->sCampaign.isCampaignCompleted(5))
-            m_campaignAvailable[3] = true;
-        if (gpGame->sCampaign.isCampaignCompleted(3))
-            m_campaignAvailable[6] = true;
+        if (gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_GOOD2)
+                && gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_EVIL2))
+            m_campaignAvailable[CAMPAIGN_GOOD3] = true;
+        if (gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_GOOD3))
+            m_campaignAvailable[CAMPAIGN_SECRET1] = true;
         break;
     case CAMPAIGN_SET_AB: {
-        m_firstCampaign = 7;
-        m_campaignAvailable[7] = true;
-        m_campaignAvailable[8] = true;
-        m_campaignAvailable[9] = true;
-        m_campaignAvailable[10] = true;
-        m_campaignAvailable[12] = true;
-        m_campaignAvailable[CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS] = true;
-        for (int chain = 7; chain <= 12; ++chain) {
+        m_firstCampaign = CAMPAIGN_AB;
+        m_campaignAvailable[CAMPAIGN_AB] = true;
+        m_campaignAvailable[CAMPAIGN_BLOOD] = true;
+        m_campaignAvailable[CAMPAIGN_SLAYER] = true;
+        m_campaignAvailable[CAMPAIGN_FESTIVAL] = true;
+        m_campaignAvailable[CAMPAIGN_FIRE] = true;
+        m_campaignAvailable[CAMPAIGN_FOOL] = true;
+        // Foolhardy Waywardness unlocks after all five other campaigns.
+        for (int chain = CAMPAIGN_AB; chain <= CAMPAIGN_FIRE; ++chain) {
             if (!gpGame->sCampaign.isCampaignCompleted(chain)
-                    && chain != CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS) {
-                m_campaignAvailable[CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS] = false;
+                    && chain != CAMPAIGN_FOOL) {
+                m_campaignAvailable[CAMPAIGN_FOOL] = false;
                 break;
             }
         }
         break;
     }
     case CAMPAIGN_SET_SOD:
-        m_firstCampaign = 13;
-        m_campaignAvailable[13] = true;
-        m_campaignAvailable[14] = true;
-        m_campaignAvailable[15] = true;
-        m_campaignAvailable[16] = true;
-        if (gpGame->sCampaign.isCampaignCompleted(13)
-                && gpGame->sCampaign.isCampaignCompleted(14)
-                && gpGame->sCampaign.isCampaignCompleted(15)
-                && gpGame->sCampaign.isCampaignCompleted(16))
-            m_campaignAvailable[17] = true;
-        if (gpGame->sCampaign.isCampaignCompleted(17))
-            m_campaignAvailable[18] = true;
-        if (gpGame->sCampaign.isCampaignCompleted(18))
-            m_campaignAvailable[19] = true;
+        m_firstCampaign = CAMPAIGN_CRAG;
+        m_campaignAvailable[CAMPAIGN_CRAG] = true;
+        m_campaignAvailable[CAMPAIGN_YOG] = true;
+        m_campaignAvailable[CAMPAIGN_GEM] = true;
+        m_campaignAvailable[CAMPAIGN_GELU] = true;
+        if (gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_CRAG)
+                && gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_YOG)
+                && gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_GEM)
+                && gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_GELU))
+            m_campaignAvailable[CAMPAIGN_SANDRO] = true;
+        if (gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_SANDRO))
+            m_campaignAvailable[CAMPAIGN_FINAL] = true;
+        if (gpGame->sCampaign.isCampaignCompleted(CAMPAIGN_FINAL))
+            m_campaignAvailable[CAMPAIGN_SECRET] = true;
         break;
     }
 
@@ -202,13 +203,13 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             openPreview(campaign);
     }
 
-    if ((campaignSet == CAMPAIGN_SET_ROE && !m_campaignAvailable[6])
+    if ((campaignSet == CAMPAIGN_SET_ROE && !m_campaignAvailable[CAMPAIGN_SECRET1])
             || campaignSet == CAMPAIGN_SET_AB
-            || (campaignSet == CAMPAIGN_SET_SOD && !m_campaignAvailable[19]))
+            || (campaignSet == CAMPAIGN_SET_SOD && !m_campaignAvailable[CAMPAIGN_SECRET]))
         Widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
             BACKGROUND_ID, "campnosc.pcx", 0x800));
 
-    if (!m_campaignAvailable[CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS]
+    if (!m_campaignAvailable[CAMPAIGN_FOOL]
             && campaignSet == CAMPAIGN_SET_AB)
         Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
             BACKGROUND_ID, "camp1fwX.pcx", 0x800));
@@ -216,13 +217,13 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     int last;
     switch (campaignSet) {
     case CAMPAIGN_SET_ROE:
-        last = 6;
+        last = CAMPAIGN_SECRET1;
         break;
     case CAMPAIGN_SET_AB:
-        last = 12;
+        last = CAMPAIGN_FIRE;
         break;
     case CAMPAIGN_SET_SOD:
-        last = 19;
+        last = CAMPAIGN_SECRET;
         break;
     }
 

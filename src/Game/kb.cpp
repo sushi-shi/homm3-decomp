@@ -285,7 +285,7 @@ void openCampaignVideo()
     // SoD 3.1 build keeps the origin in two constant locals.
     const int x = 0;
     const int y = 370;
-    VideoOpen(33, x, y, 800, 600, 1, false, true);
+    VideoOpen(VIDEO_ID_CREDITS, x, y, 800, 600, 1, false, true);
 }
 
 VA(0x004ed230, 0x6A)
@@ -1635,8 +1635,8 @@ int oldmain()
         if (giShowIntro || gbFirstTimeThrough) {
             // SoD 3.1 (replaced in Complete): no framed intro 30
             // (introrim.pcx) after the two videos.
-            if (VideoPlay(28, 0, 0, 800, 600))
-                VideoPlay(29, 0, 0, 800, 600);
+            if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0, 800, 600))
+                VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0, 800, 600);
         }
 
         if (gbFirstTimeThrough) {
