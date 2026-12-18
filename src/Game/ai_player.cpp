@@ -1391,10 +1391,11 @@ DC_LOC(1313, 15)
 static void get_full_cost(const town* current_town, int* result,
                         __int64 requirements)
 {
-    for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
-        if (requirements & bitNumber[k]) {
-            int* costs = current_town->get_build_cost_array(
-                H3_ENUM_DECODE(type_building_id, k));
+    for (type_building_id building = MAGE_GUILD_ID;
+         building < MAX_BUILDING_TYPE;
+         building = H3_ENUM_DECODE(type_building_id, building + 1)) {
+        if (requirements & bitNumber[building]) {
+            int* costs = current_town->get_build_cost_array(building);
             for (int i = 0; i < NUM_RESOURCES; ++i)
                 result[i] += costs[i];
         }
@@ -1438,9 +1439,11 @@ DC_LOC(1367, 8)
 static void mark_values(long* full_value, long total_value,
                        __int64 requirements)
 {
-    for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
-        if (requirements & bitNumber[k])
-            full_value[k] += total_value;
+    for (type_building_id building = MAGE_GUILD_ID;
+         building < MAX_BUILDING_TYPE;
+         building = H3_ENUM_DECODE(type_building_id, building + 1)) {
+        if (requirements & bitNumber[building])
+            full_value[building] += total_value;
     }
 }
 
@@ -1652,7 +1655,7 @@ void type_AI_player::do_resource_trade(int* supply)
     int source;
     int dest;
     int townIndex;
-    int marketCount = 0;
+    long markets = 0;
     playerData* player = &gpGame->player[team];
     town* currentTown;
     double efficiency;
@@ -1662,14 +1665,14 @@ void type_AI_player::do_resource_trade(int* supply)
     for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
-            ++marketCount;
+            ++markets;
     }
 
-    marketCount = min(marketCount, 10);
-    if (marketCount == 0)
+    markets = min(markets, 10);
+    if (markets == 0)
         return;
 
-    efficiency = fTradingPostEfficency[marketCount];
+    efficiency = fTradingPostEfficency[markets];
     for (source = 0; source < NUM_RESOURCES; ++source) {
         if (supply[source] <= 0)
             continue;
@@ -2131,7 +2134,7 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
 {
     short source;
     short slot;
-    short reducedSlot;
+    short alternate_slot;
     long best_value = 0;
     short best_slot = -1;
     short best_source_slot = -1;
@@ -2152,11 +2155,11 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
                 value = value_of_adding_army(type, count, slot, true);
                 if (count > 1) {
                     reducedValue = value_of_adding_army(
-                        type, count - 1, reducedSlot, false);
+                        type, count - 1, alternate_slot, false);
                     if (reducedValue > value) {
                         count--;
                         value = reducedValue;
-                        slot = reducedSlot;
+                        slot = alternate_slot;
                     }
                 }
             }
@@ -2746,22 +2749,22 @@ void AI_arrange_army(armyGroup& current_army)
 {
     int i;
     type_creature_value creature_info;
-    std::vector<type_creature_value> values;
+    std::vector<type_creature_value> creatures;
     int slot;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (current_army.armies[i] != eCreatureNone) {
             creature_info.type = current_army.armies[i];
             creature_info.amount = static_cast<short>(current_army.numTroops[i]);
             creature_info.value = akCreatureTypeTraits[creature_info.type].speed;
-            values.push_back(creature_info);
+            creatures.push_back(creature_info);
             current_army.Dismiss(i);
         }
     }
-    std::sort(values.begin(), values.end());
+    std::sort(creatures.begin(), creatures.end());
 
     slot = 0;
-    for (i = values.size() - 1; i >= 0; --i) {
-        creature_info = values[i];
+    for (i = creatures.size() - 1; i >= 0; --i) {
+        creature_info = creatures[i];
         if (akCreatureTypeTraits[creature_info.type].attributes
             & creatureShootingArmy) {
             current_army.Add(creature_info.type, creature_info.amount, slot);
@@ -2772,8 +2775,8 @@ void AI_arrange_army(armyGroup& current_army)
     }
 
     slot = 0;
-    for (i = 0; i < values.size(); ++i) {
-        creature_info = values[i];
+    for (i = 0; i < creatures.size(); ++i) {
+        creature_info = creatures[i];
         if (!(akCreatureTypeTraits[creature_info.type].attributes
               & creatureShootingArmy)) {
             while (current_army.armies[slot] != eCreatureNone)
@@ -3041,11 +3044,11 @@ static long mark_destinations(hero* current_hero, long max_distance,
     unsigned short extraCost;
     unsigned short cost;
     unsigned short* distance;
-    long heroDanger;
+    long current_value;
     searchArray friendly_search;
     long movePoints = current_hero->currMobility;
 
-    heroDanger = search_array->get_danger_value(
+    current_value = search_array->get_danger_value(
         current_hero->get_location());
     gpAdvManager->advWindow->animate_bottom_view(false);
     search_array->SeedPosition(current_hero, current_hero->get_location(),
@@ -3108,7 +3111,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
             }
         }
     }
-    return heroDanger;
+    return current_value;
 }
 
 // check_holy_grail, mark_strategic_map and unblock_lith are source-visible
@@ -3319,7 +3322,7 @@ static void mark_strategic_map(
     std::vector<HeroDestination>& destinations)
 {
     short i;
-    searchArray currentSearchArray;
+    searchArray search_array;
     HeroDestination point;
     NewmapCell* cell;
     pathCell* path_cell;
@@ -3356,9 +3359,9 @@ static void mark_strategic_map(
         rect.top = max(0, point.y - 5);
         rect.right = min(MAP_WIDTH, point.x + 6);
         rect.bottom = min(MAP_HEIGHT, point.y + 6);
-        currentSearchArray.set_rectangle(rect);
+        search_array.set_rectangle(rect);
         gpAdvManager->advWindow->animate_bottom_view(false);
-        currentSearchArray.SeedPosition(
+        search_array.SeedPosition(
             current_hero, point, type_point(-1, -1, -1), 500,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, false);
@@ -3375,16 +3378,16 @@ static void mark_strategic_map(
             nearbyCost = 0;
             for (pt.x = top_x; pt.x < stopX; ++pt.x) {
                 for (pt.y = top_y; pt.y < stopY; ++pt.y) {
-                    path_cell = currentSearchArray.get_cell(pt, false);
+                    path_cell = search_array.get_cell(pt, false);
                     if (path_cell->cost > nearbyCost)
                         nearbyCost = path_cell->cost;
                 }
             }
         }
 
-        j = currentSearchArray.get_visited_count();
+        j = search_array.get_visited_count();
         while (j--) {
-            path_cell = currentSearchArray.get_visited_cell(j);
+            path_cell = search_array.get_visited_cell(j);
             if (path_cell->cost <= nearbyCost) {
                 value = point.value;
             } else {
@@ -3894,7 +3897,7 @@ static bool attempt_teleport(hero* current_hero,
     };
     long mana_cost;
     long mastery;
-    long casts_allowed;
+    long castsAllowed;
     long threshold;
     long castsRemaining;
     bool targetIsManaSource;
@@ -3917,8 +3920,8 @@ static bool attempt_teleport(hero* current_hero,
         return false;
 
     mastery = current_hero->get_spell_level(eSpellDimensionDoor);
-    casts_allowed = akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery];
-    if (current_hero->dWalkSpellsCast >= casts_allowed) {
+    castsAllowed = akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery];
+    if (current_hero->dWalkSpellsCast >= castsAllowed) {
         if (path[step].dimension_door) {
             if (step == 0)
                 current_hero->currMobility = 0;
