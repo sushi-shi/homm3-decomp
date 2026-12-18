@@ -1216,10 +1216,6 @@ SOURCE=..\..\include\Editor\lineplacement.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\ResourceManager\log.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Editor\MainFrame.h
 # End Source File
 # Begin Source File

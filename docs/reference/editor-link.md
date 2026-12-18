@@ -245,9 +245,11 @@ Map editor:
   then holds a lone `ret` on a 16-byte boundary at 0x4e3ca0, then
   `bitset<4>::set` (0x4e3cb0), `_Xran` and the object's guard (0x4e3df0).
   That is one `/O2` object's run of COMDATs in emission order, and the `ret`
-  is `initLogFile`, the image's only caller being `InitInstance`
-  (0x45c9d1): the function is defined in the game-context source behind the
-  two tables. The tree had it in a `log.cpp` of its own, linked among the map
+  is `detectGameContext`, the image's only caller being `InitInstance`
+  (0x45c9d1). It pushes the game directory from +0xc0 and pops the
+  argument at 0x45c9dd. [SoD's retained probe](../versions/sod-3.1-chs.md#installed-game-detection)
+  establishes the operation. The function follows the two tables.
+  The tree had it in a `log.cpp` of its own, linked among the map
   editor's objects, which also kept the two thunks from pairing (an object
   with code at 0x4e3ca0 stood between them and `gamecontext`'s other code).
   `src/ResourceManager/gamecontext.cpp` defines it now; the compiled object has retail's

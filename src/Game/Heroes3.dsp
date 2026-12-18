@@ -1120,10 +1120,6 @@ SOURCE=..\..\include\ResourceManager\lodfile.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\ResourceManager\log.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\magicterrain.h
 # End Source File
 # Begin Source File

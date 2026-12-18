@@ -17,4 +17,7 @@ struct TGameContextFeatures : public std::bitset<4> {
 // The four installed-game feature masks at 0x699240.
 extern const TGameContextFeatures g_gameContextFeatures[4];
 
+// Inspect the game directory for the installed expansion.
+void detectGameContext(const char* path);
+
 #endif

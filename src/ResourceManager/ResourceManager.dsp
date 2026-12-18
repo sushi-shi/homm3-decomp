@@ -174,10 +174,6 @@ SOURCE=..\..\include\ResourceManager\lodfile.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\ResourceManager\log.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\ownership.h
 # End Source File
 # Begin Source File
