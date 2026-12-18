@@ -521,33 +521,33 @@ DC_LOC(617, 34)
 bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* pMsg)
 {
     switch (pMsg->GetId()) {
-    case DPLAY_SYSMSG_ADDGROUPTOGROUP:
+    case DPSYS_ADDGROUPTOGROUP:
         return SysMsgAddGroupToGroup(reinterpret_cast<DPMSG_ADDGROUPTOGROUP*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_ADDPLAYERTOGROUP:
+    case DPSYS_ADDPLAYERTOGROUP:
         return SysMsgAddPlayerToGroup(reinterpret_cast<DPMSG_ADDPLAYERTOGROUP*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_CHAT:
+    case DPSYS_CHAT:
         return SysMsgChat(reinterpret_cast<DPMSG_CHAT*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_CREATEPLAYERORGROUP:
+    case DPSYS_CREATEPLAYERORGROUP:
         return SysMsgCreatePlayerOrGroup(reinterpret_cast<DPMSG_CREATEPLAYERORGROUP*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_DELETEGROUPFROMGROUP:
+    case DPSYS_DELETEGROUPFROMGROUP:
         return SysMsgDeleteGroupFromGroup(reinterpret_cast<DPMSG_ADDGROUPTOGROUP*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_DELETEPLAYERFROMGROUP:
+    case DPSYS_DELETEPLAYERFROMGROUP:
         return SysMsgDeletePlayerFromGroup(reinterpret_cast<DPMSG_ADDPLAYERTOGROUP*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_DESTROYPLAYERORGROUP:
+    case DPSYS_DESTROYPLAYERORGROUP:
         return SysMsgDestroyPlayerOrGroup(reinterpret_cast<DPMSG_DESTROYPLAYERORGROUP*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_HOST:
+    case DPSYS_HOST:
         return SysMsgHost(reinterpret_cast<DPMSG_GENERIC*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_SECUREMESSAGE:
+    case DPSYS_SECUREMESSAGE:
         return SysMsgSecureMessage(reinterpret_cast<DPMSG_SECUREMESSAGE*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_SESSIONLOST:
+    case DPSYS_SESSIONLOST:
         return SysMsgSessionLost(reinterpret_cast<DPMSG_GENERIC*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_SETPLAYERORGROUPDATA:
+    case DPSYS_SETPLAYERORGROUPDATA:
         return SysMsgSetPlayerOrGroupData(reinterpret_cast<DPMSG_SETPLAYERORGROUPDATA*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_SETPLAYERORGROUPNAME:
+    case DPSYS_SETPLAYERORGROUPNAME:
         return SysMsgSetPlayerOrGroupName(reinterpret_cast<DPMSG_SETPLAYERORGROUPNAME*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_SETSESSIONDESC:
+    case DPSYS_SETSESSIONDESC:
         return SysMsgSetSessionDesc(reinterpret_cast<DPMSG_SETSESSIONDESC*>(pMsg->pData), toID);
-    case DPLAY_SYSMSG_STARTSESSION:
+    case DPSYS_STARTSESSION:
         return SysMsgStartSession(reinterpret_cast<DPMSG_STARTSESSION*>(pMsg->pData), toID);
     }
     return true;

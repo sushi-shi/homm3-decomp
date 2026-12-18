@@ -197,7 +197,7 @@ DC_LOC(204, 5)
 bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
     DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
-    if (pSysMsg->dwPlayerType == DPLAY_PLAYER_TYPE_PLAYER) {
+    if (pSysMsg->dwPlayerType == DPPLAYERTYPE_PLAYER) {
         HandlePlayerDrop(pSysMsg->dpId);
         return true;
     }
@@ -213,7 +213,7 @@ DC_LOC(214, 5)
 bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
     DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
-    if (pSysMsg->dwPlayerType == DPLAY_PLAYER_TYPE_PLAYER)
+    if (pSysMsg->dwPlayerType == DPPLAYERTYPE_PLAYER)
         HandleNewPlayer(pSysMsg->dpId, pSysMsg->dpnName.lpszShortNameA,
                         pSysMsg->lpData, pSysMsg->dwDataSize);
     return CDPlay::SysMsgCreatePlayerOrGroup(pSysMsg, toID);
