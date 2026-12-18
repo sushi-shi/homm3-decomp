@@ -37,9 +37,9 @@ Round 2 (later the same day) added, in order of value:
   record naming `HOMM3 2.0.pdb` (not shipped), 262 RTTI types, 1,158
   `src\*.cpp` assert/log paths; plus the original MFC map editor rebuilt
   with VS2012 (861 RTTI types). Both are SteamStub-wrapped (code encrypted).
-- **Japanese (Imagineer) and Simplified Chinese releases** found:
-  Japanese RoE 1.1J in clear; Japanese AB 1.3, Chinese AB and Chinese RoE
-  encrypted or packed.
+- Japanese RoE 1.1J is readable. Japanese AB is packed. The Simplified
+  Chinese [original discs](#chinese-discs-and-chronicles) supply readable
+  RoE 1.1 and AB 2.0 games alongside the older packed copies.
 - Heroes Chronicles: all eight executables (`C:\Dev\HChron\Game`), six on
   Complete's toolchain and two (2001) on a later VC6 back end (8799).
 - CD Projekt's 1999 RoE 1.2 exists as a delta only; the German RoE 1.2 and
@@ -142,7 +142,8 @@ SafeDisc-wrapped). Status: **have** (path under `homm3-orig/`),
 | 2000-05-04 | SoD 3.1 | Buka, Russian | Heroes3.exe 3.1 (05-04, `C:\hero3.prj\Source_Code\Game`, unprotected); h3ccmped (04-26), h3maped (05-03) | recompile, **all objects RTM 8168** | have `v/sod-ru-buka-2000`, `e/ru-buka-sod-2000` (item `ho-mm-3-so-d`; editors also on `drs-0034`) |
 | 2000-06-16 | SoD 3.1 | German | Heroes3.exe SafeDisc loader + Heroes3.icd 3.1 (06-16, encrypted); h3maped/h3ccmped 3.00 (06-14, `G:\3DO\kitH3addon\Source Code Allemand`) | localizer link, SP3 | have `v/sod-de-3.1-2000` (game encrypted), `e/de-sod-2000` |
 | 2000-06-27 | SoD 3.1 | French | Heroes3.exe 3.1 (06-27, `G:\3DO\kitH3addon\Source Code Francais\Game`, unprotected, IFC 2.1); h3ccmped/h3maped 3.00 (06-22) | localizer link, **SP3 like Complete** | have `v/gog-french-28740` (item `heroes-of-might-and-magic-iii-gog_202404`) |
-| 2000-07-08 | SoD/Complete map editor | Chinese (Simplified) | h3cmaped.exe 3.00 (`D:\Source_Code`) | recompile, RTM | have `e/zh-2000`; the Chinese game exe **not found** (item `HoMM_3_Complete_zh` is an HD-mod repack) |
+| 2000-07-08 | SoD editors | Chinese (Simplified) | h3maped 3.00 and h3ccmped (`D:\Source_Code`) | recompile, RTM | `v/sod-chs-2000-disc`, same code and data as the collection |
+| 2000-07-18 | SoD 3.1 | Chinese (Simplified) | Heroes3.exe | VC6 /Od /ZI, incremental | `v/sod-chs-2000-disc` and the edited `v/sod-chs-2000` |
 | 2000-08-01 | AB 2.1 | French | H3Blade.exe 2.1 (08-01, `...\Patch Francais H3 AB\H3x1-v21_source_code\game`, unprotected) | localizer link, SP3 | have `v/gog-french-28740` |
 | 2000-08-17 | RoE 1.3 update | German | Heroes3.exe 1.3 (08-17, `...\patch1_3h3 Allemand\Heroes3-v13_source_code\game`, unprotected); RoE product built from the SoD-era source | localizer link, SP3 | have `v/roe-de-1.3-patch` (on `h3_german` `sod/H3_Shadow.bin`, `Patches/`) |
 | 2000-09-08 | Complete 4.0 | 3DO, English | HEROES3.EXE 4.0 (09-08 00:52:05, `C:\Dev\Heroes 3 Exp 2\Game`); h3maped/h3ccmped 3.00 (09-05) | 3DO, SP3 (**the target**) | pinned `build/orig`; EU disc = SafeDisc loader + ICD of the same link `v/complete-eu-2000` (item `heroes-3-2`); US Platinum Edition disc 3 = unprotected same link, 467 bytes differ `v/complete-us-platinum`; Czech Collector's = same link, 648 bytes differ `v/complete-cz-collectors`; GOG 28740 EN = pinned |
@@ -162,6 +163,45 @@ SafeDisc-wrapped). Status: **have** (path under `homm3-orig/`),
 | - | Korean release (1999) | - | known to exist, no copy found; Japanese: see round 2 | | not found |
 
 Round 2 adds the rows in "New entries for the chronological catalogue" below.
+
+## Chinese discs and Chronicles
+
+The disc images in `H3.zip` contain InstallShield media. Each directory
+below is relative to `versions/`. Its `SOURCE.txt` records the archive
+member, file sizes, complete SHA-256 digests and COFF times. The identifier
+in this table is the first 16 hex digits of the executable's SHA-256.
+
+| Directory | Game | Other evidence |
+| --- | --- | --- |
+| `roe-chs-1999-disc` | RoE 1.1, 1999-06-01, `abfb6a11a005c5b7` | 149 VC6 RTM C++ objects, `F:\Source.1\Game`. The editor's code matches `roe-chs-1999`. |
+| `ab-chs-2000-disc` | AB 2.0, 2000-01-24, `19c45dad65bb4bdc` | 169 VC6 RTM C++ objects, `D:\h3addon\Source\Game`. Both editors are readable. The separate ICD matches the US disc. |
+| `sod-chs-2000-disc` | SoD 3.1, 2000-07-18, `3f5068703f25f392` | Both editors are byte-identical to the collection copies. |
+| `sod-cht-2001-disc` | SoD 3.2, 2001-04-10, `c05d181c47820bdf` | The game's code is packed. The two readable editors mix several VC6 compiler builds. |
+
+The Simplified Chinese SoD disc supplies the original 4,521,984-byte
+`Heroes3.exe`. The collection differs at eight bytes across three
+branch sites. Restoring those [three instructions](../../config/od_post_link_edits.tsv)
+yields the exact disc SHA-256,
+`3f5068703f25f392a61e9e120f2f1f00016c4b83e04c714f169333618c0218f4`.
+This establishes a common link and preserves the same jump-table and
+function evidence for both copies.
+
+In the Chinese AB game, two destructors match the instruction pattern at
+Complete 0x45b140 after masking nine relocations. Their first calls
+(0x45e4a0 to 0x465d20 and 0x54ca50 to 0x5504f0, by function start) reach
+the simpler tree erase body used by the spell and resource containers.
+Neither matches the hero-customization erase at 0x45c070. The AB map
+format predates that field. These matches cannot determine which copy
+of the customization destructor survived in Complete.
+
+`chronicles-cht-2001-disc` contains Warlords, Underworld and Elements.
+`chronicles-cht-2001-standalone` comes from `Heroes Chronicles.zip` and
+also contains Dragons. Each shared executable differs at 18 immediate
+bytes in the code section. All other bytes, including the timestamps and
+resources, agree within each pair. Use the disc as the reference for
+the three shared episodes. A standalone variant supplies no independent
+evidence of a different link. These games carry the source path
+`E:\HEROES Chronicle\SourceCode\Game\WINGRAPH.CPP`.
 
 ## Toolchains
 
@@ -860,7 +900,8 @@ Hungarian ones in round 1.
 - German RoE 1.2 and SoD 3.1 code in clear (see above).
 - Japanese discs (RoE, AB, any SoD/Complete), the Korean 1999 release, the
   first CD Projekt RoE edition (1999), AB/SoD demos (no evidence any
-  existed), Simplified Chinese AB/RoE game code in clear (packed/encrypted).
+  existed). The [Chinese discs](#chinese-discs-and-chronicles) supplied
+  the missing readable AB and RoE games.
 - Not read: Igromania 1999-05 and SOS #1 (UDF-only; `udf.py` can now read
   them), PC Action 06/1999 and PC Games 07/1999 (large 7z), the
   `h-3-ro-e-ab-so-d` RAR repack, the Chinese Chronicles installers, two ACE

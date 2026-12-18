@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """homm3 odbuild - the unoptimized Simplified Chinese SoD 3.1 game, paired with ours.
 
-`versions/sod-chs-2000/Heroes3.exe` (2000-07-18, the localizer tree
+The Simplified Chinese disc’s `Heroes3.exe` (2000-07-18, the localizer tree
 `D:\\Source_Code\\Game`, VC6 RTM) was linked from `/Od /ZI` objects with
 incremental linking and the debug CRT: functions are reached through
 incremental-link jump thunks (ILT, from 0x401005), nothing is inlined and
@@ -67,7 +67,8 @@ verified against its pinned size and SHA-256.
   homm3 odbuild unreferenced
 
 The binary is found through $HOMM3_OD_BUILD_DIR or beside this checkout or
-the main checkout as `homm3-orig/versions/sod-chs-2000/`.
+the main checkout in `homm3-orig/versions/sod-chs-2000-disc/` (original
+disc) or `homm3-orig/versions/sod-chs-2000/` (collection reissue).
 """
 from __future__ import annotations
 
@@ -89,7 +90,9 @@ from homm3.core import common
 
 ROOT = common.HOMM3_DIR
 OUT = ROOT / "build/od-build"
+DISC_RELATIVE = "versions/sod-chs-2000-disc"
 RELATIVE = "versions/sod-chs-2000"
+DISC_SHA256 = "3f5068703f25f392a61e9e120f2f1f00016c4b83e04c714f169333618c0218f4"
 PIN = ("Heroes3.exe", 4521984,
        "7f6d7ba781e51fb7f9121388f351588b15ebc8d0a3febcc44144d151ccebe207")
 CACHE_VERSION = 12
@@ -109,11 +112,12 @@ def locate(root: Path | None = None) -> Path | None:
                                 capture_output=True, text=True).stdout.strip()
     if common_dir:
         bases += [Path(common_dir).parent, Path(common_dir).parent.parent]
-    for base in bases:
-        for folder in ("homm3-orig", "orig"):
-            path = base / folder / RELATIVE
-            if path.is_dir():
-                return path
+    for relative in (DISC_RELATIVE, RELATIVE):
+        for base in bases:
+            for folder in ("homm3-orig", "orig"):
+                path = base / folder / relative
+                if (path / PIN[0]).is_file():
+                    return path
     return None
 
 
@@ -122,7 +126,7 @@ POST_LINK_EDITS = "config/od_post_link_edits.tsv"
 
 def post_link_edits(root: Path | None = None) -> list[tuple[int, bytes, bytes]]:
     """(file offset, retail bytes, link bytes) of the reviewed edits made in
-    the linked Chinese image (config/od_post_link_edits.tsv)."""
+    the collection copy of the Chinese image (config/od_post_link_edits.tsv)."""
     path = Path(root or ROOT) / POST_LINK_EDITS
     if not path.is_file():
         return []
@@ -139,17 +143,17 @@ def post_link_edits(root: Path | None = None) -> list[tuple[int, bytes, bytes]]:
 
 
 def read_od_image(root: Path | None = None, *, as_linked: bool = True) -> bytes:
-    """The pinned Chinese image; with as_linked, the reviewed post-link
-    edits are reverted to LINK's bytes."""
+    """Read either pinned release. Default to the exact original disc image."""
     folder = locate(root)
     name, size, digest = PIN
     if folder is None or not (folder / name).is_file():
         raise SystemExit(f"[odbuild] {name} not found: set $HOMM3_OD_BUILD_DIR or put it in "
-                         f"../homm3-orig/{RELATIVE}/")
+                         f"../homm3-orig/{DISC_RELATIVE}/ or ../homm3-orig/{RELATIVE}/")
     data = (folder / name).read_bytes()
-    if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
-        raise SystemExit(f"[odbuild] {folder / name}: not the pinned SoD 3.1 /Od Heroes3.exe")
-    if not as_linked:
+    actual = hashlib.sha256(data).hexdigest()
+    if len(data) != size or actual not in (DISC_SHA256, digest):
+        raise SystemExit(f"[odbuild] {folder / name}: not a pinned SoD 3.1 /Od Heroes3.exe")
+    if actual == DISC_SHA256 or not as_linked:
         return data
     image = bytearray(data)
     for offset, retail, link in post_link_edits(root):
@@ -157,6 +161,8 @@ def read_od_image(root: Path | None = None, *, as_linked: bool = True) -> bytes:
             raise SystemExit(f"[odbuild] {POST_LINK_EDITS}: the image does not hold "
                              f"{retail.hex()} at {offset:#x}")
         image[offset:offset + len(link)] = link
+    if hashlib.sha256(image).hexdigest() != DISC_SHA256:
+        raise SystemExit(f"[odbuild] {POST_LINK_EDITS}: restored image differs from the original disc")
     return bytes(image)
 
 

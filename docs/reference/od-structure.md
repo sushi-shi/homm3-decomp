@@ -1,13 +1,17 @@
 # Simplified Chinese SoD 3.1 on `decomp-sod-chs-3.1`
 
-The Simplified Chinese SoD 3.1 `Heroes3.exe` (`versions/sod-chs-2000`,
+The Simplified Chinese SoD 3.1 `Heroes3.exe` (`versions/sod-chs-2000-disc`,
 2000-07-18, two months before Complete) was linked from `/Od /ZI` objects:
 incremental link, no `/OPT:REF`, no ICF, nothing inlined. Its frames keep
 every local in declaration order (edit and continue), its objects lie in
 link order (alphabetical by file name) and each object's functions in
 emission order. [retail-versions](retail-versions.md) describes the image;
 `homm3 odbuild` (scripts/homm3/analysis/od_build.py, od_ours.py) pairs our
-functions with its bodies. Three commands use that pairing.
+functions with its bodies. With `HOMM3_OD_BUILD_DIR` unset, the reader
+prefers the original game disc. It also accepts the collection copy in
+`versions/sod-chs-2000` and checks the restored image against the
+[disc hash](retail-versions.md#chinese-discs-and-chronicles).
+Three commands use that pairing.
 
 - `homm3 odbuild score [UNIT ...] [--bank] [--write-readme] [--list KIND]`
   (od_score.py): every game function of ours, compiled `/Od /ZI` `__cdecl`

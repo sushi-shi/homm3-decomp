@@ -1028,15 +1028,16 @@ spelling now compiles both builds exactly (2026-12-17).
   code. The shared source keeps them under `_DEBUG`.
 - Both games filter witch-hut skills. The extra widget report is debug
   code. See the [comparison notes](../reference/od-structure.md#the-ledger).
-- The CD check: `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at
+- On the collection copy, `SetupCDDrive` at 0x5bb270 has two-byte `nop` pairs at
   0x5bb373 and 0x5bb3cf where the compiler's `je` instructions belong,
   after `IsCDDrive` for the registered drive and after `file != -1`.
   `EarlySetup` at 0x58b410 has `jmp` and `nop` at 0x58b549 where the
   compiler's `jne` on the CD error belongs, so the video-archive scan
   never runs. The patched image accepts the registered drive letter
   without a CD drive or the video archive. The rest of each body matches
-  the shared source; `config/od_post_link_edits.tsv` reverts the three
-  edits for scoring. Complete's 0x50c1c0 keeps both tests; the GOG image
+  the shared source. The [original Simplified Chinese disc](../reference/retail-versions.md#chinese-discs-and-chronicles)
+  preserves all three branches. Its entire executable agrees with the
+  restored collection image. Complete's 0x50c1c0 keeps both tests; the GOG image
   has its own `jmp` edit in `EarlySetup` at 0x4ed9df, which scoring
   reverts (`config/retail/post-link-edits.tsv`). No source difference:
   the bytes were patched in the linked images.
