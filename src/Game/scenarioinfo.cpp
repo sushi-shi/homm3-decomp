@@ -341,14 +341,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     for (i = 0; i < kNumPlayers; ++i) {
         Widgets.push_back(new iconWidget(
-            457 + i * 15, 399, 15, 20, 112 + i, "itgflags.def",
+            457 + i * 15, 399, 15, 20, SCENARIO_INFO_ALLY_FIRST_ID + i, "itgflags.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new iconWidget(
-            637 + i * 15, 399, 15, 20, 120 + i, "itgflags.def",
+            637 + i * 15, 399, 15, 20, SCENARIO_INFO_ENEMY_FIRST_ID + i, "itgflags.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    Widgets.push_back(new CHotspotWidget(453, 396, 310, 25, 387));
+    Widgets.push_back(new CHotspotWidget(453, 396, 310, 25, SCENARIO_INFO_TEAM_ID));
     Widgets.push_back(new textWidget(
         55, 84, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER], "smalfont.fnt",
         headerColor, 339,
@@ -417,27 +417,29 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
         int playerType;
         // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
+        // SoD 0x6571ee assigns 2 or skips the slot. The single-statement
+        // arms follow the human choices. Braces on those last two
+        // arms also inline vector::size in the third difficulty button.
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman) {
             if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
                 playerType = 0;
             else
                 playerType = 1;
-        } else if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer) {
+        } else if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
             playerType = 2;
-        } else {
+        else
             continue;
-        }
 
         // Mac 0x15f96c initializes null before the outer -1 guard; 0x15f980
         // still contains getHero's inner check. CodeWarrior -O3 reproduces
         // that pair for this guarded call, unlike a plain call or ternary.
         CAdvancedOption* row;
-        int startingHeroId = gpGame->sSetup.startingHero[i];
+        THeroID startingHeroId = gpGame->sSetup.startingHero[i];
         hero* startingHero = NULL;
         // Dead in retail (never read; SoD 3.1 /Od 0x657222, unconfirmed in Complete):
         // The player row keeps a second copy of the selected hero id.
-        int selectedHeroId = startingHeroId;
-        if (startingHeroId != -1)
+        THeroID selectedHeroId = startingHeroId;
+        if (startingHeroId != eHeroNone)
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
@@ -447,9 +449,12 @@ CScenarioInfoDlg::CScenarioInfoDlg()
             bonusSprite, startingHero, gpGame->sSetup.startingBonus[i]);
         Widgets.push_back(row);
 
-        Widgets.push_back(new CHotspotWidget(173, 124 + rowPosition * 50, 48, 32, 370 + i));
-        Widgets.push_back(new CHotspotWidget(249, 124 + rowPosition * 50, 48, 32, 362 + i));
-        Widgets.push_back(new CHotspotWidget(325, 124 + rowPosition * 50, 48, 32, 378 + i));
+        Widgets.push_back(new CHotspotWidget(
+            173, 124 + rowPosition * 50, 48, 32, SCENARIO_INFO_TOWN_FIRST_ID + i));
+        Widgets.push_back(new CHotspotWidget(
+            249, 124 + rowPosition * 50, 48, 32, SCENARIO_INFO_HERO_FIRST_ID + i));
+        Widgets.push_back(new CHotspotWidget(
+            325, 124 + rowPosition * 50, 48, 32, SCENARIO_INFO_BONUS_FIRST_ID + i));
         ++rowPosition;
     }
 
