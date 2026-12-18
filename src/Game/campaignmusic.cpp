@@ -26,7 +26,7 @@
 #include "textresource.h"
 
 // Retail initial data; dimensions follow the typed table consumers.
-DATA(0x0066c090) SCampaignMusicCue g_campaignMusicCues[49] = {
+DATA(0x0066c090) SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT] = {
     { "CampainMusic01", NULL },
     { "CampainMusic02", NULL },
     { "CampainMusic03", NULL },
