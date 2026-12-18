@@ -6084,13 +6084,17 @@ TAdventureObjectType hero::get_special_terrain() const
     return cell->get_special_terrain();
 }
 
-// Complete's copy of get_special_terrain that answers the cell's magic
-// terrain instead of its object type. The name is ours: the SoD 3.1 jump
-// table fits none of the fifty proposed for it.
+// This query returns the cell's magic terrain. The preceding query returns
+// its adventure object type. The second method's name remains inferred.
+//
+// The two methods are consecutive on Mac (0x105cac, 0x105e5c), in SoD
+// (0x57e2b0, 0x57e330) and in Complete. Seven other game units call this
+// body without seeing its definition. The header declares an ordinary
+// member. Making the definition inline changed only COMDAT selection.
 VA(0x004e4fa0, 0xD7)
 MAC_ADDRESS(0x105e5c, 0x1b0)
 OD_ADDRESS(0x57e330, 0x63)
-inline TSpecialTerrainType hero::get_location_special_terrain() const
+TSpecialTerrainType hero::get_location_special_terrain() const
 {
     type_point location = get_location();
     if (location == type_point(-1, -1, -1))
