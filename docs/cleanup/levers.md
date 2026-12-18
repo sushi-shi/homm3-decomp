@@ -1157,3 +1157,15 @@ the check VC6 expands the diagonal's `createEdge` in the Complete
 constructor (0x5fd010, 83.35%). With it the constructor matches exactly.
 Named reverse-edge locals and alternative swap spellings did not recover
 the call. Revisit the check if more evidence of the original source appears.
+
+## Magic Mirror call order (2026-12-18)
+
+`combatManager::InitiateSpell` (0x59ec50) reads the target's mirror
+chance before rolling. Chinese SoD 3.1 at 0x69a89b keeps that result in
+ESI across the roll. English SoD 3.0, 3.1 and 3.2 call the chance first
+at 0x59fb51, 0x59fb31 and 0x59f1da. Complete now uses a named
+`mirrorChance` to enforce the order. The direct comparison, a negated
+comparison and explicit int or long conversions all roll first under
+VC6 /O2 (99.46%). The named value gives 100%. The original expression
+remains uncertain. The Chinese branch keeps the direct comparison that
+matches its unoptimized body.

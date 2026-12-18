@@ -868,13 +868,12 @@ spelling now compiles both builds exactly (2026-12-17).
   accepts the overloaded name only in an initializer, so a Mac compile of
   this unit needs a typed local here (the unit's Mac compile currently
   stops earlier, in `widget.h`).
-- `combatManager::InitiateSpell` reads the mirror chance and compares it
-  with `Random(1, 100)` in one expression, as the Chinese body does (no
-  slot for the chance; the result stays in ESI). English SoD 3.0, 3.1 and
-  3.2 call the mirror chance first, and so does Complete. Complete's
-  function is not exact: this compile calls `Random` first, 95.96% against
-  96.49% with Complete's former named local and 95.92% with the operands
-  reversed.
+- `combatManager::InitiateSpell` reads the mirror chance before
+  `Random(1, 100)` in both builds. Chinese SoD 3.1 (0x69a89b) keeps
+  the result in ESI in a direct comparison. The Complete reconstruction
+  names the chance to reproduce this order under /O2 (0x59ec50).
+  English SoD 3.0, 3.1 and 3.2 also read the chance first. The distinct
+  source spellings are inferred and have the same gameplay result.
 - The video table's Credits row uses the table's `1`/`0` spelling in both
   trees; the value differs (Sound and Credits defaults).
 - Every remaining code difference now carries one comment that reads the
