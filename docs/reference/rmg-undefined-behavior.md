@@ -140,7 +140,7 @@ reader under the reviewed paths. `canPlaceZone` tests it
 only for human and computer kinds. `placePrimaryTown` and
 `placeAdditionalTowns` see zero town counts and densities. The town-zone
 counts in `generate` and the player alignments in `writeMapHeader` require a primary town or a player.
-`createGuard` is reached only through `placeGuard` or
+The zone overload of `make_monster` is reached only through the position overload or
 `assembleTreasureGroup`. Water zones have monster strength none, so
 `getZoneGuardValue` returns 0; their connections are unguarded. These zones
 also never set `m_creatureTownType`, because `chooseCreatureTownType` runs only in
@@ -235,12 +235,12 @@ with the same coordinates. This is not a candidate-only reconstruction error.
 ## Monolith guard placement: negative zone index
 
 `createMonolithConnection` places a guard one tile below a monolith through the
-shared `placeGuard` operation. Retail `0x54308a..0x543099` extracts the tile's
+position overload of `make_monster`. Retail `0x54308a..0x543099` extracts the tile's
 signed zone index and immediately indexes `m_zones`, without checking for `-1`.
 The request below reaches an unassigned tile at `(53,112,0)`: its packed state
 at `+0x20` is `0xffff0003`, whose zone byte is `0xff`. The resulting
 `m_zones[-1]` read yields the invalid pointer `0x91` in the observed run.
-`createGuard` then faults while dereferencing it at `0x540b34`.
+The zone overload of `make_monster` then faults while dereferencing it at `0x540b34`.
 
 Retail and candidate reproduce the same negative index and invalid pointer.
 The out-of-bounds vector access is established independently of the particular
@@ -271,7 +271,7 @@ above are the durable reproduction notes.
 
 The later 100,000-case campaign reproduced only these two crash classes: 137
 paired retail/candidate faults in `TRmgRiverMapAdapter::getLineType` during river drawing
-and 23 paired faults in `createGuard` after the negative zone lookup. Every fault
+and 23 paired faults in `make_monster(int, type_map_zone*)` after the negative zone lookup. Every fault
 repeated at the same corresponding instruction, and the campaign found no
 candidate-only crash or additional crash signature.
 
@@ -352,7 +352,7 @@ second reproduced crash class in `createRiverToJoin`.
 
 ### Guard selection: counted eligibility can exceed selectable prototypes
 
-`createGuard` (`0x540b20`) counts eligible creature traits without requiring a
+`make_monster(int, type_map_zone*)` (`0x540b20`) counts eligible creature traits without requiring a
 nonnegative `prototypeIndices[creature]`. Selection subsequently decrements the
 random rank only for nonnegative prototype indices. If any counted creature
 lacks an object prototype, a sufficiently large random rank exhausts the scan
@@ -491,7 +491,7 @@ Other preserved behavior defects, separate from undefined behavior:
   and the zero padding (a Castle candidate). SoD 0x5f9650 and Complete
   0x53bf8c retain the tests and the resulting random choice.
 - On RoE maps `readRmgTemplateZones` clears `m_allowedMonsters[TOWN_CONFLUX]`.
-  `createGuard` indexes that array by town type + 1 (neutral at 0), so this
+  `make_monster(int, type_map_zone*)` indexes that array by town type + 1 (neutral at 0), so this
   slot is Fortress; Conflux guards stay allowed. Preserve the index.
 - `filterZonePositions` drops occupied-level candidates only when the last
   unused-level candidate's index is greater than zero, so a lone unused-level

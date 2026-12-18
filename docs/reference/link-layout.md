@@ -2873,7 +2873,7 @@ have the same neighbours in independent builds.
 | `TRmgHalfEdge::flip` | After initialization and before the orientation and segment tests | 0x7258c0 | 0x25c204 | 0x4cc68e |
 | `connectEdges` | After `locate` | 0x7261f0 | 0x25caec | 0x4ccb1f |
 | `type_quest_gold_def::getValue` | After its constructor | 0x5fd2e0 | 0x232a48 | |
-| `placeGuard` | Before `placeBorderGuard` | 0x612220 | 0x243498 | 0x4a5e03 |
+| `make_monster(int, type_3d_point)` | Before `placeBorderGuard` | 0x612220 | 0x243498 | 0x4a5e03 |
 | `resetMovementCosts` | Between `countPrimaryTownZones` and `buildRoadCostMap` | 0x61c160 | 0x24bb68 | 0x4aae2f |
 | `replaceObjectWithTreasure` | Between `removeObject` and the map request constructor | 0x6228b0 | 0x250ec8 | 0x4adef7 |
 
