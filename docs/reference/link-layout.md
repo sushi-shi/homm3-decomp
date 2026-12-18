@@ -1553,9 +1553,12 @@ The other three include paths are inferred from the order of instantiation.
   vector before the campaign types. Its insertion, copy and construction
   then fall at 0x48bf00, 0x48db40 and 0x48e9d0. Reading the sound manager
   here keeps the source size call first in both comparisons at 0x487290.
-* The map cell reads `objecttype.h` before terrain. The 48-bit object
-  mask's `set` precedes the ten-bit terrain mask's `_Tidy` at 0x506780
-  and 0x506880. The ten terrain initializers keep their places.
+* The cell reader uses `hero` directly. Reading `hero.h` before terrain
+  introduces its 48-bit town mask early enough for `set` at 0x506780 to
+  precede the ten-bit terrain mask's `_Tidy` at 0x506880. This lets
+  `objecttype.h` follow the town and garrison pools, as the vector of
+  editor templates does in SoD. The ten terrain initializers keep their
+  places and the Complete code contributions stay in order.
 * The selection window reads `customcampaign.h` before `game.h`.
   The hero vector copy at 0x58fef0 now precedes the hero setup tree
   copy and initialization at 0x58ff80 and 0x58ffc0.
