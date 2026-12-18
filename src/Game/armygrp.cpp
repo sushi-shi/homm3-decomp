@@ -487,7 +487,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
                 && target_hero->IsWieldingArtifact(eArtifactPendantOfLife)))
             return 0.0f;
         break;
-    case eSpellDestroyUndead:
+    case eSpellSacredBreath:
         if ((!(attrs & creatureUndead))
             || (target_hero
                 && target_hero->IsWieldingArtifact(eArtifactPendantOfDeath)))
@@ -498,7 +498,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         if (attrs & creatureNoMorale)
             return 0.0f;
         break;
-    case eSpellStone:
+    case eSpellStoneGaze:
         if (target_army_type == eCreatureTroglodyte || target_army_type == eCreatureInfernalTroglodyte)
             return 0.0f;
         break;
@@ -540,14 +540,14 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
             break;
         case eCreatureEarthElemental:
         case eCreatureMagmaElemental:
-            if (spell == eSpellArmageddon || spell == eSpellLightningBolt
+            if (spell == eSpellFirestorm || spell == eSpellLightningBolt
                 || spell == eSpellChainLightning
                 || spell == eSpellTitansLightningBolt)
                 return 0.0f;
             break;
         case eCreatureWaterElemental:
         case eCreatureIceElemental:
-            if (spell == eSpellIceBolt || spell == eSpellFrostRing)
+            if (spell == eSpellIceRay || spell == eSpellFrostRing)
                 return 0.0f;
             break;
         case eCreatureGreenDragon:
@@ -1074,7 +1074,7 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
     switch (creature) {
     case eCreatureAirElemental:
     case eCreatureStormElemental:
-        if (spell == eSpellArmageddon || spell == eSpellLightningBolt
+        if (spell == eSpellFirestorm || spell == eSpellLightningBolt
             || spell == eSpellChainLightning
             || spell == eSpellTitansLightningBolt) {
             damage *= 2;
@@ -1082,7 +1082,7 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
         break;
     case eCreatureFireElemental:
     case eCreatureEnergyElemental:
-        if (spell == eSpellIceBolt || spell == eSpellFrostRing) {
+        if (spell == eSpellIceRay || spell == eSpellFrostRing) {
             damage *= 2;
         }
         break;
@@ -1094,8 +1094,8 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
         break;
     case eCreatureWaterElemental:
     case eCreatureIceElemental:
-        if (spell == eSpellFireball || spell == eSpellInferno
-            || spell == eSpellArmageddon) {
+        if (spell == eSpellSpontaneousCombustion || spell == eSpellFireblast
+            || spell == eSpellFirestorm) {
             damage *= 2;
         }
         break;

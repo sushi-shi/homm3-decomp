@@ -589,7 +589,7 @@ static long get_move_order(const army* current_army)
             || current_army->armyType == eCreatureAmmoCart)
         return -100000;
     if (current_army->get_spell_time(eSpellBlind) > 1
-            || current_army->get_spell_time(eSpellStone) > 1)
+            || current_army->get_spell_time(eSpellStoneGaze) > 1)
         return -10000;
     if (current_army->Is(creatureDone)
             || current_army->IsIncapacitated())
@@ -681,7 +681,7 @@ MAC_ADDRESS(0x020f94, 0x15c)
 DC_LOC(731, 41)
 long combatManager::get_attack_change(const army* current_army, const army* enemy, type_AI_combat_parameters& data)
 {
-    if (enemy->get_spell_time(eSpellStone) || enemy->retaliationCount == 0)
+    if (enemy->get_spell_time(eSpellStoneGaze) || enemy->retaliationCount == 0)
         return 0;
     if (enemy->retaliationCount > 1)
         return 0;
@@ -871,8 +871,8 @@ long combatManager::get_area_effect(long side, const army* our_army, long marked
              spell = SpellID(spell + 1)) {
             if (!castingHero->SpellIsAvailable(spell))
                 continue;
-            if (spell != eSpellFrostRing && spell != eSpellFireball
-                    && spell != eSpellInferno
+            if (spell != eSpellFrostRing && spell != eSpellSpontaneousCombustion
+                    && spell != eSpellFireblast
                     && spell != eSpellMeteorShower)
                 continue;
             mastery = castingHero->get_spell_level(spell, m_magicTerrain);
@@ -2428,7 +2428,7 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
             continue;
         if (data.simulated && ours->get_total_hit_points(true) == 0)
             continue;
-        if (ours->get_spell_time(eSpellStone) > 1
+        if (ours->get_spell_time(eSpellStoneGaze) > 1
             || ours->get_spell_time(eSpellBlind) > 1
             || ours->get_spell_time(eSpellHypnotize)
             || ours->get_spell_time(eSpellBerserk))

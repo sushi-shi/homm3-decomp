@@ -652,7 +652,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_BERSERK]);
-                        else if (Influence[slot] == eSpellDisruptingRay)
+                        else if (Influence[slot] == eSpellDisruptiveRay)
                             sprintf(gText,
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
                                     akSpellTraits[Influence[slot]].m_name,

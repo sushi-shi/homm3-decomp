@@ -555,7 +555,7 @@ std::string TGameArtifact::getTypeName() const
 
 VA(0x0048ec67, 0x74)
 TSpellScroll::TSpellScroll(const TObjectType& objType)
-    : TGameObject(objType), TTreasure(objType), _m_spell(eSpellMagicArrow)
+    : TGameObject(objType), TTreasure(objType), _m_spell(eSpellMagicBolt)
 {
 }
 
@@ -581,7 +581,7 @@ void TSpellScroll::setSpell(SpellID newSpell)
 VA(0x0048ed7c, 0x1e)
 bool TSpellScroll::isCustomized() const
 {
-    return TTreasure::isCustomized() || _m_spell != eSpellMagicArrow;
+    return TTreasure::isCustomized() || _m_spell != eSpellMagicBolt;
 }
 
 VA(0x0048ed9a, 0x42)
@@ -712,14 +712,14 @@ void TSign::exportText(std::ostream* pOStream, EGameVersion version) const
 VA(0x0048f341, 0x54)
 TScholar::TScholar(const TObjectType& objType)
     : TGameObject(objType), _m_rewardType(eRewardRandom), _m_primarySkill(TPrimarySkill(0)),
-      _m_secondarySkill(TSecondarySkill(0)), _m_spell(eSpellMagicArrow)
+      _m_secondarySkill(TSecondarySkill(0)), _m_spell(eSpellMagicBolt)
 {
 }
 
 VA(0x0048f395, 0xbd)
 TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), _m_primarySkill(TPrimarySkill(0)), _m_secondarySkill(TSecondarySkill(0)),
-      _m_spell(eSpellMagicArrow)
+      _m_spell(eSpellMagicBolt)
 {
     signed char rewardType;
     signed char reward;

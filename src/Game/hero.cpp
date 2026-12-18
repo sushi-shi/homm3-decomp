@@ -1661,11 +1661,11 @@ std::bitset<kNumSpells> markArtifactSpells(int artifactId)
         break;
     }
     case eArtifactArmageddonsBlade:
-        result[eSpellArmageddon] = true;
+        result[eSpellFirestorm] = true;
         break;
     case eArtifactSeaCaptainsHat:
         result[eSpellSummonBoat] = true;
-        result[eSpellScuttleBoat] = true;
+        result[eSpellSkuttleBoat] = true;
         break;
     case eArtifactTitansThunder:
         result[eSpellTitansLightningBolt] = true;
@@ -6118,7 +6118,7 @@ DC_LOC(5977, 2)
 TSkillMastery hero::get_spell_level(SpellID spell,
                                     TSpecialTerrainType magicTerrain) const
 {
-    if (spell == eSpellArmageddon
+    if (spell == eSpellFirestorm
         && IsWieldingArtifact(eArtifactArmageddonsBlade))
         return eMasteryExpert;
     return GetSpellSchoolLevel(akSpellTraits[spell].m_school, magicTerrain);
@@ -6429,7 +6429,7 @@ void hero::Fly(int level)
 {
     // The original setter takes int; the stored field has the mastery domain.
     flightLevel = static_cast<TSkillMastery>(level);
-    UseSpell(GetManaCost(eSpellFly));
+    UseSpell(GetManaCost(eSpellFlight));
 }
 
 VA(0x004e5aa0, 0xE0)
@@ -6528,7 +6528,7 @@ bool hero::IsInIdentifyRange(const type_point& location) const
 {
     TSkillMastery identifyMastery = get_identify_level();
     int range = GetPrimarySkill(ePriSkillPower)
-        * akSpellTraits[eSpellVisions].m_mastery_bonus[identifyMastery];
+        * akSpellTraits[eSpellIdentify].m_mastery_bonus[identifyMastery];
     const int minRange = 3;
     if (range < minRange)
         range = minRange;
@@ -6583,9 +6583,9 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
         case eSpellBloodLust:
         case eSpellPrecision:
         case eSpellWeakness:
-        case eSpellStoneSkin:
+        case eSpellToughSkin:
         case eSpellPrayer:
-        case eSpellHaste:
+        case eSpellTailWind:
             bonus = spell_bonus[target_level];
             break;
         case eSpellSlayer:
@@ -6597,10 +6597,10 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
         case eSpellFireWall:
             bonus = value;
             break;
-        case eSpellDisruptingRay:
+        case eSpellDisruptiveRay:
             bonus = 2;
             break;
-        case eSpellMagicArrow:
+        case eSpellMagicBolt:
             bonus = value >> 1;
             break;
         default:

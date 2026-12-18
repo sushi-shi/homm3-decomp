@@ -396,6 +396,61 @@ at 118 through 144 and moves the Catapult to 145. The generator choices
 -2 through -15 and the later creatures keep their separate Windows
 evidence.
 
+### Spell identifiers and displayed names (2026-12-18)
+
+The December 2 pass used the displayed spell names for 21 ids. Dreamcast
+CodeView `SpellID` (0x1b61) supplies the following 20 internal identifiers.
+The sample and effect at each of these ids agree with Windows. The
+labels come from US Platinum `SPTRAITS.TXT`, loaded in groups of 10,
+60 and 11 by `InitializeSpellTraitsTable` (0x59e090).
+
+| ID | Internal identifier | US Platinum label | Shared sample |
+| --- | --- | --- | --- |
+| 1 | `eSpellSkuttleBoat` | Scuttle Boat | `ScutBoat.wav` |
+| 2 | `eSpellIdentify` | Visions | `Visions.wav` |
+| 6 | `eSpellFlight` | Fly | `FlySpell.wav` |
+| 8 | `eSpellDimensionWalk` | Dimension Door | `Telptout.wav` |
+| 9 | `eSpellPortal` | Town Portal | `Telptout.wav` |
+| 12 | `eSpellStoneWall` | Force Field | `Forcefld.wav` |
+| 15 | `eSpellMagicBolt` | Magic Arrow | `MagicBlt.wav` |
+| 16 | `eSpellIceRay` | Ice Bolt | `IceRay.wav` |
+| 18 | `eSpellDecay` | Implosion | `Decay.wav` |
+| 21 | `eSpellSpontaneousCombustion` | Fireball | `Spontcomb.wav` |
+| 22 | `eSpellFireblast` | Inferno | `Fireblst.wav` |
+| 25 | `eSpellSacredBreath` | Destroy Undead | `Sacbreth.wav` |
+| 26 | `eSpellFirestorm` | Armageddon | `Firestrm.wav` |
+| 36 | `eSpellBacklash` | Magic Mirror | `Backlash.wav` |
+| 46 | `eSpellToughSkin` | Stone Skin | `Tuffskin.wav` |
+| 47 | `eSpellDisruptiveRay` | Disrupting Ray | `Disruptr.wav` |
+| 53 | `eSpellTailWind` | Haste | `Tailwind.wav` |
+| 54 | `eSpellMuckAndMire` | Slow | `Muckmire.wav` |
+| 58 | `eSpellCounterstroke` | Counterstrike | `Cntrstrk.wav` |
+| 70 | `eSpellStoneGaze` | Stone Gaze | `Paralyze.wav` |
+
+Dreamcast's `akSpellTraits` at 0x1d27e8 points to 80 records at
+0x1cfea8, each 132 bytes. The sample name and effect ordinal at +4 and
++8 agree with Complete's 136-byte records at 0x685450 in 79 cases.
+The same Windows pairs occur in Armageddon's Blade 2.2 (0x682388),
+English SoD 3.1 (0x686498), Chinese SoD 3.1 (0x812e38), English SoD 3.2
+(0x6854a0) and US Platinum (0x685450). These comparisons establish the
+record identities. The enum spellings themselves come from Dreamcast.
+
+Android HD keeps `SkuttleBoat`, `Identify`, `Flight` and the AI methods
+`get_backlash_value`, `get_tough_skin_value` (0xbf179),
+`get_disruptive_ray_value`, `get_muck_and_mire_value` and
+`get_counterstroke_value`. A handler can have a different name from
+its spell even within one build. For example, Dreamcast and Android
+both call the handler for 53 `get_haste_value`. The two teleport spells
+share a sample. The dispatch in `advManager::CastSpell` (0x41c490)
+distinguishes 8 (`DimensionDoor`) from 9 (`TownGate`).
+
+Two Windows identifiers remain inferred. At 57 Dreamcast had
+`eSpellFear`, `Fear.wav` and the Fear effect. Windows uses `LightBlt.wav`
+and lightning dust for Titan's Lightning Bolt, granted by Titan's
+Thunder. At 80 Windows adds the Rust Dragon's Acid Breath. The
+`check_special_attack` arm at 0x440500 requires positive defense before
+scheduling this effect.
+
 ### Phase 2, batch 5 (2026-12-03)
 
 Ledger after the batch: 429 pending, 266 retain, 118 canonical, 48 reuse
@@ -429,7 +484,7 @@ Second round (ledger 337 pending, 356 retain, 119 canonical, 49 reuse):
 
 | Family | Decision | Evidence |
 | --- | --- | --- |
-| `ESpellId` members | `SPELL_X` -> Dreamcast's `SpellID` spellings for 59 ids, NH3API names in `eSpell` style for the 21 beta-named ids and `eSpellAcidBreathDefense` | the coordinator's decision (TCreatureType's rules); `spell_type.h` lists the beta spellings. The type name stayed `ESpellId` while `SpellID` was the tree's `typedef int` (195 uses); on 2026-12-06 the enum took the name `SpellID` and the typedef went |
+| `ESpellId` members | `SPELL_X` -> Dreamcast's `SpellID` spellings for 59 ids, NH3API names in `eSpell` style for the 21 beta-named ids and `eSpellAcidBreathDefense` | The December 18 spell review above supersedes this choice for the 20 shared spells. The type name stayed `ESpellId` while `SpellID` was the tree's `typedef int` (195 uses); on 2026-12-06 the enum took the name `SpellID` and the typedef went |
 | `TLevelUpWindow::ESelectionKeys` | merged into `EKeyCodes` (`KEYCODE_1` added, `KEYCODE_2`) | cases on a key message's `m_codeX` |
 | `EArmageddonsBladeCampaignGuard` | campaign 7 -> `CAMPAIGN_AB`, hero 148 -> `eHeroGelu`; the map ordinal stays | `isCurrentScenario`'s campaign and `hero::id` |
 | `ADVENTURE_OBJECT_TRAIT_COUNT` | retain | `TAdventureObjectType`'s count beside its traits table (no count member; Rust export) |

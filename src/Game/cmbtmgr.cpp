@@ -1774,8 +1774,8 @@ void combatManager::SetNextArmy(int group, int index)
                 }
                 if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
-                    if (HasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellSlow, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                    if (HasValidSpellTarget(eSpellMuckAndMire, eMasteryExpert, currControl, true, eCasterArtifact))
+                        CastSpell(eSpellMuckAndMire, -1, eCasterArtifact, -1, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, eCasterArtifact))
                         CastSpell(eSpellCurse, -1, eCasterArtifact, -1, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, eCasterArtifact))

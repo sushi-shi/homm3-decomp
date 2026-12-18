@@ -1458,7 +1458,7 @@ DC_LOC(1626, 3)
 long type_AI_spellcaster::get_tough_skin_value(const army* our_army, type_enchant_data caster) const
 {
     return get_defense_skill_value(our_army, caster.duration,
-                                   akSpellTraits[eSpellStoneSkin].m_mastery_bonus[caster.mastery]);
+                                   akSpellTraits[eSpellToughSkin].m_mastery_bonus[caster.mastery]);
 }
 
 VA(0x00438dc0, 0x109)
@@ -1480,14 +1480,14 @@ long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_encha
     }
     if (i == gpCombatManager->numArmies[our_group])
         return 0;
-    bonus = akSpellTraits[eSpellDisruptingRay].m_mastery_bonus[caster.mastery];
+    bonus = akSpellTraits[eSpellDisruptiveRay].m_mastery_bonus[caster.mastery];
     value = enemy->get_total_combat_value(estimate.lowest_attack,
                                           estimate.lowest_defense);
     value = static_cast<long>(value - value * sqrt(1.0 - bonus * 0.05));
     if (caster.check_resistance) {
         creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         value = static_cast<long>(value
-            * gpCombatManager->SpellCastWorkChance(eSpellDisruptingRay, our_group, enemy, false, true,
+            * gpCombatManager->SpellCastWorkChance(eSpellDisruptiveRay, our_group, enemy, false, true,
                                                    creatureCast));
     }
     return value;
@@ -1591,7 +1591,7 @@ long type_AI_spellcaster::get_move_order_change_value(const army* our_army) cons
 }
 
 // Muck and mire is priced as a Slow: it reads the Slow mastery row for the
-// speed it takes away and asks SpellCastWorkChance about eSpellSlow at the
+// speed it takes away and asks SpellCastWorkChance about eSpellMuckAndMire at the
 // end. The body is get_speed_value's shape run the other way round - the
 // enemy is the one being slowed - and it prices two separate things, summing
 // them into one running value:
@@ -1622,7 +1622,7 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
         return 0;
     long combat_value = 0;
     long current_speed = enemy->GetSpeed();
-    long newSpeed = current_speed * akSpellTraits[eSpellSlow].m_mastery_bonus[caster.mastery] / 100;
+    long newSpeed = current_speed * akSpellTraits[eSpellMuckAndMire].m_mastery_bonus[caster.mastery] / 100;
     if (newSpeed < 1)
         newSpeed = 1;
     if (attack_time == 1) {
@@ -1659,7 +1659,7 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
         combatManager::TSpellCasterType creatureCast =
             combatManager::TSpellCasterType(is_creature_spell != 0);
         combat_value = static_cast<long>(combat_value
-            * gpCombatManager->SpellCastWorkChance(eSpellSlow, our_group, enemy, false, true,
+            * gpCombatManager->SpellCastWorkChance(eSpellMuckAndMire, our_group, enemy, false, true,
                                                    creatureCast));
     }
     return combat_value;
@@ -2022,7 +2022,7 @@ long type_AI_spellcaster::get_counterstroke_value(const army* our_army, type_enc
     if (win_likely)
         return 0;
     count = melee_enemies[our_army->index].count;
-    bonus = akSpellTraits[eSpellCounterstrike].m_mastery_bonus[caster.mastery];
+    bonus = akSpellTraits[eSpellCounterstroke].m_mastery_bonus[caster.mastery];
     // DC 0x40692 retains min.
     bonus = min(count - mult, bonus);
     if (bonus <= 0)
@@ -2190,7 +2190,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
         if (target->get_spell_time(choice.spell))
             continue;
         value = (this->*value_func)(target, choice);
-        if (target->get_spell_time(eSpellMagicMirror)
+        if (target->get_spell_time(eSpellBacklash)
                 && group != our_group && value > 0
                 && choice.spell != eSpellDispel)
             value = value * (100 - target->get_backlash_chance() * 2) / 100;
@@ -2209,7 +2209,7 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
     } else {
         choice.cast_now = should_attack_now(*best);
     }
-    if (choice.spell == eSpellHaste)
+    if (choice.spell == eSpellTailWind)
         choice.cast_now = true;
 }
 
@@ -2612,7 +2612,7 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
         return &type_AI_spellcaster::get_air_shield_value;
     case eSpellAntiMagic:
         return &type_AI_spellcaster::get_antimagic_value;
-    case eSpellMagicMirror:
+    case eSpellBacklash:
         return &type_AI_spellcaster::get_backlash_value;
     case eSpellBerserk:
         return &type_AI_spellcaster::get_berserk_value;
@@ -2625,7 +2625,7 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
         return &type_AI_spellcaster::get_blood_lust_value;
     case eSpellClone:
         return &type_AI_spellcaster::get_clone_value;
-    case eSpellCounterstrike:
+    case eSpellCounterstroke:
         return &type_AI_spellcaster::get_counterstroke_value;
     case eSpellCure:
         return &type_AI_spellcaster::get_cure_value;
@@ -2633,12 +2633,12 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
         return &type_AI_spellcaster::get_curse_value;
     case eSpellDispel:
         return &type_AI_spellcaster::get_dispel_value;
-    case eSpellDisruptingRay:
+    case eSpellDisruptiveRay:
         return &type_AI_spellcaster::get_disruptive_ray_value;
-    case eSpellMagicArrow:
-    case eSpellIceBolt:
+    case eSpellMagicBolt:
+    case eSpellIceRay:
     case eSpellLightningBolt:
-    case eSpellImplosion:
+    case eSpellDecay:
     case eSpellTitansLightningBolt:
         return &type_AI_spellcaster::get_damage_spell_value;
     case eSpellDisease:
@@ -2657,7 +2657,7 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
         return &type_AI_spellcaster::get_mirth_value;
     case eSpellMisfortune:
         return &type_AI_spellcaster::get_misfortune_value;
-    case eSpellSlow:
+    case eSpellMuckAndMire:
         return &type_AI_spellcaster::get_muck_and_mire_value;
     case eSpellPoison:
         return &type_AI_spellcaster::get_poison_value;
@@ -2679,9 +2679,9 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
         return &type_AI_spellcaster::get_slayer_value;
     case eSpellSorrow:
         return &type_AI_spellcaster::get_sorrow_value;
-    case eSpellHaste:
+    case eSpellTailWind:
         return &type_AI_spellcaster::get_haste_value;
-    case eSpellStoneSkin:
+    case eSpellToughSkin:
         return &type_AI_spellcaster::get_tough_skin_value;
     case eSpellWeakness:
         return &type_AI_spellcaster::get_weakness_value;
@@ -2803,8 +2803,8 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
         consider_chain_lightning(choice);
         return;
     case eSpellDeathRipple:
-    case eSpellDestroyUndead:
-    case eSpellArmageddon:
+    case eSpellSacredBreath:
+    case eSpellFirestorm:
         consider_mass_damage(choice);
         return;
     case eSpellDispel: {
@@ -2822,8 +2822,8 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
         consider_earthquake(choice);
         return;
     case eSpellFrostRing:
-    case eSpellFireball:
-    case eSpellInferno:
+    case eSpellSpontaneousCombustion:
+    case eSpellFireblast:
     case eSpellMeteorShower:
         consider_area_effect(choice);
         return;
@@ -3037,10 +3037,10 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
     combatManager::TSpellCasterType creatureCast;
     long baseDamage;
     switch (spell) {
-    case eSpellMagicArrow:
-    case eSpellIceBolt:
+    case eSpellMagicBolt:
+    case eSpellIceRay:
     case eSpellLightningBolt:
-    case eSpellImplosion:
+    case eSpellDecay:
         if (!target)
             return 0;
         return get_damage_spell_value(target, choice);
@@ -3057,8 +3057,8 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
         return get_chain_lightning_value(choice.power, choice.mastery, target);
 
     case eSpellFrostRing:
-    case eSpellFireball:
-    case eSpellInferno:
+    case eSpellSpontaneousCombustion:
+    case eSpellFireblast:
     case eSpellMeteorShower:
         baseDamage = akSpellTraits[choice.spell].m_power_factor * choice.power
                       + choice.get_mastery_value();
