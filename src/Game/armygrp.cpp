@@ -709,11 +709,11 @@ DC_LOC(706, 33)
 int armyGroup::GetAlignments(unsigned char (*alignments)[kNumTownTypes + 1]) const
 {
     int i;
-    unsigned char local[kNumTownTypes + 1];
+    unsigned char stack_count[kNumTownTypes + 1];
     if (!alignments)
-        alignments = &local;
+        alignments = &stack_count;
     unsigned char* counts = *alignments;
-    std::fill_n(counts, sizeof(local), 0);
+    std::fill_n(counts, sizeof(stack_count), 0);
     for (i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         TCreatureType creature = armies[i];
         if (creature != eCreatureNone

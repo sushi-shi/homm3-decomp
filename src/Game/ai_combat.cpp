@@ -61,17 +61,17 @@ void type_monster_data::cast_enchantment(long spell_value, bool increase)
     // 64-bit local, not a long: retail spills the __alldiv result's
     // HIGH dword to a slot nothing ever reads (0x4258fa / 0x425a2c)
     // while consuming the low half straight out of eax.
-    __int64 perCreature;
+    __int64 change;
     double old_hits = total_value * combat_value_per_hit;
-    perCreature = spell_value;
-    perCreature *= value;
-    perCreature /= total_value;
+    change = spell_value;
+    change *= value;
+    change /= total_value;
     if (increase) {
         total_value += spell_value;
-        value += static_cast<long>(perCreature);
+        value += static_cast<long>(change);
     } else {
         total_value -= spell_value;
-        value -= static_cast<long>(perCreature);
+        value -= static_cast<long>(change);
     }
     combat_value_per_hit = total_value / old_hits;
 }
