@@ -7,7 +7,6 @@
 #include <string.h>
 
 #include "philai.h"
-#include "homm3_quotient.h"
 
 #include "terrain.h"
 #include "hero.h"
@@ -2017,12 +2016,8 @@ void AI_set_hero_bonuses(hero* our_hero)
 // Evidence: Dreamcast philai.cpp:1770 has the same hero sweep and divides by
 // the literal 120.0 (line 1796). SoD 3.1 /Od 0x5e86c0 divides with
 // `fild total; fidiv count`. Mac 0x141ce8..0x141d18 converts both operands
-// plainly.
-//
-// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-14: the compiled-out
-// check on the dividend (HOMM3_CHECKED_OPERAND) has no native evidence; SoD
-// 3.1 /Od 0x5e87a1 divides plainly (fild; fidiv). It holds Complete's
-// dividend-first x87 order (97.87% with the plain division).
+// plainly. Parenthesizing the dividend also gives Complete's x87
+// load before the divisor conversion (97.87% without the parentheses).
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee
@@ -2062,8 +2057,7 @@ void philAI::GetTurnAIVars(int whichPlayer)
             AI_get_value_of_artifact(artifact, whichPlayer);
     }
     gpCurPlayer->ai.turnValueOfAvgArtifact = static_cast<float>(
-        HOMM3_CHECKED_OPERAND(static_cast<double>(totalArtifactValue))
-        / static_cast<double>(artifactCount));
+        (static_cast<double>(totalArtifactValue)) / artifactCount);
 
     if (gpGame->sSetup.difficulty == 0) {
         type_AI_player::set_attack_bonuses(1.0f, -0.4f);

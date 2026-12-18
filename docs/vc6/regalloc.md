@@ -2940,6 +2940,39 @@ copy and a later bitfield scratch.
 
 ### x87 rounding temporaries: retail's rare shared bin
 
+#### Parentheses on floating operands (2026-12-18)
+
+VC6 SP3 preserves grouping around a floating conversion. Try these
+expressions as the right side of `*out = ...` in
+`void f(long a, long b, double *out)`, once at `/O2 /Ob2 /Oy- /Op /Gr`
+and once at `/Od /ZI` without `/Op`. With `A` standing for
+`static_cast<double>(a)` and `B` for `static_cast<double>(b)`, the
+parentheses below surround the **entire cast expression**. Ignore the
+final store to `*out`.
+
+| Expression | Complete flags | SoD 3.1 debug flags |
+| --- | --- | --- |
+| `A / b` or `A / B` | `fild fstp fild fstp fld fdiv` | `fild fidiv` |
+| `(A) / b` or `(A) / B` | `fild fstp fld fild fstp fdiv` | `fild fidiv` |
+| `A / (B)` | `fild fstp fild fstp fld fdivr` | `fild fild fdivp` |
+| `(A) / (B)` | `fild fstp fld fild fstp fdiv` | `fild fild fdivp` |
+
+Grouping the dividend makes VC6 reload it before converting the divisor.
+Grouping a converted divisor prevents `fidiv` folding at `/Od`.
+Parentheses around the integer `b` alone have no effect. The same
+distinction holds with C casts, with `float` throughout and with
+`a + b` as the integer dividend.
+
+Complete's qword conversion slots establish double precision in
+`get_frenzy_value` and `GetTurnAIVars`. Dreamcast records `double increase`
+in the former. The latter stores the result into a float. Both use
+`(A) / b`, matching SoD 3.1 at 0x470d94 and 0x5e87a1 and restoring
+Complete from 98.98% and 97.87% respectively. The instructions distinguish
+neither C casts from `static_cast` nor signed `long` from signed `int`.
+No check or helper is required.
+
+#### Earlier probes
+
 Under `/Op`, `float(a) / float(b)` rounds each integer conversion through a
 stack slot. A census of the retail image finds the
 `fild/fstp X; fld X; fild/fstp X; fdiv X` order at only three sites (0x474ae4

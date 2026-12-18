@@ -990,18 +990,11 @@ neither build's native evidence supports and that Complete's bytes still
 need are flagged where they stand; forms that turned out not to carry any
 bytes were removed.
 
-Newly flagged (each was in the source without the marker):
-
-- **`philAI::GetTurnAIVars` (philai.cpp)** and
-  **`type_AI_spellcaster::get_frenzy_value` (ai_tactical.cpp)** wrap only the
-  dividend in `HOMM3_CHECKED_OPERAND`. SoD 3.1 /Od divides plainly at both
-  (0x5e87a1 and 0x470d94, `fild; fidiv`) and a wrapper round the dividend
-  leaves no code at /Od, so only Complete's dividend-first x87 order asks
-  for it (GetTurnAIVars 97.87% with the plain division). The same holds for
-  `advManager::CombatMonsterEvent` in events.cpp (entry above, not this
-  lane's file). At the seven `checked_quotient` sites SoD loads both
-  operands separately (`fild; fild; fdivp`), which is evidence of something
-  round the divisor there; what the original macro was is unknown.
+`philAI::GetTurnAIVars` and `type_AI_spellcaster::get_frenzy_value`
+no longer use `HOMM3_CHECKED_OPERAND`. Parentheses around the converted
+dividend give Complete's load order (97.87% and 98.98% to 100%) and
+keep SoD 3.1's `fidiv` at 0x5e87a1 and 0x470d94. See
+[the VC6 comparison](../vc6/regalloc.md#parentheses-on-floating-operands-2026-12-18).
 
 Three `game.cpp` changes on 2026-12-18 match both the unoptimized
 Chinese SoD 3.1 bodies and Complete.
