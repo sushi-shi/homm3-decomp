@@ -412,11 +412,11 @@ DC_LOC(779, 40)  // DC stub
 static void SetMenus(HMENU menu, int enabled)
 {
     int index;
-    unsigned int commandPosition;
+    unsigned int statusIndex;
     unsigned int commandId;
     int count;
     int changeItem;
-    unsigned int scanPosition;
+    unsigned int matchedIndex;
 
     count = GetMenuItemCount(menu);
     for (index = 0; index < count; index++) {
@@ -429,17 +429,17 @@ static void SetMenus(HMENU menu, int enabled)
             if (enabled) {
                 changeItem = 1;
             } else {
-                scanPosition = 0;
-                for (commandPosition = 0; commandPosition < KBWIN_MENU_ENTRY_COUNT;
-                     commandPosition++) {
-                    if (g_menuEnableStatus[commandPosition].m_command == commandId) {
-                        scanPosition = commandPosition;
+                matchedIndex = 0;
+                for (statusIndex = 0; statusIndex < KBWIN_MENU_ENTRY_COUNT;
+                     statusIndex++) {
+                    if (g_menuEnableStatus[statusIndex].m_command == commandId) {
+                        matchedIndex = statusIndex;
                     }
                 }
                 if (gbInSetupDialog)
-                    changeItem = 1 - g_menuEnableStatus[scanPosition].m_setupEnabled;
+                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_setupEnabled;
                 else
-                    changeItem = 1 - g_menuEnableStatus[scanPosition].m_normalEnabled;
+                    changeItem = 1 - g_menuEnableStatus[matchedIndex].m_normalEnabled;
             }
         }
         if (changeItem != 0) {

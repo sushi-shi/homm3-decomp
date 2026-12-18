@@ -69,7 +69,7 @@ struct TNormalDialogInfo {
     int text_widget_y;
     int text_widget_width;
     int text_widget_height;
-    bool m_textExpansion;
+    bool m_useTextScroller;
     // The compiler supplies the three-byte alignment gap before icons.
     // Retail's implicit record copy skips it on both x86 and PowerPC.
     type_dialog_icon icons[NORMAL_DIALOG_ICON_COUNT];
