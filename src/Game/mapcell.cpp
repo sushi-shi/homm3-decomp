@@ -3444,7 +3444,7 @@ void NewfullMap::read_randomly_aligned_generator(TAbstractFile* infile,
     if (dwelling.m_linkedTownIdentifier == 0)
         dwelling.m_factionMask = read_ushort(infile);
 
-    dwelling.m_minLevel = static_cast<unsigned char>(
+    dwelling.m_minLevel = static_cast<signed char>(
         ObjectTypes[object->TypeID].Extra);
     // Native Mac 0x125a3c..0x125a4c stores the subtype into minLevel,
     // then reads it back into maxLevel. Retail shares that single byte;
@@ -3468,7 +3468,7 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
 
     // Native Mac 0x125b08/0x125b0c stores the faction mask before the zero
     // castle id; retail readObject schedules the two stores in that order.
-    dwelling.m_factionMask = static_cast<unsigned short>(
+    dwelling.m_factionMask = static_cast<short>(
         1 << ObjectTypes[object->TypeID].Extra);
     dwelling.m_linkedTownIdentifier = 0;
 

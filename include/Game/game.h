@@ -60,6 +60,9 @@ class MonsterData;
 // Evidence: the SoD 3.1 jumps to the 30 vector and allocator members over
 // this record fit t_hero_placeholder (struct); the 8 sort helpers also name
 // the placeholder sort's predicate, whose spelling is still open.
+// The owner at +4 is sign-extended at Mac 0x95278 and 0x95798 and
+// SoD 0x4f10df and 0x4f1653. The sort compares signed ratings at
+// SoD 0x4ff2df and 0x4ff2e6 even though read_uchar reads the file byte.
 struct t_hero_placeholder {
 public:
     // The stream's "no fixed hero" sentinel. readObject widens it to -1 in
@@ -67,11 +70,11 @@ public:
     // which is why the rating can stay uninitialised on every other record.
     enum { HERO_ID_BY_POWER_RATING = 0xff };
     CObject* m_object;
-    unsigned char m_owner;
+    signed char m_owner;
     // readObject's hero-placeholder arm stores the byte owner at +4 and the
     // full hero ID at +8.
     THeroID m_heroId;
-    unsigned char m_powerRating;
+    signed char m_powerRating;
 };
 SIZE(t_hero_placeholder, 0x10);
 
