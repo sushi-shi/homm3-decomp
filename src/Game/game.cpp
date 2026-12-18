@@ -5876,12 +5876,12 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
 // setup records. Dreamcast CodeView proves the method/local identities.
 // Complete adds the campaign-map ordinal, and its setup records compare the
 // saved hero ID as a byte before mapping 0xff to -1.
-// The body is the /Od SoD 3.1 one (0x54a0c0): every stream read's byte count
-// stored in count before its test (the shape DC records for the string
-// reads), the old-format label through assign, the slots indexed by player,
-// char condition and team bytes, the RoE copy through the begin/end
-// factories, the hero mask assigned straight from its reader, the
-// placeholder count in count, and the padding declared last.
+// Dreamcast 0xaf7fe reads difficulty into enum_buffer at sp+0x13. It uses
+// char_buffer at sp+0x12 for the victory, loss and team bytes. The player
+// loop uses i at sp+0x1c and the team fill uses x at sp+0x24.
+// SoD 3.1 0x54a0c0 keeps those loops and the added Conflux hero loop in
+// separate slots. It checks each read through count, assigns the old-format
+// label, copies the RoE mask through begin/end and declares padding last.
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
 MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + load_map/Get callers + stream order
@@ -5890,9 +5890,9 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 {
     int count;
     char bool_buffer;
-    char x;
-    unsigned char uchar_buffer;
-    int i;
+    char char_buffer;
+    char enum_buffer;
+    int x;
 
     Name.erase();
     Description.erase();
@@ -5931,10 +5931,10 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (count < 0)
         return -1;
 
-    count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
-    if (count < sizeof(uchar_buffer))
+    count = infile->read(&enum_buffer, sizeof(enum_buffer));
+    if (count < sizeof(enum_buffer))
         return -1;
-    iDifficulty = uchar_buffer;
+    iDifficulty = enum_buffer;
 
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_maxHeroLevel = read_uchar(infile);
@@ -5948,29 +5948,29 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     // returned string per hero name.
     std::string strTemp;
 
-    for (int player = 0; player < kNumPlayers; ++player) {
-        PlayerSlotAttributes[player].read(infile, iVersion);
-        if (PlayerSlotAttributes[player].CanBeHuman
-            && !PlayerSlotAttributes[player].CanBeComputer)
+    for (int i = 0; i < kNumPlayers; ++i) {
+        PlayerSlotAttributes[i].read(infile, iVersion);
+        if (PlayerSlotAttributes[i].CanBeHuman
+            && !PlayerSlotAttributes[i].CanBeComputer)
             ++minNumHumanPlayers;
-        if (PlayerSlotAttributes[player].CanBeHuman)
+        if (PlayerSlotAttributes[i].CanBeHuman)
             ++maxNumHumanPlayers;
-        if (PlayerSlotAttributes[player].CanBeComputer
-            || PlayerSlotAttributes[player].CanBeHuman)
+        if (PlayerSlotAttributes[i].CanBeComputer
+            || PlayerSlotAttributes[i].CanBeHuman)
             ++numPlayers;
     }
 
     if (!minNumHumanPlayers)
         minNumHumanPlayers = 1;
 
-    count = infile->read(&x, sizeof(x));
-    if (count < sizeof(x))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    m_victoryCondition.Type = x;
+    m_victoryCondition.Type = char_buffer;
     m_victoryCondition.GameWon = false;
     m_victoryCondition.playerWinner = -1;
-    if (x != -1)
-        readVictoryCondition(x, infile);
+    if (char_buffer != -1)
+        readVictoryCondition(char_buffer, infile);
 
     if (gbInCampaign) {
         switch (gpGame->sCampaign.getCurrentCampaign()) {
@@ -5997,26 +5997,26 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         }
     }
 
-    count = infile->read(&x, sizeof(x));
-    if (count < sizeof(x))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    m_lossCondition.Type = x;
+    m_lossCondition.Type = char_buffer;
     m_lossCondition.GameLost = false;
     m_lossCondition.playerLoser = -1;
-    if (x != -1)
-        readLossCondition(x, infile);
+    if (char_buffer != -1)
+        readLossCondition(char_buffer, infile);
 
-    count = infile->read(&x, sizeof(x));
-    if (count < sizeof(x))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    numTeams = x;
+    numTeams = char_buffer;
     if (numTeams) {
         count = infile->read(teamInfo, sizeof(teamInfo));
         if (count < sizeof(teamInfo))
             return -1;
     } else {
-        for (i = 0; i < kNumPlayers; ++i)
-            teamInfo[i] = i;
+        for (x = 0; x < kNumPlayers; ++x)
+            teamInfo[x] = x;
     }
 
     if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -6028,8 +6028,8 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
                   begin(m_availableHeroes));
 
         if (!gbInCampaign) {
-            for (int i = eHeroPasis; i <= eHeroGrindan; ++i)
-                m_availableHeroes[i] = true;
+            for (int heroId = eHeroPasis; heroId <= eHeroGrindan; ++heroId)
+                m_availableHeroes[heroId] = true;
         }
     } else {
         m_availableHeroes = read_bitset<kNumHeroes>(infile);
@@ -6278,12 +6278,12 @@ int NewSMapHeader::Save(TAbstractFile* outfile)
 // versioned migrations: max hero level, widened alignment masks, custom hero
 // records, and per-player availability masks.  The two old campaign hero ids
 // use the same pre-25 remap as the other saved-game readers.
-// The body is the /Od SoD 3.1 one (0x54b500): count, bool_buffer, a char x,
+// The body is the /Od SoD 3.1 one (0x54b500): count, bool_buffer, char_buffer,
 // uchar_buffer and enum_buffer declared in that order, every checked read
 // (and both loadString results) stored in count before its test as DC
 // 6983/6984 .. 7147/7148 also record, the player fields indexed by the loop
-// counter, the conditions tested against -1 in the char, a counter of its
-// own for the team fill, the max hero level read unsigned and the setup
+// counter, the conditions tested against -1 in char_buffer, the team
+// fill indexed by x (DC 0xb0e70), the max hero level read unsigned and the setup
 // records read inside the version test.
 VA(0x004c5630, 0x7CD)
 DC_ADDRESS(0x0b0754, 0x752)
@@ -6293,7 +6293,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 {
     int count;
     char bool_buffer;
-    char x;
+    char char_buffer;
     unsigned char uchar_buffer;
     char enum_buffer;
 
@@ -6410,35 +6410,35 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     if (!minNumHumanPlayers)
         minNumHumanPlayers = 1;
 
-    count = infile->read(&x, sizeof(x));
-    if (count < sizeof(x))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    m_victoryCondition.Type = x;
+    m_victoryCondition.Type = char_buffer;
     m_victoryCondition.GameWon = false;
     m_victoryCondition.playerWinner = -1;
-    if (x != -1)
-        loadVictoryCondition(x, infile, saveVersion);
+    if (char_buffer != -1)
+        loadVictoryCondition(char_buffer, infile, saveVersion);
 
-    count = infile->read(&x, sizeof(x));
-    if (count < sizeof(x))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    m_lossCondition.Type = x;
+    m_lossCondition.Type = char_buffer;
     m_lossCondition.GameLost = false;
     m_lossCondition.playerLoser = -1;
-    if (x != -1)
-        loadLossCondition(x, infile, saveVersion);
+    if (char_buffer != -1)
+        loadLossCondition(char_buffer, infile, saveVersion);
 
-    count = infile->read(&x, sizeof(x));
-    if (count < sizeof(x))
+    count = infile->read(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
-    numTeams = x;
+    numTeams = char_buffer;
     if (numTeams) {
         count = infile->read(teamInfo, sizeof(teamInfo));
         if (count < sizeof(teamInfo))
             return -1;
     } else {
-        for (int i = 0; i < kNumPlayers; ++i)
-            teamInfo[i] = i;
+        for (int x = 0; x < kNumPlayers; ++x)
+            teamInfo[x] = x;
     }
 
     m_heroPlayerSetups.clear();
