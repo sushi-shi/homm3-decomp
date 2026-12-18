@@ -680,10 +680,10 @@ OD_ADDRESS(0x58bb90, 0x5c8)
 DC_LOC(722, 90)
 void CreditsWait()
 {
+    // SoD stores the scroll step and the four panel coordinates before
+    // creating the background and credits bitmaps.
     // Dead in retail (never read; SoD 3.1 /Od 0x58bba9, unconfirmed in
-    // Complete): the scroll step, the panel rectangle and a sixth constant
-    // kept as locals, a second zeroed counter and a flag set once (the
-    // last three names ours).
+    // Complete): a sixth constant, a zeroed counter and a flag set once.
     const int speed = 2;
     const int panelX = 460;
     const int panelY = 10;
@@ -693,24 +693,24 @@ void CreditsWait()
     message msg;
     font* CreditsFont = ResourceManager::GetFont("Credits.fnt");
     int done = 0;
-    int textHeight = CreditsFont->LineLength(Credits[0], 328)
+    int textHeight = CreditsFont->LineLength(Credits[0], panelWidth)
         * CreditsFont->fs.height;
     Bitmap16Bit* credits;
     Bitmap16Bit* background;
     int yOffset = 0;
-    int startOffset = 580;
+    int startOffset = panelHeight;
     int endOffset = 0;
     int unusedCount = 0;
     bool unusedFlag = true;
-    background = new Bitmap16Bit(328, 580);
+    background = new Bitmap16Bit(panelWidth, panelHeight);
     if (!background)
         MemError();
     gpWindowManager->screenBitmap->Draw(
-        460, 10, gpWindowManager->screenBitmap->GetWidth(),
+        panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
         gpWindowManager->screenBitmap->GetHeight(), background->GetMap(0, 0),
         0, 0, background->GetWidth(), background->GetHeight(),
         background->GetPitch(), true);
-    credits = new Bitmap16Bit(328, textHeight + CreditsFont->fs.height);
+    credits = new Bitmap16Bit(panelWidth, textHeight + CreditsFont->fs.height);
     if (!credits)
         MemError();
     credits->FillRect(0, 0, credits->GetWidth(), credits->GetHeight(), 1);
@@ -740,43 +740,44 @@ void CreditsWait()
         if (!done && VideoNeedsUpdate()) {
             background->Draw(0, 0, background->GetWidth(),
                              background->GetHeight(),
-                             gpWindowManager->screenBitmap->GetMap(0, 0), 460,
-                             10, gpWindowManager->screenBitmap->GetWidth(),
+                             gpWindowManager->screenBitmap->GetMap(0, 0),
+                             panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
                              gpWindowManager->screenBitmap->GetHeight(),
                              gpWindowManager->screenBitmap->GetPitch(), false);
             if (startOffset) {
-                startOffset -= 2;
-                int top = startOffset + 10;
-                credits->Draw(0, 0, 328, 580 - startOffset,
-                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
+                startOffset -= speed;
+                int top = startOffset + panelY;
+                credits->Draw(0, 0, panelWidth, panelHeight - startOffset,
+                              gpWindowManager->screenBitmap->GetMap(0, 0), panelX,
                               top, gpWindowManager->screenBitmap->GetWidth(),
                               gpWindowManager->screenBitmap->GetHeight(),
                               gpWindowManager->screenBitmap->GetPitch(), true);
-            } else if (yOffset < textHeight - 580) {
-                yOffset += 2;
-                credits->Draw(0, yOffset, 328, 580,
-                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
-                              10, gpWindowManager->screenBitmap->GetWidth(),
+            } else if (yOffset < textHeight - panelHeight) {
+                yOffset += speed;
+                credits->Draw(0, yOffset, panelWidth, panelHeight,
+                              gpWindowManager->screenBitmap->GetMap(0, 0),
+                              panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
                               gpWindowManager->screenBitmap->GetHeight(),
                               gpWindowManager->screenBitmap->GetPitch(), true);
-            } else if (endOffset <= 580) {
-                yOffset += 2;
-                // The remaining height is advanced inside the argument list:
-                // SoD 3.1 /Od 0x58bf5e adds the step between the GetMap call
-                // and the push of 580 - endOffset.
-                credits->Draw(0, yOffset, 328, 580 - (endOffset += 2),
-                              gpWindowManager->screenBitmap->GetMap(0, 0), 460,
-                              10, gpWindowManager->screenBitmap->GetWidth(),
+            } else if (endOffset <= panelHeight) {
+                yOffset += speed;
+                // SoD 3.1 /Od 0x58bf5e advances endOffset between GetMap
+                // and the push of the remaining height.
+                credits->Draw(0, yOffset, panelWidth,
+                              panelHeight - (endOffset += speed),
+                              gpWindowManager->screenBitmap->GetMap(0, 0),
+                              panelX, panelY, gpWindowManager->screenBitmap->GetWidth(),
                               gpWindowManager->screenBitmap->GetHeight(),
                               gpWindowManager->screenBitmap->GetPitch(), true);
-                if (endOffset > 145)
+                if (endOffset > panelHeight / 4)
                     smallFont->DrawBoundedString(
-                        Credits[1], gpWindowManager->screenBitmap, 460, 10,
-                        328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
+                        Credits[1], gpWindowManager->screenBitmap, panelX, panelY,
+                        panelWidth, panelHeight, font::CHAT,
+                        font::BOTTOM_JUSTIFIED, -1);
             } else {
                 done = 1;
             }
-            gpWindowManager->UpdateScreen(460, 10, 328, 580);
+            gpWindowManager->UpdateScreen(panelX, panelY, panelWidth, panelHeight);
             VideoDrawRects();
         }
     }
@@ -805,12 +806,14 @@ void ShowCredits()
                    gpWindowManager->screenBitmap, 460, 0, false);
 }
 
-// External linkage: retail links it in source order before LostGame
-// (0x4ee1b0); a file-static body would follow its first caller.
+// Android 0x1780d0 names ShowBorderedMovie(int). Both versions load
+// the frame, open the movie at y = 187 and pump events before LostGame.
+// Windows passes the frame name too. ?ShowBorderedMovie@@YAXHPBD@Z
+// gives the only Chinese SoD jump bucket at 0x58c390 (3539).
 VA(0x004ee1b0, 0xF6)
 MAC_ADDRESS(0x10f960, 0x19c)
 OD_ADDRESS(0x58c390, 0x146)
-void playFramedVideo(int videoId, const char* frameName)
+void ShowBorderedMovie(int videoId, const char* frameName)
 {
     // The /Od SoD 3.1 body (0x58c390) constructs one message up front and
     // assigns each event to it; the loop tests the exit flag first.
@@ -854,7 +857,7 @@ OD_ADDRESS(0x58c530, 0x180)
 DC_LOC(879, 68)
 void LostGame()
 {
-    // The /Od SoD 3.1 body (0x58c530) has playFramedVideo's message and
+    // The /Od SoD 3.1 body (0x58c530) has ShowBorderedMovie's message and
     // loop shape.
     bool done = false;
     message msg;
@@ -1087,7 +1090,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // test's else arm deletes pDPlay without a guard of its own, as there
 // (91.36 -> 91.41%).
 // Conclusion (2026-12-10): with these, the /Od callee list equals ours
-// (odbuild compare: only the Complete-only intro playFramedVideo, the arm
+// (odbuild compare: only the Complete-only intro ShowBorderedMovie, the arm
 // order and the older /Od DoSinglePlayerWindow differ), and DoNewGame,
 // DoLoadGame, SetupCDRom and the progress-bar helpers are byte-equal at
 // /Od. The oracle still wants root cb 2859..2892 (ours 2985), 2 free
@@ -1103,7 +1106,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // /Od. The predecessor's one mutable filename costs two fewer tuples
 // here (2985 -> 2983). The Chinese NewMap jump at 0x544c30 supports
 // both const strings with the recovered game type.
-// Unbacked `char*` for playFramedVideo (-2) and a non-const
+// Unbacked `char*` for ShowBorderedMovie (-2) and a non-const
 // set_won (-1) reach 2980; real C2 is 91.16 over 2960..2990,
 // so types cannot supply the ~95..125 tuples.
 // 2026-12-11 free sites: the solver also fits 2 more cb <= 40 root sites
@@ -1134,7 +1137,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // retains now equal their /Od SoD 3.1 bodies (DoCampaignWindow's bool,
 // openCampaignVideo's origin locals, get_starting_position's direct index,
 // the DoMultiPlayerWindow and PickLoadGame switches, LostGame and
-// playFramedVideo's message and loop, ShowCongrats, ShutDown), except the
+// ShowBorderedMovie's message and loop, ShowCongrats, ShutDown), except the
 // large CreditsWait/CongratsWait and NormalDialog's Complete frame size:
 // 91.16 -> 92.85 through candidate costs alone.
 // The oracle then wants root cb 2870..2885 (ours 2983), DrawProgressCount
@@ -1262,7 +1265,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // inline decisions: 93.59 -> 96.75, the state the DrawProgressCount guard
 // lever and `--with cb=2950` used to force, which are no longer needed.
 // The /Od body now differs from SoD's only by Complete's intro
-// playFramedVideo and `gbInCampaign = gbGameOver`
+// ShowBorderedMovie and `gbInCampaign = gbGameOver`
 // (SoD's char store; with Complete's bool the bytes are the same, root
 // cost +5, flat). The residue is OM5's register order. Probes at this
 // state: all six DoLoadGame backdrop-Draw temporaries (a2/a3/a4/b1/d9/b3)
@@ -1322,7 +1325,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // still open.
 // 2026-12-11 lane OM9 (definition order): Mac places openCampaignVideo
 // first (0x10e810, before DrawProgressCount), ShowCredits between
-// CreditsWait and playFramedVideo, DoCampaignWindow(bool, int) between
+// CreditsWait and ShowBorderedMovie, DoCampaignWindow(bool, int) between
 // LostGame and oldmain (0x10fca0) and DoCampaignWindow() before DoNewGame
 // (0x111028); the /Od SoD 3.1 order agrees (its file statics follow their
 // first caller: the overload sits in oldmain's batch, before the
@@ -1361,7 +1364,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // literal origins gives the same bytes, with non-const locals 95.50.
 // SoD 3.0/3.1/3.2 are optimized VC6 builds whose oldmain has the same
 // EDI zero inside the Draw; masking numbers, SoD 3.1's (file offset
-// 0xeee90) differs from Complete's only by the intro playFramedVideo, the
+// 0xeee90) differs from Complete's only by the intro ShowBorderedMovie, the
 // 0x172 origin and the tail's 0/0x7801 in ESI/EDI the other way round.
 // Our source with those two edits reverted misses SoD 3.1 exactly where it
 // misses Complete, so the cause is shared SoD source or TU state, not
@@ -1375,7 +1378,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // forms.
 // 2026-12-12 lane FX1 (fresh reconstruction from the /Od body, Dreamcast
 // and retail): nothing to change. The /Od SoD 3.1 body equals ours but
-// for Complete's intro playFramedVideo and the bool gbInCampaign store,
+// for Complete's intro ShowBorderedMovie and the bool gbInCampaign store,
 // and retail's 158 frame references use our 37 offsets with equal counts,
 // so statements, locals and their lifetimes are settled; what is left is
 // invisible at /Od. Correction to OM11: blocks 141..148 and the EBX
@@ -1399,8 +1402,8 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // prologue, so the 1/10 order does not follow first appearance.
 // 2026-12-12 lane FX3 (Complete-only code; SoD 3.1 as a second target):
 // against the /Od SoD 3.1 build, Complete's oldmain adds only the intro
-// playFramedVideo and openCampaignVideo's origin (370 -> 0); DoNewGame,
-// DoLoadGame, both DoCampaignWindows, LostGame, playFramedVideo,
+// ShowBorderedMovie and openCampaignVideo's origin (370 -> 0); DoNewGame,
+// DoLoadGame, both DoCampaignWindows, LostGame, ShowBorderedMovie,
 // ShowCredits, PickLoadGame, DoSinglePlayerWindow, DoMultiPlayerWindow,
 // ShowCongrats and the four progress-bar helpers equal their /Od bodies,
 // so the restart arm, ShowProgressBar and the tail are SoD's too. Same
@@ -1614,7 +1617,7 @@ int oldmain()
             // (introrim.pcx) after the two videos.
             if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0, 800, 600)
                 && VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0, 800, 600)) {
-                playFramedVideo(
+                ShowBorderedMovie(
                     30,
                     DATA_COMPGEN(0x0067f718, oldMainIntroFrame,
                                  "introrim.pcx"));
@@ -1924,7 +1927,7 @@ int oldmain()
                         || (campaign.getCurrentCampaign() == CAMPAIGN_FINAL
                             && campaign.campaign_won())) {
                         if (campaign.getCurrentCampaign() == CAMPAIGN_GOOD3)
-                            playFramedVideo(
+                            ShowBorderedMovie(
                                 32,
                                 DATA_COMPGEN(0x0067f6d8,
                                              oldMainCampaignIntroFrame,
@@ -5012,7 +5015,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     // Chinese: no 60-pixel frame allowance (Complete and English: 60).
     int boxHeight = 60;
     int lines;
-    dialog_info.m_textExpansion = false;
+    dialog_info.m_useTextScroller = false;
     // Chinese: the text column and the box are at least 612 pixels wide
     // (Complete and English: 256).
     dialog_info.text_widget_width = max(
@@ -5046,7 +5049,7 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     } while (width_changed);
     if (dialog_info.text_widget_height > 200) {
         dialog_info.text_widget_height = 200;
-        dialog_info.m_textExpansion = true;
+        dialog_info.m_useTextScroller = true;
     }
 
     dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + 50);
@@ -5311,7 +5314,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     std::vector<widget*> widgets;
     textWidget* text;
 
-    if (dialog_info.m_textExpansion) {
+    if (dialog_info.m_useTextScroller) {
         widgets.push_back(new type_text_scroller(
             dialog_info.dialog_text.c_str(),
             dialog_info.text_widget_x, dialog_info.text_widget_y,

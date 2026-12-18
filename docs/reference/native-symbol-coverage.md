@@ -584,6 +584,23 @@ video descriptor array at 0x6839c0. The Android table at 0x293c38 opens
 with the same Win3, LoseCstl and LoseCslp stems. Windows reads the main
 and loop clips through both OpenBink and OpenSmacker.
 
+Android also preserves the name `ShowBorderedMovie(int)` at 0x1780d0.
+The code loads a bitmap at 0x1780e2, opens the video at y = 187 at
+0x17810e and pumps input until playback stops. Both the Android and
+the Windows routine precede LostGame. Windows also accepts a frame
+filename. Of the four combinations of int or long with char pointer
+or const char pointer, only `?ShowBorderedMovie@@YAXHPBD@Z` reaches
+bucket 3539. The original Chinese SoD jumps on either side of
+0x58c390 both occupy that bucket.
+
+Seven more entries from the original exclusion list now have named
+Windows definitions. Chinese SoD retains `SleepAllWidgets` (0x41af00),
+`GetBackdrop24` (0x644370) and `DoLuck` (0x6a5fd0). Complete expands
+`CheckCastleAttack` in Main, with a retained Mac body at 0x8627c.
+The game also defines `bMapInitialized` at 0x6972a8, the main menu's
+own `MainMenu` at 0x699660 and the scenario field array `tew` at
+0x69fba8. The historical counts below predate these recoveries.
+
 | kind | total | used | recorded | respelled | comment | platform | unused |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | procedure | 4,369 | 3,155 | 88 | 0 | 0 | 1,126 | 0 |

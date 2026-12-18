@@ -39,7 +39,6 @@ hd:DrawLeatherBorders	procedure	platform	DotEmu's or Loki's Linux layer under th
 hd:DrawMainMenuBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:DrawMarbleBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:DrawSword	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:ShowBorderedMovie	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:VideoDrawPercentage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:combatManager::initBitmaps	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:combatManager::UpdateDirectionsGrid	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
@@ -62,7 +61,6 @@ hd:bitmapBorder24::GetRealWidth	procedure	platform	The ports' 24-bit display pat
 hd:bitmapBorder24::Main	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
 hd:bitmapBorder24::SetImage	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
 hd:bitmapBorder24::zBufferDraw	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
-hd:ResourceManager::GetBackdrop24	procedure	platform	The ports' 24-bit display path (Loki's GetBackdrop24, HD's bitmapBorder24); Complete draws 16-bit only.
 hd:bitmapBorder24	class	platform	The ports' 24-bit display path; Complete draws 16-bit only.
 hd:hero::print_backpack	procedure	hd-only	Profiling and debug-print code compiled into the port; Complete's retail image has none of it.
 hd:SeerAcceptanceText	data	hd-only	RoE seer-hut design: Complete replaces the seer dialogs and fixed text tables with the quest classes and the seerhut.txt columns (seerhuttext.cpp), as Dreamcast's excluded TSeerHut procedures record.
@@ -103,8 +101,6 @@ hd:DDAppBlit	procedure	hd-only	An older interface Complete replaced, as the Drea
 hd:CSprite::DrawRiver	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (t_resource_ptr members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
 hd:CSprite::DrawRoad	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (t_resource_ptr members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
 hd:CHotSeatDlg::WindowHandler	procedure	hd-only	An older interface Complete replaced, as the Dreamcast exclusion and the source comment at the Complete form record (t_resource_ptr members, advManager's DrawRiver/DrawRoad, the winmgr blit, the hot-seat dialog).
-hd:TAdventureMapWindow::SleepAllWidgets	procedure	represented	The original loop survives unused in adventuremapwindow.cpp at SoD 0x41af00. The executive calls heroWindow::Sleep (window.cpp).
-hd:MainMenu	data	conflict	Dreamcast's decorated ?mainMenu@@3PAVTMainMenu@@A spells the TMainMenu pointer mainMenu (mainmenu.cpp); the HD port's capitalized global is the port's spelling.
 hd:soundManager::Init	procedure	platform	SDL_mixer setup (Mix_OpenAudio, Mix_QuerySpec) the port calls from the constructor; Complete opens Miles in soundManager::Open.
 hd:soundManager::StartLastMP3	procedure	platform	The port's SDL_mixer music restart from Android external storage; no Complete counterpart.
 hd:GetNextPlayer	procedure	hd-only	The port's HandlePlayerDrop steps to the next human seat (++ wrapping at 8); Dreamcast and Complete's HandlePlayerDrop (0x556430) call GetPriorPlayer, which the source claims.
@@ -112,9 +108,7 @@ hd:ExtractCampaignMap	procedure	hd-only	Dreamcast's campaign-map extraction (als
 hd:TSingleSelectionWindow::SendGameHeaders	procedure	hd-only	Dreamcast's header broadcast (also retail-less there); Complete streams the headers from CNewPlayerUpdateProc's TransmitRemoteDataDPID calls (singleselectionwindow.cpp).
 hd:TMultiPlayerWindow::OnJoinIPX	procedure	platform	Loki's split of OnJoin per transport (the IPX one a 4-byte stub); Dreamcast and Complete have TMultiPlayerWindow::OnJoin, which the source claims.
 hd:TMultiPlayerWindow::OnJoinTCP	procedure	platform	Loki's split of OnJoin per transport; Dreamcast and Complete have TMultiPlayerWindow::OnJoin, which the source claims.
-hd:combatManager::DoLuck	procedure	hd-only	A luck bolt drawn through DoBolt with no caller in the port or in Dreamcast (whose copy also has no retail counterpart); Complete's DoBolt callers are animate_missile and the chain-lightning loop.
 hd:CampaignWait	procedure	hd-only	The older territory-video wait (Dreamcast too) called from ShowTerritorySmacker; Complete plays video, speech and subtitles in TCampaignBrief::MapTextStruct::play.
-hd:combatManager::CheckCastleAttack	procedure	hd-only	Dreamcast and the port call it from NextArmy and Main; Complete does not (cmbtmgr.cpp's NextArmy note), its tower shots go through army.cpp's KeepAttack call.
 hd:SwitchPage	procedure	hd-only	Paged NormalDialog text (EventWindowHandler, DoNormalDialog); neither Dreamcast nor Complete has a paging helper, so it is taken as the port's.
 hd:type_sacrifice_window::empty_backpack2	procedure	conflict	The port's respelling of the static button handler; Dreamcast's two empty_backpack overloads (one at retail 0x564060) are the source's spelling.
 hd:ResourceManager::Opened	procedure	hd-only	A port accessor with no caller; Complete has no counterpart.
@@ -132,9 +126,7 @@ hd:gSpecialBuildingBaseResourceValues	data	hd-only	An older AI value table no fu
 hd:scrollCommands	data	platform	A vector of the port's queued scroll commands consumed by its advManager::CheckScreenScroll; Complete scrolls from the mouse position directly.
 hd:sgheader	data	hd-only	The port's global save header (game::Save, Load, GetSaveGameHeaders); Complete uses a SavedGameHeader local in each (game.cpp).
 hd:combatCurrentIndex	data	platform	Read by the port's DoCommand and ProcessCombatMsg only; no Dreamcast or Complete counterpart was found.
-hd:bMapInitialized	data	platform	A latch the port's game::SetMapSize sets; no Dreamcast or Complete counterpart.
 hd:RatTransColor	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
-hd:tew	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
 hd:gcCurMapName	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
 hd:bStopOnTrigger	data	represented	Complete folds the table into TAdvObjectTypeTraits::m_stopOnTrigger, filled from g_stopOnTriggerIds (objnames).
 hd:bApproachFromAnyDirection	data	represented	Complete folds the table into TAdvObjectTypeTraits::m_approachFromAnyDirection, filled from g_approachFromAnyDirectionIds (objnames).

@@ -1018,7 +1018,7 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   3.1 and 3.2 executables (`versions/sod-3.*-unwrapped`; oldmain at file
   offset `0xeee90` in 3.1) are optimized VC6 builds with the same menu-loop
   `xor edi, edi` inside the backdrop Draw. Masking numbers, SoD 3.1's
-  oldmain equals Complete's except Complete's intro `playFramedVideo`
+  oldmain equals Complete's except Complete's intro `ShowBorderedMovie`
   (five instructions), the `openCampaignVideo` origin (`push 0x172`) and,
   from the restart arm on, 0 and 0x7801 in ESI/EDI the other way round.
   Our source with those two Complete edits reverted differs from SoD 3.1
@@ -1038,7 +1038,7 @@ Lane OM8 (2026-12-11), read with the passive traces `HOMM3_VC6_WEIGHT_TRACE`,
   consequence of its register state, as OM4 stated, not an IL difference.
 * **A second target checks a lever** (lane FX3, 2026-12-12). Optimized SoD
   3.1 is oldmain's source without Complete's two additions (the intro
-  `playFramedVideo`, `openCampaignVideo`'s origin 370 -> 0), so a knob that
+  `ShowBorderedMovie`, `openCampaignVideo`'s origin 370 -> 0), so a knob that
   stands for the real cause must move our source in SoD's form towards SoD
   3.1 as it moves Complete's form towards Complete. Handles and block
   numbers shift between the two forms (take them from each form's own
