@@ -44,11 +44,7 @@ protected:
     virtual int OnWidgetDeselect(int id, bool& exitFlag);
     void read_headers();
     void update_list();
-
-public:
-    bool acceptSelection();
-
-protected:
+    bool start_campaign();
     static int start_campaign(message& msg);
     static int close_window(message& msg);
     static void slider_change(int state, heroWindow* window);

@@ -252,7 +252,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
         m_selectedRow = row;
 
         if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
-            if (acceptSelection()) {
+            if (start_campaign()) {
                 exitFlag = true;
                 gpWindowManager->dialogReturn = 1;
                 return 1;
@@ -268,10 +268,13 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 
 // The campaign ordinal 20 is the custom-campaign slot
 // select_campaign reserves for a file chosen here.
+//
+// The protected overload fits the SoD jump at 0x4eaf40. Both
+// the list handler and the Begin button call it.
 VA(0x00483670, 0xCE)
 MAC_ADDRESS(0x21fb88, 0x80)
 OD_ADDRESS(0x4eaf40, 0xb8)
-bool t_custom_campaign_window::acceptSelection()
+bool t_custom_campaign_window::start_campaign()
 {
     int index = m_selectedRow + m_firstVisible;
     if (index >= m_campaignHeaders.size())
@@ -300,7 +303,7 @@ int t_custom_campaign_window::start_campaign(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         t_custom_campaign_window* campaignWindow =
             static_cast<t_custom_campaign_window*>(msg.window);
-        if (!campaignWindow->acceptSelection())
+        if (!campaignWindow->start_campaign())
             return 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeY = 1;
@@ -341,7 +344,7 @@ void t_custom_campaign_window::slider_change(int state, heroWindow* window)
 // Dinkumware's _Insertion_sort_1 for the custom-campaign list
 // sort: pointer elements, a by-value empty predicate.
 VA_COMPGEN(0x00483AA0, 0xA0, INSERTION_SORT_1,
-           CampaignHeaderPointerLess)
+           t_campaign_header_ptr_CampaignHeaderPointerLess)
 
 // COMDAT pairing: std::_Sort<t_campaign_header*, CampaignHeaderPointerLess>.
-VA_COMPGEN(0x00483940, 0x151, STD_SORT, t_campaign_header_ptr)
+VA_COMPGEN(0x00483940, 0x151, STD_SORT, t_campaign_header_ptr_CampaignHeaderPointerLess)

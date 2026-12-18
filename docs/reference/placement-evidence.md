@@ -194,7 +194,7 @@ for the methods whose linkage changed.
 | src/Game/soundmgr.cpp | waitEndSampleThread | file-static | 715 | - | - | `0x693540` after launch_sample | `0x59a6b0` after launch_sample | SoD fits, Complete fits | **unknown** |
 | src/Game/townmgr.cpp | CTownNetMsgHandler::CTownNetMsgHandler | inline | 882 | - | - | `0x6db3b0` after townManager::Open | - | SoD fits | **unknown** |
 | src/Game/customcampaign.cpp | TStreamBufFile::TStreamBufFile | inline | 178 | - | - | `0x4f1e50` after TCampaignBrief::ScenarioStruct::loadMapHeader | - | SoD fits | **unknown** |
-| src/Game/customcampaign.cpp | HeroPlaceholderStronger::operator() | inline | 1761 | - | - | `0x4ff2d0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
+| src/Game/customcampaign.cpp | f_compare_placeholders::operator() | inline | 1761 | - | - | `0x4ff2d0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
 | src/Game/wingraph.cpp | ddBlitOpaque | file-static | 175 | - | `0x20ca9c` (out of order) | - | - | no Windows address | **unknown** |
 | src/Game/wingraph.cpp | DDInitGraphics | file-static | 1462 | - | - | `0x72e6f0` after InitGraphics | `0x6014f0` after InitGraphics | SoD fits, Complete fits | **unknown** |
 | src/Game/philai.cpp | valueOfUniversity | file-static | 1512 | - | `0x13eb18` (out of order) | `0x5e5d80` after buy_special_building | `0x525bf0` after AI_enter_town | SoD fits, Complete fits | **unknown** |
@@ -505,7 +505,7 @@ for the methods whose linkage changed.
 | getCampaignBonusHero | file-static | 261 | - | `0x91e3c` | `0x4ec870` after t_start_spell_bonus::apply | `0x4840d0` after t_start_spell_bonus::apply | SoD fits, Complete fits | **proven**: Mac 0x91e3c at its source place; both builds emit it behind its first caller t_start_spell_bonus::apply (SoD 0x4ec870, Complete 0x4840d0), the old ORDER finding customcampaign.cpp:264 |
 | t_crossover_options::usesBitmapIcon | ordinary | 1057 | - | `0x938c4` | `0x4eef00` after t_crossover_options::t_crossover_options | `0x485a30` after TCampaignBrief::ScenarioStruct::read | SoD fits, Complete differs | **proven**: Mac 0x938c4 and SoD 0x4eef00 agree with the source; Complete's address is the /OPT:ICF survivor of the two usesBitmapIcon bodies, after canUseCrossoverPool (config/source/va-order-placements.tsv) |
 | offerArtifactToPlayerHeroes | file-static | 1681 | - | `0x951b0` | `0x4f1c00` after TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts | - | SoD fits | **proven** |
-| HeroPlaceholderStronger::operator() | inline | 1761 | - | - | `0x4ff2d0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
+| f_compare_placeholders::operator() | inline | 1761 | - | - | `0x4ff2d0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
 | collectCrossoverArtifacts | file-static | 1880 | - | `0x95a78` | `0x4f1ca0` after TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts | - | SoD fits | **proven** |
 | convertLegacyCampaignHero | file-static | 3083 | - | `0x98cb0` | `0x4f63e0` after SCampaign::load | - | SoD fits | **proven** |
 
