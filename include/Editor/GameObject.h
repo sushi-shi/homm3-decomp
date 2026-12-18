@@ -68,7 +68,7 @@ public:
     }
     bool hasTrigger() const { return _m_objectTypeIter->first.hasTrigger() != 0; }
     const TTilePoint& getTriggerLoc() const { return _m_objectTypeIter->first.getTriggerLoc(); }
-    const std::bitset<kNumTerrainTypes>& getTerrainMask() const { return _m_objectTypeIter->first._m_terrainMask; }
+    const TTerrainMask& getTerrainMask() const { return _m_objectTypeIter->first._m_terrainMask; }
     TAdventureObjectType getType() const
     {
         return TAdventureObjectType(_m_objectTypeIter->first.getType());
@@ -83,7 +83,7 @@ public:
     // Loki or here, so retail has no body.
     const std::string& getImageName() const { return _m_objectTypeIter->first.getImageName(); }
     unsigned int getImageNum() const { return _m_objectTypeIter->first.getImageNum(); }
-    const std::bitset<kNumTerrainTypes>& getRecommendedTerrainMask() const
+    const TTerrainMask& getRecommendedTerrainMask() const
     {
         return _m_objectTypeIter->first.getRecommendedTerrainMask();
     }
