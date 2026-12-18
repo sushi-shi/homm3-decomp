@@ -907,12 +907,11 @@ spelling now compiles both builds exactly (2026-12-17).
   accepts the overloaded name only in an initializer, so a Mac compile of
   this unit needs a typed local here (the unit's Mac compile currently
   stops earlier, in `widget.h`).
-- `combatManager::InitiateSpell` reads the mirror chance before
-  `Random(1, 100)` in both builds. Chinese SoD 3.1 (0x69a89b) keeps
-  the result in ESI in a direct comparison. The Complete reconstruction
-  names the chance to reproduce this order under /O2 (0x59ec50).
-  English SoD 3.0, 3.1 and 3.2 also read the chance first. The distinct
-  source spellings are inferred and have the same gameplay result.
+- `combatManager::InitiateSpell` compares the mirror chance directly
+  with `Random(1, 100)` in both trees. Chinese SoD 3.1 (0x69a89b) keeps
+  the chance in ESI across the roll. Complete (0x59eeca) uses EDI.
+  Declaring the random utility before the combat classes gives the
+  same call order under /O2 as in English SoD 3.0, 3.1 and 3.2.
 - Both shipyard scans stop when they find a square whose connection
   has already been visited. Chinese SoD 3.1 compares the bit to zero
   at 0x613370. Complete's reconstruction selects true or false in the

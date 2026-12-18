@@ -1,5 +1,6 @@
 #include "va.h"
 #include "includes.h"
+#include "misc.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -23,7 +24,6 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
-#include "misc.h"
 #include "mousemgr.h"
 #include "path.h"
 #include "prefs.h"
