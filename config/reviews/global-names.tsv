@@ -54,8 +54,8 @@ g_boatBlockedHexes	proven	blocked_hexes
 g_creatureGenerator1Types	no-compatible-dc-ref	
 g_walkSpeedPixels	no-compatible-dc-ref		Complete 0x63d6c8 (const int[5]) is referenced by 0x480380 advManager::animate_move. Player movement-speed setting indexes the cursor movement pixel step. No matching named data reference in advManager::animate_move (DC 0x7a7f4).
 g_scrollDelayValues	no-compatible-dc-ref		Complete 0x63d6dc (const int[5]) is referenced by 0x480380 advManager::animate_move. Map scrolling selects a delay from this five-value table. No matching named data reference in advManager::animate_move (DC 0x7a7f4).
-g_campaignVideoIds	no-native-counterpart		Complete 0x63d734 (const int[101]) is referenced by 0x488fb0 TCampaignBrief::MapTextStruct::play. Complete's campaign movie ordinal selects the video ID passed to the player. No paired DC reader identifies this object.
-g_legacyCampaignScenarioIndices	no-native-counterpart		Complete 0x63d8c8 (const int[7][4]) is referenced by 0x48a310 SCampaign::load. The seven fixed scenario rows are translated to the variable-length campaign scenario vector. No paired DC reader identifies this object.
+g_campaignVideoIds	no-native-counterpart		Complete 0x63d734 (const int[101]) is referenced by 0x488fb0 t_campaign_movie::play. Complete's campaign movie ordinal selects the video ID passed to the player. No paired DC reader identifies this object.
+g_legacyCampaignScenarioIndices	no-native-counterpart		Complete 0x63d8c8 (const int[7][4]) is referenced by 0x48a310 t_campaign_state::read. The seven fixed scenario rows are translated to the variable-length campaign scenario vector. No paired DC reader identifies this object.
 g_terrainCost	proven	terrain_cost
 g_roadCostRow	proven	road_terrain_map
 g_gamesDirectoryPrefix	no-compatible-dc-ref		Complete 0x63e65c (const char[9]) is referenced by 0x4beea0 game::SaveGame, 0x4bf330 game::LoadGame. The Windows game-file path formatter reuses the literal .\\GAMES\\. No matching named data reference in game::LoadGame (DC 0xaa0d0).
@@ -299,7 +299,7 @@ g_campaignMapTraits	only-count-differs
 g_campaignMovieTraitsImp	no-native-counterpart		Complete 0x66b7d0 (TCampaignMovieTraits[101]) has no direct instruction relocation to the object in the retail inventory. The writable campaign movie descriptors receive names from the loader; a separate array-reference cell exposes them to consumers. No paired DC reader identifies this object.
 g_campaignMovieTraits	no-native-counterpart		Complete 0x66baf8 (const TCampaignMovieTraits (&)[101]) has no direct instruction relocation to the object in the retail inventory. Read-only array-reference cell bound to the Complete campaign movie descriptor storage. No paired DC reader identifies this object.
 g_campaignMusicCues	no-native-counterpart		Complete 0x66c090 (SCampaignMusicCue[49]) is referenced by 0x45e250 InitializeCampaignMusicTraitsTable. The campaign music loader writes the track string for each cue into this array. No paired DC reader identifies this object.
-g_campaignMusicTraits	no-native-counterpart		Complete 0x66c218 (const SCampaignMusicCue *) is referenced by 0x488ee0 TCampaignBrief::CampaignHeaderStruct::startMusic, 0x488fb0 TCampaignBrief::MapTextStruct::play. Pointer initialized to the start of the campaign music cue records; its distinct Windows storage is preserved. No paired DC reader identifies this object.
+g_campaignMusicTraits	no-native-counterpart		Complete 0x66c218 (const SCampaignMusicCue *) is referenced by 0x488ee0 t_campaign_header::startMusic, 0x488fb0 t_campaign_movie::play. Pointer initialized to the start of the campaign music cue records; its distinct Windows storage is preserved. No paired DC reader identifies this object.
 g_campaignPreviews	proven	CampaignSmacks	The campaign selector reads CampaignSmacks records. DC 0x1bc104 and Windows 0x66c498 begin with the same campaign IDs in order, and both constructors index the table per campaign.
 g_lastCampaignHoverId	no-compatible-dc-ref	
 g_campaignFileNames	proven	campaignMapNames
@@ -865,8 +865,8 @@ g_heroScreenWindowId	no-native-counterpart		HeroView passes 6 in EDX at 0x4e18ae
 g_vialOfDragonBloodBonus	no-native-counterpart		When the hero wields the Vial of Dragon Blood and the creature has the dragon attribute, applyCreatureStatBonuses loads five at 0x4e61d6 and adds it to both attack and defense.
 g_campaignVersionWideArtifacts	no-native-counterpart		The campaign loader compares its version with six at 0x48816e to choose between the 129-bit Armageddon's Blade and 144-bit Complete artifact carry masks.
 g_crossoverPrimaryArtifactSlots	no-native-counterpart		Crossover hero initialization iterates sixteen saved equipment records at 0x486643. Those slots are unequipped and restored around the primary skill transfer.
-g_crossoverBonusAmount	no-native-counterpart		Blood scenario three gives Mutare four extra points each in attack and defense during crossover, with immediate additions at 0x486861 and 0x486885.
-g_crossoverPatrolRadius	no-native-counterpart		Xeron's story-specific crossover for Armageddon's Blade scenarios six and seven stores a patrol radius of ten at 0x4868aa around the map trigger.
+g_mutareCrossoverSkillBonus	no-native-counterpart		In Blood, scenario index 3, Mutare gains four points of attack and defense during crossover. The immediate additions are at 0x486861 and 0x486885.
+g_xeronCrossoverPatrolRadius	no-native-counterpart		In Armageddon’s Blade, scenario indices 6 and 7, Xeron receives a ten-tile patrol around the map trigger at 0x4868aa.
 g_campaignVideoLowered	no-native-counterpart		The campaign movie selector compares video ID 0x11 at 0x488fdd and sends this individual movie to the lower playback position.
 g_campaignVideoFirstLowered	no-native-counterpart		The comparison with video ID 0x18 at 0x488fe2 starts the range of campaign movies that use the lower Y coordinate.
 g_campaignVideoRaised	no-native-counterpart		Video ID 0x45 at 0x488fe7 is the exception within the lowered range, retaining the top-of-screen position.
