@@ -2423,9 +2423,6 @@ void t_campaign_movie::play()
     VideoOpen(g_campaignVideoIds[m_video], 0, videoY, 0, 0,
               m_video != g_campaignVideoNoFade, false, true);
 
-    // The /Od SoD 3.1 body (0x4f3d50) keeps the scroll interval and the
-    // subtitle strip's rectangle as local constants, with three more
-    // nothing reads (1, 60 and a zero); their names are inferred.
     bool finished = false;
     bool speechStarted = false;
     bool textDone;
@@ -2434,15 +2431,16 @@ void t_campaign_movie::play()
     const int SCROLL_INTERVAL = 0x8e;
     long nextScroll = GameTime::Get() + SCROLL_INTERVAL;
     message msg;
-    const int SCROLL_STEP = 1;
-    // The subtitle strip: 608 wide at the screen's (96, 510), 82 tall,
-    // scrolled one line at a time. The strip bitmap is one font line taller
+    // Scroll one pixel per tick. The strip bitmap is one font line taller
     // than the text so the first line can slide in.
+    const int SCROLL_STEP = 1;
     const int STRIP_WIDTH = 0x260;
     const int STRIP_HEIGHT = 0x52;
     const int STRIP_X = 0x60;
     const int STRIP_Y = 0x1fe;
-    const int STRIP_BOTTOM_GAP = 0x3c;
+    // Dead in retail (never read; SoD 3.1 /Od 0x4f3e2d, unconfirmed in
+    // Complete): no known use for this constant after the rectangle.
+    const int unusedSixty = 60;
     int textHeight = bigFont->LineLength(m_subtitles.c_str(), STRIP_WIDTH)
                       * bigFont->fs.height;
     Bitmap16Bit* strip = NULL;
@@ -2450,7 +2448,7 @@ void t_campaign_movie::play()
     int scrollDelay = bigFont->fs.height;
     // Dead in retail (never read; SoD 3.1 /Od 0x4f3e7d, unconfirmed in
     // Complete): a cleared int beside the scroll state.
-    int scrollLines = 0;
+    int unusedZero = 0;
     bool speechDone;
     bool videoDone = false;
     long textEnd;
@@ -2523,10 +2521,10 @@ void t_campaign_movie::play()
             if (strip) {
                 if (redraw) {
                     if (scrollDelay)
-                        --scrollDelay;
+                        scrollDelay -= SCROLL_STEP;
                     else if (scrollY < textHeight
                                             - g_campaignSubtitleScrollMargin)
-                        ++scrollY;
+                        scrollY += SCROLL_STEP;
                 }
                 strip->FillRect(STRIP_X, STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT, 0);
                 if (scrollDelay) {
