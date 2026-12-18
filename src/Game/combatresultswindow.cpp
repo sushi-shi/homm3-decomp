@@ -67,17 +67,17 @@ DATA(0x00694fbc) static TCombatResultsWindow* g_combatResultsWnd;
 //      creatureType); with creatureType the more-referenced field it biases
 //      to creatureType instead, which is retail's +0x5500 base. (+0.1%)
 
-// Dreamcast lines 101/107/108/110/111 also settle the strongest-stack source
-// shape: an `amount` and an enum-typed `type`, scoped `numMons`, and a
-// separately loaded AI value. Each walk keeps its own amount and type (the
-// older Dreamcast body shares one pair): the
-// Chinese SoD /Od body (0x4c7410) compares the AI value with [ebp-0x1c] in
-// the attacker's walk and [ebp-0x34] in the defender's, and the casualty
-// loop uses a third pair. The SH4 line-111 assignment copies the
-// loop slot into `type`, exactly matching retail's retained ESI slot; the odd
-// enum type is therefore shared source, not a port difference. Dreamcast also
-// proves TTextResource::operator[] at all eighteen text sites, two source
-// calls to header-inline button::set_hotkey, and twenty-two Widgets.push_back
+// Dreamcast records numMons separately in each portrait loop. At
+// 0x6864c and 0x6864e it saves the best AI value and the slot in r4 and
+// r13. The chosen slot corresponds to ESI in Complete. The only recorded
+// type and amount belong to the outer scope. Their stack slots at sp+0x38
+// and sp+0x3c hold the creature type and loss count at 0x68df2 and 0x68dfa.
+// The portrait loops may have reused that pair. The PC loop names and the
+// enum type of the selected slot are inferred.
+// Chinese SoD /Od 0x4c7410 compares the AI value with [ebp-0x1c] for the
+// attacker and [ebp-0x34] for the defender. The casualty loop uses a third
+// pair. Dreamcast also retains all eighteen TTextResource::operator[] sites,
+// two calls to header-inline button::set_hotkey, and twenty-two Widgets.push_back
 // calls. Keep those Dreamcast facts explicit while checking the resulting
 // candidate only against retail. This
 // TU's independently proved push_back arm lets both hotkey wrappers lower to
@@ -168,8 +168,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         // No hero on this side: name the side's strongest surviving stack
         // instead, ranked by the embedded traits row's AI value, and say it
         // in the plural as soon as more than one stack is alive. The Arrow
-        // Tower (0x95) never counts. The native `type` local holds the
-        // chosen SLOT, not a creature type.
+        // Tower (0x95) never counts. Here type holds the slot index
+        // used to look up the chosen stack's name and portrait.
         //
         // Evidence: SoD frame order type, amount, value, slot, numMons,
         // stack at [ebp-0x18] to [ebp-0x2c], with value and slot left
