@@ -47,8 +47,8 @@ public:
     // Both ctors seed it to 1; no located consumer reads it yet.
     bool check_resistance;  // +0x10
 
-    type_enchant_data(SpellID newSpell, TSkillMastery newMastery,
-                      long newPower, long newDuration);
+    type_enchant_data(SpellID new_spell, TSkillMastery new_mastery,
+                      long new_power, long new_duration);
     long get_mastery_value() const;
 };
 SIZE(type_enchant_data, 0x14);
@@ -69,8 +69,8 @@ public:
     bool cast_now;  // +0x20 (0)
 
     type_spell_choice();
-    type_spell_choice(SpellID newSpell, TSkillMastery newMastery,
-                      long newPower, long newDuration);
+    type_spell_choice(SpellID new_spell, TSkillMastery new_mastery,
+                      long new_power, long new_duration);
 };
 SIZE(type_spell_choice, 0x24);
 

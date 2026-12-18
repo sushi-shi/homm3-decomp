@@ -55,8 +55,8 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
 // All callers are in this TU; keep ordinary static helpers in native order.
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                           bool complex_choice);
-static bool wants_skill(const hero* our_hero, TSecondarySkill skill,
-                                bool complex_choice);
+static bool wants_skill(const hero* our_hero, TSecondarySkill first,
+                         bool complex_choice);
 static long get_school_value(const hero* our_hero, TSecondarySkill skill);
 
 int AI_resource_cost(const playerData* player, const int resources[]);
