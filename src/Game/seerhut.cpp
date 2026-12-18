@@ -452,7 +452,7 @@ MAC_ADDRESS(0x164c84, 0x30)
 OD_ADDRESS(0x65ded0, 0x3b)
 std::string type_skill_quest::get_goal_text() const
 {
-    return skillRequirementText(m_requiredSkills);
+    return get_skill_string(m_requiredSkills);
 }
 
 // Mac-only body: the implicit destructor CodeWarrior emits, with the delete
@@ -466,7 +466,7 @@ OD_ADDRESS(0x65df20, 0x9e)
 std::string type_skill_quest::get_rollover_text() const
 {
     return format_string(get_quest_text().m_descriptionFormat.c_str(),
-                         skillRequirementText(m_requiredSkills).c_str());
+                         get_skill_string(m_requiredSkills).c_str());
 }
 
 MAC_ADDRESS(0x164d6c, 0x8)
@@ -494,14 +494,14 @@ bool type_skill_quest::can_complete_quest(const hero* currentHero)
 // helper: slot 4's retail frame (sub esp, 0x64) keeps the extra four bytes
 // only this function-scope declaration produces (see slot 4's note).
 MAC_ADDRESS(0x164e44, 0xc0)
-void type_skill_quest::showSkillRequirementsDialog(
-    const char* text, const signed char* skills)
+void type_skill_quest::do_dialog(
+    const char* text, const char skills[kNumPrimarySkills])
 {
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
-            resource.resource = 0x1f + i;
+            resource.resource = RES_PRIMARY_SKILL_ATTACK + i;
             resource.qualifier = 0x10000
                 | static_cast<unsigned short>(skills[i]);
             dialogResources.push_back(resource);
@@ -526,8 +526,8 @@ void type_skill_quest::showSkillRequirementsDialog(
 // - Mac 0x164f28..0x164ff4 stores either the required byte or zero in
 //   separate arms.
 // Windows: retail calls the vector allocator constructor in both expanded
-// copies of showSkillRequirementsDialog (0x56db88, 0x56dc08) and all four
-// string _Tidy bodies. Those calls need skillRequirementText to be an inline
+// copies of do_dialog (0x56db88, 0x56dc08) and all four
+// string _Tidy bodies. Those calls need get_skill_string to be an inline
 // candidate: saved by C1 (cost below 175), it is budget-tested and charged
 // at 0x56dc13 although its string return keeps the call, and it counts
 // among the sites that divide the first copy's budget. With that helper at
@@ -544,7 +544,7 @@ MAC_ADDRESS(0x164f04, 0x250)  // anchor-vtable 0x6417c4 slot 4 + exact HD struct
 void type_skill_quest::do_progress_dialog(const hero* currentHero)
 {
     int i;
-    signed char missing[kNumPrimarySkills];
+    char missing[kNumPrimarySkills];
     for (i = 0; i < kNumPrimarySkills; ++i) {
         if (m_requiredSkills[i] > currentHero->GetPrimarySkill(i))
             missing[i] = m_requiredSkills[i];
@@ -555,13 +555,13 @@ void type_skill_quest::do_progress_dialog(const hero* currentHero)
     if (m_progressText.length() > 0) {
         // Windows consumes the returned string directly; Mac 0x165014..0x165028
         // keeps that same temporary alive through the dialog, without a copy.
-        showSkillRequirementsDialog(get_progress_text().c_str(), missing);
+        do_dialog(get_progress_text().c_str(), missing);
     } else {
-        std::string requirement = skillRequirementText(missing);
+        std::string requirement = get_skill_string(missing);
         std::string text = format_string(
             get_quest_text().m_progressFormat.c_str(), requirement.c_str());
         text += get_deadline_text();
-        showSkillRequirementsDialog(text.c_str(), missing);
+        do_dialog(text.c_str(), missing);
     }
 }
 
@@ -575,7 +575,7 @@ VA(0x0056dd60, 0xF5)
 MAC_ADDRESS(0x165154, 0x54)  // anchor-vtable 0x6417c4 slot 5 + dialog picture rows, retail-only
 void type_skill_quest::do_proposal_dialog()
 {
-    showSkillRequirementsDialog(
+    do_dialog(
         get_proposal_text().c_str(), m_requiredSkills);
 }
 
@@ -621,8 +621,8 @@ void type_skill_quest::save(TAbstractFile* file)
 VA(0x0056dfa0, 0x124)
 MAC_ADDRESS(0x1652cc, 0xc4)
 OD_ADDRESS(0x65e4e0, 0xe9)
-std::string type_skill_quest::skillRequirementText(
-    const signed char (&skills)[4]) const
+std::string type_skill_quest::get_skill_string(
+    const char skills[kNumPrimarySkills]) const
 {
     int i;
     std::vector<std::string> requirements;
@@ -641,7 +641,7 @@ std::string type_skill_quest::skillRequirementText(
 // the last two cleanups. The floor budget of 1000 less get_text's 51
 // leaves 949 / 3 = 316 >= 307 at the second assignment, so that assign
 // expands (49.31%) unless 41..645 units are charged before it. The charge is
-// skillRequirementText itself: a saved body (cost 174, see above) is
+// get_skill_string itself: a saved body (cost 174, see above) is
 // budget-tested and charged at its call although the call stays. Mac
 // 0x165390 retains the same 11 calls as this source.
 // Rejected before that was known: a reference or row local inside
@@ -655,7 +655,7 @@ OD_ADDRESS(0x65e610, 0x116)
 void type_skill_quest::update()
 {
     const type_quest_text& texts = get_quest_text();
-    std::string requirement = skillRequirementText(m_requiredSkills);
+    std::string requirement = get_skill_string(m_requiredSkills);
 
     if (m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),

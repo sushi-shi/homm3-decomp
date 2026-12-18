@@ -2562,7 +2562,7 @@ remains). The site also counts in `remaining` for every earlier sibling.
 
 So a retail call to an ordinary function says nothing about whether that
 function was a candidate. One brace pair decides it:
-`type_skill_quest::skillRequirementText` (0x56dfa0) cost 176 with its
+`type_skill_quest::get_skill_string` (0x56dfa0) cost 176 with its
 single-statement `if` braced and 174 without. Its own bytes are the same.
 At 176 the body is never saved, its two callers see no site and no charge,
 and both miss retail's decisions; at 174 each call is charged 174:
