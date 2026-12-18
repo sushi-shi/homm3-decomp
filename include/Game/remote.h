@@ -580,7 +580,7 @@ int TransmitRemoteData(CNetMsg* pMsg, int toWho,
 int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed);
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
-int calc_crc_long(unsigned char* buf, int len);
+int calc_crc_long(unsigned char* buffer, int len);
 // DC remote.cpp:1411, dc 0x11ce68; retail ReceiveSaveGame keeps this
 // cleanup boundary out of line on both fatal in-game receive paths.
 // Retail .bss 0x699510, Dreamcast's giEndSequence, in kb.obj's

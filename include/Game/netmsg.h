@@ -464,7 +464,7 @@ public:
         m_size = GetSize();
     }
 
-    // The wire extent; readers consume only the address of m_text.
+    // The wire extent; readers consume only the address of m_sMsg.
     DC_ADDRESS(0x11f690, 0x18)
     DC_LOC(411, 2)
     unsigned long GetSize()
@@ -686,11 +686,11 @@ public:
     // Complete widened it with the field.
     DC_ADDRESS(0x023170, 0x54)
     DC_LOC(563, 4)
-    CMCTeleportHero(THeroID id, type_point location)
+    CMCTeleportHero(THeroID heroId, type_point point)
         : CMapChange(RS_TELEPORT_HERO, 0x1c)
     {
-        m_heroId = id;
-        m_point = location;
+        m_heroId = heroId;
+        m_point = point;
     }
 };
 SIZE(CMCTeleportHero, 0x1c);
@@ -824,15 +824,15 @@ public:
     THeroID m_heroId;
     type_point m_point;
 
-    // DC 0xd597e default-constructs m_point before id/location assignment.
+    // DC 0xd597e default-constructs m_point before hero ID and point assignments.
     // Dreamcast's id is signed char; that moves hero::Deallocate (99.83%).
     DC_ADDRESS(0x0d5964, 0x54)
     DC_LOC(675, 4)
-    CMCDeadHero(THeroID id, type_point location)
+    CMCDeadHero(THeroID heroId, type_point point)
         : CMapChange(RS_DEAD_HERO, sizeof(CMCDeadHero))
     {
-        m_heroId = id;
-        m_point = location;
+        m_heroId = heroId;
+        m_point = point;
     }
 };
 SIZE(CMCDeadHero, 0x1c);
@@ -843,17 +843,17 @@ public:
     type_point m_point;
     int m_playerPos;
 
-    // DC 0x9cc3a constructs m_point before the id/location/player stores.
+    // DC 0x9cc3a constructs m_point before the hero ID, point and player stores.
     // Dreamcast's id is signed char; that moves hero::PlaceInMap (99.31%)
     // and DoEventPrison (98.68%).
     DC_ADDRESS(0x09cc1c, 0x5c)
     DC_LOC(690, 5)
-    CMCRecruitHero(THeroID id, type_point location, int player)
+    CMCRecruitHero(THeroID heroId, type_point point, int playerPos)
         : CMapChange(RS_RECRUIT_HERO, sizeof(CMCRecruitHero))
     {
-        m_heroId = id;
-        m_point = location;
-        m_playerPos = player;
+        m_heroId = heroId;
+        m_point = point;
+        m_playerPos = playerPos;
     }
 };
 SIZE(CMCRecruitHero, 0x20);

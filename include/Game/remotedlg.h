@@ -57,7 +57,7 @@ public:
     virtual ~CAnimatedDlg();
     virtual bool Setup(const char* cText, font* pFont,
                                 const char* sSprite, int seq);  // slot 13
-    virtual void CalcDimensions(const char* cText, font* currentFont,
+    virtual void CalcDimensions(const char* cText, font* pFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);  // slot 12
     virtual int handle_message(message& msg);  // slot 3
