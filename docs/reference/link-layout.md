@@ -1475,6 +1475,36 @@ while keeping the cursor's order. Both units had seen these declarations
 through the game header. Their direct include is inferred. Neither
 unit constructs a message to prove where those declarations came from.
 
+### The Angelic Alliance alignment mask (2026-12-18)
+
+Complete 0x44a460, Chinese SoD 0x489f60 and Mac 0x0578b4 return one
+bitset for the five towns grouped by the artifact. The free function
+`get_angelic_alliance_alignment_mask` follows the name of
+`type_angelic_alliance_artifact`. Its Chinese jump hash is 3429 in a
+3429–3430 interval. The old `getAllianceAlignmentSet` hashes to 3984.
+The function name and local `result` are inferences. The second static
+`initialized` controls the five assignments independently of the
+compiler guard that constructs the bitset.
+
+In Complete the guard at 0x69385c precedes Lava and the bitset at
+0x693884 sits between Water and Grass. The Chinese build places the
+bitset and guard at 0x81febc and 0x81fec0, between the split dialog
+pointer at 0x81feb8 and Subterranean at 0x81fec4. Under the two calling
+conventions `result` falls into both intervals. The guard hashes the
+function and its own compiler number independently. With the new name
+`$S71` misses both intervals, while `$S79`, `$S85` and `$S91` fit both.
+
+The split dialog needs `armygrp.h` for the creature type and
+`advmgr_popup.h` for its base. Neither the dialog nor the army group
+needs the adventure manager itself. Removing that dependency costs one
+number. The town manager includes `remote.h`, where the message queue
+and its handlers use `CNetMsg`. Including `netmsg.h` there adds nine
+numbers through the two hero assignments in the inline
+`CTradeRequestMsg` constructor. This produces `$S79`. The path is
+inferred and agrees with the cursor's Dreamcast order of `game.h`,
+`remote.h`, `netmsg.h`. The 34 affected Complete objects together
+give the same executable under unmodified LINK.
+
 ### Campaign and map declarations in Complete (2026-12-18)
 
 The deleting destructor of `hero` at 0x45ff00 calls the ordinary one

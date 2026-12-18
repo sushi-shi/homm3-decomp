@@ -11,7 +11,6 @@
 #include "abstractfile.h"
 #include "armygrp.h"
 
-#include "advmgr.h"
 #include "armygrp_split.h"
 #include "border.h"
 #include "button.h"
@@ -353,26 +352,26 @@ int TSplitWindow::WindowHandler(message& msg)
 VA(0x0044a460, 0x55)
 MAC_ADDRESS(0x0578b4, 0x108)
 OD_ADDRESS(0x489f60, 0xdd)
-const std::bitset<kNumTownTypes>& getAllianceAlignmentSet()
+const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask()
 {
-    // A function-local static, also inlined in getMorale and
-    // get_morale_description. The function's and the static's names fit
-    // retail's .bss order (the guard ahead of every mask, the set between
-    // the water and grass masks); no native spelling.
-    DATA_COMPGEN_GUARD(0x0069385c, angelicAlignmentsGuard, angelicAlignments)
+    // The Angelic Alliance treats these five towns as one morale group.
+    // The compiler guard constructs the bitset. initialized tracks the fill.
+    //
+    // The inferred names fit the SoD jump and both Windows static layouts.
+    DATA_COMPGEN_GUARD(0x0069385c, resultGuard, result)
     DATA(0x00693884)
-    static std::bitset<kNumTownTypes> angelicAlignments;
+    static std::bitset<kNumTownTypes> result;
     DATA(0x00693890)
-    static bool groupedAlignmentsBuilt = false;
-    if (!groupedAlignmentsBuilt) {
-        angelicAlignments[eTownCastle] = true;
-        angelicAlignments[eTownRampart] = true;
-        angelicAlignments[eTownTower] = true;
-        angelicAlignments[eTownFortress] = true;
-        angelicAlignments[eTownStronghold] = true;
-        groupedAlignmentsBuilt = true;
+    static bool initialized = false;
+    if (!initialized) {
+        result[eTownCastle] = true;
+        result[eTownRampart] = true;
+        result[eTownTower] = true;
+        result[eTownFortress] = true;
+        result[eTownStronghold] = true;
+        initialized = true;
     }
-    return angelicAlignments;
+    return result;
 }
 
 // Resurrection only tests undead; Bless adds the damage-high test of
@@ -733,8 +732,8 @@ int armyGroup::GetAlignments(unsigned char (*alignments)[kNumTownTypes + 1]) con
 
 // Dead in retail (never called; SoD 3.1 /Od 0x48ade0, unconfirmed in
 // Complete): nothing calls it, so the linker drops its body.
-// Complete getMorale additionally groups allied alignments before applying
-// this adjustment, through getMoraleAlignmentCount's shared census.
+// GetMorale also accounts for the Angelic Alliance when counting
+// alignments before it applies this adjustment.
 DC_ADDRESS(0x04ec98, 0x16)
 OD_ADDRESS(0x48ade0, 0x28)
 DC_LOC(748, 11)
@@ -947,7 +946,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         int grouped = 0;
         for (int a = -1; a < kNumTownTypes; ++a) {
             if (alignments[a + 1] > 0 && a != -1) {
-                if (getAllianceAlignmentSet()[a])
+                if (get_angelic_alliance_alignment_mask()[a])
                     ++grouped;
             }
         }
@@ -1298,7 +1297,7 @@ std::string armyGroup::get_morale_description(
         int grouped = 0;
         for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
             if (alignments[alignment + 1] > 0 && alignment != -1) {
-                if (getAllianceAlignmentSet()[alignment])
+                if (get_angelic_alliance_alignment_mask()[alignment])
                     ++grouped;
             }
         }

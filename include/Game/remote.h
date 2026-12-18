@@ -10,8 +10,8 @@
 #include "playercount.h"
 #include "textntry.h"
 #include "window.h"
+#include "netmsg.h"
 
-class CNetMsg;
 class CNetMsgHandler;
 class textWidget;
 class sample;

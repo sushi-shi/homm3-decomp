@@ -1238,7 +1238,7 @@ rva	slot
 # Local-static atexit callbacks: a claimed parent registers each address
 # with _atexit; local_cleanups pairs the site with the parent's current
 # object and compares the complete emitted body and its callees.
-# armygrp: getAllianceAlignmentSet registers the bitset's empty destructor.
+# armygrp: get_angelic_alliance_alignment_mask registers the bitset's empty destructor.
 0x4a4c0	-
 # creaturetype: InitializeCreatureTypeTraits, three TAutoStrPtr arrays.
 0x7b7c0	-

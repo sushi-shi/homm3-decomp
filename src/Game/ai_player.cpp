@@ -211,7 +211,7 @@ static int net_value_of_location(hero* current_hero,
                        long* strategic_map,
                        struct pathCell* path_cell,
                        searchArray* search_array);
-const std::bitset<kNumTownTypes>& getAllianceAlignmentSet();
+const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask();
 int CanBuy(const town* currTown, int buildingId);
 double get_trade_ratio(EGameResource source, EGameResource dest,
                      double efficiency);
@@ -2065,7 +2065,8 @@ MAC_ADDRESS(0x02f990, 0x78)
 int type_AI_creature_swapper::normalizeAlignment(int alignment) const
 {
     if (m_hasAngelicAlliance) {
-        const std::bitset<kNumTownTypes>& alliedAlignments = getAllianceAlignmentSet();
+        const std::bitset<kNumTownTypes>& alliedAlignments =
+            get_angelic_alliance_alignment_mask();
         if (alliedAlignments[alignment]) {
             int firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
@@ -5428,7 +5429,8 @@ MAC_ADDRESS(0x038238, 0x26c)
 long type_angelic_alliance_artifact::get_value(
     const hero* owner, bool equipped, bool exact) const
 {
-    std::bitset<kNumTownTypes> alliedAlignments = getAllianceAlignmentSet();
+    std::bitset<kNumTownTypes> alliedAlignments =
+        get_angelic_alliance_alignment_mask();
     int playerId = owner->playerOwner;
     playerData* player = &gpGame->player[playerId];
     long total = 0;
