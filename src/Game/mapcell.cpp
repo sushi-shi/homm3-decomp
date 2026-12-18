@@ -3869,11 +3869,9 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
 // indices. The caption is the same pooled "Error!" readMapObjects claims,
 // written bare here.
 
-// The type word the stream carries is not the one that survives: it is
-// re-read out of the record and remapped through the 16-byte
-// adventure-object trait rows at 0x660428, taking the DWORD at +8. It is
-// spelled as a four-byte copy because 0x660428's one admitted extern is
-// `unsigned char (*)[16]`.
+// The missing-mask report uses the original object type. Only then
+// does the game replace it with m_baseType from the adventure-object
+// trait table at 0x660428, a dword at offset eight in each 16-byte row.
 
 // Four of the record's fields are read and thrown away - two 2-byte
 // landscape masks into one slot, and the object-group byte before the
@@ -3881,8 +3879,9 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
 
 // The full-width type read uses the native enum, then commits only after
 // the short-read guard. DC's CObjectType reference, separate int count, and
-// char dummy[2] are canonical source facts; the image-name buffer is
-// aggregate-initialized.
+// char dummy[2] are recorded in Dreamcast. It assigns tempText at
+// sp+0x70 to ImageName before reversing it in place. The six bytes
+// read into inBuf at sp+0x38 supply each of the four footprint masks.
 VA(0x00503780, 0x4C0)
 DC_ADDRESS(0x0f1cd8, 0x5f2)
 MAC_ADDRESS(0x126478, 0x528)  // order-map: calls _strrev + sprintf + PointToSpriteResource 0x55cf50 x2 + the 0x55d0d0 resource reader x4 (DC call counts match exactly); called by readMapObjects
@@ -3893,24 +3892,24 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     int count;
     int int_buffer;
     char char_buffer;
-    char imageName[100] = { 0 };
+    char tempText[100] = { 0 };
     int x;
-    unsigned char packed[6];
+    unsigned char inBuf[6];
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
-    count = infile->read(imageName, int_buffer);
-    tempObjectType.ImageName = imageName;
+    count = infile->read(tempText, int_buffer);
+    tempObjectType.ImageName = tempText;
 
-    strrev(imageName);
-    imageName[0] = 'k';
-    imageName[1] = 's';
-    imageName[2] = 'm';
-    strrev(imageName);
+    strrev(tempText);
+    tempText[0] = 'k';
+    tempText[1] = 's';
+    tempText[2] = 'm';
+    strrev(tempText);
 
     bool error = false;
-    LODFile* maskFile = ResourceManager::PointToSpriteResource(imageName);
+    LODFile* maskFile = ResourceManager::PointToSpriteResource(tempText);
     if (maskFile == NULL) {
         error = true;
         maskFile = ResourceManager::PointToSpriteResource(
@@ -3927,32 +3926,32 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
                                             sizeof(char_buffer));
     tempObjectType.Height = char_buffer;
 
-    ResourceManager::ReadFromResource(maskFile, packed, sizeof(packed));
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
+    ResourceManager::ReadFromResource(maskFile, inBuf, sizeof(inBuf));
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
         tempObjectType.PlacementMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
     }
 
-    count = infile->read(packed, sizeof(packed));
-    if (count < sizeof(packed))
+    count = infile->read(inBuf, sizeof(inBuf));
+    if (count < sizeof(inBuf))
         return -1;
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
         tempObjectType.PassableMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
     }
 
-    ResourceManager::ReadFromResource(maskFile, packed, sizeof(packed));
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
+    ResourceManager::ReadFromResource(maskFile, inBuf, sizeof(inBuf));
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
         tempObjectType.ShadowMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
     }
 
-    count = infile->read(packed, sizeof(packed));
-    if (count < sizeof(packed))
+    count = infile->read(inBuf, sizeof(inBuf));
+    if (count < sizeof(inBuf))
         return -1;
-    for (x = 0; x < sizeof(packed) * 8; ++x) {
+    for (x = 0; x < sizeof(inBuf) * 8; ++x) {
         tempObjectType.TriggerMask[x] =
-            (packed[x / 8] & (1 << (x % 8))) != 0;
+            (inBuf[x / 8] & (1 << (x % 8))) != 0;
     }
 
     char dummy[2];
