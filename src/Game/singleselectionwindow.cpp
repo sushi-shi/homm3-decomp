@@ -3260,8 +3260,8 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     if (m_humanTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
-        int selectedFilter = min(maxHumanPlayerCount, m_humanTeamCount);
-        WidgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
+        int humanTeams = min(maxHumanPlayerCount, m_humanTeamCount);
+        WidgetSetStatus(humanTeams + 0x129, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = 0x133; i <= 0x13b; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
@@ -3845,23 +3845,23 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
             continue;
 
         typeText = GetWidget(i + HUMAN_CPU1_ID);
-        handicapButton = GetWidget(i + 207);
+        handicapButton = GetWidget(i + HANDICAP1_ID);
         nameText = GetWidget(i + HERO_SETTING_1_ID);
-        flagButton = GetWidget(i + 263);
+        flagButton = GetWidget(i + HERO_POSITION_1_ID);
         heroDetail = GetWidget(i + FACE_ID_1);
         townDetail = GetWidget(i + TOWN_ID_1);
         bonusDetail = GetWidget(i + BONUS_ID_1);
         if (!IsMultiPlayer())
             nameEdit = static_cast<textEntryWidget*>(GetWidget(i + PLAYER_NAME_EDIT_1));
-        townPrev = GetWidget(i + 215);
-        townNext = GetWidget(i + 223);
+        townPrev = GetWidget(i + TOWN_LEFT1_ID);
+        townNext = GetWidget(i + TOWN_RITE1_ID);
         townNext->y = townPrev->y = nextColor * 50 + 133;
         flagButton->y = 130 - y + nextColor * 50;
 
-        heroPrev = GetWidget(i + 231);
-        bonusPrev = GetWidget(i + 247);
-        heroNext = GetWidget(i + 239);
-        bonusNext = GetWidget(i + 255);
+        heroPrev = GetWidget(i + HERO_LEFT1_ID);
+        bonusPrev = GetWidget(i + RES_LEFT1_ID);
+        heroNext = GetWidget(i + HERO_RITE1_ID);
+        bonusNext = GetWidget(i + RES_RITE1_ID);
         heroNext->y = bonusNext->y = heroPrev->y = bonusPrev->y = nextColor * 50 + 133;
 
         handicapButton->y = typeText->y = nextColor * 50 + 151;
@@ -3960,17 +3960,17 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     durationSlider->hide();
     for (int i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + HUMAN_CPU1_ID)->hide();
-        GetWidget(i + 207)->hide();
+        GetWidget(i + HANDICAP1_ID)->hide();
         GetWidget(i + HERO_SETTING_1_ID)->hide();
-        GetWidget(i + 263)->hide();
+        GetWidget(i + HERO_POSITION_1_ID)->hide();
         if (!IsMultiPlayer())
             GetWidget(i + PLAYER_NAME_EDIT_1)->hide();
-        GetWidget(i + 215)->hide();
-        GetWidget(i + 223)->hide();
-        GetWidget(i + 231)->hide();
-        GetWidget(i + 239)->hide();
-        GetWidget(i + 247)->hide();
-        GetWidget(i + 255)->hide();
+        GetWidget(i + TOWN_LEFT1_ID)->hide();
+        GetWidget(i + TOWN_RITE1_ID)->hide();
+        GetWidget(i + HERO_LEFT1_ID)->hide();
+        GetWidget(i + HERO_RITE1_ID)->hide();
+        GetWidget(i + RES_LEFT1_ID)->hide();
+        GetWidget(i + RES_RITE1_ID)->hide();
         GetWidget(i + FACE_ID_1)->hide();
         GetWidget(i + TOWN_ID_1)->hide();
         GetWidget(i + BONUS_ID_1)->hide();
@@ -5971,8 +5971,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case HERO_LEFT7_ID:
     case HERO_LEFT8_ID: {
         if (!IsHost()) {
-            CRequestHeroFaceMsg netMsg(-1);
-            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            CRequestHeroFaceMsg msg(-1);
+            TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         } else {
             int clickPos = msg.codeY - HERO_LEFT1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
@@ -5996,8 +5996,8 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case HERO_RITE7_ID:
     case HERO_RITE8_ID: {
         if (!IsHost()) {
-            CRequestHeroFaceMsg netMsg(1);
-            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            CRequestHeroFaceMsg msg(1);
+            TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         } else {
             int clickPos = msg.codeY - HERO_RITE1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
@@ -6176,10 +6176,10 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case HANDICAP7_ID:
     case HANDICAP8_ID: {
         if (IsHost() || remoteClick) {
-            int pos = msg.codeY - HANDICAP1_ID;
-            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+            int i = msg.codeY - HANDICAP1_ID;
+            CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
             if (!player)
-                player = netPlayerHandler.GetCompPlayerInPos(pos);
+                player = netPlayerHandler.GetCompPlayerInPos(i);
             if (player) {
                 player->m_handicap =
                     static_cast<signed char>((player->m_handicap + 1) % 3);
@@ -6191,7 +6191,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                                     int(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
-                DrawHeroAdvancedOption(pos, true, -1);
+                DrawHeroAdvancedOption(i, true, -1);
             }
         }
         break;
@@ -7845,7 +7845,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
             } else {
                 if (player->m_playerPos != -1) {
                     button* b = static_cast<button*>(
-                        GetWidget(player->m_playerPos + 263));
+                        GetWidget(player->m_playerPos + HERO_POSITION_1_ID));
                     b->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
@@ -7896,7 +7896,7 @@ void TSingleSelectionWindow::OnUpdatePlayerPosMsg(CNetMsg* pNetMsg)
         if (!pPlayer)
             pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (pPlayer) {
-            GetWidget(pPlayer->m_playerPos + 207)->send_message(
+            GetWidget(pPlayer->m_playerPos + HANDICAP1_ID)->send_message(
                 widget::WIDGET_SET_TEXT, int(HandiText[pPlayer->m_handicap]));
         }
     }
@@ -8589,14 +8589,14 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
 {
     if (position == -1)
         position = CalcPosition(playerPos);
-    widget* flag = GetWidget(playerPos + 263);
-    flag->Draw();
+    button* b = static_cast<button*>(GetWidget(playerPos + HERO_POSITION_1_ID));
+    b->Draw();
     Panels[playerPos]->Draw(0, 0, Panels[0]->GetWidth(),
                                  Panels[0]->GetHeight(),
                                  gpWindowManager->screenBitmap, 57,
                                  position * 50 + 128, true);
     GetWidget(playerPos + HUMAN_CPU1_ID)->Draw();
-    GetWidget(playerPos + 207)->Draw();
+    GetWidget(playerPos + HANDICAP1_ID)->Draw();
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(playerPos);
     if (pPlayer == NULL)
         pPlayer = netPlayerHandler.GetCompPlayerInPos(playerPos);
@@ -8655,8 +8655,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 -1);
     } else {
         TTownType townType = GetDisplayTown(playerPos);
-        widget* left = GetWidget(playerPos + 215);
-        widget* rite = GetWidget(playerPos + 223);
+        widget* left = GetWidget(playerPos + TOWN_LEFT1_ID);
+        widget* rite = GetWidget(playerPos + TOWN_RITE1_ID);
         if (CanChooseTown(playerPos)) {
             left->enable(true);
             rite->enable(true);
@@ -8686,8 +8686,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
         THeroID heroFace = GetDisplayFace(playerPos);
-        left = GetWidget(playerPos + 231);
-        rite = GetWidget(playerPos + 239);
+        left = GetWidget(playerPos + HERO_LEFT1_ID);
+        rite = GetWidget(playerPos + HERO_RITE1_ID);
         bool canChooseHero = this->CanChooseHero(playerPos);
         if (canChooseHero) {
             left->enable(true);
@@ -8732,8 +8732,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
-        left = GetWidget(playerPos + 247);
-        rite = GetWidget(playerPos + 255);
+        left = GetWidget(playerPos + RES_LEFT1_ID);
+        rite = GetWidget(playerPos + RES_RITE1_ID);
         int sprite;
         int agr = pPlayer->m_startBonusIndex;
         switch (agr) {
