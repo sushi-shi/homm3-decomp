@@ -7148,17 +7148,17 @@ OD_ADDRESS(0x681220, 0x12e)
 DC_LOC(6837, 17)
 bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
 {
-    CNewSetupInfoMsg* msg = static_cast<CNewSetupInfoMsg*>(pNetMsg);
-    gpGame->sSetup = msg->m_gameSetupOptions;
-    m_randomMapSelected = msg->m_randomMapSelected;
-    m_mapSize = msg->m_mapSize;
-    m_mapLevels = msg->m_mapLevels;
-    m_humanPlayerCount = msg->m_humanPlayerCount;
-    m_humanTeamCount = msg->m_humanTeamCount;
-    m_computerPlayerCount = msg->m_computerPlayerCount;
-    m_computerTeamCount = msg->m_computerTeamCount;
-    m_waterContent = msg->m_waterContent;
-    m_monsterStrength = msg->m_monsterStrength;
+    CNewSetupInfoMsg* pMsg = static_cast<CNewSetupInfoMsg*>(pNetMsg);
+    gpGame->sSetup = pMsg->m_gameSetupOptions;
+    m_randomMapSelected = pMsg->m_randomMapSelected;
+    m_mapSize = pMsg->m_mapSize;
+    m_mapLevels = pMsg->m_mapLevels;
+    m_humanPlayerCount = pMsg->m_humanPlayerCount;
+    m_humanTeamCount = pMsg->m_humanTeamCount;
+    m_computerPlayerCount = pMsg->m_computerPlayerCount;
+    m_computerTeamCount = pMsg->m_computerTeamCount;
+    m_waterContent = pMsg->m_waterContent;
+    m_monsterStrength = pMsg->m_monsterStrength;
     durationIndex = gpGame->sSetup.turnDuration;
     durationSlider->SetState(durationIndex);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
