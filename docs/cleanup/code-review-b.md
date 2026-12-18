@@ -215,7 +215,7 @@ Adopted:
 - smackmgr:
   - `MB_OK` for the four error boxes.
   - The archive header reads use `sizeof` of their counts and of
-    `VideoHeaderStruct`/`SoundHeaderStruct` (both have SIZE asserts).
+    `AnimHeaderStruct`/`SoundHeaderStruct` (both have SIZE asserts).
   - A note that `m_smkAudioStem != ""` compares pointers and holds only
     through literal pooling.
   - A data note on the descriptor table's repeated rows: rows 43/44 are

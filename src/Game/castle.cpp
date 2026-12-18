@@ -24,8 +24,7 @@ enum ECastleHallWidgetId {
     CASTLE_BUILD_NAME_FIRST_ID = 0x258,
     CASTLE_BUILD_ICON_FIRST_ID = 0x2bc,
     CASTLE_BUILD_BUTTON_FIRST_ID = 0x320,
-    CASTLE_ROLLOVER_DRAW_FIRST_ID = 0x1f5,
-    CASTLE_ROLLOVER_TEXT_ID = 0x1f6
+    CASTLE_ROLLOVER_DRAW_FIRST_ID = 0x1f5
 };
 
 // Retail table initializers, in the layouts used by their named consumers.

@@ -159,9 +159,6 @@ dreamcast:ResourceManager::SaturateGraphics::count	data	not restored	See Resourc
 dreamcast:TResourceDisplay::Clear::slot_order	data	represented	Clear's unread copy is present at SoD 0x7c966c. With both local arrays in the source VC6 keeps just Update's at 0x641008 in Complete.
 dreamcast:NewfullMap::readShipyardData::legal_cells	data	represented	Complete moved the boat-cell search out of readShipyardData; NewfullMap::initializeShipyardBoatPositions (0x500de0) owns legal_cells (0x67faa8).
 dreamcast:combatManager::CastSpell::bolt_files	data	represented	Complete's combatManager::animateMagicArrow (0x59fde0, Mac 0x1904c8) owns bolt_files (0x6421ec) and angles (0x642200).
-dreamcast:AnimHeaderStruct	class	represented	smackmgr.h's VideoHeaderStruct, with Dreamcast's member spellings (filename, offset); the Dreamcast tag changes VC6 output in LoadAnimHeaders, DeleteAnimHeaders and openSmackerTrack.
-dreamcast:AnimHeaderStruct::filename	member	represented	VideoHeaderStruct::filename (see AnimHeaderStruct).
-dreamcast:AnimHeaderStruct::offset	member	represented	VideoHeaderStruct::offset (see AnimHeaderStruct).
 dreamcast:TArtifactAllowedInSlotPred	class	not restored	A binary_function<TArtifact, TArtifactSlot, bool> wrapper of artifactAllowedInSlot. No image instantiates it (no Dreamcast operator() body, no Loki or retail binder2nd); restoring it would add <functional> to artifact.h's units.
 dreamcast:CSprite::DrawRiver	method	not restored	Declared in Dreamcast's CSprite.h with no body in any image; advManager::DrawRiver draws through CSprite::DrawTile.
 dreamcast:CSprite::DrawRoad	method	not restored	See CSprite::DrawRiver; advManager::DrawRoad draws through CSprite::DrawTile.

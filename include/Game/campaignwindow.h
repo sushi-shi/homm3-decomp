@@ -61,10 +61,10 @@ public:
     // page is finished: the constructor seeds it available with the rest
     // of the Armageddon's Blade page and then clears it on the first
     // incomplete sibling, skipping itself in that test. Its state also
-    // gates the row's own locked overlay, camp1fwX.pcx ("fw" is the
-    // campaign's code, Foolhardy Waywardness, not "forward").
+    // gates camp1fwX.pcx, the locked overlay for Foolhardy Waywardness.
+    // The filename table selects fool.h3c at the same index.
     enum ECampaignRows {
-        CAMPAIGN_ROW_AB_SEALED = 11
+        CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS = 11
     };
 
     // The handler dispatches on the escape key (KEYCODE_ESCAPE) with a
@@ -129,18 +129,21 @@ private:
     int convertID2HelpID(int id) const;
 };
 
-// Complete-only initialized campaign-preview table at retail 0x66c498:
-// twenty 0x50-byte rows, one per campaign, indexed by `id -
-// CAMPAIGN_FIRST_ID`. Every one of the eight descriptor dwords is
-// byte-proven, six of them twice over - OpenPreview (0x45e7c0) hands
+// Dreamcast's ?CampaignSmacks@@3PAUCampaignSmackStruct@@A at 0x1bc104
+// holds seven 0x48-byte rows. Complete retains the opening video IDs
+// (7, 8, 10, 9, 11, 12, 13) and adjusts the video and text coordinates.
+// Complete adds a still image and widget ID before the playback snapshot.
+//
+// The twenty 0x50-byte rows at 0x66c498 are indexed by
+// `id - CAMPAIGN_FIRST_ID`. openPreview (0x45e7c0) hands
 // +0x00/+0x04/+0x08 to VideoOpen and then builds the row's still as
 // `bitmapBorder16(+0x04, +0x08, 200, 116, +0x1c, +0x18, 0x800)`, which
 // fixes the image name and the widget id; the constructor reads
 // +0x04/+0x08 again for the check-mark plate and +0x0c/+0x10/+0x14 for
 // the caption box. The 12-dword tail is the row's private snapshot of
 // BinkManager::playingBINK aggregate, written by
-// OpenPreview and restored by the destructor and the hover handler.
-struct SCampaignPreview {
+// openPreview and restored by the destructor and the hover handler.
+struct CampaignSmackStruct {
     int m_video;
     int m_x;
     int m_y;
@@ -151,8 +154,8 @@ struct SCampaignPreview {
     int m_widgetId;
     BinkManager::BinkManagerStruct m_binkState;
 };
-SIZE(SCampaignPreview, 0x50);
-extern SCampaignPreview CampaignSmacks[20];
+SIZE(CampaignSmackStruct, 0x50);
+extern CampaignSmackStruct CampaignSmacks[20];
 
 extern THelpText gCampaignWindowHelp[24];
 

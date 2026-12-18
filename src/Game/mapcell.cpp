@@ -3992,7 +3992,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
         return -1;
     if (error)
         return READ_OBJECT_TYPE_DEFAULT_MASK;
-    return 1;
+    return READ_OBJECT_TYPE_OK;
 }
 
 // The final Write returns 1, not 0, on success.

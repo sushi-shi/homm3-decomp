@@ -572,16 +572,14 @@ bool g_musicWasPlaying = false;
 DATA(0x00699618)
 int gbNoDialogMenusOn = 0;
 
-// Values read from the retail image (.data 0x67f930, stride 8): a
-// zero sentinel row - the scan's scanPosition=0 default - then the
-// three surviving menu commands and 0x9ccc, an app-specific command
-// (AppCommand's default arm forwards it to kb.cpp's
-// HandleAppSpecificMenuCommands; unnamed until kb.cpp lands).
+// The menu table at 0x67f930 starts with the fallback row for a failed
+// command lookup. AppCommand handles the next three entries and forwards
+// Exit to HandleAppSpecificMenuCommands.
 DATA(0x0067f930)
 SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },
     { KBWIN_MENU_FULLSCREEN, 1, 1 },
     { KBWIN_MENU_HELP, 1, 1 },
     { KBWIN_MENU_ABOUT, 1, 1 },
-    { 0x9ccc, 1, 1 },
+    { APP_MENU_EXIT, 1, 1 },
 };

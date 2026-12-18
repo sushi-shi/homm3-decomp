@@ -17,7 +17,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-DATA(0x0066c498) SCampaignPreview CampaignSmacks[20] = {
+DATA(0x0066c498) CampaignSmackStruct CampaignSmacks[20] = {
     { 7, 90, 72, 58, 192, 270, "campgd1s.pcx", 108, { NULL } },
     { 8, 42, 244, 8, 364, 270, "campgd2s.pcx", 109, { NULL } },
     { 10, 313, 244, 276, 364, 270, "campneus.pcx", 110, { NULL } },
@@ -74,7 +74,7 @@ MAC_ADDRESS(0x069dec, 0x190)
 OD_ADDRESS(0x4ac4f0, 0x118)
 void TCampaignWindow::openPreview(int campaignIndex)
 {
-    SCampaignPreview* preview = &CampaignSmacks[campaignIndex];
+    CampaignSmackStruct* preview = &CampaignSmacks[campaignIndex];
 
     VideoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
               PREVIEW_HEIGHT, 1, false, true);
@@ -160,11 +160,11 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         m_campaignAvailable[9] = true;
         m_campaignAvailable[10] = true;
         m_campaignAvailable[12] = true;
-        m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = true;
+        m_campaignAvailable[CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS] = true;
         for (int chain = 7; chain <= 12; ++chain) {
             if (!gpGame->sCampaign.isCampaignCompleted(chain)
-                    && chain != CAMPAIGN_ROW_AB_SEALED) {
-                m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED] = false;
+                    && chain != CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS) {
+                m_campaignAvailable[CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS] = false;
                 break;
             }
         }
@@ -208,7 +208,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         Widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
             BACKGROUND_ID, "campnosc.pcx", 0x800));
 
-    if (!m_campaignAvailable[CAMPAIGN_ROW_AB_SEALED]
+    if (!m_campaignAvailable[CAMPAIGN_ROW_FOOLHARDY_WAYWARDNESS]
             && campaignSet == CAMPAIGN_SET_AB)
         Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
             BACKGROUND_ID, "camp1fwX.pcx", 0x800));
@@ -227,7 +227,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     }
 
     for (campaign = m_firstCampaign; campaign <= last; ++campaign) {
-        SCampaignPreview* preview = &CampaignSmacks[campaign];
+        CampaignSmackStruct* preview = &CampaignSmacks[campaign];
         if (gpGame->sCampaign.isCampaignCompleted(campaign))
             Widgets.push_back(new bitmapBorder(
                 preview->m_x + 6,
@@ -395,7 +395,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
             case TCampaignWindow::CAMPAIGN_FIRST_ID + 18:
             case TCampaignWindow::CAMPAIGN_LAST_ID: {
                 // Keep the preview row across HideText and GetWidget.
-                SCampaignPreview* preview =
+                CampaignSmackStruct* preview =
                     &CampaignSmacks[hoverID
                         - TCampaignWindow::CAMPAIGN_FIRST_ID];
                 g_campaignWindow->HideText();
