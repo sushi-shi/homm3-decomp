@@ -885,7 +885,7 @@ DATA(0x006aa630) heroWindow* multiWin;
 // base, and the Dreamcast constructor's one parameter is that same bar.
 class CTownNetMsgHandler : public CAdvMgrNetMsgHandler {
 public:
-    TResourceDisplay* m_resourceDisplay;  // DC: pResourceDisplay, +0x0c
+    TResourceDisplay* m_resourceDisplay;  // +0x0c
 
     // Inlined in townManager::Open.
     DC_ADDRESS(0x181418, 0x50)
@@ -1392,10 +1392,10 @@ TTownScreenWindow::TTownScreenWindow()
                                  0, 1, false, 0, 2));
     Widgets.push_back(new button(744, 382, 48, 30, DIVIDE_ID, "tsbtns.def",
                                  0, 1, false, 32, 2));
-    button* control = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
-                                 "tsbtns.def", 4, 5, true, 28, 2);
-    control->set_hotkey(KEYCODE_ESCAPE);
-    Widgets.push_back(control);
+    button* exitButton = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
+                                    "tsbtns.def", 4, 5, true, 28, 2);
+    exitButton->set_hotkey(KEYCODE_ESCAPE);
+    Widgets.push_back(exitButton);
 
     Widgets.push_back(new bitmapBackedTextWidget(
         7, 555, 734, 19, NULL,
@@ -2756,10 +2756,10 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
                                      font::PRIMARY, 41,
                                      font::CENTER_JUSTIFIED, 0, 8));
 
-    button* mageButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
+    button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def", 0, 1, true, 28, 2);
-    mageButton->set_hotkey(KEYCODE_ESCAPE);
-    Widgets.push_back(mageButton);
+    exitButton->set_hotkey(KEYCODE_ESCAPE);
+    Widgets.push_back(exitButton);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -5068,7 +5068,7 @@ int townManager::Main(message& msg)
             case HALL_CITY_ID:
             case HALL_CAPITOL_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     handle_hall_click();
                 }
@@ -5079,7 +5079,7 @@ int townManager::Main(message& msg)
             case MAGE_GUILD4_ID:
             case MAGE_GUILD5_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     handle_mage_guild_click();
                     currTown->GiveSpells(NULL);
@@ -5090,7 +5090,7 @@ int townManager::Main(message& msg)
             case CASTLE_CITADEL_ID:
             case CASTLE_CASTLE_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     TCastleWindow* castleWin = new TCastleWindow;
                     if (!castleWin)
@@ -5116,7 +5116,7 @@ int townManager::Main(message& msg)
                 break;
             case TAVERN_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     DoTownTavern();
                     RedrawTownScreen();
@@ -5124,7 +5124,7 @@ int townManager::Main(message& msg)
                 break;
             case DOCK_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     int boatBuilt;
                     gpWindowManager->BroadcastMessage(
@@ -5166,7 +5166,7 @@ int townManager::Main(message& msg)
                 break;
             case MARKETPLACE_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else if (gpCurPlayer->IsLocalHuman()
                            && currTown->playerOwner == giCurPlayer) {
                     DoMarketplace();
@@ -5176,7 +5176,7 @@ int townManager::Main(message& msg)
                 break;
             case MARKETPLACE_SILO_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     sprintf(cTemp,
                             GetBuildingInfo(currTown, code, true, true));
@@ -5186,7 +5186,7 @@ int townManager::Main(message& msg)
                 break;
             case BLACKSMITH_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     DoBlacksmith(currTown->occupyingHero,
                                  currTown->townType);
@@ -5215,7 +5215,7 @@ int townManager::Main(message& msg)
                 break;
             case EXTRA_1_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     switch (currTown->townType) {
                     case eTownCastle:
@@ -5260,7 +5260,7 @@ int townManager::Main(message& msg)
                 case eTownDungeon:
                 case eTownStronghold:
                     if (rclick)
-                        goto building_popup;
+                        goto buildingPopup;
                     else {
                         strcpy(cTemp,
                                GetBuildingInfo(currTown, code, true, true));
@@ -5273,7 +5273,7 @@ int townManager::Main(message& msg)
                 break;
             case SPECIAL_BUILDING_ID:
                 if (rclick)
-                    goto building_popup;
+                    goto buildingPopup;
                 else {
                     switch (currTown->townType) {
                     case eTownTower:
@@ -5295,7 +5295,7 @@ int townManager::Main(message& msg)
                 break;
             case HOLY_GRAIL_ID:
                 if (rclick) {
-building_popup:
+buildingPopup:
                     strcpy(cTemp, GetBuildingInfo(currTown, code, true, true));
                     NormalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
                                  code, -1, 0, -1, 0, -1, 0);
@@ -6218,17 +6218,17 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     EGameResource resources[NUM_RESOURCES];
     int amounts[NUM_RESOURCES];
     // Dead in retail (never read; SoD 3.1 /Od 0x6f10a0, unconfirmed in
-    // Complete): iOffset and iTotalWidth.
+    // Complete): offset and totalWidth.
     // The /Od SoD 3.1 body (0x6f10a0) zeroes two locals nothing reads: one
     // ahead of i, one after the cost query and again before the icon is
     // loaded. Their names are inferred; i and numResources start at 0 too.
-    int iOffset = 0;
+    int offset = 0;
     int i = 0;
     int numResources = 0;
 
     numResources = currTown->get_build_cost(
         (type_building_id)buildingId, resources, amounts);
-    int iTotalWidth = 0;
+    int totalWidth = 0;
     int iThisWidth;
 
     TBuyBuildWindow* window = new TBuyBuildWindow(202, 40, buildingId);
@@ -6242,7 +6242,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     window->BroadcastMessage(msg);
 
-    iTotalWidth = 0;
+    totalWidth = 0;
     CSprite* resourceIcon = ResourceManager::GetSprite("Resource.def");
     iThisWidth = resourceIcon->GetWidth();
     for (i = 0; i < numResources; i++) {
@@ -7831,73 +7831,73 @@ int TCastleWindow::WindowHandler(message& msg)
                 Recruit(msg.codeY - ROW_FRAME_ID);
                 break;
 
-            case ROW_STAT_LABEL_1_ID:
-            case ROW_STAT_LABEL_1_ID + 1:
-            case ROW_STAT_LABEL_1_ID + 2:
-            case ROW_STAT_LABEL_1_ID + 3:
-            case ROW_STAT_LABEL_1_ID + 4:
-            case ROW_STAT_LABEL_1_ID + 5:
-            case ROW_STAT_LABEL_1_ID + 6:
-                Recruit(msg.codeY - ROW_STAT_LABEL_1_ID);
+            case ROW_ATTACK_LABEL_ID:
+            case ROW_ATTACK_LABEL_ID + 1:
+            case ROW_ATTACK_LABEL_ID + 2:
+            case ROW_ATTACK_LABEL_ID + 3:
+            case ROW_ATTACK_LABEL_ID + 4:
+            case ROW_ATTACK_LABEL_ID + 5:
+            case ROW_ATTACK_LABEL_ID + 6:
+                Recruit(msg.codeY - ROW_ATTACK_LABEL_ID);
                 break;
 
-            case ROW_STAT_LABEL_2_ID:
-            case ROW_STAT_LABEL_2_ID + 1:
-            case ROW_STAT_LABEL_2_ID + 2:
-            case ROW_STAT_LABEL_2_ID + 3:
-            case ROW_STAT_LABEL_2_ID + 4:
-            case ROW_STAT_LABEL_2_ID + 5:
-            case ROW_STAT_LABEL_2_ID + 6:
-                Recruit(msg.codeY - ROW_STAT_LABEL_2_ID);
+            case ROW_DEFENSE_LABEL_ID:
+            case ROW_DEFENSE_LABEL_ID + 1:
+            case ROW_DEFENSE_LABEL_ID + 2:
+            case ROW_DEFENSE_LABEL_ID + 3:
+            case ROW_DEFENSE_LABEL_ID + 4:
+            case ROW_DEFENSE_LABEL_ID + 5:
+            case ROW_DEFENSE_LABEL_ID + 6:
+                Recruit(msg.codeY - ROW_DEFENSE_LABEL_ID);
                 break;
 
-            case ROW_STAT_LABEL_3_ID:
-            case ROW_STAT_LABEL_3_ID + 1:
-            case ROW_STAT_LABEL_3_ID + 2:
-            case ROW_STAT_LABEL_3_ID + 3:
-            case ROW_STAT_LABEL_3_ID + 4:
-            case ROW_STAT_LABEL_3_ID + 5:
-            case ROW_STAT_LABEL_3_ID + 6:
-                Recruit(msg.codeY - ROW_STAT_LABEL_3_ID);
+            case ROW_DAMAGE_LABEL_ID:
+            case ROW_DAMAGE_LABEL_ID + 1:
+            case ROW_DAMAGE_LABEL_ID + 2:
+            case ROW_DAMAGE_LABEL_ID + 3:
+            case ROW_DAMAGE_LABEL_ID + 4:
+            case ROW_DAMAGE_LABEL_ID + 5:
+            case ROW_DAMAGE_LABEL_ID + 6:
+                Recruit(msg.codeY - ROW_DAMAGE_LABEL_ID);
                 break;
 
-            case ROW_STAT_LABEL_4_ID:
-            case ROW_STAT_LABEL_4_ID + 1:
-            case ROW_STAT_LABEL_4_ID + 2:
-            case ROW_STAT_LABEL_4_ID + 3:
-            case ROW_STAT_LABEL_4_ID + 4:
-            case ROW_STAT_LABEL_4_ID + 5:
-            case ROW_STAT_LABEL_4_ID + 6:
-                Recruit(msg.codeY - ROW_STAT_LABEL_4_ID);
+            case ROW_HEALTH_LABEL_ID:
+            case ROW_HEALTH_LABEL_ID + 1:
+            case ROW_HEALTH_LABEL_ID + 2:
+            case ROW_HEALTH_LABEL_ID + 3:
+            case ROW_HEALTH_LABEL_ID + 4:
+            case ROW_HEALTH_LABEL_ID + 5:
+            case ROW_HEALTH_LABEL_ID + 6:
+                Recruit(msg.codeY - ROW_HEALTH_LABEL_ID);
                 break;
 
-            case ROW_STAT_LABEL_5_ID:
-            case ROW_STAT_LABEL_5_ID + 1:
-            case ROW_STAT_LABEL_5_ID + 2:
-            case ROW_STAT_LABEL_5_ID + 3:
-            case ROW_STAT_LABEL_5_ID + 4:
-            case ROW_STAT_LABEL_5_ID + 5:
-            case ROW_STAT_LABEL_5_ID + 6:
-                Recruit(msg.codeY - ROW_STAT_LABEL_5_ID);
+            case ROW_SPEED_LABEL_ID:
+            case ROW_SPEED_LABEL_ID + 1:
+            case ROW_SPEED_LABEL_ID + 2:
+            case ROW_SPEED_LABEL_ID + 3:
+            case ROW_SPEED_LABEL_ID + 4:
+            case ROW_SPEED_LABEL_ID + 5:
+            case ROW_SPEED_LABEL_ID + 6:
+                Recruit(msg.codeY - ROW_SPEED_LABEL_ID);
                 break;
 
-            case ROW_STAT_LABEL_6_ID:
-            case ROW_STAT_LABEL_6_ID + 1:
-            case ROW_STAT_LABEL_6_ID + 2:
-            case ROW_STAT_LABEL_6_ID + 3:
-            case ROW_STAT_LABEL_6_ID + 4:
-            case ROW_STAT_LABEL_6_ID + 5:
-            case ROW_STAT_LABEL_6_ID + 6:
-                Recruit(msg.codeY - ROW_STAT_LABEL_6_ID);
+            case ROW_GROWTH_LABEL_ID:
+            case ROW_GROWTH_LABEL_ID + 1:
+            case ROW_GROWTH_LABEL_ID + 2:
+            case ROW_GROWTH_LABEL_ID + 3:
+            case ROW_GROWTH_LABEL_ID + 4:
+            case ROW_GROWTH_LABEL_ID + 5:
+            case ROW_GROWTH_LABEL_ID + 6:
+                Recruit(msg.codeY - ROW_GROWTH_LABEL_ID);
                 break;
 
             case ROW_FRAME_ID + ROW_SUMMONING_OFFSET:
-            case ROW_STAT_LABEL_1_ID + ROW_SUMMONING_OFFSET:
-            case ROW_STAT_LABEL_2_ID + ROW_SUMMONING_OFFSET:
-            case ROW_STAT_LABEL_3_ID + ROW_SUMMONING_OFFSET:
-            case ROW_STAT_LABEL_4_ID + ROW_SUMMONING_OFFSET:
-            case ROW_STAT_LABEL_5_ID + ROW_SUMMONING_OFFSET:
-            case ROW_STAT_LABEL_6_ID + ROW_SUMMONING_OFFSET:
+            case ROW_ATTACK_LABEL_ID + ROW_SUMMONING_OFFSET:
+            case ROW_DEFENSE_LABEL_ID + ROW_SUMMONING_OFFSET:
+            case ROW_DAMAGE_LABEL_ID + ROW_SUMMONING_OFFSET:
+            case ROW_HEALTH_LABEL_ID + ROW_SUMMONING_OFFSET:
+            case ROW_SPEED_LABEL_ID + ROW_SUMMONING_OFFSET:
+            case ROW_GROWTH_LABEL_ID + ROW_SUMMONING_OFFSET:
                 g_buyCreatureWindow = new recruitUnit(
                     &gpTownManager->currTown->get_army(), true,
                     gpTownManager->currTown->summoningType,
