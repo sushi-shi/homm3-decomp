@@ -1466,6 +1466,15 @@ the four bytes of alignment before the vector at 0x6969b8. The
 campaign brief still needs the manager directly for the terrain music
 and map redraw in its close path.
 
+Removing the message declarations from `game.h` for the cursor's
+native header order (7f108b463) changed both guards at once. The
+drawing and spellbook units then emitted `$S91` and `$S72`, moving
+seven symbols out of position. Reading `netmsg.h` after `game.h` in
+those two units restores both guard numbers and their mask neighbours
+while keeping the cursor's order. Both units had seen these declarations
+through the game header. Their direct include is inferred. Neither
+unit constructs a message to prove where those declarations came from.
+
 ### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
 
 The facts round 4 found and left out, applied with the functions they moved
