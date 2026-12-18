@@ -7447,7 +7447,7 @@ void advManager::TownQuickView(int townId, int x, int y,
         long i;
         bool first = true;
         playerData& enemy_player = gpGame->player[thisTown->playerOwner];
-        int building;
+        type_building_id building;
 
         msg = thisTown->cName;
         msg += "\n\n";
@@ -7472,9 +7472,10 @@ void advManager::TownQuickView(int townId, int x, int y,
         if (!first)
             msg += "\n\n";
         first = true;
-        for (building = 0; building < MAX_BUILDING_TYPE; building++) {
+        for (building = MAGE_GUILD_ID; building < MAX_BUILDING_TYPE;
+             building = type_building_id(building + 1)) {
             if (thisTown->HasBuilding(building, false)
-                && thisTown->is_legal_building(type_building_id(building))) {
+                && thisTown->is_legal_building(building)) {
                 if (!first)
                     msg += ", ";
                 first = false;
