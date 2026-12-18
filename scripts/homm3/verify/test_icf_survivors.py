@@ -1,5 +1,6 @@
 """The ICF survivor model: MSVCRT qsort, LINK's array, verbose parsing."""
 
+import json
 import random
 import struct
 import tempfile
@@ -114,6 +115,49 @@ def _aux(selection, number=0, checksum=0):
 
 
 class CompiledVariants(unittest.TestCase):
+    def test_catalog_keeps_a_header_atomic_and_does_not_overlay_compiled_units(self):
+        def change(name, grade, *units):
+            return variants.Change(name, grade, "file.cpp", "native call", tuple(
+                (u + ".obj", Path(name + u)) for u in units))
+        changes = [
+            change("native", "proven", "a"),
+            change("header", "supported", "b", "c"),
+            change("other", "ambiguous", "b"),
+            change("independent", "supported", "d"),
+            change("wrong", "contradicted", "e"),
+        ]
+        alternatives, bundles = variants.catalog_choices(changes)
+        self.assertEqual(list(alternatives), ["a.obj", "b.obj", "c.obj", "d.obj"])
+        blocks = [[("", [unit])] + [(f"{unit}#{n}", [path.name]) for n, path in enumerate(paths, 1)]
+                  for unit, paths in alternatives.items()]
+        blocks.append([("", ["library"])])
+        families = dict(variants.catalog_cases(blocks, bundles, 2))
+        self.assertEqual(set(families), {
+            "baseline", "native", "native header", "native other", "native independent",
+            "native header independent", "native other independent"})
+        self.assertEqual(families["native header"],
+                         ["nativea", "headerb", "headerc", "d.obj", "library"])
+        self.assertEqual(families["native other independent"],
+                         ["nativea", "otherb", "c.obj", "independentd", "library"])
+        self.assertEqual(len(dict(variants.catalog_cases(blocks, bundles, 1))), 5)
+        with self.assertRaisesRegex(ValueError, "proven"):
+            variants.catalog_choices(changes + [change("another", "supported", "a")])
+
+    def test_read_catalog_resolves_objects_next_to_the_evidence(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "choices.json"
+            row = {"name": "a", "evidence": "supported", "basis": "SoD caller",
+                   "source": "src/a.cpp", "objects": {"army": "v/army.obj"}}
+            path.write_text(json.dumps([row]))
+            self.assertEqual(list(variants.read_catalog(path))[0].objects,
+                             (("army.obj", path.parent / "v/army.obj"),))
+            path.write_text(json.dumps([row, row]))
+            with self.assertRaisesRegex(ValueError, "repeated"):
+                list(variants.read_catalog(path))
+            path.write_text(json.dumps([row | {"evidence": "guess"}]))
+            with self.assertRaisesRegex(ValueError, "grade"):
+                list(variants.read_catalog(path))
+
     def test_discarded_definition_changes_survivor_without_changing_live_order(self):
         def obj(names, checksum=0):
             sections, symbols = [], []
