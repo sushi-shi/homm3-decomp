@@ -69,6 +69,14 @@ that order. The report names folds that never select any eligible copy.
 Two neighbouring folds with individually eligible winners can still be
 out of order. The minimum accounts for that case.
 
+The TSV also gives one minimum set of swaps per combination. In
+`0x45b140:1397->1380`, LINK chose entry 1397 and entry 1380 would restore
+the order at 0x45b140. Both are zero-based slots in the original snapshot,
+even when the variant moves an entry. Follow changes in the address and
+selected copy when the total stays the same. A one-swap variant may fix
+the first address and expose another. Interleaved groups can have more
+than one minimum solution.
+
 The snapshot must admit all target addresses before sorting. The
 original objects must reproduce its game inputs. The command checks
 shared definitions and retained function bodies, including relocation

@@ -134,12 +134,16 @@ class CompiledVariants(unittest.TestCase):
             alt.write_bytes(obj(["dead", "a", "fixed", "b"]))
             blocks = variants.streams(array, target, folder, {"game.obj": [alt]})
             (_, before), (_, after) = variants.cases(blocks)
-            self.assertEqual(pos.evaluate(before), variants.Result(3, 1, frozenset({16})))
-            self.assertEqual(pos.evaluate(after), variants.Result(4, 0, frozenset()))
+            self.assertEqual(pos.evaluate(before), variants.Result(3, ((16, 2, 0),), frozenset({16})))
+            self.assertEqual(pos.evaluate(after), variants.Result(4, (), frozenset()))
             alt.write_bytes(obj(["a", "b", "fixed"]))
             blocks = variants.streams(array, target, folder, {"game.obj": [alt]})
             (_, before), (_, after) = variants.cases(blocks)
-            self.assertEqual(pos.evaluate(after), variants.Result(3, 0, frozenset()))
+            self.assertEqual(pos.evaluate(after), variants.Result(3, (), frozenset()))
+            # Reverse the two copies around the fixed anchor. The plan
+            # still names the copies by their original slots.
+            changed = list(reversed(before))
+            self.assertEqual(pos.evaluate(changed).swaps, ((16, 0, 2),))
             alt.write_bytes(obj(["fixed", "a", "b"]))
             blocks = variants.streams(array, target, folder, {"game.obj": [alt]})
             (_, before), (_, after) = variants.cases(blocks)
@@ -151,6 +155,17 @@ class CompiledVariants(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "disappeared"):
                 variants.streams(array, target, folder, {"game.obj": [alt]})
 
+    def test_same_count_can_move_the_only_swap_to_another_address(self):
+        # Both repeated addresses straddle the anchor at 32. The extra
+        # discarded body makes the first copy win in both groups.
+        sizes = [16, 32, 16, 16, 32]
+        array = [_section("game.obj", i + 1, (size, 0)) for i, size in enumerate(sizes)]
+        target = {s.ident: va for s, va in zip(array, [16, 48, 32, 16, 48])}
+        pos = variants.Positions(array, target)
+        stream = [(size << 16, i) for i, size in enumerate(sizes)]
+        self.assertEqual(pos.evaluate(stream).swaps, ((16, 3, 0),))
+        self.assertEqual(pos.evaluate([(32 << 16, -1), *stream]).swaps, ((48, 1, 4),))
+
     def test_eligible_winners_can_still_require_a_swap(self):
         # Four equal keys leave [1, 2, 3, 0] after shortsort. Both
         # winners could work on their own but 1 precedes 2 in the image.
@@ -158,7 +173,7 @@ class CompiledVariants(unittest.TestCase):
         target = {s.ident: va for s, va in zip(array, [16, 32, 16, 32])}
         pos = variants.Positions(array, target)
         stream = [(16 << 16, i) for i in range(4)]
-        self.assertEqual(pos.evaluate(stream), variants.Result(4, 1, frozenset()))
+        self.assertEqual(pos.evaluate(stream), variants.Result(4, ((16, 2, 0),), frozenset()))
 
 
 class ArrayTests(unittest.TestCase):

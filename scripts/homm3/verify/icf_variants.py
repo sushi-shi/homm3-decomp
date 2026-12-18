@@ -29,8 +29,12 @@ from homm3.verify.import_slots import qsort_indices
 @dataclass(frozen=True)
 class Result:
     entries: int
-    changes: int | None
+    swaps: tuple[tuple[int, int, int], ...] | None
     blocked: frozenset[int]
+
+    @property
+    def changes(self):
+        return None if self.swaps is None else len(self.swaps)
 
 
 class Positions:
@@ -62,6 +66,7 @@ class Positions:
             allowed = self.allowed
             members = self.members
             positions = list(slots)
+            original = None
         else:
             labels = {i: self.labels[j] for i, j in enumerate(slots) if j >= 0}
             layers, choices = layout.longest(labels)
@@ -70,11 +75,16 @@ class Positions:
             allowed = {v: choices[v] for v in self.allowed}
             members = {i: v for i, v in labels.items() if v in allowed}
             positions = list(range(len(slots)))
+            original = slots
         winners = layout.winners_for(qsort_indices(list(keys), positions), members)
         # Individually possible slots can still reverse two adjacent folds.
-        _, changes = layout.placements(allowed, winners)
+        plan = []
+        layout.placements(allowed, winners, swaps=plan)
+        # Report snapshot slots even when a variant changes the live order.
+        if original is not None:
+            plan = [(va, original[before], original[after]) for va, before, after in plan]
         blocked = frozenset(v for v, j in winners.items() if j not in allowed[v])
-        return Result(len(stream), changes, blocked)
+        return Result(len(stream), tuple(plan), blocked)
 
 
 def local_labels(obj):
@@ -265,19 +275,27 @@ def main(argv=None):
             r = pos.evaluate(stream)
             if r.changes is not None:
                 blocked.intersection_update(r.blocked)
-            results.append((names, r.entries, r.changes))
+            results.append((names, r))
         if args.tsv:
             with args.tsv.open("w", newline="") as out:
                 writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-                writer.writerow(("objects", "entries", "minimum_survivor_swaps"))
-                writer.writerows((n, k, v if v is not None else "impossible") for n, k, v in results)
-        feasible = [r for r in results if r[2] is not None]
-        for title, (names, entries, swaps) in [
+                writer.writerow(("objects", "entries", "minimum_survivor_swaps", "example_swaps"))
+                for names, r in results:
+                    example = " ".join(f"{va:#x}:{j}->{k}" for va, j, k in r.swaps or ())
+                    writer.writerow((names, r.entries, r.changes if r.swaps is not None else "impossible",
+                                     example))
+        feasible = [row for row in results if row[1].swaps is not None]
+        shown = set()
+        for title, (names, r) in [
             ("baseline", results[0]), ("all last", results[-1]),
-            ("fewest swaps", min(feasible, key=lambda p: p[2])),
+            ("fewest swaps", min(feasible, key=lambda p: p[1].changes)),
         ]:
-            outcome = "impossible order" if swaps is None else f"minimum survivor swaps {swaps}"
-            print(f"[icf] {title}: {entries} inputs, {outcome} ({names})")
+            outcome = "impossible order" if r.swaps is None else f"minimum survivor swaps {r.changes}"
+            print(f"[icf] {title}: {r.entries} inputs, {outcome} ({names})")
+            if r.swaps and r.swaps not in shown:
+                shown.add(r.swaps)
+                for va, j, k in r.swaps:
+                    print(f"  {va:#x} example: [{j}] {array[j].symbol} -> [{k}] {array[k].symbol}")
         if len(results) != len(feasible):
             print(f"[icf] {len(results) - len(feasible)} combinations cannot reproduce the live order")
         print(f"[icf] folds that never select an eligible member: {len(blocked)}")

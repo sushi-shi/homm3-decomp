@@ -128,19 +128,36 @@ def longest(labels):
     return layers, possible
 
 
-def placements(choices, winners):
+def placements(choices, winners, *, swaps=None):
     """Count increasing selections and minimize changes to stock winners.
-    Each state ends at one input slot. Adjacent groups may interleave."""
+    Adjacent groups may interleave. Optionally reconstruct one minimum
+    plan of (address, stock slot, replacement slot) triples."""
     states = {-1: (1, 0)}
+    trace = []
     for va in sorted(choices):
         new = {}
+        parents = {}
         for i in choices[va]:
-            prior = [state for j, state in states.items() if j < i]
+            prior = [j for j in states if j < i]
             if prior:
-                changes = min(c for _, c in prior) + (i != winners[va])
-                new[i] = sum(n for n, _ in prior), changes
+                j = min(prior, key=lambda p: states[p][1])
+                changes = states[j][1] + (i != winners[va])
+                new[i] = sum(states[p][0] for p in prior), changes
+                if swaps is not None:
+                    parents[i] = j
+        if swaps is not None:
+            trace.append((va, parents))
         states = new
-    return sum(n for n, _ in states.values()), min(c for _, c in states.values())
+    i = min(states, key=lambda p: states[p][1])
+    total, cost = sum(n for n, _ in states.values()), states[i][1]
+    if swaps is not None:
+        plan = []
+        for va, parents in reversed(trace):
+            if i != winners[va]:
+                plan.append((va, winners[va], i))
+            i = parents[i]
+        swaps.extend(reversed(plan))
+    return total, cost
 
 
 def stock_order(array):
