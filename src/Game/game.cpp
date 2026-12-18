@@ -7650,9 +7650,9 @@ void game::PerMonth()
     // creature ids an ordinary creature month rolls.
     DATA(0x0063e678) static const signed char giMonType[12] = {
         eCreatureSerpentFly, eCreatureGriffin, eCreatureCentaur,
-        eCreatureGremlin, eCreatureHobgoblin, eCreatureGog,
-        eCreatureTroglodyte, eCreatureHarpy, eCreatureLizardman,
-        eCreaturePegasus, eCreatureWolfRider, eCreatureWight
+        eCreatureApprenticeGremlin, eCreatureHobgoblin, eCreatureGog,
+        eCreatureTroglodyte, eCreatureHarpy, eCreaturePrimitiveLizardman,
+        eCreaturePegasus, eCreatureGoblinWolfRider, eCreatureWight
     };
     const int NUM_CREATURE_MONTH_CREATURES = 12;
     int i;

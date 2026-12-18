@@ -439,14 +439,14 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::WallObstacleI
 };
 DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
 DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = {
-    { eCreatureArcher, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
+    { eCreatureLightCrossbowman, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
     { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
     { eCreatureMage, 753, 251, 609, 578, 600, 92, "pmagex.def" },
     { eCreatureGog, 765, 230, 623, 565, 595, 80, "cprgogx.def" },
     { eCreatureLich, 755, 365, 625, 570, 593, 90, "PLICH.def" },
     { eCreatureMedusa, 785, 217, 625, 560, 596, 80, "pmedusx.def" },
     { eCreatureOrc, 785, 222, 615, 557, 596, 80, "porchx.def" },
-    { eCreatureLizardman, 795, 230, 626, 575, 580, 85, "pplizax.def" },
+    { eCreaturePrimitiveLizardman, 795, 230, 626, 575, 580, 85, "pplizax.def" },
     { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
 

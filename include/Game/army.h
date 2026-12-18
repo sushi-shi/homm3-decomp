@@ -1057,7 +1057,7 @@ DC_LOC(718, 3)
 inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
-                || armyType == eCreaturePitLord)
+                || armyType == eCreaturePitFoe)
                && sMonInfo.m_numSpells > 0;
     }
 

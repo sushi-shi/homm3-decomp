@@ -66,11 +66,11 @@ static void get_creature_spell_message(char* buffer,
             currentSide, current_hex, combatManager::eCasterCreature);
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT], targetArmy->GetName());
         break;
-    case eCreatureMasterGenie:
+    case eCreatureCaliph:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT], targetArmy->GetName());
         break;
-    case eCreaturePitLord:
+    case eCreaturePitFoe:
         targetArmy = gpCombatManager->find_demonic_resurrection_target(
             currentSide, current_hex);
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT], targetArmy->GetName());
@@ -207,7 +207,7 @@ bool combatManager::show_creature_spell_error(
     if (!ValidHex(lastCellIndex))
         return false;
     if (current_army->armyType != eCreatureArchangel
-            && current_army->armyType != eCreaturePitLord
+            && current_army->armyType != eCreaturePitFoe
             && current_army->armyType != eCreatureOgreMage)
         return false;
 
@@ -241,7 +241,7 @@ bool combatManager::show_creature_spell_error(
         return false;
     }
     if (!(targetArmy->Is(creatureDead))
-            && current_army->armyType == eCreaturePitLord) {
+            && current_army->armyType == eCreaturePitFoe) {
         return false;
     }
 
@@ -284,19 +284,19 @@ bool combatManager::show_creature_spell_error(
         }
         break;
 
-    case eCreaturePitLord:
+    case eCreaturePitFoe:
         if (!(targetArmy->Is(creatureAlive))) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
-                    GetArmyName(eCreatureDemon, 2));
+                    GetArmyName(eCreatureSingleHornedDemon, 2));
             return true;
         }
         if (current_army->get_resurrection_size(targetArmy) <= 0) {
             if (targetArmy->numTroops == 1) {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT], targetArmy->GetName(),
-                        GetArmyName(eCreatureDemon, 2));
+                        GetArmyName(eCreatureSingleHornedDemon, 2));
             } else {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT], targetArmy->GetName(),
-                        GetArmyName(eCreatureDemon, 2));
+                        GetArmyName(eCreatureSingleHornedDemon, 2));
             }
             return true;
         }

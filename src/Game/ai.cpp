@@ -1412,16 +1412,16 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
         int skill;
         combatTown->CalcNumLevelArchers(&archers, &skill);
         if (wallLevel[eWallSectionMainBuilding] > 0)
-            shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
+            shooterValue[1] += akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                                 * archers;
         if (fortificationLevel == eFortificationCastle) {
             if (wallLevel[eWallSectionLowerTower] > 0)
                 shooterValue[1] +=
-                    akCreatureTypeTraits[eCreatureArcher].AI_value
+                    akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                     * (archers + 1) / 2;
             if (wallLevel[eWallSectionUpperTower] > 0)
                 shooterValue[1] +=
-                    akCreatureTypeTraits[eCreatureArcher].AI_value
+                    akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                     * (archers + 1) / 2;
         }
     }
@@ -1480,7 +1480,7 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
                 continue;
         }
         switch (current_army->armyType) {
-        case eCreatureMasterGenie:
+        case eCreatureCaliph:
             value = caster.get_caliph_value(target);
             break;
         case eCreatureOgreMage:
@@ -1566,8 +1566,8 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
     if (!current_army->can_cast_resurrect())
         return false;
     army demon_army;
-    if (current_army->armyType == eCreaturePitLord)
-        demon_army.initialize(eCreatureDemon, 1,
+    if (current_army->armyType == eCreaturePitFoe)
+        demon_army.initialize(eCreatureSingleHornedDemon, 1,
                              Heroes[estimate.get_group()],
                              estimate.get_group(), 0, 0);
     for (i = numArmies[estimate.get_group()]; i--; ) {
@@ -1575,7 +1575,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
         if (target == current_army || target->armyType == eCreatureArrowTower)
             continue;
         hex = target->gridIndex;
-        if (current_army->armyType == eCreaturePitLord) {
+        if (current_army->armyType == eCreaturePitFoe) {
             if (find_demonic_resurrection_target(
                     estimate.get_group(), hex) != target) {
                 if (!target->Is(creatureDoubleWide))
@@ -1601,7 +1601,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
         value = current_army->get_resurrection_size(target);
         if (value == 0)
             continue;
-        if (current_army->armyType == eCreaturePitLord)
+        if (current_army->armyType == eCreaturePitFoe)
             value = static_cast<long>(value
                 * demon_army.get_unit_combat_value(estimate.lowest_attack,
                                                    estimate.lowest_defense,
@@ -1641,11 +1641,11 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
         return false;
     switch (current_army->armyType) {
     case eCreatureArchangel:
-    case eCreaturePitLord:
+    case eCreaturePitFoe:
         if (choose_resurrect_action(current_army, best_value, estimate))
             return true;
         break;
-    case eCreatureMasterGenie:
+    case eCreatureCaliph:
     case eCreatureOgreMage:
         if (choose_creature_spell(current_army, best_value, estimate))
             return true;

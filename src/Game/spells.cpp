@@ -4208,7 +4208,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
     long raised = caster->get_resurrection_size(target);
     long origPosition = target->origPos;
     target = AddArmy(caster->get_controlling_side(),
-                     eCreatureDemon, raised,
+                     eCreatureSingleHornedDemon, raised,
                      target->gridIndex, 0, 1);
     target->origPos = origPosition;
     ResetLimitCreature();

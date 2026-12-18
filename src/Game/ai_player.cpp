@@ -5494,7 +5494,7 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
     TCreatureType creature;
     switch (owner->SSLevel[eSecSkillNecromancy]) {
     case eMasteryBasic:
-        creature = eCreatureWalkingDead;
+        creature = eCreatureZombie;
         break;
     case eMasteryAdvanced:
         creature = eCreatureWight;
