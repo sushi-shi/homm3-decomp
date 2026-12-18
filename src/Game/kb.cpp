@@ -450,7 +450,6 @@ bool InitializeAdventureEventText();
 bool InitializeSpellTraitsTable();
 bool InitializeHeroTraitsTable();
 bool InitializeHeroClassTraitsTable();
-bool initialize_ballistics_table();
 bool InitializeSSkillTraitsTable();
 bool InitializeArtifactTraitsTable();
 bool InitializeVCDescriptions();

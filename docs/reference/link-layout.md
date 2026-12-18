@@ -3422,3 +3422,30 @@ File-static definitions preserve the six COFF offsets and recover the
 shared `current_hero` receiver for the two artifact counts. The names
 remain inferred. This evidence establishes neither the original private
 spellings nor a meaning for the unreferenced words.
+
+### Hero selection and specialty storage
+
+The Android game distinguishes two private objects from their exported
+neighbors. At 0x16e6a6 `HeroView` calls `playerData::FindHero` and stores
+the roster position at 0x37de54 using a PC-relative address (0x16e6ae).
+The displayed hero pointer at 0x37de98 uses the same addressing at
+0x16e650. The ID used to open the window, `iOrigHeroViewID`, goes through
+the global offset table. Dreamcast saves the roster position at the
+unnamed 0x1e5b2c. All three Complete references to 0x698a84 are in
+`hero.obj`.
+
+The exported Android array reference `akHeroSpecificAbilities` at
+0x27f6b8 points to 0x28cc70. `InitializeHeroSpecificAbilitiesTable`
+computes that base directly at 0x165584 to fill the entries. Complete
+has the corresponding public reference at 0x679c80 and the backing
+storage at 0x678420. File-static definitions leave the roster position
+at +0x44 in the object's uninitialized data and the ability table at +0
+in initialized data. Both private names are inferences.
+
+The public loader `initialize_ballistics_table` in `hero.cpp` also
+initializes `move_constants`. Its declaration now accompanies that
+table in `hero.h`. The loader's name and linkage are native. Its
+header placement is inferred. Removing the roster declaration alone
+changed three blocks at the region loop in the campaign briefing
+constructor (0x4590c0). With the loader declared by its owner, the
+entire briefing object again has the same code and relocations.
