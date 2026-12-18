@@ -520,7 +520,7 @@ received comments only; the TU-local `g_ctaShooter` stays (header lead).
 Adopted (exact functions only):
 - `TOWN_DWELLING_SLOTS` for the 14-slot dwelling scans (`calculate_reserve`,
   `sum_player_dwellings`, `fill_prohibited_array`, `value_of_castle_upgrade`,
-  `type_AI_creature_purchaser::set`), `TOWN_DWELLING_COUNT` for
+  `type_AI_creature_purchaser::set`), `kNumCreatureTypesPerTown` for
   `value_of_dwelling_upgrade`'s base slot (as philai and town spell them);
   `ARMY_GROUP_SLOT_COUNT` in `split_armies`' free-slot count; `ePriSkill*`
   for `getPrimarySkill`; `ARTIFACT_NONE` for two artifact-id tests;
@@ -894,7 +894,7 @@ previous batch's builds) received comments only.
   `VICTORY_CONDITION_NONE`, `hero::HERO_AVAILABILITY_RESERVED` (the 0x40
   and 64 stores into `m_heroAvailability`), `NET_MESSAGE_RECIPIENT_ALL`
   (`toWho = 0x7f`), `NUM_PLAYERS`, `WINDOW_SCREEN_WIDTH/HEIGHT`,
-  `TOWN_DWELLING_COUNT`, `LITH_ONEWAY_EXIT`/`LITH_TWOWAY`/`WHIRLPOOL` for
+  `kNumCreatureTypesPerTown`, `LITH_ONEWAY_EXIT`/`LITH_TWOWAY`/`WHIRLPOOL` for
   the three teleporter cell types, the `TAdventureMapWindow` button ids in
   `setComputerScreenWidgetsEnabled`, `1 << eTerrainWater` and
   `1 << eTerrainSubterranean` for two cartographer masks, `false`/`true`

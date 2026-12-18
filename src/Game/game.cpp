@@ -3599,7 +3599,7 @@ void game::GiveTroopsToNeutralTown(int iTownId)
     armyGroup& town_army = current_town->get_army();
     TCreatureType creature = gDwellingType[town_type][monster_level];
     TCreatureType upgraded_creature =
-        gDwellingType[town_type][monster_level + TOWN_DWELLING_COUNT];
+        gDwellingType[town_type][monster_level + kNumCreatureTypesPerTown];
     if (town_army.get_creature_total(upgraded_creature))
         creature = upgraded_creature;
 
@@ -3626,10 +3626,10 @@ void game::GiveTroopsToNeutralTown(int iTownId)
     else
         current_town->population[monster_level] -= amount;
 
-    if (current_town->population[monster_level + TOWN_DWELLING_COUNT] < amount)
-        current_town->population[monster_level + TOWN_DWELLING_COUNT] = 0;
+    if (current_town->population[monster_level + kNumCreatureTypesPerTown] < amount)
+        current_town->population[monster_level + kNumCreatureTypesPerTown] = 0;
     else
-        current_town->population[monster_level + TOWN_DWELLING_COUNT] -= amount;
+        current_town->population[monster_level + kNumCreatureTypesPerTown] -= amount;
 
     if (creature == upgraded_creature || Random(1, 100) > 5)
         return;
@@ -8553,7 +8553,9 @@ void game::SetupTowns()
 DATA(0x006971a0)
 static TPickRandomTownName g_randomTownNamePickers[kNumTownTypes];
 
-// Inlined in ProcessOnMapTowns; Mac retains it.
+// Inlined in ProcessOnMapTowns. Dreamcast 0xb696c and Chinese RoE 1.1
+// 0x4af940 pass 7 as the last town index. Mac 0xe1f4c, Chinese SoD
+// 0x552ad3 and Complete 0x4cacde pass 8 with Conflux in the table.
 DC_ADDRESS(0x0b6944, 0x72)
 MAC_ADDRESS(0x0e1f18, 0x80)
 DC_LOC(9803, 16)
@@ -8562,7 +8564,7 @@ const char* GetRandomTownName(int townType)
     int guess = g_randomTownNamePickers[townType].Pick();
     if (guess == -1) {
         do {
-            townType = Random(0, 8);
+            townType = Random(0, kNumTownTypes - 1);
             guess = g_randomTownNamePickers[townType].Pick();
         } while (guess == -1);
     }
@@ -9923,8 +9925,8 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
                     for (j = 0; j < 4; ++j) {
                         currentTown->population[j]
                             = currentTown->population[j] / 2;
-                        currentTown->population[j + TOWN_DWELLING_COUNT]
-                            = currentTown->population[j + TOWN_DWELLING_COUNT] / 2;
+                        currentTown->population[j + kNumCreatureTypesPerTown]
+                            = currentTown->population[j + kNumCreatureTypesPerTown] / 2;
                     }
                 }
             }

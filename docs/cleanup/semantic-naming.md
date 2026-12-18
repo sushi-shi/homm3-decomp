@@ -257,7 +257,7 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   passes it to `CanAfford` with the player's resources. It is now
   `[NUM_RESOURCES]`, with the same layout.
 - **`TThievesGuildWindow::SetupThievesGuild`:** the best-monster scans walk
-  town and hero army slots, bounded by `TOWN_DWELLING_COUNT`. They are now
+  town and hero army slots, bounded by `kNumCreatureTypesPerTown`. They are now
   bounded by `armyGroup::ARMY_GROUP_SLOT_COUNT`. All three counts are 7.
 
 ### The thieves guild's "rank" cells are the best hero's skills
@@ -643,7 +643,7 @@ rmg.h's `m_unknownNN` and `m_opaqueNNNN` stay for the same reason.
   artifact dialogs' `s_kBackpackSlot` sentinel shares `TArtifactSlot`'s
   range, and the quest dialog's `kNumQuestTextRows` is the row stride.
 - **`town::initialize_hordes`:** the base-creature scan runs
-  `slot <= TOWN_DWELLING_COUNT`, one slot into the upgraded dwellings.
+  `slot <= kNumCreatureTypesPerTown`, one slot into the upgraded dwellings.
   That is retail's bound, not a naming problem.
 - **Quest text columns (lane S3):** the Loki `seerhut.txt` is the older
   single-column layout and cannot identify the five fields in Complete's

@@ -1138,8 +1138,8 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     available[1] = NULL;
     available[2] = NULL;
     available[3] = NULL;
-    if (newDwellingIndex >= TOWN_DWELLING_COUNT) {
-        MonType2 = gDwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
+    if (newDwellingIndex >= kNumCreatureTypesPerTown) {
+        MonType2 = gDwellingType[newTown->townType][newDwellingIndex - kNumCreatureTypesPerTown];
         available[1] = numAvail;
     }
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;

@@ -225,7 +225,7 @@ int get_dwelling_number(TCreatureType type)
     int creatureIndex = traits.level;
     if (type == gDwellingType[townType][creatureIndex])
         return creatureIndex;
-    creatureIndex += TOWN_DWELLING_COUNT;
+    creatureIndex += kNumCreatureTypesPerTown;
     if (type == gDwellingType[townType][creatureIndex])
         return creatureIndex;
     return -1;
@@ -239,7 +239,7 @@ DC_LOC(213, 11)
 bool IsBaseCreature(TCreatureType monType)
 {
     int creatureIndex = get_dwelling_number(monType);
-    return creatureIndex >= 0 && creatureIndex < TOWN_DWELLING_COUNT;
+    return creatureIndex >= 0 && creatureIndex < kNumCreatureTypesPerTown;
 }
 
 VA(0x0047b180, 0x16)
@@ -268,10 +268,10 @@ DC_LOC(246, 5)
 TCreatureType UpgradedCreatureType(TCreatureType type)
 {
     int creatureIndex = get_dwelling_number(type);
-    if (creatureIndex < 0 || creatureIndex >= TOWN_DWELLING_COUNT)
+    if (creatureIndex < 0 || creatureIndex >= kNumCreatureTypesPerTown)
         return eCreatureNone;
     int townType = akCreatureTypeTraits[type].townType;
-    return gDwellingType[townType][creatureIndex + TOWN_DWELLING_COUNT];
+    return gDwellingType[townType][creatureIndex + kNumCreatureTypesPerTown];
 }
 
 // SoD 3.1 /Od 0x4d62d0 form: the town type local.
@@ -281,10 +281,10 @@ OD_ADDRESS(0x4d62d0, 0x4c)
 TCreatureType get_base_creature(TCreatureType type)
 {
     int creatureIndex = get_dwelling_number(type);
-    if (creatureIndex < TOWN_DWELLING_COUNT)
+    if (creatureIndex < kNumCreatureTypesPerTown)
         return eCreatureNone;
     int townType = akCreatureTypeTraits[type].townType;
-    return gDwellingType[townType][creatureIndex - TOWN_DWELLING_COUNT];
+    return gDwellingType[townType][creatureIndex - kNumCreatureTypesPerTown];
 }
 
 VA(0x0047b290, 0x1E9)

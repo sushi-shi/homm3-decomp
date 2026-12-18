@@ -233,12 +233,12 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
     const int* upgrade_cost;
     int difference[NUM_RESOURCES];
 
-    for (dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
+    for (dwelling = 0; dwelling < kNumCreatureTypesPerTown; ++dwelling) {
         if (!current_town->HasBuilding(
                 DWELLING_0_UPG_ID + dwelling, true))
             continue;
 
-        upgrade = gDwellingType[current_town->townType][dwelling + TOWN_DWELLING_COUNT];
+        upgrade = gDwellingType[current_town->townType][dwelling + kNumCreatureTypesPerTown];
 
         for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             type = current_hero->heroArmy.armies[slot];
