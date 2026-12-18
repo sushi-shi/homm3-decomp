@@ -501,7 +501,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
 
     std::vector<type_dialog_resource> list;
     type_dialog_resource resource;
-    resource.resource = pMsg->m_resource;
+    resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = 0;
     list.push_back(resource);
     extended_dialog(msg.c_str(), list, -1, -1, 15000);
@@ -531,7 +531,7 @@ void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 
     std::vector<type_dialog_resource> list;
     type_dialog_resource resource;
-    resource.resource = pMsg->m_resource;
+    resource.resource = EGameResource(pMsg->m_resource);
     resource.qualifier = pMsg->m_qty;
     list.push_back(resource);
     extended_dialog(msg.c_str(), list, -1, -1, 15000);

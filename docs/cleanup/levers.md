@@ -434,18 +434,6 @@ slot.
 
 ## Brace forms for the inline budget (lane FA, 2026-12-06)
 
-- `advManager::GiveBlackBoxReward` (events.cpp, adopted 2026-12-06 for
-  100%): `if (join_dialog_needed)` guards `do_monster_join_dialog` without
-  braces, although Dreamcast's scope depth at events.cpp:1098 is a braced
-  arm. `type_dialog_resource::qualifier` took Dreamcast's `long`
-  (dd01beab7), which removes one conversion from the inlined `add_reward`
-  and moves the root's window: braced (root cb 2331) the post-spell
-  `show_rewards` expands `vector::erase` where retail calls it (99.52%);
-  unbraced (cb 2329) the body is exact. No other measured form of the root
-  or of `add_reward` restores it with the `long` member (the list is beside
-  the function). `show_creature_rewards` (town.cpp) is exact with the
-  `long` member through `HIWORD`/`LOWORD`, which is ordinary source.
-  Flagged for cleanup.
 - `NewSMapHeader::Save` (game.cpp): resolved (lane P6, 2026-12-14). The
   whole SoD 3.1 /Od body (0x54ad60) - every status stored in `count`, a
   const_iterator over the setup records and the name written through
@@ -673,9 +661,7 @@ move handles are invisible there.
   SetupDynamicStuff`'s `row = 0` and shared lookup; `TRmgMapItem::
   isObjectEntrance` and `isConnectionVisited` (SoD converts explicitly).
 - **Contradicted by other native evidence, invisible at /Od**:
-  `overWin`'s `static`
-  (Dreamcast and HD publish it), `GiveBlackBoxReward`'s unbraced arm
-  (Dreamcast scope depth).
+  `overWin`'s `static` (Dreamcast and HD publish it).
 - **Complete-only code**: `army::animate_missile`'s `scrolled` (SoD calls
   `heroWindowManager::UpdateScreen` there, no `ScrollTo`).
 - **A native statement beside the lever**: the map editor's
@@ -748,13 +734,6 @@ against Loki's `h3maped` where it exports the body.
   - `MainMenuHandler`: the /Od body stores `dialogReturn` before `done` in
     both arms (adopted, 100%); its frame has no `hoverRef` (4 bytes smaller,
     `hoverID` compared directly), so the reference stays contradicted.
-  - `advManager::GiveBlackBoxReward`: `i` declared first, the bonus
-    converted before `GetExperienceBonusFactor`, `if (skillGiven) { ... }`
-    and the creature quantity in its own local (adopted, 100%). The /Od
-    mana arm (ManaBonus re-read in each test, amount assigned per arm)
-    makes the body /Od-exact but puts the root at cb 2336 (2338 with
-    Dreamcast's braced join dialog) against retail's 2327..2330 (99.52%):
-    retail is 8..11 tuples lighter than SoD's statements.
   - `game::Save`: `MAP_HEIGHT * MAP_WIDTH * GetNumMapLevels()` (adopted).
     SoD tests heroAllocInfo's write directly, without `count` (92.77%), so
     SoD's statements are about 40 tuples under retail's window; the four
@@ -785,10 +764,10 @@ against Loki's `h3maped` where it exports the body.
     the outer loop is `for (;;)` (no constant test at /Od), also 100%.
 - **Complete-only**: `army::animate_missile`'s `scrolled` (SoD calls
   UpdateScreen there).
-- **Not decided**: `GiveBlackBoxReward`'s unbraced join dialog. Editors:
-  `TGameMap::_TImpl::save` (Loki's older save fills a named `signed
-  char[31]` with fill_n in place), `initializeTraitsTable` (Loki's assert,
-  already restored); Loki exports no body for `_generateRandomMap`,
+- **Editor evidence** for `TGameMap::_TImpl::save` comes from Loki's
+  older save, which fills a named `signed char[31]` with fill_n in place.
+  The source now has Loki's assert in `initializeTraitsTable`.
+  Loki exports no body for `_generateRandomMap`,
   `TTownDistanceLess` or the gender-check string. The campaign editor's
   ten levers have no unoptimized, symbol-bearing or Loki build (the SoD
   3.1 `h3ccmped` is an optimized RTM build).
@@ -894,7 +873,6 @@ Fitted forms found and left, each with its measured cost beside the code;
 none of them carries a `FLAGGED FOR CLEANUP` comment yet:
 | Form | Where | Native form | Cost of the native form |
 | --- | --- | --- | --- |
-| `int resource` | town.h `type_dialog_resource` | Dreamcast `EGameResource` | `GiveBlackBoxReward`'s inline window moves (99.52%) |
 | braces around each checked `return -1` | mapcell.cpp `readTownData` | unbraced, as `readTreasureData` | 91.47% (inline budget) |
 | every single statement braced | customcampaign.cpp `completeCurrentMap` | unbraced, as its neighbours | two inline decisions |
 | `cell` local in the garrison pass | overview.cpp `TOverviewWindow` constructor | SoD tests the map cell directly | 98.99% |
@@ -1028,12 +1006,11 @@ Fitted forms found with a measured cost and no marker, now flagged:
   guard around the AddWidget loop (SoD 0x567541 has the plain loop; 93.71%
   in Complete without the guard).
 
-Measured and kept (own-function inline or numbering state; the English SoD
-builds compile the Complete bytes, so no version difference):
-`advManager::GiveBlackBoxReward` (English SoD 3.0/3.1/3.2 identical to
-Complete over all 1,373 instructions), `TSingleSelectionWindow`'s
-constructor (SoD's twenty `(*GameText)[...]` lookups give 99.997%: one SIB
-operand order in the portrait loop; `vc6 states` phase 1 restores it).
+The `TSingleSelectionWindow` constructor keeps its current lookups.
+SoD's twenty `(*GameText)[...]` lookups give 99.997% in Complete.
+Only the SIB operand order in the portrait loop differs, and
+`vc6 states` phase 1 restores it. English SoD builds compile the same
+instructions as Complete.
 
 ## Voronoi ring check removed (2026-12-18)
 

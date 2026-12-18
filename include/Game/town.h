@@ -296,16 +296,11 @@ enum type_building_id {
 // kb.obj's dialog-icon switch is the first proven cross-TU consumer.
 extern const char* townBuildingSpriteNames[kNumTownTypes];
 
-// DC struct.h roster: exactly two dwords. make_gift's retail vector
-// advances by eight bytes and writes the resource id followed by the
-// displayed quantity before inserting an entry.
+// Dreamcast 0x1d3b places EGameResource at offset zero and long at
+// offset four. The make_gift vector advances by eight bytes per entry.
 struct type_dialog_resource {
 public:
-    // Dreamcast CodeView: EGameResource. Complete's inlined add_reward
-    // (events.cpp) costs the conversion an int member gives it: with the
-    // enum GiveBlackBoxReward's root window moves to cb 2322..2324 against
-    // 2329 (99.52%), as it moved when qualifier took Dreamcast's long.
-    int resource;
+    EGameResource resource;
     // Dreamcast CodeView: long. show_creature_rewards splits the packed
     // count|creature dword with HIWORD/LOWORD (retail's `shr 16`).
     long qualifier;
