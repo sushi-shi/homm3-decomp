@@ -490,16 +490,28 @@ class LocalRecord:
 
 
 def local_records(symbols, types):
-    """Retain object and pointer roles for conflicting local spellings."""
+    """Keep local types for distinguishing same-name roles in a paired body."""
     for offset, proc in symbols.procedures.items():
         for var in proc.variables:
-            if var.kind != "local":
-                continue
-            entry = types.get(var.type_index)
-            if entry["kind"] == "pointer" and entry["mode"] == 0:
-                entry = types.get(entry["target"])
-            if entry["kind"] in ("class", "struct", "union"):
+            if var.kind == "local":
                 yield LocalRecord(offset, var.name, types.declaration(var.type_index))
+
+
+def conflicting_local_type(signature, native):
+    # The CodeView unsigned byte can be a lowered bool. This exception
+    # concerns spelling evidence only and cannot establish the Windows type.
+    authored = signature.removeprefix("const ")
+    original = native.removeprefix("const ")
+    if authored == original or (authored, original) == ("bool", "unsigned char"):
+        return False
+    if ("[" in authored) != ("[" in original):
+        return True
+    # Don't attempt general type equivalence across SDK typedefs and template
+    # aliases. A built-in scalar in our source has no such ambiguity.
+    return authored in {
+        "bool", "char", "signed char", "unsigned char", "short", "unsigned short",
+        "int", "unsigned int", "long", "unsigned long", "float", "double",
+    }
 
 
 @dataclass(frozen=True)
@@ -652,6 +664,9 @@ class Evidence:
                 # our record type makes a conflicting exact token ambiguous.
                 original = self.local_records.get((offset, d.name), ())
                 if unique and original and d.signature not in original:
+                    if all(conflicting_local_type(d.signature, t) for t in original):
+                        leads.add(f"{anchor} local {d.name} has type {', '.join(sorted(original))}")
+                        unique = False
                     for other in locals_:
                         if d.signature in self.local_records.get((offset, other), ()):
                             leads.add(f"{anchor} local {other} has type {d.signature}")

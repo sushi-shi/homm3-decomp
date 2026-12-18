@@ -182,6 +182,27 @@ void handle() { Request* packet = 0; }
         self.assertIn("pMsg has type Request *", leads)
         self.assertEqual(classify("pMsg")[0], "attested")
 
+    def test_same_token_can_describe_a_different_local(self):
+        inv = scan("""
+#define DC_ADDRESS(a,b) __attribute__((annotate("dc")))
+DC_ADDRESS(0x10, 4)
+void handle() { int result = 0; char x = 0; int id = 0; const bool ok = true; }
+""")
+        types = {"result": "std::string", "x": "int", "id": "THeroID [2]",
+                 "ok": "const unsigned char", "char_buffer": "char"}
+        proc = SimpleNamespace(name="handle", variables=[
+            SimpleNamespace(kind="local", name=n) for n in types
+        ])
+        ev = nr.Evidence(inv, {16: proc}, [
+            nr.LocalRecord(16, name, ty) for name, ty in types.items()
+        ])
+        proof = {d.name: ev.classify(d) for d in inv.decls if d.kind == "local"}
+        for name in ("result", "x", "id"):
+            self.assertEqual(proof[name][:2], ("candidate", ""))
+            self.assertIn(f"{name} has type {types[name]}", proof[name][2])
+        self.assertIn("char_buffer has type char", proof["x"][2])
+        self.assertEqual(proof["ok"][0], "attested")
+
     def test_nested_anonymous_enum_requires_owner_name_and_evaluated_value(self):
         inv = scan("struct Menu { enum { START = 2, SIZE }; }; struct Panel { enum { SIZE = 3 }; };")
         constants = [nr.NestedConstant("Menu", "SIZE", 3, 10, 11),
