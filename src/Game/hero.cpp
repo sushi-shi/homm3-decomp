@@ -38,6 +38,7 @@
 #include "message.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "philai.h"
 #include "questlogwindow.h"
 #include "quickherowindow.h"
 #include "remote.h"
@@ -2128,11 +2129,6 @@ void hero::ApplyBattleLossTemps()
 {
     ApplyBattleWinTemps();
 }
-
-TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
-                                          TSecondarySkill first,
-                                          TSecondarySkill second,
-                                          bool complex_choice);
 
 // get_skill_award is defined further down (0x4dad00): retail emits this
 // caller FIRST, so the helper needs a declaration here. Being only

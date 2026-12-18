@@ -18,13 +18,14 @@
 #include "kb.h"
 #include "quest.h"
 #include "map_io.h"
+#include "misc.h"
+#include "philai.h"
 #include "resourcemanager.h"
 #include "seerhuttext.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "winmgr.h"
 
-void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // DC dialog ownership changed with the quest representation. In the old
@@ -70,15 +71,7 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // Retail-only rows: no Dreamcast roster entry corresponds to any of them.
 
-// The AI's resource valuation, 0x526cc0: player index in ecx, a seven-entry
-// cost vector in edx, summed against the per-player multiplier table the
-// same 0x168-byte player stride reaches. Declared here rather than pulled in
-// from a header - seerhut.cpp is its only consumer in this tree.
-int AI_resource_cost(long player_id, const int* resources);
-
 type_quest* createQuest(int questType, bool seerHut);
-
-std::string format_string(const char* format, ...);
 
 // The seven localized resource names come from the ai_player.h declaration.
 // src/Game/text.cpp owns DATA(0x006a5e64) and the spare eighth pointer.

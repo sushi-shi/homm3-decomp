@@ -10,6 +10,7 @@
 #include "townmgr_globals.h"
 
 #include "advmgr.h"
+#include "ai_combat.h"
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
@@ -857,12 +858,6 @@ DATA(0x006aaa68) static int g_townUnreadZeroThird = 0;
 
 void StartMouseThread();
 void StopMouseThread();
-// ai_combat.h owns this pair; this compiland needs nothing else out of it.
-// SetupThievesGuild and GetCategoryStats rank heroes with it.
-long AI_approximate_strength(const hero* current_hero);
-long AI_approximate_strength(const hero* current_hero,
-                             const armyGroup& current_army);
-
 static char* GetBuildingInfo(const town* this_town, int buildingId,
                              bool bIncludeTitle, bool extended);
 // DC DoTavern is (static); DoMapTavern calls it before its body.

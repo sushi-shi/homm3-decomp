@@ -9,6 +9,7 @@
 
 #include "advmgr.h"
 #include "adventuremapwindow.h"
+#include "ai_player.h"
 #include "artifact.h"
 #include "binkmanager.h"
 #include "bitmap16.h"
@@ -16,6 +17,7 @@
 #include "button.h"
 #include "campaign.h"
 #include "campaignbrief.h"
+#include "campaignmap.h"
 #include "campaignwindow.h"
 #include "castle.h"
 #include "cmbtmgr.h"
@@ -44,6 +46,7 @@
 #include "mousemgr.h"
 #include "multiplayerwindow.h"
 #include "newgame.h"
+#include "objnames.h"
 #include "palette.h"
 #include "philai.h"
 #include "prefs.h"
@@ -435,7 +438,6 @@ void PollSound()
 //             Dreamcast row.
 // The remaining startup calls without a shared declaration.
 bool initialize_creature_bank_traits();
-void InitializeAdvObjectTypeTraitsTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
 static void InitMainClasses();
@@ -443,8 +445,6 @@ bool InitializeAdventureEventText();
 bool InitializeCreatureAnimationTraitsTable();
 bool InitializeArtifactEventText();
 bool InitializeRandomSignText();
-bool InitializeCampaignMapTraitsTable();
-void AI_initialize();
 
 // Source-static helpers defined later in CodeView order.
 static bool LoadGameData();
