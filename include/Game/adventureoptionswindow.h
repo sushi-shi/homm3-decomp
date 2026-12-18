@@ -14,20 +14,22 @@ class TAdventureOptionsWindow : public CAdvPopup {
 public:
     // Dreamcast CodeView's two id sets: EWidgetIDs (the five option
     // buttons) and EOtherWidgetIDs (background and rollover).
-    // ADVENTURE_OPTION_ACCEPT_ID has no Dreamcast member.
+    // ACCEPT_ID has no Dreamcast member.
     enum EWidgetIDs {
         VIEW_WORLD_ID = 1,
         VIEW_PUZZLE_ID = 2,
         VIEW_SCENARIO_ID = 3,
         DIG_ID = 4,
         REPLAY_ID = 5,
-        ADVENTURE_OPTION_ACCEPT_ID = 0x7802
+        ACCEPT_ID = 0x7802
     };
 
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 200,
         ROLLOVER_ID = 201
     };
+
+    enum { NWIDGETS = 8 };
 
     TAdventureOptionsWindow();
     virtual ~TAdventureOptionsWindow();

@@ -63,6 +63,8 @@ public:
         ANIMATE_SPELLBOOK_ID = 238
     };
 
+    enum { NWIDGETS = 46 };
+
     // The domain of the prefs block's combatArmyInfoLevel, byte-proven by
     // the constructor: it lights CREATURE_INFO_STATS_ID when the field is
     // 1 and CREATURE_INFO_SPELLS_ID when it is 2.

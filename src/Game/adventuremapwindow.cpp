@@ -332,7 +332,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     animate_in_background = false;
     ChatTextWidget = NULL;
 
-    Widgets.reserve(39);
+    Widgets.reserve(NWIDGETS);
 
     Widgets.push_back(new border(8, 8, 592, 544, MAP_ID, 1));
     MapWidget = Widgets.back();

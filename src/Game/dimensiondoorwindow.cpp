@@ -22,7 +22,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                 BACKDROP)
 {
-    Widgets.reserve(2);
+    Widgets.reserve(NWIDGETS);
 
     const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
@@ -169,7 +169,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                 BACKDROP)
 {
-    Widgets.reserve(2);
+    Widgets.reserve(NWIDGETS);
 
     const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,

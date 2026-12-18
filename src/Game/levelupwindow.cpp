@@ -44,7 +44,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
                 SAVEBACK | DROP_SHADOW),
       left_skill(first_choice), right_skill(second_choice), Selected(0)
 {
-    Widgets.reserve(25);
+    Widgets.reserve(NWIDGETS);
 
     g_levelUpDlg = this;
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
@@ -149,7 +149,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     }
 
     button* accept = new button(
-        296, 413, 64, 30, LEVELUP_ACCEPT_ID, "iokay.def",
+        296, 413, 64, 30, ACCEPT_ID, "iokay.def",
         0, 1, false, 0, 2);
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
@@ -217,7 +217,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 if (g_levelUpDlg->right_skill != -1)
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(false);
                 g_levelUpDlg->Selected = SKILLICON_1_ID;
-                g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
                 g_levelUpDlg->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -229,7 +229,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
                 g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                 g_levelUpDlg->Selected = SKILLICON_2_ID;
-                g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
                 g_levelUpDlg->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -267,7 +267,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             if (!(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
                 switch (msg.codeY) {
-                case LEVELUP_ACCEPT_ID:
+                case ACCEPT_ID:
                     msg.id = MESSAGE_WIDGET;
                     gpWindowManager->dialogReturn = g_levelUpDlg->Selected;
                     msg.codeY = widget::WIDGET_END_DIALOG;
@@ -282,7 +282,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                     if (rightBorder)
                         rightBorder->set_visible(false);
                     g_levelUpDlg->Selected = SKILLICON_1_ID;
-                    g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                    g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
                     g_levelUpDlg->DrawWindow(true,
                         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     return MESSAGE_DISPATCH_CONSUME;
@@ -293,7 +293,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                     g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                     g_levelUpDlg->Selected = SKILLICON_2_ID;
-                    g_levelUpDlg->GetWidget(LEVELUP_ACCEPT_ID)->enable(true);
+                    g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
                     g_levelUpDlg->DrawWindow(true,
                         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     return MESSAGE_DISPATCH_CONSUME;

@@ -17,7 +17,8 @@ struct TSSkillTraits {
 };
 SIZE(TSSkillTraits, 0x10);
 
-extern TSSkillTraits aSecSkillTable[kNumSecSkills];
+// The loader in herodefs.cpp owns the writable array. Readers share
+// the original reference to its const rows.
 extern const TSSkillTraits (&akSSkillTraits)[kNumSecSkills];
 
 #endif  /* HOMM3_SSKILLTRAITS_H */

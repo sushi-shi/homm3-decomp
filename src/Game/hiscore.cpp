@@ -657,7 +657,7 @@ THighScoreWindow::THighScoreWindow()
     lLastServe = GameTime::Get();
     g_highScoreDialog = this;
 
-    Widgets.reserve(18);
+    Widgets.reserve(NWIDGETS);
 
     okay = new button(
         726, 346, 41, 199, DIALOG_RETURN_OK,

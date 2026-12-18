@@ -1123,7 +1123,7 @@ restored directly ("proven original spelling wins"):
 | `g_saveVersionCompleteHeroRoster` (25), `g_saveVersionWideAlignments` (28) | General format steps (AB, SoD) shared with raw literals. | Which expansion each step belongs to is a guess. |
 | `CNetPlayerHandler::m_playerPos`/`m_assignedPos` | The last clicked seat and the vacated seat. | Medium confidence. |
 | `g_artMerchantDialog`/`g_buyWindow`, `g_tradeBackpackScroll` | The sell-artifact and buy-artifact dialogs; the backpack start. | Low confidence. |
-| `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `WIDGET_RETURN_32`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
+| `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
 | The VW `heroCellX/Y` copies | Row and column swapped, as in the native `HeroCellX/Y`. | It needs a note or the native capitalised spelling. |
 | `get_disease_value`-style retail-bug candidates: `CAdvancedOption::Draw` indexes `AGRText[4]`; the sacrifice "all artifacts" bound skips misc slot 5; `RS_PLAYER_ACTIVE` names the local player | Possible retail bugs. | Byte checks are needed. |
 
