@@ -2269,3 +2269,54 @@ header leaves the original order. In SoD all six reordered copies have
 earlier owners in advmgr, adventuremapwindow or artifact. All 208 SoD
 and 141 Complete bodies match. Stock LINK now keeps the bitset copy at
 0x515480. The one remaining swap is the map destructor at 0x45b140.
+
+### Combining evidence-backed VC6 objects
+
+`homm3 verify icf-variants` accepts a JSON catalog of source edits.
+Freeze the unmarked objects alongside the stock `icf-array` snapshot.
+Keep the source edits, their compiler outputs and the catalog in
+`build/`. Object paths in the catalog are relative to its directory.
+
+```json
+[
+  {
+    "name": "spreadsheet",
+    "evidence": "supported",
+    "source": "f15d9767b src/Game/hero.cpp",
+    "basis": "DC line 329 and Mac 0x0f2048 use spreadsheet rows directly during ballistics setup.",
+    "objects": {"hero": "spreadsheet/hero.obj"}
+  }
+]
+```
+
+```sh
+homm3 verify icf-variants build/before/array.tsv --objects build/before/compiled \
+    --catalog build/changes.json --upto 3 --tsv build/combinations.tsv
+```
+
+| Evidence | Treatment |
+| --- | --- |
+| `proven` | Required in every proposal. Keep the unmodified snapshot as a control. |
+| `supported` | Try the source interpretation alone and in combinations. |
+| `ambiguous` | Try interchangeable forms consistent with the known facts. |
+| `contradicted` | Preserve the reason for exclusion. No object is required. |
+
+The evidence applies to the **edit**. A callee name may be proven while
+its header position is ambiguous. A shared header edit must supply all
+affected objects together. Changes touching the same unit are alternatives.
+To test both, compile their joint source as another entry. Apply overlapping
+proven edits before taking the snapshot. The limit counts optional edits,
+including ones which worsen the result on their own.
+
+The replay checks pass-one ownership, live code, relocation targets and
+possible fold changes. A disagreement requires a new capture or further
+source work. A discarded function can change the sort even with no change
+to a retained instruction. The TSV gives each swap as
+`address:selected->needed` using the original snapshot indices. Two
+one-swap rows can concern different addresses. Reachability, library loads
+and the fold groups still need confirmation from the unmodified linker.
+
+With the five-swap snapshot, the force feedback prefix alone needs two
+swaps and the spreadsheet edit alone needs four. Both edits together
+leave only `0x45b140:1397->1380`. The five-, two- and one-swap results
+also agree with separate stock links.
