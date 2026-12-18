@@ -111,6 +111,9 @@ public:
     class TCellConstRef;
     class TCellRef;
     TCellRef getCell(const TTilePoint& tilePoint);
+    TCellConstRef getCell(const TTilePoint& tilePoint) const;
+    TCellRef getCell(unsigned int x, unsigned int y);
+    TCellConstRef getCell(unsigned int x, unsigned int y) const;
     unsigned int getWidth() const { return m_size.x(); }
     unsigned int getHeight() const { return m_size.y(); }
 };
@@ -126,6 +129,7 @@ protected:
     TTilePoint m_point;
 
 private:
+    friend class TMapLineFilter;
     friend class TCellRef;
     TCellConstRef(const TMapLineFilter& painter, const TTilePoint& point)
         : m_painter(&painter), m_point(point) {}
