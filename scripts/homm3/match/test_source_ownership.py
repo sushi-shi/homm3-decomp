@@ -1770,9 +1770,16 @@ class UnemittedBodyTest(unittest.TestCase):
         self.assertEqual(gnu2_member('GetDataSize__C10Bitmap8Bit'),
                          ('GetDataSize', 'Bitmap8Bit', True, ()))
         self.assertEqual(gnu2_member('addItem__6Widget'), ('addItem', 'Widget', False, ()))
+        self.assertEqual(gnu2_member('DrawTile__C7CSpriteiPUsiiibT6'),
+                         ('DrawTile', 'CSprite', True,
+                          (('', 'int'), ('PU', 'short'), ('', 'int'), ('', 'int'),
+                           ('', 'int'), ('', 'bool'), ('', 'bool'))))
+        full = gnu2_member('DrawTile__C7CSpriteiiiiiPUsiiiiibT12_')
+        self.assertEqual(full[3][-2:], (('', 'bool'), ('', 'bool')))
         for unread in ('', 'addItem', '__6Widget', '_._6Widget',
                        'addItem__6Widgetiv', 'addItem__6Widgetie', 'addItem__9Widgeti',
-                       'addItem__6WidgetT1', 'addItem__6WidgetPFi_v', 'addItem__6WidgetA4_i',
+                       'addItem__6WidgetT1', 'addItem__6WidgetiT0', 'addItem__6WidgetiT2',
+                       'addItem__6WidgetiT12_', 'addItem__6WidgetPFi_v', 'addItem__6WidgetA4_i',
                        'addItem__t6Widget1Zii', 'addItem__Q16Widgeti', 'addItem__6WidgetiP'):
             self.assertIsNone(gnu2_member(unread), unread)
         for native in ('', 'loki:0x08196b34',
