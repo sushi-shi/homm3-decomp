@@ -2334,3 +2334,30 @@ neighbours and create 118 other crossings. Chinese SoD at 0x5cef10 and
 The game keeps that source. Moving only the loop index declaration out
 of the for statement shortens the discarded object reader from 928
 bytes and 54 relocations to 880 and 52. The executable stays identical.
+
+### Two releases keep the campaign destructors separate
+
+At 0x45b140 Complete retains one body for two destructors of the
+hero customization map. The question is whether each path really
+existed before folding. CD Projekt's 2002 SoD and Buka's 2003 release
+let us follow them separately. Only the map destructor calls `begin`
+out of line in these builds.
+
+| Operation | CD Projekt | Buka |
+| --- | --- | --- |
+| `TCampaignBrief` destructor | 0x45b110 | 0x45acf0 |
+| Its call at +0x122 | 0x45b232 | 0x45ae12 |
+| `map` destructor, 256 bytes | 0x45b2a0 | 0x45ae80 |
+| Call to `begin` | 0x45b317 | 0x45aef7 |
+| `begin` | 0x46a900 | 0x45bf40 |
+| `map` constructor | 0x45c160 | 0x45bd40 |
+| `_Tree` destructor, 240 bytes | 0x45c210 | 0x45bdf0 |
+
+The +0x122 call is the only direct call to entry 1380 in the
+8,901-entry Complete capture. All fourteen shared calls to entry 1397
+go to the later destructor in both releases. Complete adds one more
+in `OnNewMapHeaderInfo`. Chinese SoD keeps the earlier and later
+bodies at 0x4a63f0 and 0x4a7de0. These callers support both definitions
+and their relative order. The later builds use a different STL
+implementation, so the two lengths above do not transfer to Complete.
+Both Complete sections have length 112 and nine relocations.
