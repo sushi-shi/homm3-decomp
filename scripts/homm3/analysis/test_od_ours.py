@@ -66,6 +66,22 @@ class TokenTests(unittest.TestCase):
 
 
 class PairerTests(unittest.TestCase):
+    def test_registration_order_identifies_reordered_initializers_and_their_callees(self):
+        first = fn("first", CALL, {4: "make_a"})
+        second = fn("second", CALL, {4: "make_b"})
+        first.static = second.static = True
+        obj = unit("a", [fn("start", BIG), first, fn("make_a", GETTER),
+                         second, fn("make_b", GETTER), fn("end", LOAD)])
+        obj.initializers = ["first", "second"]
+        p = pairer([obj], {0x1000: (BIG, {}), 0x2000: (CALL, {4: ("c", 0x2100)}),
+                           0x2100: (GETTER, {}), 0x3000: (CALL, {4: ("c", 0x3100)}),
+                           0x3100: (GETTER, {}), 0x4000: (LOAD, {})})
+        p.data_pointers = {0x800000: 0x3000, 0x800004: 0x2000}
+        r = p.run()
+        self.assertEqual((r.od_of["first"], r.od_of["second"]), (0x3000, 0x2000))
+        self.assertEqual((r.od_of["make_a"], r.od_of["make_b"]), (0x3100, 0x2100))
+        self.assertEqual((r.method["first"], r.method["make_a"]), ("crt", "site"))
+
     def test_equal_callers_name_one_of_several_equal_bodies(self):
         # two getters with the same bytes: only who calls them tells them apart
         units = [unit("a", [fn("caller1", CALL + b"\x90", {4: "getA"}),

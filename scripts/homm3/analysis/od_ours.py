@@ -13,6 +13,9 @@ build's bytes. The pairing uses these steps, each feeding the next:
              told from them by who calls it), and so does each datum
              (`?gpGame@@3PAVgame@@A`, a vtable);
   vtable     a named vtable's slots pair in order;
+  crt        file-local initializers register in .CRT$XCU order even if
+             the compiler emitted their bodies in a different order.
+             Retry after weak defaults and order supply more anchors.
   calls      a paired but differing body's call list, aligned with ours,
              names the callees in between when both sides have as many;
   order      in each unit, in the /Od build's link order, the functions
@@ -21,8 +24,6 @@ build's bytes. The pairing uses these steps, each feeding the next:
              locals were declared in another order still reads alike);
   weak-vtable a slot naming a weak external can identify its COFF default
              when two incremental linker jumps share the matching body.
-  crt        file-local initializers register in .CRT$XCU order even if
-             the compiler emitted their bodies in a different order.
   ilt        distinguish equal bodies by their incremental jumps and a
              matching reference between two independently eligible names.
 
@@ -764,6 +765,11 @@ class Pairer:
     def run(self) -> Result:
         self.identical()
         self.sites()
+        # A reordered initializer can take another's address in order().
+        # Read the registration row and its callees before that first guess.
+        self.startup_tables()
+        if self.pending:
+            self.sites()
         # the surest pairs first: each round's pairs bound the next one's gaps
         for floors in ((0.9, 0.95), (0.7, 0.85), (0.45, 0.8)):
             for _ in range(12):
