@@ -338,7 +338,7 @@ public:
     {
         // Dead in retail (never read; SoD 3.1 /Od 0x584871, unconfirmed in
         // Complete): one zeroed int ahead of the widget list. Name inferred.
-        int widgetCount = 0;
+        int unused = 0;
         Widgets.reserve(3);
         Widgets.push_back(new bitmapBorder(
             0, 0, width, height, BACKGROUND_ID,

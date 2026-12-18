@@ -513,7 +513,7 @@ MAC_ADDRESS(0x109eb8, 0x210)
 DC_LOC(530, 73)
 void THillFortWindow::HandleClick(message& msg)
 {
-    unsigned char rightClick =
+    bool rightClick =
         (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0;
 
     switch (msg.codeY) {
@@ -573,6 +573,7 @@ static int HillFortWindowHandler(message& msg)
     bool closeWindow = false;
     PollSound();
 
+    // SoD 0x583765 dispatches key presses straight to the common tail.
     if (msg.id == MESSAGE_KEY_DOWN) {
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
