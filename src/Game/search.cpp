@@ -503,8 +503,8 @@ void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
                                     long maxMobility)
 {
-    if (!current_hero->SpellIsAvailable(eSpellTownPortal)
-        || current_hero->mana < current_hero->GetManaCost(eSpellTownPortal) + 20)
+    if (!current_hero->SpellIsAvailable(eSpellPortal)
+        || current_hero->mana < current_hero->GetManaCost(eSpellPortal) + 20)
         return;
     if (start_cell.in_boat)
         return;
@@ -512,7 +512,7 @@ void searchArray::check_town_portal(const hero* current_hero,
     int i;
     playerData* player = current_hero->get_player();
     town* currentTown;
-    if (current_hero->get_spell_level(eSpellTownPortal) >= eMasteryAdvanced) {
+    if (current_hero->get_spell_level(eSpellPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
             currentTown = gpGame->GetTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
@@ -543,7 +543,7 @@ void searchArray::check_town_portal(const hero* current_hero,
     }
     pathCell new_cell;
     int cost;
-    if (current_hero->get_spell_level(eSpellTownPortal) == eMasteryExpert)
+    if (current_hero->get_spell_level(eSpellPortal) == eMasteryExpert)
         cost = 200;
     else
         cost = 300;
@@ -631,8 +631,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     if (search_type >= const_AI_search) {
         pay_transition_costs = true;
         if (search_type == const_AI_search) {
-            if (current_hero->SpellIsAvailable(eSpellDimensionDoor)
-                && current_hero->GetManaCost(eSpellDimensionDoor) + 20
+            if (current_hero->SpellIsAvailable(eSpellDimensionWalk)
+                && current_hero->GetManaCost(eSpellDimensionWalk) + 20
                        <= current_hero->mana)
                 can_cast_teleport = true;
 
@@ -642,10 +642,10 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                 can_cast_flight = true;
             } else {
                 can_cast_flight =
-                    current_hero->SpellIsAvailable(eSpellFly)
-                    && current_hero->GetManaCost(eSpellFly) + 20
+                    current_hero->SpellIsAvailable(eSpellFlight)
+                    && current_hero->GetManaCost(eSpellFlight) + 20
                            <= current_hero->mana;
-                flight_level = current_hero->get_spell_level(eSpellFly);
+                flight_level = current_hero->get_spell_level(eSpellFlight);
             }
 
             if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation)) {

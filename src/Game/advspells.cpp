@@ -96,10 +96,10 @@ void advManager::CastSpell(SpellID whichSpell)
     case eSpellSummonBoat:
         SummonBoat(level);
         break;
-    case eSpellScuttleBoat:
+    case eSpellSkuttleBoat:
         SkuttleBoat(level);
         break;
-    case eSpellVisions:
+    case eSpellIdentify:
         Identify(level);
         break;
     case eSpellViewEarth:
@@ -119,16 +119,16 @@ void advManager::CastSpell(SpellID whichSpell)
         ViewWorld(whichSpell, level);
         who->UseSpell(who->GetManaCost(whichSpell));
         break;
-    case eSpellFly:
+    case eSpellFlight:
         Flight(level);
         break;
     case eSpellWaterWalk:
         WaterWalk(level);
         break;
-    case eSpellDimensionDoor:
+    case eSpellDimensionWalk:
         DimensionDoor(level);
         break;
-    case eSpellTownPortal:
+    case eSpellPortal:
         TownGate(level);
         break;
     }
@@ -264,7 +264,7 @@ MAC_ADDRESS(0x01d9b4, 0x310)  // anchor-vtable TSkuttleBoatWindow ctor/dtor
 DC_LOC(328, 61)
 void advManager::SkuttleBoat(TSkillMastery level)
 {
-    const TSpellTraits& traits = akSpellTraits[eSpellScuttleBoat];
+    const TSpellTraits& traits = akSpellTraits[eSpellSkuttleBoat];
 
     {
         TSkuttleBoatWindow skuttle_window;
@@ -281,7 +281,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
     hero* who = gpGame->GetCurrHero();
 
     if (SRandom(1, 100)
-        <= akSpellTraits[eSpellScuttleBoat].m_mastery_bonus[level]) {
+        <= akSpellTraits[eSpellSkuttleBoat].m_mastery_bonus[level]) {
         // The CONST get_map_center overload
         // (?get_map_center@advManager@@QBE...).
         NewmapCell* cell = GetCell(get_mouse_map_point());
@@ -315,7 +315,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         }
     }
 
-    who->UseSpell(who->GetManaCost(eSpellScuttleBoat));
+    who->UseSpell(who->GetManaCost(eSpellSkuttleBoat));
 }
 
 // The handler order SkuttleBoat / DimensionDoor / TownGate follows the
@@ -332,7 +332,7 @@ MAC_ADDRESS(0x01dcc4, 0x404)  // anchor-vtable TDimensionDoorWindow ctor/dtor + 
 DC_LOC(397, 80)
 void advManager::DimensionDoor(TSkillMastery level)
 {
-    const TSpellTraits& traits = akSpellTraits[eSpellDimensionDoor];
+    const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
     hero* who = gpGame->GetCurrHero();
     if (who->currMobility <= 0) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
@@ -344,7 +344,7 @@ void advManager::DimensionDoor(TSkillMastery level)
     }
 
     if (who->dWalkSpellsCast
-        >= traits.m_mastery_bonus[who->get_spell_level(eSpellDimensionDoor)]) {
+        >= traits.m_mastery_bonus[who->get_spell_level(eSpellDimensionWalk)]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
@@ -379,7 +379,7 @@ void advManager::DimensionDoor(TSkillMastery level)
         who->currMobility -= level == eMasteryExpert ? 200 : 300;
         if (who->currMobility < 0)
             who->currMobility = 0;
-        who->UseSpell(who->GetManaCost(eSpellDimensionDoor));
+        who->UseSpell(who->GetManaCost(eSpellDimensionWalk));
         advWindow->UpdateHeroLocator(-1, true, true);
         Reseed(0, 0);
         ++who->dWalkSpellsCast;
@@ -418,7 +418,7 @@ MAC_ADDRESS(0x01e0c8, 0x6c0)  // anchor-vtable TTownGateWindow ctor/dtor
 DC_LOC(485, 112)
 void advManager::TownGate(TSkillMastery level)
 {
-    const TSpellTraits& traits = akSpellTraits[eSpellTownPortal];
+    const TSpellTraits& traits = akSpellTraits[eSpellPortal];
     const int movement_cost[4] = {300, 300, 300, 200};
     hero* who = gpGame->GetCurrHero();
     int selectedTown = -1;
@@ -503,7 +503,7 @@ void advManager::TownGate(TSkillMastery level)
     destination->GiveSpells(NULL);
     who->currMobility -= movement_cost[level];
     who->currMobility = ::max(who->currMobility, 0);
-    who->UseSpell(who->GetManaCost(eSpellTownPortal));
+    who->UseSpell(who->GetManaCost(eSpellPortal));
     advWindow->UpdateHeroLocator(-1, true, true);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
             who, destination->get_location())) {
@@ -518,7 +518,7 @@ MAC_ADDRESS(0x01e798, 0x138)
 DC_LOC(605, 16)
 void advManager::Identify(TSkillMastery level)
 {
-    const TSpellTraits* traits = &akSpellTraits[eSpellVisions];
+    const TSpellTraits* traits = &akSpellTraits[eSpellIdentify];
     hero* who = gpGame->GetCurrHero();
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->set_identify_level(level);
@@ -526,7 +526,7 @@ void advManager::Identify(TSkillMastery level)
         NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
-    who->UseSpell(who->GetManaCost(eSpellVisions));
+    who->UseSpell(who->GetManaCost(eSpellIdentify));
     WaitEndSample(sample, -1);
 }
 
@@ -573,7 +573,7 @@ MAC_ADDRESS(0x01eac0, 0x160)
 DC_LOC(674, 20)
 void advManager::Flight(TSkillMastery level)
 {
-    const TSpellTraits* traits = &akSpellTraits[eSpellFly];
+    const TSpellTraits* traits = &akSpellTraits[eSpellFlight];
     hero* who = gpGame->GetCurrHero();
     if (who->IsFlying(false))
         return;

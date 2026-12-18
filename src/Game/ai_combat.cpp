@@ -527,11 +527,11 @@ void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, cons
             get_chain_lightning_value(choice, defender, damage);
             break;
         case eSpellFrostRing:
-        case eSpellFireball:
+        case eSpellSpontaneousCombustion:
         case eSpellMeteorShower:
             get_area_value(choice, defender, damage, 1);
             break;
-        case eSpellInferno:
+        case eSpellFireblast:
             get_area_value(choice, defender, damage, 2);
             break;
         }
@@ -603,11 +603,11 @@ void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_c
         cast_chain_lightning(choice, defender, damage);
         break;
     case eSpellFrostRing:
-    case eSpellFireball:
+    case eSpellSpontaneousCombustion:
     case eSpellMeteorShower:
         cast_area_effect(choice, defender, damage, 1);
         break;
-    case eSpellInferno:
+    case eSpellFireblast:
         cast_area_effect(choice, defender, damage, 2);
         break;
     }
@@ -721,7 +721,7 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
             || choice.spell == eSpellProtectionFromFire
             || choice.spell == eSpellProtectionFromWater
             || choice.spell == eSpellProtectionFromEarth
-            || choice.spell == eSpellMagicMirror
+            || choice.spell == eSpellBacklash
             || choice.spell == eSpellCure)
             return;
     }

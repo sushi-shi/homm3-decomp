@@ -3910,17 +3910,17 @@ static bool attempt_teleport(hero* current_hero,
 
     if (!path[step].last_can_stop)
         return false;
-    if (!current_hero->SpellIsAvailable(eSpellDimensionDoor))
+    if (!current_hero->SpellIsAvailable(eSpellDimensionWalk))
         return false;
     if (current_hero->get_special_terrain() == CURSED_GROUND)
         return false;
 
-    mana_cost = current_hero->GetManaCost(eSpellDimensionDoor);
+    mana_cost = current_hero->GetManaCost(eSpellDimensionWalk);
     if (mana_cost + 20 > current_hero->mana)
         return false;
 
-    mastery = current_hero->get_spell_level(eSpellDimensionDoor);
-    castsAllowed = akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery];
+    mastery = current_hero->get_spell_level(eSpellDimensionWalk);
+    castsAllowed = akSpellTraits[eSpellDimensionWalk].m_mastery_bonus[mastery];
     if (current_hero->dWalkSpellsCast >= castsAllowed) {
         if (path[step].dimension_door) {
             if (step == 0)
@@ -4106,9 +4106,9 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
             gpAdvManager->TeleportTo(current_hero, path[step], NULL,
                                      false, true, false);
             current_hero->UseSpell(
-                current_hero->GetManaCost(eSpellTownPortal));
+                current_hero->GetManaCost(eSpellPortal));
             current_hero->currMobility -=
-                current_hero->get_spell_level(eSpellTownPortal)
+                current_hero->get_spell_level(eSpellPortal)
                         == eMasteryExpert
                     ? 200
                     : 300;
@@ -4125,7 +4125,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         // Dreamcast nests both move-spell tests under braced flag tests
         // (lines 4246/4247 and 4254/4255 sit at scope depths 6 and 7).
         if (path[step].flying) {
-            if (!check_move_spell(current_hero, path, step, eSpellFly,
+            if (!check_move_spell(current_hero, path, step, eSpellFlight,
                                   current_hero->IsFlying(false)))
                 return;
         }

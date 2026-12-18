@@ -106,7 +106,7 @@ void army::set_retaliation_count()
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)
         retaliationCount = 5000;
-    if (spellInfluence[eSpellCounterstrike])
+    if (spellInfluence[eSpellCounterstroke])
         retaliationCount += counterstrokeBonus;
     if (Is(creatureSiegeWeapon))
         retaliationCount = 0;
@@ -670,7 +670,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             modified_palette.AdjustSaturation(PaletteEffect);
             memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
             palette_was_modified = true;
-        } else if (spellInfluence[eSpellStone] > 0) {
+        } else if (spellInfluence[eSpellStoneGaze] > 0) {
             memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
             TPalette16 modified_palette(stdIcon->GetPalette());
             modified_palette.Gray();
@@ -1181,10 +1181,10 @@ void army::range_attack(army* armyToAttack)
         || !get_owner()->IsWieldingArtifact(eArtifactAmmoCart))
         sMonInfo.numShots--;
     if (armyType == eCreatureMagog) {
-        TSpellEffectID effect_id = akSpellTraits[eSpellFireball].m_effect;
+        TSpellEffectID effect_id = akSpellTraits[eSpellSpontaneousCombustion].m_effect;
         if (effect_id != eSpellEffectNone
             && !gpCombatManager->IsQuickCombat()) {
-            launch_sample(akSpellTraits[eSpellFireball].m_sample, -1, 3);
+            launch_sample(akSpellTraits[eSpellSpontaneousCombustion].m_sample, -1, 3);
             CSprite* spr =
                 ResourceManager::GetSprite(akSpellEffectTraits[effect_id]
                                                .m_name);
@@ -1504,10 +1504,10 @@ bool army::check_special_attack(army* target)
     case eCreatureBasilisk:
     case eCreatureGreaterBasilisk:
         if (SRandom(1, 100) <= 20 && target->numTroops > 0
-            && gpCombatManager->SpellCastWorks(eSpellStone,
+            && gpCombatManager->SpellCastWorks(eSpellStoneGaze,
                                                get_controlling_side(),
                                                target, true, combatManager::eCasterCreature)) {
-            target->iPostPowSpellToCast = eSpellStone;
+            target->iPostPowSpellToCast = eSpellStoneGaze;
             return true;
         }
         break;
@@ -2767,7 +2767,7 @@ double army::ComputeDefenderDamageReduction(bool is_shooting) const
         if (spellInfluence[eSpellShield])
             reduction *= shieldDamageFactor;
     }
-    if (spellInfluence[eSpellStone])
+    if (spellInfluence[eSpellStoneGaze])
         reduction *= 0.5;
     hero* castingHero = get_controller();
     if (castingHero)
@@ -2988,7 +2988,7 @@ void army::CancelSpellType(int iSpellType)
         break;
     case ARMY_CANCEL_SPELLS_AFTER_DAMAGE:
         CancelIndividualSpell(eSpellBlind);
-        CancelIndividualSpell(eSpellStone);
+        CancelIndividualSpell(eSpellStoneGaze);
         CancelIndividualSpell(eSpellParalyze);
         break;
     }
@@ -3042,7 +3042,7 @@ void army::CancelIndividualSpell(int spell)
 {
     if (spellInfluence[spell] <= 0)
         return;
-    if (spell == eSpellDisruptingRay)
+    if (spell == eSpellDisruptiveRay)
         return;
     numSpellInfluences--;
     spellInfluence[spell] = 0;
@@ -3059,7 +3059,7 @@ void army::CancelIndividualSpell(int spell)
         remove_aura();
         add_aura();
         break;
-    case eSpellStoneSkin:
+    case eSpellToughSkin:
         sMonInfo.defenseSkill -= toughskinBonus;
         break;
     case eSpellWeakness:
@@ -3071,13 +3071,13 @@ void army::CancelIndividualSpell(int spell)
         if (!Is(creatureSiegeWeapon))
             sMonInfo.speed -= prayerBonus;
         break;
-    case eSpellHaste:
+    case eSpellTailWind:
         if (Is(creatureSiegeWeapon))
             break;
         sMonInfo.speed -= tailwindBonus;
         sMonFrameInfo.iWalkCycleTime = origWalkCycleTime;
         break;
-    case eSpellSlow:
+    case eSpellMuckAndMire:
         sMonFrameInfo.iWalkCycleTime = origWalkCycleTime;
         break;
     case eSpellAge:
@@ -3125,7 +3125,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
 {
     long rounds;
     switch (spell) {
-    case eSpellDisruptingRay:
+    case eSpellDisruptiveRay:
     case eSpellBerserk:
     case eSpellBind:
         rounds = 255;
@@ -3212,7 +3212,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
             weaknessPenalty = sMonInfo.attackSkill;
         sMonInfo.attackSkill = sMonInfo.attackSkill - weaknessPenalty;
         break;
-    case eSpellStoneSkin:
+    case eSpellToughSkin:
         toughskinBonus = amount;
         if (casting_hero)
             toughskinBonus += casting_hero->GetHeroSpellBonus(
@@ -3244,10 +3244,10 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     case eSpellMisfortune:
         misfortunePenalty = amount;
         break;
-    case eSpellHaste:
+    case eSpellTailWind:
         if (Is(creatureSiegeWeapon))
             break;
-        CancelIndividualSpell(eSpellSlow);
+        CancelIndividualSpell(eSpellMuckAndMire);
         tailwindBonus = amount;
         if (casting_hero)
             tailwindBonus += casting_hero->GetHeroSpellBonus(
@@ -3256,10 +3256,10 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         sMonFrameInfo.iWalkCycleTime =
             static_cast<long>(origWalkCycleTime * 0.65);
         break;
-    case eSpellSlow:
+    case eSpellMuckAndMire:
         if (Is(creatureSiegeWeapon))
             break;
-        CancelIndividualSpell(eSpellHaste);
+        CancelIndividualSpell(eSpellTailWind);
         slowPenalty = amount / 100.0;
         sMonFrameInfo.iWalkCycleTime =
             static_cast<long>(origWalkCycleTime * 1.5);
@@ -3270,7 +3270,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     case eSpellFrenzy:
         frenzyAdjust = amount / 100.0;
         break;
-    case eSpellCounterstrike:
+    case eSpellCounterstroke:
         counterstrokeBonus = amount;
         retaliationCount = retaliationCount + counterstrokeBonus;
         break;
@@ -3299,7 +3299,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         adjust_hitpoints();
         residualDamage = min(residualDamage, sMonInfo.hitPoints - 1);
         break;
-    case eSpellMagicMirror:
+    case eSpellBacklash:
         backlash_chance = amount;
         break;
     case eSpellForgetfulness:
@@ -3840,12 +3840,12 @@ void army::Cure(int level, int iSpellPower, const hero* casting_hero)
     CancelIndividualSpell(eSpellWeakness);
     CancelIndividualSpell(eSpellSorrow);
     CancelIndividualSpell(eSpellMisfortune);
-    CancelIndividualSpell(eSpellSlow);
+    CancelIndividualSpell(eSpellMuckAndMire);
     CancelIndividualSpell(eSpellBerserk);
     CancelIndividualSpell(eSpellHypnotize);
     CancelIndividualSpell(eSpellForgetfulness);
     CancelIndividualSpell(eSpellBlind);
-    CancelIndividualSpell(eSpellStone);
+    CancelIndividualSpell(eSpellStoneGaze);
     CancelIndividualSpell(eSpellPoison);
     CancelIndividualSpell(eSpellDisease);
     CancelIndividualSpell(eSpellParalyze);
@@ -4328,14 +4328,14 @@ bool army::can_cast_resurrect(long hex) const
 // The eight direct-damage spells at their proven ids.
 DATA(0x0063b850)
 static const int g_faerieDragonSpells[] = {
-    eSpellIceBolt,        22,
+    eSpellIceRay,        22,
     eSpellLightningBolt,  22,
-    eSpellFireball,        21,
-    eSpellMagicArrow,     10,
+    eSpellSpontaneousCombustion,        21,
+    eSpellMagicBolt,     10,
     eSpellFrostRing,      10,
     eSpellChainLightning, 5,
     eSpellMeteorShower,   5,
-    eSpellInferno,         5,
+    eSpellFireblast,         5,
     -1,
 };
 
@@ -4524,7 +4524,7 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     case eSpellProtectionFromWater:
     case eSpellProtectionFromEarth:
     case eSpellAntiMagic:
-    case eSpellMagicMirror: {
+    case eSpellBacklash: {
         hero* enemyHero = gpCombatManager->Heroes[1 - side];
         return enemyHero
                && enemyHero->IsWieldingArtifact(eArtifactSpellbook);
@@ -4643,10 +4643,10 @@ void army::cast_dragon_spell(long hex)
 // the tree already proves; the weights are the cast's lottery tickets.
 DATA(0x006608b8)
 static int g_enchanterSpells[] = {
-    eSpellHaste,      15,
+    eSpellTailWind,      15,
     eSpellAirShield, 10,
-    eSpellSlow,       10,
-    eSpellStoneSkin, 15,
+    eSpellMuckAndMire,       10,
+    eSpellToughSkin, 15,
     eSpellBloodLust,  5,
     eSpellBless,      15,
     eSpellCure,       10,
@@ -4818,10 +4818,10 @@ MAC_ADDRESS(0x054de4, 0x5c)
 long army::get_backlash_chance() const
 {
     int effect = 0;
-    if (spellInfluence[eSpellMagicMirror] > 0)
+    if (spellInfluence[eSpellBacklash] > 0)
         effect = backlash_chance;
     if (armyType == eCreatureFaerieDragon)
-        effect = max(effect, akSpellTraits[eSpellMagicMirror].m_mastery_bonus[0]);
+        effect = max(effect, akSpellTraits[eSpellBacklash].m_mastery_bonus[0]);
     return effect;
 }
 
@@ -4898,7 +4898,7 @@ DC_LOC(5790, 17)
 int army::GetSpeed() const
 {
     int speed = sMonInfo.speed;
-    if (spellInfluence[eSpellSlow]) {
+    if (spellInfluence[eSpellMuckAndMire]) {
         if (Is(creatureSiegeWeapon))
             return 0;
         speed = static_cast<long>(speed * slowPenalty);

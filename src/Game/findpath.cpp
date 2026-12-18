@@ -711,7 +711,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 continue;
             dest.dimension_door = 1;
             dest.adjusted_cost += 500;
-            if (current_hero->get_spell_level(eSpellDimensionDoor) == eMasteryExpert)
+            if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
                 cost = 200;
             else
                 cost = 300;
@@ -724,7 +724,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.adjusted_cost += 500;
             if (can_cast_teleport) {
                 dest.dimension_door = 1;
-                if (current_hero->get_spell_level(eSpellDimensionDoor) == eMasteryExpert)
+                if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
                     cost = 200;
                 else
                     cost = 300;
@@ -782,7 +782,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             if (can_cast_teleport) {
                 dest.adjusted_cost += 500;
                 dest.dimension_door = 1;
-                if (current_hero->get_spell_level(eSpellDimensionDoor) == eMasteryExpert)
+                if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
                     cost = 200;
                 else
                     cost = 300;
