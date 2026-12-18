@@ -1195,12 +1195,9 @@ public:
     // 0x4fd950, `ret 8`. One of the four retail-only rows this compiland's
     // span audit already flags as having no Dreamcast counterpart.
     void load_quest_guards(TAbstractFile* infile, int saveVersion);
-    // 0x5042c0, nullary. Reached by BOTH readMapObjects and loadMapObjects,
-    // right after the object-type list is deserialized. It rebuilds the
-    // per-class object-type index: the 232-entry array of vectors at +0xdc.
-    // This role-based name is provisional: the Dreamcast roster has no
-    // corresponding procedure between loadObjectType and readMapObjects.
-    void rebuildObjectTypeIndex();
+    // Map and save readers assign IDs to the base templates after
+    // loading this map's object types.
+    void set_base_type_ids();
     void update_random_generators();
     int readObjectType(TAbstractFile* infile, CObjectType& tempObjectType);
     int saveObjectType(TAbstractFile* outfile, CObjectType& tempObjectType);
@@ -1309,7 +1306,8 @@ public:
     // implement the same notifications (hero_defeated/monster_defeated).
     void hero_defeated(THeroID heroId, int player);
     void monster_defeated(type_point point, int player);
-    void loadObjectTypeTemplates();
+    // EarlySetup reads the base templates from objects.txt once.
+    void read_base_types();
     // Its behavior selects or appends the matching object-type/sprite pair
     // and writes the resulting type index.
     //

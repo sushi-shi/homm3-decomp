@@ -4178,21 +4178,16 @@ VA_COMPGEN(0x00504290, 0x2A, STATIC_DTOR, InvalidPlacementList)
 DATA(0x00699690)
 std::vector<int> InvalidPlacementList;
 
-// Retail-only object-type lookup rebuild.  Each of the 232 adventure-object
-// classes owns a vector of type records.  Clear every record's resolved
-// index first, then bind each deserialized objectTypes entry to the matching
-// (class, extra, image-name) record in that per-class vector.  The backwards
-// search is byte-visible: retail starts at size(), tests the pre-decrement
-// value, and leaves the successful index in the decremented counter.
-
-// The map can contain several images for one object class and extra
-// value. Scan the templates backwards to find the matching image name.
-// The helper has no Dreamcast counterpart: the raw Dreamcast NB11 sequence
-// has only $E482..$E485 between loadObjectType and readMapObjects, and
-// neither caller contains the rebuild region, so no Dreamcast local name or
-// scope transfers here. Mac 0:0x1270c0..0x127278 is the same helper: it
-// clears 232 per-class lists, scans 0x38-byte types backwards by extra and
-// image name, and has the same two reader calls.
+// A map can contain several images with the same object class and
+// subtype. Clear the base templates' map IDs, then look backwards for
+// each matching image and record its index in this map.
+//
+// Mac 0x1270c0 and Complete 0x5042c0 both run this pass after reading
+// the object types from a map or save. Dreamcast has no corresponding
+// member. In Chinese SoD the jump for set_base_type_ids lands at 4625,
+// between the TObjectCell reverse iterator's postfix ++ (0x5b1d60,
+// bucket 4624) and the THeroID customization tree's _Init (0x4a9700,
+// bucket 4626). The spelling is inferred together with read_base_types.
 //
 // Chinese SoD 0x5acc80 reuses both indices and calls string::compare
 // after testing Extra. Mac 0x1271fc reloads ObjectTypes in that branch.
@@ -4200,7 +4195,7 @@ std::vector<int> InvalidPlacementList;
 // third at 0x504408 (99.89%). The signed field restores the first reload.
 VA(0x005042c0, 0x1A5)
 MAC_ADDRESS(0x1270c0, 0x1b8)  // retail body + two callers: readMapObjects/loadMapObjects; no DC roster row
-void NewfullMap::rebuildObjectTypeIndex()
+void NewfullMap::set_base_type_ids()
 {
     int i, j;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i) {
@@ -4269,7 +4264,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
             InvalidPlacementList.push_back(x);
     }
 
-    rebuildObjectTypeIndex();
+    set_base_type_ids();
     IncProgressBar(true);
 
     std::vector<resource*> oldSprites;
@@ -4396,7 +4391,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     }
 
     IncProgressBar(true);
-    rebuildObjectTypeIndex();
+    set_base_type_ids();
 
     std::vector<resource*> oldSprites;
     oldSprites.resize(Sprites.size());
@@ -4797,10 +4792,16 @@ void NewfullMap::monster_defeated(type_point point, int player)
         m_quests[i]->monster_defeated(point, player);
 }
 
+// The base types come from objects.txt. Each template keeps a slot for
+// the ID assigned by set_base_type_ids when a map is opened.
+//
+// Chinese SoD 0x5aee50 places this method between the TShipWindow and
+// TTavernWindow destructors at 0x6ebd10 and 0x6f3470. The inferred
+// public read_base_types gives bucket 3009 in 3009..3010.
 VA(0x00505da0, 0xF8)
 MAC_ADDRESS(0x12885c, 0xb4)
 OD_ADDRESS(0x5aee50, 0xde)
-void NewfullMap::loadObjectTypeTemplates()
+void NewfullMap::read_base_types()
 {
     TObjectTypeTable objectTypeTable;
     objectTypeTable.load(
@@ -4871,7 +4872,7 @@ CObjectType::CObjectType()
 {
 }
 
-// NewfullMap::loadObjectTypeTemplates converts each objects.txt row
+// NewfullMap::read_base_types converts each objects.txt row
 // from the map editor's template to the runtime object type here.
 
 // The four 48-cell masks are transposed cell by cell through the class's own
@@ -4918,7 +4919,7 @@ CObjectType::CObjectType()
 // SoD 3.1 /Od 0x5af330 declares x, y and pos ahead of the body and reuses
 // pos as the terrain copy's index.
 VA(0x00506080, 0x1D4)
-MAC_ADDRESS(0x128be8, 0x1c4)  // sole caller NewfullMap::loadObjectTypeTemplates, retail-only
+MAC_ADDRESS(0x128be8, 0x1c4)  // sole caller NewfullMap::read_base_types, retail-only
 CObjectType::CObjectType(const TObjectType& source)
 {
     unsigned x;

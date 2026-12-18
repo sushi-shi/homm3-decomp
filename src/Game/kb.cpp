@@ -631,7 +631,7 @@ int EarlySetup()
     if (!LoadGameData())
         ShutDown(DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
             "Initialization failed!"));
-    gpGame->worldMap.loadObjectTypeTemplates();
+    gpGame->worldMap.read_base_types();
     AI_initialize();
     if (!InterpretCommandLine())
         return 1;

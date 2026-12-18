@@ -622,14 +622,14 @@ bool std::less<TObjectType>::operator()(const TObjectType& lhs, const TObjectTyp
     return false;
 }
 
-// The objects.txt reader NewfullMap::loadObjectTypeTemplates drives. Its EH
+// The objects.txt reader NewfullMap::read_base_types drives. Its EH
 // data publishes the shape: one try block with a `catch (...)` handler that
 // Disposes the text resource and rethrows, so the resource pointer lives in
 // the dead parameter home rather than a holder; the per-row stream, its
 // strstreambuf and its virtual base unwind separately. Both exit paths call
 // the canonical ResourceManager::dispose(resource*).
 VA(0x00514d80, 0x284)
-MAC_ADDRESS(0x224224, 0x244)  // anchor-callee ResourceManager::GetText + anchor-bracket NewfullMap::loadObjectTypeTemplates; retail-only
+MAC_ADDRESS(0x224224, 0x244)  // anchor-callee ResourceManager::GetText + anchor-bracket NewfullMap::read_base_types; retail-only
 OD_ADDRESS(0x5c86b0, 0x169)
 void TObjectTypeTable::load(const char* fileName)
 {
