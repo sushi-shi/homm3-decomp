@@ -4297,7 +4297,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeCreditsText())
         return false;
-    if (!initializeTentColorText())
+    if (!InitializeBorderGuardColorsText())
         return false;
     if (!InitializeWinSetupText())
         return false;

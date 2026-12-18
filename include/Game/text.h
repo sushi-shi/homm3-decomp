@@ -132,8 +132,8 @@ bool InitializeOverviewText();              // 0x5b9790
 bool InitializeHeroText();                  // 0x5b97c0
 bool InitializeCampaignDialogText();        // 0x5b9800
 bool InitializeCreditsText();               // 0x5b9840
-// Complete-only: tentcolr.txt, the border-guard tent colour names.
-bool initializeTentColorText();                      // 0x5b9880
+// TentColr.txt supplies the eight names in gBorderGuardColors.
+bool InitializeBorderGuardColorsText();     // 0x5b9880
 bool InitializeHelpText();                  // 0x5b98b0
 bool InitializeArrayText();                 // 0x5b9cc0
 

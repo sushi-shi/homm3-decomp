@@ -909,10 +909,13 @@ bool InitializeCreditsText()
     return true;
 }
 
+// The inferred name follows the other Initialize*Text routines and the
+// gBorderGuardColors destination. Its bool signature matches the Chinese
+// SoD incremental jump bucket 4355 for 0x6c6450.
 VA(0x005b9880, 0x30)
 MAC_ADDRESS(0x1ae660, 0xa0)
 OD_ADDRESS(0x6c6450, 0x64)
-bool initializeTentColorText()
+bool InitializeBorderGuardColorsText()
 {
     g_keymasterTentColorTable = ResourceManager::GetText(
         DATA_COMPGEN(0x00688774, tentColorTextName, "TentColr.txt"));
