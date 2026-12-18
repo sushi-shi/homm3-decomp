@@ -69,22 +69,7 @@ DATA(0x0069cc34) int iOverviewItems;
 // Defined with zeros, in this order: retail lays them out behind
 // overview's walk-ordered .bss in definition order (docs/vc6/data-layout.md),
 // and Dreamcast's overview.cpp keeps them in its .data in the same order.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-10): overWin is file-static,
-// which makes game::Overview exact (99.98 -> 100%; its mine walk then reads
-// the owner as [edi+esi], retail's operand order). Dreamcast's overview.obj
-// publishes overWin as an external global, and no Windows evidence settles
-// its linkage; nothing outside overview.cpp names it. Tried flat: an
-// `extern TOverviewWindow* overWin;` in overview.h, one shared counter for
-// every loop (as the SoD /Od body has), and every oracle knob (handles,
-// phase, inline, rotate, color, priority). Open: whether static linkage
-// moves overview's .data order (check in the next link pass).
-// 2026-12-10 (`vc6 states --knob linkage`, HOMM3_VC6_KIND_TRACE): the state
-// is C2's operand substitution of the `new` results stored to overWin and
-// overviewBank (temporaries h149, h14b) by the global itself, which C2
-// refuses for an external (kind 7) and allows for a file static (kind 8);
-// either one substituted gives retail. The HD Android port's dynamic
-// symbols also name both as external globals.
-DATA(0x0069cc3c) static TOverviewWindow* overWin = NULL;
+DATA(0x0069cc3c) TOverviewWindow* overWin = NULL;
 DATA(0x0069cc40) textWidget** textWidgetDynamic = NULL;
 DATA(0x0069cc44) iconWidget** iconWidgetDynamic = NULL;
 DATA(0x0069cc48) bitmapBorder** bitmapBorderDynamic = NULL;
@@ -933,7 +918,8 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         {250, 287, 241}, {230, 213, 213}
     };
 
-    for (int title = 0; title < 3; title++) {
+    int title;
+    for (title = 0; title < 3; title++) {
         if (textWidgetTitle[title]) {
             overWin->RemoveWidget(textWidgetTitle[title]);
             delete textWidgetTitle[title];
@@ -1164,7 +1150,7 @@ void game::Overview()
     }
 
     g_overviewItemTopIndex = 0;
-    static_cast<TOverviewWindow*>(overWin)->UpdateFlaggableIcons();
+    overWin->UpdateFlaggableIcons();
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 27;
