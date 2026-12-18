@@ -3451,6 +3451,72 @@ relative to the program counter. None appears in the dynamic symbol table.
 The `const` definitions in townmgr.cpp have internal linkage. Their names
 describe their uses in the building loop, background load and music call.
 
+### Recovering the town screen declarations from two Windows layouts
+
+The town manager's initialization code identifies the eight guild armies
+and the blacksmith table independently. Each army constructor loop uses a
+56-byte stride. Its immediate successor writes one eight-byte record for
+each town type. The older builds expose the sequence of definitions
+because their terrain masks run from Rock to Dirt in memory, the order
+produced by VC6 when it reads a precompiled header.
+
+| Image | Army initializer | First army | First blacksmith record | Terrain mask order |
+| --- | --- | --- | --- | --- |
+| Chinese RoE 1.1 disc | 0x558d80 | 0x60d5f0 | 0x60d3f8 | Reverse |
+| US AB 2.0 | 0x5b0c60 | 0x68e1f8 | 0x68dff8 | Reverse |
+| Chinese AB 2.0 disc | 0x5b3530 | 0x68ef18 | 0x68f2b0 | By name |
+| Chinese SoD 3.1 | 0x6d6290 | 0x83b5f8 | 0x83b990 | By name |
+| Complete 4.0 | 0x5c2e00 | 0x6aa660 | 0x6aa9f8 | By name |
+
+This is the recovered source order, reading the two reverse runs from
+higher to lower addresses. A slash in the last column separates the
+Android data address from an instruction that forms it relative to the
+program counter. The four externally visible globals use exported symbols there.
+
+| Object | Chinese RoE 1.1 | US AB 2.0 | Complete | Android 1.1.6 |
+| --- | --- | --- | --- | --- |
+| `multiWin` (unread) | 0x60d7f0 | 0x68e3f8 | 0x6aa630 | 0x389820 |
+| `castleOpen` | 0x60d7ec | 0x68e3f4 | 0x6aa9d8 | 0x389a50 |
+| Recruit window | 0x60d7e8 | 0x68e3f0 | 0x6aaa54 | 0x389804 / 0x208f3c |
+| Tavern window | 0x60d7e4 | 0x68e3ec | 0x6aa9ec | 0x389a54 / 0x206e18 |
+| Adventure map hiring flag | 0x60d7e0 | 0x68e3e8 | 0x6aaa48 | 0x389a64 / 0x209aec |
+| Selected recruit | 0x60d7dc | 0x68e3e4 | 0x6aa628 | 0x38981c / 0x20e094 |
+| Thieves' guild window | 0x60d7d8 | 0x68e3e0 | 0x6aa62c | 0x389a5c / 0x21202c |
+| Blacksmith window | 0x60d7d4 | 0x68e3dc | 0x6aa620 | 0x389bfc / 0x20c8fc |
+| Shipyard window | 0x60d7d0 | 0x68e3d8 | 0x6aa9b0 | 0x389808 / 0x20cf8e |
+| Best hero IDs | 0x60d7b0 | 0x68e3b8 | 0x6aa9b8 | 0x389824 / 0x208434 |
+| Best creature armies | 0x60d5f0 | 0x68e1f8 | 0x6aa660 | 0x389890 / 0x2084d0 |
+| Best stack indices | 0x60d5d0 | 0x68e1d8 | 0x6aa634 | 0x3897e4 / 0x2084ca |
+| Active town slot | 0x60d5cc | 0x68e1d4 | 0x6aaa50 | 0x389814 / 0x207230 |
+| Outlined town object | 0x60d5c8 | 0x68e1d0 | 0x6aa9e8 | 0x389844 / 0x206a36 |
+| Building description | 0x60d438 | 0x68e040 | 0x6aa820 | 0x389a6c / 0x20657e |
+| `blacksmithArtifactType` | 0x60d3f8 | 0x68dff8 | 0x6aa9f8 | 0x389850 |
+
+The reverse runs start with 16 bytes immediately before the blacksmith
+table. No address in that interval occurs in `.text`, `.rdata` or `.data`.
+In Chinese AB the gaps fall at 0x68f298 and 0x68f2f8, eight bytes each.
+Chinese SoD has the same gaps at 0x83b978 and 0x83b9d8. Complete has
+them at 0x6aa9e0 and 0x6aaa40. Dreamcast has no references to the
+corresponding 0x1efe90 and 0x1efee8 pairs. Neither the number of objects
+nor their original types and spellings can be inferred from this spacing.
+
+Explicit zeroes are separate. `townCheat` is at 0x60d81c, 0x68e424,
+0x68f314 and 0x6aaa5c in the two reverse builds, Chinese AB and Complete.
+Each has 12 unused bytes immediately after it before the first trading
+post variable. The Dreamcast boolean `inTownMenu` at 0x1d3e94 precedes
+`townCheat` at 0x1d3e98 and serves the console's `TTownMenu`. It supplies
+no name for those trailing Windows cells.
+
+A VC6 SP3 control compiled the ordinary townmgr source with
+`/Ycprefs.h` then `/Yuprefs.h`. Moving the definitions into the sequence
+above reproduces every offset of US AB, including the unread intervals
+and the extra town's blacksmith record. Moving the extern declarations
+of `castleOpen` and `blacksmithArtifactType` into their other consumers
+individually leaves the old order unchanged. The header locations remain
+open. Complete and Chinese SoD keep their original code, data and
+relocation targets with the restored definitions. The original private
+spellings are still unknown.
+
 ### Hero selection and specialty storage
 
 The Android game distinguishes two private objects from their exported
