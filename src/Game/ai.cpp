@@ -966,7 +966,7 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
 
 static void find_attack_hexes(const army* our_army, long target_hex, long start,
                               long stop, long limit_cost,
-                              const searchArray* currentSearchArray,
+                              const searchArray* search_array,
                               std::vector<long>& result);
 
 // E:\gamedcs\ai.cpp:1121
@@ -981,7 +981,7 @@ VA(0x00420060, 0x1FB)
 DC_ADDRESS(0x025308, 0x9e)
 MAC_ADDRESS(0x021a9c, 0x124)
 DC_LOC(1097, 16)
-static void find_attack_hexes(const army* our_army, long target_hex, long start, long stop, long limit_cost, const searchArray* currentSearchArray, std::vector<long>& result)
+static void find_attack_hexes(const army* our_army, long target_hex, long start, long stop, long limit_cost, const searchArray* search_array, std::vector<long>& result)
 {
     const pathCell* cell;
     long direction;
@@ -989,7 +989,7 @@ static void find_attack_hexes(const army* our_army, long target_hex, long start,
     for (direction = start; direction < stop; direction++) {
         hex = our_army->get_adjacent_hex(target_hex, direction);
         if (combatManager::ValidHex(hex)) {
-            cell = currentSearchArray->get_hex(hex);
+            cell = search_array->get_hex(hex);
             if (cell->visited && cell->cost <= limit_cost)
                 result.push_back(hex);
         }
@@ -1194,7 +1194,7 @@ VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
 MAC_ADDRESS(0x0223e4, 0x1ec)  // linkorder
 DC_LOC(1357, 80)
-bool combatManager::choose_defense_hex(const army* current_army, const army* client, long& best_hex, long& open_hexes, const searchArray* currentSearchArray)
+bool combatManager::choose_defense_hex(const army* current_army, const army* client, long& best_hex, long& open_hexes, const searchArray* search_array)
 {
     const pathCell* path;
     long hex;
@@ -1217,13 +1217,13 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
         if (occupant != NULL && occupant != current_army)
             continue;
         open_hexes++;
-        path = currentSearchArray->get_hex(hex);
+        path = search_array->get_hex(hex);
         if (!path->visited)
             continue;
         if (InPlacementPhase)
             travelTime = 1;
         else
-            travelTime = currentSearchArray->get_travel_time(current_army, hex);
+            travelTime = search_array->get_travel_time(current_army, hex);
         if (current_army->Is(creatureDoubleWide)
                 && client->is_adjacent(
                     hex + current_army->OffsetToFront(-1)))
@@ -1257,7 +1257,7 @@ VA(0x00420760, 0x187)
 DC_ADDRESS(0x025b0c, 0x174)
 MAC_ADDRESS(0x0225d0, 0x1ac)
 DC_LOC(1445, 61)
-bool combatManager::attempt_shooter_defense(const army* current_army, const searchArray* currentSearchArray, const type_AI_combat_parameters& estimate)
+bool combatManager::attempt_shooter_defense(const army* current_army, const searchArray* search_array, const type_AI_combat_parameters& estimate)
 {
     const army* our_army = Armies[currControl];
     const army* bestClient = NULL;
@@ -1280,12 +1280,12 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
             || our_army->Is(creatureNoMeleePenalty))
             continue;
         if (!choose_defense_hex(current_army, our_army, hex, open_hexes,
-                                currentSearchArray))
+                                search_array))
             continue;
         if (InPlacementPhase)
             time = 1;
         else
-            time = currentSearchArray->get_travel_time(current_army, hex);
+            time = search_array->get_travel_time(current_army, hex);
         value = our_army->get_total_combat_value(estimate.lowest_attack,
                                                  estimate.lowest_defense);
         if (open_hexes > 1)
@@ -2392,7 +2392,7 @@ DC_LOC(2608, 86)
 void combatManager::find_AI_targets(long our_group, const army* current_army,
                                     bool melee_only,
                                     const type_AI_combat_parameters& data,
-                                    searchArray* currentSearchArray)
+                                    searchArray* search_array)
 {
     long i;
     long j;
@@ -2402,8 +2402,8 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
     long effect;
     bool shooter;
     long time;
-    if (currentSearchArray == NULL)
-        currentSearchArray = gpSearchArray;
+    if (search_array == NULL)
+        search_array = gpSearchArray;
 
     ours = Armies[our_group];
     for (i = 0; i < numArmies[our_group]; i++, ours++) {
@@ -2426,10 +2426,10 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
                 continue;
             if (!shooter) {
                 if (melee_only)
-                    currentSearchArray->SeedCombatPosition(
+                    search_array->SeedCombatPosition(
                         ours, our_group, ours->GetSpeed(), InPlacementPhase, -1);
                 else
-                    currentSearchArray->SeedCombatPosition(
+                    search_array->SeedCombatPosition(
                         ours, our_group, 0x7f, InPlacementPhase, -1);
             }
 
@@ -2447,7 +2447,7 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
                 if (shooter) {
                     time = 1;
                 } else {
-                    time = currentSearchArray->get_hex(theirs->gridIndex)->cost;
+                    time = search_array->get_hex(theirs->gridIndex)->cost;
                     if (ours->GetSpeed() == 0 && time > 0)
                         continue;
                 }

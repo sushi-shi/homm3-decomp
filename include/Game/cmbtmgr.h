@@ -1377,7 +1377,7 @@ public:
     void find_AI_targets(long our_group, const army* current_army,
                          bool melee_only,
                          const type_AI_combat_parameters& data,
-                         searchArray* currentSearchArray);
+                         searchArray* search_array);
     bool is_valid_teleport(const army* this_army, long new_hex);
     void simulate_combat(long our_group, bool checking_surrender);  // 0x422a40
     bool valid_wall_target(TWallTargetId wall);  // 0x476440
@@ -1404,12 +1404,12 @@ public:
 private:
     bool automate_catapult();  // 0x473c00
     bool attempt_shooter_defense(
-        const army* current_army, const searchArray* currentSearchArray,
+        const army* current_army, const searchArray* search_array,
         const type_AI_combat_parameters& estimate);  // 0x420760
     bool choose_defense_hex(const army* current_army,
                                      const army* client, long& best_hex,
                                      long& open_hexes,
-                                     const searchArray* currentSearchArray);  // 0x4205d0
+                                     const searchArray* search_array);  // 0x4205d0
     void choose_shooter_action(const army* current_army,
                                bool simulated, long side);  // 0x41f060
     bool has_ranged_advantage(
