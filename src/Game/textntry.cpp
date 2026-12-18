@@ -28,7 +28,7 @@
 
 class CTextEntrySave : public Bitmap16Bit {
 private:
-    bool m_saved;  // Original project spelling: bSaved; retail +0x38.
+    bool m_saved;  // +0x38
 
 public:
     // ()
