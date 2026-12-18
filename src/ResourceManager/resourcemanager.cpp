@@ -348,10 +348,10 @@ MAC_ADDRESS(0x152194, 0x3c)
 DC_LOC(2377, 17)
 resource* get_from_cache(const char* name)
 {
-    TCacheMap::iterator found = g_resourceCacheMap.find(name);
-    if (found == g_resourceCacheMap.end())
+    TCacheMap::iterator i = g_resourceCacheMap.find(name);
+    if (i == g_resourceCacheMap.end())
         return NULL;
-    resource* value = found->second;
+    resource* value = i->second;
     value->AddRef();
     return value;
 }
@@ -1098,12 +1098,12 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
             }
         }
 
-        TBitmapResourceHeader header;
-        lodFile->read(&header, sizeof(header));
-        TAutoArrayPtr<unsigned char> data(new unsigned char[header.DataSize]);
-        lodFile->read(data.get(), header.DataSize);
-        result = new Bitmap24Bit(name, header.Width, header.Height,
-                                 data.get(), header.DataSize);
+        TBitmapResourceHeader bmpHeader;
+        lodFile->read(&bmpHeader, sizeof(bmpHeader));
+        TAutoArrayPtr<unsigned char> data(new unsigned char[bmpHeader.DataSize]);
+        lodFile->read(data.get(), bmpHeader.DataSize);
+        result = new Bitmap24Bit(name, bmpHeader.Width, bmpHeader.Height,
+                                 data.get(), bmpHeader.DataSize);
     }
     if (result)
         add_to_cache(result);
@@ -1154,14 +1154,14 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
             }
         }
 
-        TBitmapResourceHeader header;
-        lodFile->read(&header, sizeof(header));
+        TBitmapResourceHeader bmpHeader;
+        lodFile->read(&bmpHeader, sizeof(bmpHeader));
         TAutoArrayPtr<unsigned char> data(
-            new unsigned char[header.DataSize]);
-        lodFile->read(data.get(), header.DataSize);
+            new unsigned char[bmpHeader.DataSize]);
+        lodFile->read(data.get(), bmpHeader.DataSize);
 
         std::auto_ptr<Bitmap24Bit> source(new Bitmap24Bit(
-            name, header.Width, header.Height, data.get(), header.DataSize));
+            name, bmpHeader.Width, bmpHeader.Height, data.get(), bmpHeader.DataSize));
         if (SaturatedGraphicsEasterEgg)
             source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
@@ -1204,10 +1204,10 @@ MAC_ADDRESS(0x153258, 0x104)
 TPalette16* load_palette(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA paletteData[256];
+    TRGBA rgba[256];
     stream.read(header, sizeof(header));
-    stream.read(paletteData, sizeof(paletteData));
-    TPalette24 palette24(paletteData);
+    stream.read(rgba, sizeof(rgba));
+    TPalette24 palette24(rgba);
     if (ResourceManager::SaturatedGraphicsEasterEgg)
         palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
     return new TPalette16(name, palette24,
@@ -1365,15 +1365,15 @@ MAC_ADDRESS(0x153560, 0x260)
 OD_ADDRESS(0x642430, 0x202)
 font* load_font(const char* name, TAbstractFile& stream, int fileSize)
 {
-    font::TFontSpec spec;
-    stream.read(&spec, sizeof(spec));
+    font::TFontSpec fs;
+    stream.read(&fs, sizeof(fs));
 
-    int dataSize = fileSize - sizeof(spec);
+    int dataSize = fileSize - sizeof(fs);
     TAutoArrayPtr<unsigned char> data(new unsigned char[dataSize]);
     stream.read(data.get(), dataSize);
 
     std::auto_ptr<font> result(
-        new font(name, spec, dataSize, data.get()));
+        new font(name, fs, dataSize, data.get()));
     data = TAutoArrayPtr<unsigned char>(NULL);
 
     TPalette16* palette = GetPalette("game.pal");
@@ -1740,6 +1740,10 @@ sample* ResourceManager::GetSample(const char* name)
 // result, starts the frame pointer at NULL and has no decode statement: the
 // byte swaps are PowerPC-only source. Its palette setters are CSprite members
 // (0x4d7dc0, 0x645950).
+//
+// DC CSprite::SpriteDataReload (0x73bf4) has the same two frame
+// records, frame payload and two palettes. Its sprite cache is specific
+// to Dreamcast. Windows performs those reads in the loader itself.
 VA(0x0055c7b0, 0x743)
 DC_ADDRESS(0x122320, 0x112)
 MAC_ADDRESS(0x153fcc, 0x618)  // anchor-caller/body records; wall
@@ -1797,35 +1801,35 @@ CSprite* ResourceManager::GetSprite(const char* name)
     if (!sprite)
         return NULL;
 
-    TSpriteDataHeader* sequences =
-        new TSpriteDataHeader[Sdef.numseqs];
+    SpriteDataHeader* sequences =
+        new SpriteDataHeader[Sdef.numseqs];
 
     int sequenceIndex;
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
-        memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(TSpriteDataHeader));
+        memcpy(&sequences[sequenceIndex], definitionPosition, sizeof(SpriteDataHeader));
 #if defined(__POWERPC__)
-        sequences[sequenceIndex].m_sequenceNumber = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].m_sequenceNumber);
-        sequences[sequenceIndex].m_numFrames = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].m_numFrames);
+        sequences[sequenceIndex].seqnumber = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].seqnumber);
+        sequences[sequenceIndex].numframes = LITTLE_ENDIAN_LONG(sequences[sequenceIndex].numframes);
 #endif
-        definitionPosition += sizeof(TSpriteDataHeader);
+        definitionPosition += sizeof(SpriteDataHeader);
 
-        sequences[sequenceIndex].m_frameNames = new char[sequences[sequenceIndex].m_numFrames][13];
-        memcpy(sequences[sequenceIndex].m_frameNames, definitionPosition,
-               sequences[sequenceIndex].m_numFrames * 13);
-        definitionPosition += sequences[sequenceIndex].m_numFrames * 13;
+        sequences[sequenceIndex].fname = new char[sequences[sequenceIndex].numframes][13];
+        memcpy(sequences[sequenceIndex].fname, definitionPosition,
+               sequences[sequenceIndex].numframes * 13);
+        definitionPosition += sequences[sequenceIndex].numframes * 13;
 
-        sequences[sequenceIndex].m_frameOffsets = new int[sequences[sequenceIndex].m_numFrames];
-        memcpy(sequences[sequenceIndex].m_frameOffsets, definitionPosition,
-               sequences[sequenceIndex].m_numFrames * sizeof(int));
-        definitionPosition += sequences[sequenceIndex].m_numFrames * sizeof(int);
+        sequences[sequenceIndex].frameOffsets = new int[sequences[sequenceIndex].numframes];
+        memcpy(sequences[sequenceIndex].frameOffsets, definitionPosition,
+               sequences[sequenceIndex].numframes * sizeof(int));
+        definitionPosition += sequences[sequenceIndex].numframes * sizeof(int);
 #if defined(__POWERPC__)
         // Mac 154198..1541b8 decodes each acquired frame offset; retail
         // Windows has no corresponding offset traversal after its copy.
-        for (int offsetIndex = 0; offsetIndex < sequences[sequenceIndex].m_numFrames; ++offsetIndex)
-            sequences[sequenceIndex].m_frameOffsets[offsetIndex] =
-                LITTLE_ENDIAN_LONG(sequences[sequenceIndex].m_frameOffsets[offsetIndex]);
+        for (int offsetIndex = 0; offsetIndex < sequences[sequenceIndex].numframes; ++offsetIndex)
+            sequences[sequenceIndex].frameOffsets[offsetIndex] =
+                LITTLE_ENDIAN_LONG(sequences[sequenceIndex].frameOffsets[offsetIndex]);
 #endif
     }
 
@@ -1834,14 +1838,14 @@ CSprite* ResourceManager::GetSprite(const char* name)
          ++sequenceIndex) {
         // Retail saves this value before allocateSeq and retains it through
         // frame acquisition; Mac 15421c/154410 likewise owns it in r22.
-        int sequenceNumber = sequences[sequenceIndex].m_sequenceNumber;
-        sprite->AllocateSeq(sequenceNumber, sequences[sequenceIndex].m_numFrames);
+        int sequenceNumber = sequences[sequenceIndex].seqnumber;
+        sprite->AllocateSeq(sequenceNumber, sequences[sequenceIndex].numframes);
 
-        for (int frameIndex = 0; frameIndex < sequences[sequenceIndex].m_numFrames;
+        for (int frameIndex = 0; frameIndex < sequences[sequenceIndex].numframes;
              ++frameIndex) {
-            TCompactSpriteFrameHeader compactHeader;
-            TCroppedSpriteFrameHeader croppedHeader;
-            unsigned char* frameData;
+            TCompactSpriteFrameHeader sfHdr;
+            TCroppedSpriteFrameHeader CroppedsfHdr;
+            unsigned char* framedata;
             int added;
 
             if (Sdef.type == RType_sprite ||
@@ -1852,40 +1856,40 @@ CSprite* ResourceManager::GetSprite(const char* name)
                 Sdef.type == RType_tileset ||
                 Sdef.type == RType_pointer ||
                 Sdef.type == RType_combat_hero) {
-                memcpy(&croppedHeader,
-                       fileData + sequences[sequenceIndex].m_frameOffsets[frameIndex], sizeof(croppedHeader));
+                memcpy(&CroppedsfHdr,
+                       fileData + sequences[sequenceIndex].frameOffsets[frameIndex], sizeof(CroppedsfHdr));
 #if defined(__POWERPC__)
-                croppedHeader.m_dataSize = LITTLE_ENDIAN_LONG(croppedHeader.m_dataSize);
-                croppedHeader.m_encoding = TEncodingMethod(LITTLE_ENDIAN_LONG(croppedHeader.m_encoding));
-                croppedHeader.m_width = LITTLE_ENDIAN_LONG(croppedHeader.m_width);
-                croppedHeader.m_height = LITTLE_ENDIAN_LONG(croppedHeader.m_height);
-                croppedHeader.m_croppedWidth = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedWidth);
-                croppedHeader.m_croppedHeight = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedHeight);
-                croppedHeader.m_croppedX = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedX);
-                croppedHeader.m_croppedY = LITTLE_ENDIAN_LONG(croppedHeader.m_croppedY);
+                CroppedsfHdr.DataSize = LITTLE_ENDIAN_LONG(CroppedsfHdr.DataSize);
+                CroppedsfHdr.EncodingMethod = TEncodingMethod(LITTLE_ENDIAN_LONG(CroppedsfHdr.EncodingMethod));
+                CroppedsfHdr.Width = LITTLE_ENDIAN_LONG(CroppedsfHdr.Width);
+                CroppedsfHdr.Height = LITTLE_ENDIAN_LONG(CroppedsfHdr.Height);
+                CroppedsfHdr.CroppedWidth = LITTLE_ENDIAN_LONG(CroppedsfHdr.CroppedWidth);
+                CroppedsfHdr.CroppedHeight = LITTLE_ENDIAN_LONG(CroppedsfHdr.CroppedHeight);
+                CroppedsfHdr.CroppedX = LITTLE_ENDIAN_LONG(CroppedsfHdr.CroppedX);
+                CroppedsfHdr.CroppedY = LITTLE_ENDIAN_LONG(CroppedsfHdr.CroppedY);
 #endif
-                frameData = new unsigned char[croppedHeader.m_dataSize];
-                memcpy(frameData, fileData + (sequences[sequenceIndex].m_frameOffsets[frameIndex] + sizeof(croppedHeader)),
-                       croppedHeader.m_dataSize);
+                framedata = new unsigned char[CroppedsfHdr.DataSize];
+                memcpy(framedata, fileData + (sequences[sequenceIndex].frameOffsets[frameIndex] + sizeof(CroppedsfHdr)),
+                       CroppedsfHdr.DataSize);
             } else {
-                memcpy(&compactHeader, definitionPosition,
-                       sizeof(compactHeader));
+                memcpy(&sfHdr, definitionPosition,
+                       sizeof(sfHdr));
 #if defined(__POWERPC__)
-                compactHeader.m_dataSize = LITTLE_ENDIAN_LONG(compactHeader.m_dataSize);
-                compactHeader.m_encoding = LITTLE_ENDIAN_LONG(compactHeader.m_encoding);
-                compactHeader.m_width = LITTLE_ENDIAN_LONG(compactHeader.m_width);
-                compactHeader.m_height = LITTLE_ENDIAN_LONG(compactHeader.m_height);
+                sfHdr.DataSize = LITTLE_ENDIAN_LONG(sfHdr.DataSize);
+                sfHdr.EncodingMethod = LITTLE_ENDIAN_LONG(sfHdr.EncodingMethod);
+                sfHdr.Width = LITTLE_ENDIAN_LONG(sfHdr.Width);
+                sfHdr.Height = LITTLE_ENDIAN_LONG(sfHdr.Height);
 #endif
-                definitionPosition += sizeof(compactHeader);
-                frameData = new unsigned char[compactHeader.m_dataSize];
-                memcpy(frameData,
-                       fileData + sequences[sequenceIndex].m_frameOffsets[frameIndex],
-                       compactHeader.m_dataSize);
+                definitionPosition += sizeof(sfHdr);
+                framedata = new unsigned char[sfHdr.DataSize];
+                memcpy(framedata,
+                       fileData + sequences[sequenceIndex].frameOffsets[frameIndex],
+                       sfHdr.DataSize);
             }
 
             CSpriteFrame* frame = NULL;
             frame = static_cast<CSpriteFrame*>(get_from_cache(
-                sequences[sequenceIndex].m_frameNames[frameIndex]));
+                sequences[sequenceIndex].fname[frameIndex]));
 
             if (!frame) {
                 if (Sdef.type == RType_sprite ||
@@ -1897,52 +1901,52 @@ CSprite* ResourceManager::GetSprite(const char* name)
                     Sdef.type == RType_pointer ||
                     Sdef.type == RType_combat_hero) {
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].m_frameNames[frameIndex],
-                        croppedHeader.m_width, croppedHeader.m_height,
-                        frameData, croppedHeader.m_dataSize,
-                        croppedHeader.m_encoding,
-                        croppedHeader.m_croppedWidth,
-                        croppedHeader.m_croppedHeight,
-                        croppedHeader.m_croppedX, croppedHeader.m_croppedY);
+                        sequences[sequenceIndex].fname[frameIndex],
+                        CroppedsfHdr.Width, CroppedsfHdr.Height,
+                        framedata, CroppedsfHdr.DataSize,
+                        CroppedsfHdr.EncodingMethod,
+                        CroppedsfHdr.CroppedWidth,
+                        CroppedsfHdr.CroppedHeight,
+                        CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY);
                 } else {
                     // Retail bug: the compact arm passes the cropped
                     // header's encoding, which this arm never read (the
                     // map editor's copy of this function is exact).
                     frame = new CSpriteFrame(
-                        sequences[sequenceIndex].m_frameNames[frameIndex],
-                        compactHeader.m_width, compactHeader.m_height,
-                        frameData, compactHeader.m_dataSize,
-                        croppedHeader.m_encoding);
+                        sequences[sequenceIndex].fname[frameIndex],
+                        sfHdr.Width, sfHdr.Height,
+                        framedata, sfHdr.DataSize,
+                        CroppedsfHdr.EncodingMethod);
                 }
 
                 add_to_cache(frame);
             }
 
             added = sprite->AddFrame(sequenceNumber, frame);
-            delete[] frameData;
+            delete[] framedata;
         }
     }
 
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
-        delete[] sequences[sequenceIndex].m_frameNames;
-        delete[] sequences[sequenceIndex].m_frameOffsets;
+        delete[] sequences[sequenceIndex].fname;
+        delete[] sequences[sequenceIndex].frameOffsets;
     }
     delete[] sequences;
 
-    TPalette24 palette24(reinterpret_cast<unsigned char*>(Sdef.pal));
+    TPalette24 pal24(reinterpret_cast<unsigned char*>(Sdef.pal));
     if (ResourceManager::SaturatedGraphicsEasterEgg)
-        palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
+        pal24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
 
-    TPalette16 palette16(
-        palette24,
+    TPalette16 pal16(
+        pal24,
         RedBits, RedShift,
         GreenBits, GreenShift,
         BlueBits, BlueShift);
 
-    sprite->SetPalette(palette16);
-    sprite->SetPalette(palette24);
+    sprite->SetPalette(pal16);
+    sprite->SetPalette(pal24);
 
     delete[] fileData;
     add_to_cache(sprite);
