@@ -1393,10 +1393,9 @@ static void SliderFileMenu(int state, heroWindow* parent_window)
     g_scenarioSelectionWindow->OnFileMenuSlider(state);
 }
 
-// Dreamcast: the two seat-array constructions, the four seat counters and
-// the human-seat colour / computer-seat name loop. DC1014 stores at
-// this+i*120+112 (humanPlayers[i].m_color); DC1015 copies into the second
-// array. Inlined in the window constructor.
+// Dreamcast stores the human array index at this+i*120+112. Its
+// DeletePlayer and GetGamePos call that index netPos. SetNextPlayer
+// resumes scanning the human array at the next index.
 DC_ADDRESS(0x1303fc, 0xac)
 MAC_ADDRESS(0x16ecc8, 0xd4)
 DC_LOC(1005, 13)
@@ -1407,7 +1406,7 @@ CNetPlayerHandler::CNetPlayerHandler()
     m_unused = -1;
     m_assignedPos = -1;
     for (int i = 0; i < kNumPlayers; ++i) {
-        m_humanPlayers[i].m_color = i;
+        m_humanPlayers[i].m_netPos = i;
         strcpy(m_computerPlayers[i].sName, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME]);
     }
 }
@@ -1426,7 +1425,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
         start = 0;
 
     if (pPlayer) {
-        start = pPlayer->m_color + 1;
+        start = pPlayer->m_netPos + 1;
         pPlayer->m_playerPos = -1;
     }
 
