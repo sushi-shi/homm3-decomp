@@ -157,7 +157,7 @@ bool TTerrainSlotTraits::contains(const TObjectType& objectType) const
 {
     if (objectType.getSlotCategory() != eCategoryGeneric)
         return false;
-    const std::bitset<kNumTerrainTypes>& terrainMask =
+    const TTerrainMask& terrainMask =
         objectType.getRecommendedTerrainMask();
     return terrainMask[m_terrainType] && terrainMask.count() <= 3;
 }
@@ -388,11 +388,9 @@ TObjectType& TObjectType::setBCellTrigger(unsigned x, unsigned y, bool trigger)
     return *this;
 }
 
-// Fluent object-template setters inferred from the retail row reader. Names
-// are provisional. setPassableMask includes cells outside the image;
-// setTerrainMask keeps recommended terrain inside the new legal terrain.
+// Recommended terrain must stay within the new set of legal terrains.
 MAC_ADDRESS(0x223e4c, 0x48)
-TObjectType& TObjectType::setTerrainMask(const std::bitset<kNumTerrainTypes>& mask)
+TObjectType& TObjectType::setTerrainMask(const TTerrainMask& mask)
 {
     assert(!mask[eTerrainRock]);
     _m_recommendedTerrainMask &= mask;
@@ -401,7 +399,7 @@ TObjectType& TObjectType::setTerrainMask(const std::bitset<kNumTerrainTypes>& ma
 }
 
 MAC_ADDRESS(0x223e94, 0xc)
-TObjectType& TObjectType::setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask)
+TObjectType& TObjectType::setRecommendedTerrainMask(const TTerrainMask& mask)
 {
     assert((mask & ~_m_terrainMask).none());
     assert(!mask[eTerrainRock]);

@@ -2085,9 +2085,6 @@ long hero::get_value_of_spell(SpellID spell) const
     return value_of_learning(this, spell);
 }
 
-int AI_value_of_event(const hero* current_hero, type_point point,
-                   long& move_cost);
-
 VA(0x00529810, 0x7c)
 DC_ADDRESS(0x110174, 0x170)
 MAC_ADDRESS(0x141d98, 0xb8)
@@ -3818,21 +3815,16 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 // passes the hero in ECX at the get_value_of_morale/get_value_of_luck sites
 // (Dreamcast's free functions became hero members).
 //
-// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-10: the `int` return type
-// is fitted. Dreamcast's CodeView types this overload `long`, and the SoD 3.1
-// jump to it (0x5e90e0) fits only the long spelling
-// ?AI_value_of_event@@YAJPBVhero@@Utype_point@@AAJ@Z (bucket 1137 in
-// 1135..1137; the int one hashes to 1386). Measured again 2026-12-14 with
-// `long`: this body 98.27% and ValueOfMagicSchool no longer emitted, so the
-// lever stays until the missing conversion tuples are found.
-// docs/cleanup/levers.md, "`int` return type for AI_value_of_event", has the
-// other measurements.
+// The reference overload returns long in Dreamcast CodeView. Its SoD
+// 3.1 jump at 0x5e90e0 also fits the long return (bucket 1137 in
+// 1135..1137, versus 1386 for int). Converting the floating values
+// directly to long keeps the separate ValueOfPowerSchool call.
 VA(0x00528040, 0x1648)
 DC_ADDRESS(0x113e24, 0x986)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
 OD_ADDRESS(0x5e90e0, 0xb98)
 DC_LOC(3834, 286)
-int AI_value_of_event(const hero* current_hero, type_point point,
+long AI_value_of_event(const hero* current_hero, type_point point,
                        long& move_cost)
 {
     NewmapCell* cell;
@@ -3905,10 +3897,10 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (move_cost > current_hero->currMobility)
                 return 0;
             if (cell->PlayerKnowsCell(current_hero->playerOwner))
-                return static_cast<int>(AI_value_of_luck(
+                return static_cast<long>(AI_value_of_luck(
                     current_hero->GetLuck(NULL, false, true),
                     cell->fountain_of_fortune_info.luck_bonus));
-            return static_cast<int>(AI_value_of_luck(
+            return static_cast<long>(AI_value_of_luck(
                 current_hero->GetLuck(NULL, false, true), 1));
         case FOUNTAIN_OF_YOUTH:
             return value_of_move_source(
@@ -3991,7 +3983,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
         case RESOURCE:
             return ValueOfResource(current_hero, cell, player);
         case SCHOLAR:
-            return static_cast<int>(
+            return static_cast<long>(
                 current_hero->GetExperienceIncrement()
                 * current_hero->turnExperienceToRVRatio);
         case SEA_CHEST:
@@ -4006,7 +3998,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
         case SHIPWRECK_SURVIVOR:
             if (current_hero
                     ->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY)
-                return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
+                return static_cast<long>(gpCurPlayer->ai.turnValueOfAvgArtifact);
             return 0;
         case SHIPYARD:
             if (gpGame->OnSameTeam(
@@ -4040,7 +4032,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
             if (current_hero->TrainingGroundFlags
                 & (1UL << cell->GetItemId()))
                 return 0;
-            return static_cast<int>(
+            return static_cast<long>(
                 1000.0f * current_hero->turnExperienceToRVRatio);
         case TREASURE_CHEST:
             return ValueOfTreasure(current_hero);
@@ -4059,7 +4051,7 @@ int AI_value_of_event(const hero* current_hero, type_point point,
                 || current_hero->get_number_in_backpack(true)
                        >= HERO_BACKPACK_CAPACITY)
                 return 0;
-            return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
+            return static_cast<long>(gpCurPlayer->ai.turnValueOfAvgArtifact);
         case WATER_WHEEL:
             if (cell->PlayerKnowsCell(giCurPlayer))
                 return static_cast<long>(

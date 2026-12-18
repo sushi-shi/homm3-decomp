@@ -17,6 +17,11 @@
 #include "objectmask.h"
 #include "terrain_type.h"
 
+// Loki h3maped's setTerrainMask and setRecommendedTerrainMask assertions
+// name TTerrainMask. Their symbols at 0x081a5f20 and 0x081a5f88 encode
+// bitset<10, unsigned long>.
+typedef std::bitset<kNumTerrainTypes> TTerrainMask;
+
 // objects.txt begins with the number of object-template rows.
 enum EObjectTypeTextIndex {
     OBJECT_TYPE_TEXT_COUNT = 0
@@ -111,9 +116,9 @@ private:
     std::bitset<OBJECT_MASK_CELLS> _m_passableMask;
     std::bitset<OBJECT_MASK_CELLS> _m_triggerMask;
 public:
-    std::bitset<kNumTerrainTypes> _m_terrainMask;
+    TTerrainMask _m_terrainMask;
 private:
-    std::bitset<kNumTerrainTypes> _m_recommendedTerrainMask;
+    TTerrainMask _m_recommendedTerrainMask;
     TAdventureObjectType _m_type;
     int _m_extra;
     TSlotCategory _m_slotCategory;
@@ -163,12 +168,12 @@ public:
     // Loki h3maped TObjectType::getTerrainMask (0x8363aac). The /Od SoD 3.1
     // game calls it (0x601770) and then the const bitset subscript in the
     // random map's footprint scorer and prototype writer.
-    const std::bitset<kNumTerrainTypes>& getTerrainMask() const
+    const TTerrainMask& getTerrainMask() const
     {
         return _m_terrainMask;
     }
     // Loki h3maped TObjectType::getRecommendedTerrainMask (0x8363ac0).
-    const std::bitset<kNumTerrainTypes>& getRecommendedTerrainMask() const
+    const TTerrainMask& getRecommendedTerrainMask() const
     {
         return _m_recommendedTerrainMask;
     }
@@ -215,8 +220,8 @@ private:
     // The definitions live in objecttype.cpp.
     TObjectType& _setPassableMask(const std::bitset<OBJECT_MASK_CELLS>& mask);
 public:
-    TObjectType& setTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
-    TObjectType& setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
+    TObjectType& setTerrainMask(const TTerrainMask& mask);
+    TObjectType& setRecommendedTerrainMask(const TTerrainMask& mask);
     TObjectType& setType(int type);
     TObjectType& setExtra(int subtype);
     TObjectType& setSlotCategory(TSlotCategory newSlotCategory);

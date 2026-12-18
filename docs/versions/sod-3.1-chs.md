@@ -778,18 +778,19 @@ retains both addresses. See [the LINK evidence](../reference/icf-array.md#the-fo
 Chinese SoD keeps its shared `/Yustring` profile and IFC 2.1 headers.
 Complete uses automatic precompilation and IFC 2.0.
 
-### B10, B11: the scenario loader and the game constructor
+### B10 and B11 resolved in the map loader and game constructor
 
-`game::LoadMap` in the Chinese body assigns `disabledArtifacts =
-read_bitset<kNumArtifacts>(mapFile)` and clears the skills with
-`std::fill_n(m_ssDisabled, 28, false)`. Complete keeps a named
-`serializedArtifacts` copy and a counted loop; with both Chinese
-statements `bitset<28>::test` stays a call (91.72% today). `game::game`
-in the Chinese body passes `~std::bitset<kNumPlayers>()` straight to
-`fill_n`; Complete names it `allPlayers`, without which
-`bitset<8>::flip` stays a call. In both functions the inline replay needs
-more root cost than the Chinese statements give, and no source for the
-missing cost has been found.
+Both builds assign the return of `read_bitset` directly to
+`disabledArtifacts` and use `std::fill_n` for the 28 skill flags.
+The Chinese load routine at 0x547be0 supplies both calls. Iterating
+through expansion heroes and artifacts with `THeroID` and `TArtifact`
+recovers Complete's inline choices at 0x4c2450. The loop types are
+inferred. The signed integer operations alone do not identify an enum.
+
+The game constructor passes the complemented player mask straight to
+`fill_n` at 0x557c80. Taking the address of the first element for the
+array fills retains the expansion of `bitset<8>::flip` at 0x4cdf20.
+Neither routine needs an extra copy.
 
 ### B12: the game type window's widget loop
 
@@ -840,12 +841,14 @@ calls `GetText` directly; with the subscript at all twenty, the player
 setup loop and the portrait load take the other operand order in two
 addresses (99.997%). Ten or more direct calls restore Complete's bytes.
 
-### B18: the tavern's artifact count
+### B18 resolved in the tavern's artifact count
 
-The Chinese `TTavernWindow::WindowHandler` counts both the backpack and
-the equipped artifacts through `current_hero`. Complete counts the
-backpack through `g_tavernRecruit`; through `current_hero` a register
-colouring tie on ECX goes the other way.
+The Chinese `TTavernWindow::WindowHandler` uses `current_hero` for
+both counts at 0x6f3a60. Complete at 0x5d7b30 now matches with the
+same receiver. With the tavern and guild state exported, the receiver
+change alone gave 99.19%. Restoring [private storage](../reference/link-layout.md#private-town-screen-state)
+allows the two calls to share that local. All six variables retain
+their previous offsets in the object's uninitialized data.
 
 ## Investigated and made shared
 

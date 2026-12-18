@@ -41,15 +41,10 @@ void AI_trade_resources(int playerId, const int* costs, int number);
 
 long AI_get_spell_value(const hero* our_hero, SpellID spell);
 
-// Dreamcast line 3834 publishes the reference-qualified
-// move-cost parameter in the decorated name (`AAJ`) as well as the local and
-// statement records. Complete retains the same register/stack ABI at
-// 0x528040.
-// Dreamcast and the SoD 3.1 jump table return long; Complete keeps int: as
-// long, VC6 expands ValueOfPowerSchool into it (root inline cost 1878,
-// retail needs 1851..1872) and AI_value_of_event drops to 98.48%.
-int AI_value_of_event(const hero* current_hero, type_point point,
-                      long& move_cost);
+// Dreamcast philai.cpp:3834 and the SoD 3.1 jump table agree on a
+// long return and a move cost passed by reference.
+long AI_value_of_event(const hero* current_hero, type_point point,
+                       long& move_cost);
 long AI_value_of_event(const hero* current_hero, type_point point);
 void AI_join_decision(hero* current_hero, TCreatureType creature,
                       short amount);

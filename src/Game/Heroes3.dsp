@@ -796,10 +796,6 @@ SOURCE=..\..\include\Game\bottomviewsubwindow.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\buildinginfo.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\button.h
 # End Source File
 # Begin Source File

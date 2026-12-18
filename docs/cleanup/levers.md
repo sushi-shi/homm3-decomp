@@ -66,16 +66,14 @@ the current dispositions follow the inventory.
 
 ## Release VERIFYs (lane C2, 2026-12-04)
 
-The following release checks remain. VC6 builds of the complete translation units
-measured each removal separately against the current source.
+VC6 builds of each translation unit measured the cost of removing the
+following release checks. Resolved entries describe what replaced them.
 
-- `game::saveString` requires a live stream for the length write.
-  Dreamcast game.cpp:2532 is unrecorded before `size` on line 2533.
-  Removing the check expands six calls that retail keeps at 0x4b9301
-  (signs), 0x4bbca1 and 0x4bbd88 (rumours), and 0x4c4fe7,
-  0x4c500e and 0x4c5237 (map header). Moving the three recorded
-  locals or using the Mac endian helper on Windows also leaves these
-  call boundaries wrong.
+- `game::saveString` no longer checks the stream. Clearing the buffer in
+  bytes, including the terminator, preserves the six calls from
+  `SaveSignPool`, `SaveRumours` and `NewSMapHeader::Save`. The unoptimized
+  SoD 3.1 body at 0x53ea20 is identical. With `size + 1` alone the body
+  costs 174 tuples, just below VC6's automatic inlining cutoff of 175.
 - In the lose-town and lose-hero branches of `DisplayLCWinLoss`, a
   local player outside the losing team must have a different player
   ID. Dreamcast has two zero-length braced else scopes at 0xe3604
@@ -574,25 +572,17 @@ MK) names that state: C2 substitutes the `new` result temporary stored to
 (state-oracle.md, "Linkage"); the HD Android port's dynamic symbols also
 name both as external globals.
 
-## `int` return type for AI_value_of_event (coordinator with Holista, 2026-12-10)
+## AI_value_of_event returns long
 
-Game `AI_value_of_event(const hero*, type_point, long&)` (philai.cpp,
-98.27% -> 100%). The structure is recovered from the SoD 3.1 /Od build: its
-own `case SHIPWRECK_SURVIVOR:` arm (tail-merged into the tomb by VC6; its
-`gpCurPlayer` load is the scratch request the shipyard arm was missing) and
-SoD's `knows || full` tomb test; the body is byte-equal to od 0x5e90e0. The
-inline oracle puts retail's call set at root cost 1850..1870; that source
-costs 1883. Declaring the overload `int` instead of `long` removes one
-int->long conversion tuple per int-valued return (about 25), giving 1858,
-and the function is exact. Dreamcast's CodeView types it `long` (RoE); the
-/Od build and retail cannot distinguish the two and the decorated name is
-ours, so `int` is a fit. Keeping `long` needs the same tuples elsewhere
-(casts to long at the int returns, long-returning `TSeerHut::getValue`,
-`hero::MoraleIncreaseValue`/`LuckIncreaseValue`), which only reaches the
-window's edge. Cleanup target: Complete's real declarations of those
-value helpers. Related mechanism (Holista): string literals passed to a
-`const char*` parameter cost one more convert tuple than to `char*`, which
-may bear on oldmain's lighter retail body.
+Dreamcast types the three-argument overload `long`. In the SoD 3.1 jump
+table, `?AI_value_of_event@@YAJPBVhero@@Utype_point@@AAJ@Z` hashes to
+1137, inside the 1135..1137 interval for 0x5e90e0. An `int` return gives
+1386. With the return type restored, six floating-point returns still
+passed through `int`, costing 1877 tuples. VC6 then expanded
+`ValueOfPowerSchool` in Complete at 0x528040 (98.48%). Converting each
+value directly to `long` saves those six conversions and restores both
+functions to 100%. The individual appraisal helpers retain their
+Dreamcast return types.
 
 ## Braced if bodies in decorateMapCell (lane MR2, 2026-12-10)
 
@@ -745,7 +735,7 @@ move handles are invisible there.
   SetupDynamicStuff`'s `row = 0` and shared lookup; `TRmgMapItem::
   isObjectEntrance` and `isConnectionVisited` (SoD converts explicitly).
 - **Contradicted by other native evidence, invisible at /Od**:
-  `AI_value_of_event`'s `int` (Dreamcast `long`), `overWin`'s `static`
+  `overWin`'s `static`
   (Dreamcast and HD publish it), `GiveBlackBoxReward`'s unbraced arm
   (Dreamcast scope depth).
 - **Complete-only code**: `army::animate_missile`'s `scrolled` (SoD calls
@@ -966,14 +956,15 @@ forms; od-structure.md lists the dips they leave.
   getter belongs to a different class and remains in use.
 
 ## Era review, lane R2 (2026-12-14)
-Map, town and campaign files, every function read. Two fitted forms that
-carried no flag are now flagged:
-- **`TTavernWindow::WindowHandler` (townmgr.cpp)**: the backpack count is
-  read through `g_tavernRecruit` where SoD 3.1 /Od (0x6f3a60) reads it
-  through `current_hero`, like the equipped count beside it. The SoD form
-  gives 99.19% in Complete with a const or a plain receiver (a
-  register-colouring tie on ECX; every inline decision already retail's).
-Fitted forms removed (the function stays exact in both builds):
+Map, town and campaign files, every function read.
+
+Fitted forms removed with exact functions in both builds
+
+- `TTavernWindow::WindowHandler` now counts backpack and equipped artifacts
+  through `current_hero` as at SoD 0x6f3a60. The [private tavern and
+  guild state](../reference/link-layout.md#private-town-screen-state)
+  restores Complete's register allocation with this receiver. The
+  unproven private names remain flagged.
 - `town::HasBuilding`'s braces around the first return (Dreamcast's line
   table shows an unbraced arm; SoD /Od is identical either way). Removed
   2026-12-14 on the user's rule; two callers dip in Complete (state work).
@@ -1016,17 +1007,19 @@ Newly flagged (each was in the source without the marker):
   lane's file). At the seven `checked_quotient` sites SoD loads both
   operands separately (`fild; fild; fdivp`), which is evidence of something
   round the divisor there; what the original macro was is unknown.
-- **`game::saveString`'s `HOMM3_RELEASE_VERIFY(outfile != NULL)`** (listed
-  under "Release VERIFYs" above) now carries the marker.
-- **`game::game()`'s `allPlayers` local**: SoD 0x557c80 passes
-  `~std::bitset<kNumPlayers>()` straight to `fill_n`; the named copy is the
-  whole difference from the /Od body (75.33%) and holds Complete's inline
-  budget (96.70% without it).
-- **`game::LoadMap`**: the named `serializedArtifacts` copy (SoD assigns
-  `readPackedBits<kNumArtifacts>`'s result directly) and the counted loop
-  that clears `m_ssDisabled` (SoD calls `std::fill_n(m_ssDisabled, 28,
-  false)`). With SoD's forms the /Od body is exact and Complete falls to
-  95.83%.
+
+Three `game.cpp` changes on 2026-12-18 match both the unoptimized
+Chinese SoD 3.1 bodies and Complete.
+
+- `game::saveString` no longer needs the release check, as described above.
+- `game::game` passes the complemented player mask straight to `fill_n`
+  at 0x557c80. Using the first element's address for each range preserves
+  the expansion of `bitset<8>::flip` (96.70% to 100%).
+- `game::LoadMap` assigns the artifact mask directly and clears skills
+  with `fill_n`, as at 0x547be0. Walking the edition-specific hero and
+  artifact ranges with `THeroID` and `TArtifact` preserves Complete's
+  vector cleanup calls (91.72% to 100%). The enum types are inferred.
+  Neither binary distinguishes these signed indices from `int` alone.
 
 Still open, not a lever in the flagged sense: `combatManager::AICheckRetreat`
 (ai.cpp) calls the `quotient` template that SoD 0x448300 contradicts
