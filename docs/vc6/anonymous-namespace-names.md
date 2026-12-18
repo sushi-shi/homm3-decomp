@@ -510,22 +510,21 @@ can stop at the coast, a map edge or a previously marked river cell.
 The four vectors translate an outlet into the delta object's position
 for each cardinal approach. Only their initializer writes them.
 
-**Reconstructed.** The method name enters both the guard and the
-read-only array key (`@4QBUTRmgVector@@B`). The generator sees the
-terrain operation's interface. Its private painter instantiates
-`std::set<TTilePoint>` in TerrainPlacement.cpp. Moving those sets out of
-the shared header removes two tree statics from the generator's counter.
-The scope stays `?CF@` and VC6 now emits `$S64` in both programs.
+**Reconstructed.** VC6 numbers the local static guard `$S64` in
+scope `?CF@` in the game and editor. Both the guard and the array
+include the method signature in their keys. The point and vector
+types are now `type_3d_point` and `type_2d_vector`. With these types,
+the earlier names `drawRiverToOutlet` and `offsetByDirection` put the
+guard at key 701 and the four displacements at 919.
 
-**Provisional.** The earlier pair `connectRiverToOutlet` and
-`deltaOffsets` worked with `$S66` but placed `$S64` between Rough and
-Swamp. We compared names for tracing, building and drawing the river
-to its outlet. `drawRiverToOutlet` uses the same verb as the boundary
-painters and places the guard between Water and Grass (832 < 902 < 952).
-The expression `position + offsetByDirection[direction]` describes the
-delta placement and puts the array between Dirt and Snow
-(243 < 255 < 262). Both programs give these keys. Other spellings are
-possible, including `riverOffset` at 246.
+**Provisional.** The protected method `finishWaterPathToMouth` names
+the downstream half of the water-wheel path. It fits the Chinese
+SoD jump to 0x61dfa0 (slot 9992, buckets 6747 through 6751) and puts
+the guard between Water and Grass (832 < 896 < 952). The four
+`riverDeltaOffsets` give the displacement from the mouth to the delta
+object. The array falls between Dirt and Snow (243 < 260 < 262).
+Several names can fit these constraints. Neither spelling is known
+from a native symbol.
 
 ### TerrainPlacement.cpp
 

@@ -1353,7 +1353,7 @@ name a bucket can choose:
     header declaring `gbGameOver`, and the only writer of `giLimitPlayer`
     parses `gcCommandLine`.
 - **rmg** (resolved). The two vectors in the anonymous namespace start
-  at 0x69cdc0 and 0x69ce00. The four offsets in `drawRiverToOutlet`
+  at 0x69cdc0 and 0x69ce00. The four offsets in `finishWaterPathToMouth`
   start at 0x69ce28 and their guard is at 0x69d59c. Both images give
   the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp)
   with scope `?CF@` and counter 64.

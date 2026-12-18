@@ -970,7 +970,7 @@ void type_random_map::mark_beach()
 // This is not ICF name confusion. All eight sorted insertions in the other
 // five position-worklist callers are position-first: mark_road_distances
 // +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances +0x252,
-// place_object +0x2b9, createRiverToJoin +0x323, drawRiverToOutlet +0x457.
+// place_object +0x2b9, createRiverToJoin +0x323, finishWaterPathToMouth +0x457.
 // Their position-insert argument addresses and 12-byte strides establish
 // the order independently of labels. A global helper reorder contradicts
 // those calls. Withdraw only this flood's contradicted helper attribution:
@@ -7115,7 +7115,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 // last + first, exit on last <= first) while the road and river floods call
 // the helper's body at 0x240e18 (first + last, exit on first >= last), and
 // the map editor likewise expands it here but calls its copy 0x4a489d from
-// mark_road_distances and drawRiverToOutlet.
+// mark_road_distances and finishWaterPathToMouth.
 // Written as the /Od SoD 3.1 game has it (0x610f70, byte-equal at /Od /ZI):
 // an early return without a trigger, the locals declared together in that
 // frame order with one cell pointer for the seed, the popped cell and the
@@ -10802,7 +10802,7 @@ void type_random_map_generator::createRoads()
 // river searches branch on it with an unsigned jbe, where empty() emits je
 // (the /O2 game folds both spellings to je).
 // Written as the /Od SoD 3.1 game has it (0x61d1b0, byte-equal at /Od),
-// as drawRiverToOutlet is: the locals up front in its frame order, the
+// as finishWaterPathToMouth is: the locals up front in its frame order, the
 // cell read through the routing accessors, the bounds and painter points
 // from the position fields, the water/rock and snow tests as separate
 // continues, the painter through its forwarder. Both images are exact
@@ -10879,7 +10879,7 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     if (!mapItem->is_water_source() || mapItem->get_distance_to_center() >= RMG_UNREACHED_COST)
         return;
 #else
-    // Retail bug: tests the last inspected tile, as in drawRiverToOutlet.
+    // Retail bug: tests the last inspected tile, as in finishWaterPathToMouth.
     if (!mapItem->is_water_source())
         return;
 #endif
@@ -11026,7 +11026,7 @@ void type_random_map_generator::mark_river_sinks()
 // as the reconstructed object.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
-void type_random_map_generator::drawRiverToOutlet(type_3d_point source)
+void type_random_map_generator::finishWaterPathToMouth(type_3d_point source)
 {
     resetMovementCosts();
 
@@ -11143,11 +11143,11 @@ void type_random_map_generator::drawRiverToOutlet(type_3d_point source)
         // the outlet. Mac 0x24dc20 stores the same four points. Only the
         // initializer writes them. The method and table names are provisional
         // (docs/vc6/anonymous-namespace-names.md, random_map.cpp).
-        DATA_COMPGEN_GUARD(0x0069d59c, offsetByDirectionGuard, offsetByDirection)
+        DATA_COMPGEN_GUARD(0x0069d59c, riverDeltaOffsetsGuard, riverDeltaOffsets)
 
-        VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, offsetByDirection)
+        VA_COMPGEN(0x00549790, 0x1, STATIC_DTOR, riverDeltaOffsets)
         DATA(0x0069ce28)
-        static const type_2d_vector offsetByDirection[4] = {
+        static const type_2d_vector riverDeltaOffsets[4] = {
             type_2d_vector(4, 1),
             type_2d_vector(1, 4),
             type_2d_vector(-2, 1),
@@ -11172,7 +11172,7 @@ void type_random_map_generator::drawRiverToOutlet(type_3d_point source)
             return;
 
         riverDelta = new type_object(m_objectPrototypes[TERRAIN_RIVER_DELTA][prototypeIndex]);
-        nextPosition = position + offsetByDirection[direction];
+        nextPosition = position + riverDeltaOffsets[direction];
         place_object(riverDelta, nextPosition);
 
         direction <<= 1;
@@ -11253,7 +11253,7 @@ void type_random_map_generator::createRivers()
         position.m_y -= trigger.y();
         createRiverToJoin(position);
         position.m_x -= 2;
-        drawRiverToOutlet(position);
+        finishWaterPathToMouth(position);
         if (m_progress)
             m_progress->increment(1000);
     }
