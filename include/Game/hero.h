@@ -271,9 +271,12 @@ class hero : public type_obscuring_object {
 
 public:
     enum {
-        // The first portrait row past the heroes' own (a campaign hero's):
-        // get_biography gives such a hero the biography row gHeroBio[156].
-        CAMPAIGN_BIOGRAPHY_PORTRAIT = kNumHeroes,
+        // General Kendal has a campaign portrait and a matching
+        // biography immediately after the playable heroes.
+        //
+        // EVIL1.H3C map 3 pairs portrait 156 with Gen. Kendal.
+        // HeroBios.txt row 156 names General Morgan Kendal.
+        GENERAL_KENDAL_PORTRAIT = kNumHeroes,
         // The y of the hero screen's NormalDialogs: ViewStat, ViewArtifact
         // and the two dismiss prompts.
         HERO_SCREEN_DIALOG_Y = 28,
@@ -292,14 +295,16 @@ public:
     // disables, heroes past the RoE roster in older games and saves, and
     // campaign carry-overs. hero::Deallocate's campaign arms
     // (CAMPAIGN_BLOOD and CAMPAIGN_FIRE) reserve one specific dead hero so
-    // it is never offered again, addressed once by portrait (one of the
-    // portrait rows past the 156 heroes) and once by id, eHeroLordHaartLich
-    // (retail stores through a CONSTANT displacement for the second, so
-    // the id really is written twice in the source). 0x41 is a prisoner.
+    // it is never offered again. Dragon's Blood identifies Ordwald by
+    // his portrait. Playing with Fire tests eHeroLordHaartLich by hero
+    // id. A prisoner has availability 0x41.
+    //
+    // blood.h3c maps 3 and 4 assign portrait 158 to Ordwald. Complete
+    // writes the Lord Haart entry through a constant displacement.
     enum {
         HERO_AVAILABILITY_RESERVED = 0x40,
         HERO_AVAILABILITY_PRISON = 0x41,
-        DEALLOCATE_KEPT_PORTRAIT = 0x9e
+        ORDWALD_PORTRAIT = 0x9e
     };
     // hero::CheckLevel's domain. The
     // class-traits row carries TWO primary-skill chance columns and the

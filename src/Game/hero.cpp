@@ -1372,10 +1372,10 @@ const char* hero::get_class_name() const
     return akHeroClassTraits[hero_class].m_name;
 }
 
-// The custom biography when its flag is set; a campaign hero on the
-// CAMPAIGN_BIOGRAPHY_PORTRAIT row gets gHeroBio[156]; otherwise the hero's
-// gHeroBio row while the live name still equals the akHeroTraits default,
-// and the name itself once the hero was renamed.
+// A custom biography takes precedence. The built-in campaigns give
+// General Kendal his own biography by portrait. Other heroes keep
+// their usual biography until renamed, then show the new name.
+//
 // Mac 0xf4b70/0xf4ba4 rematerializes `addi r3,r31,0x23` for the return, so
 // strcmp and the return read name directly with no name/default locals;
 // this body stays exact and WindowHandler's expansion then keeps retail's
@@ -1390,8 +1390,8 @@ const char* hero::get_biography() const
     if (gbInCampaign) {
         int campaign = gpGame->sCampaign.getCurrentCampaign();
         if (campaign != CAMPAIGN_CUSTOM &&
-            g_currentHero->portrait == CAMPAIGN_BIOGRAPHY_PORTRAIT)
-            return gHeroBio[156];
+            g_currentHero->portrait == GENERAL_KENDAL_PORTRAIT)
+            return gHeroBio[GENERAL_KENDAL_PORTRAIT];
     }
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
@@ -1986,7 +1986,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         t_campaign_state* campaign = &gpGame->sCampaign;
         switch (campaign->getCurrentCampaign()) {
         case CAMPAIGN_BLOOD:
-            if (portrait == DEALLOCATE_KEPT_PORTRAIT)
+            if (portrait == ORDWALD_PORTRAIT)
                 gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_RESERVED;
             break;
         case CAMPAIGN_FIRE:

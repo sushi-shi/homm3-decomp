@@ -943,7 +943,8 @@ with no MAX change.
 | `loadSeerList` `spriteNum` | A seer-hut index. | `hutIndex` |
 | `hero::Deallocate` `freedTownVisitor` | The town's `garrisonHero` was this hero. | `wasTownGarrison` |
 | `TSSkillTraits::m_levelNames` | The mastery descriptions; every reader shows them as a dialog body. | `m_levelDescriptions` |
-| `CUSTOM_NAME_CAMPAIGN_PORTRAIT` | Selects the biography row `gHeroBio[156]`. | `CAMPAIGN_BIOGRAPHY_PORTRAIT` |
+| `CAMPAIGN_BIOGRAPHY_PORTRAIT` | EVIL1.H3C map 3 and HeroBios.txt row 156 identify General Morgan Kendal. | `GENERAL_KENDAL_PORTRAIT` |
+| `DEALLOCATE_KEPT_PORTRAIT` | blood.h3c maps 3 and 4 assign portrait 158 to Ordwald. The campaign reserves him by portrait. | `ORDWALD_PORTRAIT` |
 | `equip_artifact`/`remove_artifact` `componentSlot` | A slot class. | `componentClass` |
 | `set_bonus_display` `legionBonus`/`generatorBonus` | The Statue of Legion's bonus, then a Legion piece's. The real generator bonus is read later. | `statueBonus`, `legionPieceBonus` |
 | `TBuyBuildWindow::m_rolloverText` | Widget 5, the prerequisite list. The rollover line is the status bar's widget 7. | `m_prerequisiteText` |
