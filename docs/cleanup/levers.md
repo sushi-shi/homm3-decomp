@@ -165,24 +165,12 @@ following release checks. Resolved entries describe what replaced them.
   inlining (the Dreamcast out-of-line copies at 0x037dcc/0x037dd4 are
   ordinary emitted inlines).
 
-- `advManager::CombatMonsterEvent` (events.cpp, flagged 2026-12-05 by
-  lane HG; exact): `ratio = (ratio = double(AI value)) / combatValue`, an
-  assignment inside the divide expression. Mac 0xb95e8 divides plainly
-  with no helper; the form is the only one found whose IL loads the
-  numerator before the divisor's conversion, retail's one-slot x87
-  schedule. Flagged for cleanup.
-- `type_AI_spellcaster::get_frenzy_value` (ai_tactical.cpp, flagged
-  2026-12-05 by lane HG; exact): `increase = (combined = newDamage +
-  oldDamage) / oldDamage`, the same assignment-in-divide ordering form.
-  Mac 0x3f554 divides plainly with no helper. Flagged for cleanup.
-  Both assignment forms were replaced by `quotient` (next item).
-- `quotient(dividend, divisor, offset = 0)` (`homm3_quotient.h`, lane FP
-  2026-12-06): no longer a lever. The user ruled that a helper which
-  reproduces retail is recovered source (developers called helpers; VC6
-  inlined them), so it carries no FLAGGED line. It makes GetTurnAIVars,
-  SetupPuzzlePieces and CheckSetMouseDirection exact and replaced the
-  assignment-in-divide forms of ResetBoltAngle, CombatMonsterEvent and
-  get_frenzy_value. Evidence and probes: docs/vc6/regalloc.md.
+- The x87 ordering workarounds are gone. `CombatMonsterEvent` and
+  `get_frenzy_value` originally assigned a temporary inside the divide.
+  The subsequent `quotient` template added a zero offset, and the
+  `checked_quotient` macro checked the operands. Grouping the floating
+  casts alone matches both Windows builds across all nine divisions.
+  See [the VC6 comparison](../vc6/regalloc.md#parentheses-on-floating-operands-2026-12-18).
 - `TScenarioPropsGeneralPage::OnOK` (campaign editor, restored 2026-12-05
   by lane HG for 100%): `int scenarioIndex = _m_scenario;` before the old
   campaign is read, used for its `getScenario` only (the pre-cleanup form).
@@ -1008,10 +996,10 @@ Chinese SoD 3.1 bodies and Complete.
   vector cleanup calls (91.72% to 100%). The enum types are inferred.
   Neither binary distinguishes these signed indices from `int` alone.
 
-Still open, not a lever in the flagged sense: `combatManager::AICheckRetreat`
-(ai.cpp) calls the `quotient` template that SoD 0x448300 contradicts
-(`checked_quotient` there is SoD-exact and 99.56% in Complete; the state
-oracle names phase 0).
+`combatManager::AICheckRetreat` no longer needs the quotient template.
+Direct division with both float casts parenthesized matches SoD 0x448300
+and keeps Complete's fight-value multiply from memory. The old checked
+division put the multiply's second operand in ECX (99.56%).
 
 Re-measured and kept: `type_AI_player::buy_creatures`' braces (92.69%
 without them, also with `bool is_free`); `calculate_demand`'s

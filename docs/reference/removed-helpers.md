@@ -65,7 +65,7 @@ the original calls.
 | --- | --- | --- | --- |
 | `cppMin` / `cppMax` templates (Dreamcast port's substitute header) | by-value `min`/`max` wrappers in includes.h over VC6's `std::_cpp_min`/`_cpp_max` | 2133ef72b and call sites | SoD jump buckets fit `_cpp_min`/`_cpp_max`, not `cppMin`; every SoD site calls the four wrappers |
 | `readLittleEndianValue`, `writeLittleEndianCopy`, `writeLittleEndianValue`, `writeScalar`, `readValues`, reference `readValue` | one `readValue<T>` and one `writeValue<T>` per type, `writeValue` returning bool | 6a3905585 | SoD has one body per type; `write(...) == sizeof value` |
-| `quotient` template (most sites) | `checked_quotient` macro (operand checks compiled out) | 7e7d2dd2b and call sites | SoD has no quotient call at any site; `AICheckRetreat` still uses the template (open) |
+| `quotient` template and `checked_quotient` macro | direct division with grouped casts | b2ffc4767, 9d933a4a4 and `AICheckRetreat` | [VC6 x87 load order](../vc6/regalloc.md#parentheses-on-floating-operands-2026-12-18) and the absence of calls in Chinese SoD |
 | `combatManager::ScrollTo` / `UpdateCombatArea` facades | direct `gpWindowManager->UpdateScreen` | 0cbb76668, 35a98f449 | SoD has neither; its callers call UpdateScreen |
 | `TConstBitsetIterator` members (`!=`, `position`) | free `==`/`!=`/`-`, `bitset_begin`/`bitset_end` | 9cf50ce32 | SoD bodies are free functions |
 

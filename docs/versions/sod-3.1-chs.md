@@ -721,14 +721,13 @@ would be a frame slot its bodies do not have. Whether the developers
 wrote a local when they changed the operator cannot be told: no English
 build multiplies.
 
-### B4: the retreat ratio
+### B4 resolved in the retreat ratio
 
-`AICheckRetreat` divides the side's fight value by the sum of both. The
-Chinese body divides the two converted sums with no call (`fild; fild;
-fdivp`), the form the `checked_quotient` macro gives. Complete goes
-through the `quotient` template, which no SoD body has; with
-`checked_quotient` the fight-value multiply keeps `numTroops` in ECX
-(`imul eax, ecx`) where Complete reuses EAX (`imul eax, [edi+0x64]`).
+`AICheckRetreat` divides the active side's fight value by the sum of
+both sides. Parentheses around each float cast preserve the two integer
+loads followed by `fdivp` in Chinese SoD at 0x448300. The same source
+reproduces Complete at 0x41e570, including the earlier fight-value
+multiply from memory. Neither the helper nor the operand checks remain.
 
 ### B5: the artifact slot search
 

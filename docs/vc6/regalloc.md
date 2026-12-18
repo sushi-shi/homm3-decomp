@@ -2971,9 +2971,11 @@ Complete from 98.98% and 97.87% respectively. The instructions distinguish
 neither C casts from `static_cast` nor signed `long` from signed `int`.
 `CombatMonsterEvent` also uses `(A) / b`, matching the double ratio
 recorded in Dreamcast and the direct division at Mac 0xb95e8.
-`CheckSetMouseDirection`, `ResetBoltAngle`, `SetupPuzzlePieces` and
-both steps in `army::Fly` use `(A) / (B)` with floats. No check or helper
-is required.
+`CheckSetMouseDirection`, `ResetBoltAngle`, `SetupPuzzlePieces`,
+`AICheckRetreat` and both steps in `army::Fly` use `(A) / (B)` with
+floats. No check or helper is required. In `AICheckRetreat` this keeps
+Complete's earlier `imul eax, [edi+0x64]` at the normal compiler phase.
+The SoD 3.1 /Od body matches across all 1,745 bytes after relocation masking.
 
 #### Earlier probes
 
@@ -3039,11 +3041,8 @@ identically. A weight (`num * 1.0`), a trailing `/ 1.0` and an offset added
 in integer arithmetic before the conversion keep the ordinary order. The
 pinned CodeWarrior keeps those identity operations as a real fadd, fsub or
 fdiv, but all seven retail Mac bodies contain only the two conversions and
-one fdiv, and Dreamcast has no inline residue at its six sites, so the
-original spelling (helper name, or a macro) is unknown. Developers call
-helpers and VC6 inlines them, so a helper that reproduces retail is taken as
-recovered source, not a lever: `quotient` in `homm3_quotient.h` serves the
-seven sites it makes exact.
+one fdiv. Dreamcast has no inline residue at its six sites either.
+The former `quotient` template relied on this zero-offset effect.
 
 The Chinese SoD 3.1 debug build narrows the spelling (2026-12-13). It
 expands nothing, and `SetupPuzzlePieces` (0x53d5fc) has no call at the
@@ -3055,18 +3054,11 @@ the right side of a comma expression whose left side compiles to nothing,
 `(X, float(a)) / (X, float(b))`. The dividend's comma gives retail's
 interleaved order under `/O2 /Op`; the divisor's comma stops the `fidiv`
 fold under `/Od`. A comma around the whole division, or inside the casts,
-changes neither build. A check that `NDEBUG` removes fits `X`; what it
-tested is unknown. `checked_quotient` in `homm3_quotient.h` spells it and
-`SetupPuzzlePieces` is exact in both builds with it. Measured over the
-other six sites with the same macro: every SoD body comes closer
-(`GetTurnAIVars` 95.28 to 98.54, `get_frenzy_value` 78.45 to 81.78,
-`AICheckRetreat` 90.87 to 92.88, `ResetBoltAngle` pairs at 54.95) and the
-two `quotient` instances SoD has no body for disappear. Five stay exact in
-Complete. `AICheckRetreat` falls to 99.56%: its division is retail's, but
-the fight-value multiply (`imul eax, ecx` against retail's
-`imul eax, [edi+0x64]`) loses the register state the inlined template
-call gave it. Those six callers keep the template until that multiply has
-its own source.
+changes neither build. The former `checked_quotient` macro placed a
+compiled-out assertion before each operand. That form cost
+`AICheckRetreat` its register choice on the fight-value multiply (99.56%).
+Grouping the floating operands directly gives the same division instructions
+without either assertion and retains the multiply from memory.
 
 ### Stack-bin priorities have unstable ties
 

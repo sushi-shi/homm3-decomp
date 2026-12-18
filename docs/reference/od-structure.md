@@ -2441,11 +2441,9 @@ variants in a wide window can be chance (about one in fifty for fifty
 variants against a three-bucket window); the remaining leads are in the lane
 report.
 
-Open:
-
-- `combatManager::AICheckRetreat` keeps the `quotient` template (no SoD
-  body): with `checked_quotient` its fight-value multiply needs phase 0
-  (99.56%).
+`combatManager::AICheckRetreat` now divides directly with both float
+casts parenthesized. That matches SoD 0x448300 and preserves Complete's
+fight-value multiply at the normal compiler phase.
 
 ## The widget library, UI windows and resource code (era review R3, 2026-12-14)
 
