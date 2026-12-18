@@ -15,13 +15,6 @@ extern "C" {
 #define isPaletteColorImage(image) \
     ((image)->bmh->biBitCount == 8 && ((image)->imgtype & IMGTYPE_GRAYSCALE) == 0)
 
-int _export WINAPI loadpcxpalette(const char* fname, RGBQUAD* paltab);
-// Internal Victor library names are provisional descriptions of the pinned
-// retail behavior. Public entry-point spellings remain in pcx.h.
-// 0x6035c0: cdecl worker; the wrapper passes the image, dimensions, pixel
-// depth, then the process-wide DIB-section mode. It returns an error code.
-int __cdecl victorAllocateImage(imgdes* image, int width, int height,
-                               int bitsPerPixel, unsigned int useDibSection);
 // 0x6038b0: stdcall validator, ret 4. It checks the descriptor/buffer and
 // bitmap header, normalizes region endpoints, and returns a signed status.
 int _export WINAPI checkrange_(imgdes* image);
@@ -53,9 +46,9 @@ void __cdecl victorUnpackFourPlanes(unsigned char* destination,
 void __cdecl victorConvertRgbPlanesToBgr(unsigned char* destination,
                                        const unsigned char* source, int stride);
 void _export WINAPI Store1bppBits_(unsigned char* des,
-                                const unsigned char* sbuff, int stx, int bits2mov);
+                                unsigned char* sbuff, int stx, int bits2mov);
 void _export WINAPI Align1bppBits_(unsigned char* dbuff,
-                                 const unsigned char* src, int stx, int bits2mov);
+                                 unsigned char* src, int stx, int bits2mov);
 
 // Functions without a retail body (dropped by /OPT:REF) that other members'
 // dropped code calls; reconstructed from repfiles98.dll (addresses at the
@@ -64,6 +57,8 @@ int calc_DIBcolors_(BITMAPINFOHEADER* bmHdr);
 int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg);
 int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg);
 void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg);
+// VICDEFS.H lists this bit-run writer among the local routines.
+void drawRepBits_(int bitpos, unsigned char* dbuff, int bits2wrt, int bits2unpack);
 void victorClearBits(unsigned char* destination, int offset, int count);
 // A resampling bit map: bit i of m_steps (from the top bit of the first
 // byte) says whether step i takes a new pixel. m_enlarge is 1 when the
@@ -150,13 +145,11 @@ SIZE(VIC_CRITICAL_SECTION, 0x1c);
 #define LEAVE_CRITICAL_SECTION(critSect) \
     LeaveCriticalSection(&critSect.cs)
 
-// Victor module cleanups reached only through g_victorModuleCleanups:
-// 0x603b10 is a bare `ret`; victorDestroyLock<N> is the cleanup of the Nth
-// VIC_CRITICAL_SECTION by address, defined with its lock in the member that owns it
+// g_victorModuleCleanups in viccore.c references each lock cleanup.
+// Each module defines the cleanup for its own VIC_CRITICAL_SECTION
 // (locks 0..7: wtavg.c, cover.c, colproc.c,
 // prtimage.c, savejpg.c, savetif.c, savetga.c,
 // savebmp.c). Names are invented.
-void __cdecl victorReleaseNothing(void);
 void __cdecl victorDestroyLock0(void);
 void __cdecl victorDestroyLock1(void);
 void __cdecl victorDestroyLock2(void);

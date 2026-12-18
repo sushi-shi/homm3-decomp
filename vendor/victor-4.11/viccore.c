@@ -21,6 +21,8 @@ DATA(0x006abaa4) unsigned int g_victorDibMode;
 DATA(0x006abaa8) VictorCreateDibSection g_victorCreateDibSection;
 DATA(0x006abaac) VictorSetDibColorTable g_victorSetDibColorTable;
 
+void __cdecl victorReleaseNothing(void);
+
 // This member's .data. The cleanup table lists the bare-return cleanup of
 // the allocation member, then the eight lock cleanups from the last to the
 // first; nothing reads the table (its function pointers are its eight
@@ -118,6 +120,11 @@ BOOL WINAPI victorLibMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
     }
     return TRUE;
 }
+
+// 0x6035c0: cdecl worker; the wrapper passes the image, dimensions, pixel
+// depth, then the process-wide DIB-section mode. It returns an error code.
+int __cdecl victorAllocateImage(imgdes* image, int width, int height,
+                               int bitsPerPixel, unsigned int useDibSection);
 
 VA(0x00603590, 0x25)  // anchor-caller Bitmap24Bit/Bitmap816::importPCXFile; external Victor library
 OD_ADDRESS(0x00732640, 0x25)

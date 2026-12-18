@@ -396,9 +396,6 @@ int victorLzwEncode(unsigned char* work, HFILE file, unsigned int columns,
 int __cdecl packbits_(unsigned char* destination, unsigned char* source, int count);
 int __cdecl unpackbits_(unsigned char* destination, unsigned char* source, int count);
 
-// Victor's set-bit-range helper (onebit.c, repfiles98 0x406198).
-void victorSetBits(int offset, unsigned char* row, int count, int limit);
-
 // Retail's library is built without the LZW codecs: both are stubs that
 // report success, defined first in the member and expanded into their
 // callers (the /Od SoD 3.1 game keeps their bodies at 0x73a380 and
@@ -1478,7 +1475,7 @@ static void victorTiffReadRleRow(unsigned char* row, int width,
     while (linepos < width) {
         VICTOR_TIFF_GET_RUN(tables, color, bitval, run);
         if (color != 0)
-            victorSetBits(linepos, row, run, width);
+            drawRepBits_(linepos, row, run, width);
         linepos += run;
         color ^= 1;
     }
@@ -1651,7 +1648,7 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
             do {
                 VICTOR_TIFF_GET_RUN(tables, color, bitval, run);
                 if (color)
-                    victorSetBits(position, row, run, width);
+                    drawRepBits_(position, row, run, width);
                 position += run;
                 if (count >= changes->m_capacity)
                     RaiseException(0xe0000063, 0, 0, 0);
@@ -1680,13 +1677,13 @@ void victorTiffReadG4Row(unsigned char* row, VictorTiffChanges* changes,
                     b2 = Cols;
                 run = b2 - position;
                 if (color)
-                    victorSetBits(position, row, run, width);
+                    drawRepBits_(position, row, run, width);
                 a0 = b2;
             } else {
                 a0 = b1 - mode + 3;
                 run = a0 - position;
                 if (color)
-                    victorSetBits(position, row, run, width);
+                    drawRepBits_(position, row, run, width);
                 if (count >= changes->m_capacity)
                     RaiseException(0xe0000063, 0, 0, 0);
                 changes->m_current[count++] = position + run;

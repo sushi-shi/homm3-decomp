@@ -1,11 +1,12 @@
 // pcx.h - retail PCX helper ABI, corroborated by the Dreamcast type stream.
 
-// LIBRARY: the five entry points below are the **Victor Image Processing
+// LIBRARY: the entry points below are the **Victor Image Processing
 // Library** (Catenary Systems), linked statically.
 // `imgdes` with exactly these eleven fields under exactly these names -
 // ibuff / stx / sty / endx / endy / buffwidth / palette / colors / imgtype /
 // bmh / hBitmap - is Victor's own image descriptor, and allocimage /
-// freeimage / flipimage / loadpcx / savepcx / pcxinfo is its documented API.
+// freeimage / flipimage / loadpcx / savepcx / pcxinfo / loadpcxpalette
+// are its documented API.
 
 // It occupies the tail at 0x603590..0x604823,
 // about 4.7 KB in 22 functions, ending where zlib's own band begins at
@@ -80,12 +81,16 @@ typedef struct imgdes {
     HBITMAP hBitmap;
 } imgdes;
 
-int _export WINAPI pcxinfo(const char* fname, PcxData* pdata);
+// VICDEFS.H 4.11 declares the PCX reader, palette reader, file info and
+// writer together with the image allocation and conversion entry points.
 int _export WINAPI allocimage(imgdes* image, int width, int length,
-                         int bppixel);
-int _export WINAPI loadpcx(const char* fname, imgdes* desimg);
+                             int bppixel);
 int _export WINAPI flipimage(imgdes* srcimg, imgdes* desimg);
 void _export WINAPI freeimage(imgdes* image);
+int _export WINAPI loadpcx(const char* fname, imgdes* desimg);
+int _export WINAPI loadpcxpalette(const char* fname, RGBQUAD* paltab);
+int _export WINAPI pcxinfo(const char* fname, PcxData* pdata);
+int _export WINAPI savepcx(const char* fname, imgdes* srcimg);
 
 #ifdef __cplusplus
 }
