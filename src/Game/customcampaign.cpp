@@ -18,13 +18,30 @@
 #include "bitset_iterator.h"
 #include "terrain.h"
 #include "hero.h"
+#include "abstractfile.h"
+
+namespace {
+
+// The campaign and map editor each wrap a streambuf in a private class.
+// The Chinese SoD jumps for both virtuals and the constructor and destructor
+// all carry CustomCampaign.cpp's anonymous scope. MapDoc.cpp has its own.
+// Size 8 is byte-proven by every stack instance (vftable, streambuf*).
+class TStreamBufFile : public TAbstractFile {
+public:
+    TStreamBufFile(std::streambuf* newBuffer) : m_buffer(newBuffer) {}
+    virtual unsigned int read(void* data, unsigned int size);
+    virtual unsigned int write(const void* data, unsigned int size);
+
+    std::streambuf* m_buffer;  // +4
+};
+
+} // namespace
+
 #include "customcampaign.h"
 
-#include "abstractfile.h"
 #include "artifact.h"
 #include "map_io.h"
 #include "castle.h"
-#include "customcampaign_legacy.h"
 #include "gzinflatebuf.h"
 #include "bitmap16.h"
 #include "campaignmap.h"
@@ -171,19 +188,6 @@ static const int g_campaignLingerMs = 3000;
 static const int g_campaignVideoLingerMs = 5000;
 
 namespace {
-
-// The campaign and map editor each wrap a streambuf in a private class.
-// The Chinese SoD jumps for both virtuals and the constructor and destructor
-// all carry CustomCampaign.cpp's anonymous scope. MapDoc.cpp has its own.
-// Size 8 is byte-proven by every stack instance (vftable, streambuf*).
-class TStreamBufFile : public TAbstractFile {
-public:
-    TStreamBufFile(std::streambuf* newBuffer) : m_buffer(newBuffer) {}
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void* data, unsigned int size);
-
-    std::streambuf* m_buffer;  // +4
-};
 
 // The campaign stream adapter owns these two virtuals and its local
 // constructor above.
@@ -3005,7 +3009,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     carryover_pool.clear();
 
     if (saveVersion < 28) {
-        LegacyCampaignSave saved;
+        t_old_campaign saved;
         infile->read(&saved, sizeof(saved));
 
         bIsCheater = saved.bIsCheater;
@@ -3108,10 +3112,10 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
 }
 
 // The fixed pre-v28 record uses the old 0x462 hero layout; declaration-order
-// base/member construction, no custom body. t_campaign_state::Load passes its
+// base/member construction, no custom body. t_campaign_state::read passes its
 // address to the 16-element constructor iterator.
-VA_COMPGEN(0x0048AE30, 0x5D, CLASS_CTOR, LegacyCampaignHero)
-MAC_COMPGEN_ADDRESS(0x09959c, 0x70, CLASS_CTOR, LegacyCampaignHero)
+VA_COMPGEN(0x0048AE30, 0x5D, CLASS_CTOR, t_old_hero)
+MAC_COMPGEN_ADDRESS(0x09959c, 0x70, CLASS_CTOR, t_old_hero)
 
 // Complete campaign serialization; no t_campaign_state::Save counterpart appears
 // in the Dreamcast roster. Retail writes seven leading bytes, the campaign
@@ -3121,7 +3125,7 @@ MAC_COMPGEN_ADDRESS(0x09959c, 0x70, CLASS_CTOR, LegacyCampaignHero)
 // two bytes. The outer hero/artifact vectors share a 16-byte element stride.
 
 VA(0x0048ae90, 0x370)
-MAC_ADDRESS(0x09960c, 0x3b4)  // link-order successor of LegacyCampaignHero's ctor; t_campaign_state::Load's mirror
+MAC_ADDRESS(0x09960c, 0x3b4)  // link-order successor of t_old_hero's ctor, t_campaign_state::read's mirror
 void t_campaign_state::write(TAbstractFile* outfile)
 {
     unsigned int index;
@@ -3162,8 +3166,8 @@ void t_campaign_state::write(TAbstractFile* outfile)
         write_short(outfile, assigned_carryover[inner]);
 }
 
-// t_campaign_state::Load's retained Dinkumware helper cluster.
-VA_COMPGEN(0x004013D0, 0x28, VECTOR_CONSTRUCTOR_ITERATOR, LegacyCampaignHero)
+// t_campaign_state::read's retained Dinkumware helper cluster.
+VA_COMPGEN(0x004013D0, 0x28, VECTOR_CONSTRUCTOR_ITERATOR, t_old_hero)
 
 VA_COMPGEN(0x00404140, 0x03, VECTOR_DESTROY, type_artifact)
 

@@ -236,7 +236,7 @@ src/Game/spells.cpp	bound	100	*Random(0, splitChanceTimes100) < 100*	a fork roll
 src/Game/spells.cpp	bound	11	for (int distance = 1; distance < 11; distance++) {	the summoning search's ring radius in hexes over the 11 x 17 combat grid
 src/Game/spells.cpp	bound	16	for (int frame = 0; frame < 16; frame++) {	the Magic Mirror animation's sixteen frames (animation tuning)
 include/Game/terrain.h	template	10	static std::bitset<10> k*Mask = std::bitset<10>(1) << *	the ten terrain types (kNumTerrainTypes names the value): terrain.h includes only va.h and <bitset>, and its include set is phase-flag sensitive (comment above the guard)
-include/Game/customcampaign_legacy.h	*	*	*// +0x*	a retail save-record extent, fixed by the layout offsets in its comment (legacy campaign record: eight campaigns of up to 32 maps)
+include/Game/customcampaign.h	*	*	*// +0x*	a retail save-record extent, fixed by the layout offsets in its comment (legacy campaign record: eight campaigns of up to 32 maps)
 include/Game/town.h	dimension	[56]	SpellID townSpells[[]5][[]6];	the mage guild's five levels by six spell slots (Dreamcast SpellID[5][6]); no named counts
 include/Game/town.h	dimension	5	signed char maxTownSpellAvailable[[]5];	one entry per mage guild level (five levels); no named count
 include/Game/town.h	dimension	4	extern const char* gTownSizeNames[[]4];	the four town hall levels (village, town, city, capitol); text.cpp owns the definition
