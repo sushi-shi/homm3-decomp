@@ -1423,6 +1423,13 @@ on a proposed name. The names used to calibrate the bounds come from
 the reconstruction, and collisions can hide differences even in the
 access bits. A missed bucket alone cannot disprove a pairing.
 
+A global operator uses just one delimiter after its name code. For
+example, SoD's `operator>>(TRawIStream&, TObjectType&)` at 0x5c8250
+lands in 3181..3182. Translating `??5@YI` to `??5@YA` yields 3182.
+This calling convention change also places the other 34 paired global
+operators in their original jump intervals. Member operators retain
+their own calling conventions.
+
 ### Names of exact shared functions
 
 `--shared` keeps single-name, single-jump pairs currently exact in both
