@@ -111,10 +111,10 @@ DC_ADDRESS(0x11b940, 0x2a)
 MAC_ADDRESS(0x210260, 0x50)  // Mac and retail both call crc32 twice.
 OD_ADDRESS(0x635900, 0x33)
 DC_LOC(129, 6)
-int calc_crc_long(unsigned char* buf, int len)
+int calc_crc_long(unsigned char* buffer, int len)
 {
     unsigned long seed = crc32(0, NULL, 0);
-    seed = crc32(seed, buf, len);
+    seed = crc32(seed, buffer, len);
     return seed;
 }
 
@@ -153,10 +153,10 @@ MAC_ADDRESS(0x210814, 0x80)
 DC_LOC(160, 15)
 void CDPlayHeroes::DestroyMsgQueue()
 {
-    std::deque<CNetMsg*>::iterator first;
+    std::deque<CNetMsg*>::iterator it;
     while (!msgQueue.empty()) {
-        first = msgQueue.begin();
-        CNetMsg* netMsg = *first;
+        it = msgQueue.begin();
+        CNetMsg* netMsg = *it;
         DestroyMsg(netMsg);
         msgQueue.pop_front();
     }
@@ -347,9 +347,9 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
     if (msgQueue.empty())
         return NULL;
 
-    std::deque<CNetMsg*>::iterator first;
-    first = msgQueue.begin();
-    CNetMsg* netMsg = *first;
+    std::deque<CNetMsg*>::iterator it;
+    it = msgQueue.begin();
+    CNetMsg* netMsg = *it;
     if (netMsg) {
         if (removeFromQueue)
             msgQueue.pop_front();
@@ -506,11 +506,11 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
         if ((!sent
              && GetLastError() == DPERR_INVALIDPLAYER)
             || GetLastError() == DPERR_INVALIDPARAMS) {
-            char errorDescription[256];
-            GetErrorDesc(GetLastError(), errorDescription);
+            char sErr[256];
+            GetErrorDesc(GetLastError(), sErr);
             logFile.Log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
-                        errorDescription);
+                        sErr);
             logFile.Log(DATA_COMPGEN(0x00682abc, invalidSendPlayerLog,
                                     "Sending to invalid player? [%d]"),
                         dpidTo);
@@ -522,11 +522,11 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
         }
 
         if (!sent) {
-            char errorDescription[256];
-            GetErrorDesc(GetLastError(), errorDescription);
+            char sErr[256];
+            GetErrorDesc(GetLastError(), sErr);
             logFile.Log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
-                        errorDescription);
+                        sErr);
             GameTime::Delay(200);
         }
 
@@ -691,10 +691,10 @@ OD_ADDRESS(0x636c80, 0x161)
 DC_LOC(857, 45)
 void CChatManager::AddChat(const char* cChatMsg, ...)
 {
-    char chatText[1024];
+    char cOut[1024];
     va_list args;
     va_start(args, cChatMsg);
-    vsprintf(chatText, cChatMsg, args);
+    vsprintf(cOut, cChatMsg, args);
     va_end(args);
 
     bool atNewestMessage = false;
@@ -708,7 +708,7 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     }
 
     int msgNbr = GetNextFreeMsgNbr();
-    strncpy(msgArray[msgNbr].sText, chatText, 127);
+    strncpy(msgArray[msgNbr].sText, cOut, 127);
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
@@ -731,11 +731,11 @@ OD_ADDRESS(0x636e40, 0x129)
 DC_LOC(904, 41)
 void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
 {
-    char chatText[1024];
-    char finalText[1024];
+    char cOut[1024];
+    char cOut2[1024];
     va_list args;
     va_start(args, cChatMsg);
-    vsprintf(chatText, cChatMsg, args);
+    vsprintf(cOut, cChatMsg, args);
     va_end(args);
 
     bool canDisplay = true;
@@ -754,12 +754,12 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
         canDisplay = true;
     if (canDisplay) {
         sprintf(
-            finalText,
+            cOut2,
             DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
             (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-            chatText);
+            cOut);
         isSysMsg = true;
-        AddChat(finalText);
+        AddChat(cOut2);
         isSysMsg = false;
     }
 
@@ -773,20 +773,20 @@ OD_ADDRESS(0x636fc0, 0x99)
 DC_LOC(947, 19)
 void __cdecl CChatManager::SystemMsg(const char* cChatMsg, ...)
 {
-    char chatText[1024];
-    char finalText[1024];
+    char cOut[1024];
+    char cOut2[1024];
     va_list args;
     va_start(args, cChatMsg);
-    vsprintf(chatText, cChatMsg, args);
+    vsprintf(cOut, cChatMsg, args);
     va_end(args);
     sprintf(
-        finalText,
+        cOut2,
         DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
         (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-        chatText);
+        cOut);
 
     isSysMsg = true;
-    AddChat(finalText);
+    AddChat(cOut2);
     isSysMsg = false;
     PlayChatSound(g_sysMsgSample);
 }
@@ -798,20 +798,20 @@ OD_ADDRESS(0x637080, 0x99)
 DC_LOC(968, 20)
 void CChatManager::PlayerDropMsg(const char* cChatMsg, ...)
 {
-    char chatText[1024];
-    char finalText[1024];
+    char cOut[1024];
+    char cOut2[1024];
     va_list args;
     va_start(args, cChatMsg);
-    vsprintf(chatText, cChatMsg, args);
+    vsprintf(cOut, cChatMsg, args);
     va_end(args);
     sprintf(
-        finalText,
+        cOut2,
         DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
         (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-        chatText);
+        cOut);
 
     isSysMsg = true;
-    AddChat(finalText);
+    AddChat(cOut2);
     PlayChatSound(g_playerDropSample);
     isSysMsg = false;
 }
@@ -823,20 +823,20 @@ OD_ADDRESS(0x637140, 0x99)
 DC_LOC(990, 20)
 void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
 {
-    char chatText[1024];
-    char finalText[1024];
+    char cOut[1024];
+    char cOut2[1024];
     va_list args;
     va_start(args, cChatMsg);
-    vsprintf(chatText, cChatMsg, args);
+    vsprintf(cOut, cChatMsg, args);
     va_end(args);
     sprintf(
-        finalText,
+        cOut2,
         DATA_COMPGEN(0x00660358, systemChatLineFormat, "%s%s"),
         (*GameText)[GENERAL_TEXT_SYSTEM_CHAT_PREFIX],
-        chatText);
+        cOut);
 
     isSysMsg = true;
-    AddChat(finalText);
+    AddChat(cOut2);
     PlayChatSound(g_playerEnterSample);
     isSysMsg = false;
 }
@@ -980,9 +980,11 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
         position = msgCount - 1;
 
     // Dead in retail (never read; SoD 3.1 /Od 0x6376c0, unconfirmed in
-    // Complete): firstMsg zeroed ahead of its first value, and a counter
-    // zeroed beside totalLines that nothing touches again (name not
-    // recovered).
+    // Complete): firstMsg is zeroed before assignment. stop is never read.
+    //
+    // DC 0x11c8d0 attributes both lineCount and stop to sp+0x10. The live
+    // index counts elements of numLineArray. SoD stores a separate zero
+    // before that array. The pairing of those two names is inferred.
     int lastMsg = msgCount - (msgCount - position);
     int firstMsg = 0;
     firstMsg = lastMsg - numLines + 1;
@@ -990,16 +992,16 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
         firstMsg = 0;
 
     int msgNbr = (currMsg + firstMsg) % maxLines;
-    int unused = 0;
+    int stop = 0;
     int numLineArray[20];
-    int lineNbr = 0;
+    int lineCount = 0;
     int totalLines = 0;
     for (int i = firstMsg; i <= lastMsg; i++) {
-        numLineArray[lineNbr] =
+        numLineArray[lineCount] =
             widget->Font->LineLength(msgArray[msgNbr].sText, widget->width);
         msgNbr = GetNextMsgNbr(msgNbr);
-        totalLines += numLineArray[lineNbr];
-        lineNbr++;
+        totalLines += numLineArray[lineCount];
+        lineCount++;
     }
 
     int droppedLine = 0;
@@ -1387,7 +1389,7 @@ void SendChat(const char* cChat, int toWho)
         return;
     }
 
-    char transformedChat[256];
+    char sFullMsg[254];
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
@@ -1404,11 +1406,11 @@ void SendChat(const char* cChat, int toWho)
             recipientName,
             cChat);
         sprintf(
-            transformedChat,
+            sFullMsg,
             DATA_COMPGEN(0x00682b3c, chatWhisperWireFormat, "(%s) %s"),
             (*GameText)[GENERAL_TEXT_CHAT_WHISPER_WIRE_TAG],
             cChat);
-        cChat = transformedChat;
+        cChat = sFullMsg;
     } else {
         chatMan.AddChat(
             DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
@@ -1602,8 +1604,8 @@ DC_LOC(1673, 24)
 void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
 {
     if (!m_palUpdated) {
-        playerData* localPlayer = gpGame->GetLocalPlayer();
-        if (localPlayer) {
+        playerData* thisPlayer = gpGame->GetLocalPlayer();
+        if (thisPlayer) {
             for (int id = beginID; id <= endID; ++id)
                 BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
@@ -1879,11 +1881,11 @@ OD_ADDRESS(0x639b60, 0x13e)
 DC_LOC(1916, 41)
 bool TestIfLobbyLaunched()
 {
-    HKEY key;
+    HKEY myKey;
     const char* appNameStart;
     char szAppName[256];
-    char fileName[256];
-    char commandLine[256];
+    char szFile[256];
+    char szCmd[256];
     char executableName[256];
 
     if (gbMPlayer)
@@ -1894,18 +1896,18 @@ bool TestIfLobbyLaunched()
         return false;
 
     if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, cDPLAY_REGISTRY_KEY, 0, KEY_READ,
-                     &key)
+                     &myKey)
         == ERROR_SUCCESS) {
-        RegCloseKey(key);
+        RegCloseKey(myKey);
     } else {
         appNameStart = strrchr(cDPLAY_REGISTRY_KEY, '\\') + 1;
         strcpy(szAppName, appNameStart);
-        strcpy(fileName, g_icdName);
-        commandLine[0] = 0;
+        strcpy(szFile, g_icdName);
+        szCmd[0] = 0;
         strcpy(executableName, cEXECUTABLE_NAME);
 
         pDPlay->RegisterApp(
-            szAppName, fileName, commandLine, GUID_Heroes3,
+            szAppName, szFile, szCmd, GUID_Heroes3,
             executableName[0] ? executableName : NULL);
     }
     return pDPlay->TestLobbied();
@@ -2056,10 +2058,10 @@ bool LobbyLaunchConnect()
     if (!pDPlay->Connect()) {
         logFile.Log(DATA_COMPGEN(0x00682ca0, lobbyConnectError,
                                 "Error connecting to lobby session!"));
-        char description[256];
-        pDPlay->GetErrorDesc(pDPlay->GetLastError(), description);
+        char sDesc[256];
+        pDPlay->GetErrorDesc(pDPlay->GetLastError(), sDesc);
         logFile.Log(DATA_COMPGEN(0x00682c90, lobbyLastError,
-                                "Last error=[%s]"), description);
+                                "Last error=[%s]"), sDesc);
         delete connection;
         return false;
     }
