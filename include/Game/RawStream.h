@@ -50,15 +50,19 @@ private:
 };
 
 // The map stores a long. The game converts between that width and
-// the string's size type through two separate helpers (0x5ce180 and
-// 0x5ce2e0). Both leave error handling to the stream operators.
+// the string's size type. The stream operators handle errors.
+//
+// Both conversion templates return a null pointer to the file type.
+// This keeps FileType in the VC6 symbol even when T stays the same.
+// The paired spellings and return types fit the SoD jump intervals at
+// 0x5ce180 and 0x5ce2e0. See docs/reference/od-structure.md.
 template <class FileType, class T>
-inline int readAs(TRawIStream& stream, T& size)
+inline FileType* readFrom(TRawIStream* stream, T& size)
 {
     FileType value;
-    stream >> value;
+    *stream >> value;
     size = value;
-    return 0;
+    return NULL;
 }
 
 // SoD 3.1 at 0x5cb480 uses the same count for resize and the copy loop.
@@ -66,7 +70,7 @@ inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
     std::string::size_type remaining;
-    readAs<long>(stream, remaining);
+    readFrom<long>(&stream, remaining);
     value.resize(remaining);
     for (std::string::iterator dest = value.begin(); remaining > 0;) {
         const std::string::size_type bufferSize = 512;
@@ -117,18 +121,18 @@ private:
 };
 
 template <class FileType, class T>
-inline int writeAs(TRawOStream& stream, const T& size)
+inline FileType* writeTo(TRawOStream* stream, const T& size)
 {
     FileType value = size;
-    stream << value;
-    return 0;
+    *stream << value;
+    return NULL;
 }
 
 // SoD 3.1 at 0x5cb900 calls size() again for the payload.
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
     std::string::size_type size = value.size();
-    writeAs<long>(stream, size);
+    writeTo<long>(&stream, size);
     stream.write(value.c_str(), value.size());
     return stream;
 }
