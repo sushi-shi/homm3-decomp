@@ -857,10 +857,11 @@ spelling now compiles both builds exactly (2026-12-17).
   trees. The Chinese /Od body needs the signed compare (99.57% without
   it); Complete's destructor is byte-identical either way. The count is
   unsigned because the editors compare against it that way.
-- The same destructor ends with the empty `if (!saveGameMode) ;` that
-  stands for Dreamcast's sprite-cache sweep. Complete needs it for its
-  inline decisions; the Chinese /Od body compiles it to nothing, so both
-  trees now carry it.
+- The destructor ends after the save header, as at 0x679280 in Chinese
+  SoD and 0x17b504 on Mac. Dreamcast alone sweeps the sprite cache.
+  Separating the network-mode test on line 4013 from the pointer test
+  on line 4015 recovers the member destructor expansions in Complete
+  at 0x583b40. Both trees have dropped the old empty condition.
 - `type_sacrifice_window::create_artifact_widgets` casts the overloaded
   `empty_backpack` handler in place, as the Chinese body does (Complete's
   typed local scored 68.23% there); Complete stays exact. CodeWarrior
