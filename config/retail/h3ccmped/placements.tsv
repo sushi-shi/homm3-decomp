@@ -175,8 +175,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0000dfe0	0x126	func	?setClone@TScenarioStartingOptionsCloner@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\Campaign.cpp2305427830@@AAEXABVTScenarioOptionsStartingHero@@@Z	Campaign	external	referenced by 0x000056a0 at +0x6
 0x0000e110	0x24	func	?getline@std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@1@AAV21@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	Campaign	external	masked body (36 bytes, 2 relocations) unique at a census start
 0x0000e140	0x104	func	??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@D@Z	Campaign	external	masked body (260 bytes, 13 relocations) unique at a census start
-0x0000e250	0x125	func	??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x3f
-0x0000e380	0x284	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xeb
+0x0000e250	0x125	func	??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z	resourcemanager	external	referenced by ?open_lod@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NW4t_lod_id@12@@Z at +0x3f
+0x0000e380	0x284	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0xeb
 0x0000e610	0x63	func	??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ	resourcemanager	external	masked body (99 bytes, 2 relocations) unique at a census start
 0x0000e680	0x74	func	?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ	resourcemanager	external	masked body (116 bytes, 1 relocations) unique at a census start
 0x0000e700	0x28a	func	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@D@Z	Campaign	external	masked body (650 bytes, 10 relocations) unique at a census start
@@ -268,7 +268,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000140d0	0x1e	func	??_GTCampaignDoc@@UAEPAXI@Z	CampaignDoc	external	vtable of TCampaignDoc (RTTI) slot 1
 0x00014850	0x3f	func	??1CFileException@@UAE@XZ	CampaignDoc	external	masked body (63 bytes, 6 relocations) unique at a census start
 0x000150a0	0x4c	func	??1TNewCampaignDlg@@UAE@XZ	CampaignDoc	external	referenced by ??_GTNewCampaignDlg@@UAEPAXI@Z at +0x4
-0x000152e0	0x10	func	??0ios_base@std@@IAE@XZ	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x2f
+0x000152e0	0x10	func	??0ios_base@std@@IAE@XZ	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0x2f
 0x000152f0	0x1e	func	??_Gios_base@std@@UAEPAXI@Z	resourcemanager	external	vtable of ios_base@std (RTTI) slot 0
 0x00015310	0x15	func	??_D?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ	CampaignDoc	external	masked body (21 bytes, 2 relocations) unique at a census start
 0x000156a0	0x15	func	??_D?$basic_istream@DU?$char_traits@D@std@@@std@@QAEXXZ	CampaignDoc	external	masked body (21 bytes, 2 relocations) unique at a census start
@@ -658,11 +658,11 @@ rva	size	kind	name	unit	linkage	evidence
 0x000444c0	0x1c	func	??M?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NABVt_resource_name@01@0@Z	resourcemanager	external	masked body (28 bytes, 1 relocations) unique at a census start
 0x000445a0	0x7e	func	?get_from_cache@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVresource@@PBD@Z	resourcemanager	external	masked body (126 bytes, 7 relocations) unique at a census start
 0x00044620	0x44	func	?add_to_cache@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPAVresource@@@Z	resourcemanager	external	masked body (68 bytes, 3 relocations) unique at a census start
-0x00044670	0xb2	func	?openArchiveResource@@YA_NH@Z	resourcemanager	external	masked body (178 bytes, 12 relocations) unique at a census start
-0x00044730	0x75	func	?findBitmapResource@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x119
-0x000447b0	0x21c	func	?reportMissingResource@@YAXPBD00@Z	resourcemanager	external	masked body (540 bytes, 38 relocations) unique at a census start
+0x00044670	0xb2	func	?open_lod@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NW4t_lod_id@12@@Z	resourcemanager	external	masked body (178 bytes, 12 relocations) unique at a census start
+0x00044730	0x75	func	?lookup_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVLODFile@@PBD@Z	resourcemanager	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x119
+0x000447b0	0x21c	func	?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z	resourcemanager	external	masked body (540 bytes, 38 relocations) unique at a census start
 0x000449d0	0x14	func	??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ	resourcemanager	external	masked body (20 bytes, 2 relocations) unique at a census start
-0x000449f0	0x4a9	func	?reportMissingTypedResource@@YAXPBDH0@Z	resourcemanager	external	masked body (1193 bytes, 78 relocations) unique at a census start
+0x000449f0	0x4a9	func	?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z	resourcemanager	external	masked body (1193 bytes, 78 relocations) unique at a census start
 0x00044ea0	0x21e	func	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	resourcemanager	external	masked body (542 bytes, 26 relocations) unique at a census start
 0x000450c0	0x22	func	?Close@ResourceManager@@YAXXZ	resourcemanager	external	masked body (34 bytes, 4 relocations) unique at a census start
 0x000450f0	0xe4	func	?SetPath@ResourceManager@@YAXPBD@Z	resourcemanager	external	masked body (228 bytes, 16 relocations) unique at a census start
@@ -681,7 +681,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00045d90	0x2e	func	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x22
 0x00045dc0	0x4c	func	?Expunge@ResourceManager@@YAXXZ	resourcemanager	external	masked body (76 bytes, 5 relocations) unique at a census start
 0x00045e10	0xab	func	?Dispose@resource@@UAEXXZ	resourcemanager	external	masked body (171 bytes, 9 relocations) unique at a census start
-0x00045ed0	0x240	func	??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x315
+0x00045ed0	0x240	func	??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x315
 0x00046110	0xc2	func	??0?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@std@@QAE@ABU?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z	resourcemanager	external	masked body (194 bytes, 14 relocations) unique at a census start
 0x000461e0	0xca	func	??1?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	resourcemanager	external	masked body (202 bytes, 11 relocations) unique at a census start
 0x000462b0	0x1e	func	?str@?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	resourcemanager	external	masked body (30 bytes, 1 relocations) unique at a census start
@@ -773,7 +773,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0004a9c0	0x16	func	??0TPalette16@@QAE@XZ	palette	external	referenced by ??0Bitmap816@@QAE@PBD0HHHHHH@Z at +0x53
 0x0004a9e0	0x1e	func	??_GTPalette16@@UAEPAXI@Z	palette	external	vtable of TPalette16 (RTTI) slot 0
 0x0004aa00	0x75	func	??0TPalette16@@QAE@ABVTPalette24@@HHHHHH@Z	palette	external	masked body (117 bytes, 7 relocations) unique at a census start
-0x0004aa80	0x2d	func	??0TPalette16@@QAE@PBV0@@Z	palette	external	masked body (45 bytes, 2 relocations) unique at a census start
+0x0004aa80	0x2d	func	??0TPalette16@@QAE@ABV0@@Z	palette	external	masked body (45 bytes, 2 relocations) unique at a census start
 0x0004aab0	0xb	func	??1TPalette16@@UAE@XZ	palette	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x2ab
 0x0004aac0	0x84	func	?Convert24to16@TPalette16@@AAEXPBEHHHHHH@Z	palette	external	masked body (132 bytes, 0 relocations) unique at a census start
 0x0004ab50	0x6	func	?get_memory_usage@TPalette16@@UBEHXZ	palette	external	vtable of TPalette16 (RTTI) slot 2
@@ -828,8 +828,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00063b80	0x34	func	_victorConvertRgbPlanesToBgr	savepcx	internal	masked body (52 bytes, 0 relocations) unique at a census start
 0x00063cc0	0x84	func	_Store1bppBits_@16	onebit	external	masked body (132 bytes, 2 relocations) unique at a census start
 0x00063d50	0x73	func	_Align1bppBits_@16	onebit	external	masked body (115 bytes, 1 relocations) unique at a census start
-0x000876a0	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?openArchiveResource@@YA_NH@Z at +0x56
-0x000876b4	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x32c
+0x000876a0	0x1	data	?_C@?1??_Nullstr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@CAPBDXZ@4DB	resourcemanager	external	referenced by ?open_lod@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NW4t_lod_id@12@@Z at +0x56
+0x000876b4	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x32c
 0x000876e8	0x4c	data	_g_artifactSlotColumnBits	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x19d
 0x00087734	0xc	data	_g_disabledArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2ae
 0x00087740	0x24	data	_g_spellGivingArtifacts	artifact	internal	referenced by ?InitializeArtifactTraitsTable@@YA_NXZ at +0x2c9
@@ -882,7 +882,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009138c	0x8	data	_g_completeSoundArchives	resourcemanager	internal	referenced by __h3cg$resourcemanager$static_ctor$g_resourceArchiveProfiles at +0xde
 0x00091394	0xc	data	_?fallbackName@?M@??GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x134
 0x000913b0	0x10	data	_?fallbackName@?M@??find_and_load_bitmap16@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z@4QBDB	resourcemanager	internal	referenced by ?loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z at +0x171
-0x00091430	0x8	data	??_8?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x2a
+0x00091430	0x8	data	??_8?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@7B@	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0x2a
 0x000914c8	0x4	data	__real@4@40018000000000000000	bitmap16	external	referenced by ?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z at +0x1cb
 0x000914cc	0x4	data	__real@4@00000000000000000000	bitmap16	external	referenced by ?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z at +0xa4
 0x000914d0	0x4	data	__real@4@3fff8000000000000000	bitmap16	external	referenced by ?AdjustHSV@Bitmap24Bit@@QAEXHHHHMMMM@Z at +0xe8
@@ -4158,24 +4158,24 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c32b8	0xd	data	??_C@_0N@KHBA@h3ab_bmp?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x1f
 0x000c32c8	0xd	data	??_C@_0N@IPMF@h3sprite?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x10
 0x000c32d8	0xd	data	??_C@_0N@LJNO@h3bitmap?4lod?$AA@	resourcemanager	external	referenced by __h3cg$resourcemanager$static_ctor$g_resourceLodArchives at +0x1
-0x000c3390	0x10	data	??_C@_0BA@FCAH@ResourceManager?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0x144
-0x000c33a0	0x12	data	??_C@_0BC@HPKI@ResourceManager?3?3?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xda
-0x000c33b4	0x16	data	??_C@_0BG@CBKO@?5could?5not?5find?5the?5?$CC?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xd0
-0x000c33cc	0xd	data	??_C@_0N@MGEF@?$CC?5resource?5?$CC?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xca
-0x000c33dc	0x3	data	??_C@_02BCN@?$CC?4?$AA@	resourcemanager	external	referenced by ?reportMissingResource@@YAXPBD00@Z at +0xc4
-0x000c33e0	0x3	data	??_C@_02LFBD@0x?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x2dc
-0x000c33e4	0x8	data	??_C@_07DOH@palette?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x22a
-0x000c33ec	0x5	data	??_C@_04IBNA@font?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x1ef
-0x000c33f4	0x5	data	??_C@_04ENMD@midi?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x1c1
-0x000c33fc	0xb	data	??_C@_0L@MKKK@bitmap1555?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x183
-0x000c3408	0xa	data	??_C@_09LJCB@bitmap555?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x152
-0x000c3414	0xa	data	??_C@_09ICNO@bitmap565?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x12f
-0x000c3420	0x9	data	??_C@_08NPBG@bitmap16?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x10c
-0x000c342c	0x9	data	??_C@_08LBMH@bitmap24?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0xe9
-0x000c3438	0x8	data	??_C@_07KDH@bitmap8?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0xc6
-0x000c3440	0x5	data	??_C@_04LHJL@text?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0xa3
-0x000c3448	0x5	data	??_C@_04OMKF@data?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x80
-0x000c3450	0x5	data	??_C@_04GOCP@null?$AA@	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x5d
+0x000c3390	0x10	data	??_C@_0BA@FCAH@ResourceManager?$AA@	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0x144
+0x000c33a0	0x12	data	??_C@_0BC@HPKI@ResourceManager?3?3?$AA@	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0xda
+0x000c33b4	0x16	data	??_C@_0BG@CBKO@?5could?5not?5find?5the?5?$CC?$AA@	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0xd0
+0x000c33cc	0xd	data	??_C@_0N@MGEF@?$CC?5resource?5?$CC?$AA@	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0xca
+0x000c33dc	0x3	data	??_C@_02BCN@?$CC?4?$AA@	resourcemanager	external	referenced by ?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z at +0xc4
+0x000c33e0	0x3	data	??_C@_02LFBD@0x?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x2dc
+0x000c33e4	0x8	data	??_C@_07DOH@palette?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x22a
+0x000c33ec	0x5	data	??_C@_04IBNA@font?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x1ef
+0x000c33f4	0x5	data	??_C@_04ENMD@midi?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x1c1
+0x000c33fc	0xb	data	??_C@_0L@MKKK@bitmap1555?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x183
+0x000c3408	0xa	data	??_C@_09LJCB@bitmap555?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x152
+0x000c3414	0xa	data	??_C@_09ICNO@bitmap565?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x12f
+0x000c3420	0x9	data	??_C@_08NPBG@bitmap16?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x10c
+0x000c342c	0x9	data	??_C@_08LBMH@bitmap24?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0xe9
+0x000c3438	0x8	data	??_C@_07KDH@bitmap8?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0xc6
+0x000c3440	0x5	data	??_C@_04LHJL@text?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0xa3
+0x000c3448	0x5	data	??_C@_04OMKF@data?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x80
+0x000c3450	0x5	data	??_C@_04GOCP@null?$AA@	resourcemanager	external	referenced by ?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z at +0x5d
 0x000c35ac	0x3	data	??_C@_02JKAF@rb?$AA@	resourcemanager	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x55
 0x000c35b0	0xd	data	??_C@_0N@NNLG@GetBitmap816?$AA@	resourcemanager	external	referenced by ?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z at +0x12a
 0x000c35c0	0xc	data	??_C@_0M@KCCH@GetBitmap16?$AA@	resourcemanager	external	referenced by ?loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z at +0x167

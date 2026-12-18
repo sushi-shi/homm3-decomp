@@ -189,7 +189,7 @@ This is a measured declaration effect, not grounds to remove genuine C ABI
 boundaries. Restoring EH alone does not solve every inline boundary: ordinary
 string assignments with the message body pasted into each reporter give
 78.49% / 72.05% without pins. Recovering the shared ordinary
-`reportMissingResource(caller, typeName.c_str(), resourceName)` boundary then
+`report_missing_resource(caller, typeName.c_str(), resourceName)` boundary then
 makes both reporters 100% with all thirteen inline-depth pins removed. Retail
 evaluates the type-name pointer before constructing the message stream; the
 helper's short-lived stream also recovers the natural stack reuse without an
