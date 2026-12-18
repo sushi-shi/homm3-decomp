@@ -3225,12 +3225,12 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 // DC4410/4411 finish with a while loop whose progress flag is set in each
 // advancing branch (DC4425/4433).
 //
-// Evidence: SoD 3.1 /Od 0x4bb010 declares the slot and side counters, one
-// stack pointer shared by the later walks and the unused flag ahead of
-// the quick-combat test; the first walk and the marking walk keep their own
-// stack, the effect search its own side counter. The frame budget takes
-// three separate max statements and the readiness test computes the
-// remaining frames inline (DC's wince_start_offset local is gone).
+// Evidence: SoD 0x4bb01c stores one after the slot, side and stack locals
+// and before the quick-combat test. Dreamcast names the function-scope
+// const int wince_start_offset. The duration and the start of the wince
+// both subtract one (DC 0x62846 and 0x629ae, Mac 0x752f0 and 0x753e4).
+// VC6 folds both uses even at /Od. The first and marking walks keep their
+// own stack, and the effect search has its own side counter.
 VA(0x00468990, 0xA08)
 DC_ADDRESS(0x062560, 0x856)
 MAC_ADDRESS(0x074eec, 0xb30)  // anchor-global
@@ -3240,9 +3240,8 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     int slot;
     int side;
     army* stack;
-    // Dead in retail (never read; SoD 3.1 /Od 0x4bb01c, unconfirmed in
-    // Complete): a flag set on entry and never tested.
-    int bFirstFrame = 1;
+    // The defender starts to wince on the final attack frame.
+    const int wince_start_offset = 1;
 
     if (!IsQuickCombat()) {
         for (side = 0; side < NUM_SIDES; side++) {
@@ -3314,7 +3313,8 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         }
         numFrames = max(numFrames, wince_frames);
         numFrames = max(numFrames, attack_frames);
-        numFrames = max(numFrames, attack_frames + wince_frames - 1);
+        numFrames = max(numFrames,
+                        attack_frames + wince_frames - wince_start_offset);
 
         if (bResetLimitCreature)
             this->ResetLimitCreature();
@@ -3354,7 +3354,8 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                             && (stack->bShowAttackFrames
                                 || numFrames - frameCount - 1
                                     <= stack->iRemainingFramesToPlay
-                                || (attack_frames && frameCount >= attack_frames - 1)
+                                || (attack_frames && frameCount >=
+                                    attack_frames - wince_start_offset)
                                 || (!attack_frames
                                     && (stack->currFrameType != cs_wince
                                         || stack->currFrameIndex
