@@ -62,7 +62,7 @@ the same order.
 | Unit | Complete | SoD 3.1 | Tree |
 | --- | --- | --- | --- |
 | `objecttype` | masks behind `ctype<char>`'s members, `<iostream>`'s pair behind them (0x516190) | masks behind `basic_streambuf::sbumpc` (0x5ca0b0) | `/YX`; `<algorithm>` before the masks gives both positions |
-| `rmg` | four masks, `place_treasure`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX` gives all 993 SoD contributions in order. Complete's ten masks still precede `canFitObject` |
+| `rmg` | four masks, `place_treasure`, six masks (0x5357e0) | ten masks ahead of `canFitObject` (0x5fe4a0) | `/YX` gives all 993 SoD contributions in order. Complete places four before `place_treasure` and six after it |
 | `random_object_placer` | no function survives; masks and guard only | masks inside the template tail (0x62f800), the header's accessors behind the guard (0x630150) | `/YX` (was none); the masks come out 16 to 20 KB early |
 | `rmg_support` | `getCell` at 0x4fa050 | cell constructors after the shape calculation (0x59d010) | `/YX`, `lineplacement.h` first |
 | `rmg_river`, `rmg_road` | guard, then masks (0x55ef00, 0x55f470) | `lineplacement.h` bodies among the functions, guard, masks (0x649fc0, 0x64a010) | `/YX`, `lineplacement.h` first |
@@ -231,10 +231,14 @@ after `decorateMapCell` at 0x5378e0, 0x537910 and 0x537940.
   generator declarations. Defining the two free additions together
   after the vector arithmetic puts the 3D addition at 0x5fdc00.
   The 2D addition still falls at 0x5fe410 and all
-  ten masks at 0x5fe4a0..0x5fe85f in SoD. Complete emits all ten
-  masks before `canFitObject` (sections 301..310, then 311 and 312
-  for `canFitObject` and `place_treasure`).
-  Its original four/six split around `place_treasure` remains open.
+  ten masks at 0x5fe4a0..0x5fe85f in SoD. Complete now reads the artifact, text resource, object type
+  and progress bar declarations before the masks. VC6 emits
+  `object_fits`, the first four masks (0x5357e0), `place_treasure`
+  (0x535970), then the remaining six masks from 0x535bb0.
+  Moving the Windows SDK up instead can give the same split but
+  reverses the two vector calls in `copy_backward` (0x54dbc0).
+  The include groups are inferred separately for these builds. SoD
+  retains its contiguous run of ten and its own precompiled order.
 
 The Voronoi unit reads the geometry header before the generator
 header. VC6 supplies `std::swap` through `<utility>`. With that header,
