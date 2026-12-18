@@ -3540,7 +3540,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         whirlpools.clear();
         underground_gates.clear();
         underground_gate_exits.clear();
-        m_monsterIdentifiers.clear();
+        m_monsterLinks.clear();
 
         // Dead in retail (never read; SoD 3.1 /Od 0x543223, unconfirmed in Complete):
         // Dreamcast stores the result in iRetVal. Mac returns success
@@ -5270,7 +5270,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
     whirlpools.clear();
     underground_gates.clear();
     underground_gate_exits.clear();
-    m_monsterIdentifiers.clear();
+    m_monsterLinks.clear();
 
     return worldMap.Read(mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                          sMapHeader.iVersion) >= 0;
@@ -10346,10 +10346,10 @@ MAC_ADDRESS(0x0e7118, 0x3c)  // sole caller 0x5013b0 + game+0x4e7bc vector layou
 OD_ADDRESS(0x558d30, 0x3b)
 void game::add_monster(int identifier, type_point point)
 {
-    type_monster_link record;
-    record.m_identifier = identifier;
-    record.m_point = point;
-    m_monsterIdentifiers.push_back(record);
+    type_monster_link link;
+    link.m_identifier = identifier;
+    link.m_point = point;
+    m_monsterLinks.push_back(link);
 }
 
 // Quest-monster setup resolves the most recently recorded object with this
@@ -10359,9 +10359,9 @@ MAC_ADDRESS(0x0e7154, 0x78)  // sole semantic caller 0x56ef20 + reverse 8-byte w
 OD_ADDRESS(0x558db0, 0x88)
 type_point game::find_monster(int identifier)
 {
-    for (unsigned int i = m_monsterIdentifiers.size(); i-- != 0;) {
-        if (m_monsterIdentifiers[i].m_identifier == identifier)
-            return m_monsterIdentifiers[i].m_point;
+    for (unsigned int i = m_monsterLinks.size(); i-- != 0;) {
+        if (m_monsterLinks[i].m_identifier == identifier)
+            return m_monsterLinks[i].m_point;
     }
 
     return type_point(-1, -1, -1);

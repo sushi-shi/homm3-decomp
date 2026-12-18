@@ -1722,7 +1722,7 @@ private:
 public:
     // The final vector starts at +0x4e7bc. game::~game (0x4ce5b0) frees
     // its storage directly, without destroying individual elements.
-    std::vector<type_monster_link> m_monsterIdentifiers;
+    std::vector<type_monster_link> m_monsterLinks;
 
     // DC game.h:1405, dc 0x12cabc: const reference to the whirlpool list.
     // searchArray::enterTrigger passes its address to enter_lith in retail.
