@@ -292,7 +292,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                 27, row * 116 + 30, 58, 64,
-                rowWidgetId + OVERVIEW_TOWN_EXIT_ID,
+                rowWidgetId + OVERVIEW_TOWN_PORTRAIT_ID,
                 "itpt.def", currTown->GetPortraitFrame(false),
                 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             if (!(iconWidgetDynamic + row * 70)[curIcon])
@@ -1599,7 +1599,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 giOverviewTop[giOverviewType] + iSlot]);
 
             switch (codeY) {
-            case OVERVIEW_TOWN_EXIT_ID:
+            case OVERVIEW_TOWN_PORTRAIT_ID:
                 giOverviewReturnAction = 2;
                 giOverviewReturnActionExtra =
                     gpGame->GetLocalPlayer()->towns[
