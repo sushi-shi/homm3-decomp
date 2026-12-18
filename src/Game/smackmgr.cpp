@@ -296,7 +296,7 @@ OD_ADDRESS(0x68f170, 0x136)
 DC_LOC(105, 23)  // DC stub
 void VideoRealignBuffers()
 {
-    SmackManager::g_playingSmackState.m_bufferFlags = (GreenBits == VIDEO_PIXEL_FORMAT_RGB565)
+    SmackManager::g_playingSmackState.m_bufferFlags = (GreenBits == BITMAP_GREEN_BITS_565)
                             ? SMACKBUFFER565 : SMACKBUFFER555;
     if (SmackManager::g_playingSmackState.m_smack)
         SmackToBuffer(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
@@ -950,7 +950,7 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
         SmackManager::SmackOptions[SmackManager::bSmackNum].m_noFrameSkip
             ? SMACKPRELOADALL : 0;
 
-    SmackManager::g_playingSmackState.m_bufferFlags = (GreenBits == VIDEO_PIXEL_FORMAT_RGB565)
+    SmackManager::g_playingSmackState.m_bufferFlags = (GreenBits == BITMAP_GREEN_BITS_565)
                             ? SMACKBUFFER565 : SMACKBUFFER555;
     SmackManager::g_playingSmackState.m_paused = 0;
     SmackManager::g_playingSmackState.m_advance = advance;

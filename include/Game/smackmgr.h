@@ -107,18 +107,15 @@ enum EVideoId {
     VIDEO_ID_3DO_LOGO = 0x1c,
     VIDEO_ID_NWC_LOGO = 0x1d,
     VIDEO_ID_CREDITS = 0x21,
-    // Rows of SmackManager::SmackOptions by their file stems: the spell book's
-    // two page turns ("PgTrnLft", "PgTrnRgh") and the game-transfer
-    // animation ("ProgressBar").
+    // LostGame opens LoseGame. ShowCongrats opens hsAnim and loops
+    // hsloop while the player reads the high-score result.
+    VIDEO_ID_LOSE_GAME = 0x22,
+    VIDEO_ID_HIGH_SCORE = 0x23,
+    // The spell book's PgTrnLft and PgTrnRgh, followed here by the
+    // progress animation used during a game transfer.
     VIDEO_ID_PAGE_TURN_LEFT = 0x24,
     VIDEO_ID_PAGE_TURN_RIGHT = 0x25,
     VIDEO_ID_PROGRESS_BAR = 0x3f
-};
-
-// GreenBits' one attested value: the RGB565 screen mode that selects
-// SMACKBUFFER565. The global's name and bit-count meaning are DC-proven.
-enum EVideoPixelFormat {
-    VIDEO_PIXEL_FORMAT_RGB565 = 0x6
 };
 
 void VideoSoundOnOff(int on);  // 0x5971b0; Complete carries an unused flag

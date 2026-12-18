@@ -877,7 +877,7 @@ void LostGame()
     // loop shape.
     bool done = false;
     message msg;
-    VideoOpen(34, 0, 0, 0, 0, 0, true, true);
+    VideoOpen(VIDEO_ID_LOSE_GAME, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->StartMP3("UltimateLose", 1, true);
     for (int i = 0; i < 3; i++) {
         Sleep(500);
@@ -4126,7 +4126,7 @@ static void ShowCongrats(int hsType)
     if (gpGame->bIsCheater)
         strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);
     cTemp[0] = static_cast<char>(toupper(cTemp[0]));
-    VideoOpen(0x23, 0, 0, 0, 0, 1, false, true);
+    VideoOpen(VIDEO_ID_HIGH_SCORE, 0, 0, 0, 0, 1, false, true);
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, true);
     CongratsWait(hsType, cTemp, base_score, score, dayz);

@@ -7,10 +7,12 @@
 
 class Bitmap816;
 
-// The two green-channel widths a 16-bit surface comes in. wingraph's
-// mode-change path (0x601bfe) picks between them with
-// `greenMask == 0x7e0 ? 6 : 5` and hands the answer to Remap, which is the
-// only consumer; the DC roster names that parameter old_green_bits.
+// The two green-channel widths of a 16-bit screen. On a mode change
+// wingraph passes the old width to Remap. SmackManager::SetPixelFormat
+// counts the bits in the green mask to choose a Smacker buffer format.
+//
+// Evidence: 0x601bfe selects six bits for 0x7e0, five otherwise.
+// Dreamcast names Remap's argument old_green_bits.
 enum EBitmapGreenBits {
     BITMAP_GREEN_BITS_1555 = 5,
     BITMAP_GREEN_BITS_565 = 6
