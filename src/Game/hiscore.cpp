@@ -794,13 +794,13 @@ void THighScoreWindow::Update()
 
     medFont->DrawBoundedString(
         bIsStandard ? (*GameText)[GENERAL_TEXT_DAYS]
-                    : (*GameText)[GENERAL_TEXT_HIGH_SCORE_SCORE],
+                    : (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER],
         gpWindowManager->screenBitmap,
         0x213, 0xb, bIsStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     if (bIsStandard) {
         medFont->DrawBoundedString(
-            (*GameText)[GENERAL_TEXT_HIGH_SCORE_SCORE], gpWindowManager->screenBitmap,
+            (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER], gpWindowManager->screenBitmap,
             0x259, 0xb, 0x34, 0x1a, font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }

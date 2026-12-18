@@ -449,7 +449,7 @@ void advManager::TownGate(TSkillMastery level)
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog(
-                (*GameText)[GENERAL_TEXT_SPELL_NOT_FROM_BOAT],
+                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_REQUIRES_LAND],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         return;
@@ -580,7 +580,7 @@ void advManager::Flight(TSkillMastery level)
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         NormalDialog(
-            (*GameText)[GENERAL_TEXT_SPELL_NOT_WHILE_ON_BOAT],
+            (*GameText)[GENERAL_TEXT_FLIGHT_BLOCKED_ON_BOAT],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }

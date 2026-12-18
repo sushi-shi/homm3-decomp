@@ -237,7 +237,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_CLOSE:
             if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
-                NormalDialog((*GameText)[GENERAL_TEXT_QUIT],
+                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
