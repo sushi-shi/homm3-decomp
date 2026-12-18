@@ -7600,13 +7600,13 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
         && ((is_in_identify_range
              && currHero->get_identify_level() != eMasteryInvalid)
             || DebugViewAll)) {
-        int like_modifier = get_like_modifier(currHero, id);
+        const int like_modifier = get_like_modifier(currHero, id);
         const int diplomacy = currHero->SSLevel[eSecSkillDiplomacy];
         const float fStrengthRatio =
             static_cast<float>(AI_approximate_strength(currHero))
             / static_cast<float>(count
                                  * akCreatureTypeTraits[id].AI_value);
-        int force_modifier = get_force_modifier(fStrengthRatio);
+        const int force_modifier = get_force_modifier(fStrengthRatio);
         const int creature_join_value =
             static_cast<long>(cell->extraInfo << 15) >> 27;
 

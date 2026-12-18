@@ -1164,13 +1164,15 @@ void swapManager::update_artifact_widget(long id, TArtifact artifact)
     m_parent->BroadcastMessage(msg);
 }
 
+// Dreamcast keeps a type_artifact. Chinese SoD 0x6b3eff loads only
+// the artifact ID for display, as in THeroScreenWindow::update_slot.
 VA(0x005aef00, 0x24C)
 DC_ADDRESS(0x15cd2c, 0x8e)
 MAC_ADDRESS(0x1a6aa0, 0x17c)
 DC_LOC(940, 20)
 void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 {
-    int artifact = m_heroes[iHero]->get_artifact(TArtifactSlot(slot)).type;
+    TArtifact artifact = m_heroes[iHero]->get_artifact(slot).type;
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
@@ -1185,7 +1187,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
                     continue;
                 if (i == slot)
                 {
-                    artifact = 0x91;
+                    artifact = TArtifact(0x91);
                     break;
                 }
                 if (m_heroes[iHero]->get_artifact(TArtifactSlot(i)).type == eArtifactNone
@@ -1201,7 +1203,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
     {
         update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(artifact));
+            artifact);
         update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(0x90));
@@ -1213,7 +1215,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
             eArtifactNone);
         update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
-            TArtifact(artifact));
+            artifact);
     }
 }
 

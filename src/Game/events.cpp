@@ -5375,7 +5375,6 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     int i;
     int result;
-    int event_seed;
     int numGroups;
     int combatValue;
     long heroValue;
@@ -5383,8 +5382,8 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     DemobilizeCurrHero(false, true);
 
-    event_seed = point.x * 0x3c907 + point.y * 0x4386d + point.z * 0x4bb5f
-                 + 0x25ea7;
+    const int event_seed = point.x * 0x3c907 + point.y * 0x4386d
+                           + point.z * 0x4bb5f + 0x25ea7;
     SRand(event_seed);
 
     combatValue = *numMons * akCreatureTypeTraits[monType].AI_value;

@@ -2358,22 +2358,22 @@ void combatManager::process_first_aid(army* current_army)
 
     hexcell* targetCell = &cell[giNextActionGridIndex];
     army* targetArmy = targetCell->get_army();
-    int result = SRandom(
+    int healed = SRandom(
         1, static_cast<int>(
                current_army->get_controller()->GetFirstAidFactor()
                * 25.0f));
-    result = min(result, targetArmy->residualDamage);
-    targetArmy->residualDamage -= result;
+    healed = min(healed, targetArmy->residualDamage);
+    targetArmy->residualDamage -= healed;
     current_army->sMonInfo.attributes |= creatureDone;
 
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(
             DATA_COMPGEN(0x00660a94, regenerSampleName,
                          "Regener.wav"));
-        std::string text = format_string(
+        std::string result = format_string(
             (*GameText)[GENERAL_TEXT_FIRST_AID_HEAL_FORMAT], current_army->GetName(),
-            targetArmy->GetName(), result);
-        mainWindow->combat_message(text.c_str(), true, false);
+            targetArmy->GetName(), healed);
+        mainWindow->combat_message(result.c_str(), true, false);
         SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
         WaitEndSample(sample, -1);
     }
