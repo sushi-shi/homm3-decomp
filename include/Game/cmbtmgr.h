@@ -127,11 +127,10 @@ SIZE(SBolt, 0x78);
 // g_boltWhiteSpanColors) and its producers: army::animate_missile's ray
 // shooters pick GREEN for the Arch Mage and WHITE for the beholders and
 // the psychic and magic elementals, and ChainLightning (0x5a6360) pushes
-// 0x131. 0x12d has no arm and no producer, so it stays ordinal.
+// 0x131. The gap at 0x12d takes the ordinary raw-pixel branch.
 
 enum EBoltColor {
     BOLT_COLOR_SPECTRUM = 0x12c,
-    BOLT_COLOR_1 = 0x12d,
     BOLT_COLOR_GREEN = 0x12e,
     BOLT_COLOR_SPECTRUM_REVERSED = 0x12f,
     BOLT_COLOR_WHITE = 0x130,
@@ -1254,12 +1253,16 @@ private:
                        bool SaveBiggestExtent);
 
 public:
-    // Dreamcast's spells.cpp helper. CastSpell calls this boundary while
-    // placing Fire Wall segments; retail VC6 expands it into the row-parity
-    // ladder, so no standalone Complete body is required by that caller.
+    // Fire Wall starts at the aimed hex and continues one row above.
+    // Advanced and Expert add a third cell two rows above the first.
+    // GetSpellWallHex adjusts the middle cell for row parity and side.
     enum ESpellWallRowOffset {
+        SPELL_WALL_BASE_ROW = 0,
+        SPELL_WALL_FIRST_ROW = 1,
         SPELL_WALL_SECOND_ROW = 2
     };
+    // Dreamcast's spells.cpp helper is expanded into the parity checks
+    // in CastSpell, ValidSpellTarget and mark_wall_area_effect.
     int GetSpellWallHex(int base_index, int row_offset, int side);
     void CheckChangeSelector();  // 0x477ac0
     void CheckChangeHighlighter(int current_index);  // 0x478040
@@ -1501,18 +1504,6 @@ private:
     long get_surrender_cost();  // 0x477a00
 
 public:
-    // The three cells a WALL spell occupies, in the order
-    // ValidSpellTarget (0x5a39c0) walks them: the aimed hex, then the
-    // one a row above it (with a parity nudge that keeps the wall
-    // straight across the half-offset rows), then the one two rows
-    // above. Basic and Advanced reach the first two, Expert all three -
-    // retail's own count is `(mastery >= 2) + 2`. The domain is named
-    // because the walk compares the index against 2 directly.
-    enum EWallCell {
-        WALL_CELL_ANCHOR = 0,
-        WALL_CELL_NEAR = 1,
-        WALL_CELL_FAR = 2
-    };
     // 0x5a66d0, the mass-spell applier ClearEffects (0x5a66b0) clears
     // `effected` for. It rolls SpellCastWorkChance separately per stack
     // on both sides and records which ones took the spell.
