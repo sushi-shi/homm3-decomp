@@ -82,7 +82,7 @@ Eight pads change the layout when deleted and are not alignment:
 | `combatcontrolsubwindow.h` `TCombatPlacementSubWindow::m_pad038[4]` | allocated (0x3c against the base's 0x38) and never read or written; kept |
 | `herotraits.h` `m_pad3c[4]` | a retail-only dword before `m_name` (+0x40; Dreamcast +0x3c); no reader; kept |
 | `singleselectionwindow.h` `m_pad358` | the pointer slot between `HeroPix[164]` and `randomTown`; no retail access located; kept |
-| `smackmgr.h` `m_padC[8]` | the 20-byte video descriptor's tail; no reader; kept |
+| `smackmgr.h` `SVideoDescriptor::m_unknown[8]` | The last eight bytes in every 20-byte video descriptor are zero. Neither decoder reads them. Their original type and purpose remain unknown. |
 | `strip.h` `m_pad00[0x1c]`, `m_pad30[0x34]` | untouched by the five retail `strip` bodies; the Dreamcast build has only a forward reference; kept |
 
 Builds, against origin 0488df1d8 built from the same units: `homm3 build
