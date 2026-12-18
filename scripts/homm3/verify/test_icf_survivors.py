@@ -199,6 +199,45 @@ class CompiledVariants(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "disappeared"):
                 variants.streams(array, target, folder, {"game.obj": [alt]})
 
+    def test_only_discarded_pick_any_copies_can_come_and_go(self):
+        def obj(name, selection):
+            sections = [(CODE, 16, 0)]
+            symbols = [(".text", 1, 3, _aux(1)), (name, 1, 2, b"")]
+            if selection:
+                sections.extend([(CODE, 32, 0), (CODE, 12, 0)])
+                symbols.extend([(".text", 2, 3, _aux(selection)), ("mask", 2, 2, b""),
+                                (".text$x", 3, 3, _aux(5, 2))])
+            return _coff(sections, symbols)
+
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root)
+
+            def replay(first, second, **choices):
+                modules = []
+                for name, selection in (("a.obj", first), ("b.obj", second)):
+                    data = obj(name[0], selection)
+                    (folder / name).write_bytes(data)
+                    modules.append(icf.read_module(name, data))
+                alternatives = {}
+                for name, selection in choices.items():
+                    path = folder / (name + "-new.obj")
+                    path.write_bytes(obj(name, selection))
+                    alternatives[name + ".obj"] = [path]
+                return variants.streams(icf.icf_array(modules), {}, folder, alternatives)
+
+            for blocks in (replay(2, 2, b=0), replay(2, 0, a=2, b=2)):
+                # The associative funclet is discarded with its parent.
+                for _, stream in variants.cases(blocks):
+                    self.assertEqual([key >> 16 for key, _ in stream], [16, 32, 12, 16])
+            with self.assertRaisesRegex(ValueError, "shared definition"):
+                replay(2, 2, a=0)
+            with self.assertRaisesRegex(ValueError, "shared definition"):
+                replay(2, 0, a=0, b=2)
+            with self.assertRaisesRegex(ValueError, "shared definition"):
+                replay(2, 0, b=1)
+            with self.assertRaisesRegex(ValueError, "shared definition"):
+                replay(1, 0, b=2)
+
     def test_same_count_can_move_the_only_swap_to_another_address(self):
         # Both repeated addresses straddle the anchor at 32. The extra
         # discarded body makes the first copy win in both groups.

@@ -2309,8 +2309,12 @@ proven edits before taking the snapshot. The limit counts optional edits,
 including ones which worsen the result on their own.
 
 The replay checks pass-one ownership, live code, relocation targets and
-possible fold changes. A disagreement requires a new capture or further
-source work. A discarded function can change the sort even with no change
+possible fold changes. A later SELECT_ANY copy and its associated funclets
+can appear or disappear if every choice retains the earlier external
+SELECT_ANY winner. For example, armygrp supplies the two bitset<9> proxy
+operations before objecttype. Changing their presence in objecttype has
+no effect on the input array. A possible change of first owner still
+requires a new capture. A discarded function can change the sort even with no change
 to a retained instruction. The TSV gives each swap as
 `address:selected->needed` using the original snapshot indices. Two
 one-swap rows can concern different addresses. Reachability, library loads

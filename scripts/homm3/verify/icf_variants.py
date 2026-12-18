@@ -138,8 +138,8 @@ def identity(section):
 
 def streams(array, target, objects, alternatives):
     """Check pass-1 ownership before composing independently compiled choices.
-    A module may add or remove a private contribution. A change to the set
-    of definitions of a shared symbol needs another link."""
+    A module may add or remove a private contribution or a duplicate
+    guaranteed to lose to the same earlier definition in every case."""
     units = list(dict.fromkeys(s.module for s in array if s.module.endswith(".obj")))
     for name in alternatives:
         if name not in units:
@@ -178,13 +178,24 @@ def streams(array, target, objects, alternatives):
         if s.ident in target:
             sums[s.key, s.selection, s.checksum].add(j)
 
+    def pick_any(sections):
+        return {s.symbol for s in sections if s.symbol and s.selection == icf.SELECT_ANY
+                and s.storage != icf.STATIC}
+
+    # The TSV lacks storage classes. Consult the validated COFF prefix
+    # for the first copies. Each earlier choice has to retain the winner,
+    # even when a later choice introduces a copy absent in the snapshot.
+    earlier = set()
     blocks = []
-    for name, run in groupby(array, key=lambda s: s.module if s.module in alternatives else None):
+    captured = chain(original, array[len(original):])
+    for name, run in groupby(captured, key=lambda s: s.module if s.module in alternatives else None):
         sections = list(run)
+        guaranteed = pick_any(sections)
         base = [entry(s, indices.get(s.ident, -1)) for s in sections]
         choices = [("", base)]
         blocks.append(choices)
         if name is None:
+            earlier.update(guaranteed)
             continue
         before = Obj(objects / name)
         labels = local_labels(before)
@@ -195,12 +206,13 @@ def streams(array, target, objects, alternatives):
         expected = Counter(live.keys())
         for number, path in enumerate(alternatives[name], 1):
             replacement = read_object(name, path)
-            for symbol, _ in declared.items() ^ externals(replacement).items():
+            for symbol, selection in declared.items() ^ externals(replacement).items():
                 owners[symbol].add(name)
-                if len(owners[symbol]) > 1:
+                if len(owners[symbol]) > 1 and not (selection == icf.SELECT_ANY and symbol in earlier):
                     raise ValueError(f"{path}: changes a shared definition of {symbol}")
             trial = icf.icf_array((modules | {name: replacement}).values())
             emitted = [s for s in trial if s.module == name]
+            guaranteed.intersection_update(pick_any(emitted))
             if Counter(s.symbol for s in emitted if s.symbol in live) != expected:
                 raise ValueError(f"{path}: live symbols disappeared or were duplicated")
             after = Obj(path)
@@ -224,6 +236,7 @@ def streams(array, target, objects, alternatives):
                     changed.append((path, j, cohort))
                 rows.append(entry(s, indices[old.ident]))
             choices.append((f"{name}#{number}", rows))
+        earlier.update(guaranteed)
     # Live bytes and relocations were checked against the originals. Use
     # those same originals to compare the few possible collisions.
     @cache
