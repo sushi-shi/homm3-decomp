@@ -458,7 +458,7 @@ def native_sources(root):
 
 def _role(item):
     if item.kind == "member":
-        return {"static_member": "static-field", "nested_type": "nested-type"}.get(item.detail, "field")
+        return {"static_member": "static-field", "nested_type": "typedef"}.get(item.detail, "field")
     if item.kind == "data":
         if item.detail == "local_static":
             return "local-static"
