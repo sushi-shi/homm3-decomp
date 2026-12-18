@@ -1353,10 +1353,10 @@ name a bucket can choose:
     header declaring `gbGameOver`, and the only writer of `giLimitPlayer`
     parses `gcCommandLine`.
 - **rmg** (resolved). The two vectors in the anonymous namespace start
-  at 0x69cdc0 and 0x69ce00. The four offsets in `finishWaterPathToMouth`
-  start at 0x69ce28 and their guard is at 0x69d59c. Both images give
-  the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp)
-  with scope `?CF@` and counter 64.
+  at 0x69cdc0 and 0x69ce00. The four offsets in `routeRiverBedTowardExit`
+  start at 0x69ce28 and their guard is at 0x69d59c. Complete and the
+  map editor give the same order with the [provisional names and compile times](../vc6/anonymous-namespace-names.md#random_mapcpp),
+  scope `?CF@` and counter 65.
 - **campaignbrief**. The mode flag and `flashLeft` immediately follow
   `kSandMask` in Complete (0x694de8, 0x694dec) and SoD 3.1 (0x821874,
   0x821878, referenced at 0x4a1f63 and 0x4a6aba). This places the flag
