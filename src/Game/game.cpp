@@ -273,6 +273,8 @@ MAC_ADDRESS(0x0ca1a4, 0x200)
 DC_LOC(431, 40)
 bool generator::load(TAbstractFile* infile)
 {
+    long i;
+
     if (infile->read(&playerOwner, sizeof(playerOwner)) !=
         sizeof(playerOwner))
         return false;
@@ -281,7 +283,7 @@ bool generator::load(TAbstractFile* infile)
     if (infile->read(&genType, sizeof(genType)) != sizeof(genType))
         return false;
 
-    for (int i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         type[i] = TCreatureType(read_uchar(infile));
         if (type[i] == g_savedCreatureNone)
             type[i] = eCreatureNone;
