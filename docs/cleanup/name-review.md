@@ -87,6 +87,24 @@ The corresponding class and parameter names remain in scope. Project
 include guards and matching support macros in `include/Game/va.h` are
 identified separately.
 
+## General text evidence
+
+The [US Platinum resource archive](../reference/retail-versions.md#game-data-lod-archives)
+supplies Complete's `GENRLTXT.TXT`. Read it from `H3bitmap.lod` first.
+The SHA-256 of the 30,703-byte member is
+`1e61c55cafde5fa234db1e438362d0e7cd426ac3b80811788f491e4d03163ad3`.
+Row zero is a heading. Split on CRLF, preserving line feeds in quoted
+cells. The game has 744 named indices among the 764 following rows.
+Each decision cites a row and at least one consumer. A name describing
+how the game uses a string is an inference, even when both the exact
+string and the numeric index survive.
+
+For example, the buyer selects an artifact from the goods on offer at
+row 268. The seller selects one from the hero's inventory at row 269.
+Row 270 sells creatures. Reading the merchant's words alone can reverse
+who gives what. `TBuyArtifactWindow::Update`, `TSellArtifactWindow::Update`
+and `TSellCreatureWindow::Update` settle the direction.
+
 ## Evidence and decisions
 
 `attested` means an independent native record of the same kind and scope
