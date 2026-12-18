@@ -211,7 +211,7 @@ enum EVictoryCastleLevel {
 
 // Scenario (map) ordinals within a campaign, used by the new-map and
 // condition-validation blocks; the campaign ordinals are
-// customcampaign.h's ECampaignOrdinal. Retail proves the values.
+// savegame.h's ECampaignOrdinal. Retail proves the values.
 enum EGameScenarioOrdinal {
     GAME_SCENARIO_0 = 0,
     GAME_SCENARIO_1 = 1,
@@ -583,10 +583,6 @@ public:
 SIZE(CMapHeaderData, 0x2d0);
 SIZE(CMapHeaderData::t_hero_customization, 0x18);
 SIZE(CMapHeaderData::TPlayerSlotAttributes, 0x44);
-
-// Campaign accessors use CMapHeaderData. In the briefing window VC6
-// emits them between the player slot helpers and NewSMapHeader's methods.
-#include "customcampaign.h"
 
 // Shared method order is recorded by both DC class lists (0x2459/0x6d46).
 class NewSMapHeader : public CMapHeaderData {

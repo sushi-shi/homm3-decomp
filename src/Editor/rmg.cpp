@@ -54,7 +54,7 @@
 #include "objnames.h"
 #include "resourcemanager.h"
 #include "rmg_terrain.h"
-#include "savegame.h"
+#include "gzfile.h"
 #include "textresource.h"
 #include "town.h"
 

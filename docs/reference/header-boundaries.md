@@ -270,10 +270,15 @@ stream from an `/O2` capture. Positive numbers mean the body came early.
 | Generator's `??_G`, then the terrain map's `??1` and `??_G` (0x536170..0x5361b0) | `??1` +909..+970 | Exact |
 | `get_square(type_3d_point)`, the river and road maps' `??_G`, `place_obstacles` (0x5378e0..0x537970) | `get_square` +5,303..+5,761 | Exact |
 
-Reading `town.h`, `exceptions.h` and `savegame.h` before
+Reading `town.h`, `exceptions.h` and `gzfile.h` before
 `terrainplacement.h` puts the terrain destructors in order. Reading
 `resourcemanager.h` and `bitset_iterator.h` between that header and
-`rmg.h` places both remaining destructors. The exception declarations
+`rmg.h` places both remaining destructors. The writer creates a
+`TGzFile` with compression level six. Its request and both player
+tables use the count from `playercount.h`. With a separate literal
+eight in the request, VC6 emits the river destructor before
+`place_obstacle`. The generator and the editor retain the same
+function bodies in both cases. The exception declarations
 also advance the [river guard](../vc6/anonymous-namespace-names.md#the-four-river-deltas)
 by one. This include order is inferred for Complete. Chinese SoD keeps
 its own order and all 956 paired functions in this unit match at `/Od /ZI`.
@@ -728,7 +733,7 @@ ones other lanes asked about:
 | `adventure_info.h` | `GlobalInfoFlags` for `drawing` and the spellbook without `advmgr.h`, so their guard numbers land (81ef0b49c) | **Unknown.** Dreamcast gives the enum, not its file. The guard fit of `drawing` (0, 4..6, 8, 10..12, 14 of 136 values) and `spellbookwindow` (every second value near 0) does not need this header in particular. Fold into `advmgr.h` once the two units' real include lists are known |
 | `gameversion.h`, `playercount.h`, `keycolor.h` | one enum each; `game.h` reads the first in mid-file, the other two first | **Unknown.** Enumerations take no counter number and emit nothing, so no image can show the file. Their positions in `game.h` cannot matter to any byte either; fold into `game.h` (or the header of their first user) unless a compile shows otherwise |
 | `creaturetype_fwd.h` | prototypes kept apart from `GetArmyName`'s inline | **Unknown, removable.** Prototypes leave no trace; Dreamcast's `CreatureType.h` is a line-table file, so the header that declares the creature queries exists and has that name |
-| mid-file includes of `game.h` (`customcampaign.h` at 410, `gameversion.h` at 671, `adventure_info.h` at 955) | declaration order for the counter and the template order | **Consistent** for `customcampaign.h` (Dreamcast's `CustomCampaign.h` is a line-table file of `game`, `hero`, `kb`, `customcampaign`; where `game.h` read it is not recorded), **unknown** for the other two |
+| mid-file includes of `game.h` (`gameversion.h` and `adventure_info.h`) | declaration order for the counter and the template order | **Unknown.** The campaign state now comes from `savegame.h`. The [lobby predicates](od-structure.md#campaign-progress-and-private-records) constrain which units read `customcampaign.h`. |
 | `game.cpp`'s include order | the natural order compiles every function alike and moves 954 symbol-table lines of template instances | **Consistent.** The order of template instances is link evidence (first copies and fold survivors); keep the order until a link shows the natural one equal |
 | `resourcemanager_archive.h`, `resourcemanager_sprite_headers.h` | declarations split out of `resourcemanager.h` | **Inferred.** The private archive records belong in the resource manager with their tables. Only the sound directory and its globals cross to the movie and audio loader. Dreamcast 0x289c gives the bitmap readers a local anonymous record. The original location of the shared sprite declarations is open. |
 | `hsv.h` (`THueSector`) | the palette's colour conversion | **Unknown.** Dreamcast's `Palette.h` is the natural home |
