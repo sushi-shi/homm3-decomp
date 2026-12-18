@@ -1241,7 +1241,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
 
     for (y = 0; y < size; ++y) {
         for (x = 0; x < size; ++x) {
-            signed char char_buffer;
+            char char_buffer;
             int int_buffer;
             unsigned short ushort_buffer;
             short short_buffer;
@@ -2313,7 +2313,7 @@ DC_LOC(2300, 80)
 int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 {
     int count;
-    signed char char_buffer;
+    char char_buffer;
     ScholarInfo* scholar_info;
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
