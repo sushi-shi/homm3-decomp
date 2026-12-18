@@ -48,6 +48,17 @@ public:
     DC_LOC(71, 1)  // DC stub
     T* get() const throw() { return _m_ptr; }
 
+    // CodeView records all three interfaces between get and release.
+    // Their bodies and exception specifications follow the other accessors.
+    // @dc-declaration-only: 0x57c4
+    T& operator*() const throw() { return *get(); }
+
+    // @dc-declaration-only: 0x57c2
+    T* operator->() const throw() { return get(); }
+
+    // @dc-declaration-only: 0x57c5
+    T& operator[](int index) const throw() { return get()[index]; }
+
     DC_ADDRESS(0x05b2d4, 0x8)
     DC_LOC(77, 1)
     T* release() const throw() { _m_bOwns = 0; return _m_ptr; }

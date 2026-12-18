@@ -60,6 +60,10 @@ public:
     DC_LOC(68, 1)  // DC stub
     T* get() const { return _m_ptr; }
 
+    // CodeView records the signature. Like operator->, this uses get().
+    // @dc-declaration-only: 0x57b4
+    T& operator*() const { return *get(); }
+
     DC_ADDRESS(0x05b2bc, 0x18)
     DC_LOC(71, 1)
     T* operator->() const { return get(); }
