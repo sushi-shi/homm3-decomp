@@ -67,7 +67,7 @@ pub enum TerrainShape {
     /// . C .
     /// . . .
     /// ```
-    Fill = raw::SHAPE_FILL,
+    Fill = raw::eGS_full,
     /// Blending north and west sides.
     ///
     /// ```text
@@ -409,7 +409,7 @@ impl fmt::Display for TerrainRuleError {
 }
 impl Error for TerrainRuleError {}
 
-const RANGE_COUNT: usize = raw::RMG_TERRAIN_SHAPE_COUNT as usize * 4;
+const RANGE_COUNT: usize = raw::kNumGroundShapes as usize * 4;
 const RANGES: [[Option<FrameRange>; RANGE_COUNT]; raw::TERRAIN_RULES.len()] = build_ranges();
 
 #[expect(
@@ -513,7 +513,7 @@ pub fn select_base(
     rng: &mut RetailRng,
 ) -> Result<TerrainTile, TerrainRuleError> {
     if let Some(tile) =
-        old.filter(|tile| tile.terrain == terrain && tile.shape() == raw::SHAPE_FILL)
+        old.filter(|tile| tile.terrain == terrain && tile.shape() == raw::eGS_full)
     {
         return Ok(TerrainTile {
             reflection: Reflection::default(),
@@ -522,7 +522,7 @@ pub fn select_base(
     }
     let mut special = false;
     if let raw::TerrainRuleData::Pattern { chance, .. } = raw::TERRAIN_RULES[terrain.index()] {
-        if RANGES[terrain.index()][raw::SHAPE_FILL as usize * 4 + 1].is_some() {
+        if RANGES[terrain.index()][raw::eGS_full as usize * 4 + 1].is_some() {
             let percent = chance * strength.0 / raw::RMG_FULL_BRUSH_STRENGTH;
             special = rng.draw() % 100 < percent;
         }

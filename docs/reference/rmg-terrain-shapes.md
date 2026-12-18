@@ -74,7 +74,7 @@ Blend shapes 2..7 and hard shapes 8..13 are the same geometry; hard is blend + 6
 
 | Id | Enumerator | Neighbourhood | Meaning |
 | --- | --- | --- | --- |
-| 0 | `SHAPE_FILL` | `. . .`<br>`. C .`<br>`. . .` | interior; base or special frame |
+| 0 | `eGS_full` | `. . .`<br>`. C .`<br>`. . .` | interior; base or special frame |
 | 2 / 8 | `SHAPE_N_W_BLEND` / `SHAPE_N_W_HARD` | `? b ?`<br>`b C ?`<br>`? ? ?` | outer corner: other terrain on the N and W sides. It also matches W + NE or N + SW (offset corner). |
 | 3 / 9 | `SHAPE_W_BLEND` / `SHAPE_W_HARD` | `? . ?`<br>`b C ?`<br>`? ? ?` | straight west side |
 | 4 / 10 | `SHAPE_N_BLEND` / `SHAPE_N_HARD` | `? b ?`<br>`? C ?`<br>`? ? ?` | straight north side |
