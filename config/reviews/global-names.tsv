@@ -179,7 +179,7 @@ g_rmgRoadPatterns	no-compatible-dc-ref		Retail 0x6411ac, 68 bytes. Loki startup 
 g_slotDefinitions	no-compatible-dc-ref	
 g_rowStart	no-compatible-dc-ref	
 g_rowSize	proven	row_size
-g_deathCreature	no-compatible-dc-ref		Complete 0x6412fc (const TCreatureType[145]) is referenced by 0x566030 type_skeleton_window::update, 0x566490 type_skeleton_window::creature_click. Each creature ID maps to the army type produced by the skeleton transformer. No matching named data reference in type_skeleton_window::creature_click (DC 0x127e50).
+g_skeletonTransformerTargets	no-compatible-dc-ref		Complete 0x6412fc (const TCreatureType[145]) is referenced by 0x566030 type_skeleton_window::update, 0x566490 type_skeleton_window::creature_click. Each creature ID maps to the army type produced by the skeleton transformer. No matching named data reference in type_skeleton_window::creature_click (DC 0x127e50).
 g_playerColorLetters	no-compatible-dc-ref		Complete 0x641ae0 (const char[8]) is referenced by 0x579960 TSingleSelectionWindow::TSingleSelectionWindow. The selected player index supplies the letter in the ADOP panel, flag and button asset filenames. No matching named data reference in TSingleSelectionWindow::TSingleSelectionWindow (DC 0x1309f0).
 g_turnDurationMinutes	no-compatible-dc-ref		Complete 0x641ae8 (const unsigned long[11]) is referenced by 0x589b20 TSingleSelectionWindow::OnGameTransmitInitMsg, 0x58c290 TSingleSelectionWindow::BeginSavedGame. The selection window converts the timer-slider position to a duration in minutes. No matching named data reference in TSingleSelectionWindow::BeginSavedGame (DC 0x142870).
 g_levelSprites	proven	level_sprites

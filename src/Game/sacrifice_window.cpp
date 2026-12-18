@@ -1942,7 +1942,8 @@ bool type_transformer_slot::handle_click(
 // update, creature_click, all_creatures and sacrifice). Defined with the
 // transformer code: at the top of the file VC6 would place it ahead of
 // that function's local statics.
-DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] = {
+DATA(0x006412fc) static const TCreatureType
+    g_skeletonTransformerTargets[kNumCreatureTypes] = {
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
@@ -2103,7 +2104,7 @@ void type_skeleton_window::update_buttons()
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (armies[1]->armies[i] != eCreatureNone
-            && armies[1]->armies[i] != g_deathCreature[armies[1]->armies[i]])
+            && armies[1]->armies[i] != g_skeletonTransformerTargets[armies[1]->armies[i]])
             break;
     }
     sacrifice_button->enable(i < armyGroup::ARMY_GROUP_SLOT_COUNT);
@@ -2142,11 +2143,11 @@ void type_skeleton_window::update(long group, long index)
         result = format_string(
             (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT], name);
     } else {
-        if (g_deathCreature[type] != type) {
+        if (g_skeletonTransformerTargets[type] != type) {
             result = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE_FORMAT],
                 name, GetArmyName(
-                    g_deathCreature[type], armies[group]->numTroops[index]));
+                    g_skeletonTransformerTargets[type], armies[group]->numTroops[index]));
         } else if (armies[group]->numTroops[index] == 1) {
             result = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE_FORMAT],
@@ -2421,7 +2422,7 @@ int type_skeleton_window::sacrifice(message& msg)
             TCreatureType creatureType = window->armies[1]->armies[i];
             if (creatureType == eCreatureNone)
                 continue;
-            if (creatureType == g_deathCreature[creatureType])
+            if (creatureType == g_skeletonTransformerTargets[creatureType])
                 continue;
 
             sprintf(gText,
@@ -2431,7 +2432,7 @@ int type_skeleton_window::sacrifice(message& msg)
             sample* new_sample = ResourceManager::GetSample(gText);
             window->death_samples.push_back(new_sample);
             gpSoundManager->MemorySample(new_sample);
-            window->armies[1]->armies[i] = g_deathCreature[creatureType];
+            window->armies[1]->armies[i] = g_skeletonTransformerTargets[creatureType];
             window->update(1, i);
         }
         window->update_buttons();
