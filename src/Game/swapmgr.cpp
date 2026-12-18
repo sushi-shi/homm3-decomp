@@ -142,7 +142,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     m_chatEdit = new CSwapManagerChatEdit(
         4, 0x242, 0x2d4, 0x12, 0x7f, "", "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED, "TStatBar.pcx",
-        0, 0x12c, 0x100, 0, 7, 5);
+        0, kSwapChatEdit, 0x100, 0, 7, 5);
 
     if (gbRemoteOn && g_swapManager->m_humanPlayerTrade) {
         m_leftArrow = new bitmapBorder(
@@ -1994,8 +1994,8 @@ int swapManager::Main(message& msg)
                             rightMouse);
                     break;
 
-                case kSwapRolloverSplitLeft:
-                case kSwapRolloverSplitRight:
+                case kSwapSplitLeft:
+                case kSwapSplitRight:
                     if (rightMouse)
                         NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0,
@@ -2128,12 +2128,12 @@ void swapManager::SetRolloverText(int codeY)
         strcpy(gText, cHeroScreen[22]);
         break;
 
-    case kSwapRolloverSplitLeft: case kSwapRolloverSplitRight:
+    case kSwapSplitLeft: case kSwapSplitRight:
         sprintf(gText, cHeroScreen[20],
                 (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL]);
         break;
 
-    case kSwapRolloverQuestLogLeft: case kSwapRolloverQuestLogRight:
+    case kSwapLeftQuestLog: case kSwapRightQuestLog:
         strcpy(gText, cHeroScreen[0]);
         break;
 
