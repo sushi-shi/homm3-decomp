@@ -657,9 +657,9 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
         return false;
 
     type_point lc_townloc(TownX, TownY, TownZ);
-    type_point lost_town_loc(lost_town->mapX, lost_town->mapY,
+    type_point this_townloc(lost_town->mapX, lost_town->mapY,
                              lost_town->mapZ);
-    if (lc_townloc == lost_town_loc) {
+    if (lc_townloc == this_townloc) {
         playerLoser = old_owner;
         GameLost = true;
         return GameLost;

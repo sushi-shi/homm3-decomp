@@ -520,7 +520,7 @@ MAC_ADDRESS(0x16cf50, 0x170)
 DC_LOC(424, 31)
 void CTeamAlignmentDlg::GetTeams()
 {
-    unsigned char assigned[kNumPlayers] = { 0 };
+    unsigned char playerTeamed[kNumPlayers] = { 0 };
     int player;
 
     memset(teams, 0, sizeof(teams));
@@ -528,15 +528,15 @@ void CTeamAlignmentDlg::GetTeams()
     for (player = 0; player < kNumPlayers; ++player) {
         if (gpGame->sSetup.playerPos[player] < 0)
             continue;
-        if (assigned[player])
+        if (playerTeamed[player])
             continue;
         teams[teamCount] = 1 << player;
-        assigned[player] = 1;
+        playerTeamed[player] = 1;
         for (int other = player + 1; other < kNumPlayers; ++other) {
             if (gpGame->sSetup.playerPos[other] < 0)
                 continue;
             if (gpGame->OnSameTeam(player, other)) {
-                assigned[other] = 1;
+                playerTeamed[other] = 1;
                 teams[teamCount] |= 1 << other;
             }
         }

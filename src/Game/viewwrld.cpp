@@ -1023,7 +1023,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     int lookup = 0;
     bool drawShroud = false;
-    bool hflip = false;
+    bool bCloudFlip = false;
 
     baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
     baseY = destY * giViewWorldScale + g_viewWorldMapPosY;
@@ -1053,7 +1053,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         }
 
         if (lookup >= CLOUD_DRAW_FLIPPED_OFFSET) {
-            hflip = true;
+            bCloudFlip = true;
             lookup -= CLOUD_DRAW_FLIPPED_OFFSET;
         }
         if ((lookup == CLOUD_DRAW_FRAME_1 || lookup == CLOUD_DRAW_FRAME_5)
@@ -1073,7 +1073,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
                    memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             cloudIcons->DrawShroudTile(
                 lookup - 1, tilex, tiley, tilew, tileh, memoryBuffer, 0, 0,
-                hflip, false);
+                bCloudFlip, false);
             VWScaleToScreenBuffer(baseX, baseY + 8);
         }
     }
@@ -1646,43 +1646,43 @@ DC_LOC(1558, 82)
 void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
                                 int drawheight)
 {
-    int col;
-    int row;
+    int x;
+    int y;
 
     gpWindowManager->screenBitmap->FillRect(8, 8, 592, 544, 0);
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawGround(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawGround(startX + x, startY + y, z, x, y);
     }
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawRiver(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawRiver(startX + x, startY + y, z, x, y);
     }
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawRoad(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawRoad(startX + x, startY + y, z, x, y);
     }
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawUnderlay(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawUnderlay(startX + x, startY + y, z, x, y);
     }
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawAdvObjShadow(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawAdvObjShadow(startX + x, startY + y, z, x, y);
     }
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawAdvObj(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawAdvObj(startX + x, startY + y, z, x, y);
     }
     if (!iVWTerrains) {
-        for (row = -1; row <= drawheight; row++) {
-            for (col = -1; col <= drawwidth; col++)
-                VWDrawShroud(startX + col, startY + row, z, col, row);
+        for (y = -1; y <= drawheight; y++) {
+            for (x = -1; x <= drawwidth; x++)
+                VWDrawShroud(startX + x, startY + y, z, x, y);
         }
     }
-    for (row = -1; row <= drawheight; row++) {
-        for (col = -1; col <= drawwidth; col++)
-            VWDrawSymbols(startX + col, startY + row, z, col, row);
+    for (y = -1; y <= drawheight; y++) {
+        for (x = -1; x <= drawwidth; x++)
+            VWDrawSymbols(startX + x, startY + y, z, x, y);
     }
     DrawAdventureMapGems();
 }

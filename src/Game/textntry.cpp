@@ -450,17 +450,17 @@ void textEntryWidget::Draw() const
     }
 
     if (type == DISPLAY_TYPE_SCROLLED) {
-        char shown[600];
-        strcpy(shown, Text.substr(displayOffset).c_str());
-        int len = strlen(shown);
-        while (Font->LineWidth(shown) > textWidth)
-            shown[--len] = 0;
+        char cDisplay[600];
+        strcpy(cDisplay, Text.substr(displayOffset).c_str());
+        int len = strlen(cDisplay);
+        while (Font->LineWidth(cDisplay) > textWidth)
+            cDisplay[--len] = 0;
         if (focus)
-            Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
+            Font->DrawBoundedString(cDisplay, gpWindowManager->screenBitmap,
                 parentWindow->x + textX, parentWindow->y + textY,
                 textWidth, textHeight, font::TColor(Color), Justify, cursorIndex);
         else
-            Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
+            Font->DrawBoundedString(cDisplay, gpWindowManager->screenBitmap,
                 parentWindow->x + textX, parentWindow->y + textY,
                 textWidth, textHeight, font::TColor(Color), Justify, -1);
     } else if (focus) {
