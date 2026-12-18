@@ -66,16 +66,14 @@ the current dispositions follow the inventory.
 
 ## Release VERIFYs (lane C2, 2026-12-04)
 
-The following release checks remain. VC6 builds of the complete translation units
-measured each removal separately against the current source.
+VC6 builds of each translation unit measured the cost of removing the
+following release checks. Resolved entries describe what replaced them.
 
-- `game::saveString` requires a live stream for the length write.
-  Dreamcast game.cpp:2532 is unrecorded before `size` on line 2533.
-  Removing the check expands six calls that retail keeps at 0x4b9301
-  (signs), 0x4bbca1 and 0x4bbd88 (rumours), and 0x4c4fe7,
-  0x4c500e and 0x4c5237 (map header). Moving the three recorded
-  locals or using the Mac endian helper on Windows also leaves these
-  call boundaries wrong.
+- `game::saveString` no longer checks the stream. Clearing the buffer in
+  bytes, including the terminator, preserves the six calls from
+  `SaveSignPool`, `SaveRumours` and `NewSMapHeader::Save`. The unoptimized
+  SoD 3.1 body at 0x53ea20 is identical. With `size + 1` alone the body
+  costs 174 tuples, just below VC6's automatic inlining cutoff of 175.
 - In the lose-town and lose-hero branches of `DisplayLCWinLoss`, a
   local player outside the losing team must have a different player
   ID. Dreamcast has two zero-length braced else scopes at 0xe3604
@@ -1008,17 +1006,19 @@ Newly flagged (each was in the source without the marker):
   lane's file). At the seven `checked_quotient` sites SoD loads both
   operands separately (`fild; fild; fdivp`), which is evidence of something
   round the divisor there; what the original macro was is unknown.
-- **`game::saveString`'s `HOMM3_RELEASE_VERIFY(outfile != NULL)`** (listed
-  under "Release VERIFYs" above) now carries the marker.
-- **`game::game()`'s `allPlayers` local**: SoD 0x557c80 passes
-  `~std::bitset<kNumPlayers>()` straight to `fill_n`; the named copy is the
-  whole difference from the /Od body (75.33%) and holds Complete's inline
-  budget (96.70% without it).
-- **`game::LoadMap`**: the named `serializedArtifacts` copy (SoD assigns
-  `readPackedBits<kNumArtifacts>`'s result directly) and the counted loop
-  that clears `m_ssDisabled` (SoD calls `std::fill_n(m_ssDisabled, 28,
-  false)`). With SoD's forms the /Od body is exact and Complete falls to
-  95.83%.
+
+Three `game.cpp` changes on 2026-12-18 match both the unoptimized
+Chinese SoD 3.1 bodies and Complete.
+
+- `game::saveString` no longer needs the release check, as described above.
+- `game::game` passes the complemented player mask straight to `fill_n`
+  at 0x557c80. Using the first element's address for each range preserves
+  the expansion of `bitset<8>::flip` (96.70% to 100%).
+- `game::LoadMap` assigns the artifact mask directly and clears skills
+  with `fill_n`, as at 0x547be0. Walking the edition-specific hero and
+  artifact ranges with `THeroID` and `TArtifact` preserves Complete's
+  vector cleanup calls (91.72% to 100%). The enum types are inferred.
+  Neither binary distinguishes these signed indices from `int` alone.
 
 Still open, not a lever in the flagged sense: `combatManager::AICheckRetreat`
 (ai.cpp) calls the `quotient` template that SoD 0x448300 contradicts

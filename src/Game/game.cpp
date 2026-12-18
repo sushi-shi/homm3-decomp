@@ -2357,13 +2357,6 @@ OD_ADDRESS(0x53ea20, 0xc5)
 DC_LOC(2531, 31)
 int game::saveString(TAbstractFile* outfile, std::string& s)
 {
-    // FLAGGED FOR CLEANUP (accepted for 100%): the stream check is an
-    // inline-budget lever with no native support. It emits nothing at /Od,
-    // so SoD cannot confirm it; Dreamcast's line 2532 is merely unrecorded
-    // before the first write. Removing it expands saveString at six calls
-    // the game keeps: SaveSignPool (0x4b9301), SaveRumours (0x4bbca1,
-    // 0x4bbd88) and the map header (0x4c4fe7, 0x4c500e, 0x4c5237).
-    HOMM3_RELEASE_VERIFY(outfile != NULL);
     int count;
     short size = s.size();
     count = outfile->write(&size, sizeof(size));
@@ -2372,7 +2365,7 @@ int game::saveString(TAbstractFile* outfile, std::string& s)
 
     if (size > 0) {
         char* outstr = new char[size + 1];
-        memset(outstr, 0, size + 1);
+        memset(outstr, 0, (size + 1) * sizeof(*outstr));
         strcpy(outstr, s.c_str());
         count = outfile->write(outstr, size);
         if (count < size)
@@ -5149,17 +5142,6 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // begin/end factories, the const_iterator over the hero setups and the one
 // `hr` declared ahead of rumour_list_size are the SoD 3.1 /Od forms
 // (0x547be0).
-//
-// Open: the Chinese build's /Od body assigns `disabledArtifacts =
-// read_bitset<kNumArtifacts>(mapFile)` with no named copy and clears the
-// skills with std::fill_n(m_ssDisabled, 28, false); Complete's form scores
-// 76.66% there, and English SoD 3.1 has Complete's instructions. With both
-// SoD statements Complete is 95.83% (bitset<28>::test stays a call; the
-// assignment alone gives 99.99%, the fill_n alone 95.84%): `vc6 states
-// --knob inline` wants root cost 1474..1488 where the SoD statements give
-// 1438, and no source for the missing cost has been found. Also measured:
-// bracing the eight guarded statements, which Dreamcast 5642/5650/5654/5672
-// record unbraced (93.59%).
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
@@ -5174,23 +5156,25 @@ bool game::LoadMap(TAbstractFile* mapFile)
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (iGameType < 1) {
-        for (int heroId = kNumRoEHeroes; heroId < kNumHeroes; ++heroId) {
+        for (THeroID heroId = kNumRoEHeroes; heroId < kNumHeroes;
+             heroId = THeroID(heroId + 1)) {
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
         }
     }
 
-    int artifact;
-    for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
+    TArtifact artifact;
+    for (artifact = eArtifactSpellbook; artifact < kNumArtifacts;
+         artifact = TArtifact(artifact + 1)) {
         reservedArtifactInfo[artifact] = akArtifactTraits[artifact].m_disabled;
     }
 
     if (iGameType < 2) {
         if (iGameType < 1) {
-            artifact = kNumRoEArtifacts;
+            artifact = TArtifact(kNumRoEArtifacts);
         } else {
-            artifact = kNumABArtifacts;
+            artifact = TArtifact(kNumABArtifacts);
         }
-        for (; artifact < kNumArtifacts; ++artifact) {
+        for (; artifact < kNumArtifacts; artifact = TArtifact(artifact + 1)) {
             reservedArtifactInfo[artifact] = true;
         }
     }
@@ -5198,14 +5182,10 @@ bool game::LoadMap(TAbstractFile* mapFile)
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
         if (sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            // FLAGGED FOR CLEANUP (accepted for 100%): the named copy has no
-            // native support. SoD 3.1 /Od 0x547be0 assigns read_bitset'
-            // result to disabledArtifacts directly; the copy holds
-            // Complete's inline decisions (see the head comment).
-            std::bitset<kNumArtifacts> serializedArtifacts = read_bitset<kNumArtifacts>(mapFile);
-            disabledArtifacts = serializedArtifacts;
+            disabledArtifacts = read_bitset<kNumArtifacts>(mapFile);
         } else {
-            for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
+            for (artifact = eArtifactSpellbook; artifact < kNumArtifacts;
+                 artifact = TArtifact(artifact + 1)) {
                 disabledArtifacts[artifact] =
                     akArtifactTraits[artifact].m_comboType != -1;
             }
@@ -5227,7 +5207,8 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
         for (int spell = 0; spell < kNumSpells; ++spell) {
             if (serializedSpells[spell]) {
-                for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
+                for (artifact = eArtifactSpellbook; artifact < kNumArtifacts;
+                     artifact = TArtifact(artifact + 1)) {
                     if (akArtifactTraits[artifact].m_givesSpells) {
                         reservedArtifactInfo[artifact] =
                             reservedArtifactInfo[artifact]
@@ -5249,13 +5230,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
             m_spellDisabledInfo[spell] =
                 (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
-        // FLAGGED FOR CLEANUP (accepted for 100%): the counted loop has no
-        // native support. SoD 3.1 /Od 0x547be0 calls
-        // std::fill_n(m_ssDisabled, 28, false) here; with it Complete is
-        // 95.83% (see the head comment).
-        for (int skill = 0; skill < kNumSecSkills; ++skill) {
-            m_ssDisabled[skill] = false;
-        }
+        std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
     }
 
     std::copy(m_spellDisabledInfo,
@@ -10144,16 +10119,6 @@ type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 // with the values above: the bool tables through the shared bool instance
 // (0x4ae6f0), the obelisks through the char/int one (0x562c30) and the pool
 // map with an unsigned count.
-//
-// Open: the Chinese build passes `~std::bitset<kNumPlayers>()` straight to
-// fill_n with no allPlayers local (temporaries at -0x60/-0x64); Complete's
-// form scores 75.33% there, and English SoD 3.1 has Complete's
-// instructions. That form leaves bitset<8>::flip a call in Complete
-// (96.70%): `vc6 states --knob inline` needs root cost 1144..1333 where it
-// gives 1139, and no source for the missing cost has been found. Lead:
-// Dreamcast's game.cpp:11684 calls VictoryConditionStruct's and
-// LossConditionStruct's constructors, which have no written counterpart
-// here.
 VA(0x004cdf20, 0x585)
 DC_ADDRESS(0x0bb62c, 0x6fc)
 MAC_ADDRESS(0x0e5784, 0x97c)  // anchor-global
@@ -10162,23 +10127,19 @@ game::game()
 {
     difficultyRating = 0;
     bNewCampaignStarted = 0;
-    std::fill_n(cGameFilename, sizeof(cGameFilename), static_cast<char>(0));
+    std::fill_n(&cGameFilename[0], sizeof(cGameFilename), static_cast<char>(0));
     memset(&sSetup, 0, sizeof(sSetup));
-    std::fill_n(playerDead, sizeof(playerDead), 0);
+    std::fill_n(&playerDead[0], sizeof(playerDead), 0);
     day = 0;
     week = 0;
     month = 0;
-    std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
+    std::fill_n(&heroAllocInfo[0], sizeof(heroAllocInfo), -1);
 
-    // FLAGGED FOR CLEANUP (accepted for 100%): the named copy has no native
-    // support. SoD 3.1 /Od 0x557c80 passes ~std::bitset<kNumPlayers>()
-    // straight to fill_n; the local holds Complete's inline decisions
-    // (96.70% without it).
-    std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
-    std::fill_n(m_heroPoolMap, sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]), allPlayers);
-    std::fill_n(artifactAllocInfo, sizeof(artifactAllocInfo), false);
-    std::fill_n(reservedArtifactInfo, sizeof(reservedArtifactInfo), false);
-    std::fill_n(obeliskPool, sizeof(obeliskPool), 0);
+    std::fill_n(&m_heroPoolMap[0], sizeof(m_heroPoolMap) / sizeof(m_heroPoolMap[0]),
+                ~std::bitset<kNumPlayers>());
+    std::fill_n(&artifactAllocInfo[0], sizeof(artifactAllocInfo), false);
+    std::fill_n(&reservedArtifactInfo[0], sizeof(reservedArtifactInfo), false);
+    std::fill_n(&obeliskPool[0], sizeof(obeliskPool), 0);
     ultimateX = -1;
     ultimateY = -1;
     ultimateZ = -1;
@@ -10186,18 +10147,18 @@ game::game()
     ultimateValid = 0;
     iGameType = 0;
     bIsCheater = 0;
-    std::fill_n(cCurRumour, sizeof(cCurRumour), static_cast<char>(0));
+    std::fill_n(&cCurRumour[0], sizeof(cCurRumour), static_cast<char>(0));
     numObelisks = 0;
-    std::fill_n(InfoFlags, sizeof(InfoFlags), 0);
-    std::fill_n(GuardFlags, sizeof(GuardFlags), 0);
-    std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
+    std::fill_n(&InfoFlags[0], sizeof(InfoFlags), 0);
+    std::fill_n(&GuardFlags[0], sizeof(GuardFlags), 0);
+    std::fill_n(&cartographerFlags[0], sizeof(cartographerFlags), 0);
     // One terrain mask per cartographer: the sea, the surface land (every
     // terrain below water but subterranean) and the underground.
     cartographerMask[0] = 1 << eTerrainWater;
     cartographerMask[1] = 0xbf;
     cartographerMask[2] = 1 << eTerrainSubterranean;
     initialize_game_data();
-    std::fill_n(rumourAllocInfo, sizeof(rumourAllocInfo), false);
+    std::fill_n(&rumourAllocInfo[0], sizeof(rumourAllocInfo), false);
     is_tutorial = false;
     bGrailAsked = false;
 }
