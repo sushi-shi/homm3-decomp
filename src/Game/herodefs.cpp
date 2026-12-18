@@ -381,7 +381,7 @@ bool InitializeSSkillTraitsTable()
 
 namespace {
 
-// CodeView field pStr; each loader owns its own private string class.
+// CodeView names the setter parameter pStr. This loader owns a private string class.
 class TAutoStrPtr {
 public:
 

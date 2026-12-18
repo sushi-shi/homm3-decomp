@@ -46,9 +46,9 @@ enum ESpellTraitsColumn {
 // hands +0 to ResourceManager::GetSprite, so +0 is a .def sprite name;
 // PowEffect (0x468990) forms the same row and hands +4 to the
 // Immersion helper at 0x4b69f0, so +4 is a force-feedback effect name.
-// The remaining dword is unread by anything decoded here and stays a
-// pad. The Dreamcast record is EIGHT bytes (m_name at 0), so the +4 Immersion slot is a
-// retail insertion and its name is a bootstrap invention.
+// Dreamcast 0x54bf holds m_name at +0 and m_flags at +4. The Windows
+// record inserts the Immersion name between them. The placement flags
+// move to +8, where army::DrawToBuffer reads them.
 struct TSpellEffectTraits {
 public:
     const char* m_name;  // +0x0, the .def sprite
