@@ -41,7 +41,6 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
-#include "netmsg.h"
 #include "newgame.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
@@ -733,9 +732,8 @@ class CNewSetupInfoMsg : public CNetMsg {
 public:
     SGameSetupOptions m_gameSetupOptions;  // +0x14
     bool m_randomMapSelected;  // +0x1e0, the window's +0x37f byte
-    // The window's RandomMapOptions, as flat fields: an array or a nested
-    // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
-    // inlines SendSetupInfo) from 100% to 87%.
+    // SendSetupInfo copies each of the window's eight generator settings.
+    // A nested record here loses the expansion in CNewPlayerUpdateProc::Finish.
     int m_mapSize;              // +0x1e4
     int m_mapLevels;            // +0x1e8
     int m_humanPlayerCount;     // +0x1ec
@@ -3030,14 +3028,14 @@ VA(0x0057D170, 0x1DF7)
 MAC_ADDRESS(0x1756bc, 0x1c50)
 void TSingleSelectionWindow::create_random_map_widgets()
 {
-    m_randomMapOptions.m_mapSize = MAP_DIMENSION_MEDIUM;
-    m_randomMapOptions.m_mapLevels = 2;
-    m_randomMapOptions.m_humanPlayerCount = -1;
-    m_randomMapOptions.m_humanTeamCount = -1;
-    m_randomMapOptions.m_computerPlayerCount = 0;
-    m_randomMapOptions.m_computerTeamCount = -1;
-    m_randomMapOptions.m_waterContent = RMG_WATER_RANDOM;
-    m_randomMapOptions.m_monsterStrength = -1;
+    m_mapSize = MAP_DIMENSION_MEDIUM;
+    m_mapLevels = 2;
+    m_humanPlayerCount = -1;
+    m_humanTeamCount = -1;
+    m_computerPlayerCount = 0;
+    m_computerTeamCount = -1;
+    m_waterContent = RMG_WATER_RANDOM;
+    m_monsterStrength = -1;
 
     // Dead in retail (debug build only; SoD 3.1 /Od 0x671440, unconfirmed
     // in Complete): a button that generates a map from the options at once
@@ -3218,7 +3216,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     int i;
     for (i = SSW_RANDOM_MAP_SIZE_SMALL; i <= SSW_RANDOM_MAP_SIZE_XLARGE; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    switch (m_randomMapOptions.m_mapSize) {
+    switch (m_mapSize) {
     case MAP_DIMENSION_SMALL:
         WidgetSetStatus(SSW_RANDOM_MAP_SIZE_SMALL, widget::WIDGET_HIGHLIGHTED);
         break;
@@ -3232,22 +3230,22 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetSetStatus(SSW_RANDOM_MAP_SIZE_XLARGE, widget::WIDGET_HIGHLIGHTED);
         break;
     }
-    if (m_randomMapOptions.m_mapLevels == 1)
+    if (m_mapLevels == 1)
         WidgetClearStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x11f; i <= 0x127; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    int minHumanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
-    int maxHumanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
-    if (m_randomMapOptions.m_humanPlayerCount == -1) {
+    int minHumanPlayerCount = m_humanPlayerCount;
+    int maxHumanPlayerCount = m_humanPlayerCount;
+    if (m_humanPlayerCount == -1) {
         minHumanPlayerCount = 1;
         maxHumanPlayerCount = kNumPlayers;
     }
-    if (m_randomMapOptions.m_humanPlayerCount == -1)
+    if (m_humanPlayerCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_HUMANS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_randomMapOptions.m_humanPlayerCount + 0x11e,
+        WidgetSetStatus(m_humanPlayerCount + 0x11e,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = 0x129; i <= 0x131; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
@@ -3255,10 +3253,10 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    if (m_randomMapOptions.m_humanTeamCount == -1)
+    if (m_humanTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
-        int selectedFilter = min(maxHumanPlayerCount, m_randomMapOptions.m_humanTeamCount);
+        int selectedFilter = min(maxHumanPlayerCount, m_humanTeamCount);
         WidgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = 0x133; i <= 0x13b; ++i)
@@ -3268,8 +3266,8 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int maxComputerPlayerCount = min(kNumPlayers - minHumanPlayerCount,
-                                     m_randomMapOptions.m_computerPlayerCount);
-    if (m_randomMapOptions.m_computerPlayerCount == -1) {
+                                     m_computerPlayerCount);
+    if (m_computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     } else {
@@ -3281,26 +3279,25 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    if (m_randomMapOptions.m_computerTeamCount == -1)
+    if (m_computerTeamCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
-        int computerTeams = min(maxComputerPlayerCount,
-                                m_randomMapOptions.m_computerTeamCount);
+        int computerTeams = min(maxComputerPlayerCount, m_computerTeamCount);
         WidgetSetStatus(computerTeams + 0x13d, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = SSW_RANDOM_MAP_WATER_NONE; i <= SSW_RANDOM_MAP_WATER_RANDOM; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
+    if (m_waterContent == RMG_WATER_RANDOM)
         WidgetSetStatus(SSW_RANDOM_MAP_WATER_RANDOM, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_randomMapOptions.m_waterContent + 0x146,
+        WidgetSetStatus(m_waterContent + 0x146,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = 0x14b; i <= 0x14e; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    if (m_randomMapOptions.m_monsterStrength == -1)
+    if (m_monsterStrength == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_MONSTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_randomMapOptions.m_monsterStrength + 0x14b,
+        WidgetSetStatus(m_monsterStrength + 0x14b,
                         widget::WIDGET_HIGHLIGHTED);
 }
 
@@ -3552,27 +3549,15 @@ void TSingleSelectionWindow::setup_random_map()
     }
 }
 
-// Synthesize a random-map header from the eight random-map option slots and install it
-// as the window's own selection row. The map-format version follows the
-// running game context (RoE 14, AB 21, SoD 28), the seat table is filled
-// from the two player-count options, and the header/setup transfer into
-// gpGame repeats UpdateGameVars' field_37F arm verbatim (retail duplicates
-// those statements rather than sharing the guarded body). The tail resets
-// every seat's hero/town choice, redraws, and mirrors the new positions to
-// the other machines through SendPlayerPositions. Mac 0x178a08/0x178a30
-// address the member directly; avoid an inferred cached local-header reference.
-// This restores Windows's local-header frame and destructor frontier (97.69%).
-// Retail keeps the header's ~vector<THeroID> as a call, and the inline replay
-// fits only root cb 753..758. Two `for (int ...)` loops gave 764: each
-// declaration-initializer costs three tuples more than an assignment to a
-// function-scope index. One `int i` shared by both loops, as MakeHeroFilter
-// and its neighbours declare theirs, gives 758 and every retail byte (100%;
-// separate function-scope i and j do too, a second loop reusing a
-// for-scoped i does not).
-// The Chinese build's /Od body and Mac store the version in three if/else
-// arms; English SoD 3.0, 3.1 and 3.2 have Complete's conditional-expression
-// code. Complete picks 21 or 14 with a ternary: the three arms give 97.69%
-// in Complete.
+// Build a temporary map header from the lobby settings and install it
+// as the selected row. Reset every seat's town and hero choices, then
+// redraw and send the new positions to the other machines.
+//
+// Evidence: Chinese SoD 0x6754a0 and Mac 0x178800..0x178834 assign the
+// three format versions in separate branches. The prior nested options
+// record added two VC6 tuples per field access. With that record and
+// unbraced branches VC6 expanded ~vector<THeroID> in the epilogue (97.69%).
+// Direct fields and the braced version branches keep the call at cb 760.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
@@ -3582,25 +3567,27 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     NewSMapHeader header;
     header.m_lossCondition.Type = eLCNone;
     header.m_victoryCondition.Type = eVCNone;
-    header.HasTwoLayers = m_randomMapOptions.m_mapLevels > 1;
+    header.HasTwoLayers = m_mapLevels > 1;
     header.iDifficulty = 1;
     header.IsPlayable = 1;
     if (m_commonGameContext == GAME_CONTEXT_SOD
-            || m_commonGameContext == GAME_CONTEXT_COMPLETE)
-        header.iVersion = 28;
-    else
-        header.iVersion = m_commonGameContext == GAME_CONTEXT_AB ? 21 : 14;
+            || m_commonGameContext == GAME_CONTEXT_COMPLETE) {
+        header.iVersion = MAP_FORMAT_SHADOW_OF_DEATH;
+    } else if (m_commonGameContext == GAME_CONTEXT_AB) {
+        header.iVersion = MAP_FORMAT_ARMAGEDDONS_BLADE;
+    } else {
+        header.iVersion = MAP_FORMAT_RESTORATION_OF_ERATHIA;
+    }
     header.minNumHumanPlayers = 1;
-    if (m_randomMapOptions.m_humanPlayerCount == -1)
+    if (m_humanPlayerCount == -1)
         header.maxNumHumanPlayers = 8;
     else
-        header.maxNumHumanPlayers =
-            static_cast<unsigned char>(m_randomMapOptions.m_humanPlayerCount);
-    if (m_randomMapOptions.m_humanPlayerCount == -1 || m_randomMapOptions.m_computerPlayerCount == -1)
+        header.maxNumHumanPlayers = static_cast<unsigned char>(m_humanPlayerCount);
+    if (m_humanPlayerCount == -1 || m_computerPlayerCount == -1)
         header.numPlayers = 8;
     else
         header.numPlayers =
-            static_cast<unsigned char>(m_randomMapOptions.m_humanPlayerCount + m_randomMapOptions.m_computerPlayerCount);
+            static_cast<unsigned char>(m_humanPlayerCount + m_computerPlayerCount);
 
     int i;
     for (i = 0; i < kNumPlayers; ++i) {
@@ -3617,7 +3604,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
             header.PlayerSlotAttributes[i].CanBeComputer = 0;
     }
     header.numTeams = 0;
-    header.Size = m_randomMapOptions.m_mapSize;
+    header.Size = m_mapSize;
 
     memset(m_localHeader.m_heroAvailability, -1,
            sizeof(m_localHeader.m_heroAvailability));
@@ -5636,10 +5623,10 @@ MAC_ADDRESS(0x17dee0, 0x428)
 OD_ADDRESS(0x67c8a0, 0x4a6)
 bool TSingleSelectionWindow::make_random_map(const char* name)
 {
-    int humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
-    int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
-    int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
-    int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
+    int humanPlayerCount = m_humanPlayerCount;
+    int humanTeamCount = m_humanTeamCount;
+    int computerPlayerCount = m_computerPlayerCount;
+    int computerTeamCount = m_computerTeamCount;
 
     if (humanPlayerCount == -1) {
         int j;
@@ -5679,8 +5666,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
             computerTeamCount = humanPlayerCount;
     }
 
-    int waterContent = m_randomMapOptions.m_waterContent;
-    int monsterStrength = m_randomMapOptions.m_monsterStrength - 1;
+    int waterContent = m_waterContent;
+    int monsterStrength = m_monsterStrength - 1;
     if (monsterStrength == -2)
         monsterStrength = rand() % 3 - 1;
 
@@ -5698,8 +5685,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     StartMouseThread();
 
     {
-        type_map_generator request(m_randomMapOptions.m_mapSize, m_randomMapOptions.m_mapSize,
-                                   m_randomMapOptions.m_mapLevels);
+        type_map_generator request(m_mapSize, m_mapSize, m_mapLevels);
         type_map_creation_bar progress(1);
 
         request.setHumanPlayers(humanPlayerCount, humanTeamCount);
@@ -6060,23 +6046,23 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     }
 
     case SSW_RANDOM_MAP_SIZE_SMALL:
-        m_randomMapOptions.m_mapSize = MAP_DIMENSION_SMALL;
+        m_mapSize = MAP_DIMENSION_SMALL;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_SIZE_MEDIUM:
-        m_randomMapOptions.m_mapSize = MAP_DIMENSION_MEDIUM;
+        m_mapSize = MAP_DIMENSION_MEDIUM;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_SIZE_LARGE:
-        m_randomMapOptions.m_mapSize = MAP_DIMENSION_LARGE;
+        m_mapSize = MAP_DIMENSION_LARGE;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_SIZE_XLARGE:
-        m_randomMapOptions.m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
+        m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_UNDERGROUND:
-        m_randomMapOptions.m_mapLevels = 3 - m_randomMapOptions.m_mapLevels;  // 1 <-> 2
+        m_mapLevels = 3 - m_mapLevels;  // 1 <-> 2
         update_random_map();
         break;
 
@@ -6088,12 +6074,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_HUMANS_6:
     case SSW_RANDOM_MAP_HUMANS_7:
     case SSW_RANDOM_MAP_HUMANS_LAST:
-        m_randomMapOptions.m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
+        m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
         update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_HUMANS_ANY:
-        m_randomMapOptions.m_humanPlayerCount = -1;
+        m_humanPlayerCount = -1;
         update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
@@ -6105,12 +6091,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_HUMAN_TEAMS_5:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_6:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
-        m_randomMapOptions.m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
+        m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
         update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_HUMAN_TEAMS_ANY:
-        m_randomMapOptions.m_humanTeamCount = -1;
+        m_humanTeamCount = -1;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_COMPUTERS_FIRST:
@@ -6121,12 +6107,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_COMPUTERS_5:
     case SSW_RANDOM_MAP_COMPUTERS_6:
     case SSW_RANDOM_MAP_COMPUTERS_LAST:
-        m_randomMapOptions.m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
+        m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
         update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_COMPUTERS_ANY:
-        m_randomMapOptions.m_computerPlayerCount = -1;
+        m_computerPlayerCount = -1;
         update_random_map();
         rebuildRandomMapPlayerSetup();
         break;
@@ -6137,28 +6123,28 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_4:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_5:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
-        m_randomMapOptions.m_computerTeamCount = msg.codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
+        m_computerTeamCount = msg.codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY:
-        m_randomMapOptions.m_computerTeamCount = -1;
+        m_computerTeamCount = -1;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_WATER_NONE:
     case SSW_RANDOM_MAP_WATER_NORMAL:
     case SSW_RANDOM_MAP_WATER_ISLANDS:
     case SSW_RANDOM_MAP_WATER_RANDOM:
-        m_randomMapOptions.m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_NONE;
+        m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_NONE;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_MONSTERS_WEAK:
     case SSW_RANDOM_MAP_MONSTERS_NORMAL:
     case SSW_RANDOM_MAP_MONSTERS_STRONG:
-        m_randomMapOptions.m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_WEAK;
+        m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_WEAK;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_MONSTERS_ANY:
-        m_randomMapOptions.m_monsterStrength = -1;
+        m_monsterStrength = -1;
         update_random_map();
         break;
     case SSW_SHOW_RANDOM_MAPS:
@@ -7194,14 +7180,14 @@ bool TSingleSelectionWindow::OnNewSetupInfoMsg(CNetMsg* pNetMsg)
     CNewSetupInfoMsg* msg = static_cast<CNewSetupInfoMsg*>(pNetMsg);
     gpGame->sSetup = msg->m_gameSetupOptions;
     m_randomMapSelected = msg->m_randomMapSelected;
-    m_randomMapOptions.m_mapSize = msg->m_mapSize;
-    m_randomMapOptions.m_mapLevels = msg->m_mapLevels;
-    m_randomMapOptions.m_humanPlayerCount = msg->m_humanPlayerCount;
-    m_randomMapOptions.m_humanTeamCount = msg->m_humanTeamCount;
-    m_randomMapOptions.m_computerPlayerCount = msg->m_computerPlayerCount;
-    m_randomMapOptions.m_computerTeamCount = msg->m_computerTeamCount;
-    m_randomMapOptions.m_waterContent = msg->m_waterContent;
-    m_randomMapOptions.m_monsterStrength = msg->m_monsterStrength;
+    m_mapSize = msg->m_mapSize;
+    m_mapLevels = msg->m_mapLevels;
+    m_humanPlayerCount = msg->m_humanPlayerCount;
+    m_humanTeamCount = msg->m_humanTeamCount;
+    m_computerPlayerCount = msg->m_computerPlayerCount;
+    m_computerTeamCount = msg->m_computerTeamCount;
+    m_waterContent = msg->m_waterContent;
+    m_monsterStrength = msg->m_monsterStrength;
     durationIndex = gpGame->sSetup.turnDuration;
     durationSlider->SetState(durationIndex);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -7364,14 +7350,14 @@ bool TSingleSelectionWindow::SendSetupInfo(
 {
     CNewSetupInfoMsg msg(&gpGame->sSetup);
     msg.m_randomMapSelected = m_randomMapSelected;
-    msg.m_mapSize = m_randomMapOptions.m_mapSize;
-    msg.m_mapLevels = m_randomMapOptions.m_mapLevels;
-    msg.m_humanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
-    msg.m_humanTeamCount = m_randomMapOptions.m_humanTeamCount;
-    msg.m_computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
-    msg.m_computerTeamCount = m_randomMapOptions.m_computerTeamCount;
-    msg.m_waterContent = m_randomMapOptions.m_waterContent;
-    msg.m_monsterStrength = m_randomMapOptions.m_monsterStrength;
+    msg.m_mapSize = m_mapSize;
+    msg.m_mapLevels = m_mapLevels;
+    msg.m_humanPlayerCount = m_humanPlayerCount;
+    msg.m_humanTeamCount = m_humanTeamCount;
+    msg.m_computerPlayerCount = m_computerPlayerCount;
+    msg.m_computerTeamCount = m_computerTeamCount;
+    msg.m_waterContent = m_waterContent;
+    msg.m_monsterStrength = m_monsterStrength;
     TransmitRemoteDataDPID(&msg, dpid, false, true);
     return true;
 }
