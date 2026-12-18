@@ -44,8 +44,7 @@ dreamcast:Bitmap16Bit::ddsurf	member	platform	WinCE DirectDraw surface; Complete
 dreamcast:CSpriteFrame::ddsurf	member	platform	WinCE DirectDraw surface of the Dreamcast sprite frame.
 dreamcast:CSpriteFrame::compmap_len	member	platform	Dreamcast sprite-frame surface bookkeeping beside ddsurf.
 dreamcast:CSpriteFrame::tempmem	member	platform	Dreamcast sprite-frame surface bookkeeping beside ddsurf.
-dreamcast:SpriteDataHeader	class	platform	Dreamcast sprite cache record (SpriteDataDelete/SpriteDataReload, dc_only.tsv).
-dreamcast:CSprite::SpriteDataReload::__unnamed	class	platform	Local record of the Dreamcast sprite cache reload (dc_only.tsv).
+dreamcast:CSprite::SpriteDataReload::__unnamed	class	represented	TCompactSpriteFrameHeader and TCroppedSpriteFrameHeader in ResourceManager::GetSprite 0x55c7b0 carry the fields of DC local records 0x55f1 and 0x55f3. Only the cache reload itself is Dreamcast-specific.
 dreamcast:TSeerData	class	not restored	The old single-artifact seer record. Complete's quest/reward classes replace it (see src/Game/seerhut.cpp, top).
 dreamcast:TSeerHut::playerGivenQuest	member	not restored	Old seer proposal bookkeeping; Complete records visits per player and keeps the quest object (src/Game/seerhut.cpp).
 dreamcast:TSeerPrimarySkillReward	class	not restored	Old seer reward record; Complete's TSeerReward owns the reward (src/Game/seerhut.cpp).

@@ -4,7 +4,7 @@
 
 #include "cspriteframe.h"
 
-// Dreamcast function-local records (types 0x28ae and 0x55f6), with every
+// Dreamcast CodeView records 0x28ae and 0x55f6, with every
 // x86 field and stride independently visible in GetSprite's retail copies.
 struct SpriteDefHeader {
     EResourceType type;
@@ -15,34 +15,35 @@ struct SpriteDefHeader {
 };
 SIZE(SpriteDefHeader, 0x310);
 
-struct TSpriteDataHeader {
-    int m_sequenceNumber;
-    int m_numFrames;
-    char (*m_frameNames)[13]; // Fixed-width names, also retained in the Linux loader.
-    int* m_frameOffsets;
+struct SpriteDataHeader {
+    int seqnumber;
+    int numframes;
+    char (*fname)[13];
+    int* frameOffsets;
 };
-SIZE(TSpriteDataHeader, 0x10);
+SIZE(SpriteDataHeader, 0x10);
 
-// The two frame-header formats are retail-byte views. The compact form's
-// second dword is copied but never consumed; retail instead reads the
-// encoding slot of the cropped-header local in both constructor arms.
+// CSprite::SpriteDataReload in Dreamcast reads these as local records
+// 0x55f1 and 0x55f3. The same offsets and sizes occur in the Windows
+// GetSprite loader. The cropped encoding feeds CSpriteFrame directly,
+// so its field uses the constructor's enum type here.
 struct TCompactSpriteFrameHeader {
-    int m_dataSize;
-    int m_encoding;
-    int m_width;
-    int m_height;
+    int DataSize;
+    int EncodingMethod;
+    int Width;
+    int Height;
 };
 SIZE(TCompactSpriteFrameHeader, 0x10);
 
 struct TCroppedSpriteFrameHeader {
-    int m_dataSize;
-    TEncodingMethod m_encoding;
-    int m_width;
-    int m_height;
-    int m_croppedWidth;
-    int m_croppedHeight;
-    int m_croppedX;
-    int m_croppedY;
+    int DataSize;
+    TEncodingMethod EncodingMethod;
+    int Width;
+    int Height;
+    int CroppedWidth;
+    int CroppedHeight;
+    int CroppedX;
+    int CroppedY;
 };
 SIZE(TCroppedSpriteFrameHeader, 0x20);
 
