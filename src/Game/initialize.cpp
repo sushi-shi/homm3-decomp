@@ -205,7 +205,11 @@ static void create_included_mask(const int* include_list, __int64* included_buil
 {
     for (int i = 0; i < MAX_BUILDING_TYPE; ++i)
         included_buildings[i] = 0;
-    add_to_included_mask(g_commonBuildingInclusions, included_buildings);
+    // FLAGGED FOR CLEANUP (accepted for 100%): 2026-12-18. Naming
+    // the common list keeps four inlined town rows at 0x4eb730.
+    // The direct call expands a fifth row under VC6 SP3.
+    const int* const commonList = g_commonBuildingInclusions;
+    add_to_included_mask(commonList, included_buildings);
     add_to_included_mask(include_list, included_buildings);
 }
 
@@ -282,10 +286,9 @@ static void create_building_masks()
                              gTownEligibleBuildMask[eTownConflux]);
 }
 
-// Complete expands the two static mask builders into this function; with
-// create_included_mask in the SoD 3.1 form above it expands a fifth included
-// row where the game calls it (docs/reference/od-structure.md, "Complete
-// state dips from SoD forms").
+// Complete expands both static mask builders. The first four inclusion
+// rows (Castle, Rampart, Inferno, Tower) expand here. The other five call
+// create_included_mask.
 VA(0x004eb730, 0x3D5)
 DC_ADDRESS(0x0dc614, 0x20)
 MAC_ADDRESS(0x10d9b0, 0x28)

@@ -731,8 +731,9 @@ void combatManager::shoot_magic_arrow(int x, int y, const army* target)
 // local for the fallback message leaves the same address operand swaps.
 // SoD 3.1 /Od 0x69bcb0 forms (2026-12-11, lane OG2): power declared ahead
 // of castX/castY and castX's `GetWidth() + 693 - castX` order; one
-// function-scope damage for the Magic Arrow, Ice Bolt, Lightning Bolt and
-// Implosion arms; each obstacle arm holds its TObstacleInfo row in a local
+// function-scope damage for all four direct damage arms (Complete
+// reconstruction differs in the two projectile arms below). Each
+// obstacle arm holds its TObstacleInfo row in a local
 // and Force Field and Fire Wall name the duration (`const int duration =
 // 2;`, the /Od build's dead stores); Sacrifice leaves early on an invalid
 // hex, sums power + bonus + hit points, multiplies numTroops * hitPoints
@@ -1080,12 +1081,16 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         Earthquake(mastery);
         break;
 
+    // FLAGGED FOR CLEANUP (accepted for 100%): 2026-12-18. Each
+    // projectile keeps its own damage through the impact animation.
+    // Sharing the outer local as in Chinese SoD 3.1 swaps the base and
+    // index of five addresses in Bloodlust and the Familiar message.
     case eSpellMagicArrow: {
         // Mac retains the helper at 0:0x1904c8 and calls it from cast_spell
         // at 0:0x1912a0. VC6 expands this ordinary same-TU call; the older
         // Dreamcast source spells out its quick-combat/missile body here.
         shoot_magic_arrow(castX, castY, target);
-        damage = ComputeSpellDamage(eSpellMagicArrow, power,
+        const int damage = ComputeSpellDamage(eSpellMagicArrow, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
         int deaths = target->Damage(damage);
@@ -1103,7 +1108,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             ShootAnimatedMissile(castX, castY, target->MidX(), target->MidY(),
                                  5, angles, iceray_files);
         }
-        damage = ComputeSpellDamage(eSpellIceBolt, power,
+        const int damage = ComputeSpellDamage(eSpellIceBolt, power,
                                     mastery, castingHero, other_hero,
                                     target, true);
         int deaths = target->Damage(damage);

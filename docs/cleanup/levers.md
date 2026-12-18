@@ -1179,3 +1179,25 @@ load in EBX and the second value read in `createShipyardConnection`
 Comparing against 1 also moves the connection flood off its exact body.
 Chinese SoD 3.1 keeps the zero comparison at 0x613370. The conditional
 gives only 71.79% there. No difference in gameplay is implied.
+
+### Building inclusion rows (2026-12-18)
+
+`create_included_mask` (0x4ebb70) clears the row with the counted loop
+and adds the two lists in Dreamcast order (527–531). Both calls survive
+in Chinese SoD 3.1 (0x588270), with the first table passed directly.
+In Complete the direct form costs 67 in VC6's inline model. Four expanded
+rows at 0x4eb730 require 74–91. Changing the clear loop, index declarations,
+list increments and row address spelling left a fifth expansion (92.75%).
+Naming the common list costs eight more and restores 100% without changing
+the other three functions. Keep the direct argument on the Chinese branch.
+
+### Projectile damage in CastSpell (2026-12-18)
+
+The Chinese SoD 3.1 frame at 0x69bcb0 shares damage across four arms.
+With that spelling the Complete function at 0x59fe30 has the right 470
+blocks, 292 calls and 409 relocations. Five address bytes still exchange
+the base and index, starting at the Bloodlust call to MarkCreatureEffect.
+A local damage result for each animated projectile (Magic Arrow and Ice
+Bolt) resolves all five. Splitting all four leaves a mismatch. Naming both
+fallback results also works but conflicts with the direct calls in the
+Dreamcast and SoD message arms. The projectile scopes remain inferred.
