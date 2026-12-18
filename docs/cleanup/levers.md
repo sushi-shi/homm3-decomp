@@ -74,13 +74,13 @@ following release checks. Resolved entries describe what replaced them.
   `SaveSignPool`, `SaveRumours` and `NewSMapHeader::Save`. The unoptimized
   SoD 3.1 body at 0x53ea20 is identical. With `size + 1` alone the body
   costs 174 tuples, just below VC6's automatic inlining cutoff of 175.
-- In the lose-town and lose-hero branches of `DisplayLCWinLoss`, a
-  local player outside the losing team must have a different player
-  ID. Dreamcast has two zero-length braced else scopes at 0xe3604
-  and 0xe36c4. Removing either check emits a call to the loss-condition
-  constructor that retail expands. The alternative byte and bool
-  spellings of `bShowedEndMessage` give the same result. The surviving
-  source lines do not identify the wording of either check.
+- `DisplayLCWinLoss` has no player-identity checks on the two non-allied
+  paths. Dreamcast has zero-length scopes at 0xe3604 and 0xe36c4. SoD
+  3.1 at 0x592210 tests two byte flags, a name pointer and two integer
+  outputs against zero. Explicit tests and const locals preserve that
+  body and all three loss-condition constructor expansions in Complete.
+  Removing the old checks alone gave 81.85%. See
+  [the VC6 cost breakdown](../vc6/inliner.md#displaylcwinloss).
 - `TSingleSelectionWindow::~TSingleSelectionWindow` now tests `pDPlay`
   inside the network-mode block and braces the widget deletion loop, as
   Dreamcast lines 4013..4016 and 4057..4060 show. The nested guard alone

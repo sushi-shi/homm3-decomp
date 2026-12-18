@@ -3533,13 +3533,16 @@ int GetEnemyCount()
 // The member is default-constructed before the subsequent assignment:
 // CPlayerLostMsg's DC netmsg.h:519 calls both base/member ctors, then 520
 // stores loser and 521 copies the condition.
-// DC 3448/3452 and 3491/3493 record separate nested admission tests; both
-// remote game-over arms are braced (DC 3467/3472, 3519/3524), and DC
-// 3473..3486 and 3528..3538 each hold an empty braced else of the same-team
-// test (zero-length scopes at 0xe3604 and 0xe36c4). CodeView also names
-// bShowedEndMessage. Removing either non-ally check makes VC6 emit a call
-// to LossConditionStruct::LossConditionStruct; retail expands all three.
-// The two scopes and call boundaries support the checks as hypotheses.
+// DC 3448/3452 and 3491/3493 separate the loss and team tests. The
+// non-allied paths have zero-length scopes at 0xe3604 and 0xe36c4.
+// Neither Windows build emits a player-identity test on those paths.
+// SoD 3.1 tests the two byte flags, the name pointer and the output
+// integers against zero. The explicit comparisons and const locals
+// reproduce all three nested LossConditionStruct expansions in Complete.
+//
+// Dead in retail (never read; SoD 3.1 /Od 0x592210, unconfirmed in Complete):
+// CodeView names bShowedEndMessage. SoD initializes the byte and sets it
+// in each of the three dialog paths.
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
@@ -3549,34 +3552,32 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
     bool bShowedEndMessage = false;
-    int localPos = gpGame->GetLocalPlayerGamePos();
+    const int localPos = gpGame->GetLocalPlayerGamePos();
 
     switch (LossCondition.Type) {
     case eLCLoseTown:
-        if (LossCondition.GameLost) {
+        if (LossCondition.GameLost != false) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
                 bShowedEndMessage = true;
-                town* lostTown = gpGame->GetTown(
+                const town* lostTown = gpGame->GetTown(
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
                                       LossCondition.TownZ));
                 sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT], lostTown->cName.c_str());
-                if (remoteCheck) {
+                if (remoteCheck != false) {
                     gbGameOver = 1;
                 } else {
                     SendPlayerLost();
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-            } else {
-                HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
         }
         break;
 
     case eLCLoseHero:
-        if (LossCondition.GameLost) {
+        if (LossCondition.GameLost != false) {
             if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
                 bShowedEndMessage = true;
@@ -3584,28 +3585,26 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                     sprintf(gText, (*GameText)[GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT],
                             gpGame->GetHero(LossCondition.HeroID)->name);
                 } else {
-                    char* loserName =
+                    const char* loserName =
                         gpGame->GetPlayerName(LossCondition.playerLoser);
-                    if (loserName)
+                    if (loserName != NULL)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT], loserName,
                                 gpGame->GetHero(LossCondition.HeroID)->name);
                 }
-                if (remoteCheck) {
+                if (remoteCheck != false) {
                     gbGameOver = 1;
                 } else {
                     SendPlayerLost();
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-            } else {
-                HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
         }
         break;
 
     case eLCTimeExpires:
-        if (LossCondition.GameLost) {
-            if (remoteCheck)
+        if (LossCondition.GameLost != false) {
+            if (remoteCheck != false)
                 gbGameOver = 1;
             else
                 SendPlayerLost();
@@ -3617,7 +3616,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
         break;
     }
 
-    if (bGameWon || bGameLost)
+    if (bGameWon != 0 || bGameLost != 0)
         return true;
     return false;
 }

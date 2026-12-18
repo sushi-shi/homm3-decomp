@@ -560,15 +560,27 @@ chosen. Results for the 2026-10-10 cb windows:
 | VWDrawAdvObjShadow (0x5f8be0) | 87.65 | 87.04 (lower) | the "incomplete" window does not reproduce |
 | AI_AttemptMove (0x42fee0) | 87.70 | 77.01 (lower) | the "incomplete" window does not reproduce |
 
-DisplayLCWinLoss landed with evidenced zero-code statements only. DC
-3473..3486 and 3528..3538 each hold an empty braced else of the
-same-team test (zero-length scope pairs at dc 0xe3604 and 0xe36c4), and
-CodeView lists the local `bShowedEndMessage`, which no DC instruction
-touches. The local with its three stores (+16), both else blocks (+12)
-and one `HOMM3_RELEASE_VERIFY(localPos != lossCondition.m_playerLoser)`
-in each else (+12 each) take the cost from 523 to 575, inside retail's
-568..648: the loss-condition constructor expands at all three sites,
-81.85 -> 100. The check's text is not recovered.
+#### DisplayLCWinLoss
+
+Dreamcast records zero-length scopes for the two non-allied paths at
+0xe3604 and 0xe36c4. It names `bShowedEndMessage`, whose initialization
+and three stores survive in SoD 3.1 at 0x592210. Neither Windows build
+emits a player-identity test on those paths.
+
+With those stores and no non-allied branches, the direct flag tests cost
+539 tuples. At the first `SendPlayerLost`, the budget left for the
+41-tuple `LossConditionStruct` constructor is only 35. The extra call
+drops the match to 81.85%. The read-only locals (+6), explicit pointer
+and integer tests (+6), and six comparisons of the byte flags against
+`false` (+18) give 569. The first constructor now gets 42 tuples,
+`(2 * 569 - 66 - 45 - 64) / 9 - 65`, so all three expand. The other
+three charged calls are `OnSameTeam`, `GetTown` and `SendPlayerLost`.
+The last 65 is the cost of `CPlayerLostMsg`.
+
+The exact spelling is inferred. The same 569 and the same SoD body
+also result from bracing the three cases and retaining two empty
+`else` blocks with implicit flag tests. The explicit form needs no
+empty branches or release-only expressions.
 
 The remaining `HOMM3_RELEASE_VERIFY` carriers were re-examined once
 plain `assert` compiled out (2026-10-11). An assert costs 2 tuples
@@ -583,7 +595,7 @@ carrier only where the cost the carrier supplies is at most that:
 | CDPlayHeroes::CompressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
 | type_AI_creature_purchaser::do_purchase (2) | 2627..2628 | buy_creatures 51.62, value_of_hiring 79.17 | | VERIFY: the cost is expression-dependent |
 | game::saveString | 2532 only | SaveSignPool 6.5, SaveRumours 27.56 | | VERIFY; nothing proves a statement |
-| DisplayLCWinLoss (2) | empty else scopes | below 568 | | VERIFY (above) |
+| DisplayLCWinLoss (2) | empty else scopes | below 568 | 81.85 | removed, see above |
 
 ### 4.3 The historical titration (2026-08)
 
