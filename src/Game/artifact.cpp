@@ -251,8 +251,8 @@ const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = aArtifactTraitsImp;
 DATA(0x00660b6c)
 const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 
-// Complete requires 146 rows,
-// packs names/descriptions into one owned buffer, derives the slot classes,
+// The game requires 146 rows, packs names and descriptions into one
+// owned buffer, derives the slot classes,
 // applies disabled/spell/combination metadata, and loads 19 slot names.
 //
 // The body follows the /Od SoD 3.1 game's (0x48db00): six constant column
@@ -262,11 +262,9 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // InitializeArtifactTraits, DC 0x050058, and Loki's are separate functions)
 // through the loop's one traits record, the slot column held in its own
 // local, both class searches `for (mask = 0; true; ++mask)` with a break,
-// and separate counters for the disabled and spell-giving loops. Each of
-// these is byte-identical in all three images. Complete changes kept: the
-// bitset iterator API (SoD calls free begin/end/==/difference helpers), and
-// GetRow(slot)[0] in both slot loops where SoD calls GetSpreadsheet(slot, 0)
-// (the game falls to 93.09, h3ccmped to 97.15, from the sizing loop alone).
+// and separate counters for the disabled and spell-giving loops.
+// Both slot loops call GetSpreadsheet(slot, 0). The combination scan uses
+// the free begin, end, equality and difference operators retained in SoD.
 // SoD destroys slotsSheet before returning true. The two sheets have
 // separate scopes, each with its own static buffer for the copied text.
 //
@@ -298,9 +296,7 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // testing R/J/N/T; retail has one subscript and one byte load, kept in AL
 // in all three images. The class letter in a char local gives that; a
 // pointer local (classCell) took EDI in h3maped (95.92) and Loki's
-// repeated *resource[20] tests reload it in the game (98.14). The
-// for-scope column index keeps the game and h3ccmped roots at cost 1386,
-// inside the 1384..1468 inline window (the hoisted index is 1383). Mac
+// repeated *resource[20] tests reload it in the game (98.14). Mac
 // (0x5aa64/0x5aa74) and the h3maped /O1 body (0x4038a7..0x4038b7) both store
 // the four Complete-only defaults as combo, target, disabled, spells, in
 // field order; only the game's /O2 schedule hoists the disabled byte. Mac
@@ -324,24 +320,20 @@ const TCombinationArtifact* g_combinationArtifacts = kCombinationArtifacts;
 // constructed ends the map editor's out-of-line find_if result shares the
 // spent traits sheet's slot (retail's 0x28 frame; a named end gave 0x30).
 // Game and h3ccmped, which expand find_if, keep their bytes.
-// The slot-class search: the Chinese build's /Od body tests
-// `aArtifactSlotMasks[mask][slot]` through the const subscript with no
-// copy, and English SoD 3.1 has Complete's instructions.
-// LEVER (flagged; it makes the map editor's body exact, 99.97 -> 100, and
-// keeps the game and h3ccmped exact): Complete tests the copy `slotType`,
-// which neither SoD's /Od body nor Mac has. Without it h3maped
-// tests [word + mask] where retail has [mask + word]: the operand-rank tie
-// at that address (HOMM3_VC6_RANK_TRACE, docs/vc6/behavior-catalog.md D29)
-// is decided by the two value symbols' hashes, (key & 0x3ff) << 6, and the
-// hoisted word offset's value number is 0x3e9 against the mask pointer's
-// 0x680, so the word leads. Retail needs the word's number past 0x3ff (any
-// 23..383 more value-numbered expressions ahead of it); the copy moves it to
-// 0x4e5 (pointer 0x68b). The source those numbers come from is open: every
-// SoD restoration above, a separate naming-loop counter, a for-loop search,
-// a hoisted mask, const [] and a slot-traits reference leave 0x3e9.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): Complete's slotType
-// copy and test() call. The Chinese form makes the SoD body exact and keeps
-// h3maped, but the game falls to 93.09% and h3ccmped to 97.15%.
+//
+// Loki Artifact.cpp retains the id, row-size and special-class assertions
+// beside InitializeArtifactTraits (strings at 0x34e49b, 0x34e4b9 and
+// 0x34e4cf). Dreamcast names id and resource at 0x50058 and places the
+// fallback assignment at line 164 after the else at 161. The extra slot
+// column moves the class from 20 to 21 and the row minimum from 22 to 23.
+//
+// SoD 0x48e310 calls the const subscript with the slot loop index. The Mac
+// loop does the same lookup with r27 at 0x5ae84. Replacing only the copy
+// and test() with this subscript leaves a string _Eos call in Complete
+// (93.09%) and h3ccmped (97.15%). With the recovered assertions, explicit
+// null comparisons, loop-local combo and int string lengths, VC6 expands
+// _Eos again at a root cost of 1417. The length type and exact loop
+// spelling remain inferred.
 // Complete returns only AL 0/1, and the sole kb caller tests that Boolean
 // result.
 VA(0x0044cd50, 0x5E8)
@@ -361,7 +353,7 @@ bool InitializeArtifactTraitsTable()
             ResourceManager::GetSpreadsheet(
                 DATA_COMPGEN(0x00660b80, artifactTraitsSpreadsheetName,
                              "artraits.txt")));
-        if (!traitsSheet.get() || traitsSheet->GetNumberOfRows() < 146) {
+        if (traitsSheet.get() == NULL || traitsSheet->GetNumberOfRows() < 146) {
             return false;
         }
 
@@ -383,40 +375,42 @@ bool InitializeArtifactTraitsTable()
         VA_COMPGEN(0x0044d360, 0x16, STATIC_DTOR, pAutoStringBuffer)
         DATA(0x00694c90)
         static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
-        if (!pAutoStringBuffer.get())
+        if (pAutoStringBuffer.get() == NULL)
             return false;
 
         char* destination = pAutoStringBuffer.get();
         for (id = 0; id < kNumArtifacts; ++id) {
-            const TSpreadsheetResource::TStringVector& values =
+            const TSpreadsheetResource::TStringVector& resource =
                 traitsSheet->GetRow(id + 2);
+            assert(id >= 0 && id < kNumArtifacts);
+            assert(resource.size() >= 23);
             TArtifactTraits& traits = aArtifactTraitsImp[id];
-            const char* source = values[kNameColumn];
-            unsigned length = strlen(source) + 1;
+            const char* source = resource[kNameColumn];
+            int length = strlen(source) + 1;
             memcpy(destination, source, length);
             traits.m_name = destination;
             destination += length;
 
-            source = values[kDescriptionColumn];
+            source = resource[kDescriptionColumn];
             length = strlen(source) + 1;
             memcpy(destination, source, length);
             traits.m_description = destination;
             destination += length;
 
-            traits.m_cost = atoi(values[kCostColumn]);
+            traits.m_cost = atoi(resource[kCostColumn]);
             std::bitset<kNumArtifactSlots + 1> allowableSlots;
             for (int column = 0; column < kNumSlotColumns; ++column) {
                 int resourceColumn = column + kFirstSlotColumn;
                 int bit = g_artifactSlotColumnBits[column];
-                allowableSlots[bit] = values[resourceColumn][0] != 0 && values[resourceColumn][0] != ' ';
+                allowableSlots[bit] = resource[resourceColumn][0] != 0
+                    && resource[resourceColumn][0] != ' ';
             }
             int mask;
-            for (mask = 0; true; ++mask) {
+            for (mask = 0; true; ++mask)
                 if (allowableSlots == aArtifactSlotMasks[mask])
                     break;
-            }
             traits.m_allowableSlotMask = mask;
-            char artifactClass = *values[kClassColumn];
+            char artifactClass = *resource[kClassColumn];
             if (artifactClass == 'R')
                 traits.m_class = ArtifactClassRelic;
             else if (artifactClass == 'J')
@@ -425,8 +419,10 @@ bool InitializeArtifactTraitsTable()
                 traits.m_class = ArtifactClassMinor;
             else if (artifactClass == 'T')
                 traits.m_class = ArtifactClassTreasure;
-            else
+            else {
+                assert(*resource[kClassColumn] == 'S');
                 traits.m_class = ArtifactClassSpecial;
+            }
             traits.m_comboType = -1;
             traits.m_targetCombo = -1;
             traits.m_disabled = false;
@@ -434,20 +430,24 @@ bool InitializeArtifactTraitsTable()
         }
     }
 
-    for (unsigned disabled = 0; disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++disabled)
+    for (unsigned disabled = 0;
+         disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]);
+         ++disabled)
         aArtifactTraitsImp[g_disabledArtifacts[disabled]].m_disabled = true;
-    for (unsigned spellGiving = 0; spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++spellGiving)
+    for (unsigned spellGiving = 0;
+         spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]);
+         ++spellGiving)
         aArtifactTraitsImp[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
 
-    int combo;
-    for (combo = 0; combo < kNumCombinationArtifacts; ++combo) {
+    for (int combo = 0; combo < kNumCombinationArtifacts; ++combo) {
         const TCombinationArtifact& combination =
             g_combinationArtifacts[combo];
         TArtifactTraits& assembled =
             aArtifactTraitsImp[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
-        bitset_const_iterator_type<kNumArtifacts> current = begin(combination.m_components);
+        bitset_const_iterator_type<kNumArtifacts> current =
+            begin(combination.m_components);
         for (;;) {
             current = std::find_if(current, end(combination.m_components),
                                    std::bind2nd(std::not_equal_to<bool>(), false));
@@ -466,7 +466,8 @@ bool InitializeArtifactTraitsTable()
             ResourceManager::GetSpreadsheet(
                 DATA_COMPGEN(0x00660b70, artifactSlotsSpreadsheetName,
                              "artslots.txt")));
-        if (!slotsSheet.get() || slotsSheet->GetNumberOfRows() < kNumArtifactSlots + 1) {
+        if (slotsSheet.get() == NULL
+            || slotsSheet->GetNumberOfRows() < kNumArtifactSlots + 1) {
             return false;
         }
 
@@ -480,22 +481,21 @@ bool InitializeArtifactTraitsTable()
         VA_COMPGEN(0x0044d340, 0x16, STATIC_DTOR, pAutoStringBuffer)
         DATA(0x00694c98)
         static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
-        if (!pAutoStringBuffer.get())
+        if (pAutoStringBuffer.get() == NULL)
             return false;
 
         char* destination = pAutoStringBuffer.get();
         for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             const char* source = slotsSheet->GetSpreadsheet(slot, 0);
-            unsigned length = strlen(source) + 1;
+            int length = strlen(source) + 1;
             memcpy(destination, source, length);
             aArtifactSlotTraitsImp[slot].m_name = destination;
             destination += length;
 
             int mask;
-            for (mask = 0; true; ++mask) {
+            for (mask = 0; true; ++mask)
                 if (aArtifactSlotMasks[mask][slot])
                     break;
-            }
             aArtifactSlotTraitsImp[slot].m_type = mask;
         }
     }

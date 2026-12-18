@@ -1064,15 +1064,17 @@ both builds:
 - **`type_random_map_generator::place_town`** (rmg.cpp) now calls
   `getNextObjectId()` as in SoD 3.1 at 0x618772. Complete at 0x544d90
   stays exact with the call. Only compiler-local label numbers change.
+- **`InitializeArtifactTraitsTable`** (artifact.cpp) now tests
+  `aArtifactSlotMasks[mask][slot]` as at SoD 0x48e310. Loki retains
+  the id, row-size and class assertions. With those checks and the
+  shared loop declarations, the game and both editors reproduce the
+  loader and keep both text buffers in place.
 
 Fitted forms found with a measured cost and no marker, now flagged:
 
 - **`TGameTypeWindow::TGameTypeWindow` (gametypewindow.cpp)**: the `first`
   guard around the AddWidget loop (SoD 0x567541 has the plain loop; 93.71%
   in Complete without the guard).
-- **`InitializeArtifactTraitsTable` (artifact.cpp)**: the `slotType` copy
-  and `test()` where SoD 0x48e310 uses the const subscript (game 93.09%,
-  h3ccmped 97.15%).
 
 Measured and kept (own-function inline or numbering state; the English SoD
 builds compile the Complete bytes, so no version difference):
