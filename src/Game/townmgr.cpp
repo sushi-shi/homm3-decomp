@@ -4632,29 +4632,29 @@ MAC_ADDRESS(0x1cf8f0, 0x208)
 DC_LOC(5789, 61)
 static char* GetBuildingInfo(const town* this_town, int buildingId, bool bIncludeTitle, bool extended)
 {
-    char buffer[400];
+    char cTemp[400];
     int type = this_town->townType;
 
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == BLACKSMITH_ID)
-            strcpy(buffer, cBuildingInfoNeutral[type + 19]);
+            strcpy(cTemp, cBuildingInfoNeutral[type + 19]);
         else if (buildingId == MARKETPLACE_SILO_ID)
-            strcpy(buffer, gBuildingInfoSpecial[type][10]);
+            strcpy(cTemp, gBuildingInfoSpecial[type][10]);
         else
-            strcpy(buffer, cBuildingInfoNeutral[buildingId]);
+            strcpy(cTemp, cBuildingInfoNeutral[buildingId]);
     } else if (buildingId < DWELLING_0_ID) {
-        strcpy(buffer, gBuildingInfoSpecial[type][buildingId - SPECIAL_BUILDING_ID]);
+        strcpy(cTemp, gBuildingInfoSpecial[type][buildingId - SPECIAL_BUILDING_ID]);
         if (type == eTownRampart && extended) {
             if (buildingId == EXTRA_0_ID) {
-                strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
-                strcat(buffer, gBuildingInfoSpecial[type][0]);
+                strcat(cTemp, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                strcat(cTemp, gBuildingInfoSpecial[type][0]);
             }
             if (buildingId == EXTRA_0_ID || buildingId == SPECIAL_BUILDING_ID) {
-                strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
+                strcat(cTemp, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 if (this_town->pond_amount == 0) {
-                    strcat(buffer, (*GameText)[GENERAL_TEXT_MYSTIC_POND_EMPTY]);
+                    strcat(cTemp, (*GameText)[GENERAL_TEXT_MYSTIC_POND_EMPTY]);
                 } else {
-                    strcat(buffer, format_string(
+                    strcat(cTemp, format_string(
                                        (*GameText)[GENERAL_TEXT_MYSTIC_POND_REWARD_FORMAT],
                                        this_town->pond_amount,
                                        gResourceNames[this_town->pond_resource])
@@ -4670,9 +4670,9 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, bool bInclud
     if (bIncludeTitle) {
         sprintf(g_buildingInfoText, DATA_COMPGEN(0x0068c3b8, buildingTitleFormat, "{%s}\n\n"),
                 GetBuildingName(type, buildingId));
-        strcat(g_buildingInfoText, buffer);
+        strcat(g_buildingInfoText, cTemp);
     } else {
-        strcpy(g_buildingInfoText, buffer);
+        strcpy(g_buildingInfoText, cTemp);
     }
     return g_buildingInfoText;
 }

@@ -640,6 +640,8 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     return result;
 }
 
+// Dreamcast 0x11608a stores the fixed center_mark. The search tests guess
+// at 0x1161f4 and converts it to puzzle_point at 0x116250.
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
@@ -658,34 +660,34 @@ type_point AI_attempt_puzzle_guess(long player)
         return type_point(-1, -1, -1);
 
     type_point origin = gpGame->get_puzzle_origin();
-    type_point guess;
+    type_point center_mark;
     type_AI_puzzle_tile puzzle_map[19][17];
 
     create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzle_map);
 
-    guess = match_puzzle(player, puzzle_map);
-    if (guess.x < 0)
-        return guess;
+    center_mark = match_puzzle(player, puzzle_map);
+    if (center_mark.x < 0)
+        return center_mark;
 
-    type_point current;
+    type_point guess;
     int best = 0x7fff;
     int distance;
     type_point result(-1, -1, -1);
-    type_point index;
-    current.z = guess.z;
-    for (current.x = guess.x - 2; current.x <= guess.x + 2; ++current.x) {
-        for (current.y = guess.y - 2; current.y <= guess.y + 2; ++current.y) {
-            if (current.is_valid() && gpGame->get_cell(current)->is_diggable()) {
-                index.x = current.x - guess.x + 9;
-                index.y = current.y - guess.y + 8;
-                if (puzzle_map[index.x][index.y].terrain >= 0) {
-                    if (puzzle_map[index.x][index.y].has_grail)
-                        return current;
+    type_point puzzle_point;
+    guess.z = center_mark.z;
+    for (guess.x = center_mark.x - 2; guess.x <= center_mark.x + 2; ++guess.x) {
+        for (guess.y = center_mark.y - 2; guess.y <= center_mark.y + 2; ++guess.y) {
+            if (guess.is_valid() && gpGame->get_cell(guess)->is_diggable()) {
+                puzzle_point.x = guess.x - center_mark.x + 9;
+                puzzle_point.y = guess.y - center_mark.y + 8;
+                if (puzzle_map[puzzle_point.x][puzzle_point.y].terrain >= 0) {
+                    if (puzzle_map[puzzle_point.x][puzzle_point.y].has_grail)
+                        return guess;
                     continue;
                 }
-                distance = abs(guess.x - current.x) + abs(guess.y - current.y);
+                distance = abs(center_mark.x - guess.x) + abs(center_mark.y - guess.y);
                 if (result.x < 0 || distance < best) {
-                    result = current;
+                    result = guess;
                     best = distance;
                 }
             }

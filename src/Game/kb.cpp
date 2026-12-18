@@ -3627,7 +3627,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x592580, unconfirmed in Complete):
-// the unread remoteOn copy of gbRemoteOn. The int handled flag set from both
+// the unread bRemoteWasOn copy of gbRemoteOn. The int handled flag set from both
 // checks is /Od's form.
 VA(0x004f2ce0, 0x5BA)
 DC_ADDRESS(0x0e3780, 0x282)
@@ -3648,7 +3648,7 @@ void CheckEndGame(int bForceWin)
     if (__inside__)
         return;
     __inside__ = true;
-    int remoteOn = gbRemoteOn;
+    int bRemoteWasOn = gbRemoteOn;
     int conditionHandled = 0;
     check_player_loss();
     int enemyCount = GetEnemyCount();
@@ -3773,26 +3773,26 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
 {
     int icon;
     int morale = thisHero->GetMorale(NULL, false, true);
-    std::string text;
+    std::string result;
 
     if (morale > 0) {
-        text = format_string(cMoraleInfo[3], cMoraleInfo[0]);
+        result = format_string(cMoraleInfo[3], cMoraleInfo[0]);
         icon = RES_GOOD_MORALE;
     } else if (morale == 0) {
-        text = format_string(cMoraleInfo[3], cMoraleInfo[1]);
+        result = format_string(cMoraleInfo[3], cMoraleInfo[1]);
         icon = RES_NEUTRAL_MORALE;
     } else {
-        text = format_string(cMoraleInfo[3], cMoraleInfo[2]);
+        result = format_string(cMoraleInfo[3], cMoraleInfo[2]);
         icon = RES_BAD_MORALE;
     }
 
     std::string modifiers = thisHero->get_morale_description();
     if (modifiers.length() == 0)
-        text += cMoraleInfo[23];
+        result += cMoraleInfo[23];
     else
-        text += modifiers;
+        result += modifiers;
 
-    NormalDialog(text.c_str(), iMBType, -1, 28, icon, 0,
+    NormalDialog(result.c_str(), iMBType, -1, 28, icon, 0,
                  -1, 0, -1, 0, -1, 0);
 }
 

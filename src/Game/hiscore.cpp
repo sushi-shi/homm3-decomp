@@ -536,12 +536,12 @@ MAC_ADDRESS(0x10a8bc, 0xc4)
 DC_LOC(738, 28)
 void WriteHighScores()
 {
-    char path[351];
-    sprintf(path,
+    char cBuf[351];
+    sprintf(cBuf,
         DATA_COMPGEN(0x00660358, highScorePathFormat, "%s%s"),
         DATA_COMPGEN(0x00677d88, highScoreDataDirectory, ".\\DATA\\"),
         HISCORE_FILENAME);
-    int file = ::open(path, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
+    int file = ::open(cBuf, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                      _S_IWRITE);
     if (file == -1) {
         FileError(HISCORE_FILENAME);
