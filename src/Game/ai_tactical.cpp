@@ -2354,7 +2354,7 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
     long value;
     long hex;
     combatManager::TSpellCasterType creatureCast;
-    long hit_points;
+    long healingPoints;
     long healable;
     long dead;
     for (; count-- > 0; ++ourArmy) {
@@ -2374,9 +2374,9 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
                     != ourArmy)
                 continue;
         }
-        hit_points = akSpellTraits[choice.spell].m_power_factor * choice.power
-                     + akSpellTraits[choice.spell].m_mastery_bonus[choice.mastery];
-        healable = hit_points / ourArmy->sMonInfo.hitPoints;
+        healingPoints = akSpellTraits[choice.spell].m_power_factor * choice.power
+                        + akSpellTraits[choice.spell].m_mastery_bonus[choice.mastery];
+        healable = healingPoints / ourArmy->sMonInfo.hitPoints;
         dead = ourArmy->origNumTroops - ourArmy->numTroops;
         if (healable > dead) {
             if (dead < ourArmy->origNumTroops * 3 / 4) {
@@ -2431,7 +2431,7 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
     long count = gpCombatManager->numArmies[our_group];
     long value;
     combatManager::TSpellCasterType creatureCast;
-    long hit_points;
+    long healingPoints;
     long resurrected;
     long missing;
     for (; count-- > 0; ++target) {
@@ -2441,10 +2441,10 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, false,
                                              creatureCast))
             continue;
-        hit_points = (choice.power + choice.get_mastery_value()
-                      + akCreatureTypeTraits[target->armyType].hitPoints)
-                     * target->numTroops;
-        resurrected = hit_points / healed_army->sMonInfo.hitPoints;
+        healingPoints = (choice.power + choice.get_mastery_value()
+                         + akCreatureTypeTraits[target->armyType].hitPoints)
+                        * target->numTroops;
+        resurrected = healingPoints / healed_army->sMonInfo.hitPoints;
         missing = healed_army->origNumTroops - healed_army->numTroops;
         if (resurrected > missing
                 && missing < healed_army->origNumTroops * 3 / 4
