@@ -1414,8 +1414,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellDispel:
         if (target) {
             SpellEffect(traits->m_effect, target, 100, false);
-            for (int dispelledSpell = 0; dispelledSpell < kNumSpellsAndCreatureEffects;
-                 ++dispelledSpell) {
+            for (SpellID dispelledSpell = eSpellSummonBoat;
+                 dispelledSpell < kNumSpellsAndCreatureEffects;
+                 dispelledSpell = SpellID(dispelledSpell + 1)) {
                 if (dispelledSpell != eSpellPoison)
                     target->CancelIndividualSpell(dispelledSpell);
             }
@@ -1430,8 +1431,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                     if (ValidSpellTargetArmy(spellId, currControl,
                                              &this_army, true,
                                              bIsMonsterSpell)) {
-                        for (int dispelledSpell = 0;
-                             dispelledSpell < kNumSpellsAndCreatureEffects; ++dispelledSpell) {
+                        for (SpellID dispelledSpell = eSpellSummonBoat;
+                             dispelledSpell < kNumSpellsAndCreatureEffects;
+                             dispelledSpell = SpellID(dispelledSpell + 1)) {
                             if (dispelledSpell != eSpellPoison)
                                 this_army.CancelIndividualSpell(
                                     dispelledSpell);
@@ -1462,8 +1464,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // Complete independently narrows the loop to shared spell rows 10..69;
     // the later creature-effect rows are not part of this helpful-spell scan.
     case eSpellDispelHelpful: {
-        for (int dispelledSpell = 10; dispelledSpell < kNumSpells;
-             ++dispelledSpell) {
+        for (SpellID dispelledSpell = eSpellQuicksand;
+             dispelledSpell < kNumSpells;
+             dispelledSpell = SpellID(dispelledSpell + 1)) {
             if (target->spellInfluence[dispelledSpell]
                 && akSpellTraits[dispelledSpell].m_karma > 0) {
                 target->CancelIndividualSpell(dispelledSpell);
