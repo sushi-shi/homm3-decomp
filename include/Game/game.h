@@ -859,14 +859,14 @@ public:
     std::string m_fileName;
     int m_difficultyRating;
     int m_numDeadPlayers;
-    unsigned char m_playerDead[kNumPlayers];
+    char m_playerDead[kNumPlayers];
     int m_wasHuman[kNumPlayers];
     int m_currentPlayer;
     int get_version() const;
     type_game_type get_game_type() const;
     const NewSMapHeader& get_map_header() const;
     const SGameSetupOptions& get_setup() const;
-    const unsigned char* get_player_dead() const;
+    const char* get_player_dead() const;
     const int* get_was_human() const;
     t_save_game_header();
     void reset();
@@ -877,8 +877,10 @@ public:
 SIZE(t_save_game_header, 0x5a4);
 
 // UpdateGameVars reads the two tables through these const getters.
-// The Chinese 0x678ef0 and 0x678f20 jumps support both signatures.
-inline const unsigned char* t_save_game_header::get_player_dead() const { return m_playerDead; }
+// SoD 0x678ef0 follows rmg.obj in the jump table. A const unsigned
+// char* return hashes to 5912 and would precede it in that bucket.
+// A const char* return gives 5913. The second getter is at 0x678f20.
+inline const char* t_save_game_header::get_player_dead() const { return m_playerDead; }
 inline const int* t_save_game_header::get_was_human() const { return m_wasHuman; }
 
 // The four field getters the /Od SoD 3.1 game keeps out of line: version

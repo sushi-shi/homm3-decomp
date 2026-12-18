@@ -342,10 +342,14 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   - The host announces the generated-map count with opcode 1083 before
     `t_map_list_update` sends the file rows to the joining player.
 - The two caches are `m_fileHeaders` and `m_randomMapHeaders`.
-  The opener name `t_begin_random_map_list_message` follows
-  `t_generating_map_message`. The Chinese SoD constructor at 0x66a9c0
-  has jump interval 5674–5676. This name gives 5674. The earlier inferred
-  `CRandomMapHeaderInfoInitMsg` gives 853. No class string survives.
+  The count message `t_random_map_list_msg` follows the names of the
+  list sender and receiver. In Chinese SoD, 0x66a9c0 follows the
+  TDebugBreak constructor first referenced from objnames. The old name
+  `t_begin_random_map_list_message` would put the message before that
+  constructor in 5674. The remaining interval is 5675–5676. The vector
+  size passed by Go supports unsigned int (5676). The receiver copies it
+  to int, which also fits as an argument (5675). Both spellings of the
+  parameter type compile identically in Complete. No class string survives.
 
 ### The random-map option rows
 - **Old reading:** `m_filterCountAButtons`..`m_filterCountDButtons`,

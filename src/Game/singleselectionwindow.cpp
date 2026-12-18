@@ -1044,16 +1044,17 @@ public:
 // Announce how many generated maps the host will send. The ordinary
 // header opener also carries the game mode and version.
 //
-// Evidence: the inferred class spelling follows t_generating_map_message
-// and t_map_list_update. Its constructor gives Chinese SoD 0x66a9c0
-// jump bucket 5674 inside 5674-5676.
-class t_begin_random_map_list_message : public CNetMsg {
+// The name is inferred from t_map_list_update and receive_map_list.
+// The Chinese SoD 0x66a9c0 constructor must follow TDebugBreak at the
+// end of bucket 5674. The vector's size_type is unsigned int on VC6.
+// This constructor fits bucket 5676 before the mapcell.obj entry.
+class t_random_map_list_msg : public CNetMsg {
 public:
-    unsigned long m_numMaps;  // +0x14
+    unsigned int m_numMaps;  // +0x14
 
-    t_begin_random_map_list_message(unsigned long numMaps)
+    t_random_map_list_msg(unsigned int numMaps)
         : CNetMsg(RS_RANDOM_MAP_HEADER_INFO_INIT,
-                  sizeof(t_begin_random_map_list_message))
+                  sizeof(t_random_map_list_msg))
     {
         m_numMaps = numMaps;
     }
@@ -1764,7 +1765,7 @@ MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 sl
 OD_ADDRESS(0x66a960, 0x44)
 void t_map_list_update::Go()
 {
-    t_begin_random_map_list_message msg(
+    t_random_map_list_msg msg(
         g_scenarioSelectionWindow->m_randomMapHeaders.size());
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
@@ -7400,8 +7401,8 @@ MAC_ADDRESS(0x181ecc, 0x98)  // anchor-callee the 1083 arm's single call
 OD_ADDRESS(0x681f50, 0x14d)
 void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
 {
-    t_begin_random_map_list_message* msg =
-        static_cast<t_begin_random_map_list_message*>(netMsg);
+    t_random_map_list_msg* msg =
+        static_cast<t_random_map_list_msg*>(netMsg);
     receivedMaps = false;
     receivingMaps = true;
     int count = msg->m_numMaps;
