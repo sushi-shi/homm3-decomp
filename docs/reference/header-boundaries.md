@@ -170,6 +170,16 @@ What follows from it, and what was done:
   The generator destructor at 0x6001d0 precedes `setNearRiver`. The two
   link destructors at 0x600610 and 0x6006e0 bracket `setObstacleFill`.
   The rules reader at 0x600790 precedes `set_terrain` at 0x601000.
+- **The tile flags at +0x28 belong on the map square.** The store
+  at 0x60006b..0x600082 masks the direction into this word. A nested
+  record gives the same unoptimized instructions, but the additional
+  field access changes the optimized water flood and mine placement.
+  With direct fields, the tile accessors use the same multiline
+  bodies as the other flag tests, and the seven flag writes in
+  `type_map_square::save` use the same braced form. The resulting
+  header and source offsets preserve the terrain and cost methods
+  above and put the vector constructor at 0x601510 between the
+  coordinate lookups. The exact line layout remains inferred.
 - **The four map lookups form one inline group.** The edge class comes
   before the map. The definitions of `get_square` follow the map and
   generator base declarations. SoD puts the two point overloads and
