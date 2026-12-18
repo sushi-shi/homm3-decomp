@@ -889,7 +889,7 @@ public:
     // Dreamcast's (artifact, int bCheckEnd, bool equip_it) returns void.
     // The Windows game attempts to equip first. The flags control the
     // assembly offer and the victory check, and the result reports placement.
-    bool GiveArtifact(const type_artifact& artifact, bool announce, bool bCheckEnd);
+    bool GiveArtifact(const type_artifact& artifact, bool allowAssembly, bool bCheckEnd);
     // 0x004d92d0 - spends mana and refreshes the local adventure hero
     // locators while that manager is active.
     void UseSpell(int cost);
@@ -1477,12 +1477,13 @@ public:
     // The "no army slot selected" sentinel gHeroScreenArmySlot carries.
     enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
     // Constructor-initialized hero-list scroll origin. Locator i displays
-    // localPlayer->heroes[topHero + i].
-    int m_topHero;  // +0x60
+    // localPlayer->heroes[m_topHeroIndex + i].
+    int m_topHeroIndex;  // +0x60
     // +0x64. Retail constructor 0x4de7e6 reads the vector end, then
     // dereferences end-1 before the first widget push. The base constructors
     // do not populate the vector, so this does not establish a background
-    // or last-base-widget role. Keep the semantic name unresolved.
+    // or last-base-widget role. Dreamcast line 3971 and Mac 0xfa68c
+    // preserve that same assignment before the background is created.
     widget* m_field64;
     THeroScreenWindow();
     virtual ~THeroScreenWindow();

@@ -1519,8 +1519,8 @@ bool hero::HasArtifact(TArtifact whichArtifact) const
         if (equipped[slot].type == whichArtifact)
             return true;
     }
-    for (int pack = 0; pack < HERO_BACKPACK_CAPACITY; pack++) {
-        if (backpack[pack].type == whichArtifact)
+    for (int backpackSlot = 0; backpackSlot < HERO_BACKPACK_CAPACITY; backpackSlot++) {
+        if (backpack[backpackSlot].type == whichArtifact)
             return true;
     }
     return false;
@@ -2151,13 +2151,13 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
 // a file-local function taking the hero (cdecl, no incremental jump),
 // emitted behind CheckLevel.
 MAC_ADDRESS(0x0f66a0, 0x50)
-static bool isLevelUpCampaignOverride(const hero* current_hero)
+static bool isLevelUpCampaignOverride(const hero* currentHero)
 {
     if (!gbInCampaign)
         return false;
     if (gpGame->sCampaign.getCurrentCampaign() != CAMPAIGN_YOG)
         return false;
-    return current_hero->id == eHeroSolmyr;
+    return currentHero->id == eHeroSolmyr;
 }
 
 // The level-up loop. Three TLevelUpWindow locals live in three mutually
@@ -2176,13 +2176,13 @@ MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
 DC_LOC(2147, 188)
 void hero::CheckLevel()
 {
-    char text[200];
+    char cTemp[200];
     int new_level = GetLevel(experience);
     if (new_level == Level)
         return;
     int levelsGained = new_level - Level;
     int i;
-    TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
+    TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
         Level++;
         sprintf(gText,
@@ -2215,33 +2215,33 @@ void hero::CheckLevel()
         }
 
         AdjustPrimarySkill(stat, 1);
-        sprintf(text, "\n%s +1", gStatNames[stat]);
-        strcat(gText, text);
+        sprintf(cTemp, "\n%s +1", gStatNames[stat]);
+        strcat(gText, cTemp);
 
-        skills[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
+        iSSSkillChoice[0] = get_skill_award(this, eMasteryBasic, eMasteryExpert,
                                     eSecSkillNone);
-        if (skills[0] == eSecSkillNone)
-            skills[0] = get_skill_award(this, eMasteryNone,
+        if (iSSSkillChoice[0] == eSecSkillNone)
+            iSSSkillChoice[0] = get_skill_award(this, eMasteryNone,
                                         eMasteryExpert, eSecSkillNone);
-        if (skills[0] == eSecSkillSchoolOfFireMagic ||
-            skills[0] == eSecSkillSchoolOfAirMagic ||
-            skills[0] == eSecSkillSchoolOfWaterMagic ||
-            skills[0] == eSecSkillSchoolOfEarthMagic)
+        if (iSSSkillChoice[0] == eSecSkillSchoolOfFireMagic ||
+            iSSSkillChoice[0] == eSecSkillSchoolOfAirMagic ||
+            iSSSkillChoice[0] == eSecSkillSchoolOfWaterMagic ||
+            iSSSkillChoice[0] == eSecSkillSchoolOfEarthMagic)
             last_magic_school_level = Level;
 
-        skills[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
-                                    skills[0]);
-        if (skills[1] == eSecSkillNone)
-            skills[1] = get_skill_award(this, eMasteryNone,
-                                        eMasteryExpert, skills[0]);
+        iSSSkillChoice[1] = get_skill_award(this, eMasteryNone, eMasteryBasic,
+                                    iSSSkillChoice[0]);
+        if (iSSSkillChoice[1] == eSecSkillNone)
+            iSSSkillChoice[1] = get_skill_award(this, eMasteryNone,
+                                        eMasteryExpert, iSSSkillChoice[0]);
 
         for (i = 0; i < LEVEL_UP_SKILL_CHOICES; i++) {
-            if (skills[i] == eSecSkillWisdom)
+            if (iSSSkillChoice[i] == eSecSkillWisdom)
                 lastWisdom = static_cast<unsigned char>(Level);
-            if (skills[i] == eSecSkillSchoolOfFireMagic ||
-                skills[i] == eSecSkillSchoolOfAirMagic ||
-                skills[i] == eSecSkillSchoolOfWaterMagic ||
-                skills[i] == eSecSkillSchoolOfEarthMagic)
+            if (iSSSkillChoice[i] == eSecSkillSchoolOfFireMagic ||
+                iSSSkillChoice[i] == eSecSkillSchoolOfAirMagic ||
+                iSSSkillChoice[i] == eSecSkillSchoolOfWaterMagic ||
+                iSSSkillChoice[i] == eSecSkillSchoolOfEarthMagic)
                 last_magic_school_level = Level;
         }
 
@@ -2252,34 +2252,34 @@ void hero::CheckLevel()
             if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
                 timeout = 15000;
 
-            if (skills[0] == eSecSkillNone) {
+            if (iSSSkillChoice[0] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(this, stat, -1, -1);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = 15000;
                 level_up_window.DoModal(false);
-            } else if (skills[1] == eSecSkillNone) {
+            } else if (iSSSkillChoice[1] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(
                     this, stat,
-                    (skills[0] + 1) * 3 + SSLevel[skills[0]], -1);
+                    (iSSSkillChoice[0] + 1) * 3 + SSLevel[iSSSkillChoice[0]], -1);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = 15000;
                 level_up_window.DoModal(false);
-                GiveSS(skills[0], 1);
+                GiveSS(iSSSkillChoice[0], 1);
             } else {
-                sprintf(text,
+                sprintf(cTemp,
                         (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
-                        gSecondarySkillLevels[SSLevel[skills[0]]],
-                        akSSkillTraits[skills[0]].m_name,
-                        gSecondarySkillLevels[SSLevel[skills[1]]],
-                        akSSkillTraits[skills[1]].m_name);
-                strcat(gText, text);
+                        gSecondarySkillLevels[SSLevel[iSSSkillChoice[0]]],
+                        akSSkillTraits[iSSSkillChoice[0]].m_name,
+                        gSecondarySkillLevels[SSLevel[iSSSkillChoice[1]]],
+                        akSSkillTraits[iSSSkillChoice[1]].m_name);
+                strcat(gText, cTemp);
                 {
                     TLevelUpWindow level_up_window(
                         this, stat,
-                        (skills[0] + 1) * 3 + SSLevel[skills[0]],
-                        (skills[1] + 1) * 3 + SSLevel[skills[1]]);
+                        (iSSSkillChoice[0] + 1) * 3 + SSLevel[iSSSkillChoice[0]],
+                        (iSSSkillChoice[1] + 1) * 3 + SSLevel[iSSSkillChoice[1]]);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
@@ -2288,23 +2288,23 @@ void hero::CheckLevel()
                 if (gpWindowManager->dialogReturn ==
                     DIALOG_RETURN_TIMEOUT) {
                     GiveSS(AI_choose_secondary_skill(
-                               this, skills[0], skills[1],
+                               this, iSSSkillChoice[0], iSSSkillChoice[1],
                                !gbInNewGameSetup && playerOwner >= 0), 1);
                 } else if (gpWindowManager->dialogReturn ==
                            TLevelUpWindow::SKILLICON_1_ID) {
-                    GiveSS(skills[0], 1);
+                    GiveSS(iSSSkillChoice[0], 1);
                 } else if (gpWindowManager->dialogReturn ==
                            TLevelUpWindow::SKILLICON_2_ID) {
-                    GiveSS(skills[1], 1);
+                    GiveSS(iSSSkillChoice[1], 1);
                 }
             }
-        } else if (skills[0] != eSecSkillNone) {
-            if (skills[1] != eSecSkillNone)
+        } else if (iSSSkillChoice[0] != eSecSkillNone) {
+            if (iSSSkillChoice[1] != eSecSkillNone)
                 GiveSS(AI_choose_secondary_skill(
-                           this, skills[0], skills[1],
+                           this, iSSSkillChoice[0], iSSSkillChoice[1],
                            !gbInNewGameSetup && playerOwner >= 0), 1);
             else
-                GiveSS(skills[0], 1);
+                GiveSS(iSSSkillChoice[0], 1);
         }
     }
     Level = new_level;
@@ -2636,7 +2636,7 @@ DC_LOC(2477, 244)
 void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
 {
     int slot;
-    int nth;
+    int skillIndex;
     if (holding_artifact.type != eArtifactNone)
         return;
 
@@ -2798,20 +2798,20 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
     default:
         if (msg.codeY >= SKILL_ICON_FIRST_ID
             && msg.codeY <= SKILL_ICON_LAST_ID) {
-            nth = msg.codeY - SKILL_ICON_FIRST_ID;
+            skillIndex = msg.codeY - SKILL_ICON_FIRST_ID;
             goto showSkill;
         }
         if (msg.codeY >= SKILL_NAME_FIRST_ID
             && msg.codeY <= SKILL_NAME_LAST_ID) {
-            nth = msg.codeY - SKILL_NAME_FIRST_ID;
+            skillIndex = msg.codeY - SKILL_NAME_FIRST_ID;
             goto showSkill;
         }
         if (msg.codeY >= SKILL_LEVEL_FIRST_ID
             && msg.codeY <= SKILL_LEVEL_LAST_ID) {
-            nth = msg.codeY - SKILL_LEVEL_FIRST_ID;
+            skillIndex = msg.codeY - SKILL_LEVEL_FIRST_ID;
         showSkill:
-            if (nth < g_currentHero->numSSs) {
-                int skill = g_currentHero->GetNthSS(nth);
+            if (skillIndex < g_currentHero->numSSs) {
+                int skill = g_currentHero->GetNthSS(skillIndex);
                 sprintf(gText, cHeroScreen[21],
                         gSecondarySkillLevels[
                             g_currentHero->SSLevel[skill] - 1],
@@ -3649,7 +3649,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
     long slot;
     TCreatureType slotCreature;
     bool rightMouse;
-    int nth;
+    int skillIndex;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -3907,7 +3907,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     // DC local: infowin.
                     TQuickHeroWindow infowin(
                         gpGame->GetHero(localPlayer->heroes[
-                            m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
+                            m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID]),
                         TQuickHeroWindow::ViewAll);
                     infowin.x = 0x1a4;
                     infowin.y = 0x172;
@@ -3915,7 +3915,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 } else if (giHeroScreenSrcIndex == HERO_SCREEN_NO_ARMY_SLOT
                            && holding_artifact.type == eArtifactNone) {
                     g_selectedHeroIndex =
-                        m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
+                        m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID;
                     g_currentHero =
                         gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
                     SetupHeroView();
@@ -3961,20 +3961,20 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 if (holding_artifact.type == eArtifactNone) {
                     if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
                         && msg.codeY <= THeroScreenWindow::SKILL_ICON_LAST_ID) {
-                        nth = msg.codeY - THeroScreenWindow::SKILL_ICON_FIRST_ID;
+                        skillIndex = msg.codeY - THeroScreenWindow::SKILL_ICON_FIRST_ID;
                         goto showSkill;
                     }
                     if (msg.codeY >= THeroScreenWindow::SKILL_NAME_FIRST_ID
                         && msg.codeY <= THeroScreenWindow::SKILL_NAME_LAST_ID) {
-                        nth = msg.codeY - THeroScreenWindow::SKILL_NAME_FIRST_ID;
+                        skillIndex = msg.codeY - THeroScreenWindow::SKILL_NAME_FIRST_ID;
                         goto showSkill;
                     }
                     if (msg.codeY >= THeroScreenWindow::SKILL_LEVEL_FIRST_ID
                         && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID) {
-                        nth = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
+                        skillIndex = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
                     showSkill:
-                        if (nth < g_currentHero->numSSs) {
-                            int skill = g_currentHero->GetNthSS(nth);
+                        if (skillIndex < g_currentHero->numSSs) {
+                            int skill = g_currentHero->GetNthSS(skillIndex);
                             // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
                             // keeps jsr calls to get_secondary_skill in IsMobile and
                             // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
@@ -4018,7 +4018,7 @@ THeroScreenWindow::THeroScreenWindow()
     : CAdvPopup(0x40, 7, 0x2a0, 0x24a,
                 SAVEBACK | DROP_SHADOW)
 {
-    m_topHero = 0;
+    m_topHeroIndex = 0;
     Widgets.reserve(121);
     m_field64 = Widgets.back();
 
@@ -4470,14 +4470,14 @@ void THeroScreenWindow::UpdateHeroLocator(int iWhich)
         return;
     }
 
-    int heroId = localPlayer->heroes[m_topHero + iWhich];
+    int heroId = localPlayer->heroes[m_topHeroIndex + iWhich];
     hero* displayedHero = gpGame->GetHero(heroId);
     int portrait = displayedHero->portrait;
     const char* portraitName = akHeroTraits[portrait].m_small_portrait_name;
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                      iWhich + HERO_LOCATOR_0_ID, reinterpret_cast<int>(portraitName));
 
-    if (m_topHero + iWhich == g_selectedHeroIndex) {
+    if (m_topHeroIndex + iWhich == g_selectedHeroIndex) {
         WidgetSetStatus(0x8a, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_Y, 0x8a,
                          0x57 + 54 * iWhich);
@@ -5326,7 +5326,7 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // the artifact reference independently of the older return/flag contracts.
 // Complete and Mac unconditionally forward that record to EquipArtifact
 // before reading its id; no caller supplies a null artifact. Complete adds
-// a placement result and uses its two Boolean flags for assembly announcements
+// a placement result and uses its two Boolean flags for combination assembly
 // and victory checking. DC instead names int bCheckEnd and bool equip_it;
 // retain the desktop result and flag behavior while restoring the reference.
 // Retail and Mac index gpGame->m_players[playerOwner] without get_player's guard
@@ -5356,7 +5356,7 @@ DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
 DC_LOC(5044, 13)
 bool hero::GiveArtifact(const type_artifact& artifact,
-                        bool announce, bool bCheckEnd)
+                        bool allowAssembly, bool bCheckEnd)
 {
     bool placed = false;
     if (equip_artifact(artifact, eArtifactSlotAny)) {
@@ -5368,7 +5368,7 @@ bool hero::GiveArtifact(const type_artifact& artifact,
         if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
             && hasCombinationArtifactComponents(targetCombo)) {
             playerData& player = gpGame->player[playerOwner];
-            if (announce) {
+            if (allowAssembly) {
                 if (playerOwner == gpGame->GetLocalPlayerGamePos() &&
                     !player.m_offeredCombinations[targetCombo]) {
                     int assembled =
@@ -5418,7 +5418,7 @@ int hero::GiveRandomArtifact()
     if (artifact.type == eArtifactNone)
         GiveResource(GOLD, 1000);
     else
-        GiveArtifact(artifact, 1, true);
+        GiveArtifact(artifact, true, true);
     return artifact.type;
 }
 
@@ -6075,12 +6075,12 @@ MAC_ADDRESS(0x105cac, 0x1b0)
 DC_LOC(5962, 9)
 TAdventureObjectType hero::get_special_terrain() const
 {
-    type_point point = get_location();
+    type_point location = get_location();
 
-    if (point == type_point(-1, -1, -1))
+    if (location == type_point(-1, -1, -1))
         return NOTHING;
 
-    const NewmapCell* cell = gpGame->get_cell(point);
+    const NewmapCell* cell = gpGame->get_cell(location);
     return cell->get_special_terrain();
 }
 
