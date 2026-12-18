@@ -705,11 +705,11 @@ public:
     OD_ADDRESS(0x66ae80, 0x87)
     DC_LOC(520, 5)
     CGameHeaderInfoMsg(
-        bool flag, int number, GameSelectionHeadersStruct* pHeader)
+        bool randomMapList, int headerNbr, GameSelectionHeadersStruct* pHeader)
         : t_complex_net_message(RS_GAME_HEADER_INFO)
     {
-        m_randomMapList = flag;
-        m_nbr = number;
+        m_randomMapList = randomMapList;
+        m_nbr = headerNbr;
         m_headerInfo = *pHeader;
     }
 
@@ -810,15 +810,15 @@ public:
     // Complete adds the random-map-list flag at +0x14 before the DC payload.
     DC_ADDRESS(0x147c78, 0x74)
     DC_LOC(587, 10)
-    CMapFileNameMsg(bool flag, int number, char* fileName,
-                    TTownType* townTypes, FileTime fileTime)
+    CMapFileNameMsg(bool randomMapList, int nbr, char* fileName,
+                    TTownType* townType, FileTime fileTime)
         : CNetMsg(RS_MAP_FILE_NAME, sizeof(CMapFileNameMsg))
     {
-        m_randomMapList = flag;
-        m_nbr = number;
+        m_randomMapList = randomMapList;
+        m_nbr = nbr;
         strncpy(m_mapFileName, fileName, 0x3c);
         m_fileTime = fileTime;
-        memcpy(m_townType, townTypes, sizeof(m_townType));
+        memcpy(m_townType, townType, sizeof(m_townType));
     }
 };
 
@@ -828,15 +828,15 @@ public:
     bool m_randomMapList;  // +0x14
     int m_nbr;          // +0x18
 
-    // Retail widened the DC (nbr) ctor with the list-select flag; number is
-    // stored before flag.
+    // Complete adds a list selector before the original row number.
+    // The constructor writes the row number first.
     DC_ADDRESS(0x147cec, 0x30)
     DC_LOC(605, 4)
-    CMapHeaderRequestMsg(bool flag, int number)
+    CMapHeaderRequestMsg(bool randomMapList, int nbr)
         : CNetMsg(RS_MAP_HEADER_REQUEST, sizeof(CMapHeaderRequestMsg))
     {
-        m_nbr = number;
-        m_randomMapList = flag;
+        m_nbr = nbr;
+        m_randomMapList = randomMapList;
     }
 };
 
@@ -1664,10 +1664,10 @@ public:
     // Dreamcast line 1346 queues an allocated integer. Complete queues
     // a flag and number by value. SoD emits both header helpers directly
     // after their manager callers at 0x6809b0 and 0x680b00.
-    void HeaderRequested(bool flag, int number)
+    void HeaderRequested(bool randomMapList, int number)
     {
         t_map_header_request req;
-        req.m_randomMapList = flag;
+        req.m_randomMapList = randomMapList;
         req.m_number = number;
         m_requests.push_back(req);
     }
@@ -1994,11 +1994,11 @@ public:
     DC_ADDRESS(0x14886c, 0x38)
     OD_ADDRESS(0x680960, 0x3a)
     DC_LOC(1492, 6)
-    void HeaderRequested(unsigned long dpid, bool flag, int number)
+    void HeaderRequested(unsigned long dpid, bool randomMapList, int number)
     {
         CNewPlayerUpdateProc* pProc = GetProc(dpid);
         if (pProc)
-            pProc->HeaderRequested(flag, number);
+            pProc->HeaderRequested(randomMapList, number);
     }
 
     VA(0x00589480, 0x44)
@@ -2061,8 +2061,8 @@ public:
     DC_ADDRESS(0x148a48, 0x90)
     DC_LOC(1569, 4)
     CChatSlider(int x, int y, int w, int h, int id, int num,
-                TSliderFunction func, EGraphics graphics, int page)
-        : slider(x, y, w, h, id, num, func, graphics, page, false)
+                TSliderFunction func, EGraphics graf, int page)
+        : slider(x, y, w, h, id, num, func, graf, page, false)
     {
     }
 
@@ -2210,14 +2210,15 @@ public:
     DC_ADDRESS(0x148f98, 0xbc)
     DC_LOC(1741, 3)
     CSingleSelectionChatEdit(
-        int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-        char* fontName, int color,
-        font::EJustify justification,
-        char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
-        int readType, int insetX, int insetY)
-        : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName,
-                    color, justification, backgroundIcon, backgroundFrame,
-                    textWidgetId, textWidgetStyle, readType, insetX, insetY)
+        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
+        int textStringSize, char* textString, char* textFontName,
+        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
+        int textInsetY)
+        : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
+                    textStringSize, textString, textFontName, colorIndex, justification,
+                    backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
+                    iReadType, textInsetX, textInsetY)
     {
     }
 
@@ -2263,14 +2264,16 @@ public:
     // unsigned justification. Preserve that ordinary enum conversion.
     DC_ADDRESS(0x149124, 0xbc)
     DC_LOC(1805, 3)
-    CEnterNameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                   char* text, char* fontName,
-                   int color, font::EJustify justification,
-                   char* backgroundIcon, int backgroundFrame, int textWidgetId,
-                   int textWidgetStyle, int readType, int insetX, int insetY)
-        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, textWidgetId,
-                          textWidgetStyle, readType, insetX, insetY)
+    CEnterNameEdit(
+        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
+        int textStringSize, char* textString, char* textFontName,
+        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
+        int textInsetY)
+        : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
+                          textStringSize, textString, textFontName, colorIndex, justification,
+                          backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
+                          iReadType, textInsetX, textInsetY)
     {
     }
 
@@ -2326,14 +2329,16 @@ public:
 
     DC_ADDRESS(0x14930c, 0xbc)
     DC_LOC(1887, 3)
-    CSaveGameEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                  char* text, char* fontName,
-                  int color, font::EJustify justification,
-                  char* backgroundIcon, int backgroundFrame, int textWidgetId,
-                  int textWidgetStyle, int readType, int insetX, int insetY)
-        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, textWidgetId,
-                          textWidgetStyle, readType, insetX, insetY)
+    CSaveGameEdit(
+        int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight,
+        int textStringSize, char* textString, char* textFontName,
+        int colorIndex, font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
+        int textInsetY)
+        : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
+                          textStringSize, textString, textFontName, colorIndex, justification,
+                          backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle,
+                          iReadType, textInsetX, textInsetY)
     {
     }
 
