@@ -71,9 +71,12 @@ public:
 // the thrown failure type.
 VA_COMPGEN(0x0041bed0, 0x21, SCALAR_DELETING_DTOR, t_create_failure)
 
-// unnamed namespace, restored above with its nested failure type. The
-// project buffer is a TAutoArrayPtr<char> and the file is named by literal
-// at each use, as SoD 3.1 /Od 0x5340f0 shows.
+// The initializer and its nested failure type belong to the unnamed namespace.
+// All three project lookups share the name in read-only storage immediately
+// before the failure vtable (0x63e600, 0x63e60c). VC6 puts a pooled literal
+// next to the writable directory prefix instead. Chinese SoD 3.1 /Od
+// likewise uses a single address (0x7c2a98) at 0x534257, 0x5343cc and
+// 0x5343fe. The shared address alone does not distinguish the two forms.
 VA(0x004b6260, 0x462)
 t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
 {
@@ -87,11 +90,11 @@ t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
     if (!mouse->Initialize(instance, hwnd, 4))
         throw t_initialize_failure();
 
+    DATA(0x0063e600) static const char shadowProjectName[] = "H3Shad.ifr";
     TAutoArrayPtr<char> project;
     try {
         std::filebuf file;
-        if (file.open((std::string("data\\")
-                       + DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr")).c_str(),
+        if (file.open((std::string("data\\") + shadowProjectName).c_str(),
                       std::ios_base::in | std::ios_base::binary) == NULL)
             throw t_initialize_failure();
         int size = file.pubseekoff(0, std::ios_base::end);
@@ -99,12 +102,10 @@ t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
         project = TAutoArrayPtr<char>(new char[size]);
         file.sgetn(project.get(), size);
     } catch (const t_initialize_failure&) {
-        LODFile* resource = ResourceManager::PointToBitmapResource(
-            DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr"));
+        LODFile* resource = ResourceManager::PointToBitmapResource(shadowProjectName);
         if (resource == NULL)
             throw t_initialize_failure();
-        int size = ResourceManager::GetBitmapResourceSize(
-            DATA_COMPGEN(0x0063e600, shadowProjectName, "H3Shad.ifr"));
+        int size = ResourceManager::GetBitmapResourceSize(shadowProjectName);
         project = TAutoArrayPtr<char>(new char[size]);
         ResourceManager::ReadFromResource(resource, project.get(), size);
     }
