@@ -356,7 +356,7 @@ There are 33 same-object and eight other-object pairings in the paired
 baseline. Ten more same-object candidates have matching code in the
 unoptimized comparison at slots 562, 1134, 4256, 4262, 4366, 4367,
 5034, 5108, 5532 and 6808. Six template bodies of the anonymous
-`t_map_object` in random_object_placer match after accounting for the
+`t_editor_object` in random_object_placer match after accounting for the
 build-specific namespace spelling. Slots 5145–5147 and 5149–5151 are
 at 0x62ee60, 0x62ef00, 0x62f1e0, 0x62fcb0, 0x62fd10 and 0x6300a0.
 

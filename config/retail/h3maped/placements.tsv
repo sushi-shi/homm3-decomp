@@ -1974,8 +1974,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x0009a1d8	0x17	func	?is_passable@type_map_square@@QBE_NXZ	rmg	external	masked body (23 bytes, 0 relocations) unique at a census start
 0x0009a1ef	0x129	func	?mark_beach@type_random_map@@QAEXXZ	rmg	external	masked body (297 bytes, 0 relocations) unique at a census start
 0x0009a6f9	0x164	func	?isPlacementBlocked@type_random_map@@QAE_NPAUtype_object_type_link@@Utype_3d_point@@HE@Z	rmg	external	masked body (356 bytes, 4 relocations) unique at a census start
-0x0009a932	0x30	func	?setPathClearance@type_map_square@@QAEXE@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
-0x0009aa63	0x30	func	?setObstacleFill@type_map_square@@QAEXE@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
+0x0009a932	0x30	func	?set_should_be_passable@type_map_square@@QAEX_N@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
+0x0009aa63	0x30	func	?set_should_be_blocked@type_map_square@@QAEX_N@Z	rmg	external	masked body (48 bytes, 0 relocations) unique at a census start
 0x0009aa93	0x143	func	?canPlaceObject@type_random_map@@QAE_NPAUtype_object_type_link@@Utype_3d_point@@PAVtype_map_zone@@@Z	rmg	external	masked body (323 bytes, 6 relocations) unique at a census start
 0x0009abd6	0xef	func	?place_object@type_random_map@@QAEXPAVtype_object@@Utype_3d_point@@@Z	rmg	external	masked body (239 bytes, 4 relocations) unique at a census start
 0x0009acc5	0x31	func	?setTileInfo@type_random_map@@UAEXABV?$TPoint@I@@ABUTTileInfo@TAbstractMap@TTerrainPlacementOp@@@Z	rmg	external	masked body (49 bytes, 1 relocations) unique at a census start
