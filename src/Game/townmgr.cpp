@@ -7009,14 +7009,8 @@ static bool DoTavern()
     return gpWindowManager->dialogReturn == TTavernWindow::HIRE_BUTTON_ID;
 }
 
-// The town's own tavern. Same chooser as the map object's - the flag the
-// two share is cleared here and set there, which is the whole difference
-// the chooser sees - but the hire lands on the TOWN rather than on the
-// map, and the page has to be rebuilt around the new arrival: the hero
-// strip is thrown away and remade over the tavern hero's army, both
-// strips redraw with no creature divided out, and the whole 494x64 band
-// fizzles back in over the saved rectangle while the sample plays.
-
+// A tavern on the adventure map uses the shared chooser in map mode.
+// A confirmed hire puts the selected hero at the supplied map location.
 VA(0x005d7e90, 0x30)
 DC_ADDRESS(0x17b0e8, 0x6c)
 MAC_ADDRESS(0x1d6180, 0x48)
@@ -7029,10 +7023,11 @@ void DoMapTavern(type_point point)
         g_tavernRecruit->hire(giCurPlayer, point);
 }
 
-// The visiting hero is fetched twice - once for the strip's owner
-// picture and once for the building effect at the end - and the first
-// fetch is dereferenced unguarded; the hire two calls earlier is what
-// makes the id non-negative.
+// The town uses the same chooser in town mode. Hiring makes the new hero
+// the visitor before either lookup of occupyingHero. The first lookup
+// supplies the portrait for the replacement army strip. Both strips redraw
+// without a divided stack, and the 494x64 band fades in while the sample
+// plays. The second lookup supplies the hero for the building effect.
 VA(0x005d82b0, 0x1D0)
 DC_ADDRESS(0x17b154, 0x1c4)
 MAC_ADDRESS(0x1d61c8, 0x1f4)
