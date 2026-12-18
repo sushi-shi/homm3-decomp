@@ -2438,35 +2438,12 @@ std::string TSeerHut::get_right_click_text(int player) const
     return text;
 }
 
-// The SeerHutList twin of type_quest_guard::read, reached from readObject's SEER
-// arm on the temporary hut it has just default-constructed. Three parts.
-//
-// The quest. Restoration of Erathia's map format has no quest record at all:
-// the seer hut carries one artifact ordinal, and the reader synthesises the
-// quest around it - a type_artifact_quest whose single artifact is that
-// ordinal, whose m_textVariant column is picked at random out of three, and
-// whose artifact is struck off the map's own pool. Every later format reads
-// the quest type byte and hands the record to the factory, exactly as the
-// guard's reader does; the only difference from type_quest_guard::read is the
-// seerHut argument, which is 1 here and 0 there.
-//
-// The reward uses typed scalar readers: unsigned bytes for the reward kind
-// and positive bonuses, signed bytes for skill/resource selectors, signed
-// artifact/creature shorts, and an unsigned creature count. These preserve
-// the native conversions without reading partial values into uninitialized
-// integers. The two trailing reserved bytes are still consumed.
-//
-// The name. Every hut takes an unused entry from gpSeerHutNames: a byte per
-// name, all set, then cleared for each name the map's existing huts already
-// hold, then a random one of what is left. The count subtracted from the
-// name total is the hut list's own size, recomputed from a fresh gpGame
-// (loaded twice).
-//
-// Mac keeps this map-quest loader as a separate body before TSeerHut::read_definition;
-// Complete inlines its sole call. The incremental jump to 0x664e60
-// in SoD establishes external linkage.
+// Mac retains this helper immediately before TSeerHut::read_definition.
+// Complete inlines its only call. The Chinese SoD jump to 0x664e60
+// establishes external linkage. The name follows the read_definition
+// family and gives jump bucket 3153 in the observed range 3152..3153.
 MAC_ADDRESS(0x16aa6c, 0x7c)
-type_quest* readQuestFromMap(TAbstractFile* infile, bool seerHut)
+type_quest* read_quest_definition(TAbstractFile* infile, bool seerHut)
 {
     type_quest* quest;
     int questType = read_uchar(infile);
@@ -2476,6 +2453,21 @@ type_quest* readQuestFromMap(TAbstractFile* infile, bool seerHut)
     return quest;
 }
 
+// readObject's SEER arm reads the quest, reward and seer's name.
+// Restoration of Erathia stores just an artifact ordinal. The reader
+// turns this into a single-artifact quest with a random text variant,
+// then removes the artifact from the map's pool. Later formats store
+// a quest type byte and its definition, as for a quest guard. The hut
+// passes true to the factory where the guard passes false.
+//
+// The reward type is unsigned. Morale and luck bonuses and the
+// skill and resource selectors use signed bytes. Artifact and creature
+// IDs widen from unsigned bytes to signed shorts after RoE. The
+// creature count is an unsigned short. Two reserved bytes follow.
+//
+// To choose an unused name, start with every entry in g_seerHutNameList
+// available and mark off each index already assigned to a hut on the map.
+// Choose at random from the remaining entries.
 VA(0x00574610, 0x480)
 MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seerhut..singleselectionpopups
 void TSeerHut::read_definition(TAbstractFile* infile)
@@ -2493,7 +2485,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
                 static_cast<TArtifact>(artifact), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         }
     } else {
-        m_quest = readQuestFromMap(infile, true);
+        m_quest = read_quest_definition(infile, true);
     }
 
     CompletedByPlayer = 0;
@@ -2567,7 +2559,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 
     // Original DC TSeerHut::SetRandomName (seerhut.cpp:139, dc 0x12d084) drew
     // from one static TPickANumber(0,47). Complete replaces that body with
-    // this dynamic-name-table selection, placed in read itself (neither
+    // this dynamic-name-table selection in read_definition (neither
     // retail nor Mac retains a call for it).
     unsigned int i;
     std::vector<bool> nameAvailable(g_seerHutNameList.size());

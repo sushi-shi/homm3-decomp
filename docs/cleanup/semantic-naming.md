@@ -212,9 +212,10 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
 
 ### The quest constructors take the seer-hut flag
 - **Old reading:** `type_quest(bool flags)` and the same parameter in the
-  nine leaves, `createQuest` and `readQuestFromMap`.
+  nine leaves, `createQuest` and the map reader now named
+  `read_quest_definition`.
 - **Actual:** one flag. `type_quest` stores it in `m_seerHut`;
-  `TSeerHut::read` passes true, the quest guard's readers false.
+  `TSeerHut::read_definition` passes true, the quest guard's readers false.
 - **Changed:** `seerHut`.
 
 ## Towns and markets
