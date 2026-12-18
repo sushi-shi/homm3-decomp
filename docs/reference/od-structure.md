@@ -1494,6 +1494,46 @@ on a proposed name. The names used to calibrate the bounds come from
 the reconstruction, and collisions can hide differences even in the
 access bits. A missed bucket alone cannot disprove a pairing.
 
+**Order within a bucket.** Use the Chinese `/ZI` objects to distinguish
+tied endpoints. The optional report reads the current `score.tsv`,
+the object order from `layout.tsv` and the matching `obj/` directory.
+It does no compilation. Use files from one checkout and pairings
+corresponding to those objects.
+
+```sh
+homm3 odbuild ilt --coff-order build/od-build --at 0x678ef0 \
+    --symbol '?get_player_dead@t_save_game_header@@QBEPBDXZ'
+```
+
+Record an external when LINK first encounters it in object order.
+Within a file, process definitions in COFF symbol order, then unresolved
+references in COFF symbol order. A reference can introduce a name before
+its defining object. Later references and definitions keep that position.
+Jumps sharing a bucket run in reverse order of introduction. Compare the
+neighbours on the original bucket-only chain so disagreements stay visible.
+
+The paired objects at 18175751a and 2a9245576 give 9,558 single-name
+jumps. At either candidate table size, 4,003 cross-object pairs and all
+254 same-object pairs agree. Using one pass within each object instead
+leaves 30 same-object reversals. The two remaining cross-object reversals
+point to inferred interfaces in singleselectionwindow at 0x66a9c0 and
+0x678ef0. A changed first reference could also cause a reversal. Apply
+the narrower range only to proposals keeping that reference in place.
+
+| Chinese SoD body | Bucket bounds | With first use | Evidence |
+| --- | --- | --- | --- |
+| 0x58c390 | 3539 | 3539 | The movie helper is first seen in kb between winmgr and creature_bank in reverse order. Android supplies ShowBorderedMovie. |
+| 0x58f2c0 | 184–186 | 185 | kb comes after advmgr and before overview. Neither endpoint can tie. The TCP reader's name is still unknown. |
+| 0x66a9c0 | 5674–5676 | 5675–5676 | objnames already references TDebugBreak. The later message constructor would precede it in 5674. |
+| 0x678ef0 | 5912–5913 | 5913 | The rmg vector destructor helper precedes the getter. A const char pointer gives 5913, an unsigned one 5912. |
+
+The later snapshot favours 7,124 buckets by one anchor. The last
+jump goes to 0x628d40, the count insertion for the vector of
+`type_map_def*`. Its hash gives 7,123 at size 7,124 and wraps to
+3,027 at size 7,123. Another 26 names including this inferred class
+fit the chain under both interpretations. Keep both sizes available
+to distinguish an inferred template name from an independent pin.
+
 A global operator uses just one delimiter after its name code. For
 example, SoD's `operator>>(TRawIStream&, TObjectType&)` at 0x5c8250
 lands in 3181..3182. Translating `??5@YI` to `??5@YA` yields 3182.
