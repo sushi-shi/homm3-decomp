@@ -43,7 +43,7 @@ DATA(0x00660428) const TAdvObjectTraits* akAdvObjectTypeTraits =
 // object's .rdata at 0x63a6e4, 4 modulo 8, directly behind advmgr's
 // CAdvPopup vtable; the SoD 3.1 /Od loader (0x4441bb) steps its index by 2.
 DATA(0x0063a6e4)
-static const int g_adventureObjectNameRows[] = {
+static const int g_adventureObjectBaseTypes[] = {
     165, 114, 166, 115, 167, 116, 168, 117, 169, 118, 170, 119,
     171, 120, 172, 121, 173, 122, 174, 123, 175, 124, 176, 125,
     177, 126, 178, 127, 179, 128, 180, 129, 181, 130, 182, 131,
@@ -119,10 +119,10 @@ void InitializeAdvObjectTypeTraitsTable()
     }
 
     int j;
-    for (j = 0; j < sizeof(g_adventureObjectNameRows)
-                        / sizeof(g_adventureObjectNameRows[0]); j += 2) {
-        aAdvObjectTypeTraitsImp[g_adventureObjectNameRows[j]]
-            .m_baseType = g_adventureObjectNameRows[j + 1];
+    for (j = 0; j < sizeof(g_adventureObjectBaseTypes)
+                        / sizeof(g_adventureObjectBaseTypes[0]); j += 2) {
+        aAdvObjectTypeTraitsImp[g_adventureObjectBaseTypes[j]]
+            .m_baseType = g_adventureObjectBaseTypes[j + 1];
     }
     for (j = 0; j < sizeof(g_adventureObjectDecorationIds)
                         / sizeof(g_adventureObjectDecorationIds[0]); j++) {

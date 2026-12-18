@@ -878,9 +878,10 @@ with no MAX change.
     221, 223, 230) map to.
   - `readObjectType` and the editor's placers rewrite every template's
     type through it.
-  - Now `m_baseType`. The override table's own spellings
-    (`TAdvObjectNameRow`, `g_adventureObjectNameRows`) wait for the
-    random-map generator's Rust exporter, which binds them.
+  - The field is now `m_baseType`. The game reads
+    `g_adventureObjectBaseTypes` as 46 pairs of integers. Chinese SoD
+    0x4441bb advances two elements per pair. The generator exports those
+    same pairs without introducing a second record type in the game.
 - **`NewfullMap::m_objectTypeIndex[232]`:** the per-class objects.txt
   templates, now `m_objectTypeTemplates`.
 - **`CObjectType::m_objectTypeIndex`:** the template's index in this
@@ -982,7 +983,6 @@ with no MAX change.
 #### Decision list (ON2 round 2)
 | name | reading | why it waits |
 |---|---|---|
-| `TAdvObjectNameRow`, `g_adventureObjectNameRows` and the field `m_nameRow` | The table remaps variant object types to base types. | The Rust exporter (`tools/homm3-rmg-data`, `homm3-rmg/src/object.rs`) binds these spellings, so they are renamed with the generator crates. |
 | `m_heroLocators`, `HERO_LOCATOR_0..4_ID` | The selected-hero highlight frames over the portraits. They also take the slot's clicks and hover. | Dreamcast's "locator" is the whole hero slot, so the name is arguable. |
 | `castleOpen` | Raised by the fort page and the tavern: "a modal town page is up". | It may be a HoMM2-era spelling. |
 | `TQuestGuard`/`TSeerData::m_visitedPlayers` | Behaviour is correct. Dreamcast spells it `playerInfo` (read by `PlayerHasInfo`). | Native-spelling restore, not a contradiction. |
