@@ -667,7 +667,7 @@ public:
     // m_fileHeaders: the map or saved-game files GetHeaders scans in
     // "maps" or "games"; CheckMissingHeaders checks it with request-flag 0.
     // m_randomMapHeaders: the generated maps GetHeaders scans in
-    // "random_maps" (getHeaderDirectory, m_randomMapMode). The Complete-only
+    // "random_maps" (get_file_directory, m_randomMapMode). The Complete-only
     // opcode-1083 messages send it to joining players
     // (t_map_list_update). SortMaps sorts one of the two by
     // m_randomMapMode and refills SelectionHeaders from it through the
@@ -821,9 +821,9 @@ public:
 
 private:
     void update_random_map();
+    void show_saved_random_maps();
 
 public:
-    void toggleGeneratedMapList();
     // Retail 0x584c40 (no DC row proven): the post-join roster
     // re-seat OnNewPlayerMsg's non-advanced arm runs. Ordinal name.
     // Dreamcast declares SetupSecondMenu and RestoreFirstMenu between
@@ -932,8 +932,12 @@ public:
     // retail widened DC's (cFilename, pHeader) with the dir argument
     // its chdir dance needs.
     int GetFileSpecNbr();
-    char* getHeaderDirectory();
-    void changeToHeaderDirectory();
+
+private:
+    const char* get_file_directory() const;
+    void change_to_file_directory();
+
+public:
     std::vector<GameSelectionHeadersStruct>& get_header_list();
     void GetHeaders(std::vector<GameSelectionHeadersStruct>& headers);
     void setMapHeaders(
