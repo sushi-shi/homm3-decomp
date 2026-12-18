@@ -397,20 +397,20 @@ TObjectType& TObjectType::setBCellTrigger(unsigned x, unsigned y, bool trigger)
 
 // Recommended terrain must stay within the new set of legal terrains.
 MAC_ADDRESS(0x223e4c, 0x48)
-TObjectType& TObjectType::setTerrainMask(const TTerrainMask& mask)
+TObjectType& TObjectType::setTerrainMask(const TTerrainMask& newTerrainMask)
 {
-    assert(!mask[eTerrainRock]);
-    _m_recommendedTerrainMask &= mask;
-    _m_terrainMask = mask;
+    assert(!newTerrainMask[eTerrainRock]);
+    _m_recommendedTerrainMask &= newTerrainMask;
+    _m_terrainMask = newTerrainMask;
     return *this;
 }
 
 MAC_ADDRESS(0x223e94, 0xc)
-TObjectType& TObjectType::setRecommendedTerrainMask(const TTerrainMask& mask)
+TObjectType& TObjectType::setRecommendedTerrainMask(const TTerrainMask& newRecommendedTerrainMask)
 {
-    assert((mask & ~_m_terrainMask).none());
-    assert(!mask[eTerrainRock]);
-    _m_recommendedTerrainMask = mask;
+    assert((newRecommendedTerrainMask & ~_m_terrainMask).none());
+    assert(!newRecommendedTerrainMask[eTerrainRock]);
+    _m_recommendedTerrainMask = newRecommendedTerrainMask;
     return *this;
 }
 
