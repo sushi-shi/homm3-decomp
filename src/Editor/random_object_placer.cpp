@@ -27,7 +27,7 @@
 
 // Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
 // release build compiles the trace out, and nothing here calls it.
-// The placer's own copy of the debugger trace (debugTrace's body), which
+// The placer's own copy of the debugger trace (DebugOut's body), which
 // nothing here calls: the unoptimized SoD 3.1 game keeps it ahead of the
 // placer's constructor (0x62de40). Debug build only, as rmg.cpp's (no
 // retail image, game or editor, keeps a trace of it).

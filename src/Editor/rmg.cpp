@@ -462,7 +462,7 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x5f6590, unconfirmed in
 // Complete): the release build compiles the trace and its calls out.
-// The generator's own debugger trace: debugTrace's body (game.cpp), under
+// The generator's own debugger trace: DebugOut's body (game.cpp), under
 // the debug build only. The unoptimized SoD 3.1 game keeps it as this
 // object's first code (0x5f6590), called from openConnectionPath and
 // make_map; Complete and every map editor lack its format strings, and

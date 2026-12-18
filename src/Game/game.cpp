@@ -187,7 +187,8 @@ enum EGameDifficulty {
 // its callers' trace lines are compiled out of the release build, so nothing
 // calls it.
 // The debugger trace: formats into a 4 KB buffer and hands it, then a line
-// break, to OutputDebugString. The name is ours.
+// break, to OutputDebugString. DebugOut(char*, ...) fits the Chinese SoD
+// jump at 1916 in 1916..1917. The name remains inferred.
 //
 // Evidence: Complete has none of the callers' format strings, while game.obj
 // still names OutputDebugStringA, the KERNEL32 import the linked table drops
@@ -197,7 +198,7 @@ enum EGameDifficulty {
 // TransmitSaveGame and ReceiveSaveGame ("Loading game: [%s]", "Received
 // block #%d size=%d"), the combat AI ("%s moving to hex %d"), GoBerserk and
 // soundManager::Close ("Waiting %d msec for threads to close...").
-void debugTrace(const char* format, ...)
+void DebugOut(char* format, ...)
 {
     va_list args;
     char buffer[4096];

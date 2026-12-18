@@ -785,7 +785,7 @@ whose differing bytes are known product deltas.
   an inline helper from an out-of-line one. Restored from it: the dropped
   `t_impl::get_boundary`, `move` and `change_parameters` and their
   `t_enclosure` forwarders (the missing IFC20 import), and game.cpp's
-  `debugTrace` (the missing KERNEL32 import, `OutputDebugStringA`); see
+  `DebugOut` (the missing KERNEL32 import, `OutputDebugStringA`); see
   [link-layout](link-layout.md#the-four-that-were-left-lane-fi-2026-12-07).
   Leads not acted on: where the `/Od` build calls `TTextResource::operator[]`
   ours calls `GetText` (identical bodies, ambiguous; GetText is kept by
