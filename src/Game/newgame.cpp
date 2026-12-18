@@ -98,7 +98,7 @@ void game::initialize_new_game(int difficulty, int campaignMap,
     // counted in the computer-only arm and never read; Dreamcast's
     // iCurComputer local confirms that one.
     int iCurColor = 0;
-    int iCurPlayer = 0;
+    int unusedCounter = 0;
     int humanCount = 0;
     int iCurComputer = 0;
 

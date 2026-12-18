@@ -34,8 +34,8 @@ DATA(0x0069ca28) static TMultiPlayerWindow* g_multiplayerWindow;
 // in its .data. remote.cpp and the rest reach it through remote.h.
 DATA(0x0069ca50) CHotSeatMan* pHotSeatMan = NULL;
 
-bool InitRemote(eNetGameType netGameType, const char* sUserName);
-bool InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
+bool InitRemote(eNetGameType iMPType, const char* sUserName);
+bool InitConnection(char* IpAddressOrPhoneNbr, _DPCOMPORTADDRESS* comportInfo);
 
 // Dead in retail (never called; SoD 3.1 /Od 0x5be2c0, unconfirmed in
 // Complete): nothing calls it, so the linker drops its body.
@@ -61,15 +61,16 @@ public:
 
     DC_ADDRESS(0x101e00, 0x98)
     DC_LOC(141, 2)
-    CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize,
-                           char* text, char* fontName,
-                           int color, font::EJustify justification,
-                           char* backgroundIcon, int backgroundFrame,
-                           int textWidgetId, int textWidgetStyle, int readType, int insetX,
-                           int insetY)
-        : textEntryWidget(textWidgetX, textWidgetY, w, h, textSize, text, fontName, color,
-                          justification, backgroundIcon, backgroundFrame, textWidgetId,
-                          textWidgetStyle, readType, insetX, insetY)
+    CMultiPlayerWindowEdit(int textWidgetX, int textWidgetY,
+        int textWidgetWidth, int textWidgetHeight, int textStringSize,
+        char* textString, char* textFontName, int colorIndex,
+        font::EJustify justification, char* backgroundIconName,
+        int backgroundFrame, int textWidgetId, int textWidgetStyle,
+        int iReadType, int textInsetX, int textInsetY)
+        : textEntryWidget(textWidgetX, textWidgetY, textWidgetWidth,
+              textWidgetHeight, textStringSize, textString, textFontName,
+              colorIndex, justification, backgroundIconName, backgroundFrame,
+              textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
     }
     // Slot 15. Defined in the class, as the dialog edits below are.

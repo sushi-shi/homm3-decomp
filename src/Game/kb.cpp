@@ -4034,10 +4034,10 @@ DC_LOC(4077, 12)
 short game::get_base_map_score() const
 {
     short turn = get_current_turn();
-    playerData* pPlayer = gpGame->GetLocalPlayer();
+    playerData* localPlayer = gpGame->GetLocalPlayer();
     int gamePos = gpGame->GetLocalPlayerGamePos();
 
-    short score = 200 - (turn + 10) / (pPlayer->numTowns + 5)
+    short score = 200 - (turn + 10) / (localPlayer->numTowns + 5)
                   + (bDefeatedAllPlayers ? 25 : 0)
                   + (iWhichPlayerFoundGrail == gamePos ? 25 : 0);
     return score;
