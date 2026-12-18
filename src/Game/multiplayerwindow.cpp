@@ -1247,11 +1247,11 @@ bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* passwo
                              const_cast<char*>(password)))
         return false;
 
-    int version = g_installedGameContext;
+    t_install_level installLevel = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
     strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-    gsThisNetPlayerInfo.m_version = version;
+    gsThisNetPlayerInfo.m_installLevel = installLevel;
 
     if (pDPlay->GetLastError())
         return false;
@@ -1284,14 +1284,14 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
                              const_cast<char*>(password)))
         return false;
 
-    int version = g_installedGameContext;
+    t_install_level installLevel = g_installedGameContext;
     gsThisNetPlayerInfo.dpid = pDPlay->CreatePlayer(
-        gConfig.cNetName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &installLevel, sizeof(installLevel), NULL);
     if (!gsThisNetPlayerInfo.dpid)
         return false;
 
     strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-    gsThisNetPlayerInfo.m_version = version;
+    gsThisNetPlayerInfo.m_installLevel = installLevel;
 
     if (iMPNetProtocol == MP_TCP)
         pDPlay->GetIPAddress(gsThisNetPlayerInfo.dpid, localIPAddress);

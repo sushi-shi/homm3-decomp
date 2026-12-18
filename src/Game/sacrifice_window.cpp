@@ -380,7 +380,7 @@ void type_sacrifice_window::create_artifact_widgets(
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widget_id++,
-        gpGame->iGameType >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
+        gpGame->iGameType >= GAME_TYPE_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
         0x800);
     backgroundBorder->SetPlayerPaletteColors(cur_player);
     Widgets.push_back(backgroundBorder);
@@ -392,7 +392,7 @@ void type_sacrifice_window::create_artifact_widgets(
     def.m_width = 44;
     def.m_height = 44;
     def.m_image = "artifact.def";
-    long count = gpGame->iGameType >= GAME_VERSION_SOD
+    long count = gpGame->iGameType >= GAME_TYPE_SOD
         ? kNumArtifactSlots + 1 : kNumArtifactSlots;
     for (i = 0; i < count; ++i) {
         def.m_x = slot_definitions[i].x;
@@ -905,7 +905,7 @@ DC_LOC(865, 8)
 void type_sacrifice_window::update_all_slots()
 {
     long slot;
-    long slotCount = gpGame->iGameType >= GAME_VERSION_SOD ? 19 : 18;
+    long slotCount = gpGame->iGameType >= GAME_TYPE_SOD ? 19 : 18;
     for (slot = 0; slot < slotCount; ++slot) {
         update_slot(TArtifactSlot(slot));
     }

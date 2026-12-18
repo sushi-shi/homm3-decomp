@@ -79,17 +79,17 @@ TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
 // sentinel for a slot the computer takes.
 const int g_setupPlayerPosComputer = 10;
 
-// InitNewGame accepts game.h's three EMapFormatVersion values and tests
+// initialize_new_game accepts game.h's three EMapFormatVersion values and tests
 // them in the order Shadow of Death, Restoration of Erathia, Armageddon's
-// Blade.
-
+// Blade. The optional header and stream pointers match the Chinese
+// initialize_new_game jump at 0x5c5200 (bucket 805).
 VA(0x00513320, 0x41A)
 DC_ADDRESS(0x1034fc, 0x2f8)
 MAC_ADDRESS(0x1323a0, 0x3bc)
 OD_ADDRESS(0x5c5200, 0x3ae)
 DC_LOC(224, 111)
-void game::InitNewGame(int difficulty, int campaignMap,
-                       NewSMapHeader* mapHeader, TAbstractFile* infile)
+void game::initialize_new_game(int difficulty, int campaignMap,
+                               NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile)
 {
     // The /Od SoD 3.1 body (0x5c5200) zeroes four counters here; Dreamcast
     // names iCurColor and iCurComputer (the other two names are ours).
@@ -107,8 +107,8 @@ void game::InitNewGame(int difficulty, int campaignMap,
     sSetup.initializationNumHumans =
         static_cast<signed char>(giNumHumanPlayers);
 
-    if (mapHeader) {
-        this->sMapHeader = *mapHeader;
+    if (psMapHeaderDefault) {
+        this->sMapHeader = *psMapHeaderDefault;
     } else if (infile) {
         this->sMapHeader.Read(infile, campaignMap);
     } else {
@@ -179,7 +179,7 @@ void game::InitNewGame(int difficulty, int campaignMap,
 // Dead in retail (never called; SoD 3.1 /Od 0x5c56a0, unconfirmed in
 // Complete): the selection window already supplies the player names.
 //
-// Evidence: both versions leave this member empty between InitNewGame
+// Evidence: both versions leave this member empty between initialize_new_game
 // and ShowScenInfo. Its Dreamcast spelling matches the SoD jump table.
 DC_ADDRESS(0x1037f4, 0x4)
 OD_ADDRESS(0x5c56a0, 0x13)

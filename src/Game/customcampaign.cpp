@@ -1716,7 +1716,7 @@ public:
 };
 }  // namespace
 
-// Complete-only, and game::NewMap's second campaign callee (the first is
+// Complete-only, and game::start_map's second campaign callee (the first is
 // t_campaign_state::DoPreLoadCustomization). The scenario's chosen start option
 // names the crossover slot, that slot's hero pool is copied out of the
 // campaign, and the map's placeholders take from it in power-rating order:
@@ -1736,7 +1736,7 @@ public:
 // the address of subscript zero at 0x4f1663. Only erase uses begin()
 // at 0x4f1678.
 VA(0x00487290, 0x664)
-MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::NewMap +0x7ce), retail-only
+MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::start_map +0x7ce), retail-only
 void t_scenario::convert_placeholders()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
@@ -1845,7 +1845,7 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
     }
 }
 
-// Complete-only, and game::NewMap's third campaign callee. The crossover
+// Complete-only, and game::start_map's third campaign callee. The crossover
 // slot's own artifact pool is copied out of the campaign and every artifact
 // still equipped or carried by a pool hero that has NOT been placed on this
 // map (its availability byte is still the tavern-pool sentinel) is added to
@@ -1858,7 +1858,7 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
 // loops reuse one index. The local artifact is built with the TArtifact
 // constructor.
 VA(0x00487900, 0x2CD)
-MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::NewMap +0x5cb), retail-only
+MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::start_map +0x5cb), retail-only
 void t_scenario::setup_map()
 {
     t_campaign_state* campaign = &gpGame->sCampaign;
@@ -1980,7 +1980,7 @@ bool t_scenario::uses_pool(int pool) const
 // The prerequisite bitmap is (numScenarios + 7) / 8 bytes read into ONE
 // dword and unpacked a bit at a time into the byte vector at +0x18, and the
 // two crossover planes are Dinkumware bitsets built the same way that
-// game::LoadMap builds the map's own artifact plane. Campaign files older
+// game::load_map builds the map's own artifact plane. Campaign files older
 // than version 6 carry a 129-bit artifact plane, which is copied bit by bit
 // into the 144-bit member.
 
@@ -2144,7 +2144,7 @@ void t_scenario::start(
     stream.pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(&stream);
     TStreamBufFile file(&inflateBuf);
-    gpGame->NewMap(&file, playerHeroFaces, this, -1);
+    gpGame->start_map(file, playerHeroFaces, this, GAME_TYPE_DEFAULT);
 }
 
 // Complete's constructor and destructor live before their callers in this
@@ -3476,7 +3476,7 @@ VA_COMPGEN(0x0048ece0, 0x37, BITSET_TEST, Bitset129)
 VA_COMPGEN(0x0048ed20, 0x25, BITSET_TIDY, Bitset129)
 
 // bitset<129>::reference::operator=, called by t_scenario::read and
-// game::LoadMap.
+// game::load_map.
 VA_COMPGEN(0x0048ead0, 0x6A, BITSET_REFERENCE_ASSIGN, Bitset129)
 
 VA_COMPGEN(0x0054c6f0, 0x39, VECTOR_ERASE, type_artifact)

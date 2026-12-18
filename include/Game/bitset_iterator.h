@@ -87,7 +87,7 @@ inline bool operator!=(const bitset_iterator_type<N>& left,
 }
 
 // SoD 3.1 /Od 0x4fd040 / 0x4fd080 / 0x4fd0c0 form: the range factories
-// game::LoadMap's legacy-artifact copy and transform take their iterators
+// game::load_map's legacy-artifact copy and transform take their iterators
 // from (each builds the iterator in a local and returns it).
 //
 // Evidence: the SoD jumps fit these spellings.

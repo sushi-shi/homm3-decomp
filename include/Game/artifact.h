@@ -77,7 +77,7 @@ struct TArtifactTraits {
     // component. Both are indices into gCombinationArtifacts, or -1.
     int m_comboType;              // +0x14
     int m_targetCombo;            // +0x18
-    // bool: SoD 3.1 game::LoadMap (/Od 0x547cb7) copies it into the bool
+    // bool: SoD 3.1 game::load_map (/Od 0x547cb7) copies it into the bool
     // reservedArtifactInfo with a plain byte move, no conversion.
     bool m_disabled;              // +0x1c
     // Removing this artifact requires rebuilding the available-spell list.

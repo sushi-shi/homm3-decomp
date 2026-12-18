@@ -646,31 +646,33 @@ void type_obscuring_object::initialize()
     extra_info = 0;
 }
 
+// Chinese SoD 0x56a6f0 and 0x56aa30 admit the TAbstractFile* overloads
+// of load and save. Dreamcast and Android retain the older void* interface.
 VA(0x004d74f0, 0xD6)
 DC_ADDRESS(0x0cab54, 0x102)
 MAC_ADDRESS(0x0f22e0, 0x194)
 OD_ADDRESS(0x56a6f0, 0x105)
 DC_LOC(418, 18)
-bool type_obscuring_object::load(void* infile)
+bool type_obscuring_object::load(TAbstractFile* infile)
 {
-    if (static_cast<TAbstractFile*>(infile)->read(&mapX, sizeof(mapX)) < sizeof(mapX))
+    if (infile->read(&mapX, sizeof(mapX)) < sizeof(mapX))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&mapY, sizeof(mapY)) < sizeof(mapY))
+    if (infile->read(&mapY, sizeof(mapY)) < sizeof(mapY))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
+    if (infile->read(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&valid, sizeof(valid)) < sizeof(valid))
+    if (infile->read(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&obscured_location, sizeof(obscured_location))
+    if (infile->read(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&type, sizeof(type))
+    if (infile->read(&type, sizeof(type))
             < sizeof(type))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&was_trigger, sizeof(was_trigger))
+    if (infile->read(&was_trigger, sizeof(was_trigger))
             < sizeof(was_trigger))
         return false;
-    if (static_cast<TAbstractFile*>(infile)->read(&extra_info, sizeof(extra_info))
+    if (infile->read(&extra_info, sizeof(extra_info))
             < sizeof(extra_info))
         return false;
     return true;
@@ -736,26 +738,26 @@ DC_ADDRESS(0x0cad80, 0xe0)
 MAC_ADDRESS(0x0f26e8, 0x194)
 OD_ADDRESS(0x56aa30, 0x105)
 DC_LOC(498, 18)
-bool type_obscuring_object::save(void* outfile)
+bool type_obscuring_object::save(TAbstractFile* outfile)
 {
-    if (static_cast<TAbstractFile*>(outfile)->write(&mapX, sizeof(mapX)) < sizeof(mapX))
+    if (outfile->write(&mapX, sizeof(mapX)) < sizeof(mapX))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&mapY, sizeof(mapY)) < sizeof(mapY))
+    if (outfile->write(&mapY, sizeof(mapY)) < sizeof(mapY))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
+    if (outfile->write(&mapZ, sizeof(mapZ)) < sizeof(mapZ))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&valid, sizeof(valid)) < sizeof(valid))
+    if (outfile->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&obscured_location, sizeof(obscured_location))
+    if (outfile->write(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&type, sizeof(type))
+    if (outfile->write(&type, sizeof(type))
             < sizeof(type))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&was_trigger, sizeof(was_trigger))
+    if (outfile->write(&was_trigger, sizeof(was_trigger))
             < sizeof(was_trigger))
         return false;
-    if (static_cast<TAbstractFile*>(outfile)->write(&extra_info, sizeof(extra_info))
+    if (outfile->write(&extra_info, sizeof(extra_info))
             < sizeof(extra_info))
         return false;
     return true;
@@ -4023,7 +4025,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_field64 = Widgets.back();
 
     const char* backgroundName =
-        gpGame->iGameType >= GAME_VERSION_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
+        gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, 0x800));
     Widgets.push_back(new textWidget(
@@ -4274,7 +4276,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, 0x26, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->iGameType >= GAME_VERSION_SOD)
+    if (gpGame->iGameType >= GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, 0x27, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -4332,7 +4334,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, 0x13, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-    if (gpGame->iGameType >= GAME_VERSION_SOD)
+    if (gpGame->iGameType >= GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, 0x14, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -5348,7 +5350,7 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
 // test at 0x103f74 reads that row's byte directly. Windows too omits a call;
 // playerData::IsHuman has its retained out-of-line body in game.cpp.
 // The body is SoD 3.1 /Od 0x57c0c0's, `placed = false` included, plus
-// Complete's version guard; that guard reads m_gameVersion directly, as
+// Complete's version guard; that guard reads iGameType directly, as
 // the rest of this file does (the accessor call costs the caller the
 // tuples that move the first bitset<12>::_Xran out of its inline budget).
 VA(0x004e3070, 0x339)
@@ -6723,10 +6725,10 @@ const int& t_limit(const int& minimum, const int& value, const int& maximum);
 // COMDAT pairing: bitset<144>::test.
 VA_COMPGEN(0x0044d4d0, 0x37, BITSET_TEST, Bitset144)
 
-// The bitset<70> cleanup shared by LoadMap, markArtifactSpells and
+// The bitset<70> cleanup shared by load_map, markArtifactSpells and
 // readTownData.
 VA_COMPGEN(0x004cfa10, 0x25, BITSET_TIDY, Bitset70)
 
 // bitset<70>::reference::operator=, called by markArtifactSpells and
-// game::LoadMap.
+// game::load_map.
 VA_COMPGEN(0x004cefa0, 0x67, BITSET_REFERENCE_ASSIGN, Bitset70)

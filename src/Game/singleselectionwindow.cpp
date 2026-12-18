@@ -406,7 +406,7 @@ DATA(0x0069fda0) bool notifyNoSaved = false;
 // The eight-seat table SetHumanSlot consults in network load mode before
 // the plain unassigned fill.
 // DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
-// game::Load also restores this table from t_save_game_header::m_humanPlayer;
+// game::Load also restores this table from t_save_game_header::m_wasHuman;
 // its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
 DATA(0x0069fda4) int g_wasHuman[kNumPlayers] = {0};
 // Temporary game snapshot made by the retail campaign-brief constructor;
@@ -537,7 +537,7 @@ static bool HasRandomHero(int gamePos)
 MAC_ADDRESS(0x16e420, 0x100)
 bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
 {
-    m_header.Load(infile, 42);
+    m_header.Load(infile, game::SavedGameVersion);
     infile->read(&m_setup, sizeof(m_setup));
     infile->read(&m_wasHuman, sizeof(m_wasHuman));
     infile->read(&m_heroAvailability, sizeof(m_heroAvailability));
@@ -1081,7 +1081,7 @@ MAC_ADDRESS(0x16e748, 0x38)
 OD_ADDRESS(0x669e40, 0x2b)
 bool CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    return !m_mapHeader.Load(infile, 42);
+    return !m_mapHeader.Load(infile, game::SavedGameVersion);
 }
 
 VA(0x00577A30, 0x18)
@@ -1498,7 +1498,7 @@ bool CNetPlayerHandler::AddNewPlayer(CNetPlayerInfo* pNetPlayer)
             m_humanPlayers[i].Clear();
             strcpy(m_humanPlayers[i].sName, pNetPlayer->sName);
             m_humanPlayers[i].dpid = pNetPlayer->dpid;
-            m_humanPlayers[i].m_version = pNetPlayer->m_version;
+            m_humanPlayers[i].m_installLevel = pNetPlayer->m_installLevel;
             return true;
         }
     }
@@ -2444,7 +2444,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     m_randomMapMode = false;
     g_scenarioListVisibleRows = 18;
 
-    m_commonGameContext = g_installedGameContext;
+    m_commonInstallLevel = g_installedGameContext;
     m_townHeadingId = STARTING_TOWN_HEADER_ID;
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE)
@@ -3331,8 +3331,9 @@ void TSingleSelectionWindow::SetupLoadGameMode()
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!versionData.get())
                     continue;
-                int version = *reinterpret_cast<int*>(versionData.get());
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
+                t_install_level installLevel =
+                    *reinterpret_cast<t_install_level*>(versionData.get());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), installLevel);
                 add_new_player(&player);
             }
         }
@@ -3344,13 +3345,13 @@ void TSingleSelectionWindow::SetupLoadGameMode()
         }
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
-        gsThisNetPlayerInfo.m_version = g_installedGameContext;
+        gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         delete pHotSeatMan;
         pHotSeatMan = NULL;
     } else {
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-        gsThisNetPlayerInfo.m_version = g_installedGameContext;
+        gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         add_new_player(&gsThisNetPlayerInfo);
     }
 
@@ -3397,8 +3398,9 @@ void TSingleSelectionWindow::SetupNewGameMode()
                     pDPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!versionData.get())
                     continue;
-                int version = *reinterpret_cast<int*>(versionData.get());
-                CNetPlayerInfo player(curr->GetName(), curr->GetId(), version);
+                t_install_level installLevel =
+                    *reinterpret_cast<t_install_level*>(versionData.get());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId(), installLevel);
                 add_new_player(&player);
             }
         }
@@ -3410,13 +3412,13 @@ void TSingleSelectionWindow::SetupNewGameMode()
         }
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gpGame->player[0].cName);
-        gsThisNetPlayerInfo.m_version = g_installedGameContext;
+        gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         delete pHotSeatMan;
         pHotSeatMan = NULL;
     } else {
         gsThisNetPlayerInfo.dpid = 1;
         strcpy(gsThisNetPlayerInfo.sName, gConfig.cNetName);
-        gsThisNetPlayerInfo.m_version = g_installedGameContext;
+        gsThisNetPlayerInfo.m_installLevel = g_installedGameContext;
         add_new_player(&gsThisNetPlayerInfo);
     }
 
@@ -3554,10 +3556,9 @@ void TSingleSelectionWindow::setup_random_map()
 // redraw and send the new positions to the other machines.
 //
 // Evidence: Chinese SoD 0x6754a0 and Mac 0x178800..0x178834 assign the
-// three format versions in separate branches. The prior nested options
-// record added two VC6 tuples per field access. With that record and
-// unbraced branches VC6 expanded ~vector<THeroID> in the epilogue (97.69%).
-// Direct fields and the braced version branches keep the call at cb 760.
+// three format versions in separate branches. As in BeginNewGame,
+// the unbraced branches with a t_install_level preserve the call to
+// ~vector<THeroID>. Bracing the branches with this type expands it.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)  // Complete-only random-map player/setup rebuild
 void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
@@ -3570,14 +3571,13 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     header.HasTwoLayers = m_mapLevels > 1;
     header.iDifficulty = 1;
     header.IsPlayable = 1;
-    if (m_commonGameContext == GAME_CONTEXT_SOD
-            || m_commonGameContext == GAME_CONTEXT_COMPLETE) {
+    if (m_commonInstallLevel == GAME_CONTEXT_SOD
+            || m_commonInstallLevel == GAME_CONTEXT_COMPLETE)
         header.iVersion = MAP_FORMAT_SHADOW_OF_DEATH;
-    } else if (m_commonGameContext == GAME_CONTEXT_AB) {
+    else if (m_commonInstallLevel == GAME_CONTEXT_AB)
         header.iVersion = MAP_FORMAT_ARMAGEDDONS_BLADE;
-    } else {
+    else
         header.iVersion = MAP_FORMAT_RESTORATION_OF_ERATHIA;
-    }
     header.minNumHumanPlayers = 1;
     if (m_humanPlayerCount == -1)
         header.maxNumHumanPlayers = 8;
@@ -3612,7 +3612,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     strcpy(m_localHeader.m_description, (*GameText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION]);
     m_localHeader.m_header = header;
 
-    gpGame->InitNewGame(gpGame->sSetup.difficulty, 0, &header, NULL);
+    gpGame->initialize_new_game(gpGame->sSetup.difficulty, 0, &header, NULL);
     m_localHeader.m_setup = gpGame->sSetup;
     m_currentHeader = &m_localHeader;
 
@@ -3717,27 +3717,28 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 }
 
 // Map and save versions index the installed-game feature table.
-// SoD emits these after SetupAdvancedOptions, between getGameVersion
+// SoD emits these after SetupAdvancedOptions, between get_game_type
 // (0x676850) and ResetAdvancedOptions (0x6768f0). The two conversions
-// also serve OnBeginGame and add_new_player.
-inline int mapVersionClass(int mapVersion)
+// also serve OnBeginGame and add_new_player. Their jumps (buckets
+// 1470 and 755) agree on t_install_level for both return types.
+inline t_install_level get_map_version_install_level(int mapVersion)
 {
     if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
-        return 2;
+        return GAME_CONTEXT_SOD;
     else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
-        return 1;
+        return GAME_CONTEXT_AB;
     else
-        return 0;
+        return GAME_CONTEXT_ROE;
 }
 
-inline int savedGameVersionClass(int gameVersion)
+inline t_install_level get_game_type_install_level(type_game_type gameType)
 {
-    if (gameVersion == GAME_VERSION_SOD)
-        return 2;
-    else if (gameVersion == GAME_VERSION_AB)
-        return 1;
+    if (gameType == GAME_TYPE_SOD)
+        return GAME_CONTEXT_SOD;
+    else if (gameType == GAME_TYPE_AB)
+        return GAME_CONTEXT_AB;
     else
-        return 0;
+        return GAME_CONTEXT_ROE;
 }
 
 // SoD 3.1 /Od (0x675de0) fixes the source shape: one combined early-return
@@ -3762,14 +3763,14 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
 
     if (gbRemoteOn) {
         if (loadMode) {
-            int gameVersionClass =
-                savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-            if (!g_gameContextFeatures[m_commonGameContext][gameVersionClass]) {
+            t_install_level requiredLevel =
+                get_game_type_install_level(m_currentHeader->m_saved.get_game_type());
+            if (!g_gameContextFeatures[m_commonInstallLevel][requiredLevel]) {
                 if (IsHost()) {
                     NormalDialog(
                         format_string(
                             (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
-                            g_installedGameContext == 1
+                            g_installedGameContext == GAME_CONTEXT_AB
                                 ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
                                 : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3777,13 +3778,13 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
                 return;
             }
         } else if (!m_randomMapSelected) {
-            int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
-            if (m_commonGameContext < mapVersion) {
+            t_install_level requiredLevel = get_map_version_install_level(gpGame->sMapHeader.iVersion);
+            if (m_commonInstallLevel < requiredLevel) {
                 if (IsHost()) {
                     NormalDialog(
                         format_string(
                             (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
-                            g_installedGameContext == 1
+                            g_installedGameContext == GAME_CONTEXT_AB
                                 ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
                                 : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4375,10 +4376,10 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
     if (loadMode || saveGameMode) {
         if (pHeader->m_saved.load(NULL))
             return 1;
-        pHeader->m_header = pHeader->m_saved.getMapHeader();
-        pHeader->m_setup = pHeader->m_saved.getMapSetup();
+        pHeader->m_header = pHeader->m_saved.get_map_header();
+        pHeader->m_setup = pHeader->m_saved.get_setup();
     } else {
-        gpGame->InitNewGame(1, 0, NULL, NULL);
+        gpGame->initialize_new_game(1, 0, NULL, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
         pHeader->m_header = gpGame->sMapHeader;
@@ -4521,10 +4522,10 @@ void TSingleSelectionWindow::UpdateGameVars()
     if (loadMode) {
         // SetText can run widget code; retail resolves this row afterwards.
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
-        memcpy(gpGame->playerDead, loaded.m_saved.getDeadPlayers(),
-               sizeof(loaded.m_saved.m_deadPlayer));
-        memcpy(g_wasHuman, loaded.m_saved.getHumanPlayers(),
-               sizeof(loaded.m_saved.m_humanPlayer));
+        memcpy(gpGame->playerDead, loaded.m_saved.get_player_dead(),
+               sizeof(loaded.m_saved.m_playerDead));
+        memcpy(g_wasHuman, loaded.m_saved.get_was_human(),
+               sizeof(loaded.m_saved.m_wasHuman));
     }
 }
 
@@ -5643,10 +5644,10 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
         monsterStrength = rand() % 3 - 1;
 
     type_release_version mapVersion;
-    if (m_commonGameContext == GAME_CONTEXT_SOD
-            || m_commonGameContext == GAME_CONTEXT_COMPLETE)
+    if (m_commonInstallLevel == GAME_CONTEXT_SOD
+            || m_commonInstallLevel == GAME_CONTEXT_COMPLETE)
         mapVersion = RMG_MAP_SHADOW_OF_DEATH;
-    else if (m_commonGameContext == GAME_CONTEXT_AB)
+    else if (m_commonInstallLevel == GAME_CONTEXT_AB)
         mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
     else
         mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
@@ -5886,7 +5887,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             TTownType townType = GetDisplayTown(i);
             unsigned short legal = static_cast<unsigned short>(
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
-            if (!m_commonGameContext)
+            if (!m_commonInstallLevel)
                 legal &= ~0x100;
             pThisPlayer->m_townType = pick_prev_alignment(legal, townType);
             CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
@@ -5914,7 +5915,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             TTownType townType = GetDisplayTown(i);
             unsigned short legal = static_cast<unsigned short>(
                 gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
-            if (!m_commonGameContext)
+            if (!m_commonInstallLevel)
                 legal &= ~0x100;
             pThisPlayer->m_townType = pick_next_alignment(legal, townType);
             CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
@@ -7930,10 +7931,10 @@ bool TSingleSelectionWindow::OnBeginGame()
         return false;
 
     if (loadMode) {
-        int gameVersionClass =
-            savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
+        t_install_level requiredLevel =
+            get_game_type_install_level(m_currentHeader->m_saved.get_game_type());
 
-        if (!g_gameContextFeatures[m_commonGameContext][gameVersionClass]) {
+        if (!g_gameContextFeatures[m_commonInstallLevel][requiredLevel]) {
             NormalDialog(
                 format_string(
                     (*GameText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT],
@@ -7944,8 +7945,8 @@ bool TSingleSelectionWindow::OnBeginGame()
             return false;
         }
     } else {
-        int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
-        if (m_commonGameContext < mapVersion) {
+        t_install_level requiredLevel = get_map_version_install_level(gpGame->sMapHeader.iVersion);
+        if (m_commonInstallLevel < requiredLevel) {
             NormalDialog(
                 format_string(
                     (*GameText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT],
@@ -8074,14 +8075,14 @@ OD_ADDRESS(0x6840a0, 0x29a)
 DC_LOC(7822, 65)
 bool TSingleSelectionWindow::BeginNewGame()
 {
-    int gameVersionClass;
-    if (m_commonGameContext == GAME_CONTEXT_SOD
-            || m_commonGameContext == GAME_CONTEXT_COMPLETE)
-        gameVersionClass = GAME_VERSION_SOD;
-    else if (m_commonGameContext == GAME_CONTEXT_AB)
-        gameVersionClass = GAME_VERSION_AB;
+    type_game_type gameType;
+    if (m_commonInstallLevel == GAME_CONTEXT_SOD
+            || m_commonInstallLevel == GAME_CONTEXT_COMPLETE)
+        gameType = GAME_TYPE_SOD;
+    else if (m_commonInstallLevel == GAME_CONTEXT_AB)
+        gameType = GAME_TYPE_AB;
     else
-        gameVersionClass = GAME_VERSION_ROE;
+        gameType = GAME_TYPE_ROE;
 
     gpGame->SetMapSize(gpGame->sMapHeader.Size, gpGame->sMapHeader.Size);
     UpdateTurnDuration();
@@ -8108,7 +8109,7 @@ bool TSingleSelectionWindow::BeginNewGame()
                 pPlayer->m_availableHeroes[pPlayer->m_heroIndex];
     }
     gpGame->NewMap(gpGame->sSetup.m_path, gMapName, playerHeroFaces,
-                   gameVersionClass);
+                   gameType);
     IncProgressBar(true);
 
     if (gbRemoteOn) {
@@ -8938,24 +8939,24 @@ void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
 {
     netPlayerHandler.AddNewPlayer(playerInfo);
 
-    int level = getCommonGameContext();
-    if (level != m_commonGameContext) {
-        m_commonGameContext = level;
+    t_install_level level = calc_max_common_install_level();
+    if (level != m_commonInstallLevel) {
+        m_commonInstallLevel = level;
         if (m_randomMapSelected)
             rebuildRandomMapPlayerSetup();
         if (inAdvancedOptions) {
             if (loadMode) {
-                int savedGameVersion =
-                    savedGameVersionClass(m_currentHeader->m_saved.getGameVersion());
-                if (!g_gameContextFeatures[m_commonGameContext][savedGameVersion])
+                t_install_level requiredLevel =
+                    get_game_type_install_level(m_currentHeader->m_saved.get_game_type());
+                if (!g_gameContextFeatures[m_commonInstallLevel][requiredLevel])
                     TurnOffAdvancedOptions();
             } else {
                 if (!m_randomMapSelected) {
-                    int mapVersion = mapVersionClass(gpGame->sMapHeader.iVersion);
-                    if (!g_gameContextFeatures[m_commonGameContext][mapVersion])
+                    t_install_level requiredLevel = get_map_version_install_level(gpGame->sMapHeader.iVersion);
+                    if (!g_gameContextFeatures[m_commonInstallLevel][requiredLevel])
                         TurnOffAdvancedOptions();
                 }
-                if (inAdvancedOptions && m_commonGameContext == 0) {
+                if (inAdvancedOptions && m_commonInstallLevel == GAME_CONTEXT_ROE) {
                     for (int i = 0; i < kNumPlayers; i++) {
                         if (gpGame->sSetup.playerPos[i] < 0)
                             continue;
@@ -8979,27 +8980,27 @@ MAC_ADDRESS(0x18640c, 0x3c)
 void TSingleSelectionWindow::remove_player(unsigned long dpid)
 {
     netPlayerHandler.DeletePlayer(dpid);
-    m_commonGameContext = getCommonGameContext();
+    m_commonInstallLevel = calc_max_common_install_level();
 }
 
 VA(0x0058ea00, 0x6E)
 MAC_ADDRESS(0x186448, 0xe0)
-int TSingleSelectionWindow::getCommonGameContext()
+t_install_level TSingleSelectionWindow::calc_max_common_install_level() const
 {
     std::bitset<4> features = ~std::bitset<4>();
     for (int i = 0; i < kNumPlayers; ++i) {
-        CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
+        const CNetPlayerHandlerPlayer* player = &netPlayerHandler.m_humanPlayers[i];
         if (player->dpid)
-            features &= g_gameContextFeatures[player->m_version];
+            features &= g_gameContextFeatures[player->m_installLevel];
     }
 
-    int level = 3;
+    int level = GAME_CONTEXT_COMPLETE;
     for (;;) {
         if (features[level])
             break;
         level--;
     }
-    return level;
+    return static_cast<t_install_level>(level);
 }
 
 // ---------------------------------------------------------------------------
@@ -9154,7 +9155,7 @@ VA_COMPGEN(0x0045c1a0, 0x28, BITSET_TIDY, Bitset156)
 // four-bit feature test at 0x4cf960. The game TU expands it; this consumer
 // retains the native 52-byte body and its call to _Xran at 0x4d1850.
 // The same throw helper is called by SetupAdvancedOptions, OnBeginGame
-// and getCommonGameContext. Keep the unreachable post-throw epilogue within
+// and calc_max_common_install_level. Keep the unreachable post-throw epilogue within
 // the admitted extent.
 // These are the canonical <bitset> bodies, with no forced instantiation.
 VA_COMPGEN(0x004cf960, 0x34, BITSET_TEST, Bitset4)

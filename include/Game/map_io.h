@@ -102,9 +102,9 @@ inline bool write_ulong(TAbstractFile* outfile, unsigned long value)
 // loop directly. An out-of-line reader leaves a read_bitset call, and a
 // nested decodePackedBits leaves that call instead of set. The owned loop
 // takes VC6 hero::load 94.92 -> 100%, NewSMapHeader::Read 94.09 -> 97.03%,
-// game::LoadMap 85.03 -> 88.60% and t_scenario::read 84.44 -> 89.67%;
+// game::load_map 85.03 -> 88.60% and t_scenario::read 84.44 -> 89.67%;
 // the inline keyword alone is VC6 byte-flat.
-// Probe (2026-10-08): result.set(index, bit) in the loop lifts LoadMap
+// Probe (2026-10-08): result.set(index, bit) in the loop lifts load_map
 // 88.60 -> 93.14 but drops NewSMapHeader::Read/load, t_scenario::read
 // and hero::load and leaves four retained set/reference bodies unemitted.
 // The /Od SoD 3.1 bodies (0x4fce00, 0x4fcec0, 0x4fcf80 for t_scenario::

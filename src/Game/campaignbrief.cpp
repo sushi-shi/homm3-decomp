@@ -573,7 +573,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             if (scenario->valid()) {
                 m_campaign->get_map_header(i, mapHeader);
                 gpGame->SetupOrigData();
-                gpGame->InitNewGame(
+                gpGame->initialize_new_game(
                     scenario->get_difficulty(), i, &mapHeader, NULL);
             }
             static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;

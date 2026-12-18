@@ -664,7 +664,7 @@ SIZE(t_start_hero_options, 0x14);
 // get_file_name, get_name, get_description (0x45a3e0..);
 // Dreamcast still defined the header record in campaignbrief.cpp.
 //
-// StartScenario passes this record to game::NewMap.
+// StartScenario passes this record to game::start_map.
 class t_scenario {
 public:
     std::string m_name;
@@ -761,14 +761,14 @@ public:
     // fog. `this` is dead in the body - the receiver is fixed by the
     // call site, not by the code. Name provisional.
     void placeStartingHero(t_hero_placeholder* placeholder);
-    // Retail 0x487290, game::NewMap's second campaign callee: the map's
+    // Retail 0x487290, game::start_map's second campaign callee: the map's
     // hero placeholders are sorted by power rating and handed the
     // scenario's carried heroes, strongest first.
     //
     // Evidence: convert_placeholders, setup_map, start, get_map_header and
     // get_reserved_heroes fit the SoD 3.1 jump table.
     void convert_placeholders();
-    // Retail 0x487900, game::NewMap's third campaign callee: every
+    // Retail 0x487900, game::start_map's third campaign callee: every
     // artifact the scenario's carry-over pool still holds is offered to
     // the option's player, and the option's own Apply runs last.
     void setup_map();

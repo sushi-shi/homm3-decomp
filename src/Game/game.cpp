@@ -1479,11 +1479,12 @@ int game::SavePlayerData(TAbstractFile* outfile)
     return 0;
 }
 
-// E:\gamedcs\game.cpp:1698
 // Dreamcast names the serialized count uchar_buffer. Complete passes the save
 // version to town::load. DC returns the element error unchanged, while the
 // game::Load caller maps any negative result to -1.
+DC_ADDRESS(0x0a5a40, 0xb6)
 MAC_ADDRESS(0x0cd368, 0xb4)
+DC_LOC(1698, 21)
 int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
 {
     int x;
@@ -2137,7 +2138,7 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
             weights[hero_class] = 0;
     }
 
-    if (gpGame->iGameType >= 2
+    if (gpGame->iGameType >= GAME_TYPE_SOD
         && g_installedGameContext == GAME_CONTEXT_SOD
         && alignment != eTownConflux
         && counts[eClassPlanesWalker] + counts[eClassElementalist]
@@ -2621,7 +2622,7 @@ void t_save_game_header::reset()
         strcpy(id, "H3SVG");
 
     version = game::SavedGameVersion;
-    m_gameVersion = gpGame->iGameType;
+    m_gameType = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
 
@@ -2633,10 +2634,10 @@ void t_save_game_header::reset()
     m_fileName = gpGame->cGameFilename;
     m_difficultyRating = gpGame->difficultyRating;
     m_numDeadPlayers = gpGame->numDeadPlayers;
-    memcpy(m_deadPlayer, gpGame->playerDead, sizeof(m_deadPlayer));
+    memcpy(m_playerDead, gpGame->playerDead, sizeof(m_playerDead));
 
     for (int i = 0; i < kNumPlayers; ++i)
-        m_humanPlayer[i] = gpGame->player[i].IsHuman();
+        m_wasHuman[i] = gpGame->player[i].IsHuman();
 }
 
 // Complete serializes the expanded snapshot through its abstract stream.
@@ -2653,7 +2654,7 @@ int t_save_game_header::save(TAbstractFile* outfile)
     outfile->write(id, sizeof(id));
 
     write_long(outfile, version);
-    write_long(outfile, m_gameVersion);
+    write_long(outfile, m_gameType);
 
     // Retail bug: the 32 reserved bytes are written uninitialised, and so
     // is the file-name buffer's tail below.
@@ -2675,8 +2676,8 @@ int t_save_game_header::save(TAbstractFile* outfile)
 
     write_short(outfile, m_difficultyRating);
     write_char(outfile, m_numDeadPlayers);
-    outfile->write(m_deadPlayer, sizeof(m_deadPlayer));
-    outfile->write(m_humanPlayer, sizeof(m_humanPlayer));
+    outfile->write(m_playerDead, sizeof(m_playerDead));
+    outfile->write(m_wasHuman, sizeof(m_wasHuman));
     write_long(outfile, m_currentPlayer);
 
     return 0;
@@ -2724,19 +2725,19 @@ int t_save_game_header::load(TAbstractFile* infile)
         return -1;
 
     if (version >= g_saveVersionProductField) {
-        m_gameVersion = read_long(infile);
+        m_gameType = static_cast<type_game_type>(read_long(infile));
     } else {
         if (version < 25 && (version < 16 || version > 18))
             return -1;
         if (version <= 18)
-            m_gameVersion = 0;
+            m_gameType = GAME_TYPE_ROE;
         else if (version <= 30)
-            m_gameVersion = 1;
+            m_gameType = GAME_TYPE_AB;
         else
-            m_gameVersion = 2;
+            m_gameType = GAME_TYPE_SOD;
     }
 
-    if (m_gameVersion == 1 &&
+    if (m_gameType == GAME_TYPE_AB &&
         g_installedGameContext == GAME_CONTEXT_SOD)
         return -1;
 
@@ -2757,8 +2758,8 @@ int t_save_game_header::load(TAbstractFile* infile)
 
     m_difficultyRating = read_short(infile);
     m_numDeadPlayers = read_char(infile);
-    infile->read(m_deadPlayer, sizeof(m_deadPlayer));
-    infile->read(m_humanPlayer, sizeof(m_humanPlayer));
+    infile->read(m_playerDead, sizeof(m_playerDead));
+    infile->read(m_wasHuman, sizeof(m_wasHuman));
     m_currentPlayer = read_long(infile);
 
     if (!inputWasProvided)
@@ -2776,9 +2777,9 @@ int t_save_game_header::load(TAbstractFile* infile)
 // member of the snapshot; its jump lies in ILT bucket 3726, which no
 // natural spelling tried fits uniquely. Mac (0x0cffd8) keeps the boundary.
 MAC_ADDRESS(0x0cffd8, 0x2d0)
-void t_save_game_header::applyToGame() const
+void t_save_game_header::setup()
 {
-    gpGame->iGameType = m_gameVersion;
+    gpGame->iGameType = m_gameType;
     gpGame->sMapHeader = m_mapHeader;
     gpGame->sSetup = m_mapSetup;
     gbInCampaign = m_campaignGame;
@@ -2786,9 +2787,9 @@ void t_save_game_header::applyToGame() const
     strcpy(gpGame->cGameFilename, m_fileName.c_str());
     gpGame->difficultyRating = m_difficultyRating;
     gpGame->numDeadPlayers = m_numDeadPlayers;
-    memcpy(gpGame->playerDead, m_deadPlayer,
+    memcpy(gpGame->playerDead, m_playerDead,
            sizeof(gpGame->playerDead));
-    memcpy(g_wasHuman, m_humanPlayer, sizeof(m_humanPlayer));
+    memcpy(g_wasHuman, m_wasHuman, sizeof(m_wasHuman));
     giCurPlayer = m_currentPlayer;
 }
 
@@ -2858,7 +2859,7 @@ void game::setup_shipyards()
 // gives the hero-mask loop its own index and declares i ahead of the pool
 // count, and passes the reserved-hero fill value as the enumerator (a
 // four-byte temporary, 0x540833), and applies the snapshot through a
-// member (t_save_game_header::applyToGame).
+// member (t_save_game_header::setup).
 // Probe (PR #285, 2026-12-14): staging the legacy tavern and hero
 // allocation reads through count and choosing the pool count with if/else
 // gives Complete 99.99, but the /Od body compares those three read results
@@ -2878,7 +2879,7 @@ int game::Load(TAbstractFile* infile)
     t_save_game_header saved;
     if (saved.load(infile))
         return -1;
-    saved.applyToGame();
+    saved.setup();
 
     clear_event_records();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
@@ -3008,7 +3009,7 @@ int game::Load(TAbstractFile* infile)
     if (count < sizeof(char_buffer))
         return -1;
     if (saved.get_version() < g_saveVersionProductField)
-        iGameType = char_buffer;
+        iGameType = static_cast<type_game_type>(char_buffer);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3273,7 +3274,7 @@ int game::Save(TAbstractFile* outfile)
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    // iGameType is an int member and retail writes only its low byte.
+    // The full product enum lives in memory. The save stores one byte.
     char_buffer = static_cast<char>(iGameType);
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
@@ -3794,14 +3795,17 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     }
 }
 
-// Original NewMap takes a THeroID pointer for playerHeroFaces.
-// DC hasHero is an unsigned byte.
+// Dreamcast's NewMap and the Android build retain THeroID* for the
+// optional starting heroes. The Windows game receives an open map.
+//
+// Evidence: the Chinese 0x543ff0 jump puts start_map in bucket 3386
+// with TAbstractFile&, THeroID*, t_scenario* and type_game_type.
 VA(0x004bfe70, 0x6A8)
 DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)
 DC_LOC(4236, 230)
-void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
-                  t_scenario* campaignContext, int gameVersion)
+void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
+                     t_scenario* campaignContext, type_game_type gameType)
 {
     // Dreamcast's local static: the seven-resource tutorial row.
     DATA(0x006779c8) static int tutorial_resources[NUM_RESOURCES] =
@@ -3814,16 +3818,16 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     numPlayers = kNumPlayers;
     numDeadPlayers = 0;
-    if (gameVersion == -1 || gbInCampaign) {
-        iGameType = 2;
+    if (gameType == GAME_TYPE_DEFAULT || gbInCampaign) {
+        iGameType = GAME_TYPE_SOD;
         if (gbInCampaign) {
             if (sCampaign.getCurrentCampaign() < CAMPAIGN_AB)
-                iGameType = 0;
+                iGameType = GAME_TYPE_ROE;
             else if (sCampaign.getCurrentCampaign() < CAMPAIGN_CRAG)
-                iGameType = 1;
+                iGameType = GAME_TYPE_AB;
         }
     } else {
-        iGameType = gameVersion;
+        iGameType = gameType;
     }
 
     if (playerHeroFaces != NULL) {
@@ -3839,7 +3843,7 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         }
     }
 
-    LoadMap(mapFile);
+    load_map(mapFile);
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<signed char>(i);
@@ -3997,23 +4001,18 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     gbInNewGameSetup = 0;
 }
 
-// Retail-only PC wrapper between the DC NewMap and SetupFirstPlayer rows.
-// Its two callers pass a directory, filename, optional eight-hero override,
-// and game-version selector; the body constructs the zlib stream and hands
-// exactly those latter two values to the stream-based NewMap overload.
-// Keep path construction outside the try: only opening and using TGzFile
-// participates in the TOpenFailure catch and its VC6 EH state. SoD 3.1 /Od
-// 0x544c30 returns true after the try block, once the stream is destroyed.
-// The `const` of path and name is unproven. The /Od SoD 3.1 build carries
-// no names (the `PBD` in its config/od_baseline.tsv row is our own decorated
-// name, paired to 0x544c30), and neither /Od nor retail code shows const on
-// a pointer that is only read. Dreamcast `game::NewMap(char *MapName,
-// THeroID *)` and HD Android `_ZN4game6NewMapEPcP7THeroID` name its
-// single-string predecessor, not this function.
+// Open the named map before passing it to start_map. Build the path
+// outside the try so only opening and using the file can raise the
+// TOpenFailure caught here.
+//
+// Evidence: Chinese SoD 0x544c30 returns after destroying the file.
+// Its incremental jump admits the two const strings and type_game_type
+// together (bucket 6937). DC NewMap and Android _ZN4game6NewMapEPcP7THeroID
+// take only one mutable filename. Their parameter lists predate the split.
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
 bool game::NewMap(const char* mapPath, const char* mapName,
-                  THeroID* playerHeroFaces, int gameVersion)
+                  THeroID* playerHeroFaces, type_game_type gameType)
 {
     strcpy(gText, mapPath);
     strcat(gText,
@@ -4023,7 +4022,7 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     try {
         TGzFile mapFile(
             gText, DATA_COMPGEN(0x00677d6c, newMapGzReadMode, "rb"));
-        NewMap(&mapFile, playerHeroFaces, NULL, gameVersion);
+        start_map(mapFile, playerHeroFaces, NULL, gameType);
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
@@ -4487,7 +4486,7 @@ void game::InitRandomArtifacts()
 // distance and best_distance declared in that order; x before y.
 VA(0x004c0b60, 0x160)
 DC_ADDRESS(0x0ac63c, 0x2d4)
-MAC_ADDRESS(0x0d7160, 0x180)  // dc-order + NewMap caller
+MAC_ADDRESS(0x0d7160, 0x180)  // dc-order + start_map caller
 DC_LOC(4950, 48)
 void game::match_underground_gates()
 {
@@ -4544,7 +4543,7 @@ void game::match_underground_gates()
 // them). Mac 0xd7dfc calls randomizeRefugeeCamp from the refugee-camp arm.
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
-MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
+MAC_ADDRESS(0x0d72e0, 0xebc)  // start_map caller + dc order
 OD_ADDRESS(0x545780, 0x1152)
 DC_LOC(5003, 593)
 void game::RandomizeEvents()
@@ -5128,21 +5127,21 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 // cmpwi, 0xd8b08 cmpwi; the game latches both with jl). The bitset
 // begin/end factories, the const_iterator over the hero setups and the one
 // `hr` declared ahead of rumour_list_size are the SoD 3.1 /Od forms
-// (0x547be0).
+// (0x547be0). The same jump admits load_map(TAbstractFile&) at 2687.
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
-MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
+MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole start_map caller + full stream/callee sequence
 DC_LOC(5600, 84)
-bool game::LoadMap(TAbstractFile* mapFile)
+bool game::load_map(TAbstractFile& mapFile)
 {
-    if (sMapHeader.Read(mapFile, sCampaign.get_scenario_id()) < 0) {
+    if (sMapHeader.Read(&mapFile, sCampaign.get_scenario_id()) < 0) {
         return false;
     }
 
     applyMapHeaderAvailability();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (iGameType < 1) {
+    if (iGameType < GAME_TYPE_AB) {
         for (THeroID heroId = kNumRoEHeroes; heroId < kNumHeroes;
              heroId = THeroID(heroId + 1)) {
             heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
@@ -5155,8 +5154,8 @@ bool game::LoadMap(TAbstractFile* mapFile)
         reservedArtifactInfo[artifact] = akArtifactTraits[artifact].m_disabled;
     }
 
-    if (iGameType < 2) {
-        if (iGameType < 1) {
+    if (iGameType < GAME_TYPE_SOD) {
+        if (iGameType < GAME_TYPE_AB) {
             artifact = TArtifact(kNumRoEArtifacts);
         } else {
             artifact = TArtifact(kNumABArtifacts);
@@ -5169,7 +5168,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         std::bitset<kNumArtifacts> disabledArtifacts;
         if (sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            disabledArtifacts = read_bitset<kNumArtifacts>(mapFile);
+            disabledArtifacts = read_bitset<kNumArtifacts>(&mapFile);
         } else {
             for (artifact = eArtifactSpellbook; artifact < kNumArtifacts;
                  artifact = TArtifact(artifact + 1)) {
@@ -5177,7 +5176,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
                     akArtifactTraits[artifact].m_comboType != -1;
             }
 
-            std::bitset<kNumABArtifacts> serializedArtifacts = read_bitset<kNumABArtifacts>(mapFile);
+            std::bitset<kNumABArtifacts> serializedArtifacts = read_bitset<kNumABArtifacts>(&mapFile);
             std::copy(begin(serializedArtifacts),
                       end(serializedArtifacts),
                       begin(disabledArtifacts));
@@ -5190,7 +5189,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        std::bitset<kNumSpells> serializedSpells = read_bitset<kNumSpells>(mapFile);
+        std::bitset<kNumSpells> serializedSpells = read_bitset<kNumSpells>(&mapFile);
 
         for (int spell = 0; spell < kNumSpells; ++spell) {
             if (serializedSpells[spell]) {
@@ -5208,7 +5207,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
                 || (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
 
-        std::bitset<kNumSecSkills> serializedSkills = read_bitset<kNumSecSkills>(mapFile);
+        std::bitset<kNumSecSkills> serializedSkills = read_bitset<kNumSecSkills>(&mapFile);
         for (int skill = 0; skill < kNumSecSkills; ++skill) {
             m_ssDisabled[skill] = serializedSkills[skill];
         }
@@ -5225,7 +5224,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 
     int hr;
     int rumour_list_size;
-    hr = mapFile->read(&rumour_list_size, sizeof(rumour_list_size));
+    hr = mapFile.read(&rumour_list_size, sizeof(rumour_list_size));
     if (hr < sizeof(rumour_list_size)) {
         return false;
     }
@@ -5233,10 +5232,10 @@ bool game::LoadMap(TAbstractFile* mapFile)
     TRumour* rit;
     for (rit = MapRumours.begin(); rit != MapRumours.end(); ++rit) {
         std::string throwAway;
-        hr = NewSMapHeader::readString(mapFile, throwAway);
+        hr = NewSMapHeader::readString(&mapFile, throwAway);
         if (hr < 0)
             return false;
-        hr = NewSMapHeader::readString(mapFile, rit->RumourText);
+        hr = NewSMapHeader::readString(&mapFile, rit->RumourText);
         if (hr < 0)
             return false;
         rit->Unavailable = 0;
@@ -5260,7 +5259,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
                 setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }
-        readMapHeroSetups(mapFile, sMapHeader.iVersion);
+        readMapHeroSetups(&mapFile, sMapHeader.iVersion);
     }
 
     for (long i = 0; i < MONOLITH_POOL_COUNT; ++i) {
@@ -5272,7 +5271,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
     underground_gate_exits.clear();
     m_monsterLinks.clear();
 
-    return worldMap.Read(mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
+    return worldMap.Read(&mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                          sMapHeader.iVersion) >= 0;
 }
 
@@ -5294,7 +5293,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
 // /Od-identical to the plain truth test and has no native support; it holds
 // Complete's inline decisions in this body (92.49% with plain tests).
 VA(0x004c2ce0, 0x3A8)
-MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller LoadMap + HeroExtra field-offset walk
+MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller load_map + HeroExtra field-offset walk
 OD_ADDRESS(0x548640, 0x383)
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 {
@@ -5789,9 +5788,8 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 // an untouched word, so the unused local is a whole t_hero_identity
 // (Mac's 8-byte element). Windows agrees: retail's frame is sub esp,0x3c,
 // four bytes above a bare string local, with the dead word at ebp-0x48 under
-// the string at ebp-0x44. The feature index is GAME_VERSION_AB, as the Loki
-// editor's g_gameContextFeatures[g_installedGameContext].test(GAME_VERSION_AB)
-// spells it.
+// the string at ebp-0x44. The player setup and map editor test the same
+// Armageddon's Blade feature bit.
 // The body is the /Od SoD 3.1 one (0x549b90, byte-equal at /ZI): unsigned
 // char flag reads and char signed ones, the feature test through the const
 // bitset operator[] (0x558e60, which calls test), the main town's location
@@ -5882,7 +5880,7 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
 // placeholder count in count, and the padding declared last.
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
-MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + LoadMap/Get callers + stream order
+MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + load_map/Get callers + stream order
 DC_LOC(6513, 276)
 int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 {
@@ -7419,7 +7417,7 @@ void game::replace_recruit(int playerPos, long recruitSlot)
     SetRandomHeroArmies(heroId, false, true);
 }
 
-// Inlined in NewMap and PerWeek. The DC neutral recruit pair
+// Inlined in start_map and PerWeek. The DC neutral recruit pair
 // (receiver+0xe188) is gone from the desktop layout.
 DC_ADDRESS(0x0b40f4, 0xea)
 MAC_ADDRESS(0x0df448, 0x90)
@@ -7486,7 +7484,7 @@ void game::PerWeek()
         if (i == 1) {
             giWeekType = weekTypeCreature;
             count = 0;
-            if (iGameType == 0)
+            if (iGameType == GAME_TYPE_ROE)
                 creature = eCreaturePixie;
             else
                 creature = eCreatureCatapult;
@@ -7499,7 +7497,7 @@ void game::PerWeek()
             }
 
             count = rand() % count;
-            if (iGameType == 0)
+            if (iGameType == GAME_TYPE_ROE)
                 creature = eCreaturePixie;
             else
                 creature = eCreatureCatapult;
@@ -7508,7 +7506,7 @@ void game::PerWeek()
                     continue;
                 if (akCreatureTypeTraits[creature].level < 0)
                     continue;
-                if (iGameType == 0 && get_creature_alignment(TCreatureType(creature)) == eTownConflux)
+                if (iGameType == GAME_TYPE_ROE && get_creature_alignment(TCreatureType(creature)) == eTownConflux)
                     continue;
                 if (count-- <= 0)
                     break;
@@ -7732,7 +7730,7 @@ void game::PerMonth()
 // the last five are war machines, so the roll domain is every id below the
 // first of them.
 //
-// iGameType == 0 is the no-expansion map - everything from
+// iGameType == GAME_TYPE_ROE is the no-expansion map - everything from
 // eCreaturePixie up is struck out. On an expansion map only the six
 // Armageddon's Blade neutral specials go, plus, in a Shadow of Death
 // campaign, the ten Conflux-exclusive creatures.
@@ -7756,7 +7754,7 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
     std::bitset<eCreatureCatapult> monsterOk;
     monsterOk.set();
 
-    if (iGameType == 0) {
+    if (iGameType == GAME_TYPE_ROE) {
         std::fill(begin(monsterOk) + eCreaturePixie,
                   end(monsterOk), false);
     } else {
@@ -7923,11 +7921,11 @@ SpellID game::GetRandomSpell(int level)
     return GetRandomSpell(spellLevels);
 }
 
-// Inlined in NewMap, including Complete's enlarged roster and separate
+// Inlined in start_map, including Complete's enlarged roster and separate
 // last-Wisdom/last-magic-school tracking bytes; Mac retains the body.
 // SoD 3.1 /Od 0x550b70 stores GetMobility() into currMobility and reloads
 // it for maxMobility: one chained assignment. Written as two statements,
-// NewMap's expansion of this body falls to 93.27 (the second store reloads
+// start_map's expansion of this body falls to 93.27 (the second store reloads
 // currMobility); a mobility local is not in the /Od frame.
 DC_ADDRESS(0x0b4fa0, 0xf4)
 MAC_ADDRESS(0x0e085c, 0xb4)
@@ -8034,9 +8032,9 @@ void game::InsertObject(int x, int y, int z, TAdventureObjectType objType, int o
     worldMap.PlaceObject(worldMap.Objects.size() - 1, true);
 }
 
-// Defined here, behind NewMap: retail .data holds these four right after
+// Defined here, behind start_map: retail .data holds these four right after
 // the local statics of calculate_production, GiveTroopsToNeutralTown and
-// NewMap (0x677978..0x6779e3), and VC6 emits a local static where its
+// start_map (0x677978..0x6779e3), and VC6 emits a local static where its
 // function is compiled.
 // Terrain order is dirt through rock;
 // water and rock have no digging sprite. The retained retail table is unused.
@@ -10134,7 +10132,7 @@ game::game()
     ultimateZ = -1;
     ultimateRadius = 0x7f;
     ultimateValid = 0;
-    iGameType = 0;
+    iGameType = GAME_TYPE_ROE;
     bIsCheater = 0;
     std::fill_n(&cCurRumour[0], sizeof(cCurRumour), static_cast<char>(0));
     numObelisks = 0;
@@ -10334,7 +10332,7 @@ void game::ResetGame(int difficulty, int campaignMap,
     gbGameOver = 0;
     townCheat = false;
     SetupOrigData();
-    InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
+    initialize_new_game(difficulty, campaignMap, defaultMapHeader, NULL);
     g_turnDuration.Clear();
     gbThisNetGotAdventureControl = 0;
     TSpellbookWindow::Reset();

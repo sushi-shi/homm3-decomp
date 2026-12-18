@@ -3007,7 +3007,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                 int legalAlignments = 0xff;
                 if ((g_installedGameContext == GAME_CONTEXT_AB
                      || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-                    && gpGame->iGameType >= GAME_VERSION_AB)
+                    && gpGame->iGameType >= GAME_TYPE_AB)
                     legalAlignments = 0x1ff;
                 tempTown.townType = pick_alignment(legalAlignments, false);
             } else {
