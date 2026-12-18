@@ -1028,17 +1028,22 @@ This retains the SoD `_Destroy` at `0x727590` ahead of the lava mask
 initializers at `0x7275b0` and `0x7275d0`. All 20 Complete functions
 match. The original top-level qualifiers and local spelling are unknown.
 
-## Magic Mirror call order (2026-12-18)
+## Magic Mirror call order recovered (2026-12-18)
 
-`combatManager::InitiateSpell` (0x59ec50) reads the target's mirror
-chance before rolling. Chinese SoD 3.1 at 0x69a89b keeps that result in
-ESI across the roll. English SoD 3.0, 3.1 and 3.2 call the chance first
-at 0x59fb51, 0x59fb31 and 0x59f1da. Complete now uses a named
-`mirrorChance` to enforce the order. The direct comparison, a negated
-comparison and explicit int or long conversions all roll first under
-VC6 /O2 (99.46%). The named value gives 100%. The original expression
-remains uncertain. The Chinese branch keeps the direct comparison that
-matches its unoptimized body.
+`combatManager::InitiateSpell` can compare the returned chance with
+`Random(1, 100)` directly. Chinese SoD 3.1 at 0x69a89b keeps the result
+in ESI across the roll. English SoD 3.0, 3.1 and 3.2 call the chance
+first at 0x59fb51, 0x59fb31 and 0x59f1da. Complete at 0x59eeca does
+the same. Mac at 0x18facc calls in the opposite order, consistent
+with the two calls appearing in one comparison.
+
+Both VC6 operands have demand 8 and cost 6. With the utility declarations
+after `army.h`, the low ranks are 0xc231 for the chance and 0xf5dc for
+the roll. VC6 evaluates the roll first (99.46%). Including `misc.h`
+with the shared utilities gives 0xd0a9 and 0xc5b5, respectively. All 59
+functions match, as does the 730-instruction Chinese body. The ranks
+constrain the relative order of these calls. The precise historical
+include sequence remains inferred.
 
 ### Shipyard connection bit (2026-12-18)
 

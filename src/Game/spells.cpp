@@ -1,5 +1,6 @@
 #include "va.h"
 #include "includes.h"
+#include "misc.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -23,7 +24,6 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
-#include "misc.h"
 #include "mousemgr.h"
 #include "path.h"
 #include "prefs.h"
@@ -370,10 +370,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                     // Chinese SoD 3.1 /Od 0x69a89b keeps the chance in ESI
                     // across Random, with no stack slot for the result.
                     // English SoD 3.0, 3.1, 3.2 and Complete also read it first.
-                    // FLAGGED FOR CLEANUP (accepted for 100%): the named
-                    // chance enforces that order under VC6 /O2 (2026-12-18).
-                    long mirrorChance = target->get_backlash_chance();
-                    if (mirrorChance >= Random(1, 100)) {
+                    if (target->get_backlash_chance() >= Random(1, 100)) {
                         TPickANumber picker(0, numArmies[currControl] - 1);
                         int picked;
                         // Both retail builds test creature type (+0x34), not hex (+0x38).
