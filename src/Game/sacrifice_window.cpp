@@ -1005,7 +1005,7 @@ void type_sacrifice_window::update_creature_offering(
         creature.m_offeringIconWidget->set_visible(creature.m_amount > 0);
         result = convert_with_commas(total_hits);
         result = format_string(
-            (*GameText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE],
+            (*GameText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE_FORMAT],
             result.c_str());
         creature.m_experienceText->SetText(result.c_str());
         creature.m_experienceText->set_visible(creature.m_amount > 0);
@@ -2145,16 +2145,16 @@ void type_skeleton_window::update(long group, long index)
     } else {
         if (g_deathCreature[type] != type) {
             result = format_string(
-                (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE],
+                (*GameText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE_FORMAT],
                 name, GetArmyName(
                     g_deathCreature[type], armies[group]->numTroops[index]));
         } else if (armies[group]->numTroops[index] == 1) {
             result = format_string(
-                (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE],
+                (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE_FORMAT],
                 name);
         } else {
             result = format_string(
-                (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_MANY],
+                (*GameText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_MANY_FORMAT],
                 name);
         }
     }
