@@ -47,7 +47,6 @@
 #include "remotedlg.h"
 #include "prefs.h"
 #include "savegame.h"
-#include "scenarioinfo.h"
 #include "singleselectionpopups.h"
 #include "slider.h"
 #include "townmgr.h"
