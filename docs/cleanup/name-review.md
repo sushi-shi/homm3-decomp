@@ -59,6 +59,42 @@ initial parse included 85 project diagnostics in nine units and 250
 diagnostics from the VC6 include mirror. It recorded 146 skipped ranges.
 No quoted game header was missing from the active parses.
 
+## First full set of decisions
+
+Each declaration that needed judgment has a decision in
+[`config/reviews/name-review.tsv`](../../config/reviews/name-review.tsv).
+These counts record the first pass with a decision for every active
+game declaration on each branch. The current report takes precedence
+after an edit.
+
+| Game | Independent spelling matches | Confirmed by hand | Inferred and retained | Unresolved |
+| --- | ---: | ---: | ---: | ---: |
+| Complete | 31,011 | 1,906 | 19,264 | 108 |
+| Chinese SoD | 31,009 | 1,931 | 19,391 | 112 |
+
+The last column stays in `open.tsv`. An unused store can establish
+a type and an initial value without identifying a purpose. A jump
+table can reject a proposed method name without supplying the right
+one. The other open cases include fields whose readers are unknown.
+The two trees have different active interfaces. For example, only the
+Chinese game declares the IFC 2.1 classes. Its 2.1 exports identify
+the class and method names. Parameters shared with IFC 2.0.2 and
+2.0.3 use the SDK spellings as inferences.
+
+### Assigning an original name to the right local
+
+Check what enters and leaves a location within the paired procedure.
+Matching type and spelling alone can put a native name on the wrong
+declaration. In optimized code, several variables can use one slot
+and the value being tracked can live in a register.
+
+| Procedure | Evidence for the role |
+| --- | --- |
+| `AI_attempt_puzzle_guess` | Dreamcast 0x11608a stores the fixed `center_mark`. The point tested at 0x1161f4 is `guess`. The coordinates written at 0x116250 address the puzzle as `puzzle_point`. |
+| `move_toward` | At 0x024c16 the speed becomes `limit` at SP+0x20. The index passed to `get_step` is `step` at SP+0x1c. The rounded product written at 0x024cbe is `minimum_move` at SP+0x3c. |
+| `get_exchange_effect` | At 0x03cbd8 the initial `enemy_total` goes to SP+0x24. The mutable hit counts at SP+0x1c and SP+0x20 are passed by reference to `simulate_attack`. The matching `our_total` spelling comes from the adjacent `get_simple_attack_effect`. |
+| `oldmain` | At 0x0e0b8c `unused` belongs to the output of the older `ExtractCampaignMap` call. The Windows menu exit flag keeps the inferred name `done`. |
+
 ## Boundaries
 
 The manifest and its includes set the scope. Shared `Editor` and
