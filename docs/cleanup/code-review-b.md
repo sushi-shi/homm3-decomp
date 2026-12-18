@@ -696,11 +696,9 @@ Not applied:
 | `getMineHelpText` | `gMineDescriptions[7]` (abandoned mine row) | no name |
 | `ScreenScroll`, `ProcessRadarSelect` | upper clamps `MAP_WIDTH - 10`, `MAP_HEIGHT - 9` | no name |
 
-Header proposals: `advmgr.h` `EHoverBounds::HOVER_SCREEN_WIDTH/HEIGHT`
-duplicate `WINDOW_SCREEN_*` and have no user left in advmgr.cpp; a name
-for the 600x544 clip of the draw family and for the 8, 8, 592, 544 map
-rectangle; `kb.h` or `advmgr.h` should declare `saveGame` (kb.cpp and
-advmgr.cpp each declare it locally).
+The unused `EHoverBounds::HOVER_SCREEN_WIDTH/HEIGHT` aliases are gone.
+The draw family still uses a 600x544 clip and an 8, 8, 592, 544 map
+rectangle. Their original names remain unknown.
 
 Shared sources (compiled by all three images). Read whole: bitmap16,
 bitmap24, bitmap816, csprite, lodfile, palette, font, gzinflatebuf.

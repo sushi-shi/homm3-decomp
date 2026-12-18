@@ -446,10 +446,18 @@ enum EAdventureEventText {
     ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELLS_FORMAT = 188,
     ADV_EVENT_TEXT_ABANDONED_SHIPYARD = 189,
     // The row the same handler shows when the cell carries no skill at
-    // all (the WitchHutNoSkillMask encoding, i.e. a -1 in the seven-bit
-    // field). It sits well outside the witch hut's own alphabetical run,
+    // all (-1 in WitchHutInfo::skill). It lies outside the alphabetical run,
     // so the ROLE is what names it; only the index 190 is byte-proven.
     ADV_EVENT_TEXT_WITCH_HUT_NO_SKILL = 190
+};
+
+// The three cartographer variants, indexed by NewmapCell::objectIndex.
+// DispatchEvent's cartographer arm shows one map plane per value, matching
+// the three-wide cartographerMask/cartographerFlags arrays.
+enum ECartographerType {
+    CARTOGRAPHER_WATER = 0,
+    CARTOGRAPHER_LAND = 1,
+    CARTOGRAPHER_UNDERGROUND = 2
 };
 
 // The Fountain of Fortune's luck tiers, and the domain is closed by

@@ -27,26 +27,12 @@ struct SAMPLE2 {
     HSAMPLE playSample;
 };
 
-// The 12-byte packet launch_sample heap-allocates (`new`, push 0xc) and
-// hands to its wait thread: a SAMPLE2 followed by the wait time, laid
-// out at +0/+4/+8 exactly as retail stores them. Name unattested.
-struct LaunchedSample {
-    SAMPLE2 m_sample2;
-    int m_maxTime;
-};
-
 // Retail .bss 0x699258:
 // the empty pair LoadPlaySample returns on either failure path.
 extern SAMPLE2 NULL_SAMPLE2;
 
 SAMPLE2 LoadPlaySample(const char* cSampleName);
 void ClearMemSample(SAMPLE2 sample2);
-void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
-
-namespace ResourceManager {
-sample* GetSample(const char* name);
-}
-SAMPLE2 LoadPlaySample(const char* cSampleName);
 void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
 void launch_sample(const char* sample_name, int max_time, int channel);
 
@@ -160,91 +146,24 @@ public:
     void ThreadStopMP3();                               // 0x59b080
 };
 
-// Retail .bss 0x699290: non-zero suppresses every sound path (a
-// no-sound / silent-mode latch; name provisional).
+// Dreamcast 0x1e6284, Complete 0x699290. A nonzero value disables sound.
 extern int gbNoSound;
 
-extern short iLastVolume[14];
-
-// Retail-only gate around Open's digital-driver initialization; descriptive
-// name from its only read. Original name and producer are not recovered.
+// Dreamcast 0x1c52ec. Open skips digital driver initialization when set.
 extern int gbDontTryDigital;
 
-// Retail PC Miles initialization state used only by Open. The three .data
-// configuration dwords begin at 0x684aa8; the 16-byte PCM descriptor is at
-// 0x69fe80. The successful handle count updates the final channel range.
-extern int g_soundSampleRate;
-extern int g_soundBitsPerSample;
-extern int g_soundOutputChannels;
-extern PCMWAVEFORMAT g_driverFormat;
-
-// Retail .bss 0x69fe78: the Miles stream handle. Named from the import
-// contract - it is the sole argument to AIL_stream_status and
-// AIL_service_stream everywhere it appears.
+// Dreamcast 0x1ea83c names the current music stream. Complete 0x69fe78
+// holds the Miles handle passed to AIL_stream_status and AIL_service_stream.
 extern HSTREAM MP3stream;
-
-// Retail .bss 0x6a3258: a 14-entry side table parallel to
-// soundManager::sampleHandles. PauseSamples writes
-// `AIL_sample_status(h) == 4` into it before stopping each sample,
-// ResumeSamples resumes the flagged slots, and both StopAllSamples and
-// ResumeSamples clear all 14 entries with one `rep stosd`.
-extern int g_sampleWasPlaying[14];
-
-// The per-channel slot ranges MemorySample allocates out of. PROVEN:
-// MemorySample indexes this table with sample::memSample.memCindex through `lea
-// eax,[ch+2*ch]; lea edi,[4*eax + 0x684ab8]`, i.e. a
-// 12-byte stride, and reads three ints from it. The retail image holds
-// exactly four rows - {0,1,0} {1,2,1} {2,6,2} {6,14,6} - after which
-// 0x684ae8 starts the terrain-music name table, so the channel domain
-// is 0..3 and the slot domain is [0,14). Member and type names are
-// unattested; the roles are byte-proven.
-struct SoundChannelRange {
-    int m_first;
-    int m_end;   // exclusive: the slot loops run slot < m_end
-    int m_next;  // the round-robin steal cursor
-};
-extern SoundChannelRange SCS[4];  // 0x684ab8
-
-// Original DC currentStream / waitingStream. StartMP3 fills the pending name;
-// the worker promotes it to current, while ResumeStream requeues current.
-extern char currentStream[260];
-extern char waitingStream[260];
-
-// Original DC currentLoop / waitingLoop, paired with the stream names above.
-extern int currentLoop;
-extern int waitingLoop;
-
-// Retail .bss 0x69fec0: fifty 0x108-byte playback-position records. The
-// 260-byte name and trailing dword are forced by ThreadStopMP3's stride,
-// inline strcmp/strcpy loops and AIL_stream_position store. The count is the
-// dword at 0x6a3498. Names are provisional; the PC cache has no DC twin.
-struct MP3ResumePosition {
-    char m_name[260];
-    int m_position;
-};
-extern MP3ResumePosition g_savedMp3ResumePositions[50];
-extern int g_mp3ResumePositionCount;
-
-void __cdecl ProcessMP3Stop(void* nothing);
-
-void __cdecl ProcessStopAndPlayMP3(void* arglist);
-
-// Retail .rdata/.data 0x684ae8: the nine terrain music base names
-// SwitchAmbientMusic hands to StartMP3, indexed [id - 2] for ids 2..10
-// ("Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough",
-// "Underground"). The folded base retail encodes is 0x684ae0 = the
-// array minus the two-dword bias, which is why the delinker invented a
-// data symbol there.
-extern char* ambientFile[9];
 
 // Retail .data 0x678330: terrain -> music id, the nine bytes
 // {8,7,3,4,5,9,10,6,2} read straight from the image. SetMusicVolume
 // indexes it with advManager::lastTerrain and hands the result to the same
 // [id - 2] terrain-name lookup SwitchAmbientMusic uses, which is what
-// bounds the id domain to 2..10. Name provisional.
+// bounds the id domain to 2..10. Dreamcast names the table at 0x1c51c8.
 DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[9];
 
-// Retail .bss 0x2993c4.
+// Dreamcast 0x1e63b8, Complete 0x6993c4.
 DATA(0x006993c4) extern soundManager* gpSoundManager;
 
 

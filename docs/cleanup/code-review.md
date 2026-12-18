@@ -25,7 +25,7 @@ domain and the enclosing function is exact:
 | `heroWindow`, `TDialogBox`, `CAdvPopup`, `CHeroWindowEx`, `CSingleSelPopup` constructors | `winType` | `EWindowFlags` (`0x12` = `WINDOW_FLAG_SAVE_BACKGROUND \| WINDOW_FLAG_SHADOWED`) |
 | `new textWidget(...)` | `justify` | `font::EJustify` |
 | `new iconWidget(...)` | `style` | `iconWidget::EIconStyle` |
-| `NormalDialog`, `NormalDialogTimeOut` | `mbType` | `EMBType` (the five DC names only; the `ORDINAL_n` placeholders are not used) |
+| `NormalDialog`, `NormalDialogTimeOut` | `iMBType` | `EMBType` uses NH3API and HoMM2 labels for integer arguments. Dreamcast records `iMBType` as `int`. |
 | `new button(...)` | `id` `0x7801`/`0x7802` | `DIALOG_RETURN_CANCEL`/`DIALOG_RETURN_OK` |
 | `DrawWindow`/`draw(update, low, high)` | `0xffff0001, 0xffff` | `WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH` |
 | `TransmitRemoteData` | recipient `0x7f` | `NET_MESSAGE_RECIPIENT_ALL` |

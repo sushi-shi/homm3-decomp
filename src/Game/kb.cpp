@@ -66,6 +66,10 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
+void DoNormalDialog(TNormalDialogInfo dialog_info);              // 0x4f6990
+int EventWindowHandler(message& msg);
+TDialogBox* GetCurrentNormalDialog();
+
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0067f558) float diffPercent[5] = { 0.800000011920929f, 1.0f, 1.2999999523162842f, 1.600000023841858f, 2.0f };
 // Retail kb.obj .data 0x67f56c holds 1 between the difficulty factors and

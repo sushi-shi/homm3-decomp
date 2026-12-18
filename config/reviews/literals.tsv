@@ -385,10 +385,7 @@ src/Game/soundmgr.cpp	bound	12	*count < 12*	the sample handles the sound manager
 src/Game/soundmgr.cpp	bound	20	*waits < 20*	the sample worker shutdown's wait limit
 src/Game/soundmgr.cpp	bound	10	*newMusicFileId <= 10*	the terrain music ids 2..10 (ambientFile[9])
 src/Game/soundmgr.cpp	bound	10	*step < 10*	the music fade's ten volume steps
-include/Game/soundmgr.h	dimension	9	extern char* ambientFile[[]9];	SwitchAmbientMusic accepts music IDs 2 through 10 at 0x59a1e6 and 0x59a1eb and indexes nine name pointers starting at 0x684ae8. The track order begins with Water, Grass and Snow.
 include/Game/soundmgr.h	dimension	14	*[[]14];	one entry per sample handle slot (fourteen, retail layout)
-include/Game/soundmgr.h	dimension	*	extern * g_*[[]*];	a retail data table's length: its definition and the image's data layout fix it
-include/Game/soundmgr.h	dimension	4	extern SoundChannelRange SCS[[]4];*	a retail data table's length (0x684ab8)
 src/Game/tradpost.cpp	bound	10	if (g_numMarketplaces > 10)	the market-count cap of the trade-rate formula (game rule)
 src/Game/tradpost.cpp	bound	[56]	*5*	the five backpack slots the marketplace shows (the arrows appear past them)
 src/Game/tradpost.cpp	bound	[56]	*< 6*	the five backpack slots the marketplace shows (the arrows appear from six)

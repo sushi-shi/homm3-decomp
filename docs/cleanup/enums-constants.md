@@ -125,7 +125,7 @@ callee's parameter or the written field fixes.
 | `EWindowFlags` | Reuse | `heroWindow::m_type` bits; the window constructors' `winType` and `university_window`'s `m_type` store. `0x12` = `SAVE_BACKGROUND \| SHADOWED`, `1` = `FIXED_LAYER`, `0` stays 0. |
 | `font::EJustify` | Reuse | `textWidget`'s `justify` and `DrawBoundedString`'s `justification`; 5 = `CENTER \| VERT_CENTER`. |
 | `iconWidget::EIconStyle` | Reuse | `iconWidget`'s `style` formal; `draw` switches on it. |
-| `EMBType` | Reuse (named members only) | `NormalDialog`'s `mbType`. The `NORMAL_DIALOG_ORDINAL_n` placeholders are not substituted for numbers. |
+| `EMBType` | Reuse | `NormalDialog` takes an integer `iMBType`. No callers or button cases support names for values 8 and 9. |
 | `EDialogReturnType` | Reuse | `DIALOG_RETURN_OK/CANCEL` for button ids 0x7802/0x7801 (the handlers already test those names) and `DIALOG_RETURN_TIMEOUT` for the 9999 dialog return. |
 | `EWindowDrawIds` | Reuse | `0xffff0001, 0xffff` (and `-0xffff, 0xffff`) draw ranges. Not used for `TSubWindow`'s inverted `m_lowId(0xffff)`/`m_highId(0xffff0001)` empty-range initializer. |
 | `EWindowMetrics` | Reuse | The 800x600 desktop extent and the 1600-byte pitch (`WINDOW_SCREEN_WIDTH * 2`) in `bitmapBorder::zBufferDraw`. Not applied to unrelated 800/600 values. |

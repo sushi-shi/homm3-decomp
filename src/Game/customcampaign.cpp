@@ -17,7 +17,6 @@
 #include "soundmgr.h"
 #include "bitset_iterator.h"
 #include "terrain.h"
-#include "objecttype.h"
 #include "hero.h"
 #include "customcampaign.h"
 
