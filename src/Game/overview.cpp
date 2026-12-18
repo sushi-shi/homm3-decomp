@@ -255,7 +255,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             hero* garrisonHero;
             int iOffsetToMon;
             hero* occupyingHero;
-            int iDwelling;
+            int dwellingIndex;
             TCreatureType creature;
 
             (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
@@ -448,16 +448,16 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 if (!currTown->HasBuilding(DWELLING_0_ID + item, true))
                     continue;
 
-                iDwelling = item;
+                dwellingIndex = item;
                 if (currTown->HasBuilding(
                         DWELLING_0_UPG_ID + item, true))
-                    iDwelling = item + TOWN_DWELLING_COUNT;
+                    dwellingIndex = item + TOWN_DWELLING_COUNT;
 
-                creature = gDwellingType[currTown->townType][iDwelling];
+                creature = gDwellingType[currTown->townType][dwellingIndex];
                 (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                     iOffsetToMon * 37 + 78, row * 116 + 102,
                     32, 32,
-                    rowWidgetId + iDwelling + OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID,
+                    rowWidgetId + dwellingIndex + OVERVIEW_TOWN_GROWTH_ICON_FIRST_ID,
                     "cprsmall.def", creature + 2, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN);
                 if (!(iconWidgetDynamic + row * 70)[curIcon])
@@ -468,11 +468,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
                 int growth = akCreatureTypeTraits[creature].growthRate;
                 sprintf(gText, "+%d",
-                        currTown->get_growth_rate(iDwelling));
+                        currTown->get_growth_rate(dwellingIndex));
                 textWidgetDynamic[row * 70 + iCurText] = new textWidget(
                     iOffsetToMon * 37 + 81, row * 116 + 123,
                     28, 11, gText, "tiny.fnt", font::PRIMARY,
-                    rowWidgetId + iDwelling + OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID,
+                    rowWidgetId + dwellingIndex + OVERVIEW_TOWN_GROWTH_TEXT_FIRST_ID,
                     font::RIGHT_JUSTIFIED, 0, 8);
                 overWin->AddWidget(
                     textWidgetDynamic[row * 70 + iCurText], -1);
@@ -481,7 +481,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                     iOffsetToMon * 37 + 431, row * 116 + 102,
                     32, 32,
-                    rowWidgetId + iDwelling + OVERVIEW_TOWN_RECRUIT_FIRST_ID,
+                    rowWidgetId + dwellingIndex + OVERVIEW_TOWN_RECRUIT_FIRST_ID,
                     "cprsmall.def", creature + 2, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN);
                 if (!(iconWidgetDynamic + row * 70)[curIcon])
@@ -490,11 +490,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     (iconWidgetDynamic + row * 70)[curIcon], -1);
                 curIcon++;
 
-                sprintf(gText, "%d", currTown->population[iDwelling]);
+                sprintf(gText, "%d", currTown->population[dwellingIndex]);
                 (textWidgetDynamic + row * 70)[iCurText] = new textWidget(
                     iOffsetToMon * 37 + 434, row * 116 + 123,
                     28, 11, gText, "tiny.fnt", font::PRIMARY,
-                    rowWidgetId + iDwelling + OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID,
+                    rowWidgetId + dwellingIndex + OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID,
                     font::RIGHT_JUSTIFIED, 0, 8);
                 overWin->AddWidget(
                     (textWidgetDynamic + row * 70)[iCurText], -1);
@@ -711,14 +711,14 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             for (item = 0; item < kNumSecSkillsPerHero; item++) {
-                int iLookup = currHero->GetNthSS(item);
-                if (iLookup != -1) {
+                int skill = currHero->GetNthSS(item);
+                if (skill != -1) {
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         item * 36 + 433, row * 116 + 29,
                         32, 32,
                         rowWidgetId + item + OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID,
                         "secsk32.def",
-                        iLookup * 3 + currHero->SSLevel[iLookup] + 2,
+                        skill * 3 + currHero->SSLevel[skill] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!(iconWidgetDynamic + row * 70)[curIcon])
                         MemError();
@@ -784,10 +784,10 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curButton++;
             } else {
                 for (item = 0; item < kNumArtifactSlots / 2; item++) {
-                    int iSlot = (g_kingdomOverviewHeroArtifactPages[iHero]
+                    int artifactSlot = (g_kingdomOverviewHeroArtifactPages[iHero]
                                 * (kNumArtifactSlots / 2) + item)
                             % kNumArtifactSlots;
-                    artifact = currHero->get_artifact(TArtifactSlot(iSlot));
+                    artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
                     (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                         item * 48 + 292, row * 116 + 90,
                         44, 44,
@@ -958,7 +958,6 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
-// Original: UpdateFlaggableIcon.
 VA(0x0051e670, 0x14D)
 DC_ADDRESS(0x106d18, 0x7e)
 MAC_ADDRESS(0x136128, 0x188)
@@ -996,7 +995,6 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
 // through the global overview-window pointer.
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
-// Original: UpdateFlaggableIcons.
 VA(0x0051e7c0, 0x2A)
 DC_ADDRESS(0x106d98, 0x32)
 MAC_ADDRESS(0x1362b0, 0x74)  // called by WindowHandler and DoFlaggableButtons
@@ -1011,7 +1009,6 @@ void TOverviewWindow::UpdateFlaggableIcons()
 
 // Complete uses the incoming window receiver and its owned flaggable-item
 // array; the Dreamcast free function operates on the global overview window.
-// Original: DoFlaggableButtons.
 VA(0x0051e7f0, 0xE0)
 DC_ADDRESS(0x106dcc, 0xc2)
 MAC_ADDRESS(0x136324, 0xc0)
