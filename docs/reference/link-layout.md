@@ -95,6 +95,24 @@ Objects with no guard (the source reached no `<string>`): `gzfile`
 and `objnames` if it is an object of its own (0x41b500; the guard at
 0x41bf00 follows forcefeedback.h's `t_create_failure` destructors).
 
+### Ownership of the adjacent-tile table
+
+Loki's `computeAdjacentDirs` at `0x08184ee0` retains the filename
+`TilePoint.cpp` and the five parameter names in its assertions. The game
+builds the same edge mask at `0x5bc910` (Chinese SoD `0x6cde60`) and
+h3maped builds it at `0x4bf3f4`. Both use the clockwise offsets declared
+in `include/Editor/TilePoint.h`. The original Windows game filename is
+uncertain.
+
+The game manifest currently compiles `src/Game/tiles.cpp` as `tiles` and the
+editor compiles `src/Editor/TilePoint.cpp` as `TilePoint`. Sharing one
+definition would require preserving the game's `tiles` object name when
+the source basename differs. The label extractor uses that basename for
+its claim fragments. A shared definition would also need to retain both
+`akAdjOffset` addresses, `0x6a80a8` in the game and `0x5a5028` in the
+editor. `VA_AT` covers the function, while the editor's placement table
+currently has no entry for the offset array.
+
 ## Sources compiled against a precompiled header
 
 `rmg`, `objecttype`, `rmg_terrain`, `rmg_river`, `rmg_road` and
