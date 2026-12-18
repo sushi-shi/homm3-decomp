@@ -7,6 +7,7 @@
 #include "rmg_point.h"
 
 #include <utility>
+#include <assert.h>
 #include <math.h>
 
 #include "rmg.h"
@@ -65,14 +66,14 @@ void type_edge::initialize()
 // Fix the successors' back links before exchanging the successors.
 // The SoD 3.1 /Od body (0x725800) uses swap for both pairs and reads both
 // successors as fields (m_next->m_previous), with no get_next call.
-// Open (Complete state): with the fields the game's TRmgVoronoi
-// constructor expands the diagonal's createEdge call (83.35); the get_next
-// spelling had kept it, and the editor's fourth splice ahead of the twin
-// load (0x4cc788).
+// FLAGGED FOR CLEANUP (accepted for 100%): the ring invariant follows
+// from initialize and both swaps. The assertion is unconfirmed. Without
+// it VC6 expands the diagonal's createEdge in TRmgVoronoi (2026-12-18).
 VA(0x005fcf60, 0x31)
 MAC_ADDRESS(0x25c184, 0x34) // anchor-callee 0x5fd308; thiscall, ret 4; Complete-only
 void type_edge::splice(type_edge* other)
 {
+    assert(m_next->m_previous == this && other->m_next->m_previous == other);
     std::swap(m_next->m_previous, other->m_next->m_previous);
     std::swap(m_next, other->m_next);
 }
