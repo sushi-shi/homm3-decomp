@@ -464,7 +464,6 @@ src/Game/dxplay.cpp	dimension	10	DPCOMPOUNDADDRESSELEMENT elements[[]10];	the Di
 src/Game/event_record.cpp	bound	*	*version*	a saved-game format version number (the save format has no named versions)
 src/Game/event_record.cpp	bound	4	*walkSpeed[[]0] > 4*	the valid range of a saved walk-speed preference
 src/Game/exec.cpp	dimension	20	baseManager* saved*[[]20];	the capacity of the executive's saved manager stack (stack frame)
-src/Game/gametypewindow.cpp	dimension	5	static const TGameTypeButtonRect g_gameTypeButtonRects[[]5] = {	a retail data table's length (DATA on the line above)
 src/Game/mainmenu.cpp	dimension	5	static const TMainMenuButtonRect g_mainMenuButtonRects[[]5] = {	a retail data table's length (DATA on the line above)
 src/Game/mainmenu.cpp	bound	5	*get_available_disk_space() < 5 * 1024 * 1024*	the free disk space a new game needs (5 MB)
 src/Game/global.cpp	template	48	DATA(*) std::bitset<48> puzzlePiecesRemoved;*	TPuzzleWindow::PUZZLE_PIECE_COUNT; the Mac DATA contract reads a literal width (comment beside it)

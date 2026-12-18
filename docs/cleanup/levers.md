@@ -999,12 +999,10 @@ both builds:
   the id, row-size and class assertions. With those checks and the
   shared loop declarations, the game and both editors reproduce the
   loader and keep both text buffers in place.
-
-Fitted forms found with a measured cost and no marker, now flagged:
-
-- **`TGameTypeWindow::TGameTypeWindow` (gametypewindow.cpp)**: the `first`
-  guard around the AddWidget loop (SoD 0x567541 has the plain loop; 93.71%
-  in Complete without the guard).
+- **`TGameTypeWindow::TGameTypeWindow`** (gametypewindow.cpp) now
+  visits each widget with the single loop in Chinese SoD 0x567541.
+  The [five individual rectangles](../versions/sod-3.1-chs.md#b12-resolved-with-five-separate-button-rectangles)
+  seen on Mac let Complete keep its original calls inside `reserve`.
 
 The `TSingleSelectionWindow` constructor keeps its current lookups.
 SoD's twenty `(*GameText)[...]` lookups give 99.997% in Complete.

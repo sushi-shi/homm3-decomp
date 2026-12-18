@@ -798,14 +798,21 @@ The game constructor passes the complemented player mask straight to
 array fills retains the expansion of `bitset<8>::flip` at 0x4cdf20.
 Neither routine needs an extra copy.
 
-### B12: the game type window's widget loop
+### B12 resolved with five separate button rectangles
 
-The Chinese constructor adds its widgets with the plain loop
-`for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)`.
-Complete tests a saved `first` iterator against the end before the loop;
-without it `vector::size()` stays out of line inside `reserve()` and
-`_Destroy` is expanded. English SoD 3.0 (0x4d5340) and 3.2 (0x4d56d0)
-have this constructor instruction for instruction as Complete has it.
+Chinese SoD 0x567541, Mac 0xf14dc and Dreamcast 0xc9416 start the
+widget loop with one `begin()`. Mac 0xf0fb0..0xf0fcc loads five
+addresses for the button rectangles from five TOC entries. Each
+button reads four signed shorts at offsets 0, 2, 4 and 6. The main
+menu constructor at 0x11c674 instead uses increasing offsets from
+one base. Both sets of rectangles occupy 40 contiguous bytes.
+
+Removing the extra iterator guard alone gives 93.71% in Complete.
+Individual rectangles save two VC6 cost units per field and reduce
+the constructor's cost from 783 to 743. The native `char* NewLoadPic[2]`
+adds one conversion. At 744, `reserve` calls `_Destroy` and expands
+`size` as in Complete and English SoD. The same source matches all 288
+Chinese instructions. The rectangle names remain inferred.
 
 ### B13: the hero's spell table fills
 

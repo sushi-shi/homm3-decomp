@@ -61,7 +61,11 @@ g_roadCostRow	proven	road_terrain_map
 g_gamesDirectoryPrefix	no-compatible-dc-ref		Complete 0x63e65c (const char[9]) is referenced by 0x4beea0 game::SaveGame, 0x4bf330 game::LoadGame. The Windows game-file path formatter reuses the literal .\\GAMES\\. No matching named data reference in game::LoadGame (DC 0xaa0d0).
 g_resources	no-compatible-dc-ref	
 g_monType	proven	giMonType
-g_gameTypeButtonRects	no-compatible-dc-ref		Complete 0x63e6b0 (const TGameTypeButtonRect[5]) is referenced by 0x4d54c0 TGameTypeWindow::TGameTypeWindow. Geometry of the individual buttons in the game-type selection screen. No matching named data reference in TGameTypeWindow::TGameTypeWindow (DC 0xc9164).
+g_singlePlayerRect	no-compatible-dc-ref		Complete 0x63e6b0, Mac 0x2a4d68. The single-player button takes its position and extent from this record. Dreamcast 0xc9164 uses immediate coordinates.
+g_multiplayerRect	no-compatible-dc-ref		Complete 0x63e6b8, Mac 0x2a4d70. The multiplayer button takes its position and extent from this record. Dreamcast 0xc9164 uses immediate coordinates.
+g_campaignRect	no-compatible-dc-ref		Complete 0x63e6c0, Mac 0x2a4d78. The campaign button takes its position and extent from this record. Dreamcast 0xc9164 uses immediate coordinates.
+g_tutorialRect	no-compatible-dc-ref		Complete 0x63e6c8, Mac 0x2a4d80. The tutorial button takes its position and extent from this record. Dreamcast 0xc9164 uses immediate coordinates.
+g_backRect	no-compatible-dc-ref		Complete 0x63e6d0, Mac 0x2a4d88. The back button takes its position and extent from this record. Dreamcast 0xc9164 uses immediate coordinates.
 g_gzMagic	no-native-counterpart		Complete 0x63e6fc contains the two 32-bit signature bytes compared by TGzInflateBuf at 0x4d6050. Both editors’ TGzDeflateBuf also read the pair to construct the header. Dreamcast gz_magic at 0x1c5308 belongs to the separate zlib gzio.c object. The Dreamcast game lacks the GzBuf stream classes.
 g_artifactPrimarySkillBonuses	no-compatible-dc-ref		Complete 0x63e758 (const signed char[144][4]) is referenced by 0x4e2a00 hero::equip_artifact, 0x4e2bd0 hero::remove_artifact. Four signed skill deltas per artifact. The one-past endpoint coincides with the separate GetLuck::luck_bonus array. No matching named data reference in hero::equip_artifact (DC 0xd39d8).
 g_luckBonuses	proven	luck_bonus
