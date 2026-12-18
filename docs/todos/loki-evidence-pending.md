@@ -363,10 +363,11 @@ values. Normal-form similarity, compiled against Loki:
   the dialog and tests the mirror as `duration && value >= random(1, 100)`
   (fields +0x214/+0x4a0), so it does not settle Complete's
   `getMagicMirrorChance`-before-`random` order (94.49).
-- **`get_skill_value` (86.50), `UpdateGameVars` (79.95):** era record strides
-  and RoE's header index indirection; Loki expands `applyHeaderToGame`
-  (inline in RoE) where Mac keeps it out of line (0x17b0b0), so its
-  inline-ness is not carried.
+- The `get_skill_value` (86.50) and `UpdateGameVars` (79.95) trials
+  encounter different record strides and RoE’s header index indirection.
+  Loki expands the row transfer in RoE. Mac retains the corresponding
+  `update_game_vars` helper at 0x17b0b0. The earlier expansion does
+  not establish how the Windows method was declared.
 - **Helpers Loki expands:** `clearOverviewWidget` and
   `type_skeleton_window::clearCreatureSelection` have no out-of-line Loki
   body; both were already folded by the helper audit.

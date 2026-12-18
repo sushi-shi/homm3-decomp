@@ -896,7 +896,7 @@ with the get_value bodies (Dreamcast lines, /Od order); multiplayerwindow's
 slot-widget constructors are ordinary definitions at their Dreamcast lines;
 seerhut's artifact-quest constructors stand where the /Od game has them;
 singleselectionwindow's turn-duration table has eleven rows and
-`getHeaderDirectory` stands behind `CSaveGameEdit::OnKeyPress`;
+`get_file_directory` stands behind `CSaveGameEdit::OnKeyPress`;
 `CreatureBackgroundNames` is recruit.cpp's; cmbtmgr's and townmgr's `.data`
 tables stand ahead of their `.rdata` name tables. `.rdata` is then identical
 in place from 0x63a480 to 0x642330 and `.data` from 0x65f220 to 0x681720.
@@ -1583,17 +1583,18 @@ matched again. Scratch:
   `TCampaignBrief`'s constructor out of theirs.
   - `CEnterNameEdit::OnKillFocus` needs `_Nullstr`'s `_C` (in the
     template tail) at 3..33 mod 64; the move left it at 51. The /Od
-    bodies FZ2 found (`updateProgressBar`, `BackupGameHeaders`,
+    bodies FZ2 found (`type_map_creation_bar::draw`, `BackupGameHeaders`,
     `CGameHeaderInfoMsg::write`, `CChatSlider::SetState`, `GetHeader`,
     `ExitDialog`) and two more locals (`t_map_list_update::Go`,
     `UpdateAllyEnemyFlags`) move it by two: locals take no global handles.
-    Helpers do: the /Od game's `savedGameVersionClass` / `mapVersionClass`
-    (0x6768b0, 0x676870; SetupAdvancedOptions, OnBeginGame and
-    SetNewPlayerSlot expanded them, the last through the const
-    `operator[]` its siblings use), `changeToHeaderDirectory` (0x671410;
-    GetHeaders, OnMapFileNameMsg) and `CRandomMapGeneratingMsg`'s
-    constructor (0x683e50; OnBeginGame) bring it to 3, the window's
-    edge, and all 233 functions are exact.
+    The retained helpers move the handle back to 3, at the edge of the
+    window. SetupAdvancedOptions, OnBeginGame and add_new_player expand
+    `get_game_type_install_level` (0x6768b0) and
+    `get_map_version_install_level` (0x676870). The last caller uses
+    the same const `operator[]` as its siblings. GetHeaders and
+    OnMapFileNameMsg expand `change_to_file_directory` (0x671410).
+    OnBeginGame also expands the `t_generating_map_message` constructor
+    (0x683e50). All 233 functions were exact in this trial.
   - `hero::GiveArtifact` needs `_C` at 20..63 mod 64 (it was at 4):
     `hero::save` writes the biography through `type_quest::writeText`, as
     the /Od game does (0x56bbd0), which puts it at 63, the other edge.
