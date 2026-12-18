@@ -40,4 +40,5 @@ resourcemanager	D:\Source_Code\Game\ResourceManager.cpp	2000-07-18T05:49:52Z	bot
 rmg_support	D:\Source_Code\Game\LinePlacement.cpp	2000-07-18T05:48:14Z	all four anonymous line helpers fit with number 982329213 and the case-folded path
 rmg_terrain	D:\Source_Code\Game\TerrainPlacement.cpp	2000-07-18T05:50:58Z	anonymous terrain traits, rock traits and flip state fit with number 418715562 and the case-folded path
 spelldefs	D:\Source_Code\Game\SpellDefs.cpp	2000-07-18T05:50:41Z	anonymous names: TAutoStrPtr's four members fit their jumps with number 259623642
+textscroller	D:\Source_Code\Game\text_scroller.cpp	2000-07-18T05:51:06Z	anonymous type_text_slider constructor, destructor, deleting destructor and on_state_change fit with number 51729518
 wingraph	D:\Source_Code\Game\WINGRAPH.CPP		__FILE__ string D:\Source_Code\Game\WINGRAPH.CPP at 0x7d23d8

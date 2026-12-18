@@ -560,7 +560,7 @@ rva	function_count	class
 # ??_7 site paired in order: 0x5b3a20 ??0TRockTraits@?A0xa3c3be74b86a3286@@QAE@XZ
 0x242cb0	6	TRockTraits@?A0xa3c3be74b86a3286
 # ??_7 site paired in order: 0x5b9fb0 ??0type_text_scroller@@QAE@PBDHHHH0W4TColor@font@@W4EGraphics@slider@@@Z
-0x242cc8	17	type_text_slider
+0x242cc8	17	type_text_slider@?A0x5b14cc18878dda5c
 # ??_7 site paired in order: 0x5b9fb0 ??0type_text_scroller@@QAE@PBDHHHH0W4TColor@font@@W4EGraphics@slider@@@Z; 0x5ba3b0 ??1type_text_scroller@@UAE@XZ
 0x242d0c	13	type_text_scroller
 0x242d40	19	textEntryWidget
