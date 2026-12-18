@@ -290,6 +290,9 @@ long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army
     return value;
 }
 
+// Dreamcast 0x03cbd8 saves enemy_total at SP+0x24. The hit counts passed
+// by reference at SP+0x1c and SP+0x20 are our_hits and enemy_hits, as
+// in get_simple_attack_effect. The name our_total follows that routine.
 VA(0x00435dc0, 0xF3)
 DC_ADDRESS(0x03cba0, 0xea)
 MAC_ADDRESS(0x03d5d8, 0x144)
@@ -299,19 +302,19 @@ long type_AI_combat_parameters::get_exchange_effect(const army& current_army, co
 {
     bool ranged = current_army.can_shoot(NULL);
     long value;
-    long our_hits = current_army.get_total_hit_points(simulated);
-    long enemy_hits = enemy.get_total_hit_points(simulated);
-    long ourLeft = our_hits;
-    long enemyLeft = enemy_hits;
-    simulate_attack(current_army, ourLeft, enemy, enemyLeft, ranged, distance);
-    if (enemyLeft > 0)
-        simulate_attack(enemy, enemyLeft, current_army, ourLeft, ranged, 0);
+    long our_total = current_army.get_total_hit_points(simulated);
+    long enemy_total = enemy.get_total_hit_points(simulated);
+    long our_hits = our_total;
+    long enemy_hits = enemy_total;
+    simulate_attack(current_army, our_hits, enemy, enemy_hits, ranged, distance);
+    if (enemy_hits > 0)
+        simulate_attack(enemy, enemy_hits, current_army, our_hits, ranged, 0);
     value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
-                                         enemy_hits - enemyLeft,
+                                         enemy_total - enemy_hits,
                                          kills_only && !simulated);
-    if (our_hits > ourLeft)
+    if (our_total > our_hits)
         value -= current_army.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
-                                                     our_hits - ourLeft,
+                                                     our_total - our_hits,
                                                      kills_only && !simulated);
     return value;
 }
@@ -1084,10 +1087,10 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
     const army* enemy = our_army->get_AI_target();
     if (enemy == NULL || our_army->get_AI_target_time() > 1)
         return 0;
-    double average = our_army->get_average_damage();
-    double blessed = our_army->sMonInfo.damageHighBound
+    double old_average = our_army->get_average_damage();
+    double new_average = our_army->sMonInfo.damageHighBound
                      + akSpellTraits[eSpellBless].m_mastery_bonus[caster.mastery];
-    double increase = blessed / average;
+    double increase = new_average / old_average;
     return get_attack_boost_value(our_army, enemy, caster.duration, increase);
 }
 
@@ -2087,19 +2090,19 @@ DC_LOC(2360, 26)
 long type_AI_spellcaster::get_traitor_value(const army* enemy, const army* target) const
 {
     long value = 0;
-    long enemyHits;
+    long our_hits;
     long target_hits;
     long enemyDamage;
     long targetDamage;
     bool ranged = enemy->can_shoot(NULL);
     if (target->group == our_group)
         return 0;
-    enemyHits = enemy->get_total_hit_points(false);
-    enemyDamage = enemyHits;
+    our_hits = enemy->get_total_hit_points(false);
+    enemyDamage = our_hits;
     target_hits = target->get_total_hit_points(false);
     targetDamage = target_hits;
-    estimate.simulate_attack(*enemy, enemyHits, *target, target_hits, ranged, 0);
-    enemyDamage -= enemyHits;
+    estimate.simulate_attack(*enemy, our_hits, *target, target_hits, ranged, 0);
+    enemyDamage -= our_hits;
     targetDamage -= target_hits;
     value = enemy->get_loss_combat_value(estimate.lowest_attack, estimate.lowest_defense,
                                          ranged, enemyDamage,
@@ -2117,17 +2120,17 @@ OD_ADDRESS(0x474470, 0x115)
 DC_LOC(2393, 16)
 long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data caster) const
 {
-    army_array targets;
+    army_array list;
     unsigned i;
     if (win_likely)
         return 0;
-    enemy->get_berserk_targets(targets);
-    if (targets.size() == 0)
+    enemy->get_berserk_targets(list);
+    if (list.size() == 0)
         return 0;
     long total = 0;
-    for (i = 0; i < targets.size(); i++)
-        total += get_traitor_value(enemy, targets[i]);
-    return total / targets.size();
+    for (i = 0; i < list.size(); i++)
+        total += get_traitor_value(enemy, list[i]);
+    return total / list.size();
 }
 
 // DC ai_tactical.cpp:2417/2427/2445 names cannot_attack and the by-value
@@ -2234,7 +2237,7 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
         consider_single_enchantment(choice, group);
         return;
     }
-    type_enchant_func valueOf = get_enchantment_function(choice.spell);
+    type_enchant_func value_func = get_enchantment_function(choice.spell);
     const army* target;
     long i;
     unsigned long flags = akSpellTraits[choice.spell].m_flags;
@@ -2250,7 +2253,7 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
                                              creatureCast))
             continue;
-        value += (this->*valueOf)(target, choice);
+        value += (this->*value_func)(target, choice);
     }
     choice.cast_now = true;
     choice.value = value;
@@ -2350,14 +2353,14 @@ DC_LOC(2608, 69)
 void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
 {
     const army* ourArmy = gpCombatManager->Armies[our_group];
-    long count = gpCombatManager->numArmies[our_group];
+    long i = gpCombatManager->numArmies[our_group];
     long value;
     long hex;
     combatManager::TSpellCasterType creatureCast;
     long healingPoints;
     long healable;
     long dead;
-    for (; count-- > 0; ++ourArmy) {
+    for (; i-- > 0; ++ourArmy) {
         creatureCast = combatManager::TSpellCasterType(is_creature_spell != 0);
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, ourArmy, true,
                                              creatureCast))
@@ -2934,7 +2937,7 @@ void type_AI_spellcaster::find_enemy_attacks()
     bool ranged;
     const army* ourArmy;
     army* enemy;
-    const army* meleeEnemy;
+    const army* excluded;
     set_melee_enemies();
     ourArmy = &gpCombatManager->Armies[our_group][0];
     for (i = 0; i < gpCombatManager->numArmies[our_group]; i++, ourArmy++) {
@@ -2943,7 +2946,7 @@ void type_AI_spellcaster::find_enemy_attacks()
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
         enemy = &gpCombatManager->Armies[enemy_group][0];
-        meleeEnemy = melee_enemies[i].enemy;
+        excluded = melee_enemies[i].enemy;
         for (j = 0; j < gpCombatManager->numArmies[enemy_group]; j++, enemy++) {
             if (enemy->cannot_attack()
                 || enemy->get_spell_time(eSpellHypnotize))
@@ -2955,7 +2958,7 @@ void type_AI_spellcaster::find_enemy_attacks()
             ranged = enemy->can_shoot(NULL);
             if (ranged) {
                 add_enemy(ranged_enemies[i], ourArmy, enemy, true);
-            } else if (enemy != meleeEnemy
+            } else if (enemy != excluded
                        && (enemy->get_AI_possible_targets() & (1 << i)) != 0) {
                 can_be_attacked |= 1 << j;
                 add_enemy(melee_enemies[i], ourArmy, enemy, false);

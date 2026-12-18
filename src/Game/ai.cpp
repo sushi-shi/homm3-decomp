@@ -592,7 +592,7 @@ MAC_ADDRESS(0x020b94, 0x2b4)
 DC_LOC(633, 55)
 void combatManager::find_move_order(army_array* result)
 {
-    army_array order;
+    army_array list;
     long side;
     long i;
     army* current_army;
@@ -607,30 +607,30 @@ void combatManager::find_move_order(army_array* result)
                 continue;
             if (!current_army->Is(creatureDead)) {
                 current_army->expected_move_order = get_move_order(current_army);
-                order.push_back(current_army);
+                list.push_back(current_army);
             }
         }
     }
-    std::sort(order.begin(), order.end(), func_moves_before());
+    std::sort(list.begin(), list.end(), func_moves_before());
     wantSide = currArmyGroup;
-    for (i = 0; i < order.size(); i++) {
-        if (order[i]->group != wantSide) {
-            key = order[i]->expected_move_order;
+    for (i = 0; i < list.size(); i++) {
+        if (list[i]->group != wantSide) {
+            key = list[i]->expected_move_order;
             j = i + 1;
-            while (j < order.size() && order[j]->expected_move_order == key) {
-                if (order[j]->group == wantSide) {
-                    std::swap(order[i], order[j]);
+            while (j < list.size() && list[j]->expected_move_order == key) {
+                if (list[j]->group == wantSide) {
+                    std::swap(list[i], list[j]);
                     break;
                 }
                 j++;
             }
         }
-        wantSide = 1 - order[i]->group;
+        wantSide = 1 - list[i]->group;
     }
-    for (i = 0; i < order.size(); i++) {
-        order[i]->expected_move_order = order.size() - i;
+    for (i = 0; i < list.size(); i++) {
+        list[i]->expected_move_order = list.size() - i;
         if (result)
-            result->push_back(order[i]);
+            result->push_back(list[i]);
     }
 }
 
@@ -700,15 +700,17 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
 
 // DC calls get_spell_time but reads the side without a call.
 // Its move_toward public ends in PBJ_N, proving the waiting flag is bool.
+// GetSpeed fills limit (SP+0x20), get_step reads step (SP+0x1c), and the
+// rounded product goes to minimum_move (SP+0x3c) at DC 0x024cbe.
 VA(0x0041f580, 0x304)
 DC_ADDRESS(0x024b64, 0x2f8)
 MAC_ADDRESS(0x0210f0, 0x3cc)
 DC_LOC(779, 112)
 bool combatManager::move_toward(const army* current_army, long target_hex, const long* enemy_attacks, bool consider_waiting)
 {
+    long minimum_move;
     long limit;
-    long moveLeft;
-    long pathIndex;
+    long step;
     long hex;
     long second_hex;
     long bestDanger;
@@ -723,14 +725,14 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     if (static_cast<long>(gpSearchArray->get_path_steps()) <= 0)
         return false;
     giNextAction = 2;
-    moveLeft = current_army->GetSpeed();
-    pathIndex = gpSearchArray->get_path_steps() - 1;
+    limit = current_army->GetSpeed();
+    step = gpSearchArray->get_path_steps() - 1;
     hex = current_army->gridIndex;
     bestDanger = 0;
     start_danger = 0;
     giNextActionGridIndex = hex;
     if (InPlacementPhase)
-        moveLeft = pathIndex + 1;
+        limit = step + 1;
     if (InPlacementPhase || in_second_phase)
         consider_waiting = false;
     if (gpGame->sSetup.difficulty < 2 && !IsHuman[current_army->group])
@@ -747,10 +749,10 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     }
 
     committed = false;
-    limit = (pathIndex / moveLeft) * moveLeft;
-    while (pathIndex >= 0 && moveLeft > 0) {
+    minimum_move = (step / limit) * limit;
+    while (step >= 0 && limit > 0) {
         hex = current_army->GetAdjacentCellIndex(
-                hex, gpSearchArray->get_step(pathIndex));
+                hex, gpSearchArray->get_step(step));
         if (!ValidHex(hex))
             break;
         pathHex = gpSearchArray->get_hex(hex);
@@ -759,7 +761,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 second_hex = hex + current_army->OffsetToFront(-1);
             else
                 second_hex = hex;
-            if (!((((pathIndex + 1) <= limit && committed) || consider_waiting)
+            if (!((((step + 1) <= minimum_move && committed) || consider_waiting)
                         && enemy_attacks != NULL)
                     || (enemy_attacks[hex] >= bestDanger
                         && enemy_attacks[second_hex] >= bestDanger)) {
@@ -780,11 +782,11 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                 if (gpSearchArray->is_moat(static_cast<short>(hex))
                         || gpSearchArray->is_moat(
                                 static_cast<short>(second_hex)))
-                    moveLeft = 0;
+                    limit = 0;
             }
         }
-        pathIndex--;
-        moveLeft--;
+        step--;
+        limit--;
     }
 
     if (consider_waiting && giNextActionGridIndex != hex
@@ -1041,16 +1043,16 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
 {
     const army* allied_army = Armies[estimate.get_group()];
     long value = -estimate.get_simple_attack_effect(*(enemy), *(our_army), false, 0);
-    unsigned char priced[COMBAT_GRID_CELLS];
-    unsigned char counted[COMBAT_GRID_CELLS];
-    std::vector<long> hexes;
+    unsigned char overlap_hex[COMBAT_GRID_CELLS];
+    unsigned char marked[COMBAT_GRID_CELLS];
+    std::vector<long> attack_hexes;
     long i;
     long j;
     long hex;
     long target;
     long direction;
     long directions;
-    memset(priced, 0, COMBAT_GRID_CELLS);
+    memset(overlap_hex, 0, COMBAT_GRID_CELLS);
     for (i = numArmies[estimate.get_group()]; i-- > 0; allied_army++) {
         if (allied_army->Is(creatureDead) || allied_army == our_army
                 || allied_army->armyType == eCreatureArrowTower)
@@ -1061,10 +1063,10 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
                 || search_array->get_hex(allied_army->gridIndex)->cost
                        > enemy->GetSpeed())
             continue;
-        memset(counted, 0, COMBAT_GRID_CELLS);
-        find_attack_hexes(allied_army, enemy, search_array, hexes);
-        for (j = hexes.size(); j-- > 0; ) {
-            hex = hexes[j];
+        memset(marked, 0, COMBAT_GRID_CELLS);
+        find_attack_hexes(allied_army, enemy, search_array, attack_hexes);
+        for (j = attack_hexes.size(); j-- > 0; ) {
+            hex = attack_hexes[j];
             directions = enemy->get_multi_head_directions(
                     hex, allied_army, allied_army->gridIndex);
             if (enemy->Is(creatureDoubleWide))
@@ -1077,16 +1079,16 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
                 target = enemy->get_adjacent_hex(hex, direction);
                 if (!ValidHex(target))
                     continue;
-                if (counted[target])
+                if (marked[target])
                     continue;
-                if (priced[target])
+                if (overlap_hex[target])
                     enemy_attacks[target]--;
                 else
                     enemy_attacks[target] += value;
                 if (enemy_attacks[target] < limit_value)
                     enemy_attacks[target] = limit_value;
-                counted[target] = 1;
-                priced[target] = 1;
+                marked[target] = 1;
+                overlap_hex[target] = 1;
             }
         }
     }
@@ -1381,12 +1383,12 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
     long side;
     long i;
     long combat_value = 0;
-    long shooterValue[NUM_SIDES];
-    long totalValue[NUM_SIDES];
+    long values[NUM_SIDES];
+    long stack_value[NUM_SIDES];
 
     for (side = 0; side < NUM_SIDES; side++) {
-        shooterValue[side] = 0;
-        totalValue[side] = 0;
+        values[side] = 0;
+        stack_value[side] = 0;
         stack = Armies[side];
         for (i = 0; i < numArmies[side]; i++, stack++) {
             if (stack->Is(creatureDead)
@@ -1395,15 +1397,15 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
                 continue;
             combat_value = stack->get_total_combat_value(
                 data.lowest_attack, data.lowest_defense);
-            totalValue[side] += combat_value;
+            stack_value[side] += combat_value;
             if (!stack->can_shoot(NULL))
                 continue;
-            shooterValue[side] += combat_value;
+            values[side] += combat_value;
         }
         if (Heroes[side] != NULL && can_cast_spells(side, true)) {
             type_spellvalue spell_value(Heroes[side]);
-            spell_value.set_stack_value(totalValue[side]);
-            shooterValue[side] += spell_value.get_best_spell_value(SPELL_FLAG_AI_DAMAGE);
+            spell_value.set_stack_value(stack_value[side]);
+            values[side] += spell_value.get_best_spell_value(SPELL_FLAG_AI_DAMAGE);
         }
     }
 
@@ -1412,21 +1414,21 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
         int skill;
         combatTown->CalcNumLevelArchers(&archers, &skill);
         if (wallLevel[eWallSectionMainBuilding] > 0)
-            shooterValue[1] += akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
+            values[1] += akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                                 * archers;
         if (fortificationLevel == eFortificationCastle) {
             if (wallLevel[eWallSectionLowerTower] > 0)
-                shooterValue[1] +=
+                values[1] +=
                     akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                     * (archers + 1) / 2;
             if (wallLevel[eWallSectionUpperTower] > 0)
-                shooterValue[1] +=
+                values[1] +=
                     akCreatureTypeTraits[eCreatureLightCrossbowman].AI_value
                     * (archers + 1) / 2;
         }
     }
 
-    return shooterValue[data.get_group()] > shooterValue[data.get_enemy_group()];
+    return values[data.get_group()] > values[data.get_enemy_group()];
 }
 
 // CodeView's type_spellvalue destructor is compiler-generated (dc 0x28050).
@@ -2362,18 +2364,18 @@ DC_LOC(2584, 15)
 void combatManager::simulate_combat(long our_group, bool checking_surrender)
 {
     long i;
-    army_array order;
+    army_array list;
     long savedAction = giNextAction;
     long savedExtra = giNextActionExtra;
     long savedGridIndex = giNextActionGridIndex;
     long savedGridIndex2 = giNextActionGridIndex2;
 
-    find_move_order(&order);
-    for (i = 0; i < order.size(); i++)
-        order[i]->set_AI_expected_damage(0);
-    i = simulate_actions(order, 0, our_group);
+    find_move_order(&list);
+    for (i = 0; i < list.size(); i++)
+        list[i]->set_AI_expected_damage(0);
+    i = simulate_actions(list, 0, our_group);
     if (checking_surrender)
-        simulate_actions(order, i, 1 - our_group);
+        simulate_actions(list, i, 1 - our_group);
 
     giNextAction = savedAction;
     giNextActionExtra = savedExtra;
