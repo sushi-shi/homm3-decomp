@@ -20,9 +20,8 @@
 // import pull order shows: GetFileAttributesA (GetAttribute) directly ahead
 // of WriteFile (Write), then FindClose, FindFirstFileA, FindNextFileA
 // (CFindFile's destructor with Close expanded, FindFile, FindNext) closing
-// KERNEL32's first run. Exists survives only inlined into Delete/Open as
-// _access(s,0)==0 (the `inline` definition below). File::Init is
-// winfile.h:90's header inline (dc 0x198864).
+// KERNEL32's first run. VC6 expands the ordinary File::Exists into
+// Delete and Open. File::Init is a header inline (DC 0x198864).
 
 #include "va.h"
 
@@ -86,10 +85,9 @@ void File::UpdateError(char* sError)
     strcpy(sLastError, sError);
 }
 
-// inlined into Delete and Open below, so the
-// body precedes its callers.
-// _access, not the OLDNAMES alias: retail's LIBCMT pulls access.obj
-// directly ahead of wincrt0, where this object names it.
+// The body precedes Delete and Open so VC6 can expand it in both.
+// LIBCMT pulls access.obj directly ahead of wincrt0 where this object
+// references _access.
 DC_ADDRESS(0x1984ec, 0x4)
 DC_LOC(70, 4)  // DC stub
 bool File::Exists(const char* sFilename)
