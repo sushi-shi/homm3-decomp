@@ -1542,8 +1542,11 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
     return 1;
 }
 
-// Dead in retail (never read; SoD 3.1 /Od 0x508020, unconfirmed in Complete):
-// an unread 6 after the traits; its meaning is unknown.
+// Draw the moat over the bottom six pixels of this hex.
+
+// SoD 0x50805b stores six directly before building the inclusive limits
+// y + 36 through y + 41. The grid uses a 42-pixel stride. VC6 folds the
+// height into the top coordinate even at /Od.
 VA(0x00495a10, 0x1d7)
 DC_ADDRESS(0x0861cc, 0x1b2)
 MAC_ADDRESS(0x0a7b2c, 0x28c)
@@ -1554,9 +1557,10 @@ int combatManager::DrawMoatOverlay(int index)
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
         akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
-    int unusedSix = 6;
-    SLimitData moat_extent(tcell.hexULX, tcell.hexULY + 36,
-                           tcell.hexULX + 43, tcell.hexULY + 41);
+    const int moatHeight = 6;
+    SLimitData moat_extent(tcell.hexULX, tcell.hexULY + 42 - moatHeight,
+                           tcell.hexULX + COMBAT_WALL_HEX_WIDTH - 1,
+                           tcell.hexULY + 42 - 1);
     moat_extent.Clip(combatManager::CombatAreaLimits);
 
     Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
