@@ -40037,7 +40037,7 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x23e650	0x603574	data	.rdata	code	-	kept
 0x23e654	0x60356e	data	.rdata	code	-	kept
 0x23e658	0x603568	data	.rdata	code	-	kept
-0x23e6d4	0x6b007f	data	.rdata; source gametypewindow:_g_gameTypeButtonRects	data	-	rejected-scalar-fields
+0x23e6d4	0x6b007f	data	.rdata; source gametypewindow:_g_backRect	data	-	rejected-scalar-fields
 0x23e6d8	0x4d5860	data	.rdata	code	-	kept
 0x23e6dc	0x5feae0	data	.rdata	code	-	kept
 0x23e6e0	0x5fec60	data	.rdata	code	-	kept

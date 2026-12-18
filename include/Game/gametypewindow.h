@@ -5,9 +5,8 @@
 
 struct message;
 
-// Packed source table row used by the game-type menu's five button layouts.
-// Retail's fixed-address movsx loads prove four consecutive shorts and an
-// eight-byte stride.
+// Each game-type button has a fixed origin and extent. Complete reads
+// four consecutive signed shorts from each eight-byte rectangle.
 struct TGameTypeButtonRect {
     short m_x;
     short m_y;
@@ -16,11 +15,9 @@ struct TGameTypeButtonRect {
 };
 SIZE(TGameTypeButtonRect, 0x8);
 
-// DC field evidence gives heroWindow as the sole base and RolloverWidget at
-// +68.  Retail heroWindow is eight bytes wider because its shipped VC6 vector
-// occupies 16 bytes, moving the same derived field to +0x4c and the complete
-// object size to 0x50.  The retail constructor stores through +0x4c and the
-// handler reads it, independently confirming the translated offset.
+// Dreamcast places RolloverWidget at +68 after the heroWindow base.
+// The VC6 vector is eight bytes larger, moving the field to +0x4c.
+// The Windows constructor and handler leave this field unused.
 class TGameTypeWindow : public heroWindow {
 public:
     enum EWidgetIDs {
