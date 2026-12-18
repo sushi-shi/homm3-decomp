@@ -294,7 +294,7 @@ public:
     // these. The callers present their areas through the window manager.
     bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
     bool ScrollTo(int x, int y, int width, int height, bool draw,
-                  bool doscrollX, bool doscrollY);
+                  bool doscroll_x, bool doscroll_y);
     static const SLimitData GridAreaLimits;
     static const SLimitData DrawbridgeLimits;
     static const SLimitData LeftHeroLimits;
@@ -1206,7 +1206,7 @@ public:
     void UpdateCombatArea(const SLimitData& area);
     void UpdateCombatArea(int x, int y, int width, int height);
     bool ScrollTo(SLimitData extent, bool draw,
-                  bool doscrollX, bool doscrollY);
+                  bool doscroll_x, bool doscroll_y);
     // Dreamcast's LF_FIELDLIST fixes this complete renderer band (entries
     // 197..212). Keep even the helpers which Complete inlines away: their
     // declaration order and source boundaries are compiler-state evidence.
@@ -1216,7 +1216,7 @@ public:
                    bool bRefreshBackground,
                    bool bDoDelayTil);
     int DrawArcher(const CSprite* sprite, int sequence, int frame,
-                   int x, int y, SLimitData* limits,
+                   int x, int y, SLimitData* psLimitData,
                    bool isFlipped, bool colorRow);
 
     static bool ValidHex(int iHex);
@@ -1225,7 +1225,7 @@ public:
     void do_animations();
     void CycleCombatScreen();
     int DrawCreature(const CSprite* sprite, int sequence, int frame,
-                     int x, int y, struct SLimitData* limitData,
+                     int x, int y, struct SLimitData* psLimitData,
                      int id, bool isFlipped, int iColor);
     int DrawCreatureAlpha(const CSprite* sprite, int sequence, int frame,
                           int x, int y, SLimitData* psLimitData,
@@ -1482,16 +1482,17 @@ public:
     // Resurrection/Animate Dead arm.
     void Resurrect(SpellID spell, int target_hex, int power,
                    TSkillMastery mastery, const hero* casting_hero);
-    int ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
-                           const hero* casting_hero, const hero* targetHero,
-                           const army* target,
+    int ComputeSpellDamage(SpellID id, int power, int spell_level,
+                           const hero* casting_hero,
+                           const hero* affected_hero,
+                           const army* target_army,
                            bool print_result) const;  // 0x5a7890
     int ModifySpellDamage(int base_damage, int iSpellType,
                           const hero* castingHero, const hero* affectedHero,
                           const army* targetArmy,
                           bool print_result) const;
-    int ModifySpellDamageForSpells(int damage, int spell,
-                                   const army* target) const;  // 0x5a7bb0
+    int ModifySpellDamageForSpells(int damage, int iSpellType,
+                                   const army* targetArmy) const;  // 0x5a7bb0
     // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located
     // there already; declared here because AddArmy calls it.
     void ComputeMaxExtent();
@@ -1619,15 +1620,16 @@ public:
     void CastSpell(SpellID spellId, int targetIndex,
                    TSpellCasterType bIsMonsterSpell, int secondaryIndex,
                    TSkillMastery monster_skill, long monster_power);
-    float SpellCastWorkChance(SpellID spell, int side, const army* target,
+    float SpellCastWorkChance(SpellID spellId, int casting_side,
+                              const army* target_army,
                               bool redirected,
                               bool first_target,
                               TSpellCasterType creature_spell) const;
-    bool SpellCastWorks(SpellID spell, int side,
-                        const army* target,
+    bool SpellCastWorks(SpellID spellId, int casting_side,
+                        const army* target_army,
                         bool redirected,
                         TSpellCasterType creature_spell) const;  // 0x5a8640
-    army* find_resurrection_target(int side, int hex,
+    army* find_resurrection_target(int iArmyGroup, int targetIndex,
                                    TSpellCasterType creature_spell);
     army* find_animate_dead_target(int iArmyGroup, int targetIndex);
 
@@ -1680,13 +1682,15 @@ public:
     static bool InInvisibleColumn(int index);
 
     bool is_in_second_phase() const;
-    void mark_area_effect(SpellID spell, long hex, TSkillMastery mastery,
-                          army_array& targets);
+    void mark_area_effect(SpellID spell, long target_hex,
+                          TSkillMastery mastery,
+                          army_array& result);
     void mark_area_effect(long target_hex, long radius,
                               bool include_center,
                               army_array& result);
-    void mark_berserk_area_effect(long hex, TSkillMastery mastery,
-                                  army_array& targets);
+    void mark_berserk_area_effect(long target_hex,
+                                  TSkillMastery mastery,
+                                  army_array& result);
     void SetupCombat(type_point point, hero* leftHero,
                      armyGroup* leftArmyGroup, long right_player,
                      town* rightTown, hero* rightHero,
@@ -1739,7 +1743,7 @@ public:
     void GetControl();
     // DC command.cpp:907. Complete has no standalone copy: ProcessCombatMsg
     // carries this two-compare helper expanded at its sole retail site.
-    int GetPointer(int inCombatCommand, int hexIndex);
+    int GetPointer(int inCombatCommand, int iHexIndex);
     void ResetMouse();
     // Dreamcast declares NoShowCombatLog here and never calls it; no native image has
     // a body.

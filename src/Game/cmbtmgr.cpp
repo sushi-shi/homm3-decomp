@@ -2008,8 +2008,8 @@ void combatManager::KeepAttack(int iTowerPos)
     army* target = &Armies[0][iTowerPos];
 
     SAMPLE2 sample2;
-    int armyDir;
-    int delay;
+    int sequence;
+    int ATTACK_PERIOD;
 
     if (!IsQuickCombat()) {
         int destX = target->MidX();
@@ -2017,12 +2017,12 @@ void combatManager::KeepAttack(int iTowerPos)
         archer->Facing = destX >= archer->X;
         int start_x;
         int start_y;
-        int missileFrame;
+        int missile_dir;
         GetMissileStartingPosition(archer->type, archer->X,
                                    archer->Y, archer->Facing, destX,
                                    destY, archer->Missile,
-                                   &start_x, &start_y, &armyDir,
-                                   &missileFrame);
+                                   &start_x, &start_y, &sequence,
+                                   &missile_dir);
         sprintf(gText,
                 DATA_COMPGEN(0x0066ffa4, towerShotSampleFormat,
                              "%sshot.82m"),
@@ -2031,15 +2031,15 @@ void combatManager::KeepAttack(int iTowerPos)
 
         const int numFrames = info->iAttackFrames > 0
             ? info->iAttackFrames
-            : archer->Sprite->GetNumFrames(armyDir);
-        archer->Sequence = armyDir;
-        delay = info->iAttackStartCycleTime / numFrames;
+            : archer->Sprite->GetNumFrames(sequence);
+        archer->Sequence = sequence;
+        ATTACK_PERIOD = info->iAttackStartCycleTime / numFrames;
 
         ResetLimitCreature();
         bArcherEffect[archerIndex] = 1;
         for (archer->Frame = 0; archer->Frame < numFrames;
                 archer->Frame++)
-            DrawFrame(true, true, false, delay, true, true);
+            DrawFrame(true, true, false, ATTACK_PERIOD, true, true);
         if (archer->Frame > 0)
             archer->Frame--;
 
@@ -2049,12 +2049,11 @@ void combatManager::KeepAttack(int iTowerPos)
 
     int damage = 0;
     // Dead in retail (never read; SoD 3.1 /Od 0x4b762e, unconfirmed in
-    // Complete): the tower's attack skill, Dreamcast's iSkill from
-    // CalcNumLevelArchers, no longer feeds the damage.
-    int skill;
-    int numArchers = tower->numTroops;
-    skill = tower->sMonInfo.attackSkill;
-    for (int shot = 0; shot < numArchers; shot++)
+    // Complete): the tower's attack skill no longer feeds the damage.
+    int iSkill;
+    int iNumArchers = tower->numTroops;
+    iSkill = tower->sMonInfo.attackSkill;
+    for (int shot = 0; shot < iNumArchers; shot++)
         damage += SRandom(2, 4);
     // SoD 3.1 (replaced in Complete): every SoD build divides the summed
     // damage by the target's reduction factor, so a shield or Stone raised
@@ -2077,9 +2076,9 @@ void combatManager::KeepAttack(int iTowerPos)
 
     if (!IsQuickCombat()) {
         while (archer->Frame
-                < archer->Sprite->GetNumFrames(armyDir) - 1) {
+                < archer->Sprite->GetNumFrames(sequence) - 1) {
             archer->Frame++;
-            DrawFrame(true, true, false, delay, true, true);
+            DrawFrame(true, true, false, ATTACK_PERIOD, true, true);
         }
     }
     archer->Facing = 0;

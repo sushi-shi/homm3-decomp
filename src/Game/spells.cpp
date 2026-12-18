@@ -2430,18 +2430,18 @@ VA(0x005a3cc0, 0x175)
 DC_ADDRESS(0x153158, 0x1a0)
 MAC_ADDRESS(0x1945d8, 0x1b0)
 DC_LOC(2781, 77)
-army* combatManager::find_resurrection_target(int side, int hex,
+army* combatManager::find_resurrection_target(int iArmyGroup, int targetIndex,
                                               TSpellCasterType creature_spell)
 {
-    if (!ValidHex(hex))
+    if (!ValidHex(targetIndex))
         return NULL;
-    const hexcell& tcell = cell[hex];
+    const hexcell& tcell = cell[targetIndex];
     if (tcell.HasArmy()) {
         army* target = tcell.get_army();
-        if (target->get_owning_side() == side
+        if (target->get_owning_side() == iArmyGroup
             && target->Is(creatureAlive)
             && target->numTroops < target->origNumTroops
-            && ValidSpellTargetArmy(eSpellResurrection, side, target, true,
+            && ValidSpellTargetArmy(eSpellResurrection, iArmyGroup, target, true,
                                     creature_spell))
             return target;
     } else {
@@ -2451,21 +2451,21 @@ army* combatManager::find_resurrection_target(int side, int hex,
             int group = tcell.deadArmyGroup[i];
             int index = tcell.deadArmyIndex[i];
             army* corpse = &Armies[group][index];
-            if (group != side || !corpse->Is(creatureAlive))
+            if (group != iArmyGroup || !corpse->Is(creatureAlive))
                 continue;
             if (tcell.deadPartOfDouble[i] == 0) {
-                if (cell[hex + 1].HasArmy())
+                if (cell[targetIndex + 1].HasArmy())
                     continue;
-                if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
+                if (cell[targetIndex + 1].attributes & hexcell::IS_BLOCKED)
                     continue;
             }
             if (tcell.deadPartOfDouble[i] == 1) {
-                if (cell[hex - 1].HasArmy())
+                if (cell[targetIndex - 1].HasArmy())
                     continue;
-                if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
+                if (cell[targetIndex - 1].attributes & hexcell::IS_BLOCKED)
                     continue;
             }
-            if (!ValidSpellTargetArmy(eSpellResurrection, side, corpse, true,
+            if (!ValidSpellTargetArmy(eSpellResurrection, iArmyGroup, corpse, true,
                                       creature_spell))
                 continue;
             return corpse;
@@ -2715,14 +2715,14 @@ void combatManager::mark_area_effect(long target_hex, long radius,
                                          bool include_center,
                                          army_array& result)
 {
-    std::vector<long> hexes;
-    mark_area_effect(target_hex, radius, include_center, hexes);
+    std::vector<long> hex_list;
+    mark_area_effect(target_hex, radius, include_center, hex_list);
     ClearEffects();
-    int i = hexes.size();
+    int i = hex_list.size();
     while (i-- > 0) {
-        if (!ValidHex(hexes[i]))
+        if (!ValidHex(hex_list[i]))
             continue;
-        army* target = cell[hexes[i]].get_army();
+        army* target = cell[hex_list[i]].get_army();
         if (target != NULL) {
             if (target->Is(creatureDead))
                 continue;
@@ -2739,23 +2739,24 @@ DC_ADDRESS(0x1539fc, 0xee)
 MAC_ADDRESS(0x195238, 0x188)
 OD_ADDRESS(0x6a2280, 0x150)
 DC_LOC(3265, 33)
-void combatManager::mark_berserk_area_effect(long hex, TSkillMastery mastery,
-                                             army_array& targets)
+void combatManager::mark_berserk_area_effect(long target_hex,
+                                             TSkillMastery mastery,
+                                             army_array& result)
 {
-    std::vector<long> hexes;
-    mark_berserk_area_effect(hex, mastery, hexes);
+    std::vector<long> hex_list;
+    mark_berserk_area_effect(target_hex, mastery, hex_list);
     ClearEffects();
-    int i = hexes.size();
+    int i = hex_list.size();
     while (i-- > 0) {
-        if (!ValidHex(hexes[i]))
+        if (!ValidHex(hex_list[i]))
             continue;
-        army* target = cell[hexes[i]].get_army();
+        army* target = cell[hex_list[i]].get_army();
         if (target != NULL) {
             if (target->Is(creatureDead))
                 continue;
             if (!ArmyEffected[target->group][target->index]) {
                 ArmyEffected[target->group][target->index] = true;
-                targets.push_back(target);
+                result.push_back(target);
             }
         }
     }
@@ -2765,16 +2766,16 @@ VA(0x005a4920, 0x42)
 DC_ADDRESS(0x153aec, 0x72)
 MAC_ADDRESS(0x1953c0, 0x64)
 DC_LOC(3303, 13)
-void combatManager::mark_area_effect(SpellID spell, long hex, TSkillMastery mastery,
-                                     army_array& targets)
+void combatManager::mark_area_effect(SpellID spell, long target_hex,
+                                     TSkillMastery mastery, army_array& result)
 {
     if (spell == eSpellBerserk) {
-        mark_berserk_area_effect(hex, mastery, targets);
+        mark_berserk_area_effect(target_hex, mastery, result);
         return;
     }
     long radius = spell == eSpellInferno ? 2 : 1;
     bool includeCenter = spell != eSpellFrostRing;
-    mark_area_effect(hex, radius, includeCenter, targets);
+    mark_area_effect(target_hex, radius, includeCenter, result);
 }
 
 // EVERY AREA DAMAGE SPELL'S BODY. The sprite effect goes over the centre
@@ -4379,14 +4380,16 @@ DC_ADDRESS(0x156b94, 0x9c)
 MAC_ADDRESS(0x198cbc, 0x5c)
 OD_ADDRESS(0x6a6b00, 0x6d)
 DC_LOC(5065, 7)
-int combatManager::ComputeSpellDamage(SpellID spell, int spellPower, int mastery,
-                                      const hero* casting_hero, const hero* targetHero,
-                                      const army* target, bool print_result) const
+int combatManager::ComputeSpellDamage(SpellID id, int power, int spell_level,
+                                      const hero* casting_hero,
+                                      const hero* affected_hero,
+                                      const army* target_army,
+                                      bool print_result) const
 {
-    long damage = akSpellTraits[spell].m_power_factor * spellPower
-        + akSpellTraits[spell].m_mastery_bonus[mastery];
-    damage = ModifySpellDamage(damage, spell, casting_hero, targetHero, target,
-                               print_result);
+    long damage = akSpellTraits[id].m_power_factor * power
+        + akSpellTraits[id].m_mastery_bonus[spell_level];
+    damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
+                               target_army, print_result);
     return damage;
 }
 
@@ -4464,28 +4467,28 @@ VA(0x005a7bb0, 0xC5)
 DC_ADDRESS(0x156dc4, 0xfe)
 MAC_ADDRESS(0x199074, 0x15c)
 DC_LOC(5134, 20)
-int combatManager::ModifySpellDamageForSpells(int damage, int spell,
-                                              const army* target) const
+int combatManager::ModifySpellDamageForSpells(int damage, int iSpellType,
+                                              const army* targetArmy) const
 {
-    if (!target)
+    if (!targetArmy)
         return damage;
-    TSpellSchool school = akSpellTraits[spell].m_school;
+    TSpellSchool school = akSpellTraits[iSpellType].m_school;
     if ((school & eSchoolEarth)
-        && target->get_spell_time(eSpellProtectionFromEarth))
+        && targetArmy->get_spell_time(eSpellProtectionFromEarth))
         return static_cast<long>(static_cast<float>(damage)
-                                 * target->protectionFromEarthFactor);
+                                 * targetArmy->protectionFromEarthFactor);
     if ((school & eSchoolAir)
-        && target->get_spell_time(eSpellProtectionFromAir))
+        && targetArmy->get_spell_time(eSpellProtectionFromAir))
         return static_cast<long>(static_cast<float>(damage)
-                                 * target->protectionFromAirFactor);
+                                 * targetArmy->protectionFromAirFactor);
     if ((school & eSchoolFire)
-        && target->get_spell_time(eSpellProtectionFromFire))
+        && targetArmy->get_spell_time(eSpellProtectionFromFire))
         return static_cast<long>(static_cast<float>(damage)
-                                 * target->protectionFromFireFactor);
+                                 * targetArmy->protectionFromFireFactor);
     if ((school & eSchoolWater)
-        && target->get_spell_time(eSpellProtectionFromWater))
+        && targetArmy->get_spell_time(eSpellProtectionFromWater))
         return static_cast<long>(static_cast<float>(damage)
-                                 * target->protectionFromWaterFactor);
+                                 * targetArmy->protectionFromWaterFactor);
     return damage;
 }
 
@@ -4642,40 +4645,41 @@ VA(0x005a8090, 0x5A4)
 DC_ADDRESS(0x157354, 0x4d2)
 MAC_ADDRESS(0x199858, 0x5a0)
 DC_LOC(5419, 229)
-float combatManager::SpellCastWorkChance(SpellID spell, int side,
-                                         const army* target,
+float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
+                                         const army* target_army,
                                          bool redirected,
                                          bool first_target,
                                          TSpellCasterType creature_spell) const
 {
-    const hero* const casting_hero = Heroes[side];
-    hero* targetHero = target->get_controller();
-    TCreatureType target_army_type = target->armyType;
-    const TSpellTraits* traits = &akSpellTraits[spell];
+    const hero* const casting_hero = Heroes[casting_side];
+    hero* targetHero = target_army->get_controller();
+    TCreatureType target_army_type = target_army->armyType;
+    const TSpellTraits& spell_traits = akSpellTraits[spellId];
 
     if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         int maxLevel = 1;
-        if (traits->m_level > maxLevel)
+        if (spell_traits.m_level > maxLevel)
             return 0.0f;
     }
-    if (traits->m_level > 2) {
+    if (spell_traits.m_level > 2) {
         if ((Heroes[0]
              && Heroes[0]->IsWieldingArtifact(eArtifactRecantersCloak))
             || (Heroes[1]
                 && Heroes[1]->IsWieldingArtifact(eArtifactRecantersCloak)))
             return 0.0f;
     }
-    if (spell == eSpellDispel) {
+    if (spellId == eSpellDispel) {
         if (targetHero
             && targetHero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         int mastery = casting_hero->get_spell_level(eSpellDispel, m_magicTerrain);
-        if (mastery < eMasteryAdvanced && target->get_owning_side() != side)
+        if (mastery < eMasteryAdvanced
+            && target_army->get_owning_side() != casting_side)
             return 0.0f;
         if (mastery < eMasteryExpert) {
             bool found = false;
             for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
-                if (target->get_spell_time(SpellID(i))) {
+                if (target_army->get_spell_time(SpellID(i))) {
                     found = true;
                     break;
                 }
@@ -4685,46 +4689,49 @@ float combatManager::SpellCastWorkChance(SpellID spell, int side,
         }
         return 1.0f;
     }
-    if (spell == eSpellDispelHelpful) {
+    if (spellId == eSpellDispelHelpful) {
         if (targetHero
             && targetHero->IsWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         for (int i = 10; i < kNumSpellsAndCreatureEffects; i++) {
-            if (target->get_spell_time(SpellID(i)) && akSpellTraits[i].m_karma > 0)
+            if (target_army->get_spell_time(SpellID(i))
+                && akSpellTraits[i].m_karma > 0)
                 return 1.0f;
         }
         return 0.0f;
     }
-    if (target->get_spell_time(eSpellAntiMagic)
-        && traits->m_level < target->antiMagicSpellLevel
-        && !(traits->m_flags & SPELL_FLAG_CREATURE_EFFECT))
+    if (target_army->get_spell_time(eSpellAntiMagic)
+        && spell_traits.m_level < target_army->antiMagicSpellLevel
+        && !(spell_traits.m_flags & SPELL_FLAG_CREATURE_EFFECT))
         return 0.0f;
-    if (target->Is(creatureDead) && spell != eSpellResurrection
-        && spell != eSpellAnimateDead && spell != eSpellSacrifice)
+    if (target_army->Is(creatureDead) && spellId != eSpellResurrection
+        && spellId != eSpellAnimateDead && spellId != eSpellSacrifice)
         return 0.0f;
-    if (target->bAllUnitsKilled)
+    if (target_army->bAllUnitsKilled)
         return 0.0f;
-    if (spell == eSpellSacrifice && !first_target
-        && target->get_controlling_side() != side)
+    if (spellId == eSpellSacrifice && !first_target
+        && target_army->get_controlling_side() != casting_side)
         return 0.0f;
-    int benefit = traits->m_karma;
-    if (!redirected && benefit < 0 && target->get_owning_side() == side
-        && spell != eSpellBerserk)
+    const int karma = spell_traits.m_karma;
+    if (!redirected && karma < 0
+        && target_army->get_owning_side() == casting_side
+        && spellId != eSpellBerserk)
         return 0.0f;
-    if (!redirected && benefit > 0 && target->get_owning_side() != side)
+    if (!redirected && karma > 0
+        && target_army->get_owning_side() != casting_side)
         return 0.0f;
 
-    switch (spell) {
+    switch (spellId) {
     case eSpellHypnotize: {
         int mastery = casting_hero->get_spell_level(eSpellHypnotize,
                                                     m_magicTerrain);
-        int value = iSideSpellPower[side]
+        int value = iSideSpellPower[casting_side]
                 * akSpellTraits[eSpellHypnotize].m_power_factor
             + akSpellTraits[eSpellHypnotize].m_mastery_bonus[mastery];
         value += casting_hero->GetHeroSpellBonus(eSpellHypnotize,
-                                                 target->sMonInfo.level, value);
-        if (target->get_spell_time(eSpellMagicMirror)
-            || target->numTroops * target->sMonInfo.hitPoints > value)
+                                                 target_army->sMonInfo.level, value);
+        if (target_army->get_spell_time(eSpellMagicMirror)
+            || target_army->numTroops * target_army->sMonInfo.hitPoints > value)
             return 0.0f;
         break;
     }
@@ -4734,16 +4741,16 @@ float combatManager::SpellCastWorkChance(SpellID spell, int side,
             return 0.0f;
         break;
     case eSpellAntiMagic:
-        if (target->Is(creatureClone))
+        if (target_army->Is(creatureClone))
             return 0.0f;
         break;
     case eSpellClone:
-        if (target->Is(creatureClone) || target->iMirrorDestIndex != -1)
+        if (target_army->Is(creatureClone) || target_army->iMirrorDestIndex != -1)
             return 0.0f;
         {
             int mastery = casting_hero->get_spell_level(eSpellClone,
                                                         m_magicTerrain);
-            if (target->sMonInfo.level + 1
+            if (target_army->sMonInfo.level + 1
                 > akSpellTraits[eSpellClone].m_mastery_bonus[mastery])
                 return 0.0f;
         }
@@ -4758,44 +4765,40 @@ float combatManager::SpellCastWorkChance(SpellID spell, int side,
             else
                 value = caster->numTroops * 50;
         } else {
-            int mastery = casting_hero->get_spell_level(spell, m_magicTerrain);
-            int power_factor = akSpellTraits[spell].m_power_factor;
-            value = iSideSpellPower[side] * power_factor
-                + akSpellTraits[spell].m_mastery_bonus[mastery];
-            value += casting_hero->GetHeroSpellBonus(spell,
-                                                     target->sMonInfo.level,
+            int mastery = casting_hero->get_spell_level(spellId, m_magicTerrain);
+            int power_factor = akSpellTraits[spellId].m_power_factor;
+            value = iSideSpellPower[casting_side] * power_factor
+                + akSpellTraits[spellId].m_mastery_bonus[mastery];
+            value += casting_hero->GetHeroSpellBonus(spellId,
+                                                     target_army->sMonInfo.level,
                                                      value);
         }
-        if (target->numTroops >= target->origNumTroops
-            || target->sMonInfo.hitPoints > value)
+        if (target_army->numTroops >= target_army->origNumTroops
+            || target_army->sMonInfo.hitPoints > value)
             return 0.0f;
         break;
     }
     case eSpellSacrifice:
-        if (!target->Is(creatureAlive))
+        if (!target_army->Is(creatureAlive))
             return 0.0f;
-        if (target->Is(creatureSummoned))
+        if (target_army->Is(creatureSummoned))
             return 0.0f;
         if (first_target) {
-            if (target->numTroops >= target->origNumTroops)
+            if (target_army->numTroops >= target_army->origNumTroops)
                 return 0.0f;
-        } else if (target->Is(creatureUndead) || target->numTroops <= 0) {
+        } else if (target_army->Is(creatureUndead)
+                   || target_army->numTroops <= 0) {
             return 0.0f;
         }
         break;
     }
 
-    // Native SpellCastWorkChance takes int; get_spell_work_chance takes
-    // the SpellID enum, so this is an actual interface boundary.
-    if (benefit <= 0 && target->is_in_aura())
-        return get_spell_work_chance(
-        static_cast<SpellID>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-            target_army_type, casting_hero,
-                                     targetHero)
+    if (karma <= 0 && target_army->is_in_aura())
+        return get_spell_work_chance(spellId, target_army_type,
+                                     casting_hero, targetHero)
             * 0.8f;
-    return get_spell_work_chance(
-        static_cast<SpellID>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-        target_army_type, casting_hero, targetHero);
+    return get_spell_work_chance(spellId, target_army_type,
+                                 casting_hero, targetHero);
 }
 
 VA(0x005a8640, 0x49)
@@ -4803,14 +4806,15 @@ DC_ADDRESS(0x157828, 0x8c)
 MAC_ADDRESS(0x199df8, 0x60)
 OD_ADDRESS(0x6a7e80, 0x55)
 DC_LOC(5660, 4)
-bool combatManager::SpellCastWorks(SpellID spell, int side,
-                                   const army* target,
+bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
+                                   const army* target_army,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
     return SRandom(1, 100)
         <= static_cast<long>(SpellCastWorkChance(
-               spell, side, target, redirected, true, creature_spell)
+               spellId, casting_side, target_army, redirected, true,
+               creature_spell)
                              * 100.0f);
 }
 

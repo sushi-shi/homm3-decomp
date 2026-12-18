@@ -741,8 +741,8 @@ public:
         get_morale_description(TCreatureType creature, int morale,
                                const class hero* ownerHero,
                                const class town* ownerTown,
-                               const class hero* otherHero,
-                               const armyGroup* otherGroup,
+                               const class hero* other_hero,
+                               const armyGroup* other_group,
                                TSpecialTerrainType magicTerrain,
                                bool hasAngelicAlliance) const;
     // Retail Complete added CREATURE and widened the final magic-terrain
@@ -750,10 +750,10 @@ public:
     // creature traits from the first argument and returns with `ret 20h`.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         get_luck_description(TCreatureType creature, int luck,
-                             const class hero* ourHero,
-                             const class town* ourTown,
-                             const class hero* enemyHero,
-                             const armyGroup* enemyGroup,
+                             const class hero* our_hero,
+                             const class town* our_town,
+                             const class hero* enemy_hero,
+                             const armyGroup* enemy_group,
                              TSpecialTerrainType magicTerrain) const;
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
