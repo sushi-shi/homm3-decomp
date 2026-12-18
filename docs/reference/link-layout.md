@@ -460,7 +460,7 @@ Applied (each object's initializers now pair with retail's):
 
 Not applied:
 
-- `resourcemanager`: retail emits `TResourceLODSlot`'s constructor
+- `resourcemanager`: retail emits `t_lod_traits`'s constructor
   (0x5591e0) right behind the slot table's initializer and ahead of the
   cleanup thunk (0x559200) and the destructor (0x559220); ours emits it
   after them, as an out-of-line definition does. An in-class constructor

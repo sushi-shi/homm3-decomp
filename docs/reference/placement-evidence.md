@@ -187,7 +187,7 @@ for the methods whose linkage changed.
 | src/ResourceManager/resourcemanager.cpp | 2\src\resourcemanager\resourcemanager.cpp971711944::t_lod_file_adapter::t_lod_file_adapter | inline | 71 | - | - | `0x640f70` after ResourceManager::loadGenericResource | - | SoD fits | **unknown** |
 | src/ResourceManager/resourcemanager.cpp | ResourceManager::TCacheMapKey::TCacheMapKey | inline | 98 | - | - | `0x63f5c0` after ResourceManager::GetFromCache | `0x55ac20` after ResourceManager::GetBitmap816 | SoD fits, Complete fits | **unknown** |
 | src/ResourceManager/resourcemanager.cpp | ResourceManager::TCacheMapKey::getName | inline | 103 | - | - | `0x63f440` after ResourceManager::TCacheMapKey::operator< | - | SoD fits | **unknown** |
-| src/ResourceManager/resourcemanager.cpp | TResourceLODSlot::TResourceLODSlot | inline | 148 | - | - | `0x63eff0` | `0x5591e0` | SoD fits, Complete differs | **unknown** |
+| src/ResourceManager/resourcemanager.cpp | ResourceManager::t_lod_traits::t_lod_traits | inline | 201 | - | - | `0x63eff0` | `0x5591e0` | SoD fits, Complete differs | **unknown** |
 | src/Game/spells.cpp | updateSpellTarget | file-static | 531 | - | `0x18f538` (out of order) | `0x69b270` after updateSpellTargetFromMouse | `0x59f700` after combatManager::InitiateSpell | SoD fits, Complete fits | **unknown** |
 | src/Game/profile.cpp | compare_profile_markers::operator() | inline | 71 | - | - | `0x5ef1b0` after std::_Unguarded_insert | - | SoD fits | **unknown** |
 | src/Game/soundmgr.cpp | openSound | file-static | 155 | - | - | `0x692360` after soundManager::Open | - | SoD fits | **unknown** |
@@ -375,7 +375,7 @@ for the methods whose linkage changed.
 | 2\src\resourcemanager\resourcemanager.cpp971711944::t_lod_file_adapter::t_lod_file_adapter | inline | 71 | - | - | `0x640f70` after ResourceManager::loadGenericResource | - | SoD fits | **unknown** |
 | ResourceManager::TCacheMapKey::TCacheMapKey | inline | 98 | - | - | `0x63f5c0` after ResourceManager::GetFromCache | `0x55ac20` after ResourceManager::GetBitmap816 | SoD fits, Complete fits | **unknown** |
 | ResourceManager::TCacheMapKey::getName | inline | 103 | - | - | `0x63f440` after ResourceManager::TCacheMapKey::operator< | - | SoD fits | **unknown** |
-| TResourceLODSlot::TResourceLODSlot | inline | 148 | - | - | `0x63eff0` | `0x5591e0` | SoD fits, Complete differs | **unknown** |
+| ResourceManager::t_lod_traits::t_lod_traits | inline | 201 | - | - | `0x63eff0` | `0x5591e0` | SoD fits, Complete differs | **unknown** |
 | ResourceManager::GetFromCache | ordinary | 348 | 2377 (out of order) | `0x152194` | `0x63f530` after ResourceManager::GetResource | - | SoD differs | **disagreement** |
 | ResourceManager::AddToCache | ordinary | 365 | 2397 (out of order) | `0x1521d0` | `0x63f600` after ResourceManager::GetResource | `0x5594b0` after ResourceManager::loadFontData | SoD differs, Complete differs | **disagreement** |
 | reportMissingSample | ordinary | 1662 | - | - | `0x643630` after ResourceManager::loadSample | - | SoD differs | **disagreement** |

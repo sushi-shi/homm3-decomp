@@ -471,7 +471,7 @@ Projekt and Buka 2003 (SP5), AB 2.0 `h3camped`, French AB `h3camped`
   editor. AB's `h3camped` uses an older ResourceManager (its trait tables
   call `loadText`/`loadSpreadsheet`, ostrstream, `reportMissingResource`
   and `LODFile::open` in the `g_resourceLodArchives` static constructor,
-  where Complete uses `GetText`/`GetSpreadsheet` and `TResourceLODSlot`).
+  where Complete uses `GetText`/`GetSpreadsheet` and `t_lod_traits`).
 - **Anonymous-namespace numbers as compile clocks.** Each build's RTTI
   carries `?%<path><number>@`; inverting the number (homm3.core.retail_source)
   gives one plausible second per unit, confirming the generator on eight

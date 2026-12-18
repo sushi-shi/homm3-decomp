@@ -435,8 +435,8 @@ Lane NL (2026-12-06) closed the Loki data and Dreamcast member leads.
   Bitmap `TPixel`s, the templates' `element_type`,
   `type_AI_spellcaster::type_enchant_func`), `combatManager::adjacency_array`
   as gAdjacentIndex's row, TResourcePtr's `_m_bOwns`/`_m_ptr`, Bitmap8Bit's
-  members, the local records' members (NextRandomFrame, GetBitmap816 and
-  TBitmapResourceHeader), `TResourceDisplay::BackgroundPalettes` (declared
+  members, the local records' members (NextRandomFrame, GetBitmap816,
+  GetBitmap24 and find_and_load_bitmap16), `TResourceDisplay::BackgroundPalettes` (declared
   only, as in Dreamcast), and two respelled leads:
   `combatManager::iElevationOverlay` (was m_largeObstacleId; Dreamcast
   PlaceLargeObstacle stores its pick there) and the private static

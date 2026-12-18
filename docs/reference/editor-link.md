@@ -1096,7 +1096,7 @@ fold-mates count, so only differences count), and the linked figure:
   0x4dcc90), and `ios_base`'s constructor and deleting destructor behind
   `GetSpreadsheet` (h3maped 0x4dccf0): inline bodies deferred against the
   source's own stream as only a precompiled header defers them. With every
-  header of `resourcemanager.cpp` precompiled `setf` follows `GetSoundFile`;
+  header of `resourcemanager.cpp` precompiled `setf` follows `load_sample_data`;
   the precompiled part has to end after `genericresource.h` and before
   `textresource.h` in the tree's include order (applied as a `#pragma
   hdrstop` ahead of `sample.h`, an inferred window). `Expunge` and `Report`
