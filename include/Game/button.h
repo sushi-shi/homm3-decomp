@@ -179,10 +179,11 @@ class type_func_button : public button {
 public:
     typedef int (*handler_type)(message& msg);
     handler_type m_handler;
-    type_func_button(long _x, long _y, long w, long h, long _id,
-                     const char* image, handler_type newHandler,
-                     int normal, int selected);
-    type_func_button(const type_icon_definition& def, int _id, handler_type handler);
+    type_func_button(long _x, long _y, long _width, long _height,
+                     long _id, const char* _image, handler_type _handler,
+                     int _normal, int _selected);
+    type_func_button(const type_icon_definition& def, int _id,
+                     handler_type _handler);
     virtual int Main(message& msg);  // slot 2, retail 0x456e50
 };
 
