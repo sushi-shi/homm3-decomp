@@ -136,6 +136,11 @@ public:
     int longest_word_length(const char* str) const;
     int GetCharacterWidth(unsigned char currChar) const;
     long get_string_width(const char* arg) const;
+
+    // Loki h3maped 0x081cd460 returns the embedded palette at +0x103c.
+    // @dc-declaration-only: 0x238f
+    const TPalette16& GetPalette() const { return Palette; }
+
     // Original DrawCursor, font.cpp:123; ordinary member, expanded in retail.
     void DrawCursor(Bitmap16Bit* bitmap, int x, int y, int color,
                     int clipX, int clipY, int clipWidth, int clipHeight,

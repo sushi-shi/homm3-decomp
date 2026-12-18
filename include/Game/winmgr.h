@@ -11,12 +11,6 @@ class Bitmap16Bit;
 class Bitmap816;
 class heroWindow;
 
-// The dialog pump's per-message handler: retail calls it through
-// `lea ecx,[msg]; call [ebp+0xc]` - one argument, no stack, i.e. the
-// /Gr default fastcall applied to a function pointer. Returns an
-// EMessageDispatchResult.
-typedef int (*TDialogHandler)(message& msg);
-
 // heroWindowManager::dialogReturn's domain: only the byte-proven
 // value is listed (AppWndProc's WM_CLOSE confirm test at 0x4f7cb9);
 // NH3API window_manager.hpp DialogReturnType spelling - the roster
@@ -62,6 +56,13 @@ public:
                    bool update);
     void RemoveWindow(heroWindow* killWindow);
     int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
+
+    // The dialog pump's per-message handler: retail calls it through
+    // `lea ecx,[msg]; call [ebp+0xc]` - one argument, no stack, i.e. the
+    // /Gr default fastcall applied to a function pointer. Returns an
+    // EMessageDispatchResult.
+    typedef int (*TDialogHandler)(message& msg);
+
     int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
                  int bFadeIn);
     int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,

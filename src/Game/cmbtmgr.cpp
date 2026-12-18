@@ -55,6 +55,7 @@
 #include "town.h"
 #include "viewarmywindow.h"
 #include "widget.h"
+#include "wingraph.h"
 #include "winmgr.h"
 
 // The two eleven-entry moat hex tables searchArray::set_moat (findpath.cpp)
@@ -710,10 +711,6 @@ void combatManager::Close()
     status = 0;
     bCombatShowIt = 0;
 }
-
-// Declared file-locally rather than by pulling border.h/button.h in: an
-// extern declaration is include-set inert where a whole header is not.
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 
 VA(0x00463370, 0x18D)
 DC_ADDRESS(0x05ddc0, 0x1f2)

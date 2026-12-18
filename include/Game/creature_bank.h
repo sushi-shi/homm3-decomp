@@ -21,7 +21,8 @@ enum type_creature_bank_type {
     const_derelict_bank,
     const_sepulcher_bank,
     const_dragon_bank,
-    const_creature_bank_types
+    const_creature_bank_types,
+    const_first_creature_bank = const_cyclops_bank
 };
 
 // The spreadsheet names at most four guard types. The loader adds

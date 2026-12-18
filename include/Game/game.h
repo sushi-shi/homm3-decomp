@@ -945,6 +945,10 @@ extern playerData* gpCurPlayer;
 // +0x1fb70.
 class game {
 public:
+    // DC game type 0x1cde starts with this pair (0x3e4a), then 14 and 16.
+    // The Complete map and save readers admit current versions 28 and 42.
+    enum { MapVersion = MAP_FORMAT_SHADOW_OF_DEATH, SavedGameVersion = 42 };
+
     game();
     ~game();
     struct TRumour {
@@ -1013,7 +1017,8 @@ public:
     TArtifact marketArtifacts[7];
     // NH3API global.hpp confirms the PC vector at +0x1f680. Map loading
     // appends each black market and stores its index in the map cell.
-    std::vector<TBlackMarket> BlackMarkets;
+    typedef std::vector<TBlackMarket> BlackMarketList;
+    BlackMarketList BlackMarkets;
     short ultimateX;
     short ultimateY;
     unsigned char ultimateZ;
@@ -1107,7 +1112,8 @@ public:
     char obeliskPool[0x30];
     char cCurRumour[0x12d];  // +0x4e419
     bool rumourAllocInfo[0x100];  // +0x4e546
-    std::vector<TRumour> MapRumours;  // +0x4e648
+    typedef std::vector<TRumour> TRumourList;
+    TRumourList MapRumours;  // +0x4e648
     // bool: the /Od SoD 3.1 game zero-extends every read of it.
     bool m_ssDisabled[kNumSecSkills];
     // Dreamcast armyWindow: heroWindow*.

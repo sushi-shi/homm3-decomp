@@ -122,6 +122,7 @@ protected:
     static int HeroWindowHandler(message& msg);
 
 private:
+    enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
     int SaveBackground();
     void RestoreBackground(bool update);
 

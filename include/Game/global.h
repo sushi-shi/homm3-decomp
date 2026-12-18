@@ -6,6 +6,8 @@
 
 #include "va.h"
 
+// Dreamcast ?gPalette@@3PAVpalette@@A proves this pointee. InitVars
+// clears the pointer, and no observed operation needs a class definition.
 class palette;
 
 // homm2's KB timer array survives (DC glTimers: unsigned long[10];

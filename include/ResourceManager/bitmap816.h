@@ -47,6 +47,13 @@ public:
     void SetPalette(const TPalette24& pal24);
     void ResetPalette();
 
+    // Dreamcast declares both before GetWidth. Loki h3maped 0x08192a60
+    // and 0x08192a78 return the fields at +0x1c and +0x20.
+    // @dc-declaration-only: 0x2444
+    int GetDataSize() const { return DataSize; }
+    // @dc-declaration-only: 0x2444
+    int GetImageSize() const { return ImageSize; }
+
     // Bitmap816.h:70/71 header accessors. DrawBackground's Dreamcast xref
     // graph records both inlined uses.
     DC_ADDRESS(0x020164, 0xc)
@@ -75,6 +82,10 @@ public:
     DC_ADDRESS(0x054300, 0x8)
     DC_LOC(74, 1)
     TPalette24& GetPalette24() { return Palette24; }
+
+    // Both Loki overloads return this + 0x250 (0x08192b0c, 0x08192b24).
+    // @dc-declaration-only: 0x2447
+    const TPalette24& GetPalette24() const { return Palette24; }
 
     // DC Bitmap816.h:98/99; inlined in masked Darken.
     DC_ADDRESS(0x052570, 0xe)

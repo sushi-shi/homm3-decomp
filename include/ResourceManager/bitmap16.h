@@ -84,9 +84,11 @@ public:
     void Darken(int x, int y, int w, int h, Bitmap816* mask,
                 int sx, int sy);
     void Colorize(int x, int y, int width, int height, unsigned short color);
+    void Colorize(float hue, float saturation);
     // The float overload, DC bitmap16.cpp:873. advManager::ViewPuzzle is the
     // retail caller that proves the (hue, saturation) pair as raw dwords.
     void Colorize(int x, int y, int w, int h, float hue, float saturation);
+    void Gray();
     void Gray(int x, int y, int w, int h);
     void GrabAndBlur(const Bitmap16Bit* src, int sx, int sy);
 
@@ -174,6 +176,20 @@ inline void Bitmap16Bit::Grab(const Bitmap16Bit* src, int sx, int sy)
 {
     Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
          src->GetPitch());
+}
+
+// Loki h3maped 0x08195034 and 0x08195064 follow Grab and pass the
+// entire image to the six- and four-argument overloads.
+// @dc-declaration-only: 0x1065
+inline void Bitmap16Bit::Colorize(float hue, float saturation)
+{
+    Colorize(0, 0, Width, Height, hue, saturation);
+}
+
+// @dc-declaration-only: 0x1047
+inline void Bitmap16Bit::Gray()
+{
+    Gray(0, 0, Width, Height);
 }
 
 #endif  /* HOMM3_BITMAP16_H */

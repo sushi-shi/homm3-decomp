@@ -125,8 +125,6 @@ TSpreadsheetResource* load_spreadsheet(const char* name,
 
 }  // namespace
 
-TPalette24* GetPalette24(const char* name);
-
 }
 
 // ResourceManager's retail archive pool is eight interleaved 0x190-byte

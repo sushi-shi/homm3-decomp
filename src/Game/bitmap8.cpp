@@ -41,7 +41,7 @@ DC_ADDRESS(0x053448, 0x84)
 DC_LOC(40, 10)
 Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
                        const TPalette24& p24, int csize)
-    : resource(name, RType_bitmap),
+    : resource(name, RType_bitmap8),
       ImageSize(w * h), Width(w), Height(h), palette(p24)
 {
     DataSize = csize ? csize : ImageSize;
@@ -53,7 +53,7 @@ Bitmap8Bit::Bitmap8Bit(const char* name, int w, int h, unsigned char* data,
 DC_ADDRESS(0x0534cc, 0x74)
 DC_LOC(55, 9)
 Bitmap8Bit::Bitmap8Bit(const char* name, const char* path)
-    : resource(name, RType_bitmap),
+    : resource(name, RType_bitmap8),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
     char fileName[261];

@@ -15,20 +15,7 @@
 #include "resource.h"
 #include "widget.h"
 
-// Player-color palette targets. Both overloads of the free
-// SetPlayerPaletteColors (0x5ffe20 / 0x5ffe40) copy a per-player run
-// out of a global table; the two differ in stride and destination
-// offset (16 dwords -> +0x1c0 vs 24 dwords -> +0x2bc), which is what
-// proves they are distinct types. Opaque here - only the pointers
-// cross this TU. Type NAMES are provisional (no DC/NH3API evidence).
-class palette;
-class paletteHiColor;
-class TPalette24;
 class sample;
-
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
-void setPlayerPaletteColors(paletteHiColor* pal, int whichPlayer);
-void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 // Layout PROVEN by the retail ctor 0x455ef0 (member stores) and dtor
 // 0x4560f0 (member teardown): buttonIcon@0x30, normalFrame@0x34,

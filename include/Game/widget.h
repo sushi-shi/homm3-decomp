@@ -125,6 +125,27 @@ public:
         WIDGET_SINGLE_CLICK = 1,
         WIDGET_DOUBLE_CLICK = 2
     };
+    // Dreamcast widget::ETypes (0x1821).
+    enum ETypes {
+        NULL_WIDGET = 0,
+        BORDER = 1,
+        BUTTON = 2,
+        TEXT_BUTTON = 3,
+        DRAGBAR = 4,
+        TEXT_WIDGET = 8,
+        ICON_WIDGET = 16,
+        ICON_WIDGET_XC_YBM2 = 17,
+        ICON_WIDGET_CREATURE = 18,
+        UPDATE_WIDGET = 32,
+        DIMMER_WIDGET = 64,
+        MONO_WIDGET = 128,
+        TEXT_ENTRY_WIDGET = 256,
+        COLORED_BORDER = 1024,
+        BITMAP_BORDER = 2048,
+        HIT_SELECT_BUTTON = 4096,
+        REL_VERIFY_BUTTON = 8192,
+        USER = 16384
+    };
     // Retail body 0x5fe410 (dc 0x196bd4) - the default ctor really is
     // emitted; it is not an inlined-away static.
     widget();

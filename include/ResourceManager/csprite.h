@@ -9,10 +9,6 @@
 #include "palette.h"
 #include "resource.h"
 
-class palette;
-class paletteHiColor;
-class TPalette24;
-
 // Creature sprite sequence ids (DC CodeView enum creature_seqid,
 // NH3API creatures.hpp identical); GetSequenceID/GetSequenceName retain
 // the complete file-format vocabulary.
@@ -49,7 +45,8 @@ enum creature_seqid {
     cs_special_r = 18,
     cs_special_dr = 19,
     cs_prewalk = 0x14,
-    cs_postwalk = 0x15
+    cs_postwalk = 0x15,
+    cs_max = 22
 };
 
 // CSprite::GetSequenceID (DC csprite.cpp:605, 0x73468) and GetSequenceName
@@ -265,6 +262,9 @@ public:
                                  unsigned short* dst, int dx, int dy, int dw,
                                  int dh, int dpitch, unsigned short outcolor,
                                  bool hflip) const;
+    void DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy, int sw, int sh,
+                                 Bitmap16Bit* dst, int dx, int dy,
+                                 unsigned short outcolor, bool hflip) const;
     void DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
                           unsigned short* dst, int dx, int dy, int dw,
                           int dh, int dpitch, bool hflip) const;
@@ -282,6 +282,12 @@ public:
     void DrawInterface(int framenum, int sx, int sy, int sw, int sh,
                        Bitmap16Bit* dst, int dx, int dy,
                        bool hflip) const;
+    // DC declares the short raw draw (0x17f7). The Linux editor uses
+    // it at 0x8199480, with a second short overload on CSpriteFrame.
+    // The Windows game and editor call the full path. The Chinese SoD
+    // bodies at 0x4d8730 and 0x4df170 have no adjacent short definitions.
+    void DrawTile(int framenum, unsigned short* dst, int dx, int dy,
+                  int dpitch, bool hflip, bool vflip) const;
     void DrawTile(int framenum, int sx, int sy, int sw, int sh,
                   unsigned short* dst, int dx, int dy, int dw, int dh,
                   int dpitch, bool hflip, bool vflip) const;
@@ -289,6 +295,8 @@ public:
     void DrawTile(int tilenum, int sx, int sy, int sw, int sh,
                   Bitmap16Bit* dst, int dx, int dy, bool hflip,
                   bool vflip) const;
+    void DrawTile(int tilenum, Bitmap16Bit* dst, int dx, int dy,
+                  bool hflip, bool vflip) const;
     void DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
                         int dpitch, bool hflip,
@@ -342,19 +350,31 @@ public:
     void DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
         int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         unsigned short outcolor) const;
+    void DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
+        int sh, Bitmap16Bit* dst, int dx, int dy, unsigned short outcolor) const;
     void DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
         int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const;
+    void DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
+        int sh, Bitmap16Bit* dst, int dx, int dy) const;
     void DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         bool hFlipped, bool vFlipped) const;
+    void DrawTileScaled50(int framenum, int sx, int sy, int sw,
+        int sh, Bitmap16Bit* dst, int dx, int dy, bool hFlipped, bool vFlipped) const;
     void DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
         int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         unsigned short outcolor) const;
+    void DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
+        int sh, Bitmap16Bit* dst, int dx, int dy, unsigned short outcolor) const;
     void DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
         int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const;
+    void DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
+        int sh, Bitmap16Bit* dst, int dx, int dy) const;
     void DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         bool hFlipped, bool vFlipped) const;
+    void DrawTileScaled25(int framenum, int sx, int sy, int sw,
+        int sh, Bitmap16Bit* dst, int dx, int dy, bool hFlipped, bool vFlipped) const;
     void SetPalette(const unsigned short* pal);
 
     // Inlined in ResetPalette. The parameter is a const reference.
@@ -394,6 +414,10 @@ public:
     DC_LOC(284, 1)
     TPalette24& GetPalette24() { return *p24; }
 
+    // Loki h3maped 0x0819aad4 loads p24 at +0x24.
+    // @dc-declaration-only: 0x180e
+    const TPalette24& GetPalette24() const { return *p24; }
+
     // Complete keeps the sprite resident; inlined twice in UpdateRadar.
     // DC's removed reload/cache guard is absent.
     DC_ADDRESS(0x01f1a0, 0x3c)
@@ -404,6 +428,10 @@ public:
     }
     void ColorCycle(int begin, int end, int step);
     static int GetNumSeqs(int type);
+
+    // Loki h3maped 0x0819ab1c returns numSequences at +0x28.
+    // @dc-declaration-only: 0x17d9
+    int GetNumSeqs() const { return numSequences; }
 
     // Header inline, DC CSprite.h:293 (emitted into advmgr.obj there).
     // Each use re-tests the sequence. DC 0x1f1fc calls IsValidSeq; its
@@ -487,6 +515,18 @@ inline void CSprite::DrawAdvObjWithFlag(int framenum, int sx, int sy, int sw, in
                        hflip);
 }
 
+// Loki h3maped 0x0819aef0 calls the same four bitmap accessors as
+// DrawAdvObjWithFlag above before forwarding to 0x081992e4.
+// @dc-declaration-only: 0x17ee
+inline void CSprite::DrawAdvObjWithFlagAlpha(int framenum, int sx, int sy,
+    int sw, int sh, Bitmap16Bit* dst, int dx, int dy,
+    unsigned short outcolor, bool hflip) const
+{
+    DrawAdvObjWithFlagAlpha(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+                            dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+                            outcolor, hflip);
+}
+
 DC_ADDRESS(0x01f480, 0xa4)
 DC_LOC(372, 3)
 inline void CSprite::DrawAdvObjShadow(int framenum, int sx, int sy, int sw, int sh,
@@ -529,6 +569,14 @@ inline void CSprite::DrawTile(int tilenum, int sx, int sy, int sw, int sh,
     DrawTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
              dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
              hflip, vflip);
+}
+
+// Loki h3maped 0x0819b1ec passes only the origin and pitch.
+// @dc-declaration-only: 0x17f6
+inline void CSprite::DrawTile(int tilenum, Bitmap16Bit* dst, int dx, int dy,
+                              bool hflip, bool vflip) const
+{
+    DrawTile(tilenum, dst->GetMap(0, 0), dx, dy, dst->GetPitch(), hflip, vflip);
 }
 
 DC_ADDRESS(0x01f680, 0xb8)
@@ -616,6 +664,64 @@ inline void CSprite::DrawSpellEffect(int seqnum, int framenum, int sx, int sy, i
     DrawSpellEffect(seqnum, framenum, sx, sy, sw, sh, dst->GetMap(0, 0),
                     dx, dy, dst->GetWidth(), dst->GetHeight(),
                     dst->GetPitch(), hflip, alpha);
+}
+
+// Loki h3maped retains the six scaled bitmap overloads together at
+// 0x0819b6c0, 0x0819b75c, 0x0819b7ec, 0x0819b88c, 0x0819b92c and
+// 0x0819b9bc. Each calls GetMap, GetWidth, GetHeight and GetPitch
+// before forwarding to the corresponding raw draw operation.
+// @dc-declaration-only: 0x17fb
+inline void CSprite::DrawAdvObjWithFlagScaled50(int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy, unsigned short outcolor) const
+{
+    DrawAdvObjWithFlagScaled50(framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch(), outcolor);
+}
+
+// @dc-declaration-only: 0x17fe
+inline void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy) const
+{
+    DrawAdvObjShadowScaled50(framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch());
+}
+
+// @dc-declaration-only: 0x17f4
+inline void CSprite::DrawTileScaled50(int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy, bool hFlipped, bool vFlipped) const
+{
+    DrawTileScaled50(framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch(), hFlipped, vFlipped);
+}
+
+// @dc-declaration-only: 0x17fb
+inline void CSprite::DrawAdvObjWithFlagScaled25(int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy, unsigned short outcolor) const
+{
+    DrawAdvObjWithFlagScaled25(framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch(), outcolor);
+}
+
+// @dc-declaration-only: 0x17fe
+inline void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy) const
+{
+    DrawAdvObjShadowScaled25(framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch());
+}
+
+// @dc-declaration-only: 0x17f4
+inline void CSprite::DrawTileScaled25(int framenum, int sx, int sy, int sw,
+    int sh, Bitmap16Bit* dst, int dx, int dy, bool hFlipped, bool vFlipped) const
+{
+    DrawTileScaled25(framenum, sx, sy, sw, sh,
+        dst->GetMap(0, 0), dx, dy, dst->GetWidth(), dst->GetHeight(),
+        dst->GetPitch(), hFlipped, vFlipped);
 }
 
 #endif  /* HOMM3_CSPRITE_H */

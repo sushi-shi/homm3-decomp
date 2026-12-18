@@ -97,17 +97,21 @@ int heroWindow::Open(int newPriority, bool update)
     }
     priority = newPriority;
     if (type & DROP_SHADOW) {
-        gpWindowManager->screenBitmap->Darken(x + width, y + 9, 7, height - 9);
-        gpWindowManager->screenBitmap->Darken(x + width, y + 8, 8, height - 8);
-        gpWindowManager->screenBitmap->Darken(x + 9, y + height, width - 2, 7);
-        gpWindowManager->screenBitmap->Darken(x + 8, y + height, width, 8);
+        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset + 1,
+                                               DropShadowXOffset - 1, height - DropShadowYOffset - 1);
+        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset,
+                                               DropShadowXOffset, height - DropShadowYOffset);
+        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset + 1, y + height,
+                                               width - 2, DropShadowYOffset - 1);
+        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset, y + height,
+                                               width, DropShadowYOffset);
     }
     if (VideoPlaying()) {
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         VideoDrawCurrentFrame();
         if (update && !(type & BACKDROP)) {
             if (type & DROP_SHADOW)
-                gpWindowManager->UpdateScreen(x, y, width + 8, height + 8);
+                gpWindowManager->UpdateScreen(x, y, width + DropShadowXOffset, height + DropShadowYOffset);
             else
                 gpWindowManager->UpdateScreen(x, y, width, height);
         }
@@ -350,7 +354,7 @@ void heroWindow::DrawWindow(bool update, int iLowID, int iHighID)
     if (update && !(type & BACKDROP)) {
         VideoDrawCurrentFrame();
         if (type & DROP_SHADOW)
-            gpWindowManager->UpdateScreen(x, y, width + 8, height + 8);
+            gpWindowManager->UpdateScreen(x, y, width + DropShadowXOffset, height + DropShadowYOffset);
         else
             gpWindowManager->UpdateScreen(x, y, width, height);
     }
@@ -364,7 +368,7 @@ DC_LOC(635, 16)
 int heroWindow::SaveBackground()
 {
     if (type & DROP_SHADOW)
-        background = new Bitmap16Bit(width + 8, height + 8);
+        background = new Bitmap16Bit(width + DropShadowXOffset, height + DropShadowYOffset);
     else
         background = new Bitmap16Bit(width, height);
     background->Grab(gpWindowManager->screenBitmap, x, y);

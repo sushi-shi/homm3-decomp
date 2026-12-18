@@ -10,8 +10,10 @@
 
 #include "bitmap16.h"
 #include "bitmap816.h"
+#include "palette.h"
 #include "resourcemanager.h"
 #include "window.h"
+#include "wingraph.h"
 #include "winmgr.h"
 
 // Ordinary source-local body, inlined in the three derived constructors.
