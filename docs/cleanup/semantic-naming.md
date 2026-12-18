@@ -873,7 +873,10 @@ with no MAX change.
 - **`RandomDwellingData::m_castleId`:** it is a town's map identifier,
   matched against `townExtraPool[i].m_objRef`, with 0 for none. It is
   not a town id. Now `m_linkedTownIdentifier`.
-- **`TAdvObjectTraits::m_nameRow`:** it is never used for a name.
+- **`TAdvObjectTypeTraits::m_baseType`**
+  - The record name follows the surviving Loki storage and pointer names
+    `aAdvObjectTypeTraitsImp` and `akAdvObjectTypeTraits` and the sibling
+    `TCreatureTypeTraits`. Its original spelling remains inferred.
   - It holds the base object type the SoD variants (165..205, 219, 220,
     221, 223, 230) map to.
   - `readObjectType` and the editor's placers rewrite every template's

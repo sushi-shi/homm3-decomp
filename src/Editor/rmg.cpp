@@ -1001,7 +1001,7 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
     int first;
     int middle;
     int objectType;
-    const TAdvObjectTraits* traits;
+    const TAdvObjectTypeTraits* traits;
     positions.push_back(position);
     costs.push_back(0);
     item->set_distance_to_center(0, type_3d_point(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION));
@@ -10564,7 +10564,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
         direction = RMG_DIRECTION_COUNT;
         if (mapItem->is_trigger()) {
             int objectType = mapItem->get_trigger_type();
-            const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
+            const TAdvObjectTypeTraits& traits = akAdvObjectTypeTraits[objectType];
             if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit)
                 direction = RMG_FIRST_NORTHERN_DIRECTION;
             switch (objectType) {
@@ -10623,7 +10623,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                 continue;
             if (mapItem->is_trigger()) {
                 int objectType = mapItem->get_trigger_type();
-                const TAdvObjectTraits& traits = akAdvObjectTypeTraits[objectType];
+                const TAdvObjectTypeTraits& traits = akAdvObjectTypeTraits[objectType];
                 if (traits.m_stopOnTrigger && !traits.m_clearedOnVisit)
                     continue;
                 if (!traits.m_approachFromAnyDirection && !traits.m_clearedOnVisit

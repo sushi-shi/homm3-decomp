@@ -24,19 +24,19 @@
 // namespace and exports the pointer below.
 namespace {
 DATA(0x00691698)
-TAdvObjectTraits aAdvObjectTypeTraitsImp[ADVENTURE_OBJECT_TRAIT_COUNT];
+TAdvObjectTypeTraits aAdvObjectTypeTraitsImp[ADVENTURE_OBJECT_TRAIT_COUNT];
 } // namespace
 
 // Initial contents recovered from the pinned Complete image.
 // Retail pointer cell used by the readers; the loader owns the rows.
-DATA(0x00660428) const TAdvObjectTraits* akAdvObjectTypeTraits =
+DATA(0x00660428) const TAdvObjectTypeTraits* akAdvObjectTypeTraits =
     aAdvObjectTypeTraitsImp;
 
 
 // The five .rdata override tables the loader replays over the zeroed
 // rows, in the order it walks them. Each is a list of adventure-object
 // ids; only the first carries a second column, the base object type the
-// variant id maps to (TAdvObjectTraits::m_baseType): the ids and base
+// variant id maps to (TAdvObjectTypeTraits::m_baseType): the ids and base
 // types alternate in one flat int array, which the loader walks two at a
 // time. It is not an array of a two-int struct: VC6 places an array of an
 // 8-byte class on 8 (docs/vc6/data-layout.md), and retail's table opens the
@@ -107,7 +107,7 @@ void InitializeAdvObjectTypeTraitsTable()
     DATA(0x00691688)
     static TAutoArrayPtr<char> pAutoNameBuf;
 
-    TAdvObjectTraits* row = aAdvObjectTypeTraitsImp;
+    TAdvObjectTypeTraits* row = aAdvObjectTypeTraitsImp;
     int i;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++, row++) {
         row->m_approachFromAnyDirection = false;

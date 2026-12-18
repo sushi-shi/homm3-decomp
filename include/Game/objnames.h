@@ -17,12 +17,14 @@ enum {
 
 // 16-byte row, every offset written by the loader at 0x41b500 from the
 // object-type id tables in objnames.cpp.
+// We infer the record name from Loki's aAdvObjectTypeTraitsImp and
+// akAdvObjectTypeTraits, following TCreatureTypeTraits and akCreatureTypeTraits.
 // The HD Android port (an older copy of the source) keeps the first two
 // flags as the parallel tables bool bStopOnTrigger[165] (read by
 // hero::can_land and advManager::get_normal_cursor) and
 // bApproachFromAnyDirection[165]; their set entries are exactly this
 // loader's two id lists below object 165. The members take those names.
-struct TAdvObjectTraits {
+struct TAdvObjectTypeTraits {
     // Trigger-object landing veto (mapcell.h).
     bool m_stopOnTrigger;                // +0x00
     // The trigger cell can be entered from and left to every side, its
@@ -43,9 +45,9 @@ struct TAdvObjectTraits {
     // terrain view and written first by the random map generator.
     bool m_isDecoration;                 // +0x0c
 };
-SIZE(TAdvObjectTraits, 0x10);
+SIZE(TAdvObjectTypeTraits, 0x10);
 
-extern const TAdvObjectTraits* akAdvObjectTypeTraits;
+extern const TAdvObjectTypeTraits* akAdvObjectTypeTraits;
 
 void InitializeAdvObjectTypeTraitsTable();
 
