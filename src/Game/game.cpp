@@ -172,9 +172,16 @@ const int g_shrineLevelThree = 3;
 const unsigned char g_whirlpoolTriggerXOffset = 2;
 const unsigned char g_whirlpoolTriggerYOffset = 1;
 
-const int g_gameDifficultyEasy = 0;
-const int g_gameDifficultyExpert = 3;
-const int g_gameDifficultyImpossible = 4;
+// The selection window numbers the five starting-resource rows from
+// Easy to Impossible. Resource production and town building use Hard as
+// the threshold. SGameSetupOptions stores the selected row in a byte.
+enum EGameDifficulty {
+    GAME_DIFFICULTY_EASY = 0,
+    GAME_DIFFICULTY_NORMAL = 1,
+    GAME_DIFFICULTY_HARD = 2,
+    GAME_DIFFICULTY_EXPERT = 3,
+    GAME_DIFFICULTY_IMPOSSIBLE = 4
+};
 
 // Dead in retail (never called; SoD 3.1 /Od 0x538e10, confirmed in Complete):
 // its callers' trace lines are compiled out of the release build, so nothing
@@ -572,7 +579,7 @@ void game::calculate_production()
             player[i].ai.turnProductionResource[CRYSTAL] += 3;
     }
 
-    if (sSetup.difficulty > 2) {
+    if (sSetup.difficulty > GAME_DIFFICULTY_HARD) {
         for (player_id = 0; player_id < kNumPlayers; ++player_id) {
             if (IsHuman(player_id) || playerDead[player_id])
                 continue;
@@ -585,7 +592,9 @@ void game::calculate_production()
             for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1)) {
                 production[resource] += get_day_bonus(
-                    resource, production[resource] * (sSetup.difficulty - 2), day);
+                    resource,
+                    production[resource] * (sSetup.difficulty - GAME_DIFFICULTY_HARD),
+                    day);
             }
         }
     }
@@ -7056,11 +7065,11 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
         iGold += GetHero(p.heroes[i])->GetEstatesBonus();
 
     if (!IsHuman(iWhichPlayer)) {
-        if (sSetup.difficulty == g_gameDifficultyEasy)
+        if (sSetup.difficulty == GAME_DIFFICULTY_EASY)
             iGold = static_cast<int>(iGold * 0.75);
-        if (sSetup.difficulty == g_gameDifficultyExpert)
+        if (sSetup.difficulty == GAME_DIFFICULTY_EXPERT)
             iGold = static_cast<int>(iGold * 1.25);
-        if (sSetup.difficulty == g_gameDifficultyImpossible)
+        if (sSetup.difficulty == GAME_DIFFICULTY_IMPOSSIBLE)
             iGold = static_cast<int>(iGold * 1.5);
     }
 
@@ -7198,7 +7207,7 @@ void game::PerDay()
 
     int i;
     for (i = 0; i < townPool.size(); ++i) {
-        if (gpGame->sSetup.difficulty >= 2
+        if (gpGame->sSetup.difficulty >= GAME_DIFFICULTY_HARD
             || is_human_ally(townPool[i].playerOwner)
             || !townPool[i].builtThisTurn) {
             townPool[i].builtThisTurn = 0;

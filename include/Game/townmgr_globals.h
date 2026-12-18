@@ -1,9 +1,18 @@
 #ifndef HOMM3_TOWNMGR_GLOBALS_H
 #define HOMM3_TOWNMGR_GLOBALS_H
 
+#include "game.h"
+
+// Conflux towns always teach the four schools of magic. The town screen
+// and the AI both use this fixed list when visiting the building.
+struct t_magic_university : public type_university {
+    t_magic_university();
+};
+SIZE(t_magic_university, 0x10);
+
 // Claimed by townmgr.obj and toggled by the adventure-map "nwczion"
 // command; SetupExtraStuff is its reader. This narrow owner interface keeps
-// consumers from importing townmgr.h's UI closure merely to name one byte.
+// consumers from importing townmgr.h's UI closure for non-window operations.
 extern bool townCheat;
 
 // The statistics appear in this order in the thieves' guild and in

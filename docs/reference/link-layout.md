@@ -1361,15 +1361,24 @@ name a bucket can choose:
     explains both orders. Its key changes from 389 to 285 and the
     timer's from 494 to 349. All 17 Complete offsets agree.
 
-    The include graph is a reconstruction. As in ai_player.cpp,
-    `ai_combat.h` supplies `AI_value_of_combat` and includes the tactical
-    declarations for morale and luck. This adds 26 draws to the old 78.
-    The widget static disappears when neither the adventure map accessors
-    nor the recruit window's slider pointer pulls in the dialog controls.
-    The precise header boundaries are provisional. The timers and
-    `mapExtra` live in global.obj, every `CheckEndGame` caller reads the
-    header declaring `gbGameOver`, and the only writer of `giLimitPlayer`
-    parses `gcCommandLine`.
+    The three AI evaluations and the Conflux screen construct the same
+    `t_magic_university` (Chinese SoD 0x6eca20, Mac 0x1cfbcc). Reading
+    `townmgr.h` for it imports the town controls and yields `$S105`.
+    The shared declaration in `townmgr_globals.h` lets philai.cpp use
+    the fixed skill list with `$S103`. The header boundary is inferred.
+
+    In game.cpp this change alone reverses the `iToWho` and `retryCount`
+    loads at 0x4cb55d. The five setup difficulty ordinals selected at
+    0x586060 and 0x5865b0 index the five starting-resource rows at
+    0x678170 and 0x6781fc. Naming them together in `EGameDifficulty`
+    also identifies Hard in the production and daily town tests
+    (Mac 0xcafb8, 0xcb068 and 0xde8b4). This restores the load order.
+    Omitting Normal also matches, so the complete set follows the
+    selection window. The enum spelling and location are inferred.
+
+    The timers and `mapExtra` live in global.obj. Every `CheckEndGame`
+    caller reads the header declaring `gbGameOver`, and the only writer
+    of `giLimitPlayer` parses `gcCommandLine`.
 - **rmg** (resolved). The two vectors in the anonymous namespace start
   at 0x69cdc0 and 0x69ce00. The four offsets in `routeRiverBedTowardExit`
   start at 0x69ce28 and their guard is at 0x69d59c. Complete and the

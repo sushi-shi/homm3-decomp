@@ -10,7 +10,6 @@
 #include "remote.h"
 #include "terrain_type.h"
 #include "town.h"
-#include "game.h"
 
 struct type_point;
 
@@ -657,13 +656,6 @@ private:
     // Retail 0x5dce50, the fort page's buy button for row `i`.
     void Recruit(int i);
 };
-
-// Conflux towns always teach the four schools of magic. The town screen
-// and the AI both use this fixed list when visiting the building.
-struct t_magic_university : public type_university {
-    t_magic_university();
-};
-SIZE(t_magic_university, 0x10);
 
 class town;
 class strip;
