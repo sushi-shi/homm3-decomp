@@ -1594,7 +1594,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
 // also converts both flip bits to bool before copying the temporary.
 // A separate cell-level accessor exceeds the editor's /O1 limit (18/12).
 VA_AT(h3maped, 0x004bc5a3, 0x4d)
-TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl::_getTileInfo(const TTilePoint& point) const
+inline TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl::_getTileInfo(const TTilePoint& point) const
 {
     const _TTileCache& cell = _getTileCache(point);
     return TAbstractMap::TTileInfo(static_cast<TTerrainType>(cell.m_terrain), cell.m_frame,
@@ -1732,8 +1732,10 @@ bool TTerrainPlacementOp::_TImpl::_hasMultipleAdjSimilarSpans(const TTilePoint& 
 
 // SoD 0x6bfcf0 and 0x6bfd80 and Mac 0x2588c4 and 0x258a64 place
 // these two methods between _hasMultipleAdjSimilarSpans and _getTransitions.
-// The repeated repair predicate has no Dreamcast counterpart. Loki's
-// isInvalid combines the two gap checks; the editor likewise sends both
+// Loki's free functions are weak (0x836ce80 and 0x836cf20). The
+// painter's combined test is ordinary here. Mac retains all eight calls
+// and stock LINK needs the discarded body, unlike the two tile getters.
+// Loki's isInvalid combines the two gap checks. The Windows editor sends both
 // successes to one byte-return block. This matches all 79 editor bytes and
 // the game's _placeTile expansion; separate guards or an else-if chain do
 // not.
@@ -1755,7 +1757,7 @@ bool TTerrainPlacementOp::_TImpl::_isInvalid(const TTilePoint& point) const
 // computeAdjacentDirs__37_GLOBAL_.N.TerrainPlacement.cpp...); the /Od SoD
 // 3.1 game calls it with the painter as this (0x6bfd80): a member here.
 MAC_ADDRESS(0x258a64, 0x3c)
-void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
+inline void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
     const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const
 {
     ::computeAdjacentDirs(m_size.x(), m_size.y(), point.x(), point.y(), available);
@@ -1909,7 +1911,10 @@ u32 TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(
     return strength;
 }
 
-u32 TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) const
+// The frame getter is the counterpart of the terrain getter above.
+// SoD emits it at 0x6c0b80 after its first user, _computeEffectiveFrequency.
+// Mac expands both lookups together in all four probes (0x259500).
+inline u32 TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) const
 {
     return _getTileCache(point).m_frame;
 }

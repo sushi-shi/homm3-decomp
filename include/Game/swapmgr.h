@@ -253,9 +253,9 @@ public:
     virtual void Close();               // slot 1
     virtual int Main(message& msg);     // slot 2
     int DrawSwapWin();
-    inline bool IsLeftHero();
-    inline bool IsRightHero();
-    inline hero* GetOtherHero();
+    bool IsLeftHero();
+    bool IsRightHero();
+    hero* GetOtherHero();
     hero* GetOurHero();
     void DrawSelector();
     void SendHeroUpdate();

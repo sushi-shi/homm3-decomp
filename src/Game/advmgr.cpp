@@ -1369,12 +1369,13 @@ int advManager::Main(message& msg)
     return iReturn;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x427c90, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Unreferenced in SoD 3.1 (/Od, between Main and ProcessKeyPress; it is the
-// first user of game::get_cell, NewfullMap::cell and CLogFile::Log there)
-// and linked out of Complete: logs every hero standing on the surface map.
-// The point's level stays 0. No Dreamcast or Mac body; name ours.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x427c90, unconfirmed in Complete):
+// SoD's debug build emits the scan and the first CLogFile::Log between
+// Main and ProcessKeyPress. Mac and Dreamcast keep those two adjacent
+// and put Log in command instead (0x82798 and 0x70ac4).
+#ifdef _DEBUG
+// Dead in retail (never called; SoD 3.1 /Od 0x427c90, unconfirmed in Complete):
+// Log each hero's location on the surface. The function name is inferred.
 OD_ADDRESS(0x427c90, 0xfd)
 void LogHeroLocations()
 {
@@ -1392,6 +1393,7 @@ void LogHeroLocations()
         }
     }
 }
+#endif
 
 bool SaveGame(bool bCampaignWinMode);
 

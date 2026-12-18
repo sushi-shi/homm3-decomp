@@ -2095,7 +2095,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
 DC_ADDRESS(0x0475ec, 0xa4)
 MAC_ADDRESS(0x04e014, 0x160)
 DC_LOC(2528, 41)
-inline void army::CheckLuck()
+void army::CheckLuck()
 {
     iLuckStatus = 0;
     if (!get_controller())
@@ -2831,8 +2831,8 @@ long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
 DC_ADDRESS(0x049260, 0x68)
 MAC_ADDRESS(0x04ffb4, 0x98)
 DC_LOC(3406, 26)
-inline long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
-                              bool bIsShot)
+long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
+                       bool bIsShot)
 {
     long fire_damage = 0;
     if (!enemy)

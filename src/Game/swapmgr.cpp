@@ -1518,27 +1518,6 @@ void swapManager::SendHeroUpdate()
         TransmitRemoteData(&CHeroUpdateMsg(m_heroes[0], m_heroes[1]), otherPlayer, true, true);
 }
 
-// Dreamcast keeps this one-statement helper;
-// inlined into both exits of Main.
-DC_ADDRESS(0x15de34, 0xc)
-MAC_ADDRESS(0x1a8714, 0x18)
-DC_LOC(1660, 3)
-inline int swapManager::ExitSwapManager(message& msg)
-{
-    msg.id = MESSAGE_EXECUTIVE;
-    msg.codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
-    return MESSAGE_DISPATCH_FORWARD;
-}
-
-// Dreamcast retains a substantial WinCE side-swap body. The desktop
-// dispatcher does not call it: SoD 3.1 /Od's Main has no call after the
-// right backpack click, where Dreamcast's attested call site was.
-DC_ADDRESS(0x15de40, 0x4c8)
-DC_LOC(1667, 124)
-inline void swapManager::swap_side()
-{
-}
-
 // Complete's two hero snapshots are 0x492 bytes apart. Retail tears down the
 // two std::string members at CHeroUpdateMsg +0x884 and +0x3f2 in reverse
 // member order; the active VC6 object already emits this exact 123-byte body.
@@ -2055,6 +2034,27 @@ int swapManager::Main(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// Dreamcast and Mac define this helper immediately after Main. VC6
+// expands it at both exits even with the definition below the caller.
+DC_ADDRESS(0x15de34, 0xc)
+MAC_ADDRESS(0x1a8714, 0x18)
+DC_LOC(1660, 3)
+int swapManager::ExitSwapManager(message& msg)
+{
+    msg.id = MESSAGE_EXECUTIVE;
+    msg.codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
+    return MESSAGE_DISPATCH_FORWARD;
+}
+
+// Dreamcast retains a substantial WinCE side-swap body. The desktop
+// dispatcher does not call it: SoD 3.1 /Od's Main has no call after the
+// right backpack click, where Dreamcast's attested call site was.
+DC_ADDRESS(0x15de40, 0x4c8)
+DC_LOC(1667, 124)
+inline void swapManager::swap_side()
+{
+}
+
 // Dreamcast proves the source order below: three primary-stat bands, hero
 // heading, morale/luck, fixed status rows, two army bands, two skill bands,
 // and the four artifact/backpack bands; Complete shifts the backpack ids by
@@ -2370,7 +2370,7 @@ void swapManager::Update()
 DC_ADDRESS(0x15eb90, 0x1a)
 MAC_ADDRESS(0x1a91c4, 0x34)
 DC_LOC(2140, 4)
-inline void swapManager::OnChatUpdate()
+void swapManager::OnChatUpdate()
 {
     DrawSwapWin();
     Update();
@@ -2469,24 +2469,22 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
     }
 }
 
-// The retained COMDAT belongs to this canonical inline definition.
 VA(0x005b1380, 0x1C)
 DC_ADDRESS(0x15edf8, 0x2a)
 MAC_ADDRESS(0x1a9bcc, 0x4c)
 OD_ADDRESS(0x6b6f60, 0x32)
 DC_LOC(2231, 5)
-inline bool swapManager::IsLeftHero()
+bool swapManager::IsLeftHero()
 {
     if (m_heroes[0]->playerOwner == gpGame->GetLocalPlayerGamePos())
         return true;
     return false;
 }
 
-// Keep inline placement.
 DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
 DC_LOC(2241, 5)
-inline bool swapManager::IsRightHero()
+bool swapManager::IsRightHero()
 {
     if (m_heroes[1]->playerOwner == gpGame->GetLocalPlayerGamePos())
         return true;
@@ -2496,7 +2494,7 @@ inline bool swapManager::IsRightHero()
 DC_ADDRESS(0x15ee50, 0x22)
 MAC_ADDRESS(0x1a9c64, 0x40)
 DC_LOC(2251, 3)
-inline hero* swapManager::GetOtherHero()
+hero* swapManager::GetOtherHero()
 {
     if (IsLeftHero())
         return m_heroes[1];

@@ -47,6 +47,25 @@ class Simulate(unittest.TestCase):
 
 
 class Comparisons(unittest.TestCase):
+    def test_later_definition_can_expand_at_all_calls(self):
+        # The unoptimized helper follows its caller in either source
+        # order. A fully expanded call has no optimized placement to test.
+        unit = eo.UnitOrder.__new__(eo.UnitOrder)
+        unit.own = "game/a.cpp"
+        unit.od = [body("caller", 0, line=20, refs=["helper"]),
+                   body("helper", 1, "static", 10), body("next", 2, line=30)]
+        unit.rt = [body("caller", 0, line=20), body("next", 1, line=30)]
+        unit.keys, unit.rkeys = keys(unit.od), keys(unit.rt)
+        unit.sod = {"caller": 1, "helper": 2, "next": 3}
+        unit.complete = {"caller": 1, "next": 2}
+        unit.claims = {10: eo.Claims(10, dc_line=25), 20: eo.Claims(20, dc_line=20),
+                       30: eo.Claims(30, dc_line=30)}
+        unit._misplaced_cache = {}
+        rows, _ = eo.check(unit)
+        helper = next(r for r in rows if r.name == "helper")
+        self.assertEqual(helper.hypothesis, "SoD fits")
+        self.assertEqual(helper.verdict, "restore")
+
     def test_rising_and_successors(self):
         self.assertEqual(eo.rising([1, 5, 2, 3]), {0, 2, 3})
         native = {"a": 1, "b": 2, "c": 3}

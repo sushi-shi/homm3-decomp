@@ -2018,23 +2018,8 @@ type_building_id town::UpgradedDwellingID(type_building_id id)
     return type_building_id(id + TOWN_DWELLING_COUNT);
 }
 
-// static and inlined at all three of its call
-// sites (the Dreamcast keeps it out of line and names its two parameters).
-// `resource` is bound by REFERENCE.
-DC_ADDRESS(0x168d50, 0xac)
-MAC_ADDRESS(0x1b71e4, 0xa4)
-DC_LOC(2476, 11)
 static void InitializeBuildingCosts(int* costs,
-                                    const std::vector<char*>& resource)
-{
-    costs[0] = atoi(resource[0]);
-    costs[1] = atoi(resource[1]);
-    costs[2] = atoi(resource[2]);
-    costs[3] = atoi(resource[3]);
-    costs[4] = atoi(resource[4]);
-    costs[5] = atoi(resource[5]);
-    costs[6] = atoi(resource[6]);
-}
+                                    const std::vector<char*>& resource);
 
 // The three build-cost tables town.h declares, defined here because this
 // is the compiland that fills them. Their .bss extents chain exactly
@@ -2089,6 +2074,23 @@ bool town::InitializeBuildingCostsTables()
 
     ResourceManager::Dispose(sheet);
     return true;
+}
+
+// Dreamcast keeps the static helper after the table loader. VC6 expands
+// all three calls in the loader even with this definition order.
+DC_ADDRESS(0x168d50, 0xac)
+MAC_ADDRESS(0x1b71e4, 0xa4)
+DC_LOC(2476, 11)
+static void InitializeBuildingCosts(int* costs,
+                                    const std::vector<char*>& resource)
+{
+    costs[0] = atoi(resource[0]);
+    costs[1] = atoi(resource[1]);
+    costs[2] = atoi(resource[2]);
+    costs[3] = atoi(resource[3]);
+    costs[4] = atoi(resource[4]);
+    costs[5] = atoi(resource[5]);
+    costs[6] = atoi(resource[6]);
 }
 
 // COMDAT pairing: bitset<48>::set(pos, bool).
