@@ -21,6 +21,19 @@ class DebugName(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(debug_name(name), name)
 
+    def test_callback_in_thiscall_member(self):
+        for name in ("??0type_func_button@@QAE@ABUtype_icon_definition@@HP6IHAAUmessage@@@Z@Z",
+                     "??0slider@@QAE@HHHHHHP6IXHPAVheroWindow@@@ZW4EGraphics@0@H_N@Z",
+                     "?DoDialogDraw@heroWindowManager@@QAEHPAVheroWindow@@P6IHAAUmessage@@@Z2H@Z"):
+            with self.subTest(name=name):
+                self.assertEqual(debug_name(name), name.replace("P6I", "P6A"))
+
+    def test_callback_and_enclosing_function(self):
+        self.assertEqual(debug_name("?Set@@YIXP6IXXZ@Z"), "?Set@@YAXP6AXXZ@Z")
+        for name in ("?P6IName@@QAEHXZ", "?f@@YAXPAVP6IName@@@Z", "?f@@YAXP6GXXZ@Z"):
+            with self.subTest(name=name):
+                self.assertEqual(debug_name(name), name)
+
     def test_ordinary_symbols(self):
         self.assertEqual(debug_name("?read@@YIXXZ"), "?read@@YAXXZ")
         self.assertEqual(debug_name("?read@Stream@@SIXXZ"), "?read@Stream@@SAXXZ")
