@@ -683,6 +683,16 @@ public:
 };
 SIZE(TreasureData, 0x4c);
 
+// Dreamcast 0x2db4. BlackBoxData records a vector of these pairs,
+// and a Seer's Hut gives a single skill at the specified mastery.
+// Both map readers widen the two serialized bytes to four-byte enums.
+struct SecondarySkillData {
+public:
+    TSecondarySkill type;
+    TSkillMastery level;
+};
+SIZE(SecondarySkillData, 8);
+
 // DC CodeView names every field in the derived record. Retail independently
 // proves their +4-shifted offsets (its Dinkumware string/vector objects are
 // four bytes wider than STLport's) through BlackBoxData's destructor.

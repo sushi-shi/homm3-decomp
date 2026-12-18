@@ -32,16 +32,6 @@ enum TSkillMastery {
     kNumMasteries = 4
 };
 
-// Dreamcast 0x2db4. BlackBoxData records a vector of these pairs,
-// and a Seer's Hut gives a single skill at the specified mastery.
-// Both map readers widen the two serialized bytes to four-byte enums.
-struct SecondarySkillData {
-public:
-    TSecondarySkill type;
-    TSkillMastery level;
-};
-SIZE(SecondarySkillData, 8);
-
 // The hero-specialty record. akHeroSpecificAbilities is a REFERENCE to
 // const THeroSpecificAbility[128], which is exactly how
 // retail addresses it: `mov edx,[0x679c80]` loads the storage cell and
