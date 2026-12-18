@@ -562,12 +562,12 @@ int combatManager::Open(int newPriority)
 
     SAMPLE2 sample2;
     if (!IsQuickCombat()) {
-        char name[20];
-        sprintf(name,
+        char tempText[20];
+        sprintf(tempText,
                 DATA_COMPGEN(0x0066fee8, battleSampleFormat,
                              "battle%02d.wav"),
                 Random(1, 8) - 1);
-        sample2 = LoadPlaySample(name);
+        sample2 = LoadPlaySample(tempText);
         gpWindowManager->FadeScreen(1, 4, true);
     }
 
@@ -648,11 +648,11 @@ int combatManager::Open(int newPriority)
         gpWindowManager->FadeScreen(0, 4, false);
         WaitEndSample(sample2, 10000);
 
-        char music[100];
-        sprintf(music,
+        char tempName[100];
+        sprintf(tempName,
                 DATA_COMPGEN(0x0066fedc, combatMusicFormat, "combat%02d"),
                 SRandom(1, 4));
-        gpSoundManager->StartMP3(music, 0, true);
+        gpSoundManager->StartMP3(tempName, 0, true);
     }
 
     glTimers[8] = GameTime::Get();
@@ -3702,13 +3702,13 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
     if (IsQuickCombat())
         return;
 
-    std::string message;
+    std::string result;
     if (attacker_qty == 1)
-        message = format_string(
+        result = format_string(
             (*GameText)[GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT],
             attacker, damage);
     else
-        message = format_string(
+        result = format_string(
             (*GameText)[GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT],
             attacker, damage);
 
@@ -3732,10 +3732,10 @@ void combatManager::damage_message(const char* attacker, long attacker_qty, long
             death_text = format_string(
                 (*GameText)[GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT],
                 deaths, name);
-        message += death_text;
+        result += death_text;
     }
 
-    mainWindow->combat_message(message.c_str(), true, false);
+    mainWindow->combat_message(result.c_str(), true, false);
 }
 
 VA(0x00469dc0, 0x8D)
@@ -3827,9 +3827,9 @@ OD_ADDRESS(0x4bcfb0, 0xde)
 DC_LOC(4863, 13)
 void combatManager::LearnSpellFromEagleEye(int side)
 {
-    for (std::set<SpellID>::iterator it = EagleEyeSpellLearned[side].begin();
-         it != EagleEyeSpellLearned[side].end(); it++) {
-        SpellID spell = *it;
+    for (std::set<SpellID>::iterator x = EagleEyeSpellLearned[side].begin();
+         x != EagleEyeSpellLearned[side].end(); x++) {
+        SpellID spell = *x;
         if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
                 <= Heroes[side]->SSLevel[eSecSkillWisdom] + 2)

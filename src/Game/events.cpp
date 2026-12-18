@@ -3547,14 +3547,14 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_ONE_FORMAT],
                     GetArmyName(iMonType, 1), cost);
         } else {
-            char text[300];
+            char cTemp[300];
             strcpy(gText, (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_PREFIX]);
             // The Chinese SoD 3.1 game passes numMons instead of 2 (0x52125e);
             // English SoD 3.0, 3.1 and 3.2 pass 2 as Complete does.
-            sprintf(text,
+            sprintf(cTemp,
                     (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_SELL_OUT_MANY_FORMAT],
                     numMons, GetArmyName(iMonType, 2), cost);
-            strcat(gText, text);
+            strcat(gText, cTemp);
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost, -1, 0,
                      -1, 0, -1, 0);
@@ -3767,7 +3767,7 @@ void advManager::DoEventWarSchool(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    int whichStat = 0;
+    TPrimarySkill skill = ePriSkillAttack;
     if (human_player) {
         OverrideBottomView(BVTYPE_NONE, -1);
         UpdBottomView(false, true, true);
@@ -3779,10 +3779,10 @@ void advManager::DoEventWarSchool(hero* current_hero, NewmapCell* cell,
         case DIALOG_RETURN_CANCEL:
             return;
         case DIALOG_RETURN_CHOICE_1:
-            whichStat = 0;
+            skill = ePriSkillAttack;
             break;
         case DIALOG_RETURN_CHOICE_2:
-            whichStat = 1;
+            skill = ePriSkillDefense;
             break;
         }
     } else {
@@ -3790,12 +3790,12 @@ void advManager::DoEventWarSchool(hero* current_hero, NewmapCell* cell,
         if (AI_choose_resource_or_experience(current_hero, GOLD, 1000,
                                              experience))
             return;
-        if (current_hero->GetPrimarySkill(whichStat)
+        if (current_hero->GetPrimarySkill(skill)
             > current_hero->GetPrimarySkill(ePriSkillDefense))
-            whichStat = 1;
+            skill = ePriSkillDefense;
     }
 
-    current_hero->AdjustPrimarySkill(whichStat, 1);
+    current_hero->AdjustPrimarySkill(skill, 1);
     current_hero->WarSchoolFlags |= 1 << cell->extraInfo;
     gpCurPlayer->resources[GOLD] -= 1000;
 }
@@ -4322,7 +4322,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             if (handler)
                 handler->SetInPopup(false);
         }
-        type_point savedOrigin = map_origin;
+        type_point old_origin = map_origin;
         DemobilizeCurrHero(false, true);
         for (int zEye = 0; zEye < gpGame->GetNumMapLevels(); zEye++) {
             for (x = 0; x < MAP_WIDTH; x++) {
@@ -4345,7 +4345,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 }
             }
         }
-        map_origin = savedOrigin;
+        map_origin = old_origin;
         if (human_player) {
             CompleteDraw(false);
             UpdateScreen(0, 0);

@@ -158,10 +158,10 @@ bool type_record_move_hero::load(TAbstractFile* infile, int version)
 {
     if (infile->read(&m_playerId, 1) != 1)
         return false;
-    int heroId;
-    if (infile->read(&heroId, sizeof(heroId)) != sizeof(heroId))
+    THeroID id;
+    if (infile->read(&id, sizeof(id)) != sizeof(id))
         return false;
-    m_currentHero = gpGame->GetHero(heroId);
+    m_currentHero = gpGame->GetHero(id);
     if (infile->read(&m_direction, 1) != 1)
         return false;
     if (infile->read(&m_source, sizeof(m_source)) != sizeof(m_source))
@@ -178,9 +178,9 @@ OD_ADDRESS(0x5101e0, 0x8d)
 DC_LOC(145, 9)
 bool type_record_move_hero::save(TAbstractFile* outfile)
 {
-    int heroId = m_currentHero->id;
+    THeroID id = m_currentHero->id;
     outfile->write(&m_playerId, 1);
-    outfile->write(&heroId, sizeof(heroId));
+    outfile->write(&id, sizeof(id));
     outfile->write(&m_direction, 1);
     outfile->write(&m_source, sizeof(m_source));
     if (outfile->write(&m_destination, sizeof(m_destination)) != sizeof(m_destination))

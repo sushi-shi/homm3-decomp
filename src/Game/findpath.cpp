@@ -934,7 +934,10 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
     }
 }
 
-// Dreamcast findpath.cpp:1013/1060 calls get_hex in both passes; inlined.
+// Dreamcast findpath.cpp:1013/1060 calls get_hex in both passes.
+// The enemy_group at sp+0x10 holds 1 - current_group (0xa0736).
+// The outer side loop uses r10. The get_adjacent_hex result at
+// 0xa07a4 goes into hex at sp+0x14.
 VA(0x004b2ff0, 0x298)
 DC_ADDRESS(0x0a0630, 0x1d2)
 MAC_ADDRESS(0x0c676c, 0x29c)
@@ -942,40 +945,40 @@ DC_LOC(1004, 67)
 void searchArray::mark_teleport(const army* current_army, long current_group)
 {
     pathCell* cell;
-    long hex;
+    long i;
     const army* enemy;
-    long otherGroup;
-    long direction;
-    long adjacent;
     long enemy_group;
+    long direction;
+    long hex;
+    long group;
 
     if (cellData == NULL)
         Init();
 
-    for (hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        cell = get_hex(hex);
-        cell->x = static_cast<short>(hex);
-        if (gpCombatManager->InInvisibleColumn(hex)
-                || !current_army->CanFit(hex, 0, NULL)
-                || !gpCombatManager->is_valid_teleport(current_army, hex)) {
-            gpCombatManager->cell[hex].bValidMove = false;
+    for (i = 0; i < COMBAT_GRID_CELLS; i++) {
+        cell = get_hex(i);
+        cell->x = static_cast<short>(i);
+        if (gpCombatManager->InInvisibleColumn(i)
+                || !current_army->CanFit(i, 0, NULL)
+                || !gpCombatManager->is_valid_teleport(current_army, i)) {
+            gpCombatManager->cell[i].bValidMove = false;
             cell->visited = 0;
         } else {
-            gpCombatManager->cell[hex].bValidMove = true;
+            gpCombatManager->cell[i].bValidMove = true;
             cell->visited = 1;
             cell->cost = 1;
             cell->flight_cost = 0;
         }
     }
 
-    otherGroup = 1 - current_group;
-    for (enemy_group = 0; enemy_group < 2; enemy_group++) {
-        if (enemy_group == current_group)
+    enemy_group = 1 - current_group;
+    for (group = 0; group < 2; group++) {
+        if (group == current_group)
             continue;
-        enemy = gpCombatManager->Armies[enemy_group];
-        for (hex = 0;
-                hex < gpCombatManager->numArmies[otherGroup];
-                hex++, enemy++) {
+        enemy = gpCombatManager->Armies[group];
+        for (i = 0;
+                i < gpCombatManager->numArmies[enemy_group];
+                i++, enemy++) {
             if (enemy == current_army
                     || enemy->Is(creatureDead)
                     || enemy->armyType == eCreatureArrowTower)
@@ -986,9 +989,9 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
             else
                 direction = 6;
             while (direction-- > 0) {
-                adjacent = enemy->get_adjacent_hex(direction);
-                if (gpCombatManager->ValidHex(adjacent)) {
-                    if (get_hex(adjacent)->visited)
+                hex = enemy->get_adjacent_hex(direction);
+                if (gpCombatManager->ValidHex(hex)) {
+                    if (get_hex(hex)->visited)
                         break;
                 }
             }
@@ -1182,7 +1185,7 @@ bool searchArray::FindCombatPath(const army* current_army,
     set_moat(current_army);
 
     int best_dist = 800;
-    int bestHex = -1;
+    int end_hex = -1;
     // Dreamcast CodeView names function-scope `pathCell pc` and emits its
     // empty constructor before both vector clears; that function-scope
     // lifetime is kept.
@@ -1213,7 +1216,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                 && pc.flight_cost == 0) {
             distance = combatManager::get_distance(pc.x, destination);
             if (distance < best_dist) {
-                bestHex = pc.x;
+                end_hex = pc.x;
                 best_dist = distance;
                 if (distance == 0)
                     break;
@@ -1285,12 +1288,12 @@ bool searchArray::FindCombatPath(const army* current_army,
 
         // DC 1358/1360 read the result vector directly here as well.
         if (result.size() > 0) {
-            bestHex = result[0]->last_point.x;
+            end_hex = result[0]->last_point.x;
             break;
         }
     }
 
-    return build_combat_path(current_army, start_hex, bestHex,
+    return build_combat_path(current_army, start_hex, end_hex,
                              destination);
 }
 
