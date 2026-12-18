@@ -66,13 +66,9 @@ public:
 
 class type_defeat_hero_quest : public type_quest {
 public:
-    int m_mapHero;         // +0x40, the h3m identity slot 12 fills
-
-    // The hero to defeat (-1 until update finds the hero whose
-    // m_mapIdentifier matches m_mapHero); who defeated it is m_satisfiedMask.
-    int m_targetHero;    // +0x44
-
-    int m_satisfiedMask;   // +0x48, one bit per player
+    int m_mapIdentifier;  // +0x40, target object in the map file
+    int m_targetHero;     // +0x44, hero index or -1 if unresolved
+    int m_satisfiedMask;  // +0x48, one bit per player
 
     type_defeat_hero_quest(bool seerHut);
 
@@ -91,11 +87,9 @@ public:
 
 class type_monster_quest : public type_quest {
 public:
-    int m_mapMonster;             // +0x40, the h3m identity slot 12 fills
-    type_point m_position;     // +0x44
-
+    int m_mapIdentifier;   // +0x40, target object in the map file
+    type_point m_position; // +0x44, resolved by find_monster
     int m_creatureType;    // +0x48, the guarding monster's creature type
-
     int m_defeatedBy;      // +0x4c, -1 until some player kills it
 
     type_monster_quest(bool seerHut);
@@ -346,10 +340,11 @@ struct TSeerData {
 };
 SIZE(TSeerData, 0xc);
 
-// Complete replaces Dreamcast's private TSeerData base. Both SoD 3.1
-// (0x663b4f) and Mac (0x169ad8) call the type_quest_guard constructor on this,
-// then initialize the reward at +5. Both classes use the same getter,
-// visit mask and quest-log predicates.
+// SoD 0x663b4f and Mac 0x169ad8 construct type_quest_guard at +0 and
+// initialize the reward at +5. The member is inferred. Casting this to
+// Dreamcast's private TSeerData base at +5 adds a null check absent from
+// save and both load paths. Starting at RewardType also fits the transfers,
+// but neither build distinguishes a second base from a member that way.
 class TSeerHut : public type_quest_guard {
     friend class NewfullMap;  // load and save
 

@@ -669,7 +669,7 @@ MAC_ADDRESS(0x1654d4, 0x4c)
 type_defeat_hero_quest::type_defeat_hero_quest(bool seerHut)
     : type_quest(seerHut)
 {
-    m_mapHero = 0;
+    m_mapIdentifier = 0;
     m_targetHero = -1;
     m_satisfiedMask = 0;
 }
@@ -759,7 +759,7 @@ void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 MAC_ADDRESS(0x165854, 0x68)
 void type_defeat_hero_quest::read_definition(TAbstractFile* file)
 {
-    m_mapHero = read_ulong(file);
+    m_mapIdentifier = read_ulong(file);
     type_quest::read_definition(file);
 }
 
@@ -784,7 +784,7 @@ void type_defeat_hero_quest::update()
     m_targetHero = kNumHeroes;
     while (--m_targetHero > -1) {
         targetHero = gpGame->GetHero(m_targetHero);
-        if (targetHero->m_mapIdentifier == m_mapHero)
+        if (targetHero->m_mapIdentifier == m_mapIdentifier)
             break;
     }
     if (m_targetHero != -1 && m_proposalText.length() == 0)
@@ -897,7 +897,7 @@ void type_monster_quest::read(TAbstractFile* file, int version)
 MAC_ADDRESS(0x165f38, 0x68)
 void type_monster_quest::read_definition(TAbstractFile* file)
 {
-    m_mapMonster = read_ulong(file);
+    m_mapIdentifier = read_ulong(file);
     type_quest::read_definition(file);
 }
 
@@ -927,7 +927,7 @@ VA(0x0056ef20, 0x57C)
 MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster pool
 void type_monster_quest::update()
 {
-    m_position = gpGame->find_monster(m_mapMonster);
+    m_position = gpGame->find_monster(m_mapIdentifier);
     if (m_position.x >= 0) {
         const type_quest_text& texts = get_quest_text();
         NewmapCell* cell = gpGame->get_cell(m_position);

@@ -157,8 +157,8 @@ public:
     // default to the shared `ret 8` stub at 0x5bc7e0, so both take two dword
     // arguments and return nothing.
     virtual void hero_defeated(THeroID heroId, int player);
-    // Slot 10's monster override is reconstructed at 0x56ed40; see its
-    // compiler-generation residual note in seerhut.cpp.
+    // Chinese SoD 0x65d190 and 0x65eb10 accept THeroID. The monster
+    // notifications at 0x65d1b0 and 0x65f290 pass a type_point by value.
     virtual void monster_defeated(type_point where, int player);
     // Slot 11 / slot 12: the two deserializers. Both are loads - every body
     // in the family calls TAbstractFile slot 1 and then stores what came back
