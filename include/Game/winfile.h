@@ -54,8 +54,6 @@ public:
     File();
     ~File();
 
-    // Defined inline in winfile.cpp: no retail body, it survives only
-    // inlined into Delete and Open as `access(sFilename, 0) == 0`.
     static bool Exists(const char* sFilename);
     static bool Delete(const char* sFilename);
     bool Rename(char* sOldName, char* sNewName);                      // dc 0x198508, no retail body
