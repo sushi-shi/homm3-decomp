@@ -315,10 +315,10 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                 readChar(stream, slot.m_bCustomTownTypes);
             }
             if (version >= 16) {
-                readBitset(stream, slot.m_townTypes);
+                readBitset(&stream, slot.m_townTypes);
             } else {
                 std::bitset<8> townTypes;
-                readBitset(stream, townTypes);
+                readBitset(&stream, townTypes);
                 std::copy(TBitsetIterator<8>(townTypes, 0), TBitsetIterator<8>(townTypes, 8),
                           TBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0));
             }
@@ -376,10 +376,10 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
         std::fill_n(m_aTeam, static_cast<unsigned int>(kNumPlayers), 0);
     }
     if (version >= 16) {
-        readBitset(stream, m_availableHeroes);
+        readBitset(&stream, m_availableHeroes);
     } else if (version >= 8) {
         std::bitset<kNumRoEHeroes> availableHeroes;
-        readBitset(stream, availableHeroes);
+        readBitset(&stream, availableHeroes);
         std::copy(TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0), TBitsetIterator<kNumRoEHeroes>(availableHeroes, kNumRoEHeroes),
                   TBitsetIterator<kNumHeroes>(m_availableHeroes, 0));
     }
@@ -402,7 +402,7 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
                 portraitID = -1;
             stream >> name;
             if (version >= 26)
-                readBitset(stream, availability);
+                readBitset(&stream, availability);
             else
                 availability = ~TPlayerMask();
             TCustomHero customHero(portraitID, name, availability);
@@ -446,12 +446,12 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
         if (version >= GAME_VERSION_SOD)
             writeValue<signed char>(stream, slot.m_bCustomTownTypes);
         if (version >= GAME_VERSION_AB) {
-            writeBitset(stream, slot.m_townTypes);
+            writeBitset(&stream, slot.m_townTypes);
         } else {
             std::bitset<8> townTypes;
             std::copy(TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0),
                       TConstBitsetIterator<kNumTownTypes>(slot.m_townTypes, 0) + 8, TBitsetIterator<8>(townTypes, 0));
-            writeBitset(stream, townTypes);
+            writeBitset(&stream, townTypes);
         }
         writeValue<signed char>(stream, slot.m_bRandomTown);
         if (version >= GAME_VERSION_AB) {
@@ -491,12 +491,12 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
             writeValue<signed char>(stream, m_aTeam[player]);
     }
     if (version >= GAME_VERSION_AB) {
-        writeBitset(stream, m_availableHeroes);
+        writeBitset(&stream, m_availableHeroes);
     } else {
         std::bitset<kNumRoEHeroes> availableHeroes;
         std::copy(TConstBitsetIterator<kNumHeroes>(m_availableHeroes, 0),
                   TConstBitsetIterator<kNumHeroes>(m_availableHeroes, 0) + kNumRoEHeroes, TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0));
-        writeBitset(stream, availableHeroes);
+        writeBitset(&stream, availableHeroes);
     }
     if (version >= GAME_VERSION_AB) {
         std::vector<THeroID>::size_type numPlaceholderHeroes = m_placeholderHeroIDs.size();
@@ -512,7 +512,7 @@ void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
             writeValue<unsigned char>(stream, pHero->first);
             writeValue<unsigned char>(stream, pHero->second.m_portrait);
             stream << pHero->second.m_name;
-            writeBitset(stream, pHero->second.m_availability);
+            writeBitset(&stream, pHero->second.m_availability);
         }
     }
 }

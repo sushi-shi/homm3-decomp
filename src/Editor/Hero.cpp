@@ -168,13 +168,13 @@ void THeroPrototype::TArtifactContainer::write(TRawOStream* pOStream, int versio
 VA(0x0044a4d5, 0xf)
 void THeroPrototype::TSpells::read(TRawIStream* pIStream, int version)
 {
-    readBitset(*pIStream, *this);
+    readBitset(pIStream, *this);
 }
 
 VA(0x0044a4e4, 0xf)
 void THeroPrototype::TSpells::write(TRawOStream* pOStream, int version) const
 {
-    writeBitset(*pOStream, *this);
+    writeBitset(pOStream, *this);
 }
 
 VA(0x0044a4f3, 0x29)
@@ -569,7 +569,7 @@ void THero::read(TRawIStream* pIStream, int version)
             *pIStream >> flag;
             if (_m_bCustomSpells = flag != 0) {
                 std::bitset<kNumSpells> spells;
-                readBitset(*pIStream, spells);
+                readBitset(pIStream, spells);
                 setSpells(spells);
             }
         } else {
@@ -755,7 +755,7 @@ void THero::write(TRawOStream* pOStream, int version) const
         if (version >= GAME_VERSION_SOD) {
             *pOStream << static_cast<signed char>(_m_bCustomSpells);
             if (_m_bCustomSpells)
-                writeBitset(*pOStream, _m_spells);
+                writeBitset(pOStream, _m_spells);
         } else if (_m_bCustomSpells) {
             if (_m_spells.none()) {
                 *pOStream << static_cast<signed char>(eSpellNone);

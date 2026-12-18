@@ -74,7 +74,7 @@ void TTown::TTimedEvent::read(TRawIStream* pIStream, int version)
 {
     static_cast< ::TTimedEvent*>(this)->read(pIStream, version);
     std::bitset<s_kNumBuildings> buildMask;
-    readBitset(*pIStream, buildMask);
+    readBitset(pIStream, buildMask);
     setBuildMask(buildMask);
     TGeneratorBonuses generatorBonuses;
     *pIStream >> generatorBonuses;
@@ -198,7 +198,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     const TTypeTraits& typeTraits = getTownTypeTraits();
     std::bitset<kNumSpells> spellsMask;
     if (version >= 15) {
-        readBitset(*pIStream, spellsMask);
+        readBitset(pIStream, spellsMask);
         for (int spell = 0; spell < kNumSpells; spell++) {
             if (spellsMask[spell]
                 && ((akSpellTraits[spell].m_flags & 0x2000) || akSpellTraits[spell].m_school == const_invalid_school
@@ -207,7 +207,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
         }
         setObligatorySpellsMask(spellsMask);
     }
-    readBitset(*pIStream, spellsMask);
+    readBitset(pIStream, spellsMask);
     for (int spell = 0; spell < kNumSpells; spell++) {
         if (spellsMask[spell]
             && ((akSpellTraits[spell].m_flags & 0x2000) || akSpellTraits[spell].m_school == const_invalid_school

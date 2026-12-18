@@ -901,7 +901,7 @@ VA(0x0048f805, 0x82)
 TWitchHut::TWitchHut(const TObjectType& objType, TRawIStream* pIStream, int version) : TGameObject(objType)
 {
     if (version >= 20)
-        readBitset(*pIStream, _m_abPotentialSkill);
+        readBitset(pIStream, _m_abPotentialSkill);
     else
         _m_abPotentialSkill = _s_kabDefaultPotentialSkill;
 }

@@ -651,24 +651,24 @@ rva	size	kind	name	unit	linkage	evidence
 0x00033d13	0x4a	func	??1?$TArray@VTHeroPrototype@@$0JM@@@QAE@XZ	GameMap	external	masked body (74 bytes, 5 relocations) unique at a census start
 0x00033d5d	0x20	func	??1?$TRefCountingPtr@U_TImpl@THeroPrototype@@@@QAE@XZ	GameMap	external	referenced by ??1?$TArray@VTHeroPrototype@@$0JM@@@QAE@XZ at +0x2a
 0x00033d7d	0x38	func	??5TRawIStream@@QAEAAV0@AAY0BP@C@Z	GameMap	external	masked body (56 bytes, 3 relocations) unique at a census start
-0x00033db5	0x43	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0JA@@std@@@Z	GameMap	external	masked body (67 bytes, 2 relocations) unique at a census start
-0x00033df8	0x43	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0IB@@std@@@Z	GameMap	external	masked body (67 bytes, 2 relocations) unique at a census start
+0x00033db5	0x43	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0JA@@std@@@Z	GameMap	external	masked body (67 bytes, 2 relocations) unique at a census start
+0x00033df8	0x43	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0IB@@std@@@Z	GameMap	external	masked body (67 bytes, 2 relocations) unique at a census start
 0x00033e3b	0x4c	func	?copy@std@@YA?AV?$TBitsetIterator@$0JA@@@V?$TBitsetIterator@$0IB@@@0V2@@Z	GameMap	external	referenced by ??0_TImpl@TGameMap@@QAE@PAVTClient@1@W4EGameVersion@@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@H@Z at +0x250
-0x00033e87	0x40	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0HP@@std@@@Z	GameMap	external	masked body (64 bytes, 2 relocations) unique at a census start
+0x00033e87	0x40	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0HP@@std@@@Z	GameMap	external	masked body (64 bytes, 2 relocations) unique at a census start
 0x00033ec7	0x4c	func	?copy@std@@YA?AV?$TBitsetIterator@$0JA@@@V?$TBitsetIterator@$0HP@@@0V2@@Z	GameMap	external	referenced by ??0_TImpl@TGameMap@@QAE@PAVTClient@1@W4EGameVersion@@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@H@Z at +0x297
-0x00033f13	0x40	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0EG@@std@@@Z	GameMap	external	masked body (64 bytes, 2 relocations) unique at a census start
-0x00033f53	0x3d	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0BM@@std@@@Z	GameMap	external	masked body (61 bytes, 2 relocations) unique at a census start
+0x00033f13	0x40	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0EG@@std@@@Z	GameMap	external	masked body (64 bytes, 2 relocations) unique at a census start
+0x00033f53	0x3d	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0BM@@std@@@Z	GameMap	external	masked body (61 bytes, 2 relocations) unique at a census start
 0x00033f90	0x84	func	?readContainer@@YAXAAVTRawIStream@@AAV?$vector@VTRumor@@V?$allocator@VTRumor@@@std@@@std@@@Z	GameMap	external	masked body (132 bytes, 10 relocations) unique at a census start
 0x00034014	0x27	func	??0TRumor@@QAE@XZ	GameMap	external	masked body (39 bytes, 2 relocations) unique at a census start
 0x0003403b	0x38	func	??5TRawIStream@@QAEAAV0@AAY04C@Z	GameMap	external	masked body (56 bytes, 3 relocations) unique at a census start
 0x00034073	0x4a	func	?_onObjectAdded@_TImpl@TGameMap@@QAEXABVTGameObject@@_NIPAU?$TObjectTypeList@VTHeroPlaceholder@@U?$TObjectTypeList@VTRandomHero@@U?$TObjectTypeList@VTNonRandomHero@@U?$TObjectTypeList@VTPrison@@U?$TObjectTypeList@VTTown@@U?$TObjectTypeList@VTHolyGrail@@U?$TObjectTypeList@VTAbstractRandomlyAlignedGenerator@@U?$TObjectTypeList@VTLinkableObject@@U?$TObjectTypeList@VTQuestLocation@@UTNoObjectTypes@@@@@@@@@@@@@@@@@@@@@Z	GameMap	external	referenced by ??0_TImpl@TGameMap@@QAE@PAVTClient@1@W4EGameVersion@@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@H@Z at +0x585
 0x000340bd	0x83	func	??_5?$TExtent@II@@QAEAAV0@ABV0@@Z	GameMap	external	masked body (131 bytes, 1 relocations) unique at a census start
 0x00034140	0x38	func	??6TRawOStream@@QAEAAV0@AAY0BP@$$CBC@Z	GameMap	external	masked body (56 bytes, 3 relocations) unique at a census start
-0x00034178	0x67	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0JA@@std@@@Z	GameMap	external	masked body (103 bytes, 2 relocations) unique at a census start
+0x00034178	0x67	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0JA@@std@@@Z	GameMap	external	masked body (103 bytes, 2 relocations) unique at a census start
 0x000341df	0x43	func	?copy@std@@YA?AV?$TBitsetIterator@$0IB@@@V?$TConstBitsetIterator@$0JA@@@0V2@@Z	GameMap	external	referenced by ?save@_TImpl@TGameMap@@QBEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z at +0x66f
-0x00034222	0x66	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0IB@@std@@@Z	GameMap	external	masked body (102 bytes, 2 relocations) unique at a census start
-0x00034288	0x5f	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0EG@@std@@@Z	GameMap	external	masked body (95 bytes, 2 relocations) unique at a census start
-0x000342e7	0x5b	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0BM@@std@@@Z	GameMap	external	masked body (91 bytes, 2 relocations) unique at a census start
+0x00034222	0x66	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0IB@@std@@@Z	GameMap	external	masked body (102 bytes, 2 relocations) unique at a census start
+0x00034288	0x5f	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0EG@@std@@@Z	GameMap	external	masked body (95 bytes, 2 relocations) unique at a census start
+0x000342e7	0x5b	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0BM@@std@@@Z	GameMap	external	masked body (91 bytes, 2 relocations) unique at a census start
 0x0003438c	0x7b	func	?add@?$TUniqueSet@VTObjectType@@@@QAEIABVTObjectType@@@Z	GameMap	external	masked body (123 bytes, 3 relocations) unique at a census start
 0x00034407	0x38	func	??6TRawOStream@@QAEAAV0@AAY04$$CBC@Z	GameMap	external	masked body (56 bytes, 3 relocations) unique at a census start
 0x0003443f	0x38	func	??6TRawOStream@@QAEAAV0@AAY0HM@$$CBC@Z	GameMap	external	masked body (56 bytes, 3 relocations) unique at a census start
@@ -897,28 +897,28 @@ rva	size	kind	name	unit	linkage	evidence
 0x0003bab6	0x2a	func	??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV01@@Z	GameMapHeader	external	masked body (42 bytes, 3 relocations) unique at a census start
 0x0003bae0	0x26	func	??0?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@QAE@ABU?$less@H@1@_NABV?$allocator@UTCustomHero@TGameMapHeader@@@1@@Z	GameMapHeader	external	referenced by ??0TGameMapHeader@@QAE@AAVTRawIStream@@H@Z at +0x91
 0x0003bb06	0x15	func	?_Tidy@?$bitset@$0IA@@std@@AAEXK@Z	GameMapHeader	external	masked body (21 bytes, 0 relocations) unique at a census start
-0x0003bb1b	0x3d	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$08@std@@@Z	objecttype	external	masked body (61 bytes, 2 relocations) unique at a census start
-0x0003bb58	0x3d	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$07@std@@@Z	GameMapHeader	external	masked body (61 bytes, 2 relocations) unique at a census start
+0x0003bb1b	0x3d	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$08@std@@@Z	objecttype	external	masked body (61 bytes, 2 relocations) unique at a census start
+0x0003bb58	0x3d	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$07@std@@@Z	GameMapHeader	external	masked body (61 bytes, 2 relocations) unique at a census start
 0x0003bb95	0x4c	func	?copy@std@@YA?AV?$TBitsetIterator@$08@@V?$TBitsetIterator@$07@@0V2@@Z	GameMapHeader	external	referenced by ??0TGameMapHeader@@QAE@AAVTRawIStream@@H@Z at +0x1cf
-0x0003bbe1	0x43	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0JM@@std@@@Z	GameMapHeader	external	masked body (67 bytes, 2 relocations) unique at a census start
-0x0003bc24	0x43	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0IA@@std@@@Z	GameMapHeader	external	masked body (67 bytes, 2 relocations) unique at a census start
+0x0003bbe1	0x43	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0JM@@std@@@Z	GameMapHeader	external	masked body (67 bytes, 2 relocations) unique at a census start
+0x0003bc24	0x43	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0IA@@std@@@Z	GameMapHeader	external	masked body (67 bytes, 2 relocations) unique at a census start
 0x0003bc67	0x4c	func	?copy@std@@YA?AV?$TBitsetIterator@$0JM@@@V?$TBitsetIterator@$0IA@@@0V2@@Z	GameMapHeader	external	referenced by ??0TGameMapHeader@@QAE@AAVTRawIStream@@H@Z at +0x432
-0x0003bcb3	0x5c	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$08@std@@@Z	objecttype	external	masked body (92 bytes, 2 relocations) unique at a census start
+0x0003bcb3	0x5c	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$08@std@@@Z	objecttype	external	masked body (92 bytes, 2 relocations) unique at a census start
 0x0003bd0f	0x43	func	?copy@std@@YA?AV?$TBitsetIterator@$07@@V?$TConstBitsetIterator@$08@@0V2@@Z	GameMapHeader	external	referenced by ?write@TGameMapHeader@@QBEXAAVTRawOStream@@W4EGameVersion@@@Z at +0x10f
-0x0003bd52	0x59	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$07@std@@@Z	GameMapHeader	external	masked body (89 bytes, 2 relocations) unique at a census start
-0x0003bdab	0x66	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0JM@@std@@@Z	GameMapHeader	external	masked body (102 bytes, 2 relocations) unique at a census start
+0x0003bd52	0x59	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$07@std@@@Z	GameMapHeader	external	masked body (89 bytes, 2 relocations) unique at a census start
+0x0003bdab	0x66	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0JM@@std@@@Z	GameMapHeader	external	masked body (102 bytes, 2 relocations) unique at a census start
 0x0003be11	0x43	func	?copy@std@@YA?AV?$TBitsetIterator@$0IA@@@V?$TConstBitsetIterator@$0JM@@@0V2@@Z	GameMapHeader	external	referenced by ?write@TGameMapHeader@@QBEXAAVTRawOStream@@W4EGameVersion@@@Z at +0x305
-0x0003be54	0x65	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0IA@@std@@@Z	GameMapHeader	external	masked body (101 bytes, 2 relocations) unique at a census start
+0x0003be54	0x65	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0IA@@std@@@Z	GameMapHeader	external	masked body (101 bytes, 2 relocations) unique at a census start
 0x0003beb9	0x2f	func	??Breference@?$bitset@$0IA@@std@@QBE_NXZ	GameMapHeader	external	masked body (47 bytes, 1 relocations) unique at a census start
 0x0003bee8	0x4d	func	?set@?$bitset@$0IA@@std@@QAEAAV12@I_N@Z	rmg	external	masked body (77 bytes, 1 relocations) unique at a census start
 0x0003bf35	0x5a	func	?_Xran@?$bitset@$0IA@@std@@ABEXXZ	rmg	external	referenced by ?write_bitset@@YA_NPAVTAbstractFile@@ABV?$bitset@$0IA@@std@@@Z at +0x23
-0x0003bf8f	0x38	func	??5TRawIStream@@QAEAAV0@AAY01E@Z	objecttype	external	referenced by ?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$08@std@@@Z at +0xc
-0x0003bfc7	0x38	func	??5TRawIStream@@QAEAAV0@AAY00E@Z	GameMapHeader	external	referenced by ?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$07@std@@@Z at +0xc
+0x0003bf8f	0x38	func	??5TRawIStream@@QAEAAV0@AAY01E@Z	objecttype	external	referenced by ?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$08@std@@@Z at +0xc
+0x0003bfc7	0x38	func	??5TRawIStream@@QAEAAV0@AAY00E@Z	GameMapHeader	external	referenced by ?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$07@std@@@Z at +0xc
 0x0003bfff	0x38	func	??5TRawIStream@@QAEAAV0@AAY0BE@E@Z	GameMapHeader	external	masked body (56 bytes, 3 relocations) unique at a census start
-0x0003c037	0x38	func	??6TRawOStream@@QAEAAV0@AAY01$$CBE@Z	objecttype	external	referenced by ?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$08@std@@@Z at +0x54
-0x0003c06f	0x38	func	??6TRawOStream@@QAEAAV0@AAY00$$CBE@Z	GameMapHeader	external	referenced by ?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$07@std@@@Z at +0x51
+0x0003c037	0x38	func	??6TRawOStream@@QAEAAV0@AAY01$$CBE@Z	objecttype	external	referenced by ?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$08@std@@@Z at +0x54
+0x0003c06f	0x38	func	??6TRawOStream@@QAEAAV0@AAY00$$CBE@Z	GameMapHeader	external	referenced by ?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$07@std@@@Z at +0x51
 0x0003c0a7	0x38	func	??6TRawOStream@@QAEAAV0@AAY0BE@$$CBE@Z	GameMapHeader	external	masked body (56 bytes, 3 relocations) unique at a census start
-0x0003c0df	0x38	func	??6TRawOStream@@QAEAAV0@AAY0BA@$$CBE@Z	GameMapHeader	external	referenced by ?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0IA@@std@@@Z at +0x5c
+0x0003c0df	0x38	func	??6TRawOStream@@QAEAAV0@AAY0BA@$$CBE@Z	GameMapHeader	external	referenced by ?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0IA@@std@@@Z at +0x5c
 0x0003c62e	0x5f	func	?resize@?$vector@V?$TRefCountingPtr@U_TBlock@TGameMapMask@@@@V?$allocator@V?$TRefCountingPtr@U_TBlock@TGameMapMask@@@@@std@@@std@@QAEXIABV?$TRefCountingPtr@U_TBlock@TGameMapMask@@@@@Z	GameMapMask	external	referenced by ??0TGameMapMask@@QAE@II_N@Z at +0xb0
 0x0003c68d	0x5f	func	?resize@?$vector@V?$TRefCountingPtr@U_TLayer@TGameMapMask@@@@V?$allocator@V?$TRefCountingPtr@U_TLayer@TGameMapMask@@@@@std@@@std@@QAEXIABV?$TRefCountingPtr@U_TLayer@TGameMapMask@@@@@Z	GameMapMask	external	referenced by ??0TGameMapMask@@QAE@II_N@Z at +0x67
 0x0003c6ec	0x16	func	?get@?$TRefCountingPtr@U_TLayer@TGameMapMask@@@@QAEPAU_TLayer@TGameMapMask@@XZ	GameMapMask	external	referenced by ??0TGameMapMask@@QAE@II_N@Z at +0x7b
@@ -1876,8 +1876,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00091e6d	0x80	func	?_Inc@const_iterator@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAEXXZ	objecttype	external	referenced by ?erase@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE?AViterator@12@V312@@Z at +0x1c
 0x00091eed	0xb4	func	?add@?$TUniqueSet@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@@QAEIABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	objecttype	external	masked body (180 bytes, 10 relocations) unique at a census start
 0x00091fa1	0x13b	func	??5std@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@0@AAV10@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z	objecttype	external	masked body (315 bytes, 14 relocations) unique at a census start
-0x000920dc	0x5e	func	?writeBitset@@YAXAAVTRawOStream@@ABV?$bitset@$0DA@@std@@@Z	objecttype	external	masked body (94 bytes, 2 relocations) unique at a census start
-0x0009213a	0x3f	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0DA@@std@@@Z	objecttype	external	masked body (63 bytes, 2 relocations) unique at a census start
+0x000920dc	0x5e	func	?writeBitset@@YAXPAVTRawOStream@@ABV?$bitset@$0DA@@std@@@Z	objecttype	external	masked body (94 bytes, 2 relocations) unique at a census start
+0x0009213a	0x3f	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0DA@@std@@@Z	objecttype	external	masked body (63 bytes, 2 relocations) unique at a census start
 0x00092179	0x8a	func	?isLessThan@@YA_NABV?$bitset@$0DA@@std@@0@Z	objecttype	external	masked body (138 bytes, 4 relocations) unique at a census start
 0x00092203	0x8a	func	?isLessThan@@YA_NABV?$bitset@$09@std@@0@Z	objecttype	external	masked body (138 bytes, 4 relocations) unique at a census start
 0x0009228d	0x114	func	?insert@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@U_Kfn@?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@2@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@I@2@@std@@_N@2@ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@2@@Z	objecttype	external	masked body (276 bytes, 12 relocations) unique at a census start
@@ -2383,7 +2383,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c32eb	0x235	func	?insert@?$vector@VTTimedEvent@TTown@@V?$allocator@VTTimedEvent@TTown@@@std@@@std@@QAEXPAVTTimedEvent@TTown@@IABV34@@Z	Town	external	masked body (565 bytes, 12 relocations) unique at a census start
 0x000c3520	0x56	func	?erase@?$vector@VTTimedEvent@TTown@@V?$allocator@VTTimedEvent@TTown@@@std@@@std@@QAEPAVTTimedEvent@TTown@@PAV34@0@Z	Town	external	masked body (86 bytes, 2 relocations) unique at a census start
 0x000c3576	0x1a	func	??0?$TArray@VTBuildingState@TTown@@$0CJ@@@QAE@XZ	Town	external	masked body (26 bytes, 0 relocations) unique at a census start
-0x000c359a	0x3f	func	?readBitset@@YAXAAVTRawIStream@@AAV?$bitset@$0CJ@@std@@@Z	Town	external	masked body (63 bytes, 2 relocations) unique at a census start
+0x000c359a	0x3f	func	?readBitset@@YAXPAVTRawIStream@@AAV?$bitset@$0CJ@@std@@@Z	Town	external	masked body (63 bytes, 2 relocations) unique at a census start
 0x000c35d9	0x1d	func	?copy@std@@YAPAVTBuildingState@TTown@@PBV23@0PAV23@@Z	Town	external	masked body (29 bytes, 0 relocations) unique at a census start
 0x000c35f6	0x2d	func	?_Construct@std@@YAXPAVTTimedEvent@TTown@@ABV23@@Z	Town	external	referenced by ??0?$vector@VTTimedEvent@TTown@@V?$allocator@VTTimedEvent@TTown@@@std@@@std@@QAE@ABV01@@Z at +0x4a
 0x000c3623	0x44	func	??0TTimedEvent@TTown@@QAE@ABV01@@Z	Town	external	masked body (68 bytes, 1 relocations) unique at a census start

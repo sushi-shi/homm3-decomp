@@ -149,10 +149,10 @@ TAbstractRandomlyAlignedGenerator::TAbstractRandomlyAlignedGenerator(const TObje
     if (_m_townLinkID != TLinkableObject::s_kNoLinkID) {
         _m_alignments.set();
     } else if (version >= 16) {
-        readBitset(*pIStream, _m_alignments);
+        readBitset(pIStream, _m_alignments);
     } else {
         std::bitset<8> alignments;
-        readBitset(*pIStream, alignments);
+        readBitset(pIStream, alignments);
         std::copy(TBitsetIterator<8>(alignments, 0), TBitsetIterator<8>(alignments, 8),
                   TBitsetIterator<kNumTownTypes>(_m_alignments, 0));
     }
@@ -169,7 +169,7 @@ void TAbstractRandomlyAlignedGenerator::write(TRawOStream* pOStream, int version
 {
     *pOStream << _m_townLinkID;
     if (_m_townLinkID == TLinkableObject::s_kNoLinkID)
-        writeBitset(*pOStream, _m_alignments);
+        writeBitset(pOStream, _m_alignments);
 }
 
 VA(0x0043e528, 0x48)

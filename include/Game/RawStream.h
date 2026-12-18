@@ -133,27 +133,29 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
     return stream;
 }
 
+// All four SoD jump intervals fit a pointer to the stream and a
+// reference to the mask (docs/reference/od-structure.md).
 // SoD 0x5cef10 and 0x5cefb0 assign through the bitset proxy. The low
 // bit of the first byte represents bit zero of the mask.
 template <size_t N>
-void readBitset(TRawIStream& stream, std::bitset<N>& bits)
+void readBitset(TRawIStream* pStream, std::bitset<N>& bits)
 {
     unsigned char aByte[(N + 7) / 8];
-    stream >> aByte;
+    *pStream >> aByte;
     for (size_t i = 0; i < N; i++)
         bits[i] = (aByte[i / 8] & (1 << (i % 8))) != 0;
 }
 
 // The const subscript reads the source bit (0x5cec70 and 0x5ced30).
 template <size_t N>
-void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
+void writeBitset(TRawOStream* pStream, const std::bitset<N>& bits)
 {
     unsigned char aByte[(N + 7) / 8];
     std::fill_n(aByte, sizeof(aByte), 0);
     for (size_t i = 0; i < N; i++)
         if (bits[i])
             aByte[i / 8] |= 1 << (i % 8);
-    stream << aByte;
+    *pStream << aByte;
 }
 
 #endif  /* HOMM3_GAME_RAWSTREAM_H */

@@ -1148,6 +1148,26 @@ public forms fall in 3236 and 6207. Both procedures copy a full
 dword to +0x20. The owning stream is a friend and the copy
 constructors remain public.
 
+The game’s `readBitset` and `writeBitset` take a pointer to the stream
+and a reference to the mask. Only the writer's mask is const. The
+first argument supplies the receiver of the array transfer, and the
+second supplies the receiver of the bitset subscript. Interpreting both
+arguments as references misses every Chinese SoD interval.
+
+| Instance | SoD | Jump buckets | Stream pointer | Stream reference |
+| --- | --- | --- | --- | --- |
+| `readBitset<9>` | 0x5cefb0 | 3132..3133 | 3132 | 4266 |
+| `readBitset<48>` | 0x5cef10 | 6698..6699 | 6699 | 3423 |
+| `writeBitset<9>` | 0x5ced30 | 268..270 | 269 | 3279 |
+| `writeBitset<48>` | 0x5cec70 | 3024..3025 | 3025 | 3552 |
+
+Loki’s older map editor retains a reference to the stream in both
+directions, a pointer to the read mask at 0x0837b630 and 0x0837b920,
+and a reference to the write mask at 0x0837b380 and 0x0837b580.
+The Windows stream operators wrapping the two helpers still take
+references. For example, `operator>>` at 0x5c8250 takes
+`TRawIStream&` and `TObjectType&`.
+
 The game's string operators (0x5cb480 and 0x5cb900) convert lengths
 between a file long and the string's size type through two references.
 Both helpers return zero. The reader resizes and counts down with the

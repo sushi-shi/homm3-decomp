@@ -144,10 +144,10 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 // The games use their own stream header (Game/RawStream.h). SoD at
 // 0x5cef10 and 0x5cefb0 assigns through the subscript proxy.
 template <size_t N>
-void readBitset(TRawIStream& stream, std::bitset<N>& bits)
+void readBitset(TRawIStream* pStream, std::bitset<N>& bits)
 {
     unsigned char aByte[(N + 7) / 8];
-    stream >> aByte;
+    *pStream >> aByte;
     for (size_t i = 0; i < N; i++)
         bits.set(i, (aByte[i / 8] & (1 << (i % 8))) != 0);
 }
@@ -156,14 +156,14 @@ void readBitset(TRawIStream& stream, std::bitset<N>& bits)
 // game's copies (0x5cec70, 0x5ced30) do; byte-equal at /Od /ZI, and the
 // editor's inlined copies are unchanged.
 template <size_t N>
-void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
+void writeBitset(TRawOStream* pStream, const std::bitset<N>& bits)
 {
     unsigned char aByte[(N + 7) / 8];
     std::fill_n(aByte, sizeof(aByte), 0);
     for (size_t i = 0; i < N; i++)
         if (bits[i])
             aByte[i / 8] |= 1 << (i % 8);
-    stream << aByte;
+    *pStream << aByte;
 }
 
 // Read each item completely before appending it. The back inserter

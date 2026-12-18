@@ -1221,21 +1221,21 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         prototype.setAvailability(TPlayerMask(pCustomHero->second.m_availability));
     }
     if (fileVersion >= 27) {
-        readBitset(stream, _m_pProperties->m_disabledArtifacts);
+        readBitset(&stream, _m_pProperties->m_disabledArtifacts);
     } else if (fileVersion >= 21) {
         bitset<kNumABArtifacts> disabledArtifacts(0);
-        readBitset(stream, disabledArtifacts);
+        readBitset(&stream, disabledArtifacts);
         copy(TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0), TBitsetIterator<kNumABArtifacts>(disabledArtifacts, kNumABArtifacts),
              TBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0));
     } else if (fileVersion >= 20) {
         bitset<kNumRoEArtifacts> disabledArtifacts(0);
-        readBitset(stream, disabledArtifacts);
+        readBitset(&stream, disabledArtifacts);
         copy(TBitsetIterator<kNumRoEArtifacts>(disabledArtifacts, 0), TBitsetIterator<kNumRoEArtifacts>(disabledArtifacts, kNumRoEArtifacts),
              TBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0));
     }
     if (fileVersion >= 22) {
-        readBitset(stream, _m_pProperties->m_disabledSpells);
-        readBitset(stream, _m_pProperties->m_disabledSkills);
+        readBitset(&stream, _m_pProperties->m_disabledSpells);
+        readBitset(&stream, _m_pProperties->m_disabledSkills);
     }
     readContainer(stream, *_m_pProperties->m_paRumor);
     if (_m_pProperties->m_paRumor->size() > s_kMaxRumors)
@@ -2459,17 +2459,17 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     header.write(stream, _m_version);
     stream << TMapReserved().m_aByte;
     if (_m_version >= GAME_VERSION_SOD) {
-        writeBitset(stream, _m_pProperties->m_disabledArtifacts);
+        writeBitset(&stream, _m_pProperties->m_disabledArtifacts);
     } else if (_m_version >= GAME_VERSION_AB) {
         bitset<kNumABArtifacts> disabledArtifacts(0);
         copy(TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0),
              TConstBitsetIterator<kNumArtifacts>(_m_pProperties->m_disabledArtifacts, 0) + kNumABArtifacts,
              TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0));
-        writeBitset(stream, disabledArtifacts);
+        writeBitset(&stream, disabledArtifacts);
     }
     if (_m_version >= GAME_VERSION_SOD) {
-        writeBitset(stream, _m_pProperties->m_disabledSpells);
-        writeBitset(stream, _m_pProperties->m_disabledSkills);
+        writeBitset(&stream, _m_pProperties->m_disabledSpells);
+        writeBitset(&stream, _m_pProperties->m_disabledSkills);
     }
     writeContainer(stream, *_m_pProperties->m_paRumor);
     if (_m_version >= GAME_VERSION_SOD)
