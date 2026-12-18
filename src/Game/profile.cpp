@@ -66,8 +66,12 @@ void type_profile_timer::stop()
     m_marker.update(GameTime::ElapsedSince(m_start));
 }
 
-struct compare_profile_markers {
-    bool operator()(const type_profile_marker* left, const type_profile_marker* right) const
+// Chinese SoD 0x5ef1b0 compares the accumulated times in descending order.
+// The class spelling fits all eight sort-template jump positions, and
+// the non-const call operator fits its own position (1195 in 1194..1202).
+class type_compare_profiles {
+public:
+    bool operator()(const type_profile_marker* left, const type_profile_marker* right)
     {
         return left->get_time_total() > right->get_time_total();
     }
@@ -79,7 +83,7 @@ OD_ADDRESS(0x5ee560, 0xa4)
 void dump_profile_markers()
 {
 #ifdef _DEBUG
-    std::sort(g_profileMarkers.begin(), g_profileMarkers.end(), compare_profile_markers());
+    std::sort(g_profileMarkers.begin(), g_profileMarkers.end(), type_compare_profiles());
     for (unsigned int i = 0; i < g_profileMarkers.size(); ++i)
         debugTrace("%7i msec, %5i hits: %s", g_profileMarkers[i]->get_time_total(),
             g_profileMarkers[i]->get_hits(), g_profileMarkers[i]->get_label());
