@@ -23,7 +23,7 @@ import tomllib
 from homm3.cleanliness import bool_literals as bl
 
 CACHE = "build/name-review/cache"
-VERSION = 3
+VERSION = 4
 TOOL = bl.Tool("name-review", "homm3.cleanliness.name_review", CACHE, VERSION, lambda root: frozenset())
 
 
@@ -58,15 +58,103 @@ def _tidy(name):
     return re.sub(r"\(((?:unnamed|anonymous)[^()]*?) at [^()]+:\d+:\d+\)", r"(\1)", name)
 
 
+def _vc6_source(ci, unit, source):
+    """Model VC6 loop scope and null pointer comparisons for the name AST.
+
+    Use a real local declaration in the same compound statement, only when
+    Clang diagnosed a later use of that name. Restrict the rewrite to scalar
+    counters with a zero initializer. No body, type or identifier is invented.
+    """
+    K = ci.CursorKind
+    missing = defaultdict(list)
+    nulls = []
+    for d in unit.diagnostics:
+        loc = d.location
+        if d.severity < ci.Diagnostic.Error or not loc.file or loc.file.name != str(source):
+            continue
+        if "undeclared identifier '" in d.spelling or "' does not refer to a value" in d.spelling:
+            missing[d.spelling.split("'")[1]].append(loc.offset)
+        elif d.spelling.startswith("ordered comparison between pointer and zero"):
+            nulls.extend(d.ranges)
+    if not missing and not nulls:
+        return None
+
+    raw = source.read_bytes()
+    buf = bytearray(raw)
+    edits = []
+    for span in nulls:
+        offset = span.start.offset
+        if raw[offset:span.end.offset] == b"0":
+            # Make the implicit null pointer conversion explicit. The original
+            # pointer and every name in the condition remain in the expression.
+            edits.append((offset, b"(void*)", span.start.line, "null pointer comparison"))
+
+    def counter(child, end):
+        loop = child.extent.start
+        decl = next(child.get_children(), None)
+        if not decl or decl.kind != K.DECL_STMT:
+            return
+        stop = decl.extent.end.offset - 1
+        match = re.fullmatch(rb"for \((?:unsigned )?int (\w+) = 0;", raw[loop.offset:stop + 1])
+        if not match:
+            return
+        name = match[1].decode("ascii")
+        if any(child.extent.end.offset <= pos < end for pos in missing.get(name, ())):
+            # Leave the declaration at its original byte offset, blank "for ("
+            # and resume the loop before the first semicolon.
+            buf[loop.offset:loop.offset + 5] = b"     "
+            edits.append((stop, b";for(", loop.line, "loop counter " + name))
+
+    def visit(cursor):
+        start, end = cursor.extent.start.offset, cursor.extent.end.offset
+        if not any(start <= pos < end for positions in missing.values() for pos in positions):
+            return
+        for child in cursor.get_children():
+            if cursor.kind == K.COMPOUND_STMT and child.kind == K.FOR_STMT:
+                counter(child, end)
+            visit(child)
+
+    if missing:
+        for top in unit.cursor.get_children():
+            loc = top.location
+            if loc.file and loc.file.name == str(source) and top.kind.is_declaration():
+                visit(top)
+
+    if not edits:
+        return None
+    for offset, prefix, _, _ in sorted(edits, reverse=True):
+        buf[offset:offset] = prefix
+    return bytes(buf), sorted(edits)
+
+
 def scan_unit(ci, source, arguments, root, names, skip=()):
     """One unit for the shared manifest, include-closure and cache driver."""
     from homm3.core.clang import parse_source
+
     # Parse template bodies even where no specialization is instantiated.
-    unit = parse_source(ci.Index.create(), source, [*arguments, "-fno-delayed-template-parsing"],
-                        options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
+    def parse(**options):
+        return parse_source(ci.Index.create(), source, [*arguments, "-fno-delayed-template-parsing"],
+                            options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD, **options)
+
+    unit = parse()
+    edits = ()
+    if adjusted := _vc6_source(ci, unit, source):
+        data, edits = adjusted
+        unit = parse(unsaved_files=[(str(source), data)])
+    main = source.relative_to(root).as_posix()
+
+    def original(path, pos):
+        """Translate the AST offset back across insertions in the in-memory file."""
+        if path == main:
+            for start, prefix, _, _ in edits:
+                if pos < start:
+                    break
+                pos = max(start, pos - len(prefix))
+        return pos
+
     errors = [str(d).replace(str(root) + "/", "") for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error]
     files = bl.UnitText(ci, root, skip)
-    paths = {source.relative_to(root).as_posix()}
+    paths = {main}
     for inc in unit.get_includes():
         if inc.include and (path := files.relative(inc.include.name)):
             paths.add(path)
@@ -90,7 +178,7 @@ def scan_unit(ci, source, arguments, root, names, skip=()):
     def location(cursor):
         loc = cursor.location
         if loc.file and (path := files.relative(loc.file.name)):
-            return path, loc.offset
+            return path, original(path, loc.offset)
         return None
 
     def owner(cursor):
@@ -120,7 +208,8 @@ def scan_unit(ci, source, arguments, root, names, skip=()):
             path, offset = here
             paths.add(path)
             name = cursor.spelling
-            start, end = cursor.extent.start.offset, cursor.extent.end.offset
+            start = original(path, cursor.extent.start.offset)
+            end = original(path, cursor.extent.end.offset)
             stage = "definition" if cursor.is_definition() else "declaration"
             notation = ""
             kind = kinds.get(key)
@@ -159,6 +248,7 @@ def scan_unit(ci, source, arguments, root, names, skip=()):
                         spelled = raw[offset:offset + len(name)] == name.encode()
                     if not spelled and key not in (K.CONSTRUCTOR, K.DESTRUCTOR, K.CONVERSION_FUNCTION):
                         actual, pos = files.locate(cursor.location)
+                        pos = original(path, pos)
                         if actual and files.relative(actual) == path and raw[pos:pos + len(name)] == name.encode():
                             offset, spelled = pos, True
                     outer = function[1] if function and key not in functions else ""
@@ -182,6 +272,7 @@ def scan_unit(ci, source, arguments, root, names, skip=()):
         if top.kind not in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE) and location(top):
             visit(top)
     return {"errors": len(errors), "first_errors": errors, "files": sorted(paths),
+            "extensions": [(line, reason) for _, _, line, reason in edits],
             "decls": sorted(facts.values()), "refs": sorted(references),
             "unnamed": [(p, k, v) for (p, k), v in sorted(unnamed.items())],
             "skipped": _skipped(ci, unit, files)}
@@ -269,6 +360,7 @@ class Inventory:
         self.refs = defaultdict(set)
         self.inactive = {}
         self.errors = []
+        self.extensions = []
         self.unnamed = Counter()
         self.texts = {}
         self.starts = {}
@@ -280,6 +372,7 @@ class Inventory:
 
     def add(self, data):
         unit = data["source"]
+        self.extensions.extend((unit, line, why) for line, why in data.get("extensions", ()))
         for reason in data["first_errors"]:
             kind = "vc6-header" if reason.startswith("build/gen/msvc-include/") else "clang"
             self.errors.append((unit, kind, reason))
@@ -794,6 +887,7 @@ def report(root, inventory, sources, procedures, excluded, reviews):
            ((p, "vendor" if p in excluded else "unit" if p in inventory.units[p] else "header",
              len(inventory.units.get(p, ())), len(inventory.inactive.get(p, ())),
              *(counts[p][k] for k in fields)) for p in sorted(inventory.units.keys() | excluded)))
+    _write(folder / "extensions.tsv", ("path", "line", "extension"), sorted(inventory.extensions))
     invalid = reviews.gaps()
     _write(folder / "gaps.tsv", ("path_or_id", "kind", "detail"), sorted(inventory.errors + invalid))
     return sum(roles.values(), Counter()), invalid

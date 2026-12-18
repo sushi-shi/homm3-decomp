@@ -60,6 +60,48 @@ def scan(source=SOURCE):
 
 
 class InventoryTest(unittest.TestCase):
+    def test_vc6_extensions_keep_the_original_declarations_and_uses(self):
+        source = """int count(int* p) {
+    if (p < 0) return 1;
+    for (unsigned int index = 0; index < 3; ++index) {}
+    for (index = 0; index < 3; ++index) p[index] = 2;
+    return index;
+}
+int after() { return count(0); }
+"""
+        inv = scan(source)
+        self.assertEqual(inv.errors, [])
+        self.assertEqual(inv.extensions, [
+            ("example.cpp", 2, "null pointer comparison"),
+            ("example.cpp", 3, "loop counter index")])
+        counter, = (d for d in inv.decls if d.name == "index")
+        self.assertEqual(counter.offset, source.index("index"))
+        self.assertEqual(counter.scope, "count")
+        self.assertEqual(source[counter.start:counter.end], source[:source.index("\n}") + 2])
+        uses = sorted(offset for _, offset in inv.refs[counter.path, counter.offset])
+        self.assertEqual(len(uses), 7)
+        self.assertTrue(all(source[i:i + 5] == "index" for i in uses))
+        after, = (d for d in inv.decls if d.name == "after")
+        self.assertEqual(after.offset, source.index("after"))
+        self.assertEqual(source[after.start:after.end], "int after() { return count(0); }")
+
+    def test_an_unrelated_diagnostic_cannot_extend_a_nested_scope(self):
+        inv = scan("""int f() {
+    { for (int i = 0; i < 3; ++i) {} }
+    return i;
+}""")
+        self.assertEqual(inv.extensions, [])
+        self.assertTrue(any("undeclared identifier 'i'" in text for _, _, text in inv.errors))
+
+    def test_extension_retry_still_reports_other_errors(self):
+        inv = scan("""int f() {
+    for (int i = 0; i < 3; ++i) {}
+    return missing + i;
+}""")
+        self.assertEqual(inv.extensions, [("example.cpp", 2, "loop counter i")])
+        self.assertTrue(any("undeclared identifier 'missing'" in text
+                            for _, _, text in inv.errors))
+
     def test_explicit_declarations_and_conditionals(self):
         inv = scan()
         self.assertEqual(inv.errors, [])
