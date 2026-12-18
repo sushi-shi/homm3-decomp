@@ -278,7 +278,7 @@ SOURCE=..\ResourceManager\font.cpp
 # Begin Source File
 
 SOURCE=.\forcefeedback.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
+# ADD CPP /FI"string" /FI"iostream.h" /YX
 # End Source File
 # Begin Source File
 
