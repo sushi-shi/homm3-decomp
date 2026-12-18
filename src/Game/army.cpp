@@ -3425,12 +3425,15 @@ long army::get_attack_direction(long our_hex, const army* enemy,
     return -1;
 }
 
+// Android exports both overloads as ordinary functions at 0xc4e21 and
+// 0xc4e85. Dreamcast, Mac and both Windows builds keep them together in
+// this order. The one-argument wrapper is defined in the header.
 VA(0x004458b0, 0x9D)
 DC_ADDRESS(0x04a610, 0x94)
 MAC_ADDRESS(0x051860, 0x108)
 OD_ADDRESS(0x4834a0, 0xc8)
 DC_LOC(4273, 23)
-inline long army::get_attack_direction(long our_hex, const army* enemy) const
+long army::get_attack_direction(long our_hex, const army* enemy) const
 {
     long hex;
     long direction;

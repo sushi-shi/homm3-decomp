@@ -954,7 +954,7 @@ public:
     long get_adjacent_hex(long direction) const;
     long get_attack_direction(long our_hex, const army* enemy,
                               long enemy_hex) const;
-    inline long get_attack_direction(long our_hex, const army* enemy) const;
+    long get_attack_direction(long our_hex, const army* enemy) const;
     long get_attack_direction(const army* enemy) const;
     long get_multi_head_directions(long our_hex, const army* enemy,
                                    long enemy_hex) const;
