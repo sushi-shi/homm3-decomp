@@ -3181,8 +3181,8 @@ static void check_holy_grail(
         destinations.push_back(point);
 }
 
-int AI_value_of_event(const hero* current_hero, type_point point,
-                      long& move_cost);
+long AI_value_of_event(const hero* current_hero, type_point point,
+                       long& move_cost);
 
 // Builds the candidate-destination list: every visited search cell that is
 // a trigger (or an unexplored tile while the player still has towns) inside
