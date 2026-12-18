@@ -109,17 +109,12 @@ following release checks. Resolved entries describe what replaced them.
   `m_available[]` subscripts; with the named flags restored for the
   map-editor constructor the assert leaves 96.02%, so the bound is now
   `HOMM3_RELEASE_VERIFY`d (100%).
-- `TCampaignBrief::AddBonusIcons` (campaignbrief.cpp, adopted 2026-12-05
-  for 100%, reduced 2026-12-14): one `HOMM3_RELEASE_VERIFY` of the bonus
-  frame at the top of the first widget loop. The body is now the SoD 3.1
-  /Od one (0x4a2c10, exact: two unused locals, the counter ahead of the
-  first loop, the help row through a reference), at 1606 IL tuples; the
-  check brings it to 1621, inside the 1615..1621 window where the last
-  `push_back`'s `_Destroy` expands as in retail (98.83 -> 100%). The old
-  second check (the difficulty button) overshoots with this body (1636,
-  98.25%). Dreamcast's body is the older `push_back`/`back()` version and
-  the Mac pair has no comparison (TOC literal), so neither places nor
-  refutes the check: flagged for cleanup.
+- `TCampaignBrief::AddBonusIcons` no longer checks the bonus frame.
+  With the early return and mutable locals, removing the check drops
+  Complete to 98.83%. Giving the two view modes separate branches and
+  using const for the snapshots and help row restores the final
+  `push_back` expansion and all of Complete's bytes. SoD 3.1 /Od
+  0x4a2c10 keeps the same frame and calls. The qualifiers are inferred.
 - `TSingleSelectionWindow::UpdateGameVars` (singleselectionwindow.cpp,
   adopted 2026-12-05 for 100%): in the load-mode block, before the row is
   re-resolved after `setText` ran widget code,

@@ -259,19 +259,13 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
     }
 }
 
-// The body is the unoptimized SoD 3.1 one (0x4a2c10, exact at /ZI): after
-// the first push_back two unused locals read the current campaign and the
-// selected scenario, the counter is declared ahead of the first loop and
-// the second loop reads its help row through a reference. In Complete that
-// body sits at 1606 IL tuples, under the 1615..1621 window in which the
-// last push_back's _Destroy is expanded as retail does (98.83%).
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-14): one
-// HOMM3_RELEASE_VERIFY of the bonus frame each pass of the first widget
-// loop configures; it emits no code and its 15 tuples bring the body to
-// 1621 (100%). The earlier pair (with a difficulty-button check) gives
-// 1636 with this body (98.25%). Evidence: retail's inline decisions only;
-// Dreamcast's body (campaignbrief.cpp:584..640) is the older
-// push_back/back() version and Mac 0x064720 is release code.
+// The in-game view has no difficulty arrows. In setup, both arrows
+// follow the difficulty label in the widget list.
+//
+// Evidence: SoD 3.1 /Od 0x4a2c10 stores the two snapshots after the
+// title, shares the loop counter and reads a help row through its address.
+// The read-only locals and the two view branches also reproduce Complete's
+// last push_back expansion. The const qualifiers are inferred.
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)
@@ -287,8 +281,8 @@ void TCampaignBrief::AddBonusIcons()
     // Dead in retail (never used; SoD 3.1 /Od 0x4a2c10, unconfirmed in
     // Complete): the current campaign and the selected scenario, read
     // into locals nothing reads.
-    int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
-    int selectedScenario = m_selectedScenario;
+    const int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
+    const int selectedScenario = m_selectedScenario;
 
     m_startBonusBorders[0] = new coloredBorderFrame(
         475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
@@ -316,7 +310,6 @@ void TCampaignBrief::AddBonusIcons()
 
     int i;
     for (i = 0; i < 3; ++i) {
-        HOMM3_RELEASE_VERIFY(m_startBonusBorders[i] != NULL);
         m_startBonusBorders[i]->set_visible(false);
         Widgets.push_back(m_startBonusBorders[i]);
         m_bitmapBonusImages[i]->set_visible(false);
@@ -347,7 +340,7 @@ void TCampaignBrief::AddBonusIcons()
         0, 1, false, 0, 2);
 
     for (i = 0; i < 5; ++i) {
-        THelpText& help = gSingleSelectionHelp[i + 7];
+        const THelpText& help = gSingleSelectionHelp[i + 7];
         m_difficultyButtons[i]->set_help_text(help.Rollover, help.RightClick,
                                               false);
         m_difficultyButtons[i]->hide();
@@ -363,19 +356,18 @@ void TCampaignBrief::AddBonusIcons()
     if (g_campaignBriefViewFromGame) {
         m_difficultyDecrButton = NULL;
         m_difficultyIncrButton = NULL;
-        return;
+    } else {
+        m_difficultyDecrButton = new type_func_button(
+            704, 506, 16, 16, DIFFICULTY_DECREASE_ID,
+            DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
+            decrease_difficulty, 0, 1);
+        m_difficultyIncrButton = new type_func_button(
+            730, 506, 16, 16, DIFFICULTY_INCREASE_ID,
+            DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
+            increase_difficulty, 2, 3);
+        Widgets.push_back(m_difficultyDecrButton);
+        Widgets.push_back(m_difficultyIncrButton);
     }
-
-    m_difficultyDecrButton = new type_func_button(
-        704, 506, 16, 16, DIFFICULTY_DECREASE_ID,
-        DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
-        decrease_difficulty, 0, 1);
-    m_difficultyIncrButton = new type_func_button(
-        730, 506, 16, 16, DIFFICULTY_INCREASE_ID,
-        DATA_COMPGEN(0x00660e1c, campaignDifficultyArrowSprite, "SlideBuH.def"),
-        increase_difficulty, 2, 3);
-    Widgets.push_back(m_difficultyDecrButton);
-    Widgets.push_back(m_difficultyIncrButton);
 }
 
 // E:\gamedcs\campaignbrief.cpp:520. Complete widens the Dreamcast's
