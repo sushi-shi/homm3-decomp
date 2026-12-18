@@ -602,13 +602,13 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
          i < mapTraits.m_numRegions; ++i) {
         const TCampaignMapTraits::TRegionTraits& region =
             mapTraits.m_akRegionTraits[i];
-        int regionX = region.m_offsetX;
-        int regionY = region.m_offsetY;
+        int mx = region.m_offsetX;
+        int my = region.m_offsetY;
         if (m_campaign->get_scenario(i)->valid()) {
             int color = m_campaign->get_scenario(i)->get_color();
             if (gpGame->sCampaign.get_scenario(i).m_completed) {
                 Widgets.push_back(new bitmapBorder(
-                                regionX, regionY, 20, 20,
+                                mx, my, 20, 20,
                                 MAP_CONQUERED_1_ID + i,
                                 region.m_conqueredImageName[color],
                                 0x800));
@@ -616,12 +616,12 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             }
             if (m_scenarios[i].m_available) {
                 Widgets.push_back(new bitmapBorder(
-                                regionX, regionY, 20, 20,
+                                mx, my, 20, 20,
                                 MAP_ENABLED_1_ID + i,
                                 region.m_enabledImageName[color],
                                 0x800));
                 Widgets.push_back(new bitmapBorder(
-                                regionX, regionY, 20, 20,
+                                mx, my, 20, 20,
                                 MAP_SELECTED_1_ID + i,
                                 region.m_selectedImageName[color],
                                 0x800));
@@ -985,7 +985,8 @@ int TCampaignBrief::message_handler(message& msg)
             flashTime = GameTime::NextFrameTime(flashTime, 125);
             --flashLeft;
 
-            for (int i = 0; i < brief->m_campaign->get_region_count(); ++i) {
+            int i;
+            for (i = 0; i < brief->m_campaign->get_region_count(); ++i) {
                 if (brief->m_scenarios[i].m_available) {
                     if (flashLeft & 1) {
                         brief->GetWidget(
@@ -1020,10 +1021,9 @@ int TCampaignBrief::message_handler(message& msg)
             || (msg.codeY >= TCampaignBrief::DIFFICULTY_EASY_ID
                 && msg.codeY <= TCampaignBrief::DIFFICULTY_IMPOSSIBLE_ID)) {
             widget* w = brief->GetWidget(msg.codeY);
-            if (w) {
+            if (w)
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
-            }
         } else {
             int id = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
             if (id) {
@@ -1038,11 +1038,10 @@ int TCampaignBrief::message_handler(message& msg)
                                 ->get_right_click_text();
                         NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
                                      -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                    } else {
+                    } else
                         NormalDialog(gCampaignBriefHelp[helpID].RightClick,
                                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
-                    }
                 }
             }
         }
@@ -1185,7 +1184,8 @@ int TCampaignBrief::message_handler(message& msg)
                 else
                     choice = msg.codeY - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
                 gpGame->sCampaign.set_bonus_choice(choice);
-                for (int i = 0; i < 3; ++i)
+                int i;
+                for (i = 0; i < 3; ++i)
                     brief->m_startBonusBorders[i]->set_visible(i == choice);
                 widget* ok = brief->GetWidget(DIALOG_RETURN_OK);
                 if (ok)
