@@ -2269,11 +2269,11 @@ What the /Od build can say about statements release code drops:
 | --- | --- | --- | --- |
 | `type_quest::load` (0x65d1d0), `loadFromMap` (0x65d360) | `m_completionText.length() <= size()` | contradicted: no `length`/`size` call | kept, flagged: without it six other `readLengthPrefixedString` callers drop |
 | `TSingleSelectionWindow::UpdateGameVars` (0x678d20) | `begin() + currentMap < end()` | contradicted: no `begin`/`end` call | replaced by `SavedGameHeader`'s two getters, which the /Od body calls; exact at /ZI and in retail |
-| `TThievesGuildWindow::SetupThievesGuild` (0x6fe080) | 11 index and pointer checks | not testable (comparisons) | kept; the /Od body differs broadly (45%) |
+| `TThievesGuildWindow::SetupThievesGuild` (0x6fe080) | 11 index and pointer checks | not testable (comparisons) | all removed after centering each widget in its column and using the skill row offsets. Both builds match |
 | `DisplayLCWinLoss` (0x592210) | `localPos != playerLoser` (2) | not testable; they sit in the empty else arms Dreamcast's zero-length scopes show | kept (retail 81.85% without); the body is now exact at /ZI |
 | `heroWindow::RestoreBackground` (0x7297e0) | `background != NULL` | not testable; /Od body equal to ours | removed: the entry guard spelled `background == NULL` keeps `heroWindow::Close`'s call without it |
-| `TCampaignBrief::AddBonusIcons` (0x4a2c10) | `m_startBonusBorders[i]`, `m_difficultyButtons[i]` | not testable | kept; the /Od form (two unused locals, a help-row reference) is exact at /ZI but 97.04% in retail |
-| `game::saveString` (0x53ea20) | `outfile != NULL` | not testable | kept (callers expand without it); exact at /ZI now |
+| `TCampaignBrief::AddBonusIcons` (0x4a2c10) | `m_startBonusBorders[i]`, `m_difficultyButtons[i]` | not testable | removed after restoring the conditional and constant locals. Both builds match |
+| `game::saveString` (0x53ea20) | `outfile != NULL` | not testable | removed after clearing the buffer in bytes including the terminator. Both builds match |
 | `game::Save` (0x541900) | `outfile`, `gpGame == this`, `MapExtraSize > 0`, `mapExtra` | not testable | removed after recovery of unsigned stream counts and the four comparisons with `false` (0x4be3f0 in Complete) |
 
 ### The 51 asserts in src/Game

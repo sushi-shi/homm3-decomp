@@ -220,20 +220,15 @@ following release checks. Resolved entries describe what replaced them.
   stands in for an unidentified difference of the build, not for missing
   source (era review, 2026-12-14). Flagged for cleanup.
 
-- `TThievesGuildWindow::SetupThievesGuild` (townmgr.cpp, adopted
-  2026-12-06 for 100%, reduced 2026-12-14): three `HOMM3_RELEASE_VERIFY`
-  checks on invariants of the scoreboard pass (the guild count, a living
-  player, the rank group size). The replay matches retail's call positions
-  only at root 3419..3455 tuples: there the rank insert expands
-  `vector<widget*>::size`, and the last insert expands its realloc fill's
-  construct while calling the in-place copy's. The SoD 3.1 /Od body
-  (0x6fe080, now exact) puts the root at 3405 (98.15%) with its local
-  constants, entry declarations and dead strip table; the three checks
-  bring it into the window. The old eight further checks went: the
-  flag-index check inside the rank insert loop moved the /Od register
-  rotation by one step. The checks contain no calls, so they add no
-  inline sites. Retail's decisions are the only evidence: flagged for
-  cleanup.
+- `TThievesGuildWindow::SetupThievesGuild` no longer needs any of its
+  eleven checks. Chinese SoD at 0x6fe080 stores 284 and 66 as the first
+  two layout constants. The eight column centers are `284 + i * 66`.
+  Subtracting half the width of each widget gives the observed offsets
+  260, 258, 251 and 255. The skill rows start at 396 and advance by 11.
+  VC6 folds the offsets at /Od. In Complete, writing the centered
+  positions this way also reproduces the vector insert expansions.
+  Constant left edges give 98.15% after the last three checks come out.
+  Centering the widgets gives 100% in both builds.
 
 - `TCampaignMapWnd::initialUpdate` (CampaignMapWnd.cpp, h3ccmped, lane
   CC3 2026-12-07 for 100%): the three image names copied to locals before
@@ -851,9 +846,7 @@ against Loki's `h3maped` where it exports the body.
     the outer loop is `for (;;)` (no constant test at /Od), also 100%.
 - **Complete-only**: `army::animate_missile`'s `scrolled` (SoD calls
   UpdateScreen there).
-- **Not decided**: `SetupThievesGuild`'s three remaining checks (the /Od
-  body itself is restored and exact; 98.15% in Complete without them),
-  `GiveBlackBoxReward`'s unbraced join dialog. Editors:
+- **Not decided**: `GiveBlackBoxReward`'s unbraced join dialog. Editors:
   `TGameMap::_TImpl::save` (Loki's older save fills a named `signed
   char[31]` with fill_n in place), `initializeTraitsTable` (Loki's assert,
   already restored); Loki exports no body for `_generateRandomMap`,
