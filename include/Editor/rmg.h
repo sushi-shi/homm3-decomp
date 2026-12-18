@@ -1051,23 +1051,19 @@ inline type_map_square* type_random_map::get_square(type_2d_point point) const
 // expanded placeGuard copies, where
 // retail refuses this lookup but expands the cell's objects.size():
 // their nested budgets are 42..52 in retail, 54..107 here.
-// The column is added to the base first, then the level's scaled row,
-// as in the three-coordinate overload below.
+// Group the cell index before adding it to the base. Both groupings
+// produce the SoD 3.1 /Od body at 0x601400. In Complete, adding the
+// column separately costs the position insert in floodWaterZoneDistances
+// (0x53f1a0). The grouped expression now also keeps create_quest exact.
 //
-// Evidence: the SoD 3.1 /Od body (0x601400) has the three-coordinate
-// overload's shape. Mac also scales the column and the row index
-// separately and adds the base last (place_object 0x242708..0x24271c:
-// mulli x,44; mulli rows,44; add; add).
-// Probe (PR #285, 2026-12-14): `m_mapItems + (x + rows * width)` is exact
-// at /Od as well and gives the game's obstacle_weight,
-// floodWaterZoneDistances and createRiverToJoin back their 100, but
-// drops create_quest to 94.78; Mac emits the separate
-// scaling only for the spelling below.
+// Mac place_object (0x242708..0x24271c) scales column and row separately
+// before adding the base. That supports the same cell calculation but
+// favours the separate additions in the Mac source.
 VA(0x005378E0, 0x27)
 VA_AT(h3maped, 0x0049eb6d, 0x20)
 inline type_map_square* type_random_map::get_square(type_3d_point point) const
 {
-    return m_mapItems + point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth;
+    return m_mapItems + (point.m_x + (point.m_y + point.m_z * m_mapHeight) * m_mapWidth);
 }
 
 // Retail keeps this lookup out of line inside nested clear, destroy and
