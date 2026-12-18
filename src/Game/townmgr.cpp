@@ -6410,6 +6410,9 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 // The first DrawTown call draws without hotspots and updates the screen;
 // the later calls draw with hotspots before their respective fizzle runs.
 // The extra building ID is assigned only in the three hall cases.
+// DC 0x179b80 keeps the returned builtId in r12. SP+0x18 holds the
+// objectIndex for CycleOutline. At 0x179cd6 SP+0x20 receives w2, the
+// union width. Its other three coordinates follow that spelling.
 
 VA(0x005d6a80, 0x46F)
 DC_ADDRESS(0x179b28, 0x34a)
@@ -6424,7 +6427,7 @@ void townManager::BuildObj(int buildingId)
 
     DrawTown(1, 1, false);
 
-    type_building_id newBuilding = currTown->BuildBuilding(buildingId, true, true);
+    int builtId = currTown->BuildBuilding(buildingId, true, true);
 
     int i;
     for (i = 0; i < numObjects; i++) {
@@ -6437,10 +6440,10 @@ void townManager::BuildObj(int buildingId)
         }
     }
 
-    int builtIndex = -1;
+    int objectIndex = -1;
     for (i = 0; i < numObjects; i++) {
-        if (objects[i]->objId == newBuilding)
-            builtIndex = i;
+        if (objects[i]->objId == builtId)
+            objectIndex = i;
     }
 
     if ((currTown->townType == eTownRampart
@@ -6448,7 +6451,7 @@ void townManager::BuildObj(int buildingId)
         && buildingId > HALL_VILLAGE_ID && buildingId <= HALL_CAPITOL_ID) {
         int extraIndex = -1;
         int extraId;
-        switch (newBuilding) {
+        switch (builtId) {
         case HALL_TOWN_ID:
             extraId = EXTRA_3_ID;
             break;
@@ -6464,42 +6467,42 @@ void townManager::BuildObj(int buildingId)
                 extraIndex = i;
         }
 
-        townObject* hall = objects[builtIndex];
+        townObject* hall = objects[objectIndex];
         townObject* extra = objects[extraIndex];
-        int boxX = min(hall->x, extra->x);
-        int boxY = min(hall->y, extra->y);
-        int boxW = max(hall->x + hall->w, extra->x + extra->w) - boxX;
-        int boxH = max(hall->y + hall->h, extra->y + extra->h) - boxY;
-        gpWindowManager->SaveFizzleSourceX(boxX, boxY, boxW, boxH);
+        int x2 = min(hall->x, extra->x);
+        int y2 = min(hall->y, extra->y);
+        int w2 = max(hall->x + hall->w, extra->x + extra->w) - x2;
+        int h2 = max(hall->y + hall->h, extra->y + extra->h) - y2;
+        gpWindowManager->SaveFizzleSourceX(x2, y2, w2, h2);
 
         DrawTown(0, 1, true);
 
         sample2 = LoadPlaySample("buildtwn.82M");
-        gpWindowManager->FizzleForwardX(boxX, boxY, boxW, boxH, -1);
-        CycleOutline(builtIndex, boxX, boxY, boxW, boxH);
+        gpWindowManager->FizzleForwardX(x2, y2, w2, h2, -1);
+        CycleOutline(objectIndex, x2, y2, w2, h2);
     } else {
         // Dungeon's Mage Guild 5 moves the Mana Vortex (EXTRA_0, draw slot
         // 19) ten frames on once the Vortex is standing.
         if (currTown->townType == eTownDungeon
-            && newBuilding == MAGE_GUILD5_ID
+            && builtId == MAGE_GUILD5_ID
             && (currTown->HasBuilding(EXTRA_0_ID, false)))
             objects[19]->currFrame += 10;
 
-        gpWindowManager->SaveFizzleSourceX(objects[builtIndex]->x,
-                                           objects[builtIndex]->y,
-                                           objects[builtIndex]->w,
-                                           objects[builtIndex]->h);
+        gpWindowManager->SaveFizzleSourceX(objects[objectIndex]->x,
+                                           objects[objectIndex]->y,
+                                           objects[objectIndex]->w,
+                                           objects[objectIndex]->h);
 
         DrawTown(0, 1, true);
 
         sample2 = LoadPlaySample("buildtwn.82M");
-        gpWindowManager->FizzleForwardX(objects[builtIndex]->x,
-                                        objects[builtIndex]->y,
-                                        objects[builtIndex]->w,
-                                        objects[builtIndex]->h, 0x42);
-        CycleOutline(builtIndex, objects[builtIndex]->x,
-                     objects[builtIndex]->y, objects[builtIndex]->w,
-                     objects[builtIndex]->h);
+        gpWindowManager->FizzleForwardX(objects[objectIndex]->x,
+                                        objects[objectIndex]->y,
+                                        objects[objectIndex]->w,
+                                        objects[objectIndex]->h, 0x42);
+        CycleOutline(objectIndex, objects[objectIndex]->x,
+                     objects[objectIndex]->y, objects[objectIndex]->w,
+                     objects[objectIndex]->h);
     }
 
     WaitEndSample(sample2, -1);
