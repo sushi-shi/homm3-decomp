@@ -115,6 +115,13 @@ inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& tilePo
     return TCellRef(this, tilePoint);
 }
 
+// Loki LinePlacement.cpp lines 93 and 94 check tilePoint in this overload
+// at 0x8163134, immediately after the writable one.
+inline TMapLineFilter::TCellConstRef TMapLineFilter::getCell(const TTilePoint& tilePoint) const
+{
+    return TCellConstRef(*this, tilePoint);
+}
+
 // Loki's LinePlacement.cpp defines computeAdjacentLines, computeLineShape,
 // recalcLineShape and eraseLines in its anonymous namespace (h3maped
 // 0x8163308..0x8163904, `..._GLOBAL_.N.__18TLineTilesetTraits...` names). No
@@ -411,4 +418,16 @@ void TLineEraseOp::operator()(unsigned int left, unsigned int top, unsigned int 
                               unsigned int height)
 {
     eraseLines(_m_pMapFilter, TTileExtent(TTilePoint(left, top), TTilePoint(width, height)));
+}
+
+// Loki emits both coordinate overloads after the line eraser, at
+// 0x8164768 and 0x81647b8. Each calls the corresponding point overload.
+inline TMapLineFilter::TCellRef TMapLineFilter::getCell(unsigned int x, unsigned int y)
+{
+    return getCell(TTilePoint(x, y));
+}
+
+inline TMapLineFilter::TCellConstRef TMapLineFilter::getCell(unsigned int x, unsigned int y) const
+{
+    return getCell(TTilePoint(x, y));
 }
