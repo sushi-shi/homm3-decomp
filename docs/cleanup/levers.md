@@ -514,23 +514,22 @@ instead of renaming one in loadScenarioMap moves a nested funclet
 registers (99.46%). No native record names these locals. Cleanup target:
 the original names, from any build with symbols or local debug data.
 
-## File-static overWin for game::Overview (lane MG, 2026-12-10)
+## External overview window restored (2026-12-18)
 
-Game `game::Overview` (overview.cpp, 99.98% -> 100%). The only residual
-was one scale-1 SIB operand order in the mine walk's owner load (`[esi+edi]`
-against retail's `[edi+esi]`). Giving `overWin` internal linkage closes it;
-`overviewBank` would too. Dreamcast's overview.obj lists both as external
-globals, so the linkage is a lever, not a recovered fact. No state-oracle
-knob (IL handle shifts, phase, inline budget, scratch rotation, coloring,
-priority) reproduces retail with the external definition, an `extern`
-declaration in overview.h is flat, and so is the SoD /Od body's single
-shared loop counter. Open for the link pass: whether the static definition
-moves overview's .data order. Cleanup target: the source state that gives
-the external global the same effect on the mine walk. The `linkage` knob (lane
-MK) names that state: C2 substitutes the `new` result temporary stored to
-`overWin` (or to `overviewBank`) by the global only for a file static
-(state-oracle.md, "Linkage"); the HD Android port's dynamic symbols also
-name both as external globals.
+Dreamcast exports `?overWin@@3PAVTOverviewWindow@@A`. The Android
+dynamic symbols also publish `overWin` and `overviewBank`. Earlier
+`game::Overview` source required one file-static pointer for the mine
+owner load at 0x51ebc8 (99.98% to 100%). The Chinese SoD 3.1 frame
+recovered in 4212eb7be now permits both external definitions. The
+load still addresses [edi+esi]. Both storage classes give the same
+158 COFF contributions, including `overWin` at .bss+0x84 (0x69cc3c).
+Only the external spelling agrees with the native symbol evidence.
+
+Chinese SoD 3.1 reuses one title counter at [ebp-0x4c] in
+`SetupNewOverviewType` (0x5d7e97, 0x5d7f20 and 0x5d8008). Declaring
+it before the first loop also puts it in scope for the hero and town
+loops in standard C++. All 15 Complete routines and both Chinese
+bodies (628 and 287 instructions) match.
 
 ## AI_value_of_event returns long
 
@@ -654,8 +653,8 @@ move handles are invisible there.
   `saveString` results included: nine more than ours); `game::
   SetupDynamicStuff`'s `row = 0` and shared lookup; `TRmgMapItem::
   isObjectEntrance` and `isConnectionVisited` (SoD converts explicitly).
-- **Contradicted by other native evidence, invisible at /Od**:
-  `overWin`'s `static` (Dreamcast and HD publish it).
+- **Dreamcast and HD both publish `overWin`**. The external definition
+  now matches Complete and Chinese SoD.
 - **Complete-only code**: `army::animate_missile`'s `scrolled` (SoD calls
   `heroWindowManager::UpdateScreen` there, no `ScrollTo`).
 - **A native statement beside the lever**: the map editor's
@@ -735,7 +734,7 @@ against Loki's `h3maped` where it exports the body.
 - **Invisible at /Od** (both spellings give the same /Od bytes):
   `heroWindow::RestoreBackground`'s check, `findLatestCrossoverScenario`'s
   `long`, `DoSkeletonTransformer`'s and `decorateMapCell`'s braces,
-  and `overWin`'s linkage.
+  and the now-restored external linkage of `overWin`.
 - **Contradicted by /Od, kept for 100%**: `TRmgMapItem::isObjectEntrance`
   and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
   (SoD stores all nineteen counts and walks the setup records through a

@@ -393,12 +393,12 @@ Findings:
   `0x3c3`) the trade Update is exact and the ratio stays static. A linkage state can therefore stand for a
   temporary count: compare the /Od bodies of the function's expanded
   callees (`homm3 odbuild diff`), not only its own.
-* **overview.** `game::Overview` is exact with `overWin` or `overviewBank`
-  static (both or either). The substituted temporaries (`h149`, `h14b`)
-  are the `new` results stored to `overWin` and `overviewBank`; external,
-  both are refused. Dreamcast and the HD port's dynamic symbols both name
-  `overWin` and `overviewBank` as external globals, so the flagged file
-  static stays a lever.
+* **overview.** The earlier `game::Overview` needed either `overWin` or
+  `overviewBank` to be file-static for VC6 to substitute the corresponding
+  `new` temporary (`h149`, `h14b`). Dreamcast and Android export both
+  globals. After recovery of the unoptimized SoD frame, both external
+  definitions give the original mine access at 0x51ebc8 and the same
+  storage offsets. The source now uses those external definitions.
 * **No linkage state** (every addressed global flipped, alone and in
   pairs): `TCampaignBrief::TCampaignBrief` (99.82; its zBuffer product
   multiplies two members), `game::LoadMap` (99.99), `game::TransmitSaveGame`
