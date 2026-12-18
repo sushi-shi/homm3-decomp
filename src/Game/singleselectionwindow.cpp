@@ -1,4 +1,5 @@
 #include "va.h"
+#include "resourcemanager.h"
 #include "includes.h"
 #include "terrain.h"
 #include "struct.h"
@@ -44,7 +45,6 @@
 #include "progress_bar.h"
 #include "remotedlg.h"
 #include "prefs.h"
-#include "resourcemanager.h"
 #include "savegame.h"
 #include "scenarioinfo.h"
 #include "singleselectionpopups.h"
