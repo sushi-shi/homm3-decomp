@@ -52,9 +52,11 @@ public:
         DEFENDER_LOSSES_3_ID = 218,
         DEFENDER_LOSSES_4_ID = 219,
         DEFENDER_LOSSES_5_ID = 220,
-        DEFENDER_LOSSES_6_ID = 221,
-        NWIDGETS = 21
+        DEFENDER_LOSSES_6_ID = 221
     };
+    // Dreamcast CodeView 22136 keeps this count separate from the
+    // widget IDs in 22134.
+    enum { NWIDGETS = 21 };
 };
 SIZE(TCombatResultsWindow, 0x4c);
 
