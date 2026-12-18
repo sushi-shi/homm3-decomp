@@ -174,7 +174,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
 
     int binkOptions = SmackManager::SmackOptions[id].m_noFrameSkip ? BINKNOSKIP : 0;
     playingBINK.bink = BinkManager::GetBinkFilePtr(
-        SmackManager::SmackOptions[id].m_smkStem, binkOptions);
+        SmackManager::SmackOptions[id].m_mainStem, binkOptions);
     if (!playingBINK.bink) {
         BinkManager::CloseBink();
         return;
@@ -264,7 +264,7 @@ void BinkManager::NextBinkFrame()
                     BinkClose(playingBINK.bink);
                     playingBINK.bink = NULL;
                     video = playingBINK.bink2;
-                    if (SmackManager::SmackOptions[playingBINK.id].m_fadeInSecondTrack) {
+                    if (SmackManager::SmackOptions[playingBINK.id].m_fadeInSecondClip) {
                         BinkDoFrame(video);
                         BinkCopyToBuffer(video, playingBINK.screen,
                             playingBINK.pitch, playingBINK.height, 0, 0,

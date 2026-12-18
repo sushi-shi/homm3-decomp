@@ -577,9 +577,12 @@ the DotEmu `__FILE__` paths; the census does not read it.
 | port (DotEmu, Android, SDL, Theora, Loki's skNet/SDL layer) | 489 (35) | 125 | 12 |
 | runtime (STLport, libsupc++, EABI) | 903 (307) | 74 | 124 |
 
-Census (`native_census` reads it as source `hd`; its port and runtime
-symbols are `platform`; `docs/reference/hd-unused.tsv` records 140 reviewed
-names not taken):
+The original census below counted HD port and runtime symbols as
+`platform`. The current exclusions are in [hd-unused.tsv](hd-unused.tsv).
+One former exclusion, `SmackManager::SmackOptions`, now names Complete’s
+video descriptor array at 0x6839c0. The Android table at 0x293c38 opens
+with the same Win3, LoseCstl and LoseCslp stems. Windows reads the main
+and loop clips through both OpenBink and OpenSmacker.
 
 | kind | total | used | recorded | respelled | comment | platform | unused |
 |---|---:|---:|---:|---:|---:|---:|---:|
