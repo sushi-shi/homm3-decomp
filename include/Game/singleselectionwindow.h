@@ -10,7 +10,6 @@
 #include "game.h"
 #include "netplayer.h"
 #include "remote.h"
-#include "rmg_request.h"
 #include "town.h"
 
 // The briefing saves the current game headers while showing a campaign.
@@ -294,7 +293,7 @@ struct RandomMapOptions {
     int m_humanTeamCount;       // +0x0c, capped by the human player count
     int m_computerPlayerCount;  // +0x10, capped by 8 - human players
     int m_computerTeamCount;    // +0x14, capped by the computer player count
-    int m_waterContent;         // +0x18, ERmgWaterContent, widgets 0x146..0x149
+    int m_waterContent;         // +0x18, type_map_water, widgets 0x146..0x149
     int m_monsterStrength;      // +0x1c, widgets 0x14b..0x14e
 };
 SIZE(RandomMapOptions, 0x20);

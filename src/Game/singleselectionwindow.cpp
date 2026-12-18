@@ -44,6 +44,7 @@
 #include "netmsg.h"
 #include "newgame.h"
 #include "progress_bar.h"
+#include "rmg_request.h"
 #include "remotedlg.h"
 #include "prefs.h"
 #include "savegame.h"
@@ -5654,7 +5655,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     if (monsterStrength == -2)
         monsterStrength = rand() % 3 - 1;
 
-    ERmgMapVersion mapVersion;
+    type_release_version mapVersion;
     if (m_commonGameContext == GAME_CONTEXT_SOD
             || m_commonGameContext == GAME_CONTEXT_COMPLETE)
         mapVersion = RMG_MAP_SHADOW_OF_DEATH;
@@ -5662,7 +5663,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
         mapVersion = RMG_MAP_ARMAGEDDONS_BLADE;
     else
         mapVersion = RMG_MAP_RESTORATION_OF_ERATHIA;
-    int result;
+    type_map_generator_error result;
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     StartMouseThread();
@@ -5674,9 +5675,9 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
 
         request.setHumanPlayers(humanPlayerCount, humanTeamCount);
         request.setComputerPlayers(computerPlayerCount, computerTeamCount);
-        request.setWaterContent(static_cast<ERmgWaterContent>(waterContent));
+        request.set_water_level(static_cast<type_map_water>(waterContent));
         request.set_monster_level(monsterStrength);
-        request.setMapVersion(mapVersion);
+        request.set_release_version(mapVersion);
 
         for (int i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);
@@ -5691,7 +5692,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
                                       "random_maps\\"));
         path += name;
 
-        result = request.generate(path.c_str(), &progress);
+        result = request.make_map(path.c_str(), &progress);
         progress.increment(1);
     }
 

@@ -44,7 +44,7 @@ public:
 
 // Decorates the map's obstacle area (h3maped 0x4afa99); with
 // replaceObjects the objects already in it are removed first.
-void placeRandomObjects(t_random_object_map* editorMap, bool replaceObjects, type_progress_bar* progress,
-                        ERmgMapVersion version);
+void place_random_objects(t_random_object_map& editorMap, bool replaceObjects,
+                          type_progress_bar* progress, type_release_version version);
 
 #endif  /* HOMM3_EDITOR_RANDOM_OBJECT_PLACER_H */

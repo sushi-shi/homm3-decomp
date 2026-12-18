@@ -27,7 +27,7 @@ Hotfix maps differ from retail and are not oracle targets; each site is an
 
 - Field: `TRmgGenerator::m_nextKeyTentColor`, offset `+0xf5c`.
 - The retail constructor and object-generator initialization leave it untouched.
-  `TRandomMapRequest::generateToFile` constructs the generator on the stack.
+  `type_map_generator::make_map` constructs the generator on the stack.
 - Retail `0x540d6d` uses this integer to select the key-tent subtype.
   After placement, `0x540f68` disables the color and searches for the next one.
 - Different caller frames produced different key-tent/guard colors in otherwise
@@ -171,7 +171,7 @@ supplies memory residue, and the operation's side effects follow that residue.
   tent valuation assume the generator has set `m_nextKeyTentColor`. Retail's
   constructor never does, so the
   [first read](#initial-key-tent-color-uninitialized-stack-integer) sees the
-  stack residue of `generateToFile`'s frame.
+  stack residue of `make_map`'s frame.
 
 The Rust port avoids the pattern by making each effect explicit at its call
 site instead of inheriting it from a shared helper:
@@ -422,7 +422,7 @@ above. The second column is what the operation needs; the third says what
 guarantees it under `HOMM3_RMG_HOTFIX`. That build validates external input
 once where it enters the generator, so later code can rely on it:
 
-- **Request** (`generateToFile`, before the player-count repair): square
+- **Request** (`make_map`, before the player-count repair): square
   36/72/108/144 maps, 1–2 levels, 0–8 humans and computers with at most eight
   in total, team counts 0–8, water 0–3, monster strength −2..2 (the range the
   clamp leaves unchanged), map version 0–2, and towns −1 or a type the
@@ -440,7 +440,7 @@ once where it enters the generator, so later code can rely on it:
   footprint fits 8×6 with a footprint cell in the bottom row (except the
   serialized-only `TERRAIN_HOLE` family), and a monster's
   subtype is a creature type.
-- **Families** (`generateToFile`, after construction; otherwise
+- **Families** (`make_map`, after construction; otherwise
   `RANDOM_MAP_GENERATION_FAILED`): monsters, `RANDOM_MONSTER`,
   `TERRAIN_HOLE`, shipyards, gates on two-level maps, a town with an entrance at each
   town-type index, monoliths (with same-subtype exits at each one-way entrance index), a dirt-selectable border
@@ -453,7 +453,7 @@ entry validation bounds what they are built from.
 
 | Operation | Prerequisite | Under `HOMM3_RMG_HOTFIX` |
 | --- | --- | --- |
-| `TRandomMapRequest::generateToFile`, map construction and lookup | Supported dimensions and levels, bounded player counts and enum values. Retail only clamps monster strength (after an overflowable `+ 3`) and repairs totals below two. | Request check. Team counts within 0-8 may exceed player counts; `writeMapHeader` clamps them to the players written. |
+| `type_map_generator::make_map`, map construction and lookup | Supported dimensions and levels, bounded player counts and enum values. Retail only clamps monster strength (after an overflowable `+ 3`) and repairs totals below two. | Request check. Team counts within 0-8 may exceed player counts; `writeMapHeader` clamps them to the players written. |
 | `writeMapHeader` | Versions 0–2 set the format number. Other values leave it uninitialized. | Request check. |
 | `getMapItem`, terrain cache, line and terrain painting | Coordinates in the map; `_processTransitions` needs at least two rows and columns. | Request check (dimensions ≥ 36); coordinates are internal. |
 | `loadTemplates` | The short-row guard compares with the maximum-size column itself, so a row ending at the minimum size reads past it. | Existing short-row fix; template check. |

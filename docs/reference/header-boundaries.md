@@ -427,6 +427,49 @@ cell constructor in SoD at 0x59d220 and 0x59d260. All 47 positions
 agree. The ordering constrains which bodies waited for the compiler
 to reach them, without uniquely identifying the header text.
 
+### The generator request and its writers
+
+The Chinese SoD 3.1 incremental jumps constrain 21 signatures together.
+The input to the check is the compiled C++ decoration. The independent
+observation is the position of each jump among the original executable's
+other jumps. A single position can admit unrelated strings.
+
+| Calls in Chinese SoD | Shared declaration |
+| --- | --- |
+| Lobby setters at 0x67cea0 and 0x67cf90 | `set_release_version(type_release_version)` and `set_water_level(type_map_water)` |
+| Generator constructors at 0x5ff920 and 0x6034d0 | Both end in `type_release_version`. The latter takes `type_map_water` and `type_monster_level` immediately before the progress pointer. |
+| Thirteen virtual writers from 0x5fa520 through 0x5fbe40 | `write(TAbstractFile*, type_release_version)` fits all thirteen. An integer last argument fits none. |
+| Obstacle placer at 0x62deb0 and `place_random_objects` at 0x62ebc0 | Both take `t_random_object_map&`, a progress pointer and the same release enum. The entry point also takes a replacement flag. |
+| Request at 0x622ab0 and 0x622d60 | Both `make_map` overloads return `type_map_generator_error`. The filename overload takes `const char*` and passes its open stream to the `TAbstractFile*` overload. |
+
+The monster level spelling has the least independent support. Only
+the long constructor names it. The setter at 0x67cf00 takes an integer
+modifier. The file overload adds the average level and clamps the
+result before calling the constructor. The request keeps the water
+enum. The generator stores numeric levels for the random draw and
+the guard calculations. Neither the fields' types nor the enumerator
+spellings are encoded in these jumps.
+
+The native interfaces also constrain the optimized object. Complete
+keeps the river and road deleting destructors at 0x537910 and 0x537940,
+between the point lookup and `place_obstacles`. With the recovered
+signatures the river destructor initially preceded `place_obstacle`
+by 13 bytes in the VC6 compiler's intermediate stream. Using direct
+zero tests on the counts, experience and first character, as in the
+generator's other presence checks, restores the order. The two creature
+loops in `initializeObjectGenerators` use the same descending test as
+the tent and dwelling loops. These expression choices are inferred.
+The resulting object retains the order, sizes and relocation counts
+of all 580 of its executable COMDAT contributions before duplicate
+selection.
+
+Only `TSingleSelectionWindow::make_random_map` needs the request in
+the game UI. The lobby includes `rmg_request.h` with `progress_bar.h`
+in its implementation. Including the request in the window header
+also exposes its overloads to the briefing constructor at 0x4590c0.
+That change lowers the constructor to 99.82%. The implementation
+include retains an exact constructor and both selection edit handlers.
+
 ### The object placer
 
 The type pairing an object ID with its generated object is a file-local

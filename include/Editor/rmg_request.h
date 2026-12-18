@@ -10,7 +10,7 @@ class TAbstractFile;
 class type_progress_bar;
 
 // Generation result; the lobby shows a general-text message for each failure.
-enum ERandomMapResult {
+enum type_map_generator_error {
     RANDOM_MAP_OK = 0,
     RANDOM_MAP_OPEN_FAILED = 1,
     RANDOM_MAP_WRITE_FAILED = 2,
@@ -30,14 +30,14 @@ enum ERmgTownOwner {
 
 // Requested water content; the generator resolves RANDOM to one of the
 // other three.
-enum ERmgWaterContent {
+enum type_map_water {
     RMG_WATER_NONE = 0,
     RMG_WATER_NORMAL = 1,
     RMG_WATER_ISLANDS = 2,
     RMG_WATER_RANDOM = 3
 };
 
-enum ERmgMapVersion {
+enum type_release_version {
     RMG_MAP_RESTORATION_OF_ERATHIA = 0,
     RMG_MAP_ARMAGEDDONS_BLADE = 1,
     RMG_MAP_SHADOW_OF_DEATH = 2
@@ -45,8 +45,8 @@ enum ERmgMapVersion {
 
 // Random-map settings chosen in the lobby and passed to the generator.
 //
-// Evidence: the class's name fits the SoD 3.1 jump table with three of its
-// setters (set_human, set_town, set_monster_level).
+// Evidence: five setter jumps in SoD 3.1 also identify the release and
+// water types used by the generator and object writers.
 class type_map_generator {
 public:
     // Lobby human seats are 1; computer seats remain zero.
@@ -64,12 +64,12 @@ public:
     s32 m_computerPlayerCount;           // +0x3c
     s32 m_computerTeamCount;             // +0x40
     // RMG_WATER_RANDOM by default.
-    ERmgWaterContent m_waterContent;     // +0x44
+    type_map_water m_waterContent;       // +0x44
     // 0 is normal. The generator receives it plus RMG_ZONE_MONSTERS_AVERAGE
     // (3), clamped to [1, 5].
     s32 m_monsterStrength;               // +0x48
     // Map format 0/1/2, using the EGameVersion ordinals.
-    ERmgMapVersion m_mapVersion;         // +0x4c
+    type_release_version m_mapVersion;   // +0x4c
 
     type_map_generator(s32 width, s32 height, s32 levels);
     // SoD 3.1 emits these after the lobby's generateRandomMap, from
@@ -79,7 +79,7 @@ public:
         m_computerPlayerCount = players;
         m_computerTeamCount = teams;
     }
-    void setMapVersion(ERmgMapVersion version) { m_mapVersion = version; }
+    void set_release_version(type_release_version version) { m_mapVersion = version; }
     void setHumanPlayers(int players, int teams)
     {
         m_humanPlayerCount = players;
@@ -88,12 +88,12 @@ public:
     void set_monster_level(int strength) { m_monsterStrength = strength; }
     void set_human(int seat) { m_isHumanSeat[seat] = 1; }
     void set_town(int seat, TTownType town) { m_townChoices[seat] = town; }
-    void setWaterContent(ERmgWaterContent water) { m_waterContent = water; }
+    void set_water_level(type_map_water water) { m_waterContent = water; }
 
-    // The optional progress sink is borrowed. generateToFile changes both
-    // player counts to one when their sum is below two, even on later failure.
-    ERandomMapResult generate(const char* fileName, type_progress_bar* progress);
-    ERandomMapResult generateToFile(TAbstractFile* outfile, type_progress_bar* progress);
+    // The file overload sets both player counts to one when their sum is
+    // below two, even on later failure. Both borrow the progress sink.
+    type_map_generator_error make_map(const char* fileName, type_progress_bar* progress);
+    type_map_generator_error make_map(TAbstractFile* outfile, type_progress_bar* progress);
 #if defined(HOMM3_RMG_HOTFIX)
     // Settings the lobby can produce; the generator relies on them.
     bool isSupported() const;

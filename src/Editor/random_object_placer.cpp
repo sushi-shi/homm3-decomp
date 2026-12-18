@@ -61,7 +61,8 @@ struct t_editor_object {
 
 class t_random_object_placer : public t_abstract_random_generator {
 public:
-    t_random_object_placer(t_random_object_map* editorMap, type_progress_bar* progress, int version);
+    t_random_object_placer(t_random_object_map& editorMap, type_progress_bar* progress,
+                           type_release_version version);
     virtual ~t_random_object_placer();
 
 protected:
@@ -74,7 +75,7 @@ private:
     type_object_type_link* _getProperties(const TObjectType& objType);
     bool _isInObstacleArea(type_object* object);
 
-    t_random_object_map* m_editorMap;
+    t_random_object_map& m_editorMap;
     std::vector<TObjectType*> m_ownedTypes;
     std::vector<t_editor_object> m_mapObjects;
 };
@@ -92,19 +93,19 @@ private:
 // takes two coordinates. Inlining the properties lookup into new (95.02) or reading
 // the location before the type (93.68) reorders the calls.
 VA(0x004af463, 0x1df)
-t_random_object_placer::t_random_object_placer(t_random_object_map* editorMap, type_progress_bar* progress,
-                                               int version)
-    : t_abstract_random_generator(editorMap->get_width(), editorMap->get_height(), 1, progress, 261000, version),
+t_random_object_placer::t_random_object_placer(t_random_object_map& editorMap, type_progress_bar* progress,
+                                               type_release_version version)
+    : t_abstract_random_generator(editorMap.get_width(), editorMap.get_height(), 1, progress, 261000, version),
       m_editorMap(editorMap)
 {
     TTilePoint loc;
-    for (loc.y(0); loc.y() < editorMap->get_height(); loc.y(loc.y() + 1)) {
-        for (loc.x(0); loc.x() < editorMap->get_width(); loc.x(loc.x() + 1)) {
+    for (loc.y(0); loc.y() < editorMap.get_height(); loc.y(loc.y() + 1)) {
+        for (loc.x(0); loc.x() < editorMap.get_width(); loc.x(loc.x() + 1)) {
             type_map_square* item = m_map.get_square(loc.x(), loc.y());
-            item->set_terrain(static_cast<TTerrainType>(editorMap->getTerrain(loc)), 0, false, false);
-            if (editorMap->isClear(loc))
+            item->set_terrain(static_cast<TTerrainType>(editorMap.getTerrain(loc)), 0, false, false);
+            if (editorMap.isClear(loc))
                 item->set_should_be_passable(false);
-            if (editorMap->isObstacleArea(loc))
+            if (editorMap.isObstacleArea(loc))
                 item->set_should_be_blocked(true);
         }
     }
@@ -116,10 +117,10 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* editorMap, t
     type_3d_point position;
     type_object* object;
     t_editor_object entry;
-    if (editorMap->getFirstObject(&objID)) {
+    if (editorMap.getFirstObject(&objID)) {
         do {
-            objectType = &editorMap->getObjectType(objID);
-            objLoc = editorMap->getObjectLoc(objID);
+            objectType = &editorMap.getObjectType(objID);
+            objLoc = editorMap.getObjectLoc(objID);
             position.m_x = objLoc.x();
             position.m_y = objLoc.y();
             position.m_z = 0;
@@ -129,7 +130,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map* editorMap, t
             entry.m_id = objID;
             entry.m_object = object;
             m_mapObjects.push_back(entry);
-        } while (editorMap->getNextObject(&objID));
+        } while (editorMap.getNextObject(&objID));
     }
 }
 
@@ -224,7 +225,7 @@ void t_random_object_placer::place_object(type_object* object, type_3d_point pos
 {
     t_abstract_random_generator::place_object(object, position);
     TTilePoint loc(position.m_x, position.m_y);
-    m_editorMap->placeObject(*object->get_link()->m_prototype, loc);
+    m_editorMap.placeObject(*object->get_link()->m_prototype, loc);
 }
 
 VA(0x004af910, 0x189)
@@ -243,7 +244,7 @@ void t_random_object_placer::place_objects(bool replaceObjects)
                 std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
                 if (found != m_objects.end())
                     m_objects.erase(found);
-                m_editorMap->eraseObject(m_mapObjects[i].m_id);
+                m_editorMap.eraseObject(m_mapObjects[i].m_id);
                 m_mapObjects.erase(m_mapObjects.begin() + i);
                 position = object->get_location();
                 for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
@@ -270,8 +271,8 @@ void t_random_object_placer::place_objects(bool replaceObjects)
 }  // namespace
 
 VA(0x004afa99, 0x51)
-void placeRandomObjects(t_random_object_map* editorMap, bool replaceObjects, type_progress_bar* progress,
-                        ERmgMapVersion version)
+void place_random_objects(t_random_object_map& editorMap, bool replaceObjects,
+                          type_progress_bar* progress, type_release_version version)
 {
     t_random_object_placer placer(editorMap, progress, version);
     placer.place_objects(replaceObjects);
