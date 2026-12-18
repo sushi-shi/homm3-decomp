@@ -3,7 +3,7 @@
 // runs the random map generator's decoration pass over the editor's map:
 // t_random_object_placer copies the map's terrain, clear tiles and
 // obstacle area into the generator's cells and adds the map's objects as
-// generator objects; with bReplaceObjects it first removes the objects that
+// generator objects; with replaceObjects it first removes the objects that
 // lie wholly in the obstacle area, then decorates. Every name here except
 // the RTTI class names is provisional. The generator's headers clash with
 // MFC's CObject, so this object does without stdafx.h. The map geometry
@@ -54,14 +54,14 @@ static int getPreferredTerrain(const TObjectType& objType);
 
 class t_random_object_placer : public t_abstract_random_generator {
 public:
-    t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress, int version);
+    t_random_object_placer(t_random_object_map* editorMap, type_progress_bar* progress, int version);
     virtual ~t_random_object_placer();
 
 protected:
     virtual void place_object(type_object* object, type_3d_point position);
 public:
 
-    void place_objects(bool bReplaceObjects);
+    void place_objects(bool replaceObjects);
 
 private:
     type_object_type_link* _getProperties(const TObjectType& objType);
@@ -73,9 +73,9 @@ private:
         type_object* m_object;
     };
 
-    t_random_object_map* m_pMap;
-    std::vector<TObjectType*> m_apObjectType;
-    std::vector<t_map_object> m_aObject;
+    t_random_object_map* m_editorMap;
+    std::vector<TObjectType*> m_ownedTypes;
+    std::vector<t_map_object> m_mapObjects;
 };
 
 // The dimension and TPoint accessor calls recover the native instruction
@@ -91,52 +91,52 @@ private:
 // takes two coordinates. Inlining the properties lookup into new (95.02) or reading
 // the location before the type (93.68) reorders the calls.
 VA(0x004af463, 0x1df)
-t_random_object_placer::t_random_object_placer(t_random_object_map* pMap, type_progress_bar* pProgress,
+t_random_object_placer::t_random_object_placer(t_random_object_map* editorMap, type_progress_bar* progress,
                                                int version)
-    : t_abstract_random_generator(pMap->get_width(), pMap->get_height(), 1, pProgress, 261000, version),
-      m_pMap(pMap)
+    : t_abstract_random_generator(editorMap->get_width(), editorMap->get_height(), 1, progress, 261000, version),
+      m_editorMap(editorMap)
 {
     TTilePoint loc;
-    for (loc.y(0); loc.y() < pMap->get_height(); loc.y(loc.y() + 1)) {
-        for (loc.x(0); loc.x() < pMap->get_width(); loc.x(loc.x() + 1)) {
-            type_map_square* pItem = m_map.get_square(loc.x(), loc.y());
-            pItem->set_terrain(static_cast<TTerrainType>(pMap->getTerrain(loc)), 0, false, false);
-            if (pMap->isClear(loc))
-                pItem->setPathClearance(0);
-            if (pMap->isObstacleArea(loc))
-                pItem->setObstacleFill(1);
+    for (loc.y(0); loc.y() < editorMap->get_height(); loc.y(loc.y() + 1)) {
+        for (loc.x(0); loc.x() < editorMap->get_width(); loc.x(loc.x() + 1)) {
+            type_map_square* item = m_map.get_square(loc.x(), loc.y());
+            item->set_terrain(static_cast<TTerrainType>(editorMap->getTerrain(loc)), 0, false, false);
+            if (editorMap->isClear(loc))
+                item->setPathClearance(0);
+            if (editorMap->isObstacleArea(loc))
+                item->setObstacleFill(1);
         }
     }
 
     unsigned int objID;
-    const TObjectType* pObjType;
-    type_object_type_link* pProperties;
+    const TObjectType* objectType;
+    type_object_type_link* properties;
     TTilePoint objLoc;
     type_3d_point position;
     type_object* object;
     t_map_object entry;
-    if (pMap->getFirstObject(&objID)) {
+    if (editorMap->getFirstObject(&objID)) {
         do {
-            pObjType = &pMap->getObjectType(objID);
-            objLoc = pMap->getObjectLoc(objID);
+            objectType = &editorMap->getObjectType(objID);
+            objLoc = editorMap->getObjectLoc(objID);
             position.m_x = objLoc.x();
             position.m_y = objLoc.y();
             position.m_z = 0;
-            pProperties = _getProperties(*pObjType);
-            object = new type_object(pProperties);
+            properties = _getProperties(*objectType);
+            object = new type_object(properties);
             t_abstract_random_generator::place_object(object, position);
             entry.m_id = objID;
             entry.m_object = object;
-            m_aObject.push_back(entry);
-        } while (pMap->getNextObject(&objID));
+            m_mapObjects.push_back(entry);
+        } while (editorMap->getNextObject(&objID));
     }
 }
 
 VA(0x004af65e, 0x7d)
 t_random_object_placer::~t_random_object_placer()
 {
-    for (unsigned int i = 0; i < m_apObjectType.size(); i++)
-        delete m_apObjectType[i];
+    for (unsigned int i = 0; i < m_ownedTypes.size(); i++)
+        delete m_ownedTypes[i];
 }
 
 // Whether every blocked cell of the object inside the map lies outside the
@@ -150,8 +150,10 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
     type_3d_point position = object->get_location();
     type_3d_point cell;
     type_map_square* item;
-    bool bBlocked = false;
-    bool bInArea = false;
+    // Dead in retail (never read; SoD 3.1 /Od 0x62e408, unconfirmed in Complete):
+    // The first of the two flags is initialized but only the second is queried.
+    bool blocked = false;
+    bool hasBlockedCell = false;
     cell.m_z = 0;
     for (row = 0; row < prototype->getHeight(); row++) {
         cell.m_y = position.m_y - row;
@@ -163,13 +165,13 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
                 continue;
             if (prototype->getBCellPassable(col, row))
                 continue;
-            bInArea = true;
+            hasBlockedCell = true;
             item = getMapItem(cell);
             if (item->hasPathClearance())
                 return false;
         }
     }
-    return bInArea;
+    return hasBlockedCell;
 }
 
 // The generator's properties for an object type: an existing prototype of
@@ -183,21 +185,22 @@ type_object_type_link* t_random_object_placer::_getProperties(const TObjectType&
     type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
     unsigned int i;
     int terrain = getPreferredTerrain(objType);
-    type_obstacle_weight* pRule;
+    // Retail bug: no matching type, terrain and subtype leaves the rule uninitialized.
+    type_obstacle_weight* placementRule;
     for (i = 0; i < m_objectPrototypes[type].size(); i++) {
-        type_object_type_link* pProperties = m_objectPrototypes[type][i];
-        if (pProperties->m_preferredTerrain == terrain && pProperties->m_prototype->getExtra() == extra) {
-            pRule = pProperties->m_placementRule;
-            if (memcmp(pProperties->m_prototype, &objType, sizeof(TObjectType)) == 0)
-                return pProperties;
+        type_object_type_link* properties = m_objectPrototypes[type][i];
+        if (properties->m_preferredTerrain == terrain && properties->m_prototype->getExtra() == extra) {
+            placementRule = properties->m_placementRule;
+            if (memcmp(properties->m_prototype, &objType, sizeof(TObjectType)) == 0)
+                return properties;
         }
     }
-    TObjectType* pObjType = new TObjectType(objType);
-    type_object_type_link* pProperties = new type_object_type_link(pObjType);
-    m_apObjectType.push_back(pObjType);
-    pProperties->m_preferredTerrain = terrain;
-    pProperties->m_placementRule = pRule;
-    m_objectPrototypes[type].push_back(pProperties);
+    TObjectType* objectType = new TObjectType(objType);
+    type_object_type_link* properties = new type_object_type_link(objectType);
+    m_ownedTypes.push_back(objectType);
+    properties->m_preferredTerrain = terrain;
+    properties->m_placementRule = placementRule;
+    m_objectPrototypes[type].push_back(properties);
     return m_objectPrototypes[type].back();
 }
 
@@ -220,16 +223,16 @@ void t_random_object_placer::place_object(type_object* object, type_3d_point pos
 {
     t_abstract_random_generator::place_object(object, position);
     TTilePoint loc(position.m_x, position.m_y);
-    m_pMap->placeObject(*object->get_link()->m_prototype, loc);
+    m_editorMap->placeObject(*object->get_link()->m_prototype, loc);
 }
 
 VA(0x004af910, 0x189)
-void t_random_object_placer::place_objects(bool bReplaceObjects)
+void t_random_object_placer::place_objects(bool replaceObjects)
 {
-    if (bReplaceObjects) {
-        unsigned int i = m_aObject.size();
+    if (replaceObjects) {
+        unsigned int i = m_mapObjects.size();
         while (i--) {
-            type_object* object = m_aObject[i].m_object;
+            type_object* object = m_mapObjects[i].m_object;
             const TObjectType* prototype = object->get_link()->m_prototype;
             type_2d_vector cell;
             type_3d_point position;
@@ -239,8 +242,8 @@ void t_random_object_placer::place_objects(bool bReplaceObjects)
                 std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
                 if (found != m_objects.end())
                     m_objects.erase(found);
-                m_pMap->eraseObject(m_aObject[i].m_id);
-                m_aObject.erase(m_aObject.begin() + i);
+                m_editorMap->eraseObject(m_mapObjects[i].m_id);
+                m_mapObjects.erase(m_mapObjects.begin() + i);
                 position = object->get_location();
                 for (cell.m_y = 0; cell.m_y < prototype->getHeight(); ++cell.m_y) {
                     mapPoint.m_y = position.m_y - cell.m_y;
@@ -266,9 +269,9 @@ void t_random_object_placer::place_objects(bool bReplaceObjects)
 }  // namespace
 
 VA(0x004afa99, 0x51)
-void placeRandomObjects(t_random_object_map* pMap, bool bReplaceObjects, type_progress_bar* pProgress,
+void placeRandomObjects(t_random_object_map* editorMap, bool replaceObjects, type_progress_bar* progress,
                         ERmgMapVersion version)
 {
-    t_random_object_placer placer(pMap, pProgress, version);
-    placer.place_objects(bReplaceObjects);
+    t_random_object_placer placer(editorMap, progress, version);
+    placer.place_objects(replaceObjects);
 }
