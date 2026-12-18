@@ -3,9 +3,9 @@
     homm3 odbuild exe-diff [--candidate build/od-build/exe/Heroes3.candidate.exe]
                            [--limit 20] [--write-state]
 
-Compares `homm3 odbuild link`'s candidate with the pinned Chinese SoD 3.1
-Heroes3.exe (its no-CD edits reverted to LINK's bytes,
-config/od_post_link_edits.tsv), as `homm3 verify exe-diff` and
+Compares `homm3 odbuild link`'s candidate with the original Chinese SoD 3.1
+disc executable (or the identical image recovered from the collection
+copy via config/od_post_link_edits.tsv), as `homm3 verify exe-diff` and
 `link-diff` compare Complete's:
 
   headers   the header fields and the Rich header;

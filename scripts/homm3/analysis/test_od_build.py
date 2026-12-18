@@ -1,4 +1,5 @@
 """Tests for homm3.analysis.od_build's image-independent readers."""
+import hashlib
 import struct
 import tempfile
 import unittest
@@ -141,6 +142,50 @@ class ObjectTests(unittest.TestCase):
 
 
 class PostLinkEditTests(unittest.TestCase):
+    def test_disc_and_restored_collection_have_one_link_target(self):
+        disc = b"original"
+        collection = b"origXXal"
+        stub = ("Heroes3.exe", len(disc), hashlib.sha256(collection).hexdigest())
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(od_build, "PIN", stub),
+              patch.object(od_build, "DISC_SHA256", hashlib.sha256(disc).hexdigest()),
+              patch.object(od_build, "locate", return_value=Path(tmp)),
+              patch.object(od_build, "post_link_edits") as edits):
+            target = Path(tmp) / stub[0]
+            target.write_bytes(disc)
+            self.assertEqual(od_build.read_od_image(), disc)
+            self.assertEqual(od_build.read_od_image(as_linked=False), disc)
+            edits.assert_not_called()
+            target.write_bytes(collection)
+            self.assertEqual(od_build.read_od_image(as_linked=False), collection)
+            edits.return_value = [(4, b"XX", b"in")]
+            self.assertEqual(od_build.read_od_image(), disc)
+            edits.return_value = [(4, b"X", b"i")]
+            with self.assertRaisesRegex(SystemExit, "differs from the original disc"):
+                od_build.read_od_image()
+            target.write_bytes(b"unknown!")
+            with self.assertRaisesRegex(SystemExit, "not a pinned"):
+                od_build.read_od_image()
+
+    def test_find_disc_before_collection_and_respect_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "tree"
+            root.mkdir()
+            root_v = root.parent / "homm3-orig"
+            coll = root_v / od_build.RELATIVE
+            disc = root_v / od_build.DISC_RELATIVE
+            coll.mkdir(parents=True)
+            disc.mkdir(parents=True)
+            (coll / od_build.PIN[0]).touch()
+            with (patch.dict(od_build.os.environ, {"HOMM3_OD_BUILD_DIR": ""}),
+                  patch.object(od_build.subprocess, "run") as git):
+                git.return_value.stdout = ""
+                self.assertEqual(od_build.locate(root), coll)
+                (disc / od_build.PIN[0]).touch()
+                self.assertEqual(od_build.locate(root), disc)
+                od_build.os.environ["HOMM3_OD_BUILD_DIR"] = str(coll)
+                self.assertEqual(od_build.locate(root), coll)
+
     def test_rows_need_equal_retail_and_link_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp) / "config"
