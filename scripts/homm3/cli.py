@@ -555,6 +555,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.cleanliness.loc", *argv[1:])
     if argv and argv[0] == "native-types":
         return run_module("homm3.cleanliness.native_types", *argv[1:])
+    if argv and argv[0] == "name-review":
+        return run_module("homm3.cleanliness.name_review", *argv[1:])
     if argv and argv[0] == "enums":
         return run_module("homm3.analysis.enum_census", *argv[1:])
     if argv and argv[0] == "patterns":
@@ -619,6 +621,9 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("native-types", add_help=False,
                    help="declarations whose types differ from the native symbols' "
                         "(homm3 native-types --fix retypes them)")
+    sub.add_parser("name-review", add_help=False,
+                   help="inventory game declarations, native spelling evidence and "
+                        "review decisions (homm3 name-review --help)")
     sub.add_parser("enums", add_help=False,
                    help="enum census, duplicate reports and the enum-reuse ledger check "
                         "(homm3 enums --help)")

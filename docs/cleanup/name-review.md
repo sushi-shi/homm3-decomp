@@ -1,0 +1,140 @@
+# Reviewing the game’s inferred names
+
+A spelling can come from the original developers, from a reconstruction
+choice or from the C++ language itself. The [review decisions](../../config/reviews/name-review.tsv)
+record our judgments about individual declarations. Source annotations
+continue to own the names. The review does not emit labels, rename source,
+or determine linkage.
+
+## Reproduce the work list
+
+Run `homm3 name-review` in the build shell. It refreshes changed units
+from [the game manifest](../../config/units.toml), uses two Clang workers
+by default and writes reports to ignored `build/name-review/`. Use
+`--jobs 1` on a busy machine. No VC6 build or link is run. The game,
+Dreamcast image and VC6 header mirror need to be staged as for ordinary
+analysis. The [native inventory](../reference/native-symbol-coverage.md)
+describes the other inputs. The readers support `HOMM3_LOKI_DYNSYM`,
+`HOMM3_LOKI_BINARIES`, `HOMM3_HD_ANDROID_SO`,
+`HOMM3_HD_WINDOWS_DIR` and `HOMM3_OD_BUILD_DIR`.
+
+The default command reports incomplete coverage and fails on invalid
+review entries. `homm3 name-review --check` also fails if any spelling is
+open or there are any gaps. Missing evidence is a gap. The strict check
+intentionally remains red during the review. Neither command changes the
+tracked decisions.
+
+| Report | Contents |
+| --- | --- |
+| `names.tsv` | One row per named declaration, definition, macro or formal. The path, line, column, lexical role, scope, signature, zero-based parameter slot, exact spelling evidence, other leads and prior review references remain visible. |
+| `open.tsv` | Only outstanding names, in the tracked decision format. This includes unresolved questions and proposed changes. |
+| `files.tsv` and `kinds.tsv` | Units, included headers, excluded vendor sources, skipped lines, coverage by file and by declaration kind. |
+| `sources.tsv` | Available records by evidence source. A record can support several declarations or none. |
+| `gaps.tsv` | Per-unit Clang diagnostics, manifest and include gaps, ambiguous source forms, missing native inputs and invalid review rows. |
+| `inactive.tsv` | Paths, line ranges and opening directives skipped in every game profile that includes the file. |
+| `generated.tsv` | Labels and owner references in compiler-generated claims, outside the declaration count. |
+| `unnamed.tsv` | Counts by file and kind, using the highest count across including units. Anonymous declarations have no spelling to decide. |
+| `variants.tsv` | Same-token forms that differ only by Clang inferring `noexcept`. Other disagreements are gaps. |
+
+## Initial scope on 18 December 2026
+
+The first pass with evaluated enum values and the text corrections found
+54,120 spellings. Independent records attest 30,423. Another 1,455 have
+language-defined spelling, 343 are project support and 106 are inactive
+macro names or formals. That leaves **21,793 decisions** before importing
+the first reviewed batches, including 871 native leads that need judgment.
+
+| Source family | Files | Spellings | Need a decision |
+| --- | ---: | ---: | ---: |
+| `src/Game` | 122 | 23,077 | 9,277 |
+| `include/Game` | 191 | 19,893 | 5,497 |
+| `src/Editor` | 8 | 3,021 | 2,875 |
+| `include/Editor` | 13 | 2,107 | 1,803 |
+| `src/ResourceManager` | 15 | 2,795 | 1,331 |
+| `include/ResourceManager` | 21 | 3,227 | 1,010 |
+
+The reports, regenerated from source, give the current work list. The
+initial parse included 85 project diagnostics in nine units and 250
+diagnostics from the VC6 include mirror. It recorded 146 skipped ranges.
+No quoted game header was missing from the active parses.
+
+## Boundaries
+
+The manifest and its includes set the scope. Shared `Editor` and
+`ResourceManager` code is included. Standalone editor applications,
+vendored sources, libraries, generated code and the standalone Rust tools
+are outside this review. A header appears once even when many units include
+it. A parameter in an interface and the corresponding definition are
+separate rows. Function statics are distinguished from ordinary locals
+and file statics. Overloads, repeated names and shadowed declarations can
+be inspected independently. Explicit typedefs, enumerators, labels, macro
+names and macro arguments are included.
+
+The active AST follows each unit’s analysis profile. Template bodies are
+parsed before instantiation so unused declarations stay visible. This
+exposes some VC6 library template lookup diagnostics, tagged `vc6-header`.
+Project diagnostics have their own `clang` rows. VC6 permits a variable
+declared in a `for` initializer to be reused in a later loop. Clang can
+read the declaration but miss references in that second loop. Inspect
+affected functions in source. Neither missing references nor a diagnostic
+make a name reviewed.
+
+A separate lexical pass inventories `#define` and its formal arguments,
+including inactive definitions. Inactive C++ bodies outside the game
+profiles have ranges only. The inventory makes no completeness claim for
+them. The language fixes constructor, destructor and operator spellings.
+The corresponding class and parameter names remain in scope. Project
+include guards and matching support macros in `include/Game/va.h` are
+identified separately.
+
+## Evidence and decisions
+
+`attested` means an independent native record of the same kind and scope
+has the **exact spelling**. This name evidence says nothing about whether
+the type, storage duration, body or binding in Complete was identical.
+Dreamcast procedures are paired by their actual `DC_ADDRESS` claims,
+including paired interfaces with one matching implementation. Parameter
+evidence uses the position after removing implicit `this` and the hidden
+structure result. A local must have a unique spelling in both the paired
+procedure and our body to qualify automatically. A file static needs its
+own Dreamcast compiland when relying on CodeView. For a nested anonymous
+enum the owner, spelling and evaluated value must all agree. For example,
+Dreamcast class 17481 links to enum 17498, which confirms
+`TCampaignBrief::NWIDGETS = 80`. It cannot establish the value of a
+same-named constant in another window. The native readers also expose scoped Dreamcast type
+records, Loki symbols and retained strings, Android game symbols, Mac RTTI
+and Windows RTTI from Complete, Chinese SoD and HD. Our own generated
+Windows symbols supply no independent evidence.
+
+A different spelling at a paired slot, a normalized spelling hit or an
+ambiguous match yields a `candidate`. Check first for added, removed or
+reordered arguments and platform-specific changes. `pending` has no such
+lead. Both need decisions. Prior [function](../matching/function-name-review.tsv)
+and [global](../../config/reviews/global-names.tsv) review pointers help
+locate the relevant evidence. They never close rows automatically.
+
+Copy the applicable rows of `open.tsv` to the tracked TSV, retaining its
+single header. Fill in the three trailing columns.
+
+| Decision | Evidence and rationale |
+| --- | --- |
+| `native` | Cite independent evidence the mechanical join missed and explain how it identifies this exact spelling. |
+| `keep` | Identify what the declaration stores or does, a concrete reader, writer or caller, and why the inferred spelling fits that role and nearby vocabulary. |
+| `rename` | Give the proposed spelling and evidence against the current one. This remains open until the source changes and the new spelling is checked. |
+| `unresolved` | Record the discrepancy and the fact still needed to decide. This remains open. |
+
+Use the same reasoning for related entries only if it applies to each of
+them. A convention alone cannot show what an identifier means. Preserve
+native spelling, including original case and prefixes. For a reconstructed
+name follow the fallback rules in [AGENTS.md](../../AGENTS.md).
+
+The ID is a digest of file, role, declaration or definition, qualified
+spelling, declared and enclosing type, parameter slot and occurrence among
+identical keys. Moving lines and changing comments preserve identity.
+The fingerprint covers the declaration’s C++ tokens, the enclosing
+function for locals, the matching implementation where available, and
+resolved use statements for nonlocals. It deliberately omits unrelated
+file contents and line numbers. Re-read changed code before replacing a
+stale row. Removed names, duplicate decisions, changed locators and changed
+fingerprints cannot silently retain credit. A clean fingerprint does not
+replace judgment about new external evidence or references Clang missed.
