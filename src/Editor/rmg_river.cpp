@@ -61,16 +61,16 @@ const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 
 VA(0x0055edc0, 0x36)
 MAC_ADDRESS(0x253ae0, 0x54) // anchor-vtable 0x641174/0x641190/0x6411f0/0x64120c +4
-void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& tile)
+void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& cellInfo)
 {
     m_adapter->setTileRiverInfo(point, TAbstractMap::TTileInfo(
-        static_cast<TRiverType>(tile.m_type), tile.m_frame, tile.m_flipX, tile.m_flipY));
+        static_cast<TRiverType>(cellInfo.m_type), cellInfo.m_frame, cellInfo.m_flipX, cellInfo.m_flipY));
 }
 
 MAC_ADDRESS(0x253b34, 0x30)
-void TRiverOp::_setCellType(const TTilePoint& point, u32 value)
+void TRiverOp::_setCellType(const TTilePoint& point, u32 type)
 {
-    m_adapter->setTileRiverType(point, static_cast<TRiverType>(value));
+    m_adapter->setTileRiverType(point, static_cast<TRiverType>(type));
 }
 
 // Roads and rivers cannot be painted over water or rock terrain.
@@ -83,13 +83,13 @@ bool TRiverOp::_isCellBlocked(const TTilePoint& point) const
 }
 
 MAC_ADDRESS(0x253ba8, 0x88)
-void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* tile) const
+void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* pCellInfo) const
 {
     TAbstractMap::TTileInfo snapshot = m_adapter->getTileRiverInfo(point);
-    tile->m_type = snapshot.m_type;
-    tile->m_frame = snapshot.m_frame;
-    tile->m_flipX = snapshot.m_flipX;
-    tile->m_flipY = snapshot.m_flipY;
+    pCellInfo->m_type = snapshot.m_type;
+    pCellInfo->m_frame = snapshot.m_frame;
+    pCellInfo->m_flipX = snapshot.m_flipX;
+    pCellInfo->m_flipY = snapshot.m_flipY;
 }
 
 VA(0x0055ee30, 0x13)

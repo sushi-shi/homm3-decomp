@@ -110,7 +110,7 @@ public:
 
     class TCellConstRef;
     class TCellRef;
-    TCellRef getCell(const TTilePoint& point);
+    TCellRef getCell(const TTilePoint& tilePoint);
     unsigned int getWidth() const { return m_size.x(); }
     unsigned int getHeight() const { return m_size.y(); }
 };
@@ -210,13 +210,13 @@ public:
     // 0x64a500..0x64a6b0); the filter calls them through its own interface.
 private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
-    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
-    virtual void _setCellType(const TTilePoint& point, unsigned int value);
+    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& cellInfo);
+    virtual void _setCellType(const TTilePoint& point, unsigned int type);
     virtual bool _isCellBlocked(const TTilePoint& point) const;
     // Slot 4's caller at 0x4f9fdd pushes output first, then point. The
     // retained wrapper 0x55f350 writes through its second explicit argument;
     // unlike the adapter, this interface does not return a tile by value.
-    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
+    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* pCellInfo) const;
     virtual unsigned int _getCellType(const TTilePoint& point) const;
 };
 
@@ -358,10 +358,10 @@ public:
 
 private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;
-    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& tile);
-    virtual void _setCellType(const TTilePoint& point, unsigned int value);
+    virtual void _setCellInfo(const TTilePoint& point, const TCellInfo& cellInfo);
+    virtual void _setCellType(const TTilePoint& point, unsigned int type);
     virtual bool _isCellBlocked(const TTilePoint& point) const;
-    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* tile) const;
+    virtual void _getCellInfo(const TTilePoint& point, TCellInfo* pCellInfo) const;
     virtual unsigned int _getCellType(const TTilePoint& point) const;
 };
 

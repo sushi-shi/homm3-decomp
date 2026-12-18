@@ -32,28 +32,28 @@ MAC_ADDRESS(0x22210c, 0x1ec)
 TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileLineShape)
     : _m_numTiles(frameCount), m_framePatterns(NULL)
 {
-    u32 value;
+    u32 lineShape;
     u32 index;
     // SoD 3.1 /Od 0x59c8a0 tests the allocation's own result after storing
     // it in the member, with no named pointer between them.
     if ((m_framePatterns = new TLineShape[_m_numTiles]) == NULL)
         throw TAllocationFailure();
     std::copy(akTileLineShape, akTileLineShape + _m_numTiles, m_framePatterns);
-    for (value = LINE_END_S; value < kNumLineShapes; ++value) {
-        _m_aLineShapeProps[value].m_firstFrame = 0;
-        _m_aLineShapeProps[value].m_numTiles = 0;
+    for (lineShape = LINE_END_S; lineShape < kNumLineShapes; ++lineShape) {
+        _m_aLineShapeProps[lineShape].m_firstFrame = 0;
+        _m_aLineShapeProps[lineShape].m_numTiles = 0;
     }
     // Each pattern occupies one contiguous frame range.
     index = 0;
-    value = m_framePatterns[0];
+    lineShape = m_framePatterns[0];
     for (;;) {
-        ++_m_aLineShapeProps[value].m_numTiles;
+        ++_m_aLineShapeProps[lineShape].m_numTiles;
         ++index;
         if (index >= _m_numTiles)
             break;
-        if (m_framePatterns[index] != value) {
-            value = m_framePatterns[index];
-            _m_aLineShapeProps[value].m_firstFrame = index;
+        if (m_framePatterns[index] != lineShape) {
+            lineShape = m_framePatterns[index];
+            _m_aLineShapeProps[lineShape].m_firstFrame = index;
         }
     }
 }
@@ -111,9 +111,9 @@ u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
 }
 
 VA(0x004fa050, 0x22) // anchor-callee 0x4f9f86; thiscall hidden value return
-inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& point)
+inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& tilePoint)
 {
-    return TCellRef(this, point);
+    return TCellRef(this, tilePoint);
 }
 
 // Loki's LinePlacement.cpp defines computeAdjacentLines, computeLineShape,

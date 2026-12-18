@@ -54,17 +54,17 @@ const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
 }
 
 MAC_ADDRESS(0x253fc8, 0x54)
-void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& tile)
+void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& cellInfo)
 {
     m_adapter->setTileRoadInfo(point, TAbstractMap::TTileInfo(
-        static_cast<TRoadType>(tile.m_type), tile.m_frame, tile.m_flipX, tile.m_flipY));
+        static_cast<TRoadType>(cellInfo.m_type), cellInfo.m_frame, cellInfo.m_flipX, cellInfo.m_flipY));
 }
 
 VA(0x0055f330, 0x17)
 MAC_ADDRESS(0x25401c, 0x30)  // vtables 0x641174/0x641190/0x6411f0/0x64120c; Complete-only
-void TRoadOp::_setCellType(const TTilePoint& point, u32 value)
+void TRoadOp::_setCellType(const TTilePoint& point, u32 type)
 {
-    m_adapter->setTileRoadType(point, static_cast<TRoadType>(value));
+    m_adapter->setTileRoadType(point, static_cast<TRoadType>(type));
 }
 
 MAC_ADDRESS(0x25404c, 0x44)
@@ -76,13 +76,13 @@ bool TRoadOp::_isCellBlocked(const TTilePoint& point) const
 
 VA(0x0055f350, 0x34)
 MAC_ADDRESS(0x254090, 0x88) // anchor-vtable 0x641174/0x641190/0x6411f0/0x64120c +0x10
-void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* tile) const
+void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* pCellInfo) const
 {
     TAbstractMap::TTileInfo snapshot = m_adapter->getTileRoadInfo(point);
-    tile->m_type = snapshot.m_type;
-    tile->m_frame = snapshot.m_frame;
-    tile->m_flipX = snapshot.m_flipX;
-    tile->m_flipY = snapshot.m_flipY;
+    pCellInfo->m_type = snapshot.m_type;
+    pCellInfo->m_frame = snapshot.m_frame;
+    pCellInfo->m_flipX = snapshot.m_flipX;
+    pCellInfo->m_flipY = snapshot.m_flipY;
 }
 
 // The road hierarchy's parallel vtables 0x6411f0/0x64120c use the same
