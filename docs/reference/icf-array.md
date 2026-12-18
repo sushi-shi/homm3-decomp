@@ -48,6 +48,37 @@ Keep the same live bodies and fold groups. A source change that affects
 references, first definitions, code equality or library loading needs
 a fresh capture to establish its actual effect.
 
+## Testing compiled alternatives
+
+Keep a copy of the input objects with the stock snapshot. Use the actual
+VC6 output of a source change to supply its complete section order and
+sort keys. For example, with `build/before` holding the original
+`.obj` files, these two alternatives give four combinations.
+
+```sh
+homm3 verify icf-variants build/icf-stock.tsv --objects build/before \
+    --variant forcefeedback=build/objdiff/base/forcefeedback.obj \
+    --variant hero=build/objdiff/base/hero.obj --tsv build/swaps.tsv
+```
+
+Repeated options for one unit are alternatives. The command keeps its
+original object as the first choice. Each row gives the minimum number of
+fold survivors that would have to change to recover the target order.
+`impossible` means even a free choice of every survivor cannot produce
+that order. The report names folds that never select any eligible copy.
+Two neighbouring folds with individually eligible winners can still be
+out of order. The minimum accounts for that case.
+
+The snapshot must admit all target addresses before sorting. The
+original objects must reproduce its game inputs. The command checks
+shared definitions and retained function bodies, including relocation
+kinds and targets. It identifies renumbered VC6 local labels by section
+and offset. It rejects checksum changes to existing fold members and
+potential new byte-identical pairs with the same relocation targets.
+Changes in library loads, reachability or fold membership require a new
+stock capture. Even zero swaps only predicts survivor order. Compare
+the linked executable to establish a byte match.
+
 ## Which arrays can work
 
 For the game at 5a00628db the two replays reproduce the sorted positions

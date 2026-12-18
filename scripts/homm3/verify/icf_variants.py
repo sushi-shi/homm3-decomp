@@ -1,0 +1,293 @@
+r"""Replay VC6 /OPT:ICF for compiled source alternatives, without linking.
+
+    homm3 verify icf-variants stock.tsv --objects build/old \
+        --variant command=build/new/command.obj --variant army=build/new/army.obj
+
+Start with an icf-array capture and the directory of its compiled objects.
+Each unit has its original object plus one choice per --variant. A variant
+may reorder contributions, or add, remove or change discarded bodies. A
+reordering with no way to place all live addresses is marked impossible.
+Reachability, fold groups and library loads are assumptions. Confirm them
+with a stock /VERBOSE link after adopting source changes.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from functools import cache
+from itertools import chain, groupby, product
+from math import prod
+from pathlib import Path
+
+from homm3.delink.coffx import Obj
+from homm3.verify import icf_array as layout, icf_survivors as icf
+from homm3.verify.import_slots import qsort_indices
+
+
+@dataclass(frozen=True)
+class Result:
+    entries: int
+    changes: int | None
+    blocked: frozenset[int]
+
+
+class Positions:
+    """Count changes to the first copies selected by LINK's unstable sort.
+    Reuse the placement bounds while live members retain their order."""
+
+    def __init__(self, array, target):
+        labels = {j: target[s.ident] for j, s in enumerate(array) if s.ident in target}
+        counts = Counter(labels.values())
+        if not counts:
+            raise ValueError("the snapshot has no live addresses")
+        layers, choices = layout.longest(labels)
+        if len(layers) != len(counts):
+            raise ValueError("the snapshot cannot reproduce the reference order before sorting")
+        self.labels = labels
+        self.order = tuple(labels)
+        self.addresses = len(counts)
+        self.allowed = {v: choices[v] for v in counts if counts[v] > 1}
+        self.members = {j: v for j, v in labels.items() if v in self.allowed}
+        self.keys = {v: array[j].key for j, v in self.members.items()}
+        for j, v in self.members.items():
+            if self.keys[v] != array[j].key:
+                raise ValueError(f"{v:#x}: members have different sort keys")
+
+    def evaluate(self, stream):
+        keys, slots = zip(*stream)
+        order = tuple(j for j in slots if j >= 0)
+        if order == self.order:
+            allowed = self.allowed
+            members = self.members
+            positions = list(slots)
+        else:
+            labels = {i: self.labels[j] for i, j in enumerate(slots) if j >= 0}
+            layers, choices = layout.longest(labels)
+            if len(layers) != self.addresses:
+                return Result(len(stream), None, frozenset())
+            allowed = {v: choices[v] for v in self.allowed}
+            members = {i: v for i, v in labels.items() if v in allowed}
+            positions = list(range(len(slots)))
+        winners = layout.winners_for(qsort_indices(list(keys), positions), members)
+        # Individually possible slots can still reverse two adjacent folds.
+        _, changes = layout.placements(allowed, winners)
+        blocked = frozenset(v for v, j in winners.items() if j not in allowed[v])
+        return Result(len(stream), changes, blocked)
+
+
+def local_labels(obj):
+    """VC6 renumbers $L labels when an unrelated function is emitted.
+    Identify a target by owner section, associated child and byte offset."""
+    children = {}
+    seen = Counter()
+    for sec in obj.section_table:
+        parent = sec["assoc"]
+        if parent:
+            key = parent, sec["name"]
+            seen[key] += 1
+            children[sec["index"]] = (parent, sec["name"], seen[key])
+    labels = {}
+    for idx, value, sec in obj.iter_symbols():
+        name = obj.sym_name(idx)
+        if sec > 0 and name.startswith("$L") and name[2:].isdigit():
+            parent, kind, ordinal = children.get(sec, (sec, "", 0))
+            if name in labels:
+                raise ValueError(f"ambiguous local label {name}")
+            labels[name] = parent, kind, ordinal, value
+    return labels
+
+
+def body(obj, labels, section):
+    def resolve(name):
+        if name not in labels:
+            return name
+        parent, kind, ordinal, value = labels[name]
+        if parent != section:
+            raise ValueError(f"nonlocal label {name} in section {section}")
+        return kind, ordinal, value
+
+    relocs = obj.typed_relocations(section)
+    return (obj.section_payload(section),
+            {site: (resolve(name), kind) for site, (name, kind) in relocs.items()})
+
+
+def read_object(name, path):
+    mod = icf.read_module(name, path.read_bytes())
+    if not mod:
+        raise ValueError(f"{path}: expected an i386 COFF object")
+    return mod
+
+
+def identity(section):
+    return section.ident, section.symbol, section.key, section.selection, section.assoc
+
+
+def streams(array, target, objects, alternatives):
+    """Check pass-1 ownership before composing independently compiled choices.
+    A module may add or remove a private contribution. A change to the set
+    of definitions of a shared symbol needs another link."""
+    units = list(dict.fromkeys(s.module for s in array if s.module.endswith(".obj")))
+    for name in alternatives:
+        if name not in units:
+            raise ValueError(f"{name}: no such object in the capture")
+    modules = {name: read_object(name, objects / name) for name in units}
+    original = icf.icf_array(modules.values())
+    if ([identity(s) for s in original] != [identity(s) for s in array[:len(original)]]
+            or any(s.module in modules for s in array[len(original):])):
+        raise ValueError("the objects do not reproduce the snapshot's pass-1 array")
+
+    def externals(module):
+        return {s.symbol: s.selection for s in module.sections
+                if s.symbol and s.storage != icf.STATIC}
+
+    owners = defaultdict(set)
+    for m in modules.values():
+        for symbol in externals(m):
+            owners[symbol].add(m.name)
+    for s in array[len(original):]:
+        if s.symbol:
+            owners[s.symbol].add(s.module)
+
+    def entry(s, slot=-1):
+        return (s.size << 16) | s.relocs, slot
+
+    indices = {s.ident: j for j, s in enumerate(array) if s.ident in target}
+    # VC6 can give identical bytes different checksums according to the
+    # names that follow a section. A split or merge would invalidate the
+    # snapshot. Check for splits and for matching contributions in other
+    # groups, including those introduced by other variants. Equal checksums
+    # alone are insufficient, e.g. exception copies store different vtables.
+    counts = Counter(target.values())
+    sums = defaultdict(set)
+    changed = []
+    for j, s in enumerate(original):
+        if s.ident in target:
+            sums[s.key, s.selection, s.checksum].add(j)
+
+    blocks = []
+    for name, run in groupby(array, key=lambda s: s.module if s.module in alternatives else None):
+        sections = list(run)
+        base = [entry(s, indices.get(s.ident, -1)) for s in sections]
+        choices = [("", base)]
+        blocks.append(choices)
+        if name is None:
+            continue
+        before = Obj(objects / name)
+        labels = local_labels(before)
+        live = {s.symbol: s for s in sections if s.ident in indices}
+        if None in live or len(live) != sum(s.ident in indices for s in sections):
+            raise ValueError(f"{name}: live symbols must be unique and named")
+        declared = externals(modules[name])
+        expected = Counter(live.keys())
+        for number, path in enumerate(alternatives[name], 1):
+            replacement = read_object(name, path)
+            for symbol, _ in declared.items() ^ externals(replacement).items():
+                owners[symbol].add(name)
+                if len(owners[symbol]) > 1:
+                    raise ValueError(f"{path}: changes a shared definition of {symbol}")
+            trial = icf.icf_array((modules | {name: replacement}).values())
+            emitted = [s for s in trial if s.module == name]
+            if Counter(s.symbol for s in emitted if s.symbol in live) != expected:
+                raise ValueError(f"{path}: live symbols disappeared or were duplicated")
+            after = Obj(path)
+            new_labels = local_labels(after)
+            rows = []
+            for s in emitted:
+                old = live.get(s.symbol)
+                if old is None:
+                    rows.append(entry(s))
+                    continue
+                if (old.key != s.key or body(before, labels, old.index)
+                        != body(after, new_labels, s.index)):
+                    raise ValueError(f"{path}: changed live code or relocation in {s.symbol}")
+                previous = original[indices[old.ident]]
+                if s.selection != previous.selection:
+                    raise ValueError(f"{path}: changed COMDAT selection in {s.symbol}")
+                if s.checksum != previous.checksum:
+                    j = indices[old.ident]
+                    cohort = sums[s.key, s.selection, s.checksum]
+                    cohort.add(j)
+                    changed.append((path, j, cohort))
+                rows.append(entry(s, indices[old.ident]))
+            choices.append((f"{name}#{number}", rows))
+    # Live bytes and relocations were checked against the originals. Use
+    # those same originals to compare the few possible collisions.
+    @cache
+    def original_body(j):
+        s = original[j]
+        obj = Obj(objects / s.module)
+        return body(obj, local_labels(obj), s.index)
+
+    for path, j, cohort in changed:
+        s = original[j]
+        if counts[target[s.ident]] > 1 or any(
+                original_body(j) == original_body(k) for k in cohort if k != j):
+            raise ValueError(f"{path}: checksum change in {s.symbol} may alter folds, relink first")
+    return blocks
+
+
+def cases(blocks):
+    for combination in product(*blocks):
+        names, chunks = zip(*combination)
+        yield " ".join(filter(None, names)) or "baseline", list(chain.from_iterable(chunks))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="homm3 verify icf-variants", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("snapshot", type=Path)
+    ap.add_argument("--objects", type=Path, required=True,
+                    help="directory of original objects used for the captured link")
+    ap.add_argument("--variant", action="append", default=[], metavar="UNIT=OBJ",
+                    help="repeat to supply more alternatives or units")
+    ap.add_argument("--tsv", type=Path, help="save every combination")
+    args = ap.parse_args(argv)
+    alternatives = defaultdict(list)
+    for choice in args.variant:
+        unit, _, path = choice.partition("=")
+        if not unit or not path:
+            ap.error(f"expected UNIT=OBJ, got {choice!r}")
+        alternatives[unit.removesuffix(".obj") + ".obj"].append(Path(path))
+    try:
+        array, target = layout.read_array(args.snapshot)
+        pos = Positions(array, target)
+        blocks = streams(array, target, args.objects, alternatives)
+        print(f"[icf] {len(pos.allowed)} folds, {prod(map(len, blocks)):,} combinations")
+        print("[icf] assuming unchanged library loads, reachability and fold membership")
+        for unit, paths in alternatives.items():
+            for n, path in enumerate(paths, 1):
+                print(f"  {unit}#{n} {path}")
+        blocked = set(pos.allowed)
+        results = []
+        for names, stream in cases(blocks):
+            r = pos.evaluate(stream)
+            if r.changes is not None:
+                blocked.intersection_update(r.blocked)
+            results.append((names, r.entries, r.changes))
+        if args.tsv:
+            with args.tsv.open("w", newline="") as out:
+                writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+                writer.writerow(("objects", "entries", "minimum_survivor_swaps"))
+                writer.writerows((n, k, v if v is not None else "impossible") for n, k, v in results)
+        feasible = [r for r in results if r[2] is not None]
+        for title, (names, entries, swaps) in [
+            ("baseline", results[0]), ("all last", results[-1]),
+            ("fewest swaps", min(feasible, key=lambda p: p[2])),
+        ]:
+            outcome = "impossible order" if swaps is None else f"minimum survivor swaps {swaps}"
+            print(f"[icf] {title}: {entries} inputs, {outcome} ({names})")
+        if len(results) != len(feasible):
+            print(f"[icf] {len(results) - len(feasible)} combinations cannot reproduce the live order")
+        print(f"[icf] folds that never select an eligible member: {len(blocked)}")
+        for va in sorted(blocked):
+            names = [array[j].symbol for j, v in pos.members.items() if v == va]
+            print(f"  {va:#x} {pos.keys[va]} {', '.join(names)}")
+    except (OSError, ValueError) as error:
+        ap.error(str(error))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

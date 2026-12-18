@@ -118,6 +118,7 @@ class IcfSection:
     symbol: str | None = None    # the COMDAT symbol (None: associative)
     storage: int | None = None
     lines: int = 0               # NumberOfLinenumbers: the stated survivors' mark
+    checksum: int = 0            # section-definition auxiliary record
 
     @property
     def key(self) -> tuple[int, int]:
@@ -178,6 +179,7 @@ def read_module(name: str, data: bytes) -> Module | None:
                 if s.selection is None and storage == STATIC and naux:
                     # the section symbol: its aux record holds the selection
                     s.selection = data[o + 18 + 14]
+                    s.checksum = struct.unpack_from("<I", data, o + 18 + 8)[0]
                     if s.selection == SELECT_ASSOCIATIVE:
                         s.assoc = struct.unpack_from("<H", data, o + 18 + 12)[0]
                 elif s.symbol is None and s.selection not in (None, SELECT_ASSOCIATIVE):
