@@ -36,7 +36,7 @@
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kbwin.h"
-#include "log.h"
+#include "gamecontext.h"
 #include "mainmenu.h"
 #include "message.h"
 #include "misc.h"
@@ -416,9 +416,6 @@ void PollSound()
 // LoadGameData's table run calls these readers; each body is claimed in its
 // own unit and opens the .txt or table named here. Names are the Dreamcast
 // CodeView spellings where a Dreamcast row exists:
-//   0x5bc690  the image-wide `ret` /OPT:ICF folded every empty function
-//             onto. The Dreamcast calls logFile.InitLogFile() at kb.cpp:648;
-//             Complete passes the log directory ".\" and the body is empty.
 //   0x56c3e0  seerhut.obj    InitializeSeerHutText            (seerhut.txt)
 //   0x4b8410  game.obj       InitializeRandomTavernText       (randtvrn.txt)
 //   0x47ab30  creature_bank  initialize_creature_bank_traits  (crbanks.txt)
@@ -627,7 +624,7 @@ int EarlySetup()
     logFile.InitLogFile();
     if (bEarlySetupDone)
         return 0;
-    initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
+    detectGameContext(DATA_COMPGEN(0x0067f690, gameDirectory, ".\\"));
     InitMainClasses();
     desktopOk = GetDesktopInfo();
     ReadPrefs();

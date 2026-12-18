@@ -10,7 +10,6 @@
 #include <string>
 
 #include "gamecontext.h"
-#include "log.h"
 
 // The context reference is bound once by the retail startup body at 0x4eccf0.
 // Its backing int at 0x67f554 starts at Complete's context ordinal, 3.
@@ -19,7 +18,7 @@
 // emits an additional backing-value store. All reviewed consumers load the
 // binding before reading its int; none rebind it. SoD 3.1 (replaced in
 // Complete): it starts at 2 and the Armageddon's Blade file probe
-// (initLogFile below) raises it to 3.
+// (detectGameContext below) raises it to 3.
 DATA(0x0067f554)
 static int g_defaultGameContext = 2;
 
@@ -117,25 +116,16 @@ public:
     ~TBladeFileNames() { toggleBladeFileNames(); }
 };
 
-// The release log hook is this unit's one function. In h3maped its body
-// (0x4e3ca0, a lone ret on a 16-byte boundary) lies inside this object's
-// run of COMDATs: behind the feature table's initializer (0x4e3ba0, ending
-// at 0x4e3ca0) and before bitset<4>::set (0x4e3cb0), _Xran and the object's
-// <string> guard (0x4e3df0); it is the image's only call target there
-// (InitInstance, 0x45c9d1). Mac keeps the body outside kb's code region,
-// between the gzfile initializer and a separate initialization block. In
-// the game the body is folded into the shared empty function (0x5bc690),
-// which EarlySetup calls with the current-directory string. The logging
-// name is inferred; Dreamcast kb.cpp:648 calls the older
-// CLogFile::InitLogFile(). The map editor passes its established directory.
-// The Polish 2004 link of the game (docs/reference/link-layout.md, "The four
-// that were left") keeps a body at this place, 0x4ec9b0 there: it appends
-// five file names to the directory it is given (h3blade.exe,
-// data\h3ab_bmp.lod, data\h3ab_spr.lod, data\h3ab_ahd.snd,
-// data\h3ab_ahd.vid), asks GetFileAttributesA for each and, when all
-// exist, stores 3 into the context default, which that build initializes
-// to 2. So the hook is the installed-game detection, which Complete
-// compiles empty; the name here has not been changed for it.
+// The map editor passes its game directory. The game passes the current
+// directory. Complete already enables all four features at startup.
+//
+// Evidence: the map editor retains a separate ret at 0x4e3ca0 between
+// the feature table initializer and bitset<4>::set. Its only caller,
+// InitInstance (0x45c9d1), pushes the directory and pops it after the call.
+// EarlySetup passes the directory in ECX to the folded ret at 0x5bc690.
+// Mac 0x10f294 calls a blr at 0x221ee0. The name is inferred. Chinese
+// SoD's incremental jump 3677 bounds the original symbol to 2946-2947,
+// while detectGameContext(const char*) under cdecl maps to 2502.
 //
 // SoD 3.1 (replaced in Complete): the context default starts at 2 and this
 // function detects an installed Armageddon's Blade. A scoped object
@@ -152,7 +142,7 @@ public:
 // 0x58a830/0x58a860, table 0x7c69f4, names 0x80ece0, default 0x80ecdc = 2;
 // the SoD hunk compiles all fifteen gamecontext bodies exact at /ZI.
 MAC_ADDRESS(0x221ee0, 0x4)
-void initLogFile(const char* path)
+void detectGameContext(const char* path)
 {
     TBladeFileNames names;
 

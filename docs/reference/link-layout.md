@@ -814,16 +814,16 @@ with its `SOURCE.txt`); nothing of them was executed.
     header, 265 named imports). Its first-run load order is retail's except
     that `GetFileAttributesA` is pulled behind `GlobalAlloc` and ahead of
     `DeleteCriticalSection`, by retained code at 0x4ec9b0: the game-context
-    unit's directory hook (`initLogFile` here, an empty body in Complete),
+    unit's directory probe (`detectGameContext`, an empty body in Complete),
     which in that build tests five files of the directory it is given
     (`h3blade.exe`, `data\h3ab_bmp.lod`, `data\h3ab_spr.lod`,
     `data\h3ab_ahd.snd`, `data\h3ab_ahd.vid`; the names are XOR-encoded in
     `.data`) and stores context 3 over a static default of 2.
-    So that hook is the installed-game detection (Shadow of Death finding
-    Armageddon's Blade), not logging, and its unit sits in this stretch;
-    but Complete's body is empty in the game and in both editors, and the
-    name it pulls there is one retail keeps, so it does not name the
-    dropped import.
+    [The English and Chinese SoD builds](../versions/sod-3.1-chs.md#installed-game-detection)
+    perform the same check for Armageddon's Blade. Complete has the empty
+    body in the game and map editor. The campaign editor has no caller.
+    GetFileAttributesA remains among Complete's imports, so this probe
+    cannot account for the dropped import.
 - **The LIBCMT C member without data.** Every C-library call of every
   Dreamcast body (9,684 procedures) was read against the members the
   candidate loads: the ones it does not load are `div` (the console's
