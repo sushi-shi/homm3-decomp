@@ -501,7 +501,7 @@ void type_skill_quest::do_dialog(
     type_dialog_resource resource;
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
-            resource.resource = RES_PRIMARY_SKILL_ATTACK + i;
+            resource.resource = EGameResource(RES_PRIMARY_SKILL_ATTACK + i);
             resource.qualifier = 0x10000
                 | static_cast<unsigned short>(skills[i]);
             dialogResources.push_back(resource);
@@ -1523,7 +1523,7 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
             m_resources[i], gResourceNames[i]);
         requirements.push_back(text);
 
-        resource.resource = i;
+        resource.resource = EGameResource(i);
         resource.qualifier = m_resources[i];
         dialogResources.push_back(resource);
     }
@@ -1548,7 +1548,7 @@ void type_resource_quest::do_proposal_dialog()
     for (int i = 0; i <= GOLD; ++i) {
         if (m_resources[i] <= 0)
             continue;
-        resource.resource = i;
+        resource.resource = EGameResource(i);
         resource.qualifier = m_resources[i];
         dialogResources.push_back(resource);
     }

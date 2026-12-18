@@ -751,15 +751,22 @@ inline decisions: `combat_message` stops expanding the early
 string `_Tidy` out of line. Complete's source therefore leaves both out.
 English SoD 3.1, built with them, has Complete's instructions.
 
-### B8: the black box mana reward
+### B8 resolved in the black box reward
 
-`GiveBlackBoxReward`'s mana arm in the Chinese body re-reads
-`ManaBonus` in each test and assigns the amount in each arm; the join
-dialog call is braced. Complete reads the bonus into `amount` once and
-leaves the join dialog unbraced. With the Chinese arm the root inline
-cost is 2336 unbraced (2338 braced) against the 2327..2330 Complete
-needs; Complete's form is lighter by 8..11 cost units somewhere not yet
-found.
+Chinese SoD 3.1 at 0x517f30 reads `ManaBonus` in both limit tests
+and the final branch. Each branch sets `amount` separately. Dreamcast
+0x9138c and Mac 0xaac80 support these assignments. Dreamcast also
+braces the join dialog and declares `type_dialog_resource::resource`
+as `EGameResource` in CodeView type 0x1d3b.
+
+With that enum and the shared branches, explicit zero comparisons
+cost 2338 in VC6 and expand `vector::erase` after the spell rewards
+(99.52%). Direct tests for mana, its amount, morale, luck and resources
+reduce the cost to 2325. Testing the existing secondary skill level
+with `!` brings it to 2322 and preserves the call. This spelling is
+inferred. Both games now use the same body, exact across all 987
+instructions in Chinese SoD and all 1,373 in Complete. English SoD
+3.0, 3.1 and 3.2 share Complete's instructions.
 
 ### B9 resolved in the force-feedback exception
 

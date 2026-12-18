@@ -1501,7 +1501,7 @@ void town::give_event_reward(const TTownEvent& thisEvent)
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (reward_mask & bitNumber[i]) {
             BuildBuilding(i, false, true);
-            reward.resource = townType + RES_BUILDING_TT_0;
+            reward.resource = EGameResource(townType + RES_BUILDING_TT_0);
             reward.qualifier = i;
             rewards.push_back(reward);
             if (rewards.size() == TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT)

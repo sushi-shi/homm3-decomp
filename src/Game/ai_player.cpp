@@ -707,40 +707,40 @@ DC_LOC(504, 155)
 void type_AI_player::make_gift(long player_id)
 {
     long surplus[NUM_RESOURCES];
-    int resource;
+    int i;
     playerData& player = gpGame->player[team];
 
-    for (resource = 0; resource < NUM_RESOURCES; resource++) {
-        surplus[resource] = resource_supply[resource]
-            - resource_demand[resource];
-        if (surplus[resource] > 0) {
-            surplus[resource] = min(
-                surplus[resource],
-                (player.resources[resource]
-                    - gpGame->player[player_id].resources[resource]) / 2);
-            if (resource == GOLD)
-                surplus[resource] = min(
-                    surplus[resource], player.resources[resource] - 10000);
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        surplus[i] = resource_supply[i]
+            - resource_demand[i];
+        if (surplus[i] > 0) {
+            surplus[i] = min(
+                surplus[i],
+                (player.resources[i]
+                    - gpGame->player[player_id].resources[i]) / 2);
+            if (i == GOLD)
+                surplus[i] = min(
+                    surplus[i], player.resources[i] - 10000);
             else
-                surplus[resource] = min(
-                    surplus[resource], player.resources[resource] - 20);
+                surplus[i] = min(
+                    surplus[i], player.resources[i] - 20);
 
-            surplus[resource] -= reserved_funds[resource];
-            if (resource == GOLD) {
-                if (surplus[resource] < 1000)
-                    surplus[resource] = 0;
-            } else if (surplus[resource] < 5) {
-                surplus[resource] = 0;
+            surplus[i] -= reserved_funds[i];
+            if (i == GOLD) {
+                if (surplus[i] < 1000)
+                    surplus[i] = 0;
+            } else if (surplus[i] < 5) {
+                surplus[i] = 0;
             }
-            if (surplus[resource] < 5 * gpGame->player[player_id].resources[resource])
-                surplus[resource] = 0;
-            surplus[resource] = max(surplus[resource], 0);
+            if (surplus[i] < 5 * gpGame->player[player_id].resources[i])
+                surplus[i] = 0;
+            surplus[i] = max(surplus[i], 0);
         }
     }
 
     bool hasSurplus = false;
-    for (resource = 0; resource < NUM_RESOURCES; resource++) {
-        if (surplus[resource] > 0)
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        if (surplus[i] > 0)
             hasSurplus = true;
     }
     if (!hasSurplus)
@@ -748,61 +748,61 @@ void type_AI_player::make_gift(long player_id)
 
     if (!gpGame->player[player_id].IsHuman()) {
         AI_player[player_id].calculate_demand();
-        for (resource = 0; resource < NUM_RESOURCES; resource++) {
-            surplus[resource] = min(
-                surplus[resource],
-                AI_player[player_id].resource_demand[resource]
-                    - AI_player[player_id].resource_supply[resource]);
-            if (surplus[resource] > 0) {
-                gpGame->player[player_id].resources[resource] += surplus[resource];
-                player.resources[resource] -= surplus[resource];
+        for (i = 0; i < NUM_RESOURCES; i++) {
+            surplus[i] = min(
+                surplus[i],
+                AI_player[player_id].resource_demand[i]
+                    - AI_player[player_id].resource_supply[i]);
+            if (surplus[i] > 0) {
+                gpGame->player[player_id].resources[i] += surplus[i];
+                player.resources[i] -= surplus[i];
             }
         }
         return;
     }
 
-    for (resource = 0; resource < NUM_RESOURCES; resource++) {
-        if (surplus[resource] > 0) {
-            gpGame->player[player_id].resources[resource] += surplus[resource];
-            player.resources[resource] -= surplus[resource];
+    for (i = 0; i < NUM_RESOURCES; i++) {
+        if (surplus[i] > 0) {
+            gpGame->player[player_id].resources[i] += surplus[i];
+            player.resources[i] -= surplus[i];
         }
     }
 
     if (gpGame->player[player_id].IsHuman()) {
         std::vector<type_dialog_resource> list;
-        for (resource = 0; resource < NUM_RESOURCES; resource++) {
-            if (surplus[resource] > 0) {
-                type_dialog_resource displayedResource;
-                displayedResource.resource = resource;
-                displayedResource.qualifier = surplus[resource];
+        for (i = 0; i < NUM_RESOURCES; i++) {
+            if (surplus[i] > 0) {
+                type_dialog_resource resource;
+                resource.resource = EGameResource(i);
+                resource.qualifier = surplus[i];
                 if (gpGame->player[player_id].IsLocalHuman()) {
-                    list.push_back(displayedResource);
+                    list.push_back(resource);
                 } else if (gbRemoteOn) {
-                    CGiftMsg msg(giCurPlayer, displayedResource.resource,
-                                 displayedResource.qualifier);
+                    CGiftMsg msg(giCurPlayer, resource.resource,
+                                 resource.qualifier);
                     TransmitRemoteData(&msg, player_id, false, true);
                 }
             }
         }
 
-        std::string message;
+        std::string msg;
         if (gpGame->player[player_id].IsLocalHuman()) {
-            message = format_string(
+            msg = format_string(
                 (*GameText)[GENERAL_TEXT_GIFT_RECEIVED_FORMAT],
                 gColors[team]);
-            extended_dialog(message.c_str(), list, -1, -1, 0);
+            extended_dialog(msg.c_str(), list, -1, -1, 0);
         }
 
         list.clear();
-        for (resource = 0; resource < NUM_RESOURCES; resource++) {
-            if (surplus[resource] < 0) {
-                type_dialog_resource requestedResource;
-                requestedResource.resource = resource;
-                requestedResource.qualifier = 0;
+        for (i = 0; i < NUM_RESOURCES; i++) {
+            if (surplus[i] < 0) {
+                type_dialog_resource resource;
+                resource.resource = EGameResource(i);
+                resource.qualifier = 0;
                 if (gpGame->player[player_id].IsLocalHuman()) {
-                    list.push_back(requestedResource);
+                    list.push_back(resource);
                 } else if (gbRemoteOn) {
-                    CGiftRequestMsg msg(giCurPlayer, requestedResource.resource);
+                    CGiftRequestMsg msg(giCurPlayer, resource.resource);
                     TransmitRemoteData(&msg, player_id, false, true);
                 }
             }
@@ -810,13 +810,13 @@ void type_AI_player::make_gift(long player_id)
 
         if (gpGame->player[player_id].IsLocalHuman() && list.size() > 0) {
             if (list.size() == 1) {
-                message = format_string(
+                msg = format_string(
                     (*GameText)[
                         GENERAL_TEXT_SINGLE_RESOURCE_REQUEST_FORMAT],
                     gColors[team],
                     gResourceNames[list[0].resource]);
             } else {
-                message = format_string(
+                msg = format_string(
                     (*GameText)[
                         GENERAL_TEXT_MULTIPLE_RESOURCE_REQUEST_FORMAT],
                     gColors[team]);
@@ -824,7 +824,7 @@ void type_AI_player::make_gift(long player_id)
             int timeout = 0;
             if (g_turnDuration.IsOn())
                 timeout = 15000;
-            extended_dialog(message.c_str(), list, -1, -1, timeout);
+            extended_dialog(msg.c_str(), list, -1, -1, timeout);
         }
     }
 }

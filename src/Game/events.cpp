@@ -666,68 +666,23 @@ static void add_reward(std::string& text, const std::string& alternate,
     show_rewards(text, rewards, 8);
 }
 
-// DC locals include experience_gained, reward_given, msg, amount,
-// join_dialog_needed and new_creatures. Both flag locals have ambiguous
-// primitive 0x20 records and exclusively boolean use. A bool reward_given
-// removes uchar-to-bool test/setne normalization absent from retail and
-// restores its two raw-byte return tails after string cleanup. This supports
-// the local type hypothesis.
-// Removing throwaway enum-conversion aliases is byte-flat. Four expression
-// states reproduce four objects; the direct string assignment below restores
-// the native lifetime. Remaining vector/string inline decisions are unresolved.
-// 2026-10-09 replay: retail expands the show_rewards nested in the sixth
-// add_reward (trace site 104, budget 75 against cost 77). A root cb of
-// 2381..2440 (now 2350) flips exactly that site; more also expands earlier
-// show_rewards and the erase at site 362.
-// One function-scope int i counts every loop: retail homes the secondary
-// skill and creature counters in the same frame slot (-0x24), and DC keeps
-// the primary and secondary counters in one register (r13). Separate loop
-// counters put them in two slots (95.63 -> 95.65%). Retail's frame is 12
-// bytes larger (0xc0): its loop-body format_string temporaries and later
-// reward records take their own slots. A bool skillGiven is flat; declaring
-// the artifact with the other locals gives 95.02%.
-// The spell arm's rewards.size() > 0 keeps retail's sar/je (!= 0 folds to a
-// test mask), and MAKELONG(type, amount) packs the RES_MONSTER qualifier that
-// the dialog decodes with HIWORD/LOWORD: 95.65 -> 97.79%. Primary, morale and
-// luck apply their bonus before setting reward_given, as DC 881/882, 964/965
-// and 986/987 do (byte-flat). DC reads skillLevel bytes directly at 889/896
-// and 1041 although hero::get_secondary_skill exists out of line (ai_player)
-// and this body keeps every other header inline (is_in_spellbook, size,
-// c_str, Dismiss) as a call, so the skill tests index SSLevel. With
-// show_rewards' implicit threshold conversion, retail's sixth add_reward now
-// expands its show_rewards: 97.79 -> 99.37%. The post-spell show_rewards
-// then still expanded erase (budget 69 against cost 69); a root cb of
-// 2332..2336 (then 2344) keeps the call. Dreamcast's scope depths supply
-// it: a guarded statement sits one level below its test when unbraced and
-// two when braced. The reward calls at lines 868, 880, 913, 941, 1002,
-// 1006 and 1024 are unbraced and the join dialog at 1098 is braced; each
-// brace pair is two cb units, so the root landed on 2332 and the body was
-// exact while type_dialog_resource::qualifier was unsigned long. With the
-// member Dreamcast's long, add_reward loses its conversion, the root measures
-// 2331 and the window moves below it: the post-spell erase expands again
-// (99.52%). An unbraced join dialog (root 2329) is exact; braces at the
-// experience reward, the experience grant or the locator update, bool
-// skillGiven, an if (skillGiven) block, function-scope amount or
-// skill/level, for (int i ...), the creature test before the amount read,
-// and seven add_reward spellings (empty(), size(), aggregate init, assign,
-// a braced arm, an unsigned cast, qualifier first) are not.
-// Flat probes at the earlier state: function-wide
-// for (int i ...), split or function-scope skill/level, function-scope
-// amount, operator[] or GetText at every text, DC's mana reload and per-arm
-// amount, bool skillGiven, DC's if (skillGiven) block, true literals; a
-// cached skill level gives 95.22%, !rewards.empty() 97.09%.
-// The Chinese build's /Od body declares i first, converts the bonus
-// before calling GetExperienceBonusFactor, guards the skill reward with
-// `if (skillGiven)` and keeps the creature quantity in its own local; all
-// four are cost-neutral in Complete. Its mana arm re-reads ManaBonus in
-// each test and assigns amount per arm, and it braces the join dialog;
-// English SoD 3.1 has Complete's instructions. In Complete that mana arm
-// costs a root of 2336 unbraced (2338 braced) against retail's 2327..2330
-// (99.52%), and Complete's body is lighter than those statements by 8..11
-// tuples somewhere.
-// FLAGGED FOR CLEANUP (accepted for 100%): Complete's mana local and its
-// unbraced join dialog arm (against Dreamcast's scope depth at line 1098),
-// for the inline budget; with the arm braced 99.52%.
+// A single box can grant skills, spells, equipment and creatures as
+// well as change morale, luck and resources. The mana change is limited
+// to the range 0..999 for the resulting balance. Creatures the army
+// cannot accept go to the join dialog for human players.
+//
+// Evidence: Dreamcast assigns amount separately in the mana branches
+// (events.cpp:923..935) and braces the join dialog (1098). Mac
+// 0xaaed8, 0xaaeec and 0xaaf38 give the same three amounts. Chinese
+// SoD 3.1 at 0x517f30 reads ManaBonus in both tests and the final arm.
+// The secondary skill and creature loops share one index at ebp-0x24
+// in Complete. Dreamcast reads skill levels directly at 889, 896 and
+// 1041. The raw byte returns after cleanup support bool reward_given.
+//
+// With the EGameResource member from Dreamcast 0x1d3b, explicit zero
+// comparisons on the skill, mana, morale, luck and resource tests
+// expand vector::erase after the spell rewards (99.52%). The direct
+// tests retain the call. The exact test spelling is inferred.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
@@ -769,7 +724,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         TSkillMastery level = BlackBox->SecondarySkills[i].level;
         bool skillGiven = false;
         // hero::get_secondary_skill for these level reads measures 97.48.
-        if (current_hero->SSLevel[skill] == 0
+        if (!current_hero->SSLevel[skill]
             && current_hero->numSSs < kNumSecSkillsPerHero) {
             current_hero->GiveSS(skill, level);
             skillGiven = true;
@@ -787,25 +742,26 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         }
     }
 
-    long amount = BlackBox->ManaBonus;
-    if (amount != 0) {
-        if (current_hero->mana + amount > 999) {
+    if (BlackBox->ManaBonus) {
+        long amount;
+        if (BlackBox->ManaBonus + current_hero->mana > 999) {
             amount = 999 - current_hero->mana;
-        } else if (current_hero->mana + amount < 0) {
+        } else if (BlackBox->ManaBonus + current_hero->mana < 0) {
             amount = -current_hero->mana;
             alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_MANA_FORMAT],
                                       current_hero->name);
         } else {
+            amount = BlackBox->ManaBonus;
             alternate = format_string((*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GAIN_MANA_FORMAT],
                                       current_hero->name);
         }
-        if (human_player && amount != 0)
+        if (human_player && amount)
             add_reward(msg, alternate, rewards, RES_MANA, amount);
         current_hero->mana += amount;
         reward_given = true;
     }
 
-    if (BlackBox->MoraleBonus != 0) {
+    if (BlackBox->MoraleBonus) {
         if (human_player) {
             if (BlackBox->MoraleBonus < 0) {
                 add_reward(msg, format_string(
@@ -823,7 +779,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         reward_given = true;
     }
 
-    if (BlackBox->LuckBonus != 0) {
+    if (BlackBox->LuckBonus) {
         if (human_player) {
             if (BlackBox->LuckBonus < 0) {
                 add_reward(msg, format_string(
@@ -843,7 +799,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
     show_rewards(msg, rewards, 1);
 
     for (i = 0; i < NUM_RESOURCES; i++) {
-        if (BlackBox->ResQty[i] != 0) {
+        if (BlackBox->ResQty[i]) {
             if (human_player) {
                 if (BlackBox->ResQty[i] > 0)
                     add_reward(msg, format_string(
@@ -945,8 +901,9 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         if (msg.length() > 0)
             extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     }
-    if (join_dialog_needed)
+    if (join_dialog_needed) {
         do_monster_join_dialog(current_hero, new_creatures, false);
+    }
     if (experience_gained > 0)
         current_hero->GiveExperience(experience_gained, 1, true);
     if (human_player)
@@ -5237,7 +5194,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
 
         for (i = 0; i <= GOLD; i++) {
             if (bank.resources[i] > 0) {
-                resource.resource = i;
+                resource.resource = EGameResource(i);
                 resource.qualifier = bank.resources[i];
                 if (i == GOLD && bank.artifacts.size() > 0)
                     resource.resource = RES_SMALL_GOLD;
