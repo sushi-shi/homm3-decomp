@@ -339,10 +339,13 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   - `SetupScenarioOptions` fills `m_transferHeaders` in random-map mode
     and `m_headersA` otherwise; `getSourceHeaders` and `SortMaps` pick
     between them the same way.
-  - The Complete-only opcode-1083 messages send the random-map list to a
-    joining player (`t_map_list_update`).
-- **Changed:** `m_fileHeaders`, `m_randomMapHeaders` and
-  `CRandomMapHeaderInfoInitMsg`, with the review tables that name them.
+  - The host announces the generated-map count with opcode 1083 before
+    `t_map_list_update` sends the file rows to the joining player.
+- The two caches are `m_fileHeaders` and `m_randomMapHeaders`.
+  The opener name `t_begin_random_map_list_message` follows
+  `t_generating_map_message`. The Chinese SoD constructor at 0x66a9c0
+  has jump interval 5674–5676. This name gives 5674. The earlier inferred
+  `CRandomMapHeaderInfoInitMsg` gives 853. No class string survives.
 
 ### The random-map option rows
 - **Old reading:** `m_filterCountAButtons`..`m_filterCountDButtons`,

@@ -1030,15 +1030,19 @@ public:
     }
 };
 
-// Complete's retail-only 1083 opener for the random-map header list. It is the compact
-// count-only sibling of DC's original 1024 message above.
-class CRandomMapHeaderInfoInitMsg : public CNetMsg {
+// Announce how many generated maps the host will send. The ordinary
+// header opener also carries the game mode and version.
+//
+// Evidence: the inferred class spelling follows t_generating_map_message
+// and t_map_list_update. Its constructor gives Chinese SoD 0x66a9c0
+// jump bucket 5674 inside 5674-5676.
+class t_begin_random_map_list_message : public CNetMsg {
 public:
     unsigned long m_numMaps;  // +0x14
 
-    CRandomMapHeaderInfoInitMsg(unsigned long numMaps)
+    t_begin_random_map_list_message(unsigned long numMaps)
         : CNetMsg(RS_RANDOM_MAP_HEADER_INFO_INIT,
-                  sizeof(CRandomMapHeaderInfoInitMsg))
+                  sizeof(t_begin_random_map_list_message))
     {
         m_numMaps = numMaps;
     }
@@ -1735,7 +1739,7 @@ MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 sl
 OD_ADDRESS(0x66a960, 0x44)
 void t_map_list_update::Go()
 {
-    CRandomMapHeaderInfoInitMsg msg(
+    t_begin_random_map_list_message msg(
         g_scenarioSelectionWindow->m_randomMapHeaders.size());
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
@@ -7407,8 +7411,8 @@ MAC_ADDRESS(0x181ecc, 0x98)  // anchor-callee the 1083 arm's single call
 OD_ADDRESS(0x681f50, 0x14d)
 void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
 {
-    CRandomMapHeaderInfoInitMsg* msg =
-        static_cast<CRandomMapHeaderInfoInitMsg*>(netMsg);
+    t_begin_random_map_list_message* msg =
+        static_cast<t_begin_random_map_list_message*>(netMsg);
     receivedMaps = false;
     receivingMaps = true;
     int count = msg->m_numMaps;
