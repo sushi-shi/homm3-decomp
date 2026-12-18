@@ -115,16 +115,13 @@ following release checks. Resolved entries describe what replaced them.
   using const for the snapshots and help row restores the final
   `push_back` expansion and all of Complete's bytes. SoD 3.1 /Od
   0x4a2c10 keeps the same frame and calls. The qualifiers are inferred.
-- `TSingleSelectionWindow::UpdateGameVars` (singleselectionwindow.cpp,
-  adopted 2026-12-05 for 100%): in the load-mode block, before the row is
-  re-resolved after `setText` ran widget code,
-  `HOMM3_RELEASE_VERIFY(SelectionHeaders.begin() + currentMap <
-  SelectionHeaders.end())`. Its `begin()`/`end()` are the two free root
-  candidates after the second `applyHeaderToGame` that retail's refused
-  string assigns need (cb 274 -> 299, 74.82 -> 100%; the unit's other 232
-  rows unchanged). The `size()` spelling is one candidate (85.52%). The
-  Dreamcast block has only its brace line free and the Mac pair is
-  unavailable (masked shape identical either way): flagged for cleanup.
+- `TSingleSelectionWindow::UpdateGameVars` no longer checks the row
+  bounds in load mode. The former `begin()` and `end()` calls stood in
+  for `t_save_game_header::get_player_dead()` and `get_was_human()`.
+  Chinese SoD 0x678d20 calls both at 0x678ef0 and 0x678f20. The saved
+  row is resolved again after the description widget runs, as Complete
+  0x583833 and 0x583839 reload the index and vector. The two getters
+  restore 100% in Complete without a release check.
 - `type_quest::read` and `type_quest::loadFromMap` (seerhut.cpp, restored
   2026-12-05 for 100%): the closing
   `HOMM3_RELEASE_VERIFY(m_completionText.length() <= m_completionText.size())`
@@ -308,11 +305,8 @@ unbraced as in Dreamcast. This preserves the two out-of-line
 reproduces SoD 0x541900. With all four checks the optimized body scores
 89.63%. The checks have no effect on SoD's instructions.
 
-The main menu
-compares its hovered widget ID directly (93.48%). The selected map header
-supplies its two saved player tables directly in `UpdateGameVars`
-(74.82%). The artificial reference to the menu local and the two
-unsubstantiated saved-table accessors have been removed.
+The main menu compares its hovered widget ID directly (93.48%).
+The artificial reference to the menu local was removed.
 
 Town growth reads `generator_bonus` directly again (lane GM2, 100%). The
 inventory above listed that read as a bypassed helper call; it is the
