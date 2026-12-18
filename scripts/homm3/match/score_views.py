@@ -6,6 +6,7 @@ hides the other units' scores; its rows are flagged stale instead.
 """
 from __future__ import annotations
 
+from collections import Counter
 import datetime
 import json
 from pathlib import Path
@@ -37,9 +38,22 @@ def _record(key, cur, maximum, hist, rva, stale) -> dict:
 
 def function_records(report: dict, stale=()) -> list[dict]:
     """Banked MAX/HIST beside the measured CUR, one record per function."""
-    rows = status.load_baseline()
+    rows = status.load_baseline().copy()
     current = status.fn_fuzzy(report)
     rvas = status.function_rvas()
+    # A measured rename already owns the same retail body before the next
+    # checkpoint. Keep the banked peaks under the current spelling. If either
+    # side has aliases, retain the separate records until a unique pairing exists.
+    previous = {}
+    for key, row in rows.items():
+        if row.rva is not None:
+            previous.setdefault(row.rva, []).append(key)
+    counts = Counter(rvas[key] for key in current if key in rvas)
+    for key in current.keys() - rows.keys():
+        rva = rvas.get(key)
+        candidates = previous.get(rva, ())
+        if len(candidates) == 1 and counts[rva] == 1 and candidates[0] not in current:
+            rows[key] = rows.pop(candidates[0])
     out = []
     for key in sorted(set(rows) | set(current)):
         row = rows.get(key)
