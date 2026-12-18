@@ -273,7 +273,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     if (gpWindowManager->dialogReturn == 0) {
         NormalDialog(
-            (*GameText)[GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET],
+            (*GameText)[GENERAL_TEXT_SPELL_CANCELLED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -388,7 +388,7 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     UpdateRadar(true, true, false, false, false);
     NormalDialog(
-        (*GameText)[GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET],
+        (*GameText)[GENERAL_TEXT_SPELL_CANCELLED],
         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 

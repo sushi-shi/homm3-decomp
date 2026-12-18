@@ -13,11 +13,9 @@
 // consumers until the original source roster supplies stronger wording.
 // FORMAT means the row itself contains printf conversions; PREFIX, SUFFIX,
 // and FRAGMENT identify rows that callers compose with other text.
-// Rows 1-709 were read against the Loki release's GENRLTXT.TXT (rows split
-// on CRLF; quoted cells hold bare LF line breaks) and every name agrees
-// with its row's text. Complete's own GENRLTXT.TXT is not staged, so the
-// rows Armageddon's Blade and Shadow of Death appended (710 on) are named
-// from their consumers alone.
+// Complete's H3bitmap.lod supplies GENRLTXT.TXT, including the expansion
+// rows through 764. Row zero is a heading. Split on CRLF because a quoted
+// cell can contain bare line feeds.
 enum EGeneralTextIndex {
     GENERAL_TEXT_ADD_MANAGER_ERROR = 1,
     GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT = 2,
@@ -175,7 +173,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT = 121,
     GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT = 122,
     // The altar of sacrifice's experience label (TSacrificeWindow).
-    GENERAL_TEXT_SACRIFICE_EXPERIENCE = 123,
+    GENERAL_TEXT_SACRIFICE_EXPERIENCE_FORMAT = 123,
     // advManager::TownGate's three refusals, all folded [Text._First + N]
     // loads in one body: 0x1f0 when the chosen town already has a visiting
     // hero, 0x1f4 when the caster's team owns no town at all, and 0x220
@@ -635,9 +633,9 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_SACRIFICE_TRANSFORMER_DESTINATION_TITLE = 487,
     GENERAL_TEXT_SACRIFICE_TRANSFORMER_SOURCE_DESCRIPTION = 488,
     GENERAL_TEXT_SACRIFICE_TRANSFORMER_DESTINATION_DESCRIPTION = 489,
-    GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE = 490,
-    GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE = 491,
-    GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_MANY = 492,
+    GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE_FORMAT = 490,
+    GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE_FORMAT = 491,
+    GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_MANY_FORMAT = 492,
     GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY = 493,
     GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT = 494,
     GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL = 495,
@@ -889,11 +887,10 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_COMBAT_FEAR_FORMAT = 729,
     GENERAL_TEXT_WRONG_CD_EDITION_FORMAT = 730,
     GENERAL_TEXT_RANDOM_MAP_GENERATING = 731,
-    // The refusal both adventure-targeting spells share when their popup
-    // comes back without a usable square: DimensionDoor (0x41d090) and
-    // SkuttleBoat (0x41cdf0) both fold [Text._First + 0xb70]. Name
-    // provisional.
-    GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET = 732,
+    // Both Dimension Door and Scuttle Boat report cancellation here.
+    // DimensionDoor (0x41d090) and SkuttleBoat (0x41cdf0) both fold
+    // [Text._First + 0xb70].
+    GENERAL_TEXT_SPELL_CANCELLED = 732,
     GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT = 733,
     GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT = 734,
     GENERAL_TEXT_CAMPAIGN_SET_SHADOW_OF_DEATH_HELP = 735,
