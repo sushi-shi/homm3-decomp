@@ -13,6 +13,9 @@ class Bitmap16Bit;
 // embedded palette pair at +0x50/+0x250 by SetPlayerPaletteColors.
 class Bitmap816 : public resource {
 public:
+    typedef unsigned char TPixel;
+    enum { PixelSize = 1 };
+
     Bitmap816(int w, int h);
     // The palette parameters below are const references.
     //
@@ -100,7 +103,7 @@ private:
     int Width;  // +0x24
     int Height;  // +0x28
     int Pitch;  // +0x2c
-    unsigned char* map;  // +0x30
+    TPixel* map;  // +0x30
 
     TPalette16 Palette;
     TPalette24 Palette24;
