@@ -585,7 +585,7 @@ private:
     void SetRolloverText(int codeY);
     void SetRightClickText(int codeY);
 public:
-    void set_prerequisite_text(const town* current_town, type_building_id building);
+    void set_prerequisite_text(const town* current_town, type_building_id buildingId);
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d6810
 };
 
@@ -627,7 +627,7 @@ public:
 
     TTavernWindow(int x2, int y2);
     virtual ~TTavernWindow();
-    void SetRolloverText(int id);
+    void SetRolloverText(int codeY);
     virtual int Open(int newPriority, bool update);  // slot 1
     virtual void Close(bool update);            // slot 2
     virtual int WindowHandler(message& msg) OVERRIDE;    // slot 9, 0x5d7b30

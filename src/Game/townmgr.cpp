@@ -6042,12 +6042,12 @@ VA(0x005d5be0, 0x34C)
 DC_ADDRESS(0x179090, 0x324)
 MAC_ADDRESS(0x1d3224, 0x380)  // order-map(~TBuyBuildWindow 0x5d5b70 .. BuyBuild 0x5d5f30) + anchor-callee(get_string_width/GetBuildingName) + arity(ret 8, 2 args)
 DC_LOC(7272, 77)
-void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_building_id building)
+void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_building_id buildingId)
 {
     int iPreReqCount = 0;
-    __int64 mask = gHierarchyMask[current_town->townType][building];
+    __int64 mask = gHierarchyMask[current_town->townType][buildingId];
 
-    if (gpGame->is_tutorial && building == DWELLING_2_ID && current_town->townType == eTownCastle)
+    if (gpGame->is_tutorial && buildingId == DWELLING_2_ID && current_town->townType == eTownCastle)
         mask &= ~bitNumber[BLACKSMITH_ID];
 
     // DC line 7281 retains this header helper.
@@ -6086,20 +6086,20 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
         }
     }
 
-    if (building == HALL_CAPITOL_ID) {
+    if (buildingId == HALL_CAPITOL_ID) {
         if (gpGame->player[current_town->playerOwner].HasCapitol()) {
             m_prerequisiteText->SetText(cHallInfo[0]);
             return;
         }
     }
-    if (building == DOCK_ID) {
+    if (buildingId == DOCK_ID) {
         if (!gpTownManager->currTown->CanBuildDock()) {
             m_prerequisiteText->SetText(cHallInfo[1]);
             return;
         }
     }
 
-    if (!gpTownManager->currTown->can_ever_build(building)) {
+    if (!gpTownManager->currTown->can_ever_build(buildingId)) {
         m_prerequisiteText->SetText(cHallInfo[2]);
         return;
     }
