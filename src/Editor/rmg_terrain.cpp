@@ -224,14 +224,14 @@ private:
     bool _isInvalidVert(const TTilePoint& point) const;
     bool _isInvalid(const TTilePoint& point) const;
     bool _hasMultipleAdjSimilarSpans(const TTilePoint& point) const;
-    void _computeAdjacentDirs(const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const;
+    void _computeAdjacentDirs(const TTilePoint& point, bool (&available)[kNumDirs]) const;
     void _computeAdjacentSimilar(
-        const TTilePoint& point, bool (&matches)[TILE_DIR_COUNT]) const;
+        const TTilePoint& point, bool (&matches)[kNumDirs]) const;
 
     // Evidence: the leading underscore and const fit the SoD 3.1 jump.
-    void _getTransitions(const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]) const;
+    void _getTransitions(const TTilePoint& point, TTransType (&neighbours)[kNumDirs]) const;
     static TGroundShape _computeGroundShape(
-        const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip);
+        const TTransType (&neighbours)[kNumDirs], TFlippedState* flip);
     bool _isOutsideDiag(
         const TTilePoint& point, const TFlippedState& flip) const;
     bool _isInsideDiag(
@@ -813,7 +813,7 @@ TTerrainTypeTraits* const g_rmgTerrainRules[kNumTerrainTypes] = {
 //   W  .  E   W  .  E   E  .  W   E  .  W
 //   SW S SE   NW N NE   SE S SW   NE N NW
 DATA(0x00642c00)
-const ETileDirection g_rmgReflectedNeighbours[2][2][TILE_DIR_COUNT] = {
+const ETileDirection g_rmgReflectedNeighbours[2][2][kNumDirs] = {
     {
         {TILE_DIR_NORTH, TILE_DIR_NORTHEAST, TILE_DIR_EAST, TILE_DIR_SOUTHEAST,
          TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST, TILE_DIR_WEST, TILE_DIR_NORTHWEST}, // none
@@ -951,7 +951,7 @@ VA_AT(h3maped, 0x004bb075, 0x558)
 VA(0x005b3e80, 0x75f)
 MAC_ADDRESS(0x2552e8, 0x980)  // _processTransitions calls it at 0x5b5f5b (fastcall)
 TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
-    const TTransType (&neighbours)[TILE_DIR_COUNT], TFlippedState* flip)
+    const TTransType (&neighbours)[kNumDirs], TFlippedState* flip)
 {
     // Retail construction guard byte 0x6a52a1 (tested and set in this body).
     DATA_COMPGEN_GUARD(0x006a52a1, akFlippedGuard, akFlipped)
@@ -1291,9 +1291,9 @@ void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
             }
         }
     } else {
-        bool neighbourExists[TILE_DIR_COUNT];
+        bool neighbourExists[kNumDirs];
         _computeAdjacentDirs(point, neighbourExists);
-        for (u32 direction = 0; direction < TILE_DIR_COUNT; ++direction) {
+        for (u32 direction = 0; direction < kNumDirs; ++direction) {
             if (!neighbourExists[direction])
                 continue;
             TTilePoint nearby = TPoint<int>(point) + akAdjOffset[direction];
@@ -1399,9 +1399,9 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
 
     if (!g_rmgTerrainRules[_m_terrainType]->m_allowsSeparatedNeighbours &&
         _hasMultipleAdjSimilarSpans(point)) {
-        bool matches[TILE_DIR_COUNT];
+        bool matches[kNumDirs];
         _computeAdjacentSimilar(point, matches);
-        TRmgTerrainGap aAdjDifferentSpan[TILE_DIR_COUNT / 2];
+        TRmgTerrainGap aAdjDifferentSpan[kNumDirs / 2];
         u32 numAdjDifferentSpans = 0;
         u32 startDir = 0;
         while (!matches[startDir])
@@ -1428,7 +1428,7 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
         }
 
     gapsBuilt:
-        bool neighbourExists[TILE_DIR_COUNT];
+        bool neighbourExists[kNumDirs];
         _computeAdjacentDirs(point, neighbourExists);
         do {
             u32 smallest = 0;
@@ -1534,7 +1534,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
     for (point.y(0); point.y() < m_size.y(); point.y(point.y() + 1)) {
         for (point.x(0); point.x() < m_size.x(); point.x(point.x() + 1)) {
             if (edgeCounts[point.y() * m_size.x() + point.x()] > 0) {
-                TTransType neighbours[TILE_DIR_COUNT];
+                TTransType neighbours[kNumDirs];
                 _getTransitions(point, neighbours);
 
                 TFlippedState flip;
@@ -1664,7 +1664,7 @@ bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidVert(
 VA(0x005b6540, 0x2ca)
 MAC_ADDRESS(0x2582fc, 0x4f8) // anchor-callee 0x5b58f8, 0x5b681e; retail-only
 void TTerrainPlacementOp::_TImpl::_computeAdjacentSimilar(
-    const TTilePoint& point, bool (&matches)[TILE_DIR_COUNT]) const
+    const TTilePoint& point, bool (&matches)[kNumDirs]) const
 {
     TTerrainType terrain = _getTileTerrainType(point);
     u32 north = point.y() > 0 ? point.y() - 1 : point.y();
@@ -1702,7 +1702,7 @@ VA(0x005b6810, 0x84)
 MAC_ADDRESS(0x2587f4, 0xd0)
 bool TTerrainPlacementOp::_TImpl::_hasMultipleAdjSimilarSpans(const TTilePoint& point) const
 {
-    bool matches[TILE_DIR_COUNT];
+    bool matches[kNumDirs];
     _computeAdjacentSimilar(point, matches);
     u32 first = 0;
     u32 direction;
@@ -1758,7 +1758,7 @@ bool TTerrainPlacementOp::_TImpl::_isInvalid(const TTilePoint& point) const
 // 3.1 game calls it with the painter as this (0x6bfd80): a member here.
 MAC_ADDRESS(0x258a64, 0x3c)
 inline void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
-    const TTilePoint& point, bool (&available)[TILE_DIR_COUNT]) const
+    const TTilePoint& point, bool (&available)[kNumDirs]) const
 {
     ::computeAdjacentDirs(m_size.x(), m_size.y(), point.x(), point.y(), available);
 }
@@ -1766,7 +1766,7 @@ inline void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
 VA(0x005b68a0, 0x2ff)
 MAC_ADDRESS(0x258aa0, 0x478)
 void TTerrainPlacementOp::_TImpl::_getTransitions(
-    const TTilePoint& point, TTransType (&neighbours)[TILE_DIR_COUNT]) const
+    const TTilePoint& point, TTransType (&neighbours)[kNumDirs]) const
 {
     TTerrainType terrain = _getTileTerrainType(point);
     u32 north = point.y() > 0 ? point.y() - 1 : point.y();

@@ -29,7 +29,7 @@
 // compiland's own dynamic initializer rather than from .data - which is why
 // the array is in .bss at all.
 DATA(0x006a80a8)
-const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
+const TPoint<int> akAdjOffset[kNumDirs] = {
     TPoint<int>(0, -1),  TPoint<int>(1, -1),  TPoint<int>(1, 0),   TPoint<int>(1, 1),
     TPoint<int>(0, 1),   TPoint<int>(-1, 1),  TPoint<int>(-1, 0),  TPoint<int>(-1, -1)
 };
@@ -43,7 +43,7 @@ MAC_ADDRESS(0x25bcd4, 0xf8)
 OD_ADDRESS(0x6cde60, 0xa4)
 void computeAdjacentDirs(unsigned int width, unsigned int height,
                          unsigned int x, unsigned int y,
-                         bool (&abDir)[TILE_DIR_COUNT])
+                         bool (&abDir)[kNumDirs])
 {
     assert(width > 0);
     assert(height > 0);
@@ -51,7 +51,7 @@ void computeAdjacentDirs(unsigned int width, unsigned int height,
     assert(y >= 0 && y < height);
     assert(abDir != NULL);
 
-    std::fill(abDir, abDir + TILE_DIR_COUNT, true);
+    std::fill(abDir, abDir + kNumDirs, true);
     if (y == 0)
         abDir[TILE_DIR_NORTH] = abDir[TILE_DIR_NORTHWEST] =
             abDir[TILE_DIR_NORTHEAST] = false;

@@ -118,7 +118,7 @@ impl Reflection {
     ///   SW S SE   NW N NE   SE S SW   NE N NW
     /// ```
     #[must_use]
-    pub fn neighbour_order(self) -> &'static [usize; raw::TILE_DIR_COUNT as usize] {
+    pub fn neighbour_order(self) -> &'static [usize; raw::kNumDirs as usize] {
         &raw::REFLECTED_NEIGHBOURS[usize::from(self.flip_x)][usize::from(self.flip_y)]
     }
 }
@@ -235,7 +235,7 @@ impl LineTable {
     /// Select a shape using the retail branch and reflection preference order.
     /// Does not draw randomness or allocate.
     #[must_use]
-    pub fn select(&self, neighbours: &[bool; raw::TILE_DIR_COUNT as usize]) -> LineSelection {
+    pub fn select(&self, neighbours: &[bool; raw::kNumDirs as usize]) -> LineSelection {
         let n = neighbours[raw::TILE_DIR_NORTH as usize];
         let e = neighbours[raw::TILE_DIR_EAST as usize];
         let s = neighbours[raw::TILE_DIR_SOUTH as usize];
@@ -340,7 +340,7 @@ mod tests {
 
     #[test]
     fn isolated_road_and_river_use_different_shapes() {
-        let neighbours = [false; raw::TILE_DIR_COUNT as usize];
+        let neighbours = [false; raw::kNumDirs as usize];
         assert_eq!(
             LineTable::ROAD.select(&neighbours),
             LineSelection::new(LinePattern::EndSouth, false, true)

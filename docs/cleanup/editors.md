@@ -16,7 +16,7 @@ centre; it remains a separate domain despite its overlapping values.
 The editor's `GameMap.cpp` beach-border and coastline checks and
 `MapValidation.cpp` reachability check still spell these same adjacent-cell
 indices and array extents as numbers. Reuse of `TILE_DIR_*` and
-`TILE_DIR_COUNT` replaces 17 bare numeric occurrences. The five-direction
+`kNumDirs` replaces 17 bare numeric occurrences. The five-direction
 approach subset
 retains the literal `5`: it counts the first five entries in `akDirOrder`,
 not the enum value for southwest. The table remains `const int[]`; this

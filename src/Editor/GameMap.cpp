@@ -87,9 +87,9 @@ bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
 {
     if (layer.getCell(loc).getTerrainType() == eTerrainWater)
         return false;
-    bool abAdjacent[TILE_DIR_COUNT];
+    bool abAdjacent[kNumDirs];
     computeAdjacentDirs(layer.getWidth(), layer.getHeight(), loc.x(), loc.y(), abAdjacent);
-    for (unsigned int dir = 0; dir < TILE_DIR_COUNT; dir++) {
+    for (unsigned int dir = 0; dir < kNumDirs; dir++) {
         if (!abAdjacent[dir])
             continue;
         TTilePoint adjLoc = TPoint<int>(loc) + akAdjOffset[dir];
@@ -1552,9 +1552,9 @@ bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, u
         }
     }
     if (oldTerrainType == eTerrainWater) {
-        bool abAdjacent[TILE_DIR_COUNT];
+        bool abAdjacent[kNumDirs];
         computeAdjacentDirs(layer.getWidth(), layer.getHeight(), x, y, abAdjacent);
-        for (unsigned int dir = 0; dir < TILE_DIR_COUNT; dir++) {
+        for (unsigned int dir = 0; dir < kNumDirs; dir++) {
             if (!abAdjacent[dir])
                 continue;
             TTilePoint adjLoc = TPoint<int>(x, y) + akAdjOffset[dir];

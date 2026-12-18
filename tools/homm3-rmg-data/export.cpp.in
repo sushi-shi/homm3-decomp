@@ -253,7 +253,7 @@ static const int road[@count] =
 static const unsigned char reflections[@count][2] =
 // @rmg initializer src/Editor/rmg_support.cpp g_rmgLineReflections
 ;
-static const int neighbours[@count][2][TILE_DIR_COUNT] =
+static const int neighbours[@count][2][kNumDirs] =
 // @rmg initializer src/Editor/rmg_terrain.cpp g_rmgReflectedNeighbours
 ;
 static const int terrainTowns[@count][RMG_TERRAIN_TOWN_CHOICE_COUNT] =
@@ -447,12 +447,12 @@ int main()
         std::printf("[%s,%s],", reflections[index][0] ? "true" : "false",
                     reflections[index][1] ? "true" : "false");
     std::printf("];\n");
-    std::printf("pub const REFLECTED_NEIGHBOURS: [[[usize; %u]; 2]; 2] = [", TILE_DIR_COUNT);
+    std::printf("pub const REFLECTED_NEIGHBOURS: [[[usize; %u]; 2]; 2] = [", kNumDirs);
     for (unsigned x = 0; x < 2; ++x) {
         std::printf("[");
         for (unsigned y = 0; y < 2; ++y) {
             std::printf("[");
-            for (unsigned direction = 0; direction < TILE_DIR_COUNT; ++direction)
+            for (unsigned direction = 0; direction < kNumDirs; ++direction)
                 std::printf("%u,", static_cast<unsigned>(neighbours[x][y][direction]));
             std::printf("],");
         }

@@ -2672,7 +2672,7 @@ and places the inline palette setter immediately before `Expunge`.
 neighbour query at 0x59ca50 writes through a reference to eight bools
 (`AAY07_N`), and the shape selection at 0x59cc40 reads them through a
 const array reference (`AAY07$$CB_N`). Both arrays in the callers are
-exactly `TILE_DIR_COUNT` long. The pointer signatures missed both jumps.
+exactly `kNumDirs` long. The pointer signatures missed both jumps.
 
 Open jump misses after lane P18 (1,906 of 10,162, from 2,428 at its
 start), by blocker: map generator names with no native record (738: rmg

@@ -604,7 +604,7 @@ fn select_range(
 /// Priority-ordered classification under four reflections. A family tries all
 /// reflections before the next family, deciding which overlapping shape wins.
 #[must_use]
-pub fn classify(neighbours: &[TerrainEdge; raw::TILE_DIR_COUNT as usize]) -> TerrainTransition {
+pub fn classify(neighbours: &[TerrainEdge; raw::kNumDirs as usize]) -> TerrainTransition {
     // Without transition edges, no pattern search is needed: this is a fill.
     if neighbours.iter().all(|edge| *edge == TerrainEdge::None) {
         return TerrainTransition {
@@ -638,7 +638,7 @@ pub fn classify(neighbours: &[TerrainEdge; raw::TILE_DIR_COUNT as usize]) -> Ter
 )]
 fn classify_family(
     family: usize,
-    ring: [TerrainEdge; raw::TILE_DIR_COUNT as usize],
+    ring: [TerrainEdge; raw::kNumDirs as usize],
 ) -> Option<(TerrainShape, bool)> {
     use TerrainEdge::{Blend, Hard, None as NoEdge};
     use TerrainShape::{

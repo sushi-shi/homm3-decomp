@@ -432,7 +432,7 @@ void TMapValidationFunc::_checkForUnreachableObjects()
             if (!obj.hasTrigger() || obj.getType() == EYE_OF_MAGI)
                 continue;
             TTilePoint objMapLoc = layer.getObjectLoc(*iter);
-            unsigned int numDirs = akAdvObjectTypeTraits[obj.getType()].m_approachFromAnyDirection ? TILE_DIR_COUNT : 5;
+            unsigned int numDirs = akAdvObjectTypeTraits[obj.getType()].m_approachFromAnyDirection ? kNumDirs : 5;
             bool bReachable = false;
             for (unsigned int objY = 0; objY < obj.getHeight(); ++objY) {
                 for (unsigned int objX = 0; objX < obj.getWidth(); ++objX) {
@@ -442,7 +442,7 @@ void TMapValidationFunc::_checkForUnreachableObjects()
                     assert(triggerMapLoc.x() < _m_map.getWidth());
                     assert(triggerMapLoc.y() < _m_map.getHeight());
                     bool bTriggerOnWater = layer.getCell(triggerMapLoc).getTerrainType() == eTerrainWater;
-                    bool abAdjDir[TILE_DIR_COUNT];
+                    bool abAdjDir[kNumDirs];
                     computeAdjacentDirs(_m_map.getWidth(), _m_map.getWidth(), triggerMapLoc.x(), triggerMapLoc.y(),
                                         abAdjDir);
                     for (unsigned int k = 0; k < numDirs; ++k) {

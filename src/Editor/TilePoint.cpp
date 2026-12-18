@@ -7,7 +7,7 @@
 #include "TilePoint.h"
 
 DATA(0x005a5028)
-const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
+const TPoint<int> akAdjOffset[kNumDirs] = {
     TPoint<int>(0, -1),
     TPoint<int>(1, -1),
     TPoint<int>(1, 0),
@@ -22,7 +22,7 @@ const TPoint<int> akAdjOffset[TILE_DIR_COUNT] = {
 // right to left, so each edge test sets its row with one chained assignment.
 VA(0x004bf3f4, 0x6f)
 void computeAdjacentDirs(unsigned int width, unsigned int height,
-                         unsigned int x, unsigned int y, bool (&abDir)[TILE_DIR_COUNT])
+                         unsigned int x, unsigned int y, bool (&abDir)[kNumDirs])
 {
     assert(width > 0);
     assert(height > 0);
@@ -30,7 +30,7 @@ void computeAdjacentDirs(unsigned int width, unsigned int height,
     assert(y >= 0 && y < height);
     assert(abDir != NULL);
 
-    std::fill(abDir, abDir + TILE_DIR_COUNT, true);
+    std::fill(abDir, abDir + kNumDirs, true);
     if (y == 0)
         abDir[TILE_DIR_NORTH] = abDir[TILE_DIR_NORTHWEST] =
             abDir[TILE_DIR_NORTHEAST] = false;

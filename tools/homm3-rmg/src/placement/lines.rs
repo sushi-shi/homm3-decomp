@@ -163,7 +163,7 @@ impl PlacementMap<'_> {
         let Some(kind) = layer.kind(&self.cells[index]) else {
             return Ok(());
         };
-        let mut neighbours = [false; raw::TILE_DIR_COUNT as usize];
+        let mut neighbours = [false; raw::kNumDirs as usize];
         for (direction, matches) in neighbours.iter_mut().enumerate() {
             if let Some(near) = self.line_neighbour(at, direction) {
                 *matches = layer.kind(&self.cells[self.view().native_index(near)?]) == Some(kind);
@@ -279,7 +279,7 @@ impl PlacementMap<'_> {
             }
         }
         self.refresh_line(layer, at, rng)?;
-        for direction in 0..raw::TILE_DIR_COUNT as usize {
+        for direction in 0..raw::kNumDirs as usize {
             if let Some(near) = self.line_neighbour(at, direction) {
                 if layer.kind(&self.cells[self.view().native_index(near)?]) == Some(layer.value()) {
                     self.refresh_line(layer, near, rng)?;

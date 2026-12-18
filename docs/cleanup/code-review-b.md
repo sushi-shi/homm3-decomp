@@ -1021,7 +1021,7 @@ rmg_terrain.cpp, read whole (1-1902). paintPoint and repairTerrainPoint
 CUR below MAX) keep their tokens.
 - Names in exact functions: `RMG_NO_TERRAIN_FRAME`, `SHAPE_FILL`, the four
   diagonal shapes, `RMG_FIXED_TRANSITION_FRAME_COUNT` (it had no user),
-  `RMG_FULL_BRUSH_STRENGTH`, `TILE_DIR_COUNT`.
+  `RMG_FULL_BRUSH_STRENGTH`, `kNumDirs`.
 - `selectTerrainTransition`'s forward declaration sat before its own
   definition and is removed.
 - Comments: a concatenated data heading, the constructor note's byte counts

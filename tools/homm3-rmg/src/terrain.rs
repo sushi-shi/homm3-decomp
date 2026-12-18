@@ -339,7 +339,7 @@ impl Brush<'_> {
                 }
             }
         } else {
-            for direction in 0..raw::TILE_DIR_COUNT as usize {
+            for direction in 0..raw::kNumDirs as usize {
                 let (x, y) = direction_offset(direction);
                 if let Some(nearby) = self.offset(index, x, y) {
                     if self.terrain(nearby) != self.terrain {
@@ -396,7 +396,7 @@ impl Brush<'_> {
         (self.terrain(negative) != terrain && self.terrain(positive) != terrain)
             .then_some((negative, positive))
     }
-    fn matching(&self, index: usize) -> [bool; raw::TILE_DIR_COUNT as usize] {
+    fn matching(&self, index: usize) -> [bool; raw::kNumDirs as usize] {
         let terrain = self.terrain(index);
         let mut matches = std::array::from_fn(|direction| {
             let (x, y) = direction_offset(direction);
@@ -461,7 +461,7 @@ impl Brush<'_> {
             .iter()
             .position(|&matched| matched)
             .expect("separated ring contains matches");
-        let mut gaps = [(0, 0, 0); raw::TILE_DIR_COUNT as usize / 2];
+        let mut gaps = [(0, 0, 0); raw::kNumDirs as usize / 2];
         let mut count = 0;
         let mut direction = (first + 1) % matches.len();
         while direction != first {
