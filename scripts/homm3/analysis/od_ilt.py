@@ -52,6 +52,10 @@ def debug_name(name):
     """Try SoD's default cdecl for a /Gr free function or static member."""
     if name.startswith("@") and name.count("@") == 2:
         return "_" + name[1:].rsplit("@", 1)[0]
+    # Global operators have a special name code and a single delimiter
+    # (??5@YI for operator>>). Leave member operators and type names alone.
+    if name.startswith("??"):
+        name = re.sub(r"^(\?\?_?[0-9A-Z]@Y)I", r"\1A", name, count=1)
     return re.sub(r"@@([YSCK])I", r"@@\1A", name, count=1)
 
 
